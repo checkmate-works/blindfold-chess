@@ -1,7 +1,7 @@
 'use server';
 
 import { authenticateAndGuard } from '@/lib/auth';
-import { saveFreePlayResult } from '@/lib/db/save-free-play-result';
+import { savePositionMemoryResultForUser } from '@/lib/positions/position-memory-result';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 
@@ -51,9 +51,7 @@ export async function savePositionMemoryResult(
     }
     const { user } = guardResult;
 
-    const { expEventId } = await saveFreePlayResult({
-      userId: user.id,
-      menuType: 'position_memory',
+    const { expEventId } = await savePositionMemoryResultForUser(user.id, {
       correctCount,
       mistakes,
     });
