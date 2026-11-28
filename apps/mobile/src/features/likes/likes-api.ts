@@ -5,18 +5,25 @@ export type LikeState = { liked: boolean; likeCount: number };
 
 /**
  * What can be liked in the app, and the route that holds its like: a
- * featured puzzle (`/puzzles/[id]/like`) or a public announcement
+ * featured puzzle (`/puzzles/[id]/like`), a featured position-memory problem
+ * (`/position-memory/[id]/like`) or a public announcement
  * (`/announcements/[slug]/like`, in the app's language, which picks the
  * locale variant a like is written against as on the web).
  */
 export type LikeTarget =
   | { kind: "puzzle"; id: string }
+  | { kind: "memoryPosition"; id: string }
   | { kind: "announcement"; slug: string; locale: string };
 
 export function likePath(target: LikeTarget): string {
-  return target.kind === "puzzle"
-    ? `/puzzles/${encodeURIComponent(target.id)}/like`
-    : `/announcements/${encodeURIComponent(target.slug)}/like?locale=${encodeURIComponent(target.locale)}`;
+  switch (target.kind) {
+    case "puzzle":
+      return `/puzzles/${encodeURIComponent(target.id)}/like`;
+    case "memoryPosition":
+      return `/position-memory/${encodeURIComponent(target.id)}/like`;
+    case "announcement":
+      return `/announcements/${encodeURIComponent(target.slug)}/like?locale=${encodeURIComponent(target.locale)}`;
+  }
 }
 
 function isLikeState(v: unknown): v is LikeState {

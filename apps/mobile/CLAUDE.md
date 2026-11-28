@@ -155,7 +155,11 @@ header style (page-coloured, no hairline, chevron-only back).
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes
   back to that detail page and Back to List `dismissTo`s the list, or, when
   the puzzle was opened without it (home's daily puzzle), puts the list in
-  the puzzle's place.
+  the puzzle's place. Position memory's featured problems follow the same
+  shape: rows under its setup form (`FeaturedPositionsSection`, the puzzle
+  list's `BoardThumb` rows), a detail page `practice/position-memory/[id]`
+  laid out as a puzzle's, and a result whose footer is the puzzle's
+  (`PracticeResultScreen`'s `featuredProblem` exits).
 - **Two-way answers** (square colors' light / dark, legal moves' legal /
   illegal) are `AnswerPair` (`components/AnswerPair.tsx`): the module paints
   the two buttons and sizes them; the pair owns the press shrink, the verdict
@@ -546,6 +550,14 @@ database. Sign-in calls Supabase Auth directly; sign-up goes through
   not declared when the upload was added; check it before submitting for
   review (App Privacy has no public API, so it is edited in the web UI).
 
+- **Featured position-memory problems** (`GET /position-memory`, `GET
+/position-memory/[id]`; both answer only the operators' picks,
+  `featured_memory_positions`, toggled on the web's admin list): the web's
+  user-made problems under the rule above, as the featured puzzles are. A
+  run on one records free-play EXP for a signed-in player
+  (`POST /position-memory/results`, which answers 404 for any position not
+  featured, so a preset or custom FEN earns nothing, as on the web).
+
 - **Puzzles** (`practice/puzzle`): the app lists the Daily Puzzle and the
   featured set only (`GET /puzzles`; `GET /puzzles/[id]` answers 404 for any
   other puzzle), solves them with the web's rules from
@@ -555,7 +567,8 @@ database. Sign-in calls Supabase Auth directly; sign-up goes through
   above.
 
 - **Likes** (`features/likes/`): the web's "Like this puzzle" on a puzzle's
-  result and the heart with its total under an announcement
+  result (and the same on a featured position-memory problem's,
+  `/position-memory/[id]/like`) and the heart with its total under an announcement
   (`GET`/`POST /puzzles/[id]/like`, `/announcements/[slug]/like`; the
   routes answer 404 for anything the app does not show). Only the viewer's
   own like and the total cross the wire, never who liked, so the rule
@@ -568,9 +581,10 @@ database. Sign-in calls Supabase Auth directly; sign-up goes through
 
 - **Sign-in invitations** are one component, `SignInRow`
   (`features/account/`): a challenge's setup and unrecorded result, a
-  signed-out puzzle result and a dojo exam use it with their own benefit
-  line. A free-play result whose run the app does not send to the server
-  (FEN, position memory, knight tour, algebraic notation, recall) has none:
+  signed-out puzzle or featured position-memory result and a dojo exam use
+  it with their own benefit line. A free-play result whose run the app does
+  not send to the server (FEN, position memory on the presets or the
+  player's FENs, knight tour, algebraic notation, recall) has none:
   an account would not keep that run, so the row would promise something
   untrue.
 

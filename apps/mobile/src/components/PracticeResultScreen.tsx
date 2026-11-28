@@ -18,7 +18,8 @@ export type ResultExits =
   | { kind: "menu" }
   | { kind: "exam" }
   | { kind: "guide"; onPlayAgain: () => void }
-  | { kind: "game"; onPlayAgain: () => void; onBackToGame: () => void };
+  | { kind: "game"; onPlayAgain: () => void; onBackToGame: () => void }
+  | { kind: "featuredProblem"; onBackToList: () => void };
 
 type PracticeResultScreenProps = {
   /**
@@ -44,6 +45,11 @@ type PracticeResultScreenProps = {
    *   it in the same stack: the primary button goes back to the game
    *   (`onBackToGame`), and "Play again" replays the problem in place, since
    *   closing the modal would leave the game.
+   * - `"featuredProblem"` — the run was a featured position-memory problem
+   *   opened from its page: the puzzle result's footer, so the two curated
+   *   problem kinds end alike — Try Again closes back onto the problem's
+   *   page, and Back to List (`onBackToList`) returns to the list it was
+   *   picked from.
    */
   exits?: ResultExits;
   /** The result card rendered under the title. */
@@ -141,6 +147,26 @@ function ResultFooter({
           }}
         />
       );
+    case "featuredProblem":
+      return (
+        <View style={styles.stackedFooter}>
+          <Button
+            title={t("positionMemory.result.tryAgain")}
+            size="lg"
+            fullWidth
+            onPress={close}
+            testID="result-try-again"
+          />
+          <Button
+            title={t("positionMemory.result.backToList")}
+            variant="secondary"
+            size="lg"
+            fullWidth
+            onPress={exits.onBackToList}
+            testID="result-back-to-list"
+          />
+        </View>
+      );
     case "exam":
       return (
         <Button
@@ -218,5 +244,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.lg,
     justifyContent: "center",
+  },
+  // The puzzle result's footer: two full-width buttons, 12pt apart.
+  stackedFooter: {
+    gap: 12,
   },
 });

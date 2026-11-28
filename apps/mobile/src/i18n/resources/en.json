@@ -833,7 +833,23 @@
       "analyzeOnLichess": "Analyze on Lichess"
     },
     "result": {
-      "title": "Results"
+      "title": "Results",
+      "tryAgain": "Try Again",
+      "backToList": "Back to List",
+      "likeCta": "Like this problem",
+      "likedCta": "Liked",
+      "recorded": "Your result was recorded.",
+      "signInBenefit": "Record finished problems and earn EXP."
+    },
+    "list": {
+      "featured": "Featured problems",
+      "moreOnWeb": "Everyone's problems, and creating your own, are on the website.",
+      "empty": "No problems available yet",
+      "loadFailed": "Could not load problems."
+    },
+    "detail": {
+      "descriptionSection": "Position Description",
+      "start": "Start"
     }
   },
   "recall": {

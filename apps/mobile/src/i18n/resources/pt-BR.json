@@ -833,7 +833,23 @@
       "analyzeOnLichess": "Analisar no Lichess"
     },
     "result": {
-      "title": "Resultados"
+      "title": "Resultados",
+      "tryAgain": "Tentar Novamente",
+      "backToList": "Voltar para a lista",
+      "likeCta": "Curtir este problema",
+      "likedCta": "Curtido",
+      "recorded": "Seu resultado foi registrado.",
+      "signInBenefit": "Registre os problemas concluídos e ganhe EXP."
+    },
+    "list": {
+      "featured": "Problemas em destaque",
+      "moreOnWeb": "Os problemas de todos, e a criação dos seus, estão no site.",
+      "empty": "Ainda não há problemas disponíveis",
+      "loadFailed": "Não foi possível carregar os problemas."
+    },
+    "detail": {
+      "descriptionSection": "Descrição da Posição",
+      "start": "Iniciar"
     }
   },
   "recall": {

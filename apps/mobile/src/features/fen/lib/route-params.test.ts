@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { summarizeFenSession } from "@blindfold-chess/features/fen-practice";
 
 import {
+  featuredProblemSessionParams,
   gamePositionCheckSessionParams,
   parseFenResultParams,
   parseFenSessionParams,
@@ -146,5 +147,22 @@ describe("gamePositionCheckSessionParams", () => {
     expect(gamePositionCheckSessionParams({ fen: B })).not.toHaveProperty(
       "start",
     );
+  });
+});
+
+describe("featuredProblemSessionParams", () => {
+  it("plays the problem once on the player's clock, carrying its id", () => {
+    const params = featuredProblemSessionParams({
+      id: "p1",
+      fen: B,
+      seconds: 45,
+    });
+    expect(params).toMatchObject({ id: "p1", seconds: "45" });
+    expect(params).not.toHaveProperty("from");
+    expect(parseFenSessionParams(params)).toEqual({
+      fens: [B],
+      problemCount: 1,
+      shuffle: false,
+    });
   });
 });

@@ -36,6 +36,9 @@ beforeEach(() => {
 describe("likePath", () => {
   it("encodes the puzzle id and the announcement's locale", () => {
     expect(likePath(puzzle)).toBe("/puzzles/p%201/like");
+    expect(likePath({ kind: "memoryPosition", id: "m 1" })).toBe(
+      "/position-memory/m%201/like",
+    );
     expect(likePath(announcement)).toBe(
       "/announcements/new-dojo/like?locale=pt-BR",
     );

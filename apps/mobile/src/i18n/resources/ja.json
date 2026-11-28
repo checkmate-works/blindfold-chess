@@ -833,7 +833,23 @@
       "analyzeOnLichess": "Lichessで解析"
     },
     "result": {
-      "title": "結果"
+      "title": "結果",
+      "tryAgain": "もう一度挑戦",
+      "backToList": "一覧に戻る",
+      "likeCta": "この問題にいいね",
+      "likedCta": "いいね済み",
+      "recorded": "結果を記録しました。",
+      "signInBenefit": "解いた問題を記録して EXP を獲得できます。"
+    },
+    "list": {
+      "featured": "おすすめの問題",
+      "moreOnWeb": "みんなの問題や自分の問題の作成はウェブサイトで。",
+      "empty": "まだ問題がありません",
+      "loadFailed": "問題を読み込めませんでした。"
+    },
+    "detail": {
+      "descriptionSection": "ポジションの説明",
+      "start": "開始"
     }
   },
   "recall": {
