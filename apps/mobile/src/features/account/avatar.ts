@@ -1,3 +1,4 @@
+import { File } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
@@ -11,6 +12,24 @@ import { callMobileApi, errorCodeOf } from "../../auth/api-client";
  */
 const UPLOAD_PIXEL_SIZE = 512;
 const UPLOAD_JPEG_QUALITY = 0.85;
+
+/**
+ * The multipart body for `POST /avatar`: the saved JPEG as the `file` field.
+ *
+ * The part is an expo-file-system `File`, not React Native's
+ * `{ uri, name, type }` object. Expo replaces the global `fetch` with
+ * `expo/fetch` at startup (unless the build sets `EXPO_PUBLIC_USE_RN_FETCH`),
+ * and its multipart encoder reads each file part through `bytes()`; it throws
+ * on a `{ uri }` object before any request is made, which `callMobileApi`
+ * reports as `offline`. A `File` carries `bytes()`, its name and its MIME
+ * type (from the `.jpg` the manipulator saved), which become the part's
+ * filename and Content-Type.
+ */
+export function avatarFormData(file: File): FormData {
+  const form = new FormData();
+  form.append("file", file as unknown as Blob);
+  return form;
+}
 
 /**
  * - `cancelled` — the player closed the picker without choosing.
@@ -51,18 +70,9 @@ export async function pickAndUploadAvatar(): Promise<AvatarUploadResult> {
     compress: UPLOAD_JPEG_QUALITY,
   });
 
-  const form = new FormData();
-  // React Native's FormData takes a file as { uri, name, type } and streams
-  // it from disk; the DOM typing knows only Blob.
-  form.append("file", {
-    uri: image.uri,
-    name: "avatar.jpg",
-    type: "image/jpeg",
-  } as unknown as Blob);
-
   const response = await callMobileApi("/avatar", {
     method: "POST",
-    body: form,
+    body: avatarFormData(new File(image.uri)),
   });
   if (typeof response === "string") return { error: response };
   if (!response.ok) {
