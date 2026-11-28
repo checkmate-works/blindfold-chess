@@ -497,7 +497,9 @@ at startup, whose multipart encoder takes a file part only as something with
   avatar, which a tap changes or removes (`AvatarPicker`, `POST` / `DELETE
 /avatar`; the system photo picker, so iOS asks for no photo permission,
   and no camera), the
-  username, rank, level and EXP, the web mypage's "Activity" (EXP per UTC
+  username, the web mypage's level bar (level, Exp through it and Exp to
+  the next, from the shared `getLevelProgress`; the rank is the dojo
+  tab's), the web mypage's "Activity" (EXP per UTC
   day over the last seven, as the web draws it on a phone; tap a bar for
   that day's split by module; `features/activity/`, `GET /activity`, the
   days counted by `@blindfold-chess/features/exp`'s calendar helpers so
