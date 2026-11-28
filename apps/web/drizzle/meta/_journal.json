@@ -610,6 +610,13 @@
       "when": 1795689053858,
       "tag": "20261126103053_create_dojo_step_completions",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1795901671687,
+      "tag": "20261128213431_create_featured_memory_positions_table",
+      "breakpoints": true
     }
   ]
 }

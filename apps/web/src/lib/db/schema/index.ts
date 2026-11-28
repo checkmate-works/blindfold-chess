@@ -36,5 +36,6 @@ export * from './grants';
 export * from './chunks';
 export * from './positions';
 export * from './puzzles';
+export * from './featured-memory-positions';
 export * from './games';
 export * from './repertoires';
