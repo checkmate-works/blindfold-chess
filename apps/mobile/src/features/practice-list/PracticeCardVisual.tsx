@@ -51,8 +51,16 @@ function Board({ fen = EMPTY, path = [] }: { fen?: string; path?: Path }) {
         { borderColor: boardThemeColors[preferences.boardTheme].dark },
       ]}
     >
+      {/*
+        horizontalInset={0} sizes the board from the window (capped at
+        BOARD_SIZE) on the first frame. Without it StaticBoard draws no
+        squares until onLayout reports its width, and a card remounted by
+        the rank filter could be left as an empty frame when that report
+        did not arrive.
+      */}
       <StaticBoard
         maxSize={BOARD_SIZE}
+        horizontalInset={0}
         showCoordinates={false}
         renderSquare={renderSquare}
         renderOverlay={() => (
