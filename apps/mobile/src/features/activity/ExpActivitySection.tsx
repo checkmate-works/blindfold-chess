@@ -11,10 +11,10 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, SectionTitle } from "../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
-import { practiceModuleOf } from "../records/menu-name";
 import type { ExpActivity } from "./activity-api";
 import {
   activityDays,
+  activityPracticeOf,
   activityShares,
   type ActivityDay,
 } from "./activity-week";
@@ -251,7 +251,7 @@ function formatDay(day: string, locale: string, style: "short" | "long") {
  * `menuTypes.unknown`.
  */
 function moduleName(module: string, t: TFunction): string {
-  const practice = practiceModuleOf(module);
+  const practice = activityPracticeOf(module);
   return practice
     ? t(`practice.${practice.i18nKey}.title`)
     : t("mypage.activity.other");

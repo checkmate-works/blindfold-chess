@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import type { ExpActivity } from "./activity-api";
-import { activityDays, activityShares } from "./activity-week";
+import {
+  activityDays,
+  activityPracticeOf,
+  activityShares,
+} from "./activity-week";
+
+describe("activityPracticeOf", () => {
+  it("finds challenges and free-play practices alike", () => {
+    expect(activityPracticeOf("legal_moves")?.slug).toBe("legal-moves");
+    expect(activityPracticeOf("puzzle")?.slug).toBe("puzzle");
+    expect(activityPracticeOf("position_memory")?.slug).toBe("position-memory");
+  });
+
+  it("has nothing for Exp of no practice", () => {
+    expect(activityPracticeOf("unknown")).toBeUndefined();
+    expect(activityPracticeOf("move_sequence")).toBeUndefined();
+  });
+});
 
 const activity: ExpActivity = {
   daily: { "2026-11-29": 40, "2026-11-27": 25, "2026-11-01": 99 },
