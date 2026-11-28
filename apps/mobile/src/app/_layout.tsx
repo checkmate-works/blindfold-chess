@@ -71,8 +71,9 @@ function RootLayoutContent() {
  *   full-screen modal. It has no swipe to dismiss, so a timed run cannot be
  *   abandoned by an accidental edge swipe; its screens close it with
  *   `useCloseSession`.
- * - The account's pages — mypage, settings, My Records, its full results
- *   list and the user's ranks — are detail screens too, pushed here. They
+ * - The account's pages — mypage, settings, help & about, My Records, its
+ *   full results list and the user's ranks — are detail screens too, pushed
+ *   here. They
  *   are places to browse that lead on to other screens (My Records' "Take
  *   the Challenge" opens a setup), and only a screen on this stack can do
  *   that and still come back with the back button: a root-stack screen
@@ -134,6 +135,7 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
         <Stack.Screen name="mypage" options={{ title: t("mypage.title") }} />
         <Stack.Screen name="settings" options={{ title: t("tabs.settings") }} />
+        <Stack.Screen name="about" options={{ title: t("about.title") }} />
         <Stack.Screen name="records" options={{ title: t("records.title") }} />
         <Stack.Screen
           name="records-results"

@@ -15,17 +15,17 @@ export function TutorialSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const { clearStatus } = useOnboardingStatus();
-  // Settings is a root-stack screen, so the chat is pushed over it; the
-  // chat's last step pops back to the tabs itself (`app/onboarding.tsx`).
+  // The help page is a root-stack screen, so the chat is pushed over it;
+  // the chat's last step pops back to the tabs itself (`app/onboarding.tsx`).
   const openOnboarding = () => router.push("/onboarding");
 
   return (
-    <ListSection title={t("settings.tutorial.title")}>
+    <ListSection title={t("about.tutorial.title")}>
       <ListRow
         leading={<ListIcon ionicon="chatbubbles-outline" />}
-        title={t("settings.tutorial.replay")}
+        title={t("about.tutorial.replay")}
         onPress={openOnboarding}
-        testID="settings-replay-onboarding"
+        testID="about-replay-onboarding"
       />
       {__DEV__ ? (
         <ListRow

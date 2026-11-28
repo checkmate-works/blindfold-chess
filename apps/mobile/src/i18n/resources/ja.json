@@ -305,15 +305,6 @@
         "seconds": "{{seconds}}秒"
       }
     },
-    "about": {
-      "title": "このアプリについて",
-      "faq": "よくある質問",
-      "contact": "お問い合わせ",
-      "terms": "利用規約",
-      "privacy": "プライバシーポリシー",
-      "licenses": "ライセンス",
-      "version": "バージョン {{version}}"
-    },
     "account": {
       "title": "アカウント",
       "signIn": "ログイン / 新規登録",
@@ -327,10 +318,22 @@
       "retry": "タップして再試行",
       "deleteAccount": "アカウントを削除",
       "deleteAccountNote": "アカウントの削除は Web サイトで行います。Web でログインしてから削除してください。ユーザー名を未設定の場合は、先に設定を求められます。"
-    },
+    }
+  },
+  "about": {
+    "title": "ヘルプ・このアプリについて",
     "tutorial": {
       "title": "チュートリアル",
       "replay": "チュートリアルをもう一度"
+    },
+    "info": {
+      "title": "このアプリについて",
+      "faq": "よくある質問",
+      "contact": "お問い合わせ",
+      "terms": "利用規約",
+      "privacy": "プライバシーポリシー",
+      "licenses": "ライセンス",
+      "version": "バージョン {{version}}"
     }
   },
   "legalMoves": {

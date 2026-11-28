@@ -305,15 +305,6 @@
         "seconds": "{{seconds}}s"
       }
     },
-    "about": {
-      "title": "About",
-      "faq": "FAQ",
-      "contact": "Contact",
-      "terms": "Terms of Service",
-      "privacy": "Privacy Policy",
-      "licenses": "Licenses",
-      "version": "Version {{version}}"
-    },
     "account": {
       "title": "Account",
       "signIn": "Sign in / Create account",
@@ -327,10 +318,22 @@
       "retry": "Tap to retry",
       "deleteAccount": "Delete account",
       "deleteAccountNote": "Account deletion opens the website: sign in there to delete your account. If you haven't set a username yet, you'll be asked to set one first."
-    },
+    }
+  },
+  "about": {
+    "title": "Help & About",
     "tutorial": {
       "title": "Tutorial",
       "replay": "Replay Tutorial"
+    },
+    "info": {
+      "title": "About",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "licenses": "Licenses",
+      "version": "Version {{version}}"
     }
   },
   "legalMoves": {
