@@ -399,6 +399,10 @@ web's cores (`createProfileForUser`, `lib/challenge/attempts`,
 `finishAttemptForUser`, `getUserRanks`) and the app never touches the
 database. Sign-in calls Supabase Auth directly; sign-up goes through
 `POST /sign-up` so the web's rate limit and password rules apply.
+The global `fetch` is not React Native's: Expo SDK 58 swaps in `expo/fetch`
+at startup, whose multipart encoder takes a file part only as something with
+`bytes()` (an expo-file-system `File`) and throws on React Native's
+`{ uri, name, type }` object before sending (`avatarFormData`).
 
 - `src/auth/` — backend config (build variables `EXPO_PUBLIC_SUPABASE_URL`,
   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_API_ORIGIN`; a
