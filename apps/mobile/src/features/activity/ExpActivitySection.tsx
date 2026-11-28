@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -13,10 +15,12 @@ import { Button, Card, SectionTitle } from "../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import type { ExpActivity } from "./activity-api";
 import {
+  activityChallengeOf,
   activityDays,
   activityPracticeOf,
   activityShares,
   type ActivityDay,
+  type ActivityShare,
 } from "./activity-week";
 import { useExpActivity } from "./use-exp-activity";
 
@@ -126,25 +130,77 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
       ) : (
         <View style={styles.shares}>
           {shares.map((s) => (
-            <View key={s.module} style={styles.shareRow}>
-              <Text
-                style={[styles.shareName, { color: colors.foreground }]}
-                numberOfLines={1}
-              >
-                {moduleName(s.module, t)}
-              </Text>
-              <Text
-                style={[styles.shareExp, { color: colors.mutedForeground }]}
-              >
-                {t("mypage.activity.exp", {
-                  exp: s.exp.toLocaleString(locale),
-                })}
-              </Text>
-            </View>
+            <ShareRow key={s.module} share={s} locale={locale} />
           ))}
         </View>
       )}
     </View>
+  );
+}
+
+/**
+ * One practice's line of the breakdown. A practice with a challenge mode
+ * opens My Records on that challenge (its `menu` param), drawn as a
+ * tappable row: semibold name, a chevron, and the pressed `colors.muted`
+ * of the app's list rows. Practices without a challenge, and "Other", stay
+ * plain text: My Records lists challenge results only, so it would have
+ * nothing of theirs to show.
+ */
+function ShareRow({ share, locale }: { share: ActivityShare; locale: string }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const challenge = activityChallengeOf(share.module);
+  const name = moduleName(share.module, t);
+  const exp = t("mypage.activity.exp", {
+    exp: share.exp.toLocaleString(locale),
+  });
+
+  const texts = (
+    <>
+      <Text
+        style={[
+          styles.shareName,
+          challenge && styles.shareNamePressable,
+          { color: colors.foreground },
+        ]}
+        numberOfLines={1}
+      >
+        {name}
+      </Text>
+      <Text style={[styles.shareExp, { color: colors.mutedForeground }]}>
+        {exp}
+      </Text>
+    </>
+  );
+
+  if (!challenge) {
+    return <View style={styles.shareRow}>{texts}</View>;
+  }
+  return (
+    <Pressable
+      onPress={() =>
+        router.push({ pathname: "/records", params: { menu: challenge } })
+      }
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${exp}`}
+      accessibilityHint={t("mypage.activity.openRecordsHint")}
+      testID={`mypage-activity-share-${share.module}`}
+      style={({ pressed }) => [
+        styles.shareRow,
+        styles.sharePressable,
+        pressed && { backgroundColor: colors.muted },
+      ]}
+    >
+      {texts}
+      <Ionicons
+        accessible={false}
+        importantForAccessibility="no"
+        name="chevron-forward"
+        size={16}
+        color={colors.mutedForeground}
+      />
+    </Pressable>
   );
 }
 
@@ -309,16 +365,32 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
   },
   shares: {
-    gap: spacing.sm,
+    // Rows carry their own padding (the pressed tint needs room), so the
+    // list keeps its old spacing with a smaller gap.
+    gap: spacing.xs,
   },
   shareRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+    minHeight: 36,
+  },
+  sharePressable: {
+    // The tint reaches a little past the texts on each side, while the
+    // texts stay aligned with the plain rows and the heading.
+    marginHorizontal: -spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 6,
+    gap: spacing.sm,
+    minHeight: 44,
   },
   shareName: {
     flex: 1,
     fontSize: 15,
+    fontWeight: fontWeight.medium,
+  },
+  shareNamePressable: {
+    fontWeight: fontWeight.semibold,
   },
   shareExp: {
     fontSize: 15,

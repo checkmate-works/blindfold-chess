@@ -131,7 +131,8 @@
       "noActivityDay": "この日のアクティビティはありません",
       "noActivityWeek": "直近1週間のアクティビティはありません",
       "loadFailed": "アクティビティを読み込めませんでした。",
-      "other": "その他"
+      "other": "その他",
+      "openRecordsHint": "マイレコードを開きます"
     }
   },
   "practice": {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ExpActivity } from "./activity-api";
 import {
+  activityChallengeOf,
   activityDays,
   activityPracticeOf,
   activityShares,
@@ -17,6 +18,21 @@ describe("activityPracticeOf", () => {
   it("has nothing for Exp of no practice", () => {
     expect(activityPracticeOf("unknown")).toBeUndefined();
     expect(activityPracticeOf("move_sequence")).toBeUndefined();
+  });
+});
+
+describe("activityChallengeOf", () => {
+  it("names the challenge of a practice that has one", () => {
+    expect(activityChallengeOf("legal_moves")).toBe("legal_moves");
+    expect(activityChallengeOf("square_colors")).toBe("square_colors");
+  });
+
+  it("has nothing for practices without a challenge or Exp of no practice", () => {
+    expect(activityChallengeOf("position_memory")).toBeUndefined();
+    expect(activityChallengeOf("fen")).toBeUndefined();
+    expect(activityChallengeOf("puzzle")).toBeUndefined();
+    expect(activityChallengeOf("recall")).toBeUndefined();
+    expect(activityChallengeOf("unknown")).toBeUndefined();
   });
 });
 

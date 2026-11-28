@@ -131,7 +131,8 @@
       "noActivityDay": "Sin actividad este día",
       "noActivityWeek": "Sin actividad en la última semana",
       "loadFailed": "No se pudo cargar tu actividad.",
-      "other": "Otros"
+      "other": "Otros",
+      "openRecordsHint": "Abre Mis Registros"
     }
   },
   "practice": {
