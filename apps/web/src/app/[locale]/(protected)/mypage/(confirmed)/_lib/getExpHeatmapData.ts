@@ -1,8 +1,11 @@
+import {
+  DESKTOP_WEEKS,
+  getHeatmapDateRangeForWeeks,
+  utcDateKey,
+} from '@blindfold-chess/features/exp';
 import { and, eq, gte, lte, sql, sum } from 'drizzle-orm';
 
 import { db, expEvents } from '@/lib/db';
-
-import { DESKTOP_WEEKS, getHeatmapDateRangeForWeeks, utcDateKey } from './heatmap-utils';
 
 export type ExpHeatmapData = {
   /** Daily totals keyed by 'YYYY-MM-DD'. */
