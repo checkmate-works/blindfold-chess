@@ -684,11 +684,16 @@ setup, except the pill: on the practice tab it opens the rank's
 introduction in a `BottomSheet` (`RankSheet`: `RankGoalCard` and a button
 on to the rank screen, nothing else that navigates). Illustrations have
 no interactive children, timers or screen-reader stops. Every example is
-laid on one band in the player's board colour (`cardGround`: the theme's
-light square, or on the dark scheme the dark square mixed into the card), the
-way tiles sit on a table's felt; its boards get a dark-square frame and its
-labels are white tiles, the answer ringed in primary. A neutral grey band was
-tried first and read as a sunken field. `PracticeCardSection` spaces cards without
+laid on one band in a pale wash of the player's board colour (`cardGround`:
+the theme's light square mixed into the white card, or on the dark scheme the
+dark square mixed into the card), the way tiles sit on a table's felt; its
+boards and white label tiles are edged with the panels' `panelBorder`
+hairline, the answer tile ringed in primary. A neutral grey band was tried
+first and read as a sunken field; the light square itself came next, but the
+boards' light squares melted into it and the 2pt dark-square frame they then
+needed stood out on the Lichess and monotone themes. The previews are sized
+on the first frame (`horizontalInset={0}`), not measured, so a card the rank
+filter remounts never waits on `onLayout`. `PracticeCardSection` spaces cards without
 an enclosing list frame. Boards use the player’s board theme through `StaticBoard`;
 small previews omit coordinate letters. Settings and history remain grouped
 lists because they do not need practice illustrations.

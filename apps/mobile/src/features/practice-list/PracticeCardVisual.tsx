@@ -42,17 +42,19 @@ const point = (square: Square) => ({
 
 function Board({ fen = EMPTY, path = [] }: { fen?: string; path?: Path }) {
   const { colors } = useTheme();
-  const { preferences } = useGamePreferences();
   const renderSquare = useFenSquares(fen);
   return (
-    <View
-      style={[
-        styles.board,
-        { borderColor: boardThemeColors[preferences.boardTheme].dark },
-      ]}
-    >
+    <View style={[styles.board, { borderColor: colors.panelBorder }]}>
+      {/*
+        horizontalInset={0} sizes the board from the window (capped at
+        BOARD_SIZE) on the first frame. Without it StaticBoard draws no
+        squares until onLayout reports its width, and a card remounted by
+        the rank filter could be left as an empty frame when that report
+        did not arrive.
+      */}
       <StaticBoard
         maxSize={BOARD_SIZE}
+        horizontalInset={0}
         showCoordinates={false}
         renderSquare={renderSquare}
         renderOverlay={() => (
@@ -102,14 +104,16 @@ function Label({
 }) {
   const { colors } = useTheme();
   // Every label is a tile laid on the band, like the tiles on a mahjong
-  // table; the answer is the tile ringed in primary.
+  // table, edged with a panel's hairline so it stays apart from the pale
+  // band; the answer is the tile ringed in primary.
   return (
     <Text
       style={[
         styles.label,
+        answer ? styles.answerLabel : null,
         {
           color: colors.foreground,
-          borderColor: answer ? colors.primary : colors.card,
+          borderColor: answer ? colors.primary : colors.panelBorder,
           backgroundColor: colors.card,
         },
       ]}
@@ -293,8 +297,9 @@ function Example({ slug }: { slug: MobilePracticeModule["slug"] }) {
 
 /**
  * Decorative worked example; the parent card announces the actual description.
- * It is laid on a band in the player's board colour (`cardGround`), so every
- * card's example sits on the same ground, the way tiles sit on a table's felt.
+ * It is laid on a pale band of the player's board colour (`cardGround`), so
+ * every card's example sits on the same ground, the way tiles sit on a
+ * table's felt. Boards and tiles on it are edged with the panels' hairline.
  */
 export function PracticeCardVisual({
   slug,
@@ -314,7 +319,7 @@ export function PracticeCardVisual({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       aria-hidden
-      style={[styles.band, { backgroundColor: ground.fill }]}
+      style={[styles.band, { backgroundColor: ground }]}
     >
       <Example slug={slug} />
     </View>
@@ -340,21 +345,28 @@ const styles = StyleSheet.create({
   // The frame sits outside the board, so the band clears it by its width.
   stack: { gap: spacing.xs },
   board: {
-    width: BOARD_SIZE + 4,
-    height: BOARD_SIZE + 4,
-    borderWidth: 2,
-    borderRadius: STATIC_BOARD_RADIUS + 2,
+    width: BOARD_SIZE + 2,
+    height: BOARD_SIZE + 2,
+    borderWidth: 1,
+    borderRadius: STATIC_BOARD_RADIUS + 1,
   },
+  // A plain tile's 1pt hairline plus its padding takes the same room as the
+  // answer's 2pt ring, so ringing a tile never shifts the row.
   label: {
     fontFamily: monoFont,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: fontWeight.semibold,
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: borderRadius.sm,
+    paddingHorizontal: 5,
+    paddingVertical: 3,
+    textAlign: "center",
+  },
+  answerLabel: {
+    borderWidth: 2,
     paddingHorizontal: 4,
     paddingVertical: 2,
-    textAlign: "center",
   },
   swatch: {
     width: 32,

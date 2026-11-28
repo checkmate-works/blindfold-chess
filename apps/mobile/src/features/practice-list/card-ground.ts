@@ -1,13 +1,5 @@
 import type { BoardThemeColors } from "@blindfold-chess/types";
 
-/** The colours a practice card's example is laid on. */
-export type CardGround = {
-  /** The band behind the example. */
-  readonly fill: string;
-  /** The frame round a preview board, so it does not melt into the band. */
-  readonly frame: string;
-};
-
 /** `a` with `t` (0–1) of `b` mixed in, both `#rrggbb`. */
 export function mixHex(a: string, b: string, t: number): string {
   const channel = (hex: string, i: number) =>
@@ -22,36 +14,47 @@ export function mixHex(a: string, b: string, t: number): string {
 }
 
 /**
+ * Share of the board's light square mixed into the white card for the band
+ * on the light scheme: enough that the band reads as the board's colour,
+ * little enough that it stays paler than the board's own light squares, so
+ * a preview board stands out from it without a heavy frame.
+ */
+const LIGHT_GROUND_SHARE = 0.4;
+
+/**
  * Share of the board's dark square mixed into the dark card for the band:
  * enough to read as the board's colour, little enough that the band stays a
  * dark surface the white tiles and pieces stand out on.
  */
-const DARK_GROUND_SHARE = 0.3;
+const DARK_GROUND_SHARE = 0.2;
 
 /**
- * The band a practice card's example sits on: the player's board, the way
- * a mahjong card lays its tiles on the table's felt.
+ * The band a practice card's example sits on: a pale wash of the player's
+ * board, the way a mahjong card lays its tiles on the table's felt.
  *
  * @description
- * On the light scheme the band is the board theme's light square, so every
- * card's example is laid on the same wood (or cream, or stone) as the
- * boards the practices are played on, and changing the board theme changes
- * the cards with it. A neutral grey was tried before and read as a sunken
- * field — the meaning `colors.background` has everywhere else in the app.
+ * On the light scheme the band is the white card with some of the board
+ * theme's light square mixed in, so every card's example is laid on a pale
+ * version of the boards the practices are played on, and changing the board
+ * theme changes the cards with it. A neutral grey was tried before and read
+ * as a sunken field — the meaning `colors.background` has everywhere else in
+ * the app.
+ *
+ * The band used to be the light square itself. A preview board's light
+ * squares then melted into it, so the board needed a 2pt frame in the dark
+ * square, and on the Lichess and monotone themes that dark outline stood out
+ * against the app's flat, hairline-bordered panels. Kept paler than the
+ * board, the band lets the board's edge be the same hairline as a panel's.
  *
  * The light square would glare on the dark scheme, so there the band is the
  * dark card with some of the dark square mixed in.
- *
- * A preview board's own light squares are the band's colour on the light
- * scheme, so its edge is drawn in the dark square (`frame`).
  */
 export function cardGround(
   board: BoardThemeColors,
   isDark: boolean,
   card: string,
-): CardGround {
-  return {
-    fill: isDark ? mixHex(card, board.dark, DARK_GROUND_SHARE) : board.light,
-    frame: board.dark,
-  };
+): string {
+  return isDark
+    ? mixHex(card, board.dark, DARK_GROUND_SHARE)
+    : mixHex(card, board.light, LIGHT_GROUND_SHARE);
 }

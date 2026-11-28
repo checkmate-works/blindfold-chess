@@ -16,17 +16,26 @@ describe("mixHex", () => {
 
 describe("cardGround", () => {
   const lichess = boardThemeColors.lichess;
+  const lightness = (hex: string) =>
+    [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
 
-  it("lays the light scheme's example on the board's light square", () => {
-    expect(cardGround(lichess, false, "#ffffff")).toEqual({
-      fill: lichess.light,
-      frame: lichess.dark,
-    });
+  it("lays the light scheme's example on a pale wash of the board's light square", () => {
+    expect(cardGround(lichess, false, "#ffffff")).toBe(
+      mixHex("#ffffff", lichess.light, 0.4),
+    );
+  });
+
+  it("keeps the light band paler than the board's light squares on every theme", () => {
+    for (const board of Object.values(boardThemeColors)) {
+      expect(lightness(cardGround(board, false, "#ffffff"))).toBeGreaterThan(
+        lightness(board.light),
+      );
+    }
   });
 
   it("tints the dark card with the dark square instead of the glaring light one", () => {
-    const { fill } = cardGround(lichess, true, "#1c1917");
-    expect(fill).not.toBe(lichess.light);
-    expect(fill).toBe(mixHex("#1c1917", lichess.dark, 0.3));
+    expect(cardGround(lichess, true, "#1c1917")).toBe(
+      mixHex("#1c1917", lichess.dark, 0.2),
+    );
   });
 });
