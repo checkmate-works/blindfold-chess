@@ -9,6 +9,7 @@ import {
 import { ListRow, ListSection, SelectRow, SwitchRow } from "../../components";
 import { useGamePreferences } from "../../lib/game-preferences";
 import { spacing } from "../../theme";
+import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
 
@@ -18,6 +19,14 @@ import { perGameSettingRows } from "./per-game-setting-rows";
  * values a new AI game starts from), then what is only ever global. Each
  * option list reads its labels from `settings.board.*`; the keys built from a
  * value are listed beside each field so a grep for the full key finds them.
+ *
+ * The section opens with the same board preview the AI game's setup screen
+ * shows, drawn under every preference below it (theme, coordinates, which
+ * pieces are shown and in which colours and shapes), so a choice made in a
+ * row's sheet shows its effect as soon as the sheet closes instead of only
+ * in the next game. It is seen from White, the side the global preferences
+ * have no say in, and is left out when the board is never shown: there is
+ * nothing to draw.
  */
 export function BoardPreferencesSection() {
   const { t } = useTranslation();
@@ -27,6 +36,13 @@ export function BoardPreferencesSection() {
   return (
     <View style={styles.section}>
       <ListSection title={t("settings.board.title")}>
+        {preferences.boardVisibility !== "never" && (
+          <BoardPreview
+            key="preview"
+            preferences={preferences}
+            playerColor="white"
+          />
+        )}
         {perGameSettingRows({
           t,
           preferences,
