@@ -316,8 +316,7 @@
       "signOutConfirm": "¿Cerrar sesión?",
       "loading": "Cargando…",
       "retry": "Toca para reintentar",
-      "deleteAccount": "Eliminar cuenta",
-      "deleteAccountNote": "La cuenta se elimina en el sitio web: inicia sesión allí para eliminarla. Si aún no has configurado un nombre de usuario, primero se te pedirá que lo hagas."
+      "deleteAccount": "Eliminar cuenta"
     }
   },
   "about": {
@@ -1385,6 +1384,30 @@
       "backspace": "Retroceso",
       "clear": "Borrar",
       "submit": "Enviar"
+    }
+  },
+  "deleteAccount": {
+    "title": "Eliminar Cuenta",
+    "accountTitle": "Cuenta a eliminar",
+    "consequencesTitle": "Qué ocurrirá",
+    "warning": "Esta acción no se puede deshacer.",
+    "consequences": {
+      "personalData": "Toda la información personal —nombre de visualización, biografía, país, cuentas de ajedrez, etc.— será eliminada",
+      "usernameLocked": "No podrás volver a registrarte con el mismo nombre de usuario",
+      "subscription": "Si tienes un plan de pago en el sitio web, esa suscripción también se cancelará",
+      "canReregister": "Puedes registrarte de nuevo como una cuenta nueva con el mismo método de inicio de sesión (Apple, Google o correo electrónico)"
+    },
+    "submit": "Eliminar Mi Cuenta",
+    "confirmTitle": "¿Estás completamente seguro?",
+    "confirmMessage": "Esto eliminará permanentemente tu cuenta y borrará todos los datos personales. Esta acción no se puede deshacer.",
+    "confirmOk": "Eliminar",
+    "deletedNotice": "Cuenta eliminada",
+    "errors": {
+      "offline": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+      "signedOut": "Tu sesión ha caducado. Inicia sesión de nuevo e inténtalo otra vez.",
+      "banned": "Una cuenta suspendida no se puede eliminar desde la app. Ponte en contacto con nosotros.",
+      "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "generic": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo."
     }
   }
 }

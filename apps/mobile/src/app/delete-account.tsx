@@ -1,0 +1,174 @@
+import { useState } from "react";
+import { Alert, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+
+import { Button, ListRow, ListSection, TabScrollView } from "../components";
+import { deleteOwnAccount } from "../auth/account";
+import { signOut, useAuth } from "../auth/use-auth";
+import { postScreenNotice } from "../navigation/screen-notice";
+import { fontSize, spacing, useTheme } from "../theme";
+
+/** The consequences listed before the button, in display order. */
+const CONSEQUENCES = [
+  "personalData",
+  "usernameLocked",
+  "subscription",
+  "canReregister",
+] as const;
+
+/** A failure's code → `deleteAccount.errors.*`; anything else is `generic`. */
+const ERROR_KEYS: Record<string, string> = {
+  offline: "offline",
+  signedOut: "signedOut",
+  banned: "banned",
+  rateLimited: "rateLimited",
+};
+
+/**
+ * Deleting the account (the web's `/mypage/delete-account`), done in the
+ * app itself: which account, what deleting it does, then one destructive
+ * button behind a system confirmation.
+ *
+ * @description
+ * App Store Guideline 5.1.1(v) asks that an account made in the app can be
+ * deleted from the app. Sending the user to the web page did not meet that
+ * in practice: the browser does not share the app's session, so the user
+ * had to sign in again there, and an account made with Sign in with Apple
+ * (offered only by the native sheet) had no way to sign in on the web at
+ * all. The server runs the web's own deletion (`DELETE /account`).
+ *
+ * Pushed on the root stack from the settings' account section. On success
+ * the stored session is dropped (the server has already invalidated the
+ * user) and the screen goes back to settings, whose account section now
+ * offers sign-in and whose snackbar says the account was deleted
+ * (`screen-notice.ts`). On failure nothing was deleted and the reason shows
+ * above the button.
+ */
+export default function DeleteAccountScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const auth = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const runDeletion = async () => {
+    setBusy(true);
+    setError(null);
+    const code = await deleteOwnAccount();
+    if (code !== null) {
+      setBusy(false);
+      // deleteAccount.errors.{offline,signedOut,banned,rateLimited,generic}
+      setError(t(`deleteAccount.errors.${ERROR_KEYS[code] ?? "generic"}`));
+      return;
+    }
+    await signOut();
+    postScreenNotice({ kind: "accountDeleted" });
+    router.back();
+  };
+
+  const handlePress = () => {
+    Alert.alert(
+      t("deleteAccount.confirmTitle"),
+      t("deleteAccount.confirmMessage"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("deleteAccount.confirmOk"),
+          style: "destructive",
+          onPress: () => void runDeletion(),
+        },
+      ],
+    );
+  };
+
+  const signedIn = auth.status === "signedIn";
+  const username = auth.account?.username;
+
+  return (
+    <TabScrollView>
+      {signedIn && (
+        <ListSection title={t("deleteAccount.accountTitle")}>
+          <ListRow title={t("settings.account.email")} value={auth.email} />
+          {username ? (
+            <ListRow title={t("settings.account.username")} value={username} />
+          ) : null}
+        </ListSection>
+      )}
+      <ListSection title={t("deleteAccount.consequencesTitle")}>
+        <View style={styles.consequences}>
+          <Text style={[styles.warning, { color: colors.foreground }]}>
+            {t("deleteAccount.warning")}
+          </Text>
+          {CONSEQUENCES.map((key) => (
+            <View key={key} style={styles.item}>
+              <Text style={[styles.bullet, { color: colors.mutedForeground }]}>
+                •
+              </Text>
+              <Text
+                style={[styles.itemText, { color: colors.mutedForeground }]}
+              >
+                {/* deleteAccount.consequences.{personalData,usernameLocked,subscription,canReregister} */}
+                {t(`deleteAccount.consequences.${key}`)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </ListSection>
+      <View style={styles.action}>
+        {error !== null && (
+          <Text
+            style={[styles.error, { color: colors.destructive }]}
+            accessibilityLiveRegion="polite"
+          >
+            {error}
+          </Text>
+        )}
+        <Button
+          title={t("deleteAccount.submit")}
+          onPress={handlePress}
+          variant="destructive"
+          size="lg"
+          fullWidth
+          loading={busy}
+          disabled={!signedIn}
+          testID="delete-account-submit"
+        />
+      </View>
+    </TabScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  consequences: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
+  },
+  warning: {
+    fontSize: fontSize.md,
+    fontWeight: "600",
+  },
+  item: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  bullet: {
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+  },
+  itemText: {
+    flex: 1,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+  },
+  action: {
+    paddingTop: spacing.sm,
+    gap: spacing.md,
+  },
+  error: {
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+  },
+});

@@ -1,5 +1,7 @@
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ListSection, SelectRow, TabScrollView } from "../components";
+import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { changeLanguage, type Locale } from "../i18n";
 import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
@@ -44,19 +46,27 @@ export default function SettingsScreen() {
   };
 
   return (
-    <TabScrollView>
-      <AccountSection />
-      <ListSection>
-        <SelectRow
-          label={t("settings.language")}
-          options={LANGUAGE_ORDER}
-          value={currentLanguage}
-          onChange={handleLanguageChange}
-          formatOption={(language) => t(LANGUAGE_LABELS[language])}
-          testID="settings-language"
-        />
-      </ListSection>
-      <BoardPreferencesSection />
-    </TabScrollView>
+    <View style={styles.root}>
+      <TabScrollView>
+        <AccountSection />
+        <ListSection>
+          <SelectRow
+            label={t("settings.language")}
+            options={LANGUAGE_ORDER}
+            value={currentLanguage}
+            onChange={handleLanguageChange}
+            formatOption={(language) => t(LANGUAGE_LABELS[language])}
+            testID="settings-language"
+          />
+        </ListSection>
+        <BoardPreferencesSection />
+      </TabScrollView>
+      {/* "Account deleted", posted by the delete-account screen as it closes. */}
+      <ScreenNoticeSnackbar />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

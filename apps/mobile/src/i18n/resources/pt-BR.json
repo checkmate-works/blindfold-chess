@@ -316,8 +316,7 @@
       "signOutConfirm": "Sair da conta?",
       "loading": "Carregando…",
       "retry": "Toque para tentar de novo",
-      "deleteAccount": "Excluir conta",
-      "deleteAccountNote": "A exclusão da conta é feita no site: entre lá para excluir sua conta. Se você ainda não definiu um nome de usuário, será solicitado que defina um primeiro."
+      "deleteAccount": "Excluir conta"
     }
   },
   "about": {
@@ -1385,6 +1384,30 @@
       "backspace": "Retrocesso",
       "clear": "Limpar",
       "submit": "Enviar"
+    }
+  },
+  "deleteAccount": {
+    "title": "Excluir Conta",
+    "accountTitle": "Conta a excluir",
+    "consequencesTitle": "O que acontece",
+    "warning": "Esta ação não pode ser desfeita.",
+    "consequences": {
+      "personalData": "Todas as informações pessoais — nome de exibição, biografia, país, contas de xadrez, etc. — serão excluídas",
+      "usernameLocked": "Você não poderá se registrar novamente com o mesmo nome de usuário",
+      "subscription": "Se você assina um plano pago no site, essa assinatura também será cancelada",
+      "canReregister": "Você pode se cadastrar novamente como uma nova conta com o mesmo método de login (Apple, Google ou e-mail)"
+    },
+    "submit": "Excluir Minha Conta",
+    "confirmTitle": "Tem certeza absoluta?",
+    "confirmMessage": "Isso excluirá permanentemente sua conta e apagará todos os dados pessoais. Esta ação não pode ser desfeita.",
+    "confirmOk": "Excluir",
+    "deletedNotice": "Conta excluída",
+    "errors": {
+      "offline": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
+      "signedOut": "Seu login expirou. Entre novamente e tente outra vez.",
+      "banned": "Uma conta suspensa não pode ser excluída pelo app. Entre em contato conosco.",
+      "rateLimited": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+      "generic": "Ocorreu um erro ao excluir sua conta. Sua conta não foi excluída. Por favor, tente novamente."
     }
   }
 }

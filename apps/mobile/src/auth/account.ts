@@ -1,4 +1,4 @@
-import { callMobileApi, type ApiFailure } from "./api-client";
+import { callMobileApi, errorCodeOf, type ApiFailure } from "./api-client";
 
 /** `GET /api/mobile/v1/me`. */
 export type MobileAccount = {
@@ -48,4 +48,19 @@ export async function submitUsername(username: string): Promise<string | null> {
   if (response.ok) return null;
   const body = (await response.json().catch(() => ({}))) as { error?: string };
   return body.error ?? "serverError";
+}
+
+/**
+ * Deletes the signed-in account (`DELETE /account`). Returns null on
+ * success, or why it did not happen: an `ApiFailure`, the server's code
+ * (`banned`, `rateLimited`, `failed_to_cancel_subscription`, …), or
+ * `serverError`. On any failure the account is left as it was. The caller
+ * signs out afterwards: the server has already invalidated the user, so the
+ * stored session is no use.
+ */
+export async function deleteOwnAccount(): Promise<string | null> {
+  const response = await callMobileApi("/account", { method: "DELETE" });
+  if (typeof response === "string") return response;
+  if (response.ok) return null;
+  return (await errorCodeOf(response)) ?? "serverError";
 }
