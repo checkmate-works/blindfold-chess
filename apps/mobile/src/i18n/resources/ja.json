@@ -68,11 +68,11 @@
     "mypage": {
       "signUp": {
         "message": "無料登録すると、ここにあなたの記録が並びます",
-        "description": "段級位・レベル・経験値と、チャレンジのランキングでの順位をここでまとめて確かめられます。"
+        "description": "レベルと経験値、毎日のアクティビティ、チャレンジのランキングでの順位をここでまとめて確かめられます。"
       },
       "username": {
         "message": "ユーザー名を決めると、ここにあなたの記録が並びます",
-        "description": "段級位・レベル・経験値と、チャレンジのランキングでの順位をここでまとめて確かめられます。"
+        "description": "レベルと経験値、毎日のアクティビティ、チャレンジのランキングでの順位をここでまとめて確かめられます。"
       }
     }
   },
@@ -99,6 +99,11 @@
     "loadFailed": "アカウントを読み込めませんでした。",
     "retry": "もう一度読み込む",
     "webProfile": "Webサイトでプロフィールを見る",
+    "level": {
+      "label": "Level {{level}}",
+      "progress": "{{current}} / {{next}} Exp",
+      "remaining": "次のレベルまで あと {{remaining}} Exp"
+    },
     "preview": {
       "username": "あなたの名前"
     },
@@ -1174,11 +1179,6 @@
       "viewMyRecords": "マイレコードで推移を見る",
       "placement": "ランキング（{{period}}）"
     }
-  },
-  "progress": {
-    "rank": "段級位",
-    "noRank": "無級",
-    "level": "レベル"
   },
   "ranks": {
     "kyu": "{{n}}級",

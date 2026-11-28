@@ -13,21 +13,14 @@ import {
   TabScrollView,
 } from "../components";
 import { AvatarPicker } from "../features/account/AvatarPicker";
+import { LevelProgress } from "../features/account/LevelProgress";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
 import { ExpActivitySection } from "../features/activity/ExpActivitySection";
-import {
-  AccountStats,
-  type AccountStatsInput,
-} from "../features/records/AccountStats";
 import { openWebPage } from "../lib/web-pages";
 import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 
-/** The made-up stats of the sample a guest sees under the sign-up card. */
-const PREVIEW_STATS: AccountStatsInput = {
-  highestRank: "3kyu",
-  level: 12,
-  totalExp: 2480,
-};
+/** The made-up Exp of the sample a guest sees under the sign-up card. */
+const PREVIEW_TOTAL_EXP = 2480;
 
 /**
  * Mypage, opened from the person icon at the right of the home header and
@@ -38,7 +31,9 @@ const PREVIEW_STATS: AccountStatsInput = {
  *
  * @description
  * - A player with an account and a username sees the heading — username,
- *   email, then dojo rank, level and EXP (`AccountStats`) — then the EXP
+ *   email, then the web mypage's level bar (`LevelProgress`: the level, the
+ *   Exp through it and the Exp left to the next; the dojo rank is left to
+ *   the dojo tab, as the web mypage leaves it out too) — then the EXP
  *   earned over the last week (`ExpActivitySection`, the web mypage's
  *   "Activity"), and rows into
  *   My Records (the web mypage's link of that name) and their own
@@ -116,7 +111,7 @@ function MypageBody() {
         >
           <ProfileHeading
             username={t("mypage.preview.username")}
-            stats={PREVIEW_STATS}
+            totalExp={PREVIEW_TOTAL_EXP}
             avatar={<AvatarPicker avatarUrl={null} />}
           />
         </View>
@@ -130,7 +125,7 @@ function MypageBody() {
       <ProfileHeading
         username={account.username ?? ""}
         email={email}
-        stats={account}
+        totalExp={account.totalExp ?? 0}
         avatar={<AvatarPicker avatarUrl={account.avatarUrl} />}
       />
       <ExpActivitySection />
@@ -166,16 +161,16 @@ function MypageBody() {
   );
 }
 
-/** The heading card: the avatar and username over the account's stats. */
+/** The heading card: the avatar and username over the level bar. */
 function ProfileHeading({
   username,
   email,
-  stats,
+  totalExp,
   avatar,
 }: {
   username: string;
   email?: string;
-  stats: AccountStatsInput;
+  totalExp: number;
   avatar: ReactNode;
 }) {
   const { colors } = useTheme();
@@ -200,7 +195,7 @@ function ProfileHeading({
           ) : null}
         </View>
       </View>
-      <AccountStats account={stats} />
+      <LevelProgress totalExp={totalExp} />
     </Card>
   );
 }

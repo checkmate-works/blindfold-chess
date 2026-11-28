@@ -68,11 +68,11 @@
     "mypage": {
       "signUp": {
         "message": "Sign up free and your records will appear here",
-        "description": "See your rank, level, EXP and your place on the challenge leaderboards in one place."
+        "description": "See your level, EXP, daily activity and your place on the challenge leaderboards in one place."
       },
       "username": {
         "message": "Choose a username and your records will appear here",
-        "description": "See your rank, level, EXP and your place on the challenge leaderboards in one place."
+        "description": "See your level, EXP, daily activity and your place on the challenge leaderboards in one place."
       }
     }
   },
@@ -99,6 +99,11 @@
     "loadFailed": "Couldn't load your account.",
     "retry": "Try again",
     "webProfile": "View your profile on the website",
+    "level": {
+      "label": "Level {{level}}",
+      "progress": "{{current}} / {{next}} Exp",
+      "remaining": "{{remaining}} Exp to next level"
+    },
     "preview": {
       "username": "your_name"
     },
@@ -1174,11 +1179,6 @@
       "viewMyRecords": "See your progress in My Records",
       "placement": "Leaderboard · {{period}}"
     }
-  },
-  "progress": {
-    "rank": "Dojo rank",
-    "noRank": "None yet",
-    "level": "Level"
   },
   "ranks": {
     "kyu": "{{n}} Kyu",

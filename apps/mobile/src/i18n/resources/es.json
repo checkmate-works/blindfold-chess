@@ -68,11 +68,11 @@
     "mypage": {
       "signUp": {
         "message": "Regístrate gratis y tus registros aparecerán aquí",
-        "description": "Consulta tu rango, nivel, EXP y tu posición en las clasificaciones de desafíos en un solo lugar."
+        "description": "Consulta tu nivel, EXP, tu actividad diaria y tu posición en las clasificaciones de desafíos en un solo lugar."
       },
       "username": {
         "message": "Elige un nombre de usuario y tus registros aparecerán aquí",
-        "description": "Consulta tu rango, nivel, EXP y tu posición en las clasificaciones de desafíos en un solo lugar."
+        "description": "Consulta tu nivel, EXP, tu actividad diaria y tu posición en las clasificaciones de desafíos en un solo lugar."
       }
     }
   },
@@ -99,6 +99,11 @@
     "loadFailed": "No se pudo cargar tu cuenta.",
     "retry": "Reintentar",
     "webProfile": "Ver tu perfil en el sitio web",
+    "level": {
+      "label": "Nivel {{level}}",
+      "progress": "{{current}} / {{next}} Exp",
+      "remaining": "{{remaining}} Exp para el siguiente nivel"
+    },
     "preview": {
       "username": "tu_nombre"
     },
@@ -1174,11 +1179,6 @@
       "viewMyRecords": "Ver tu progreso en Mis Registros",
       "placement": "Clasificación · {{period}}"
     }
-  },
-  "progress": {
-    "rank": "Rango",
-    "noRank": "Sin rango",
-    "level": "Nivel"
   },
   "ranks": {
     "kyu": "{{n}}.º Kyu",
