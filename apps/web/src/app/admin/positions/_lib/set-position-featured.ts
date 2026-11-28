@@ -17,12 +17,12 @@ import { getClientIp } from '@/lib/security/client-ip';
  */
 function poolOf(kind: PositionKind) {
   return kind === 'puzzle'
-    ? {
+    ? ({
         table: featuredPuzzles,
         feature: 'feature_puzzle',
         unfeature: 'unfeature_puzzle',
         notFound: 'Puzzle not found',
-      }
+      } as const)
     : ({
         table: featuredMemoryPositions,
         feature: 'feature_memory_position',
