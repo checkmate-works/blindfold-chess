@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "./Button";
 import { Screen } from "./Screen";
 import { ScoreFooter } from "./ScoreFooter";
+import { SessionTextAction } from "./SessionTextAction";
 import { postScreenNotice } from "../navigation/screen-notice";
 import { useTheme, spacing } from "../theme";
 
@@ -67,14 +67,9 @@ export function PracticeTrainingScreen({
 
       <View style={styles.actions}>
         {onSkip && (
-          <Button
-            title={t("common.skip")}
-            onPress={onSkip}
-            variant="ghost"
-            fullWidth
-          />
+          <SessionTextAction title={t("common.skip")} onPress={onSkip} />
         )}
-        <Button
+        <SessionTextAction
           title={t("common.endTraining")}
           onPress={() => {
             // The setup screen it goes back to says the run ended, as the
@@ -83,8 +78,7 @@ export function PracticeTrainingScreen({
             onEnd();
             postScreenNotice({ kind: "trainingEnded" });
           }}
-          variant="outline"
-          fullWidth
+          testID="training-end"
         />
       </View>
     </Screen>
@@ -97,12 +91,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  /**
+   * The same spacing as a challenge's score and Quit link
+   * (`PracticeSessionScreen`): nothing under the score, then 24 above the
+   * text actions and 24 under them, so the two modes' footers line up.
+   * The actions stack without a gap of their own, since each is already a
+   * 44pt (iOS) / 48dp (Android) row around a 20pt label.
+   */
   score: {
-    paddingBottom: spacing.md,
+    paddingBottom: 0,
   },
   actions: {
-    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
-    gap: spacing.sm,
   },
 });
