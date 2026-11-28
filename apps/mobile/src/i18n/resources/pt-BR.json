@@ -305,15 +305,6 @@
         "seconds": "{{seconds}}s"
       }
     },
-    "about": {
-      "title": "Sobre",
-      "faq": "Perguntas frequentes",
-      "contact": "Contato",
-      "terms": "Termos de serviço",
-      "privacy": "Política de privacidade",
-      "licenses": "Licenças",
-      "version": "Versão {{version}}"
-    },
     "account": {
       "title": "Conta",
       "signIn": "Entrar / Criar conta",
@@ -327,10 +318,22 @@
       "retry": "Toque para tentar de novo",
       "deleteAccount": "Excluir conta",
       "deleteAccountNote": "A exclusão da conta é feita no site: entre lá para excluir sua conta. Se você ainda não definiu um nome de usuário, será solicitado que defina um primeiro."
-    },
+    }
+  },
+  "about": {
+    "title": "Ajuda e sobre o app",
     "tutorial": {
       "title": "Tutorial",
       "replay": "Refazer tutorial"
+    },
+    "info": {
+      "title": "Sobre",
+      "faq": "Perguntas frequentes",
+      "contact": "Contato",
+      "terms": "Termos de serviço",
+      "privacy": "Política de privacidade",
+      "licenses": "Licenças",
+      "version": "Versão {{version}}"
     }
   },
   "legalMoves": {

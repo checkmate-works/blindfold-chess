@@ -30,14 +30,16 @@ replaced by the platform's own parts or their common app equivalents.
   props whenever the Expo SDK changes. Five is the iOS bar's limit before it
   folds the rest into "More", so Settings is not a tab: the person icon in
   the home header (`TabStack`'s `headerRight`) pushes mypage
-  (`mypage.tsx`), and settings (`settings.tsx`) is a row there.
+  (`mypage.tsx`), and settings (`settings.tsx`) and Help & About
+  (`about.tsx`: the tutorial replay, the FAQ, contact, legal and license
+  pages) are rows there. Settings keeps only what the player sets.
 - Detail screens are pushed on the root stack, above the tabs, so the tab
   bar hides on them: each module's setup at `practice/<route>/index.tsx`
   (URL `/practice/<route>`), the AI-game setup at `play/ai-game`, the saved
   games at `play/games`, learn articles at `learn/[slug]`, a dojo rank at
   `dojo/ranks/[slug]`, its guide at `dojo/guides/[rank]`, its exam at
   `dojo/exams/[rank]` and its requirements at `dojo/requirements/[rank]`.
-  The account's pages are detail screens too: `mypage`, `settings`,
+  The account's pages are detail screens too: `mypage`, `settings`, `about`,
   `records` (My Records), `records-results` and `ranks`.
 - **Modal or push:** a modal is for a task that ends where it was opened
   (sign-in, a session); a page that leads on to other screens is pushed.
@@ -505,7 +507,8 @@ at startup, whose multipart encoder takes a file part only as something with
   days counted by `@blindfold-chess/features/exp`'s calendar helpers so
   both apps bucket alike) and rows into records and ranks for a
   player with a username; the sign-up card over a faded sample for anyone
-  else; settings for everyone), settings (with the Account section),
+  else; settings and Help & About for everyone), settings (with the
+  Account section), about (Help & About),
   records (My Records, the web's `/mypage/challenges`: period chips, the
   challenge and its key, best / average score against the previous period,
   the score trend drawn with SVG (`features/records/ScoreChart.tsx`), the

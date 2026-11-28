@@ -43,8 +43,11 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   faded sample of the heading under it: what would be listed here is
  *   clearer as a picture than as a list of words. The sample takes no taps
  *   and is hidden from screen readers.
- * - Settings is a row at the end for everyone. It used to be the gear in the
- *   home header; the header now has one entry, here, as in the mahjong app.
+ * - Settings and Help & About are the last two rows, for everyone. Settings
+ *   used to be the gear in the home header; the header now has one entry,
+ *   here, as in the mahjong app. Help & About (the tutorial replay, the FAQ,
+ *   contact, legal and license pages) has its own page rather than a
+ *   section in settings, so settings holds only what the player sets.
  *   Sign-in and sign-up open in the account modal over this page and close
  *   back onto it.
  *
@@ -62,7 +65,8 @@ const PREVIEW_TOTAL_EXP = 2480;
  *    challenge
  * 2. A guest signs up or signs in from the card; a player without a username
  *    goes on to choose one
- * 3. The settings row opens settings
+ * 3. The settings row opens settings; the help row the tutorial replay and
+ *    the app's web pages
  */
 export default function MypageScreen() {
   const { t } = useTranslation();
@@ -77,6 +81,12 @@ export default function MypageScreen() {
           title={t("tabs.settings")}
           onPress={() => router.push("/settings")}
           testID="mypage-settings"
+        />
+        <ListRow
+          leading={<ListIcon ionicon="help-circle-outline" />}
+          title={t("about.title")}
+          onPress={() => router.push("/about")}
+          testID="mypage-about"
         />
       </ListSection>
     </TabScrollView>

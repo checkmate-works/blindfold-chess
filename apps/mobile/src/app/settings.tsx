@@ -1,20 +1,8 @@
-import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";
-import { ListRow, ListSection, TabScrollView } from "../components";
+import { ListSection, SelectRow, TabScrollView } from "../components";
 import { changeLanguage, type Locale } from "../i18n";
 import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
-import { TutorialSection } from "../features/settings/TutorialSection";
-import { openWebPage } from "../lib/web-pages";
-
-/** The web pages the About section links to, in display order. */
-const ABOUT_PAGES = [
-  { key: "faq", path: "/faq" },
-  { key: "contact", path: "/contact" },
-  { key: "terms", path: "/terms" },
-  { key: "privacy", path: "/privacy" },
-  { key: "licenses", path: "/licenses" },
-] as const;
 
 const LANGUAGE_LABELS: Record<Locale, string> = {
   ja: "settings.languageJapanese",
@@ -33,15 +21,17 @@ const LANGUAGE_LABELS: Record<Locale, string> = {
 const LANGUAGE_ORDER = Object.keys(LANGUAGE_LABELS) as Locale[];
 
 /**
- * Settings: account, language, board appearance, the tutorial and the
- * About pages.
+ * Settings: account, language and board appearance — only what the player
+ * sets. The tutorial replay and the About pages are on the Help & About
+ * page beside this one on mypage (`about.tsx`).
  *
  * @description
- * Pushed on the root stack from mypage's last row, not a tab of its own:
+ * Pushed on the root stack from mypage's rows, not a tab of its own:
  * the tab bar holds five tabs (iOS folds a sixth into a "More" tab), and
  * the fifth slot went to the dojo, which a player visits far more often
  * than settings. The account rows open sign-in and username setup in the
- * account modal over it, and push My Records on top of it.
+ * account modal over it. The language is one row that opens its list in a
+ * sheet, like the board's options, rather than one row per language.
  */
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
@@ -56,34 +46,17 @@ export default function SettingsScreen() {
   return (
     <TabScrollView>
       <AccountSection />
-      <ListSection title={t("settings.language")}>
-        {LANGUAGE_ORDER.map((language) => (
-          <ListRow
-            key={language}
-            title={t(LANGUAGE_LABELS[language])}
-            accessory={language === currentLanguage ? "check" : "none"}
-            onPress={() => handleLanguageChange(language)}
-          />
-        ))}
+      <ListSection>
+        <SelectRow
+          label={t("settings.language")}
+          options={LANGUAGE_ORDER}
+          value={currentLanguage}
+          onChange={handleLanguageChange}
+          formatOption={(language) => t(LANGUAGE_LABELS[language])}
+          testID="settings-language"
+        />
       </ListSection>
       <BoardPreferencesSection />
-      <TutorialSection />
-      {/* settings.about.{faq,contact,terms,privacy,licenses} */}
-      <ListSection
-        title={t("settings.about.title")}
-        footer={t("settings.about.version", {
-          version: Constants.expoConfig?.version ?? "",
-        })}
-      >
-        {ABOUT_PAGES.map(({ key, path }) => (
-          <ListRow
-            key={key}
-            title={t(`settings.about.${key}`)}
-            accessory="external"
-            onPress={() => openWebPage(path, currentLanguage)}
-          />
-        ))}
-      </ListSection>
     </TabScrollView>
   );
 }

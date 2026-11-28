@@ -83,11 +83,6 @@ export function AccountSection() {
         <ListRow title={t("settings.account.username")} value={username} />
       )}
       <ListRow
-        leading={<ListIcon ionicon="trophy-outline" />}
-        title={t("records.title")}
-        onPress={() => router.push("/records")}
-      />
-      <ListRow
         title={t("settings.account.signOut")}
         accessory="none"
         onPress={() =>
