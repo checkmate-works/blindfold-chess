@@ -117,6 +117,16 @@
         "banned": "Your account cannot change its profile picture.",
         "generic": "Could not save your profile picture. Please try again."
       }
+    },
+    "activity": {
+      "title": "Activity",
+      "lastDays": "Last {{days}} days",
+      "exp": "{{exp}} EXP",
+      "barLabel": "{{day}}, {{exp}} EXP",
+      "noActivityDay": "No activity on this day",
+      "noActivityWeek": "No activity in the last week",
+      "loadFailed": "Couldn’t load your activity.",
+      "other": "Other"
     }
   },
   "practice": {

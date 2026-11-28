@@ -117,6 +117,16 @@
         "banned": "Sua conta não pode alterar a foto de perfil.",
         "generic": "Não foi possível salvar sua foto de perfil. Tente novamente."
       }
+    },
+    "activity": {
+      "title": "Atividade",
+      "lastDays": "Últimos {{days}} dias",
+      "exp": "{{exp}} EXP",
+      "barLabel": "{{day}}, {{exp}} EXP",
+      "noActivityDay": "Nenhuma atividade neste dia",
+      "noActivityWeek": "Nenhuma atividade na última semana",
+      "loadFailed": "Não foi possível carregar sua atividade.",
+      "other": "Outros"
     }
   },
   "practice": {

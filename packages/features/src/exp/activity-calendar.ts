@@ -53,10 +53,10 @@ export function generateDateRange(startDate: Date, endDate: Date): string[] {
  */
 export function getHeatmapDateRangeForWeeks(
   today: Date,
-  totalWeeks: number
+  totalWeeks: number,
 ): { startDate: Date; endDate: Date } {
   const endDate = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
   );
 
   const dayOfWeek = endDate.getUTCDay();
@@ -76,7 +76,7 @@ export function getHeatmapDateRangeForWeeks(
 export function getRecentDays(today: Date, days: number): string[] {
   const result: string[] = [];
   const current = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
   );
   current.setUTCDate(current.getUTCDate() - (days - 1));
   for (let i = 0; i < days; i++) {
@@ -98,7 +98,7 @@ export function getRecentDays(today: Date, days: number): string[] {
  */
 export function getMonthLabelsForWeeks(
   weeks: (string | null)[][],
-  monthNames: string[]
+  monthNames: string[],
 ): { weekIdx: number; label: string }[] {
   const labels: { weekIdx: number; label: string }[] = [];
   let prevMonth: number | null = null;
@@ -107,7 +107,7 @@ export function getMonthLabelsForWeeks(
     const firstDate = weeks[i].find((d) => d !== null);
     if (!firstDate) continue;
 
-    const month = new Date(firstDate + 'T00:00:00Z').getUTCMonth();
+    const month = new Date(firstDate + "T00:00:00Z").getUTCMonth();
     if (month !== prevMonth) {
       // Skip if too close to the previous label (avoid overlap)
       const lastLabel = labels[labels.length - 1];
@@ -127,7 +127,7 @@ export function buildWeeks(allDates: string[]): (string | null)[][] {
   let currentWeek: (string | null)[] = [];
 
   for (const dateStr of allDates) {
-    const date = new Date(dateStr + 'T00:00:00Z');
+    const date = new Date(dateStr + "T00:00:00Z");
     const dayOfWeek = date.getUTCDay(); // 0=Sunday
 
     if (dayOfWeek === 0 && currentWeek.length > 0) {
@@ -156,7 +156,7 @@ export function buildWeeks(allDates: string[]): (string | null)[][] {
  */
 export function utcDateKey(date: Date): string {
   const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(date.getUTCDate()).padStart(2, '0');
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }

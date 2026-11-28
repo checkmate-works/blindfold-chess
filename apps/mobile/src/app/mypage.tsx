@@ -14,6 +14,7 @@ import {
 } from "../components";
 import { AvatarPicker } from "../features/account/AvatarPicker";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
+import { ExpActivitySection } from "../features/activity/ExpActivitySection";
 import {
   AccountStats,
   type AccountStatsInput,
@@ -37,7 +38,9 @@ const PREVIEW_STATS: AccountStatsInput = {
  *
  * @description
  * - A player with an account and a username sees the heading — username,
- *   email, then dojo rank, level and EXP (`AccountStats`) — and rows into
+ *   email, then dojo rank, level and EXP (`AccountStats`) — then the EXP
+ *   earned over the last week (`ExpActivitySection`, the web mypage's
+ *   "Activity"), and rows into
  *   My Records (the web mypage's link of that name) and their own
  *   leaderboard ranks (the web home's "Your Rankings").
  * - A guest, or a player who has not chosen a username yet, sees the same
@@ -130,6 +133,7 @@ function MypageBody() {
         stats={account}
         avatar={<AvatarPicker avatarUrl={account.avatarUrl} />}
       />
+      <ExpActivitySection />
       <ListSection>
         <ListRow
           leading={<ListIcon ionicon="trophy-outline" />}

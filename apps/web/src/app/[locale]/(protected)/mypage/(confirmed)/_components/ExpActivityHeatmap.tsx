@@ -4,10 +4,6 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-
-import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
-
-import type { ExpHeatmapData } from '../_lib/getExpHeatmapData';
 import {
   DESKTOP_WEEKS,
   buildWeeks,
@@ -16,7 +12,11 @@ import {
   getHeatmapDateRangeForWeeks,
   getMonthLabelsForWeeks,
   getRecentDays,
-} from '../_lib/heatmap-utils';
+} from '@blindfold-chess/features/exp';
+
+import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
+
+import type { ExpHeatmapData } from '../_lib/getExpHeatmapData';
 
 /**
  * CSS classes for each intensity level (0–4).
