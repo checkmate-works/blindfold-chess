@@ -8,6 +8,10 @@ import {
   examRankOf,
 } from "@blindfold-chess/features/dojo-journey";
 import { SessionResult } from "../../../../features/fen/components";
+import {
+  FeaturedProblemResult,
+  useBackToFeaturedList,
+} from "../../../../features/position-memory/FeaturedProblemResult";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   parseFenResultParams,
@@ -27,7 +31,9 @@ import {
  * opened from a guide's link card over the guide) leads back to the guide,
  * and its "Play again" replays the same problem in place. An AI game's
  * position check (`from=game`, opened over the game) leads back to the game
- * the same way, the × included, and replays the check in place.
+ * the same way, the × included, and replays the check in place. A featured
+ * problem (`id`) ends as a puzzle does: the run recorded for a signed-in
+ * player, the like, then Try Again onto the problem's page and Back to List.
  */
 export default function PositionMemoryResult() {
   const router = useRouter();
@@ -38,15 +44,18 @@ export default function PositionMemoryResult() {
       problems?: string;
       seconds?: string;
       start?: string;
+      id?: string;
     }
   >();
   const backToGame = useReturnToGame({ from: params.from });
+  const backToFeaturedList = useBackToFeaturedList();
   const result = parseFenResultParams(params);
   const exam = examRankOf(params.exam);
   const problem = examProblemOf(params.exam, "position_memory");
   // A skipped problem has no recreation; the empty answer grades as a fail.
   const recreatedFen = result.results[0]?.recreatedFen ?? "";
   const guideProblems = !exam && params.from === FROM_GUIDE && params.problems;
+  const featuredId = !exam && !params.from && params.id ? params.id : null;
   const gameProblem =
     !exam && backToGame
       ? parseFenSessionParams({ problems: params.problems }).fens[0]
@@ -78,7 +87,9 @@ export default function PositionMemoryResult() {
                 ),
               }),
           }
-        : { kind: "menu" };
+        : featuredId
+          ? { kind: "featuredProblem", onBackToList: backToFeaturedList }
+          : { kind: "menu" };
 
   return (
     <PracticeResultScreen
@@ -96,6 +107,13 @@ export default function PositionMemoryResult() {
         />
       )}
       <SessionResult result={result} showLichess />
+      {featuredId && (
+        <FeaturedProblemResult
+          id={featuredId}
+          correctCount={result.correct}
+          mistakes={result.incorrect + result.missing + result.extra}
+        />
+      )}
     </PracticeResultScreen>
   );
 }

@@ -71,6 +71,10 @@ import {
  * so "View Again" is gone too; `start` is the game's starting position,
  * offered as a tool on the empty board; and the × and the result lead back
  * to the game.
+ *
+ * Opened from a featured problem's page (`id`), the session is the web's
+ * single saved-position run: that one problem on the player's clock, and
+ * the result records it and offers the like.
  */
 export default function PositionMemorySession() {
   const { t } = useTranslation();
@@ -83,6 +87,7 @@ export default function PositionMemorySession() {
       from?: string;
       skipMemorize?: string;
       start?: string;
+      id?: string;
     }
   >();
   // A dojo exam run (`exam` param) plays the exam's one problem with its own
@@ -207,6 +212,9 @@ export default function PositionMemorySession() {
               ...(params.seconds ? { seconds: params.seconds } : {}),
             }
           : {}),
+        // A featured problem (`id`, opened from its page) is recorded and
+        // liked against its id on the result.
+        ...(params.id && !examProblem && !params.from ? { id: params.id } : {}),
         // A game's position check leads back to the game, and its "play
         // again" needs the problem and the game's starting position.
         ...(backToGame && !examProblem
@@ -227,6 +235,7 @@ export default function PositionMemorySession() {
     params.from,
     params.problems,
     params.seconds,
+    params.id,
     examProblem,
     backToGame,
     startFen,

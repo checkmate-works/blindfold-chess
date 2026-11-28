@@ -902,6 +902,7 @@ GRANT SELECT ON TABLE public.position_tags TO anon;
 -- the excess (out of scope for the RLS issue but included for completeness).
 
 REVOKE ALL ON TABLE public.featured_puzzles FROM authenticated, anon;
+REVOKE ALL ON TABLE public.featured_memory_positions FROM authenticated, anon;
 REVOKE ALL ON TABLE public.user_grants FROM authenticated, anon;
 REVOKE ALL ON TABLE public.announcements FROM authenticated, anon;
 REVOKE ALL ON TABLE public.ad_creatives FROM authenticated, anon;

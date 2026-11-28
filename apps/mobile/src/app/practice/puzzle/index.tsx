@@ -4,17 +4,13 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import { ListRow, ListSection, StaticBoard } from "../../../components";
-import { useFenSquares } from "../../../components/use-fen-squares";
+import { BoardThumb, ListRow, ListSection } from "../../../components";
 import { DailyPuzzleContent } from "../../../features/puzzle/DailyPuzzleCard";
 import {
   fetchPuzzleList,
   type PuzzleSummary,
 } from "../../../features/puzzle/puzzles-api";
 import { spacing } from "../../../theme";
-
-/** The side of a featured row's board, in points. */
-const THUMB_SIZE = 56;
 
 /**
  * Puzzles (the web's `/practice/puzzle`): the Daily Puzzle, drawn as the
@@ -108,19 +104,6 @@ export default function PuzzleList() {
         </>
       )}
     </ScrollView>
-  );
-}
-
-/** A featured row's position: the board with its pieces, no coordinates. */
-function BoardThumb({ fen }: { fen: string }) {
-  const renderSquare = useFenSquares(fen);
-  return (
-    <StaticBoard
-      maxSize={THUMB_SIZE}
-      horizontalInset={0}
-      showCoordinates={false}
-      renderSquare={renderSquare}
-    />
   );
 }
 

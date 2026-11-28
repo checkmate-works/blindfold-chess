@@ -40,6 +40,8 @@ const FILTERABLE_ACTIONS = [
   'delete_challenge_result',
   'feature_puzzle',
   'unfeature_puzzle',
+  'feature_memory_position',
+  'unfeature_memory_position',
   'create_grant',
   'revoke_grant',
   'create_point_grant',
@@ -59,12 +61,14 @@ function actionBadgeVariant(action: string): AdminBadgeVariant {
     case 'create_grant':
     case 'create_point_grant':
     case 'feature_puzzle':
+    case 'feature_memory_position':
       return 'success';
     case 'delete_post':
     case 'delete_position':
     case 'delete_challenge_result':
     case 'revoke_grant':
     case 'unfeature_puzzle':
+    case 'unfeature_memory_position':
       return 'caution';
     default:
       return 'neutral';

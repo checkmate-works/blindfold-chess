@@ -57,6 +57,33 @@ export function guideProblemSessionParams(
 }
 
 /**
+ * The position-memory session params for a featured problem, opened from its
+ * page (`practice/position-memory/[id]`): just that position, on the
+ * player's memorization clock, with the problem's `id`. The session hands
+ * the `id` on to its result, which records the run and likes the problem
+ * against it and closes back onto the problem's page.
+ */
+export function featuredProblemSessionParams({
+  id,
+  fen,
+  seconds,
+}: {
+  id: string;
+  fen: string;
+  seconds: number;
+}): Record<keyof FenSessionParams | "id" | "seconds", string> {
+  return {
+    ...serializeFenSessionParams({
+      fens: [fen],
+      problemCount: 1,
+      shuffle: false,
+    }),
+    id,
+    seconds: String(seconds),
+  };
+}
+
+/**
  * The position-memory session params for an AI game's position check (the
  * web's mid-game "Recreate this position"): the game's current position as
  * the one problem, recreated straight away (`skipMemorize`: the memorising

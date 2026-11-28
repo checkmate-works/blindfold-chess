@@ -559,6 +559,14 @@ ALTER TABLE "featured_puzzles" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "featured_puzzles" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
+-- featured_memory_positions (admin-curated set the mobile app lists; deny-by-default)
+-- =============================================================================
+-- Same reasoning as featured_puzzles above: membership must live where a
+-- position's author cannot reach it via PostgREST.
+ALTER TABLE "featured_memory_positions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "featured_memory_positions" FORCE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- user_grants (admin-only write, server-side only read; deny-by-default)
 -- =============================================================================
 ALTER TABLE "user_grants" ENABLE ROW LEVEL SECURITY;

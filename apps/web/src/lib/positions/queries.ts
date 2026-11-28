@@ -8,6 +8,7 @@ import { DAILY_PUZZLE_CACHE_TAG } from '@/lib/cache-tags';
 import {
   AUTHOR_PROFILE_COLUMNS,
   db,
+  featuredMemoryPositions,
   featuredPuzzles,
   likes,
   liveProfileJoinOn,
@@ -326,5 +327,13 @@ export async function getDailyPuzzle() {
  */
 export async function listFeaturedPuzzleIds(): Promise<Set<string>> {
   const rows = await db.select({ id: featuredPuzzles.positionId }).from(featuredPuzzles);
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Ids in the curated position-memory set (admin list's toggle state). */
+export async function listFeaturedMemoryPositionIds(): Promise<Set<string>> {
+  const rows = await db
+    .select({ id: featuredMemoryPositions.positionId })
+    .from(featuredMemoryPositions);
   return new Set(rows.map((r) => r.id));
 }

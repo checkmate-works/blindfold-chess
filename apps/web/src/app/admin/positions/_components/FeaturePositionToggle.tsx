@@ -2,15 +2,25 @@
 
 import { useState } from 'react';
 
-import { setPuzzleFeatured } from '../_actions/setPuzzleFeatured';
+import type { ActionResult } from '@/lib/action-types';
 
 /**
- * Daily Puzzle pool toggle for a row in the admin puzzle list. Featuring is
- * low-stakes and instantly reversible, so unlike delete there is no
- * confirmation modal — the button flips membership directly and the row
- * re-renders via the action's `revalidatePath`.
+ * Curated-pool toggle for a row in an admin position list (puzzles: the
+ * featured / Daily Puzzle pool; position memory: the set the mobile app
+ * lists). Featuring is low-stakes and instantly reversible, so unlike delete
+ * there is no confirmation modal — the button flips membership directly and
+ * the row re-renders via the action's `revalidatePath`.
  */
-export function FeaturePuzzleToggle({ id, featured }: { id: string; featured: boolean }) {
+export function FeaturePositionToggle({
+  id,
+  featured,
+  setFeatured,
+}: {
+  id: string;
+  featured: boolean;
+  /** The kind's Server Action (`setPuzzleFeatured` / `setMemoryPositionFeatured`). */
+  setFeatured: (id: string, featured: boolean) => Promise<ActionResult>;
+}) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +28,7 @@ export function FeaturePuzzleToggle({ id, featured }: { id: string; featured: bo
     setIsPending(true);
     setError(null);
 
-    const result = await setPuzzleFeatured(id, !featured);
+    const result = await setFeatured(id, !featured);
 
     if ('error' in result) {
       setError(result.error);

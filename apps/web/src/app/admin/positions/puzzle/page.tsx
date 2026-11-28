@@ -6,9 +6,10 @@
  */
 import { listFeaturedPuzzleIds } from '@/lib/positions/queries';
 
+import { FeaturePositionToggle } from '../_components/FeaturePositionToggle';
 import { PositionsListPage } from '../_components/PositionsListPage';
+import { setPuzzleFeatured } from './_actions/setPuzzleFeatured';
 import { DeletePuzzleButton } from './_components/DeletePuzzleButton';
-import { FeaturePuzzleToggle } from './_components/FeaturePuzzleToggle';
 
 export default async function AdminPositionPuzzlePage({
   searchParams,
@@ -24,7 +25,11 @@ export default async function AdminPositionPuzzlePage({
       publicPathPrefix="/en/practice/puzzle"
       DeleteButton={DeletePuzzleButton}
       renderRowAction={(position) => (
-        <FeaturePuzzleToggle id={position.id} featured={featuredIds.has(position.id)} />
+        <FeaturePositionToggle
+          id={position.id}
+          featured={featuredIds.has(position.id)}
+          setFeatured={setPuzzleFeatured}
+        />
       )}
       searchParams={searchParams}
     />

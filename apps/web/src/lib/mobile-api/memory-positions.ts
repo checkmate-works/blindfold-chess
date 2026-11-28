@@ -1,0 +1,57 @@
+import { and, desc, eq, isNull } from 'drizzle-orm';
+import 'server-only';
+
+import { db } from '@/lib/db';
+import { featuredMemoryPositions, positions } from '@/lib/db/schema';
+import { isValidUUID } from '@/lib/validations/uuid';
+
+/**
+ * The position-memory problems the app offers: the featured set the
+ * operators picked (`featured_memory_positions`), as `featured_puzzles` is
+ * for puzzles. The app does not browse the whole user-submitted pool, so
+ * everything it shows is curated and it carries no unmoderated user content
+ * (apps/mobile/CLAUDE.md). Authors and comments are left out for the same
+ * reason; the like route answers only the viewer's like and the total.
+ */
+export type MobileMemoryPositionSummary = { id: string; title: string; fen: string };
+
+export type MobileMemoryPosition = MobileMemoryPositionSummary & {
+  description: string | null;
+};
+
+const LIVE_MEMORY = and(eq(positions.type, 'memory'), isNull(positions.deletedAt));
+
+/** The featured set, newest feature first. */
+export async function listMobileMemoryPositions(): Promise<{
+  featured: MobileMemoryPositionSummary[];
+}> {
+  const featured = await db
+    .select({ id: positions.id, title: positions.title, fen: positions.fen })
+    .from(featuredMemoryPositions)
+    .innerJoin(positions, eq(positions.id, featuredMemoryPositions.positionId))
+    .where(LIVE_MEMORY)
+    .orderBy(desc(featuredMemoryPositions.featuredAt));
+  return { featured };
+}
+
+/** A featured position-memory problem, or null if `id` is not one. */
+export async function getMobileMemoryPosition(id: string): Promise<MobileMemoryPosition | null> {
+  if (!isValidUUID(id)) return null;
+  const [row] = await db
+    .select({
+      id: positions.id,
+      title: positions.title,
+      fen: positions.fen,
+      description: positions.description,
+    })
+    .from(featuredMemoryPositions)
+    .innerJoin(positions, eq(positions.id, featuredMemoryPositions.positionId))
+    .where(and(eq(featuredMemoryPositions.positionId, id), LIVE_MEMORY))
+    .limit(1);
+  return row ?? null;
+}
+
+/** Whether `id` is a position-memory problem the app offers. */
+export async function isMobileMemoryPosition(id: string): Promise<boolean> {
+  return (await getMobileMemoryPosition(id)) !== null;
+}
