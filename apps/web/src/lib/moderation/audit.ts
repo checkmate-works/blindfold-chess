@@ -21,6 +21,8 @@ export type ModerationActionType =
   | 'delete_position'
   | 'feature_puzzle'
   | 'unfeature_puzzle'
+  | 'feature_memory_position'
+  | 'unfeature_memory_position'
   | 'create_grant'
   | 'revoke_grant'
   /**
