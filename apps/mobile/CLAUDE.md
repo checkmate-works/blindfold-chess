@@ -489,7 +489,11 @@ database. Sign-in calls Supabase Auth directly; sign-up goes through
   avatar, which a tap changes or removes (`AvatarPicker`, `POST` / `DELETE
 /avatar`; the system photo picker, so iOS asks for no photo permission,
   and no camera), the
-  username, rank, level and EXP and rows into records and ranks for a
+  username, rank, level and EXP, the web mypage's "Activity" (EXP per UTC
+  day over the last seven, as the web draws it on a phone; tap a bar for
+  that day's split by module; `features/activity/`, `GET /activity`, the
+  days counted by `@blindfold-chess/features/exp`'s calendar helpers so
+  both apps bucket alike) and rows into records and ranks for a
   player with a username; the sign-up card over a faded sample for anyone
   else; settings for everyone), settings (with the Account section),
   records (My Records, the web's `/mypage/challenges`: period chips, the

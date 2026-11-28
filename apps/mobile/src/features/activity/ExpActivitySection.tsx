@@ -1,0 +1,327 @@
+import { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
+import { Button, Card, SectionTitle } from "../../components";
+import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import { practiceModuleOf } from "../records/menu-name";
+import type { ExpActivity } from "./activity-api";
+import {
+  activityDays,
+  activityShares,
+  type ActivityDay,
+} from "./activity-week";
+import { useExpActivity } from "./use-exp-activity";
+
+/** The bars' drawing height; a day with Exp is never drawn under the floor. */
+const CHART_HEIGHT = 120;
+const BAR_FLOOR = 4;
+
+/**
+ * Mypage's activity section: the web mypage's "Activity", the Exp earned
+ * per day over the last week.
+ *
+ * @description
+ * The web gives a phone a seven-day bar chart with a breakdown that opens
+ * under it when a bar is tapped (its year-long heatmap is for wide
+ * screens), and this keeps that layout. What changes is how it reads, after
+ * the phone's own activity summaries (the Health and Fitness apps): the
+ * heading always holds a figure — the week's total, or the tapped day's —
+ * so the panel never opens empty, and the breakdown is always there, for
+ * the week or for the day. A second tap on the same bar goes back to the
+ * week. Each bar is a button a screen reader names with its date and Exp.
+ */
+export function ExpActivitySection() {
+  const { t } = useTranslation();
+  const { state, retry } = useExpActivity();
+
+  return (
+    <View style={styles.section} testID="mypage-activity">
+      <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+      <Card>
+        {state.status === "loading" ? (
+          <ActivityIndicator style={styles.placeholder} />
+        ) : state.status === "failed" ? (
+          <LoadFailed onRetry={retry} />
+        ) : (
+          <ActivityBody activity={state.activity} />
+        )}
+      </Card>
+    </View>
+  );
+}
+
+function ActivityBody({ activity }: { activity: ExpActivity }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const days = useMemo(() => activityDays(activity), [activity]);
+  // A reload whose week no longer has the tapped day (past midnight UTC)
+  // falls back to the week instead of naming a day the chart left out.
+  const selectedDay = days.find((d) => d.day === selected) ?? null;
+  const shares = useMemo(
+    () =>
+      activityShares(
+        activity,
+        selectedDay ? [selectedDay.day] : days.map((d) => d.day),
+      ),
+    [activity, days, selectedDay],
+  );
+  const total = selectedDay
+    ? selectedDay.exp
+    : days.reduce((sum, d) => sum + d.exp, 0);
+  const max = Math.max(0, ...days.map((d) => d.exp));
+  const locale = i18n.language;
+
+  return (
+    <View style={styles.body}>
+      <View>
+        <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+          {selectedDay
+            ? formatDay(selectedDay.day, locale, "long")
+            : t("mypage.activity.lastDays", { days: days.length })}
+        </Text>
+        <Text
+          style={[styles.total, { color: colors.foreground }]}
+          testID="mypage-activity-total"
+        >
+          {t("mypage.activity.exp", { exp: total.toLocaleString(locale) })}
+        </Text>
+      </View>
+
+      <View style={styles.chart}>
+        {days.map((d) => (
+          <Bar
+            key={d.day}
+            day={d}
+            max={max}
+            locale={locale}
+            selected={d.day === selectedDay?.day}
+            dimmed={selectedDay !== null && d.day !== selectedDay.day}
+            onPress={() =>
+              setSelected((prev) => (prev === d.day ? null : d.day))
+            }
+          />
+        ))}
+      </View>
+
+      <View
+        style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
+      />
+
+      {shares.length === 0 ? (
+        <Text style={[styles.empty, { color: colors.mutedForeground }]}>
+          {selectedDay
+            ? t("mypage.activity.noActivityDay")
+            : t("mypage.activity.noActivityWeek")}
+        </Text>
+      ) : (
+        <View style={styles.shares}>
+          {shares.map((s) => (
+            <View key={s.module} style={styles.shareRow}>
+              <Text
+                style={[styles.shareName, { color: colors.foreground }]}
+                numberOfLines={1}
+              >
+                {moduleName(s.module, t)}
+              </Text>
+              <Text
+                style={[styles.shareExp, { color: colors.mutedForeground }]}
+              >
+                {t("mypage.activity.exp", {
+                  exp: s.exp.toLocaleString(locale),
+                })}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Bar({
+  day,
+  max,
+  locale,
+  selected,
+  dimmed,
+  onPress,
+}: {
+  day: ActivityDay;
+  max: number;
+  locale: string;
+  selected: boolean;
+  dimmed: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const height =
+    day.exp > 0 && max > 0
+      ? Math.max(BAR_FLOOR, Math.round((day.exp / max) * CHART_HEIGHT))
+      : BAR_FLOOR;
+  const fill = day.exp === 0 || dimmed ? colors.muted : colors.primary;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={styles.barColumn}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={t("mypage.activity.barLabel", {
+        day: formatDay(day.day, locale, "long"),
+        exp: day.exp.toLocaleString(locale),
+      })}
+      testID={`mypage-activity-bar-${day.day}`}
+    >
+      <View style={styles.barTrack}>
+        <View
+          style={[
+            styles.bar,
+            {
+              height,
+              backgroundColor: fill,
+              borderColor: selected ? colors.foreground : "transparent",
+            },
+          ]}
+        />
+      </View>
+      <Text
+        style={[
+          styles.barLabel,
+          {
+            color: selected ? colors.foreground : colors.mutedForeground,
+            fontWeight: selected ? fontWeight.semibold : fontWeight.normal,
+          },
+        ]}
+        numberOfLines={1}
+      >
+        {formatDay(day.day, locale, "short")}
+      </Text>
+    </Pressable>
+  );
+}
+
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.placeholder}>
+      <Text style={{ color: colors.destructive }}>
+        {t("mypage.activity.loadFailed")}
+      </Text>
+      <Button
+        title={t("mypage.retry")}
+        variant="ghost"
+        size="sm"
+        onPress={onRetry}
+      />
+    </View>
+  );
+}
+
+/**
+ * A day key in the app's language: "11/28" under a bar, "Saturday,
+ * November 28" in the heading. Formatted in UTC, the zone the key is a day
+ * of, or a phone west of Greenwich would label every bar with the day
+ * before.
+ */
+function formatDay(day: string, locale: string, style: "short" | "long") {
+  const date = new Date(`${day}T00:00:00Z`);
+  return date.toLocaleDateString(
+    locale,
+    style === "short"
+      ? { month: "numeric", day: "numeric", timeZone: "UTC" }
+      : { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" },
+  );
+}
+
+/**
+ * A module's name as the practice tab writes it. Exp with no module (an AI
+ * game) or from a practice the app does not have is "Other", as the web's
+ * `menuTypes.unknown`.
+ */
+function moduleName(module: string, t: TFunction): string {
+  const practice = practiceModuleOf(module);
+  return practice
+    ? t(`practice.${practice.i18nKey}.title`)
+    : t("mypage.activity.other");
+}
+
+const styles = StyleSheet.create({
+  section: {
+    gap: spacing.sm + 4,
+  },
+  placeholder: {
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingVertical: spacing.lg,
+  },
+  body: {
+    gap: spacing.md,
+  },
+  caption: {
+    fontSize: fontSize.sm,
+  },
+  total: {
+    fontSize: fontSize.xxl,
+    fontWeight: fontWeight.bold,
+    fontVariant: ["tabular-nums"],
+  },
+  chart: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  barColumn: {
+    flex: 1,
+    alignItems: "center",
+    gap: spacing.xs,
+    // The bar is narrow, so the whole column takes the tap.
+    minHeight: 44,
+  },
+  barTrack: {
+    height: CHART_HEIGHT,
+    width: "100%",
+    justifyContent: "flex-end",
+  },
+  bar: {
+    width: "100%",
+    borderRadius: 4,
+    borderWidth: 2,
+  },
+  barLabel: {
+    fontSize: fontSize.xs,
+    fontVariant: ["tabular-nums"],
+  },
+  divider: {
+    height: 1,
+  },
+  empty: {
+    fontSize: fontSize.sm,
+  },
+  shares: {
+    gap: spacing.sm,
+  },
+  shareRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  shareName: {
+    flex: 1,
+    fontSize: 15,
+  },
+  shareExp: {
+    fontSize: 15,
+    fontVariant: ["tabular-nums"],
+  },
+});

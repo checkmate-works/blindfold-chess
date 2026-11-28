@@ -117,6 +117,16 @@
         "banned": "このアカウントではプロフィール画像を変更できません。",
         "generic": "プロフィール画像を保存できませんでした。もう一度お試しください。"
       }
+    },
+    "activity": {
+      "title": "アクティビティ",
+      "lastDays": "直近{{days}}日間",
+      "exp": "{{exp}} EXP",
+      "barLabel": "{{day}}、{{exp}} EXP",
+      "noActivityDay": "この日のアクティビティはありません",
+      "noActivityWeek": "直近1週間のアクティビティはありません",
+      "loadFailed": "アクティビティを読み込めませんでした。",
+      "other": "その他"
     }
   },
   "practice": {
