@@ -114,6 +114,37 @@ describe("refreshAccount", () => {
   });
 });
 
+describe("accountNeedsRefresh", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.fetchAccount.mockReset();
+    mocks.listener = undefined;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("holds again when a later refresh of a confirmed account fails", async () => {
+    const { refreshAccount, getAuthState, accountNeedsRefresh } =
+      await loadModule();
+    mocks.fetchAccount.mockResolvedValueOnce(account("u1"));
+    signIn("u1");
+    await refreshAccount();
+    expect(accountNeedsRefresh(getAuthState())).toBe(false);
+
+    mocks.fetchAccount.mockResolvedValueOnce({ error: "network" });
+    await refreshAccount();
+    expect(getAuthState().account).toEqual(account("u1"));
+    expect(accountNeedsRefresh(getAuthState())).toBe(true);
+  });
+
+  it("never holds while signed out", async () => {
+    const { getAuthState, accountNeedsRefresh } = await loadModule();
+    mocks.listener?.("SIGNED_OUT", null);
+    expect(accountNeedsRefresh(getAuthState())).toBe(false);
+  });
+});
+
 describe("the device's copy of the account", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -155,6 +186,33 @@ describe("the device's copy of the account", () => {
     await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
     await saveAccountSnapshot({ ...account("u1"), username: "later" });
     expect(getAuthState().account?.username).toBe("player");
+  });
+
+  it("leaves the account waiting for /me, so a launch that was offline keeps retrying", async () => {
+    const { saveAccountSnapshot } = await import("./account-snapshot");
+    await saveAccountSnapshot({ ...account("u1"), username: "cached" });
+    const { refreshAccount, getAuthState, accountNeedsRefresh } =
+      await loadModule();
+    // Offline: every request fails, the listener's own one included.
+    mocks.fetchAccount.mockResolvedValue({ error: "network" });
+
+    signIn("u1");
+    await vi.waitFor(() =>
+      expect(getAuthState().account?.username).toBe("cached"),
+    );
+    expect(accountNeedsRefresh(getAuthState())).toBe(true);
+
+    // The launch's own request fails: the copy stays drawn, still unconfirmed.
+    await refreshAccount();
+    expect(getAuthState().accountError).toBe(true);
+    expect(getAuthState().account?.username).toBe("cached");
+    expect(accountNeedsRefresh(getAuthState())).toBe(true);
+
+    // Back online, the next retry replaces it and the retries stop.
+    mocks.fetchAccount.mockResolvedValue(account("u1"));
+    await refreshAccount();
+    expect(getAuthState().account?.username).toBe("player");
+    expect(accountNeedsRefresh(getAuthState())).toBe(false);
   });
 
   it("is removed on sign-out", async () => {
