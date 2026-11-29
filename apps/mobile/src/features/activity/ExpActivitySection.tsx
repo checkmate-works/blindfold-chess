@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, SectionTitle } from "../../components";
+import {
+  Button,
+  Card,
+  SectionTitle,
+  SkeletonBlock,
+  SkeletonText,
+} from "../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import type { ExpActivity } from "./activity-api";
 import {
@@ -47,13 +47,63 @@ export function ExpActivitySection() {
       <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
       <Card>
         {state.status === "loading" ? (
-          <ActivityIndicator style={styles.placeholder} />
+          <ActivitySkeleton />
         ) : state.status === "failed" ? (
           <LoadFailed onRetry={retry} />
         ) : (
           <ActivityBody activity={state.activity} />
         )}
       </Card>
+    </View>
+  );
+}
+
+/**
+ * The whole section as a placeholder, for a page that does not know yet
+ * whether it will show the section (mypage while the account loads).
+ */
+export function ExpActivitySectionSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+      <Card>
+        <ActivitySkeleton />
+      </Card>
+    </View>
+  );
+}
+
+/** Bar heights of the placeholder chart, as shares of the chart's height. */
+const SKELETON_BARS = [0.35, 0.6, 0.2, 0.8, 0.45, 0.3, 0.55];
+
+/**
+ * The panel's placeholder while the week loads: `ActivityBody`'s heading,
+ * seven bars on the chart's height with their labels, the divider and one
+ * share row, so the rows under the panel stay where they will be.
+ */
+function ActivitySkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.body}>
+      <View>
+        <SkeletonText width="35%" lineHeight={19} />
+        <SkeletonText width="45%" lineHeight={30} />
+      </View>
+      <View style={styles.chart}>
+        {SKELETON_BARS.map((share, i) => (
+          <View key={i} style={styles.barColumn}>
+            <View style={styles.barTrack}>
+              <SkeletonBlock height={CHART_HEIGHT * share} radius={4} />
+            </View>
+            <SkeletonText width="70%" lineHeight={16} />
+          </View>
+        ))}
+      </View>
+      <View
+        style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
+      />
+      <SkeletonText width="60%" lineHeight={20} />
     </View>
   );
 }

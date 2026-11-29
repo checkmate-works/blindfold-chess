@@ -19,7 +19,7 @@ export { SectionTitle } from "./SectionTitle";
 export { Screen } from "./Screen";
 export { SquarePrompt } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
-export { BoardThumb } from "./BoardThumb";
+export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
 export { TurnIndicator } from "./TurnIndicator";
 export { SelectableChip } from "./SelectableChip";
 export { PieceSelector } from "./PieceSelector";
@@ -48,3 +48,9 @@ export { BottomSheet } from "./BottomSheet";
 export { SelectRow, SwitchRow } from "./SettingRows";
 export { TextField } from "./TextField";
 export { Snackbar } from "./Snackbar";
+export {
+  SkeletonBlock,
+  SkeletonListRow,
+  SkeletonListSection,
+  SkeletonText,
+} from "./Skeleton";

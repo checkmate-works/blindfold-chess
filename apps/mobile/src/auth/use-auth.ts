@@ -1,6 +1,11 @@
 import { useSyncExternalStore } from "react";
 
 import { fetchAccount, type MobileAccount } from "./account";
+import {
+  clearAccountSnapshot,
+  readAccountSnapshot,
+  saveAccountSnapshot,
+} from "./account-snapshot";
 import { supabase } from "./supabase-client";
 
 /**
@@ -12,7 +17,11 @@ export type AuthStatus = "unavailable" | "loading" | "signedOut" | "signedIn";
 export type AuthState = {
   status: AuthStatus;
   email: string | undefined;
-  /** The server's view of the account; undefined until loaded or on error. */
+  /**
+   * The server's view of the account; undefined until loaded or on error.
+   * At launch it is first the device's copy of the last answer
+   * (`account-snapshot.ts`), until `/me` answers.
+   */
   account: MobileAccount | undefined;
   /** The last account load failed (offline, server down). */
   accountError: boolean;
@@ -70,6 +79,7 @@ export function refreshAccount(): Promise<MobileAccount | undefined> {
         return undefined;
       }
       setState({ account: result, accountError: false });
+      void saveAccountSnapshot(result);
       return result;
     })
     .finally(() => {
@@ -87,6 +97,7 @@ supabase?.auth.onAuthStateChange((_event, session) => {
   const user = session?.user;
   if (!user) {
     lastUserId = undefined;
+    void clearAccountSnapshot();
     setState({
       status: "signedOut",
       email: undefined,
@@ -102,9 +113,18 @@ supabase?.auth.onAuthStateChange((_event, session) => {
     email: user.email,
     ...(changed ? { account: undefined, accountError: false } : {}),
   });
+  if (!changed) return;
+  // The last account this device saw for this user, drawn until `/me`
+  // answers, so screens open on the player's own rank rather than a
+  // guest's. An answer that arrived first is never replaced by it.
+  void readAccountSnapshot(user.id).then((snapshot) => {
+    if (snapshot && lastUserId === user.id && state.account === undefined) {
+      setState({ account: snapshot });
+    }
+  });
   // Outside the callback: supabase-js holds a lock while it runs, and the
   // account request reads the session, which would wait on that lock.
-  if (changed) setTimeout(() => void refreshAccount(), 0);
+  setTimeout(() => void refreshAccount(), 0);
 });
 
 /**

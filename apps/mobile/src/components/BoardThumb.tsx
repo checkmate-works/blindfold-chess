@@ -2,7 +2,7 @@ import { StaticBoard } from "./StaticBoard";
 import { useFenSquares } from "./use-fen-squares";
 
 /** The side of a list row's board, in points. */
-const THUMB_SIZE = 56;
+export const BOARD_THUMB_SIZE = 56;
 
 /**
  * A position as a list row's leading picture — the board with its pieces,
@@ -14,7 +14,7 @@ export function BoardThumb({ fen }: { fen: string }) {
   const renderSquare = useFenSquares(fen);
   return (
     <StaticBoard
-      maxSize={THUMB_SIZE}
+      maxSize={BOARD_THUMB_SIZE}
       horizontalInset={0}
       showCoordinates={false}
       renderSquare={renderSquare}

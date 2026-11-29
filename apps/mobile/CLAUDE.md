@@ -342,6 +342,24 @@ header style (page-coloured, no hairline, chevron-only back).
   child. A notice nobody takes within 3 s is dropped, so one never turns up
   later on an unrelated screen. A new kind is a member of `ScreenNoticeKind`
   plus its line in `ScreenNoticeSnackbar`.
+- **Loading never moves the layout.** Content that arrives after the first
+  frame takes its room from the start: while nothing is known, draw a
+  placeholder of the content's own shape (`components/Skeleton.tsx`:
+  `SkeletonBlock`, `SkeletonText`, `SkeletonListRow`,
+  `SkeletonListSection`, or a part's own skeleton such as
+  `DailyPuzzleSkeleton` and `RankGoalCardSkeleton`), never a spinner or a
+  "Loading…" row that the content then replaces with something taller, and
+  never nothing that the content later pushes into. A section that is left
+  out when it has nothing to show (home's daily puzzle and announcements)
+  still draws its skeleton while loading. Public content a returning
+  player has seen is drawn from its last good answer
+  (`lib/cached-resource.ts`, stale-while-revalidate across launches); the
+  account (`auth/account-snapshot.ts`) and the dojo record
+  (`progress-sync.ts`) keep a per-user copy on the device for the same
+  reason, so home opens on the player's own rank rather than 5kyu's. A
+  centred spinner stays only on a detail page whose whole body is the
+  content (a puzzle's or an announcement's page), where nothing below it
+  can move.
 - **Header buttons** are `HeaderIconButton`; the session close button is
   `SessionCloseButton`.
 - **Control geometry** comes from `controlSize` and `controlLabel` in

@@ -1,41 +1,44 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import { BoardThumb, ListRow, ListSection } from "../../../components";
-import { DailyPuzzleContent } from "../../../features/puzzle/DailyPuzzleCard";
 import {
-  fetchPuzzleList,
-  type PuzzleSummary,
-} from "../../../features/puzzle/puzzles-api";
+  BOARD_THUMB_SIZE,
+  BoardThumb,
+  ListRow,
+  ListSection,
+  SkeletonListSection,
+} from "../../../components";
+import {
+  DailyPuzzleContent,
+  DailyPuzzleSkeleton,
+} from "../../../features/puzzle/DailyPuzzleCard";
+import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
+import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
 import { spacing } from "../../../theme";
+
+/** Placeholder rows for the featured set while it loads. */
+const FEATURED_SKELETON_ROWS = 4;
 
 /**
  * Puzzles (the web's `/practice/puzzle`): the Daily Puzzle, drawn as the
  * same card as on home (`DailyPuzzleContent`), and the featured set the
  * operators picked, each row led by its position as the web's list cards
  * are. The app does not list the user-submitted pool, so it shows no
- * unmoderated user content (apps/mobile/CLAUDE.md).
+ * unmoderated user content.
+ *
+ * The list is the same cached read as home's card (`usePuzzleList`): the
+ * last good answer is drawn at once and refreshed on focus. Before any
+ * answer is known, the card and the rows are drawn as placeholders of their
+ * own shape, so the list does not jump from one line to a full screen.
  */
 export default function PuzzleList() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [data, setData] = useState<
-    { daily: PuzzleSummary | null; featured: PuzzleSummary[] } | "failed" | null
-  >(null);
+  const { state, reload } = usePuzzleList();
   const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(async () => {
-    setData(await fetchPuzzleList());
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
 
   const open = (puzzle: PuzzleSummary) =>
     router.push({
@@ -58,10 +61,10 @@ export default function PuzzleList() {
     />
   );
 
-  const daily = data && data !== "failed" ? data.daily : null;
+  const daily = state.status === "ready" ? state.value.daily : null;
   const featured =
-    data && data !== "failed"
-      ? data.featured.filter((p) => p.id !== daily?.id)
+    state.status === "ready"
+      ? state.value.featured.filter((p) => p.id !== daily?.id)
       : [];
 
   return (
@@ -72,17 +75,24 @@ export default function PuzzleList() {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await load();
+            await reload();
             setRefreshing(false);
           }}
         />
       }
     >
-      {data === null ? (
-        <ListSection>
-          <ListRow title={t("records.loading")} />
-        </ListSection>
-      ) : data === "failed" ? (
+      {state.status === "loading" ? (
+        <>
+          <DailyPuzzleSkeleton />
+          <SkeletonListSection
+            title={t("puzzle.featured")}
+            footer={t("puzzle.moreOnWeb")}
+            rows={FEATURED_SKELETON_ROWS}
+            subtitle
+            leadingSize={BOARD_THUMB_SIZE}
+          />
+        </>
+      ) : state.status === "failed" ? (
         <ListSection>
           <ListRow title={t("puzzle.loadFailed")} />
         </ListSection>

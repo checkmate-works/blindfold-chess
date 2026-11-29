@@ -16,6 +16,7 @@ import {
 } from "./progress-store";
 import {
   getServerDojoProgress,
+  loadServerDojoSnapshot,
   resetServerDojoProgressForTests,
   syncDojoProgress,
 } from "./progress-sync";
@@ -144,5 +145,41 @@ describe("syncDojoProgress", () => {
     // and the first one's pages are not sent again.
     await vi.waitFor(() => expect(fetchDojo).toHaveBeenCalledTimes(2));
     expect(post).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("loadServerDojoSnapshot", () => {
+  it("draws the last record read for the same user on the next launch", async () => {
+    fetchDojo.mockResolvedValue(record(["guide:5kyu:1"]));
+    await syncDojoProgress("u1");
+    resetServerDojoProgressForTests(); // a new launch: memory is empty
+
+    await loadServerDojoSnapshot("u1");
+    expect(getServerDojoProgress()).toMatchObject({
+      userId: "u1",
+      completedSteps: ["guide:5kyu:1"],
+    });
+  });
+
+  it("never draws another user's record", async () => {
+    fetchDojo.mockResolvedValue(record(["guide:5kyu:1"]));
+    await syncDojoProgress("u1");
+    resetServerDojoProgressForTests();
+
+    await loadServerDojoSnapshot("u2");
+    expect(getServerDojoProgress()).toBeUndefined();
+  });
+
+  it("does not replace a record this launch has already read", async () => {
+    fetchDojo.mockResolvedValue(record(["guide:5kyu:1"]));
+    await syncDojoProgress("u1");
+    fetchDojo.mockResolvedValue(record(["guide:5kyu:1", "guide:5kyu:2"]));
+    await syncDojoProgress("u1");
+    // The device's copy is the newer one too, but memory wins either way.
+    await loadServerDojoSnapshot("u1");
+    expect(getServerDojoProgress()?.completedSteps).toEqual([
+      "guide:5kyu:1",
+      "guide:5kyu:2",
+    ]);
   });
 });

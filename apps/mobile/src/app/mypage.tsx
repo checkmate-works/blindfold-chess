@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -10,14 +10,26 @@ import {
   ListIcon,
   ListRow,
   ListSection,
+  SkeletonBlock,
+  SkeletonListSection,
+  SkeletonText,
   TabScrollView,
 } from "../components";
 import { AvatarPicker } from "../features/account/AvatarPicker";
 import { LevelProgress } from "../features/account/LevelProgress";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
-import { ExpActivitySection } from "../features/activity/ExpActivitySection";
+import {
+  ExpActivitySection,
+  ExpActivitySectionSkeleton,
+} from "../features/activity/ExpActivitySection";
 import { openWebPage } from "../lib/web-pages";
-import { fontSize, fontWeight, spacing, useTheme } from "../theme";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  spacing,
+  useTheme,
+} from "../theme";
 
 /** The made-up Exp of the sample a guest sees under the sign-up card. */
 const PREVIEW_TOTAL_EXP = 2480;
@@ -100,12 +112,15 @@ function MypageBody() {
 
   // A build without accounts has nothing to show above settings.
   if (status === "unavailable") return null;
-  if (status === "loading") return <ActivityIndicator />;
+  // Placeholders of the signed-in page's shape while the session or the
+  // account is being read. With the device's copy of the account
+  // (`account-snapshot.ts`) a returning player rarely sees them.
+  if (status === "loading") return <MypageSkeleton />;
   if (status === "signedIn" && account === undefined) {
     return accountError ? (
       <LoadFailed onRetry={() => void refreshAccount()} />
     ) : (
-      <ActivityIndicator />
+      <MypageSkeleton />
     );
   }
   if (status === "signedOut" || account?.username === null) {
@@ -170,6 +185,45 @@ function MypageBody() {
     </>
   );
 }
+
+/**
+ * The signed-in page's placeholder: the heading card (the avatar's circle,
+ * the name, the level bar), the activity panel, and the records, ranks
+ * and web profile rows.
+ */
+function MypageSkeleton() {
+  return (
+    <>
+      <Card style={styles.heading}>
+        <View style={styles.identity}>
+          <SkeletonBlock
+            width={AVATAR_SIZE}
+            height={AVATAR_SIZE}
+            radius={borderRadius.full}
+          />
+          <View style={styles.names}>
+            <SkeletonText width="50%" lineHeight={24} />
+          </View>
+        </View>
+        <View>
+          <SkeletonText width="40%" lineHeight={19} style={styles.levelLine} />
+          <SkeletonBlock height={8} radius={borderRadius.full} />
+          <SkeletonText
+            width="30%"
+            lineHeight={16}
+            style={styles.levelRemaining}
+          />
+        </View>
+      </Card>
+      <ExpActivitySectionSkeleton />
+      <SkeletonListSection rows={3} leadingSize={LIST_ICON_SIZE} />
+    </>
+  );
+}
+
+/** `AvatarPicker`'s circle and `ListIcon`'s square, in points. */
+const AVATAR_SIZE = 64;
+const LIST_ICON_SIZE = 32;
 
 /** The heading card: the avatar and username over the level bar. */
 function ProfileHeading({
@@ -254,6 +308,13 @@ const styles = StyleSheet.create({
   // Same layout as the real heading, faded so it reads as a sample.
   preview: {
     opacity: 0.4,
+  },
+  // LevelProgress's caption and remaining line spacing.
+  levelLine: {
+    marginBottom: 6,
+  },
+  levelRemaining: {
+    marginTop: spacing.xs,
   },
   failed: {
     alignItems: "center",

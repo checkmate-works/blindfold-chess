@@ -69,6 +69,21 @@ export async function fetchPuzzleList(): Promise<
   return { daily, featured: body.featured.filter(isSummary) };
 }
 
+export type PuzzleList = {
+  daily: PuzzleSummary | null;
+  featured: PuzzleSummary[];
+};
+
+/** Whether `v` is a `fetchPuzzleList` answer: for the copy kept on the device. */
+export function isPuzzleList(v: unknown): v is PuzzleList {
+  return (
+    isRecord(v) &&
+    (v.daily === null || isSummary(v.daily)) &&
+    Array.isArray(v.featured) &&
+    v.featured.every(isSummary)
+  );
+}
+
 /**
  * One featured puzzle with its solution lines; "notFound" if it is not one.
  *

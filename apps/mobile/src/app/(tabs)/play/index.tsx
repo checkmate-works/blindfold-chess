@@ -5,6 +5,7 @@ import {
   Button,
   ListRow,
   ListSection,
+  SkeletonListRow,
   TabScrollView,
 } from "../../../components";
 import { GameRow } from "../../../features/game-history/GameRow";
@@ -41,7 +42,11 @@ export default function PlayTab() {
         />
 
         <ListSection title={t("gameHistory.title")}>
-          {games && games.length > 0 ? (
+          {games === null ? (
+            // The first read has not answered: neither the rows nor "no
+            // games" yet, so the list does not flash the wrong one.
+            <SkeletonListRow subtitle />
+          ) : games.length > 0 ? (
             [
               ...games
                 .slice(0, RECENT_COUNT)

@@ -113,3 +113,58 @@ describe("refreshAccount", () => {
     expect(mocks.fetchAccount).not.toHaveBeenCalled();
   });
 });
+
+describe("the device's copy of the account", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.fetchAccount.mockReset();
+    mocks.listener = undefined;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is drawn at launch until /me answers, then replaced by the answer", async () => {
+    const { saveAccountSnapshot } = await import("./account-snapshot");
+    await saveAccountSnapshot({ ...account("u1"), username: "cached" });
+    const { getAuthState } = await loadModule();
+    const response = deferred<MobileAccount>();
+    mocks.fetchAccount.mockReturnValue(response.promise);
+
+    signIn("u1");
+    await vi.waitFor(() =>
+      expect(getAuthState().account?.username).toBe("cached"),
+    );
+
+    vi.runAllTimers();
+    response.resolve(account("u1"));
+    await vi.waitFor(() =>
+      expect(getAuthState().account?.username).toBe("player"),
+    );
+  });
+
+  it("never replaces an answer that came first", async () => {
+    const { saveAccountSnapshot } = await import("./account-snapshot");
+    await saveAccountSnapshot({ ...account("u1"), username: "cached" });
+    const { refreshAccount, getAuthState } = await loadModule();
+    mocks.fetchAccount.mockResolvedValue(account("u1"));
+
+    signIn("u1");
+    await refreshAccount();
+    // Let the copy's read, started at sign-in, finish before looking.
+    await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+    await saveAccountSnapshot({ ...account("u1"), username: "later" });
+    expect(getAuthState().account?.username).toBe("player");
+  });
+
+  it("is removed on sign-out", async () => {
+    const { saveAccountSnapshot, readAccountSnapshot } =
+      await import("./account-snapshot");
+    await saveAccountSnapshot(account("u1"));
+    await loadModule();
+    mocks.listener?.("SIGNED_OUT", null);
+    await vi.waitFor(async () =>
+      expect(await readAccountSnapshot("u1")).toBeUndefined(),
+    );
+  });
+});

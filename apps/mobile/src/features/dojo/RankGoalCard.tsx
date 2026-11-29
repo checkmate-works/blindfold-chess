@@ -6,8 +6,10 @@ import type {
   RankStanding,
 } from "@blindfold-chess/features/dojo-ranks";
 
+import { SkeletonBlock, SkeletonText } from "../../components";
 import {
   borderRadius,
+  controlSize,
   fontSize,
   fontWeight,
   spacing,
@@ -81,6 +83,55 @@ export function RankGoalCard({
   );
 }
 
+/**
+ * The card's placeholder, for a screen that leads with the next rank while
+ * the rank is not known yet: the same frame, with bars where the badge, the
+ * caption, the rank's name, the criteria and the stage row go, and with
+ * `withActions` the next-step button and the link under it (home's card).
+ */
+export function RankGoalCardSkeleton({
+  withActions = false,
+}: {
+  readonly withActions?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: colors.card, borderColor: colors.panelBorder },
+      ]}
+    >
+      <View style={styles.heading}>
+        <SkeletonBlock width={40} height={40} radius={borderRadius.full} />
+        <View style={styles.titles}>
+          <SkeletonText width="30%" lineHeight={16} />
+          <SkeletonText width="45%" lineHeight={25} />
+        </View>
+      </View>
+      <View>
+        <SkeletonText width="100%" lineHeight={styles.criteria.lineHeight} />
+        <SkeletonText width="70%" lineHeight={styles.criteria.lineHeight} />
+      </View>
+      {/* RankStageProgress: two lines of text in an 8pt-padded row. */}
+      <SkeletonBlock height={55} radius={borderRadius.md} />
+      {withActions && (
+        <View style={styles.skeletonActions}>
+          <SkeletonBlock
+            height={controlSize.md.minHeight}
+            radius={borderRadius.button}
+          />
+          <SkeletonText
+            width={140}
+            lineHeight={controlSize.sm.minHeight}
+            style={styles.skeletonLink}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** Earned / next / not yet, as a small pill. */
 export function StandingPill({
   standing,
@@ -133,6 +184,13 @@ const styles = StyleSheet.create({
   criteria: {
     fontSize: fontSize.sm,
     lineHeight: 21,
+  },
+  // NextRankCard's actions: the belt button, then the centred link.
+  skeletonActions: {
+    gap: spacing.xs,
+  },
+  skeletonLink: {
+    alignSelf: "center",
   },
   pill: {
     borderRadius: borderRadius.full,

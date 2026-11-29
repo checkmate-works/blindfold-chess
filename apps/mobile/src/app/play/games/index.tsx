@@ -1,7 +1,12 @@
 import { ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection, Screen } from "../../../components";
+import {
+  ListRow,
+  ListSection,
+  Screen,
+  SkeletonListRow,
+} from "../../../components";
 import { GameRow } from "../../../features/game-history/GameRow";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
@@ -17,7 +22,11 @@ export default function SavedGamesScreen() {
         <ListSection
           footer={`${t("gameHistory.note")} ${t("gameHistory.deleteHint")}`}
         >
-          {games && games.length > 0 ? (
+          {games === null ? (
+            // The first read has not answered: neither the rows nor "no
+            // games" yet, so the list does not flash the wrong one.
+            <SkeletonListRow subtitle />
+          ) : games.length > 0 ? (
             games.map((game) => (
               <GameRow key={game.id} game={game} onDeleted={reload} />
             ))

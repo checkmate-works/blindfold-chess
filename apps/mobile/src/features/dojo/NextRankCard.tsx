@@ -7,7 +7,7 @@ import { Button } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { BeltButton } from "./BeltButton";
-import { RankGoalCard } from "./RankGoalCard";
+import { RankGoalCard, RankGoalCardSkeleton } from "./RankGoalCard";
 import { RankStageProgress } from "./RankStageProgress";
 import { nextStepOf } from "./next-step";
 import { useDojoJourney } from "./use-dojo-journey";
@@ -25,12 +25,20 @@ import { useDojoJourney } from "./use-dojo-journey";
  *
  * When every step of the next rank is done but the rank is not granted yet
  * (the server has not recorded it), there is no next step and no button.
+ *
+ * Until the account's rank is known (`rankKnown`: the session is being read,
+ * or `/me` has not answered and the device has no copy of it) the card is a
+ * placeholder of its own shape, not 5kyu's card: that would be the wrong
+ * rank for a ranked player, and swapping it for the right one moments later
+ * moves everything under it.
  */
 export function NextRankCard() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { nextRank, nextJourney } = useDojoJourney();
+  const { nextRank, nextJourney, rankKnown } = useDojoJourney();
+
+  if (!rankKnown) return <RankGoalCardSkeleton withActions />;
 
   if (!nextRank || !nextJourney) {
     return (
