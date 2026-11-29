@@ -18,7 +18,12 @@ type ProgressBarProps = {
  * The web's `ProgressBar` over a free-play run (algebraic notation's
  * questions, the FEN and position-memory problems, knight tour's squares,
  * recall's moves): "3 / 20" in small muted text, `mb-2` over an 8pt
- * fully rounded track on the secondary surface, filled in the text colour.
+ * fully rounded track on the secondary surface.
+ *
+ * The web fills it in the text colour; here every progress fill is
+ * `primary`, as the level and EXP bars are. In ink the fill read as a
+ * thick rule of text rather than a bar, and one screen showed ink and blue
+ * bars side by side.
  *
  * The digits are tabular so the label keeps its width as the count grows
  * and does not jitter from one question to the next. The fill is clamped to
@@ -58,7 +63,7 @@ export function ProgressBar({
         <View
           style={[
             styles.fill,
-            { backgroundColor: colors.foreground, width: `${ratio * 100}%` },
+            { backgroundColor: colors.primary, width: `${ratio * 100}%` },
           ]}
         />
       </View>
