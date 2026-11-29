@@ -12,7 +12,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import { replayMoves } from "@blindfold-chess/features/chess-core";
+import {
+  getLastMoveDetails,
+  replayMoves,
+} from "@blindfold-chess/features/chess-core";
 import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
 import {
   AUTO_FILL_ALL_THRESHOLD,
@@ -36,9 +39,11 @@ import {
 } from "../../../../components";
 import {
   ButtonInput,
+  ChessBoard,
   InlineBoard,
   MoveHistory,
 } from "../../../../features/ai-game/components";
+import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
 import { recallFeedbackTitle } from "../../../../features/recall/lib/feedback";
 import { readRecallPgn } from "../../../../features/recall/lib/pgn";
 import { encodeRecallLog } from "../../../../features/recall/lib/result-params";
@@ -97,7 +102,8 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
 /**
  * Recall (the web's `/practice/recall/session`), laid out as an AI game so
  * the two read as one screen: the progress, the covered board, one line for
- * the latest move's result and the SAN keypad, with "I don't know" (and,
+ * the latest move's result and the SAN keypad (an opened board grows to
+ * full width over the keypad until a key is pressed, `ExpandedBoard`), with "I don't know" (and,
  * from the second, "Auto-fill All") pinned in the footer under them. The
  * moves entered so far are off the screen, behind the list icon in the
  * header, as an AI game's are: a list always in view is the game written
@@ -193,6 +199,10 @@ function RecallRun({
     }),
   );
   const [revealed, setRevealed] = useState(false);
+  // An opened board is drawn at full width over the keypad until the player
+  // starts typing or taps it (see `EXPANDED_BOARD`).
+  const [expanded, setExpanded] = useState(false);
+  const [boardTop, setBoardTop] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(playerColor === "black");
   const [movesOpen, setMovesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -257,7 +267,10 @@ function RecallRun({
   // An opened board closes once the game moves on, as an AI game's closes
   // once the player's move is accepted: each look is at one position.
   const advance = (next: RecallState) => {
-    if (next.index !== state.index) setRevealed(false);
+    if (next.index !== state.index) {
+      setRevealed(false);
+      setExpanded(false);
+    }
     setState(next);
   };
 
@@ -361,18 +374,23 @@ function RecallRun({
             </Pressable>
           </View>
 
-          <InlineBoard
-            fen={position.fen}
-            moves={played}
-            startingFen={startingFen}
-            playerColor={playerColor}
-            flipped={flipped}
-            revealed={revealed}
-            onReveal={() => setRevealed(true)}
-            thinking={false}
-            announcedAiMove={null}
-            maxSize={boardMaxSize}
-          />
+          <View onLayout={(e) => setBoardTop(e.nativeEvent.layout.y)}>
+            <InlineBoard
+              fen={position.fen}
+              moves={played}
+              startingFen={startingFen}
+              playerColor={playerColor}
+              flipped={flipped}
+              revealed={revealed}
+              onReveal={() => {
+                setRevealed(true);
+                setExpanded(true);
+              }}
+              thinking={false}
+              announcedAiMove={null}
+              maxSize={boardMaxSize}
+            />
+          </View>
 
           {/* One line kept whether or not there is a result, as the AI game's
             error line is, so the keypad does not move under the player's
@@ -397,12 +415,29 @@ function RecallRun({
           </Text>
 
           <View onLayout={measure("keypad")}>
-            <ButtonInput fen={position.fen} onSubmit={handleSubmit} />
+            <ButtonInput
+              fen={position.fen}
+              onSubmit={handleSubmit}
+              onEdit={() => setExpanded(false)}
+            />
           </View>
           {!pinFooter && (
             <View style={[styles.footer, styles.inlineFooter]}>
               {footerButtons}
             </View>
+          )}
+
+          {revealed && expanded && boardTop !== null && (
+            <ExpandedBoard
+              top={boardTop}
+              fitted={boardMaxSize}
+              fen={position.fen}
+              moves={played}
+              startingFen={startingFen}
+              playerColor={playerColor}
+              flipped={flipped}
+              onShrink={() => setExpanded(false)}
+            />
           )}
         </ScrollView>
 
@@ -437,6 +472,76 @@ function RecallRun({
     </Screen>
   );
 }
+
+/**
+ * The opened board at the AI game's full width, laid over the fitted board
+ * from its top edge down across the keypad. The fitted board is smaller than
+ * an AI game's (the footer and the progress take the height), but it is
+ * only looked at while it is open, and nothing is typed while looking, so
+ * the open board takes the full width over the keys. Typing a key (the
+ * keypad's `onEdit`) or tapping the board shrinks it back to the fitted
+ * size, still open, so the position stays in view while the move is
+ * entered (a disambiguated `Nbd2`, say). The next move closes it as usual.
+ *
+ * It is the last child of the scrolling column, positioned in it, so it
+ * is drawn over the keypad and takes the touches there itself; a board
+ * overflowing its own parent would let them through to the keys on
+ * Android. Where the fitted board is already full width there is nothing
+ * to expand, and it draws nothing.
+ */
+function ExpandedBoard({
+  top,
+  fitted,
+  fen,
+  moves,
+  startingFen,
+  playerColor,
+  flipped,
+  onShrink,
+}: {
+  top: number;
+  fitted: number | undefined;
+  fen: string;
+  moves: AlgebraicNotation[];
+  startingFen: string | undefined;
+  playerColor: Side;
+  flipped: boolean;
+  onShrink: () => void;
+}) {
+  const { t } = useTranslation();
+  const fullSize = useChessBoardSize();
+  const lastMove = useMemo(() => {
+    try {
+      return getLastMoveDetails(moves, startingFen);
+    } catch {
+      return null;
+    }
+  }, [moves, startingFen]);
+
+  if (fitted === undefined || fitted >= fullSize - EXPAND_THRESHOLD) {
+    return null;
+  }
+  return (
+    <View pointerEvents="box-none" style={[styles.expanded, { top }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("practice.recall.shrinkBoard")}
+        onPress={onShrink}
+        testID="recall-expanded-board"
+      >
+        <ChessBoard
+          fen={fen}
+          flipped={flipped}
+          playerColor={playerColor}
+          lastMove={lastMove}
+        />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Below this much gain the fitted board is shown as it is, not expanded. */
+const EXPAND_THRESHOLD = 24;
 
 /** The result line's height, kept whether or not a result is showing. */
 const FEEDBACK_LINE_HEIGHT = 20;
@@ -505,6 +610,12 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: "row",
     gap: spacing.sm,
+  },
+  expanded: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "center",
   },
   inlineFooter: {
     marginTop: spacing.md,

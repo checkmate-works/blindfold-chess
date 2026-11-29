@@ -217,7 +217,10 @@ header style (page-coloured, no hairline, chevron-only back).
   pinned in a `BottomBar`, and the board shrinks to the height left
   (`fitBoard`, `features/recall/lib/fit-board.ts`) so that nothing scrolls;
   on a phone too short even for a 200pt board the buttons move under the
-  keypad instead. "Auto-fill opponent's moves" is a setting, so it lives in
+  keypad instead. The fitted board is smaller than a game's, but it only
+  matters while open, so an opened board is drawn at full width over the
+  keypad (`ExpandedBoard`) and shrinks back, still open, at the first key
+  or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
   is kept in `RecallSettings`, so every recall starts where the last one
   left it.

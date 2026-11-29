@@ -198,7 +198,8 @@
       "title": "Recordar partida",
       "description": "Reproduce de memoria las jugadas de una partida",
       "opponentAuto": "Rival: automático",
-      "opponentManual": "Rival: manual"
+      "opponentManual": "Rival: manual",
+      "shrinkBoard": "Reducir tablero"
     },
     "puzzle": {
       "title": "Problemas",
