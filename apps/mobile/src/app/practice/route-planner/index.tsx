@@ -14,8 +14,8 @@ import { useRoutePlannerSettings } from "../../../features/route-planner/hooks";
 
 /**
  * Route planner: how to play, the piece to route, the movement article of
- * that piece (the result lists both) and the sign-in row, then the challenge or untimed
- * training.
+ * that piece (the result shows the same one) and the sign-in row, then the
+ * challenge or untimed training.
  */
 export default function RoutePlannerSetup() {
   const router = useRouter();
