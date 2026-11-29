@@ -1,6 +1,7 @@
 import { getOptionalUser } from '@/lib/auth';
 import { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { getPaginationParams } from '@/lib/pagination';
+import type { PositionKind } from '@/lib/positions/kind';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { countPositions, listPositionsWithProfile } from '@/lib/positions/queries';
 
@@ -23,7 +24,7 @@ export async function loadForksPageData({
   pageSize,
 }: {
   parentId: string;
-  positionType: 'puzzle' | 'memory';
+  positionType: PositionKind;
   replyMetaType: Parameters<typeof getReplyMetaMap>[0];
   page: number;
   pageSize: number;
