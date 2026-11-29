@@ -9,15 +9,21 @@ import { borderRadius, controlSize, useTheme } from "../../../theme";
  * one move back, one move on, to the end. `ply` is the position shown (an
  * index into `replayMoves`' list, 0 = the start) and `lastPly` the final one;
  * the buttons that would go nowhere are off.
+ *
+ * With `playback`, a play / pause button stands in the middle of the four
+ * (`useAutoReplay` drives it). It stays on at the final position, where
+ * playing starts the game over from the beginning.
  */
 export function MoveNavigation({
   ply,
   lastPly,
   onChange,
+  playback,
 }: {
   ply: number;
   lastPly: number;
   onChange: (ply: number) => void;
+  playback?: { playing: boolean; onToggle: () => void };
 }) {
   const { t } = useTranslation();
   const buttons = [
@@ -47,18 +53,38 @@ export function MoveNavigation({
     },
   ] as const;
 
+  const steps = buttons.map((b) => (
+    <StepButton
+      key={b.testID}
+      icon={b.icon}
+      label={b.label}
+      disabled={b.target === ply || b.target < 0 || b.target > lastPly}
+      onPress={() => onChange(b.target)}
+      testID={b.testID}
+    />
+  ));
+
   return (
     <View style={styles.row}>
-      {buttons.map((b) => (
-        <StepButton
-          key={b.testID}
-          icon={b.icon}
-          label={b.label}
-          disabled={b.target === ply || b.target < 0 || b.target > lastPly}
-          onPress={() => onChange(b.target)}
-          testID={b.testID}
-        />
-      ))}
+      {playback ? (
+        <>
+          {steps.slice(0, 2)}
+          <StepButton
+            icon={playback.playing ? "pause" : "play"}
+            label={
+              playback.playing
+                ? t("recall.summary.pause")
+                : t("recall.summary.play")
+            }
+            disabled={lastPly === 0}
+            onPress={playback.onToggle}
+            testID="recall-nav-play"
+          />
+          {steps.slice(2)}
+        </>
+      ) : (
+        steps
+      )}
     </View>
   );
 }

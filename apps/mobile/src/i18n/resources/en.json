@@ -932,7 +932,9 @@
       "goToStart": "Go to start",
       "previousMove": "Previous move",
       "nextMove": "Next move",
-      "goToEnd": "Go to end"
+      "goToEnd": "Go to end",
+      "play": "Play",
+      "pause": "Pause"
     },
     "help": {
       "input": {

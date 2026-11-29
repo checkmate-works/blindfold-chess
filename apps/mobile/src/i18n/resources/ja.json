@@ -932,7 +932,9 @@
       "goToStart": "最初へ",
       "previousMove": "前の手",
       "nextMove": "次の手",
-      "goToEnd": "最後へ"
+      "goToEnd": "最後へ",
+      "play": "再生",
+      "pause": "一時停止"
     },
     "help": {
       "input": {

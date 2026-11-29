@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -7,13 +7,14 @@ import { replayMoves } from "@blindfold-chess/features/chess-core";
 import { computeRecallStats } from "@blindfold-chess/features/recall";
 import { SIDES, type Side } from "@blindfold-chess/types";
 
-import { BottomBar, Button, Screen } from "../../../../components";
+import { BottomBar, ModeButtonRow, Screen } from "../../../../components";
 import {
   ChessBoard,
   MoveHistory,
 } from "../../../../features/ai-game/components";
 import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
 import { MoveNavigation } from "../../../../features/recall/components/MoveNavigation";
+import { useAutoReplay } from "../../../../features/recall/hooks/useAutoReplay";
 import { RecallMoveStrip } from "../../../../features/recall/components/RecallMoveStrip";
 import { SegmentedBar } from "../../../../features/recall/components/SegmentedBar";
 import { readRecallPgn } from "../../../../features/recall/lib/pgn";
@@ -43,10 +44,15 @@ import {
  * went. The recall is over, so the board is drawn with every piece, as the
  * web's finished board is revealed by default, and opens on the final
  * position; a marker or a move steps it to that point, where the web opens
- * its quick-peek. "Play again" replays the same PGN from move 1;
- * the second button goes back to where the recall was started (the setup's
- * "Start with another PGN", the saved game, or the AI game it was opened
- * from, which is underneath in the same stack).
+ * its quick-peek. The play button between the step buttons replays the
+ * game a move a second (`useAutoReplay`); stepping or tapping stops it.
+ * The footer is the other result screens' `ModeButtonRow`:
+ * "Play again" replays the same PGN from move 1, and the other button goes
+ * back to where the recall was started (the setup's "Start with another
+ * PGN", the saved game, or the AI game it was opened from, which is
+ * underneath in the same stack). As in `PracticeResultScreen`'s `"game"`
+ * exits, the way back to an AI game is the filled one; otherwise "Play
+ * again" is.
  */
 export default function RecallResult() {
   const { t } = useTranslation();
@@ -71,7 +77,7 @@ export default function RecallResult() {
   );
   const playerColor = parseEnumParam<Side>(params.color, SIDES, "white");
   const lastPly = Math.max(positions.length - 1, 0);
-  const [ply, setPly] = useState(lastPly);
+  const { ply, playing, goTo: setPly, togglePlay } = useAutoReplay(lastPly);
   const shown = positions[Math.min(ply, lastPly)];
   // The step buttons span the board's width, not the screen's.
   const boardSize = useChessBoardSize();
@@ -149,7 +155,12 @@ export default function RecallResult() {
               lastMove={shown.lastMove ?? null}
             />
             <View style={{ width: boardSize }}>
-              <MoveNavigation ply={ply} lastPly={lastPly} onChange={setPly} />
+              <MoveNavigation
+                ply={ply}
+                lastPly={lastPly}
+                onChange={setPly}
+                playback={{ playing, onToggle: togglePlay }}
+              />
             </View>
           </View>
         )}
@@ -208,29 +219,47 @@ export default function RecallResult() {
         )}
       </ScrollView>
 
-      <BottomBar style={styles.footer}>
-        <Button
-          title={t("recall.summary.restart")}
-          icon="refresh"
-          size="lg"
-          fullWidth
-          onPress={restart}
-          testID="recall-restart"
-        />
-        <Button
-          title={
-            backToGame
-              ? t("practiceResult.backToGame")
-              : params.from === "setup"
-                ? t("recall.summary.startNew")
-                : t("common.back")
-          }
-          variant="secondary"
-          size="lg"
-          fullWidth
-          onPress={backToGame ?? close}
-          testID="recall-start-new"
-        />
+      <BottomBar>
+        {backToGame ? (
+          <ModeButtonRow
+            secondary={{
+              title: t("recall.summary.restart"),
+              icon: "refresh",
+              onPress: restart,
+              testID: "recall-restart",
+            }}
+            primary={{
+              title: t("practiceResult.backToGame"),
+              icon: "arrow-undo",
+              onPress: backToGame,
+              testID: "recall-back-to-game",
+            }}
+          />
+        ) : (
+          <ModeButtonRow
+            secondary={
+              params.from === "setup"
+                ? {
+                    title: t("recall.summary.startNew"),
+                    icon: "document-text-outline",
+                    onPress: close,
+                    testID: "recall-start-new",
+                  }
+                : {
+                    title: t("common.back"),
+                    icon: "arrow-back",
+                    onPress: close,
+                    testID: "recall-back",
+                  }
+            }
+            primary={{
+              title: t("recall.summary.restart"),
+              icon: "refresh",
+              onPress: restart,
+              testID: "recall-restart",
+            }}
+          />
+        )}
       </BottomBar>
     </Screen>
   );
@@ -280,8 +309,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     flexShrink: 1,
     textAlign: "right",
-  },
-  footer: {
-    gap: 12,
   },
 });
