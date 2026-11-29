@@ -9,8 +9,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
 import { type SharedGameListItem, listGamesByAuthorId } from '@/lib/db/games-read';
 import { GAME_LIKE_TARGET, type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
@@ -28,14 +26,11 @@ import { ProfileGames } from '../_components/ProfileGames';
 import { ProfileShell } from '../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
 import { loadProfileArchiveContext } from '../_lib/load-archive-context';
+import { pageSearchParamsCache } from '../_lib/page-search-params';
 
 export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 5;
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
@@ -54,7 +49,7 @@ export default async function ProfileGamesPage({ params, searchParams }: Props) 
   const [context, parsedParams, t, tPlay, tSharedGames, tOpeningNames, tCommon] = await Promise.all(
     [
       loadProfileArchiveContext({ locale, username }),
-      searchParamsCache.parse(searchParams),
+      pageSearchParamsCache.parse(searchParams),
       getTranslations({ locale, namespace: 'publicProfile' }),
       getTranslations({ locale, namespace: 'play' }),
       getTranslations({ locale, namespace: 'sharedGames' }),
