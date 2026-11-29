@@ -2,9 +2,7 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 
 import { getUserRanks } from '@/app/[locale]/(public)/leaderboard/_actions/getUserRanks';
-import type { LeaderboardPeriod } from '@/app/[locale]/(public)/leaderboard/_lib/types';
-
-const PERIODS: readonly LeaderboardPeriod[] = ['all-time', 'weekly', 'monthly'];
+import { VALID_PERIODS } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 
 /**
  * The signed-in user's own rank on each challenge leaderboard for
@@ -16,7 +14,7 @@ export async function GET(request: Request) {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
     const requested = new URL(request.url).searchParams.get('period');
-    const period = PERIODS.find((p) => p === requested) ?? 'all-time';
+    const period = VALID_PERIODS.find((p) => p === requested) ?? 'all-time';
     const ranks = await getUserRanks(auth.user.id, period);
     return mobileJson({ period, ranks });
   });

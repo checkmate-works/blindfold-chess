@@ -16,3 +16,14 @@ export const LEADERBOARD_PAGE_SIZE = 20;
 export function leaderboardPageOfRank(rank: number): number {
   return Math.max(1, Math.ceil(rank / LEADERBOARD_PAGE_SIZE));
 }
+
+/**
+ * The leaderboard periods. The web's period tabs and sitemap, its mobile API
+ * and the mobile app's records screen all read this list, so a period is added
+ * or renamed in one place. Order is the tabs' order; a surface that lists the
+ * periods differently keeps its own order and types it against
+ * {@link LeaderboardPeriod}.
+ */
+export const LEADERBOARD_PERIODS = ["all-time", "weekly", "monthly"] as const;
+
+export type LeaderboardPeriod = (typeof LEADERBOARD_PERIODS)[number];

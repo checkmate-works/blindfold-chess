@@ -1,4 +1,8 @@
-import { LEADERBOARD_PAGE_SIZE } from '@blindfold-chess/features/challenge-records';
+import {
+  LEADERBOARD_PAGE_SIZE,
+  LEADERBOARD_PERIODS,
+  type LeaderboardPeriod as SharedLeaderboardPeriod,
+} from '@blindfold-chess/features/challenge-records';
 
 import type { RankedLeaderboardRow } from '@/lib/db/challenge-queries';
 import { LEADERBOARD_KEYS } from '@/lib/games/leaderboard-keys';
@@ -10,7 +14,7 @@ import {
   type LeaderboardModuleSlug as RegistryLeaderboardModuleSlug,
 } from '@/lib/practice/registry';
 
-export type LeaderboardPeriod = 'all-time' | 'weekly' | 'monthly';
+export type LeaderboardPeriod = SharedLeaderboardPeriod;
 
 /** Re-exported from the registry so existing leaderboard-side imports keep working. */
 export type LeaderboardModule = ChallengeMenuType;
@@ -54,11 +58,7 @@ export const MODULES = CHALLENGE_MENU_TYPES as readonly LeaderboardModule[];
 
 export const MODULE_KEYS = LEADERBOARD_KEYS;
 
-export const VALID_PERIODS = [
-  'all-time',
-  'weekly',
-  'monthly',
-] as const satisfies readonly LeaderboardPeriod[];
+export const VALID_PERIODS = LEADERBOARD_PERIODS;
 
 /**
  * Module filter values for the leaderboard UI. `'all'` (cross-module view)

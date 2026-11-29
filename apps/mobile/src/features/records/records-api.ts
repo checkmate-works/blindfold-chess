@@ -1,4 +1,8 @@
-import type { ChallengeRecord } from "@blindfold-chess/features/challenge-records";
+import {
+  type ChallengeRecord,
+  LEADERBOARD_PERIODS,
+  type LeaderboardPeriod,
+} from "@blindfold-chess/features/challenge-records";
 import {
   CHALLENGE_MENU_TYPES,
   MODULE_TO_SLUG,
@@ -12,8 +16,8 @@ import {
 
 import { callMobileApi, type ApiFailure } from "../../auth/api-client";
 
-export const RANK_PERIODS = ["all-time", "weekly", "monthly"] as const;
-export type RankPeriod = (typeof RANK_PERIODS)[number];
+export const RANK_PERIODS = LEADERBOARD_PERIODS;
+export type RankPeriod = LeaderboardPeriod;
 
 /** One of the user's own leaderboard positions. */
 export type OwnRank = {
