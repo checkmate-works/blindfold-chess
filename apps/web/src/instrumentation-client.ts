@@ -3,6 +3,10 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 import * as Sentry from '@sentry/nextjs';
 
+import {
+  isForeignInjectedScriptEvent,
+  isReasonlessTeardownRejection,
+} from '@/lib/sentry/client-event-filters';
 import { tagDeploymentIdInPlace } from '@/lib/sentry/deployment-id';
 
 // ---------------------------------------------------------------------------
@@ -141,30 +145,16 @@ Sentry.init({
       return null;
     }
 
-    // Ignore reason-less promise rejections fired while the page is being torn
-    // down. WebKit rejects the promises of in-flight requests when a document
-    // is discarded, and does so with no reason at all — so the global
-    // `unhandledrejection` handler sees `event.reason === undefined` and Sentry
-    // reports `Non-Error promise rejection captured with value: undefined` with
-    // no stacktrace and nothing to act on. Chrome and Firefox drop those
-    // promises silently instead, which is why the issue is WebKit-exclusive.
-    //
-    // Observed as BLINDFOLD-CHESS-29: 17/17 events on Mobile Safari / Chrome
-    // iOS / WKWebView / macOS Safari, every one of them fired within a second
-    // of a `ui.click` breadcrumb on a navigation control, zero users impacted.
-    // The most frequent trigger is the landing page's "Get Started" CTA, which
-    // crosses from the `(landing)` root layout into the `[locale]` one and so
-    // navigates as an MPA (a real unload) with GA `/g/collect` and RSC
-    // prefetches still in flight.
-    //
-    // Both conditions are required. Matching on the mechanism keeps a future
-    // `captureException(undefined)` from our own code visible, and the strict
-    // `undefined` check keeps `Promise.reject(null)` — a shape we do not
-    // currently produce, and would want to see if we started — reportable.
-    if (
-      hint.originalException === undefined &&
-      event.exception?.values?.[0]?.mechanism?.type === 'onunhandledrejection'
-    ) {
+    // Ignore reason-less promise rejections fired while WebKit tears a page
+    // down. The predicate's TSDoc has the mechanism and why both conditions
+    // are needed.
+    if (isReasonlessTeardownRejection(event, hint.originalException)) {
+      return null;
+    }
+
+    // Ignore errors raised entirely inside scripts something else injected
+    // into the page (an automated browser agent's `executors/*.js`).
+    if (isForeignInjectedScriptEvent(event)) {
       return null;
     }
 
