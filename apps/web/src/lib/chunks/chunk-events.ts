@@ -24,13 +24,15 @@
  * does not roll back the mutation; handlers are written to be
  * fire-and-forget where possible.
  */
+import type { ChunkStatus } from '@/lib/chunks/validation';
+
 export type ChunkCreatedEvent = {
   kind: 'created';
   actorId: string;
   chunkId: string;
   slug: string;
   /** Whether this row was published on creation or saved as a draft. */
-  initialStatus: 'draft' | 'published';
+  initialStatus: ChunkStatus;
 };
 
 /** A single overwritten field, captured as old (`from`) → new (`to`). */

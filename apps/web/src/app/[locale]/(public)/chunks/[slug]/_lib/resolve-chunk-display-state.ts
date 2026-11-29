@@ -1,4 +1,4 @@
-import { isChunkStatus } from '@/lib/chunks/validation';
+import { type ChunkStatus, isChunkStatus } from '@/lib/chunks/validation';
 
 /**
  * Viewer's relationship to the edit-suggestion flow on a draft chunk.
@@ -35,7 +35,7 @@ export function resolveChunkDisplayState(input: {
   viewerHasPendingEditRequest: boolean;
   pendingEditRequestCount: number;
 }): {
-  status: 'draft' | 'published';
+  status: ChunkStatus;
   isDraft: boolean;
   isOwner: boolean;
   calloutViewerState: EditRequestCalloutViewerState;
