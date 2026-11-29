@@ -158,11 +158,17 @@ header style (page-coloured, no hairline, chevron-only back).
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes
   back to that detail page and Back to List `dismissTo`s the list, or, when
   the puzzle was opened without it (home's daily puzzle), puts the list in
-  the puzzle's place. Position memory's featured problems follow the same
-  shape: rows under its setup form (`FeaturedPositionsSection`, the puzzle
-  list's `BoardThumb` rows), a detail page `practice/position-memory/[id]`
-  laid out as a puzzle's, and a result whose footer is the puzzle's
-  (`PracticeResultScreen`'s `featuredProblem` exits).
+  the puzzle's place. Position memory has the same shape and no setup form:
+  its screen is the list of featured problems (`FeaturedPositionsSection`,
+  the puzzle list's `BoardThumb` rows), a detail page
+  `practice/position-memory/[id]` laid out as a puzzle's (the memorising
+  time is set there), and a result whose footer is the puzzle's
+  (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
+  is always one problem, wherever it is opened from (that page, a guide, an
+  AI game, a dojo exam): the web's multi-problem session over its presets
+  or the player's FENs is not ported, and Submit goes straight to the
+  result, whose "Analyze the answer on Lichess" sits under the answer's
+  board.
 - **Two-way answers** (square colors' light / dark, legal moves' legal /
   illegal) are `AnswerPair` (`components/AnswerPair.tsx`): the module paints
   the two buttons and sizes them; the pair owns the press shrink, the verdict
@@ -269,7 +275,7 @@ header style (page-coloured, no hairline, chevron-only back).
   board in a wrapper the board fills. Give it the board's `borderRadius`,
   since the board's own clipping does not reach it.
 - **Run progress** over a free-play session (algebraic notation, FEN,
-  position memory, knight tour, recall) is `ProgressBar`
+  knight tour, recall) is `ProgressBar`
   (`components/ProgressBar.tsx`), the web's `ProgressBar`: "n / N" in
   tabular digits over an 8pt rounded track filled in `primary` (the web's
   is ink), clamped, with the progressbar role. A module passes only
@@ -444,8 +450,7 @@ what the app ships; Stockfish, the one GPL component, is shown first with
 its source repository.
 
 Shared data lives in `@blindfold-chess/features` instead where both apps
-read it: the position-memory presets (`fen-practice`'s
-`POSITION_MEMORY_FENS`), the opening families (`openings`), and the guide
+read it: the opening families (`openings`), and the guide
 boards' positions and diagonal tables (`dojo-guides`).
 
 ## Accounts and recorded challenges
@@ -655,8 +660,8 @@ at startup, whose multipart encoder takes a file part only as something with
   (`features/account/`): a challenge's setup and unrecorded result, a
   signed-out puzzle or featured position-memory result and a dojo exam use
   it with their own benefit line. A free-play result whose run the app does
-  not send to the server (FEN, position memory on the presets or the
-  player's FENs, knight tour, algebraic notation, recall) has none:
+  not send to the server (FEN, position memory on a guide's or a game's
+  position, knight tour, algebraic notation, recall) has none:
   an account would not keep that run, so the row would promise something
   untrue.
 
