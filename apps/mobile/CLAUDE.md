@@ -189,8 +189,11 @@ header style (page-coloured, no hairline, chevron-only back).
   the session has neither: the header's × quits, and under Submit sit
   "View Again" (not on a game's position, which is never shown first) and
   "Show Answer" (not in a dojo exam, as the puzzle's exam) as buttons.
-- **A recreation result's boards** (position memory, FEN;
-  `ProblemRecreationSections`) each carry "Copy FEN" and "Analyze on
+- **A recreation result** (position memory, FEN;
+  `ProblemRecreationSections`, `SessionResult`) opens on its score in the
+  same bordered panel as a challenge result's (`RecreationScoreCard`:
+  "Accuracy" with "7 / 8 · 87.5%" beside it over the recreation bar),
+  not the web's large centred "Accuracy: x% (a/b)" heading. Its boards each carry "Copy FEN" and "Analyze on
   Lichess" under them (`FenActions`). The player's board offers them only
   when it is a legal position (`analyzablePosition` from `chess-core`, which
   also cuts the castling rights and en-passant target carried over from the

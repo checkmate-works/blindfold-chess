@@ -8,7 +8,7 @@ import {
   type SquareStatus,
 } from "@blindfold-chess/features/common";
 
-import { Button } from "../../../components";
+import { Button, Card } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 import { FenActions, RecreationFenActions } from "./FenActions";
@@ -44,14 +44,17 @@ const MISSING_TEXT_COLOR = "#422006";
 /** `violet-500`, the extra tint at full strength. */
 const EXTRA_COLOR = "rgb(139, 92, 246)";
 
-/** "Accuracy: 87.5% (7/8)", the web's heading for a problem and for a run. */
-export function accuracyHeading(
-  t: ReturnType<typeof useTranslation>["t"],
+/**
+ * "7 / 8 · 87.5%", the count in words beside the score panel's "Accuracy"
+ * caption, in the shape the other practice results' accuracy graph gives it
+ * (`AccuracyBar`'s summary).
+ */
+export function accuracySummary(
   accuracy: number,
   correct: number,
   total: number,
 ): string {
-  return `${t("fen.problemResult.accuracy")}: ${accuracy.toFixed(1)}% (${correct}/${total})`;
+  return `${correct} / ${total} · ${accuracy.toFixed(1)}%`;
 }
 
 /** Piece counts the progress bar splits, per problem or summed over a run. */
@@ -71,9 +74,16 @@ export type PieceCounts = {
  */
 export function RecreationProgress({
   counts,
+  summary,
   compact = false,
 }: {
   counts: PieceCounts;
+  /**
+   * The count in words ({@link accuracySummary}). When given, the caption
+   * over the bar is "Accuracy" with this at its end, as the other practice
+   * results' accuracy graph, instead of "Recreation Progress".
+   */
+  summary?: string;
   /** The problem list's smaller bar: no heading, `h-6`, `text-xs` numbers. */
   compact?: boolean;
 }) {
@@ -110,11 +120,26 @@ export function RecreationProgress({
 
   return (
     <View>
-      {!compact && (
-        <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-          {t("fen.problemResult.recreationProgress")}
-        </Text>
-      )}
+      {!compact &&
+        (summary !== undefined ? (
+          <View style={styles.captionRow}>
+            <Text
+              style={[styles.captionInRow, { color: colors.mutedForeground }]}
+            >
+              {t("fen.problemResult.accuracy")}
+            </Text>
+            <Text
+              style={[styles.summary, { color: colors.foreground }]}
+              testID="result-score"
+            >
+              {summary}
+            </Text>
+          </View>
+        ) : (
+          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+            {t("fen.problemResult.recreationProgress")}
+          </Text>
+        ))}
       <View
         style={[
           compact ? styles.barCompact : styles.bar,
@@ -221,14 +246,51 @@ export function RecreationBoard({
 }
 
 /**
- * The web's `ProblemRecreationSections`: the accuracy heading, the
- * recreation progress, then the original and the player's board (stacked,
- * as the web's grid is on a phone), each with its FEN to copy or analyse on
- * Lichess right under it. The player's board offers them only when it is a
- * legal position, and says why not otherwise ({@link RecreationFenActions}).
- * A skipped problem has no recreation to score (`counts` null): the heading
- * says so, the progress is left out and the player's board is empty, with
- * nothing under it.
+ * A recreation's score in the bordered panel every other practice result
+ * opens on: "Accuracy" with the count in words beside it, then the
+ * recreation bar and its legend. The web leads with a large centred
+ * "Accuracy: x% (a/b)" heading instead; here the score reads as the other
+ * results' does. A skipped problem has no recreation to score (`counts`
+ * null), so the panel says only that.
+ */
+export function RecreationScoreCard({
+  accuracy,
+  counts,
+}: {
+  accuracy: number;
+  counts: PieceCounts | null;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Card padding="lg">
+      {counts ? (
+        <RecreationProgress
+          counts={counts}
+          summary={accuracySummary(
+            accuracy,
+            counts.correctPieces,
+            counts.totalPieces,
+          )}
+        />
+      ) : (
+        <Text style={[styles.skipped, { color: colors.mutedForeground }]}>
+          {t("practiceResult.skipped")}
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * The web's `ProblemRecreationSections`: the score
+ * ({@link RecreationScoreCard}), then the original and the player's board
+ * (stacked, as the web's grid is on a phone), each with its FEN to copy or
+ * analyse on Lichess right under it. The player's board offers them only
+ * when it is a legal position, and says why not otherwise
+ * ({@link RecreationFenActions}). A skipped problem has no recreation to
+ * score (`counts` null): the score panel says so and the player's board is
+ * empty, with nothing under it.
  */
 export function ProblemRecreationSections({
   accuracy,
@@ -249,18 +311,7 @@ export function ProblemRecreationSections({
 
   return (
     <View style={styles.result}>
-      <Text style={[styles.heading, { color: colors.foreground }]}>
-        {counts
-          ? accuracyHeading(
-              t,
-              accuracy,
-              counts.correctPieces,
-              counts.totalPieces,
-            )
-          : t("practiceResult.skipped")}
-      </Text>
-
-      {counts && <RecreationProgress counts={counts} />}
+      <RecreationScoreCard accuracy={accuracy} counts={counts} />
 
       <View style={styles.boards}>
         <View style={styles.boardWithActions}>
@@ -358,11 +409,27 @@ const styles = StyleSheet.create({
   result: {
     gap: spacing.lg,
   },
-  // `text-2xl font-bold text-center`.
-  heading: {
-    fontSize: fontSize.xxl,
-    fontWeight: fontWeight.bold,
+  skipped: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
     textAlign: "center",
+  },
+  // The accuracy graph's caption row, as `AccuracyBar`'s.
+  captionRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  captionInRow: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+  },
+  summary: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    fontVariant: ["tabular-nums"],
   },
   // `text-sm font-medium text-muted-foreground mb-2`.
   caption: {
