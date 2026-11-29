@@ -7,7 +7,7 @@ import { replayMoves } from "@blindfold-chess/features/chess-core";
 import { computeRecallStats } from "@blindfold-chess/features/recall";
 import { SIDES, type Side } from "@blindfold-chess/types";
 
-import { BottomBar, Button, Screen } from "../../../../components";
+import { BottomBar, ModeButtonRow, Screen } from "../../../../components";
 import {
   ChessBoard,
   MoveHistory,
@@ -43,10 +43,13 @@ import {
  * went. The recall is over, so the board is drawn with every piece, as the
  * web's finished board is revealed by default, and opens on the final
  * position; a marker or a move steps it to that point, where the web opens
- * its quick-peek. "Play again" replays the same PGN from move 1;
- * the second button goes back to where the recall was started (the setup's
- * "Start with another PGN", the saved game, or the AI game it was opened
- * from, which is underneath in the same stack).
+ * its quick-peek. The footer is the other result screens' `ModeButtonRow`:
+ * "Play again" replays the same PGN from move 1, and the other button goes
+ * back to where the recall was started (the setup's "Start with another
+ * PGN", the saved game, or the AI game it was opened from, which is
+ * underneath in the same stack). As in `PracticeResultScreen`'s `"game"`
+ * exits, the way back to an AI game is the filled one; otherwise "Play
+ * again" is.
  */
 export default function RecallResult() {
   const { t } = useTranslation();
@@ -208,29 +211,47 @@ export default function RecallResult() {
         )}
       </ScrollView>
 
-      <BottomBar style={styles.footer}>
-        <Button
-          title={t("recall.summary.restart")}
-          icon="refresh"
-          size="lg"
-          fullWidth
-          onPress={restart}
-          testID="recall-restart"
-        />
-        <Button
-          title={
-            backToGame
-              ? t("practiceResult.backToGame")
-              : params.from === "setup"
-                ? t("recall.summary.startNew")
-                : t("common.back")
-          }
-          variant="secondary"
-          size="lg"
-          fullWidth
-          onPress={backToGame ?? close}
-          testID="recall-start-new"
-        />
+      <BottomBar>
+        {backToGame ? (
+          <ModeButtonRow
+            secondary={{
+              title: t("recall.summary.restart"),
+              icon: "refresh",
+              onPress: restart,
+              testID: "recall-restart",
+            }}
+            primary={{
+              title: t("practiceResult.backToGame"),
+              icon: "arrow-undo",
+              onPress: backToGame,
+              testID: "recall-back-to-game",
+            }}
+          />
+        ) : (
+          <ModeButtonRow
+            secondary={
+              params.from === "setup"
+                ? {
+                    title: t("recall.summary.startNew"),
+                    icon: "document-text-outline",
+                    onPress: close,
+                    testID: "recall-start-new",
+                  }
+                : {
+                    title: t("common.back"),
+                    icon: "arrow-back",
+                    onPress: close,
+                    testID: "recall-back",
+                  }
+            }
+            primary={{
+              title: t("recall.summary.restart"),
+              icon: "refresh",
+              onPress: restart,
+              testID: "recall-restart",
+            }}
+          />
+        )}
       </BottomBar>
     </Screen>
   );
@@ -280,8 +301,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     flexShrink: 1,
     textAlign: "right",
-  },
-  footer: {
-    gap: 12,
   },
 });
