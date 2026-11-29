@@ -1,15 +1,7 @@
-import { Linking } from "react-native";
-import { useTranslation } from "react-i18next";
 import type { Href } from "expo-router";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { fenToLichessUrl } from "@blindfold-chess/features/chess-core/fen";
-
-import {
-  Button,
-  PracticeResultScreen,
-  type ResultExits,
-} from "../../../../components";
+import { PracticeResultScreen, type ResultExits } from "../../../../components";
 import { ExamVerdictCard } from "../../../../features/dojo/ExamVerdictCard";
 import {
   examProblemOf,
@@ -34,9 +26,8 @@ import {
  * Position memory's result. A run is one problem (see the session), so the
  * result is that problem as the web shows it between problems: the
  * accuracy, the recreation progress, then the answer and the player's
- * board. "Analyze the answer on Lichess" sits under the answer's board and
- * says which position it opens: the player's board is often no legal
- * position (a king left out) and has nothing to analyse. A dojo
+ * board, each with its FEN to copy and analyse on Lichess (the player's
+ * only when it is a legal position). A dojo
  * exam run (`exam` param) leads with the verdict on its one problem — the
  * recreated position is the answer graded — and "Play again" returns to the
  * exam rather than the practice setup. A guide's problem (`from=guide`,
@@ -48,7 +39,6 @@ import {
  * player, the like, then Try Again onto the problem's page and Back to List.
  */
 export default function PositionMemoryResult() {
-  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<
     FenResultParams & {
@@ -127,16 +117,6 @@ export default function PositionMemoryResult() {
           originalFen={entry.fen}
           recreatedFen={entry.recreatedFen}
           flipped={entry.isBlackToMove}
-          belowOriginal={
-            <Button
-              title={t("positionMemory.result.analyzeAnswerOnLichess")}
-              icon="open-outline"
-              onPress={() => void Linking.openURL(fenToLichessUrl(entry.fen))}
-              variant="secondary"
-              fullWidth
-              testID="analyze-on-lichess"
-            />
-          }
         />
       )}
       {featuredId && (

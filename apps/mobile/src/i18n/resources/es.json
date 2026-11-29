@@ -706,7 +706,17 @@
       "original": "Original",
       "yourRecreation": "Tu Recreación",
       "nextProblem": "Siguiente Problema",
-      "viewResults": "Ver Resultados"
+      "viewResults": "Ver Resultados",
+      "copyFen": "Copiar FEN",
+      "fenCopied": "Copiado",
+      "analyzeOnLichess": "Analizar en Lichess",
+      "unanalyzable": {
+        "kings": "No es una posición legal, así que no se puede copiar ni analizar: cada bando necesita exactamente un rey.",
+        "pawn_placement": "No es una posición legal, así que no se puede copiar ni analizar: hay un peón en la primera o la última fila.",
+        "piece_count": "No es una posición legal, así que no se puede copiar ni analizar: un bando tiene demasiadas piezas.",
+        "opponent_in_check": "No es una posición legal, así que no se puede copiar ni analizar: el bando que no mueve está en jaque.",
+        "illegal_position": "No es una posición legal, así que no se puede copiar ni analizar."
+      }
     },
     "pieceNames": {
       "K": "Rey Blanco",
@@ -874,8 +884,7 @@
       "likeCta": "Me gusta este problema",
       "likedCta": "Te gusta",
       "recorded": "Tu resultado se registró.",
-      "signInBenefit": "Registra los problemas completados y gana EXP.",
-      "analyzeAnswerOnLichess": "Analizar la respuesta en Lichess"
+      "signInBenefit": "Registra los problemas completados y gana EXP."
     },
     "list": {
       "featured": "Problemas destacados",

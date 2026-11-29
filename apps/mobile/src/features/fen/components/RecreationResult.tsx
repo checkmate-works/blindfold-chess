@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
@@ -10,25 +9,40 @@ import {
 } from "@blindfold-chess/features/common";
 
 import { Button } from "../../../components";
-import {
-  useTheme,
-  fontSize,
-  fontWeight,
-  spacing,
-  withAlpha,
-} from "../../../theme";
+import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
+import { FenActions, RecreationFenActions } from "./FenActions";
 
 /**
- * The web overlay's fixed Tailwind tints (`green-500/40`, `red-500/50`,
- * `yellow-500/40`), not theme colours: they sit over the board's own
- * squares, whose colours come from the board theme, not the app theme.
+ * The colours the result reads in, one per square status, shared by
+ * the board's tints and the progress bar's segments and legend so the two
+ * always say the same thing: a square drawn red on the board is one of the
+ * bar's "incorrect" pieces, and so on.
+ *
+ * Extra pieces (a piece on a square empty in the original) have their own
+ * colour rather than the wrong piece's red. They are not one of the
+ * original's pieces, so the bar, which splits those, has no segment for
+ * them; drawn red they looked like wrong pieces the bar did not count — a
+ * piece put one square off showed red on the board while the bar showed only
+ * a missing piece. Their colour is on the swatch of the bar's extra line.
+ *
+ * Fixed values, not theme colours, except the bar's correct / incorrect
+ * (`success` / `destructive`): the tints sit over the board's own squares,
+ * whose colours come from the board theme, not the app theme. They are the
+ * web's (`green-500/40`, `red-500/50`, `yellow-500/40`, `violet-500/45`).
  */
 const SQUARE_TINTS: Record<SquareStatus, string> = {
   correct: "rgba(34, 197, 94, 0.4)",
   incorrect: "rgba(239, 68, 68, 0.5)",
   missing: "rgba(234, 179, 8, 0.4)",
+  extra: "rgba(139, 92, 246, 0.45)",
 };
+
+/** `yellow-500`, the missing tint at full strength, and the ink drawn on it. */
+const MISSING_COLOR = "rgb(234, 179, 8)";
+const MISSING_TEXT_COLOR = "#422006";
+/** `violet-500`, the extra tint at full strength. */
+const EXTRA_COLOR = "rgb(139, 92, 246)";
 
 /** "Accuracy: 87.5% (7/8)", the web's heading for a problem and for a run. */
 export function accuracyHeading(
@@ -65,7 +79,14 @@ export function RecreationProgress({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const segments = [
+  const segments: {
+    key: string;
+    value: number;
+    color: string;
+    /** Ink on the segment; white unless the fill is too light for it. */
+    textColor?: string;
+    label: string;
+  }[] = [
     {
       key: "correct",
       value: counts.correctPieces,
@@ -81,8 +102,8 @@ export function RecreationProgress({
     {
       key: "missing",
       value: counts.missingPieces,
-      // `bg-muted-foreground/40`.
-      color: withAlpha(colors.mutedForeground, 0.4),
+      color: MISSING_COLOR,
+      textColor: MISSING_TEXT_COLOR,
       label: t("fen.problemResult.missing"),
     },
   ];
@@ -114,7 +135,10 @@ export function RecreationProgress({
               ]}
             >
               <Text
-                style={compact ? styles.segmentTextCompact : styles.segmentText}
+                style={[
+                  compact ? styles.segmentTextCompact : styles.segmentText,
+                  s.textColor !== undefined && { color: s.textColor },
+                ]}
               >
                 {s.value}
               </Text>
@@ -137,19 +161,28 @@ export function RecreationProgress({
         ))}
       </View>
       {counts.extraPieces > 0 && (
-        <Text style={[styles.extra, { color: colors.mutedForeground }]}>
-          {t("fen.problemResult.extra")}:{" "}
-          <Text style={styles.extraCount}>+{counts.extraPieces}</Text>
-          {compact ? "" : ` (${t("fen.problemResult.extraDescription")})`}
-        </Text>
+        <View style={styles.extraRow}>
+          <View
+            style={[
+              compact ? styles.swatchCompact : styles.swatch,
+              styles.extraSwatch,
+              { backgroundColor: EXTRA_COLOR },
+            ]}
+          />
+          <Text style={[styles.extra, { color: colors.mutedForeground }]}>
+            {t("fen.problemResult.extra")}:{" "}
+            <Text style={styles.extraCount}>+{counts.extraPieces}</Text>
+            {compact ? "" : ` (${t("fen.problemResult.extraDescription")})`}
+          </Text>
+        </View>
       )}
     </View>
   );
 }
 
 /**
- * The player's board with each square marked correct / wrong / missing
- * against the original, as the web's `ChessBoardWithOverlay`.
+ * The player's board with each square marked correct / wrong piece /
+ * missing / extra against the original, as the web's `ChessBoardWithOverlay`.
  */
 export function RecreationBoard({
   originalFen,
@@ -190,9 +223,12 @@ export function RecreationBoard({
 /**
  * The web's `ProblemRecreationSections`: the accuracy heading, the
  * recreation progress, then the original and the player's board (stacked,
- * as the web's grid is on a phone). A skipped problem has no recreation to
- * score (`counts` null): the heading says so, the progress is left out and
- * the player's board is empty.
+ * as the web's grid is on a phone), each with its FEN to copy or analyse on
+ * Lichess right under it. The player's board offers them only when it is a
+ * legal position, and says why not otherwise ({@link RecreationFenActions}).
+ * A skipped problem has no recreation to score (`counts` null): the heading
+ * says so, the progress is left out and the player's board is empty, with
+ * nothing under it.
  */
 export function ProblemRecreationSections({
   accuracy,
@@ -200,7 +236,6 @@ export function ProblemRecreationSections({
   originalFen,
   recreatedFen,
   flipped,
-  belowOriginal,
 }: {
   /** The problem's accuracy in percent; ignored when `counts` is null. */
   accuracy: number;
@@ -208,11 +243,6 @@ export function ProblemRecreationSections({
   originalFen: string;
   recreatedFen: string;
   flipped: boolean;
-  /**
-   * Drawn right under the original board, so that what it acts on is the
-   * board above it (position memory's "Analyze the answer on Lichess").
-   */
-  belowOriginal?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -233,28 +263,31 @@ export function ProblemRecreationSections({
       {counts && <RecreationProgress counts={counts} />}
 
       <View style={styles.boards}>
-        <View style={styles.original}>
+        <View style={styles.boardWithActions}>
           <View>
             <Text style={[styles.caption, { color: colors.mutedForeground }]}>
               {t("fen.problemResult.original")}
             </Text>
             <FenBoard fen={originalFen} flipped={flipped} />
           </View>
-          {belowOriginal}
+          <FenActions fen={originalFen} testIDPrefix="original" />
         </View>
-        <View>
-          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-            {t("fen.problemResult.yourRecreation")}
-          </Text>
-          {counts ? (
-            <RecreationBoard
-              originalFen={originalFen}
-              recreatedFen={recreatedFen}
-              flipped={flipped}
-            />
-          ) : (
-            <FenBoard fen={EMPTY_BOARD_FEN} flipped={flipped} />
-          )}
+        <View style={styles.boardWithActions}>
+          <View>
+            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+              {t("fen.problemResult.yourRecreation")}
+            </Text>
+            {counts ? (
+              <RecreationBoard
+                originalFen={originalFen}
+                recreatedFen={recreatedFen}
+                flipped={flipped}
+              />
+            ) : (
+              <FenBoard fen={EMPTY_BOARD_FEN} flipped={flipped} />
+            )}
+          </View>
+          {counts && <RecreationFenActions fen={recreatedFen} />}
         </View>
       </View>
     </View>
@@ -388,9 +421,18 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: fontSize.xs,
   },
-  extra: {
-    fontSize: fontSize.xs,
+  extraRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
     marginTop: spacing.sm + 4,
+  },
+  extraSwatch: {
+    flexShrink: 0,
+  },
+  extra: {
+    flexShrink: 1,
+    fontSize: fontSize.xs,
   },
   extraCount: {
     fontWeight: fontWeight.semibold,
@@ -399,7 +441,7 @@ const styles = StyleSheet.create({
   boards: {
     gap: spacing.md,
   },
-  original: {
+  boardWithActions: {
     gap: 12,
   },
   // `space-y-3`.

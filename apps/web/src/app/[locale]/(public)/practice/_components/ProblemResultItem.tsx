@@ -6,6 +6,7 @@ import { FaChevronDown, FaChevronRight, FaExternalLinkAlt } from 'react-icons/fa
 
 import type { PracticeCompleteLabels, ProblemResult } from '../_lib/practice-complete-types';
 import { AnimatedChessBoard } from './AnimatedChessBoard';
+import { EXTRA_SWATCH_COLOR, MISSING_BAR_COLOR, MISSING_BAR_TEXT } from './recreation-colors';
 
 const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
@@ -90,7 +91,7 @@ export function ProblemResultItem({ result, isExpanded, labels, onToggle }: Prop
                   {result.incorrectPieces > 0 && result.incorrectPieces}
                 </div>
                 <div
-                  className="bg-muted-foreground/40 flex items-center justify-center text-white text-xs font-semibold"
+                  className={`${MISSING_BAR_COLOR} ${MISSING_BAR_TEXT} flex items-center justify-center text-xs font-semibold`}
                   style={{
                     width: `${(result.missingPieces / result.totalPieces) * 100}%`,
                   }}
@@ -112,14 +113,18 @@ export function ProblemResultItem({ result, isExpanded, labels, onToggle }: Prop
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 bg-muted-foreground/40 rounded"></div>
+                  <div className={`w-2 h-2 rounded ${MISSING_BAR_COLOR}`}></div>
                   <span>
                     {labels.missing}: {result.missingPieces}
                   </span>
                 </div>
               </div>
               {result.extraPieces > 0 && labels.extra && (
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                  <span
+                    className={`w-2 h-2 rounded shrink-0 ${EXTRA_SWATCH_COLOR}`}
+                    aria-hidden="true"
+                  />
                   {labels.extra}: +{result.extraPieces}
                 </p>
               )}

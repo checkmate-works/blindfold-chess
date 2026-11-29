@@ -5,6 +5,7 @@ import type { PositionAccuracy } from '@blindfold-chess/features/common';
 
 import { ResultStatLine } from './ResultStatLine';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
+import { EXTRA_SWATCH_COLOR, MISSING_BAR_COLOR, MISSING_BAR_TEXT } from './recreation-colors';
 
 type Props = {
   accuracy: PositionAccuracy;
@@ -23,7 +24,8 @@ type Props = {
  * challenge result screens' summary, so the accuracy is a line under the bar
  * rather than a heading over it.
  *
- * The three segments and their colors are fixed rather than passed in. Every
+ * The three segments and their colors are fixed rather than passed in, and
+ * match the board overlay's (`recreation-colors.ts`). Every
  * result screen that shows this shows the same three, and the one that spelled
  * them out by hand had already fallen behind: it wrote the bar as three raw
  * divs, so it rendered zero-width blocks for empty segments and named its text
@@ -54,16 +56,20 @@ export function PieceRecreationProgress({ accuracy, namespace }: Props) {
           {
             key: 'missing',
             value: accuracy.missingPieces,
-            color: 'bg-muted-foreground/40',
+            color: MISSING_BAR_COLOR,
+            textColor: MISSING_BAR_TEXT,
             label: t('missing'),
           },
         ]}
         total={accuracy.totalPieces}
       />
       {accuracy.extraPieces > 0 && (
-        <p className="text-xs text-muted-foreground mt-3">
-          {t('extra')}: <span className="font-semibold">+{accuracy.extraPieces}</span> (
-          {t('extraDescription')})
+        <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1">
+          <span className={`w-3 h-3 rounded shrink-0 ${EXTRA_SWATCH_COLOR}`} aria-hidden="true" />
+          <span>
+            {t('extra')}: <span className="font-semibold">+{accuracy.extraPieces}</span> (
+            {t('extraDescription')})
+          </span>
         </p>
       )}
       <ResultStatLine className="mt-4">

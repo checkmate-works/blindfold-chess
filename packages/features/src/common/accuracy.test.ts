@@ -154,9 +154,30 @@ describe("calculateSquareDifferences", () => {
     expect(diffs.every((d) => d.status === "missing")).toBe(true);
   });
 
-  it("marks populated-vs-empty squares as incorrect (extra)", () => {
+  it("marks pieces on squares empty in the original as extra", () => {
     const diffs = calculateSquareDifferences(EMPTY_FEN, STARTING_FEN);
     expect(diffs).toHaveLength(32);
-    expect(diffs.every((d) => d.status === "incorrect")).toBe(true);
+    expect(diffs.every((d) => d.status === "extra")).toBe(true);
+  });
+
+  it("marks a different piece on an occupied square as incorrect", () => {
+    expect(
+      calculateSquareDifferences(
+        "8/8/8/8/8/8/8/4K3 w - - 0 1",
+        "8/8/8/8/8/8/8/4Q3 w - - 0 1",
+      ),
+    ).toEqual([{ square: "e1", status: "incorrect" }]);
+  });
+
+  it("splits a piece put one square off into missing and extra", () => {
+    expect(
+      calculateSquareDifferences(
+        "8/8/8/8/8/8/4P3/8 w - - 0 1",
+        "8/8/8/8/8/8/3P4/8 w - - 0 1",
+      ),
+    ).toEqual([
+      { square: "d2", status: "extra" },
+      { square: "e2", status: "missing" },
+    ]);
   });
 });

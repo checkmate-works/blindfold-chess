@@ -706,7 +706,17 @@
       "original": "正解",
       "yourRecreation": "あなたの再現",
       "nextProblem": "次の問題",
-      "viewResults": "結果を見る"
+      "viewResults": "結果を見る",
+      "copyFen": "FENをコピー",
+      "fenCopied": "コピーしました",
+      "analyzeOnLichess": "Lichessで解析",
+      "unanalyzable": {
+        "kings": "正しい局面ではないため、コピー・解析できません（キングは両者1つずつ必要です）。",
+        "pawn_placement": "正しい局面ではないため、コピー・解析できません（ポーンが1段目か8段目にあります）。",
+        "piece_count": "正しい局面ではないため、コピー・解析できません（駒の数が多すぎます）。",
+        "opponent_in_check": "正しい局面ではないため、コピー・解析できません（手番でない側がチェックされています）。",
+        "illegal_position": "正しい局面ではないため、コピー・解析できません。"
+      }
     },
     "pieceNames": {
       "K": "白キング",
@@ -874,8 +884,7 @@
       "likeCta": "この問題にいいね",
       "likedCta": "いいね済み",
       "recorded": "結果を記録しました。",
-      "signInBenefit": "解いた問題を記録して EXP を獲得できます。",
-      "analyzeAnswerOnLichess": "正解の局面をLichessで解析"
+      "signInBenefit": "解いた問題を記録して EXP を獲得できます。"
     },
     "list": {
       "featured": "おすすめの問題",

@@ -134,3 +134,9 @@ export type {
   FenSemanticResult,
 } from "./validate-fen-semantic";
 export { validateFenSemantic } from "./validate-fen-semantic";
+
+export type {
+  AnalyzablePositionResult,
+  UnanalyzableReason,
+} from "./analyzable-position";
+export { analyzablePosition } from "./analyzable-position";

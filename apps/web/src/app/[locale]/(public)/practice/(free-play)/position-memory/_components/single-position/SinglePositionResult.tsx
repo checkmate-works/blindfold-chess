@@ -7,9 +7,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { fenToLichessUrl } from '@blindfold-chess/features/chess-core/fen';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
-import { FaExternalLinkAlt } from 'react-icons/fa';
 
 import { sanitizeNext } from '@/lib/safe-next';
 import { buildProfileHref } from '@/lib/users/author-profile';
@@ -156,6 +154,7 @@ export function SinglePositionResult({
               recreatedPosition={resultItem.recreatedFen || EMPTY_BOARD_FEN}
               boardTheme={preferences.boardTheme}
               showCoordinates={preferences.showCoordinates}
+              recreationSkipped={isSkipped}
             />
           )}
 
@@ -234,17 +233,6 @@ export function SinglePositionResult({
                 {t('detail.backToList')}
               </Button>
             </Link>
-            {resultItem && (
-              <Button
-                onClick={() => window.open(fenToLichessUrl(resultItem.fen), '_blank')}
-                variant="secondary"
-                size="lg"
-                fullWidth
-                icon={<FaExternalLinkAlt className="w-4 h-4" />}
-              >
-                {t('analyzeOnLichess')}
-              </Button>
-            )}
           </div>
 
           {/* Required Knowledge */}

@@ -1,7 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import type { PositionAccuracy } from '@blindfold-chess/features/common';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
@@ -25,20 +23,18 @@ type Props = {
   onNextProblem: () => void;
   onViewResults: () => void;
   onFinishTutorial?: () => void;
-  /** Passed through to {@link ProblemResultActions}. */
-  extraActions?: ReactNode;
 };
 
 /**
  * What a piece-recreation drill shows after a problem: the accuracy summary,
- * how much of the position was rebuilt, the two boards side by side, and the
- * button that moves on.
+ * how much of the position was rebuilt, the two boards side by side (each with
+ * its FEN to copy or analyse on Lichess), and the button that moves on.
  *
  * The FEN drill and position memory each render this same sequence and hand
  * the same props down to the same three components — including the "was that
  * the last problem?" arithmetic, which is about the session rather than about
- * either module. Only the namespace the labels are read from and the extra
- * action buttons differ, so those are the callers' to supply.
+ * either module. Only the namespace the labels are read from differs, so that
+ * is the callers' to supply.
  */
 export function ProblemRecreationSections({
   namespace,
@@ -53,7 +49,6 @@ export function ProblemRecreationSections({
   onNextProblem,
   onViewResults,
   onFinishTutorial,
-  extraActions,
 }: Props) {
   const isLastProblem = currentProblemIndex >= totalProblems - 1;
 
@@ -76,7 +71,6 @@ export function ProblemRecreationSections({
         onNextProblem={onNextProblem}
         onViewResults={onViewResults}
         onFinishTutorial={onFinishTutorial}
-        extraActions={extraActions}
       />
     </div>
   );

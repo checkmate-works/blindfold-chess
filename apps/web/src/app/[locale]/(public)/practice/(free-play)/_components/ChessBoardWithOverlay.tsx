@@ -2,11 +2,13 @@ import { ChessPiece, Square } from '@/app/_components';
 import type { Color } from '@blindfold-chess/features/chess-core';
 import { fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
 import { DISPLAY_RANKS, FILES, isLightSquare } from '@blindfold-chess/features/common';
-import type { SquareDiff } from '@blindfold-chess/features/common';
+import type { SquareDiff, SquareStatus } from '@blindfold-chess/features/common';
 import type { PieceType } from '@blindfold-chess/types';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
 import { DEFAULT_BOARD_THEME, getBoardThemeColors } from '@/lib/games/board-themes';
+
+import { RECREATION_OVERLAY } from '@/app/[locale]/(public)/practice/_components/recreation-colors';
 
 import { deriveSquareCell } from './board-square-layout';
 import type { FenPieceChar } from './types';
@@ -35,7 +37,7 @@ export function ChessBoardWithOverlay({
     return { file, rank };
   };
 
-  const getSquareStatus = (file: string, rank: string) => {
+  const getSquareStatus = (file: string, rank: string): SquareStatus | undefined => {
     const square = file + rank;
     const diff = squareDifferences.find((d) => d.square === square);
     return diff?.status;
@@ -53,19 +55,6 @@ export function ChessBoardWithOverlay({
         <ChessPiece type={type} color={color} size={45} />
       </div>
     );
-  };
-
-  const getOverlayStyle = (status?: string) => {
-    switch (status) {
-      case 'correct':
-        return 'bg-green-500/40';
-      case 'incorrect':
-        return 'bg-red-500/50';
-      case 'missing':
-        return 'bg-yellow-500/40';
-      default:
-        return '';
-    }
   };
 
   return (
@@ -106,7 +95,7 @@ export function ChessBoardWithOverlay({
                 </Square>
                 {status && (
                   <div
-                    className={`absolute inset-0 pointer-events-none ${getOverlayStyle(status)}`}
+                    className={`absolute inset-0 pointer-events-none ${RECREATION_OVERLAY[status]}`}
                   />
                 )}
               </div>
