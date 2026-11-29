@@ -877,7 +877,8 @@
       "memorize": "Memorize the Position",
       "memorized": "I've Memorized",
       "recreate": "Recreate",
-      "viewAgain": "View Again"
+      "viewAgain": "View Again",
+      "showAnswer": "Show Answer"
     },
     "result": {
       "title": "Results",

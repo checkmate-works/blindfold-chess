@@ -10,8 +10,8 @@ import { useTheme, fontSize, spacing, monoFont } from "../../../theme";
  * The parts the FEN drill and position memory stack the same way on their
  * session screens, after the web's `FenRecreate` and
  * `PositionMemoryRecreate`: the FEN box, the clear / flip tools above the
- * board and the muted text links under the submit button. The problem
- * progress over them is the shared `ProgressBar`.
+ * board and (the FEN drill's) muted text links under the submit button. The
+ * problem progress over them is the shared `ProgressBar`.
  */
 
 /** The FEN to rebuild, in the web's muted `font-mono text-sm` box; selectable to copy. */
@@ -164,7 +164,9 @@ function ToolButton({
 
 /**
  * The web's muted, underlined text links under the session's main button
- * (view again, skip, quit), centred in a `gap-2` column.
+ * (the FEN drill's skip and quit), centred in a `gap-2` column. Position
+ * memory has none: its run is one problem, so skip and quit were the same
+ * act, and it shows "View Again" / "Show Answer" as buttons instead.
  */
 export function SessionLinks({
   links,

@@ -20,8 +20,6 @@ import {
   BoardTools,
   FenBoard,
   FenBoardEditor,
-  SessionLinks,
-  confirmQuit,
 } from "../../../../features/fen/components";
 import {
   isBoardEmpty,
@@ -52,14 +50,23 @@ import {
  * the web's phases are:
  *
  * - memorize: "Memorize the Position" with the clock, the board (under the
- *   "3, 2, 1, START!" countdown), "I've Memorized", then the skip / quit
- *   links;
+ *   "3, 2, 1, START!" countdown) and "I've Memorized", nothing else;
  * - recreate: "Recreate" with the board tools, the empty board, Submit,
- *   then view again / skip / quit.
+ *   then "View Again" and "Show Answer" side by side under it.
  *
- * Submit, skip and quit all end the run, and the result screen shows the
- * problem: the web's per-problem result in between would only show the
+ * Submit and "Show Answer" both end the run, and the result screen shows
+ * the problem: the web's per-problem result in between would only show the
  * same boards a second time behind a "View Results" button.
+ *
+ * The web's skip / quit links under the buttons are not ported. With one
+ * problem per run they did the same thing (end it and show the answer), and
+ * the header's × is already the way to stop, with the "Quit" wording every
+ * other session uses. Skipping while the board is still on screen would
+ * only show the answer the player is looking at, so the memorize step has no
+ * way forward but "I've Memorized" (or the clock) and no way out but the ×.
+ * On the recreation board the skip was giving up, so it is named for what
+ * it does, "Show Answer", as the puzzle's is. A dojo exam leaves it out, as
+ * the puzzle's exam does: an exam is answered or quit.
  *
  * Scoring is the FEN drill's (`useFenPracticeSession`); only the memorize
  * step in front of the recreation is this screen's.
@@ -253,18 +260,28 @@ export default function PositionMemorySession() {
     return <Screen>{null}</Screen>;
   }
 
-  const quitLink = {
-    label: t("fen.session.quit"),
-    // Quitting the one problem leaves it unanswered, as a skip does, so the
-    // result still has the problem to show.
-    onPress: () => confirmQuit(t, skip),
-    testID: "quit",
-  };
-  const skipLink = {
-    label: t("fen.session.skip"),
-    onPress: skip,
-    testID: "skip",
-  };
+  const secondaryActions = [
+    ...(skipMemorize
+      ? []
+      : [
+          {
+            title: t("positionMemory.session.viewAgain"),
+            onPress: () => setMemorizedIndex(currentProblemIndex - 1),
+            testID: "view-again",
+          },
+        ]),
+    // Giving up leaves the problem unanswered, so the result still has it
+    // to show, with the answer.
+    ...(examProblem
+      ? []
+      : [
+          {
+            title: t("positionMemory.session.showAnswer"),
+            onPress: skip,
+            testID: "show-answer",
+          },
+        ]),
+  ];
 
   return (
     <Screen edges={["bottom", "left", "right"]}>
@@ -320,8 +337,6 @@ export default function PositionMemorySession() {
               fullWidth
               testID="memorized"
             />
-
-            <SessionLinks links={[skipLink, quitLink]} />
           </>
         )}
 
@@ -364,22 +379,20 @@ export default function PositionMemorySession() {
               testID="submit"
             />
 
-            <SessionLinks
-              links={[
-                ...(skipMemorize
-                  ? []
-                  : [
-                      {
-                        label: t("positionMemory.session.viewAgain"),
-                        onPress: () =>
-                          setMemorizedIndex(currentProblemIndex - 1),
-                        testID: "view-again",
-                      },
-                    ]),
-                skipLink,
-                quitLink,
-              ]}
-            />
+            {secondaryActions.length > 0 && (
+              <View style={styles.secondaryActions}>
+                {secondaryActions.map((action) => (
+                  <Button
+                    key={action.testID}
+                    title={action.title}
+                    onPress={action.onPress}
+                    variant="secondary"
+                    style={styles.secondaryAction}
+                    testID={action.testID}
+                  />
+                ))}
+              </View>
+            )}
           </>
         )}
       </ScrollView>
@@ -424,6 +437,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.sm,
+  },
+  // Equal widths, as `ModeButtonRow`'s: only Submit above is filled.
+  secondaryActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  secondaryAction: {
+    flex: 1,
+    flexBasis: 0,
+    paddingHorizontal: spacing.sm,
   },
   recreateTitle: {
     flexShrink: 1,

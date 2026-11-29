@@ -877,7 +877,8 @@
       "memorize": "Memoriza la posición",
       "memorized": "Ya la memoricé",
       "recreate": "Recrear",
-      "viewAgain": "Ver de nuevo"
+      "viewAgain": "Ver de nuevo",
+      "showAnswer": "Ver respuesta"
     },
     "result": {
       "title": "Resultados",
