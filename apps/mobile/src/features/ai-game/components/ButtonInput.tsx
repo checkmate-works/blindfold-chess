@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useImperativeHandle, type ReactNode, type Ref } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Check, Delete, Trash2 } from "lucide-react-native";
@@ -24,12 +24,30 @@ import {
 } from "../../../theme";
 import { ChessPiece } from "./ChessPiece";
 
+/** What a screen can do to the keypad from outside. */
+export type ButtonInputHandle = {
+  /**
+   * Puts a move back in the field, for the "Edit" action on the snackbar
+   * that says the move was rejected.
+   */
+  restore: (move: string) => void;
+};
+
 type ButtonInputProps = {
   fen: string;
-  onSubmit: (move: AlgebraicNotation) => void;
+  /**
+   * Gets the typed move. Return `false` for a move the screen rejected, and
+   * the field is emptied for the next one; return nothing to keep the move
+   * in the field whatever happened to it (recall says so on its own line).
+   */
+  onSubmit: (move: AlgebraicNotation) => boolean | void;
   disabled?: boolean;
-  /** Called on every key that changes the typed move (not on submit). */
+  /**
+   * Called on every key that changes the typed move (not on submit, nor on
+   * the emptying after a rejection).
+   */
   onEdit?: () => void;
+  ref?: Ref<ButtonInputHandle>;
 };
 
 type PieceLabelKey = "king" | "queen" | "rook" | "bishop" | "knight";
@@ -77,9 +95,11 @@ const ACTION_ICON_SIZE = 20;
  * disambiguation step: `Nbd2` or `R1e2` is typed key by key like any other
  * move, the same way on both apps.
  *
- * A rejected move stays on screen so the player can backspace and fix it
- * (`submit` keeps it); an accepted one changes `fen`, which clears the
- * input.
+ * An accepted move changes `fen`, which clears the input. A move the
+ * screen rejects (`onSubmit` returns `false`) is cleared too, since a wrong
+ * move is usually a wrong idea and the next try is a different move; the
+ * screen names the move in a snackbar whose "Edit" puts it back through
+ * `ref.restore`, for the typo that only wants one key changed.
  *
  * The piece icons take the colour of the side to move, read from `fen`,
  * because whoever is typing is always that side.
@@ -89,6 +109,7 @@ export function ButtonInput({
   onSubmit,
   disabled = false,
   onEdit,
+  ref,
 }: ButtonInputProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -97,6 +118,8 @@ export function ButtonInput({
   const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
 
   const n = useNotationInput({ fen, onSubmit });
+  const { setInput } = n;
+  useImperativeHandle(ref, () => ({ restore: setInput }), [setInput]);
   // Every editing key goes through here so the caller can drop a message
   // about the move being edited.
   const edit =
@@ -107,6 +130,10 @@ export function ButtonInput({
     };
   const input = n.state.input;
   const canSubmit = n.isSubmittable && !disabled;
+  const submit = () => {
+    if (!canSubmit) return;
+    if (onSubmit(input as AlgebraicNotation) === false) n.clear();
+  };
 
   return (
     <View style={styles.container}>
@@ -212,7 +239,7 @@ export function ButtonInput({
           <Trash2 size={ACTION_ICON_SIZE - 2} color={colors.foreground} />
         </Key>
         <Key
-          onPress={n.submit}
+          onPress={submit}
           disabled={!canSubmit}
           label={t("buttonInput.action.submit")}
           testID="move-submit"

@@ -28,6 +28,7 @@ import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
   InlineBoard,
   ButtonInput,
+  type ButtonInputHandle,
   MoveHistory,
   GameFinishSheet,
   GameInfo,
@@ -64,6 +65,7 @@ import {
   Button,
   ListSection,
   Screen,
+  Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
@@ -233,11 +235,32 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // the AI's reply or an undo leave an opened board open.
   const [revealed, setRevealed] = useState(false);
   const { recordPeek, submitMove: submitGameMove } = game;
+  // A typed move the game refused, while its snackbar is up, as the
+  // puzzle's: the keypad empties for the next try and the snackbar's "Edit"
+  // puts the move back to be corrected. `count` keys the snackbar, so the
+  // same move refused twice is a new snackbar with its own timeout; `ply`
+  // ties it to the position it was refused in, so after an undo or the
+  // AI's reply an "Edit" can never put back a move from another position.
+  // The first key typed takes it away (`onEdit`): "Edit" would overwrite
+  // that key, and the snackbar would sit over the keypad's submit row.
+  const [rejected, setRejected] = useState<{
+    move: string;
+    count: number;
+    ply: number;
+  } | null>(null);
+  const inputRef = useRef<ButtonInputHandle>(null);
+  const ply = game.moves.length;
   const submitMove = useCallback(
     (move: AlgebraicNotation) => {
-      if (submitGameMove(move)) setRevealed(false);
+      if (submitGameMove(move)) {
+        setRevealed(false);
+        setRejected(null);
+        return true;
+      }
+      setRejected((prev) => ({ move, count: (prev?.count ?? 0) + 1, ply }));
+      return false;
     },
-    [submitGameMove],
+    [submitGameMove, ply],
   );
   // A move made on the board (tap or drag), as on the web: only on an
   // uncovered board (`InlineBoard` enforces that) and only while the player
@@ -567,25 +590,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           coveredAction={positionCheckAction}
         />
 
-        {/* One line kept for the message whether or not there is one, so a
-            rejected move does not push the keypad down under the player's
-            finger, and accepting the next one does not pull it back up. The
-            message goes as soon as the player edits the move, as on the
-            web. */}
-        <Text
-          numberOfLines={1}
-          accessibilityLiveRegion="polite"
-          style={[styles.errorText, { color: colors.destructive }]}
-        >
-          {game.error?.kind === "invalid-move"
-            ? t("aiGame.session.invalidMoveWithInput", {
-                move: game.error.input,
-              })
-            : game.aiMoveFailed
-              ? t("aiGame.session.aiMoveFailed")
-              : ""}
-        </Text>
-
         {/* The controls stay in place for the whole game, only disabled, as
             on the web: the keypad through the AI's turn (that the AI is
             working is said on the board and in the top row), and everything
@@ -594,9 +598,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             screen at the end. */}
         <View>
           <ButtonInput
+            ref={inputRef}
             fen={game.currentFen}
             onSubmit={submitMove}
-            onEdit={game.clearInvalidMove}
+            onEdit={() => {
+              game.clearInvalidMove();
+              setRejected(null);
+            }}
             disabled={
               ai.isLoading ||
               !game.isPlayerTurn ||
@@ -605,13 +613,23 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             }
           />
 
+          {/* Said beside its button rather than in a snackbar: the game
+              stays stopped until Retry is pressed, so the message must not
+              go away on its own. */}
           {game.gameStatus === "in_progress" && game.aiMoveFailed && (
-            <Button
-              title={t("aiGame.session.retry")}
-              icon="refresh"
-              onPress={game.retryAiMove}
-              style={styles.retry}
-            />
+            <View style={styles.retry}>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.aiMoveFailed, { color: colors.destructive }]}
+              >
+                {t("aiGame.session.aiMoveFailed")}
+              </Text>
+              <Button
+                title={t("aiGame.session.retry")}
+                icon="refresh"
+                onPress={game.retryAiMove}
+              />
+            </View>
           )}
 
           {finished && game.playerResult && game.termination && (
@@ -706,6 +724,22 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           })}
         </ListSection>
       </BottomSheet>
+      {rejected && rejected.ply === ply && (
+        <Snackbar
+          key={rejected.count}
+          message={t("aiGame.session.invalidMoveWithInput", {
+            move: rejected.move,
+          })}
+          actionLabel={t("buttonInput.action.restore")}
+          onAction={() => inputRef.current?.restore(rejected.move)}
+          // Only its own: one still fading out as the next refused move
+          // comes in must not take the new snackbar with it.
+          onDismiss={() => {
+            const { count } = rejected;
+            setRejected((prev) => (prev?.count === count ? null : prev));
+          }}
+        />
+      )}
     </Screen>
   );
 }
@@ -716,9 +750,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
  * short enough that the sheet still reads as the answer to the last move.
  */
 const FINISH_SHEET_DELAY_MS = 800;
-
-/** The error line's height, kept whether or not a message is showing. */
-const ERROR_LINE_HEIGHT = 20;
 
 const styles = StyleSheet.create({
   scrollView: {
@@ -732,14 +763,13 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     gap: spacing.sm,
   },
-  errorText: {
-    fontSize: fontSize.sm,
-    lineHeight: ERROR_LINE_HEIGHT,
-    minHeight: ERROR_LINE_HEIGHT,
-    textAlign: "center",
-  },
   retry: {
     marginTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  aiMoveFailed: {
+    fontSize: fontSize.sm,
+    textAlign: "center",
   },
   // The status sits between the × and the board controls. The row takes
   // the top bar's whole trailing slot so the status can centre in it.

@@ -47,7 +47,12 @@ export type NotationInputAction =
   | { type: "appendChar"; char: NotationChar }
   | { type: "appendCastling"; move: CastlingToken }
   | { type: "backspace" }
-  | { type: "clear" };
+  | { type: "clear" }
+  /**
+   * Puts a whole move back, for handing a rejected move back to be
+   * corrected. Cut to {@link MAX_NOTATION_INPUT_LENGTH}, as typing is.
+   */
+  | { type: "set"; input: string };
 
 export type UseNotationInputOptions = {
   fen: string;
@@ -61,6 +66,8 @@ export type UseNotationInputReturn = {
   appendCastling: (move: CastlingToken) => void;
   backspace: () => void;
   clear: () => void;
+  /** Replaces the typed move with `input` (the reducer's `set`). */
+  setInput: (input: string) => void;
   /**
    * Calls `onSubmit` with `state.input` (unvalidated); no-op when it is
    * empty. The input is kept: a rejected move stays on screen to be

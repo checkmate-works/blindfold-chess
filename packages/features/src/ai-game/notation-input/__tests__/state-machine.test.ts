@@ -134,6 +134,34 @@ describe("notationInputReducer — clear", () => {
   });
 });
 
+// ============================================================
+// notationInputReducer — set
+// ============================================================
+describe("notationInputReducer — set", () => {
+  it("replaces whatever was typed with the given move", () => {
+    const state = { ...createInitialState(), input: "e" };
+    const next = notationInputReducer(state, { type: "set", input: "Nbd2" });
+    expect(next.input).toBe("Nbd2");
+  });
+
+  it("keeps a move exactly MAX_NOTATION_INPUT_LENGTH long whole", () => {
+    const move = "a".repeat(MAX_NOTATION_INPUT_LENGTH);
+    const next = notationInputReducer(createInitialState(), {
+      type: "set",
+      input: move,
+    });
+    expect(next.input).toBe(move);
+  });
+
+  it("cuts a longer move to MAX_NOTATION_INPUT_LENGTH, as typing would", () => {
+    const next = notationInputReducer(createInitialState(), {
+      type: "set",
+      input: "a".repeat(MAX_NOTATION_INPUT_LENGTH + 3),
+    });
+    expect(next.input).toHaveLength(MAX_NOTATION_INPUT_LENGTH);
+  });
+});
+
 describe("computeIsSubmittable", () => {
   it("returns false when input is empty", () => {
     expect(computeIsSubmittable(createInitialState())).toBe(false);

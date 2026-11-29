@@ -419,9 +419,9 @@ function RecallRun({
             />
           </View>
 
-          {/* One line kept whether or not there is a result, as the AI game's
-            error line is, so the keypad does not move under the player's
-            finger from one move to the next. */}
+          {/* One line kept whether or not there is a result, so the keypad
+            does not move under the player's finger from one move to the
+            next. */}
           <Text
             numberOfLines={1}
             accessibilityLiveRegion="polite"

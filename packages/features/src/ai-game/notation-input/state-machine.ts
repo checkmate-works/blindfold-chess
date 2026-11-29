@@ -14,8 +14,8 @@ export function computeIsSubmittable(state: NotationInputState): boolean {
 
 /**
  * Pure reducer for {@link NotationInputState}: keys append to `input` up to
- * {@link MAX_NOTATION_INPUT_LENGTH}, backspace drops the last character and
- * clear empties it.
+ * {@link MAX_NOTATION_INPUT_LENGTH}, backspace drops the last character,
+ * clear empties it and set replaces it (cut to the same length).
  */
 export function notationInputReducer(
   state: NotationInputState,
@@ -45,6 +45,10 @@ export function notationInputReducer(
 
     case "clear": {
       return createInitialState();
+    }
+
+    case "set": {
+      return { input: action.input.slice(0, MAX_NOTATION_INPUT_LENGTH) };
     }
 
     default: {
