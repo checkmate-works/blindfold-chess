@@ -920,7 +920,11 @@
       "triedMove": "Intentaste {{move}} — la correcta era {{correct}}",
       "autoFilledCount": "+{{count}} autocompletados",
       "reviewTitle": "Por Jugada",
-      "reviewHint": "Toca para ver la posición"
+      "reviewHint": "Toca para ver la posición",
+      "goToStart": "Ir al inicio",
+      "previousMove": "Movimiento anterior",
+      "nextMove": "Movimiento siguiente",
+      "goToEnd": "Ir al final"
     },
     "help": {
       "input": {

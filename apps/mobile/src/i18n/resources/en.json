@@ -920,7 +920,11 @@
       "triedMove": "Tried {{move}} — correct was {{correct}}",
       "autoFilledCount": "+{{count}} auto-filled",
       "reviewTitle": "By Move",
-      "reviewHint": "Tap to view the position"
+      "reviewHint": "Tap to view the position",
+      "goToStart": "Go to start",
+      "previousMove": "Previous move",
+      "nextMove": "Next move",
+      "goToEnd": "Go to end"
     },
     "help": {
       "input": {

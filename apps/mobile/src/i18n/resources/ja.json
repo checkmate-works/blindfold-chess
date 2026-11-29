@@ -920,7 +920,11 @@
       "triedMove": "{{move}} と入力 — 正解は {{correct}}",
       "autoFilledCount": "+{{count}} 件を自動入力",
       "reviewTitle": "手ごとの内容",
-      "reviewHint": "タップでその局面を確認"
+      "reviewHint": "タップでその局面を確認",
+      "goToStart": "最初へ",
+      "previousMove": "前の手",
+      "nextMove": "次の手",
+      "goToEnd": "最後へ"
     },
     "help": {
       "input": {

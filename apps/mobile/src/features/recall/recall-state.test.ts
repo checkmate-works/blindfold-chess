@@ -9,6 +9,7 @@ import {
   autoFillAll,
   createRecallState,
   isRecallComplete,
+  plyOutcomes,
   positionOfEntry,
   revealRecallMove,
   setAutoOpponent,
@@ -138,5 +139,28 @@ describe("recall state", () => {
     expect(positionOfEntry(s.log, 0)).toBe(1);
     expect(positionOfEntry(s.log, 1)).toBe(1);
     expect(positionOfEntry(s.log, 2)).toBe(2);
+  });
+
+  it("folds the log into one outcome per move, wrong tries joining their move", () => {
+    let s = fresh();
+    s = submitRecallMove(s, "e4");
+    s = submitRecallMove(s, "d5");
+    s = submitRecallMove(s, "e5");
+    s = revealRecallMove(s);
+    // log: correct e4, incorrect (e5), correct e5, skipped Nf3
+    expect(plyOutcomes(s.log)).toEqual(["nailed", "struggled", "missed"]);
+  });
+
+  it("keeps the opponent's auto-played moves apart from the misses", () => {
+    let s = fresh({ autoOpponent: true });
+    s = submitRecallMove(s, "e4");
+    s = autoFillAll(s);
+    expect(plyOutcomes(s.log)).toEqual([
+      "nailed",
+      "auto",
+      "missed",
+      "auto",
+      "missed",
+    ]);
   });
 });
