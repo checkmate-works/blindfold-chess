@@ -105,19 +105,30 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * 4. **Avatar file removal** is best-effort too: `removeAllAvatarFiles` logs
  *    and swallows its own Storage failure.
  *
- * ### Nothing retries a failed cleanup step
- * No job re-runs these steps, so the Sentry event is the only trace and the
- * leftover data must be fixed by hand for that user id. What is left behind
- * depends on the step:
- * - **Profile anonymisation** failed: the PII stays on `profiles` and
- *   `profiles.deleted_at` stays NULL, so the public profile keeps rendering,
- *   and {@link import('./purge-deleted-accounts').purgeDeletedAccounts} —
- *   which selects accounts by `profiles.deleted_at` — never purges the
- *   account either.
- * - **Draft retirement** failed: the drafts stay as dead, unpublishable rows;
- *   the purge later sets their `user_id` to NULL but does not remove them.
- * - **Received-like deletion** failed: those likes stay. They have no FK to
- *   the user, so the purge does not remove them either.
+ * ### A failed cleanup step is retried by the daily purge cron
+ * Every step is idempotent, and
+ * {@link import('./purge-deleted-accounts').purgeDeletedAccounts} re-runs them,
+ * so a failure here costs at most a day of leftover data, never a permanently
+ * stranded account. The Sentry event is a signal, not a to-do item. The cron
+ * covers the two ways a step can be left undone, because they need different
+ * selectors:
+ * - **Profile anonymisation** failed: `profiles.deleted_at` is still NULL, so
+ *   nothing keyed on that column — the public profile filter, the purge's own
+ *   eligibility query — knows the account is gone. The only remaining record
+ *   of the deletion is `auth.users.deleted_at`, so the cron starts with a
+ *   recovery sweep that selects profiles whose auth user is soft-deleted but
+ *   whose `deleted_at` is NULL, and runs {@link cleanUpDeletedAccount} for
+ *   each. It stamps the auth user's `deleted_at` rather than the time of the
+ *   retry, so the retention window still counts from the real deletion.
+ *   Until that sweep runs the profile stays visible: that is the price of
+ *   reusing the daily cron instead of adding a more frequent one.
+ * - **Draft retirement or received-like deletion** failed while anonymisation
+ *   succeeded: the profile looks finished, so no selector can tell this
+ *   account apart from a clean one. Instead the purge runs both steps again
+ *   ({@link retireOwnedLeftovers}) immediately before each hard delete, and
+ *   skips the hard delete if they fail. The ordering matters: the hard delete
+ *   sets `user_id` to NULL on the drafts and on the content the received
+ *   likes point at, after which nothing can find them as this user's.
  *
  * ### Why not a DB transaction
  * The flow spans three systems (Stripe, Supabase Auth/GoTrue, Postgres); a DB
@@ -147,34 +158,78 @@ export async function deleteAccount(
   }
 
   // The account is gone from here on, so nothing below may turn the result
-  // into a failure (see "Ordering / failure mode" above). Each step is
-  // isolated so one failure does not skip the others.
-  await runCleanupStep(userId, 'anonymise profile', () => anonymiseProfile(userId));
-  await runCleanupStep(userId, 'retire draft chunks', () => softDeleteDraftChunks(userId));
-  await runCleanupStep(userId, 'delete received likes', () => deleteReceivedLikes(userId));
-  await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
+  // into a failure (see "Ordering / failure mode" above).
+  await cleanUpDeletedAccount(adminClient, userId, new Date());
 
   return { ok: true };
 }
 
 /**
+ * Every cleanup step that follows the auth soft-delete, each isolated so one
+ * failure does not skip the others: a throw is reported to Sentry and
+ * swallowed. Shared by {@link deleteAccount} and the purge cron's recovery
+ * sweep, which is why every step must stay idempotent — the sweep re-runs all
+ * of them for an account where only some failed.
+ *
+ * @param deletedAt - stamped as `profiles.deleted_at`. The purge's retention
+ *   window counts from it, so a retry passes the auth user's original
+ *   `deleted_at`, not the time of the retry.
+ * @returns `true` when every step succeeded. The avatar removal swallows its
+ *   own failure and does not count.
+ */
+export async function cleanUpDeletedAccount(
+  adminClient: ReturnType<typeof createAdminClient>,
+  userId: string,
+  deletedAt: Date
+): Promise<boolean> {
+  const anonymised = await runCleanupStep(userId, 'anonymise profile', () =>
+    anonymiseProfile(userId, deletedAt)
+  );
+  const draftsRetired = await runCleanupStep(userId, 'retire draft chunks', () =>
+    softDeleteDraftChunks(userId)
+  );
+  const likesDeleted = await runCleanupStep(userId, 'delete received likes', () =>
+    deleteReceivedLikes(userId)
+  );
+  await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
+  return anonymised && draftsRetired && likesDeleted;
+}
+
+/**
+ * The cleanup steps whose leftovers the physical purge would make
+ * unreachable: draft retirement and received-like deletion both find their
+ * rows through the user's `user_id` / author column, which the purge's
+ * `ON DELETE SET NULL` erases. The purge calls this right before each hard
+ * delete so a step that failed at deletion time gets one more chance while
+ * the rows are still attributable. Both steps are no-ops when they already
+ * succeeded. Throws on failure, so the caller can hold the hard delete back.
+ */
+export async function retireOwnedLeftovers(userId: string): Promise<void> {
+  await softDeleteDraftChunks(userId);
+  await deleteReceivedLikes(userId);
+}
+
+/**
  * Run one post-auth-delete cleanup step, reporting a throw to Sentry instead
- * of propagating it. Nothing retries the step afterwards, so the report names
- * the step and the user id: that is what someone fixing the leftover data by
- * hand needs.
+ * of propagating it. The report names the step and the user id, so the event
+ * says which leftover the next purge run is going to retry.
+ *
+ * @returns `true` when the step succeeded.
  */
 async function runCleanupStep(
   userId: string,
   step: string,
   run: () => Promise<void>
-): Promise<void> {
+): Promise<boolean> {
   try {
     await run();
+    return true;
   } catch (err) {
     captureError(err, `[deleteAccount] cleanup step "${step}" failed after auth delete`, {
       tags: { step },
       extra: { userId },
     });
+    return false;
   }
 }
 
@@ -200,16 +255,19 @@ async function softDeleteDraftChunks(userId: string): Promise<void> {
  * intentionally-retained `username` and `bannedAt` (see {@link deleteAccount}),
  * and stamp `deletedAt`. `PROFILE_ANONYMISED_VALUES` is the exhaustive PII list,
  * so a future PII column is a compile error (and a test failure) until handled.
+ *
+ * Only a profile not yet marked deleted is touched, so running it again on a
+ * finished account is a no-op and cannot move the retention clock forward.
  */
-async function anonymiseProfile(userId: string): Promise<void> {
+async function anonymiseProfile(userId: string, deletedAt: Date): Promise<void> {
   const [updated] = await db
     .update(profiles)
     .set({
       ...PROFILE_ANONYMISED_VALUES,
-      deletedAt: new Date(),
+      deletedAt,
       updatedAt: new Date(),
     })
-    .where(eq(profiles.id, userId))
+    .where(and(eq(profiles.id, userId), isNull(profiles.deletedAt)))
     .returning({ username: profiles.username });
 
   // `/u/[username]` caches the row under a per-username tag and filters
