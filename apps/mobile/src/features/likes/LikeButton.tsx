@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 
@@ -17,9 +16,11 @@ import { useLike } from "./use-like";
 /**
  * The full-width like on a result screen — the web's `ResultLikeCta`: a
  * stronger ask than a small heart, right above the footer's buttons where
- * the player's attention is once they finish. Hidden when the player had
- * already liked the content before arriving; once shown it stays, and a
- * second press takes the like back.
+ * the player's attention is once they finish. Content the player liked
+ * before shows "Liked" from the start instead of leaving the button out,
+ * so solving it again says the like is still there; a press takes it back.
+ * Until the first read answers, the button keeps its place with its label
+ * hidden, so it never says "Like" and then turns into "Liked".
  */
 export function ResultLikeButton({
   target,
@@ -36,22 +37,18 @@ export function ResultLikeButton({
 }) {
   const { colors } = useTheme();
   const like = useLike(target);
-  // Pinned to the first answer, as the web pins it to the state at mount:
-  // read live, the button would vanish the moment it is pressed.
-  const likedOnLoad = useRef<boolean | undefined>(undefined);
-  if (likedOnLoad.current === undefined && like.state) {
-    likedOnLoad.current = like.state.liked;
-  }
 
-  if (!like.available || likedOnLoad.current === true) return null;
+  if (!like.available) return null;
   const liked = like.state?.liked ?? false;
+  const busy = like.pending || like.loading;
 
   return (
     <Pressable
       onPress={like.press}
-      disabled={like.pending}
+      disabled={busy}
       accessibilityRole="button"
-      accessibilityState={{ selected: liked, busy: like.pending }}
+      accessibilityLabel={like.loading ? undefined : liked ? likedLabel : label}
+      accessibilityState={{ selected: liked, busy }}
       testID={testID}
       style={({ pressed }) => [
         styles.result,
@@ -61,14 +58,16 @@ export function ResultLikeButton({
         },
       ]}
     >
-      <Ionicons
-        name={liked ? "heart" : "heart-outline"}
-        size={20}
-        color={colors.like}
-      />
-      <Text style={[styles.resultLabel, { color: colors.like }]}>
-        {liked ? likedLabel : label}
-      </Text>
+      <View style={[styles.resultContent, like.loading && styles.hidden]}>
+        <Ionicons
+          name={liked ? "heart" : "heart-outline"}
+          size={20}
+          color={colors.like}
+        />
+        <Text style={[styles.resultLabel, { color: colors.like }]}>
+          {liked ? likedLabel : label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -143,8 +142,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: borderRadius.button,
   },
+  resultContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
   resultLabel: {
     ...controlLabel,
+  },
+  hidden: {
+    opacity: 0,
   },
   toggle: {
     ...controlSize.sm,
