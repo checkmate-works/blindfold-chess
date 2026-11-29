@@ -14,31 +14,39 @@ import {
  * quadrant anchors are what "being ready to start training" means, so these
  * two practices are attached to mukyu explicitly. They are the only practices
  * whose rank is written down instead of derived.
+ *
+ * The order is the order a beginner meets them in (notation first), and it is
+ * the order {@link practiceMenuTypesForRank} lists them for mukyu.
  */
-const MUKYU_MENU_TYPES: ReadonlySet<string> = new Set([
+const MUKYU_MENU_TYPES: readonly string[] = [
   "algebraic_notation",
   "quadrant_anchors",
-]);
+];
 
 /**
- * Whether a requirement asks for work done in the practice `menuType`.
+ * The practice a requirement asks for work in, or `undefined` when it asks
+ * for none.
  *
  * A `challenge_score` requirement names its practice directly. An
  * `exam_problem` requirement names the kind of problem instead, and each kind
  * is set by the practice of the same name (`position_memory`, `puzzle`), so
- * the problem kind is compared with the menu type as-is.
+ * the problem kind is read as the menu type as-is. The game requirements
+ * (1kyu, 1dan) are played outside any practice.
+ *
+ * {@link rankForPracticeMenuType} and {@link practiceMenuTypesForRank} both
+ * read this one mapping, in opposite directions, so the rank a practice
+ * belongs to and the practices a rank lists cannot disagree.
  */
-function requirementNamesPractice(
+function practiceOfRequirement(
   requirement: RankRequirement,
-  menuType: string,
-): boolean {
+): string | undefined {
   switch (requirement.type) {
     case "challenge_score":
-      return requirement.menuType === menuType;
+      return requirement.menuType;
     case "exam_problem":
-      return requirement.problem === menuType;
+      return requirement.problem;
     default:
-      return false;
+      return undefined;
   }
 }
 
@@ -70,10 +78,42 @@ function requirementNamesPractice(
 export function rankForPracticeMenuType(
   menuType: string,
 ): RankSlug | undefined {
-  if (MUKYU_MENU_TYPES.has(menuType)) return MUKYU_SLUG;
+  if (MUKYU_MENU_TYPES.includes(menuType)) return MUKYU_SLUG;
   return EARNED_RANK_SLUGS.find((slug) =>
-    RANK_REQUIREMENTS[slug].some((requirement) =>
-      requirementNamesPractice(requirement, menuType),
+    RANK_REQUIREMENTS[slug].some(
+      (requirement) => practiceOfRequirement(requirement) === menuType,
     ),
   );
+}
+
+/**
+ * The practices a rank's requirements ask for, in requirement order, each
+ * once.
+ *
+ * @description
+ * This is {@link rankForPracticeMenuType} read the other way round, from the
+ * same mapping: mukyu lists its introductory practices, an earned rank lists
+ * the practice of each `challenge_score` requirement (its `menuType`) and of
+ * each `exam_problem` requirement (the problem kind read as the practice of
+ * the same name — 2kyu gives `position_memory` and `puzzle`). Game
+ * requirements have no practice, so 1kyu and 1dan list nothing.
+ *
+ * A practice named by several requirements of one rank (4kyu asks for three
+ * `legal_moves` leaderboards) is listed once, at its first requirement.
+ *
+ * With the current requirements every practice returned belongs to the rank
+ * it was asked for, because no practice is asked for by two ranks.
+ *
+ * @returns Menu types in snake_case (`square_colors`, `legal_moves`, …).
+ */
+export function practiceMenuTypesForRank(rank: RankSlug): readonly string[] {
+  if (rank === MUKYU_SLUG) return MUKYU_MENU_TYPES;
+  const menuTypes: string[] = [];
+  for (const requirement of RANK_REQUIREMENTS[rank]) {
+    const menuType = practiceOfRequirement(requirement);
+    if (menuType !== undefined && !menuTypes.includes(menuType)) {
+      menuTypes.push(menuType);
+    }
+  }
+  return menuTypes;
 }
