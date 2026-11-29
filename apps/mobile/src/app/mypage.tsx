@@ -12,6 +12,7 @@ import {
   ListRow,
   ListSection,
   SkeletonBlock,
+  SkeletonListRow,
   SkeletonListSection,
   SkeletonText,
   TabScrollView,
@@ -69,9 +70,10 @@ const PREVIEW_TOTAL_EXP = 2480;
  * sees only their own picture here; other players see it on the web, and
  * the app shows no other player (see apps/mobile/CLAUDE.md), so it needs
  * none of the reporting and blocking that showing it to others would. The
- * rest of the profile (display name, bio, links) stays on the web: the last
- * row opens the player's public profile (`/u/<username>`) in the browser,
- * where the web's profile, with its posts and followers, lives.
+ * rest of the profile (display name, bio, links) stays on the web: the
+ * heading card's last row opens the player's public profile (`/u/<username>`)
+ * in the browser, where the web's profile, with its posts and followers,
+ * lives.
  *
  * @flow
  * 1. The records row opens My Records; the ranks row the user's rank per
@@ -158,6 +160,22 @@ function MypageBody() {
         email={email}
         totalExp={account.totalExp ?? 0}
         avatar={<AvatarPicker avatarUrl={account.avatarUrl} />}
+        footer={
+          account.username ? (
+            <ListRow
+              leading={<ListIcon ionicon="person-circle-outline" />}
+              title={t("mypage.webProfile")}
+              accessory="external"
+              onPress={() =>
+                openWebPage(
+                  `/u/${encodeURIComponent(account.username ?? "")}`,
+                  i18n.language,
+                )
+              }
+              testID="mypage-web-profile"
+            />
+          ) : undefined
+        }
       />
       <ExpActivitySection />
       <ListSection>
@@ -173,20 +191,6 @@ function MypageBody() {
           onPress={() => router.push("/ranks")}
           testID="mypage-ranks"
         />
-        {!!account.username && (
-          <ListRow
-            leading={<ListIcon ionicon="person-circle-outline" />}
-            title={t("mypage.webProfile")}
-            accessory="external"
-            onPress={() =>
-              openWebPage(
-                `/u/${encodeURIComponent(account.username ?? "")}`,
-                i18n.language,
-              )
-            }
-            testID="mypage-web-profile"
-          />
-        )}
       </ListSection>
     </>
   );
@@ -194,10 +198,11 @@ function MypageBody() {
 
 /**
  * The signed-in page's placeholder: the heading card (the avatar's circle,
- * the name, the level bar), the activity panel, and the records, ranks
- * and web profile rows.
+ * the name, the level bar, the web profile row), the activity panel, and
+ * the records and ranks rows.
  */
 function MypageSkeleton() {
+  const { colors } = useTheme();
   return (
     <>
       <Card style={styles.heading}>
@@ -220,9 +225,15 @@ function MypageSkeleton() {
             style={styles.levelRemaining}
           />
         </View>
+        <View style={styles.cardFooter}>
+          <View
+            style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
+          />
+          <SkeletonListRow index={2} leadingSize={LIST_ICON_SIZE} />
+        </View>
       </Card>
       <ExpActivitySectionSkeleton />
-      <SkeletonListSection rows={3} leadingSize={LIST_ICON_SIZE} />
+      <SkeletonListSection rows={2} leadingSize={LIST_ICON_SIZE} />
     </>
   );
 }
@@ -231,17 +242,29 @@ function MypageSkeleton() {
 const AVATAR_SIZE = 64;
 const LIST_ICON_SIZE = 32;
 
-/** The heading card: the avatar and username over the level bar. */
+/**
+ * The heading card: the avatar and username over the level bar.
+ *
+ * @description
+ * `footer` is a `ListRow` laid across the card's bottom edge under a
+ * separator, as the last row of a `ListSection` is: the web profile link,
+ * which shows the username and avatar of this card to other players, so it
+ * sits with them rather than among the rows into the player's own records.
+ * The card itself takes no tap, since the avatar is already the button
+ * that changes the picture.
+ */
 function ProfileHeading({
   username,
   email,
   totalExp,
   avatar,
+  footer,
 }: {
   username: string;
   email?: string;
   totalExp: number;
   avatar: ReactNode;
+  footer?: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
@@ -266,6 +289,14 @@ function ProfileHeading({
         </View>
       </View>
       <LevelProgress totalExp={totalExp} />
+      {footer ? (
+        <View style={styles.cardFooter}>
+          <View
+            style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
+          />
+          {footer}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -310,6 +341,19 @@ const styles = StyleSheet.create({
   },
   email: {
     fontSize: fontSize.sm,
+  },
+  // Out to the card's edges past its `md` padding, so the separator spans
+  // the card and the row's pressed fill reaches its rounded bottom corners
+  // (the card's corner less its 1px border).
+  cardFooter: {
+    marginHorizontal: -spacing.md,
+    marginBottom: -spacing.md,
+    borderBottomLeftRadius: borderRadius.lg - 1,
+    borderBottomRightRadius: borderRadius.lg - 1,
+    overflow: "hidden",
+  },
+  separator: {
+    height: 1,
   },
   // Same layout as the real heading, faded so it reads as a sample.
   preview: {
