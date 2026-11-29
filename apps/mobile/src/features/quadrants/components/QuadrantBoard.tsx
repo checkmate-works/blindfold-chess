@@ -50,6 +50,8 @@ type QuadrantBoardProps = {
    * show-coordinates preference, as the web's board does.
    */
   showCoordinates?: boolean;
+  /** The corner radius; see `StaticBoard`'s `radius`. */
+  radius?: number;
 };
 
 /**
@@ -71,6 +73,7 @@ export function QuadrantBoard({
   disabled = false,
   maxSize = QUADRANT_BOARD_MAX_SIZE,
   showCoordinates,
+  radius,
 }: QuadrantBoardProps) {
   const { preferences } = useGamePreferences();
 
@@ -144,6 +147,7 @@ export function QuadrantBoard({
       flipped={orientation === "black"}
       showCoordinates={showCoordinates ?? preferences.showCoordinates}
       renderOverlay={renderOverlay}
+      radius={radius}
       testID="quadrant-board"
     />
   );
