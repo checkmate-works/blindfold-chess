@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { Button, Screen } from "../../components";
-import { SessionTopBar } from "../../navigation/SessionTopBar";
 import { useTheme, fontSize, spacing } from "../../theme";
 import {
   useChallengeAttempt,
@@ -22,6 +21,11 @@ type Props<Q> = {
  * Holds a challenge session back until it is known whether the run is
  * recorded (the web's `ChallengeAttemptGate`): the shared session hooks read
  * `remote` on mount only, so the session must not mount before it.
+ *
+ * Draws no close button of its own: every gated session sits under the
+ * stack header that the module's `sessionHeader` turns on, and that header's
+ * × is already on screen while the gate waits. A second one here showed as
+ * two ×s, one above the other, until the session mounted.
  */
 export function ChallengeAttemptGate<Q>({
   menuType,
@@ -36,7 +40,6 @@ export function ChallengeAttemptGate<Q>({
 
   return (
     <Screen>
-      <SessionTopBar confirm={false} />
       <View style={styles.center}>
         {state.status === "loading" ? (
           <ActivityIndicator size="large" color={colors.primary} />
