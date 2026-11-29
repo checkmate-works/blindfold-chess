@@ -4,6 +4,7 @@ import { getStartingFen, validateMoveSequence } from '@blindfold-chess/features/
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
 import { type EngineConfig, engineConfigFromUrlParams } from '@/lib/engines';
+import { parseFenUrlParam } from '@/lib/games/fen-url-param';
 import { normalisePerGamePreferences } from '@/lib/games/per-game-preferences';
 
 import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
@@ -129,7 +130,11 @@ export function parseUrlSearchParams(searchParams: URLSearchParams): UrlParams {
     playerSide,
     engineConfig: engineConfigFromUrlParams(searchParams),
     gameId: searchParams.get('gameId') || undefined,
-    startingFen: searchParams.get('fen') || undefined,
+    // A FEN chess.js rejects is dropped here, so the game starts from the
+    // standard position instead of throwing during render. The move-repair
+    // page (`games/play/error`) is not an option: it can only describe a bad
+    // move against a good starting position.
+    startingFen: parseFenUrlParam(searchParams.get('fen')),
     urlMoves: searchParams.get('moves'),
     gamePrefs,
   };
