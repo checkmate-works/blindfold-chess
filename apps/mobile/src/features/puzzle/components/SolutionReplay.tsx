@@ -22,7 +22,7 @@ import {
   spacing,
   useTheme,
 } from "../../../theme";
-import { SideMarker } from "./AttemptHistoryPanel";
+import { MoveTableHeader } from "./AttemptHistoryPanel";
 
 /** The web's replay pace: a beat before the first move, then one a second. */
 const PLAY_INITIAL_DELAY_MS = 500;
@@ -185,21 +185,7 @@ function SolutionMoves({
 
   return (
     <View style={[styles.table, { borderColor: colors.border }]}>
-      <View style={styles.headRow}>
-        <View style={styles.number} />
-        <View style={styles.headCell}>
-          <SideMarker black={false} />
-          <Text style={[styles.head, { color: colors.mutedForeground }]}>
-            {t("puzzle.white")}
-          </Text>
-        </View>
-        <View style={styles.headCell}>
-          <SideMarker black />
-          <Text style={[styles.head, { color: colors.mutedForeground }]}>
-            {t("puzzle.black")}
-          </Text>
-        </View>
-      </View>
+      <MoveTableHeader />
       <View style={styles.body}>
         {pairs.map((pair) => (
           <View key={pair.moveNumber} style={styles.row}>
@@ -262,23 +248,6 @@ const styles = StyleSheet.create({
   table: {
     borderWidth: 1,
     borderRadius: borderRadius.md,
-  },
-  headRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing.md,
-    paddingTop: 12,
-  },
-  headCell: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: spacing.sm,
-  },
-  head: {
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
   },
   body: {
     padding: spacing.md,

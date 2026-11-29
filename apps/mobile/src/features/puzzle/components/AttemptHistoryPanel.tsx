@@ -33,33 +33,46 @@ export function SideMarker({ black }: { black: boolean }) {
 }
 
 /**
+ * The header row of a White/Black move table: an empty move-number column,
+ * then each side's marker and name. Shared by the attempt history and the
+ * solution replay, whose body rows line up with it (40-wide number column,
+ * two flexible side columns).
+ */
+export function MoveTableHeader() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.headRow}>
+      <View style={styles.headNumber} />
+      <View style={styles.headCell}>
+        <SideMarker black={false} />
+        <Text style={[styles.head, { color: colors.mutedForeground }]}>
+          {t("puzzle.white")}
+        </Text>
+      </View>
+      <View style={styles.headCell}>
+        <SideMarker black />
+        <Text style={[styles.head, { color: colors.mutedForeground }]}>
+          {t("puzzle.black")}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/**
  * The web's `AttemptHistoryPanel`: the solution in numbered White / Black
  * rows, the player's cells carrying each wrong try struck through in red
  * before the move found (green) or the answer shown (dashed, italic), the
  * opponent's replies in grey, and the author's notes after a move.
  */
 export function AttemptHistoryPanel({ rows }: { rows: readonly AttemptRow[] }) {
-  const { t } = useTranslation();
   const { colors } = useTheme();
   if (rows.length === 0) return null;
 
   return (
     <View style={[styles.panel, { borderColor: colors.border }]}>
-      <View style={styles.headRow}>
-        <View style={styles.number} />
-        <View style={styles.headCell}>
-          <SideMarker black={false} />
-          <Text style={[styles.head, { color: colors.mutedForeground }]}>
-            {t("puzzle.white")}
-          </Text>
-        </View>
-        <View style={styles.headCell}>
-          <SideMarker black />
-          <Text style={[styles.head, { color: colors.mutedForeground }]}>
-            {t("puzzle.black")}
-          </Text>
-        </View>
-      </View>
+      <MoveTableHeader />
       <View style={styles.body}>
         {rows.map((row) => (
           <View key={row.moveNumber} style={styles.row}>
@@ -219,6 +232,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: spacing.md,
     paddingTop: 12,
+  },
+  headNumber: {
+    width: 40,
   },
   headCell: {
     flex: 1,
