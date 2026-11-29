@@ -39,11 +39,7 @@
         "OPENAI_API_KEY",
         "OPENAI_MODEL",
         "CRON_SECRET",
-        "CSP_REPORT_SAMPLE_RATE",
-        "AWIN_API_TOKEN",
-        "AWIN_PUBLISHER_ID",
-        "AWIN_REGION",
-        "AWIN_REPORT_SLACK_WEBHOOK_URL"
+        "CSP_REPORT_SAMPLE_RATE"
       ]
     },
     "dev": {
@@ -72,17 +68,6 @@
     },
     "copy-stockfish": {
       "outputs": ["public/stockfish/**"]
-    },
-    "awin:check": {
-      "cache": false,
-      "env": [
-        "AWIN_API_TOKEN",
-        "AWIN_PUBLISHER_ID",
-        "AWIN_REGION",
-        "AWIN_TIMEZONE",
-        "AWIN_DATE",
-        "AWIN_REPORT_SLACK_WEBHOOK_URL"
-      ]
     }
   }
 }
