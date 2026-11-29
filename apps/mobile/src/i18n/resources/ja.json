@@ -1323,7 +1323,7 @@
       "whitePiecesLabel": "白の駒",
       "blackPiecesLabel": "黒の駒",
       "noPieces": "なし",
-      "memorizeOnly": "ポジションの記憶のみ行う"
+      "memorize": "記憶のみ"
     },
     "white": "白",
     "black": "黒",

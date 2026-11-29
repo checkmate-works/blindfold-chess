@@ -17,9 +17,6 @@ import {
   ModeButtonRow,
   Screen,
 } from "../../../components";
-import { puzzlePositionSessionParams } from "../../../features/fen/lib/route-params";
-import { parseDisplayMode } from "../../../features/position-memory/display-mode";
-import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
@@ -29,10 +26,12 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * A puzzle's page (the web's `/practice/puzzle/[id]`): "About This Puzzle"
  * with the author's description, the pieces as text, the board behind a
  * "Show Board" accordion (not counted as a peek here, as on the web), and
- * the footer's two actions side by side: "Start solving" (primary) and the
- * web's "Just memorize this position", which opens a position-memory run
- * on the puzzle's position (`from=puzzle`) on the clock last set for
- * position memory, so the position is recreated without being solved. The
+ * the footer's two actions side by side: "Start solving" (primary) and
+ * "Memorize only", the web's "Just memorize this position" under a label
+ * short enough to stay on one line beside it. It pushes
+ * `practice/puzzle/memorize`, where the display mode and the memorization
+ * time are set before a position-memory run on the puzzle's position
+ * (`from=puzzle`), so the position is recreated without being solved. The
  * web's new game from here is not ported (a game in the app starts from the
  * standard position), and its author, likes, other puzzles and comments are
  * not either: the app shows no other user's content.
@@ -43,7 +42,6 @@ export default function PuzzleDetail() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  const { settings: memorySettings } = usePositionMemorySettings();
   const { state: puzzle, loaded } = useFetchedRecord(id ?? "", () =>
     fetchPuzzle(id ?? ""),
   );
@@ -86,17 +84,13 @@ export default function PuzzleDetail() {
           <BottomBar>
             <ModeButtonRow
               secondary={{
-                title: t("puzzle.detail.memorizeOnly"),
+                title: t("puzzle.detail.memorize"),
                 icon: "eye-off-outline",
                 testID: "puzzle-memorize-only",
                 onPress: () =>
                   router.push({
-                    pathname: "/practice/position-memory/session",
-                    params: puzzlePositionSessionParams({
-                      fens: [loaded.fen],
-                      seconds: String(memorySettings.memorizeSeconds),
-                      display: parseDisplayMode(memorySettings.displayMode),
-                    }),
+                    pathname: "/practice/puzzle/memorize",
+                    params: { fen: loaded.fen },
                   }),
               }}
               primary={{

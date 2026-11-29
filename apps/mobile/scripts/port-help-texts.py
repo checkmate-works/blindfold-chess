@@ -246,6 +246,11 @@ for locale in LOCALES:
 # drag. That line is the app's own key, `puzzle.session.incorrectMove`,
 # edited by hand in the four dictionaries, as is `puzzle.session.hideBoard`
 # (the web's accordion closes by its own header and needs no such label).
+#
+# `detail.memorizeOnly` is not ported: the web's "Just memorize this
+# position" wrapped onto two lines in the app's footer, where it sits beside
+# "Start solving" at half the width. The app's shorter label is its own key,
+# `puzzle.detail.memorize` ("Memorize only"), edited by hand.
 PUZZLE_KEYS = {
     "session": ["correct", "showAnswer",
                 "showBoard", "whitePlayed", "blackPlayed"],
@@ -254,7 +259,7 @@ PUZZLE_KEYS = {
                "peekCount", "statusSolved", "statusPartial", "statusRevealed",
                "likeCta", "likedCta"],
     "list": ["title", "empty"],
-    "detail": ["descriptionSection", "startSolving", "memorizeOnly",
+    "detail": ["descriptionSection", "startSolving",
                "whitePiecesLabel", "blackPiecesLabel", "noPieces"],
 }
 # The web's shared practice words the puzzle screens use, flat under puzzle.*.
