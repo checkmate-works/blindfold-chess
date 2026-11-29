@@ -1,3 +1,5 @@
+import { utcDateKey } from '@blindfold-chess/features/exp';
+
 export type DailyCount = {
   date: string; // YYYY-MM-DD
   count: number;
@@ -24,7 +26,7 @@ export function aggregateByDay<T>(
     const raw = getDate(item);
     const createdAt = raw instanceof Date ? raw : new Date(raw);
     if (createdAt >= start && createdAt <= end) {
-      const dateKey = createdAt.toISOString().slice(0, 10);
+      const dateKey = utcDateKey(createdAt);
       countsByDate.set(dateKey, (countsByDate.get(dateKey) ?? 0) + 1);
     }
   }
@@ -48,7 +50,7 @@ export function fillDateRange(
   const end = new Date(`${endDate}T00:00:00Z`);
 
   while (current <= end) {
-    const dateKey = current.toISOString().slice(0, 10);
+    const dateKey = utcDateKey(current);
     result.push({ date: dateKey, count: countsByDate.get(dateKey) ?? 0 });
     current.setUTCDate(current.getUTCDate() + 1);
   }

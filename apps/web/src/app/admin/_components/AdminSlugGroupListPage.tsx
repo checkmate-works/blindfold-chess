@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { utcDateKey } from '@blindfold-chess/features/exp';
 import { sql } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
 import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
@@ -110,9 +111,7 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
               {likeCounts && (
                 <>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {group.firstPublishedAt
-                      ? new Date(group.firstPublishedAt).toISOString().slice(0, 10)
-                      : '—'}
+                    {group.firstPublishedAt ? utcDateKey(new Date(group.firstPublishedAt)) : '—'}
                   </td>
                   <td className="px-4 py-3 tabular-nums">{likeCounts.get(group.slug) ?? 0}</td>
                 </>
