@@ -7,6 +7,7 @@ import {
   saveAccountSnapshot,
 } from "./account-snapshot";
 import { supabase } from "./supabase-client";
+import { clearServerDojoSnapshot } from "../features/dojo/progress-sync";
 
 /**
  * - `unavailable` — the build has no backend; the app runs signed-out only.
@@ -125,6 +126,7 @@ supabase?.auth.onAuthStateChange((_event, session) => {
   if (!user) {
     lastUserId = undefined;
     void clearAccountSnapshot();
+    void clearServerDojoSnapshot();
     setState({
       status: "signedOut",
       email: undefined,

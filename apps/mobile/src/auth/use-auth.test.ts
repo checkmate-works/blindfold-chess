@@ -215,6 +215,20 @@ describe("the device's copy of the account", () => {
     expect(accountNeedsRefresh(getAuthState())).toBe(false);
   });
 
+  it("is removed on sign-out together with the dojo record's copy", async () => {
+    const { default: AsyncStorage } =
+      await import("@react-native-async-storage/async-storage");
+    await AsyncStorage.setItem(
+      "DOJO_SERVER_PROGRESS_V1",
+      JSON.stringify({ userId: "u1" }),
+    );
+    await loadModule();
+    mocks.listener?.("SIGNED_OUT", null);
+    await vi.waitFor(async () =>
+      expect(await AsyncStorage.getItem("DOJO_SERVER_PROGRESS_V1")).toBeNull(),
+    );
+  });
+
   it("is removed on sign-out", async () => {
     const { saveAccountSnapshot, readAccountSnapshot } =
       await import("./account-snapshot");
