@@ -12,13 +12,23 @@ import {
   pickPerGamePreferences,
 } from "@blindfold-chess/features/game-preferences";
 
-import { ListSection, PracticeSetupScreen } from "../../../components";
+import {
+  ListIcon,
+  ListRow,
+  ListSection,
+  PracticeSetupScreen,
+} from "../../../components";
 import { FenBoard } from "../../../features/fen/components";
 import {
   GameSettingsSection,
   SettingsForm,
 } from "../../../features/ai-game/components";
 import { useGameSettings } from "../../../features/ai-game/hooks";
+import {
+  hasRoomForNewGame,
+  MAX_SAVED_GAMES,
+} from "../../../features/game-history/game-history";
+import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { encodeGamePrefsParam } from "../../../features/ai-game/lib/game-prefs-param";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing } from "../../../theme";
@@ -40,6 +50,12 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * move unless they pick the other. That colour is this game's only and is
  * not written to the saved settings. Setting up a position by hand, an
  * opening or a PGN stays on the web.
+ *
+ * Every way into a new game passes through here (the play tab, a guide's
+ * link card, a finished game's Play Again), so this is where the device's
+ * game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
+ * the screen opens on a row into the saved games, where one is deleted.
+ * Resuming a saved game does not come here and is never stopped.
  */
 export default function AiGameSetup() {
   const { t } = useTranslation();
@@ -54,6 +70,8 @@ export default function AiGameSetup() {
   );
   const playerColor = positionColor ?? settings.playerColor;
   const { preferences, isLoaded: preferencesLoaded } = useGamePreferences();
+  const { games } = useSavedGames();
+  const isFull = games !== null && !hasRoomForNewGame(games);
 
   // This game's preferences: the global ones, with whatever is changed on
   // this screen laid over them. The changes belong to the game being set up
@@ -81,11 +99,25 @@ export default function AiGameSetup() {
 
   return (
     <PracticeSetupScreen
-      isLoaded={isLoaded && preferencesLoaded}
+      isLoaded={isLoaded && preferencesLoaded && games !== null}
       startLabel={t("aiGame.setup.startGame")}
       onStart={handleStart}
+      startDisabled={isFull}
     >
       <View style={styles.container}>
+        {isFull && (
+          <ListSection
+            title={t("gameHistory.limitTitle")}
+            footer={t("gameHistory.limitMessage", { max: MAX_SAVED_GAMES })}
+          >
+            <ListRow
+              title={t("gameHistory.manageGames")}
+              leading={<ListIcon ionicon="trash-outline" />}
+              onPress={() => router.push("/play/games")}
+              testID="game-limit-manage"
+            />
+          </ListSection>
+        )}
         {startingFen && (
           <ListSection title={t("aiGame.setup.startingPosition")}>
             <View style={styles.startBoard} testID="starting-position">

@@ -979,7 +979,7 @@
     "title": "Your games",
     "detailTitle": "Game",
     "empty": "Your games will appear here. A game you leave can be resumed.",
-    "note": "Games are kept on this device only (up to 50).",
+    "note": "Games are kept on this device only (up to {{max}}).",
     "seeAll": "See all ({{count}})",
     "rowDetail": "Level {{level}} · {{moves}} moves · {{date}}",
     "result": {
@@ -1008,7 +1008,10 @@
     "resumeShort": "Resume",
     "saveFailedNotice": "Couldn't save the game",
     "deletedNotice": "Game deleted",
-    "deleteFailedNotice": "Couldn't delete the game"
+    "deleteFailedNotice": "Couldn't delete the game",
+    "limitTitle": "Your games are full",
+    "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
+    "manageGames": "Open saved games"
   },
   "glossary": {
     "title": "Chess Glossary",

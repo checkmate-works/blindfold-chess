@@ -979,7 +979,7 @@
     "title": "Suas partidas",
     "detailTitle": "Partida",
     "empty": "Suas partidas aparecerão aqui. Você pode retomar uma partida que deixou.",
-    "note": "As partidas ficam salvas só neste dispositivo (até 50).",
+    "note": "As partidas ficam salvas só neste dispositivo (até {{max}}).",
     "seeAll": "Ver todas ({{count}})",
     "rowDetail": "Nível {{level}} · {{moves}} lances · {{date}}",
     "result": {
@@ -1008,7 +1008,10 @@
     "resumeShort": "Retomar",
     "saveFailedNotice": "Não foi possível salvar a partida",
     "deletedNotice": "Partida excluída",
-    "deleteFailedNotice": "Não foi possível excluir a partida"
+    "deleteFailedNotice": "Não foi possível excluir a partida",
+    "limitTitle": "Suas partidas estão cheias",
+    "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
+    "manageGames": "Abrir partidas salvas"
   },
   "glossary": {
     "title": "Glossário de Xadrez",
