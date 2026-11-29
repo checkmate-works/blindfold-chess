@@ -30,6 +30,10 @@ export {
   latestLeaderboardKey,
 } from "./keyed-menus";
 export {
+  LEADERBOARD_PAGE_SIZE,
+  leaderboardPageOfRank,
+} from "./leaderboard-page";
+export {
   type DeltaTone,
   formatSignedDelta,
   signedDeltaTone,

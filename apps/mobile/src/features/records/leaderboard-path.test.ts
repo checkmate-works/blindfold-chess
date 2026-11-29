@@ -15,6 +15,21 @@ describe("leaderboardPath", () => {
     );
   });
 
+  it("opens the page that holds the player's rank", () => {
+    expect(leaderboardPath("weekly", "square_colors", "white", 60)).toBe(
+      "/leaderboard/score/weekly/square-colors/white?page=3",
+    );
+    expect(leaderboardPath("weekly", "square_colors", "white", 21)).toBe(
+      "/leaderboard/score/weekly/square-colors/white?page=2",
+    );
+  });
+
+  it("adds no page for a rank on the first page", () => {
+    expect(leaderboardPath("monthly", "legal_moves", "king", 20)).toBe(
+      "/leaderboard/score/monthly/legal-moves/king",
+    );
+  });
+
   it("has no path for a module the registry does not know", () => {
     expect(leaderboardPath("monthly", "no_such_module", "white")).toBe(
       undefined,

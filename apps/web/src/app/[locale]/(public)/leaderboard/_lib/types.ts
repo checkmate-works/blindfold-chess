@@ -1,3 +1,5 @@
+import { LEADERBOARD_PAGE_SIZE } from '@blindfold-chess/features/challenge-records';
+
 import type { RankedLeaderboardRow } from '@/lib/db/challenge-queries';
 import { LEADERBOARD_KEYS } from '@/lib/games/leaderboard-keys';
 import {
@@ -64,7 +66,11 @@ export const VALID_PERIODS = [
  */
 export const VALID_MODULE_FILTERS: readonly ModuleFilterValue[] = ['all', ...MODULES];
 
-export const PAGE_SIZE = 20;
+/**
+ * Shared with the mobile app, which opens a board on the page holding the
+ * player's rank.
+ */
+export const PAGE_SIZE = LEADERBOARD_PAGE_SIZE;
 
 /** All leaderboard entries in display order */
 export const ALL_LEADERBOARD_ENTRIES: LeaderboardEntry[] = MODULES.flatMap((module) =>
