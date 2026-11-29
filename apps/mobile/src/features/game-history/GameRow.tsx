@@ -58,6 +58,16 @@ export function GameRow({
   const router = useRouter();
   const { feedbackColors, colors } = useTheme();
   const swipeable = useRef<SwipeableMethods>(null);
+  const isOpen = useRef(false);
+  // The press that ends a drag must not also open the game. Whether the
+  // row's Pressable still fires once the swipe has taken the touch differs
+  // by platform (react-native-web delivers the click after a mouse drag), so
+  // the row ignores a press that comes right after a drag started or was
+  // let go (the latter for a slow drag).
+  const lastDragAt = useRef(0);
+  const markDrag = () => {
+    lastDragAt.current = Date.now();
+  };
   // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
   const resultText = game.result
     ? t(`gameHistory.result.${game.result}`)
@@ -130,6 +140,16 @@ export function GameRow({
       overshootRight={false}
       friction={1.5}
       childrenContainerStyle={{ backgroundColor: colors.card }}
+      onSwipeableOpenStartDrag={markDrag}
+      onSwipeableCloseStartDrag={markDrag}
+      onSwipeableWillOpen={markDrag}
+      onSwipeableWillClose={markDrag}
+      onSwipeableOpen={() => {
+        isOpen.current = true;
+      }}
+      onSwipeableClose={() => {
+        isOpen.current = false;
+      }}
     >
       <ListRow
         leading={
@@ -156,14 +176,23 @@ export function GameRow({
         subtitle={subtitle}
         trailing={<SideMark side={game.playerColor} />}
         accessibilityLabel={`${resultText} · ${sideText}, ${subtitle}`}
-        onPress={() =>
-          game.result
-            ? router.push(`/play/games/${game.id}` as Href)
-            : router.push({
-                pathname: "/play/ai-game/session",
-                params: { resume: game.id },
-              })
-        }
+        onPress={() => {
+          if (Date.now() - lastDragAt.current < DRAG_PRESS_GUARD_MS) return;
+          // A tap on an open row closes it, as in iOS's lists, rather
+          // than opening the game under a half-hidden row.
+          if (isOpen.current) {
+            swipeable.current?.close();
+            return;
+          }
+          if (game.result) {
+            router.push(`/play/games/${game.id}` as Href);
+          } else {
+            router.push({
+              pathname: "/play/ai-game/session",
+              params: { resume: game.id },
+            });
+          }
+        }}
         onLongPress={confirmDelete}
         longPressLabel={t("gameHistory.delete")}
       />
@@ -173,6 +202,12 @@ export function GameRow({
 
 /** The width the swipe uncovers: the Delete button's. */
 const DELETE_ACTION_WIDTH = 88;
+
+/**
+ * How long after a drag starts or is let go a press on the row is taken as
+ * the end of that drag rather than a tap of its own.
+ */
+const DRAG_PRESS_GUARD_MS = 500;
 
 const styles = StyleSheet.create({
   deleteAction: {
