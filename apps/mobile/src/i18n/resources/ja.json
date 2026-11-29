@@ -16,10 +16,12 @@
     "quit": "中止する",
     "quitConfirmTitle": "中止しますか？",
     "quitConfirmMessage": "このセッションの成績は記録されません。",
+    "quitConfirmMessageUnrecorded": "このセッションの進行状況は失われます。",
     "help": "ヘルプ",
     "next": "次へ",
     "previous": "戻る",
     "sessionQuitNotice": "セッションを中止しました。成績は記録されていません。",
+    "sessionQuitNoticeUnrecorded": "セッションを中止しました。",
     "trainingEndedNotice": "トレーニングを終了しました"
   },
   "tabs": {

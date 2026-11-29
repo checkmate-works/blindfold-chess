@@ -10,14 +10,21 @@ import { useCloseSession } from "./use-close-session";
  *
  * @param confirm - Ask before leaving. Timed sessions pass true: closing one
  *   throws away the run. Results and training runs lose nothing.
+ * @param recorded - Finishing this run would have been recorded (a signed-in
+ *   challenge attempt). Only then do the confirmation and the notice say the
+ *   run goes unrecorded: for a run that is never recorded (quadrants, a
+ *   signed-out challenge, a practice opened from a game) the line would read
+ *   as if quitting had cost the player a record they were never going to get.
  * @param onClose - Runs instead of the default close (e.g. a session's own
  *   finish).
  */
 export function useQuitSession({
   confirm = false,
+  recorded = false,
   onClose,
 }: {
   readonly confirm?: boolean;
+  readonly recorded?: boolean;
   readonly onClose?: () => void;
 } = {}) {
   const { t } = useTranslation();
@@ -30,7 +37,7 @@ export function useQuitSession({
   // nothing here.
   const quit = () => {
     leave();
-    if (!onClose) postScreenNotice({ kind: "sessionQuit" });
+    if (!onClose) postScreenNotice({ kind: "sessionQuit", recorded });
   };
 
   return () => {
@@ -38,9 +45,15 @@ export function useQuitSession({
       leave();
       return;
     }
-    Alert.alert(t("common.quitConfirmTitle"), t("common.quitConfirmMessage"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("common.quit"), style: "destructive", onPress: quit },
-    ]);
+    Alert.alert(
+      t("common.quitConfirmTitle"),
+      recorded
+        ? t("common.quitConfirmMessage")
+        : t("common.quitConfirmMessageUnrecorded"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("common.quit"), style: "destructive", onPress: quit },
+      ],
+    );
   };
 }

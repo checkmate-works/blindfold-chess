@@ -45,8 +45,12 @@ export type ScreenNoticeKind =
   | { readonly kind: "gameDeleteFailed" }
   /** Undo on "Game deleted" could not write the game back. */
   | { readonly kind: "gameRestoreFailed" }
-  /** A session that asks before leaving (a timed run) was quit. */
-  | { readonly kind: "sessionQuit" }
+  /**
+   * A session that asks before leaving (a timed run) was quit. `recorded`
+   * says whether finishing it would have been recorded, so the line names
+   * the lost record only when there was one to lose.
+   */
+  | { readonly kind: "sessionQuit"; readonly recorded: boolean }
   /** A training run was ended with its End button. */
   | { readonly kind: "trainingEnded" }
   /** The account was deleted from its screen, which closed onto settings. */

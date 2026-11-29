@@ -16,10 +16,12 @@
     "quit": "Quit",
     "quitConfirmTitle": "Quit this session?",
     "quitConfirmMessage": "Your progress in this session will be lost.",
+    "quitConfirmMessageUnrecorded": "Your progress in this session will be lost.",
     "help": "Help",
     "next": "Next",
     "previous": "Back",
     "sessionQuitNotice": "Session quit. This run was not recorded.",
+    "sessionQuitNoticeUnrecorded": "Session quit.",
     "trainingEndedNotice": "Training ended"
   },
   "tabs": {

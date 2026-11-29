@@ -110,7 +110,9 @@ function messageFor(
     case "gameRestoreFailed":
       return t("gameHistory.restoreFailedNotice");
     case "sessionQuit":
-      return t("common.sessionQuitNotice");
+      return notice.recorded
+        ? t("common.sessionQuitNotice")
+        : t("common.sessionQuitNoticeUnrecorded");
     case "trainingEnded":
       return t("common.trainingEndedNotice");
     case "accountDeleted":
