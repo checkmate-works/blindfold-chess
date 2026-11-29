@@ -1,4 +1,8 @@
 import { DASHBOARD_PERIODS } from "@blindfold-chess/features/challenge-records";
+import {
+  RANK_SLUGS,
+  rankForPracticeMenuType,
+} from "@blindfold-chess/features/dojo-ranks";
 import { getRecentDays } from "@blindfold-chess/features/exp";
 import {
   CHALLENGE_MENU_TYPES,
@@ -78,19 +82,26 @@ export function activityDays(activity: ExpActivity): ActivityDay[] {
   }));
 }
 
+/** The module the breakdown files Exp of no practice the app has under. */
+export const ACTIVITY_OTHER_MODULE = "unknown";
+
 /**
- * The per-module split of `days` added together, in two groups: modules
- * with a challenge (`activityChallengeOf`) first, the rest after them. In
- * each group the largest comes first, ties in the modules' name order so
- * the list does not reshuffle between loads. Modules that add up to
- * nothing are left out.
+ * The per-module split of `days` added together, ordered for the breakdown:
+ * modules with a challenge (`activityChallengeOf`) first, then the other
+ * practices, then "Other". Within each group the easiest practice comes
+ * first, by the dojo rank it belongs to (`rankForPracticeMenuType`, mukyu
+ * first; a practice no rank asks for after the ranked ones), and within a
+ * rank in the practice tab's order (`MOBILE_PRACTICE_MODULES`). Exp of no
+ * practice the app has (an AI game's `unknown`, a practice only the web
+ * has) is one "Other" share under `ACTIVITY_OTHER_MODULE`, since each would
+ * otherwise be a row of the same name. Modules that add up to nothing are
+ * left out.
  *
  * @description
- * The grouping follows how the breakdown draws its rows. A module with a
- * challenge is a tappable row ending in a chevron, the others are plain
- * text, so in a list sorted by Exp alone a plain row between two tappable
- * ones leaves its Exp figure further right than its neighbours' and the
- * column of figures looks ragged. Kept apart, each group's figures line up.
+ * The order is fixed rather than by Exp so that a practice keeps its place
+ * from day to day and the list reads like the practice tab. Tappable rows
+ * lead because the breakdown is also a way into My Records; "Other" is
+ * last because it is the remainder, not a practice.
  */
 export function activityShares(
   activity: ExpActivity,
@@ -101,23 +112,39 @@ export function activityShares(
     for (const [module, exp] of Object.entries(
       activity.dailyByModule[day] ?? {},
     )) {
-      totals.set(module, (totals.get(module) ?? 0) + exp);
+      const key = activityPracticeOf(module) ? module : ACTIVITY_OTHER_MODULE;
+      totals.set(key, (totals.get(key) ?? 0) + exp);
     }
   }
   return [...totals]
     .filter(([, exp]) => exp > 0)
-    .map(([module, exp]) => ({
-      module,
-      exp,
-      plain: activityChallengeOf(module) === undefined,
-    }))
-    .sort(
-      (a, b) =>
-        Number(a.plain) - Number(b.plain) ||
-        b.exp - a.exp ||
-        a.module.localeCompare(b.module),
-    )
+    .map(([module, exp]) => ({ module, exp, order: shareOrder(module) }))
+    .sort((a, b) => compareOrder(a.order, b.order))
     .map(({ module, exp }) => ({ module, exp }));
+}
+
+/**
+ * A module's sort key for `activityShares`: its group (challenge, other
+ * practice, "Other"), its rank's place on the ladder (past the last rank
+ * when no rank asks for it), and its place in the practice tab.
+ */
+function shareOrder(module: string): readonly number[] {
+  const practice = activityPracticeOf(module);
+  if (!practice) return [2, 0, 0];
+  const rank = rankForPracticeMenuType(module);
+  return [
+    activityChallengeOf(module) ? 0 : 1,
+    rank ? RANK_SLUGS.indexOf(rank) : RANK_SLUGS.length,
+    MOBILE_PRACTICE_MODULES.indexOf(practice),
+  ];
+}
+
+function compareOrder(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < a.length; i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
 }
 
 /**

@@ -63,59 +63,82 @@ describe("activityDays", () => {
 });
 
 describe("activityShares", () => {
-  it("adds the modules of the days given, largest first", () => {
+  it("adds the modules of the days given", () => {
     expect(
       activityShares(
         activity,
         activityDays(activity).map((d) => d.day),
       ),
     ).toEqual([
-      { module: "legal_moves", exp: 40 },
       { module: "square_colors", exp: 15 },
+      { module: "legal_moves", exp: 40 },
       { module: "unknown", exp: 10 },
     ]);
   });
 
-  it("splits one day, ties in name order", () => {
-    expect(
-      activityShares(
-        {
-          ...activity,
-          dailyByModule: { "2026-11-29": { puzzle: 5, fen: 5 } },
-        },
-        ["2026-11-29"],
-      ),
-    ).toEqual([
-      { module: "fen", exp: 5 },
-      { module: "puzzle", exp: 5 },
-    ]);
-  });
-
-  it("lists modules without a challenge after those with one, whatever their Exp", () => {
+  it("orders challenges, then other practices, then Other, easiest first whatever their Exp", () => {
     expect(
       activityShares(
         {
           ...activity,
           dailyByModule: {
             "2026-11-29": {
-              position_memory: 50,
-              legal_moves: 20,
-              puzzle: 40,
-              route_planner: 10,
               unknown: 30,
+              puzzle: 40,
+              position_memory: 50,
+              algebraic_notation: 1,
+              route_planner: 10,
+              legal_moves: 20,
               coordinate_quiz: 5,
+              square_colors: 1,
             },
           },
         },
         ["2026-11-29"],
       ),
     ).toEqual([
+      // 5kyu (in the practice tab's order), 4kyu, 3kyu.
+      { module: "coordinate_quiz", exp: 5 },
+      { module: "square_colors", exp: 1 },
       { module: "legal_moves", exp: 20 },
       { module: "route_planner", exp: 10 },
-      { module: "coordinate_quiz", exp: 5 },
+      // Mukyu, then 2kyu.
+      { module: "algebraic_notation", exp: 1 },
       { module: "position_memory", exp: 50 },
       { module: "puzzle", exp: 40 },
       { module: "unknown", exp: 30 },
+    ]);
+  });
+
+  it("puts a practice no rank asks for after the ranked ones of its group", () => {
+    expect(
+      activityShares(
+        {
+          ...activity,
+          dailyByModule: { "2026-11-29": { fen: 5, puzzle: 5 } },
+        },
+        ["2026-11-29"],
+      ),
+    ).toEqual([
+      { module: "puzzle", exp: 5 },
+      { module: "fen", exp: 5 },
+    ]);
+  });
+
+  it("adds Exp of every module the app has no practice for into one Other", () => {
+    expect(
+      activityShares(
+        {
+          ...activity,
+          dailyByModule: {
+            "2026-11-29": { move_sequence: 4, unknown: 6, fen: 1 },
+          },
+        },
+        ["2026-11-29"],
+      ),
+    ).toEqual([
+      { module: "fen", exp: 1 },
+      { module: "unknown", exp: 10 },
     ]);
   });
 
