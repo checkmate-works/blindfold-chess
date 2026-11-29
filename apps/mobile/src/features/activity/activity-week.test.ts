@@ -81,13 +81,41 @@ describe("activityShares", () => {
       activityShares(
         {
           ...activity,
-          dailyByModule: { "2026-11-29": { route_planner: 5, fen: 5 } },
+          dailyByModule: { "2026-11-29": { puzzle: 5, fen: 5 } },
         },
         ["2026-11-29"],
       ),
     ).toEqual([
       { module: "fen", exp: 5 },
-      { module: "route_planner", exp: 5 },
+      { module: "puzzle", exp: 5 },
+    ]);
+  });
+
+  it("lists modules without a challenge after those with one, whatever their Exp", () => {
+    expect(
+      activityShares(
+        {
+          ...activity,
+          dailyByModule: {
+            "2026-11-29": {
+              position_memory: 50,
+              legal_moves: 20,
+              puzzle: 40,
+              route_planner: 10,
+              unknown: 30,
+              coordinate_quiz: 5,
+            },
+          },
+        },
+        ["2026-11-29"],
+      ),
+    ).toEqual([
+      { module: "legal_moves", exp: 20 },
+      { module: "route_planner", exp: 10 },
+      { module: "coordinate_quiz", exp: 5 },
+      { module: "position_memory", exp: 50 },
+      { module: "puzzle", exp: 40 },
+      { module: "unknown", exp: 30 },
     ]);
   });
 
