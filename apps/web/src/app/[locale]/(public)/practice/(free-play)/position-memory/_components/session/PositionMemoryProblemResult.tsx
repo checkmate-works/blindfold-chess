@@ -1,10 +1,5 @@
 'use client';
 
-import { Button } from '@/app/_components';
-import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { fenToLichessUrl } from '@blindfold-chess/features/chess-core/fen';
-import { FaExternalLinkAlt } from 'react-icons/fa';
-
 import type { BoardTheme } from '@/lib/games/board-themes';
 import { DEFAULT_BOARD_THEME } from '@/lib/games/board-themes';
 
@@ -29,8 +24,8 @@ type Props = {
 };
 
 /**
- * Position memory's per-problem result: the shared recreation block, plus the
- * one button only this module offers — open the position on Lichess.
+ * Position memory's per-problem result: the shared recreation block under
+ * position memory's labels.
  */
 export function PositionMemoryProblemResult({
   accuracy,
@@ -45,8 +40,6 @@ export function PositionMemoryProblemResult({
   onViewResults,
   onFinishTutorial,
 }: Props) {
-  const t = useTranslations(NAMESPACE);
-
   return (
     <ProblemRecreationSections
       namespace={NAMESPACE}
@@ -61,20 +54,6 @@ export function PositionMemoryProblemResult({
       onNextProblem={onNextProblem}
       onViewResults={onViewResults}
       onFinishTutorial={onFinishTutorial}
-      extraActions={
-        <Button
-          onClick={() => {
-            const lichessUrl = fenToLichessUrl(originalPosition.fen);
-            window.open(lichessUrl, '_blank');
-          }}
-          variant="secondary"
-          size="lg"
-          fullWidth
-          icon={<FaExternalLinkAlt className="w-4 h-4" />}
-        >
-          {t('analyzeOnLichess')}
-        </Button>
-      }
     />
   );
 }

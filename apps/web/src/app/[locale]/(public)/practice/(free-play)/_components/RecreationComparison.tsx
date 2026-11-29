@@ -12,6 +12,7 @@ import { AnimatedChessBoard } from '@/app/[locale]/(public)/practice/_components
 import type { PositionData } from '@/app/[locale]/(public)/practice/_lib/types';
 
 import { ChessBoardWithOverlay } from './ChessBoardWithOverlay';
+import { FenActions, RecreationFenActions } from './RecreationFenActions';
 
 type Props = {
   /**
@@ -26,11 +27,18 @@ type Props = {
   boardTheme: BoardTheme;
   /** Applied to both boards, as the reader's coordinate preference is elsewhere. */
   showCoordinates: boolean;
+  /**
+   * The problem was skipped: the recreation is only the empty board drawn in
+   * its place, so nothing is offered under it.
+   */
+  recreationSkipped?: boolean;
 };
 
 /**
  * The side-by-side "original / your recreation" boards of a position-recall
- * result, with the recreation overlaid by which squares matched.
+ * result, with the recreation overlaid by which squares matched, and each
+ * board's FEN to copy or analyse on Lichess under it — the recreation's only
+ * when it is a legal position, with the reason in their place otherwise.
  */
 export function RecreationComparison({
   namespace,
@@ -38,6 +46,7 @@ export function RecreationComparison({
   recreatedPosition,
   boardTheme,
   showCoordinates,
+  recreationSkipped = false,
 }: Props) {
   const t = useTranslations(namespace);
 
@@ -48,28 +57,34 @@ export function RecreationComparison({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <p className="text-sm font-medium text-muted-foreground mb-2">{t('original')}</p>
-        <BoardFrame>
-          <AnimatedChessBoard
-            initialFen={originalPosition.fen}
-            showCoordinates={showCoordinates}
-            flipped={originalPosition.isBlackToMove}
-            boardTheme={boardTheme}
-          />
-        </BoardFrame>
+      <div className="flex flex-col gap-3">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-2">{t('original')}</p>
+          <BoardFrame>
+            <AnimatedChessBoard
+              initialFen={originalPosition.fen}
+              showCoordinates={showCoordinates}
+              flipped={originalPosition.isBlackToMove}
+              boardTheme={boardTheme}
+            />
+          </BoardFrame>
+        </div>
+        <FenActions fen={originalPosition.fen} />
       </div>
-      <div>
-        <p className="text-sm font-medium text-muted-foreground mb-2">{t('yourRecreation')}</p>
-        <BoardFrame>
-          <ChessBoardWithOverlay
-            fen={recreatedPosition}
-            flipped={originalPosition.isBlackToMove}
-            squareDifferences={squareDifferences}
-            boardTheme={boardTheme}
-            showCoordinates={showCoordinates}
-          />
-        </BoardFrame>
+      <div className="flex flex-col gap-3">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-2">{t('yourRecreation')}</p>
+          <BoardFrame>
+            <ChessBoardWithOverlay
+              fen={recreatedPosition}
+              flipped={originalPosition.isBlackToMove}
+              squareDifferences={squareDifferences}
+              boardTheme={boardTheme}
+              showCoordinates={showCoordinates}
+            />
+          </BoardFrame>
+        </div>
+        {!recreationSkipped && <RecreationFenActions fen={recreatedPosition} />}
       </div>
     </div>
   );

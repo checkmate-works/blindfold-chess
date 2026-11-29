@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
@@ -12,6 +11,7 @@ import {
 import { Button } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
+import { FenActions, RecreationFenActions } from "./FenActions";
 
 /**
  * The colours the result reads in, one per square status, shared by
@@ -223,9 +223,12 @@ export function RecreationBoard({
 /**
  * The web's `ProblemRecreationSections`: the accuracy heading, the
  * recreation progress, then the original and the player's board (stacked,
- * as the web's grid is on a phone). A skipped problem has no recreation to
- * score (`counts` null): the heading says so, the progress is left out and
- * the player's board is empty.
+ * as the web's grid is on a phone), each with its FEN to copy or analyse on
+ * Lichess right under it. The player's board offers them only when it is a
+ * legal position, and says why not otherwise ({@link RecreationFenActions}).
+ * A skipped problem has no recreation to score (`counts` null): the heading
+ * says so, the progress is left out and the player's board is empty, with
+ * nothing under it.
  */
 export function ProblemRecreationSections({
   accuracy,
@@ -233,7 +236,6 @@ export function ProblemRecreationSections({
   originalFen,
   recreatedFen,
   flipped,
-  belowOriginal,
 }: {
   /** The problem's accuracy in percent; ignored when `counts` is null. */
   accuracy: number;
@@ -241,11 +243,6 @@ export function ProblemRecreationSections({
   originalFen: string;
   recreatedFen: string;
   flipped: boolean;
-  /**
-   * Drawn right under the original board, so that what it acts on is the
-   * board above it (position memory's "Analyze the answer on Lichess").
-   */
-  belowOriginal?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -266,28 +263,31 @@ export function ProblemRecreationSections({
       {counts && <RecreationProgress counts={counts} />}
 
       <View style={styles.boards}>
-        <View style={styles.original}>
+        <View style={styles.boardWithActions}>
           <View>
             <Text style={[styles.caption, { color: colors.mutedForeground }]}>
               {t("fen.problemResult.original")}
             </Text>
             <FenBoard fen={originalFen} flipped={flipped} />
           </View>
-          {belowOriginal}
+          <FenActions fen={originalFen} testIDPrefix="original" />
         </View>
-        <View>
-          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-            {t("fen.problemResult.yourRecreation")}
-          </Text>
-          {counts ? (
-            <RecreationBoard
-              originalFen={originalFen}
-              recreatedFen={recreatedFen}
-              flipped={flipped}
-            />
-          ) : (
-            <FenBoard fen={EMPTY_BOARD_FEN} flipped={flipped} />
-          )}
+        <View style={styles.boardWithActions}>
+          <View>
+            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+              {t("fen.problemResult.yourRecreation")}
+            </Text>
+            {counts ? (
+              <RecreationBoard
+                originalFen={originalFen}
+                recreatedFen={recreatedFen}
+                flipped={flipped}
+              />
+            ) : (
+              <FenBoard fen={EMPTY_BOARD_FEN} flipped={flipped} />
+            )}
+          </View>
+          {counts && <RecreationFenActions fen={recreatedFen} />}
         </View>
       </View>
     </View>
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   boards: {
     gap: spacing.md,
   },
-  original: {
+  boardWithActions: {
     gap: 12,
   },
   // `space-y-3`.

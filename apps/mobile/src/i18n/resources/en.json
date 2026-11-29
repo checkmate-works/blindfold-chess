@@ -706,7 +706,17 @@
       "original": "Original",
       "yourRecreation": "Your Recreation",
       "nextProblem": "Next Problem",
-      "viewResults": "View Results"
+      "viewResults": "View Results",
+      "copyFen": "Copy FEN",
+      "fenCopied": "Copied",
+      "analyzeOnLichess": "Analyze on Lichess",
+      "unanalyzable": {
+        "kings": "Not a legal position, so it cannot be copied or analyzed: each side needs exactly one king.",
+        "pawn_placement": "Not a legal position, so it cannot be copied or analyzed: a pawn is on the first or last rank.",
+        "piece_count": "Not a legal position, so it cannot be copied or analyzed: one side has too many pieces.",
+        "opponent_in_check": "Not a legal position, so it cannot be copied or analyzed: the side not to move is in check.",
+        "illegal_position": "Not a legal position, so it cannot be copied or analyzed."
+      }
     },
     "pieceNames": {
       "K": "White King",
@@ -874,8 +884,7 @@
       "likeCta": "Like this problem",
       "likedCta": "Liked",
       "recorded": "Your result was recorded.",
-      "signInBenefit": "Record finished problems and earn EXP.",
-      "analyzeAnswerOnLichess": "Analyze the answer on Lichess"
+      "signInBenefit": "Record finished problems and earn EXP."
     },
     "list": {
       "featured": "Featured problems",

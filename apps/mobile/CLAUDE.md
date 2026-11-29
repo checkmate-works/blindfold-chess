@@ -175,8 +175,16 @@ header style (page-coloured, no hairline, chevron-only back).
   is always one problem, wherever it is opened from (that page, a guide, an
   AI game, a dojo exam): the web's multi-problem session over its presets
   or the player's FENs is not ported, and Submit goes straight to the
-  result, whose "Analyze the answer on Lichess" sits under the answer's
-  board.
+  result.
+- **A recreation result's boards** (position memory, FEN;
+  `ProblemRecreationSections`) each carry "Copy FEN" and "Analyze on
+  Lichess" under them (`FenActions`). The player's board offers them only
+  when it is a legal position (`analyzablePosition` from `chess-core`, which
+  also cuts the castling rights and en-passant target carried over from the
+  original down to what the rebuilt pieces support), and says why not
+  otherwise. The board's tints and the progress bar share one palette, extra
+  pieces in their own violet. The copy goes through `expo-clipboard`, a
+  native module: adding or upgrading it needs a new native build.
 - **Two-way answers** (square colors' light / dark, legal moves' legal /
   illegal) are `AnswerPair` (`components/AnswerPair.tsx`): the module paints
   the two buttons and sizes them; the pair owns the press shrink, the verdict

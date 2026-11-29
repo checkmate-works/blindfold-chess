@@ -706,7 +706,17 @@
       "original": "Original",
       "yourRecreation": "Sua Recriação",
       "nextProblem": "Próximo Problema",
-      "viewResults": "Ver Resultados"
+      "viewResults": "Ver Resultados",
+      "copyFen": "Copiar FEN",
+      "fenCopied": "Copiado",
+      "analyzeOnLichess": "Analisar no Lichess",
+      "unanalyzable": {
+        "kings": "Não é uma posição legal, então não pode ser copiada nem analisada: cada lado precisa de exatamente um rei.",
+        "pawn_placement": "Não é uma posição legal, então não pode ser copiada nem analisada: há um peão na primeira ou na última fileira.",
+        "piece_count": "Não é uma posição legal, então não pode ser copiada nem analisada: um lado tem peças demais.",
+        "opponent_in_check": "Não é uma posição legal, então não pode ser copiada nem analisada: o lado que não joga está em xeque.",
+        "illegal_position": "Não é uma posição legal, então não pode ser copiada nem analisada."
+      }
     },
     "pieceNames": {
       "K": "Rei Branco",
@@ -874,8 +884,7 @@
       "likeCta": "Curtir este problema",
       "likedCta": "Curtido",
       "recorded": "Seu resultado foi registrado.",
-      "signInBenefit": "Registre os problemas concluídos e ganhe EXP.",
-      "analyzeAnswerOnLichess": "Analisar a resposta no Lichess"
+      "signInBenefit": "Registre os problemas concluídos e ganhe EXP."
     },
     "list": {
       "featured": "Problemas em destaque",

@@ -1,7 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
@@ -16,13 +14,6 @@ type Props = {
   onNextProblem: () => void;
   onViewResults: () => void;
   onFinishTutorial?: () => void;
-  /**
-   * Secondary actions rendered under the primary button outside the tutorial
-   * (position-memory adds "analyze on Lichess"). When present the buttons
-   * stack in a `space-y-3` column; when absent the primary button stands
-   * alone, as it always has on the FEN drill.
-   */
-  extraActions?: ReactNode;
 };
 
 /**
@@ -36,7 +27,6 @@ export function ProblemResultActions({
   onNextProblem,
   onViewResults,
   onFinishTutorial,
-  extraActions,
 }: Props) {
   const t = useTranslations(namespace);
 
@@ -51,7 +41,7 @@ export function ProblemResultActions({
     );
   }
 
-  const primary = isLastProblem ? (
+  return isLastProblem ? (
     <Button onClick={onViewResults} variant="primary" size="lg" fullWidth>
       {t('viewResults')}
     </Button>
@@ -59,14 +49,5 @@ export function ProblemResultActions({
     <Button onClick={onNextProblem} variant="primary" size="lg" fullWidth>
       {t('nextProblem')}
     </Button>
-  );
-
-  if (!extraActions) return primary;
-
-  return (
-    <div className="space-y-3">
-      {primary}
-      {extraActions}
-    </div>
   );
 }
