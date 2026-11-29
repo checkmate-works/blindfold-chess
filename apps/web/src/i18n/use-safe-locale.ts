@@ -7,7 +7,7 @@ import { useLocale } from 'next-intl';
 import { DEFAULT_LOCALE } from '@/config';
 
 import { IntlAvailableContext } from './IntlAvailableContext';
-import { findSupportedLocale } from './supported-locale';
+import { supportedLocaleFromPathname } from './locale-from-pathname';
 
 /**
  * Drop-in replacement for `useLocale` that gracefully degrades when
@@ -41,8 +41,7 @@ export function useSafeLocale(): string {
       // this used to run silently dropped `pt-BR`, because the character
       // after the two letters is `-` and not `/`, so every Brazilian page
       // fell back to English for the duration of the HMR window.
-      const segment = window.location.pathname.split('/')[1] ?? '';
-      const locale = findSupportedLocale(segment);
+      const locale = supportedLocaleFromPathname(window.location.pathname);
       if (locale) {
         if (process.env.NODE_ENV === 'development') {
           console.debug(

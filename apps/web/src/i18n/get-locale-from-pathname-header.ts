@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 
-import { resolveLocale } from './resolve-locale';
+import { localeFromPathname } from './locale-from-pathname';
 
 /**
  * Resolves the active `[locale]` segment from the `x-pathname` header (set by
@@ -31,6 +31,5 @@ import { resolveLocale } from './resolve-locale';
  */
 export async function getLocaleFromPathnameHeader() {
   const pathname = (await headers()).get('x-pathname') ?? '';
-  const candidate = pathname.split('/')[1];
-  return resolveLocale(candidate);
+  return localeFromPathname(pathname);
 }

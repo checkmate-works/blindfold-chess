@@ -2,8 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { findSupportedLocale } from '@/i18n/supported-locale';
+import { localeFromPathname } from '@/i18n/locale-from-pathname';
 import * as Sentry from '@sentry/nextjs';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -67,33 +66,6 @@ const ERROR_MESSAGES = {
     goHome: 'ホームへ',
   },
 } as const satisfies Record<Locale, ErrorBoundaryCopy>;
-
-/**
- * The locale a boundary should render in, taken from the first segment of
- * `pathname`, falling back to the default locale.
- *
- * Matching goes through `findSupportedLocale`, the same `SUPPORTED_LOCALES`
- * lookup the rest of the locale plumbing uses, rather than a prefix test:
- * `startsWith('/ja')` also claims a hypothetical `/japanese-openings`, and
- * there is no prefix form that distinguishes `pt-BR` from a segment that
- * merely begins with it.
- *
- * `findSupportedLocale` compares case-insensitively and returns the canonical
- * identifier, which only matters for `pt-BR` — the one locale whose casing can
- * be written wrong. In practice the segment reaching a boundary is already
- * canonical: `[locale]/layout.tsx` declares `dynamicParams = false`, so
- * `/PT-BR/...` is a framework 404 that never renders this tree, and `proxy.ts`
- * deliberately leaves a mis-cased prefix alone rather than redirecting it.
- * Normalizing anyway costs one `toLowerCase()` and means the value handed to
- * `ERROR_MESSAGES` is a key it actually has.
- *
- * An empty `pathname` — what the hook sees during SSR — has no first segment
- * and resolves to the default locale.
- */
-export function localeFromPathname(pathname: string): Locale {
-  const segment = pathname.split('/')[1] ?? '';
-  return findSupportedLocale(segment) ?? DEFAULT_LOCALE;
-}
 
 /**
  * The locale, copy, and error reporting every error boundary in the `[locale]`
