@@ -1,12 +1,10 @@
-import { revalidateTag } from 'next/cache';
-
 import * as Sentry from '@sentry/nextjs';
 import { eq } from 'drizzle-orm';
 import 'server-only';
 import type Stripe from 'stripe';
 
 import { getStripe } from '@/lib/billing/stripe';
-import { subscriptionStatusTag } from '@/lib/cache-tags';
+import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, stripeCustomers, subscriptions } from '@/lib/db';
 
 /**
@@ -98,7 +96,7 @@ export async function upsertSubscriptionMirror(
       },
     });
 
-  revalidateTag(subscriptionStatusTag(userId), { expire: 60 });
+  expireSubscriptionStatus(userId);
 }
 
 /**
@@ -178,7 +176,7 @@ export async function handleSubscriptionUpdated(payload: Stripe.Subscription) {
 
   const [existing] = updated;
   if (existing) {
-    revalidateTag(subscriptionStatusTag(existing.userId), { expire: 60 });
+    expireSubscriptionStatus(existing.userId);
   } else {
     const customerId =
       typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id;
@@ -221,7 +219,7 @@ export async function handleSubscriptionDeleted(subscription: Stripe.Subscriptio
 
   const [row] = deleted;
   if (row) {
-    revalidateTag(subscriptionStatusTag(row.userId), { expire: 60 });
+    expireSubscriptionStatus(row.userId);
   } else {
     // Nothing was written, so there is no user whose cached answer changed.
     Sentry.captureMessage(

@@ -3,7 +3,10 @@ import { revalidateTag } from 'next/cache';
 import {
   EXP_LEADERBOARD_CACHE_TAG,
   LEADERBOARD_CACHE_TAG,
+  grantStatusTag,
   profileCacheTag,
+  rankStatusTag,
+  subscriptionStatusTag,
 } from '@/lib/cache-tags';
 
 /**
@@ -30,4 +33,37 @@ export function expireProfileCache(username: string): void {
 export function expireLeaderboards(): void {
   revalidateTag(LEADERBOARD_CACHE_TAG, { expire: 0 });
   revalidateTag(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+}
+
+/**
+ * How long a stale entitlement answer may still be served after its writer
+ * ran, in seconds. It matches the 60-second lifetime `cachedExistenceCheck`
+ * gives the three reads, so an explicit expiry never outlives the cache's own.
+ */
+const ENTITLEMENT_EXPIRE_SECONDS = 60;
+
+/**
+ * Expire the cached "does this user hold an active grant" answer of
+ * `userId`. Every writer of `user_grants` calls this for the user it
+ * touched; why the tag is per user is on {@link grantStatusTag}.
+ */
+export function expireGrantStatus(userId: string): void {
+  revalidateTag(grantStatusTag(userId), { expire: ENTITLEMENT_EXPIRE_SECONDS });
+}
+
+/**
+ * Expire the cached "does this user have an active subscription" answer of
+ * `userId`. Every writer of the Stripe `subscriptions` mirror calls this for
+ * the user whose row it changed — see {@link subscriptionStatusTag}.
+ */
+export function expireSubscriptionStatus(userId: string): void {
+  revalidateTag(subscriptionStatusTag(userId), { expire: ENTITLEMENT_EXPIRE_SECONDS });
+}
+
+/**
+ * Expire the cached "does this user hold a dan-tier rank" answer of
+ * `userId`. Called wherever a rank is granted — see {@link rankStatusTag}.
+ */
+export function expireRankStatus(userId: string): void {
+  revalidateTag(rankStatusTag(userId), { expire: ENTITLEMENT_EXPIRE_SECONDS });
 }
