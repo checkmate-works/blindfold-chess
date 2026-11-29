@@ -5,8 +5,9 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
+  type LayoutChangeEvent,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
@@ -17,7 +18,7 @@ import {
   type SessionState,
 } from "@blindfold-chess/features/puzzle";
 
-import { Button, Screen, Snackbar } from "../../../../components";
+import { BottomBar, Button, Screen, Snackbar } from "../../../../components";
 import {
   ButtonInput,
   type ButtonInputHandle,
@@ -26,43 +27,54 @@ import {
   examProblemOf,
   examRankOf,
 } from "@blindfold-chess/features/dojo-journey";
-import { BoardAccordion } from "../../../../features/puzzle/components/BoardAccordion";
 import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
-import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
+import { PuzzleBoard } from "../../../../features/puzzle/components/PuzzleBoard";
 import {
   fetchPuzzle,
   type Puzzle,
 } from "../../../../features/puzzle/puzzles-api";
-import { answerHaptics } from "../../../../lib/answer-haptics";
-import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
 import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  useTheme,
-} from "../../../../theme";
+  fitBoard,
+  type MeasuredHeights,
+} from "../../../../features/recall/lib/fit-board";
+import { answerHaptics } from "../../../../lib/answer-haptics";
+import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
+import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
+import { spacing, useTheme } from "../../../../theme";
 
 /** How long "Correct! 🎉" stays up before the result replaces the session. */
 const SOLVED_PAUSE_MS = 900;
 
 /**
- * Solving one puzzle (the web's `/practice/puzzle/[id]/session`), stacked
- * as the web's panel is: the pieces as text, the board behind "Show Board"
- * (each opening counts as a peek), the SAN keypad, then "Show answer". The
- * opened board is played on too (a tap then the destination, or a drag),
- * graded like a move entered on the keypad, as on the web. The
- * header carries the puzzle's title. The opponent's reply and the progress
- * ("● Nh2", "Move 1 of 3"), which the web shows as the page title, sit in
- * `OpponentReplyStrip` right above the keypad instead: the header's
- * centred title is cut short there, and it is out of sight of a player
- * typing without the board. A wrong move is named in a snackbar
- * ("Rxb2+ is incorrect. Try again."): under the keypad it would sit below
- * the opened board, out of sight, while the board is where the player is
- * looking. Naming the move tells a misread line from a slipped drag. A
- * typed move stays in the keypad, and the snackbar's "Edit" empties it for
- * the next try; the first key typed takes the snackbar away, since "Edit"
- * would then wipe that key.
+ * Solving one puzzle (the web's `/practice/puzzle/[id]/session`), laid out
+ * as an AI game and recall are so the three read as one screen: a row for
+ * the opponent's reply and the progress (`OpponentReplyStrip`), the board
+ * in its place whether or not it is looked at (`PuzzleBoard`), the SAN
+ * keypad, and "Show answer" pinned in the footer. The header carries the
+ * puzzle's title.
+ *
+ * The covered board is the puzzle as text, the side to move and both
+ * sides' pieces: a player solving blind reads it there, and only its
+ * "Show Board" button opens the board, which counts as a peek. The opened
+ * board is played on too (a tap then the destination, or a drag), graded
+ * like a move entered on the keypad, as on the web. A right move leaves it
+ * open, as on the web and unlike an AI game: peeks count against the run's
+ * EXP together with the wrong moves, so closing it after every move would
+ * charge a player solving on the board one peek per move of the line where
+ * the web charges one. The eye in the header covers it again for a player
+ * who looked once and wants to go on blind.
+ *
+ * Everything fits one screen without scrolling: the board gives up the
+ * height the footer takes (`fitBoard`, recall's), and on a phone too short
+ * even for that "Show answer" moves under the keypad, so that the keypad's
+ * submit row is what stays in view. There is no result line between the
+ * board and the keypad as recall has: the board takes that height instead,
+ * since it is played on and so wants every point it can get. A wrong move
+ * is named in a snackbar ("Rxb2+ is incorrect. Try again."), which tells a
+ * misread line from a slipped drag; a typed move stays in the keypad, and
+ * the snackbar's "Edit" empties it for the next try; the first key typed
+ * takes the snackbar away, since "Edit" would then wipe that key. The
+ * solving move is answered over the board itself ("Correct! 🎉").
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
@@ -70,8 +82,8 @@ const SOLVED_PAUSE_MS = 900;
  *
  * A dojo exam run (`exam` param, from `dojo/exams/[rank]`) solves the
  * exam's puzzle instead of fetching one, offers no "Show answer" (the exam
- * is to find it), and hands the player's own moves to the result screen,
- * which sends them for grading.
+ * is to find it) and so has no footer, and hands the player's own moves to
+ * the result screen, which sends them for grading.
  */
 export default function PuzzleSession() {
   const { t } = useTranslation();
@@ -143,8 +155,6 @@ function PuzzleSolver({
   const { t } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
-  const { colors, feedbackColors } = useTheme();
-  const { width } = useWindowDimensions();
   const parsed = useMemo(
     () => parseSolutionLines(puzzle.solutions),
     [puzzle.solutions],
@@ -180,6 +190,7 @@ function PuzzleSolver({
   } | null>(null);
   const inputRef = useRef<ButtonInputHandle>(null);
   const [peekCount, setPeekCount] = useState(0);
+  const [revealed, setRevealed] = useState(false);
   // While a piece is held on the board, the screen must not scroll under
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
@@ -190,8 +201,41 @@ function PuzzleSolver({
       ? null
       : (parsed[session.lockedSolutionIndex]?.playerSlots.length ?? null);
   useLayoutEffect(() => {
-    navigation.setOptions({ title: puzzle.title });
-  }, [navigation, puzzle.title]);
+    navigation.setOptions({
+      title: puzzle.title,
+      // Covering the board again is free; only opening it counts.
+      headerRight: revealed
+        ? () => (
+            <HeaderIconButton
+              icon="eye-off-outline"
+              accessibilityLabel={t("puzzle.session.hideBoard")}
+              onPress={() => setRevealed(false)}
+              testID="puzzle-hide-board"
+            />
+          )
+        : undefined,
+    });
+  }, [navigation, puzzle.title, revealed, t]);
+
+  const [heights, setHeights] = useState<MeasuredHeights>({});
+  const measure = (part: keyof MeasuredHeights) => (e: LayoutChangeEvent) => {
+    const height = e.nativeEvent.layout.height;
+    setHeights((h) => (h[part] === height ? h : { ...h, [part]: height }));
+  };
+  const insets = useSafeAreaInsets();
+  // Without a pinned footer the column runs to the bottom edge and pads the
+  // home indicator itself.
+  const unpinnedPaddingBottom = Math.max(insets.bottom, CONTENT_PADDING_BOTTOM);
+  const unpinnedExtra = unpinnedPaddingBottom - CONTENT_PADDING_BOTTOM;
+  // An exam run has no "Show answer", so no footer is ever measured: it is
+  // given as 0, and the column's own bottom padding counted from the start.
+  const hasFooter = !exam;
+  const fit = fitBoard(
+    { ...heights, feedback: 0, ...(hasFooter ? null : { footer: 0 }) },
+    FIXED_HEIGHT + (hasFooter ? 0 : unpinnedExtra),
+    hasFooter ? unpinnedExtra : 0,
+  );
+  const pinFooter = hasFooter && fit.pinFooter;
 
   const goToResult = (
     status: "solved" | "revealed",
@@ -257,94 +301,121 @@ function PuzzleSolver({
     );
   };
 
+  // Kept after the solve, turned off, so the footer does not go away and
+  // move the board in the moment before the result.
+  const showAnswer = (
+    <Button
+      title={t("puzzle.session.showAnswer")}
+      variant="secondary"
+      size="lg"
+      fullWidth
+      disabled={solved}
+      testID="puzzle-show-answer"
+      onPress={() =>
+        goToResult(
+          "revealed",
+          session.attempts,
+          session.lockedSolutionIndex ?? 0,
+          session.playerMoves,
+        )
+      }
+    />
+  );
+
   return (
-    <Screen edges={["bottom"]}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        scrollEnabled={!pieceHeld}
-      >
-        <View style={[styles.panel, { borderColor: colors.border }]}>
-          <PiecesInfo fen={puzzle.fen} />
+    // The footer pads the home indicator itself (`BottomBar`); without
+    // it, the scrolling content does.
+    <Screen edges={[]}>
+      <View style={styles.body} onLayout={measure("screen")}>
+        <View style={styles.body}>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={[
+              styles.content,
+              !pinFooter && { paddingBottom: unpinnedPaddingBottom },
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            scrollEnabled={!pieceHeld}
+          >
+            <View onLayout={measure("progress")}>
+              <OpponentReplyStrip
+                opponentColor={playerIsBlack ? "w" : "b"}
+                move={lastReply?.san ?? null}
+                replyCount={lastReply?.count ?? 0}
+                done={session.playerMoves.length}
+                total={total}
+              />
+            </View>
 
-          <BoardAccordion
-            fen={session.currentFen}
-            flipped={playerIsBlack}
-            lastMove={lastMove}
-            onOpen={() => setPeekCount((n) => n + 1)}
-            onMove={solved ? undefined : (san) => handleSubmit(san, false)}
-            onDragActiveChange={setPieceHeld}
-            maxSize={width - PANEL_INSET - 2}
-            testID="puzzle-show-board"
-          />
-
-          <View style={styles.input}>
-            <OpponentReplyStrip
-              opponentColor={playerIsBlack ? "w" : "b"}
-              move={lastReply?.san ?? null}
-              replyCount={lastReply?.count ?? 0}
-              done={session.playerMoves.length}
-              total={total}
-            />
-            <ButtonInput
-              ref={inputRef}
+            <PuzzleBoard
               fen={session.currentFen}
-              onSubmit={(san) => handleSubmit(san, true)}
-              onEdit={() => setWrongMove(null)}
-              disabled={solved}
+              piecesFen={puzzle.fen}
+              flipped={playerIsBlack}
+              lastMove={lastMove}
+              revealed={revealed}
+              onReveal={() => {
+                setRevealed(true);
+                setPeekCount((n) => n + 1);
+              }}
+              onMove={solved ? undefined : (san) => handleSubmit(san, false)}
+              onDragActiveChange={setPieceHeld}
+              solved={solved}
+              maxSize={fit.boardMaxSize}
             />
-            {solved && (
-              <Text
-                accessibilityLiveRegion="polite"
-                testID="puzzle-feedback"
-                style={[styles.feedback, { color: feedbackColors.success }]}
-              >
-                {t("puzzle.session.correct")}
-              </Text>
-            )}
-          </View>
 
-          {!solved && !exam && (
-            <Button
-              title={t("puzzle.session.showAnswer")}
-              variant="secondary"
-              size="lg"
-              fullWidth
-              testID="puzzle-show-answer"
-              onPress={() =>
-                goToResult(
-                  "revealed",
-                  session.attempts,
-                  session.lockedSolutionIndex ?? 0,
-                  session.playerMoves,
-                )
+            <View onLayout={measure("keypad")}>
+              <ButtonInput
+                ref={inputRef}
+                fen={session.currentFen}
+                onSubmit={(san) => handleSubmit(san, true)}
+                onEdit={() => setWrongMove(null)}
+                disabled={solved}
+              />
+            </View>
+            {hasFooter && !pinFooter && (
+              <View style={styles.inlineFooter}>{showAnswer}</View>
+            )}
+          </ScrollView>
+          {/* Over the scrolling column and above the footer, so "Show
+              answer" stays in reach while a wrong move is named. */}
+          {wrongMove && (
+            <Snackbar
+              key={wrongMove.count}
+              message={t("puzzle.session.incorrectMove", {
+                move: wrongMove.san,
+              })}
+              actionLabel={
+                wrongMove.typed ? t("buttonInput.action.restore") : undefined
               }
+              onAction={() => inputRef.current?.clear()}
+              // Only its own: one still fading out as the next wrong move
+              // comes in must not take the new snackbar with it.
+              onDismiss={() => {
+                const { count } = wrongMove;
+                setWrongMove((prev) => (prev?.count === count ? null : prev));
+              }}
             />
           )}
         </View>
-      </ScrollView>
-      {wrongMove && (
-        <Snackbar
-          key={wrongMove.count}
-          message={t("puzzle.session.incorrectMove", { move: wrongMove.san })}
-          actionLabel={
-            wrongMove.typed ? t("buttonInput.action.restore") : undefined
-          }
-          onAction={() => inputRef.current?.clear()}
-          // Only its own: one still fading out as the next wrong move
-          // comes in must not take the new snackbar with it.
-          onDismiss={() => {
-            const { count } = wrongMove;
-            setWrongMove((prev) => (prev?.count === count ? null : prev));
-          }}
-        />
-      )}
+
+        {pinFooter && (
+          <View onLayout={measure("footer")}>
+            <BottomBar>{showAnswer}</BottomBar>
+          </View>
+        )}
+      </View>
     </Screen>
   );
 }
 
-/** The page's and the panel's padding on both sides, and the panel's border. */
-const PANEL_INSET = spacing.md * 4 + 2;
+const CONTENT_PADDING_TOP = spacing.sm;
+const CONTENT_PADDING_BOTTOM = spacing.md;
+const CONTENT_GAP = spacing.sm;
+
+/** The column's unmeasured height: its padding and two gaps. */
+const FIXED_HEIGHT =
+  CONTENT_PADDING_TOP + CONTENT_PADDING_BOTTOM + CONTENT_GAP * 2;
 
 const styles = StyleSheet.create({
   center: {
@@ -352,22 +423,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  body: {
+    flex: 1,
+  },
+  // The AI game's spacing: the board and the keypad fit one phone screen.
   content: {
-    padding: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: CONTENT_PADDING_TOP,
+    paddingBottom: CONTENT_PADDING_BOTTOM,
+    gap: CONTENT_GAP,
   },
-  // The web's `PagePanel` with `space-y-4` between its parts.
-  panel: {
-    borderWidth: 1,
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  input: {
-    gap: spacing.sm,
-  },
-  feedback: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    textAlign: "center",
+  inlineFooter: {
+    marginTop: spacing.md,
   },
 });

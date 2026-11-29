@@ -1277,6 +1277,7 @@
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
+      "hideBoard": "Ocultar Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
       "blackPlayed": "Negras juegan {{move}}",
       "replyLabel": "Respuesta del rival",
