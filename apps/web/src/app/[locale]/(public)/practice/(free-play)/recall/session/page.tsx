@@ -16,6 +16,7 @@ import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/met
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
 
 import { RecallSessionClient } from '../_components/RecallSessionClient';
+import { parseAutoOpponentParam } from '../_lib';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -60,6 +61,9 @@ export default async function RecallSessionPage({ params, searchParams }: Props)
   const offset = typeof search.offset === 'string' ? parseInt(search.offset, 10) || 0 : 0;
   const startingFen = typeof search.fen === 'string' ? search.fen : undefined;
   const gameId = typeof search.gameId === 'string' ? search.gameId : undefined;
+  // On for the finished-game recall link, off for every other entry — see
+  // parseAutoOpponentParam.
+  const initialAutoOpponent = parseAutoOpponentParam(search.autoOpponent);
   // Where the summary's back link returns to (the mid-game recall entry sets
   // this to the live game's URL). Untrusted input — `sanitizeNext` rejects
   // anything that is not a same-origin absolute path, and the summary falls
@@ -74,6 +78,7 @@ export default async function RecallSessionPage({ params, searchParams }: Props)
       moves={moves}
       playerColor={playerColor}
       initialOffset={offset}
+      initialAutoOpponent={initialAutoOpponent}
       startingFen={startingFen}
       gameId={gameId}
       returnTo={returnTo}

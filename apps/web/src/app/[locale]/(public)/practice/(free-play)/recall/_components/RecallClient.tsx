@@ -84,8 +84,12 @@ type Props = {
    * are gone once the summary replaces the input/settings/moves panels).
    */
   onCompletedChange?: (completed: boolean) => void;
-  /** Restart the review from the beginning (parent remounts the game). */
-  onRestart?: () => void;
+  /**
+   * Restart the review from the beginning (parent remounts the game). Carries
+   * the auto-opponent toggle as it stands now, so the remounted run can start
+   * from it instead of the value this run was mounted with.
+   */
+  onRestart?: (current: { autoOpponent: boolean }) => void;
 };
 
 export function RecallClient({
@@ -408,7 +412,7 @@ export function RecallClient({
                   stats={recallStats}
                   entries={moveLog.entries}
                   onEntryClick={openQuickPeek}
-                  onRestart={onRestart ?? (() => {})}
+                  onRestart={() => onRestart?.({ autoOpponent: settings.autoOpponent })}
                   gameId={gameId}
                   returnTo={returnTo}
                   initialPlaySettings={initialPlaySettings}
