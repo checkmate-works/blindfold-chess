@@ -18,6 +18,8 @@ import {
   FILES,
   flipIndex,
   isLightSquare,
+  squareToFileIndex,
+  squareToRankIndex,
 } from "@blindfold-chess/features/common";
 import {
   areDestinationsObscured,
@@ -526,8 +528,8 @@ function noop() {}
 
 /** Where a square is drawn: its column and row from the top-left. */
 function drawnCell(square: Square, flipped: boolean) {
-  const column = square.charCodeAt(0) - "a".charCodeAt(0);
-  const row = 8 - Number(square[1]);
+  const column = squareToFileIndex(square);
+  const row = 7 - squareToRankIndex(square);
   return flipped ? { column: 7 - column, row: 7 - row } : { column, row };
 }
 

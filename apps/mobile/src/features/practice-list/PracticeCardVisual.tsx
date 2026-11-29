@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Line, Circle } from "react-native-svg";
+import {
+  squareToFileIndex,
+  squareToRankIndex,
+} from "@blindfold-chess/features/common";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceType, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
@@ -36,8 +40,8 @@ const BOARD_SIZE = 80;
 
 type Path = readonly Square[];
 const point = (square: Square) => ({
-  x: (square.charCodeAt(0) - 97 + 0.5) * 12,
-  y: (8 - Number(square[1]) + 0.5) * 12,
+  x: (squareToFileIndex(square) + 0.5) * 12,
+  y: (7 - squareToRankIndex(square) + 0.5) * 12,
 });
 
 function Board({ fen = EMPTY, path = [] }: { fen?: string; path?: Path }) {
