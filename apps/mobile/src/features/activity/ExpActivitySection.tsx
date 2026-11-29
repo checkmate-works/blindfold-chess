@@ -37,6 +37,9 @@ import { useExpActivity } from "./use-exp-activity";
 const CHART_HEIGHT = 120;
 const BAR_FLOOR = 4;
 
+/** The tappable rows' chevron, whose width the plain rows leave empty. */
+const CHEVRON_SIZE = 16;
+
 /**
  * Mypage's activity section: the web mypage's "Activity", the Exp earned
  * per day over the last week.
@@ -221,7 +224,9 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
  * right week), drawn as a tappable row: semibold name, a chevron, and the
  * pressed `colors.muted` of the app's list rows. Practices without a
  * challenge, and "Other", stay plain text: My Records lists challenge
- * results only, so it would have nothing of theirs to show.
+ * results only, so it would have nothing of theirs to show. A plain row
+ * keeps the tappable row's insets and an empty chevron slot, so every
+ * row's Exp ends at the same edge.
  */
 function ShareRow({
   share,
@@ -260,7 +265,14 @@ function ShareRow({
   );
 
   if (!challenge) {
-    return <View style={styles.shareRow}>{texts}</View>;
+    // Laid out as a tappable row, with an empty slot where the chevron
+    // would be, so the Exp figures of both kinds stand in one column.
+    return (
+      <View style={[styles.shareRow, styles.shareRowInset]}>
+        {texts}
+        <View style={styles.chevronSlot} />
+      </View>
+    );
   }
   return (
     <Pressable
@@ -276,6 +288,7 @@ function ShareRow({
       testID={`mypage-activity-share-${share.module}`}
       style={({ pressed }) => [
         styles.shareRow,
+        styles.shareRowInset,
         styles.sharePressable,
         pressed && { backgroundColor: colors.muted },
       ]}
@@ -285,7 +298,7 @@ function ShareRow({
         accessible={false}
         importantForAccessibility="no"
         name="chevron-forward"
-        size={16}
+        size={CHEVRON_SIZE}
         color={colors.mutedForeground}
       />
     </Pressable>
@@ -473,13 +486,19 @@ const styles = StyleSheet.create({
     // the first row whichever kind it turns out to be.
     minHeight: touchTarget.minSize,
   },
-  sharePressable: {
-    // The tint reaches a little past the texts on each side, while the
-    // texts stay aligned with the plain rows and the heading.
+  shareRowInset: {
+    // The tint of a tappable row reaches a little past the texts on each
+    // side, while the texts stay aligned with the heading. Plain rows take
+    // the same insets, so both kinds lay their texts out alike.
     marginHorizontal: -spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: borderRadius.md,
     gap: spacing.sm,
+  },
+  sharePressable: {
+    borderRadius: borderRadius.md,
+  },
+  chevronSlot: {
+    width: CHEVRON_SIZE,
   },
   shareName: {
     flex: 1,
