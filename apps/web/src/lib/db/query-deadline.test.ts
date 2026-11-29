@@ -303,6 +303,50 @@ describe('withQueryDeadline', () => {
       expect(report).toHaveBeenCalledWith('failed', 'select 1', expect.any(Number));
     });
 
+    it('reports a timed-out retry once, even when its socket is destroyed later', async () => {
+      let destroyRetrySocket!: (error: Error) => void;
+      const retryQuery = new FakeQuery((_resolve, reject) => {
+        destroyRetrySocket = reject;
+      });
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch: () => retryQuery, report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toBeInstanceOf(
+        QueryDeadlineError
+      );
+      await vi.advanceTimersByTimeAsync(20_000);
+      await settled;
+      // The next pool rebuild tears the wedged socket down, long after the
+      // caller already got its error.
+      destroyRetrySocket(new Error('CONNECTION_DESTROYED'));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith('failed', 'select 1', expect.any(Number));
+    });
+
+    it('does not report a rescue for a retry that answered after it was abandoned', async () => {
+      let answerLate!: (value: unknown) => void;
+      const retryQuery = new FakeQuery((resolve) => {
+        answerLate = resolve;
+      });
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch: () => retryQuery, report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toBeInstanceOf(
+        QueryDeadlineError
+      );
+      await vi.advanceTimersByTimeAsync(20_000);
+      await settled;
+      answerLate([{ id: 1 }]);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith('failed', 'select 1', expect.any(Number));
+    });
+
     it('never retries a write', async () => {
       const dispatch = vi.fn();
       setDeadlineRetry({ dispatch, report: vi.fn() });

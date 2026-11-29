@@ -437,13 +437,26 @@ function wrapQuery<T extends PendingQuery>(
             (retryQuery[method as keyof PendingQuery] as () => unknown)();
           }
           const retryStart = performance.now();
+          // One retry, one report. The retry's own deadline and the retry
+          // query's settlement race, and the loser still runs: a retry that
+          // timed out is usually rejected much later, when the next rebuild
+          // destroys its socket, and an unguarded second report would count
+          // the same failure twice — with a duration measuring how long the
+          // dead socket survived rather than anything the caller waited for.
+          // Whichever settles the caller decides the outcome.
+          let reported = false;
+          const reportOnce = (outcome: 'rescued' | 'failed') => {
+            if (reported) return;
+            reported = true;
+            deadlineRetry?.report(outcome, sql, Math.round(performance.now() - retryStart));
+          };
           const retryTimer = setTimeout(() => {
             try {
               retryQuery.cancel();
             } catch {
               // Same as above: a dead connection has nothing to cancel.
             }
-            deadlineRetry?.report('failed', sql, Math.round(performance.now() - retryStart));
+            reportOnce('failed');
             settle(() => reject(error));
           }, QUERY_DEADLINE_MS);
           // Tracking gives the retry the same observability and keepalive
@@ -453,12 +466,12 @@ function wrapQuery<T extends PendingQuery>(
           Promise.resolve(retryQuery).then(
             (rows) => {
               clearTimeout(retryTimer);
-              deadlineRetry?.report('rescued', sql, Math.round(performance.now() - retryStart));
+              reportOnce('rescued');
               settle(() => resolve(rows));
             },
             () => {
               clearTimeout(retryTimer);
-              deadlineRetry?.report('failed', sql, Math.round(performance.now() - retryStart));
+              reportOnce('failed');
               // The original deadline error is the truthful failure; the
               // retry's own error is usually the induced pool teardown.
               settle(() => reject(error));
