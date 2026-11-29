@@ -24,9 +24,11 @@ import type { SavedGame } from "../features/game-history/game-history";
  * A notice is taken by the first focused screen that shows it, so two
  * screens mounted under one another never both show it. One that nobody
  * takes within {@link NOTICE_CLAIM_WINDOW_MS} is stale: the player landed
- * somewhere with no snackbar (the home tab after the onboarding's first
- * session, where the account offer opens instead) and a message turning up
- * later, on another screen, would describe nothing they just did.
+ * somewhere with no snackbar (the home tab, after a training run onboarding
+ * opened over it) and a message turning up later, on another screen, would
+ * describe nothing they just did. The window is a backstop, not a fix: it
+ * is long enough to tap another tab, where the notice would still show, so
+ * a session that posts a notice should close onto a screen that draws it.
  */
 
 export type ScreenNoticeKind =

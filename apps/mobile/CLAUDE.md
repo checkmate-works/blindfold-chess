@@ -737,10 +737,14 @@ Each row closes the sheet before its confirmation alert asks.
 A first launch opens `/onboarding`: the mentor's chat
 (`features/onboarding/`, script in `data/script.ts`). Statements play on their
 own; the player answers one question about how well they play, and the
-finish button opens the first session over the home tab — blindfold-confident
-→ an AI game at skill level 1, otherwise coordinate-quiz training. It also
-arms a one-time flag (`sign-up-offer.ts`); when that session closes, the home
-tab (`useSignUpOffer`) opens `/welcome` for a signed-out player. Skip goes
+finish button opens the first session — blindfold-confident → an AI game at
+skill level 1 over the play tab, otherwise coordinate-quiz training over the
+home tab. The AI game goes over the play tab so its × lands where the game
+is listed and the "Game saved" snackbar shows at once; over home, which draws
+no snackbar, the notice waited and turned up on the play tab a moment later.
+It also arms a one-time flag (`sign-up-offer.ts`); when that session closes,
+the tab underneath (`useSignUpOffer`) opens `/welcome` for a signed-out
+player. Skip goes
 straight home without either. The offer never promises to keep the run just
 played: AI games stay on the device either way, and a signed-out challenge or
 training run is graded on the device, so the server has nothing to record.

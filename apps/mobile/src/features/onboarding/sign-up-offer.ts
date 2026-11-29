@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
- * The AsyncStorage flag that asks the home tab to offer an account once:
- * set when onboarding sends the player into their first game or practice,
- * consumed the next time the home tab is shown.
+ * The AsyncStorage flag that asks for an account to be offered once: set
+ * when onboarding sends the player into their first game or practice,
+ * consumed the next time the tab that session closes onto (play or home,
+ * `useSignUpOffer`) is shown.
  */
 const KEY = "PENDING_SIGN_UP_OFFER";
 
