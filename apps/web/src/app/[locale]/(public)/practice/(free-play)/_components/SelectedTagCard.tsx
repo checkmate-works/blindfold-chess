@@ -1,9 +1,11 @@
 'use client';
 
+import type { TagKind } from '@/lib/themes/types';
+
 import { TagCardContent } from '@/app/[locale]/_components/TagCardContent';
 
 type Props = {
-  kind: 'theme' | 'chunk';
+  kind: TagKind;
   label: string;
   previewFen: string | null;
   /** Short definition (theme) / description (chunk) snippet, clamped to two

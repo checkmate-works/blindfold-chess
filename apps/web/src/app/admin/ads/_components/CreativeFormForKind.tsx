@@ -1,4 +1,5 @@
 import type { AdKind, AdSlot } from '@/lib/ads/registry';
+import type { FormMode } from '@/lib/form-mode';
 
 import type { AdCreativeFormLabels } from '../_lib/form-labels';
 import type { CreativeFormInitial } from '../_lib/use-common-creative-state';
@@ -8,7 +9,7 @@ import { NativeTileCreativeForm } from './NativeTileCreativeForm';
 
 type Props = {
   kind: AdKind;
-  mode: 'create' | 'edit';
+  mode: FormMode;
   slot: AdSlot;
   creativeId?: string;
   initial: CreativeFormInitial;
