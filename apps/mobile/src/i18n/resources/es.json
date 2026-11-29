@@ -1277,7 +1277,10 @@
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
-      "blackPlayed": "Negras juegan {{move}}"
+      "blackPlayed": "Negras juegan {{move}}",
+      "replyLabel": "Respuesta del rival",
+      "replyPending": "Esperando tu jugada",
+      "progress": "Jugada {{done}} de {{total}}"
     },
     "result": {
       "title": "Resultados",

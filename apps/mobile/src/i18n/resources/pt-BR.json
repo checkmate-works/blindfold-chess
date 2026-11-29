@@ -1277,7 +1277,10 @@
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
-      "blackPlayed": "Pretas jogam {{move}}"
+      "blackPlayed": "Pretas jogam {{move}}",
+      "replyLabel": "Resposta do adversário",
+      "replyPending": "Aguardando sua jogada",
+      "progress": "Lance {{done}} de {{total}}"
     },
     "result": {
       "title": "Resultados",

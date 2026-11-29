@@ -1277,7 +1277,10 @@
       "showAnswer": "答えを見る",
       "showBoard": "ボードを表示",
       "whitePlayed": "白が {{move}} を指しました",
-      "blackPlayed": "黒が {{move}} を指しました"
+      "blackPlayed": "黒が {{move}} を指しました",
+      "replyLabel": "相手の応手",
+      "replyPending": "あなたの手を待っています",
+      "progress": "{{total}} 手中 {{done}} 手目"
     },
     "result": {
       "title": "結果",
