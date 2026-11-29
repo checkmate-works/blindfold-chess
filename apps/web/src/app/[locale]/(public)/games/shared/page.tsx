@@ -28,7 +28,7 @@ import { PageLayout } from '@/app/[locale]/_components';
 import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { GamesTabs } from '../_components/GamesTabs';
@@ -46,15 +46,13 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'sharedGames' });
-  const title = t('list.title');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'games/shared', title }),
-    title: resolveTitle(title, locale),
-  };
+  return createPageMetadata({
+    params,
+    namespace: 'sharedGames',
+    path: 'games/shared',
+    titleKey: 'list.title',
+    omitDescription: true,
+  });
 }
 
 export default async function SharedGamesPage({ params, searchParams }: Props) {

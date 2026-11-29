@@ -12,7 +12,7 @@ import { getOpenings } from '@/lib/openings/master-queries';
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 import { PageLayout } from '@/app/[locale]/_components';
 import { type HelpStep, HelpTourButton } from '@/app/[locale]/_components/HelpTourButton';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -28,16 +28,13 @@ type Props = {
 export const generateStaticParams = generateLocaleStaticParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale });
-
-  const title = t('newGame.openingPageTitle');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'games/new/opening', title }),
-    title: resolveTitle(title, locale),
-  };
+  return createPageMetadata({
+    params,
+    namespace: 'newGame',
+    path: 'games/new/opening',
+    titleKey: 'openingPageTitle',
+    omitDescription: true,
+  });
 }
 
 export default async function OpeningGamePage({ params }: Props) {

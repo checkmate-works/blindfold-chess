@@ -15,7 +15,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { buildPracticeIntroHelpTour } from '@/app/[locale]/(public)/practice/_lib/practice-help-tour';
 import { PageLayout } from '@/app/[locale]/_components';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 
@@ -24,18 +24,12 @@ import { FenPageContent } from './_components/FenPageContent';
 export const generateStaticParams = generateLocaleStaticParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale });
-
-  const title = t('practice.fen.pageTitle');
-  const description = t('practice.fen.description');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'practice/fen', title, description }),
-    title: resolveTitle(title, locale),
-    description,
-  };
+  return createPageMetadata({
+    params,
+    namespace: 'practice.fen',
+    path: 'practice/fen',
+    titleKey: 'pageTitle',
+  });
 }
 
 export default async function FenPracticePage({ params }: Props) {

@@ -38,7 +38,7 @@ import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import type { HelpStep } from '@/app/[locale]/_components/HelpTourButton';
 import { HelpTourButton } from '@/app/[locale]/_components/HelpTourButton';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { RepertoireCheckView } from './_components/RepertoireCheckView';
@@ -64,15 +64,13 @@ type Props = {
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'play' });
-  const title = t('repertoireCheck.title');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'games/play/repertoire', title }),
-    title: resolveTitle(title, locale),
-  };
+  return createPageMetadata({
+    params,
+    namespace: 'play',
+    path: 'games/play/repertoire',
+    titleKey: 'repertoireCheck.title',
+    omitDescription: true,
+  });
 }
 
 /**

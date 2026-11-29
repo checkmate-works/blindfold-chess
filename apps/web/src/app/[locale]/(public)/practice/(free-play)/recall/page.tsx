@@ -23,7 +23,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HelpTourButton } from '@/app/[locale]/_components/HelpTourButton';
 import type { HelpStep } from '@/app/[locale]/_components/HelpTourButton';
 import { PageLayout } from '@/app/[locale]/_components/PageLayout';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 
@@ -32,18 +32,7 @@ import { RecallSetupForm } from './_components/RecallSetupForm';
 export const generateStaticParams = generateLocaleStaticParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale });
-
-  const title = t('recall.title');
-  const description = t('recall.description');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'practice/recall', title, description }),
-    title: resolveTitle(title, locale),
-    description,
-  };
+  return createPageMetadata({ params, namespace: 'recall', path: 'practice/recall' });
 }
 
 export default async function RecallPage({ params }: Props) {
