@@ -1,29 +1,13 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
+import { intlWrapper } from '@/i18n/__test-support__/render-with-intl';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { usePgnValidation } from './use-pgn-validation';
 
-function wrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>{children}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
-}
-
 function validate(pgn: string, showValidation = true) {
-  return renderHook(() => usePgnValidation({ debouncedValue: pgn, showValidation }), { wrapper })
-    .result.current;
+  return renderHook(() => usePgnValidation({ debouncedValue: pgn, showValidation }), {
+    wrapper: intlWrapper(),
+  }).result.current;
 }
 
 describe('usePgnValidation', () => {

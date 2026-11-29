@@ -1,11 +1,6 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
 import * as matchers from '@testing-library/jest-dom/matchers';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
@@ -25,17 +20,8 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-function renderModal(locale = 'en') {
-  const ui: ReactNode = <RankAchievementModal locale={locale} />;
-  return render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
+function renderModal(locale: 'en' | 'es' | 'ja' | 'pt-BR' = 'en') {
+  return renderWithIntl(<RankAchievementModal locale={locale} />, { locale });
 }
 
 describe('RankAchievementModal', () => {

@@ -1,11 +1,6 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
 import * as matchers from '@testing-library/jest-dom/matchers';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { PiecesInfo } from './PiecesInfo';
@@ -13,16 +8,7 @@ import { PiecesInfo } from './PiecesInfo';
 expect.extend(matchers);
 
 function renderInfo(fen: string, showSideToMove?: boolean) {
-  const ui: ReactNode = <PiecesInfo fen={fen} showSideToMove={showSideToMove} />;
-  return render(
-    <NextIntlClientProvider
-      locale="en"
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
+  return renderWithIntl(<PiecesInfo fen={fen} showSideToMove={showSideToMove} />);
 }
 
 function findRowByLabel(label: 'White Pieces' | 'Black Pieces') {
