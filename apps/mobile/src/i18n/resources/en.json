@@ -858,7 +858,6 @@
   "positionMemory": {
     "setup": {
       "title": "Position Memory",
-      "settings": "Problem Settings",
       "memorizeTime": "Memorization Time",
       "seconds": "{{count}}s"
     },
@@ -866,8 +865,7 @@
       "memorize": "Memorize the Position",
       "memorized": "I've Memorized",
       "recreate": "Recreate",
-      "viewAgain": "View Again",
-      "analyzeOnLichess": "Analyze on Lichess"
+      "viewAgain": "View Again"
     },
     "result": {
       "title": "Results",
@@ -876,7 +874,8 @@
       "likeCta": "Like this problem",
       "likedCta": "Liked",
       "recorded": "Your result was recorded.",
-      "signInBenefit": "Record finished problems and earn EXP."
+      "signInBenefit": "Record finished problems and earn EXP.",
+      "analyzeAnswerOnLichess": "Analyze the answer on Lichess"
     },
     "list": {
       "featured": "Featured problems",

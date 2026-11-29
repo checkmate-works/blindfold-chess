@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScrollViewInstance } from "react-native";
-import { View, Text, StyleSheet, ScrollView, Linking } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import {
-  fenToLichessUrl,
-  validateFenFormat,
-} from "@blindfold-chess/features/chess-core/fen";
+import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
 import {
   EMPTY_BOARD_FEN,
   selectInitialPositions,
@@ -18,12 +15,11 @@ import {
 } from "@blindfold-chess/features/fen-practice/client";
 import { useCountdown } from "@blindfold-chess/features/practice-session";
 
-import { Button, ProgressBar, QuizTimer, Screen } from "../../../../components";
+import { Button, QuizTimer, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoard,
   FenBoardEditor,
-  ProblemRecreationResult,
   SessionLinks,
   confirmQuit,
 } from "../../../../features/fen/components";
@@ -49,18 +45,24 @@ import {
 } from "../../../../theme";
 
 /**
- * Position memory (the web's multi-problem `/practice/position-memory/session`),
- * stacked top-down as the web's phases are:
+ * Position memory, one problem per run. The web's session strings several
+ * problems together; on a phone a problem is opened one at a time (a
+ * featured problem's page, a guide's link card, an AI game's position
+ * check, a dojo exam), so the run is that problem alone, stacked top-down as
+ * the web's phases are:
  *
- * - memorize: the progress, "Memorize the Position" with the clock, the
- *   board (under the "3, 2, 1, START!" countdown before the first problem),
- *   "I've Memorized", then the skip / quit links;
+ * - memorize: "Memorize the Position" with the clock, the board (under the
+ *   "3, 2, 1, START!" countdown), "I've Memorized", then the skip / quit
+ *   links;
  * - recreate: "Recreate" with the board tools, the empty board, Submit,
- *   then view again / skip / quit;
- * - the problem's result, as the FEN drill's.
+ *   then view again / skip / quit.
  *
- * Scoring and the problem flow are the FEN drill's (`useFenPracticeSession`);
- * only the memorize step in front of each recreation is this screen's.
+ * Submit, skip and quit all end the run, and the result screen shows the
+ * problem: the web's per-problem result in between would only show the
+ * same boards a second time behind a "View Results" button.
+ *
+ * Scoring is the FEN drill's (`useFenPracticeSession`); only the memorize
+ * step in front of the recreation is this screen's.
  * "View Again" returns to it with a full clock and keeps the pieces placed
  * so far (the web's machine empties the board when the step ends again).
  *
@@ -118,18 +120,17 @@ export default function PositionMemorySession() {
   );
   const { pieceNames, accuracyDescriptions } = usePieceAccuracy(translateFen);
 
-  // Read once: a reshuffle on a later render would swap the problem under the
-  // player's fingers.
+  // Read once, and only the first problem a link carries: the run is one
+  // problem (see above).
   const [initialPositions] = useState(() => {
-    if (examProblem) {
-      return selectInitialPositions(undefined, [examProblem.fen], 1, false);
-    }
-    const { fens, problemCount, shuffle } = parseFenSessionParams(params);
+    const fens = examProblem
+      ? [examProblem.fen]
+      : parseFenSessionParams(params).fens.slice(0, 1);
     return selectInitialPositions(
       undefined,
       fens.length > 0 ? fens : undefined,
-      problemCount,
-      shuffle,
+      1,
+      false,
     );
   });
 
@@ -144,7 +145,6 @@ export default function PositionMemorySession() {
     currentProblemIndex,
     originalPosition,
     recreatedPosition,
-    currentAccuracy,
   } = session;
 
   // The web's pre-session countdown, once, before the first position shows.
@@ -186,6 +186,13 @@ export default function PositionMemorySession() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [currentProblemIndex, phase, memorizing]);
+
+  // A submitted problem is the end of the run: there is no next one, and
+  // the result screen shows this one.
+  const { finish, skip } = session;
+  useEffect(() => {
+    if (phase === "problem-result") finish();
+  }, [phase, finish]);
 
   // Hand the summary to the result screen once the session ends, replacing
   // this route so "back" cannot re-enter a finished session. `session` is a
@@ -242,32 +249,26 @@ export default function PositionMemorySession() {
   ]);
 
   // Blank while the hand-off to the result screen is in flight.
-  if (!originalPosition || phase === "result") {
+  if (!originalPosition || phase !== "recreate") {
     return <Screen>{null}</Screen>;
   }
 
-  const isLastProblem = currentProblemIndex >= positions.length - 1;
   const quitLink = {
     label: t("fen.session.quit"),
-    onPress: () => confirmQuit(t, session.finish),
+    // Quitting the one problem leaves it unanswered, as a skip does, so the
+    // result still has the problem to show.
+    onPress: () => confirmQuit(t, skip),
     testID: "quit",
   };
   const skipLink = {
     label: t("fen.session.skip"),
-    onPress: session.skip,
+    onPress: skip,
     testID: "skip",
   };
 
   return (
     <Screen edges={["bottom", "left", "right"]}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
-        {positions.length > 1 && (
-          <ProgressBar
-            current={currentProblemIndex + 1}
-            total={positions.length}
-          />
-        )}
-
         {memorizing && (
           <>
             <View style={styles.memorizeHeader}>
@@ -324,7 +325,7 @@ export default function PositionMemorySession() {
           </>
         )}
 
-        {phase === "recreate" && !memorizing && (
+        {!memorizing && (
           <>
             <View style={styles.recreateHeader}>
               <Text
@@ -380,31 +381,6 @@ export default function PositionMemorySession() {
               ]}
             />
           </>
-        )}
-
-        {phase === "problem-result" && currentAccuracy && (
-          <ProblemRecreationResult
-            accuracy={currentAccuracy}
-            originalFen={originalPosition.fen}
-            recreatedFen={recreatedPosition}
-            flipped={originalPosition.isBlackToMove}
-            isLastProblem={isLastProblem}
-            onNextProblem={session.nextProblem}
-            onViewResults={session.finish}
-            extraActions={
-              <Button
-                title={t("positionMemory.session.analyzeOnLichess")}
-                icon="open-outline"
-                onPress={() =>
-                  void Linking.openURL(fenToLichessUrl(originalPosition.fen))
-                }
-                variant="secondary"
-                size="lg"
-                fullWidth
-                testID="analyze-on-lichess"
-              />
-            }
-          />
         )}
       </ScrollView>
     </Screen>

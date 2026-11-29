@@ -7,20 +7,13 @@ import { ProblemResultList } from "./ProblemResultList";
 import { RecreationProgress, accuracyHeading } from "./RecreationResult";
 
 /**
- * A finished FEN or position-memory run, as the web's `PracticeComplete`
- * lays it out for both: "Accuracy: x% (a/b)" over every submitted problem,
- * the recreation progress summed over them, then the per-problem list. The
- * web's heading is a `SectionTitle` with a rule under it; here it is the
- * screen's large heading, without the rule, as the other result screens'.
+ * A finished FEN run, as the web's `PracticeComplete` lays it out:
+ * "Accuracy: x% (a/b)" over every submitted problem, the recreation progress
+ * summed over them, then the per-problem list. The web's heading is a
+ * `SectionTitle` with a rule under it; here it is the screen's large
+ * heading, without the rule, as the other result screens'.
  */
-export function SessionResult({
-  result,
-  showLichess = false,
-}: {
-  result: FenResult;
-  /** Position memory's "Analyze on Lichess" in each open problem row. */
-  showLichess?: boolean;
-}) {
+export function SessionResult({ result }: { result: FenResult }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
 
@@ -46,7 +39,7 @@ export function SessionResult({
           totalPieces: result.totalPieces,
         }}
       />
-      <ProblemResultList results={result.results} showLichess={showLichess} />
+      <ProblemResultList results={result.results} />
     </View>
   );
 }

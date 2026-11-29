@@ -1,5 +1,4 @@
 import { Fragment, useState } from "react";
-import type { ReactNode } from "react";
 import { View, Text, StyleSheet, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core/fen";
@@ -33,16 +32,8 @@ type FenSettingsFormProps = {
   /** How many FENs the chosen source offers; bounds the problem count. */
   availableCount: number;
   customFenError: CustomFenError | null;
-  /**
-   * Leave out the previewable list of built-in problems. Position memory
-   * sets it: previewing a position there would be memorising it early, and
-   * its built-in set is not the FEN drill's.
-   */
-  hidePresetList?: boolean;
   /** Caption of the panel holding the problem count and shuffle. */
   settingsTitle: string;
-  /** A row of the module's own put first on that panel (position memory's time). */
-  leadingSettingRow?: ReactNode;
 };
 
 /**
@@ -59,9 +50,7 @@ export function FenSettingsForm({
   onUpdate,
   availableCount,
   customFenError,
-  hidePresetList = false,
   settingsTitle,
-  leadingSettingRow,
 }: FenSettingsFormProps) {
   const { t } = useTranslation();
 
@@ -93,13 +82,12 @@ export function FenSettingsForm({
           error={customFenError}
           onChange={(customFenInput) => onUpdate({ customFenInput })}
         />
-      ) : hidePresetList ? null : (
+      ) : (
         <PresetSection />
       )}
 
-      {(leadingSettingRow || showCount || showShuffle) && (
+      {(showCount || showShuffle) && (
         <ListSection title={settingsTitle}>
-          {leadingSettingRow}
           {showCount && (
             <SelectRow
               label={t("fen.setup.problemCount")}

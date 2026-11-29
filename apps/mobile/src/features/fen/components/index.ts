@@ -2,6 +2,7 @@ export { FenBoard } from "./FenBoard";
 export { FenBoardEditor } from "./FenBoardEditor";
 export {
   ProblemRecreationResult,
+  ProblemRecreationSections,
   RecreationBoard,
   RecreationProgress,
   accuracyHeading,
