@@ -5,9 +5,9 @@ import { fetchAnnouncementPage, isAnnouncementPage } from "./announcements-api";
 
 /**
  * The first page of announcements in `locale`, through a cached read
- * (`useCachedResource`): home and the announcements list draw the last good
- * page at once and refresh it on focus. Later pages are not cached; they
- * are read only when the list is scrolled to them.
+ * (`useCachedResource`): home's announcements section draws the last good
+ * page at once and refreshes it on focus. The announcements list reads its
+ * pages on its own and does not use this cache.
  */
 export function useAnnouncementFirstPage(locale: string) {
   const fetchFirstPage = useCallback(
