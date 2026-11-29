@@ -60,7 +60,7 @@ export type ActivityDay = {
   exp: number;
 };
 
-/** One module's share of the Exp shown, largest first. */
+/** One module's share of the Exp shown, in `activityShares`' order. */
 export type ActivityShare = {
   /** Registry menu (`legal_moves`), or `unknown` for Exp of no module. */
   module: string;
@@ -79,9 +79,18 @@ export function activityDays(activity: ExpActivity): ActivityDay[] {
 }
 
 /**
- * The per-module split of `days` added together, largest first, ties in
- * the modules' name order so the list does not reshuffle between loads.
- * Modules that add up to nothing are left out.
+ * The per-module split of `days` added together, in two groups: modules
+ * with a challenge (`activityChallengeOf`) first, the rest after them. In
+ * each group the largest comes first, ties in the modules' name order so
+ * the list does not reshuffle between loads. Modules that add up to
+ * nothing are left out.
+ *
+ * @description
+ * The grouping follows how the breakdown draws its rows. A module with a
+ * challenge is a tappable row ending in a chevron, the others are plain
+ * text, so in a list sorted by Exp alone a plain row between two tappable
+ * ones leaves its Exp figure further right than its neighbours' and the
+ * column of figures looks ragged. Kept apart, each group's figures line up.
  */
 export function activityShares(
   activity: ExpActivity,
@@ -97,8 +106,18 @@ export function activityShares(
   }
   return [...totals]
     .filter(([, exp]) => exp > 0)
-    .map(([module, exp]) => ({ module, exp }))
-    .sort((a, b) => b.exp - a.exp || a.module.localeCompare(b.module));
+    .map(([module, exp]) => ({
+      module,
+      exp,
+      plain: activityChallengeOf(module) === undefined,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.plain) - Number(b.plain) ||
+        b.exp - a.exp ||
+        a.module.localeCompare(b.module),
+    )
+    .map(({ module, exp }) => ({ module, exp }));
 }
 
 /**
