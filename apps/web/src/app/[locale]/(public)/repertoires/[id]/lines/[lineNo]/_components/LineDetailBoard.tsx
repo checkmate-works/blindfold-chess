@@ -14,7 +14,6 @@ import { FiRepeat } from 'react-icons/fi';
 
 import { EMPTY_BOARD_ANNOTATIONS } from '@/lib/board-annotations/types';
 import type { MoveSquares } from '@/lib/board/move-squares';
-import { usePlyKeyboardNav } from '@/lib/board/use-ply-keyboard-nav';
 
 import { HorizontalMoveList } from '@/app/[locale]/(public)/games/play/_components/HorizontalMoveList';
 import {
@@ -22,6 +21,7 @@ import {
   MoveNavigationRow,
 } from '@/app/[locale]/(public)/games/play/_components/MoveNavigationRow';
 import { INLINE_BOARD_CARD_CHROME } from '@/app/[locale]/(public)/games/play/_lib/skeleton-layout-classes';
+import { usePlyNavigation } from '@/app/[locale]/(public)/repertoires/_components/use-ply-navigation';
 import type { MoveNotationLine } from '@/app/[locale]/(public)/topics/_lib/move-notation';
 import type { ActionsMenuItem } from '@/app/[locale]/_components/ActionsMenu';
 import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
@@ -124,17 +124,10 @@ export function LineDetailBoard({
   const moveParam = searchParams.get('move');
 
   const maxPly = positions.length - 1;
-  const [ply, setPly] = useState(Math.min(Math.max(initialPly, 0), maxPly));
+  const { ply: clampedPly, setPly, navigationProps } = usePlyNavigation(maxPly, initialPly);
   // Opens from the repertoire author's side — the perspective the line is
   // written for — but a reader studying the opposing side can flip it.
   const [flipped, setFlipped] = useState(side === 'black');
-
-  usePlyKeyboardNav({
-    onPrev: () => setPly((p) => Math.max(0, p - 1)),
-    onNext: () => setPly((p) => Math.min(maxPly, p + 1)),
-  });
-
-  const clampedPly = Math.min(ply, maxPly);
 
   // Mirror the focused move into ?move= (debounced) so the server-rendered
   // comment thread below follows the board. The board itself stays client-
@@ -253,12 +246,7 @@ export function LineDetailBoard({
             />
 
             <MoveNavigationRow
-              onNavigateToStart={() => setPly(0)}
-              onNavigatePrevious={() => setPly(Math.max(0, clampedPly - 1))}
-              onNavigateNext={() => setPly(Math.min(maxPly, clampedPly + 1))}
-              onNavigateToEnd={() => setPly(maxPly)}
-              isPreviousDisabled={clampedPly === 0}
-              isNextDisabled={clampedPly === maxPly}
+              {...navigationProps}
               flip={{ onClick: () => setFlipped((f) => !f), label: tCommon('flipBoard') }}
               trailingAction={
                 positionActions.length > 0 ? (

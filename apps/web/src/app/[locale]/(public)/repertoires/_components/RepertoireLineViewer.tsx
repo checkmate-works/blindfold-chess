@@ -12,7 +12,6 @@ import type { Side } from '@blindfold-chess/types';
 import { HiChevronDown, HiChevronRight, HiChevronUp } from 'react-icons/hi2';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
-import { usePlyKeyboardNav } from '@/lib/board/use-ply-keyboard-nav';
 import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
 
 import { HorizontalMoveList } from '@/app/[locale]/(public)/games/play/_components/HorizontalMoveList';
@@ -22,6 +21,7 @@ import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
 
 import { LineChapterHeading, chapterHeadings } from './LineChapterHeading';
 import { LineListPanel } from './LineListPanel';
+import { usePlyNavigation } from './use-ply-navigation';
 
 /** One line, pre-replayed + pre-formatted on the server (no chess.js client-side). */
 export type RepertoireViewerLine = {
@@ -68,7 +68,6 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
   // The line whose truncated moves are unfolded in the list; accordion-style
   // (one at a time). Expanding also previews the line on the big board.
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const [ply, setPly] = useState(0);
 
   // A `building` repertoire is reachable by direct URL (soft-privacy) before
   // it has any lines — e.g. right after creation, or between deleting the
@@ -76,12 +75,7 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
   // everything below the early return assumes at least one line exists.
   const line = lines[selectedIndex] ?? lines[0];
   const maxPly = (line?.positions.length ?? 1) - 1;
-  const clampedPly = Math.min(ply, maxPly);
-
-  usePlyKeyboardNav({
-    onPrev: () => setPly((p) => Math.max(0, p - 1)),
-    onNext: () => setPly((p) => Math.min(maxPly, p + 1)),
-  });
+  const { ply: clampedPly, setPly, navigationProps } = usePlyNavigation(maxPly);
 
   function toggleExpand(index: number) {
     setExpandedIndex((prev) => (prev === index ? null : index));
@@ -141,14 +135,7 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
               rounded={false}
             />
 
-            <MoveNavigationRow
-              onNavigateToStart={() => setPly(0)}
-              onNavigatePrevious={() => setPly(Math.max(0, clampedPly - 1))}
-              onNavigateNext={() => setPly(Math.min(maxPly, clampedPly + 1))}
-              onNavigateToEnd={() => setPly(maxPly)}
-              isPreviousDisabled={clampedPly === 0}
-              isNextDisabled={clampedPly === maxPly}
-            />
+            <MoveNavigationRow {...navigationProps} />
           </div>
         </div>
 
