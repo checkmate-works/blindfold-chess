@@ -1,10 +1,7 @@
-import { revalidateTag } from 'next/cache';
-
 import { eq } from 'drizzle-orm';
 import 'server-only';
 
-import { expireProfileCache } from '@/lib/cache-expire';
-import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 
 /**
@@ -48,7 +45,6 @@ export async function writeLeaderboardHidden(userId: string, hidden: boolean): P
   // effect on the next leaderboard view instead of up to a minute later.
   // Same expire profile as `finishChallengeAttempt`, which purges these tags
   // on every recorded challenge.
-  revalidateTag(LEADERBOARD_CACHE_TAG, { expire: 0 });
-  revalidateTag(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+  expireLeaderboards();
   return updated !== undefined;
 }

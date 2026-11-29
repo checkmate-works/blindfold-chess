@@ -1,9 +1,9 @@
 'use server';
 
 // eslint-disable-next-line ban/revalidate-path -- the challenge result delete button has no router.refresh(); revalidating /admin/challenge-results is what drops the removed row from the admin list
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 
-import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
+import { expireLeaderboards } from '@/lib/cache-expire';
 import { removeChallengeResult } from '@/lib/challenge/remove-result';
 import { db } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
@@ -89,8 +89,7 @@ export async function deleteChallengeResult(
 
   // The public rankings are tag-cached; expire them the way recording a
   // result does, so the removed score disappears on the next read.
-  revalidateTag(LEADERBOARD_CACHE_TAG, { expire: 0 });
-  revalidateTag(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+  expireLeaderboards();
   revalidatePath('/admin/challenge-results');
 
   return { success: true };
