@@ -185,7 +185,10 @@ header style (page-coloured, no hairline, chevron-only back).
   is always one problem, wherever it is opened from (that page, a guide, an
   AI game, a dojo exam): the web's multi-problem session over its presets
   or the player's FENs is not ported, and Submit goes straight to the
-  result.
+  result. With one problem the web's skip and quit links were one act, so
+  the session has neither: the header's × quits, and under Submit sit
+  "View Again" (not on a game's position, which is never shown first) and
+  "Show Answer" (not in a dojo exam, as the puzzle's exam) as buttons.
 - **A recreation result's boards** (position memory, FEN;
   `ProblemRecreationSections`) each carry "Copy FEN" and "Analyze on
   Lichess" under them (`FenActions`). The player's board offers them only
