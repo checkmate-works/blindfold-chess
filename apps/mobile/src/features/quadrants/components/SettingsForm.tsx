@@ -1,10 +1,6 @@
-import { StyleSheet, View } from "react-native";
-import { useTranslation } from "react-i18next";
-
 import type { QuadrantsSettings } from "@blindfold-chess/features/quadrants";
 
-import { BoardOrientationSelector, ListSection } from "../../../components";
-import { spacing } from "../../../theme";
+import { OrientationSettingSection } from "../../../components";
 
 type SettingsFormProps = {
   settings: QuadrantsSettings;
@@ -20,31 +16,11 @@ export function SettingsForm({
   settings,
   onUpdateSettings,
 }: SettingsFormProps) {
-  const { t } = useTranslation();
-
   return (
-    <ListSection title={t("common.gameSettings")}>
-      <View style={styles.body}>
-        <BoardOrientationSelector
-          label={t("quadrants.setup.orientation")}
-          value={settings.orientation}
-          onChange={(orientation) => onUpdateSettings({ orientation })}
-          formatOption={(orientation) =>
-            // quadrants.setup.orientationWhite, quadrants.setup.orientationBlack, quadrants.setup.orientationRandom (BOARD_ORIENTATIONS)
-            t(`quadrants.setup.orientation${capitalize(orientation)}`)
-          }
-        />
-      </View>
-    </ListSection>
+    <OrientationSettingSection
+      namespace="quadrants"
+      value={settings.orientation}
+      onChange={(orientation) => onUpdateSettings({ orientation })}
+    />
   );
 }
-
-function capitalize(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-const styles = StyleSheet.create({
-  body: {
-    padding: spacing.md,
-  },
-});
