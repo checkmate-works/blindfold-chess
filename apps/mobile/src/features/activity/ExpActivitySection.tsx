@@ -13,7 +13,13 @@ import {
   SkeletonBlock,
   SkeletonText,
 } from "../../components";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import {
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../../theme";
 import type { ExpActivity } from "./activity-api";
 import {
   activityChallengeOf,
@@ -86,7 +92,8 @@ const SKELETON_BARS = [0.35, 0.6, 0.2, 0.8, 0.45, 0.3, 0.55];
 /**
  * The panel's placeholder while the week loads: `ActivityBody`'s heading,
  * seven bars on the chart's height with their labels, the divider and one
- * share row, so the rows under the panel stay where they will be.
+ * share row at the rows' height (also the empty line's), so the rows under
+ * the panel stay where they will be for a breakdown of one row or none.
  */
 function ActivitySkeleton() {
   const { colors } = useTheme();
@@ -109,7 +116,13 @@ function ActivitySkeleton() {
       <View
         style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
       />
-      <SkeletonText width="60%" lineHeight={20} />
+      <View style={styles.shareRow}>
+        <SkeletonText
+          width="60%"
+          lineHeight={20}
+          style={styles.skeletonShare}
+        />
+      </View>
     </View>
   );
 }
@@ -174,11 +187,13 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
       />
 
       {shares.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.mutedForeground }]}>
-          {selectedDay
-            ? t("mypage.activity.noActivityDay")
-            : t("mypage.activity.noActivityWeek")}
-        </Text>
+        <View style={styles.emptyRow}>
+          <Text style={[styles.empty, { color: colors.mutedForeground }]}>
+            {selectedDay
+              ? t("mypage.activity.noActivityDay")
+              : t("mypage.activity.noActivityWeek")}
+          </Text>
+        </View>
       ) : (
         <View style={styles.shares}>
           {shares.map((s) => (
@@ -433,8 +448,15 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
   },
+  emptyRow: {
+    minHeight: touchTarget.minSize,
+    justifyContent: "center",
+  },
   empty: {
     fontSize: fontSize.sm,
+  },
+  skeletonShare: {
+    flex: 1,
   },
   shares: {
     // Rows carry their own padding (the pressed tint needs room), so the
@@ -445,7 +467,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    minHeight: 36,
+    // One height for plain and tappable rows (a tappable one needs the
+    // touch target), so the skeleton's row and the empty line can match
+    // the first row whichever kind it turns out to be.
+    minHeight: touchTarget.minSize,
   },
   sharePressable: {
     // The tint reaches a little past the texts on each side, while the
@@ -454,7 +479,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: 6,
     gap: spacing.sm,
-    minHeight: 44,
   },
   shareName: {
     flex: 1,
