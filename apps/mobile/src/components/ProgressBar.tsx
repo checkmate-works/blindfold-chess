@@ -7,6 +7,11 @@ type ProgressBarProps = {
   current: number;
   /** What `current` counts up to. */
   total: number;
+  /**
+   * "3 / 20" beside the track instead of above it, a line shorter, for a
+   * screen that has to fit everything without scrolling (recall).
+   */
+  inline?: boolean;
 };
 
 /**
@@ -20,7 +25,11 @@ type ProgressBarProps = {
  * the track, and an empty run (`total` 0) draws an empty track rather than
  * dividing by zero.
  */
-export function ProgressBar({ current, total }: ProgressBarProps) {
+export function ProgressBar({
+  current,
+  total,
+  inline = false,
+}: ProgressBarProps) {
   const { colors } = useTheme();
   const ratio = total > 0 ? Math.min(Math.max(current / total, 0), 1) : 0;
 
@@ -28,11 +37,24 @@ export function ProgressBar({ current, total }: ProgressBarProps) {
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: total, now: current }}
+      style={inline ? styles.inline : undefined}
     >
-      <Text style={[styles.label, { color: colors.mutedForeground }]}>
+      <Text
+        style={[
+          styles.label,
+          inline && styles.inlineLabel,
+          { color: colors.mutedForeground },
+        ]}
+      >
         {`${current} / ${total}`}
       </Text>
-      <View style={[styles.track, { backgroundColor: colors.secondary }]}>
+      <View
+        style={[
+          styles.track,
+          inline && styles.inlineTrack,
+          { backgroundColor: colors.secondary },
+        ]}
+      >
         <View
           style={[
             styles.fill,
@@ -50,6 +72,17 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     marginBottom: spacing.sm,
     fontVariant: ["tabular-nums"],
+  },
+  inline: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  inlineLabel: {
+    marginBottom: 0,
+  },
+  inlineTrack: {
+    flex: 1,
   },
   // `h-2 rounded-full`.
   track: {

@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
+  type LayoutChangeEvent,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { replayMoves } from "@blindfold-chess/features/chess-core";
@@ -23,10 +26,13 @@ import {
 } from "@blindfold-chess/types";
 
 import {
+  BottomBar,
   BottomSheet,
   Button,
+  ListSection,
   ProgressBar,
   Screen,
+  SwitchRow,
 } from "../../../../components";
 import {
   ButtonInput,
@@ -46,6 +52,10 @@ import {
   type RecallState,
 } from "../../../../features/recall/recall-state";
 import { useRecallSettings } from "../../../../features/recall/settings";
+import {
+  fitBoard,
+  type MeasuredHeights,
+} from "../../../../features/recall/lib/fit-board";
 import { answerHaptics } from "../../../../lib/answer-haptics";
 import {
   GamePreferencesOverride,
@@ -55,7 +65,13 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-import { fontSize, spacing, useTheme } from "../../../../theme";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  spacing,
+  useTheme,
+} from "../../../../theme";
 
 type Params = {
   pgn: string;
@@ -80,18 +96,29 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
 
 /**
  * Recall (the web's `/practice/recall/session`), laid out as an AI game so
- * the two read as one screen: the progress bar, the covered board, one line
- * for the latest move's result, the SAN keypad, then recall's own controls
- * ("I don't know" and "Auto-fill opponent's moves"). The moves entered so
- * far are off the screen, behind the list icon in the header, as an AI
- * game's are: a list always in view is the game written out.
+ * the two read as one screen: the progress, the covered board, one line for
+ * the latest move's result and the SAN keypad, with "I don't know" (and,
+ * from the second, "Auto-fill All") pinned in the footer under them. The
+ * moves entered so far are off the screen, behind the list icon in the
+ * header, as an AI game's are: a list always in view is the game written
+ * out.
  *
- * A wrong move is logged and can be tried again; after three on one move
- * the session offers the answer, and from the second "I don't know" it
- * offers "Auto-fill All". The finished run goes to the summary with the
- * whole move log. "Auto-fill opponent's moves" is remembered on the device
+ * Everything fits one screen without scrolling: "I don't know" is pressed
+ * whenever the player is stuck, so it stays under the thumb rather than
+ * below the fold, and the board gives up the height the footer takes on a
+ * short phone (`fitBoard`). On a phone too short even for that (an
+ * iPhone SE), the footer's buttons move to the end of the scrolling
+ * content instead, so that the keypad's submit row is what stays in view.
+ * "Auto-fill opponent's moves" is a setting,
+ * not something pressed every move, so it moved off the screen into the
+ * gear's sheet; the chip beside the progress keeps its state in view and
+ * opens the same sheet. It is remembered on the device
  * (`useRecallSettings`), so the next recall, however it is opened, starts
  * where the player left it.
+ *
+ * A wrong move is logged and can be tried again; after three on one move
+ * "I don't know" turns into the primary "Show answer". The finished run
+ * goes to the summary with the whole move log.
  */
 export default function RecallSession() {
   const params = useLocalSearchParams<Params>();
@@ -168,6 +195,14 @@ function RecallRun({
   const [revealed, setRevealed] = useState(false);
   const [flipped, setFlipped] = useState(playerColor === "black");
   const [movesOpen, setMovesOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [heights, setHeights] = useState<MeasuredHeights>({});
+  const measure = (part: keyof MeasuredHeights) => (e: LayoutChangeEvent) => {
+    const height = e.nativeEvent.layout.height;
+    setHeights((h) => (h[part] === height ? h : { ...h, [part]: height }));
+  };
+  const { boardMaxSize, pinFooter } = fitBoard(heights, FIXED_HEIGHT);
+  const insets = useSafeAreaInsets();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -183,6 +218,12 @@ function RecallRun({
             icon="swap-vertical"
             accessibilityLabel={t("aiGame.session.flipBoard")}
             onPress={() => setFlipped((current) => !current)}
+          />
+          <HeaderIconButton
+            icon="settings-outline"
+            accessibilityLabel={t("common.settings")}
+            onPress={() => setSettingsOpen(true)}
+            testID="recall-settings"
           />
         </View>
       ),
@@ -226,6 +267,11 @@ function RecallRun({
     advance(next);
   };
 
+  const changeAutoOpponent = (on: boolean) => {
+    onAutoOpponentChange(on);
+    advance(setAutoOpponent(state, on));
+  };
+
   const confirmAutoFillAll = () =>
     Alert.alert(
       t("recall.confirmAutoFillAllTitle"),
@@ -239,97 +285,133 @@ function RecallRun({
       ],
     );
 
-  return (
-    <Screen edges={["bottom"]}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <ProgressBar current={state.index} total={moves.length} />
-
-        <InlineBoard
-          fen={position.fen}
-          moves={played}
-          startingFen={startingFen}
-          playerColor={playerColor}
-          flipped={flipped}
-          revealed={revealed}
-          onReveal={() => setRevealed(true)}
-          thinking={false}
-          announcedAiMove={null}
+  const footerButtons = (
+    <>
+      <Button
+        title={offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")}
+        icon="help-circle"
+        variant={offerAnswer ? "primary" : "outline"}
+        size="lg"
+        onPress={() => advance(revealRecallMove(state))}
+        style={styles.footerButton}
+        testID="recall-dont-know"
+      />
+      {state.dontKnowCount >= AUTO_FILL_ALL_THRESHOLD && (
+        <Button
+          title={t("recall.autoFillAll")}
+          icon="checkmark"
+          variant="outline"
+          size="lg"
+          onPress={confirmAutoFillAll}
+          style={styles.footerButton}
+          testID="recall-auto-fill-all"
         />
+      )}
+    </>
+  );
 
-        {/* One line kept whether or not there is a result, as the AI game's
-            error line is, so the keypad does not move under the player's
-            finger from one move to the next. */}
-        <Text
-          numberOfLines={1}
-          accessibilityLiveRegion="polite"
-          style={[
-            styles.feedback,
-            {
-              color:
-                feedback?.type === "incorrect"
-                  ? feedbackColors.error
-                  : feedback?.type === "correct"
-                    ? feedbackColors.success
-                    : colors.mutedForeground,
+  return (
+    // The footer pads the home indicator itself (`BottomBar`); without
+    // it, the scrolling content does.
+    <Screen edges={[]}>
+      <View style={styles.body} onLayout={measure("screen")}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[
+            styles.content,
+            !pinFooter && {
+              paddingBottom: Math.max(insets.bottom, spacing.md),
             },
           ]}
-          testID="recall-feedback"
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          {feedback ? recallFeedbackTitle(feedback, t) : ""}
-        </Text>
-
-        <ButtonInput fen={position.fen} onSubmit={handleSubmit} />
-
-        <View style={styles.actions}>
-          {offerAnswer && (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[styles.prompt, { color: colors.mutedForeground }]}
+          <View style={styles.progressRow} onLayout={measure("progress")}>
+            <View style={styles.progress}>
+              <ProgressBar current={state.index} total={moves.length} inline />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("recall.autoOpponentMoves")}
+              accessibilityState={{ checked: state.autoOpponent }}
+              onPress={() => setSettingsOpen(true)}
+              hitSlop={CHIP_HIT_SLOP}
+              style={({ pressed }) => [
+                styles.chip,
+                {
+                  backgroundColor: pressed ? colors.muted : colors.background,
+                  borderColor: colors.panelBorder,
+                },
+              ]}
+              testID="recall-auto-opponent-chip"
             >
-              {t("recall.dontKnowPrompt")}
-            </Text>
-          )}
-          <View style={styles.actionRow}>
-            <Button
-              title={
-                offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")
-              }
-              icon="help-circle"
-              variant={offerAnswer ? "primary" : "secondary"}
-              onPress={() => advance(revealRecallMove(state))}
-              testID="recall-dont-know"
-            />
-            {state.dontKnowCount >= AUTO_FILL_ALL_THRESHOLD && (
-              <Button
-                title={t("recall.autoFillAll")}
-                icon="checkmark"
-                variant="outline"
-                onPress={confirmAutoFillAll}
-                testID="recall-auto-fill-all"
+              <Text
+                numberOfLines={1}
+                style={[styles.chipText, { color: colors.foreground }]}
+              >
+                {state.autoOpponent
+                  ? t("practice.recall.opponentAuto")
+                  : t("practice.recall.opponentManual")}
+              </Text>
+              <Ionicons
+                name="chevron-down"
+                size={14}
+                color={colors.mutedForeground}
               />
-            )}
+            </Pressable>
           </View>
-        </View>
 
-        <View style={styles.switchRow}>
-          <Switch
-            value={state.autoOpponent}
-            onValueChange={(on) => {
-              onAutoOpponentChange(on);
-              advance(setAutoOpponent(state, on));
-            }}
-            testID="recall-auto-opponent"
+          <InlineBoard
+            fen={position.fen}
+            moves={played}
+            startingFen={startingFen}
+            playerColor={playerColor}
+            flipped={flipped}
+            revealed={revealed}
+            onReveal={() => setRevealed(true)}
+            thinking={false}
+            announcedAiMove={null}
+            maxSize={boardMaxSize}
           />
-          <Text style={[styles.switchLabel, { color: colors.mutedForeground }]}>
-            {t("recall.autoOpponentMoves")}
+
+          {/* One line kept whether or not there is a result, as the AI game's
+            error line is, so the keypad does not move under the player's
+            finger from one move to the next. */}
+          <Text
+            numberOfLines={1}
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.feedback,
+              {
+                color:
+                  feedback?.type === "incorrect"
+                    ? feedbackColors.error
+                    : feedback?.type === "correct"
+                      ? feedbackColors.success
+                      : colors.mutedForeground,
+              },
+            ]}
+            testID="recall-feedback"
+          >
+            {feedback ? recallFeedbackTitle(feedback, t) : ""}
           </Text>
-        </View>
-      </ScrollView>
+
+          <View onLayout={measure("keypad")}>
+            <ButtonInput fen={position.fen} onSubmit={handleSubmit} />
+          </View>
+          {!pinFooter && (
+            <View style={[styles.footer, styles.inlineFooter]}>
+              {footerButtons}
+            </View>
+          )}
+        </ScrollView>
+
+        {pinFooter && (
+          <View onLayout={measure("footer")}>
+            <BottomBar style={styles.footer}>{footerButtons}</BottomBar>
+          </View>
+        )}
+      </View>
 
       <BottomSheet
         visible={movesOpen}
@@ -338,27 +420,81 @@ function RecallRun({
       >
         <MoveHistory moves={played} startingFen={startingFen} />
       </BottomSheet>
+      <BottomSheet
+        visible={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title={t("common.settings")}
+      >
+        <ListSection>
+          <SwitchRow
+            label={t("recall.autoOpponentMoves")}
+            value={state.autoOpponent}
+            onChange={changeAutoOpponent}
+            testID="recall-auto-opponent"
+          />
+        </ListSection>
+      </BottomSheet>
     </Screen>
   );
 }
 
-/** The feedback line's height, kept whether or not a result is showing. */
+/** The result line's height, kept whether or not a result is showing. */
 const FEEDBACK_LINE_HEIGHT = 20;
 
+const CONTENT_PADDING_TOP = spacing.sm;
+const CONTENT_PADDING_BOTTOM = spacing.md;
+const CONTENT_GAP = spacing.sm;
+
+/** The column's unmeasured height: padding, three gaps, the result line. */
+const FIXED_HEIGHT =
+  CONTENT_PADDING_TOP +
+  CONTENT_PADDING_BOTTOM +
+  CONTENT_GAP * 3 +
+  FEEDBACK_LINE_HEIGHT;
+
+/** Brings the chip's touch area to the 44pt minimum. */
+const CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
+
 const styles = StyleSheet.create({
+  body: {
+    flex: 1,
+  },
   scrollView: {
     flex: 1,
   },
   // The AI game's spacing: the board and the keypad fit one phone screen.
   content: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    gap: spacing.sm,
+    paddingTop: CONTENT_PADDING_TOP,
+    paddingBottom: CONTENT_PADDING_BOTTOM,
+    gap: CONTENT_GAP,
   },
   headerButtons: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  progressRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  progress: {
+    flex: 1,
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    minHeight: 28,
+    paddingHorizontal: spacing.sm,
+    borderWidth: 1,
+    borderRadius: borderRadius.full,
+    flexShrink: 1,
+  },
+  chipText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    flexShrink: 1,
   },
   feedback: {
     fontSize: fontSize.sm,
@@ -366,29 +502,16 @@ const styles = StyleSheet.create({
     minHeight: FEEDBACK_LINE_HEIGHT,
     textAlign: "center",
   },
-  actions: {
-    alignItems: "center",
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  prompt: {
-    fontSize: fontSize.sm,
-    textAlign: "center",
-  },
-  actionRow: {
+  footer: {
     flexDirection: "row",
-    justifyContent: "center",
-    flexWrap: "wrap",
     gap: spacing.sm,
   },
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
+  inlineFooter: {
+    marginTop: spacing.md,
   },
-  switchLabel: {
-    fontSize: fontSize.sm,
-    flexShrink: 1,
+  footerButton: {
+    flex: 1,
+    flexBasis: 0,
+    paddingHorizontal: spacing.sm,
   },
 });

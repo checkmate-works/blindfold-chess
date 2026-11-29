@@ -196,7 +196,9 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduce de memoria las jugadas de una partida"
+      "description": "Reproduce de memoria las jugadas de una partida",
+      "opponentAuto": "Rival: automático",
+      "opponentManual": "Rival: manual"
     },
     "puzzle": {
       "title": "Problemas",

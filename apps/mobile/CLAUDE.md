@@ -212,8 +212,15 @@ header style (page-coloured, no hairline, chevron-only back).
   `boardVisibility` (a `GamePreferencesOverride`; the web follows the
   preference), one result line where the game's error line is, the keypad,
   and the moves entered so far in a `MoveHistory` sheet behind the header's
-  list icon. "Auto-fill opponent's moves" is kept in `RecallSettings`, so
-  every recall starts where the last one left it.
+  list icon. "I don't know" is pressed whenever the player is stuck, unlike
+  an AI game's resign, so it (and "Auto-fill All" from the second) is
+  pinned in a `BottomBar`, and the board shrinks to the height left
+  (`fitBoard`, `features/recall/lib/fit-board.ts`) so that nothing scrolls;
+  on a phone too short even for a 200pt board the buttons move under the
+  keypad instead. "Auto-fill opponent's moves" is a setting, so it lives in
+  the gear's sheet, with a chip beside the progress showing its state; it
+  is kept in `RecallSettings`, so every recall starts where the last one
+  left it.
 - **Two practices open from inside an AI game**, as on the web: the
   covered board (peek mask, `'never'` panel; `InlineBoard`'s
   `coveredAction`) carries "Recreate this position", a position-memory

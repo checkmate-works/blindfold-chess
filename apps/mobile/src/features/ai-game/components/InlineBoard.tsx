@@ -65,6 +65,11 @@ type InlineBoardProps = {
    * on an uncovered board, where there is nothing to recreate.
    */
   coveredAction?: ReactNode;
+  /**
+   * Caps the board's side, for a screen that fits it to the height left
+   * over (recall); see `ChessBoard`'s `maxSize`.
+   */
+  maxSize?: number;
 };
 
 /**
@@ -109,11 +114,12 @@ export function InlineBoard({
   onIllegalMove,
   onDragActiveChange,
   coveredAction,
+  maxSize,
 }: InlineBoardProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { preferences } = useGamePreferences();
-  const boardSize = useChessBoardSize();
+  const boardSize = useChessBoardSize(maxSize);
 
   const lastMove = useMemo(() => {
     try {
@@ -184,6 +190,7 @@ export function InlineBoard({
           flipped={flipped}
           playerColor={playerColor}
           lastMove={lastMove}
+          maxSize={maxSize}
           terminationMark={terminationMark}
           terminationMarkLabel={terminationMarkLabel}
           onMove={masked ? undefined : onMove}
