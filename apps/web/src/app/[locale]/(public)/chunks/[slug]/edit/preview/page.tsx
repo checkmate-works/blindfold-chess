@@ -6,22 +6,21 @@
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 
-import { getAuthenticatedUser } from '@/lib/auth';
-import { countChunkReferences, getChunkBySlug } from '@/lib/chunks/queries';
+import { countChunkReferences } from '@/lib/chunks/queries';
 
 import { PageLayout } from '@/app/[locale]/_components';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ChunkPreviewClient } from '../../../_components/ChunkPreviewClient';
+import { loadEditableChunk } from '../../_lib/load-editable-chunk';
 
 /**
- * Preview step in the chunk *edit* flow (mirrors `/chunks/new/preview`).
+ * Preview step in the chunk *edit* flow (the counterpart of `/chunks/new/preview`).
  *
- * The shell applies the same guards as the edit page — auth, ownership,
- * and the published-lock 404 — then hands off to `ChunkPreviewClient` in
+ * The shell applies the same guards as the edit page (`loadEditableChunk`:
+ * auth, ownership and the published-lock 404), then hands off to `ChunkPreviewClient` in
  * edit mode. The actual draft read and the call to `updateChunk` happen
  * client-side there because the sessionStorage handoff cannot be
  * inspected on the server. `editHref` is where "Back to edit" returns.
@@ -47,16 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditChunkPreviewPage({ params }: Props) {
   const { locale, slug } = await params;
-  const [user, chunk] = await Promise.all([getAuthenticatedUser(), getChunkBySlug(slug)]);
-
-  if (!chunk || chunk.userId !== user.id) {
-    notFound();
-  }
-  // Published chunks are locked — mirror the edit page's guard so a
-  // stale preview URL after a publish 404s instead of rendering.
-  if (chunk.status === 'published') {
-    notFound();
-  }
+  const chunk = await loadEditableChunk(slug);
 
   const [t, tPreview, references] = await Promise.all([
     getTranslations({ locale, namespace: 'chunks' }),

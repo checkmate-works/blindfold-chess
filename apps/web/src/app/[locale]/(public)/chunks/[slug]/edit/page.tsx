@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 
-import { getAuthenticatedUser } from '@/lib/auth';
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
 import { getChunkBySlug, getFeedbackTopicsForChunk } from '@/lib/chunks/queries';
 
@@ -11,6 +9,7 @@ import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/met
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ChunkForm } from '../../_components/ChunkForm';
+import { loadEditableChunk } from '../_lib/load-editable-chunk';
 
 /**
  * Edit Chunk (チャンク編集)
@@ -48,19 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditChunkPage({ params }: Props) {
   const { locale, slug } = await params;
-  const [user, chunk] = await Promise.all([getAuthenticatedUser(), getChunkBySlug(slug)]);
-
-  if (!chunk || chunk.userId !== user.id) {
-    notFound();
-  }
-  // Published chunks are locked at the application layer — the owner
-  // must move them back to draft (via the detail page's Unpublish
-  // action) before further field edits are accepted. Returning 404
-  // here keeps the edit shell from rendering for a stale URL after a
-  // publish, mirroring the server-side guard on `updateChunkEntry`.
-  if (chunk.status === 'published') {
-    notFound();
-  }
+  const chunk = await loadEditableChunk(slug);
 
   const [t, feedbackTopics] = await Promise.all([
     getTranslations({ locale, namespace: 'chunks' }),
