@@ -6,7 +6,6 @@ const insertValues = vi.fn();
 const onConflictDoNothing = vi.fn();
 const selectRows = vi.fn<() => { stepKey: string }[]>();
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
   db: {
     insert: () => ({

@@ -14,7 +14,6 @@ const checkRateLimit = vi.fn();
 vi.mock('@/lib/security/rate-limit', () => ({
   checkRateLimit: (id: string, config: unknown) => checkRateLimit(id, config),
 }));
-vi.mock('server-only', () => ({}));
 
 const request = (token?: string) =>
   new Request('http://localhost/api/mobile/v1/me', {

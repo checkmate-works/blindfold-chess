@@ -6,7 +6,6 @@ const authorizeMobileRequest = vi.fn();
 vi.mock('@/lib/mobile-api/auth', () => ({
   authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
 }));
-vi.mock('server-only', () => ({}));
 
 const getExpHeatmapData = vi.fn();
 vi.mock('@/app/[locale]/(protected)/mypage/(confirmed)/_lib/getExpHeatmapData', () => ({

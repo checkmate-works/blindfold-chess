@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { savePositionMemoryResultForUser } from './position-memory-result';
 
-vi.mock('server-only', () => ({}));
 const saveFreePlayResult = vi.fn();
 vi.mock('@/lib/db/save-free-play-result', () => ({
   saveFreePlayResult: (input: unknown) => saveFreePlayResult(input),

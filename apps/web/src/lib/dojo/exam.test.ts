@@ -7,7 +7,6 @@ const insertValues = vi.fn();
 const onConflictDoNothing = vi.fn();
 const getAchievedSlugsForUser = vi.fn<(userId: string) => Promise<ReadonlySet<string>>>();
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
   db: {
     insert: () => ({

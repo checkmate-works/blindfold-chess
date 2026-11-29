@@ -6,7 +6,6 @@ const authorizeMobileRequest = vi.fn();
 vi.mock('@/lib/mobile-api/auth', () => ({
   authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
 }));
-vi.mock('server-only', () => ({}));
 
 const finishAttemptForUser = vi.fn();
 vi.mock('@/lib/challenge/finish-response', () => ({

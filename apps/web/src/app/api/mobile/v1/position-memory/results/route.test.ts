@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from './route';
 
-vi.mock('server-only', () => ({}));
-
 const authorizeMobileRequest = vi.fn();
 vi.mock('@/lib/mobile-api/auth', () => ({
   authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
