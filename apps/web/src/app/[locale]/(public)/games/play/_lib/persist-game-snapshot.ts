@@ -2,16 +2,9 @@ import { type Result, ok } from '@blindfold-chess/features/utils';
 
 import type {
   GameSaveError,
+  GameSnapshot,
   LocalStorageGameRepository,
 } from '@/lib/games/local-storage-repository';
-import type { Game } from '@/lib/games/saved-game-types';
-
-/**
- * Snapshot of the "saveable" part of a game — everything you'd need to create
- * or update a `Game` record, minus the repository-managed metadata (id, date,
- * lastPlayed).
- */
-export type GameSnapshot = Omit<Game, 'id' | 'date' | 'lastPlayed'>;
 
 type PersistGameSnapshotOptions = {
   /** Existing game id, if one is already assigned. Used to attempt an update first. */

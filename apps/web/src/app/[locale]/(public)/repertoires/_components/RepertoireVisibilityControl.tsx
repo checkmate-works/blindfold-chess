@@ -7,13 +7,13 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 
 import { localizeActionErrorOrGeneric } from '@/lib/i18n/localize-action-error';
 import type { RepertoireVisibility } from '@/lib/repertoires/visibility';
-import { REPERTOIRE_VISIBILITIES } from '@/lib/repertoires/visibility';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 
 import { changeVisibility } from '../[id]/_actions/changeVisibility';
 import { VISIBILITY_I18N_KEY } from '../_lib/visibility-i18n';
+import { VisibilityRadioList } from './VisibilityRadioList';
 
 type Props = {
   id: string;
@@ -72,30 +72,7 @@ export function RepertoireVisibilityControl({ id, locale, current }: Props) {
         onConfirm={() => void apply()}
         onCancel={cancel}
       >
-        <div className="mt-2 space-y-2">
-          {REPERTOIRE_VISIBILITIES.map((value) => {
-            const key = VISIBILITY_I18N_KEY[value];
-            return (
-              <label key={value} className="flex items-start gap-2 text-sm text-foreground">
-                <input
-                  type="radio"
-                  name="visibility-change"
-                  value={value}
-                  checked={target === value}
-                  onChange={() => setTarget(value)}
-                  className="mt-1"
-                />
-                <span>
-                  {/* Repertoires.visibility.<key> / <key>Help (VISIBILITY_I18N_KEY): Repertoires.visibility.public, Repertoires.visibility.publicHelp, Repertoires.visibility.followersOnly, Repertoires.visibility.followersOnlyHelp, Repertoires.visibility.private, Repertoires.visibility.privateHelp */}
-                  <span className="font-medium">{t(`visibility.${key}`)}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {t(`visibility.${key}Help`)}
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
+        <VisibilityRadioList name="visibility-change" value={target} onChange={setTarget} />
         {changed && (
           <p className="mt-3 text-sm text-muted-foreground">
             {/* tier: Repertoires.visibility.public, Repertoires.visibility.followersOnly, Repertoires.visibility.private (VISIBILITY_I18N_KEY) */}
