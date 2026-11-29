@@ -1431,7 +1431,8 @@
     "action": {
       "backspace": "Retrocesso",
       "clear": "Limpar",
-      "submit": "Enviar"
+      "submit": "Enviar",
+      "restore": "Editar"
     }
   },
   "deleteAccount": {

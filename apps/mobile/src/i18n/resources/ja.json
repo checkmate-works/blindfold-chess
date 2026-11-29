@@ -1431,7 +1431,8 @@
     "action": {
       "backspace": "1 文字削除",
       "clear": "クリア",
-      "submit": "送信"
+      "submit": "送信",
+      "restore": "修正"
     }
   },
   "deleteAccount": {

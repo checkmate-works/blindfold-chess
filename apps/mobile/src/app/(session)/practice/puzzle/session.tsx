@@ -18,7 +18,10 @@ import {
 } from "@blindfold-chess/features/puzzle";
 
 import { Button, Screen, Snackbar } from "../../../../components";
-import { ButtonInput } from "../../../../features/ai-game/components";
+import {
+  ButtonInput,
+  type ButtonInputHandle,
+} from "../../../../features/ai-game/components";
 import {
   examProblemOf,
   examRankOf,
@@ -53,7 +56,10 @@ const SOLVED_PAUSE_MS = 900;
  * web shows them as the page title. A wrong move is named in a snackbar
  * ("Rxb2+ is incorrect. Try again."): under the keypad it would sit below
  * the opened board, out of sight, while the board is where the player is
- * looking. Naming the move tells a misread line from a slipped drag.
+ * looking. Naming the move tells a misread line from a slipped drag. A
+ * typed move is cleared from the keypad for the next try, and the
+ * snackbar's "Edit" puts it back to be corrected; the first key typed
+ * takes the snackbar away, since "Edit" would then overwrite that key.
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
@@ -152,11 +158,15 @@ function PuzzleSolver({
   const [solved, setSolved] = useState(false);
   // The last wrong move, while its snackbar is up. `count` keys the
   // snackbar, so a second wrong move — even the same one — is a new one
-  // with its own full timeout rather than the tail of the first.
+  // with its own full timeout rather than the tail of the first. `typed`
+  // says whether it came from the keypad, the only place "Edit" can put it
+  // back: a board move left the field as it was.
   const [wrongMove, setWrongMove] = useState<{
     san: string;
     count: number;
+    typed: boolean;
   } | null>(null);
+  const inputRef = useRef<ButtonInputHandle>(null);
   const [peekCount, setPeekCount] = useState(0);
   // While a piece is held on the board, the screen must not scroll under
   // the finger.
@@ -206,8 +216,9 @@ function PuzzleSolver({
     });
   };
 
-  const handleSubmit = (san: string) => {
-    if (solved) return;
+  /** Grades a move; `false` tells the keypad it was wrong. */
+  const handleSubmit = (san: string, typed: boolean): boolean => {
+    if (solved) return false;
     const outcome = evaluatePuzzleSubmit(
       session,
       san,
@@ -217,13 +228,17 @@ function PuzzleSolver({
     setSession(outcome.nextSession);
     answerHaptics(outcome.kind === "accepted");
     if (outcome.kind !== "accepted") {
-      setWrongMove((prev) => ({ san, count: (prev?.count ?? 0) + 1 }));
-      return;
+      setWrongMove((prev) => ({
+        san,
+        count: (prev?.count ?? 0) + 1,
+        typed,
+      }));
+      return false;
     }
     // A right move makes the last wrong one old news.
     setWrongMove(null);
     setLastMove(outcome.opponentReply ?? outcome.playerMove);
-    if (!outcome.solve) return;
+    if (!outcome.solve) return true;
     setSolved(true);
     const { attempts, lockedSolutionIndex, playerMoves } = outcome.nextSession;
     setTimeout(
@@ -231,6 +246,7 @@ function PuzzleSolver({
         goToResult("solved", attempts, lockedSolutionIndex ?? 0, playerMoves),
       SOLVED_PAUSE_MS,
     );
+    return true;
   };
 
   return (
@@ -248,7 +264,7 @@ function PuzzleSolver({
             flipped={playerIsBlack}
             lastMove={lastMove}
             onOpen={() => setPeekCount((n) => n + 1)}
-            onMove={solved ? undefined : handleSubmit}
+            onMove={solved ? undefined : (san) => handleSubmit(san, false)}
             onDragActiveChange={setPieceHeld}
             maxSize={width - PANEL_INSET - 2}
             testID="puzzle-show-board"
@@ -256,8 +272,10 @@ function PuzzleSolver({
 
           <View style={styles.input}>
             <ButtonInput
+              ref={inputRef}
               fen={session.currentFen}
-              onSubmit={handleSubmit}
+              onSubmit={(san) => handleSubmit(san, true)}
+              onEdit={() => setWrongMove(null)}
               disabled={solved}
             />
             {solved && (
@@ -294,6 +312,10 @@ function PuzzleSolver({
         <Snackbar
           key={wrongMove.count}
           message={t("puzzle.session.incorrectMove", { move: wrongMove.san })}
+          actionLabel={
+            wrongMove.typed ? t("buttonInput.action.restore") : undefined
+          }
+          onAction={() => inputRef.current?.restore(wrongMove.san)}
           // Only its own: one still fading out as the next wrong move
           // comes in must not take the new snackbar with it.
           onDismiss={() => {
