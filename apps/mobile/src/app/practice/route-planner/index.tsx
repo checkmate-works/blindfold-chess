@@ -3,11 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import {
   HowToPlayDemo,
-  RELATED_ARTICLE_PIECES,
-  RELATED_ARTICLES_FOR,
   SettingsForm,
 } from "../../../features/route-planner/components";
 import { useRoutePlannerSettings } from "../../../features/route-planner/hooks";
@@ -43,9 +41,10 @@ export default function RoutePlannerSetup() {
         selectedPiece={settings.selectedPiece}
         onChange={(selectedPiece) => updateSettings({ selectedPiece })}
       />
-      <RelatedArticlesSection
-        slugs={[RELATED_ARTICLES_FOR[settings.selectedPiece]]}
-        pieces={RELATED_ARTICLE_PIECES}
+      <PracticeArticlesSection
+        menuType="route_planner"
+        variant={settings.selectedPiece}
+        placement="setup"
       />
       <ChallengeRulesNote />
     </PracticeSetupScreen>

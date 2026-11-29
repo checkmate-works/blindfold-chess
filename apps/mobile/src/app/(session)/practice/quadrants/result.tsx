@@ -5,8 +5,7 @@ import {
   PracticeResultScreen,
   PracticeStatsResultCard,
 } from "../../../../components";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
-import { RELATED_ARTICLES } from "../../../../features/quadrants/components";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
 import { parsePracticeStatsParams } from "../../../../lib/practice-result-params";
 import type { PracticeStatsParams } from "../../../../lib/practice-result-params";
 import { spacing } from "../../../../theme";
@@ -24,7 +23,10 @@ export default function QuadrantsResult() {
     <PracticeResultScreen setupHref="/practice/quadrants">
       <View style={styles.stack}>
         <PracticeStatsResultCard result={result} hideAverageTime />
-        <RelatedArticlesSection slugs={RELATED_ARTICLES} />
+        <PracticeArticlesSection
+          menuType="quadrant_anchors"
+          placement="result"
+        />
       </View>
     </PracticeResultScreen>
   );

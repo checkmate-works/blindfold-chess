@@ -2,11 +2,10 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import {
   HowToPlayDemo,
   NoRecordNote,
-  RELATED_ARTICLES,
   SettingsForm,
 } from "../../../features/quadrants/components";
 import { useQuadrantsSettings } from "../../../features/quadrants/hooks";
@@ -44,7 +43,7 @@ export default function QuadrantsSetup() {
         <HowToPlayDemo />
       </HowToPlaySection>
       <SettingsForm settings={settings} onUpdateSettings={updateSettings} />
-      <RelatedArticlesSection slugs={RELATED_ARTICLES} />
+      <PracticeArticlesSection menuType="quadrant_anchors" placement="setup" />
       <NoRecordNote />
     </PracticeSetupScreen>
   );

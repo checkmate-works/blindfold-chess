@@ -1,17 +1,17 @@
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import {
+  ROUTE_PLANNER_CHALLENGE_PIECES,
+  type RoutePlannerChallengePiece,
+} from "@blindfold-chess/features/route-planner";
 
 import {
   PracticeResultScreen,
   PracticeStatsResultCard,
 } from "../../../../components";
 import { ChallengeRecordStatus } from "../../../../features/challenge/ChallengeRecordStatus";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
-import {
-  ProblemList,
-  RELATED_ARTICLE_PIECES,
-  RELATED_ARTICLES_FOR,
-} from "../../../../features/route-planner/components";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
+import { ProblemList } from "../../../../features/route-planner/components";
 import {
   parseRoutePlannerProblems,
   type RoutePlannerResultParams,
@@ -21,8 +21,8 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
 
 const PIECES = Object.keys(
-  RELATED_ARTICLES_FOR,
-) as (keyof typeof RELATED_ARTICLES_FOR)[];
+  ROUTE_PLANNER_CHALLENGE_PIECES,
+) as RoutePlannerChallengePiece[];
 
 /**
  * The challenge's result, as the web's: the shared stats, whether the run
@@ -53,9 +53,10 @@ export default function RoutePlannerResult() {
           />
         </View>
         <ProblemList problems={problems} />
-        <RelatedArticlesSection
-          slugs={[RELATED_ARTICLES_FOR[piece]]}
-          pieces={RELATED_ARTICLE_PIECES}
+        <PracticeArticlesSection
+          menuType="route_planner"
+          variant={piece}
+          placement="result"
         />
       </View>
     </PracticeResultScreen>

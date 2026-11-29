@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import {
   HowToPlayBoard,
   SettingsForm,
@@ -14,13 +14,6 @@ import {
   type QuizSettings,
 } from "../../../features/coordinate-quiz/lib/types";
 import { useSettingParam } from "../../../lib/use-setting-param";
-
-/**
- * The two coordinate articles of the web's three "Related Articles" cards.
- * Its third, algebraic notation, has a practice of its own that lists it;
- * leaving it out keeps the setup on one screen above its footer.
- */
-const RELATED_ARTICLES = ["coordinate-confusion", "anchor-squares"] as const;
 
 export default function CoordinateQuizSetup() {
   const router = useRouter();
@@ -61,7 +54,7 @@ export default function CoordinateQuizSetup() {
           updateSettings({ [key]: value } as Partial<QuizSettings>)
         }
       />
-      <RelatedArticlesSection slugs={RELATED_ARTICLES} />
+      <PracticeArticlesSection menuType="coordinate_quiz" placement="setup" />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
   );
