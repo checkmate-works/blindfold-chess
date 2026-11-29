@@ -27,24 +27,23 @@ import { ChessPiece } from "./ChessPiece";
 /** What a screen can do to the keypad from outside. */
 export type ButtonInputHandle = {
   /**
-   * Puts a move back in the field, for the "Edit" action on the snackbar
-   * that says the move was rejected.
+   * Empties the field, for the "Edit" action on the snackbar that says the
+   * move was rejected.
    */
-  restore: (move: string) => void;
+  clear: () => void;
 };
 
 type ButtonInputProps = {
   fen: string;
   /**
-   * Gets the typed move. Return `false` for a move the screen rejected, and
-   * the field is emptied for the next one; return nothing to keep the move
-   * in the field whatever happened to it (recall says so on its own line).
+   * Gets the typed move. The field keeps it until `fen` changes, so a move
+   * the screen refuses stays there to be looked at and corrected.
    */
-  onSubmit: (move: AlgebraicNotation) => boolean | void;
+  onSubmit: (move: AlgebraicNotation) => void;
   disabled?: boolean;
   /**
    * Called on every key that changes the typed move (not on submit, nor on
-   * the emptying after a rejection).
+   * `ref.clear`).
    */
   onEdit?: () => void;
   ref?: Ref<ButtonInputHandle>;
@@ -96,10 +95,10 @@ const ACTION_ICON_SIZE = 20;
  * move, the same way on both apps.
  *
  * An accepted move changes `fen`, which clears the input. A move the
- * screen rejects (`onSubmit` returns `false`) is cleared too, since a wrong
- * move is usually a wrong idea and the next try is a different move; the
- * screen names the move in a snackbar whose "Edit" puts it back through
- * `ref.restore`, for the typo that only wants one key changed.
+ * screen refuses stays in the field, so what was sent is still in front
+ * of the player when the screen names it; the screen's snackbar carries
+ * "Edit", which empties the field through `ref.clear` for the next try,
+ * while backspace still serves the typo that only wants one key changed.
  *
  * The piece icons take the colour of the side to move, read from `fen`,
  * because whoever is typing is always that side.
@@ -118,8 +117,8 @@ export function ButtonInput({
   const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
 
   const n = useNotationInput({ fen, onSubmit });
-  const { setInput } = n;
-  useImperativeHandle(ref, () => ({ restore: setInput }), [setInput]);
+  const { clear } = n;
+  useImperativeHandle(ref, () => ({ clear }), [clear]);
   // Every editing key goes through here so the caller can drop a message
   // about the move being edited.
   const edit =
@@ -132,7 +131,7 @@ export function ButtonInput({
   const canSubmit = n.isSubmittable && !disabled;
   const submit = () => {
     if (!canSubmit) return;
-    if (onSubmit(input as AlgebraicNotation) === false) n.clear();
+    onSubmit(input as AlgebraicNotation);
   };
 
   return (

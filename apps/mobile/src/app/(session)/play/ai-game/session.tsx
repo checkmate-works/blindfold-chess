@@ -236,13 +236,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [revealed, setRevealed] = useState(false);
   const { recordPeek, submitMove: submitGameMove } = game;
   // A typed move the game refused, while its snackbar is up, as the
-  // puzzle's: the keypad empties for the next try and the snackbar's "Edit"
-  // puts the move back to be corrected. `count` keys the snackbar, so the
-  // same move refused twice is a new snackbar with its own timeout; `ply`
-  // ties it to the position it was refused in, so after an undo or the
-  // AI's reply an "Edit" can never put back a move from another position.
-  // The first key typed takes it away (`onEdit`): "Edit" would overwrite
-  // that key, and the snackbar would sit over the keypad's submit row.
+  // puzzle's: the move stays in the keypad and the snackbar's "Edit"
+  // empties it for the next try. `count` keys the snackbar, so the same
+  // move refused twice is a new snackbar with its own timeout; `ply` ties
+  // it to the position it was refused in, so after an undo or the AI's
+  // reply the snackbar no longer speaks of the position on the board. The
+  // first key typed takes it away (`onEdit`): "Edit" would wipe that key,
+  // and the snackbar would sit over the keypad's submit row.
   const [rejected, setRejected] = useState<{
     move: string;
     count: number;
@@ -255,10 +255,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       if (submitGameMove(move)) {
         setRevealed(false);
         setRejected(null);
-        return true;
+        return;
       }
       setRejected((prev) => ({ move, count: (prev?.count ?? 0) + 1, ply }));
-      return false;
     },
     [submitGameMove, ply],
   );
@@ -731,7 +730,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             move: rejected.move,
           })}
           actionLabel={t("buttonInput.action.restore")}
-          onAction={() => inputRef.current?.restore(rejected.move)}
+          onAction={() => {
+            game.clearInvalidMove();
+            inputRef.current?.clear();
+          }}
           // Only its own: one still fading out as the next refused move
           // comes in must not take the new snackbar with it.
           onDismiss={() => {
