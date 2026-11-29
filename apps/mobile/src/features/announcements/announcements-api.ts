@@ -1,3 +1,4 @@
+import { isRecord } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
@@ -28,10 +29,6 @@ export type Announcement = {
 // captive portal can answer with an HTML page and a 200), so every body is
 // read with `json().catch(() => undefined)` and checked for the fields the
 // screens use; anything else becomes "failed" instead of a rejection.
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
 
 function isSummary(v: unknown): v is AnnouncementSummary {
   return (

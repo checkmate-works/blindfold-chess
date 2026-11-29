@@ -1,4 +1,5 @@
 import { callMobileApi } from "../../auth/api-client";
+import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
@@ -15,22 +16,9 @@ export type MemoryPosition = MemoryPositionSummary & {
 // `json().catch(() => undefined)` and checked for the fields the screens use,
 // and nothing here rejects.
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
-
-function isSummary(v: unknown): v is MemoryPositionSummary {
-  return (
-    isRecord(v) &&
-    typeof v.id === "string" &&
-    typeof v.title === "string" &&
-    typeof v.fen === "string"
-  );
-}
-
 function isPosition(v: unknown): v is MemoryPosition {
   return (
-    isSummary(v) &&
+    isTitledPositionSummary(v) &&
     ((v as Record<string, unknown>).description === null ||
       typeof (v as Record<string, unknown>).description === "string")
   );
@@ -50,7 +38,7 @@ export async function fetchMemoryPositionList(): Promise<
   if ("error" in result) return "failed";
   const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.featured)) return "failed";
-  return body.featured.filter(isSummary);
+  return body.featured.filter(isTitledPositionSummary);
 }
 
 /**
