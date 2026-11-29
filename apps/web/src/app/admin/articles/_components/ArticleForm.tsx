@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { useSubmitError } from '@/_hooks/useSubmitError';
 import { useUnsavedChanges } from '@/_hooks/useUnsavedChanges';
 import {
   FieldError,
@@ -14,6 +13,7 @@ import {
 } from '@/app/_components';
 import { AdminFormTopBar } from '@/app/admin/_components/forms';
 import { useDraftPublishWorkflow } from '@/app/admin/_hooks/useDraftPublishWorkflow';
+import { usePublishableFormErrors } from '@/app/admin/_hooks/usePublishableFormErrors';
 import { LuSettings } from 'react-icons/lu';
 
 import type { ActionResult } from '@/lib/action-types';
@@ -130,22 +130,17 @@ export function ArticleForm({
   // This form is a full-height editor with a side panel, so a rejection
   // rendered in the strip under the top bar can sit a screen away from the
   // input it names. Show it at that input and focus it instead.
-  const submitError = useSubmitError<string>((field) => FIELD_ANCHOR_IDS[field] ?? null);
-  const slugError = submitError.messageFor('slug');
-  const titleError = submitError.messageFor('title');
-  const localeError = submitError.messageFor('locale');
-  const contentError = submitError.messageFor('content');
-
-  /**
-   * Report a failed save at the field the server blamed. A metadata field is
-   * only rendered while the side panel is open, so open it first — otherwise
-   * the message would render into an unmounted panel and vanish.
-   */
-  function reportSaveError(result: { error: string; field?: string }) {
-    const field = result.field && FIELD_ANCHOR_IDS[result.field] ? result.field : null;
-    if (field && METADATA_FIELDS.has(field)) setMetadataOpen(true);
-    submitError.report(field, result.error);
-  }
+  //
+  // A metadata field is only rendered while the side panel is open, so open it
+  // before reporting — otherwise the message would render into an unmounted
+  // panel and vanish.
+  const { submitError, slugError, titleError, localeError, contentError, reportSaveError } =
+    usePublishableFormErrors({
+      anchorIds: FIELD_ANCHOR_IDS,
+      beforeReport: (field) => {
+        if (METADATA_FIELDS.has(field)) setMetadataOpen(true);
+      },
+    });
 
   const formState = useArticleFormState({
     contentFormat,
@@ -247,14 +242,7 @@ export function ArticleForm({
   return (
     <div className="flex flex-col h-[calc(100vh-7rem)]">
       <AdminFormTopBar
-        labels={{
-          saveDraft: labels.saveDraft,
-          savingDraft: labels.savingDraft,
-          savePublished: labels.savePublished,
-          savingPublished: labels.savingPublished,
-          preview: labels.preview,
-          cancel: labels.cancel,
-        }}
+        labels={labels}
         isPending={isPending}
         isPublished={isPublished}
         onSave={handleSaveDraft}
