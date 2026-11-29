@@ -131,7 +131,8 @@
       "noActivityDay": "No activity on this day",
       "noActivityWeek": "No activity in the last week",
       "loadFailed": "Couldn’t load your activity.",
-      "other": "Other"
+      "other": "Other",
+      "openRecordsHint": "Opens My Records"
     }
   },
   "practice": {

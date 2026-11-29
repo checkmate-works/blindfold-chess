@@ -1,5 +1,9 @@
 import { getRecentDays } from "@blindfold-chess/features/exp";
-import { PRACTICE_MODULE_REGISTRY } from "@blindfold-chess/features/practice-registry";
+import {
+  CHALLENGE_MENU_TYPES,
+  PRACTICE_MODULE_REGISTRY,
+  type ChallengeMenuType,
+} from "@blindfold-chess/features/practice-registry";
 
 import {
   MOBILE_PRACTICE_MODULES,
@@ -23,6 +27,20 @@ export function activityPracticeOf(
   return slug
     ? MOBILE_PRACTICE_MODULES.find((m) => m.slug === slug)
     : undefined;
+}
+
+/**
+ * The challenge My Records can open on for an Exp event's module, so a
+ * breakdown row can lead to that practice's records. Undefined for a
+ * practice with no challenge mode (position memory,
+ * FEN, puzzles and the like) and for Exp of no
+ * practice: My Records lists challenge results only, so it has nothing to
+ * show for them.
+ */
+export function activityChallengeOf(
+  module: string,
+): ChallengeMenuType | undefined {
+  return CHALLENGE_MENU_TYPES.find((m) => m === module);
 }
 
 /**
