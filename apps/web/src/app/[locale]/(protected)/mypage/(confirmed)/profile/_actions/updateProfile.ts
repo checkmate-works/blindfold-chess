@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import { eq } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles } from '@/lib/db';
 import { diffFields } from '@/lib/db/diff-fields';
@@ -78,7 +76,7 @@ export async function updateProfile(input: UpdateProfileInput): Promise<UpdatePr
   // invisible on /u/[username] for up to an hour. The username comes back from
   // the UPDATE rather than from a second SELECT.
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 
   // Record only the fields that actually changed, each with its overwritten

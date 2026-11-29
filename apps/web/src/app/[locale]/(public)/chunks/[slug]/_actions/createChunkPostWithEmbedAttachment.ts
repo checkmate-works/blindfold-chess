@@ -15,11 +15,11 @@
 import * as Sentry from '@sentry/nextjs';
 import { eq } from 'drizzle-orm';
 
-import { authenticateAndCheckBan } from '@/lib/auth';
 import { getChunkBySlug } from '@/lib/chunks/queries';
 import { postGameEmbedAttachments, postGamePgnAttachments } from '@/lib/db';
 import { parseChesscomEmboardUrl } from '@/lib/games/parse-embed-url';
-import { RATE_LIMITS, checkRateLimit } from '@/lib/security/rate-limit';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { chargeAttachmentRateLimit } from '@/lib/topic-posts/attachment-steps';
 import { validateContent } from '@/lib/validations/content';
 
 import { buildChunkCommentHref } from '@/app/[locale]/(public)/chunks/_lib/chunk-paths';
@@ -102,20 +102,8 @@ export async function createChunkPostWithEmbedAttachment(
     return { error: 'attachment.embed.invalidUrl' };
   }
 
-  // Authenticate first so the per-attachment rate limit is charged
-  // against the actual user.
-  const guardResult = await authenticateAndCheckBan();
-  if ('error' in guardResult) {
-    return { error: guardResult.error };
-  }
-
-  const attachmentRateLimit = await checkRateLimit(
-    guardResult.user.id,
-    RATE_LIMITS.createPostWithAttachment
-  );
-  if ('error' in attachmentRateLimit) {
-    return { error: 'attachment.error.rateLimitedPostWithAttachment' };
-  }
+  const charged = await chargeAttachmentRateLimit();
+  if (charged) return charged;
 
   // Server-side re-validation. We re-parse the raw URL here regardless
   // of what the client claimed — never trust a client-passed embed id.

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import type { Side } from '@blindfold-chess/types';
+import { winnerSide } from '@blindfold-chess/features/game-record';
 
 import { getGameById } from '@/lib/db/games-read';
 import type { GameRecord } from '@/lib/db/schema';
@@ -10,19 +10,6 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
-
-/**
- * The side that won a game, from its author-perspective `result` +
- * `playerColor` — `null` for a draw. Mirrors `GameOutcomeLabel`'s winner
- * derivation (the shared game review's neutral "White won" / "Black won"
- * label); kept here too since the OG card and its meta description need the
- * same fact and neither renders `GameOutcomeLabel` (a client component).
- */
-function resolveWinnerSide(game: Pick<GameRecord, 'result' | 'playerColor'>): Side | null {
-  if (game.result === 'draw') return null;
-  if (game.result === 'win') return game.playerColor;
-  return game.playerColor === 'white' ? 'black' : 'white';
-}
 
 /**
  * One-line game summary ("vs Maia 1500 · 42 moves · White won") used as both
@@ -44,7 +31,7 @@ export async function buildGameOgDescription({
   ]);
 
   const engine = formatEngineConfigLabel(game.engineConfig, tEngineLevel);
-  const winner = resolveWinnerSide(game);
+  const winner = winnerSide(game.result, game.playerColor);
   const result =
     winner === 'white'
       ? t('result.whiteWon')

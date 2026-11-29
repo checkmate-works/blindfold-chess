@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { winnerSide } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 import { FaMinus, FaTrophy } from 'react-icons/fa';
 
@@ -21,15 +22,7 @@ type Props = {
 export function GameOutcomeLabel({ result, playerColor }: Props) {
   const t = useTranslations('sharedGames');
 
-  // The winning side from the author-perspective result.
-  const winner =
-    result === 'draw'
-      ? null
-      : result === 'win'
-        ? playerColor
-        : playerColor === 'white'
-          ? 'black'
-          : 'white';
+  const winner = winnerSide(result, playerColor);
 
   return (
     <div className="flex items-center gap-2">

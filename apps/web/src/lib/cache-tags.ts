@@ -133,7 +133,7 @@ export const glossaryPositionsTag = (slug: string): `glossary-positions:${string
  * is why the tag is keyed by username rather than by user id: the reader is a
  * username lookup and cannot know the id before the query it is caching. Each
  * writer therefore returns the username from its own UPDATE (`.returning()`)
- * and calls `revalidateTag(profileCacheTag(username), { expire: 0 })`. The
+ * and calls `expireProfileCache(username)` from `@/lib/cache-expire`. The
  * writers, exhaustively: `setUsername` (the INSERT — it also clears the
  * negative entry a crawler may have cached for a not-yet-taken username),
  * `updateProfile`, `saveOnboardingProfile`, `writeLeaderboardHidden`, the

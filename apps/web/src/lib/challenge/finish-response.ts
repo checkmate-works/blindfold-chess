@@ -1,8 +1,6 @@
-import { revalidateTag } from 'next/cache';
-
 import 'server-only';
 
-import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
+import { expireLeaderboards } from '@/lib/cache-expire';
 import { finishChallengeAttempt as finishAttempt } from '@/lib/challenge/attempts';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 
@@ -41,8 +39,7 @@ export async function finishAttemptForUser(
       // weekly period shifts on every recorded run, not only on a new
       // all-time best) and 'exp-leaderboard' because every recorded run
       // grants EXP. A resent finish invalidates again, which is harmless.
-      revalidateTag(LEADERBOARD_CACHE_TAG, { expire: 0 });
-      revalidateTag(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+      expireLeaderboards();
       return {
         status: 'done',
         success: true,

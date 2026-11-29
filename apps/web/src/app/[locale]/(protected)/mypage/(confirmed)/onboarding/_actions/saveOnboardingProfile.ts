@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import { eq } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndCheckBan } from '@/lib/auth';
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import { isValidCountryCode } from '@/lib/countries';
 import { db, profiles } from '@/lib/db';
 import { BIO_MAX_LENGTH } from '@/lib/users/profile-limits';
@@ -68,7 +66,7 @@ export async function saveOnboardingProfile(
   // Both columns are rendered on the public profile, which caches the row per
   // username (see `profileCacheTag`).
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 
   return { success: true };

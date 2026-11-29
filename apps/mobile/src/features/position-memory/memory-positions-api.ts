@@ -1,4 +1,6 @@
 import { callMobileApi } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 
 /** A featured position-memory problem as a list row draws it. */
 export type MemoryPositionSummary = { id: string; title: string; fen: string };
@@ -42,11 +44,11 @@ function isPosition(v: unknown): v is MemoryPosition {
 export async function fetchMemoryPositionList(): Promise<
   MemoryPositionSummary[] | "failed"
 > {
-  const response = await callMobileApi("/position-memory", {
+  const result = await readMobileJson("/position-memory", {
     anonymous: true,
   });
-  if (typeof response === "string" || !response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) return "failed";
+  const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.featured)) return "failed";
   return body.featured.filter(isSummary);
 }
@@ -57,15 +59,15 @@ export async function fetchMemoryPositionList(): Promise<
  */
 export async function fetchMemoryPosition(
   id: string,
-): Promise<MemoryPosition | "notFound" | "failed"> {
-  const response = await callMobileApi(
+): Promise<LoadResult<MemoryPosition>> {
+  const result = await readMobileJson(
     `/position-memory/${encodeURIComponent(id)}`,
     { anonymous: true },
   );
-  if (typeof response === "string") return "failed";
-  if (response.status === 404) return "notFound";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) {
+    return result.status === 404 ? "notFound" : "failed";
+  }
+  const body = result.body;
   return isPosition(body) ? body : "failed";
 }
 

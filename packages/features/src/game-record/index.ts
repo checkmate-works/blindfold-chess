@@ -48,3 +48,4 @@ export {
 export { startedFromStandardPosition } from "./standard-start";
 export type { HiddenBoardWinEvidence } from "./hidden-board-win";
 export { qualifiesAsHiddenBoardWin } from "./hidden-board-win";
+export { winnerSide } from "./winner-side";

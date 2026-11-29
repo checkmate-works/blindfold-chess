@@ -1,11 +1,11 @@
 'use server';
 
 // eslint-disable-next-line ban/revalidate-path -- UnbanButton has no router.refresh(); this revalidate is what re-renders the admin users surface with the cleared ban
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';
 
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { getClientIp } from '@/lib/security/client-ip';
@@ -90,7 +90,7 @@ export async function unbanUser(targetUserId: string): Promise<AdminActionResult
   // An unban does not change the cached public-profile projection, but every
   // writer of `profiles` expires that row's tag — see `profileCacheTag`.
   if (targetProfile) {
-    revalidateTag(profileCacheTag(targetProfile.username), { expire: 0 });
+    expireProfileCache(targetProfile.username);
   }
 
   revalidatePath('/admin/users');

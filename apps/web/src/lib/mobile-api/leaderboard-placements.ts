@@ -1,3 +1,4 @@
+import type { LeaderboardPeriod } from '@blindfold-chess/features/challenge-records';
 import 'server-only';
 
 import {
@@ -13,10 +14,10 @@ const PERIODS = [
   { period: 'all-time', getRank: getUserAllTimeRank },
   { period: 'monthly', getRank: getUserMonthlyRank },
   { period: 'weekly', getRank: getUserWeeklyRank },
-] as const;
+] as const satisfies readonly { period: LeaderboardPeriod; getRank: unknown }[];
 
 export type LeaderboardPlacement = {
-  period: (typeof PERIODS)[number]['period'];
+  period: LeaderboardPeriod;
   /** 1-based, numbered as the web's leaderboard numbers it (`RANK()`). */
   rank: number;
 };

@@ -1,6 +1,8 @@
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { callMobileApi } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 
 export type PuzzleSummary = { id: string; title: string; fen: string };
 
@@ -60,9 +62,9 @@ function isPuzzle(v: unknown): v is Puzzle {
 export async function fetchPuzzleList(): Promise<
   { daily: PuzzleSummary | null; featured: PuzzleSummary[] } | "failed"
 > {
-  const response = await callMobileApi("/puzzles", { anonymous: true });
-  if (typeof response === "string" || !response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  const result = await readMobileJson("/puzzles", { anonymous: true });
+  if ("error" in result) return "failed";
+  const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.featured)) return "failed";
   const daily = body.daily ?? null;
   if (daily !== null && !isSummary(daily)) return "failed";
@@ -92,16 +94,14 @@ export function isPuzzleList(v: unknown): v is PuzzleList {
  * the puzzle screen reads (id, title, fen, description, and every solution
  * move's san and note).
  */
-export async function fetchPuzzle(
-  id: string,
-): Promise<Puzzle | "notFound" | "failed"> {
-  const response = await callMobileApi(`/puzzles/${encodeURIComponent(id)}`, {
+export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
+  const result = await readMobileJson(`/puzzles/${encodeURIComponent(id)}`, {
     anonymous: true,
   });
-  if (typeof response === "string") return "failed";
-  if (response.status === 404) return "notFound";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) {
+    return result.status === 404 ? "notFound" : "failed";
+  }
+  const body = result.body;
   return isPuzzle(body) ? body : "failed";
 }
 

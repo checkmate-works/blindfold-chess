@@ -40,6 +40,31 @@ function chain(first: AfterInsert, extra: AfterInsert | undefined): AfterInsert 
   };
 }
 
+/**
+ * Authenticate the poster and charge the per-attachment rate limit
+ * (`RATE_LIMITS.createPostWithAttachment`), which a game attachment of any
+ * kind — PGN or embed — shares on top of the post's own limit. Returns the
+ * error key to show, or `null` once the attachment may go ahead.
+ *
+ * Authenticating first is what puts the charge on the actual user; the
+ * caller charges only once an attachment is actually present.
+ */
+export async function chargeAttachmentRateLimit(): Promise<{ error: string } | null> {
+  const guardResult = await authenticateAndCheckBan();
+  if ('error' in guardResult) {
+    return { error: guardResult.error };
+  }
+
+  const attachmentRateLimit = await checkRateLimit(
+    guardResult.user.id,
+    RATE_LIMITS.createPostWithAttachment
+  );
+  if ('error' in attachmentRateLimit) {
+    return { error: 'attachment.error.rateLimitedPostWithAttachment' };
+  }
+  return null;
+}
+
 export type ResolvedPgnAttachment =
   /** The `attachment` field was absent or blank. */
   | { kind: 'none' }
@@ -60,18 +85,8 @@ export async function resolvePgnAttachment(formData: FormData): Promise<Resolved
     typeof rawAttachment === 'string' && rawAttachment.trim().length > 0 ? rawAttachment : null;
   if (attachmentRaw === null) return { kind: 'none' };
 
-  const guardResult = await authenticateAndCheckBan();
-  if ('error' in guardResult) {
-    return { kind: 'error', error: guardResult.error };
-  }
-
-  const attachmentRateLimit = await checkRateLimit(
-    guardResult.user.id,
-    RATE_LIMITS.createPostWithAttachment
-  );
-  if ('error' in attachmentRateLimit) {
-    return { kind: 'error', error: 'attachment.error.rateLimitedPostWithAttachment' };
-  }
+  const charged = await chargeAttachmentRateLimit();
+  if (charged) return { kind: 'error', error: charged.error };
 
   const built: BuildPgnAttachmentValuesResult = await buildPgnAttachmentValues(attachmentRaw, {
     anonymize: formData.get('attachmentAnonymize') === 'on',

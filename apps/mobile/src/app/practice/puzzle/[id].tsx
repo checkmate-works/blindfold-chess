@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFetchedRecord } from "../../../lib/use-fetched-record";
 import {
   ActivityIndicator,
   ScrollView,
@@ -14,7 +14,7 @@ import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
-import { fetchPuzzle, type Puzzle } from "../../../features/puzzle/puzzles-api";
+import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -31,21 +31,9 @@ export default function PuzzleDetail() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  const [puzzle, setPuzzle] = useState<Puzzle | "notFound" | "failed" | null>(
-    null,
+  const { state: puzzle, loaded } = useFetchedRecord(id ?? "", () =>
+    fetchPuzzle(id ?? ""),
   );
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchPuzzle(id ?? "").then((result) => {
-      if (!cancelled) setPuzzle(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
-  const loaded = puzzle !== null && typeof puzzle !== "string" ? puzzle : null;
 
   return (
     <Screen edges={[]}>
