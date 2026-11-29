@@ -87,6 +87,18 @@ type Params = {
    * back to the game).
    */
   from?: string;
+  /**
+   * "1" or "0" starts with "Auto-fill opponent's moves" on or off whatever
+   * the saved setting says; absent, the saved setting applies. A recall
+   * opened from a game (the AI game's moves sheet, a saved game) passes
+   * "1", as the web's game recall link does (`autoOpponent=true`): the
+   * player is going over their own side of a game they just played, so the
+   * engine's replies fill in by themselves. The setup passes nothing, so a
+   * pasted PGN starts where the player last left the switch. "Play again"
+   * passes the state the run ended in, so a switch flipped during the run
+   * carries over to the next one.
+   */
+  auto?: string;
 };
 
 /**
@@ -119,8 +131,8 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
  * not something pressed every move, so it moved off the screen into the
  * gear's sheet; the chip beside the progress keeps its state in view and
  * opens the same sheet. It is remembered on the device
- * (`useRecallSettings`), so the next recall, however it is opened, starts
- * where the player left it.
+ * (`useRecallSettings`), so the next recall from the setup starts where the
+ * player left it; a recall from a game starts with it on (`Params.auto`).
  *
  * A wrong move is logged and can be tried again; after three on one move
  * "I don't know" turns into the primary "Show answer". The finished run
@@ -151,7 +163,13 @@ export default function RecallSession() {
         fullStartingFen={game.startingFen}
         firstMover={game.firstMover}
         startMoveNumber={game.startMoveNumber}
-        initialAutoOpponent={settings.autoOpponent}
+        initialAutoOpponent={
+          params.auto === "1"
+            ? true
+            : params.auto === "0"
+              ? false
+              : settings.autoOpponent
+        }
         onAutoOpponentChange={(autoOpponent) =>
           updateSettings({ autoOpponent })
         }
@@ -251,10 +269,11 @@ function RecallRun({
         pgn: params.pgn,
         color: playerColor,
         from: params.from ?? "",
+        auto: state.autoOpponent ? "1" : "0",
         log: encodeRecallLog(state.log),
       },
     });
-  }, [complete, state.log, router, params, playerColor]);
+  }, [complete, state.log, state.autoOpponent, router, params, playerColor]);
 
   if (complete) return <Screen edges={[]}>{null}</Screen>;
 

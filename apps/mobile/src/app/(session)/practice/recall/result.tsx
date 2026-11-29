@@ -38,6 +38,8 @@ export default function RecallResult() {
     pgn: string;
     color: string;
     from: string;
+    /** The run's final "Auto-fill opponent's moves", handed back on "Play again". */
+    auto: string;
     log: string;
   }>();
   const backToGame = useReturnToGame({ from: params.from });
@@ -59,6 +61,7 @@ export default function RecallResult() {
         pgn: params.pgn,
         color: playerColor,
         from: params.from,
+        auto: params.auto,
       },
     });
 

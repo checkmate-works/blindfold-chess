@@ -222,8 +222,9 @@ header style (page-coloured, no hairline, chevron-only back).
   keypad (`ExpandedBoard`) and shrinks back, still open, at the first key
   or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
-  is kept in `RecallSettings`, so every recall starts where the last one
-  left it.
+  is kept in `RecallSettings`, so a recall from the setup starts where the
+  last one left it, while one from an AI game or a saved game starts with
+  it on (the `auto` param), as the web's game recall link does.
 - **Two practices open from inside an AI game**, as on the web: the
   covered board (peek mask, `'never'` panel; `InlineBoard`'s
   `coveredAction`) carries "Recreate this position", a position-memory

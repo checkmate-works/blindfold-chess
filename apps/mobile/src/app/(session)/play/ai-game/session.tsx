@@ -469,7 +469,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     setMovesOpen(false);
     router.push({
       pathname: "/practice/recall/session",
-      params: { pgn, color: playerColor, from: FROM_GAME },
+      params: { pgn, color: playerColor, auto: "1", from: FROM_GAME },
     });
   };
 
