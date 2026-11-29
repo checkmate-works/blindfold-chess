@@ -8,23 +8,42 @@ import { computeRecallStats } from "@blindfold-chess/features/recall";
 import { SIDES, type Side } from "@blindfold-chess/types";
 
 import { BottomBar, Button, Screen } from "../../../../components";
-import { BoardViewModal } from "../../../../features/ai-game/components";
+import {
+  ChessBoard,
+  MoveHistory,
+} from "../../../../features/ai-game/components";
+import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
+import { MoveNavigation } from "../../../../features/recall/components/MoveNavigation";
 import { RecallMoveStrip } from "../../../../features/recall/components/RecallMoveStrip";
 import { SegmentedBar } from "../../../../features/recall/components/SegmentedBar";
 import { readRecallPgn } from "../../../../features/recall/lib/pgn";
 import { decodeRecallLog } from "../../../../features/recall/lib/result-params";
-import { positionOfEntry } from "../../../../features/recall/recall-state";
+import {
+  plyOutcomes,
+  positionOfEntry,
+  type PlyOutcome,
+} from "../../../../features/recall/recall-state";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
-import { fontSize, fontWeight, spacing, useTheme } from "../../../../theme";
+import {
+  fontSize,
+  fontWeight,
+  spacing,
+  useTheme,
+  withAlpha,
+} from "../../../../theme";
 
 /**
  * The recall summary (the web's `RecallSummary`, shown there under the
  * finished board): the recall rate with the first-try / stumbled /
- * couldn't-recall bar, the wrong-try count, and "By Move" — one marker per
- * move and per wrong try; tapping one opens the board at that point, as the
- * web's quick-peek does. "Play again" replays the same PGN from move 1;
+ * couldn't-recall bar and the wrong-try count, then the game's board with
+ * the web's step buttons under it, "By Move" — one marker per move and per
+ * wrong try — and the moves, each dotted in the bar's colour for how it
+ * went. The recall is over, so the board is drawn with every piece, as the
+ * web's finished board is revealed by default, and opens on the final
+ * position; a marker or a move steps it to that point, where the web opens
+ * its quick-peek. "Play again" replays the same PGN from move 1;
  * the second button goes back to where the recall was started (the setup's
  * "Start with another PGN", the saved game, or the AI game it was opened
  * from, which is underneath in the same stack).
@@ -51,8 +70,18 @@ export default function RecallResult() {
     [game],
   );
   const playerColor = parseEnumParam<Side>(params.color, SIDES, "white");
-  const [peek, setPeek] = useState<number | null>(null);
-  const peeked = peek === null ? null : positions[peek];
+  const lastPly = Math.max(positions.length - 1, 0);
+  const [ply, setPly] = useState(lastPly);
+  const shown = positions[Math.min(ply, lastPly)];
+  // The step buttons span the board's width, not the screen's.
+  const boardSize = useChessBoardSize();
+  const outcomes = useMemo(() => plyOutcomes(log), [log]);
+  const outcomeColor: Record<PlyOutcome, string> = {
+    nailed: colors.success,
+    struggled: colors.warning,
+    missed: colors.destructive,
+    auto: withAlpha(colors.mutedForeground, 0.4),
+  };
 
   const restart = () =>
     router.replace({
@@ -112,6 +141,19 @@ export default function RecallResult() {
           </View>
         )}
 
+        {shown && (
+          <View style={styles.board}>
+            <ChessBoard
+              fen={shown.fen}
+              flipped={playerColor === "black"}
+              lastMove={shown.lastMove ?? null}
+            />
+            <View style={{ width: boardSize }}>
+              <MoveNavigation ply={ply} lastPly={lastPly} onChange={setPly} />
+            </View>
+          </View>
+        )}
+
         {log.length > 0 && (
           <View style={styles.review}>
             <View style={styles.reviewHeader}>
@@ -135,7 +177,32 @@ export default function RecallResult() {
             </View>
             <RecallMoveStrip
               log={log}
-              onEntryPress={(index) => setPeek(positionOfEntry(log, index))}
+              onEntryPress={(index) => setPly(positionOfEntry(log, index))}
+            />
+          </View>
+        )}
+
+        {game && game.moves.length > 0 && (
+          <View style={styles.review}>
+            <View style={styles.reviewTitleRow}>
+              <Ionicons
+                name="document-text-outline"
+                size={16}
+                color={colors.mutedForeground}
+              />
+              <Text style={[styles.reviewTitle, { color: colors.foreground }]}>
+                {t("recall.moves")}
+              </Text>
+            </View>
+            <MoveHistory
+              moves={game.moves}
+              startingFen={game.startingFen}
+              selectedIndex={ply - 1}
+              onMovePress={(index) => setPly(index + 1)}
+              markColor={(index) => {
+                const outcome = outcomes[index];
+                return outcome && outcomeColor[outcome];
+              }}
             />
           </View>
         )}
@@ -165,16 +232,6 @@ export default function RecallResult() {
           testID="recall-start-new"
         />
       </BottomBar>
-
-      {peeked && (
-        <BoardViewModal
-          visible
-          onClose={() => setPeek(null)}
-          fen={peeked.fen}
-          playerColor={playerColor}
-          lastMove={peeked.lastMove ?? null}
-        />
-      )}
     </Screen>
   );
 }
@@ -196,6 +253,10 @@ const styles = StyleSheet.create({
   },
   mistakes: {
     fontSize: fontSize.xs,
+  },
+  board: {
+    alignItems: "center",
+    gap: 12,
   },
   review: {
     gap: spacing.sm,

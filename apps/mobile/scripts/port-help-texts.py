@@ -124,8 +124,13 @@ RECALL_KEYS = [
 
 # The setup's colour picker and PGN box are shared parts on the web, with
 # their texts in other namespaces; recall keeps its own copy under
-# `recall.setup.color.*` / `recall.pgnInput.*`. (web namespace, key, mobile key)
+# `recall.setup.color.*` / `recall.pgnInput.*`. The finished board's step
+# buttons are the web's shared move navigation. (web namespace, key, mobile key)
 RECALL_SHARED_KEYS = [
+    ("Common", "moveNavigation.goToStart", "summary.goToStart"),
+    ("Common", "moveNavigation.previousMove", "summary.previousMove"),
+    ("Common", "moveNavigation.nextMove", "summary.nextMove"),
+    ("Common", "moveNavigation.goToEnd", "summary.goToEnd"),
     ("newGame", "selectColor", "setup.color.title"),
     ("newGame", "playAsWhite", "setup.color.white"),
     ("newGame", "playAsBlack", "setup.color.black"),
@@ -164,7 +169,7 @@ for locale in LOCALES:
         recall["incorrectMoveError"] = "{{movePrefix}} {{move}} is incorrect"
     web_all = json.loads((WEB / f"{locale}.json").read_text())
     for ns, key, mobile_key in RECALL_SHARED_KEYS:
-        plant(recall, mobile_key, icu_to_i18next(web_all[ns][key]))
+        plant(recall, mobile_key, icu_to_i18next(dig(web_all[ns], key)))
     # The help sheet's pages for recall (the setup's PGN help mentions the
     # web-only Lichess import, so it is left out).
     mobile["moduleHelp"]["recall"] = {

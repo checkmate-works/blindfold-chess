@@ -194,3 +194,36 @@ export function positionOfEntry(
   }
   return log[entryIndex]?.status === "incorrect" ? ply : ply + 1;
 }
+
+/** How one move of the game went, in the summary's colours. */
+export type PlyOutcome = "nailed" | "struggled" | "missed" | "auto";
+
+/**
+ * How each move of the game (by ply, 0 = the first move) went, folded from
+ * the log by the rule `computeRecallStats` counts with: a move entered right
+ * first time is `nailed`, one entered right after wrong tries `struggled`,
+ * one given up or auto-filled `missed`, and the opponent's auto-played move
+ * `auto`. Wrong tries belong to the move they were entered for, so they do
+ * not take a ply of their own.
+ */
+export function plyOutcomes(log: readonly MoveLogEntry[]): PlyOutcome[] {
+  const outcomes: PlyOutcome[] = [];
+  let wrongTries = 0;
+  for (const entry of log) {
+    if (entry.status === "incorrect") {
+      wrongTries++;
+      continue;
+    }
+    outcomes.push(
+      entry.status === "correct"
+        ? wrongTries > 0
+          ? "struggled"
+          : "nailed"
+        : entry.status === "auto"
+          ? "auto"
+          : "missed",
+    );
+    wrongTries = 0;
+  }
+  return outcomes;
+}

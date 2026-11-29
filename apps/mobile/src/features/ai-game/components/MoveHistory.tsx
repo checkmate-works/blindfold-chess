@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { Pressable, View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -19,6 +19,15 @@ type MoveHistoryProps = {
   moves: AlgebraicNotation[];
   /** The game's starting position; the standard position when absent. */
   startingFen?: string;
+  /**
+   * The move marked as the one on the board, by index into `moves`; -1 for
+   * none (the starting position). The latest move when absent.
+   */
+  selectedIndex?: number;
+  /** Makes each move a button that reports its index into `moves`. */
+  onMovePress?: (index: number) => void;
+  /** A dot before the move in this colour, or none for `undefined`. */
+  markColor?: (index: number) => string | undefined;
 };
 
 /**
@@ -28,9 +37,17 @@ type MoveHistoryProps = {
  * It is drawn only inside the session's moves sheet, never on the session
  * screen itself: a move list in view the whole time is a picture of the
  * game to read back, which is exactly what blindfold play takes away. The
- * player opens it on purpose, as they would peek at the board.
+ * player opens it on purpose, as they would peek at the board. A recall's
+ * result, where the game has been recalled to the end, draws it in the
+ * open with `onMovePress` to step its board to a move.
  */
-export function MoveHistory({ moves, startingFen }: MoveHistoryProps) {
+export function MoveHistory({
+  moves,
+  startingFen,
+  selectedIndex,
+  onMovePress,
+  markColor,
+}: MoveHistoryProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
 
@@ -52,24 +69,48 @@ export function MoveHistory({ moves, startingFen }: MoveHistoryProps) {
       )
     : formatMovesToPgn(moves, false, 1);
 
-  const lastMoveIndex = moves.length - 1;
+  const marked = selectedIndex ?? moves.length - 1;
 
-  const moveCell = (move: string | undefined, index: number | undefined) => (
-    <View style={styles.moveCell}>
-      <Text
-        style={[
-          styles.moveText,
-          {
-            color: colors.foreground,
-            backgroundColor:
-              index === lastMoveIndex ? colors.accent : "transparent",
-          },
-        ]}
-      >
-        {move ?? "…"}
-      </Text>
-    </View>
-  );
+  const moveCell = (move: string | undefined, index: number | undefined) => {
+    const selected = index !== undefined && index === marked;
+    const dot = index === undefined ? undefined : markColor?.(index);
+    const text = (
+      <View style={styles.moveContent}>
+        {markColor && (
+          <View
+            style={[styles.markDot, { backgroundColor: dot ?? "transparent" }]}
+          />
+        )}
+        <Text
+          style={[
+            styles.moveText,
+            {
+              color: colors.foreground,
+              backgroundColor: selected ? colors.accent : "transparent",
+            },
+          ]}
+        >
+          {move ?? "…"}
+        </Text>
+      </View>
+    );
+    return (
+      <View style={styles.moveCell}>
+        {onMovePress && index !== undefined ? (
+          <Pressable
+            onPress={() => onMovePress(index)}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            hitSlop={{ top: 6, bottom: 6 }}
+          >
+            {text}
+          </Pressable>
+        ) : (
+          text
+        )}
+      </View>
+    );
+  };
 
   return (
     <View testID="move-history">
@@ -119,6 +160,16 @@ const styles = StyleSheet.create({
   moveCell: {
     flex: 1,
     alignItems: "flex-start",
+  },
+  moveContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  markDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   moveText: {
     fontSize: fontSize.md,

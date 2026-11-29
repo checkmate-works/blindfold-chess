@@ -920,7 +920,11 @@
       "triedMove": "Tentou {{move}} — o correto era {{correct}}",
       "autoFilledCount": "+{{count}} preenchidos automaticamente",
       "reviewTitle": "Por Lance",
-      "reviewHint": "Toque para ver a posição"
+      "reviewHint": "Toque para ver a posição",
+      "goToStart": "Ir para o início",
+      "previousMove": "Movimento anterior",
+      "nextMove": "Próximo movimento",
+      "goToEnd": "Ir para o fim"
     },
     "help": {
       "input": {
