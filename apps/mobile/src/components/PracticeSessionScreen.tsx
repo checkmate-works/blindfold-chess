@@ -1,5 +1,7 @@
 import { Screen } from "./Screen";
+import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
+import { useNavigation } from "expo-router";
 import { View, StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +28,13 @@ type PracticeSessionScreenProps = {
    * `ChallengeStatusHeader` puts them. Omitted → no hearts.
    */
   lives?: { readonly remaining: number; readonly max: number };
+  /**
+   * Finishing this run would be recorded: a challenge with a server attempt
+   * (`attemptId` set). Quitting one says the run goes unrecorded; quitting
+   * a run that never would be (quadrants, or a signed-out challenge) does
+   * not, or it reads as if quitting had lost a record.
+   */
+  recorded: boolean;
   /**
    * The stack draws this session's header (the module's `sessionHeader`):
    * the × is there, so the top row holds only the hearts on the left and the
@@ -69,11 +78,23 @@ export function PracticeSessionScreen({
   correctCount,
   incorrectCount,
   lives,
+  recorded,
   headerShown = false,
   countdownInBody = false,
   footerStyle,
   children,
 }: PracticeSessionScreenProps) {
+  // The header's × is registered with the stack (`moduleSessionScreens`),
+  // which cannot know whether this run is recorded: that is decided by the
+  // challenge gate after the screen is registered. Swap in one that knows.
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    if (!headerShown) return;
+    navigation.setOptions({
+      headerLeft: () => <SessionCloseButton confirm recorded={recorded} />,
+    });
+  }, [headerShown, navigation, recorded]);
+
   // The top inset is padded from the provider's value rather than left to
   // `Screen`'s `SafeAreaView`: in this header-less screen of the
   // full-screen session modal the view's own top inset came out as 0 on iOS
@@ -91,7 +112,9 @@ export function PracticeSessionScreen({
         <>
           <View style={styles.timerRow}>
             <View style={styles.leading}>
-              {!headerShown && <SessionCloseButton confirm />}
+              {!headerShown && (
+                <SessionCloseButton confirm recorded={recorded} />
+              )}
               {lives && (
                 <LivesIndicator remaining={lives.remaining} max={lives.max} />
               )}
@@ -113,7 +136,7 @@ export function PracticeSessionScreen({
           />
           {headerShown && (
             <View style={styles.quit}>
-              <SessionQuitLink />
+              <SessionQuitLink recorded={recorded} />
             </View>
           )}
         </>

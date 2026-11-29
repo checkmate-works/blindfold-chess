@@ -112,6 +112,7 @@ function DiagonalQuizSession({
   return (
     <PracticeSessionScreen
       countdown={countdown}
+      recorded={attemptId !== null}
       timeRemaining={timeRemaining}
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
