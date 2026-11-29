@@ -56,6 +56,10 @@ export function useNotationInput({
     [dispatch],
   );
   const clear = useCallback(() => dispatch({ type: "clear" }), [dispatch]);
+  const setInput = useCallback(
+    (input: string) => dispatch({ type: "set", input }),
+    [dispatch],
+  );
 
   const isSubmittable = useMemo(() => computeIsSubmittable(state), [state]);
 
@@ -71,6 +75,7 @@ export function useNotationInput({
     appendCastling,
     backspace,
     clear,
+    setInput,
     submit,
   };
 }
