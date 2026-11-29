@@ -96,8 +96,9 @@ header style (page-coloured, no hairline, chevron-only back).
   1px `panelBorder` and no shadow; rows inside it are split by
   `rowSeparator`. `colors.background` is not the page: it is the sunken
   fill laid inside a panel (a field, a track). Blue (`primary`) is for the
-  main action only — the primary button and text actions — while headers
-  and tabs are ink. While pressed, a control changes only its fill
+  main action — the primary button and text actions — and for the fill of
+  every progress bar (run progress, level, EXP), while headers and tabs are
+  ink. While pressed, a control changes only its fill
   (`primaryPressed`, `muted`, a belt's `tintPressed`), never its position,
   size or opacity. Colours always come from `useTheme().colors`; a screen
   never writes a hex.
@@ -270,8 +271,9 @@ header style (page-coloured, no hairline, chevron-only back).
 - **Run progress** over a free-play session (algebraic notation, FEN,
   position memory, knight tour, recall) is `ProgressBar`
   (`components/ProgressBar.tsx`), the web's `ProgressBar`: "n / N" in
-  tabular digits over an 8pt rounded track, clamped, with the progressbar
-  role. A module passes only `current` and `total`.
+  tabular digits over an 8pt rounded track filled in `primary` (the web's
+  is ink), clamped, with the progressbar role. A module passes only
+  `current` and `total`.
 - **Problem Details** under a challenge result (diagonal quiz, route
   planner) is `ProblemDetailsList` (`components/ProblemDetailsList.tsx`):
   a `ListSection` titled `practiceResult.problemDetails` with one row per

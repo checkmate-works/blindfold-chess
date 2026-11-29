@@ -14,10 +14,8 @@ import { levelBarOf } from "./level-progress";
  * The web mypage's level progress under the avatar and name: "Level 5" and
  * "120 / 300 Exp" on one line, the bar, then the Exp left to the next level.
  *
- * The layout is the web's; the colours are the app's. The web fills the bar
- * in its link blue, but here blue is kept for the main action, so the fill is
- * ink on the secondary track, as the run-progress `ProgressBar` draws it.
- * The digits are tabular so the line keeps its width as the Exp grows.
+ * The fill is `primary` on the secondary track, as the web's is and as every
+ * progress bar in the app is (`ProgressBar`, `ExpGainCard`). The digits are tabular so the line keeps its width as the Exp grows.
  */
 export function LevelProgress({ totalExp }: { totalExp: number }) {
   const { t, i18n } = useTranslation();
@@ -48,7 +46,7 @@ export function LevelProgress({ totalExp }: { totalExp: number }) {
           style={[
             styles.fill,
             {
-              backgroundColor: colors.foreground,
+              backgroundColor: colors.primary,
               width: `${bar.ratio * 100}%`,
             },
           ]}
