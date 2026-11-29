@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -232,6 +233,7 @@ function RecallRun({
   };
   const { boardMaxSize, pinFooter } = fitBoard(heights, FIXED_HEIGHT);
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -418,9 +420,14 @@ function RecallRun({
           <Text
             numberOfLines={1}
             accessibilityLiveRegion="polite"
+            onLayout={measure("feedback")}
             style={[
               styles.feedback,
               {
+                // The empty line keeps the height a result line takes at the
+                // current text size, which scales its `lineHeight` too, so
+                // the board is not refitted when the first result appears.
+                minHeight: FEEDBACK_LINE_HEIGHT * fontScale,
                 color:
                   feedback?.type === "incorrect"
                     ? feedbackColors.error
@@ -585,19 +592,20 @@ function ExpandedBoard({
 /** Below this much gain the fitted board is shown as it is, not expanded. */
 const EXPAND_THRESHOLD = 24;
 
-/** The result line's height, kept whether or not a result is showing. */
+/**
+ * The result line's height at the default text size, kept whether or not a
+ * result is showing. The system text size scales it, so `fitBoard` takes
+ * the measured line rather than this.
+ */
 const FEEDBACK_LINE_HEIGHT = 20;
 
 const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;
 const CONTENT_GAP = spacing.sm;
 
-/** The column's unmeasured height: padding, three gaps, the result line. */
+/** The column's unmeasured height: its padding and three gaps. */
 const FIXED_HEIGHT =
-  CONTENT_PADDING_TOP +
-  CONTENT_PADDING_BOTTOM +
-  CONTENT_GAP * 3 +
-  FEEDBACK_LINE_HEIGHT;
+  CONTENT_PADDING_TOP + CONTENT_PADDING_BOTTOM + CONTENT_GAP * 3;
 
 /** Brings the chip's touch area to the 44pt minimum. */
 const CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
@@ -646,7 +654,6 @@ const styles = StyleSheet.create({
   feedback: {
     fontSize: fontSize.sm,
     lineHeight: FEEDBACK_LINE_HEIGHT,
-    minHeight: FEEDBACK_LINE_HEIGHT,
     textAlign: "center",
   },
   footer: {

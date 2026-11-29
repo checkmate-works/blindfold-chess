@@ -4,6 +4,11 @@ export type MeasuredHeights = {
   screen?: number;
   /** The progress row above the board. */
   progress?: number;
+  /**
+   * The result line under the board. It is one line of text, so it grows
+   * with the system text size (Dynamic Type) and is measured, not assumed.
+   */
+  feedback?: number;
   /** The SAN keypad. */
   keypad?: number;
   /** The pinned footer, home-indicator padding included. */
@@ -15,9 +20,9 @@ export const MIN_BOARD_SIZE = 200;
 
 /**
  * The largest board that leaves the progress, the result line and the
- * keypad on screen above the pinned footer. The keypad's height depends
- * only on the width, so the board shrinking never changes what it is
- * fitted to. Unmeasured, the board keeps its width-based size
+ * keypad on screen above the pinned footer. Their heights depend only on
+ * the width and the text size, so the board shrinking never changes what
+ * it is fitted to. Unmeasured, the board keeps its width-based size
  * (`boardMaxSize` undefined) and the footer stays pinned, which is how it
  * gets measured.
  *
@@ -30,21 +35,22 @@ export const MIN_BOARD_SIZE = 200;
  * measured while it was pinned.
  *
  * @param fixed - Everything in the scrolling column that is not measured:
- * its padding, the gaps between its parts and the result line.
+ * its padding and the gaps between its parts.
  */
 export function fitBoard(
-  { screen, progress, keypad, footer }: MeasuredHeights,
+  { screen, progress, feedback, keypad, footer }: MeasuredHeights,
   fixed: number,
 ): { boardMaxSize: number | undefined; pinFooter: boolean } {
   if (
     screen === undefined ||
     progress === undefined ||
+    feedback === undefined ||
     keypad === undefined ||
     footer === undefined
   ) {
     return { boardMaxSize: undefined, pinFooter: true };
   }
-  const rest = fixed + progress + keypad;
+  const rest = fixed + progress + feedback + keypad;
   const pinned = Math.floor(screen - footer - rest);
   if (pinned >= MIN_BOARD_SIZE) {
     return { boardMaxSize: pinned, pinFooter: true };
