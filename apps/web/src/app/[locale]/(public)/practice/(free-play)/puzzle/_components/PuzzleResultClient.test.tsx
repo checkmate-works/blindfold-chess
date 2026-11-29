@@ -13,11 +13,7 @@ import { resetIncludeMovesForTests } from '@/app/[locale]/_lib/lichess-include-m
 import { PuzzleResultClient } from './PuzzleResultClient';
 
 vi.mock('@/i18n/use-safe-translations');
-vi.mock('@/i18n/routing', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
-  ),
-}));
+vi.mock('@/i18n/routing');
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike', () => ({
   toggleLike: vi.fn(),
 }));

@@ -10,11 +10,7 @@ const mockGetExamStatus = vi.fn<(rank: string) => Promise<ExamStatus>>();
 vi.mock('../_actions/getExamStatus', () => ({
   getExamStatus: (rank: string) => mockGetExamStatus(rank),
 }));
-vi.mock('@/i18n/routing', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
-  ),
-}));
+vi.mock('@/i18n/routing');
 // Echo the key with its interpolated values so a note's parameters are visible.
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations: () => (key: string, values?: Record<string, unknown>) =>
