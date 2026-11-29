@@ -1,5 +1,7 @@
 import type { Side } from '@blindfold-chess/types';
 
+import { parseFenUrlParam } from '@/lib/games/fen-url-param';
+
 /**
  * The kata check page's URL contract, in one place: the route path, the
  * search-param names, and the parse/build pair over them. The deep-link
@@ -19,7 +21,11 @@ export type RepertoireCheckParams = {
   /** SAN moves of the finished game; null when absent or malformed. */
   moves: string[] | null;
   playerColor: Side;
-  /** Custom starting position; undefined for the standard start. */
+  /**
+   * Custom starting position; undefined for the standard start, and also
+   * when the param is not a FEN chess.js accepts — the check replays the
+   * game from it on the server, where a rejected FEN would throw.
+   */
   startingFen?: string;
   gameId?: string;
   /** The kata chosen in the picker; undefined while still picking. */
@@ -50,7 +56,7 @@ export function parseRepertoireCheckParams(
   return {
     moves: parseMoves(sp.moves),
     playerColor: sp.color === 'black' ? 'black' : 'white',
-    startingFen: optional(sp.fen),
+    startingFen: parseFenUrlParam(optional(sp.fen)),
     gameId: optional(sp.gameId),
     repertoireId: optional(sp.repertoire),
   };
