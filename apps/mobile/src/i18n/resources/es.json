@@ -1327,6 +1327,9 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} de {{total}}",
     "nextRank": "Próximo objetivo",
+    "rankUp": {
+      "openNext": "Ver el próximo objetivo"
+    },
     "journeyTitle": "Camino al cinturón negro",
     "signInNote": "Necesitas una cuenta para registrar tu rango.",
     "signInLink": "Iniciar sesión",

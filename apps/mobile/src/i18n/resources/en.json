@@ -1327,6 +1327,9 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} of {{total}}",
     "nextRank": "Next goal",
+    "rankUp": {
+      "openNext": "See the next goal"
+    },
     "journeyTitle": "Road to black belt",
     "signInNote": "An account is needed to record your rank.",
     "signInLink": "Sign in",

@@ -1327,6 +1327,9 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} de {{total}}",
     "nextRank": "Próximo objetivo",
+    "rankUp": {
+      "openNext": "Ver o próximo objetivo"
+    },
     "journeyTitle": "Caminho até a faixa preta",
     "signInNote": "É preciso uma conta para registrar sua faixa.",
     "signInLink": "Entrar",
