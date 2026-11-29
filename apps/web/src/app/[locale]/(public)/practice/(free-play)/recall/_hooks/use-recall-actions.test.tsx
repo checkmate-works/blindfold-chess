@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { MoveLogEntry } from '../_lib';
 import { computeRecallStats } from '../_lib';
@@ -146,5 +146,30 @@ describe('useRecallActions single-move paths', () => {
     // opponent's e5 as `auto` and stops at the player's next move.
     expect(result.current.moveLog.map((e) => e.status)).toEqual(['correct', 'auto']);
     expect(result.current.currentMoveIndex).toBe(2);
+  });
+});
+
+describe('useRecallActions with no move left to recall', () => {
+  // A game that ended before its first move reaches the session with an empty
+  // move list, and the session still renders its input and "Don't know".
+  it('ignores "Don\'t know" instead of recording an undefined move', () => {
+    const { result } = renderHook(() => useHarness({ originalMoves: [] }));
+
+    act(() => result.current.actions.handleDontKnow(vi.fn()));
+
+    expect(result.current.userMoves).toEqual([]);
+    expect(result.current.moveLog).toEqual([]);
+    expect(result.current.currentMoveIndex).toBe(0);
+    expect(result.current.actions.lastFeedback).toBeNull();
+    expect(result.current.actions.dontKnowCount).toBe(0);
+  });
+
+  it('ignores a submitted move instead of logging a mistake against nothing', () => {
+    const { result } = renderHook(() => useHarness({ originalMoves: [] }));
+
+    act(() => result.current.actions.handleSubmitMove('e4' as AlgebraicNotation, vi.fn()));
+
+    expect(result.current.moveLog).toEqual([]);
+    expect(result.current.actions.lastFeedback).toBeNull();
   });
 });

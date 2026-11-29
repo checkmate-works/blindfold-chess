@@ -52,8 +52,10 @@ export default async function RecallSessionPage({ params, searchParams }: Props)
   const moves = parseMoves(typeof search.moves === 'string' ? search.moves : undefined);
 
   // Session has nothing to replay without a PGN or a move list — send the user
-  // back to setup instead of rendering a broken review.
-  if (!pgn && !moves) {
+  // back to setup instead of rendering a broken review. An empty list counts as
+  // missing: the finished-game recall link sends `moves=[]` (with `pgn=` empty)
+  // for a game that ended before its first move.
+  if (!pgn && (!moves || moves.length === 0)) {
     redirect(`/${locale}/practice/recall`);
   }
 
