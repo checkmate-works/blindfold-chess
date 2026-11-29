@@ -12,6 +12,7 @@ import {
   ChessBoard,
   MoveHistory,
 } from "../../../../features/ai-game/components";
+import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
 import { MoveNavigation } from "../../../../features/recall/components/MoveNavigation";
 import { RecallMoveStrip } from "../../../../features/recall/components/RecallMoveStrip";
 import { SegmentedBar } from "../../../../features/recall/components/SegmentedBar";
@@ -72,6 +73,8 @@ export default function RecallResult() {
   const lastPly = Math.max(positions.length - 1, 0);
   const [ply, setPly] = useState(lastPly);
   const shown = positions[Math.min(ply, lastPly)];
+  // The step buttons span the board's width, not the screen's.
+  const boardSize = useChessBoardSize();
   const outcomes = useMemo(() => plyOutcomes(log), [log]);
   const outcomeColor: Record<PlyOutcome, string> = {
     nailed: colors.success,
@@ -145,7 +148,9 @@ export default function RecallResult() {
               flipped={playerColor === "black"}
               lastMove={shown.lastMove ?? null}
             />
-            <MoveNavigation ply={ply} lastPly={lastPly} onChange={setPly} />
+            <View style={{ width: boardSize }}>
+              <MoveNavigation ply={ply} lastPly={lastPly} onChange={setPly} />
+            </View>
           </View>
         )}
 
