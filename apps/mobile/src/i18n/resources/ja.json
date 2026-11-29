@@ -871,6 +871,9 @@
   "positionMemory": {
     "setup": {
       "title": "ポジションの記憶",
+      "displayMode": "表示形式",
+      "displayModeBoard": "盤面",
+      "displayModeText": "文字",
       "memorizeTime": "記憶時間",
       "seconds": "{{count}}秒"
     },

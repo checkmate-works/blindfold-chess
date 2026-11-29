@@ -185,7 +185,9 @@ header style (page-coloured, no hairline, chevron-only back).
   its screen is the list of featured problems (`FeaturedPositionsSection`,
   the puzzle list's `BoardThumb` rows), a detail page
   `practice/position-memory/[id]` laid out as a puzzle's (the memorising
-  time is set there), and a result whose footer is the puzzle's, Back to
+  time and the display mode — the board, or the piece list as text — are
+  set there and kept for the next problem and a puzzle's "Just memorize"),
+  and a result whose footer is the puzzle's, Back to
   List and Try Again side by side in `ModeButtonRow` like every other
   practice result (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
   is always one problem, wherever it is opened from (that page, a guide, an
