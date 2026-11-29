@@ -21,6 +21,12 @@ export type UseLike = {
   available: boolean;
   /** Undefined until the first read answers (or when it failed). */
   state: LikeState | undefined;
+  /**
+   * True until the read for the current viewer answers, either way. A
+   * caller that words itself by the state (the result's "Liked") waits on
+   * it rather than saying "Like" first and then changing its mind.
+   */
+  loading: boolean;
   pending: boolean;
   press: () => void;
 };
@@ -41,6 +47,7 @@ export function useLike(target: LikeTarget): UseLike {
   const auth = useAuth();
   const [state, setState] = useState<LikeState | undefined>(undefined);
   const [pending, setPending] = useState(false);
+  const [loading, setLoading] = useState(true);
   const path = likePath(target);
   const targetRef = useRef(target);
   targetRef.current = target;
@@ -52,8 +59,11 @@ export function useLike(target: LikeTarget): UseLike {
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
+    setLoading(true);
     void fetchLikeState(targetRef.current, signedIn).then((result) => {
-      if (!cancelled) setState(result === "failed" ? undefined : result);
+      if (cancelled) return;
+      setState(result === "failed" ? undefined : result);
+      setLoading(false);
     });
     return () => {
       cancelled = true;
@@ -93,5 +103,11 @@ export function useLike(target: LikeTarget): UseLike {
     });
   }, [pending, auth.status, auth.account, state, t, router]);
 
-  return { available: auth.status !== "unavailable", state, pending, press };
+  return {
+    available: auth.status !== "unavailable",
+    state,
+    loading,
+    pending,
+    press,
+  };
 }
