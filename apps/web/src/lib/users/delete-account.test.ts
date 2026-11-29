@@ -12,11 +12,18 @@ import {
   games,
   likes,
   positions,
+  profiles,
   repertoires,
   topicPosts,
 } from '@/lib/db/schema';
+import { createAdminClient } from '@/lib/supabase/admin';
 
-import { PROFILE_PII_COLUMNS, deleteAccount } from './delete-account';
+import {
+  PROFILE_PII_COLUMNS,
+  cleanUpDeletedAccount,
+  deleteAccount,
+  retireOwnedLeftovers,
+} from './delete-account';
 
 const mockDeleteUser = vi.fn();
 const mockList = vi.fn();
@@ -224,6 +231,18 @@ describe('deleteAccount', () => {
       expect('createdAt' in values).toBe(false);
     });
 
+    it('only touches a profile not yet marked deleted, so a re-run is a no-op', async () => {
+      await deleteAccount(testUserId);
+
+      const where = mockWhere.mock.calls
+        .map((c) => c[0] as { __and?: unknown[] })
+        .find((w) => w.__and?.some((p) => (p as { __eq?: unknown[] }).__eq?.[0] === profiles.id));
+      expect(where?.__and).toEqual([
+        { __eq: [profiles.id, testUserId] },
+        { __isNull: profiles.deletedAt },
+      ]);
+    });
+
     it('stamps deletedAt and updatedAt', async () => {
       await deleteAccount(testUserId);
 
@@ -358,6 +377,46 @@ describe('deleteAccount', () => {
       expect(result).toEqual({ ok: true });
       expect(warnSpy).toHaveBeenCalled();
       warnSpy.mockRestore();
+    });
+  });
+
+  describe("cleanUpDeletedAccount (shared with the purge cron's recovery sweep)", () => {
+    const originalDeletion = new Date('2026-10-01T12:00:00.000Z');
+
+    it('stamps the given deletion time, not the time of the retry', async () => {
+      const ok = await cleanUpDeletedAccount(createAdminClient(), testUserId, originalDeletion);
+
+      expect(ok).toBe(true);
+      const profileUpdate = mockSet.mock.calls.find((c) => 'updatedAt' in c[0]);
+      expect(profileUpdate?.[0].deletedAt).toBe(originalDeletion);
+    });
+
+    it('returns false when a step fails, after still running the others', async () => {
+      mockReturning.mockRejectedValueOnce(new Error('connection reset'));
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const ok = await cleanUpDeletedAccount(createAdminClient(), testUserId, originalDeletion);
+
+      expect(ok).toBe(false);
+      expect(mockDelete).toHaveBeenCalledTimes(8);
+      expect(mockRemove).toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
+  });
+
+  describe('retireOwnedLeftovers (run by the purge before each hard delete)', () => {
+    it('retires drafts and deletes received likes, without touching the profile', async () => {
+      await retireOwnedLeftovers(testUserId);
+
+      expect(mockSet.mock.calls).toEqual([[{ deletedAt: expect.any(Date) }]]);
+      expect(mockDelete).toHaveBeenCalledTimes(8);
+      expect(mockRemove).not.toHaveBeenCalled();
+    });
+
+    it('throws when a step fails, so the purge can hold the hard delete back', async () => {
+      mockDeleteWhere.mockRejectedValueOnce(new Error('statement timeout'));
+
+      await expect(retireOwnedLeftovers(testUserId)).rejects.toThrow('statement timeout');
     });
   });
 });
