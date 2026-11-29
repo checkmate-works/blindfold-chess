@@ -253,11 +253,21 @@ setDeadlineRetry({
     const unsafe = activeClient.unsafe as (...a: unknown[]) => unknown;
     return unsafe(...unsafeArgs) as ReturnType<DeadlineRetry['dispatch']>;
   },
-  report: (outcome, sql, retryMs) => {
-    console.error(`[db] deadline retry ${outcome} in ${retryMs}ms: ${sql}`);
+  report: (outcome, sql, retryMs, { deadlineOvershootMs, retryOvershootMs }) => {
+    console.error(
+      `[db] deadline retry ${outcome} in ${retryMs}ms ` +
+        `(deadline overshoot ${deadlineOvershootMs}ms, retry overshoot ${retryOvershootMs}ms): ${sql}`
+    );
     Sentry.captureMessage('db-deadline-retry', {
       level: outcome === 'rescued' ? 'info' : 'warning',
-      tags: { 'db_retry.outcome': outcome, 'db_retry.ms': String(retryMs) },
+      // The overshoots separate a real failure (both ≈ 0) from a timer that
+      // fired on thaw after the request had ended — see DeadlineRetryTiming.
+      tags: {
+        'db_retry.outcome': outcome,
+        'db_retry.ms': String(retryMs),
+        'db_retry.deadline_overshoot_ms': String(deadlineOvershootMs),
+        'db_retry.overshoot_ms': String(retryOvershootMs),
+      },
       extra: { 'db_retry.sql': sql },
     });
   },
