@@ -1316,7 +1316,6 @@
     "loadFailed": "パズルを読み込めませんでした。引っ張って再読み込みしてください。",
     "whiteToMove": "白番",
     "blackToMove": "黒番",
-    "recorded": "結果を記録しました。",
     "detail": {
       "descriptionSection": "このパズルについて",
       "startSolving": "挑戦する",

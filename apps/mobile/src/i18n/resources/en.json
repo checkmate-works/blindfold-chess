@@ -1316,7 +1316,6 @@
     "loadFailed": "Could not load puzzles. Pull to retry.",
     "whiteToMove": "White to move",
     "blackToMove": "Black to move",
-    "recorded": "Your result was recorded.",
     "detail": {
       "descriptionSection": "About This Puzzle",
       "startSolving": "Start solving",

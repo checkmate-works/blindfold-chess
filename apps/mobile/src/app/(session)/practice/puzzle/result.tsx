@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -66,9 +66,11 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
  * A puzzle's result (the web's `/practice/puzzle/[id]/result`): the
  * solution replayed on the board, then — when the player tried anything —
  * the attempt history with the solved / partly solved / revealed badge,
- * the board peek count, and whether a solved puzzle was recorded (a
- * signed-in player's free-play EXP, sent once). A signed-out player gets the
- * sign-in row in its place (the web's sign-up banner). Last comes the web's
+ * and the board peek count. A signed-in player's solved puzzle is sent once
+ * for free-play EXP without a notice on the screen: "your result was
+ * recorded" read as a history entry rather than EXP, and sat apart from the
+ * rest of the screen. A signed-out player gets the sign-in row instead (the
+ * web's sign-up banner). Last comes the web's
  * "Like this puzzle", right above the footer; signed out, it opens the
  * sign-in prompt. "Try Again" goes back to the puzzle's page, as on the
  * web; "Back to Puzzles" to the list. The two sit side by side in
@@ -82,7 +84,7 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
 export default function PuzzleResult() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors, feedbackColors } = useTheme();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const auth = useAuth();
   const params = useLocalSearchParams<{
@@ -121,7 +123,6 @@ export default function PuzzleResult() {
   const fen = params.fen ?? "";
   const solved = params.status === "solved";
   const peekCount = Number(params.peekCount) || 0;
-  const [recorded, setRecorded] = useState(false);
   const sent = useRef(false);
 
   useEffect(() => {
@@ -131,7 +132,7 @@ export default function PuzzleResult() {
       playerMoveCount: Number(params.playerMoveCount) || 0,
       incorrectAttempts: attempts.filter((a) => !a.isCorrect).length,
       peekCount,
-    }).then(setRecorded);
+    });
   }, [exam, solved, auth.status, params.playerMoveCount, attempts, peekCount]);
 
   const history = useMemo(() => {
@@ -213,12 +214,6 @@ export default function PuzzleResult() {
               {t("puzzle.result.peekCount", { count: peekCount })}
             </Text>
           </View>
-        )}
-
-        {recorded && (
-          <Text style={[styles.meta, { color: feedbackColors.success }]}>
-            {t("puzzle.recorded")}
-          </Text>
         )}
 
         {!exam && auth.status === "signedOut" && (
