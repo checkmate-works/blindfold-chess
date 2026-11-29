@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { LEGAL_MOVES_PIECE_SELECTIONS } from "@blindfold-chess/features/legal-moves";
 import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
@@ -13,6 +14,7 @@ import {
   RELATED_ARTICLE_PIECES,
   relatedArticlesFor,
 } from "../../../features/legal-moves/lib/related-articles";
+import { useSettingParam } from "../../../lib/use-setting-param";
 
 /**
  * Legal moves: how to play, the piece to drill, the movement article of
@@ -23,6 +25,10 @@ export default function LegalMovesSetup() {
   const router = useRouter();
   const { t } = useTranslation();
   const { settings, isLoaded, updateSettings } = useLegalMovesSettings();
+  // My Records' Take the Challenge opens on the piece it shows.
+  useSettingParam("piece", LEGAL_MOVES_PIECE_SELECTIONS, isLoaded, (piece) =>
+    updateSettings({ selectedPiece: piece }),
+  );
   const params = { piece: settings.selectedPiece };
 
   return (

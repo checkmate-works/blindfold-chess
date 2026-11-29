@@ -48,7 +48,11 @@ replaced by the platform's own parts or their common app equivalents.
   back. That is why the account's pages left the account modal: My Records'
   Take the Challenge now pushes the setup and back returns to My Records
   (or, when that setup is right underneath, goes back to it instead of
-  stacking a copy: `routeNameBelow`, `navigation/route-below.ts`). A link
+  stacking a copy: `routeBelow`, `navigation/route-below.ts`). Either way
+  the setup opens on the key My Records is filtered by (coordinate quiz's
+  `orientation`, legal moves' `piece`: `challengeKeyParams`), pushed as a
+  param or set on the setup underneath; the setup writes it into its saved
+  settings and clears it (`useSettingParam`, `lib/use-setting-param.ts`). A link
   from inside a modal to a pushed page closes the modal and then pushes:
   `useOpenRootScreen` (`navigation/use-open-root-screen.ts`) does it for
   parts drawn both on root-stack screens and in the session modal (the

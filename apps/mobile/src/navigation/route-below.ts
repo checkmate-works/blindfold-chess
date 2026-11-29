@@ -1,5 +1,5 @@
 /** A route of a stack navigator's state, as these helpers read it. */
-type StackRoute = { name: string; params?: object };
+type StackRoute = { name: string; key?: string; params?: object };
 
 /** The part of a stack navigator's state these helpers read. */
 type StackState = {
