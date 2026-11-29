@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -15,14 +15,10 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { DraftRestoredBanner } from '@/app/[locale]/_components/DraftRestoredBanner';
 
-import { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
-import { useTagSelection } from '../../_hooks/use-tag-selection';
-import { buildDefaultPracticeTitle } from '../../_lib/default-title';
-import { normalizeBaselineFen, toSortedIdKey } from '../../_lib/dirty-baseline';
-import { resolveOptionsByIds } from '../../_lib/resolve-options';
-import { usePuzzleDraftHydration } from '../_hooks/use-puzzle-draft-hydration';
+import { usePositionCreateState } from '../../_hooks/use-position-create-state';
+import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
-import { clearDraft, writeDraft } from '../_lib/draft-storage';
+import { clearDraft, readDraft, writeDraft } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
 import { stringArraysEqual } from '../_lib/string-arrays-equal';
 import { PositionChangedModal } from './PositionChangedModal';
@@ -134,46 +130,34 @@ export function CreatePuzzlePositionForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumed]);
 
-  // When forking, the source's title carries over verbatim; otherwise the
-  // date-based default is used. defaultTitleRef anchors the dirty-check
-  // baseline so a forked title is "clean" until the user edits it.
-  const defaultTitleRef = useRef(
-    forkSeed ? forkSeed.title : buildDefaultPracticeTitle('Puzzle', displayName)
-  );
-  const defaultDescriptionRef = useRef(forkSeed?.description ?? '');
-  const [title, setTitle] = useState(defaultTitleRef.current);
-  const [description, setDescription] = useState(defaultDescriptionRef.current);
-  // forkedFromId lives in React state (not just the prop) so the lineage
-  // survives a `/new?from=X` → solution → preview → "Back to edit" round
-  // trip: later visits to `/new` arrive WITHOUT `?from=`, so `forkSeed` is
-  // undefined and only the draft remembers the source.
-  const [forkedFromId, setForkedFromId] = useState<string | undefined>(forkSeed?.sourceId);
+  const {
+    board,
+    tags,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    setForkedFromId,
+    seedFen,
+    seeded,
+    defaultTitle,
+    defaultDescription,
+    fieldsChanged,
+    applyDraft,
+    draftFields,
+  } = usePositionCreateState({
+    titlePrefix: 'Puzzle',
+    displayName,
+    availableThemes,
+    availableChunks,
+    forkSeed,
+    injectedFen,
+    injectedChunkIds,
+  });
   const [startOverOpen, setStartOverOpen] = useState(false);
-
-  // Resolve fork seed tag IDs into option objects using the loaded catalog,
-  // mirroring the draft-hydration resolution.
-  const seededThemes = useRef<ThemeOption[]>(
-    forkSeed ? resolveOptionsByIds(forkSeed.themeIds, availableThemes) : []
-  ).current;
-  const seededChunks = useRef<ChunkOption[]>(
-    resolveOptionsByIds(
-      [...(forkSeed?.chunkIds ?? []), ...(injectedChunkIds ?? [])],
-      availableChunks
-    )
-  ).current;
-
-  const board = useFenBoardEditor({ initialFen: forkSeed?.fen ?? injectedFen });
-  const tags = useTagSelection({ initialThemes: seededThemes, initialChunks: seededChunks });
 
   const seedMoves = forkSeed?.moves ?? injectedSolution ?? [];
   const seedNotes = forkSeed?.notes ?? injectedSolution?.map(() => '') ?? [];
-  const seedFen = forkSeed?.fen ?? injectedFen ?? '';
-
-  // Tag baselines for the dirty-check, captured once on mount. Like the
-  // title/description refs above, these anchor the comparison to what the
-  // seed put in the form rather than to "empty".
-  const initialThemeIdsRef = useRef(toSortedIdKey(seededThemes));
-  const initialChunkIdsRef = useRef(toSortedIdKey(seededChunks));
 
   const step = usePuzzlePositionStep({
     board,
@@ -184,70 +168,37 @@ export function CreatePuzzlePositionForm({
     writeDraft: (moves, notes) =>
       writeDraft({
         version: 1,
-        fen: board.trimmedFen,
-        title,
-        description,
+        ...draftFields(),
         moves,
         notes,
-        activeTab: board.activeTab,
         sideToMove: board.sideToMove,
-        flipped: board.flipped,
         userFlipped: board.userFlipped,
-        themeIds: tags.selectedThemes.map((t) => t.id),
-        chunkIds: tags.selectedChunks.map((c) => c.id),
-        ...(forkedFromId ? { forkedFromId } : {}),
       }),
     nextPath: '/practice/puzzle/new/solution',
     draftWriteFailedMessage: t('draftWriteFailed'),
   });
 
-  // Resolve draft IDs against the loaded catalog so the picker has full
-  // option objects (label + slug + category) to render. IDs not present in
-  // the catalog (e.g. a chunk soft-deleted between draft write and
-  // hydration) silently drop. Skipped entirely when forking/injecting — the
-  // seed owns initial state and an unrelated leftover draft would silently
-  // overwrite it.
-  const { hydratedFromDraft, resetHydrated } = usePuzzleDraftHydration<PuzzleDraftV1>({
-    enabled: !forkSeed && !injectedFen,
+  // Skipped entirely when forking/injecting — the seed owns initial state
+  // and an unrelated leftover draft would silently overwrite it.
+  const { hydratedFromDraft, resetHydrated } = usePositionDraftHydration<PuzzleDraftV1>({
+    read: readDraft,
+    enabled: !seeded,
     apply: (draft) => {
-      board.setFenInput(draft.fen);
-      board.setBoardFen(draft.fen);
+      applyDraft(draft);
       board.setSideToMove(draft.sideToMove);
-      board.setActiveTab(draft.activeTab);
-      board.setFlipped(draft.flipped);
       board.setUserFlipped(draft.userFlipped);
-      setTitle(draft.title);
-      setDescription(draft.description);
       step.seedCarried(draft.moves, draft.notes, draft.fen);
-      if (draft.themeIds && draft.themeIds.length > 0) {
-        tags.setSelectedThemes(resolveOptionsByIds(draft.themeIds, availableThemes));
-      }
-      if (draft.chunkIds && draft.chunkIds.length > 0) {
-        tags.setSelectedChunks(resolveOptionsByIds(draft.chunkIds, availableChunks));
-      }
-      // Restore the fork lineage that writeDraft persisted on a previous
-      // /new visit — otherwise a "Back to edit" round-trip would silently
-      // drop forkedFromId on the next write.
-      if (draft.forkedFromId) {
-        setForkedFromId(draft.forkedFromId);
-      }
     },
   });
 
   // Every field is compared against the value it was seeded with, not
-  // against "empty" — a fork (or a `?fen=` / `?chunk=` injection) arrives
-  // fully populated, so an "is it non-empty?" check would read as dirty on
-  // mount and trip the guard on the first navigation away from an untouched
-  // form. Mirrors the position-memory create form.
+  // against "empty" (see `usePositionCreateState`); the solution moves and
+  // notes carried to the next step are the one baseline only a puzzle has.
   const isDirty =
     !step.submitted &&
-    (title.trim() !== defaultTitleRef.current.trim() ||
-      description.trim() !== defaultDescriptionRef.current.trim() ||
+    (fieldsChanged ||
       !stringArraysEqual(step.carriedMoves, seedMoves) ||
-      !stringArraysEqual(step.carriedNotes, seedNotes) ||
-      normalizeBaselineFen(board.fenInput) !== normalizeBaselineFen(seedFen) ||
-      toSortedIdKey(tags.selectedThemes) !== initialThemeIdsRef.current ||
-      toSortedIdKey(tags.selectedChunks) !== initialChunkIdsRef.current);
+      !stringArraysEqual(step.carriedNotes, seedNotes));
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
     isDirty: disableUnsavedGuard ? false : isDirty,
@@ -258,11 +209,11 @@ export function CreatePuzzlePositionForm({
     board.resetBoard();
     tags.reset();
     step.seedCarried(seedMoves, seedNotes, seedFen);
-    setTitle(defaultTitleRef.current);
+    setTitle(defaultTitle);
     // Restores the seeded description, not an empty string, matching what
     // `board.resetBoard()` / `tags.reset()` / `seedCarried` already do:
     // start-over discards the user's edits back to the form's baseline.
-    setDescription(defaultDescriptionRef.current);
+    setDescription(defaultDescription);
     // Start-over also clears the fork lineage held in component state —
     // otherwise the next write would still pin to the old parent even
     // though the user has explicitly asked for a clean slate.

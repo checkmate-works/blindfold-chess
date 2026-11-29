@@ -4,16 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 
-import type { PuzzleDraftV1 } from '../_lib/draft-storage';
-import { readDraft } from '../_lib/draft-storage';
-
 type Options<T> = {
   /**
-   * Read the draft payload to hydrate from. Defaults to the create-flow's
-   * `readDraft` (single sessionStorage slot); the edit flow passes
-   * `() => readEditDraft(positionId)` (an ID-scoped slot) instead.
+   * Read the draft payload to hydrate from. Each authoring flow owns its own
+   * sessionStorage slot: the create flows pass their `readDraft` (one slot
+   * per browser), the puzzle edit flow passes `() => readEditDraft(positionId)`
+   * (a slot scoped to the position being edited).
    */
-  read?: () => T | null;
+  read: () => T | null;
   /**
    * Apply a recovered draft payload onto the form state. Called at most
    * once, only when `read()` returns a non-null payload. The callback
@@ -23,9 +21,9 @@ type Options<T> = {
   apply: (draft: T) => void;
   /**
    * Skip the hydration effect entirely. Used when the form is seeded from
-   * a fork source (`?from=<id>`): the source payload owns the initial form
-   * state, and silently overwriting it with an unrelated leftover draft
-   * would confuse the user mid-fork.
+   * a fork source (`?from=<id>`) or an injected `?fen=`: the seed owns the
+   * initial form state, and silently overwriting it with an unrelated
+   * leftover draft would confuse the user mid-fork.
    */
   enabled?: boolean;
 };
@@ -33,28 +31,25 @@ type Options<T> = {
 type Return = {
   /**
    * `true` when an existing draft was found in sessionStorage on mount and
-   * applied to the form. Drives the "Draft restored" banner; consumers must
-   * call `resetHydrated` after an explicit "Start over" so the banner does
-   * not linger past the manual reset.
+   * applied to the form. Drives the "Draft restored" banner where a form has
+   * one; such a form must call `resetHydrated` after an explicit "Start over"
+   * so the banner does not linger past the manual reset.
    */
   hydratedFromDraft: boolean;
   resetHydrated: () => void;
 };
 
 /**
- * Run the once-on-mount draft-hydration handshake.
+ * Run the once-on-mount draft-hydration handshake shared by the
+ * position-memory and puzzle authoring forms.
  *
  * `didHydrate` guards against remounts (e.g. Fast Refresh during dev)
  * clobbering user edits mid-authoring. The draft is intentionally NOT
  * cleared here — it survives `/new ↔ /new/preview` round-trips and is only
- * cleared by explicit "Start over", successful create, or `readDraft`
- * rejecting the blob as corrupt.
+ * cleared by explicit "Start over", successful create, or `read` rejecting
+ * the blob as corrupt.
  */
-export function usePuzzleDraftHydration<T = PuzzleDraftV1>({
-  read = readDraft as unknown as () => T | null,
-  apply,
-  enabled = true,
-}: Options<T>): Return {
+export function usePositionDraftHydration<T>({ read, apply, enabled = true }: Options<T>): Return {
   const didHydrate = useRef(false);
   const [hydratedFromDraft, setHydratedFromDraft] = useState(false);
 

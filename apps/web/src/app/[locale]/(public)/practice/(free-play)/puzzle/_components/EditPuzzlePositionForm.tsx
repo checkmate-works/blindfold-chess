@@ -11,9 +11,9 @@ import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
+import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
 import { useTagSelection } from '../../_hooks/use-tag-selection';
 import { resolveOptionsByIds } from '../../_lib/resolve-options';
-import { usePuzzleDraftHydration } from '../_hooks/use-puzzle-draft-hydration';
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { readEditDraft, writeEditDraft } from '../_lib/edit-draft-storage';
@@ -81,7 +81,7 @@ export function EditPuzzlePositionForm({ positionId, initial, available }: Props
   // Resume an in-progress edit (e.g. returning from the solution step's Back
   // button, or a reload mid-edit) from the ID-scoped edit draft; otherwise
   // the DB-loaded `initial` values already seeded every field above.
-  usePuzzleDraftHydration<PuzzleEditDraftV1>({
+  usePositionDraftHydration<PuzzleEditDraftV1>({
     read: () => readEditDraft(positionId),
     apply: (draft) => {
       board.setFenInput(draft.fen);
