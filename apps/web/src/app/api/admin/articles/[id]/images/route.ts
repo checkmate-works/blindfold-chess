@@ -9,6 +9,7 @@ import { articleImages, articles, db } from '@/lib/db';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { persistWithUploadRollback } from '@/lib/supabase/persist-with-upload-rollback';
+import { removeStorageObjectsBestEffort } from '@/lib/supabase/remove-best-effort';
 
 import { ARTICLE_IMAGES_BUCKET } from './image-validation';
 
@@ -133,15 +134,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   // If Storage deletion fails, the orphan file can be cleaned up later.
   await db.delete(articleImages).where(eq(articleImages.id, body.imageId));
 
-  const supabase = createAdminClient();
-
-  const { error: storageError } = await supabase.storage
-    .from(ARTICLE_IMAGES_BUCKET)
-    .remove([image.storagePath]);
-
-  if (storageError) {
-    console.warn('article-images: orphan file left in storage', image.storagePath, storageError);
-  }
+  await removeStorageObjectsBestEffort(
+    createAdminClient(),
+    ARTICLE_IMAGES_BUCKET,
+    [image.storagePath],
+    'article-images: orphan file left in storage',
+    { path: image.storagePath }
+  );
 
   return NextResponse.json({ success: true });
 }

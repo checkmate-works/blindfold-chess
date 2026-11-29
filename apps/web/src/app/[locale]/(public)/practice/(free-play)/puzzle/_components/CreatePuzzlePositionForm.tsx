@@ -10,6 +10,7 @@ import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import type { ChunkOption } from '@/lib/chunks/types';
+import type { PositionKind } from '@/lib/positions/kind';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
@@ -40,7 +41,7 @@ export type PuzzleForkSeed = {
    * a position-memory entry ("Create puzzle from here"). Picks the provenance
    * line's wording (which avoids the word "fork" for that relationship) and
    * routes its link to the source's own detail page. */
-  sourceType: 'puzzle' | 'memory';
+  sourceType: PositionKind;
   fen: string;
   title: string;
   description: string;

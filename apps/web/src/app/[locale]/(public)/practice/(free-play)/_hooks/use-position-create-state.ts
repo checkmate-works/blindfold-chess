@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import type { EditorTab } from '../_lib/board-editor-constants';
 import { buildDefaultPracticeTitle } from '../_lib/default-title';
 import { normalizeBaselineFen, toSortedIdKey } from '../_lib/dirty-baseline';
 import { resolveOptionsByIds } from '../_lib/resolve-options';
@@ -34,7 +35,7 @@ type CommonCreateDraft = {
   fen: string;
   title: string;
   description: string;
-  activeTab: 'board' | 'fen';
+  activeTab: EditorTab;
   flipped: boolean;
   themeIds?: string[];
   chunkIds?: string[];

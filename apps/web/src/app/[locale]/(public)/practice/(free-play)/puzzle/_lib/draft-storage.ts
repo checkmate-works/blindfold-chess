@@ -1,5 +1,6 @@
 import type { PieceColor } from '@blindfold-chess/types';
 
+import type { EditorTab } from '../../_lib/board-editor-constants';
 import {
   clearSessionDraft,
   hasCommonDraftFields,
@@ -46,7 +47,7 @@ export type PuzzleDraftV1 = {
   description: string;
   moves: string[];
   notes: string[];
-  activeTab: 'board' | 'fen';
+  activeTab: EditorTab;
   sideToMove: PieceColor;
   flipped: boolean;
   userFlipped: boolean;

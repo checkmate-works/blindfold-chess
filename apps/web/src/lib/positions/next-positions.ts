@@ -1,6 +1,7 @@
 import { cache } from 'react';
 
 import type { Position } from '@/lib/db/schema';
+import type { PositionKind } from '@/lib/positions/kind';
 
 import { listPositions } from './queries';
 
@@ -81,7 +82,7 @@ export function mergeNextPositionCandidates(
  * share one read per request.
  */
 export const loadNextPositions = cache(
-  async (current: Pick<Position, 'id' | 'userId'> | null, type: 'puzzle' | 'memory') => {
+  async (current: Pick<Position, 'id' | 'userId'> | null, type: PositionKind) => {
     const [byAuthor, newest] = await Promise.all([
       current?.userId
         ? listPositions({

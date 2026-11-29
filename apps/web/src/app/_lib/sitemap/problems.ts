@@ -5,6 +5,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { db, positions, profiles } from '@/lib/db';
 import { profileNotDeleted } from '@/lib/db/profile-not-deleted';
+import type { PositionKind } from '@/lib/positions/kind';
 
 import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
 
@@ -18,7 +19,7 @@ import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
  */
 async function buildProblemAuthorEntries(
   now: Date,
-  type: 'puzzle' | 'memory',
+  type: PositionKind,
   routeSegment: 'puzzles' | 'position-memory'
 ): Promise<MetadataRoute.Sitemap> {
   return buildSitemapSection(`Error fetching ${type} problem authors for sitemap`, async () => {

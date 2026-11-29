@@ -34,7 +34,11 @@ import {
   countCurrentMoveMistakes,
   resolveModalPosition,
 } from '../_lib';
-import { formatRecallFeedbackMessage, toRecallFeedbackTitleText } from '../_lib/recall-feedback';
+import {
+  type RecallFeedbackType,
+  formatRecallFeedbackMessage,
+  toRecallFeedbackTitleText,
+} from '../_lib/recall-feedback';
 import { RecallMovesPanel } from './RecallMovesPanel';
 import { RecallSummary } from './RecallSummary';
 
@@ -43,7 +47,7 @@ import { RecallSummary } from './RecallSummary';
  * which shows live status as the H1). `tone` drives the title color.
  */
 export type RecallFeedback = {
-  tone: 'correct' | 'incorrect' | 'skipped';
+  tone: RecallFeedbackType;
   text: string;
 };
 

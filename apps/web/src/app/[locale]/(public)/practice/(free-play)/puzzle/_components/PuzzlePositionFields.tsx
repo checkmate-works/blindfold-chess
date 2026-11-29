@@ -9,6 +9,7 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
 import { PositionEditorFields } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionEditorFields';
 
+import { SideToMoveToggle } from '../../_components/SideToMoveToggle';
 import { useEditableBoardLabels } from '../../_hooks/use-editable-board-labels';
 import type { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
 import type { useTagSelection } from '../../_hooks/use-tag-selection';
@@ -92,38 +93,11 @@ export function PuzzlePositionFields({
       onFlip={board.handleFlip}
       boardSkeleton={<EditableBoardSkeleton />}
       boardToolbarStart={
-        <div
-          role="radiogroup"
-          aria-label={t('sideToMove')}
-          className="inline-flex rounded-md border border-border overflow-hidden text-sm"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={board.sideToMove === 'w'}
-            onClick={() => board.handleSideToMoveChange('w')}
-            className={`px-3 py-1.5 transition-colors ${
-              board.sideToMove === 'w'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            {t('sideWhite')}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={board.sideToMove === 'b'}
-            onClick={() => board.handleSideToMoveChange('b')}
-            className={`px-3 py-1.5 transition-colors ${
-              board.sideToMove === 'b'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            {t('sideBlack')}
-          </button>
-        </div>
+        <SideToMoveToggle
+          value={board.sideToMove}
+          onChange={board.handleSideToMoveChange}
+          labels={{ group: t('sideToMove'), white: t('sideWhite'), black: t('sideBlack') }}
+        />
       }
       afterPositionEditor={
         board.turnIndicator && (

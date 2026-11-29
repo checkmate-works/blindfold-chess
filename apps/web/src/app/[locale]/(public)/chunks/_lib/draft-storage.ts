@@ -10,6 +10,8 @@ import {
 } from '@/lib/chunks/validation';
 import { clearDraftSlot, readDraftSlot, writeDraftSlot } from '@/lib/storage/session-draft';
 
+import type { EditorTab } from '@/app/[locale]/(public)/practice/(free-play)/_lib/board-editor-constants';
+
 import { type ChunkLinkTarget, isChunkLinkTarget } from './link-target';
 
 /**
@@ -78,7 +80,7 @@ export type ChunkDraftV1 = {
    */
   linkTarget?: ChunkLinkTarget;
   /** Tracks which editor tab was last active so re-entering /new restores it. */
-  activeTab: 'board' | 'fen';
+  activeTab: EditorTab;
   /** White / black to move — encoded redundantly with the FEN for cheap reads. */
   sideToMove: PieceColor;
   /** Board orientation flipped (black at the bottom). */

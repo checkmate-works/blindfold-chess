@@ -22,6 +22,7 @@ import {
 import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
 import { EditableChessBoard } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard';
+import { SideToMoveToggle } from '@/app/[locale]/(public)/practice/(free-play)/_components/SideToMoveToggle';
 import { useEditableBoardLabels } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-editable-board-labels';
 import type { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
@@ -178,38 +179,11 @@ export function ChunkFormFields({
         {board.activeTab === 'board' && (
           <>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <div
-                role="radiogroup"
-                aria-label={t('sideToMove')}
-                className="inline-flex rounded-md border border-border overflow-hidden text-sm"
-              >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={board.sideToMove === 'w'}
-                  onClick={() => board.handleSideToMoveChange('w')}
-                  className={`px-3 py-1.5 transition-colors ${
-                    board.sideToMove === 'w'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  {t('sideWhite')}
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={board.sideToMove === 'b'}
-                  onClick={() => board.handleSideToMoveChange('b')}
-                  className={`px-3 py-1.5 transition-colors ${
-                    board.sideToMove === 'b'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  {t('sideBlack')}
-                </button>
-              </div>
+              <SideToMoveToggle
+                value={board.sideToMove}
+                onChange={board.handleSideToMoveChange}
+                labels={{ group: t('sideToMove'), white: t('sideWhite'), black: t('sideBlack') }}
+              />
               <FlipBoardButton onClick={board.handleFlip} title={t('flipBoard')} />
             </div>
             {!isLoaded ? (

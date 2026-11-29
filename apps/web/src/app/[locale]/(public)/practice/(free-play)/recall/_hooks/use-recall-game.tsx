@@ -12,6 +12,7 @@ import { getMovingSide } from '@/app/[locale]/(public)/games/play/_lib/fen-utils
 
 import type { MoveLogEntry } from '../_lib';
 import { isPlayerTurn as computeIsPlayerTurn } from '../_lib';
+import type { RecallMoveFeedback } from '../_lib/recall-feedback';
 import { useRecallActions } from './use-recall-actions';
 import { useRecallInit } from './use-recall-init';
 import { useRecallNavigation } from './use-recall-navigation';
@@ -46,12 +47,7 @@ type RecallGameReturn = {
     value: string;
     setValue: (v: string) => void;
     isAnalyzingAll: boolean;
-    lastFeedback: {
-      type: 'correct' | 'incorrect' | 'skipped';
-      moveNumber: number;
-      isWhiteMove: boolean;
-      move: string;
-    } | null;
+    lastFeedback: RecallMoveFeedback | null;
     clearFeedback: () => void;
   };
   moveLog: {

@@ -1,3 +1,4 @@
+import type { EditorTab } from '../../_lib/board-editor-constants';
 import {
   clearSessionDraft,
   hasCommonDraftFields,
@@ -41,7 +42,7 @@ export type PositionMemoryDraftV1 = {
   fen: string;
   title: string;
   description: string;
-  activeTab: 'board' | 'fen';
+  activeTab: EditorTab;
   flipped: boolean;
   themeIds?: string[];
   chunkIds?: string[];

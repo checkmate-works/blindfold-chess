@@ -14,7 +14,7 @@ import type { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
 import { buildPageHref } from '@/lib/pagination';
 import { loadPositionCreateContext } from '@/lib/positions/create-page-context';
-import type { countPositions } from '@/lib/positions/queries';
+import type { PositionKind } from '@/lib/positions/kind';
 import { getPositionById, getPositionWithProfileById } from '@/lib/positions/queries';
 import { loadAvailableTags, loadPositionTags } from '@/lib/positions/tag-loader';
 import type { PositionTagBundle } from '@/lib/positions/tag-loader';
@@ -63,7 +63,7 @@ export interface PositionRouteKind {
   /** `next-intl` namespace exposing `list.*`, `forksList.*`, `edit.*`, `create.*`. */
   namespace: string;
   /** `positions` table discriminator passed to the position queries. */
-  positionType: Extract<Parameters<typeof countPositions>[0]['type'], 'puzzle' | 'memory'>;
+  positionType: PositionKind;
   /** Reply-meta target type for `getReplyMetaMap`. */
   replyMetaType: Parameters<typeof getReplyMetaMap>[0];
 }

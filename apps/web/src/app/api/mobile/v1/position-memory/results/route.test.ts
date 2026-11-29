@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+
 import { POST } from './route';
 
-const authorizeMobileRequest = vi.fn();
-vi.mock('@/lib/mobile-api/auth', () => ({
-  authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
-}));
+vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/security/rate-limit', () => ({ RATE_LIMITS: { savePracticeResult: {} } }));
 
 const isMobileMemoryPosition = vi.fn();

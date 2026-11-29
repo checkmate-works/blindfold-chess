@@ -8,7 +8,7 @@ import { deleteAccount } from '@/lib/users/delete-account';
 
 import { DELETE } from './route';
 
-vi.mock('@/lib/mobile-api/auth', () => ({ authorizeMobileRequest: vi.fn() }));
+vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/delete-account', () => ({ deleteAccount: vi.fn() }));
 
 const USER = { id: 'user-1' };
