@@ -42,6 +42,7 @@ import { VISIBILITY_I18N_KEY } from '../_lib/visibility-i18n';
 import { MoveAnnotationField } from './MoveAnnotationField';
 import { OpeningLinksField } from './OpeningLinksField';
 import { RepertoireBoardBuilder } from './RepertoireBoardBuilder';
+import { RepertoireSideField } from './RepertoireSideField';
 import { useMovesEditor } from './use-moves-editor';
 
 /**
@@ -220,24 +221,13 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
         />
       </div>
 
-      <fieldset>
-        <legend className="block text-sm font-medium text-foreground">{t('form.sideLabel')}</legend>
-        <div className="mt-2 flex gap-4">
-          {(['white', 'black'] as const).map((value) => (
-            <label key={value} className="flex items-center gap-2 text-sm text-foreground">
-              <input
-                type="radio"
-                name="side"
-                value={value}
-                checked={side === value}
-                onChange={() => setSide(value)}
-              />
-              {/* Repertoires.form.side_white, Repertoires.form.side_black */}
-              {t(`form.side_${value}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <RepertoireSideField
+        legend={t('form.sideLabel')}
+        side={side}
+        onChange={setSide}
+        // Repertoires.form.side_white, Repertoires.form.side_black
+        sideLabel={(value) => t(`form.side_${value}`)}
+      />
 
       <fieldset>
         <legend className="block text-sm font-medium text-foreground">
