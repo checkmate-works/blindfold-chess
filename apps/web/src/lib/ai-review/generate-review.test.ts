@@ -3,16 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GameRecord } from '@/lib/db/schema';
 import type { PositionEvaluation } from '@/lib/games/analysis/types';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import { generateReview } from './generate-review';
 import type { LlmClient, LlmCompletionRequest, LlmError } from './llm-client';
 import type { AiReviewStore } from './queries';
 import type { AiReview, AiReviewContent } from './types';
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...a: unknown[]) => mockCaptureError(...a),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 // 1. f3 e5 2. g4 Qh4# — short decisive game with a huge white blunder.
 const MOVES = ['f3', 'e5', 'g4', 'Qh4#'];
@@ -114,8 +112,8 @@ function llmReturning(
 
 /** Asserts the single give-up report a failed generation sends to Sentry. */
 function expectGaveUpOnce(reason: string, attempts: number) {
-  expect(mockCaptureError).toHaveBeenCalledTimes(1);
-  expect(mockCaptureError).toHaveBeenCalledWith(
+  expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(captureError)).toHaveBeenCalledWith(
     expect.objectContaining({ message: 'AI review generation gave up' }),
     '[ai-review] LLM generation failed',
     { tags: { reason, gameId: fakeGame().id }, extra: { attempts } }
@@ -134,7 +132,7 @@ const baseParams = (store: AiReviewStore, llm: LlmClient) => ({
 
 describe('generateReview', () => {
   beforeEach(() => {
-    mockCaptureError.mockReset();
+    vi.mocked(captureError).mockReset();
     // The paths under test log on purpose; keep the run output readable.
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -153,7 +151,7 @@ describe('generateReview', () => {
     const blunder = result.review.moments.find((m) => m.ply === 2);
     expect(blunder).toMatchObject({ san: 'g4', color: 'white', judgment: 'blunder' });
     expect(store.save).toHaveBeenCalledTimes(1);
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('prompts without any blindfold context for a game whose conditions are unknown', async () => {
@@ -239,7 +237,7 @@ describe('generateReview', () => {
 
     expect(result.ok).toBe(true);
     expect(llm.calls).toBe(2);
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('fails with llm_error after both attempts produce invalid output', async () => {
@@ -289,7 +287,7 @@ describe('generateReview', () => {
 
     expect(result.ok).toBe(true);
     expect(llm.calls).toBe(2);
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -328,7 +326,7 @@ describe('generateReview', () => {
 
     await generateReview({ ...baseParams(store, llm), evaluations: EVALS.slice(0, 2) });
 
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('reports a stored game that no longer replays to Sentry and answers invalid_input', async () => {
@@ -340,8 +338,8 @@ describe('generateReview', () => {
 
     expect(result).toEqual({ ok: false, error: 'invalid_input' });
     expect(llm.calls).toBe(0);
-    expect(mockCaptureError).toHaveBeenCalledTimes(1);
-    expect(mockCaptureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       { kind: 'replay-failed' },
       '[ai-review] could not replay the stored game',
       { tags: { gameId: game.id } }

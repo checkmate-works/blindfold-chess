@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 import { POST } from './route';
 
 const mocks = vi.hoisted(() => ({
@@ -11,13 +13,12 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   insert: vi.fn(),
   normalize: vi.fn(),
-  captureError: vi.fn(),
 }));
 
 vi.mock('@/lib/api-mutation-guard', () => ({ guardApiMutation: mocks.guard }));
 vi.mock('@/lib/topic-posts', () => ({ loadAuthoredPost: mocks.lookup }));
 vi.mock('@/lib/security/rate-limit', () => ({ RATE_LIMITS: { uploadPostImage: {} } }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: mocks.captureError }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@/lib/supabase/server', () => ({
   createClient: () => {
     throw new Error('Session clients must not write images');
@@ -113,7 +114,7 @@ describe('privileged post-image storage', () => {
     const uploadError = new Error('bucket unavailable');
     mocks.upload.mockResolvedValue({ error: uploadError });
     expect((await POST(request(), params)).status).toBe(500);
-    expect(mocks.captureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       uploadError,
       '[post-images] upload_failed',
       expect.anything()
@@ -125,7 +126,7 @@ describe('privileged post-image storage', () => {
     const insertError = new Error('connection reset');
     mocks.insert.mockRejectedValue(insertError);
     expect((await POST(request(), params)).status).toBe(500);
-    expect(mocks.captureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       insertError,
       '[post-images] insert_failed',
       expect.anything()
@@ -136,6 +137,6 @@ describe('privileged post-image storage', () => {
   it('does not report the per-post image cap as an error', async () => {
     mocks.insert.mockRejectedValue(new Error('post_image_count_exceeded'));
     expect((await POST(request(), params)).status).toBe(409);
-    expect(mocks.captureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 });

@@ -22,7 +22,7 @@ vi.mock('../_actions/challenge-attempt', () => ({
   answerChallengeAttempt: mocks.answerChallengeAttempt,
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 const SETTINGS = { selectedPiece: 'knight' };
 

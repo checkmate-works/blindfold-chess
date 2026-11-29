@@ -2,15 +2,13 @@ import type { User } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { captureError } from '@/lib/sentry/capture-error';
 import {
   getUserMock as mockGetUser,
   signOutMock as mockSignOut,
 } from '@/lib/supabase/__mocks__/server';
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@/lib/supabase/server');
 
@@ -150,7 +148,7 @@ describe('getSessionUser', () => {
       const result = await getSessionUser();
 
       expect(result.user).toBeNull();
-      expect(mockCaptureError).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
     });
 
     it.each([
@@ -215,8 +213,8 @@ describe('getSessionUser', () => {
       // An auth-resolution failure means a real signed-in user may
       // silently appear as anonymous; that regression must be visible in
       // operations, so the error is reported to Sentry.
-      expect(mockCaptureError).toHaveBeenCalledTimes(1);
-      expect(mockCaptureError).toHaveBeenCalledWith(authError, expect.any(String));
+      expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(captureError)).toHaveBeenCalledWith(authError, expect.any(String));
     });
   });
 
@@ -241,7 +239,7 @@ describe('getSessionUser', () => {
       // Cookie-writer failures are cosmetic (entitlement queries already
       // log via `console.warn` at a lower layer); only auth-getUser
       // failures should wake up Sentry.
-      expect(mockCaptureError).not.toHaveBeenCalled();
+      expect(vi.mocked(captureError)).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 const mockExecute = vi.fn();
 const mockUpdateUserById = vi.fn();
-const mockCaptureError = vi.fn();
 
 vi.mock('@/lib/db', () => ({
   db: { execute: (...args: unknown[]) => mockExecute(...args) },
@@ -14,9 +15,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   }),
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 const { ensureEmailIdentity, getAccountLoginState } = await import('./login-methods');
 
@@ -87,7 +86,7 @@ describe('ensureEmailIdentity', () => {
       email: 'me@example.com',
       email_confirm: true,
     });
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('reports and swallows an Admin API failure', async () => {
@@ -98,6 +97,9 @@ describe('ensureEmailIdentity', () => {
       ensureEmailIdentity(userId, 'me@example.com', [{ provider: 'google' }])
     ).resolves.toBeUndefined();
 
-    expect(mockCaptureError).toHaveBeenCalledWith(error, expect.stringContaining('email identity'));
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
+      error,
+      expect.stringContaining('email identity')
+    );
   });
 });

@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/security/rate-limit');
 vi.mock('@/lib/users/activity-log');
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 const { requestEmailChange } = await import('./requestEmailChange');
 

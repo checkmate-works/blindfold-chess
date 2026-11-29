@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 const mockGetRepertoireById = vi.fn();
 const mockCreateNotification = vi.fn();
 
@@ -14,10 +16,7 @@ vi.mock('./notification', () => ({
   createNotification: (...args: unknown[]) => mockCreateNotification(...args),
 }));
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 const { notifyRepertoireOwnerOfChunkLink } = await import('./repertoire-chunk-link-notification');
 const { isMutableNotificationType } = await import('./mutable-types');
@@ -132,7 +131,7 @@ describe('notifyRepertoireOwnerOfChunkLink', () => {
     await new Promise((r) => setTimeout(r, 0));
 
     expect(mockCreateNotification).not.toHaveBeenCalled();
-    expect(mockCaptureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       failure,
       '[notifyRepertoireOwnerOfChunkLink] failed'
     );

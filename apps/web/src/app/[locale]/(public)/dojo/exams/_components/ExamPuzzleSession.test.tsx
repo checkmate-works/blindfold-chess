@@ -18,7 +18,7 @@ vi.mock('@/i18n/routing', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('@/i18n/use-safe-translations');
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 // The session itself is covered by its own tests; here it is a stand-in that
 // solves with the exam's moves through the `onSolve` it was given.
 vi.mock(

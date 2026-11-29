@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Game } from '@/lib/games/saved-game-types';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import { useGameExpGrant } from './use-game-exp-grant';
 
@@ -11,10 +12,7 @@ vi.mock('../_actions/save-game-result', () => ({
   saveGameResult: (...args: unknown[]) => mockSaveGameResult(...args),
 }));
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 const game = {
   status: 'win',
@@ -31,7 +29,7 @@ function renderGrant() {
 describe('useGameExpGrant', () => {
   beforeEach(() => {
     mockSaveGameResult.mockReset();
-    mockCaptureError.mockReset();
+    vi.mocked(captureError).mockReset();
   });
 
   it('shows the granted Exp', async () => {
@@ -41,7 +39,7 @@ describe('useGameExpGrant', () => {
     const { result } = renderGrant();
 
     await waitFor(() => expect(result.current).toEqual(exp));
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('reports a failed grant without surfacing it to the screen', async () => {
@@ -51,7 +49,10 @@ describe('useGameExpGrant', () => {
     const { result } = renderGrant();
 
     await waitFor(() =>
-      expect(mockCaptureError).toHaveBeenCalledWith(error, '[useGameExpGrant] saveGameResult')
+      expect(vi.mocked(captureError)).toHaveBeenCalledWith(
+        error,
+        '[useGameExpGrant] saveGameResult'
+      )
     );
     expect(result.current).toBeNull();
   });

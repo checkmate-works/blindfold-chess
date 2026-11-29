@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 let mockFollowers: { followerId: string }[] = [];
 /** When set, the follower-list SELECT rejects with this value instead. */
 let mockFollowersRejection: unknown = null;
@@ -83,10 +85,7 @@ vi.mock('@/lib/db', () => ({
   notificationMutes: 'notificationMutes_table',
 }));
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('drizzle-orm', () => ({
   and: (...args: unknown[]) => args,
@@ -234,7 +233,7 @@ describe('notifyFollowersOfNewPost', () => {
  */
 describe('follower fan-out — a failed follower lookup', () => {
   beforeEach(() => {
-    mockCaptureError.mockClear();
+    vi.mocked(captureError).mockClear();
     mockFollowersRejection = null;
   });
 
@@ -280,14 +279,14 @@ describe('follower fan-out — a failed follower lookup', () => {
 
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(mockCaptureError).toHaveBeenCalledWith(failure, `[${name}] failed`);
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(failure, `[${name}] failed`);
     expect(mockDbInsertValues).not.toHaveBeenCalled();
   });
 });
 
 describe('createNotification', () => {
   beforeEach(() => {
-    mockCaptureError.mockClear();
+    vi.mocked(captureError).mockClear();
     mockInsertRejection = null;
     mockMutedRows = [];
     mockNotificationSelects = [];
@@ -660,7 +659,10 @@ describe('createNotification — supersede', () => {
 
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(mockCaptureError).toHaveBeenCalledWith(failure, expect.stringContaining('rank_grant'));
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
+      failure,
+      expect.stringContaining('rank_grant')
+    );
   });
 });
 
