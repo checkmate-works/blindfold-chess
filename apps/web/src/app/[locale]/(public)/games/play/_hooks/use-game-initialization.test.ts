@@ -88,6 +88,20 @@ describe('parseUrlSearchParams', () => {
       const result = parseUrlSearchParams(params);
       expect(result.startingFen).toBeUndefined();
     });
+
+    it('repairs a fen whose spaces arrived as percent-encoded "+"', () => {
+      const params = new URLSearchParams(
+        'color=white&fen=8%2F8%2F1K6%2F2Q5%2F4k3%2F8%2F8%2F8%2Bw%2B-%2B-%2B0%2B1'
+      );
+      const result = parseUrlSearchParams(params);
+      expect(result.startingFen).toBe('8/8/1K6/2Q5/4k3/8/8/8 w - - 0 1');
+    });
+
+    it('drops a fen chess.js rejects so the game starts from the standard position', () => {
+      const params = new URLSearchParams({ fen: 'garbage' });
+      const result = parseUrlSearchParams(params);
+      expect(result.startingFen).toBeUndefined();
+    });
   });
 
   describe('moves parameter', () => {
