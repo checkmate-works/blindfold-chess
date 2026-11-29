@@ -1,3 +1,7 @@
+import type {
+  MobilePuzzle,
+  MobileTitledPositionSummary,
+} from "@blindfold-chess/features/mobile-api";
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { callMobileApi } from "../../auth/api-client";
@@ -5,12 +9,9 @@ import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
-export type PuzzleSummary = { id: string; title: string; fen: string };
+export type PuzzleSummary = MobileTitledPositionSummary;
 
-export type Puzzle = PuzzleSummary & {
-  description: string | null;
-  solutions: PuzzleSolutionMove[][];
-};
+export type Puzzle = MobilePuzzle;
 
 // A 2xx is not proof of a JSON body from our API: a captive portal or a
 // proxy can answer with an HTML page and a 200. So every body below is read

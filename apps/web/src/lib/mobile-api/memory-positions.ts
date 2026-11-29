@@ -1,3 +1,7 @@
+import type {
+  MobileMemoryPosition,
+  MobileTitledPositionSummary,
+} from '@blindfold-chess/features/mobile-api';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
@@ -13,11 +17,7 @@ import { isValidUUID } from '@/lib/validations/uuid';
  * (apps/mobile/CLAUDE.md). Authors and comments are left out for the same
  * reason; the like route answers only the viewer's like and the total.
  */
-export type MobileMemoryPositionSummary = { id: string; title: string; fen: string };
-
-export type MobileMemoryPosition = MobileMemoryPositionSummary & {
-  description: string | null;
-};
+export type MobileMemoryPositionSummary = MobileTitledPositionSummary;
 
 const LIVE_MEMORY = and(eq(positions.type, 'memory'), isNull(positions.deletedAt));
 

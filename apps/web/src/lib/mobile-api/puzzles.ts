@@ -1,4 +1,7 @@
-import type { PuzzleSolutionMove } from '@blindfold-chess/features/puzzle';
+import type {
+  MobilePuzzle,
+  MobileTitledPositionSummary,
+} from '@blindfold-chess/features/mobile-api';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
@@ -15,12 +18,7 @@ import { isValidUUID } from '@/lib/validations/uuid';
  * and comments are left out for the same reason; a like's own route
  * (`puzzles/[id]/like`) answers only the viewer's like and the total.
  */
-export type MobilePuzzleSummary = { id: string; title: string; fen: string };
-
-export type MobilePuzzle = MobilePuzzleSummary & {
-  description: string | null;
-  solutions: PuzzleSolutionMove[][];
-};
+export type MobilePuzzleSummary = MobileTitledPositionSummary;
 
 const LIVE_FEATURED = and(eq(positions.type, 'puzzle'), isNull(positions.deletedAt));
 

@@ -1,3 +1,5 @@
+import type { MobileTitledPositionSummary } from "@blindfold-chess/features/mobile-api";
+
 /**
  * Shape checks the feature API modules run on a JSON body before trusting
  * it. The body arrives as `unknown`; these narrow it one field at a time.
@@ -12,11 +14,9 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 /** The `{ id, title, fen }` card the puzzle and memory-position lists send. */
-export type TitledPositionSummary = { id: string; title: string; fen: string };
-
 export function isTitledPositionSummary(
   v: unknown,
-): v is TitledPositionSummary {
+): v is MobileTitledPositionSummary {
   return (
     isRecord(v) &&
     typeof v.id === "string" &&
