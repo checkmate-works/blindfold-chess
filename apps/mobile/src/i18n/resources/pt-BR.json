@@ -16,10 +16,12 @@
     "quit": "Sair",
     "quitConfirmTitle": "Sair desta sessão?",
     "quitConfirmMessage": "O progresso desta sessão será perdido.",
+    "quitConfirmMessageUnrecorded": "O progresso desta sessão será perdido.",
     "help": "Ajuda",
     "next": "Próximo",
     "previous": "Voltar",
     "sessionQuitNotice": "Sessão encerrada. Esta rodada não foi registrada.",
+    "sessionQuitNoticeUnrecorded": "Sessão encerrada.",
     "trainingEndedNotice": "Treinamento finalizado"
   },
   "tabs": {

@@ -34,7 +34,9 @@ function confirmQuit() {
 
 describe("useQuitSession", () => {
   it("closes and says 'Session quit' once the quit is confirmed", () => {
-    const { result } = renderHook(() => useQuitSession({ confirm: true }));
+    const { result } = renderHook(() =>
+      useQuitSession({ confirm: true, recorded: true }),
+    );
 
     result.current();
     expect(close).not.toHaveBeenCalled();
@@ -42,7 +44,34 @@ describe("useQuitSession", () => {
 
     confirmQuit();
     expect(close).toHaveBeenCalledOnce();
-    expect(getScreenNotice()?.kind).toBe("sessionQuit");
+    expect(getScreenNotice()).toMatchObject({
+      kind: "sessionQuit",
+      recorded: true,
+    });
+  });
+
+  it("warns of the lost record only for a run that would be recorded", () => {
+    renderHook(() =>
+      useQuitSession({ confirm: true, recorded: true }),
+    ).result.current();
+    renderHook(() => useQuitSession({ confirm: true })).result.current();
+
+    expect(alert.mock.calls.map((call) => call[1])).toEqual([
+      "common.quitConfirmMessage",
+      "common.quitConfirmMessageUnrecorded",
+    ]);
+  });
+
+  it("tells the notice that a run never recorded lost no record", () => {
+    const { result } = renderHook(() => useQuitSession({ confirm: true }));
+
+    result.current();
+    confirmQuit();
+
+    expect(getScreenNotice()).toMatchObject({
+      kind: "sessionQuit",
+      recorded: false,
+    });
   });
 
   it("says nothing when the confirmation is cancelled", () => {

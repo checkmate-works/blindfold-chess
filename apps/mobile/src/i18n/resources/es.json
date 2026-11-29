@@ -16,10 +16,12 @@
     "quit": "Abandonar",
     "quitConfirmTitle": "¿Abandonar la sesión?",
     "quitConfirmMessage": "Se perderá el progreso de esta sesión.",
+    "quitConfirmMessageUnrecorded": "Se perderá el progreso de esta sesión.",
     "help": "Ayuda",
     "next": "Siguiente",
     "previous": "Atrás",
     "sessionQuitNotice": "Sesión abandonada. Esta partida no se registró.",
+    "sessionQuitNoticeUnrecorded": "Sesión abandonada.",
     "trainingEndedNotice": "Entrenamiento finalizado"
   },
   "tabs": {

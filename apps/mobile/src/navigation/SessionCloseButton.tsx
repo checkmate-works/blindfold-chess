@@ -11,6 +11,8 @@ type Props = {
    * the run. Results and training runs lose nothing and close at once.
    */
   confirm?: boolean;
+  /** Finishing the run would be recorded; see `useQuitSession`. */
+  recorded?: boolean;
   /** Runs instead of the default close (e.g. a session's own finish). */
   onClose?: () => void;
 };
@@ -23,10 +25,14 @@ type Props = {
  * header-less timed sessions, in its own top row. The hit area is the platform's
  * minimum even though the glyph is smaller.
  */
-export function SessionCloseButton({ confirm = false, onClose }: Props) {
+export function SessionCloseButton({
+  confirm = false,
+  recorded = false,
+  onClose,
+}: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const handlePress = useQuitSession({ confirm, onClose });
+  const handlePress = useQuitSession({ confirm, recorded, onClose });
 
   return (
     <Pressable

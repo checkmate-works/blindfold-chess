@@ -42,10 +42,11 @@ describe("screen notice", () => {
 
   it("replaces a notice not yet taken with the newer one", () => {
     postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
-    postScreenNotice({ kind: "sessionQuit" }, 1100);
+    postScreenNotice({ kind: "sessionQuit", recorded: true }, 1100);
 
     expect(takeScreenNotice(1200)).toEqual({
       kind: "sessionQuit",
+      recorded: true,
       postedAt: 1100,
     });
   });

@@ -60,6 +60,7 @@ export default function QuadrantsSession() {
   return (
     <PracticeSessionScreen
       countdown={countdown}
+      recorded={false}
       timeRemaining={timeRemaining}
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}

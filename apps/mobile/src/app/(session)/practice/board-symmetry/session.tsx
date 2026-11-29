@@ -122,6 +122,7 @@ function BoardSymmetrySession({
   return (
     <PracticeSessionScreen
       countdown={countdown}
+      recorded={attemptId !== null}
       timeRemaining={timeRemaining}
       progress={timeRemaining / duration}
       correctCount={correctCount}

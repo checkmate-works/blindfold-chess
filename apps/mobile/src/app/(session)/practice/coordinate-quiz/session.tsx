@@ -145,6 +145,7 @@ function CoordinateQuizSession({
   return (
     <PracticeSessionScreen
       countdown={countdown}
+      recorded={attemptId !== null}
       timeRemaining={timeRemaining}
       progress={timeRemaining / timeLimit}
       correctCount={correctCount}
