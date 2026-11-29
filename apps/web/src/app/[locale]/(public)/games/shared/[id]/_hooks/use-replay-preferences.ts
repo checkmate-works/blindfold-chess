@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
+import type { HiddenPieceStyle } from '@blindfold-chess/features/board-display';
 import {
   foldBoardVisibility,
   gameUsedNotablePlaySettings,
@@ -19,7 +20,7 @@ type PositionPreferences = {
   /** Preferences to hand the board: revealed, or the player's view when reproducing. */
   boardPreferences: GamePreferences;
   /** See {@link Result.hiddenPieceStyle}. */
-  hiddenPieceStyle: 'absent' | 'ghost';
+  hiddenPieceStyle: HiddenPieceStyle;
 };
 
 type Params = {
@@ -48,7 +49,7 @@ type Result = {
    * reproducing their view (faint true piece), else `'absent'`. See
    * `ChessBoard.hiddenPieceStyle`.
    */
-  hiddenPieceStyle: 'absent' | 'ghost';
+  hiddenPieceStyle: HiddenPieceStyle;
   /**
    * Same computation as {@link effectivePlaySettings} / {@link boardPreferences}
    * / {@link hiddenPieceStyle}, but for an arbitrary position rather than the

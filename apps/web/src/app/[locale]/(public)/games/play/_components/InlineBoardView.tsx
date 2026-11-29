@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react';
 
 import { ChessBoard } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { TerminationMark } from '@blindfold-chess/features/board-display';
+import type { HiddenPieceStyle, TerminationMark } from '@blindfold-chess/features/board-display';
 import { moveNavDisabledState } from '@blindfold-chess/features/game-play';
 import type { Side } from '@blindfold-chess/types';
 import { FaChevronDown, FaEye, FaEyeSlash, FaSpinner } from 'react-icons/fa';
@@ -43,7 +43,7 @@ export type InlineBoardChessProps = {
    * `'absent'` (live play); the finished-game review passes `'ghost'` when
    * reproducing the player's view.
    */
-  hiddenPieceStyle?: 'absent' | 'ghost';
+  hiddenPieceStyle?: HiddenPieceStyle;
   illegalAttempt?: { from?: string; to?: string } | null;
   /**
    * Defaults to `'own'` (real-game rule: only the player's pieces respond).

@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ChessPiece } from '@/app/_components';
 import type {
   BoardClickAction,
+  HiddenPieceStyle,
   PawnHideMode,
   PieceColor,
   PieceColorMode,
@@ -112,7 +113,7 @@ type Props = {
    *   render as a Go stone stays a stone and merely fades, since that is
    *   what revealing the square would have shown. See `resolvePieceDisplay`.
    */
-  hiddenPieceStyle?: 'absent' | 'ghost';
+  hiddenPieceStyle?: HiddenPieceStyle;
   boardTheme?: BoardTheme;
   /** Forwarded to `BoardLayout` — see its `rounded` TSDoc. */
   rounded?: boolean | string;
