@@ -4,9 +4,16 @@ import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
-import { lastQueuedRows } from '@/lib/db/__test-support__/query-chain';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
 import { logActivityEvent } from '@/lib/users/activity-log';
+
+import {
+  generatedReplyId,
+  otherUserId,
+  testSlug,
+  testUserId,
+  validPostId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkReply } from './createChunkReply';
 
@@ -24,62 +31,15 @@ vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/supabase/server');
 
-const txInsert = () => ({
-  values: (...args: unknown[]) => {
-    mockInsertValues(...args);
-    return {
-      returning: () => mockInsertReturning(),
-    };
-  },
-});
+vi.mock('@/lib/db', async () => {
+  const { topicReplyDbMock } = await import('@/lib/db/__test-support__/topic-reply-db-mock');
 
-vi.mock('@/lib/db', () => {
-  const profilesTable = {
-    id: 'id',
-  };
-
-  return {
-    db: {
-      select: () => ({
-        from: (table: unknown) => ({
-          where: (...args: unknown[]) => {
-            if (table === profilesTable) {
-              return { limit: () => mockSelectProfile() };
-            }
-            mockSelectFromWhere(...args);
-            return lastQueuedRows(mockSelectFromWhere);
-          },
-        }),
-      }),
-      insert: () => ({
-        values: (...args: unknown[]) => {
-          mockInsertValues(...args);
-          return {
-            returning: () => mockInsertReturning(),
-          };
-        },
-      }),
-      transaction: async (cb: (tx: { insert: typeof txInsert }) => Promise<unknown>) =>
-        cb({ insert: txInsert }),
-    },
-    topicPosts: {
-      id: 'id',
-      userId: 'user_id',
-      topicType: 'topic_type',
-      topicKey: 'topic_key',
-      parentId: 'parent_id',
-      rootPostId: 'root_post_id',
-      content: 'content',
-      deletedAt: 'deleted_at',
-      replyPermission: 'reply_permission',
-    },
-    userFollows: {
-      id: 'id',
-      followerId: 'follower_id',
-      followingId: 'following_id',
-    },
-    profiles: profilesTable,
-  };
+  return topicReplyDbMock(() => ({
+    selectFromWhere: mockSelectFromWhere,
+    selectProfile: mockSelectProfile,
+    insertValues: mockInsertValues,
+    insertReturning: mockInsertReturning,
+  }));
 });
 
 vi.mock('@/lib/moderation/ban');
@@ -91,12 +51,6 @@ vi.mock('next/navigation');
 vi.mock('@/lib/chunks/queries', () => ({
   getChunkBySlug: (slug: string) => mockGetChunkBySlug(slug),
 }));
-
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const otherUserId = 'user-00000000-0000-0000-0000-000000000002';
-const validPostId = '00000000-0000-0000-0000-000000000001';
-const generatedReplyId = 'reply-00000000-0000-0000-0000-000000000001';
-const testSlug = 'rook-battery';
 
 function makeFormData(content: string): FormData {
   return formDataOf({ content });

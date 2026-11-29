@@ -4,12 +4,18 @@ import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
-import { lastQueuedRows } from '@/lib/db/__test-support__/query-chain';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
+
+import {
+  generatedReplyId,
+  otherUserId,
+  testSlug,
+  testUserId,
+  validPostId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkReplyWithAttachment } from './createChunkReplyWithAttachment';
 
@@ -45,61 +51,21 @@ vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/supabase/server');
 
-const mockTx = {
-  insert: (table: { __name?: string }) => {
-    if (table.__name === 'post_game_pgn_attachments') {
-      return {
-        values: (...args: unknown[]) => {
-          mockTxAttachmentValues(...args);
-          return Promise.resolve();
-        },
-      };
-    }
-    return {
-      values: (...args: unknown[]) => {
-        mockInsertValues(...args);
-        return { returning: () => mockInsertReturning() };
-      },
-    };
-  },
-};
+vi.mock('@/lib/db', async () => {
+  const { chunkReplyAttachmentDbMock } =
+    await import('@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    select: () => ({
-      from: (table: { __name?: string }) => ({
-        where: (...args: unknown[]) => {
-          if (table.__name === 'profiles') {
-            return { limit: () => mockSelectProfile() };
-          }
-          mockSelectFromWhere(...args);
-          return lastQueuedRows(mockSelectFromWhere);
-        },
-      }),
+  return chunkReplyAttachmentDbMock(
+    () => ({
+      selectFromWhere: mockSelectFromWhere,
+      selectProfile: mockSelectProfile,
+      insertValues: mockInsertValues,
+      insertReturning: mockInsertReturning,
+      attachmentInsertValues: mockTxAttachmentValues,
     }),
-    transaction: async (cb: (tx: typeof mockTx) => Promise<unknown>) => cb(mockTx),
-  },
-  topicPosts: {
-    __name: 'topic_posts',
-    id: 'id',
-    userId: 'user_id',
-    topicType: 'topic_type',
-    topicKey: 'topic_key',
-    parentId: 'parent_id',
-    rootPostId: 'root_post_id',
-    content: 'content',
-    deletedAt: 'deleted_at',
-    replyPermission: 'reply_permission',
-  },
-  postGamePgnAttachments: { __name: 'post_game_pgn_attachments' },
-  profiles: { __name: 'profiles', id: 'id' },
-  userFollows: {
-    id: 'id',
-    followerId: 'follower_id',
-    followingId: 'following_id',
-  },
-}));
+    { key: 'postGamePgnAttachments', name: 'post_game_pgn_attachments' }
+  );
+});
 
 vi.mock('@/lib/moderation/ban');
 
@@ -114,12 +80,6 @@ vi.mock('@/lib/chunks/queries', () => ({
 vi.mock('@/lib/games/resolve-lichess-attachment', () => ({
   resolveLichessAttachmentPgn: (...args: unknown[]) => mockResolveLichess(...args),
 }));
-
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const validPostId = '00000000-0000-0000-0000-000000000001';
-const generatedReplyId = 'reply-00000000-0000-0000-0000-000000000001';
-const otherUserId = 'user-00000000-0000-0000-0000-000000000002';
-const testSlug = 'rook-battery';
 
 const VALID_PGN = '1. e4 e5 2. Nf3 Nc6 *';
 

@@ -2,11 +2,16 @@ import { redirect } from 'next/navigation';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formDataOf } from '@/lib/__test-support__/form-data';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
+
+import {
+  chunkPostFormData,
+  generatedPostId,
+  testSlug,
+  testUserId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkPost } from './createChunkPost';
 
@@ -28,32 +33,16 @@ vi.mock('@/lib/notifications/notification', () => ({
 
 vi.mock('@/lib/supabase/server');
 
-const generatedPostId = 'post-00000000-0000-0000-0000-000000000001';
+vi.mock('@/lib/db', async () => {
+  const { chunkPostDbMock } =
+    await import('@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock');
 
-const mockTx = {
-  insert: () => ({
-    values: (...args: unknown[]) => {
-      mockInsertValues(...args);
-      return {
-        returning: () => mockInsertReturning(),
-      };
-    },
-  }),
-};
-
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    transaction: (fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx),
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          limit: () => mockSelectProfile(),
-        }),
-      }),
-    }),
-  },
-}));
+  return chunkPostDbMock(() => ({
+    insertValues: mockInsertValues,
+    insertReturning: mockInsertReturning,
+    selectProfile: mockSelectProfile,
+  }));
+});
 
 vi.mock('@/lib/moderation/ban');
 
@@ -65,11 +54,8 @@ vi.mock('@/lib/chunks/queries', () => ({
   getChunkBySlug: (slug: string) => mockGetChunkBySlug(slug),
 }));
 
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const testSlug = 'rook-battery';
-
 function makeFormData(content: string, replyPermission: string = 'everyone'): FormData {
-  return formDataOf({ content, replyPermission });
+  return chunkPostFormData({ content, replyPermission });
 }
 
 describe('createChunkPost', () => {
