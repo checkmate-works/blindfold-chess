@@ -1,19 +1,11 @@
-import {
-  Linking,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
-import { fenToLichessUrl } from "@blindfold-chess/features/chess-core/fen";
 import {
   EMPTY_BOARD_FEN,
   type FenProblemResultEntry,
 } from "@blindfold-chess/features/fen-practice";
 
 import {
-  Button,
   PROBLEM_DETAILS_INSET,
   ProblemDetailsList,
   problemVerdict,
@@ -29,17 +21,13 @@ const BOARD_GAP = 12;
  * The web result's per-problem list (`ProblemResultList`): one row per
  * problem with "No.N", the FEN and the accuracy (or "Skipped"), each
  * opening onto the original and the player's board side by side, the
- * compact recreation bar and, for position memory, a Lichess link. Rows
- * start closed, as on the web: every row is a score, not a right or wrong
- * answer, so none is singled out.
+ * compact recreation bar. Rows start closed, as on the web: every row is a
+ * score, not a right or wrong answer, so none is singled out.
  */
 export function ProblemResultList({
   results,
-  showLichess = false,
 }: {
   results: readonly FenProblemResultEntry[];
-  /** Position memory's "Analyze on Lichess" under each open row. */
-  showLichess?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -93,19 +81,6 @@ export function ProblemResultList({
             />
           </View>
           {!result.skipped && <RecreationProgress counts={result} compact />}
-          {showLichess && (
-            <View style={styles.lichess}>
-              <Button
-                title={t("positionMemory.session.analyzeOnLichess")}
-                icon="open-outline"
-                onPress={() =>
-                  void Linking.openURL(fenToLichessUrl(result.fen))
-                }
-                variant="secondary"
-                size="sm"
-              />
-            </View>
-          )}
         </View>
       )}
       rowTestIDPrefix="problem-"
@@ -168,8 +143,5 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
     textAlign: "center",
     marginBottom: spacing.xs,
-  },
-  lichess: {
-    alignItems: "center",
   },
 });

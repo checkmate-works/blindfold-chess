@@ -858,7 +858,6 @@
   "positionMemory": {
     "setup": {
       "title": "ポジションの記憶",
-      "settings": "出題の設定",
       "memorizeTime": "記憶時間",
       "seconds": "{{count}}秒"
     },
@@ -866,8 +865,7 @@
       "memorize": "局面を覚えてください",
       "memorized": "覚えた",
       "recreate": "盤面を再現",
-      "viewAgain": "もう一度見る",
-      "analyzeOnLichess": "Lichessで解析"
+      "viewAgain": "もう一度見る"
     },
     "result": {
       "title": "結果",
@@ -876,7 +874,8 @@
       "likeCta": "この問題にいいね",
       "likedCta": "いいね済み",
       "recorded": "結果を記録しました。",
-      "signInBenefit": "解いた問題を記録して EXP を獲得できます。"
+      "signInBenefit": "解いた問題を記録して EXP を獲得できます。",
+      "analyzeAnswerOnLichess": "正解の局面をLichessで解析"
     },
     "list": {
       "featured": "おすすめの問題",

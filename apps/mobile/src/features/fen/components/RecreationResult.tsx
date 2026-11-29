@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
 import {
   calculateSquareDifferences,
   type PositionAccuracy,
@@ -186,6 +187,80 @@ export function RecreationBoard({
   );
 }
 
+/**
+ * The web's `ProblemRecreationSections`: the accuracy heading, the
+ * recreation progress, then the original and the player's board (stacked,
+ * as the web's grid is on a phone). A skipped problem has no recreation to
+ * score (`counts` null): the heading says so, the progress is left out and
+ * the player's board is empty.
+ */
+export function ProblemRecreationSections({
+  accuracy,
+  counts,
+  originalFen,
+  recreatedFen,
+  flipped,
+  belowOriginal,
+}: {
+  /** The problem's accuracy in percent; ignored when `counts` is null. */
+  accuracy: number;
+  counts: PieceCounts | null;
+  originalFen: string;
+  recreatedFen: string;
+  flipped: boolean;
+  /**
+   * Drawn right under the original board, so that what it acts on is the
+   * board above it (position memory's "Analyze the answer on Lichess").
+   */
+  belowOriginal?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+
+  return (
+    <View style={styles.result}>
+      <Text style={[styles.heading, { color: colors.foreground }]}>
+        {counts
+          ? accuracyHeading(
+              t,
+              accuracy,
+              counts.correctPieces,
+              counts.totalPieces,
+            )
+          : t("practiceResult.skipped")}
+      </Text>
+
+      {counts && <RecreationProgress counts={counts} />}
+
+      <View style={styles.boards}>
+        <View style={styles.original}>
+          <View>
+            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+              {t("fen.problemResult.original")}
+            </Text>
+            <FenBoard fen={originalFen} flipped={flipped} />
+          </View>
+          {belowOriginal}
+        </View>
+        <View>
+          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+            {t("fen.problemResult.yourRecreation")}
+          </Text>
+          {counts ? (
+            <RecreationBoard
+              originalFen={originalFen}
+              recreatedFen={recreatedFen}
+              flipped={flipped}
+            />
+          ) : (
+            <FenBoard fen={EMPTY_BOARD_FEN} flipped={flipped} />
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
 type ProblemRecreationResultProps = {
   accuracy: PositionAccuracy;
   originalFen: string;
@@ -194,16 +269,12 @@ type ProblemRecreationResultProps = {
   isLastProblem: boolean;
   onNextProblem: () => void;
   onViewResults: () => void;
-  /** Buttons under the main one (position memory's "Analyze on Lichess"). */
-  extraActions?: ReactNode;
 };
 
 /**
- * What both drills show after a problem, the web's
- * `ProblemRecreationSections`: the accuracy heading, the recreation
- * progress, the original and the player's board (stacked, as the web's
- * grid is on a phone), then the button that moves on — "View Results"
- * after the last problem, "Next Problem" before it.
+ * What the FEN drill shows after a problem: {@link ProblemRecreationSections},
+ * then the button that moves on — "View Results" after the last problem,
+ * "Next Problem" before it.
  */
 export function ProblemRecreationResult({
   accuracy,
@@ -213,42 +284,18 @@ export function ProblemRecreationResult({
   isLastProblem,
   onNextProblem,
   onViewResults,
-  extraActions,
 }: ProblemRecreationResultProps) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
 
   return (
     <View style={styles.result}>
-      <Text style={[styles.heading, { color: colors.foreground }]}>
-        {accuracyHeading(
-          t,
-          accuracy.accuracy,
-          accuracy.correctPieces,
-          accuracy.totalPieces,
-        )}
-      </Text>
-
-      <RecreationProgress counts={accuracy} />
-
-      <View style={styles.boards}>
-        <View>
-          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-            {t("fen.problemResult.original")}
-          </Text>
-          <FenBoard fen={originalFen} flipped={flipped} />
-        </View>
-        <View>
-          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-            {t("fen.problemResult.yourRecreation")}
-          </Text>
-          <RecreationBoard
-            originalFen={originalFen}
-            recreatedFen={recreatedFen}
-            flipped={flipped}
-          />
-        </View>
-      </View>
+      <ProblemRecreationSections
+        accuracy={accuracy.accuracy}
+        counts={accuracy}
+        originalFen={originalFen}
+        recreatedFen={recreatedFen}
+        flipped={flipped}
+      />
 
       <View style={styles.actions}>
         {isLastProblem ? (
@@ -268,7 +315,6 @@ export function ProblemRecreationResult({
             testID="next-problem"
           />
         )}
-        {extraActions}
       </View>
     </View>
   );
@@ -352,6 +398,9 @@ const styles = StyleSheet.create({
   // `grid-cols-1 gap-4`.
   boards: {
     gap: spacing.md,
+  },
+  original: {
+    gap: 12,
   },
   // `space-y-3`.
   actions: {

@@ -858,7 +858,6 @@
   "positionMemory": {
     "setup": {
       "title": "Memória de posições",
-      "settings": "Configuração do problema",
       "memorizeTime": "Tempo de memorização",
       "seconds": "{{count}} s"
     },
@@ -866,8 +865,7 @@
       "memorize": "Memorize a posição",
       "memorized": "Já memorizei",
       "recreate": "Recriar",
-      "viewAgain": "Ver novamente",
-      "analyzeOnLichess": "Analisar no Lichess"
+      "viewAgain": "Ver novamente"
     },
     "result": {
       "title": "Resultados",
@@ -876,7 +874,8 @@
       "likeCta": "Curtir este problema",
       "likedCta": "Curtido",
       "recorded": "Seu resultado foi registrado.",
-      "signInBenefit": "Registre os problemas concluídos e ganhe EXP."
+      "signInBenefit": "Registre os problemas concluídos e ganhe EXP.",
+      "analyzeAnswerOnLichess": "Analisar a resposta no Lichess"
     },
     "list": {
       "featured": "Problemas em destaque",
