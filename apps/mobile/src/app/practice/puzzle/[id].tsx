@@ -18,6 +18,7 @@ import {
   Screen,
 } from "../../../components";
 import { puzzlePositionSessionParams } from "../../../features/fen/lib/route-params";
+import { parseDisplayMode } from "../../../features/position-memory/display-mode";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
@@ -94,6 +95,7 @@ export default function PuzzleDetail() {
                     params: puzzlePositionSessionParams({
                       fens: [loaded.fen],
                       seconds: String(memorySettings.memorizeSeconds),
+                      display: parseDisplayMode(memorySettings.displayMode),
                     }),
                   }),
               }}

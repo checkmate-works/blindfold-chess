@@ -871,6 +871,9 @@
   "positionMemory": {
     "setup": {
       "title": "Position Memory",
+      "displayMode": "Display Mode",
+      "displayModeBoard": "Board",
+      "displayModeText": "Text",
       "memorizeTime": "Memorization Time",
       "seconds": "{{count}}s"
     },

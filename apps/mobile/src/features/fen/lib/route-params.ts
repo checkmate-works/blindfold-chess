@@ -5,6 +5,7 @@ import type {
 } from "@blindfold-chess/features/fen-practice";
 
 import { parseIntParam } from "../../../lib/route-params";
+import type { DisplayMode } from "../../position-memory/display-mode";
 import { FROM_GAME } from "../../../navigation/from-game";
 
 /** Search params the setup screen hands the session screen. */
@@ -75,14 +76,21 @@ export const FROM_PUZZLE = "puzzle";
 export function puzzlePositionSessionParams({
   fens,
   seconds,
+  display,
 }: {
   fens: readonly string[];
   seconds?: string;
-}): Record<keyof FenSessionParams | "from", string> & { seconds?: string } {
+  /** How the memorize step shows the position; left out, the board. */
+  display?: DisplayMode;
+}): Record<keyof FenSessionParams | "from", string> & {
+  seconds?: string;
+  display?: DisplayMode;
+} {
   return {
     ...serializeFenSessionParams({ fens, problemCount: 1, shuffle: false }),
     from: FROM_PUZZLE,
     ...(seconds ? { seconds } : {}),
+    ...displayParam(display),
   };
 }
 
@@ -97,11 +105,16 @@ export function featuredProblemSessionParams({
   id,
   fen,
   seconds,
+  display,
 }: {
   id: string;
   fen: string;
   seconds: number;
-}): Record<keyof FenSessionParams | "id" | "seconds", string> {
+  /** How the memorize step shows the position; left out, the board. */
+  display?: DisplayMode;
+}): Record<keyof FenSessionParams | "id" | "seconds", string> & {
+  display?: DisplayMode;
+} {
   return {
     ...serializeFenSessionParams({
       fens: [fen],
@@ -110,7 +123,19 @@ export function featuredProblemSessionParams({
     }),
     id,
     seconds: String(seconds),
+    ...displayParam(display),
   };
+}
+
+/**
+ * The `display` param of a position-memory session. Only `text` is written:
+ * the session reads a missing param as the board, so a guide's or a game's
+ * link, which never carries one, opens on the board.
+ */
+export function displayParam(display?: DisplayMode): {
+  display?: DisplayMode;
+} {
+  return display === "text" ? { display } : {};
 }
 
 /**

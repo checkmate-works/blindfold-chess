@@ -168,6 +168,33 @@ describe("featuredProblemSessionParams", () => {
   });
 });
 
+describe("the display mode of a position-memory session", () => {
+  it("carries the text mode and leaves the board as no param", () => {
+    expect(
+      featuredProblemSessionParams({
+        id: "p1",
+        fen: B,
+        seconds: 30,
+        display: "text",
+      }),
+    ).toMatchObject({ display: "text" });
+    expect(
+      puzzlePositionSessionParams({ fens: [B], display: "text" }),
+    ).toMatchObject({ display: "text" });
+    expect(
+      featuredProblemSessionParams({
+        id: "p1",
+        fen: B,
+        seconds: 30,
+        display: "board",
+      }),
+    ).not.toHaveProperty("display");
+    expect(puzzlePositionSessionParams({ fens: [B] })).not.toHaveProperty(
+      "display",
+    );
+  });
+});
+
 describe("puzzlePositionSessionParams", () => {
   it("plays the puzzle's position once from the puzzle, without an id", () => {
     const params = puzzlePositionSessionParams({ fens: [B], seconds: "45" });

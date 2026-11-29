@@ -871,6 +871,9 @@
   "positionMemory": {
     "setup": {
       "title": "Memória de posições",
+      "displayMode": "Modo de Exibição",
+      "displayModeBoard": "Tabuleiro",
+      "displayModeText": "Texto",
       "memorizeTime": "Tempo de memorização",
       "seconds": "{{count}} s"
     },

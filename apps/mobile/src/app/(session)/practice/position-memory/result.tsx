@@ -12,6 +12,7 @@ import {
   FeaturedProblemResult,
   useBackToFeaturedList,
 } from "../../../../features/position-memory/FeaturedProblemResult";
+import { parseDisplayMode } from "../../../../features/position-memory/display-mode";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   parseFenResultParams,
@@ -50,6 +51,7 @@ export default function PositionMemoryResult() {
       from?: string;
       problems?: string;
       seconds?: string;
+      display?: string;
       start?: string;
       id?: string;
     }
@@ -107,6 +109,7 @@ export default function PositionMemoryResult() {
                     fens: parseFenSessionParams({ problems: puzzleProblems })
                       .fens,
                     seconds: params.seconds,
+                    display: parseDisplayMode(params.display),
                   }),
                 }),
             }

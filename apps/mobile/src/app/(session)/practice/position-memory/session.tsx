@@ -28,11 +28,17 @@ import {
 import {
   FROM_GUIDE,
   FROM_PUZZLE,
+  displayParam,
   parseFenSessionParams,
   serializeFenResultParams,
   type FenSessionParams,
 } from "../../../../features/fen/lib/route-params";
 import { examProblemOf } from "@blindfold-chess/features/dojo-journey";
+import {
+  parseDisplayMode,
+  type DisplayMode,
+} from "../../../../features/position-memory/display-mode";
+import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import { parseIntParam } from "../../../../lib/route-params";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
@@ -90,6 +96,11 @@ import {
  * Opened from a featured problem's page (`id`), the session is the web's
  * single saved-position run: that one problem on the player's clock, and
  * the result records it and offers the like.
+ *
+ * `display=text` (from a featured problem's page or a puzzle's, on the
+ * player's display mode) shows the memorize step as the piece list instead
+ * of the board, as the web's text display mode does; the recreation is on
+ * the board either way. A dojo exam ignores it.
  */
 export default function PositionMemorySession() {
   const { t } = useTranslation();
@@ -103,6 +114,7 @@ export default function PositionMemorySession() {
       skipMemorize?: string;
       start?: string;
       id?: string;
+      display?: string;
     }
   >();
   // A dojo exam run (`exam` param) plays the exam's one problem with its own
@@ -116,6 +128,10 @@ export default function PositionMemorySession() {
     !examProblem && params.start && validateFenFormat(params.start)
       ? params.start
       : undefined;
+  // A dojo exam is always memorised from the board, as on the web.
+  const displayMode: DisplayMode = examProblem
+    ? "board"
+    : parseDisplayMode(params.display);
   const backToGame = useReturnToGame({ from: params.from, confirm: true });
   const memorizeSeconds =
     examProblem?.memorizeSeconds ??
@@ -232,6 +248,7 @@ export default function PositionMemorySession() {
               from: params.from,
               problems: params.problems ?? "",
               ...(params.seconds ? { seconds: params.seconds } : {}),
+              ...displayParam(displayMode),
             }
           : {}),
         // A featured problem (`id`, opened from its page) is recorded and
@@ -258,6 +275,7 @@ export default function PositionMemorySession() {
     params.problems,
     params.seconds,
     params.id,
+    displayMode,
     examProblem,
     backToGame,
     startFen,
@@ -314,12 +332,18 @@ export default function PositionMemorySession() {
               </View>
             </View>
 
-            <View>
-              <FenBoard
-                fen={originalPosition.fen}
-                flipped={originalPosition.isBlackToMove}
-                showCoordinates
-              />
+            <View
+              style={displayMode === "text" ? styles.textPosition : undefined}
+            >
+              {displayMode === "text" ? (
+                <PiecesInfo fen={originalPosition.fen} showSideToMove={false} />
+              ) : (
+                <FenBoard
+                  fen={originalPosition.fen}
+                  flipped={originalPosition.isBlackToMove}
+                  showCoordinates
+                />
+              )}
               {countdown !== null && (
                 <View
                   style={[
@@ -428,6 +452,12 @@ const styles = StyleSheet.create({
   clock: {
     position: "absolute",
     right: 0,
+  },
+  // The piece list is shorter than the countdown's digits, so its frame
+  // keeps room for them to cover it.
+  textPosition: {
+    minHeight: 128,
+    justifyContent: "center",
   },
   countdown: {
     ...StyleSheet.absoluteFill,

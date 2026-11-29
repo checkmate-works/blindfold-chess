@@ -19,6 +19,10 @@ import {
   SelectRow,
 } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
+import {
+  DISPLAY_MODE_OPTIONS,
+  parseDisplayMode,
+} from "../../../features/position-memory/display-mode";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import {
   MEMORIZE_TIME_OPTIONS,
@@ -33,7 +37,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * `/practice/position-memory/[id]`), laid out as a puzzle's page is: the
  * author's description, the pieces as text (without the side to move, as
  * the web leaves it out here), the board behind "Show Board", then the
- * memorization time — the web's time limit, kept with the setup screen's —
+ * display mode (memorise from the board or from the piece list) and the
+ * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. The web's author, likes, other problems, forks
  * and comments are not ported: the app shows no other user's content.
  */
@@ -88,6 +93,19 @@ export default function MemoryPositionDetail() {
             />
             <ListSection>
               <SelectRow
+                label={t("positionMemory.setup.displayMode")}
+                options={DISPLAY_MODE_OPTIONS}
+                value={parseDisplayMode(settings.displayMode)}
+                onChange={(displayMode) => updateSettings({ displayMode })}
+                formatOption={(mode) =>
+                  mode === "text"
+                    ? t("positionMemory.setup.displayModeText")
+                    : t("positionMemory.setup.displayModeBoard")
+                }
+                optionTestID="display-mode-option"
+                testID="display-mode"
+              />
+              <SelectRow
                 label={t("positionMemory.setup.memorizeTime")}
                 options={MEMORIZE_TIME_OPTIONS}
                 value={
@@ -119,6 +137,7 @@ export default function MemoryPositionDetail() {
                     id: loaded.id,
                     fen: loaded.fen,
                     seconds: settings.memorizeSeconds,
+                    display: parseDisplayMode(settings.displayMode),
                   }),
                 })
               }
