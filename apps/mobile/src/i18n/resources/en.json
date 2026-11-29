@@ -886,7 +886,6 @@
       "backToList": "Back to List",
       "likeCta": "Like this problem",
       "likedCta": "Liked",
-      "recorded": "Your result was recorded.",
       "signInBenefit": "Record finished problems and earn EXP."
     },
     "list": {
@@ -1316,7 +1315,6 @@
     "loadFailed": "Could not load puzzles. Pull to retry.",
     "whiteToMove": "White to move",
     "blackToMove": "Black to move",
-    "recorded": "Your result was recorded.",
     "detail": {
       "descriptionSection": "About This Puzzle",
       "startSolving": "Start solving",

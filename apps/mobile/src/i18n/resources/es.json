@@ -886,7 +886,6 @@
       "backToList": "Volver a la lista",
       "likeCta": "Me gusta este problema",
       "likedCta": "Te gusta",
-      "recorded": "Tu resultado se registró.",
       "signInBenefit": "Registra los problemas completados y gana EXP."
     },
     "list": {
@@ -1316,7 +1315,6 @@
     "loadFailed": "No se pudieron cargar los problemas. Desliza para reintentar.",
     "whiteToMove": "Juegan blancas",
     "blackToMove": "Juegan negras",
-    "recorded": "Tu resultado se registró.",
     "detail": {
       "descriptionSection": "Sobre Este Puzzle",
       "startSolving": "Empezar a resolver",

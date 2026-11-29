@@ -886,7 +886,6 @@
       "backToList": "一覧に戻る",
       "likeCta": "この問題にいいね",
       "likedCta": "いいね済み",
-      "recorded": "結果を記録しました。",
       "signInBenefit": "解いた問題を記録して EXP を獲得できます。"
     },
     "list": {
@@ -1316,7 +1315,6 @@
     "loadFailed": "パズルを読み込めませんでした。引っ張って再読み込みしてください。",
     "whiteToMove": "白番",
     "blackToMove": "黒番",
-    "recorded": "結果を記録しました。",
     "detail": {
       "descriptionSection": "このパズルについて",
       "startSolving": "挑戦する",
