@@ -31,8 +31,8 @@ replaced by the platform's own parts or their common app equivalents.
   folds the rest into "More", so Settings is not a tab: the person icon in
   the home header (`TabStack`'s `headerRight`) pushes mypage
   (`mypage.tsx`), and settings (`settings.tsx`) and Help & About
-  (`about.tsx`: the tutorial replay, the FAQ, contact, legal and license
-  pages) are rows there. Settings keeps only what the player sets.
+  (`about.tsx`: the tutorial replay, the FAQ, contact and legal pages, and
+  the native licenses screen `licenses/`) are rows there. Settings keeps only what the player sets.
 - Detail screens are pushed on the root stack, above the tabs, so the tab
   bar hides on them: each module's setup at `practice/<route>/index.tsx`
   (URL `/practice/<route>`), the AI-game setup at `play/ai-game`, the saved
@@ -431,6 +431,15 @@ FEN>`) opens the session on that one problem over the guide with
   this game only, and passes `startingFen` to the session. Only
   the flat format is bundled; the script refuses a chaptered guide, which
   would need a chapter screen first.
+
+Not from the web, but generated the same way: `pnpm bundle-licenses`
+(`scripts/bundle-licenses.ts`) writes every package in the app's own
+production dependency graph, with its licence file, into
+`features/licenses/generated/` for the licenses screen. Re-run it after a
+dependency change. The screen is native rather than the web's `/licenses`,
+which lists what the web bundles (its engines, its HEIC decoder) and not
+what the app ships; Stockfish, the one GPL component, is shown first with
+its source repository.
 
 Shared data lives in `@blindfold-chess/features` instead where both apps
 read it: the position-memory presets (`fen-practice`'s

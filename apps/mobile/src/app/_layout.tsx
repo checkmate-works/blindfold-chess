@@ -137,6 +137,12 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen name="settings" options={{ title: t("tabs.settings") }} />
         <Stack.Screen name="about" options={{ title: t("about.title") }} />
         <Stack.Screen
+          name="licenses/index"
+          options={{ title: t("licenses.title") }}
+        />
+        {/* Named after the package, set by the screen. */}
+        <Stack.Screen name="licenses/[key]" options={{ title: "" }} />
+        <Stack.Screen
           name="delete-account"
           options={{ title: t("deleteAccount.title") }}
         />

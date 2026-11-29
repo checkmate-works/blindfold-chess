@@ -39,7 +39,15 @@ export function openWebPageInApp(
   locale: string,
   controlsColor?: string,
 ): void {
-  void WebBrowser.openBrowserAsync(webPageUrl(path, locale), {
+  openUrlInApp(webPageUrl(path, locale), controlsColor);
+}
+
+/**
+ * Opens any URL in the in-app browser: an open-source package's
+ * repository, from the licenses screen.
+ */
+export function openUrlInApp(url: string, controlsColor?: string): void {
+  void WebBrowser.openBrowserAsync(url, {
     controlsColor,
     dismissButtonStyle: "done",
   });

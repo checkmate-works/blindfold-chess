@@ -339,6 +339,22 @@
       "version": "バージョン {{version}}"
     }
   },
+  "licenses": {
+    "title": "オープンソースライセンス",
+    "introduction": "Blindfold Chess アプリは、以下のオープンソースソフトウェアを利用しています。各プロジェクトの作者およびコミュニティに感謝するとともに、帰属表示とライセンス情報をここに示します。",
+    "engineTitle": "チェスエンジン",
+    "stockfishName": "Stockfish（stockfish.js）",
+    "stockfishDescription": "AI 対局の相手として使用しているオープンソースの UCI チェスエンジンです。WebAssembly 版を改変せずに同梱し、アプリ本体とは独立して実行しています。",
+    "sourceCode": "ソースコード",
+    "licenseText": "ライセンス本文",
+    "gplNote": "Stockfish は GNU General Public License v3.0 のもとで提供されています。本アプリでは改変を加えずに同梱しており、対応するソースコードは上記のリポジトリで公開されています。",
+    "search": "ライブラリを検索",
+    "librariesTitle": "ライブラリ（{{total}}）",
+    "version": "バージョン",
+    "license": "ライセンス",
+    "noLicenseFile": "このパッケージにはライセンスファイルが含まれていません。ライセンスの種類は上記のとおりです。",
+    "notFound": "このパッケージは見つかりませんでした。"
+  },
   "legalMoves": {
     "setup": {
       "title": "合法手判定",

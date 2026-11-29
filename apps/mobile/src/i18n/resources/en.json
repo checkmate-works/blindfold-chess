@@ -339,6 +339,22 @@
       "version": "Version {{version}}"
     }
   },
+  "licenses": {
+    "title": "Open Source Licenses",
+    "introduction": "The Blindfold Chess app is built on the open-source software below. We thank the authors and communities of these projects, and give their attribution and license information here.",
+    "engineTitle": "Chess engine",
+    "stockfishName": "Stockfish (stockfish.js)",
+    "stockfishDescription": "The open-source UCI chess engine the AI game plays against. Its WebAssembly build is bundled unmodified and runs separately from the rest of the app.",
+    "sourceCode": "Source code",
+    "licenseText": "License text",
+    "gplNote": "Stockfish is distributed under the GNU General Public License v3.0. The app bundles it unmodified, and the corresponding source code is available in the repository above.",
+    "search": "Search libraries",
+    "librariesTitle": "Libraries ({{total}})",
+    "version": "Version",
+    "license": "License",
+    "noLicenseFile": "This package ships no license file. Its license type is shown above.",
+    "notFound": "This package could not be found."
+  },
   "legalMoves": {
     "setup": {
       "title": "Legal Moves",
