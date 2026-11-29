@@ -8,6 +8,13 @@ import { normaliseStoredGame } from '@/lib/games/stored-game-migration';
 import { isValidStoredGame } from '@/lib/games/stored-game-validator';
 import { readJson, writeJson } from '@/lib/persistent-settings/local-storage-adapter';
 
+/**
+ * Snapshot of the "saveable" part of a game — everything you'd need to create
+ * or update a `Game` record, minus the repository-managed metadata (id, date,
+ * lastPlayed).
+ */
+export type GameSnapshot = Omit<Game, 'id' | 'date' | 'lastPlayed'>;
+
 type UpdateOptions = {
   updateLastPlayed?: boolean;
 };
@@ -26,10 +33,10 @@ export type GameSaveError =
   | { readonly kind: 'storage-failed'; readonly cause: unknown };
 
 interface IGameRepository {
-  create(game: Omit<Game, 'id' | 'date' | 'lastPlayed'>): Promise<Result<string, GameSaveError>>;
+  create(game: GameSnapshot): Promise<Result<string, GameSaveError>>;
   update(
     id: string,
-    game: Omit<Game, 'id' | 'date' | 'lastPlayed'>,
+    game: GameSnapshot,
     options?: UpdateOptions
   ): Promise<Result<void, GameSaveError>>;
   load(id: string): Promise<Game | null>;
@@ -53,9 +60,7 @@ export class LocalStorageGameRepository implements IGameRepository {
   private readonly storageKey = 'blindfold_chess_games';
   private cachedGames: Game[] | null = null;
 
-  async create(
-    game: Omit<Game, 'id' | 'date' | 'lastPlayed'>
-  ): Promise<Result<string, GameSaveError>> {
+  async create(game: GameSnapshot): Promise<Result<string, GameSaveError>> {
     // Validate moves before creating (with custom starting FEN if provided)
     const invalid = this.validateMoves(game.moves, game.startingFen);
     if (invalid) return err(invalid);
@@ -90,7 +95,7 @@ export class LocalStorageGameRepository implements IGameRepository {
 
   async update(
     id: string,
-    game: Omit<Game, 'id' | 'date' | 'lastPlayed'>,
+    game: GameSnapshot,
     options?: UpdateOptions
   ): Promise<Result<void, GameSaveError>> {
     // Validate moves before updating (with custom starting FEN if provided)
