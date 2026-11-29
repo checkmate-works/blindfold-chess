@@ -8,14 +8,17 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 
 import { ProblemResultList } from '@/app/[locale]/(public)/practice/_components/ProblemResultList';
 import { createPracticeResultClient } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultClient';
-import { getCommonPracticeCompleteLabels } from '@/app/[locale]/(public)/practice/_lib/get-common-practice-labels';
+import {
+  getCommonPracticeCompleteLabels,
+  getRecreationResultLabels,
+} from '@/app/[locale]/(public)/practice/_lib/get-common-practice-labels';
 import type { PracticeCompleteLabels } from '@/app/[locale]/(public)/practice/_lib/practice-complete-types';
 
 import { parseResults, parseStats as parseStatsShared } from '../_lib/result-serde';
 
 function PositionMemoryChildren() {
   const searchParams = useSearchParams();
-  const t = useTranslations('practice.positionMemory');
+  const t = useTranslations('practice.positionMemory') as unknown as (key: string) => string;
   const tPractice = useTranslations('practice') as unknown as (key: string) => string;
 
   const dataParam = searchParams.get('data');
@@ -24,17 +27,7 @@ function PositionMemoryChildren() {
 
   const labels: PracticeCompleteLabels = {
     ...getCommonPracticeCompleteLabels(tPractice),
-    recreationProgress: t('recreationProgress'),
-    correct: t('correct'),
-    incorrect: t('incorrect'),
-    missing: t('missing'),
-    extra: t('extra'),
-    extraDescription: t('extraDescription'),
-    problemDetails: t('problemDetails'),
-    problem: t('problem'),
-    original: t('original'),
-    yourRecreation: t('yourRecreation'),
-    skipped: t('skipped'),
+    ...getRecreationResultLabels(t),
     analyzeOnLichess: t('analyzeOnLichess'),
   };
 
@@ -85,17 +78,7 @@ export const ResultClient = createPracticeResultClient({
     const stats = parseStats(ctx.searchParams);
     return {
       accuracySummary: `${ctx.t('accuracy')}: ${ctx.score.toFixed(1)}% (${stats?.correctPieces ?? 0}/${stats?.totalPieces ?? 0})`,
-      recreationProgress: ctx.t('recreationProgress'),
-      correct: ctx.t('correct'),
-      incorrect: ctx.t('incorrect'),
-      missing: ctx.t('missing'),
-      extra: ctx.t('extra'),
-      extraDescription: ctx.t('extraDescription'),
-      problemDetails: ctx.t('problemDetails'),
-      problem: ctx.t('problem'),
-      original: ctx.t('original'),
-      yourRecreation: ctx.t('yourRecreation'),
-      skipped: ctx.t('skipped'),
+      ...getRecreationResultLabels(ctx.t),
       analyzeOnLichess: ctx.t('analyzeOnLichess'),
       averageTime: undefined,
     };
