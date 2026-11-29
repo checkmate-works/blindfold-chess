@@ -3,11 +3,8 @@ import { revalidateTag } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import 'server-only';
 
-import {
-  EXP_LEADERBOARD_CACHE_TAG,
-  LEADERBOARD_CACHE_TAG,
-  profileCacheTag,
-} from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
+import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
 import { db, profiles } from '@/lib/db';
 
 /**
@@ -44,7 +41,7 @@ export async function writeLeaderboardHidden(userId: string, hidden: boolean): P
   // but every writer of `profiles` expires that row's tag — see
   // `profileCacheTag` for why there are no per-column exceptions.
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 
   // Both ranking caches are tagged (60s TTL); purge them so opting out takes

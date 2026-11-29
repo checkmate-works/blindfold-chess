@@ -1,10 +1,8 @@
-import { revalidateTag } from 'next/cache';
-
 import { eq } from 'drizzle-orm';
 import 'server-only';
 import sharp from 'sharp';
 
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -89,7 +87,7 @@ export async function replaceAvatar(
   // so a new upload has to expire it — the cache-busting `?t=` on the URL only
   // helps once the new URL is actually served.
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 
   return { avatarUrl };
@@ -122,7 +120,7 @@ export async function clearAvatar(userId: string): Promise<void> {
     .returning({ username: profiles.username });
 
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 
   await removeAllAvatarFiles(supabase, userId);

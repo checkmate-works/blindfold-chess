@@ -1,12 +1,12 @@
 'use server';
 
 // eslint-disable-next-line ban/revalidate-path -- BanButton has no router.refresh(); this revalidate is what re-renders the admin users surface with the new banned state
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';
 
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
@@ -120,7 +120,7 @@ export async function banUser(
   // A ban does not change the cached public-profile projection, but every
   // writer of `profiles` expires that row's tag — see `profileCacheTag`.
   if (bannedUsername) {
-    revalidateTag(profileCacheTag(bannedUsername), { expire: 0 });
+    expireProfileCache(bannedUsername);
   }
 
   revalidatePath('/admin/users');

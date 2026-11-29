@@ -1,10 +1,8 @@
-import { revalidateTag } from 'next/cache';
-
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
-import { profileCacheTag } from '@/lib/cache-tags';
+import { expireProfileCache } from '@/lib/cache-expire';
 import {
   chunks,
   db,
@@ -276,7 +274,7 @@ async function anonymiseProfile(userId: string, deletedAt: Date): Promise<void> 
   // survives anonymisation (see the TSDoc above), which is what makes it
   // available as the tag here.
   if (updated) {
-    revalidateTag(profileCacheTag(updated.username), { expire: 0 });
+    expireProfileCache(updated.username);
   }
 }
 
