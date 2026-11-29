@@ -2,12 +2,8 @@ import { useRouter } from "expo-router";
 import { resolveStartingSquare } from "@blindfold-chess/features/knight-tour";
 
 import { PracticeSetupScreen } from "../../../components";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
-import {
-  RELATED_ARTICLE_PIECES,
-  RELATED_ARTICLES,
-  SettingsForm,
-} from "../../../features/knight-tour/components";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { SettingsForm } from "../../../features/knight-tour/components";
 import { useKnightTourSettings } from "../../../features/knight-tour/hooks";
 
 /**
@@ -34,10 +30,7 @@ export default function KnightTourSetup() {
   return (
     <PracticeSetupScreen isLoaded={isLoaded} onStart={handleStart}>
       <SettingsForm settings={settings} onUpdate={updateSettings} />
-      <RelatedArticlesSection
-        slugs={RELATED_ARTICLES}
-        pieces={RELATED_ARTICLE_PIECES}
-      />
+      <PracticeArticlesSection menuType="knight_tour" placement="setup" />
     </PracticeSetupScreen>
   );
 }

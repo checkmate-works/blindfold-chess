@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RequiredKnowledgeSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { HowToPlayDemo } from "../../../features/square-colors/components";
 
 /**
@@ -26,7 +26,7 @@ export default function SquareColorsSetup() {
       >
         <HowToPlayDemo />
       </HowToPlaySection>
-      <RequiredKnowledgeSection slugs={["square-colors"]} />
+      <PracticeArticlesSection menuType="square_colors" placement="setup" />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
   );

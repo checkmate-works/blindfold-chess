@@ -8,7 +8,7 @@ import {
   PracticeResultCard,
   PracticeResultScreen,
 } from "../../../../components";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
 import { parseIntParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
 
@@ -38,7 +38,10 @@ export default function AlgebraicNotationResult() {
             },
           ]}
         />
-        <RelatedArticlesSection slugs={["algebraic-notation"]} />
+        <PracticeArticlesSection
+          menuType="algebraic_notation"
+          placement="result"
+        />
       </View>
     </PracticeResultScreen>
   );

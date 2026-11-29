@@ -3,8 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 
 import { PracticeResultScreen } from "../../../../components";
 import { SessionResult } from "../../../../features/fen/components";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
-import { FEN_ARTICLES } from "../../../../features/fen/lib/related-articles";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
 import {
   parseFenResultParams,
   type FenResultParams,
@@ -24,7 +23,7 @@ export default function FenResult() {
     <PracticeResultScreen setupHref="/practice/fen">
       <View style={styles.stack}>
         <SessionResult result={result} />
-        <RelatedArticlesSection slugs={FEN_ARTICLES} />
+        <PracticeArticlesSection menuType="fen" placement="result" />
       </View>
     </PracticeResultScreen>
   );

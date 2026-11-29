@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { HowToPlayDemo } from "../../../features/board-symmetry/components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RequiredKnowledgeSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 
 /**
  * Board symmetry: how to play, the article it builds on, and the sign-in
@@ -28,7 +28,7 @@ export default function BoardSymmetrySetup() {
       >
         <HowToPlayDemo />
       </HowToPlaySection>
-      <RequiredKnowledgeSection slugs={["board-symmetry"]} />
+      <PracticeArticlesSection menuType="board_symmetry" placement="setup" />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
   );

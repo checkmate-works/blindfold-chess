@@ -8,10 +8,9 @@ import {
 
 import { PracticeSetupScreen } from "../../../components";
 import { FenSettingsForm } from "../../../features/fen/components";
-import { FEN_ARTICLES } from "../../../features/fen/lib/related-articles";
 import { useFenSettings } from "../../../features/fen/hooks";
 import { serializeFenSessionParams } from "../../../features/fen/lib/route-params";
-import { RequiredKnowledgeSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 
 /**
  * FEN reconstruction, a free-play module: the web's setup form (problem
@@ -60,7 +59,7 @@ export default function FenSetup() {
         customFenError={customFenError}
         settingsTitle={t("fen.setup.settings")}
       />
-      <RequiredKnowledgeSection slugs={FEN_ARTICLES} />
+      <PracticeArticlesSection menuType="fen" placement="setup" />
     </PracticeSetupScreen>
   );
 }

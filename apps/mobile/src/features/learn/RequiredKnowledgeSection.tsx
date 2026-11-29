@@ -1,31 +1,28 @@
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
-import type { PieceType } from "@blindfold-chess/types";
+import { practiceArticles } from "@blindfold-chess/features/practice-articles";
+import type { PracticeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { ListIcon, ListRow, ListSection } from "../../components";
 import { useOpenRootScreen } from "../../navigation/use-open-root-screen";
+import { ARTICLE_PIECES } from "./article-pieces";
 import { LEARN_ARTICLES } from "./generated/articles";
 import { LEARN_CATEGORY_ICONS, localized } from "./types";
 
 const PIECE_SIZE = 22;
 
 type ArticleSectionProps = {
-  /** The learn articles the practice builds on (`LEARN_ARTICLES` slugs), in order. */
+  /** The learn articles to list (`LEARN_ARTICLES` slugs), in order. */
   slugs: readonly string[];
-  /**
-   * The piece to draw for an article, by slug, where the web's card draws
-   * one of its own (legal moves' four movement articles, knight tour's
-   * knight); others take their category's icon.
-   */
-  pieces?: Readonly<Record<string, PieceType>>;
 };
 
 /**
  * The web practice page's article cards, as grouped rows under `title` that
  * open each article in the app's learn screen. The rows read the articles'
  * own titles and excerpts, the way the learn tab lists them, so a practice
- * needs no strings of its own for them. An article the app does not ship
+ * needs no strings of its own for them, and a row draws the article's piece
+ * from `ARTICLE_PIECES` where it has one. An article the app does not ship
  * is left out, and with none left the section is not drawn.
  *
  * A free-play result shows the same rows inside the session modal, so a row
@@ -35,7 +32,6 @@ type ArticleSectionProps = {
 function ArticleSection({
   title,
   slugs,
-  pieces,
 }: ArticleSectionProps & { title: string }) {
   const { i18n } = useTranslation();
   const openRootScreen = useOpenRootScreen();
@@ -47,47 +43,79 @@ function ArticleSection({
 
   return (
     <ListSection title={title}>
-      {articles.map((article) => (
-        <ListRow
-          key={article.slug}
-          leading={
-            <ListIcon ionicon={LEARN_CATEGORY_ICONS[article.category]}>
-              {pieces?.[article.slug] && (
-                <ChessPieceIcon
-                  type={pieces[article.slug]}
-                  color="w"
-                  size={PIECE_SIZE}
-                />
-              )}
-            </ListIcon>
-          }
-          title={localized(article.title, i18n.language)}
-          subtitle={localized(article.excerpt, i18n.language)}
-          onPress={() => openRootScreen(`/learn/${article.slug}` as Href)}
-          testID={`required-knowledge-${article.slug}`}
-        />
-      ))}
+      {articles.map((article) => {
+        const piece = ARTICLE_PIECES[article.slug];
+        return (
+          <ListRow
+            key={article.slug}
+            leading={
+              <ListIcon ionicon={LEARN_CATEGORY_ICONS[article.category]}>
+                {piece && (
+                  <ChessPieceIcon type={piece} color="w" size={PIECE_SIZE} />
+                )}
+              </ListIcon>
+            }
+            title={localized(article.title, i18n.language)}
+            subtitle={localized(article.excerpt, i18n.language)}
+            onPress={() => openRootScreen(`/learn/${article.slug}` as Href)}
+            testID={`required-knowledge-${article.slug}`}
+          />
+        );
+      })}
     </ListSection>
   );
 }
 
+type PracticeArticlesSectionProps = {
+  /** The practice whose articles to list, from the shared table. */
+  menuType: PracticeMenuType;
+  /**
+   * The setting that narrows the list to its subject, where the practice
+   * has one (legal moves' and route planner's selected piece). A value the
+   * table does not narrow, or none, lists every article of the practice.
+   */
+  variant?: string;
+  /** Whether the rows sit on the practice's setup or under its result. */
+  placement: "setup" | "result";
+};
+
 /**
- * The articles under the web's "Required Knowledge" heading: what the
- * module assumes the player already knows. Use whichever heading the web's
- * page for the module uses.
+ * A practice's learn articles, as the shared practice-to-articles table
+ * lists them, under the heading the web uses for that place. Nothing is
+ * drawn for a practice with no articles.
+ *
+ * The heading follows the table's `kind` on the setup only: a
+ * `prerequisite` list is "Required Knowledge" (what the practice assumes
+ * the player already knows), a `related` one "Related Articles" (further
+ * reading). A result is always "Related Articles", whatever the kind: the
+ * web's result pages say "Related Learning" there, and the app has the one
+ * string for both, so algebraic notation and FEN read "Required Knowledge"
+ * on their setup and "Related Articles" on their result.
+ *
+ * The heading is always one of those two names and never a free-text
+ * title, so a screen cannot drift to a third.
  */
-export function RequiredKnowledgeSection(props: ArticleSectionProps) {
+export function PracticeArticlesSection({
+  menuType,
+  variant,
+  placement,
+}: PracticeArticlesSectionProps) {
   const { t } = useTranslation();
-  return <ArticleSection title={t("practice.requiredKnowledge")} {...props} />;
+  const entry = practiceArticles(menuType, variant);
+  if (!entry) return null;
+  const title =
+    placement === "setup" && entry.kind === "prerequisite"
+      ? t("practice.requiredKnowledge")
+      : t("practice.relatedArticles");
+  return <ArticleSection title={title} slugs={entry.slugs} />;
 }
 
 /**
- * The same rows under the web's "Related Articles" heading: further reading
- * rather than a prerequisite. A free-play result's "Related Learning" on
- * the web is this heading too (the app has one string for both).
- *
- * The two headings are two components rather than a free-text title, so a
- * screen picks one of the web's two names and cannot drift to a third.
+ * Articles listed by slug, under the "Related Articles" heading, for a
+ * screen that is not a single practice's (a dojo rank lists every article
+ * its practices read). A practice's own setup or result uses
+ * `PracticeArticlesSection`, which reads its list and heading from the
+ * shared table.
  */
 export function RelatedArticlesSection(props: ArticleSectionProps) {
   const { t } = useTranslation();

@@ -1,8 +1,7 @@
 import { ScrollView, StyleSheet } from "react-native";
 
 import { Screen } from "../../../components";
-import { POSITION_MEMORY_ARTICLES } from "../../../features/fen/lib/related-articles";
-import { RequiredKnowledgeSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { FeaturedPositionsSection } from "../../../features/position-memory/FeaturedPositionsSection";
 import { spacing } from "../../../theme";
 
@@ -23,7 +22,7 @@ export default function PositionMemoryList() {
     <Screen edges={[]}>
       <ScrollView contentContainerStyle={styles.content}>
         <FeaturedPositionsSection />
-        <RequiredKnowledgeSection slugs={POSITION_MEMORY_ARTICLES} />
+        <PracticeArticlesSection menuType="position_memory" placement="setup" />
       </ScrollView>
     </Screen>
   );

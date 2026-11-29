@@ -8,12 +8,8 @@ import {
 } from "@blindfold-chess/features/knight-tour";
 
 import { PracticeResultScreen } from "../../../../components";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
-import {
-  KnightTourBoard,
-  RELATED_ARTICLE_PIECES,
-  RELATED_ARTICLES,
-} from "../../../../features/knight-tour/components";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
+import { KnightTourBoard } from "../../../../features/knight-tour/components";
 import { useTheme, spacing, fontSize, fontWeight } from "../../../../theme";
 
 const NO_SQUARES: readonly string[] = [];
@@ -74,10 +70,7 @@ export default function KnightTourResult() {
           />
         </View>
 
-        <RelatedArticlesSection
-          slugs={RELATED_ARTICLES}
-          pieces={RELATED_ARTICLE_PIECES}
-        />
+        <PracticeArticlesSection menuType="knight_tour" placement="result" />
       </View>
     </PracticeResultScreen>
   );
