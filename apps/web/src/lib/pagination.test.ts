@@ -6,6 +6,7 @@ import {
   clampPage,
   getPaginationParams,
   paginateItems,
+  parsePageParam,
   resolvePagination,
 } from './pagination';
 
@@ -251,5 +252,28 @@ describe('buildPageHref', () => {
 
   it('omits empty and absent filters', () => {
     expect(buildPageHref('/ja/list', { menu: null, key: '', tag: undefined })(1)).toBe('/ja/list');
+  });
+});
+
+describe('parsePageParam', () => {
+  it.each([
+    ['1', 1],
+    ['2', 2],
+    ['42', 42],
+    ['2.5', 2],
+  ])('reads %s as page %i', (value, page) => {
+    expect(parsePageParam(value)).toBe(page);
+  });
+
+  it.each([undefined, null, '', '0', '-1', '-3', 'abc', 'NaN'])(
+    'falls back to page 1 for %s',
+    (value) => {
+      expect(parsePageParam(value)).toBe(1);
+    }
+  );
+
+  it('reads the first value of a repeated param', () => {
+    expect(parsePageParam(['3', '5'])).toBe(3);
+    expect(parsePageParam([])).toBe(1);
   });
 });

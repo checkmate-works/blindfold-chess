@@ -21,7 +21,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { countSharedGames, listSharedGames } from '@/lib/db/games-read';
 import { GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
-import { getPaginationParams } from '@/lib/pagination';
+import { getPaginationParams, parsePageParam } from '@/lib/pagination';
 
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 import { PageLayout } from '@/app/[locale]/_components';
@@ -68,7 +68,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
     getOptionalUser(),
   ]);
   const sort = parseSharedGamesSort(sp.sort);
-  const page = Number(sp.page) || 1;
+  const page = parsePageParam(sp.page);
 
   const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
   const items = await listSharedGames(sort, limit, offset, currentUser?.id);

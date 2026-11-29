@@ -26,7 +26,7 @@ import {
 import type { ChunkFeedbackTopic, ChunkStatus } from '@/lib/chunks/validation';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
-import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
+import { DEFAULT_PAGE_SIZE, getPaginationParams, parsePageParam } from '@/lib/pagination';
 
 import { TopicCardSkeleton } from '@/app/[locale]/(public)/topics/_components/TopicCardSkeleton';
 import { TopicTabs } from '@/app/[locale]/(public)/topics/_components/TopicTabs';
@@ -79,7 +79,7 @@ function filterToStatus(filter: FilterKey): ChunkStatus | undefined {
 async function ChunksListContent({ params, searchParams }: Props) {
   const { locale } = await params;
   const sp = await searchParams;
-  const page = Number(sp.page) || 1;
+  const page = parsePageParam(sp.page);
   const filter = parseFilter(sp.filter);
   const statusFilter = filterToStatus(filter);
 
