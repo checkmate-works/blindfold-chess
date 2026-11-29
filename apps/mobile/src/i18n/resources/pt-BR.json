@@ -1095,6 +1095,7 @@
   "records": {
     "title": "Meus recordes",
     "menu": "Desafio",
+    "period": "Período",
     "periods": {
       "thisWeek": "Esta Semana",
       "lastWeek": "Semana Passada",

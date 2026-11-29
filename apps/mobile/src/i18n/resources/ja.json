@@ -1095,6 +1095,7 @@
   "records": {
     "title": "マイレコード",
     "menu": "チャレンジ",
+    "period": "期間",
     "periods": {
       "thisWeek": "今週",
       "lastWeek": "先週",
