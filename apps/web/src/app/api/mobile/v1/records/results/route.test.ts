@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+
 import { GET } from './route';
 
-const authorizeMobileRequest = vi.fn();
-vi.mock('@/lib/mobile-api/auth', () => ({
-  authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
-}));
+vi.mock('@/lib/mobile-api/auth');
 
 const listAvailableMenuTypes = vi.fn();
 vi.mock('@/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/dashboard-queries', () => ({

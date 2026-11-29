@@ -7,7 +7,7 @@ import { writeLeaderboardHidden } from '@/lib/users/leaderboard-visibility';
 
 import { POST } from './route';
 
-vi.mock('@/lib/mobile-api/auth', () => ({ authorizeMobileRequest: vi.fn() }));
+vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/leaderboard-visibility', () => ({ writeLeaderboardHidden: vi.fn() }));
 
 function request(body: unknown): Request {
@@ -20,7 +20,10 @@ function request(body: unknown): Request {
 
 describe('POST /api/mobile/v1/leaderboard-visibility', () => {
   beforeEach(() => {
-    vi.mocked(authorizeMobileRequest).mockResolvedValue({ ok: true, user: { id: 'user-1' } as never });
+    vi.mocked(authorizeMobileRequest).mockResolvedValue({
+      ok: true,
+      user: { id: 'user-1' } as never,
+    });
     vi.mocked(writeLeaderboardHidden).mockResolvedValue(true);
   });
 

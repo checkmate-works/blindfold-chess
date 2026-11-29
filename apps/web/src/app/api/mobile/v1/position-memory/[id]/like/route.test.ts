@@ -1,13 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+
 import { GET, POST } from './route';
 
-const authorizeMobileRequest = vi.fn();
-vi.mock('@/lib/mobile-api/auth', () => ({
-  authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
-  readBearerToken: (request: Request) =>
-    request.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1],
-}));
+vi.mock('@/lib/mobile-api/auth');
 
 const userHasProfile = vi.fn();
 vi.mock('@/lib/auth', () => ({

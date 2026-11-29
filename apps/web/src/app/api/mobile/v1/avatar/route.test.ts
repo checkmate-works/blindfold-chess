@@ -8,7 +8,7 @@ import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
 
 import { DELETE, POST } from './route';
 
-vi.mock('@/lib/mobile-api/auth', () => ({ authorizeMobileRequest: vi.fn() }));
+vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/avatar-update', () => ({
   replaceAvatar: vi.fn(),
   clearAvatar: vi.fn(),
