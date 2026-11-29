@@ -32,7 +32,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * the PGN does not read. The web's other PGN sources (a Lichess URL, the
  * site's saved games) are not offered; the sample game stands in for
  * trying it without a PGN at hand. "Auto-fill opponent's moves" is a
- * switch in the session, as on the web, rather than a setting here.
+ * switch in the session, as on the web, rather than a setting here; the
+ * session remembers where it was left (`RecallSettings.autoOpponent`).
  */
 export default function RecallSetup() {
   const { t } = useTranslation();

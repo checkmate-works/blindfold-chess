@@ -196,7 +196,10 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduza de memória os lances de uma partida"
+      "description": "Reproduza de memória os lances de uma partida",
+      "opponentAuto": "Adversário: automático",
+      "opponentManual": "Adversário: manual",
+      "shrinkBoard": "Reduzir tabuleiro"
     },
     "puzzle": {
       "title": "Problemas",

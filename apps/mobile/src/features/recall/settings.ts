@@ -6,11 +6,18 @@ export type RecallSettings = {
   /** The PGN last pasted, kept so a recall can be repeated. */
   pgn: string;
   playerColor: Side;
+  /**
+   * "Auto-fill opponent's moves", as the player last left it in a session.
+   * Every recall starts with it, whether opened from the setup, an AI game
+   * or a saved game, and a session's switch writes it back.
+   */
+  autoOpponent: boolean;
 };
 
 export const DEFAULT_RECALL_SETTINGS: RecallSettings = {
   pgn: "",
   playerColor: "white",
+  autoOpponent: false,
 };
 
 /**

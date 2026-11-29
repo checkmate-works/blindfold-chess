@@ -196,7 +196,10 @@
     },
     "recall": {
       "title": "棋譜再現",
-      "description": "棋譜を記憶を頼りに一手ずつ再現する練習"
+      "description": "棋譜を記憶を頼りに一手ずつ再現する練習",
+      "opponentAuto": "相手の手：自動",
+      "opponentManual": "相手の手：手入力",
+      "shrinkBoard": "盤面を縮小"
     },
     "puzzle": {
       "title": "パズル",

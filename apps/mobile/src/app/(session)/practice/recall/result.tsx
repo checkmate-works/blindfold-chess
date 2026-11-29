@@ -37,7 +37,6 @@ export default function RecallResult() {
   const params = useLocalSearchParams<{
     pgn: string;
     color: string;
-    auto: string;
     from: string;
     log: string;
   }>();
@@ -59,7 +58,6 @@ export default function RecallResult() {
       params: {
         pgn: params.pgn,
         color: playerColor,
-        auto: params.auto,
         from: params.from,
       },
     });
