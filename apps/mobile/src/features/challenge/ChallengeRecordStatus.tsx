@@ -10,8 +10,8 @@ import {
 } from "../../components";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 import { refreshAccount, useAuth as useAuthState } from "../../auth/use-auth";
-import { rankLabel } from "../records/rank-label";
 import { markGuestAttempt } from "../dojo/progress-store";
+import { RankUpSheet } from "../dojo/RankUpSheet";
 import { finishChallenge, type ChallengeResultSummary } from "./challenge-api";
 import { ChallengeSignInRow } from "./ChallengeSignInRow";
 import { ExpGainCard } from "./ExpGainCard";
@@ -32,6 +32,7 @@ type Status = "saving" | "recorded" | "notRecorded" | "failed" | "interrupted";
  * web's order: the EXP card, then the player's record against it with the
  * way into My Records (`summary` of the finish). When the server could not
  * read those, the line saying the score was recorded stands in for them.
+ * A rank the run granted is announced over the result by `RankUpSheet`.
  *
  * A run that ended because its answers stopped reaching the server
  * (`interrupted`, see `attempt-result-params.ts`) is not finished; the line
@@ -96,51 +97,39 @@ export function ChallengeRecordStatus({
     );
   }
 
-  if (status === "recorded" && summary) {
-    return (
-      <View style={styles.cards}>
-        {summary.exp && <ExpGainCard exp={summary.exp} />}
-        {promoted.length > 0 && (
-          <View
-            style={[
-              styles.box,
-              styles.promotedBox,
-              { backgroundColor: colors.card },
-            ]}
-            accessibilityLiveRegion="polite"
-          >
-            <PromotedLines slugs={promoted} />
-          </View>
-        )}
-        <RecordCard
-          record={summary.record}
-          menuType={summary.menuType}
-          leaderboardKey={summary.leaderboardKey}
-          placements={summary.placements}
-        />
-      </View>
-    );
-  }
-
   if (status === "saving") return <RecordedCardsSkeleton />;
 
   // challenge.record.{recorded,notRecorded,failed,interrupted}
   const color =
     status === "recorded" ? feedbackColors.success : feedbackColors.error;
   return (
-    <View
-      style={[
-        styles.box,
-        promoted.length === 0 && styles.row,
-        { backgroundColor: colors.card },
-      ]}
-      accessibilityLiveRegion="polite"
-    >
-      <Text style={[styles.text, { color }]}>
-        {t(`challenge.record.${status}`)}
-      </Text>
-      <PromotedLines slugs={promoted} />
-    </View>
+    <>
+      {status === "recorded" && summary ? (
+        <View style={styles.cards}>
+          {summary.exp && <ExpGainCard exp={summary.exp} />}
+          <RecordCard
+            record={summary.record}
+            menuType={summary.menuType}
+            leaderboardKey={summary.leaderboardKey}
+            placements={summary.placements}
+          />
+        </View>
+      ) : (
+        <View
+          style={[styles.box, styles.row, { backgroundColor: colors.card }]}
+          accessibilityLiveRegion="polite"
+        >
+          <Text style={[styles.text, { color }]}>
+            {t(`challenge.record.${status}`)}
+          </Text>
+        </View>
+      )}
+      {/* A granted rank comes up over the result in a sheet of its own
+          rather than as a box among the cards: the skeleton above could
+          hold room for that box only by holding it on every run. The sheet
+          sits outside the cards so it adds no gap to their column. */}
+      <RankUpSheet granted={promoted} />
+    </>
   );
 }
 
@@ -200,17 +189,6 @@ const EXP_EARNED_LINE = 22;
 const EXP_LEVEL_LINE = 17;
 const EXP_PERCENT_LINE = 15;
 
-/** "Promoted to <rank>!" for each rank the run granted. */
-function PromotedLines({ slugs }: { slugs: string[] }) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  return slugs.map((slug) => (
-    <Text key={slug} style={[styles.promoted, { color: colors.foreground }]}>
-      {t("challenge.promoted", { rank: rankLabel(slug, t) })}
-    </Text>
-  ));
-}
-
 const styles = StyleSheet.create({
   box: {
     borderRadius: borderRadius.lg,
@@ -235,9 +213,6 @@ const styles = StyleSheet.create({
   expLevel: {
     gap: 6,
   },
-  promotedBox: {
-    marginTop: 0,
-  },
   signInRow: {
     marginTop: spacing.md,
   },
@@ -247,11 +222,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: fontSize.sm,
-    textAlign: "center",
-  },
-  promoted: {
-    fontSize: fontSize.md,
-    fontWeight: "700",
     textAlign: "center",
   },
 });

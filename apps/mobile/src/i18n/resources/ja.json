@@ -1330,6 +1330,9 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}（{{total}}段階中{{done}}段階）",
     "nextRank": "次の目標",
+    "rankUp": {
+      "openNext": "次の目標を見る"
+    },
     "journeyTitle": "黒帯への道",
     "signInNote": "段級位を記録するにはアカウントが必要です。",
     "signInLink": "ログイン",

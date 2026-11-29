@@ -387,6 +387,17 @@ header style (page-coloured, no hairline, chevron-only back).
   itself; render it as the last child of the area it floats over (above a
   setup screen's `BottomBar`). Its colours are the inverse `snackbar*`
   surface tokens.
+- **A rank-up is a sheet, not a box in the result**: `RankUpSheet`
+  (`features/dojo/`), the web's achievement modal as a `BottomSheet`,
+  comes up over a challenge's or an exam's result once the server says
+  the run granted a rank (`ChallengeRecordStatus`, `ExamVerdictCard`). It
+  names the highest rank granted (`rankUpHeadline`) in its belt and puts
+  the next rank's `RankGoalCard` under it as the next goal, with a button
+  on to that rank's screen. A box that came only on a rank-up pushed the
+  record card down when it arrived, since the saving skeleton could not
+  hold room for it; a snackbar would be gone before the player had read
+  their score. Render the sheet outside a `gap` column, or its empty host
+  adds a gap.
 - **An action that ends by leaving says what it did** on the screen it
   lands on: it posts to `navigation/screen-notice.ts` (a module store, since
   the two screens never meet), and that screen's `ScreenNoticeSnackbar`
