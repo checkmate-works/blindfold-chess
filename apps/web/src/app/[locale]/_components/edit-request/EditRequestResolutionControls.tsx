@@ -4,13 +4,8 @@ import { Button } from '@/app/_components';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 
+import type { ResolutionLabels } from './resolution-labels';
 import type { EditRequestResolution } from './use-edit-request-resolution';
-
-type ConfirmLabels = {
-  title: string;
-  message: string;
-  confirmText: string;
-};
 
 type Props = {
   resolution: EditRequestResolution;
@@ -27,15 +22,7 @@ type Props = {
    * two call sites.
    */
   rejectVariant: 'secondary' | 'destructive';
-  labels: {
-    accept: string;
-    reject: string;
-    withdraw: string;
-    cancel: string;
-    acceptConfirm: ConfirmLabels;
-    rejectConfirm: ConfirmLabels;
-    withdrawConfirm: ConfirmLabels;
-  };
+  labels: ResolutionLabels;
 };
 
 /**

@@ -10,7 +10,9 @@ import { localizeActionError } from '@/lib/i18n/localize-action-error';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 
 import { EditRequestHeader } from '@/app/[locale]/_components/edit-request/EditRequestHeader';
+import { EditRequestProposerComment } from '@/app/[locale]/_components/edit-request/EditRequestProposerComment';
 import { EditRequestResolutionControls } from '@/app/[locale]/_components/edit-request/EditRequestResolutionControls';
+import { buildResolutionLabels } from '@/app/[locale]/_components/edit-request/resolution-labels';
 import { useEditRequestResolution } from '@/app/[locale]/_components/edit-request/use-edit-request-resolution';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
@@ -98,12 +100,7 @@ export function PositionEditRequestItem(props: Props) {
 
       {props.diff}
 
-      {props.comment && (
-        <div className="rounded bg-muted/40 px-3 py-2 text-sm whitespace-pre-wrap break-words">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">{t('proposerComment')}</p>
-          {props.comment}
-        </div>
-      )}
+      <EditRequestProposerComment label={t('proposerComment')} comment={props.comment} />
 
       {resolution.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -119,27 +116,7 @@ export function PositionEditRequestItem(props: Props) {
         // Positions frame rejecting a proposal as destructive; chunks do not.
         // Pre-existing divergence, preserved verbatim — see the prop's TSDoc.
         rejectVariant="destructive"
-        labels={{
-          accept: t('actions.accept'),
-          reject: t('actions.reject'),
-          withdraw: t('actions.withdraw'),
-          cancel: t('actions.cancel'),
-          acceptConfirm: {
-            title: t('actions.acceptConfirmTitle'),
-            message: t('actions.acceptConfirmMessage'),
-            confirmText: t('actions.accept'),
-          },
-          rejectConfirm: {
-            title: t('actions.rejectConfirmTitle'),
-            message: t('actions.rejectConfirmMessage'),
-            confirmText: t('actions.reject'),
-          },
-          withdrawConfirm: {
-            title: t('actions.withdrawConfirmTitle'),
-            message: t('actions.withdrawConfirmMessage'),
-            confirmText: t('actions.withdraw'),
-          },
-        }}
+        labels={buildResolutionLabels((key) => t(`actions.${key}`))}
       />
     </div>
   );
