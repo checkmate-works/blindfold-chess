@@ -2,6 +2,7 @@ import { Alert, Share, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { generatePgn } from "@blindfold-chess/features/chess-core";
+import { winnerSide } from "@blindfold-chess/features/game-record";
 
 import { Button, ListRow, ListSection, Screen } from "../../../components";
 import {
@@ -18,9 +19,9 @@ import { useTheme, borderRadius, fontSize, spacing } from "../../../theme";
 function resultToken(game: SavedGame): string {
   // PGN's token for a game still being played.
   if (game.result === undefined) return "*";
-  if (game.result === "draw") return "1/2-1/2";
-  const whiteWon = (game.result === "win") === (game.playerColor === "white");
-  return whiteWon ? "1-0" : "0-1";
+  const winner = winnerSide(game.result, game.playerColor);
+  if (winner === null) return "1/2-1/2";
+  return winner === "white" ? "1-0" : "0-1";
 }
 
 /**
