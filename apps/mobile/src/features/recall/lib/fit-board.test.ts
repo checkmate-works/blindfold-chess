@@ -51,6 +51,21 @@ describe("fitBoard", () => {
     ).toEqual({ boardMaxSize: 760 - 84 - 44 - 30 - 62 - 290, pinFooter: true });
   });
 
+  it("keeps the submit row out of the home indicator's strip when unpinned", () => {
+    // The column pads a 34pt home indicator instead of its own 16pt.
+    const screen = MIN_BOARD_SIZE + 84 + 44 + 30 + 20 + 290 - 40;
+    expect(
+      fitBoard(
+        { screen, progress: 30, feedback: 20, keypad: 290, footer: 84 },
+        FIXED,
+        34 - 16,
+      ),
+    ).toEqual({
+      boardMaxSize: MIN_BOARD_SIZE + 84 - 40 - 18,
+      pinFooter: false,
+    });
+  });
+
   it("never draws the board below the minimum, scrolling instead", () => {
     expect(
       fitBoard(

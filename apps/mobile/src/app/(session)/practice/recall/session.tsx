@@ -231,8 +231,13 @@ function RecallRun({
     const height = e.nativeEvent.layout.height;
     setHeights((h) => (h[part] === height ? h : { ...h, [part]: height }));
   };
-  const { boardMaxSize, pinFooter } = fitBoard(heights, FIXED_HEIGHT);
   const insets = useSafeAreaInsets();
+  const unpinnedPaddingBottom = Math.max(insets.bottom, CONTENT_PADDING_BOTTOM);
+  const { boardMaxSize, pinFooter } = fitBoard(
+    heights,
+    FIXED_HEIGHT,
+    unpinnedPaddingBottom - CONTENT_PADDING_BOTTOM,
+  );
   const { fontScale } = useWindowDimensions();
 
   useLayoutEffect(() => {
@@ -355,7 +360,7 @@ function RecallRun({
           contentContainerStyle={[
             styles.content,
             !pinFooter && {
-              paddingBottom: Math.max(insets.bottom, spacing.md),
+              paddingBottom: unpinnedPaddingBottom,
             },
           ]}
           showsVerticalScrollIndicator={false}
