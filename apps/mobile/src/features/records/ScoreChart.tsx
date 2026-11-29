@@ -11,7 +11,7 @@ import type { ChartDataPoint } from "@blindfold-chess/features/challenge-records
 
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
-const CHART_HEIGHT = 180;
+export const SCORE_CHART_HEIGHT = 180;
 /** Room for the y-axis numbers on the left, and for the last dot on the right. */
 const PAD_LEFT = 28;
 const PAD_RIGHT = 10;
@@ -77,7 +77,7 @@ export function ScoreChart({
   );
   const yMax = niceMax(Math.max(...values));
   const plotWidth = Math.max(0, width - PAD_LEFT - PAD_RIGHT);
-  const plotHeight = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
+  const plotHeight = SCORE_CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
   const xOf = (i: number) =>
     PAD_LEFT +
     (data.length === 1 ? plotWidth / 2 : (plotWidth * i) / (data.length - 1));
@@ -130,10 +130,10 @@ export function ScoreChart({
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         accessibilityRole="image"
         accessibilityLabel={accessibilityLabel}
-        style={{ height: CHART_HEIGHT }}
+        style={{ height: SCORE_CHART_HEIGHT }}
       >
         {width > 0 ? (
-          <Svg width={width} height={CHART_HEIGHT}>
+          <Svg width={width} height={SCORE_CHART_HEIGHT}>
             {ticks.map((tick) => (
               <Line
                 key={tick}

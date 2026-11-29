@@ -1,13 +1,9 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection } from "../../components";
+import { ListRow, ListSection, SkeletonListSection } from "../../components";
 import { AnnouncementRow } from "./AnnouncementRow";
-import {
-  fetchAnnouncementPage,
-  type AnnouncementSummary,
-} from "./announcements-api";
+import { useAnnouncementFirstPage } from "./use-announcement-first-page";
 
 /**
  * How many announcements home shows. Home is where a player notices that
@@ -20,30 +16,42 @@ const HOME_ANNOUNCEMENTS_LIMIT = 3;
  * then newest), and a row into the full list (`/announcements`).
  *
  * Read again whenever home comes into focus, so a new announcement shows up
- * without restarting the app. Renders nothing while loading, when the
- * request fails, or when there are none: like the daily puzzle, a section
- * saying "could not load" or "nothing yet" would only stand between the
- * player and the rest of home.
+ * without restarting the app. The last good page is kept on the device
+ * (`useAnnouncementFirstPage`), so after the first launch the section is in
+ * place on the first frame; before any page is known it draws placeholder
+ * rows of the section's shape instead of nothing, so it does not appear
+ * later and lengthen home under the player's thumb.
+ *
+ * Renders nothing when the request fails with nothing kept, or when there
+ * are none: like the daily puzzle, a section saying "could not load" or
+ * "nothing yet" would only stand between the player and the rest of home.
  */
 export function HomeAnnouncements() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const [items, setItems] = useState<AnnouncementSummary[]>([]);
-  const language = i18n.language;
+  const { state } = useAnnouncementFirstPage(i18n.language);
 
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchAnnouncementPage(1, language).then((result) => {
-        // A failed refresh keeps what is already shown.
-        if (active && result !== "failed") setItems(result.items);
-      });
-      return () => {
-        active = false;
-      };
-    }, [language]),
+  const viewAll = (
+    <ListRow
+      key="all"
+      testID="home-announcements-all"
+      title={t("announcements.viewAll")}
+      onPress={() => router.push("/announcements")}
+    />
   );
 
+  if (state.status === "loading") {
+    return (
+      <SkeletonListSection
+        title={t("announcements.title")}
+        rows={HOME_ANNOUNCEMENTS_LIMIT}
+        subtitle
+      >
+        {viewAll}
+      </SkeletonListSection>
+    );
+  }
+  const items = state.status === "ready" ? state.value.items : [];
   if (items.length === 0) return null;
 
   return (
@@ -51,11 +59,7 @@ export function HomeAnnouncements() {
       {items.slice(0, HOME_ANNOUNCEMENTS_LIMIT).map((announcement) => (
         <AnnouncementRow key={announcement.slug} announcement={announcement} />
       ))}
-      <ListRow
-        testID="home-announcements-all"
-        title={t("announcements.viewAll")}
-        onPress={() => router.push("/announcements")}
-      />
+      {viewAll}
     </ListSection>
   );
 }

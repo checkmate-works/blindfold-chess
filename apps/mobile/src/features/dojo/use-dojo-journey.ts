@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useFocusEffect } from "expo-router";
 import {
   EARNED_RANK_SLUGS,
@@ -24,6 +24,7 @@ import {
   type DeviceProgress,
 } from "./progress-store";
 import {
+  loadServerDojoSnapshot,
   syncDojoProgress,
   useServerDojoProgress,
   type ServerDojoProgress,
@@ -93,6 +94,15 @@ export type DojoJourney = {
   /** The account's highest rank, from the server only; undefined signed out. */
   readonly highest: RankSlug | undefined;
   readonly signedIn: boolean;
+  /**
+   * Whether the rank is known yet: false while the stored session is being
+   * read, and while a signed-in account has neither answered nor failed nor
+   * been drawn from the device's copy. Until then `highest` is undefined
+   * for want of an answer, not because the player holds no rank, so a
+   * screen that leads with the next rank draws a placeholder instead of
+   * 5kyu's card and then another rank's.
+   */
+  readonly rankKnown: boolean;
   readonly journeyOf: (rank: EarnedRankSlug) => RankJourney;
   /** The rank to aim for next, or undefined once 1dan is held. */
   readonly nextRank: EarnedRankSlug | undefined;
@@ -120,12 +130,21 @@ export type DojoJourney = {
  * marking it as the guest's would give it to whoever signs in first.
  */
 export function useDojoJourney(): DojoJourney {
-  const { status, account } = useAuth();
+  const { status, account, accountError } = useAuth();
   const signedIn = status === "signedIn";
   const userId = signedIn ? account?.userId : undefined;
   const highest = signedIn ? parseHighestRank(account?.highestRank) : undefined;
+  const rankKnown =
+    status !== "loading" &&
+    !(signedIn && account === undefined && !accountError);
   const device = useDeviceProgress();
   const server = useServerDojoProgress();
+
+  // The record kept from the last launch, drawn until this launch's sync
+  // answers, so the stages open where the player left them.
+  useEffect(() => {
+    if (userId !== undefined) void loadServerDojoSnapshot(userId);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -175,13 +194,14 @@ export function useDojoJourney(): DojoJourney {
     return {
       highest,
       signedIn,
+      rankKnown,
       journeyOf: journeys,
       nextRank,
       nextJourney: nextRank ? journeys(nextRank) : undefined,
       markGuidePage,
       refresh,
     };
-  }, [highest, signedIn, journeys, markGuidePage, refresh]);
+  }, [highest, signedIn, rankKnown, journeys, markGuidePage, refresh]);
 }
 
 /** Every earned rank's journey, for screens that look across the ladder. */

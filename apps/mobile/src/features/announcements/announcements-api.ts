@@ -85,6 +85,17 @@ export async function fetchAnnouncementPage(
   };
 }
 
+/** Whether `v` is a `fetchAnnouncementPage` answer: for the copy kept on the device. */
+export function isAnnouncementPage(v: unknown): v is AnnouncementPage {
+  return (
+    isRecord(v) &&
+    Array.isArray(v.items) &&
+    v.items.every(isSummary) &&
+    typeof v.page === "number" &&
+    typeof v.totalPages === "number"
+  );
+}
+
 /**
  * One public announcement with its body; "notFound" when the slug has no
  * public published one (taken down since the list was read, or members-only,

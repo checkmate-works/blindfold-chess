@@ -2,11 +2,20 @@ import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { BoardThumb, ListRow, ListSection } from "../../components";
+import {
+  BOARD_THUMB_SIZE,
+  BoardThumb,
+  ListRow,
+  ListSection,
+  SkeletonListSection,
+} from "../../components";
 import {
   fetchMemoryPositionList,
   type MemoryPositionSummary,
 } from "./memory-positions-api";
+
+/** Placeholder rows while the problems load. */
+const SKELETON_ROWS = 3;
 
 /**
  * The featured position-memory problems on the setup screen: the ones the
@@ -37,14 +46,25 @@ export function FeaturedPositionsSection() {
     }, []),
   );
 
+  if (data === null) {
+    // Rows of the list's own shape, so the setup screen above the footer
+    // does not grow when the problems arrive.
+    return (
+      <SkeletonListSection
+        title={t("positionMemory.list.featured")}
+        footer={t("positionMemory.list.moreOnWeb")}
+        rows={SKELETON_ROWS}
+        leadingSize={BOARD_THUMB_SIZE}
+      />
+    );
+  }
+
   return (
     <ListSection
       title={t("positionMemory.list.featured")}
       footer={t("positionMemory.list.moreOnWeb")}
     >
-      {data === null ? (
-        <ListRow title={t("records.loading")} />
-      ) : data === "failed" ? (
+      {data === "failed" ? (
         <ListRow title={t("positionMemory.list.loadFailed")} />
       ) : data.length === 0 ? (
         <ListRow title={t("positionMemory.list.empty")} />

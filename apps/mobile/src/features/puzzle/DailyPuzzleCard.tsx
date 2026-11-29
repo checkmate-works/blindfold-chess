@@ -1,13 +1,27 @@
-import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import { Button, Card, StaticBoard } from "../../components";
+import {
+  Button,
+  Card,
+  SkeletonBlock,
+  SkeletonText,
+  StaticBoard,
+  STATIC_BOARD_RADIUS,
+} from "../../components";
 import { useFenSquares } from "../../components/use-fen-squares";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
-import { fetchPuzzleList, type PuzzleSummary } from "./puzzles-api";
+import {
+  borderRadius,
+  controlSize,
+  fontSize,
+  fontWeight,
+  spacing,
+  useTheme,
+} from "../../theme";
+import { type PuzzleSummary } from "./puzzles-api";
+import { usePuzzleList } from "./use-puzzle-list";
 
 /** The board's side, in points: the web's compact card (`w-32`). */
 const BOARD_SIZE = 128;
@@ -23,30 +37,55 @@ const BOARD_SIZE = 128;
  * home tab comes into focus, since the server's pick changes at the UTC
  * date's turn and the tab can stay mounted across it.
  *
- * Renders nothing while loading, when the request fails, or when the server
- * has no daily puzzle (an empty pool) — the web's card also simply vanishes
- * then. A card that says "could not load" would only stand between the
- * player and the rest of home; the puzzle list in the practice tab is where
- * a failed load is reported.
+ * The last good answer is kept on the device (`usePuzzleList`), so the card
+ * is in place on the first frame after the first launch. Before any answer
+ * is known it draws `DailyPuzzleSkeleton`, the card's own shape, so the
+ * sections below do not jump down when the puzzle arrives.
+ *
+ * Renders nothing when the request fails with nothing kept, or when the
+ * server has no daily puzzle (an empty pool) — the web's card also simply
+ * vanishes then. A card that says "could not load" would only stand between
+ * the player and the rest of home; the puzzle list in the practice tab is
+ * where a failed load is reported.
  */
 export function DailyPuzzleCard() {
-  const [daily, setDaily] = useState<PuzzleSummary | null>(null);
+  const { state } = usePuzzleList();
+  if (state.status === "loading") return <DailyPuzzleSkeleton />;
+  if (state.status === "failed" || !state.value.daily) return null;
+  return <DailyPuzzleContent puzzle={state.value.daily} />;
+}
 
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchPuzzleList().then((result) => {
-        // A failed refresh keeps the puzzle already shown instead of
-        // dropping the card on a blip of the network.
-        if (active && result !== "failed") setDaily(result.daily);
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
+/**
+ * The Daily Puzzle card's placeholder: the same frame, the board's square
+ * and the button's size, with bars for the caption, title and side to move.
+ */
+export function DailyPuzzleSkeleton() {
+  return (
+    <Card padding="none" style={styles.card}>
+      <SkeletonBlock
+        width={BOARD_SIZE}
+        height={BOARD_SIZE}
+        radius={STATIC_BOARD_RADIUS}
+      />
+      <View style={styles.body}>
+        <View style={styles.text}>
+          <SkeletonText width="40%" lineHeight={16} />
+          {/* The title wraps to its two lines on a phone more often than not. */}
+          <View>
+            <SkeletonText width="85%" lineHeight={20} />
+            <SkeletonText width="60%" lineHeight={20} />
+          </View>
+          <SkeletonText width="55%" lineHeight={19} />
+        </View>
+        <SkeletonBlock
+          width={120}
+          height={controlSize.sm.minHeight}
+          radius={borderRadius.button}
+          style={styles.action}
+        />
+      </View>
+    </Card>
   );
-
-  return daily ? <DailyPuzzleContent puzzle={daily} /> : null;
 }
 
 /**

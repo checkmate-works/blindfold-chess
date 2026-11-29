@@ -28,12 +28,15 @@ import {
   ListSection,
   PieceSelector,
   SelectRow,
+  SkeletonBlock,
+  SkeletonListSection,
+  SkeletonText,
 } from "../components";
 import { practiceModuleRoute } from "../navigation/practice-modules";
 import { routeNameBelow } from "../navigation/route-below";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
 import { RecordStats } from "../features/records/RecordStats";
-import { ScoreChart } from "../features/records/ScoreChart";
+import { SCORE_CHART_HEIGHT, ScoreChart } from "../features/records/ScoreChart";
 import { menuNameOf, practiceModuleOf } from "../features/records/menu-name";
 import { useRecordsDashboard } from "../features/records/use-records-dashboard";
 import { fontSize, spacing, useTheme } from "../theme";
@@ -114,14 +117,12 @@ export default function RecordsScreen() {
 
   const body = () => {
     if (availableMenuTypes === null) {
-      return (
+      return failed ? (
         <ListSection>
-          {failed ? (
-            <ListRow title={t("records.loadFailed")} />
-          ) : (
-            <ListRow title={t("records.loading")} />
-          )}
+          <ListRow title={t("records.loadFailed")} />
         </ListSection>
+      ) : (
+        <RecordsSkeleton />
       );
     }
     if (availableMenuTypes.length === 0) {
@@ -311,7 +312,58 @@ export default function RecordsScreen() {
   );
 }
 
+/**
+ * The dashboard's placeholder while the challenges played are read: the
+ * challenge row, the two score panels, the trend chart's panel and a few
+ * history rows, each where the dashboard draws it.
+ */
+function RecordsSkeleton() {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  return (
+    <>
+      <SkeletonListSection rows={1} />
+      <View style={styles.skeletonStats}>
+        {[0, 1].map((i) => (
+          <View
+            key={i}
+            style={[
+              styles.skeletonStat,
+              { backgroundColor: colors.card, borderColor: colors.panelBorder },
+            ]}
+          >
+            <SkeletonText width="50%" lineHeight={16} />
+            <SkeletonText width="35%" lineHeight={30} />
+          </View>
+        ))}
+      </View>
+      <ListSection title={t("records.scoreTrend")}>
+        <View style={styles.panelBody}>
+          <SkeletonBlock height={SCORE_CHART_HEIGHT} />
+        </View>
+      </ListSection>
+      <SkeletonListSection
+        title={t("records.sessionHistory")}
+        rows={3}
+        subtitle
+      />
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
+  // RecordStats' row and panels.
+  skeletonStats: {
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  skeletonStat: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: spacing.md,
+    gap: 2,
+  },
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,

@@ -12,12 +12,21 @@
  * pending steps, and why the server refuses (`rejected`) any `exam:` key it
  * is sent.
  *
- * What the server answered is kept in memory only, together with the user it
- * was read for, so one account's record never shows under another after a
- * switch. The device's own marks live in `progress-store.ts`.
+ * What the server answered is kept together with the user it was read for,
+ * so one account's record never shows under another after a switch. It is
+ * also kept on the device (`DOJO_SERVER_PROGRESS_V1`), only to be drawn on
+ * the next launch until that launch's sync answers
+ * (`loadServerDojoSnapshot`): the stages and the next step open where the
+ * player left them instead of at zero. The device's own marks live in
+ * `progress-store.ts`.
  */
 import { useSyncExternalStore } from "react";
-import { DOJO_STEPS_MAX } from "@blindfold-chess/features/dojo-journey";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { isRankSlug } from "@blindfold-chess/features/dojo-ranks";
+import {
+  DOJO_STEPS_MAX,
+  parseMobileDojoResponse,
+} from "@blindfold-chess/features/dojo-journey";
 
 import {
   fetchDojoProgress,
@@ -41,6 +50,38 @@ const listeners = new Set<() => void>();
 function setServer(next: ServerDojoProgress | undefined) {
   server = next;
   for (const listener of listeners) listener();
+}
+
+/** Where the last record read is kept between launches. */
+const SNAPSHOT_KEY = "DOJO_SERVER_PROGRESS_V1";
+
+/**
+ * Draws `userId`'s record from the device's copy while nothing has been read
+ * for that user in this run. A sync that answered first is never replaced,
+ * and a copy written for another user is never read.
+ */
+export async function loadServerDojoSnapshot(userId: string): Promise<void> {
+  if (server?.userId === userId) return;
+  const stored = await AsyncStorage.getItem(SNAPSHOT_KEY).catch(() => null);
+  if (stored === null) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return;
+  }
+  const owner =
+    typeof parsed === "object" && parsed !== null
+      ? (parsed as Record<string, unknown>).userId
+      : undefined;
+  const body = parseMobileDojoResponse(parsed);
+  if (owner !== userId || !body || server?.userId === userId) return;
+  setServer({
+    achievedRanks: body.achievedRanks.filter(isRankSlug),
+    bestScores: body.bestScores,
+    completedSteps: body.completedSteps,
+    userId,
+  });
 }
 
 export type SyncResult = "synced" | "failed";
@@ -108,7 +149,11 @@ async function runSync(userId: string): Promise<SyncResult> {
 
   const record = await fetchDojoProgress();
   if ("error" in record) return "failed";
-  setServer({ ...record, userId });
+  const next = { ...record, userId };
+  setServer(next);
+  void AsyncStorage.setItem(SNAPSHOT_KEY, JSON.stringify(next)).catch(
+    () => undefined,
+  );
   return "synced";
 }
 

@@ -3,7 +3,12 @@ import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection, OptionsField } from "../components";
+import {
+  ListRow,
+  ListSection,
+  OptionsField,
+  SkeletonListRow,
+} from "../components";
 import { MOBILE_PRACTICE_MODULES } from "../navigation/practice-modules";
 import {
   RANK_PERIODS,
@@ -100,7 +105,7 @@ export default function RanksScreen() {
         {failed ? (
           <ListRow title={t("records.loadFailed")} />
         ) : ranks === null ? (
-          <ListRow title={t("records.loading")} />
+          [0, 1, 2].map((i) => <SkeletonListRow key={i} index={i} />)
         ) : ranks.length === 0 ? (
           <ListRow title={t("ownRanks.empty")} />
         ) : (

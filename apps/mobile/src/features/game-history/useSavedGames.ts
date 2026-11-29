@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
 import {
+  lastLoadedSavedGames,
   loadSavedGames,
   subscribeToSavedGames,
   type SavedGame,
@@ -10,7 +11,9 @@ import {
 /**
  * The saved games, re-read whenever the screen comes into focus and after
  * every write to them while it stays focused, plus `reload` to read them
- * again on demand. `games` is null until the first read.
+ * again on demand. `games` starts from the last read anywhere in the app
+ * (`lastLoadedSavedGames`), so the rows are there on the first frame, and is
+ * null only until the app's first read.
  *
  * @description
  * The read on focus alone is not enough. Closing a resumed session focuses
@@ -21,7 +24,7 @@ import {
  * play tab's badge, which counts from the same notification.
  */
 export function useSavedGames() {
-  const [games, setGames] = useState<SavedGame[] | null>(null);
+  const [games, setGames] = useState<SavedGame[] | null>(lastLoadedSavedGames);
   useFocusEffect(
     useCallback(() => {
       let active = true;

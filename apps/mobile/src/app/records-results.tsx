@@ -20,7 +20,12 @@ import {
   type ChallengeMenuType,
 } from "@blindfold-chess/features/practice-registry";
 
-import { FilterChips, ListRow, ListSection } from "../components";
+import {
+  FilterChips,
+  ListRow,
+  ListSection,
+  SkeletonListSection,
+} from "../components";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
 import { menuNameOf } from "../features/records/menu-name";
 import { fetchRecordsResults } from "../features/records/records-api";
@@ -56,6 +61,9 @@ type State = {
  * that loads the next page as it nears the end. A row says which challenge
  * the run was when the list mixes them.
  */
+/** Placeholder rows while the first page loads: about a screenful. */
+const RESULTS_SKELETON_ROWS = 6;
+
 export default function RecordsResultsScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -166,12 +174,12 @@ export default function RecordsResultsScreen() {
 
   const body = () => {
     if (state === null) {
-      return (
+      return failed ? (
         <ListSection>
-          <ListRow
-            title={failed ? t("records.loadFailed") : t("records.loading")}
-          />
+          <ListRow title={t("records.loadFailed")} />
         </ListSection>
+      ) : (
+        <SkeletonListSection rows={RESULTS_SKELETON_ROWS} subtitle />
       );
     }
     if (state.items.length === 0) {

@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection } from "../../components";
+import { ListRow, ListSection, SkeletonListSection } from "../../components";
 import { AnnouncementRow } from "../../features/announcements/AnnouncementRow";
 import {
   fetchAnnouncementPage,
   type AnnouncementPage,
 } from "../../features/announcements/announcements-api";
 import { spacing } from "../../theme";
+
+/** Placeholder rows while the first page loads: about a screenful. */
+const LIST_SKELETON_ROWS = 6;
 
 /**
  * Announcements (the web's `/announcements`): every public announcement,
@@ -61,38 +64,40 @@ export default function AnnouncementList() {
         />
       }
     >
-      <ListSection>
-        {list === null ? (
-          <ListRow title={t("records.loading")} />
-        ) : list === "failed" ? (
-          <ListRow title={t("announcements.loadFailed")} />
-        ) : list.items.length === 0 ? (
-          <ListRow title={t("announcements.empty")} />
-        ) : (
-          [
-            ...list.items.map((announcement) => (
-              <AnnouncementRow
-                key={announcement.slug}
-                announcement={announcement}
-              />
-            )),
-            list.page < list.totalPages ? (
-              <ListRow
-                key="more"
-                testID="announcements-more"
-                title={
-                  loadingMore
-                    ? t("records.loading")
-                    : t("announcements.loadMore")
-                }
-                accessory="none"
-                disabled={loadingMore}
-                onPress={() => void loadMore(list)}
-              />
-            ) : null,
-          ]
-        )}
-      </ListSection>
+      {list === null ? (
+        <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />
+      ) : (
+        <ListSection>
+          {list === "failed" ? (
+            <ListRow title={t("announcements.loadFailed")} />
+          ) : list.items.length === 0 ? (
+            <ListRow title={t("announcements.empty")} />
+          ) : (
+            [
+              ...list.items.map((announcement) => (
+                <AnnouncementRow
+                  key={announcement.slug}
+                  announcement={announcement}
+                />
+              )),
+              list.page < list.totalPages ? (
+                <ListRow
+                  key="more"
+                  testID="announcements-more"
+                  title={
+                    loadingMore
+                      ? t("records.loading")
+                      : t("announcements.loadMore")
+                  }
+                  accessory="none"
+                  disabled={loadingMore}
+                  onPress={() => void loadMore(list)}
+                />
+              ) : null,
+            ]
+          )}
+        </ListSection>
+      )}
     </ScrollView>
   );
 }

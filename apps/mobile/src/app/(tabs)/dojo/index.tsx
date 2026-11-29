@@ -9,7 +9,10 @@ import {
 
 import { ListRow, ListSection, TabScrollView } from "../../../components";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
-import { RankGoalCard } from "../../../features/dojo/RankGoalCard";
+import {
+  RankGoalCard,
+  RankGoalCardSkeleton,
+} from "../../../features/dojo/RankGoalCard";
 import { RankLadder } from "../../../features/dojo/RankLadder";
 import { RankRequirementList } from "../../../features/dojo/RankRequirementList";
 import { RankStageProgress } from "../../../features/dojo/RankStageProgress";
@@ -48,13 +51,21 @@ export default function DojoTab() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { highest, signedIn, nextRank: next, nextJourney } = useDojoJourney();
+  const {
+    highest,
+    signedIn,
+    rankKnown,
+    nextRank: next,
+    nextJourney,
+  } = useDojoJourney();
 
   return (
     <TabScrollView>
       <View style={styles.ladder}>
         <RankLadder highest={highest} />
-        {!signedIn && (
+        {/* Only once it is known: the session is still being read at
+            launch, and a note that then vanishes moves the whole tab. */}
+        {rankKnown && !signedIn && (
           <Text style={[styles.note, { color: colors.mutedForeground }]}>
             {t("dojo.signInNote")}{" "}
             <Text
@@ -68,7 +79,11 @@ export default function DojoTab() {
         )}
       </View>
 
-      {next ? (
+      {!rankKnown ? (
+        // The next goal is not known until the rank is: its placeholder
+        // rather than 5kyu's card and requirements, which would be replaced.
+        <RankGoalCardSkeleton />
+      ) : next ? (
         <>
           <RankGoalCard slug={next} eyebrow={t("dojo.nextRank")}>
             {nextJourney && <RankStageProgress journey={nextJourney} />}
