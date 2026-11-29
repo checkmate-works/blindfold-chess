@@ -2,6 +2,7 @@ import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { callMobileApi } from "../../auth/api-client";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 
 export type PuzzleSummary = { id: string; title: string; fen: string };
 
@@ -93,9 +94,7 @@ export function isPuzzleList(v: unknown): v is PuzzleList {
  * the puzzle screen reads (id, title, fen, description, and every solution
  * move's san and note).
  */
-export async function fetchPuzzle(
-  id: string,
-): Promise<Puzzle | "notFound" | "failed"> {
+export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
   const result = await readMobileJson(`/puzzles/${encodeURIComponent(id)}`, {
     anonymous: true,
   });

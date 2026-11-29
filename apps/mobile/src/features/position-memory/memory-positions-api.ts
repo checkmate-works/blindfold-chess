@@ -1,5 +1,6 @@
 import { callMobileApi } from "../../auth/api-client";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 
 /** A featured position-memory problem as a list row draws it. */
 export type MemoryPositionSummary = { id: string; title: string; fen: string };
@@ -58,7 +59,7 @@ export async function fetchMemoryPositionList(): Promise<
  */
 export async function fetchMemoryPosition(
   id: string,
-): Promise<MemoryPosition | "notFound" | "failed"> {
+): Promise<LoadResult<MemoryPosition>> {
   const result = await readMobileJson(
     `/position-memory/${encodeURIComponent(id)}`,
     { anonymous: true },

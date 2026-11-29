@@ -1,4 +1,5 @@
 import { readMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 
 export type AnnouncementSummary = {
   slug: string;
@@ -107,7 +108,7 @@ export function isAnnouncementPage(v: unknown): v is AnnouncementPage {
 export async function fetchAnnouncement(
   slug: string,
   locale: string,
-): Promise<Announcement | "notFound" | "failed"> {
+): Promise<LoadResult<Announcement>> {
   const result = await readMobileJson(
     `/announcements/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
     { anonymous: true },

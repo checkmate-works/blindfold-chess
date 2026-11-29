@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFetchedRecord } from "../../lib/use-fetched-record";
 import {
   ActivityIndicator,
   ScrollView,
@@ -13,7 +13,6 @@ import { Screen } from "../../components";
 import {
   fetchAnnouncement,
   formatAnnouncementDate,
-  type Announcement,
 } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
@@ -32,24 +31,10 @@ export default function AnnouncementScreen() {
   }>();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const [announcement, setAnnouncement] = useState<
-    Announcement | "notFound" | "failed" | null
-  >(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchAnnouncement(slug ?? "", i18n.language).then((result) => {
-      if (!cancelled) setAnnouncement(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, i18n.language]);
-
-  const loaded =
-    announcement !== null && typeof announcement !== "string"
-      ? announcement
-      : null;
+  const { state: announcement, loaded } = useFetchedRecord(
+    `${slug ?? ""}\n${i18n.language}`,
+    () => fetchAnnouncement(slug ?? "", i18n.language),
+  );
 
   return (
     <Screen edges={["bottom"]}>

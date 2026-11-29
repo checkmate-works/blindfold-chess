@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFetchedRecord } from "../../../lib/use-fetched-record";
 import {
   ActivityIndicator,
   ScrollView,
@@ -19,10 +19,7 @@ import {
   SelectRow,
 } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
-import {
-  fetchMemoryPosition,
-  type MemoryPosition,
-} from "../../../features/position-memory/memory-positions-api";
+import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import {
   MEMORIZE_TIME_OPTIONS,
   usePositionMemorySettings,
@@ -47,22 +44,9 @@ export default function MemoryPositionDetail() {
   const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
-  const [position, setPosition] = useState<
-    MemoryPosition | "notFound" | "failed" | null
-  >(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchMemoryPosition(id ?? "").then((result) => {
-      if (!cancelled) setPosition(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
-  const loaded =
-    position !== null && typeof position !== "string" ? position : null;
+  const { state: position, loaded } = useFetchedRecord(id ?? "", () =>
+    fetchMemoryPosition(id ?? ""),
+  );
 
   return (
     <Screen edges={[]}>
