@@ -27,6 +27,7 @@ import {
   examRankOf,
 } from "@blindfold-chess/features/dojo-journey";
 import { BoardAccordion } from "../../../../features/puzzle/components/BoardAccordion";
+import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import {
   fetchPuzzle,
@@ -51,9 +52,11 @@ const SOLVED_PAUSE_MS = 900;
  * (each opening counts as a peek), the SAN keypad, then "Show answer". The
  * opened board is played on too (a tap then the destination, or a drag),
  * graded like a move entered on the keypad, as on the web. The
- * header carries the puzzle's title, and after each right move the
- * opponent's reply with the progress ("● Black plays Nh2 (1/3)"), where the
- * web shows them as the page title. A wrong move is named in a snackbar
+ * header carries the puzzle's title. The opponent's reply and the progress
+ * ("● Nh2", "Move 1 of 3"), which the web shows as the page title, sit in
+ * `OpponentReplyStrip` right above the keypad instead: the header's
+ * centred title is cut short there, and it is out of sight of a player
+ * typing without the board. A wrong move is named in a snackbar
  * ("Rxb2+ is incorrect. Try again."): under the keypad it would sit below
  * the opened board, out of sight, while the board is where the player is
  * looking. Naming the move tells a misread line from a slipped drag. A
@@ -156,6 +159,15 @@ function PuzzleSolver({
   });
   const [lastMove, setLastMove] = useState<MoveSquares | null>(null);
   const [solved, setSolved] = useState(false);
+  // The opponent's last reply, kept here rather than read from
+  // `session.lastOpponentMove`, which the solving move (with no reply after
+  // it) sets back to null: the strip should still show the reply the player
+  // answered. `count` rises with every reply, even one whose SAN repeats
+  // the last, so the strip can tell a new reply from a re-render.
+  const [lastReply, setLastReply] = useState<{
+    san: string;
+    count: number;
+  } | null>(null);
   // The last wrong move, while its snackbar is up. `count` keys the
   // snackbar, so a second wrong move — even the same one — is a new one
   // with its own full timeout rather than the tail of the first. `typed`
@@ -177,19 +189,9 @@ function PuzzleSolver({
     session.lockedSolutionIndex === null
       ? null
       : (parsed[session.lockedSolutionIndex]?.playerSlots.length ?? null);
-  const title =
-    session.lastOpponentMove !== null && !solved
-      ? `${playerIsBlack ? "○" : "●"} ${t(
-          playerIsBlack
-            ? "puzzle.session.whitePlayed"
-            : "puzzle.session.blackPlayed",
-          { move: session.lastOpponentMove },
-        )}${total === null ? "" : ` (${session.playerMoves.length}/${total})`}`
-      : puzzle.title;
-
   useLayoutEffect(() => {
-    navigation.setOptions({ title });
-  }, [navigation, title]);
+    navigation.setOptions({ title: puzzle.title });
+  }, [navigation, puzzle.title]);
 
   const goToResult = (
     status: "solved" | "revealed",
@@ -238,6 +240,13 @@ function PuzzleSolver({
     // A right move makes the last wrong one old news.
     setWrongMove(null);
     setLastMove(outcome.opponentReply ?? outcome.playerMove);
+    const reply = outcome.opponentReply;
+    if (reply) {
+      setLastReply((prev) => ({
+        san: reply.san,
+        count: (prev?.count ?? 0) + 1,
+      }));
+    }
     if (!outcome.solve) return;
     setSolved(true);
     const { attempts, lockedSolutionIndex, playerMoves } = outcome.nextSession;
@@ -270,6 +279,13 @@ function PuzzleSolver({
           />
 
           <View style={styles.input}>
+            <OpponentReplyStrip
+              opponentColor={playerIsBlack ? "w" : "b"}
+              move={lastReply?.san ?? null}
+              replyCount={lastReply?.count ?? 0}
+              done={session.playerMoves.length}
+              total={total}
+            />
             <ButtonInput
               ref={inputRef}
               fen={session.currentFen}

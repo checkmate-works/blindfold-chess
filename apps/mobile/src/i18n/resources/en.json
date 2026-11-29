@@ -1277,7 +1277,10 @@
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
       "whitePlayed": "White plays {{move}}",
-      "blackPlayed": "Black plays {{move}}"
+      "blackPlayed": "Black plays {{move}}",
+      "replyLabel": "Opponent's reply",
+      "replyPending": "Waiting for your move",
+      "progress": "Move {{done}} of {{total}}"
     },
     "result": {
       "title": "Results",
