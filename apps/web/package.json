@@ -15,6 +15,7 @@
     "test:ui": "vitest --ui",
     "copy-stockfish": "tsx scripts/copy-stockfish.ts",
     "download-maia": "tsx scripts/download-maia.ts",
+    "bundle-licenses": "tsx scripts/bundle-licenses.ts",
     "db:run-migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/lib/db/seed.ts",
@@ -72,6 +73,7 @@
   },
   "devDependencies": {
     "@blindfold-chess/eslint-config": "workspace:*",
+    "@blindfold-chess/license-notices": "workspace:*",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

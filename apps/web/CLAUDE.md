@@ -275,6 +275,7 @@ task loads only its own:
 | Game operation audit record (peeks / undos)                                   | module TSDoc of `src/lib/games/saved-game-types.ts`; invariants in `games/play/_hooks/use-move-operation-tracker.invariants.test.ts`                              |
 | The `redirect()`-under-Suspense hydration crash                               | `@knownIssue` TSDoc on `src/app/[locale]/(protected)/layout.tsx` (what was tried, what not to retry)                                                              |
 | CSP nonce regression on Next.js upgrades                                      | `src/lib/security/csp-loading-chunk-nonce.test.ts`; static-route list and the build route-table format in `src/lib/security/static-content-paths.ts`              |
+| Open-source licenses page (`/licenses`), regenerating its library list        | TSDoc of `scripts/bundle-licenses.ts` (`pnpm bundle-licenses` after a dependency change; `bundled-packages.test.ts` fails until it is re-run)                     |
 | Runtime verification (dev server, Playwright, seeding)                        | `.claude/skills/verify/SKILL.md`                                                                                                                                  |
 | Everything operational (auth, Stripe, SMTP, cron, erasure)                    | `README.md` → `docs/*.md`                                                                                                                                         |
 

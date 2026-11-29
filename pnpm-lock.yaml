@@ -351,6 +351,9 @@ importers:
       '@blindfold-chess/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@blindfold-chess/license-notices':
+        specifier: workspace:*
+        version: link:../../packages/license-notices
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3

@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
   // Enable React strict mode for better development experience
   reactStrictMode: true,
 
+  // Browser source maps only for `pnpm bundle-licenses`, which reads them to
+  // list the open-source packages the client bundle is made of. A normal
+  // build leaves them off, so no map is served from `/_next/static`.
+  productionBrowserSourceMaps: process.env.BUNDLE_LICENSES === '1',
+
   // Allow cross-origin dev-resource (HMR) requests from LAN devices. See
   // `devLanOrigins()` above — dev-only, auto-detected, no-op in production.
   allowedDevOrigins: devLanOrigins(),

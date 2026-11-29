@@ -22,7 +22,8 @@
         "POSTGRES_URL",
         "POSTGRES_URL_NON_POOLING",
         "DB_RUNTIME_URL",
-        "NEXT_DEPLOYMENT_ID"
+        "NEXT_DEPLOYMENT_ID",
+        "BUNDLE_LICENSES"
       ],
       "passThroughEnv": [
         "DATABASE_URL",
