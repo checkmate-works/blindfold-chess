@@ -189,7 +189,7 @@ header style (page-coloured, no hairline, chevron-only back).
   List and Try Again side by side in `ModeButtonRow` like every other
   practice result (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
   is always one problem, wherever it is opened from (that page, a guide, an
-  AI game, a dojo exam): the web's multi-problem session over its presets
+  AI game, a dojo exam, a puzzle's page): the web's multi-problem session over its presets
   or the player's FENs is not ported, and Submit goes straight to the
   result. With one problem the web's skip and quit links were one act, so
   the session has neither: the header's × quits, and under Submit sit
@@ -722,7 +722,12 @@ at startup, whose multipart encoder takes a file part only as something with
   featured set only (`GET /puzzles`; `GET /puzzles/[id]` answers 404 for any
   other puzzle), solves them with the web's rules from
   `@blindfold-chess/features/puzzle`, and records a solved one for a
-  signed-in player (`POST /puzzles/results`, free-play EXP). Authors,
+  signed-in player (`POST /puzzles/results`, free-play EXP). A puzzle's
+  page also has the web's "Just memorize this position" beside "Start
+  solving" (`ModeButtonRow`): a position-memory run on the puzzle's
+  position with `from=puzzle` and no `id`, so nothing is recorded, and its
+  result leads back to the puzzle ("Back to Puzzle") and replays in place,
+  as a guide's problem does. Authors,
   comments and the user-submitted pool stay on the web, under the rule
   above.
 
