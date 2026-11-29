@@ -57,9 +57,9 @@ const SOLVED_PAUSE_MS = 900;
  * ("Rxb2+ is incorrect. Try again."): under the keypad it would sit below
  * the opened board, out of sight, while the board is where the player is
  * looking. Naming the move tells a misread line from a slipped drag. A
- * typed move is cleared from the keypad for the next try, and the
- * snackbar's "Edit" puts it back to be corrected; the first key typed
- * takes the snackbar away, since "Edit" would then overwrite that key.
+ * typed move stays in the keypad, and the snackbar's "Edit" empties it for
+ * the next try; the first key typed takes the snackbar away, since "Edit"
+ * would then wipe that key.
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
@@ -159,8 +159,8 @@ function PuzzleSolver({
   // The last wrong move, while its snackbar is up. `count` keys the
   // snackbar, so a second wrong move — even the same one — is a new one
   // with its own full timeout rather than the tail of the first. `typed`
-  // says whether it came from the keypad, the only place "Edit" can put it
-  // back: a board move left the field as it was.
+  // says whether it came from the keypad, the only place "Edit" can empty:
+  // a board move left the field as it was.
   const [wrongMove, setWrongMove] = useState<{
     san: string;
     count: number;
@@ -216,9 +216,9 @@ function PuzzleSolver({
     });
   };
 
-  /** Grades a move; `false` tells the keypad it was wrong. */
-  const handleSubmit = (san: string, typed: boolean): boolean => {
-    if (solved) return false;
+  /** Grades a move, from the keypad (`typed`) or the board. */
+  const handleSubmit = (san: string, typed: boolean): void => {
+    if (solved) return;
     const outcome = evaluatePuzzleSubmit(
       session,
       san,
@@ -233,12 +233,12 @@ function PuzzleSolver({
         count: (prev?.count ?? 0) + 1,
         typed,
       }));
-      return false;
+      return;
     }
     // A right move makes the last wrong one old news.
     setWrongMove(null);
     setLastMove(outcome.opponentReply ?? outcome.playerMove);
-    if (!outcome.solve) return true;
+    if (!outcome.solve) return;
     setSolved(true);
     const { attempts, lockedSolutionIndex, playerMoves } = outcome.nextSession;
     setTimeout(
@@ -246,7 +246,6 @@ function PuzzleSolver({
         goToResult("solved", attempts, lockedSolutionIndex ?? 0, playerMoves),
       SOLVED_PAUSE_MS,
     );
-    return true;
   };
 
   return (
@@ -315,7 +314,7 @@ function PuzzleSolver({
           actionLabel={
             wrongMove.typed ? t("buttonInput.action.restore") : undefined
           }
-          onAction={() => inputRef.current?.restore(wrongMove.san)}
+          onAction={() => inputRef.current?.clear()}
           // Only its own: one still fading out as the next wrong move
           // comes in must not take the new snackbar with it.
           onDismiss={() => {

@@ -229,13 +229,14 @@ header style (page-coloured, no hairline, chevron-only back).
   then the typed move with backspace, clear and submit. Each key appends to
   one string (`useNotationInput`'s text-builder actions), so a
   disambiguated move such as `Nbd2` is typed like any other. A move the
-  screen refuses (its `onSubmit` returns `false`: the AI game's illegal
-  move, the puzzle's wrong one) empties the field and is named in a
-  `Snackbar` whose "Edit" puts it back (`ButtonInputHandle.restore`); the
-  first key typed takes the snackbar away. Neither screen keeps a line
-  under the board for it: under an opened puzzle board the line was out of
-  sight. Recall returns nothing and keeps the move in the field, since its
-  own result line already says what happened.
+  screen refuses (the AI game's illegal move, the puzzle's wrong one) stays
+  in the field and is named in a `Snackbar` whose "Edit" empties the field
+  (`ButtonInputHandle.clear`); the first key typed takes the snackbar away.
+  Emptying the field the moment the snackbar appeared read as the move
+  vanishing on its own, so the field changes only when the player asks.
+  Neither screen keeps a line under the board for it: under an opened
+  puzzle board the line was out of sight. Recall shows no snackbar, since
+  its own result line already says what happened.
 - **The AI game's board is also played on**, as on the web: while the
   board is uncovered (`'always'`, or an open peek) and it is the player's
   turn, `ChessBoard` takes `onMove` and accepts a tap on a piece then its
