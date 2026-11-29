@@ -2,6 +2,7 @@ import { SectionTitle } from '@/app/[locale]/_components';
 
 import type { PracticeCompleteLabels, ScoreStats } from '../_lib/practice-complete-types';
 import { isDetailedPieceStats } from '../_lib/practice-complete-types';
+import { EXTRA_SWATCH_COLOR, MISSING_BAR_COLOR, MISSING_BAR_TEXT } from './recreation-colors';
 import { RevealMistakesLink } from './RevealMistakesLink';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
 
@@ -64,7 +65,8 @@ export function PracticeCompleteSummary({
                   {
                     key: 'missing',
                     value: scoreStats.missingPieces,
-                    color: 'bg-muted-foreground/40',
+                    color: MISSING_BAR_COLOR,
+                    textColor: MISSING_BAR_TEXT,
                     label: labels.missing,
                   },
                 ]}
@@ -72,9 +74,16 @@ export function PracticeCompleteSummary({
               />
 
               {scoreStats.extraPieces > 0 && labels.extra && labels.extraDescription && (
-                <p className="text-xs text-muted-foreground mt-3">
-                  {labels.extra}: <span className="font-semibold">+{scoreStats.extraPieces}</span> (
-                  {labels.extraDescription})
+                <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1">
+                  <span
+                    className={`w-3 h-3 rounded shrink-0 ${EXTRA_SWATCH_COLOR}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {labels.extra}:{' '}
+                    <span className="font-semibold">+{scoreStats.extraPieces}</span> (
+                    {labels.extraDescription})
+                  </span>
                 </p>
               )}
             </>

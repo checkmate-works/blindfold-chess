@@ -65,18 +65,12 @@ export type {
 } from "./coordinate-backspace";
 export { applyCoordinateBackspace } from "./coordinate-backspace";
 export type {
-  ClassifiedSquare,
   PositionAccuracy,
   ScoreDetail,
-  SquareClassification,
   SquareDiff,
   SquareStatus,
 } from "./accuracy";
-export {
-  calculateAccuracy,
-  calculateSquareDifferences,
-  classifySquares,
-} from "./accuracy";
+export { calculateAccuracy, calculateSquareDifferences } from "./accuracy";
 export { FEEDBACK_FLASH_MS, flashFeedbackDuration } from "./flash-policy";
 export { toggleSelection } from "./toggle-selection";
 export type { PersistentStorage } from "./persistent-storage";

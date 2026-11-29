@@ -4,22 +4,17 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
 import {
-  classifySquares,
+  calculateSquareDifferences,
   type PositionAccuracy,
-  type SquareClassification,
+  type SquareStatus,
 } from "@blindfold-chess/features/common";
 
 import { Button } from "../../../components";
-import {
-  useTheme,
-  fontSize,
-  fontWeight,
-  spacing,
-} from "../../../theme";
+import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 
 /**
- * The colours the result reads in, one per square classification, shared by
+ * The colours the result reads in, one per square status, shared by
  * the board's tints and the progress bar's segments and legend so the two
  * always say the same thing: a square drawn red on the board is one of the
  * bar's "incorrect" pieces, and so on.
@@ -33,13 +28,12 @@ import { FenBoard } from "./FenBoard";
  *
  * Fixed values, not theme colours, except the bar's correct / incorrect
  * (`success` / `destructive`): the tints sit over the board's own squares,
- * whose colours come from the board theme, not the app theme. The tints are
- * the web overlay's (`green-500/40`, `red-500/50`, `yellow-500/40`) plus
- * `violet-500/45` for the extra pieces.
+ * whose colours come from the board theme, not the app theme. They are the
+ * web's (`green-500/40`, `red-500/50`, `yellow-500/40`, `violet-500/45`).
  */
-const SQUARE_TINTS: Record<SquareClassification, string> = {
+const SQUARE_TINTS: Record<SquareStatus, string> = {
   correct: "rgba(34, 197, 94, 0.4)",
-  wrongPiece: "rgba(239, 68, 68, 0.5)",
+  incorrect: "rgba(239, 68, 68, 0.5)",
   missing: "rgba(234, 179, 8, 0.4)",
   extra: "rgba(139, 92, 246, 0.45)",
 };
@@ -188,9 +182,7 @@ export function RecreationProgress({
 
 /**
  * The player's board with each square marked correct / wrong piece /
- * missing / extra against the original, as the web's
- * `ChessBoardWithOverlay` (which draws extra pieces in the wrong piece's red;
- * see {@link SQUARE_TINTS} for why this one does not).
+ * missing / extra against the original, as the web's `ChessBoardWithOverlay`.
  */
 export function RecreationBoard({
   originalFen,
@@ -205,12 +197,12 @@ export function RecreationBoard({
   horizontalInset?: number;
   showCoordinates?: boolean;
 }) {
-  const kindBySquare = useMemo(
+  const statusBySquare = useMemo(
     () =>
       new Map(
-        classifySquares(originalFen, recreatedFen).map((c) => [
-          c.square,
-          c.kind,
+        calculateSquareDifferences(originalFen, recreatedFen).map((d) => [
+          d.square,
+          d.status,
         ]),
       ),
     [originalFen, recreatedFen],
@@ -220,8 +212,8 @@ export function RecreationBoard({
       fen={recreatedFen}
       flipped={flipped}
       squareTint={(square) => {
-        const kind = kindBySquare.get(square);
-        return kind && SQUARE_TINTS[kind];
+        const status = statusBySquare.get(square);
+        return status && SQUARE_TINTS[status];
       }}
       {...boardProps}
     />

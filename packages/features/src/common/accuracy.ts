@@ -45,11 +45,17 @@ export type PositionAccuracy = {
   details: ScoreDetail[];
 };
 
-export type SquareStatus = "correct" | "incorrect" | "missing";
+export type SquareStatus = "correct" | "incorrect" | "missing" | "extra";
 
 /**
- * Overlay status of one square. Coarser than {@link SquareClassification}:
- * a wrong piece and an extra piece both render as `"incorrect"`.
+ * Overlay status of one square: {@link SquareClassification} under the
+ * names the result's progress bar uses, `"incorrect"` being a wrong piece.
+ *
+ * An extra piece keeps a status of its own rather than sharing
+ * `"incorrect"`. The bar splits only the original's pieces and lists extra
+ * pieces on a line of their own; drawn as incorrect, a piece put one square
+ * off showed a wrong piece on the board while the bar showed only a missing
+ * one.
  */
 export type SquareDiff = {
   square: string;
@@ -218,13 +224,6 @@ export function calculateSquareDifferences(
 ): SquareDiff[] {
   return classifySquares(originalFen, recreatedFen).map(({ square, kind }) => ({
     square,
-    // The overlay only distinguishes correct / missing / everything-else;
-    // both wrongPiece and extra render as "incorrect".
-    status:
-      kind === "correct"
-        ? "correct"
-        : kind === "missing"
-          ? "missing"
-          : "incorrect",
+    status: kind === "wrongPiece" ? "incorrect" : kind,
   }));
 }
