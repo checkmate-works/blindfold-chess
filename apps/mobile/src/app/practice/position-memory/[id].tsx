@@ -11,23 +11,12 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import {
-  BottomBar,
-  Button,
-  ListSection,
-  Screen,
-  SelectRow,
-} from "../../../components";
+import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
-import {
-  DISPLAY_MODE_OPTIONS,
-  parseDisplayMode,
-} from "../../../features/position-memory/display-mode";
+import { parseDisplayMode } from "../../../features/position-memory/display-mode";
+import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
-import {
-  MEMORIZE_TIME_OPTIONS,
-  usePositionMemorySettings,
-} from "../../../features/position-memory/settings";
+import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
 import { fontSize, spacing, useTheme } from "../../../theme";
@@ -91,37 +80,10 @@ export default function MemoryPositionDetail() {
               maxSize={width - BOARD_INSET}
               testID="memory-position-detail-board"
             />
-            <ListSection>
-              <SelectRow
-                label={t("positionMemory.setup.displayMode")}
-                options={DISPLAY_MODE_OPTIONS}
-                value={parseDisplayMode(settings.displayMode)}
-                onChange={(displayMode) => updateSettings({ displayMode })}
-                formatOption={(mode) =>
-                  mode === "text"
-                    ? t("positionMemory.setup.displayModeText")
-                    : t("positionMemory.setup.displayModeBoard")
-                }
-                optionTestID="display-mode-option"
-                testID="display-mode"
-              />
-              <SelectRow
-                label={t("positionMemory.setup.memorizeTime")}
-                options={MEMORIZE_TIME_OPTIONS}
-                value={
-                  MEMORIZE_TIME_OPTIONS.find(
-                    (s) => s === settings.memorizeSeconds,
-                  ) ?? null
-                }
-                onChange={(memorizeSeconds) =>
-                  updateSettings({ memorizeSeconds })
-                }
-                formatOption={(s) =>
-                  t("positionMemory.setup.seconds", { count: s })
-                }
-                testID="memorize-time"
-              />
-            </ListSection>
+            <MemorizeSettingsSection
+              settings={settings}
+              updateSettings={updateSettings}
+            />
           </ScrollView>
           <BottomBar>
             <Button
