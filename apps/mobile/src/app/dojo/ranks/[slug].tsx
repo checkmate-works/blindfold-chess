@@ -8,6 +8,7 @@ import {
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 import type { RankJourney } from "@blindfold-chess/features/dojo-journey";
+import { articlesForRank } from "@blindfold-chess/features/practice-articles";
 
 import {
   ListIcon,
@@ -20,6 +21,7 @@ import { RankRequirementList } from "../../../features/dojo/RankRequirementList"
 import { RankStageProgress } from "../../../features/dojo/RankStageProgress";
 import { guidePath } from "../../../features/dojo/requirements";
 import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
+import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 
 /**
  * Pages read out of the pages counted, for the guide row.
@@ -54,7 +56,18 @@ function guideProgress(
  * same rows as the dojo's next goal), and the rank's guide (教本) when it
  * has one, read in the app (`dojo/guides/[rank]`) from its first page, with
  * the pages read so far as the row's value. Mukyu has no requirements and
- * no stages, so it shows only its card and guide.
+ * no stages, so it shows only its card, its articles and its guide.
+ *
+ * Between the card and the requirements sit the rank's related articles
+ * (`articlesForRank`): every article the practices of its requirements
+ * build on, so a rank lists what it needs even when an earlier rank asked
+ * for it first — unlike the learn tab's contents, which place each article
+ * once, under the first rank (3kyu's knight and bishop articles are 4kyu's
+ * there, and would leave 3kyu's screen with none). On mukyu the section
+ * comes after the card, before the guide's row. They are the setup screens'
+ * `RelatedArticlesSection` rows, which open the article through
+ * `useOpenRootScreen`, a plain push from this root-stack screen. A rank
+ * with no such article (1kyu, 1dan) draws no section.
  */
 export default function RankScreen() {
   const { t } = useTranslation();
@@ -71,6 +84,7 @@ export default function RankScreen() {
       <RankGoalCard slug={slug} standing={rankStanding(slug, highest)}>
         {journey && <RankStageProgress journey={journey} />}
       </RankGoalCard>
+      <RelatedArticlesSection slugs={articlesForRank(slug)} />
       {journey && (
         <RankRequirementList
           journey={journey}
