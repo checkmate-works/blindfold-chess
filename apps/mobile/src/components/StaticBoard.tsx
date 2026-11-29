@@ -61,6 +61,12 @@ type StaticBoardProps = {
    * belongs to the module; the squares themselves still take none.
    */
   renderOverlay?: (boardSize: number) => ReactNode;
+  /**
+   * The corner radius. Defaults to the web's `rounded-md`; a board that
+   * spans the screen edge to edge passes 0, as the web's square-by-square
+   * boards drop their rounding below `sm`.
+   */
+  radius?: number;
   testID?: string;
 };
 
@@ -87,6 +93,7 @@ export function StaticBoard({
   flipped = false,
   showCoordinates = true,
   renderOverlay,
+  radius = STATIC_BOARD_RADIUS,
   testID,
 }: StaticBoardProps) {
   const { width: screenWidth } = useWindowDimensions();
@@ -108,6 +115,7 @@ export function StaticBoard({
     <View
       style={[
         styles.board,
+        { borderRadius: radius },
         fixedSize === null
           ? [styles.fill, { maxWidth: maxSize }]
           : { width: fixedSize, height: fixedSize },
@@ -184,7 +192,6 @@ const styles = StyleSheet.create({
   // The web's `rounded-md overflow-hidden`.
   board: {
     alignSelf: "center",
-    borderRadius: STATIC_BOARD_RADIUS,
     overflow: "hidden",
   },
   fill: {

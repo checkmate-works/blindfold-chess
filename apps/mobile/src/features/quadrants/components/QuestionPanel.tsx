@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
   QuadrantId,
@@ -12,6 +12,15 @@ import {
 } from "../../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { QuadrantBoard } from "./QuadrantBoard";
+
+/**
+ * The play board's widest, the coordinate quiz's: a phone is narrower, so
+ * the board spans the screen edge to edge with square corners, and the
+ * quarters are as large a target as the screen allows. On a wider screen it
+ * stops here and rounds its corners. The web's quadrants board stops at
+ * `max-w-xs` (320) instead, which on a phone leaves a margin either side.
+ */
+const PLAY_BOARD_MAX_SIZE = 448;
 
 type QuestionPanelProps = {
   question: QuadrantQuestion;
@@ -45,6 +54,11 @@ export function QuestionPanel({
 }: QuestionPanelProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
+  const radius =
+    Math.min(screenWidth, PLAY_BOARD_MAX_SIZE) < screenWidth
+      ? STATIC_BOARD_RADIUS
+      : 0;
   const countingDown = countdown !== null;
   const white = question.orientation === "white";
 
@@ -78,11 +92,10 @@ export function QuestionPanel({
           wrongQuadrant={wrongQuadrant}
           onQuadrantPress={onAnswer}
           disabled={disabled || countingDown}
+          maxSize={PLAY_BOARD_MAX_SIZE}
+          radius={radius}
         />
-        <BoardCountdown
-          countdown={countdown}
-          borderRadius={STATIC_BOARD_RADIUS}
-        />
+        <BoardCountdown countdown={countdown} borderRadius={radius} />
       </View>
     </View>
   );
