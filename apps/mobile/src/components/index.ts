@@ -21,6 +21,7 @@ export { SquarePrompt } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
 export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
 export { TurnIndicator } from "./TurnIndicator";
+export { SegmentedControl } from "./SegmentedControl";
 export { SelectableChip } from "./SelectableChip";
 export { PieceSelector } from "./PieceSelector";
 export { PracticeResultCard } from "./PracticeResultCard";

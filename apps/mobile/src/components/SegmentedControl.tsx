@@ -6,24 +6,30 @@ import {
   controlSize,
   controlLabel,
   spacing,
-} from "../../../theme";
+} from "../theme";
 
-type SourceSwitchProps<T extends string> = {
+type SegmentedControlProps<T extends string> = {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** Each segment's `testID` is this followed by its value. */
+  testIDPrefix: string;
 };
 
 /**
- * The web's problem-source toggle: a `bg-secondary` track (`rounded-lg`,
- * `p-1`) with one `rounded-md` segment per choice, the chosen one raised on
- * the card colour. Two choices only, so it stays a single row at any width.
+ * The web's segmented toggle (FEN's problem source, recall's colour
+ * picker): a `bg-secondary` track (`rounded-lg`, `p-1`) with one
+ * `rounded-md` segment per choice, the chosen one raised on the card
+ * colour. Meant for two or three short choices, so it stays a single row
+ * at any width. The AI game's `ColorSwitch` is drawn differently (a
+ * sunken muted track, bordered halves with a king each) and is not one.
  */
-export function SourceSwitch<T extends string>({
+export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
-}: SourceSwitchProps<T>) {
+  testIDPrefix,
+}: SegmentedControlProps<T>) {
   const { colors } = useTheme();
 
   return (
@@ -39,7 +45,7 @@ export function SourceSwitch<T extends string>({
             onPress={() => onChange(option.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            testID={`source-${option.value}`}
+            testID={`${testIDPrefix}${option.value}`}
             style={({ pressed }) => [
               styles.segment,
               {
