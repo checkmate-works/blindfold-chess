@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef } from "react";
+import { StyleSheet, View } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { routeNameBelow } from "../../navigation/route-below";
 import { useCloseSession } from "../../navigation/use-close-session";
-import { fontSize, spacing, useTheme } from "../../theme";
+import { spacing } from "../../theme";
 import { SignInRow } from "../account/SignInRow";
 import { ResultLikeButton } from "../likes/LikeButton";
 import { saveMemoryPositionResult } from "./memory-positions-api";
@@ -15,10 +15,10 @@ const LIST_HREF = "/practice/position-memory";
 
 /**
  * What a featured problem's result adds under the run's scores, in the
- * puzzle result's order: "Your result was recorded" once the server took a
- * signed-in player's run (free-play EXP, as the web grants for a saved
- * position), the sign-in row for a signed-out player — the run is one an
- * account would keep — and the like.
+ * puzzle result's order: the sign-in row for a signed-out player — the run
+ * is one an account would keep — and the like. A signed-in player's run is
+ * sent once for free-play EXP (as the web grants for a saved position)
+ * without a notice, as on the puzzle result.
  *
  * `correctCount` is the pieces placed right and `mistakes` the wrong,
  * missing and extra ones, the web's single-position counts.
@@ -33,9 +33,7 @@ export function FeaturedProblemResult({
   mistakes: number;
 }) {
   const { t } = useTranslation();
-  const { feedbackColors } = useTheme();
   const auth = useAuth();
-  const [recorded, setRecorded] = useState(false);
   const sent = useRef(false);
 
   useEffect(() => {
@@ -47,16 +45,11 @@ export function FeaturedProblemResult({
       positionId: id,
       correctCount,
       mistakes,
-    }).then(setRecorded);
+    });
   }, [auth.status, id, correctCount, mistakes]);
 
   return (
     <View style={styles.column}>
-      {recorded && (
-        <Text style={[styles.meta, { color: feedbackColors.success }]}>
-          {t("positionMemory.result.recorded")}
-        </Text>
-      )}
       {auth.status === "signedOut" && (
         <SignInRow
           ionicon="grid"
@@ -106,8 +99,5 @@ const styles = StyleSheet.create({
   column: {
     gap: spacing.lg,
     marginTop: spacing.lg,
-  },
-  meta: {
-    fontSize: fontSize.sm,
   },
 });
