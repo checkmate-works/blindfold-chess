@@ -3,6 +3,7 @@
 import { parseFenResultData } from '@blindfold-chess/features/fen-practice';
 
 import { createPracticeResultClient } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultClient';
+import { getRecreationResultLabels } from '@/app/[locale]/(public)/practice/_lib/get-common-practice-labels';
 
 export const ResultClient = createPracticeResultClient({
   moduleSlug: 'fen',
@@ -29,17 +30,7 @@ export const ResultClient = createPracticeResultClient({
   labelOverrides: (ctx) => ({
     accuracySummary: ctx.searchParams.get('scoreText') ?? undefined,
     morePractice: ctx.tPractice('morePractice'),
-    recreationProgress: ctx.t('recreationProgress'),
-    correct: ctx.t('correct'),
-    incorrect: ctx.t('incorrect'),
-    missing: ctx.t('missing'),
-    extra: ctx.t('extra'),
-    extraDescription: ctx.t('extraDescription'),
-    problemDetails: ctx.t('problemDetails'),
-    problem: ctx.t('problem'),
-    original: ctx.t('original'),
-    yourRecreation: ctx.t('yourRecreation'),
-    skipped: ctx.t('skipped'),
+    ...getRecreationResultLabels(ctx.t),
     averageTime: undefined,
   }),
   extraCompleteProps: (ctx) => {

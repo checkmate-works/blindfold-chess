@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { readApiError } from '@/lib/http/read-api-error';
 
-export type CreativeImageTarget = 'avatar' | 'thumbnail';
+import type { CreativeImageTarget } from './creative-image-target';
 
 /**
  * Client for `/api/admin/ads/[id]/image`: upload or remove a creative's

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EngineConfig } from '@/lib/engines';
 import type { MoveOperationLog } from '@/lib/games/saved-game-types';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import { useAiGameExpGrant } from './use-ai-game-exp-grant';
 
@@ -11,10 +12,7 @@ vi.mock('../result/_actions/save-game-result', () => ({
   saveGameResult: (...args: unknown[]) => mockSaveGameResult(...args),
 }));
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@blindfold-chess/features/game-record', async (orig) => ({
   ...(await (orig as () => Promise<Record<string, unknown>>)()),
@@ -38,7 +36,7 @@ function renderGrant() {
 describe('useAiGameExpGrant', () => {
   beforeEach(() => {
     mockSaveGameResult.mockReset();
-    mockCaptureError.mockReset();
+    vi.mocked(captureError).mockReset();
   });
 
   it('grants once for a finished game', async () => {
@@ -47,7 +45,7 @@ describe('useAiGameExpGrant', () => {
     renderGrant();
 
     await waitFor(() => expect(mockSaveGameResult).toHaveBeenCalledTimes(1));
-    expect(mockCaptureError).not.toHaveBeenCalled();
+    expect(vi.mocked(captureError)).not.toHaveBeenCalled();
   });
 
   it('reports a failed grant instead of dropping it silently', async () => {
@@ -57,7 +55,10 @@ describe('useAiGameExpGrant', () => {
     renderGrant();
 
     await waitFor(() =>
-      expect(mockCaptureError).toHaveBeenCalledWith(error, '[useAiGameExpGrant] saveGameResult')
+      expect(vi.mocked(captureError)).toHaveBeenCalledWith(
+        error,
+        '[useAiGameExpGrant] saveGameResult'
+      )
     );
   });
 });

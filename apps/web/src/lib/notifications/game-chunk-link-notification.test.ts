@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 const mockGetLiveGameAuthorId = vi.fn();
 const mockCreateNotification = vi.fn();
 
@@ -14,10 +16,7 @@ vi.mock('./notification', () => ({
   createNotification: (...args: unknown[]) => mockCreateNotification(...args),
 }));
 
-const mockCaptureError = vi.fn();
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 const { notifyGameOwnerOfChunkLink } = await import('./game-chunk-link-notification');
 const { isMutableNotificationType } = await import('./mutable-types');
@@ -117,7 +116,10 @@ describe('notifyGameOwnerOfChunkLink', () => {
     await new Promise((r) => setTimeout(r, 0));
 
     expect(mockCreateNotification).not.toHaveBeenCalled();
-    expect(mockCaptureError).toHaveBeenCalledWith(failure, '[notifyGameOwnerOfChunkLink] failed');
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
+      failure,
+      '[notifyGameOwnerOfChunkLink] failed'
+    );
   });
 
   // The owner is not the one who asked for the link, so the notice has to be

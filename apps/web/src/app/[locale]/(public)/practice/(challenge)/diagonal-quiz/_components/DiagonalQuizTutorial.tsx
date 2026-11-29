@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { getDiagonals } from '@blindfold-chess/features/diagonal-quiz';
 
+import { DIAGONAL_SQUARES } from '@/app/[locale]/(public)/dojo/ranks/_components/_shared/diagonal-squares';
 import { AnswerFeedback } from '@/app/[locale]/(public)/practice/(challenge)/_components/AnswerFeedback';
 import { SteppedTutorial } from '@/app/[locale]/(public)/practice/(challenge)/_components/SteppedTutorial';
 import { TutorialBoardFrame } from '@/app/[locale]/(public)/practice/(challenge)/_components/TutorialBoardFrame';
@@ -24,19 +25,6 @@ const TUTORIAL_SQUARE = 'd4';
 const BISHOP_FEN = '8/8/8/8/3B4/8/8/8 w - - 0 1';
 
 const OVERLAY_CLASSES = 'absolute inset-0 w-full h-full pointer-events-none z-10';
-
-// SVG coordinates for diagonal squares of d4 (a1-h8 direction, file-rank=0)
-// Each square: x = fileIndex * 12.5, y = (8 - rank) * 12.5, size = 12.5
-const DIAGONAL_SQUARES = [
-  { x: 0, y: 87.5 }, // a1
-  { x: 12.5, y: 75 }, // b2
-  { x: 25, y: 62.5 }, // c3
-  { x: 37.5, y: 50 }, // d4
-  { x: 50, y: 37.5 }, // e5
-  { x: 62.5, y: 25 }, // f6
-  { x: 75, y: 12.5 }, // g7
-  { x: 87.5, y: 0 }, // h8
-];
 
 // SVG coordinates for anti-diagonal squares of d4 (h1-a8 direction, file+rank=6)
 const ANTI_DIAGONAL_SQUARES = [

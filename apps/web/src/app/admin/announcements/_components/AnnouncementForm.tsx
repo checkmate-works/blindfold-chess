@@ -4,13 +4,13 @@ import { useRef, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { useSubmitError } from '@/_hooks/useSubmitError';
 import { useUnsavedChanges } from '@/_hooks/useUnsavedChanges';
 import { FieldError, fieldErrorProps } from '@/app/_components/FieldError';
 import { GenerateSlugButton } from '@/app/_components/GenerateSlugButton';
 import { UnsavedChangesDialog } from '@/app/_components/UnsavedChangesDialog';
 import { AdminFormTopBar } from '@/app/admin/_components/forms';
 import { useDraftPublishWorkflow } from '@/app/admin/_hooks/useDraftPublishWorkflow';
+import { usePublishableFormErrors } from '@/app/admin/_hooks/usePublishableFormErrors';
 
 import type { ActionResult } from '@/lib/action-types';
 
@@ -86,18 +86,8 @@ export function AnnouncementForm({
 
   // Same full-height layout as ArticleForm, so the same rule: a rejection is
   // shown at the input it names, not in a strip under the top bar.
-  const submitError = useSubmitError<string>((field) => FIELD_ANCHOR_IDS[field] ?? null);
-  const slugError = submitError.messageFor('slug');
-  const titleError = submitError.messageFor('title');
-  const localeError = submitError.messageFor('locale');
-  const contentError = submitError.messageFor('content');
-
-  function reportSaveError(result: { error: string; field?: string }) {
-    submitError.report(
-      result.field && FIELD_ANCHOR_IDS[result.field] ? result.field : null,
-      result.error
-    );
-  }
+  const { submitError, slugError, titleError, localeError, contentError, reportSaveError } =
+    usePublishableFormErrors({ anchorIds: FIELD_ANCHOR_IDS });
 
   const initialSlug = defaultValues?.slug ?? defaultSlug ?? '';
   const initialTitle = defaultValues?.title ?? '';
@@ -168,14 +158,7 @@ export function AnnouncementForm({
   return (
     <div className="flex flex-col h-[calc(100vh-7rem)]">
       <AdminFormTopBar
-        labels={{
-          saveDraft: labels.saveDraft,
-          savingDraft: labels.savingDraft,
-          savePublished: labels.savePublished,
-          savingPublished: labels.savingPublished,
-          preview: labels.preview,
-          cancel: labels.cancel,
-        }}
+        labels={labels}
         isPending={isPending}
         isPublished={isPublished}
         onSave={handleSaveDraft}

@@ -20,3 +20,41 @@ export function getCommonPracticeCompleteLabels(
     relatedLearning: tPractice('relatedLearning'),
   };
 }
+
+/**
+ * The labels of the piece-recreation result screens (FEN practice and
+ * position memory): the progress heading, the correct / incorrect / missing /
+ * extra breakdown and the per-problem detail list. `t` is the module's own
+ * translator (`practice.fen`, `practice.positionMemory`), whose messages
+ * carry the same key names in each.
+ */
+export function getRecreationResultLabels(
+  t: (key: string) => string
+): Pick<
+  PracticeCompleteLabels,
+  | 'recreationProgress'
+  | 'correct'
+  | 'incorrect'
+  | 'missing'
+  | 'extra'
+  | 'extraDescription'
+  | 'problemDetails'
+  | 'problem'
+  | 'original'
+  | 'yourRecreation'
+  | 'skipped'
+> {
+  return {
+    recreationProgress: t('recreationProgress'),
+    correct: t('correct'),
+    incorrect: t('incorrect'),
+    missing: t('missing'),
+    extra: t('extra'),
+    extraDescription: t('extraDescription'),
+    problemDetails: t('problemDetails'),
+    problem: t('problem'),
+    original: t('original'),
+    yourRecreation: t('yourRecreation'),
+    skipped: t('skipped'),
+  };
+}

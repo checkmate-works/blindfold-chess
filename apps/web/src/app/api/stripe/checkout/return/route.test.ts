@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateAndGuardApi as mockGuard } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { captureError } from '@/lib/sentry/capture-error';
 
 const mockSessionsRetrieve = vi.fn();
 const mockGetStripeCustomerId = vi.fn();
 const mockUpsert = vi.fn();
 const mockRefreshCookie = vi.fn();
-const mockCaptureError = vi.fn();
 const mockCaptureMessage = vi.mocked(captureMessage);
 
 vi.mock('@/lib/auth');
@@ -41,9 +41,7 @@ vi.mock('@/lib/db', async () => ({
   db: {},
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@sentry/nextjs');
 
@@ -204,7 +202,7 @@ describe('GET /api/stripe/checkout/return', () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get('location')).toBe('https://app.example.com/en/mypage/subscription');
-    expect(mockCaptureError).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
 
   it('still lands on the success page when the mirror write fails, with the cookie recomputed', async () => {
@@ -215,7 +213,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(response.headers.get('location')).toBe(
       'https://app.example.com/en/mypage/subscription?status=success'
     );
-    expect(mockCaptureError).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
     expect(mockRefreshCookie).toHaveBeenCalledWith(expect.anything(), 'user-1');
   });
 
@@ -231,7 +229,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(response.headers.get('location')).toBe(
       'https://app.example.com/en/mypage/subscription?status=success'
     );
-    expect(mockCaptureError).toHaveBeenCalledWith(refreshError, expect.any(String));
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(refreshError, expect.any(String));
   });
 
   it('falls back to the default locale for an unsupported locale parameter', async () => {

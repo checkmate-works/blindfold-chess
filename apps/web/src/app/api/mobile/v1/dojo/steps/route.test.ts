@@ -6,7 +6,6 @@ const authorizeMobileRequest = vi.fn();
 vi.mock('@/lib/mobile-api/auth', () => ({
   authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
 }));
-vi.mock('server-only', () => ({}));
 
 // The route reads `RATE_LIMITS` from the real module; importing it loads
 // `@/lib/db`, so the database is stubbed as well.

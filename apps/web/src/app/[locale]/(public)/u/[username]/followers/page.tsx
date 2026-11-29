@@ -8,8 +8,6 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { getOptionalUser } from '@/lib/auth';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
@@ -18,6 +16,7 @@ import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
+import { pageSearchParamsCache } from '../_lib/page-search-params';
 import { getProfileByUsername } from '../_lib/queries';
 import { redirectIfBlockedFromProfile } from '../_lib/redirect-if-blocked';
 import { countVisibleFollowers, listVisibleFollowers } from './_lib/queries';
@@ -29,10 +28,6 @@ import { countVisibleFollowers, listVisibleFollowers } from './_lib/queries';
 export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 10;
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
@@ -66,7 +61,7 @@ export default async function FollowersPage({ params, searchParams }: Props) {
   const viewer = await getOptionalUser();
   const [, { page }, t, totalCount] = await Promise.all([
     redirectIfBlockedFromProfile({ locale, username, profileId: profile.id }),
-    searchParamsCache.parse(searchParams),
+    pageSearchParamsCache.parse(searchParams),
     getTranslations({ locale, namespace: 'publicProfile' }),
     countVisibleFollowers(profile.id, viewer?.id),
   ]);

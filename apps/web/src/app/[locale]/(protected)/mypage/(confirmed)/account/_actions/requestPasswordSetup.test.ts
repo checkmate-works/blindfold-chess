@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/security/rate-limit');
 vi.mock('@/lib/users/activity-log');
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@/config', () => ({ SITE_URL: 'http://localhost:3000' }));
 
 const { requestPasswordSetup } = await import('./requestPasswordSetup');

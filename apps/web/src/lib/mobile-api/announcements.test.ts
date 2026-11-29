@@ -8,7 +8,6 @@ import {
   toMobileAnnouncementPage,
 } from './announcements';
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('@/lib/db', () => ({ db: {}, announcements: {} }));
 vi.mock('@/lib/db/announcements-visibility', () => ({

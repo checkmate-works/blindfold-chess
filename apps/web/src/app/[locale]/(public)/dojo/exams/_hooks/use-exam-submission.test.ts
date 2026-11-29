@@ -14,7 +14,7 @@ vi.mock('@/i18n/routing', () => ({ useRouter: () => ({ push: mockPush }) }));
 vi.mock('@/app/[locale]/(public)/practice/_lib/granted-ranks-stash', () => ({
   stashGrantedRanks: (...args: unknown[]) => mockStash(...args),
 }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 const SOLVING_MOVES = { moves: ['Qg8+', 'Nf7#'] };
 const GRANTED_2KYU = { slug: '2kyu', level: 50, color: 'blue' };

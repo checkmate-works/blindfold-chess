@@ -10,8 +10,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { TopicPostCard } from '@/app/[locale]/(public)/(home)/_components/TopicPostCard';
@@ -22,14 +20,11 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { ProfileShell } from '../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
 import { loadProfileArchiveContext } from '../_lib/load-archive-context';
+import { pageSearchParamsCache } from '../_lib/page-search-params';
 
 export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 5;
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
@@ -47,7 +42,7 @@ export default async function ProfilePostsPage({ params, searchParams }: Props) 
 
   const [context, parsedParams, t, tTopics, tSquares, tOpenings] = await Promise.all([
     loadProfileArchiveContext({ locale, username }),
-    searchParamsCache.parse(searchParams),
+    pageSearchParamsCache.parse(searchParams),
     getTranslations({ locale, namespace: 'publicProfile' }),
     getTranslations({ locale, namespace: 'topics' }),
     getTranslations({ locale, namespace: 'topics.squares' }),

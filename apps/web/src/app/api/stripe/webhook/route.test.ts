@@ -1,13 +1,14 @@
 import type Stripe from 'stripe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 const mockConstructEvent = vi.fn();
 const mockHasProcessed = vi.fn();
 const mockRecordProcessed = vi.fn();
 const mockCheckoutCompleted = vi.fn();
 const mockSubscriptionUpdated = vi.fn();
 const mockSubscriptionDeleted = vi.fn();
-const mockCaptureError = vi.fn();
 
 vi.mock('@/lib/billing/stripe', () => ({
   getStripe: () => ({
@@ -27,9 +28,7 @@ vi.mock('@/lib/billing/stripe-webhook-handlers', () => ({
   handleSubscriptionDeleted: (...args: unknown[]) => mockSubscriptionDeleted(...args),
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 const { POST } = await import('./route');
 
@@ -77,7 +76,7 @@ describe('POST /api/stripe/webhook', () => {
 
     expect(response.status).toBe(400);
     expect(mockHasProcessed).not.toHaveBeenCalled();
-    expect(mockCaptureError).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
 
   it('dispatches on event type and records the event once the handler succeeds', async () => {
@@ -115,7 +114,7 @@ describe('POST /api/stripe/webhook', () => {
 
     expect(response.status).toBe(500);
     expect(mockRecordProcessed).not.toHaveBeenCalled();
-    expect(mockCaptureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       expect.any(Error),
       '[stripe/webhook] handler failed for checkout.session.completed'
     );
@@ -138,7 +137,7 @@ describe('POST /api/stripe/webhook', () => {
     const response = await post();
 
     expect(response.status).toBe(200);
-    expect(mockCaptureError).toHaveBeenCalledWith(
+    expect(vi.mocked(captureError)).toHaveBeenCalledWith(
       expect.any(Error),
       '[stripe/webhook] failed to record processed event evt_1'
     );

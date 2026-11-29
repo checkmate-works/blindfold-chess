@@ -17,7 +17,7 @@ const mockDeleteReturning = vi.fn();
 const mockStorageRemove = vi.fn();
 
 vi.mock('@/lib/users/activity-log');
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@/lib/supabase/server');
 vi.mock('@/lib/supabase/admin', () => ({

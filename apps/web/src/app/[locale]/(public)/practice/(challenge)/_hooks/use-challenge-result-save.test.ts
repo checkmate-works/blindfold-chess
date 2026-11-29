@@ -27,7 +27,7 @@ vi.mock('@/app/[locale]/(public)/practice/_lib/granted-ranks-stash', () => ({
   stashGrantedRanks: mocks.stashGrantedRanks,
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 const RESULT_URL = '/en/practice/square-colors/result?score=3';
 

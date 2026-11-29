@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { getCommonPracticeCompleteLabels } from './get-common-practice-labels';
+import {
+  getCommonPracticeCompleteLabels,
+  getRecreationResultLabels,
+} from './get-common-practice-labels';
 
 describe('getCommonPracticeCompleteLabels', () => {
   /**
@@ -22,5 +25,15 @@ describe('getCommonPracticeCompleteLabels', () => {
     const mockT = vi.fn((key: string) => `translated_${key}`);
     const result = getCommonPracticeCompleteLabels(mockT);
     expect(result.morePractice).toBe('translated_changeSettings');
+  });
+});
+
+describe('getRecreationResultLabels', () => {
+  it('translates each label from the same-named key of the module namespace', () => {
+    const mockT = vi.fn((key: string) => `translated_${key}`);
+    const result = getRecreationResultLabels(mockT);
+    expect(result.recreationProgress).toBe('translated_recreationProgress');
+    expect(result.yourRecreation).toBe('translated_yourRecreation');
+    expect(Object.keys(result)).toHaveLength(11);
   });
 });

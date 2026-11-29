@@ -6,7 +6,6 @@ const authorizeMobileRequest = vi.fn();
 vi.mock('@/lib/mobile-api/auth', () => ({
   authorizeMobileRequest: (...args: unknown[]) => authorizeMobileRequest(...args),
 }));
-vi.mock('server-only', () => ({}));
 
 const listAvailableMenuTypes = vi.fn();
 vi.mock('@/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/dashboard-queries', () => ({

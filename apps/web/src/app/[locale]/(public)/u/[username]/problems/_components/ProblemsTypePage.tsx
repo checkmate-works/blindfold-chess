@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
 import { buildPageHref } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
@@ -12,15 +10,12 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { ProfileShell } from '../../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../../_lib/archive-metadata';
 import { loadProfileArchiveContext, resolveProfileViewer } from '../../_lib/load-archive-context';
+import { pageSearchParamsCache } from '../../_lib/page-search-params';
 import { loadProblemsPageData } from '../_lib/load-problems-page-data';
 import { ProblemPositionList } from './ProblemPositionList';
 import { ProblemTypeTabs } from './ProblemTypeTabs';
 
 const PAGE_SIZE = 10;
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
@@ -57,7 +52,7 @@ export async function ProblemsTypePage({
   // problems query can start alongside the shell load rather than after it.
   const [viewer, parsedParams] = await Promise.all([
     resolveProfileViewer(username),
-    searchParamsCache.parse(searchParams),
+    pageSearchParamsCache.parse(searchParams),
   ]);
 
   const [context, problemsData, t, tType, tCommon] = await Promise.all([

@@ -27,6 +27,7 @@ import type { OpeningOption } from '@/lib/repertoires/opening-queries';
 import { REPERTOIRE_DESCRIPTION_MAX, REPERTOIRE_NAME_MAX } from '@/lib/repertoires/validation';
 
 import { OpeningLinksField } from '../../_components/OpeningLinksField';
+import { RepertoireSideField } from '../../_components/RepertoireSideField';
 import { publishRepertoire } from '../_actions/publishRepertoire';
 import { updateRepertoire } from '../_actions/updateRepertoire';
 
@@ -213,24 +214,13 @@ export function EditRepertoireForm({
         <FieldError id="repertoire-description-error" message={descriptionError} />
       </div>
 
-      <fieldset>
-        <legend className="block text-sm font-medium text-foreground">{tForm('sideLabel')}</legend>
-        <div className="mt-2 flex gap-4">
-          {(['white', 'black'] as const).map((value) => (
-            <label key={value} className="flex items-center gap-2 text-sm text-foreground">
-              <input
-                type="radio"
-                name="side"
-                value={value}
-                checked={side === value}
-                onChange={() => setSide(value)}
-              />
-              {/* Repertoires.form.side_white, Repertoires.form.side_black */}
-              {tForm(`side_${value}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <RepertoireSideField
+        legend={tForm('sideLabel')}
+        side={side}
+        onChange={setSide}
+        // Repertoires.form.side_white, Repertoires.form.side_black
+        sideLabel={(value) => tForm(`side_${value}`)}
+      />
 
       {canLinkOpenings && (
         <OpeningLinksField openings={openings} selectedIds={openingIds} onChange={setOpeningIds} />

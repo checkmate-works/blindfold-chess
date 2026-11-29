@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateAndCheckBan as mockAuth } from '@/lib/__mocks__/auth';
 import { checkRateLimit } from '@/lib/security/rate-limit';
+import { captureError } from '@/lib/sentry/capture-error';
 
 const mockGetGameById = vi.fn();
 const mockStoreFind = vi.fn();
@@ -11,11 +12,8 @@ const mockFindLiveJob = vi.fn();
 const mockEnqueue = vi.fn();
 const mockProcess = vi.fn();
 const mockAfter = vi.fn();
-const mockCaptureError = vi.fn();
 
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('next/server', () => ({
   after: (cb: () => unknown) => mockAfter(cb),
@@ -228,7 +226,7 @@ describe('requestAiReviewAction', () => {
     });
     expect(vi.mocked(checkRateLimit)).not.toHaveBeenCalled();
     expect(mockEnqueue).not.toHaveBeenCalled();
-    expect(mockCaptureError).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
 
   it('maps a hit rate limit to rate_limited', async () => {

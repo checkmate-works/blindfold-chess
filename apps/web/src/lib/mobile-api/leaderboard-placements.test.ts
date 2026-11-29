@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getLeaderboardPlacements } from './leaderboard-placements';
 
-vi.mock('server-only', () => ({}));
-
 const allTime = vi.fn();
 const monthly = vi.fn();
 const weekly = vi.fn();

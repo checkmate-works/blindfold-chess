@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { captureError } from '@/lib/sentry/capture-error';
 
 const mockInsertValues = vi.fn();
-const mockCaptureError = vi.fn();
 
-vi.mock('@/lib/sentry/capture-error', () => ({
-  captureError: (...args: unknown[]) => mockCaptureError(...args),
-}));
+vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -207,7 +205,7 @@ describe('logActivityEvent', () => {
 
       logActivityEvent({ userId: 'user-123', action: 'login' });
 
-      expect(mockCaptureError).toHaveBeenCalledWith(
+      expect(vi.mocked(captureError)).toHaveBeenCalledWith(
         dbError,
         '[logActivityEvent] failed to record login'
       );

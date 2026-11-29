@@ -1,3 +1,4 @@
+import { isValidSkillLevel } from '@blindfold-chess/features/ai-game';
 import { type MaiaRating, isMaiaRating } from '@blindfold-chess/features/ai-game/maia';
 import { formatMovesToPgn, formatPgnToText } from '@blindfold-chess/features/chess-core/pgn-format';
 import { parseFenMeta } from '@blindfold-chess/features/game-play';
@@ -53,8 +54,8 @@ export function deriveInitialPgnState(searchParams: URLSearchParams): InitialPgn
   let skillLevel: SkillLevel | null = null;
   if (urlSkillLevel) {
     const level = parseInt(urlSkillLevel);
-    if (level >= 1 && level <= 20) {
-      skillLevel = level as SkillLevel;
+    if (isValidSkillLevel(level)) {
+      skillLevel = level;
     }
   }
 
