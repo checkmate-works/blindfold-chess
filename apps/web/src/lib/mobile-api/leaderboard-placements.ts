@@ -1,4 +1,5 @@
 import type { LeaderboardPeriod } from '@blindfold-chess/features/challenge-records';
+import type { MobileLeaderboardPlacement } from '@blindfold-chess/features/mobile-api';
 import 'server-only';
 
 import {
@@ -17,11 +18,7 @@ const PERIODS = [
   { period: 'weekly', getRank: getUserWeeklyRank },
 ] as const satisfies readonly { period: LeaderboardPeriod; getRank: unknown }[];
 
-export type LeaderboardPlacement = {
-  period: LeaderboardPeriod;
-  /** 1-based, numbered as the web's leaderboard numbers it (`RANK()`). */
-  rank: number;
-};
+export type LeaderboardPlacement = MobileLeaderboardPlacement;
 
 /**
  * Where `userId` now stands on the leaderboard of `menuType` / `leaderboardKey`

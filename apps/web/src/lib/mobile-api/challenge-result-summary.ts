@@ -1,4 +1,4 @@
-import type { ExpInfo } from '@blindfold-chess/features/exp';
+import type { MobileChallengeResultSummary } from '@blindfold-chess/features/mobile-api';
 import { and, eq } from 'drizzle-orm';
 import 'server-only';
 
@@ -8,39 +8,19 @@ import { db } from '@/lib/db/index';
 import { CHALLENGE_MENU_TYPES, type ChallengeMenuType } from '@/lib/db/practice-menu-types';
 import { challengeResults } from '@/lib/db/schema';
 import { getScoreComparison } from '@/lib/db/score-comparison';
-import {
-  type LeaderboardPlacement,
-  getLeaderboardPlacements,
-} from '@/lib/mobile-api/leaderboard-placements';
+import { getLeaderboardPlacements } from '@/lib/mobile-api/leaderboard-placements';
 
-import {
-  type RecordView,
-  deriveRecordView,
-} from '@/app/[locale]/(public)/practice/_lib/derive-record-view';
+import { deriveRecordView } from '@/app/[locale]/(public)/practice/_lib/derive-record-view';
 
 /**
  * What the web's result page shows of a recorded run beyond its score,
  * computed the same way: the EXP card (`getExpInfoBySource` on the run's
  * `challenge_result` grant) and the "Your record" card (`getScoreComparison`
  * projected by `deriveRecordView`). The app renders both as they come, so the
- * badge rule and the history cut stay on the server.
+ * badge rule and the history cut stay on the server. The shape is the wire
+ * type the app reads, so a field added here reaches its parser's type too.
  */
-export type ChallengeResultSummary = {
-  /** `null` when no EXP was granted or the grant was taken back. */
-  exp: ExpInfo | null;
-  record: RecordView;
-  /** The menu the run belongs to, for the app's link into My Records. */
-  menuType: string;
-  /** The board the run was ranked on, for the app's link to it on the web. */
-  leaderboardKey: string;
-  /**
-   * The player's own place on that board per period, after this run. The web's
-   * result page shows a preview of the board instead, with other players in
-   * it; the app shows no other user, so it gets only these numbers and links
-   * to the board on the web.
-   */
-  placements: LeaderboardPlacement[];
-};
+export type ChallengeResultSummary = MobileChallengeResultSummary;
 
 const isChallengeMenuType = (value: string): value is ChallengeMenuType =>
   (CHALLENGE_MENU_TYPES as readonly string[]).includes(value);
