@@ -982,13 +982,7 @@
   },
   "learn": {
     "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
-    "categories": {
-      "moves": "Movimento de Peças",
-      "coordinates": "Coordenadas",
-      "notation": "Notação",
-      "memory": "Memória",
-      "practice": "Prática"
-    },
+    "columns": "Colunas",
     "guidePagesRead": "{{done}} de {{total}} páginas lidas"
   },
   "gameHistory": {
