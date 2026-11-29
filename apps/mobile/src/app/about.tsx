@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import { ListRow, ListSection, TabScrollView } from "../components";
 import { TutorialSection } from "../features/about/TutorialSection";
-import { openWebPage } from "../lib/web-pages";
+import { openWebPage, openWebPageInApp } from "../lib/web-pages";
+import { useTheme } from "../theme";
 
-/** The web pages the info section links to, in display order. */
+/** The web pages the info section opens in the in-app browser, in display order. */
 const INFO_PAGES = [
   { key: "faq", path: "/faq" },
   { key: "contact", path: "/contact" },
@@ -26,6 +27,7 @@ const INFO_PAGES = [
  */
 export default function AboutScreen() {
   const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
 
   return (
     <TabScrollView>
@@ -42,7 +44,11 @@ export default function AboutScreen() {
             key={key}
             title={t(`about.info.${key}`)}
             accessory="external"
-            onPress={() => openWebPage(path, i18n.language)}
+            onPress={() =>
+              path === "/licenses"
+                ? openWebPage(path, i18n.language)
+                : openWebPageInApp(path, i18n.language, colors.primary)
+            }
             testID={`about-${key}`}
           />
         ))}

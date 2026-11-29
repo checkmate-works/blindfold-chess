@@ -382,11 +382,14 @@ header style (page-coloured, no hairline, chevron-only back).
   inset itself so the bar runs to the bottom edge. Its screen leaves
   `"bottom"` out of `Screen`'s `edges`; padded there too, the inset shows as
   a grey strip under the bar.
-- Web pages (terms, privacy, FAQ, contact, licenses, and the leaderboards
-  and public profile the app leaves to the web) open in the browser via
-  `lib/web-pages.ts`, never in a WebView. A page with other users' names
-  or posts in it shown inside the app would make them the app's own
-  user-generated content.
+- Web pages open through `lib/web-pages.ts`, never in a WebView. The
+  information pages that hold only the service's own text (FAQ, contact,
+  terms, privacy) open in the in-app browser (`openWebPageInApp`:
+  SFSafariViewController / a Custom Tab), so reading them does not leave
+  the app. The leaderboards and the public profile, and the pages that
+  need the web sign-in, open in the system browser (`openWebPage`): a page
+  with other users' names or posts in it shown inside the app would make
+  them the app's own user-generated content.
 
 ## Content copied from the web
 
