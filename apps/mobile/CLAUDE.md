@@ -179,8 +179,9 @@ header style (page-coloured, no hairline, chevron-only back).
   its screen is the list of featured problems (`FeaturedPositionsSection`,
   the puzzle list's `BoardThumb` rows), a detail page
   `practice/position-memory/[id]` laid out as a puzzle's (the memorising
-  time is set there), and a result whose footer is the puzzle's
-  (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
+  time is set there), and a result that ends as the puzzle's does, Try
+  Again and Back to List, but side by side in `ModeButtonRow` like every
+  other practice result (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
   is always one problem, wherever it is opened from (that page, a guide, an
   AI game, a dojo exam): the web's multi-problem session over its presets
   or the player's FENs is not ported, and Submit goes straight to the
