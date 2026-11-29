@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -41,7 +47,10 @@ function storePackage(
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "license-notices-"));
+  // The code under test returns real paths, and the temp directory can sit
+  // behind a symlink (macOS's /var is /private/var), so compare against the
+  // real path too.
+  root = realpathSync(mkdtempSync(join(tmpdir(), "license-notices-")));
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -271,6 +280,23 @@ describe("dependencyFingerprint", () => {
       "c@1.0.0",
       "extra@2.0.0",
     ]);
+  });
+
+  it("leaves out platform-specific packages, which only some machines install", () => {
+    const app = linkedApp("1.0.0");
+    write("app/node_modules/a/package.json", {
+      name: "a",
+      version: "1.0.0",
+      dependencies: { c: "*" },
+      optionalDependencies: { "a-darwin-arm64": "*", "a-linux-x64": "*" },
+    });
+    write("app/node_modules/a-darwin-arm64/package.json", {
+      name: "a-darwin-arm64",
+      version: "1.0.0",
+      os: ["darwin"],
+      cpu: ["arm64"],
+    });
+    expect(dependencyClosure(app)).toEqual(["a@1.0.0", "c@1.0.0"]);
   });
 
   it("changes when a transitive version changes", () => {

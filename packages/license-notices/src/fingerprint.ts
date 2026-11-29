@@ -7,7 +7,22 @@ type PackageJson = {
   version: string;
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
+  os?: string[];
+  cpu?: string[];
+  libc?: string[];
 };
+
+/**
+ * Whether a package declares the platforms it installs on. pnpm installs
+ * such a package (typically a prebuilt binary like `@next/swc-darwin-arm64`
+ * pulled in through `optionalDependencies`) only on a matching OS / CPU /
+ * libc, so counting it would make the fingerprint differ between the
+ * machine that generated a list and the one that checks it. These are
+ * native binaries for build tools, never code a JS bundle ships.
+ */
+function isPlatformSpecific(pkg: PackageJson): boolean {
+  return Boolean(pkg.os ?? pkg.cpu ?? pkg.libc);
+}
 
 /** Node's lookup: the nearest `node_modules/<name>` from `fromDir` upwards. */
 export function findPackageDir(name: string, fromDir: string): string | null {
@@ -24,7 +39,8 @@ export function findPackageDir(name: string, fromDir: string): string | null {
  * Every package an app can ship, as sorted "name@version" strings: its
  * `dependencies` (and `extraRoots`), followed through each package's own
  * `dependencies` and `optionalDependencies`, the workspace's packages
- * included so their dependencies are reached.
+ * included so their dependencies are reached. Platform-specific packages
+ * are left out so the result is the same on every machine.
  *
  * This is wider than what a bundle holds (it takes in server-only and
  * build-time packages too), and that is the point: the bundle can only
@@ -47,6 +63,7 @@ export function dependencyClosure(
     const pkg = JSON.parse(
       readFileSync(join(dir, "package.json"), "utf8"),
     ) as PackageJson;
+    if (isPlatformSpecific(pkg)) return;
     keys.add(`${pkg.name}@${pkg.version}`);
     for (const dep of Object.keys({
       ...pkg.dependencies,

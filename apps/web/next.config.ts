@@ -36,10 +36,14 @@ const nextConfig: NextConfig = {
   // Enable React strict mode for better development experience
   reactStrictMode: true,
 
-  // Browser source maps only for `pnpm bundle-licenses`, which reads them to
+  // `pnpm bundle-licenses` turns browser source maps on: it reads them to
   // list the open-source packages the client bundle is made of. A normal
-  // build leaves them off, so no map is served from `/_next/static`.
-  productionBrowserSourceMaps: process.env.BUNDLE_LICENSES === '1',
+  // build must leave the option unset rather than `false`: `withSentryConfig`
+  // enables the maps for a Turbopack build only while it is `undefined`, then
+  // uploads them to Sentry and deletes them, so none is served from
+  // `/_next/static`. An explicit `false` stops that, and client stack traces
+  // in Sentry stay minified.
+  productionBrowserSourceMaps: process.env.BUNDLE_LICENSES === '1' ? true : undefined,
 
   // Allow cross-origin dev-resource (HMR) requests from LAN devices. See
   // `devLanOrigins()` above — dev-only, auto-detected, no-op in production.

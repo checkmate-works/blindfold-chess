@@ -29,8 +29,9 @@ type Props = {
 /**
  * The PagePanel-inner skeleton for the single-position result (`[id]` and custom
  * `[token]`). Mirrors `SinglePositionResult`'s body — result heading, progress
- * bar with its accuracy line, the two-board comparison, the EXP card / sign-up banner, the
- * three action buttons, and the required-knowledge grid — with NO chrome
+ * bar with its accuracy line, the two-board comparison (each board with its
+ * copy-FEN / Lichess row under it), the EXP card / sign-up banner, the two
+ * action buttons, and the required-knowledge grid — with NO chrome
  * (PageTitle / PagePanel / Breadcrumb), so the surrounding container drives the
  * rhythm.
  *
@@ -64,19 +65,27 @@ export function SinglePositionResultPanelSkeleton({
         <Skeleton className="h-4 w-40 rounded mt-4 mx-auto" />
       </div>
 
-      {/* Board comparison: Original | Your Recreation. */}
+      {/* Board comparison: Original | Your Recreation, each with its FEN row. */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">{labels.original}</p>
-          <BoardFrame>
-            <BoardSkeleton />
-          </BoardFrame>
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-2">{labels.original}</p>
+            <BoardFrame>
+              <BoardSkeleton />
+            </BoardFrame>
+          </div>
+          <FenActionsSkeleton />
         </div>
-        <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">{labels.yourRecreation}</p>
-          <BoardFrame>
-            <BoardSkeleton />
-          </BoardFrame>
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-2">
+              {labels.yourRecreation}
+            </p>
+            <BoardFrame>
+              <BoardSkeleton />
+            </BoardFrame>
+          </div>
+          <FenActionsSkeleton />
         </div>
       </div>
 
@@ -84,9 +93,9 @@ export function SinglePositionResultPanelSkeleton({
       {reserveExp && <ExpGainSkeleton />}
       {reserveSignUpBanner && <SignUpBannerSkeleton />}
 
-      {/* Action buttons: Try Again / Back to List / Analyze on Lichess. */}
+      {/* Action buttons: Try Again / Back to List. (Back to Game appears only
+          with a `returnTo`, which the skeleton cannot know.) */}
       <div className="space-y-3">
-        <Skeleton className="h-12 w-full rounded-lg" />
         <Skeleton className="h-12 w-full rounded-lg" />
         <Skeleton className="h-12 w-full rounded-lg" />
       </div>
@@ -108,6 +117,16 @@ export function SinglePositionResultPanelSkeleton({
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** `FenActions`' row: two small buttons (copy FEN, analyse on Lichess). */
+function FenActionsSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Skeleton className="h-9 w-full rounded-lg" />
+      <Skeleton className="h-9 w-full rounded-lg" />
     </div>
   );
 }
