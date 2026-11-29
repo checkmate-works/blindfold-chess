@@ -1,3 +1,10 @@
+import {
+  DEFAULT_MEMORIZE_SECONDS,
+  MAX_MEMORIZE_SECONDS,
+  MEMORIZE_SECONDS_STEP,
+  MIN_MEMORIZE_SECONDS,
+} from "@blindfold-chess/features/position-memory";
+
 import { useAsyncStorageSettings } from "../../lib/persistent-settings/useAsyncStorageSettings";
 
 /**
@@ -5,8 +12,11 @@ import { useAsyncStorageSettings } from "../../lib/persistent-settings/useAsyncS
  * slider (5–60 in steps of 5), picked from a sheet.
  */
 export const MEMORIZE_TIME_OPTIONS: readonly number[] = Array.from(
-  { length: 12 },
-  (_, i) => (i + 1) * 5,
+  {
+    length:
+      (MAX_MEMORIZE_SECONDS - MIN_MEMORIZE_SECONDS) / MEMORIZE_SECONDS_STEP + 1,
+  },
+  (_, i) => MIN_MEMORIZE_SECONDS + i * MEMORIZE_SECONDS_STEP,
 );
 
 /**
@@ -18,7 +28,7 @@ export type PositionMemorySettings = {
 };
 
 export const DEFAULT_POSITION_MEMORY_SETTINGS: PositionMemorySettings = {
-  memorizeSeconds: 30,
+  memorizeSeconds: DEFAULT_MEMORIZE_SECONDS,
 };
 
 const STORAGE_KEY = "POSITION_MEMORY_SETTINGS";

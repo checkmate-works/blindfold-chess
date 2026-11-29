@@ -32,8 +32,8 @@ export { SUPPORTED_LOCALES } from '@blindfold-chess/types';
 export const DEFAULT_LOCALE = 'en';
 export const LOCALE_COOKIE_NAME = 'NEXT_LOCALE';
 
-// Keep in sync with Supabase Dashboard: Authentication > Settings > Password > "Minimum password length"
-export const MIN_PASSWORD_LENGTH = 6;
+// Shared with mobile; keep in sync with Supabase Dashboard: Authentication > Settings > Password > "Minimum password length"
+export { MIN_PASSWORD_LENGTH } from '@blindfold-chess/features/account';
 
 export const MAX_GAMES = 20;
 

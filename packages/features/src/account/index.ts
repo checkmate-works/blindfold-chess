@@ -7,3 +7,4 @@ export {
   evaluateIdentityRemoval,
   hasWebLoginMethod,
 } from "./login-methods";
+export { MIN_PASSWORD_LENGTH } from "./password";
