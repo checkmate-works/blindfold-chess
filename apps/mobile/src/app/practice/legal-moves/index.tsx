@@ -4,16 +4,12 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import {
   HowToPlayDemo,
   SettingsForm,
 } from "../../../features/legal-moves/components";
 import { useLegalMovesSettings } from "../../../features/legal-moves/hooks";
-import {
-  RELATED_ARTICLE_PIECES,
-  relatedArticlesFor,
-} from "../../../features/legal-moves/lib/related-articles";
 import { useSettingParam } from "../../../lib/use-setting-param";
 
 /**
@@ -51,9 +47,10 @@ export default function LegalMovesSetup() {
         selectedPiece={settings.selectedPiece}
         onChange={(selectedPiece) => updateSettings({ selectedPiece })}
       />
-      <RelatedArticlesSection
-        slugs={relatedArticlesFor(settings.selectedPiece)}
-        pieces={RELATED_ARTICLE_PIECES}
+      <PracticeArticlesSection
+        menuType="legal_moves"
+        variant={settings.selectedPiece}
+        placement="setup"
       />
       <ChallengeRulesNote />
     </PracticeSetupScreen>

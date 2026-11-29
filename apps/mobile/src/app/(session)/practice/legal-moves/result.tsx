@@ -7,11 +7,7 @@ import {
   PracticeStatsResultCard,
 } from "../../../../components";
 import { ChallengeRecordStatus } from "../../../../features/challenge/ChallengeRecordStatus";
-import { RelatedArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
-import {
-  RELATED_ARTICLE_PIECES,
-  relatedArticlesFor,
-} from "../../../../features/legal-moves/lib/related-articles";
+import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
 import { parsePracticeStatsParams } from "../../../../lib/practice-result-params";
 import type { PracticeStatsParams } from "../../../../lib/practice-result-params";
 import { parseEnumParam } from "../../../../lib/route-params";
@@ -47,9 +43,10 @@ export default function LegalMovesResult() {
             interrupted={params.interrupted === "1"}
           />
         </View>
-        <RelatedArticlesSection
-          slugs={relatedArticlesFor(piece)}
-          pieces={RELATED_ARTICLE_PIECES}
+        <PracticeArticlesSection
+          menuType="legal_moves"
+          variant={piece}
+          placement="result"
         />
       </View>
     </PracticeResultScreen>

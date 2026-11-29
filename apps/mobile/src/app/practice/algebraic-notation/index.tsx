@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 
 import { PracticeSetupScreen } from "../../../components";
-import { RequiredKnowledgeSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { useTheme, fontSize, spacing } from "../../../theme";
 
 /**
@@ -25,7 +25,10 @@ export default function AlgebraicNotationSetup() {
       <Text style={[styles.description, { color: colors.mutedForeground }]}>
         {t("algebraicNotation.setup.description")}
       </Text>
-      <RequiredKnowledgeSection slugs={["algebraic-notation"]} />
+      <PracticeArticlesSection
+        menuType="algebraic_notation"
+        placement="setup"
+      />
     </PracticeSetupScreen>
   );
 }

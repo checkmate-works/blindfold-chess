@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
-import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { HowToPlayDemo } from "../../../features/diagonal-quiz/components";
 
 /**
@@ -30,7 +30,7 @@ export default function DiagonalQuizSetup() {
       >
         <HowToPlayDemo />
       </HowToPlaySection>
-      <RelatedArticlesSection slugs={["diagonals"]} />
+      <PracticeArticlesSection menuType="diagonal_quiz" placement="setup" />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
   );
