@@ -1,10 +1,13 @@
-import { and, asc, isNotNull, lt } from 'drizzle-orm';
+import { and, asc, isNotNull, lt, sql } from 'drizzle-orm';
 import 'server-only';
+import { z } from 'zod';
 
 import { db, profiles } from '@/lib/db';
-import { startRetentionRun } from '@/lib/retention-run';
+import { type RetentionRun, startRetentionRun } from '@/lib/retention-run';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
+
+import { cleanUpDeletedAccount, retireOwnedLeftovers } from './delete-account';
 
 /**
  * Physical purge of soft-deleted accounts after the retention period — the
@@ -55,6 +58,31 @@ import { createAdminClient } from '@/lib/supabase/admin';
  * *given* likes and their public posts / positions instead of anonymising
  * them, turning "keep the content, drop the identity" into a content wipe.
  *
+ * @design This cron also finishes deletions whose cleanup failed
+ *
+ * The cleanup that `deleteAccount` runs after the auth soft-delete can fail
+ * without failing the deletion (the account is already gone by then). Rather
+ * than a separate retry cron, this one picks those accounts up, because it is
+ * already the daily job that walks soft-deleted accounts and a second Vercel
+ * cron entry would only add a schedule to keep in step with this one. Two
+ * hooks, one per way a step can be left undone:
+ *
+ * - **Recovery sweep, before the purge.** An account whose profile
+ *   anonymisation failed has `profiles.deleted_at` NULL, so the purge's own
+ *   eligibility query cannot see it and it would never be purged. The sweep
+ *   finds it from the other side — `auth.users.deleted_at` is set, the
+ *   profile's is not — and re-runs every cleanup step with the auth user's
+ *   `deleted_at`, so the account enters the retention window as of the real
+ *   deletion (and is purged in this same run if that was long enough ago).
+ *   `auth.users` has no index on `deleted_at`, so the sweep reads the whole
+ *   table once a day; the result is always tiny.
+ * - **Leftover retirement, before each hard delete.** Draft retirement and
+ *   received-like deletion can fail on an account whose anonymisation
+ *   succeeded, which no selector can tell from a clean account. Both are
+ *   re-run right before the hard delete, and a failure holds the hard delete
+ *   back to the next run: once the user's id is set to NULL by the hard
+ *   delete, those rows can no longer be traced to this user.
+ *
  * @design Best-effort, idempotent, retry-safe
  *
  * Each account is purged independently; one failure is logged (console +
@@ -93,9 +121,16 @@ const DEFAULT_MAX_PER_RUN = 500;
 const DEFAULT_BUDGET_MS = 45_000;
 
 export type PurgeDeletedAccountsReport = {
+  /** Accounts whose failed deletion cleanup the recovery sweep completed. */
+  recovered: number;
+  /** Accounts the recovery sweep tried and failed again (retried next run). */
+  recoveryFailed: number;
   /** Accounts whose `auth.users` row was hard-deleted this run. */
   purged: number;
-  /** Accounts whose hard delete failed (left in place for the next run). */
+  /**
+   * Accounts left in place for the next run, because either the leftover
+   * retirement before the hard delete or the hard delete itself failed.
+   */
   failed: number;
   /** Eligible accounts selected this run (`purged + failed + unprocessed`). */
   scanned: number;
@@ -116,6 +151,11 @@ export async function purgeDeletedAccounts(
     retentionMs: ACCOUNT_PURGE_RETENTION_MS,
     budgetMs: opts.budgetMs ?? DEFAULT_BUDGET_MS,
   });
+  const adminClient = createAdminClient();
+
+  // Runs first so an account it completes is already visible to the
+  // eligibility query below.
+  const recovery = await recoverIncompleteDeletions(adminClient, run, maxPerRun);
 
   // Select eligible accounts once, oldest soft-delete first. Successful purges
   // cascade-remove the profile (so they never reappear); failures stay and are
@@ -128,18 +168,16 @@ export async function purgeDeletedAccounts(
     .orderBy(asc(profiles.deletedAt))
     .limit(maxPerRun);
 
-  const adminClient = createAdminClient();
-
   let purged = 0;
   let failed = 0;
-  let timedOut = false;
+  let timedOut = recovery.timedOut;
 
   for (const { id } of targets) {
     if (run.isOverBudget()) {
       timedOut = true;
       break;
     }
-    if (await hardDeleteAccount(adminClient, id)) {
+    if ((await retireLeftovers(id)) && (await hardDeleteAccount(adminClient, id))) {
       purged += 1;
     } else {
       failed += 1;
@@ -147,6 +185,8 @@ export async function purgeDeletedAccounts(
   }
 
   return {
+    recovered: recovery.recovered,
+    recoveryFailed: recovery.failed,
     purged,
     failed,
     scanned: targets.length,
@@ -177,6 +217,64 @@ async function hardDeleteAccount(
     return true;
   } catch (err) {
     captureError(err, `[purgeDeletedAccounts] hard delete threw for ${userId}`);
+    return false;
+  }
+}
+
+const incompleteDeletionRowsSchema = z.array(
+  z.object({ id: z.string(), deleted_at: z.coerce.date() })
+);
+
+/**
+ * Finish the cleanup of accounts whose auth user is soft-deleted but whose
+ * profile was never marked deleted (see "This cron also finishes deletions
+ * whose cleanup failed" above). Oldest deletion first, capped at `limit` and
+ * stopped by the run's budget like the purge loop.
+ *
+ * `auth.users` is read with raw SQL because it lives in the Supabase-managed
+ * `auth` schema, which has no Drizzle table definition.
+ */
+async function recoverIncompleteDeletions(
+  adminClient: ReturnType<typeof createAdminClient>,
+  run: RetentionRun,
+  limit: number
+): Promise<{ recovered: number; failed: number; timedOut: boolean }> {
+  const rows = await db.execute(sql`
+    select p.id, u.deleted_at
+    from public.profiles p
+    join auth.users u on u.id = p.id
+    where p.deleted_at is null and u.deleted_at is not null
+    order by u.deleted_at
+    limit ${limit}
+  `);
+  const targets = incompleteDeletionRowsSchema.parse(Array.from(rows));
+
+  let recovered = 0;
+  let failed = 0;
+  for (const { id, deleted_at } of targets) {
+    if (run.isOverBudget()) return { recovered, failed, timedOut: true };
+    if (await cleanUpDeletedAccount(adminClient, id, deleted_at)) {
+      recovered += 1;
+    } else {
+      failed += 1;
+    }
+  }
+  return { recovered, failed, timedOut: false };
+}
+
+/**
+ * Re-run the cleanup steps the hard delete would make unreachable. Reports
+ * and swallows a failure, so the caller can skip this account's hard delete
+ * and leave it to the next run.
+ *
+ * @returns `true` when the steps succeeded and the hard delete may proceed.
+ */
+async function retireLeftovers(userId: string): Promise<boolean> {
+  try {
+    await retireOwnedLeftovers(userId);
+    return true;
+  } catch (err) {
+    captureError(err, `[purgeDeletedAccounts] leftover retirement failed for ${userId}`);
     return false;
   }
 }
