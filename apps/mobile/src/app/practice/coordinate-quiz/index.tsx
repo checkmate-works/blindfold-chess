@@ -8,12 +8,20 @@ import {
   SettingsForm,
 } from "../../../features/coordinate-quiz/components";
 import { useQuizSettings } from "../../../features/coordinate-quiz/hooks";
-import type { QuizSettings } from "../../../features/coordinate-quiz/lib/types";
+import {
+  BOARD_ORIENTATIONS,
+  type QuizSettings,
+} from "../../../features/coordinate-quiz/lib/types";
+import { useSettingParam } from "../../../lib/use-setting-param";
 
 export default function CoordinateQuizSetup() {
   const router = useRouter();
   const { t } = useTranslation();
   const { settings, isLoaded, updateSettings } = useQuizSettings();
+  // My Records' Take the Challenge opens on the orientation it shows.
+  useSettingParam("orientation", BOARD_ORIENTATIONS, isLoaded, (orientation) =>
+    updateSettings({ orientation }),
+  );
 
   const handleStartQuiz = () => {
     router.push({

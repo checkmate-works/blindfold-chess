@@ -35,7 +35,8 @@ import {
   SkeletonText,
 } from "../components";
 import { practiceModuleRoute } from "../navigation/practice-modules";
-import { routeNameBelow } from "../navigation/route-below";
+import { routeBelow } from "../navigation/route-below";
+import { challengeKeyParams } from "../features/records/challenge-key-params";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
 import { RecordStats } from "../features/records/RecordStats";
 import { SCORE_CHART_HEIGHT, ScoreChart } from "../features/records/ScoreChart";
@@ -114,12 +115,24 @@ export default function RecordsScreen() {
     const module = selectedMenu ? practiceModuleOf(selectedMenu) : undefined;
     if (!module) return;
     const route = `practice/${practiceModuleRoute(module)}`;
+    // The key the dashboard shows (orientation, piece) is the one the player
+    // means to take on, so the setup opens on it, as the web's link does.
+    const params = challengeKeyParams(selectedMenu, keyFilter);
+    const below = routeBelow(navigation.getState());
     // Opened from that challenge's setup (its result's "View My Records"),
-    // the setup is right below: go back to it rather than stacking a copy.
-    if (routeNameBelow(navigation.getState()) === `${route}/index`) {
+    // the setup is right below: go back to it rather than stacking a copy,
+    // handing it the key through its own params first.
+    if (below?.name === `${route}/index`) {
+      if (below.key && Object.keys(params).length > 0) {
+        navigation.dispatch({
+          type: "SET_PARAMS",
+          payload: { params },
+          source: below.key,
+        });
+      }
       router.back();
     } else {
-      router.push(`/${route}`);
+      router.push({ pathname: `/${route}`, params });
     }
   };
 
