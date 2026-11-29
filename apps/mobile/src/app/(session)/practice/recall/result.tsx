@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  // The web's `ScoreRateHeading`: `text-xl font-bold`, centred.
+  // The recall rate over the bar: `text-xl font-bold`, centred.
   rate: {
     fontSize: fontSize.xl,
     fontWeight: fontWeight.bold,

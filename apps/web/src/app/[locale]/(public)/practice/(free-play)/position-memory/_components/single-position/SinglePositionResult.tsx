@@ -19,6 +19,7 @@ import { RecreationComparison } from '@/app/[locale]/(public)/practice/(free-pla
 import { ResultLikeCta } from '@/app/[locale]/(public)/practice/(free-play)/_components/ResultLikeCta';
 import { ExpGainDisplay } from '@/app/[locale]/(public)/practice/_components/ExpGainDisplay';
 import { PieceRecreationProgress } from '@/app/[locale]/(public)/practice/_components/PieceRecreationProgress';
+import { ResultStatLine } from '@/app/[locale]/(public)/practice/_components/ResultStatLine';
 import { SignUpBanner } from '@/app/[locale]/(public)/practice/_components/SignUpBanner';
 import { CardLink, Divider, PagePanel, PageTitle, SectionTitle } from '@/app/[locale]/_components';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
@@ -130,18 +131,18 @@ export function SinglePositionResult({
         <div className="space-y-6">
           <SectionTitle>{t('result')}</SectionTitle>
 
-          {/* Accuracy Title */}
-          <h2 className="text-2xl font-bold text-center">
-            {t('accuracy')}: {score.toFixed(1)}%
-            {stats && ` (${stats.correctPieces}/${stats.totalPieces})`}
-          </h2>
-
-          {/* Skipped notice */}
-          {isSkipped && <p className="text-center text-muted-foreground text-sm">{t('skipped')}</p>}
-
-          {/* Progress bar */}
-          {accuracy && !isSkipped && (
+          {/* Progress bar + accuracy line. A skipped run has no recreation to
+              break down, so it gets the skip notice and the accuracy alone. */}
+          {accuracy && !isSkipped ? (
             <PieceRecreationProgress accuracy={accuracy} namespace="practice.positionMemory" />
+          ) : (
+            <div className="space-y-1">
+              {isSkipped && <ResultStatLine>{t('skipped')}</ResultStatLine>}
+              <ResultStatLine>
+                {t('accuracy')}: {score.toFixed(1)}%
+                {stats && ` (${stats.correctPieces}/${stats.totalPieces})`}
+              </ResultStatLine>
+            </div>
           )}
 
           {/* Board comparison. A skipped run serialises no recreation, and

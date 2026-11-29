@@ -2,6 +2,7 @@ import { SectionTitle } from '@/app/[locale]/_components';
 
 import type { PracticeCompleteLabels, ScoreStats } from '../_lib/practice-complete-types';
 import { isDetailedPieceStats } from '../_lib/practice-complete-types';
+import { ResultStatLine } from './ResultStatLine';
 import { RevealMistakesLink } from './RevealMistakesLink';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
 
@@ -103,10 +104,15 @@ export function PracticeCompleteSummary({
             />
           )}
 
-          {averageTimeText && (
-            <p className="text-sm text-center text-muted-foreground mt-4">
-              {labels.averageTime || 'Average Time'}: {averageTimeText}
-            </p>
+          {(labels.accuracySummary || averageTimeText) && (
+            <div className="mt-4 space-y-1">
+              {labels.accuracySummary && <ResultStatLine>{labels.accuracySummary}</ResultStatLine>}
+              {averageTimeText && (
+                <ResultStatLine>
+                  {labels.averageTime || 'Average Time'}: {averageTimeText}
+                </ResultStatLine>
+              )}
+            </div>
           )}
         </div>
       )}

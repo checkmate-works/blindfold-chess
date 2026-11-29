@@ -27,7 +27,7 @@ export const ResultClient = createPracticeResultClient({
     );
   },
   labelOverrides: (ctx) => ({
-    score: ctx.searchParams.get('scoreText') || ctx.tPractice('score'),
+    accuracySummary: ctx.searchParams.get('scoreText') ?? undefined,
     morePractice: ctx.tPractice('morePractice'),
     recreationProgress: ctx.t('recreationProgress'),
     correct: ctx.t('correct'),

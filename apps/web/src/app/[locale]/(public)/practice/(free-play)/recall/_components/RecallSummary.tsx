@@ -10,7 +10,7 @@ import { FaListOl, FaRedo } from 'react-icons/fa';
 import type { GamePlaySettings, PlaySettingsChangeEntry } from '@/lib/games/saved-game-types';
 
 import { PlaySettingsChangeLog } from '@/app/[locale]/(public)/games/play/result/_components/PlaySettingsChangeLog';
-import { ScoreRateHeading } from '@/app/[locale]/(public)/practice/_components/ScoreRateHeading';
+import { ResultStatLine } from '@/app/[locale]/(public)/practice/_components/ResultStatLine';
 import { SegmentedProgressBar } from '@/app/[locale]/(public)/practice/_components/SegmentedProgressBar';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 
@@ -81,10 +81,6 @@ export function RecallSummary({
 
         {hasStats && (
           <>
-            <ScoreRateHeading>
-              {t('summary.rateLabel')}: {ratePercent}% ({stats.recalled}/{stats.total})
-            </ScoreRateHeading>
-
             <SegmentedProgressBar
               segments={[
                 {
@@ -109,11 +105,14 @@ export function RecallSummary({
               total={stats.total}
             />
 
-            {stats.mistakes > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {t('summary.mistakes', { count: stats.mistakes })}
-              </p>
-            )}
+            <div className="space-y-1">
+              <ResultStatLine>
+                {t('summary.rateLabel')}: {ratePercent}% ({stats.recalled}/{stats.total})
+              </ResultStatLine>
+              {stats.mistakes > 0 && (
+                <ResultStatLine>{t('summary.mistakes', { count: stats.mistakes })}</ResultStatLine>
+              )}
+            </div>
           </>
         )}
       </div>
