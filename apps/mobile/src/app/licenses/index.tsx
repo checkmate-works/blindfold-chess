@@ -27,8 +27,8 @@ function detailHref(pkg: LicensedPackage): Href {
  *
  * @description
  * Native rather than the web's `/licenses`, which lists what the web
- * bundles (its engines, its HEIC decoder) and not what this app ships. The
- * list comes from the app's own dependency graph (`pnpm bundle-licenses`).
+ * bundles and not what this app ships. The list is read from the app's own
+ * production bundle (`pnpm bundle-licenses`).
  */
 export default function LicensesScreen() {
   const { t } = useTranslation();

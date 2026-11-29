@@ -449,13 +449,18 @@ FEN>`) opens the session on that one problem over the guide with
   would need a chapter screen first.
 
 Not from the web, but generated the same way: `pnpm bundle-licenses`
-(`scripts/bundle-licenses.ts`) writes every package in the app's own
-production dependency graph, with its licence file, into
-`features/licenses/generated/` for the licenses screen. Re-run it after a
-dependency change. The screen is native rather than the web's `/licenses`,
-which lists what the web bundles (its engines, its HEIC decoder) and not
-what the app ships; Stockfish, the one GPL component, is shown first with
-its source repository.
+(`scripts/bundle-licenses.ts`) runs `expo export` for iOS and Android with
+source maps and writes every package a bundled module came from, with its
+licence file, into `features/licenses/generated/` for the licenses screen
+(the source-map reading is `@blindfold-chess/license-notices`, shared with
+the web's `/licenses`). Build-only packages (Babel, Metro) are therefore not
+listed: they never reach a phone. Re-run it after a dependency change;
+`catalog.test.ts` compares a fingerprint of the installed dependency graph
+with the one the list was generated from, so a forgotten re-run fails
+`pnpm test`. The screen is native rather than the web's `/licenses`, which
+lists what the web bundles and not what the app ships; Stockfish, the one
+GPL component, is shown first with its source repository. Native libraries
+the iOS and Android builds link are not read by the script.
 
 Shared data lives in `@blindfold-chess/features` instead where both apps
 read it: the opening families (`openings`), and the guide
