@@ -38,7 +38,12 @@ export type ScreenNoticeKind =
   /** A training run was ended with its End button. */
   | { readonly kind: "trainingEnded" }
   /** The account was deleted from its screen, which closed onto settings. */
-  | { readonly kind: "accountDeleted" };
+  | { readonly kind: "accountDeleted" }
+  /**
+   * Deleting the account was refused as signed out, so the screen signed
+   * out locally and closed onto settings: the account is most likely gone.
+   */
+  | { readonly kind: "accountSignedOut" };
 
 export type ScreenNotice = ScreenNoticeKind & {
   /** When it was posted (`Date.now()`). */

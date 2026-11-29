@@ -339,8 +339,9 @@ header style (page-coloured, no hairline, chevron-only back).
   quit", posted by `useQuitSession` after its confirmation), a training
   run's End ("Training ended"), deleting a saved game (done or failed),
   closing an unfinished AI game ("Game saved" with Resume, or the save's
-  failure) and deleting the account ("Account deleted", onto settings) post
-  one. `PracticeSetupScreen` draws the snackbar itself; the play tab, the
+  failure) and deleting the account ("Account deleted", or "Signed out"
+  when the server refused the session, onto settings) post one.
+  `PracticeSetupScreen` draws the snackbar itself; the play tab, the
   saved games, a saved game's page and settings render it as their last
   child. A notice nobody takes within 3 s is dropped, so one never turns up
   later on an unrelated screen. A new kind is a member of `ScreenNoticeKind`

@@ -1407,9 +1407,9 @@
     "confirmMessage": "Esto eliminará permanentemente tu cuenta y borrará todos los datos personales. Esta acción no se puede deshacer.",
     "confirmOk": "Eliminar",
     "deletedNotice": "Cuenta eliminada",
+    "signedOutNotice": "Sesión cerrada. Lo más probable es que tu cuenta ya se haya eliminado; si aún puedes iniciar sesión, elimínala de nuevo.",
     "errors": {
       "offline": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
-      "signedOut": "Tu sesión ha caducado. Inicia sesión de nuevo e inténtalo otra vez.",
       "banned": "Una cuenta suspendida no se puede eliminar desde la app. Ponte en contacto con nosotros.",
       "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
       "notDeleted": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo.",

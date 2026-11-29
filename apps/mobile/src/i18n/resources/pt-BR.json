@@ -1407,9 +1407,9 @@
     "confirmMessage": "Isso excluirá permanentemente sua conta e apagará todos os dados pessoais. Esta ação não pode ser desfeita.",
     "confirmOk": "Excluir",
     "deletedNotice": "Conta excluída",
+    "signedOutNotice": "Sessão encerrada. Sua conta provavelmente já foi excluída; se ainda conseguir entrar, exclua-a novamente.",
     "errors": {
       "offline": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
-      "signedOut": "Seu login expirou. Entre novamente e tente outra vez.",
       "banned": "Uma conta suspensa não pode ser excluída pelo app. Entre em contato conosco.",
       "rateLimited": "Muitas tentativas. Aguarde um pouco e tente novamente.",
       "notDeleted": "Ocorreu um erro ao excluir sua conta. Sua conta não foi excluída. Por favor, tente novamente.",

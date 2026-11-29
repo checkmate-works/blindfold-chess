@@ -26,7 +26,6 @@ const CONSEQUENCES = [
  */
 const ERROR_KEYS: Record<string, string> = {
   offline: "offline",
-  signedOut: "signedOut",
   banned: "banned",
   rateLimited: "rateLimited",
   failed_to_cancel_subscription: "notDeleted",
@@ -50,8 +49,10 @@ const ERROR_KEYS: Record<string, string> = {
  * the stored session is dropped (the server has already invalidated the
  * user) and the screen goes back to settings, whose account section now
  * offers sign-in and whose snackbar says the account was deleted
- * (`screen-notice.ts`). On failure the reason shows above the button; it says
- * the account still exists only when the server said so (`ERROR_KEYS`).
+ * (`screen-notice.ts`). A `signedOut` refusal ends the same way, with a
+ * notice that the account is most likely gone already. On other failures the
+ * reason shows above the button; it says the account still exists only when
+ * the server said so (`ERROR_KEYS`).
  * The screen cannot be left while the request is out (`usePreventRemove`).
  */
 export default function DeleteAccountScreen() {
@@ -78,9 +79,22 @@ export default function DeleteAccountScreen() {
     setBusy(true);
     setError(null);
     const code = await deleteOwnAccount();
+    if (code === "signedOut") {
+      // The server refused the session even after a refresh. The likeliest
+      // reason is that an earlier attempt did delete the account and only
+      // its answer was lost (a timeout, the connection dropping), which
+      // leaves this device signed in to an account that no longer exists.
+      // Asking to sign in again and retry would then lead nowhere, so the
+      // stored session is dropped as on success, and the notice says the
+      // account is probably gone.
+      await signOut();
+      postScreenNotice({ kind: "accountSignedOut" });
+      leave();
+      return;
+    }
     if (code !== null) {
       setBusy(false);
-      // deleteAccount.errors.{offline,signedOut,banned,rateLimited,notDeleted,generic}
+      // deleteAccount.errors.{offline,banned,rateLimited,notDeleted,generic}
       setError(t(`deleteAccount.errors.${ERROR_KEYS[code] ?? "generic"}`));
       return;
     }

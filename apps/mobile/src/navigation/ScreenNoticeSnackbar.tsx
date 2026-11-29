@@ -94,5 +94,7 @@ function messageFor(
       return t("common.trainingEndedNotice");
     case "accountDeleted":
       return t("deleteAccount.deletedNotice");
+    case "accountSignedOut":
+      return t("deleteAccount.signedOutNotice");
   }
 }
