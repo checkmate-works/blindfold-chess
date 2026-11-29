@@ -1279,7 +1279,7 @@
   "puzzle": {
     "session": {
       "correct": "¡Correcto! 🎉",
-      "incorrect": "Incorrecto. Inténtalo de nuevo.",
+      "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
       "whitePlayed": "Blancas juegan {{move}}",

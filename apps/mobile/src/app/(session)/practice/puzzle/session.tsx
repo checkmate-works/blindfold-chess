@@ -17,7 +17,7 @@ import {
   type SessionState,
 } from "@blindfold-chess/features/puzzle";
 
-import { Button, Screen } from "../../../../components";
+import { Button, Screen, Snackbar } from "../../../../components";
 import { ButtonInput } from "../../../../features/ai-game/components";
 import {
   examProblemOf,
@@ -50,7 +50,10 @@ const SOLVED_PAUSE_MS = 900;
  * graded like a move entered on the keypad, as on the web. The
  * header carries the puzzle's title, and after each right move the
  * opponent's reply with the progress ("● Black plays Nh2 (1/3)"), where the
- * web shows them as the page title. A wrong move says so under the keypad.
+ * web shows them as the page title. A wrong move is named in a snackbar
+ * ("Rxb2+ is incorrect. Try again."): under the keypad it would sit below
+ * the opened board, out of sight, while the board is where the player is
+ * looking. Naming the move tells a misread line from a slipped drag.
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
@@ -146,14 +149,20 @@ function PuzzleSolver({
     lastOpponentMove: null,
   });
   const [lastMove, setLastMove] = useState<MoveSquares | null>(null);
-  const [feedback, setFeedback] = useState<"incorrect" | "solved" | null>(null);
+  const [solved, setSolved] = useState(false);
+  // The last wrong move, while its snackbar is up. `count` keys the
+  // snackbar, so a second wrong move — even the same one — is a new one
+  // with its own full timeout rather than the tail of the first.
+  const [wrongMove, setWrongMove] = useState<{
+    san: string;
+    count: number;
+  } | null>(null);
   const [peekCount, setPeekCount] = useState(0);
   // While a piece is held on the board, the screen must not scroll under
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
   const finished = useRef(false);
 
-  const solved = feedback === "solved";
   const total =
     session.lockedSolutionIndex === null
       ? null
@@ -208,15 +217,14 @@ function PuzzleSolver({
     setSession(outcome.nextSession);
     answerHaptics(outcome.kind === "accepted");
     if (outcome.kind !== "accepted") {
-      setFeedback("incorrect");
+      setWrongMove((prev) => ({ san, count: (prev?.count ?? 0) + 1 }));
       return;
     }
+    // A right move makes the last wrong one old news.
+    setWrongMove(null);
     setLastMove(outcome.opponentReply ?? outcome.playerMove);
-    if (!outcome.solve) {
-      setFeedback(null);
-      return;
-    }
-    setFeedback("solved");
+    if (!outcome.solve) return;
+    setSolved(true);
     const { attempts, lockedSolutionIndex, playerMoves } = outcome.nextSession;
     setTimeout(
       () =>
@@ -252,22 +260,13 @@ function PuzzleSolver({
               onSubmit={handleSubmit}
               disabled={solved}
             />
-            {feedback && (
+            {solved && (
               <Text
                 accessibilityLiveRegion="polite"
                 testID="puzzle-feedback"
-                style={[
-                  styles.feedback,
-                  {
-                    color: solved
-                      ? feedbackColors.success
-                      : feedbackColors.error,
-                  },
-                ]}
+                style={[styles.feedback, { color: feedbackColors.success }]}
               >
-                {solved
-                  ? t("puzzle.session.correct")
-                  : t("puzzle.session.incorrect")}
+                {t("puzzle.session.correct")}
               </Text>
             )}
           </View>
@@ -291,6 +290,18 @@ function PuzzleSolver({
           )}
         </View>
       </ScrollView>
+      {wrongMove && (
+        <Snackbar
+          key={wrongMove.count}
+          message={t("puzzle.session.incorrectMove", { move: wrongMove.san })}
+          // Only its own: one still fading out as the next wrong move
+          // comes in must not take the new snackbar with it.
+          onDismiss={() => {
+            const { count } = wrongMove;
+            setWrongMove((prev) => (prev?.count === count ? null : prev));
+          }}
+        />
+      )}
     </Screen>
   );
 }
