@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
+import { computeSquareColor } from "@blindfold-chess/features/common";
 import type { PieceColor, PieceType, Square } from "@blindfold-chess/types";
 
 import { StaticBoard } from "../../../components";
 import { useGamePreferences } from "../../../lib/game-preferences";
-import { isLightGuideSquare, squareOrigin } from "./geometry";
+import { squareOrigin } from "./geometry";
 
 /** The guide boards' widest size: the web's prose column on a phone. */
 export const GUIDE_BOARD_MAX_SIZE = 360;
@@ -113,9 +114,10 @@ export function GuideBoard({
                     width: size * 0.22,
                     height: size * 0.22,
                     borderRadius: size * 0.11,
-                    backgroundColor: isLightGuideSquare(square)
-                      ? "rgba(0, 0, 0, 0.3)"
-                      : "rgba(255, 255, 255, 0.3)",
+                    backgroundColor:
+                      computeSquareColor(square) === "light"
+                        ? "rgba(0, 0, 0, 0.3)"
+                        : "rgba(255, 255, 255, 0.3)",
                   },
                 ]}
               />

@@ -1,11 +1,8 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LeaderboardPeriod } from '../_lib/types';
 import { PeriodTabs } from './PeriodTabs';
-
-expect.extend(matchers);
 
 const translateMock = vi.fn((key: string) => key);
 

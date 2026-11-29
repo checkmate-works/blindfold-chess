@@ -19,6 +19,7 @@ import { useLegalMovesSession } from "@blindfold-chess/features/legal-moves/clie
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 
 import { PracticeSessionScreen } from "../../../../components";
@@ -141,10 +142,7 @@ function LegalMovesChallengeSession({
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

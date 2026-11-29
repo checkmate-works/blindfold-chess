@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AnnouncementBanner } from './AnnouncementBanner';
-
-expect.extend(matchers);
 
 describe('AnnouncementBanner', () => {
   const defaultProps = {

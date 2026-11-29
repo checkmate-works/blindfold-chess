@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/routing';
 
+import type { TagKind } from '@/lib/themes/types';
 import { buildGlossaryUrlForSlug } from '@/lib/themes/url';
 
 import { TagCardContent } from '@/app/[locale]/_components/TagCardContent';
@@ -7,7 +8,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 /** A theme or chunk surfaced in an edit request's "will add" list. */
 export type TagDiffEntry = {
-  kind: 'theme' | 'chunk';
+  kind: TagKind;
   id: string;
   /** `null` for a tag that is no longer resolvable — a hard-deleted chunk,
    * or a glossary term that has since lost its `is_theme` flag. */

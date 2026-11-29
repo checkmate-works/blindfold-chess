@@ -1,12 +1,9 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { RequirementItem } from '@/app/[locale]/(public)/dojo/ranks/_components/RequirementsList';
 
 import { NextRankRequirements } from './NextRankRequirements';
-
-expect.extend(matchers);
 
 const BELT = '#ff8800';
 

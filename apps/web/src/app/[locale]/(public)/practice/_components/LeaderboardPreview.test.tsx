@@ -1,12 +1,9 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LeaderboardRow } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 
 import { LeaderboardPreview } from './LeaderboardPreview';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/use-safe-translations');
 

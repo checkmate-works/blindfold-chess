@@ -37,8 +37,8 @@ const defaultAuthor = {
  * Call 1: main query (posts + profiles + ratings)
  * Call 2: replyStats (attachPostMeta)
  * Call 3: repliesWithAuthors (attachPostMeta)
- * Call 4: likeCounts (attachPostMeta)
- * Call 5 (optional): userLikes (attachPostMeta, only when currentUserId is provided)
+ * Call 4: like counts (attachPostMeta → getLikeMetaMap)
+ * Call 5 (optional): liked-by-me (attachPostMeta → getLikeMetaMap, only when currentUserId is provided)
  */
 function setupMocks(
   mainRows: unknown[],
@@ -292,7 +292,7 @@ describe('getPostsByUserId', () => {
         latestReplyAt: new Date('2025-06-05T00:00:00Z'),
       },
     ];
-    const likeRows = [{ postId: 'post-sq-1', likeCount: 5 }];
+    const likeRows = [{ targetId: 'post-sq-1', likeCount: 5 }];
 
     setupMocks(mainRows, statsRows, [], likeRows);
 
@@ -306,7 +306,7 @@ describe('getPostsByUserId', () => {
 
   it('should pass currentUserId to attachPostMeta for likedByMe tracking', async () => {
     const mainRows = [makePostRow('post-sq-1', 'square', 'e4', new Date('2025-06-01T00:00:00Z'))];
-    const userLikeRows = [{ postId: 'post-sq-1' }];
+    const userLikeRows = [{ targetId: 'post-sq-1' }];
 
     setupMocks(mainRows, [], [], [], userLikeRows);
 

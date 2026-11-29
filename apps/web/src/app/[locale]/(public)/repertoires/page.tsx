@@ -33,7 +33,7 @@ import { Link } from '@/i18n/routing';
 import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
-import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
+import { DEFAULT_PAGE_SIZE, getPaginationParams, parsePageParam } from '@/lib/pagination';
 import { getRepertoireCardMeta } from '@/lib/repertoires/card-meta';
 import {
   countPublicRepertoires,
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RepertoiresPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const sp = await searchParams;
-  const page = Number(sp.page) || 1;
+  const page = parsePageParam(sp.page);
   // Catalog side filter — only the two valid colours pass; anything else (or
   // absent) is "all".
   const side = sp.side === 'white' || sp.side === 'black' ? sp.side : undefined;

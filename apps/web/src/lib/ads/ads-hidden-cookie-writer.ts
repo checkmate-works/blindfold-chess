@@ -1,10 +1,9 @@
-import { revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
 
 import type { User } from '@supabase/supabase-js';
 
-import { rankStatusTag } from '@/lib/cache-tags';
+import { expireRankStatus } from '@/lib/cache-expire';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { DAN_TIER_MIN_LEVEL } from '@/lib/db/data/ranks';
 
@@ -99,7 +98,7 @@ export async function refreshAdsHiddenCookieOnDanPromotion(
   if (!grantedRanks.some((rank) => rank.level >= DAN_TIER_MIN_LEVEL)) return;
 
   try {
-    revalidateTag(rankStatusTag(userId), { expire: 60 });
+    expireRankStatus(userId);
     const store = await cookies();
     store.set(ADS_HIDDEN_COOKIE_NAME, '1', adsHiddenCookieOptions());
   } catch (error) {

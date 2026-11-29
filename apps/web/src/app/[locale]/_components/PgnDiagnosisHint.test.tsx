@@ -4,13 +4,10 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
 import enMessages from '@/messages/en.json';
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PgnDiagnosisHint } from './PgnDiagnosisHint';
-
-expect.extend(matchers);
 
 beforeEach(() => {
   vi.useFakeTimers();

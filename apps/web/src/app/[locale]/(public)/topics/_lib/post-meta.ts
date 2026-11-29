@@ -1,14 +1,8 @@
-import { and, count, desc, eq, inArray, isNull, max } from 'drizzle-orm';
+import { and, count, desc, inArray, isNull, max } from 'drizzle-orm';
 
-import {
-  AUTHOR_PROFILE_COLUMNS,
-  db,
-  likes,
-  liveProfileJoinOn,
-  profiles,
-  topicPosts,
-} from '@/lib/db';
+import { AUTHOR_PROFILE_COLUMNS, db, liveProfileJoinOn, profiles, topicPosts } from '@/lib/db';
 import type { Profile, TopicPost, TopicPostRating } from '@/lib/db';
+import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
 
 import type { PostWithReplyMeta, ProfilePostWithReplyMeta, TopicPostWithAuthor } from './shared';
 import { groupUniqueRepliers } from './unique-repliers';
@@ -29,7 +23,7 @@ export async function attachPostMeta(
   const postIds = posts.map((p) => p.id);
 
   // Batch queries 1–4 have no interdependencies; run them in parallel.
-  const [replyStats, repliesWithAuthors, likeCounts, userLikes] = await Promise.all([
+  const [replyStats, repliesWithAuthors, likeMetaMap] = await Promise.all([
     // Batch query 1: reply counts and latest reply timestamp per root post.
     // Uses rootPostId so all replies in a flat thread (including reply-to-reply)
     // are counted under the top-level post.
@@ -54,31 +48,9 @@ export async function attachPostMeta(
       .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
       .where(and(inArray(topicPosts.rootPostId, postIds), isNull(topicPosts.deletedAt)))
       .orderBy(desc(topicPosts.createdAt)),
-    // Batch query 3: like counts per post
-    db
-      .select({
-        postId: likes.targetId,
-        likeCount: count(),
-      })
-      .from(likes)
-      .where(and(eq(likes.targetType, 'topic_post'), inArray(likes.targetId, postIds)))
-      .groupBy(likes.targetId),
-    // Batch query 4: which posts the current user has liked
-    currentUserId
-      ? db
-          .select({ postId: likes.targetId })
-          .from(likes)
-          .where(
-            and(
-              eq(likes.userId, currentUserId),
-              eq(likes.targetType, 'topic_post'),
-              inArray(likes.targetId, postIds)
-            )
-          )
-      : Promise.resolve([]),
+    // Batch queries 3 and 4: like counts and liked-by-me per post.
+    getLikeMetaMap('topic_post', postIds, currentUserId),
   ]);
-
-  const userLikedPostIds = new Set(userLikes.map((l) => l.postId));
 
   // Build lookup maps
   const statsMap = new Map(
@@ -87,8 +59,6 @@ export async function attachPostMeta(
       { replyCount: r.replyCount, latestReplyAt: r.latestReplyAt },
     ])
   );
-
-  const likeCountMap = new Map(likeCounts.map((l) => [l.postId, l.likeCount]));
 
   const uniqueRepliersByPost = groupUniqueRepliers(repliesWithAuthors);
 
@@ -105,10 +75,7 @@ export async function attachPostMeta(
         repliers: (uniqueRepliersByPost.get(post.id) ?? []).slice(0, REPLIER_PREVIEW_LIMIT),
         uniqueReplierCount: uniqueRepliersByPost.get(post.id)?.length ?? 0,
       },
-      likeMeta: {
-        likeCount: likeCountMap.get(post.id) ?? 0,
-        likedByMe: userLikedPostIds.has(post.id),
-      },
+      likeMeta: likeMetaMap.get(post.id) ?? EMPTY_LIKE_META,
     };
   });
 }

@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RankCard } from './RankCard';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations: () => (key: string, values?: Record<string, string>) => {

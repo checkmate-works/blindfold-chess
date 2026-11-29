@@ -1,10 +1,8 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import { eq } from 'drizzle-orm';
 
-import { rankStatusTag } from '@/lib/cache-tags';
+import { expireRankStatus } from '@/lib/cache-expire';
 import { db, ranks, userRanks } from '@/lib/db';
 import { ALL_RANK_SLUGS, isMukyuSlug } from '@/lib/db/data/ranks';
 import type { RankSlug } from '@/lib/db/data/ranks';
@@ -107,7 +105,7 @@ export async function grantRank(
 
   // No revalidatePath: the admin user page is dynamic, and `GrantRankButton`
   // calls `router.refresh()` on success.
-  revalidateTag(rankStatusTag(targetUserId), { expire: 60 });
+  expireRankStatus(targetUserId);
 
   // The recipient has no way to notice a manually-granted rank otherwise —
   // it doesn't go through the normal challenge/game-publish flow that shows

@@ -18,7 +18,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PageLayout } from '@/app/[locale]/_components';
 import { Divider } from '@/app/[locale]/_components/Divider';
-import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -36,16 +36,13 @@ type Props = {
 export const generateStaticParams = generateLocaleStaticParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'play' });
-
-  const title = t('resultTitle');
-
-  return {
-    ...generateCanonicalMetadata({ locale, path: 'games/play/result', title }),
-    title: resolveTitle(title, locale),
-  };
+  return createPageMetadata({
+    params,
+    namespace: 'play',
+    path: 'games/play/result',
+    titleKey: 'resultTitle',
+    omitDescription: true,
+  });
 }
 
 export default async function ResultPage({ params, searchParams }: Props) {

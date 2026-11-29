@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Field, Input } from '@/app/admin/_components/forms';
 
 import type { AdSlot } from '@/lib/ads/registry';
+import type { FormMode } from '@/lib/form-mode';
 
 import type { AdCreativeFormLabels } from '../_lib/form-labels';
 import { useCommonCreativeState } from '../_lib/use-common-creative-state';
@@ -21,7 +22,7 @@ import { LocalizedCopyFields } from './LocalizedCopyFields';
 import { NativeTilePreview } from './NativeTilePreview';
 
 type Props = {
-  mode: 'create' | 'edit';
+  mode: FormMode;
   slot: AdSlot;
   creativeId?: string;
   initial: CreativeFormInitial;

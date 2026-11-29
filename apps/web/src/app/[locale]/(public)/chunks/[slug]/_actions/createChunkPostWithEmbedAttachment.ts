@@ -15,18 +15,14 @@
 import * as Sentry from '@sentry/nextjs';
 import { eq } from 'drizzle-orm';
 
-import { getChunkBySlug } from '@/lib/chunks/queries';
 import { postGameEmbedAttachments, postGamePgnAttachments } from '@/lib/db';
 import { parseChesscomEmboardUrl } from '@/lib/games/parse-embed-url';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { chargeAttachmentRateLimit } from '@/lib/topic-posts/attachment-steps';
-import { validateContent } from '@/lib/validations/content';
 
-import { buildChunkCommentHref } from '@/app/[locale]/(public)/chunks/_lib/chunk-paths';
 import type { CreatePostState } from '@/app/[locale]/(public)/topics/_actions/createPost';
 import { createPostBase } from '@/app/[locale]/(public)/topics/_actions/createPost';
 
-import { CHUNK_TOPIC } from '../../_lib/wrapper-config';
+import { chunkPostCreatedRedirect, getChunkPostParams } from '../../_lib/wrapper-config';
 
 /**
  * Translates URL-parser failure reasons into the `attachment.embed.*` i18n
@@ -132,20 +128,9 @@ export async function createChunkPostWithEmbedAttachment(
   const attributionPlatform: string | null = null;
   const attributionPath: string | null = null;
 
-  const chunk = await getChunkBySlug(slug);
-
   return createPostBase({
-    locale,
-    topicIdentifier: slug,
-    ...CHUNK_TOPIC,
-    topicKey: slug,
-    invalidTopicError: 'Invalid chunk',
-    rateLimit: RATE_LIMITS.createPost,
-    validateContent,
-    emitFeedItem: false,
-    topicAuthorId: chunk?.userId,
-    redirectPath: (postId) =>
-      buildChunkCommentHref(slug, postId, { locale, toast: 'post_created' }),
+    ...(await getChunkPostParams(locale, slug, formData)),
+    redirectPath: chunkPostCreatedRedirect(locale, slug),
     afterInsert: async (tx, postId) => {
       // Defensive PGN/embed exclusivity check. The post is brand-new
       // (just inserted in this transaction) so this can only fire if a
@@ -171,6 +156,5 @@ export async function createChunkPostWithEmbedAttachment(
         attributionPath,
       });
     },
-    formData,
   });
 }

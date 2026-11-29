@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { ChessBoard } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { TerminationMark } from '@blindfold-chess/features/board-display';
+import type { HiddenPieceStyle, TerminationMark } from '@blindfold-chess/features/board-display';
 import { moveNavDisabledState } from '@blindfold-chess/features/game-play';
 import type { Side } from '@blindfold-chess/types';
 
@@ -32,7 +32,7 @@ type Props = {
   lastMove: MoveSquares | null;
   preferences: GamePreferences;
   /** Relayed to the inner `ChessBoard`; `'ghost'` in the review's reproduce view. */
-  hiddenPieceStyle?: 'absent' | 'ghost';
+  hiddenPieceStyle?: HiddenPieceStyle;
   movesLength: number;
   currentPosition: number;
   formattedPgn: FormattedPgnMove[];

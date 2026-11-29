@@ -20,6 +20,19 @@
 
 export { paginateItems } from '@blindfold-chess/features/utils';
 
+/**
+ * The 1-based page a `?page=` value asks for: its leading integer when that
+ * is 1 or more, otherwise 1. A repeated param (`?page=2&page=3`) reads its
+ * first value. `2.5` reads as 2, while `-1`, `0`, an empty value and
+ * anything without a leading digit read as 1, so every list page and the
+ * mobile records API start from the same number before clamping.
+ */
+export function parsePageParam(value: string | readonly string[] | null | undefined): number {
+  const raw = typeof value === 'string' ? value : value?.[0];
+  const page = Number.parseInt(raw ?? '', 10);
+  return Number.isFinite(page) && page >= 1 ? page : 1;
+}
+
 /** Default page size for paginated queries. */
 export const DEFAULT_PAGE_SIZE = 20;
 

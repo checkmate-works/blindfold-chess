@@ -1,7 +1,8 @@
+import type { MobileLikeState } from "@blindfold-chess/features/mobile-api";
+
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 
-/** The viewer's like and the total, as the server counts them. */
-export type LikeState = { liked: boolean; likeCount: number };
+export type LikeState = MobileLikeState;
 
 /**
  * What can be liked in the app, and the route that holds its like: a

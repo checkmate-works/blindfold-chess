@@ -1,36 +1,27 @@
+import type {
+  MobileMemoryPosition,
+  MobileTitledPositionSummary,
+} from "@blindfold-chess/features/mobile-api";
+
 import { callMobileApi } from "../../auth/api-client";
+import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 /** A featured position-memory problem as a list row draws it. */
-export type MemoryPositionSummary = { id: string; title: string; fen: string };
+export type MemoryPositionSummary = MobileTitledPositionSummary;
 
 /** A featured problem's page: the row plus the author's description. */
-export type MemoryPosition = MemoryPositionSummary & {
-  description: string | null;
-};
+export type MemoryPosition = MobileMemoryPosition;
 
 // As in the puzzles' client: a 2xx is not proof of a JSON body from our API
 // (a captive portal can answer 200 with HTML), so every body is read with
 // `json().catch(() => undefined)` and checked for the fields the screens use,
 // and nothing here rejects.
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
-
-function isSummary(v: unknown): v is MemoryPositionSummary {
-  return (
-    isRecord(v) &&
-    typeof v.id === "string" &&
-    typeof v.title === "string" &&
-    typeof v.fen === "string"
-  );
-}
-
 function isPosition(v: unknown): v is MemoryPosition {
   return (
-    isSummary(v) &&
+    isTitledPositionSummary(v) &&
     ((v as Record<string, unknown>).description === null ||
       typeof (v as Record<string, unknown>).description === "string")
   );
@@ -50,7 +41,7 @@ export async function fetchMemoryPositionList(): Promise<
   if ("error" in result) return "failed";
   const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.featured)) return "failed";
-  return body.featured.filter(isSummary);
+  return body.featured.filter(isTitledPositionSummary);
 }
 
 /**

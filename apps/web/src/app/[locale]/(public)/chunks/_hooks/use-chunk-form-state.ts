@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { type BoardAnnotations, EMPTY_BOARD_ANNOTATIONS } from '@/lib/board-annotations/types';
 import type { ChunkFeedbackTopic, ChunkStatus } from '@/lib/chunks/validation';
+import type { FormMode } from '@/lib/form-mode';
 
 import type { ChunkDraftV1 } from '../_lib/draft-storage';
 import type { ChunkLinkTarget } from '../_lib/link-target';
@@ -35,7 +36,7 @@ export function useChunkFormState({
   initial,
   initialLinkTarget,
 }: {
-  mode: 'create' | 'edit';
+  mode: FormMode;
   initial?: ChunkFormInitial;
   /**
    * Game move the create flow was seeded from (`?game=&ply=`). Not an

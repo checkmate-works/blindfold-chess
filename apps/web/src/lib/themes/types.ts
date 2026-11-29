@@ -36,3 +36,10 @@ export type ThemeOption = {
   /** All example positions for the term, ordered by sort_order. */
   positions: ThemePosition[];
 };
+
+/**
+ * The two kinds of tag a position carries: a glossary theme or a chunk
+ * (piece-coordination pattern). Tag cards, the related-tag list and the
+ * edit-request diff switch their copy and link on it.
+ */
+export type TagKind = 'theme' | 'chunk';

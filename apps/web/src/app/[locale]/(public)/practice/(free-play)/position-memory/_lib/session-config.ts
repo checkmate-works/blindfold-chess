@@ -1,3 +1,10 @@
+import {
+  DEFAULT_MEMORIZE_SECONDS,
+  MAX_MEMORIZE_SECONDS,
+  MEMORIZE_SECONDS_STEP,
+  MIN_MEMORIZE_SECONDS,
+} from '@blindfold-chess/features/position-memory';
+
 /**
  * Shared session configuration constants for the position-memory feature.
  *
@@ -5,11 +12,13 @@
  * (`[id]/page.tsx` → `PositionStartForm`), the defaults seed the stored
  * preferences it edits (`use-position-memory-settings.ts`), and the
  * single-position session entry (`[id]/session/page.tsx`) clamps against the
- * same range, so they live in one place.
+ * same range, so they live in one place. The range itself is shared with
+ * mobile's memorising-time sheet.
  */
-export const MIN_TIME_LIMIT = 5;
-export const MAX_TIME_LIMIT = 60;
-export const DEFAULT_TIME_LIMIT = 30;
+export const MIN_TIME_LIMIT = MIN_MEMORIZE_SECONDS;
+export const MAX_TIME_LIMIT = MAX_MEMORIZE_SECONDS;
+export const TIME_LIMIT_STEP = MEMORIZE_SECONDS_STEP;
+export const DEFAULT_TIME_LIMIT = DEFAULT_MEMORIZE_SECONDS;
 
 /**
  * The user can choose how the position is presented during the memorize phase:

@@ -1,5 +1,7 @@
 'use server';
 
+import type { ChallengeRecord } from '@blindfold-chess/features/challenge-records';
+
 import { getOptionalUser } from '@/lib/auth';
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -11,15 +13,8 @@ import {
   querySessionsByRange,
 } from '../_lib/dashboard-queries';
 
-export type ChallengeResultRow = {
-  id: string;
-  menuType: string;
-  leaderboardKey: string;
-  score: number;
-  incorrectAnswers: number;
-  timeTaken: number;
-  createdAt: Date;
-};
+/** One finished challenge session as the dashboard lists it. */
+export type ChallengeResultRow = ChallengeRecord;
 
 export type GetChallengeSessionsResponse = {
   success: boolean;

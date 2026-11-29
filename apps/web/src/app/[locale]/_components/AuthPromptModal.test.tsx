@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthPromptModal } from './AuthPromptModal';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/use-safe-translations');
 

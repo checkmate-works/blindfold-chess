@@ -27,12 +27,14 @@
 //
 // `*.test.*`, `*.spec.*`, `__tests__/` and `*.d.ts` are excluded by the tool's
 // defaults (`exclude` below is added to those defaults, not a replacement), so
-// tests need no entry here.
+// tests need no entry here. `__test-support__/` holds helpers only tests
+// import (the seeded RNG), so it is excluded explicitly: the defaults do not
+// recognise the directory, and mutating a helper measures nothing.
 import { defineConfig } from "@mizchi/mutator";
 
 export default defineConfig({
   include: ["src/**/*.ts"],
-  exclude: ["src/**/use-*.ts", "src/**/client.ts"],
+  exclude: ["src/**/use-*.ts", "src/**/client.ts", "src/__test-support__/**"],
   reporters: ["text", "html", "json"],
   failOnSurvived: false,
 });

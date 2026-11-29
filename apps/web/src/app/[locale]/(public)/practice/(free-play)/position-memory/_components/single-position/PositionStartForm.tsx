@@ -10,7 +10,12 @@ import { SegmentedControl } from '@/app/[locale]/(public)/practice/_components/S
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { usePositionMemorySettings } from '../../_hooks/use-position-memory-settings';
-import { type DisplayMode, MAX_TIME_LIMIT, MIN_TIME_LIMIT } from '../../_lib/session-config';
+import {
+  type DisplayMode,
+  MAX_TIME_LIMIT,
+  MIN_TIME_LIMIT,
+  TIME_LIMIT_STEP,
+} from '../../_lib/session-config';
 
 type Props = {
   /**
@@ -59,7 +64,7 @@ export function PositionStartForm({ sessionPath, locale }: Props) {
           type="range"
           min={MIN_TIME_LIMIT}
           max={MAX_TIME_LIMIT}
-          step="5"
+          step={TIME_LIMIT_STEP}
           value={timeLimit}
           onChange={(e) => updateSettings({ timeLimit: Number(e.target.value) })}
           className="w-full h-2 bg-secondary rounded-md appearance-none cursor-pointer accent-foreground"

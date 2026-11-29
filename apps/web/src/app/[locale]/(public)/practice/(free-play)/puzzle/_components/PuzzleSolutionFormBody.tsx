@@ -3,6 +3,8 @@
 import { FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import type { FormMode } from '@/lib/form-mode';
+
 import type { PuzzleSolutionStepApi } from '../_hooks/use-puzzle-solution-step';
 import { PuzzleSolutionFields } from './PuzzleSolutionFields';
 import { PuzzleSolutionSkeleton } from './PuzzleSolutionSkeleton';
@@ -10,7 +12,7 @@ import { PuzzleStepIndicator } from './PuzzleStepIndicator';
 
 type Props = {
   /** Which wizard the step indicator should draw. */
-  flow: 'create' | 'edit';
+  flow: FormMode;
   step: PuzzleSolutionStepApi;
   onContinueToPreview: () => void;
 };

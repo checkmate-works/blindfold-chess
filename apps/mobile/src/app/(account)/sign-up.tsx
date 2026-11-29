@@ -3,6 +3,10 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+// The app does not check the length itself (the server rejects a short
+// password with `password:tooShort`); it only fills `{{minLength}}` in the
+// placeholder and that error.
+import { MIN_PASSWORD_LENGTH } from "@blindfold-chess/features/account";
 
 import { Button, TextField } from "../../components";
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
@@ -11,15 +15,6 @@ import {
   OAuthDivider,
 } from "../../features/account/OAuthButtons";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
-
-/**
- * The shortest password the server accepts: the web's `MIN_PASSWORD_LENGTH`
- * and Supabase's "Minimum password length" setting, both 6. The app does not
- * check it itself — the server rejects a short password with
- * `password:tooShort` — so this only fills `{{minLength}}` in the placeholder
- * and that error, and must change together with the web and Supabase.
- */
-const MIN_PASSWORD_LENGTH = 6;
 
 /**
  * Sign-up. The one-tap providers come first: they finish inside the app,

@@ -2,6 +2,7 @@ import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 import { CHALLENGE_MENU_TYPES } from '@/lib/db/practice-menu-types';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
+import { parsePageParam } from '@/lib/pagination';
 
 import { listAvailableMenuTypes } from '@/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/dashboard-queries';
 import { isKeyedMenu } from '@/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/keyed-menus';
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
     if (!auth.ok) return auth.response;
 
     const params = new URL(request.url).searchParams;
-    const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
+    const page = parsePageParam(params.get('page'));
     const requested = params.get('menu');
     const menuType = CHALLENGE_MENU_TYPES.find((m): m is ChallengeMenuType => m === requested);
     const key = params.get('key') || undefined;

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Link } from '@/i18n/routing';
 
-import type { ThemeOption } from '@/lib/themes/types';
+import type { TagKind, ThemeOption } from '@/lib/themes/types';
 import { buildGlossaryUrlForSlug } from '@/lib/themes/url';
 
 import { TagCardContent } from '@/app/[locale]/_components/TagCardContent';
@@ -90,7 +90,7 @@ export function RelatedTags({ themes, chunks, locale, labels, action }: Props) {
 }
 
 export type RelatedTagCardProps = {
-  kind: 'theme' | 'chunk';
+  kind: TagKind;
   /**
    * Destination when the card should be a link (detail page). Omit to render
    * a static, non-navigable card — e.g. the puzzle authoring preview, where

@@ -93,3 +93,16 @@ export async function errorCodeOf(
     return undefined;
   }
 }
+
+/**
+ * What a call that sends nothing back on success resolves to: `null` for a
+ * 2xx, the {@link ApiFailure} when there was no response, otherwise the
+ * error body's code, or `"serverError"` when the body names none.
+ */
+export async function failureCodeOf(
+  response: Response | ApiFailure,
+): Promise<string | null> {
+  if (typeof response === "string") return response;
+  if (response.ok) return null;
+  return (await errorCodeOf(response)) ?? "serverError";
+}

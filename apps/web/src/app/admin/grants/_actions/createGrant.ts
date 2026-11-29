@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import type { AdminActionResult } from '@/app/admin/_lib/action-errors';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { validateUserId } from '@/app/admin/_lib/validators';
 
-import { grantStatusTag } from '@/lib/cache-tags';
+import { expireGrantStatus } from '@/lib/cache-expire';
 import { db } from '@/lib/db';
 import { isBenefitType } from '@/lib/db/data/grant-types';
 import { MODERATION_REASON_MAX_LENGTH } from '@/lib/moderation/validate-reason';
@@ -87,7 +85,7 @@ export async function createGrant(
       })
     );
 
-    revalidateTag(grantStatusTag(trimmedUserId), { expire: 60 });
+    expireGrantStatus(trimmedUserId);
 
     // Note: the target user's `bfc_ads_hidden` cookie cannot be updated from
     // this admin action — it runs in the admin's HTTP session, not the

@@ -1,4 +1,3 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -9,8 +8,6 @@ import type { RankSlug } from '@/lib/db/data/ranks';
 import { getBeltColorHex } from '@/app/[locale]/(public)/dojo/ranks/_lib/belt-colors';
 
 import { CurriculumToc } from './CurriculumToc';
-
-expect.extend(matchers);
 
 const rankName = (slug: RankSlug) => `name:${slug}`;
 const sectionTitle = (key: string) => `section:${key}`;

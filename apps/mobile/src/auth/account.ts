@@ -1,4 +1,4 @@
-import { callMobileApi, errorCodeOf, type ApiFailure } from "./api-client";
+import { callMobileApi, failureCodeOf, type ApiFailure } from "./api-client";
 import { readMobileJson } from "./read-mobile-json";
 
 /** `GET /api/mobile/v1/me`. */
@@ -67,9 +67,7 @@ export async function submitUsername(username: string): Promise<string | null> {
  */
 export async function deleteOwnAccount(): Promise<string | null> {
   const response = await callMobileApi("/account", { method: "DELETE" });
-  if (typeof response === "string") return response;
-  if (response.ok) return null;
-  return (await errorCodeOf(response)) ?? "serverError";
+  return failureCodeOf(response);
 }
 
 /**
@@ -85,7 +83,5 @@ export async function submitLeaderboardHidden(
     method: "POST",
     body: { hidden },
   });
-  if (typeof response === "string") return response;
-  if (response.ok) return null;
-  return (await errorCodeOf(response)) ?? "serverError";
+  return failureCodeOf(response);
 }

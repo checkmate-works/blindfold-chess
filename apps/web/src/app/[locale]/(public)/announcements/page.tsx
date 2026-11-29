@@ -7,7 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { buildPageHref, getPaginationParams } from '@/lib/pagination';
+import { buildPageHref, getPaginationParams, parsePageParam } from '@/lib/pagination';
 
 import { ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
@@ -58,7 +58,7 @@ export default async function AnnouncementsPage({ params, searchParams }: Props)
 
   const totalCount = await getPublishedAnnouncementCount();
   const { currentPage, totalPages, offset } = getPaginationParams(
-    Number(page) || 1,
+    parsePageParam(page),
     totalCount,
     ANNOUNCEMENTS_PER_PAGE
   );

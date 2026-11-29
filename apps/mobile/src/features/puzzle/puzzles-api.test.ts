@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../auth/api-client", () => ({
-  callMobileApi: vi.fn(),
-}));
+vi.mock("../../auth/api-client");
 
 import { callMobileApi } from "../../auth/api-client";
 import { fetchPuzzle, fetchPuzzleList } from "./puzzles-api";

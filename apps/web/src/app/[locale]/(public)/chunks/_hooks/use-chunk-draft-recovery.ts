@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import type { FormMode } from '@/lib/form-mode';
+
 import type { FenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
 
 import { readChunkDraft } from '../_lib/draft-storage';
@@ -33,7 +35,7 @@ export function useChunkDraftRecovery({
   board,
   form,
 }: {
-  mode: 'create' | 'edit';
+  mode: FormMode;
   injectedFen: string | undefined;
   /** The row id when editing; used to match the draft to this chunk. */
   editChunkId: string | undefined;

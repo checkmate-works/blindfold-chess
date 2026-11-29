@@ -3,9 +3,11 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Check, Delete, Trash2 } from "lucide-react-native";
 
-import type {
-  CastlingToken,
-  NotationChar,
+import {
+  ANNOTATION_BUTTONS,
+  CASTLING_BUTTONS,
+  PIECE_BUTTONS,
+  type NotationChar,
 } from "@blindfold-chess/features/ai-game/notation-input";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import { useNotationInput } from "@blindfold-chess/features/ai-game/notation-input/client";
@@ -48,37 +50,6 @@ type ButtonInputProps = {
   onEdit?: () => void;
   ref?: Ref<ButtonInputHandle>;
 };
-
-type PieceLabelKey = "king" | "queen" | "rook" | "bishop" | "knight";
-
-const PIECE_BUTTONS: ReadonlyArray<{
-  char: NotationChar;
-  type: "k" | "q" | "r" | "b" | "n";
-  labelKey: PieceLabelKey;
-}> = [
-  { char: "K", type: "k", labelKey: "king" },
-  { char: "Q", type: "q", labelKey: "queen" },
-  { char: "R", type: "r", labelKey: "rook" },
-  { char: "B", type: "b", labelKey: "bishop" },
-  { char: "N", type: "n", labelKey: "knight" },
-];
-
-const ANNOTATION_BUTTONS: ReadonlyArray<{
-  char: NotationChar;
-  labelKey: "check" | "promotion" | "checkmate";
-}> = [
-  { char: "+", labelKey: "check" },
-  { char: "=", labelKey: "promotion" },
-  { char: "#", labelKey: "checkmate" },
-];
-
-const CASTLING_BUTTONS: ReadonlyArray<{
-  move: CastlingToken;
-  labelKey: "kingside" | "queenside";
-}> = [
-  { move: "O-O", labelKey: "kingside" },
-  { move: "O-O-O", labelKey: "queenside" },
-];
 
 const PIECE_ICON_SIZE = 24;
 const ACTION_ICON_SIZE = 20;

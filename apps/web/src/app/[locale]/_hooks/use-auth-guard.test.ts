@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthGuard } from './use-auth-guard';
-
-expect.extend(matchers);
 
 const mockUseAuth = vi.fn();
 

@@ -1,37 +1,22 @@
+import type {
+  MobileAnnouncement,
+  MobileAnnouncementPage,
+  MobileAnnouncementSummary,
+} from "@blindfold-chess/features/mobile-api";
+
+import { isRecord } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
-export type AnnouncementSummary = {
-  slug: string;
-  title: string;
-  /** ISO 8601. */
-  publishedAt: string;
-  pinned: boolean;
-};
-
-export type AnnouncementPage = {
-  items: AnnouncementSummary[];
-  /** The page the server returned, 1-based. */
-  page: number;
-  totalPages: number;
-};
-
-export type Announcement = {
-  slug: string;
-  title: string;
-  /** Markdown, rendered with the learn articles' `MarkdownView`. */
-  content: string;
-  publishedAt: string;
-};
+export type AnnouncementSummary = MobileAnnouncementSummary;
+export type AnnouncementPage = MobileAnnouncementPage;
+/** The body is Markdown, rendered with the learn articles' `MarkdownView`. */
+export type Announcement = MobileAnnouncement;
 
 // As in `puzzles-api.ts`, a 2xx is not proof of a JSON body from our API (a
 // captive portal can answer with an HTML page and a 200), so every body is
 // read with `json().catch(() => undefined)` and checked for the fields the
 // screens use; anything else becomes "failed" instead of a rejection.
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
 
 function isSummary(v: unknown): v is AnnouncementSummary {
   return (

@@ -30,6 +30,7 @@ import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 
 import { getOptionalUser } from '@/lib/auth';
+import { parsePageParam } from '@/lib/pagination';
 
 import { getLeaderboard } from '@/app/[locale]/(public)/leaderboard/_actions/getLeaderboard';
 import { LeaderboardDetailContent } from '@/app/[locale]/(public)/leaderboard/_components';
@@ -110,7 +111,7 @@ export default async function ScoreLeaderboardDetailPage({ params, searchParams 
   const validated = validateParams(period, moduleSlug, key);
   if (!validated) notFound();
 
-  const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
+  const page = parsePageParam(pageParam);
 
   // The viewer is only used to highlight their own row — independent of the
   // leaderboard query itself. getOptionalUser shares the layout's Auth

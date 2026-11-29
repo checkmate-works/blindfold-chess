@@ -5,6 +5,7 @@ import type {
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
+import { isRecord } from "../../auth/json-guards";
 import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 
 // A 2xx is not proof of a JSON body from our API: a captive portal or a
@@ -14,10 +15,6 @@ import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 // handled like a failed request. Letting `json()` reject instead would leave
 // the caller's promise unhandled — the challenge gate has no `.catch`, so it
 // would sit on its loading state for good.
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
 
 /** `{ sequence, question }`; the question's own shape is the menu's business. */
 function isQuestionSlot(v: unknown): boolean {

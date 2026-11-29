@@ -5,6 +5,7 @@ import type { RemoteChallengePort } from "@blindfold-chess/features/challenge-at
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 import {
   ROUTE_PLANNER_CHALLENGE_PIECES,
@@ -150,10 +151,7 @@ function RoutePlannerChallengeRun({
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

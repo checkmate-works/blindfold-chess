@@ -1,9 +1,10 @@
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
+import type { TagKind } from '@/lib/themes/types';
 
 import { NoImagePlaceholder } from '@/app/[locale]/_components/NoImagePlaceholder';
 
 type Props = {
-  kind: 'theme' | 'chunk';
+  kind: TagKind;
   /**
    * `null` only on theme rows for abstract concepts that have no
    * canonical example position. Chunks always carry a representative

@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useLikeToggle } from './use-like-toggle';
-
-expect.extend(matchers);
 
 vi.mock('../_contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'user-1', email: 'test@example.com' } }),

@@ -12,12 +12,12 @@ import {
 import {
   ListRow,
   ListSection,
+  SegmentedControl,
   SelectRow,
   SwitchRow,
 } from "../../../components";
 import { useTheme, spacing, fontSize, monoFont } from "../../../theme";
 import { FenBoard } from "./FenBoard";
-import { SourceSwitch } from "./SourceSwitch";
 
 /**
  * Width a preview board leaves of the screen: the setup screen's 24pt
@@ -63,7 +63,8 @@ export function FenSettingsForm({
     <>
       <ListSection title={t("fen.setup.problemSource")}>
         <View style={styles.switchRow}>
-          <SourceSwitch
+          <SegmentedControl
+            testIDPrefix="source-"
             options={[
               { value: "preset", label: t("fen.setup.presetProblems") },
               { value: "custom", label: t("fen.setup.enterFen") },

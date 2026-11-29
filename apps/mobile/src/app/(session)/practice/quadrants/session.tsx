@@ -6,6 +6,7 @@ import { useQuadrantsSession } from "@blindfold-chess/features/quadrants/client"
 import type { QuadrantsResult } from "@blindfold-chess/features/quadrants";
 import {
   MISTAKE_LIMIT,
+  challengeLives,
   CHALLENGE_TIME_LIMIT,
 } from "@blindfold-chess/features/practice-registry";
 import { isBoardOrientation } from "@blindfold-chess/types";
@@ -65,10 +66,7 @@ export default function QuadrantsSession() {
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

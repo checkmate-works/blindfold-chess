@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 
+import type { HiddenPieceStyle } from '@blindfold-chess/features/board-display';
 import { foldBoardVisibility } from '@blindfold-chess/features/game-record';
 
 import { hidesAnyPiece, revealPieces } from '@/lib/games/reveal-preferences';
@@ -18,7 +19,7 @@ import { BoardRevealToggle } from '../_components/BoardRevealToggle';
  */
 export function useFinishedBoardReveal(preferences: GamePreferences): {
   finishedPreferences: GamePreferences;
-  finishedHiddenPieceStyle: 'absent' | 'ghost';
+  finishedHiddenPieceStyle: HiddenPieceStyle;
   revealToggle: ReactNode | undefined;
 } {
   const [finishedRevealed, setFinishedRevealed] = useState(true);

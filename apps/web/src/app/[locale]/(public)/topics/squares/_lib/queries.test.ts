@@ -38,7 +38,7 @@ describe('getRepliesByPostId', () => {
    * Call 1: replies query
    * Call 2: replyStats (attachPostMeta)
    * Call 3: repliesWithAuthors (attachPostMeta)
-   * Call 4: likeCounts (attachPostMeta)
+   * Call 4: like counts (attachPostMeta → getLikeMetaMap)
    */
   function setupReplyMocks(
     replyRows: unknown[],
@@ -831,9 +831,9 @@ describe('getPostsWithReplyMeta', () => {
         postRowWithDate(postIdC, new Date('2025-01-01T00:00:00Z')),
       ];
       const likeRows = [
-        { postId: postIdA, likeCount: 1 },
-        { postId: postIdB, likeCount: 10 },
-        { postId: postIdC, likeCount: 5 },
+        { targetId: postIdA, likeCount: 1 },
+        { targetId: postIdB, likeCount: 10 },
+        { targetId: postIdC, likeCount: 5 },
       ];
 
       setupMocks(postRows, [], [], likeRows);
@@ -851,9 +851,9 @@ describe('getPostsWithReplyMeta', () => {
       ];
       // All posts have equal likes
       const likeRows = [
-        { postId: postIdA, likeCount: 3 },
-        { postId: postIdB, likeCount: 3 },
-        { postId: postIdC, likeCount: 3 },
+        { targetId: postIdA, likeCount: 3 },
+        { targetId: postIdB, likeCount: 3 },
+        { targetId: postIdC, likeCount: 3 },
       ];
 
       setupMocks(postRows, [], [], likeRows);
@@ -871,7 +871,7 @@ describe('getPostsWithReplyMeta', () => {
         postRowWithDate(postIdC, new Date('2025-01-01T00:00:00Z')),
       ];
       // Only postIdC has likes
-      const likeRows = [{ postId: postIdC, likeCount: 2 }];
+      const likeRows = [{ targetId: postIdC, likeCount: 2 }];
 
       setupMocks(postRows, [], [], likeRows);
 

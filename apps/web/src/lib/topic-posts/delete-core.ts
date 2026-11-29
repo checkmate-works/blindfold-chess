@@ -2,7 +2,8 @@ import { revalidateTag } from 'next/cache';
 
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { TOPIC_POST_COUNTS_CACHE_TAG, grantStatusTag } from '@/lib/cache-tags';
+import { expireGrantStatus } from '@/lib/cache-expire';
+import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
 import { db, postImageAttachments, topicPosts, userGrants } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 import {
@@ -118,7 +119,7 @@ export async function deletePostCore(
   // observe the writes — calling them inside would still work but adds
   // no atomicity guarantee.
   if (authorUserId) {
-    revalidateTag(grantStatusTag(authorUserId), { expire: 60 });
+    expireGrantStatus(authorUserId);
   }
   // The topic index pages paginate against cached top-level COUNTs; a
   // removed post must drop out of the denominator at once, or the last

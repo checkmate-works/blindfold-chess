@@ -4,11 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ExamVerdict } from '../_hooks/use-exam-submission';
 import { ExamOutcome } from './ExamOutcome';
 
-vi.mock('@/i18n/routing', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
-  ),
-}));
+vi.mock('@/i18n/routing');
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations: () => (key: string, values?: Record<string, unknown>) =>
     values ? `${key} ${JSON.stringify(values)}` : key,

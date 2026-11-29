@@ -1,5 +1,6 @@
 import type { NextResponse } from 'next/server';
 
+import type { MobileLikeState } from '@blindfold-chess/features/mobile-api';
 import 'server-only';
 
 import { userHasProfile } from '@/lib/auth';
@@ -13,7 +14,6 @@ import { mobileError, mobileJson } from './response';
  * announcement. Only the viewer's own state and the total go over the wire —
  * never who liked — so the app still shows no other user (apps/mobile/CLAUDE.md).
  */
-export type MobileLikeState = { liked: boolean; likeCount: number };
 
 type Viewer = { ok: true; userId: string | undefined } | { ok: false; response: NextResponse };
 

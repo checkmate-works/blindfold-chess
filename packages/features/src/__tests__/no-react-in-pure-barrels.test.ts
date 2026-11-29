@@ -13,6 +13,8 @@ const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const PURE_BARRELS = [
   "common/index.ts",
+  "position-memory/index.ts",
+  "mobile-api/index.ts",
   "board-symmetry/index.ts",
   "coordinate-quiz/index.ts",
   "diagonal-quiz/index.ts",

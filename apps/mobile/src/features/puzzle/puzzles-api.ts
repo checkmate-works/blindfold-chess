@@ -1,15 +1,17 @@
+import type {
+  MobilePuzzle,
+  MobileTitledPositionSummary,
+} from "@blindfold-chess/features/mobile-api";
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { callMobileApi } from "../../auth/api-client";
+import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
-export type PuzzleSummary = { id: string; title: string; fen: string };
+export type PuzzleSummary = MobileTitledPositionSummary;
 
-export type Puzzle = PuzzleSummary & {
-  description: string | null;
-  solutions: PuzzleSolutionMove[][];
-};
+export type Puzzle = MobilePuzzle;
 
 // A 2xx is not proof of a JSON body from our API: a captive portal or a
 // proxy can answer with an HTML page and a 200. So every body below is read
@@ -17,19 +19,6 @@ export type Puzzle = PuzzleSummary & {
 // the screens use; anything else becomes "failed". Letting `json()` reject
 // instead would leave the caller's promise unhandled — the screens have no
 // `.catch`, so the list's pull-to-refresh spinner would never stop.
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null;
-}
-
-function isSummary(v: unknown): v is PuzzleSummary {
-  return (
-    isRecord(v) &&
-    typeof v.id === "string" &&
-    typeof v.title === "string" &&
-    typeof v.fen === "string"
-  );
-}
 
 function isSolutionMove(v: unknown): v is PuzzleSolutionMove {
   return (
@@ -47,7 +36,7 @@ function isPuzzle(v: unknown): v is Puzzle {
     v.solutions.every(
       (line: unknown) => Array.isArray(line) && line.every(isSolutionMove),
     ) &&
-    isSummary(v)
+    isTitledPositionSummary(v)
   );
 }
 
@@ -67,8 +56,8 @@ export async function fetchPuzzleList(): Promise<
   const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.featured)) return "failed";
   const daily = body.daily ?? null;
-  if (daily !== null && !isSummary(daily)) return "failed";
-  return { daily, featured: body.featured.filter(isSummary) };
+  if (daily !== null && !isTitledPositionSummary(daily)) return "failed";
+  return { daily, featured: body.featured.filter(isTitledPositionSummary) };
 }
 
 export type PuzzleList = {
@@ -80,9 +69,9 @@ export type PuzzleList = {
 export function isPuzzleList(v: unknown): v is PuzzleList {
   return (
     isRecord(v) &&
-    (v.daily === null || isSummary(v.daily)) &&
+    (v.daily === null || isTitledPositionSummary(v.daily)) &&
     Array.isArray(v.featured) &&
-    v.featured.every(isSummary)
+    v.featured.every(isTitledPositionSummary)
   );
 }
 

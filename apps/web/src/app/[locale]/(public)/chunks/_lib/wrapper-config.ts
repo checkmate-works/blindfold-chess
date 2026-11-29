@@ -1,4 +1,10 @@
 import { getChunkBySlug } from '@/lib/chunks/queries';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { validateContent } from '@/lib/validations/content';
+
+import type { CreatePostParams } from '@/app/[locale]/(public)/topics/_actions/createPost';
+
+import { buildChunkCommentHref } from './chunk-paths';
 
 /**
  * Static identity for the chunk comment surface, shared by every create-post
@@ -21,3 +27,43 @@ export const CHUNK_TOPIC = {
   urlSegment: 'chunks',
   validateTopic: async (slug: string) => (await getChunkBySlug(slug)) !== null,
 } as const;
+
+/**
+ * The topic spec every chunk create-post Server Action hands to its base:
+ * the chunk identity, the post rate limit and content validator, and the
+ * chunk's author as the notification recipient. Chunk comments are
+ * reply-equivalent, so none of them emits a feed item.
+ *
+ * The chunk is read only for `topicAuthorId`; the existence check is
+ * `CHUNK_TOPIC`'s. `userId` may be null (orphaned author) — the notification
+ * no-ops then.
+ */
+export async function getChunkPostParams(
+  locale: string,
+  slug: string,
+  formData: FormData
+): Promise<CreatePostParams> {
+  const chunk = await getChunkBySlug(slug);
+
+  return {
+    locale,
+    topicIdentifier: slug,
+    ...CHUNK_TOPIC,
+    topicKey: slug,
+    invalidTopicError: 'Invalid chunk',
+    rateLimit: RATE_LIMITS.createPost,
+    validateContent,
+    emitFeedItem: false,
+    topicAuthorId: chunk?.userId,
+    formData,
+  };
+}
+
+/**
+ * Where a create-post action sends the author once the post exists: the new
+ * comment's permalink on the chunk page, with the "post created" toast.
+ */
+export function chunkPostCreatedRedirect(locale: string, slug: string) {
+  return (postId: string): string =>
+    buildChunkCommentHref(slug, postId, { locale, toast: 'post_created' });
+}

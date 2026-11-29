@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import type { AdSlot } from '@/lib/ads/registry';
+import type { FormMode } from '@/lib/form-mode';
 
 import { createAdCreative } from '../_actions/createAdCreative';
 import { updateAdCreative } from '../_actions/updateAdCreative';
@@ -21,11 +22,7 @@ export function useCreativeSubmit(slot: AdSlot) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const submit = (
-    mode: 'create' | 'edit',
-    creativeId: string | undefined,
-    fields: AdCreativeFields
-  ) => {
+  const submit = (mode: FormMode, creativeId: string | undefined, fields: AdCreativeFields) => {
     setError(null);
     startTransition(async () => {
       if (mode === 'create') {

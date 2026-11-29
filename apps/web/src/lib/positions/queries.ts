@@ -2,6 +2,7 @@ import { cache } from 'react';
 
 import { unstable_cache } from 'next/cache';
 
+import { utcDateKey } from '@blindfold-chess/features/exp';
 import { type SQL, and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { DAILY_PUZZLE_CACHE_TAG } from '@/lib/cache-tags';
@@ -262,7 +263,7 @@ export const getPositionLineageMetaById = cache(async (id: string) => {
 
 /** The current UTC day, as `YYYY-MM-DD`. Used as the daily-puzzle seed. */
 export function utcDayKey(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return utcDateKey(now);
 }
 
 /**

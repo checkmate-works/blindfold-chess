@@ -1,14 +1,9 @@
 'use server';
 
-import { getChunkBySlug } from '@/lib/chunks/queries';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { validateContent } from '@/lib/validations/content';
-
-import { buildChunkCommentHref } from '@/app/[locale]/(public)/chunks/_lib/chunk-paths';
 import type { CreatePostState } from '@/app/[locale]/(public)/topics/_actions/createPost';
 import { createPostWithAttachmentBase } from '@/app/[locale]/(public)/topics/_actions/createPostWithAttachmentBase';
 
-import { CHUNK_TOPIC } from '../../_lib/wrapper-config';
+import { chunkPostCreatedRedirect, getChunkPostParams } from '../../_lib/wrapper-config';
 
 /**
  * Thin wrapper around `createPostWithAttachmentBase` (#84 step 2).
@@ -24,20 +19,8 @@ export async function createChunkPostWithAttachment(
   _prevState: CreatePostState,
   formData: FormData
 ): Promise<CreatePostState> {
-  const chunk = await getChunkBySlug(slug);
-
   return createPostWithAttachmentBase({
-    locale,
-    topicIdentifier: slug,
-    ...CHUNK_TOPIC,
-    topicKey: slug,
-    invalidTopicError: 'Invalid chunk',
-    rateLimit: RATE_LIMITS.createPost,
-    validateContent,
-    emitFeedItem: false,
-    topicAuthorId: chunk?.userId,
-    redirectPath: (postId) =>
-      buildChunkCommentHref(slug, postId, { locale, toast: 'post_created' }),
-    formData,
+    ...(await getChunkPostParams(locale, slug, formData)),
+    redirectPath: chunkPostCreatedRedirect(locale, slug),
   });
 }

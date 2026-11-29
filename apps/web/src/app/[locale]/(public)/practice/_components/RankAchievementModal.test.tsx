@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
 import enMessages from '@/messages/en.json';
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -13,8 +12,6 @@ import type { GrantedRank } from '@/lib/db/data/ranks';
 import { stashGrantedRanks } from '../_lib/granted-ranks-stash';
 import { SESSION_STORAGE_KEYS } from '../_lib/session-storage-keys';
 import { RankAchievementModal } from './RankAchievementModal';
-
-expect.extend(matchers);
 
 afterEach(() => {
   cleanup();

@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import type { AdminActionResult } from '@/app/admin/_lib/action-errors';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { eq } from 'drizzle-orm';
 
-import { grantStatusTag } from '@/lib/cache-tags';
+import { expireGrantStatus } from '@/lib/cache-expire';
 import { db, userGrants } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { getClientIp } from '@/lib/security/client-ip';
@@ -73,7 +71,7 @@ export async function revokeGrant(grantId: string): Promise<AdminActionResult<Re
       return { error: result.error };
     }
 
-    revalidateTag(grantStatusTag(result.userId), { expire: 60 });
+    expireGrantStatus(result.userId);
     // See `createGrant.ts` — the target user's `bfc_ads_hidden` cookie
     // cannot be updated from an admin action; it self-corrects on their
     // next authenticated page load or when the cookie TTL expires.

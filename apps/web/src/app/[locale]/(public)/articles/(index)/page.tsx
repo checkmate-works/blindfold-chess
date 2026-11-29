@@ -13,7 +13,7 @@ import { SITE_URL } from '@/config';
 import { getNativeAdCreatives } from '@/lib/ads/ad';
 import { ARTICLE_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { formatLocalDate } from '@/lib/i18n/format-date';
-import { buildPageHref, getPaginationParams } from '@/lib/pagination';
+import { buildPageHref, getPaginationParams, parsePageParam } from '@/lib/pagination';
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
 import { ListLink, ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
@@ -48,7 +48,7 @@ export default async function ArticlesPage({ params, searchParams }: Props) {
 
   const totalCount = await getPublishedArticleCount();
   const { currentPage, totalPages, offset } = getPaginationParams(
-    Number(page) || 1,
+    parsePageParam(page),
     totalCount,
     ARTICLES_PER_PAGE
   );

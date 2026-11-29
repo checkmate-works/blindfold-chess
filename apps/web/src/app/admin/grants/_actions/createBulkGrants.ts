@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
-
 import type { AdminActionResult } from '@/app/admin/_lib/action-errors';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { validateUserId } from '@/app/admin/_lib/validators';
 
-import { grantStatusTag } from '@/lib/cache-tags';
+import { expireGrantStatus } from '@/lib/cache-expire';
 import { db } from '@/lib/db';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
@@ -84,7 +82,7 @@ export async function createBulkGrants(params: BulkGrantParams): Promise<BulkGra
     });
 
     for (const userId of new Set(userIds)) {
-      revalidateTag(grantStatusTag(userId), { expire: 60 });
+      expireGrantStatus(userId);
     }
 
     for (const grant of created) {

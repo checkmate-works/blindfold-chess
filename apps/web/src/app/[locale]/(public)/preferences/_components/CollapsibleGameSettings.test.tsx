@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,8 +10,6 @@ import {
 } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import { CollapsibleGameSettings } from './CollapsibleGameSettings';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations:

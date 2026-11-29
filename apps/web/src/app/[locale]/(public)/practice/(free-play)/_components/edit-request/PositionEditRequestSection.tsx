@@ -14,6 +14,7 @@ import {
   listEditRequestsForPosition,
 } from '@/lib/position-edit-requests/queries';
 import { loadAvailableTags, loadPositionTags } from '@/lib/positions/tag-loader';
+import type { TagKind } from '@/lib/themes/types';
 
 import { SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -126,7 +127,7 @@ export async function PositionEditRequestSection({
     }
   }
 
-  function resolveTags(kind: 'theme' | 'chunk', ids: string[]): TagDiffEntry[] {
+  function resolveTags(kind: TagKind, ids: string[]): TagDiffEntry[] {
     const map = kind === 'theme' ? themeMap : chunkMap;
     const fallbackLabel = kind === 'theme' ? t('deletedTheme') : t('deletedChunk');
     return ids.map(

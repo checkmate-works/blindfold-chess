@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EngineSelector } from './EngineSelector';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/use-safe-translations');
 

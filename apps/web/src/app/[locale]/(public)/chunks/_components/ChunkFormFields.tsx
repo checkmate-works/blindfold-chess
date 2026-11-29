@@ -18,6 +18,7 @@ import {
   type ChunkFeedbackTopic,
   type ChunkStatus,
 } from '@/lib/chunks/validation';
+import type { FormMode } from '@/lib/form-mode';
 
 import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
@@ -61,7 +62,7 @@ type Props = {
    * "Generate from title" helper; `'edit'` locks it (slug is permanent —
    * see `lib/chunks/validation.ts` for the rationale).
    */
-  mode: 'create' | 'edit';
+  mode: FormMode;
   pending: boolean;
   /**
    * The submit gate's verdict per control (`useSubmitError.messageFor`).

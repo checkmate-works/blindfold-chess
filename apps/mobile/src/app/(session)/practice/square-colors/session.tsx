@@ -5,6 +5,7 @@ import type { RemoteChallengePort } from "@blindfold-chess/features/challenge-at
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 import type { SquareColorsResult } from "@blindfold-chess/features/square-colors";
 import { useSquareColorsSession } from "@blindfold-chess/features/square-colors/client";
@@ -116,10 +117,7 @@ function SquareColorsChallengeSession({
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

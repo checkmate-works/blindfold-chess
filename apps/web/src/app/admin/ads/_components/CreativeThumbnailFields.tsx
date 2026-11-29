@@ -4,13 +4,14 @@ import { Field, Input } from '@/app/admin/_components/forms';
 
 import { DEFAULT_NATIVE_THUMBNAIL_FEN } from '@/lib/ads/thumbnail';
 import { CreativeThumbnail } from '@/lib/ads/ui/CreativeThumbnail';
+import type { FormMode } from '@/lib/form-mode';
 
 import type { AdCreativeFormLabels } from '../_lib/form-labels';
 import { AD_CREATIVE_LIMITS } from '../_lib/validation';
 import { ImageFileButton } from './ImageFileButton';
 
 type Props = {
-  mode: 'create' | 'edit';
+  mode: FormMode;
   labels: AdCreativeFormLabels;
   fen: string;
   onFenChange: (value: string) => void;

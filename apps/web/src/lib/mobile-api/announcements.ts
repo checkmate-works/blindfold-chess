@@ -2,6 +2,11 @@ import { unstable_cache } from 'next/cache';
 
 import { DEFAULT_LOCALE } from '@/config';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
+import type {
+  MobileAnnouncement,
+  MobileAnnouncementPage,
+  MobileAnnouncementSummary,
+} from '@blindfold-chess/features/mobile-api';
 import { and, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
@@ -24,30 +29,6 @@ import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
 
 /** How many rows one page of the app's list holds; the web listing's size. */
 export const MOBILE_ANNOUNCEMENTS_PER_PAGE = 20;
-
-export type MobileAnnouncementSummary = {
-  slug: string;
-  title: string;
-  /** ISO 8601. Always set: an announcement without it is not published. */
-  publishedAt: string;
-  pinned: boolean;
-};
-
-export type MobileAnnouncementPage = {
-  items: MobileAnnouncementSummary[];
-  /** The page returned, 1-based; a page past the end is clamped to the last. */
-  page: number;
-  /** At least 1, so an empty list is one empty page. */
-  totalPages: number;
-};
-
-export type MobileAnnouncement = {
-  slug: string;
-  title: string;
-  /** Markdown, the same source the web's page renders. */
-  content: string;
-  publishedAt: string;
-};
 
 /** The listing row as the query hands it back. */
 export type AnnouncementListingRow = {

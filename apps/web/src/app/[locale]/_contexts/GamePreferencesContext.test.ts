@@ -1,15 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react';
 
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { MOVE_INPUT_COOKIE_NAME } from '@/lib/games/move-input-cookie';
 
 import { GamePreferencesProvider, useGamePreferences } from './GamePreferencesContext';
-
-expect.extend(matchers);
 
 const STORAGE_KEY = 'blindfold-chess-game-preferences';
 
