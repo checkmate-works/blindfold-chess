@@ -3253,7 +3253,15 @@
     "complianceIntro": "上記コンポーネントはいずれも GNU General Public License version 3 (GPL v3) のもとで提供されており、本サービスでは改変を加えずにそのまま同梱しています。対応するソースコードは上記の各上流リポジトリで公開されています。",
     "lgplComplianceNote": "libheif はさらに GNU Lesser General Public License version 3 (LGPL v3) のもとで提供されています。LGPL v3 は GPL v3 の条件に追加の許諾を加えたものです。本サービスでは改変を加えずに同梱しており、対応するソースコードは上記の上流リポジトリで公開されています。",
     "viewFullLicense": "GPL v3 ライセンス本文を表示",
-    "viewFullLicenseGnu": "GNU Project の公式サイトでも閲覧できます"
+    "viewFullLicenseGnu": "GNU Project の公式サイトでも閲覧できます",
+    "librariesTitle": "ライブラリ",
+    "librariesIntro": "ページの表示と操作のために、以下のオープンソースライブラリをブラウザに配信しています。この一覧は、配信しているビルドの内容から自動で作成しています。各ライブラリの著作権表示とライセンス本文は、下のリンク先にまとめて掲載しています。",
+    "viewThirdPartyNotices": "全ライブラリのライセンス本文を表示",
+    "bundledIn": "{host} に同梱",
+    "fontsTitle": "フォント",
+    "interName": "Inter",
+    "interDescription": "本サービスの本文と見出しに使用している書体です。本サービスのサーバーから配信しています。",
+    "oflLicenseValue": "SIL Open Font License 1.1"
   },
   "company": {
     "title": "運営者情報",

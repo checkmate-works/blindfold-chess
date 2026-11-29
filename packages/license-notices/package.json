@@ -1,0 +1,21 @@
+{
+  "name": "@blindfold-chess/license-notices",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@blindfold-chess/eslint-config": "workspace:*",
+    "@types/node": "^24.12.2",
+    "eslint": "^9.39.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

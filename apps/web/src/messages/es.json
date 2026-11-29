@@ -3253,7 +3253,15 @@
     "complianceIntro": "Los componentes anteriores tienen licencia GNU General Public License versión 3 (GPL v3) y se incluyen aquí sin modificaciones. El código fuente correspondiente está disponible públicamente en los repositorios upstream enlazados arriba.",
     "lgplComplianceNote": "libheif se ofrece además bajo la GNU Lesser General Public License versión 3 (LGPL v3), que aplica los términos de la GPL v3 con permisos adicionales. Se incluye sin modificaciones y su código fuente está disponible en el repositorio upstream enlazado arriba.",
     "viewFullLicense": "Ver el texto completo de la licencia GPL v3",
-    "viewFullLicenseGnu": "También disponible en el sitio web del Proyecto GNU"
+    "viewFullLicenseGnu": "También disponible en el sitio web del Proyecto GNU",
+    "librariesTitle": "Bibliotecas",
+    "librariesIntro": "Para mostrar y hacer funcionar sus páginas, este servicio entrega a su navegador las siguientes bibliotecas de código abierto. Esta lista se genera automáticamente a partir de la compilación que servimos. El aviso de copyright y el texto de la licencia de cada biblioteca se recopilan en el enlace de abajo.",
+    "viewThirdPartyNotices": "Ver los textos de licencia de todas las bibliotecas",
+    "bundledIn": "incluido en {host}",
+    "fontsTitle": "Fuentes",
+    "interName": "Inter",
+    "interDescription": "La tipografía que se usa para el texto y los títulos de todo el servicio, entregada desde nuestros propios servidores.",
+    "oflLicenseValue": "SIL Open Font License 1.1"
   },
   "company": {
     "title": "Información de la Empresa",

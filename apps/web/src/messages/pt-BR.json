@@ -3253,7 +3253,15 @@
     "complianceIntro": "Os componentes acima são licenciados sob a GNU General Public License versão 3 (GPL v3) e são incluídos aqui sem modificações. O código-fonte correspondente está disponível publicamente nos repositórios upstream listados acima.",
     "lgplComplianceNote": "O libheif é adicionalmente fornecido sob a GNU Lesser General Public License versão 3 (LGPL v3), que aplica os termos da GPL v3 com permissões adicionais. Ele é incluído sem modificações e seu código-fonte está disponível no repositório upstream listado acima.",
     "viewFullLicense": "Ver o texto completo da licença GPL v3",
-    "viewFullLicenseGnu": "Também disponível no site do Projeto GNU"
+    "viewFullLicenseGnu": "Também disponível no site do Projeto GNU",
+    "librariesTitle": "Bibliotecas",
+    "librariesIntro": "Para exibir e executar suas páginas, este serviço entrega ao seu navegador as seguintes bibliotecas de código aberto. Esta lista é gerada automaticamente a partir da build que servimos. O aviso de direitos autorais e o texto da licença de cada biblioteca estão reunidos no link abaixo.",
+    "viewThirdPartyNotices": "Ver os textos de licença de todas as bibliotecas",
+    "bundledIn": "incluído em {host}",
+    "fontsTitle": "Fontes",
+    "interName": "Inter",
+    "interDescription": "A fonte usada nos textos e títulos de todo o serviço, entregue a partir dos nossos próprios servidores.",
+    "oflLicenseValue": "SIL Open Font License 1.1"
   },
   "company": {
     "title": "Informações da Empresa",

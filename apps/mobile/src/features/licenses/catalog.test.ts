@@ -1,4 +1,7 @@
+import { resolve } from "path";
 import { describe, expect, it } from "vitest";
+
+import { dependencyFingerprint } from "@blindfold-chess/license-notices";
 
 import {
   ENGINE_PACKAGE_NAME,
@@ -7,10 +10,23 @@ import {
   libraryPackages,
   licenseTextOf,
 } from "./catalog";
-import { LICENSED_PACKAGES, LICENSE_TEXTS } from "./generated/packages";
+import {
+  DEPENDENCY_FINGERPRINT,
+  LICENSED_PACKAGES,
+  LICENSE_TEXTS,
+} from "./generated/packages";
+import { EXTRA_PACKAGES } from "./sources";
 import { packageKey } from "./types";
 
 describe("the generated license list", () => {
+  it("was generated from the dependencies installed now", () => {
+    const appDir = resolve(__dirname, "../../..");
+    expect(
+      dependencyFingerprint(appDir, EXTRA_PACKAGES),
+      "The app's dependencies changed since the license list was generated: run `pnpm bundle-licenses` in apps/mobile and commit the result.",
+    ).toBe(DEPENDENCY_FINGERPRINT);
+  });
+
   it("carries the bundled chess engine with its GPL text and source", () => {
     const engine = findEnginePackage();
     expect(engine?.license).toBe("GPL-3.0");
@@ -18,10 +34,13 @@ describe("the generated license list", () => {
     expect(licenseTextOf(engine!)).toContain("GNU GENERAL PUBLIC LICENSE");
   });
 
-  it("lists every runtime dependency of the app", () => {
+  it("lists what the bundle holds, not what only builds it", () => {
     const names = new Set(LICENSED_PACKAGES.map((p) => p.name));
     for (const name of ["react", "react-native", "expo", "chess.js"]) {
       expect(names).toContain(name);
+    }
+    for (const name of ["@babel/core", "metro", "typescript"]) {
+      expect(names).not.toContain(name);
     }
   });
 
