@@ -339,6 +339,22 @@
       "version": "Versión {{version}}"
     }
   },
+  "licenses": {
+    "title": "Licencias de código abierto",
+    "introduction": "La app Blindfold Chess utiliza el software de código abierto que se indica a continuación. Agradecemos a los autores y comunidades de estos proyectos y mostramos aquí su atribución e información de licencia.",
+    "engineTitle": "Motor de ajedrez",
+    "stockfishName": "Stockfish (stockfish.js)",
+    "stockfishDescription": "El motor de ajedrez UCI de código abierto contra el que se juega en la partida contra la IA. Su versión WebAssembly se incluye sin modificaciones y se ejecuta de forma independiente del resto de la app.",
+    "sourceCode": "Código fuente",
+    "licenseText": "Texto de la licencia",
+    "gplNote": "Stockfish se distribuye bajo la GNU General Public License v3.0. La app lo incluye sin modificaciones, y el código fuente correspondiente está disponible en el repositorio indicado arriba.",
+    "search": "Buscar bibliotecas",
+    "librariesTitle": "Bibliotecas ({{total}})",
+    "version": "Versión",
+    "license": "Licencia",
+    "noLicenseFile": "Este paquete no incluye un archivo de licencia. Su tipo de licencia se muestra arriba.",
+    "notFound": "No se encontró este paquete."
+  },
   "legalMoves": {
     "setup": {
       "title": "Movimientos legales",
