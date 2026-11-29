@@ -29,7 +29,13 @@ import type {
   PuzzleSolutionMove,
 } from "@blindfold-chess/features/puzzle";
 
-import { BottomBar, Button, ListSection, Screen } from "../../../../components";
+import {
+  BottomBar,
+  Button,
+  ListSection,
+  ModeButtonRow,
+  Screen,
+} from "../../../../components";
 import { useAuth } from "../../../../auth/use-auth";
 import { SignInRow } from "../../../../features/account/SignInRow";
 import { ExamVerdictCard } from "../../../../features/dojo/ExamVerdictCard";
@@ -65,7 +71,8 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
  * sign-in row in its place (the web's sign-up banner). Last comes the web's
  * "Like this puzzle", right above the footer; signed out, it opens the
  * sign-in prompt. "Try Again" goes back to the puzzle's page, as on the
- * web; "Back to Puzzles" to the list. The web's author, next puzzles and
+ * web; "Back to Puzzles" to the list. The two sit side by side in
+ * `ModeButtonRow`, as on every practice result. The web's author, next puzzles and
  * Lichess analysis are not ported (the app shows no other user).
  *
  * A dojo exam run (`exam` param) leads with the verdict on the player's
@@ -231,22 +238,30 @@ export default function PuzzleResult() {
           />
         ) : null}
       </ScrollView>
-      <BottomBar style={styles.footer}>
-        <Button
-          title={t("puzzle.result.tryAgain")}
-          size="lg"
-          fullWidth
-          testID="puzzle-try-again"
-          onPress={close}
-        />
-        {!exam && (
+      <BottomBar>
+        {exam ? (
           <Button
-            title={t("puzzle.result.backToList")}
-            variant="secondary"
+            title={t("puzzle.result.tryAgain")}
+            icon="refresh"
             size="lg"
             fullWidth
-            testID="puzzle-back-to-list"
-            onPress={backToList}
+            testID="puzzle-try-again"
+            onPress={close}
+          />
+        ) : (
+          <ModeButtonRow
+            secondary={{
+              title: t("puzzle.result.backToList"),
+              icon: "list",
+              onPress: backToList,
+              testID: "puzzle-back-to-list",
+            }}
+            primary={{
+              title: t("puzzle.result.tryAgain"),
+              icon: "refresh",
+              onPress: close,
+              testID: "puzzle-try-again",
+            }}
           />
         )}
       </BottomBar>
@@ -281,8 +296,5 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: fontSize.sm,
-  },
-  footer: {
-    gap: 12,
   },
 });
