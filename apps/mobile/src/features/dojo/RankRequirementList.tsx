@@ -21,7 +21,8 @@ import { requirementLabel, requirementTarget } from "./requirements";
  * The rows are the exam stage of the rank's journey, so a row is met
  * exactly when that stage counts it (and every row of a rank already held
  * is). A challenge row opens the module's setup screen, where the
- * challenge starts; an exam-problem row opens the rank's exam; a
+ * challenge starts, set to the piece or orientation the requirement names
+ * (`requirementTarget`); an exam-problem row opens the rank's exam; a
  * requirement the app cannot meet (publishing a game) opens the web page
  * where it is met, and says so.
  *
