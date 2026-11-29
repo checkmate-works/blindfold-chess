@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import type { CreativeImageTarget } from '@/app/admin/ads/_lib/creative-image-target';
 import { revalidateAdCreatives } from '@/app/admin/ads/_lib/revalidate';
 import { AD_CREATIVES_BUCKET, storagePathFromPublicUrl } from '@/app/admin/ads/_lib/storage';
 import { AD_CREATIVE_LIMITS } from '@/app/admin/ads/_lib/validation';
@@ -14,19 +15,17 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { persistWithUploadRollback } from '@/lib/supabase/persist-with-upload-rollback';
 
-type ImageTarget = 'avatar' | 'thumbnail';
-
 /**
  * Long-edge resize caps per upload target. The avatar renders small (32px, 2×
  * DPR = 64); the thumbnail fills the card's board slot, so it gets more room.
  */
-const MAX_LONG_EDGE: Record<ImageTarget, number> = {
+const MAX_LONG_EDGE: Record<CreativeImageTarget, number> = {
   avatar: 256,
   thumbnail: 512,
 };
 
 /** Strict: an unrecognized target must 400, not silently overwrite the avatar. */
-function parseTarget(value: unknown): ImageTarget | null {
+function parseTarget(value: unknown): CreativeImageTarget | null {
   return value === 'avatar' || value === 'thumbnail' ? value : null;
 }
 
@@ -63,7 +62,10 @@ async function loadCreativeImages(id: string): Promise<NextResponse | CreativeIm
  * constraint would reject one on a tile, so that case is refused with a
  * reason rather than left to surface as a constraint name.
  */
-function refuseTargetForKind(row: CreativeImages, target: ImageTarget): NextResponse | null {
+function refuseTargetForKind(
+  row: CreativeImages,
+  target: CreativeImageTarget
+): NextResponse | null {
   if (target === 'avatar' && row.kind !== 'native_card') {
     return NextResponse.json({ error: 'unsupported_kind' }, { status: 400 });
   }
@@ -71,7 +73,7 @@ function refuseTargetForKind(row: CreativeImages, target: ImageTarget): NextResp
 }
 
 /** The image URL the target currently points at (`''` when unset). */
-function currentImageUrl(row: CreativeImages, target: ImageTarget): string {
+function currentImageUrl(row: CreativeImages, target: CreativeImageTarget): string {
   return (target === 'thumbnail' ? row.thumbnailImagePath : row.avatarImagePath) ?? '';
 }
 
@@ -84,7 +86,7 @@ function currentImageUrl(row: CreativeImages, target: ImageTarget): string {
  */
 function targetImageColumns(
   row: CreativeImages,
-  target: ImageTarget,
+  target: CreativeImageTarget,
   imagePath: string | null,
   alt: string | null
 ): Partial<CreativeImages> {
