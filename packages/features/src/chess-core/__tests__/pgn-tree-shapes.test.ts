@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { generatePgnFromTree, parsePgnTree } from "../pgn-tree";
 import type { MoveTreeNode, PgnParseFailure, PgnTree } from "../pgn-tree";
 import { asEngineSan } from "../types";
+import { seededRng } from "../../__test-support__/seeded-rng";
 
 /**
  * Exact-shape pinning for the RAV parser.
@@ -333,18 +334,6 @@ describe("parsePgnTree — located failures", () => {
 // round trip: parse → serialize → parse
 // ============================================================
 
-/** Small seeded PRNG (mulberry32) so a failing tree reproduces exactly. */
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /**
  * Build a random tree of legal moves: at each position pick up to
  * `maxBranching` distinct legal moves (the first continues the line, the rest
@@ -400,7 +389,7 @@ describe("parsePgnTree ∘ generatePgnFromTree", () => {
     (seed) => {
       const blackToMove =
         "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
-      const random = seededRandom(seed);
+      const random = seededRng(seed);
       const root = seed % 3 === 0 ? blackToMove : DEFAULT_POSITION;
       const tree = randomTree(random, root, 7, 3);
       const pgn = generatePgnFromTree(tree);

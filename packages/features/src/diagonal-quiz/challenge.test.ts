@@ -1,21 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { FEEDBACK_FLASH_MS } from "../common/flash-policy";
-import { type RandomSource, generateSquareSequence } from "../common/utils";
+import { generateSquareSequence } from "../common/utils";
 import { diagonalQuizChallengeDefinition as definition } from "./challenge";
 import { EXCLUDED_QUIZ_SQUARES, getDiagonals } from "./logic";
-
-/** Deterministic random source (mulberry32), so two calls draw the same sequence. */
-function createSeededRng(seed: number): RandomSource {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seededRng } from "../__test-support__/seeded-rng";
 
 describe("diagonalQuizChallengeDefinition", () => {
   it("accepts any settings object as the single 'default' leaderboard", () => {
@@ -36,8 +25,8 @@ describe("diagonalQuizChallengeDefinition", () => {
   });
 
   it("draws the same squares as generateSquareSequence from the same random source", () => {
-    expect(definition.generateQuestions({}, 30, createSeededRng(7))).toEqual(
-      generateSquareSequence(30, createSeededRng(7), EXCLUDED_QUIZ_SQUARES),
+    expect(definition.generateQuestions({}, 30, seededRng(7))).toEqual(
+      generateSquareSequence(30, seededRng(7), EXCLUDED_QUIZ_SQUARES),
     );
   });
 

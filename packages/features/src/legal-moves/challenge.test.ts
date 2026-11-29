@@ -1,24 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { RandomSource } from "../common/utils";
 import {
   LEGAL_MOVES_PIECE_SELECTIONS,
   legalMovesChallengeDefinition as definition,
   legalMovesPiecesForSelection,
 } from "./challenge";
 import { generateBalancedMoveQuestions } from "./logic";
-
-/** Deterministic rng (mulberry32) so two runs draw the same sequence. */
-function seededRng(seed: number): RandomSource {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seededRng } from "../__test-support__/seeded-rng";
 
 describe("legalMovesPiecesForSelection", () => {
   it("drills only the named piece", () => {

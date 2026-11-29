@@ -1,22 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { FEEDBACK_FLASH_MS } from "../common/flash-policy";
-import type { RandomSource } from "../common/utils";
 import { boardSymmetryChallengeDefinition as definition } from "./challenge";
 import { calculateSymmetricSquare, generateProblem } from "./logic";
 import type { BoardSymmetryProblem } from "./types";
-
-/** Deterministic random source (mulberry32), so two calls draw the same sequence. */
-function createSeededRng(seed: number): RandomSource {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seededRng } from "../__test-support__/seeded-rng";
 
 const question: BoardSymmetryProblem = { square: "b3", type: "point" };
 
@@ -34,12 +22,8 @@ describe("boardSymmetryChallengeDefinition", () => {
   });
 
   it("draws the same questions as generateProblem from the same random source", () => {
-    const fromDefinition = definition.generateQuestions(
-      {},
-      20,
-      createSeededRng(42),
-    );
-    const rng = createSeededRng(42);
+    const fromDefinition = definition.generateQuestions({}, 20, seededRng(42));
+    const rng = seededRng(42);
     const fromGenerator = Array.from({ length: 20 }, () =>
       generateProblem(rng),
     );

@@ -1,22 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { FEEDBACK_FLASH_MS } from "../common/flash-policy";
-import type { RandomSource } from "../common/utils";
 import { routePlannerChallengeDefinition as definition } from "./challenge";
 import { generateProblem } from "./generate";
 import type { RoutePlannerProblem } from "./types";
-
-/** Deterministic random source (mulberry32), so two calls draw the same sequence. */
-function createSeededRng(seed: number): RandomSource {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seededRng } from "../__test-support__/seeded-rng";
 
 // b1 → c3 → d5 is two legal knight moves; b1 → d5 is not one.
 const question: RoutePlannerProblem = { piece: "n", start: "b1", end: "d5" };
@@ -50,7 +38,7 @@ describe("routePlannerChallengeDefinition", () => {
   });
 
   it("draws the same problems as generateProblem from the same random source", () => {
-    const rng = createSeededRng(3);
+    const rng = seededRng(3);
     const expected = Array.from({ length: 15 }, () =>
       generateProblem(["b"], rng),
     );
@@ -58,7 +46,7 @@ describe("routePlannerChallengeDefinition", () => {
       definition.generateQuestions(
         { selectedPiece: "bishop" },
         15,
-        createSeededRng(3),
+        seededRng(3),
       ),
     ).toEqual(expected);
   });
