@@ -7,6 +7,7 @@ import { useDiagonalQuiz } from "@blindfold-chess/features/diagonal-quiz/client"
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 import type { Square } from "@blindfold-chess/types";
 
@@ -116,10 +117,7 @@ function DiagonalQuizSession({
       progress={timeRemaining / CHALLENGE_TIME_LIMIT}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

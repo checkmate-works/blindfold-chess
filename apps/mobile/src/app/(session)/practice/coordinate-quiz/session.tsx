@@ -13,6 +13,7 @@ import { useCoordinateQuizSession } from "@blindfold-chess/features/coordinate-q
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 
 import { PracticeSessionScreen } from "../../../../components";
@@ -149,10 +150,7 @@ function CoordinateQuizSession({
       progress={timeRemaining / timeLimit}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

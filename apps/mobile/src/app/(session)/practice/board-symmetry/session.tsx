@@ -5,6 +5,7 @@ import type { RemoteChallengePort } from "@blindfold-chess/features/challenge-at
 import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
+  challengeLives,
 } from "@blindfold-chess/features/practice-registry";
 import type { BoardSymmetryProblem } from "@blindfold-chess/features/board-symmetry";
 import { useBoardSymmetrySession } from "@blindfold-chess/features/board-symmetry/client";
@@ -126,10 +127,7 @@ function BoardSymmetrySession({
       progress={timeRemaining / duration}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
-      lives={{
-        remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
-        max: MISTAKE_LIMIT,
-      }}
+      lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
     >

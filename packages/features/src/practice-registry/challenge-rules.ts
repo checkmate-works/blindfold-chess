@@ -23,3 +23,17 @@ export const MISTAKE_LIMIT = 3;
  * from a business-logic standpoint.
  */
 export const CHALLENGE_TIME_LIMIT = 60;
+
+/**
+ * The lives a challenge session header shows: what is left of
+ * {@link MISTAKE_LIMIT} after `incorrectCount` mistakes, never below zero.
+ */
+export function challengeLives(incorrectCount: number): {
+  remaining: number;
+  max: number;
+} {
+  return {
+    remaining: Math.max(MISTAKE_LIMIT - incorrectCount, 0),
+    max: MISTAKE_LIMIT,
+  };
+}
