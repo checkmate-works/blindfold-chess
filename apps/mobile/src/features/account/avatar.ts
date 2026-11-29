@@ -2,7 +2,11 @@ import { File } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
-import { callMobileApi, errorCodeOf } from "../../auth/api-client";
+import {
+  callMobileApi,
+  errorCodeOf,
+  failureCodeOf,
+} from "../../auth/api-client";
 
 /**
  * The side the picked photo is scaled down to before it is sent. The server
@@ -89,7 +93,5 @@ export async function pickAndUploadAvatar(): Promise<AvatarUploadResult> {
 /** Clears the avatar (`DELETE /avatar`). Returns null on success. */
 export async function removeAvatar(): Promise<string | null> {
   const response = await callMobileApi("/avatar", { method: "DELETE" });
-  if (typeof response === "string") return response;
-  if (response.ok) return null;
-  return (await errorCodeOf(response)) ?? "serverError";
+  return failureCodeOf(response);
 }
