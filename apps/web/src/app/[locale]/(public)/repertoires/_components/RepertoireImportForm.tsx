@@ -31,18 +31,17 @@ import {
   REPERTOIRE_PHASES,
 } from '@/lib/repertoires/validation';
 import type { RepertoireVisibility } from '@/lib/repertoires/visibility';
-import { REPERTOIRE_VISIBILITIES } from '@/lib/repertoires/visibility';
 
 import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
 import { PgnDiagnosisHint } from '@/app/[locale]/_components/PgnDiagnosisHint';
 
 import { createRepertoire } from '../_actions/createRepertoire';
 import { INITIAL_OPENING_LINKS, openingLinksReducer } from '../_lib/opening-links';
-import { VISIBILITY_I18N_KEY } from '../_lib/visibility-i18n';
 import { MoveAnnotationField } from './MoveAnnotationField';
 import { OpeningLinksField } from './OpeningLinksField';
 import { RepertoireBoardBuilder } from './RepertoireBoardBuilder';
 import { RepertoireSideField } from './RepertoireSideField';
+import { VisibilityRadioList } from './VisibilityRadioList';
 import { useMovesEditor } from './use-moves-editor';
 
 /**
@@ -348,30 +347,7 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
         <legend className="block text-sm font-medium text-foreground">
           {t('visibility.legend')}
         </legend>
-        <div className="mt-2 space-y-2">
-          {REPERTOIRE_VISIBILITIES.map((value) => {
-            const key = VISIBILITY_I18N_KEY[value];
-            return (
-              <label key={value} className="flex items-start gap-2 text-sm text-foreground">
-                <input
-                  type="radio"
-                  name="visibility"
-                  value={value}
-                  checked={visibility === value}
-                  onChange={() => setVisibility(value)}
-                  className="mt-1"
-                />
-                <span>
-                  {/* Repertoires.visibility.<key> / <key>Help (VISIBILITY_I18N_KEY): Repertoires.visibility.public, Repertoires.visibility.publicHelp, Repertoires.visibility.followersOnly, Repertoires.visibility.followersOnlyHelp, Repertoires.visibility.private, Repertoires.visibility.privateHelp */}
-                  <span className="font-medium">{t(`visibility.${key}`)}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {t(`visibility.${key}Help`)}
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
+        <VisibilityRadioList name="visibility" value={visibility} onChange={setVisibility} />
       </fieldset>
 
       {/* Form-wide errors only — anything attributable to a control is
