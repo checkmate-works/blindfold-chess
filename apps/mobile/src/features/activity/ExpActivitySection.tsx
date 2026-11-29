@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import type { DatePeriod } from "@blindfold-chess/features/utils";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -12,12 +13,20 @@ import {
   SkeletonBlock,
   SkeletonText,
 } from "../../components";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../../theme";
 import type { ExpActivity } from "./activity-api";
 import {
   activityChallengeOf,
   activityDays,
   activityPracticeOf,
+  activityRecordsPeriod,
   activityShares,
   type ActivityDay,
   type ActivityShare,
@@ -84,7 +93,8 @@ const SKELETON_BARS = [0.35, 0.6, 0.2, 0.8, 0.45, 0.3, 0.55];
 /**
  * The panel's placeholder while the week loads: `ActivityBody`'s heading,
  * seven bars on the chart's height with their labels, the divider and one
- * share row, so the rows under the panel stay where they will be.
+ * share row at the rows' height (also the empty line's), so the rows under
+ * the panel stay where they will be for a breakdown of one row or none.
  */
 function ActivitySkeleton() {
   const { colors } = useTheme();
@@ -107,7 +117,13 @@ function ActivitySkeleton() {
       <View
         style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
       />
-      <SkeletonText width="60%" lineHeight={20} />
+      <View style={styles.shareRow}>
+        <SkeletonText
+          width="60%"
+          lineHeight={20}
+          style={styles.skeletonShare}
+        />
+      </View>
     </View>
   );
 }
@@ -121,13 +137,13 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
   // A reload whose week no longer has the tapped day (past midnight UTC)
   // falls back to the week instead of naming a day the chart left out.
   const selectedDay = days.find((d) => d.day === selected) ?? null;
+  const shownDays = useMemo(
+    () => (selectedDay ? [selectedDay.day] : days.map((d) => d.day)),
+    [days, selectedDay],
+  );
   const shares = useMemo(
-    () =>
-      activityShares(
-        activity,
-        selectedDay ? [selectedDay.day] : days.map((d) => d.day),
-      ),
-    [activity, days, selectedDay],
+    () => activityShares(activity, shownDays),
+    [activity, shownDays],
   );
   const total = selectedDay
     ? selectedDay.exp
@@ -172,15 +188,24 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
       />
 
       {shares.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.mutedForeground }]}>
-          {selectedDay
-            ? t("mypage.activity.noActivityDay")
-            : t("mypage.activity.noActivityWeek")}
-        </Text>
+        <View style={styles.emptyRow}>
+          <Text style={[styles.empty, { color: colors.mutedForeground }]}>
+            {selectedDay
+              ? t("mypage.activity.noActivityDay")
+              : t("mypage.activity.noActivityWeek")}
+          </Text>
+        </View>
       ) : (
         <View style={styles.shares}>
           {shares.map((s) => (
-            <ShareRow key={s.module} share={s} locale={locale} />
+            <ShareRow
+              key={s.module}
+              share={s}
+              locale={locale}
+              recordsPeriod={() =>
+                activityRecordsPeriod(activity, s.module, shownDays)
+              }
+            />
           ))}
         </View>
       )}
@@ -190,13 +215,23 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
 
 /**
  * One practice's line of the breakdown. A practice with a challenge mode
- * opens My Records on that challenge (its `menu` param), drawn as a
- * tappable row: semibold name, a chevron, and the pressed `colors.muted`
- * of the app's list rows. Practices without a challenge, and "Other", stay
- * plain text: My Records lists challenge results only, so it would have
- * nothing of theirs to show.
+ * opens My Records on that challenge (its `menu` param), in the period
+ * holding the challenge's newest Exp among the days shown (`recordsPeriod`,
+ * asked at the tap so a screen left open over midnight still picks the
+ * right week), drawn as a tappable row: semibold name, a chevron, and the
+ * pressed `colors.muted` of the app's list rows. Practices without a
+ * challenge, and "Other", stay plain text: My Records lists challenge
+ * results only, so it would have nothing of theirs to show.
  */
-function ShareRow({ share, locale }: { share: ActivityShare; locale: string }) {
+function ShareRow({
+  share,
+  locale,
+  recordsPeriod,
+}: {
+  share: ActivityShare;
+  locale: string;
+  recordsPeriod: () => DatePeriod;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -230,7 +265,10 @@ function ShareRow({ share, locale }: { share: ActivityShare; locale: string }) {
   return (
     <Pressable
       onPress={() =>
-        router.push({ pathname: "/records", params: { menu: challenge } })
+        router.push({
+          pathname: "/records",
+          params: { menu: challenge, period: recordsPeriod() },
+        })
       }
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${exp}`}
@@ -411,8 +449,15 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
   },
+  emptyRow: {
+    minHeight: touchTarget.minSize,
+    justifyContent: "center",
+  },
   empty: {
     fontSize: fontSize.sm,
+  },
+  skeletonShare: {
+    flex: 1,
   },
   shares: {
     // Rows carry their own padding (the pressed tint needs room), so the
@@ -423,16 +468,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    minHeight: 36,
+    // One height for plain and tappable rows (a tappable one needs the
+    // touch target), so the skeleton's row and the empty line can match
+    // the first row whichever kind it turns out to be.
+    minHeight: touchTarget.minSize,
   },
   sharePressable: {
     // The tint reaches a little past the texts on each side, while the
     // texts stay aligned with the plain rows and the heading.
     marginHorizontal: -spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: 6,
+    borderRadius: borderRadius.md,
     gap: spacing.sm,
-    minHeight: 44,
   },
   shareName: {
     flex: 1,

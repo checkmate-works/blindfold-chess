@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Button, ListRow, ListSection, TabScrollView } from "../components";
@@ -17,12 +17,19 @@ const CONSEQUENCES = [
   "canReregister",
 ] as const;
 
-/** A failure's code → `deleteAccount.errors.*`; anything else is `generic`. */
+/**
+ * A failure's code → `deleteAccount.errors.*`; anything else is `generic`.
+ *
+ * Only `notDeleted` says the account still exists: the server sends those two
+ * codes before it deletes anything. `generic` covers the failures where
+ * nobody knows (a 503, an unreadable answer), so it must not claim either way.
+ */
 const ERROR_KEYS: Record<string, string> = {
   offline: "offline",
-  signedOut: "signedOut",
   banned: "banned",
   rateLimited: "rateLimited",
+  failed_to_cancel_subscription: "notDeleted",
+  failed_to_delete_auth_user: "notDeleted",
 };
 
 /**
@@ -42,8 +49,11 @@ const ERROR_KEYS: Record<string, string> = {
  * the stored session is dropped (the server has already invalidated the
  * user) and the screen goes back to settings, whose account section now
  * offers sign-in and whose snackbar says the account was deleted
- * (`screen-notice.ts`). On failure nothing was deleted and the reason shows
- * above the button.
+ * (`screen-notice.ts`). A `signedOut` refusal ends the same way, with a
+ * notice that the account is most likely gone already. On other failures the
+ * reason shows above the button; it says the account still exists only when
+ * the server said so (`ERROR_KEYS`).
+ * The screen cannot be left while the request is out (`usePreventRemove`).
  */
 export default function DeleteAccountScreen() {
   const { t } = useTranslation();
@@ -52,20 +62,45 @@ export default function DeleteAccountScreen() {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // While the request is out, the header's back, the swipe back and
+  // Android's back button are all held. Otherwise the player could already
+  // be back on settings when the answer arrives, and the success path's
+  // `router.back()` would then pop settings too, landing on mypage.
+  const allowLeaving = usePreventRemove(busy);
+
+  /** Ends the request and goes back to settings, this screen's opener. */
+  const leave = () => {
+    setBusy(false);
+    allowLeaving();
+    router.back();
+  };
 
   const runDeletion = async () => {
     setBusy(true);
     setError(null);
     const code = await deleteOwnAccount();
+    if (code === "signedOut") {
+      // The server refused the session even after a refresh. The likeliest
+      // reason is that an earlier attempt did delete the account and only
+      // its answer was lost (a timeout, the connection dropping), which
+      // leaves this device signed in to an account that no longer exists.
+      // Asking to sign in again and retry would then lead nowhere, so the
+      // stored session is dropped as on success, and the notice says the
+      // account is probably gone.
+      await signOut();
+      postScreenNotice({ kind: "accountSignedOut" });
+      leave();
+      return;
+    }
     if (code !== null) {
       setBusy(false);
-      // deleteAccount.errors.{offline,signedOut,banned,rateLimited,generic}
+      // deleteAccount.errors.{offline,banned,rateLimited,notDeleted,generic}
       setError(t(`deleteAccount.errors.${ERROR_KEYS[code] ?? "generic"}`));
       return;
     }
     await signOut();
     postScreenNotice({ kind: "accountDeleted" });
-    router.back();
+    leave();
   };
 
   const handlePress = () => {

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { useAccountRecovery } from "../auth/use-account-recovery";
 import { refreshAccount, useAuth } from "../auth/use-auth";
 import {
   Button,
@@ -109,6 +110,11 @@ function MypageBody() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { status, account, accountError, email } = useAuth();
+  // Until `/me` answers in this run, every focus asks again. The device's
+  // copy stays drawn meanwhile, even after a failed request: last launch's
+  // profile is closer to the truth than a placeholder or an error, and the
+  // answer replaces it in place once the network is back.
+  useAccountRecovery();
 
   // A build without accounts has nothing to show above settings.
   if (status === "unavailable") return null;

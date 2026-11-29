@@ -57,4 +57,13 @@ describe('DELETE /api/mobile/v1/account', () => {
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: 'failed_to_cancel_subscription' });
   });
+
+  it('answers 503 temporarilyUnavailable when the deletion throws', async () => {
+    vi.mocked(deleteAccount).mockRejectedValue(new Error('fetch failed'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await DELETE(deleteRequest());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'temporarilyUnavailable' });
+    errorSpy.mockRestore();
+  });
 });

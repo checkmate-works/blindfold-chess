@@ -92,10 +92,32 @@ import { removeAllAvatarFiles } from './avatar-storage';
  *    the cancellation is derivable from the `subscriptions` row it updates.
  * 2. **Auth soft-delete** runs next; profile cleanup runs only if it succeeds.
  *    That way a failed auth delete leaves profile data intact, and a failed
- *    profile cleanup leaves a user that can no longer log in with leftover data
- *    to be swept later — the safer failure direction.
- * 3. **Avatar file removal** is best-effort: a Storage failure is logged and
- *    swallowed, never blocking the deletion.
+ *    profile cleanup leaves a user that can no longer log in with leftover
+ *    data — the safer failure direction.
+ * 3. **The cleanup steps after the auth soft-delete never fail the call.**
+ *    Once `deleteUser` has succeeded the account is gone: the user cannot sign
+ *    in again, and a retry would be refused as signed out. Reporting a failure
+ *    at that point would tell the user their account still exists when it
+ *    does not, so each step (profile anonymisation, draft retirement,
+ *    received-like deletion) runs on its own, a throw is reported to Sentry
+ *    via {@link captureError} and swallowed, the remaining steps still run, and
+ *    the call returns `{ ok: true }`.
+ * 4. **Avatar file removal** is best-effort too: `removeAllAvatarFiles` logs
+ *    and swallows its own Storage failure.
+ *
+ * ### Nothing retries a failed cleanup step
+ * No job re-runs these steps, so the Sentry event is the only trace and the
+ * leftover data must be fixed by hand for that user id. What is left behind
+ * depends on the step:
+ * - **Profile anonymisation** failed: the PII stays on `profiles` and
+ *   `profiles.deleted_at` stays NULL, so the public profile keeps rendering,
+ *   and {@link import('./purge-deleted-accounts').purgeDeletedAccounts} —
+ *   which selects accounts by `profiles.deleted_at` — never purges the
+ *   account either.
+ * - **Draft retirement** failed: the drafts stay as dead, unpublishable rows;
+ *   the purge later sets their `user_id` to NULL but does not remove them.
+ * - **Received-like deletion** failed: those likes stay. They have no FK to
+ *   the user, so the purge does not remove them either.
  *
  * ### Why not a DB transaction
  * The flow spans three systems (Stripe, Supabase Auth/GoTrue, Postgres); a DB
@@ -124,13 +146,36 @@ export async function deleteAccount(
     return { ok: false, error: 'failed_to_delete_auth_user' };
   }
 
-  // Immediate cleanup that should happen on deletion (not deferred to purge):
-  await anonymiseProfile(userId); // NULL the PII columns + stamp deletedAt
-  await softDeleteDraftChunks(userId); // retire unpublished WIP chunks
-  await deleteReceivedLikes(userId); // drop likes received on the user's content
-  await removeAllAvatarFiles(adminClient, userId); // best-effort Storage cleanup
+  // The account is gone from here on, so nothing below may turn the result
+  // into a failure (see "Ordering / failure mode" above). Each step is
+  // isolated so one failure does not skip the others.
+  await runCleanupStep(userId, 'anonymise profile', () => anonymiseProfile(userId));
+  await runCleanupStep(userId, 'retire draft chunks', () => softDeleteDraftChunks(userId));
+  await runCleanupStep(userId, 'delete received likes', () => deleteReceivedLikes(userId));
+  await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
 
   return { ok: true };
+}
+
+/**
+ * Run one post-auth-delete cleanup step, reporting a throw to Sentry instead
+ * of propagating it. Nothing retries the step afterwards, so the report names
+ * the step and the user id: that is what someone fixing the leftover data by
+ * hand needs.
+ */
+async function runCleanupStep(
+  userId: string,
+  step: string,
+  run: () => Promise<void>
+): Promise<void> {
+  try {
+    await run();
+  } catch (err) {
+    captureError(err, `[deleteAccount] cleanup step "${step}" failed after auth delete`, {
+      tags: { step },
+      extra: { userId },
+    });
+  }
 }
 
 /**

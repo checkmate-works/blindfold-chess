@@ -25,7 +25,14 @@ import { deleteAccount } from '@/lib/users/delete-account';
  *
  * The error codes are `deleteAccount`'s (`failed_to_cancel_subscription`,
  * `failed_to_delete_auth_user`) with status 500; nothing has been deleted
- * when either is returned, so the app may offer to try again.
+ * when either is returned, so the app may offer to try again. Once the auth
+ * user is deleted the answer is always 200, even if a later cleanup step
+ * failed: the account is gone either way, and `deleteAccount` reports that
+ * failure to Sentry itself.
+ *
+ * Any other throw (the Admin API call itself failing mid-flight, say) answers
+ * `withMobileErrors`' 503 `temporarilyUnavailable`. Whether the account was
+ * deleted is then unknown, so the app must not tell the user it was not.
  */
 export async function DELETE(request: Request) {
   return withMobileErrors('account', async () => {

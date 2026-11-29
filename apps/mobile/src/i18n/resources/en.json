@@ -1095,6 +1095,7 @@
   "records": {
     "title": "My records",
     "menu": "Challenge",
+    "period": "Period",
     "periods": {
       "thisWeek": "This Week",
       "lastWeek": "Last Week",
@@ -1406,12 +1407,13 @@
     "confirmMessage": "This will permanently delete your account and erase all personal data. This action cannot be undone.",
     "confirmOk": "Delete",
     "deletedNotice": "Account deleted",
+    "signedOutNotice": "Signed out. Your account has most likely been deleted already; if you can still sign in, delete it again.",
     "errors": {
       "offline": "Could not reach the server. Check your connection and try again.",
-      "signedOut": "Your sign-in has expired. Sign in again and retry.",
       "banned": "A suspended account cannot be deleted from the app. Please contact us.",
       "rateLimited": "Too many attempts. Please wait a while and try again.",
-      "generic": "An error occurred while deleting your account. Your account was not deleted. Please try again."
+      "notDeleted": "An error occurred while deleting your account. Your account was not deleted. Please try again.",
+      "generic": "Something went wrong, and we could not confirm whether your account was deleted. Please try again."
     }
   }
 }

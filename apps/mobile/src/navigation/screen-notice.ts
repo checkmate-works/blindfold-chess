@@ -6,9 +6,10 @@
  * @description
  * Several actions end by leaving: quitting a timed session or ending a
  * training run closes the session modal, deleting a saved game from its page
- * goes back to the list, deleting the account goes back to settings, and closing an unfinished AI game pops the session.
- * Without a word on the way out the player is left to guess what happened —
- * was the run thrown away, was the game kept? The leaving side posts a
+ * goes back to the list, deleting the account goes back to settings, and
+ * closing an unfinished AI game pops the session. Without a word on the way
+ * out the player is left to guess what happened — was the run thrown away,
+ * was the game kept? The leaving side posts a
  * notice here, and whichever screen is underneath shows it, the way a mail
  * app says "Draft saved" when its compose screen is closed.
  *
@@ -38,7 +39,12 @@ export type ScreenNoticeKind =
   /** A training run was ended with its End button. */
   | { readonly kind: "trainingEnded" }
   /** The account was deleted from its screen, which closed onto settings. */
-  | { readonly kind: "accountDeleted" };
+  | { readonly kind: "accountDeleted" }
+  /**
+   * Deleting the account was refused as signed out, so the screen signed
+   * out locally and closed onto settings: the account is most likely gone.
+   */
+  | { readonly kind: "accountSignedOut" };
 
 export type ScreenNotice = ScreenNoticeKind & {
   /** When it was posted (`Date.now()`). */

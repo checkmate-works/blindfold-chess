@@ -95,7 +95,7 @@ describe('challenge_results reads compose the live-result predicate', () => {
         'src/lib/achievements/grant-monthly-leaderboard-badges.ts',
         'src/app/[locale]/(public)/(home)/_lib/feed-liveness.ts',
         'src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/queries.ts',
-        'src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_actions/get-challenge-sessions.ts',
+        'src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/dashboard-queries.ts',
       ])
     );
     expect(readers).not.toContain('src/lib/db/save-challenge-result.ts');

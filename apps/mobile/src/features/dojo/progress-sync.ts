@@ -17,7 +17,8 @@
  * also kept on the device (`DOJO_SERVER_PROGRESS_V1`), only to be drawn on
  * the next launch until that launch's sync answers
  * (`loadServerDojoSnapshot`): the stages and the next step open where the
- * player left them instead of at zero. The device's own marks live in
+ * player left them instead of at zero. The copy is removed when the session
+ * ends (`clearServerDojoSnapshot`). The device's own marks live in
  * `progress-store.ts`.
  */
 import { useSyncExternalStore } from "react";
@@ -82,6 +83,18 @@ export async function loadServerDojoSnapshot(userId: string): Promise<void> {
     completedSteps: body.completedSteps,
     userId,
   });
+}
+
+/**
+ * Removes the device's copy of the record, called when the session ends.
+ * Reads already skip a copy written for another user, so this is not what
+ * keeps one account's record from showing under another; it keeps the last
+ * player's ranks and best scores from staying on a shared device after they
+ * sign out, the same way the account's own copy (`account-snapshot.ts`) is
+ * removed then.
+ */
+export function clearServerDojoSnapshot(): Promise<void> {
+  return AsyncStorage.removeItem(SNAPSHOT_KEY).catch(() => undefined);
 }
 
 export type SyncResult = "synced" | "failed";

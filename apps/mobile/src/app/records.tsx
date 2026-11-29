@@ -69,7 +69,9 @@ const PIECE_OF: Record<string, PieceType | null> = {
  *   screen underneath).
  *
  * A `menu` param opens on that challenge (a result screen's link names the
- * one just played), as the web's `?menu=`.
+ * one just played), as the web's `?menu=`; a `period` param (one of
+ * `DASHBOARD_PERIODS`) opens on that period instead of This Week, for
+ * mypage's activity rows, whose Exp may be from last week.
  *
  * Pull to refresh reads everything again; it is also read again whenever
  * the screen comes back into view. The web's help tour is not ported: each
@@ -82,10 +84,12 @@ export default function RecordsScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const locale = i18n.language;
-  const params = useLocalSearchParams<{ menu?: string }>();
+  const params = useLocalSearchParams<{ menu?: string; period?: string }>();
   const initialMenu =
     CHALLENGE_MENU_TYPES.find((m) => m === params.menu) ?? null;
-  const dashboard = useRecordsDashboard(locale, initialMenu);
+  const initialPeriod =
+    DASHBOARD_PERIODS.find((p) => p === params.period) ?? "thisWeek";
+  const dashboard = useRecordsDashboard(locale, initialMenu, initialPeriod);
   const [refreshing, setRefreshing] = useState(false);
 
   const {

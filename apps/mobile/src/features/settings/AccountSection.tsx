@@ -1,9 +1,9 @@
-import { useCallback } from "react";
 import { Alert } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { ListIcon, ListRow, ListSection } from "../../components";
+import { useAccountRecovery } from "../../auth/use-account-recovery";
 import { refreshAccount, signOut, useAuth } from "../../auth/use-auth";
 
 /**
@@ -12,30 +12,22 @@ import { refreshAccount, signOut, useAuth } from "../../auth/use-auth";
  * server (the web's leaderboard and EXP) and shows the user's own ranks.
  * Hidden in a build with no backend.
  *
- * It is also where a failed account load (`/me`, offline or 503 at launch)
- * recovers. Nothing else asks for the account again until the user changes,
- * so without a retry here the progress card and the way to set a username
- * stay out of reach until the next cold start. While the account is
- * missing, every focus of the tab retries, and the username row reads
- * "loading" — or "tap to retry" after a failure — instead of a blank value.
+ * It is also, with mypage, where a failed account load (`/me`, offline or
+ * 503 at launch) recovers. Nothing else asks for the account again until the
+ * user changes, so without a retry here the account stays missing — the
+ * progress card and the way to set a username out of reach — or stays the
+ * device's copy from the last launch, until the next cold start. Until `/me`
+ * has answered in this run, every focus retries (`useAccountRecovery`). The
+ * device's copy keeps its username on the row meanwhile; with no account at
+ * all the row reads "loading" — or "tap to retry" after a failure — instead
+ * of a blank value.
  */
 export function AccountSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const auth = useAuth();
 
-  const accountMissing =
-    auth.status === "signedIn" && auth.account === undefined;
-  useFocusEffect(
-    useCallback(() => {
-      if (!accountMissing) return;
-      // Deferred like the auth listener's own refresh, so the request never
-      // starts while supabase-js holds its auth lock. Concurrent calls share
-      // one request, so overlapping with that refresh costs nothing.
-      const timer = setTimeout(() => void refreshAccount(), 0);
-      return () => clearTimeout(timer);
-    }, [accountMissing]),
-  );
+  useAccountRecovery();
 
   if (auth.status === "unavailable" || auth.status === "loading") return null;
 

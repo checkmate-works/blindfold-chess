@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache';
 
+import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { profileCacheTag } from '@/lib/cache-tags';
@@ -152,6 +153,42 @@ describe('deleteAccount', () => {
     expect(mockSet).not.toHaveBeenCalled();
     expect(mockDelete).not.toHaveBeenCalled();
     expect(mockRemove).not.toHaveBeenCalled();
+  });
+
+  describe('cleanup failure after the auth user is deleted', () => {
+    // The account is already gone once deleteUser succeeds, so a failing
+    // cleanup step must not be reported to the caller as "not deleted".
+    it('still succeeds, reports to Sentry, and runs the remaining steps when anonymisation throws', async () => {
+      mockReturning.mockRejectedValueOnce(new Error('connection reset'));
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await deleteAccount(testUserId);
+
+      expect(result).toEqual({ ok: true });
+      expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error), {
+        tags: { step: 'anonymise profile' },
+        extra: { userId: testUserId },
+      });
+      // The later steps were not skipped by the earlier failure.
+      expect(mockDelete).toHaveBeenCalledTimes(8);
+      expect(mockRemove).toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
+
+    it('still succeeds and reports to Sentry when the received-likes deletion throws', async () => {
+      mockDeleteWhere.mockRejectedValueOnce(new Error('statement timeout'));
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await deleteAccount(testUserId);
+
+      expect(result).toEqual({ ok: true });
+      expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error), {
+        tags: { step: 'delete received likes' },
+        extra: { userId: testUserId },
+      });
+      expect(mockRemove).toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
   });
 
   describe('profile anonymisation', () => {

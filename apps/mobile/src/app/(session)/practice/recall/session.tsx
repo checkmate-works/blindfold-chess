@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -87,6 +88,18 @@ type Params = {
    * back to the game).
    */
   from?: string;
+  /**
+   * "1" or "0" starts with "Auto-fill opponent's moves" on or off whatever
+   * the saved setting says; absent, the saved setting applies. A recall
+   * opened from a game (the AI game's moves sheet, a saved game) passes
+   * "1", as the web's game recall link does (`autoOpponent=true`): the
+   * player is going over their own side of a game they just played, so the
+   * engine's replies fill in by themselves. The setup passes nothing, so a
+   * pasted PGN starts where the player last left the switch. "Play again"
+   * passes the state the run ended in, so a switch flipped during the run
+   * carries over to the next one.
+   */
+  auto?: string;
 };
 
 /**
@@ -102,12 +115,12 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
 /**
  * Recall (the web's `/practice/recall/session`), laid out as an AI game so
  * the two read as one screen: the progress, the covered board, one line for
- * the latest move's result and the SAN keypad (an opened board grows to
- * full width over the keypad until a key is pressed, `ExpandedBoard`), with "I don't know" (and,
- * from the second, "Auto-fill All") pinned in the footer under them. The
- * moves entered so far are off the screen, behind the list icon in the
- * header, as an AI game's are: a list always in view is the game written
- * out.
+ * the latest move's result and the SAN keypad (an opened board grows over
+ * the result line until a key is pressed, `ExpandedBoard`),
+ * with "I don't know" (and, from the second, "Auto-fill All") pinned in
+ * the footer under them. The moves entered so far are off the screen,
+ * behind the list icon in the header, as an AI game's are: a list always
+ * in view is the game written out.
  *
  * Everything fits one screen without scrolling: "I don't know" is pressed
  * whenever the player is stuck, so it stays under the thumb rather than
@@ -115,12 +128,12 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
  * short phone (`fitBoard`). On a phone too short even for that (an
  * iPhone SE), the footer's buttons move to the end of the scrolling
  * content instead, so that the keypad's submit row is what stays in view.
- * "Auto-fill opponent's moves" is a setting,
- * not something pressed every move, so it moved off the screen into the
- * gear's sheet; the chip beside the progress keeps its state in view and
- * opens the same sheet. It is remembered on the device
- * (`useRecallSettings`), so the next recall, however it is opened, starts
- * where the player left it.
+ * "Auto-fill opponent's moves" is a setting, not something pressed every
+ * move, so it moved off the screen into the gear's sheet; the chip beside
+ * the progress keeps its state in view and opens the same sheet. It is
+ * remembered on the device (`useRecallSettings`), so the next recall from
+ * the setup starts where the player left it; a recall from a game starts
+ * with it on (`Params.auto`).
  *
  * A wrong move is logged and can be tried again; after three on one move
  * "I don't know" turns into the primary "Show answer". The finished run
@@ -151,7 +164,13 @@ export default function RecallSession() {
         fullStartingFen={game.startingFen}
         firstMover={game.firstMover}
         startMoveNumber={game.startMoveNumber}
-        initialAutoOpponent={settings.autoOpponent}
+        initialAutoOpponent={
+          params.auto === "1"
+            ? true
+            : params.auto === "0"
+              ? false
+              : settings.autoOpponent
+        }
         onAutoOpponentChange={(autoOpponent) =>
           updateSettings({ autoOpponent })
         }
@@ -199,10 +218,11 @@ function RecallRun({
     }),
   );
   const [revealed, setRevealed] = useState(false);
-  // An opened board is drawn at full width over the keypad until the player
-  // starts typing or taps it (see `EXPANDED_BOARD`).
+  // An opened board is drawn larger, down to the keypad, until the player
+  // starts typing or taps it (`ExpandedBoard`).
   const [expanded, setExpanded] = useState(false);
   const [boardTop, setBoardTop] = useState<number | null>(null);
+  const [keypadTop, setKeypadTop] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(playerColor === "black");
   const [movesOpen, setMovesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -211,8 +231,14 @@ function RecallRun({
     const height = e.nativeEvent.layout.height;
     setHeights((h) => (h[part] === height ? h : { ...h, [part]: height }));
   };
-  const { boardMaxSize, pinFooter } = fitBoard(heights, FIXED_HEIGHT);
   const insets = useSafeAreaInsets();
+  const unpinnedPaddingBottom = Math.max(insets.bottom, CONTENT_PADDING_BOTTOM);
+  const { boardMaxSize, pinFooter } = fitBoard(
+    heights,
+    FIXED_HEIGHT,
+    unpinnedPaddingBottom - CONTENT_PADDING_BOTTOM,
+  );
+  const { fontScale } = useWindowDimensions();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -251,10 +277,11 @@ function RecallRun({
         pgn: params.pgn,
         color: playerColor,
         from: params.from ?? "",
+        auto: state.autoOpponent ? "1" : "0",
         log: encodeRecallLog(state.log),
       },
     });
-  }, [complete, state.log, router, params, playerColor]);
+  }, [complete, state.log, state.autoOpponent, router, params, playerColor]);
 
   if (complete) return <Screen edges={[]}>{null}</Screen>;
 
@@ -333,7 +360,7 @@ function RecallRun({
           contentContainerStyle={[
             styles.content,
             !pinFooter && {
-              paddingBottom: Math.max(insets.bottom, spacing.md),
+              paddingBottom: unpinnedPaddingBottom,
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -398,9 +425,14 @@ function RecallRun({
           <Text
             numberOfLines={1}
             accessibilityLiveRegion="polite"
+            onLayout={measure("feedback")}
             style={[
               styles.feedback,
               {
+                // The empty line keeps the height a result line takes at the
+                // current text size, which scales its `lineHeight` too, so
+                // the board is not refitted when the first result appears.
+                minHeight: FEEDBACK_LINE_HEIGHT * fontScale,
                 color:
                   feedback?.type === "incorrect"
                     ? feedbackColors.error
@@ -414,7 +446,12 @@ function RecallRun({
             {feedback ? recallFeedbackTitle(feedback, t) : ""}
           </Text>
 
-          <View onLayout={measure("keypad")}>
+          <View
+            onLayout={(e) => {
+              measure("keypad")(e);
+              setKeypadTop(e.nativeEvent.layout.y);
+            }}
+          >
             <ButtonInput
               fen={position.fen}
               onSubmit={handleSubmit}
@@ -427,9 +464,10 @@ function RecallRun({
             </View>
           )}
 
-          {revealed && expanded && boardTop !== null && (
+          {revealed && expanded && boardTop !== null && keypadTop !== null && (
             <ExpandedBoard
               top={boardTop}
+              bottom={keypadTop}
               fitted={boardMaxSize}
               fen={position.fen}
               moves={played}
@@ -474,23 +512,35 @@ function RecallRun({
 }
 
 /**
- * The opened board at the AI game's full width, laid over the fitted board
- * from its top edge down across the keypad. The fitted board is smaller than
- * an AI game's (the footer and the progress take the height), but it is
- * only looked at while it is open, and nothing is typed while looking, so
- * the open board takes the full width over the keys. Typing a key (the
- * keypad's `onEdit`) or tapping the board shrinks it back to the fitted
- * size, still open, so the position stays in view while the move is
+ * The opened board drawn larger than the fitted one, laid over it from its
+ * top edge down to the keypad's top edge (`bottom`): as wide as an AI
+ * game's board where that fits, and otherwise as large as the room down to
+ * the keypad allows, which is the result line and the gaps around it. The
+ * fitted board is smaller than an AI game's (the footer and the progress
+ * take the height), but it is only looked at while it is open, so the open
+ * one takes the room nothing else needs while it is looked at. Typing a
+ * key (the keypad's `onEdit`) or tapping the board shrinks it back to the
+ * fitted size, still open, so the position stays in view while the move is
  * entered (a disambiguated `Nbd2`, say). The next move closes it as usual.
  *
+ * It stops at the keypad rather than running on over it. A board ending
+ * partway down a key row hides the top of those keys and takes the taps
+ * there for itself (a tap only shrinks the board), so on a typical iPhone
+ * the first row's keys could be pressed only on their lower edge. Ending
+ * the board on a row boundary inside the keypad would need the keypad's
+ * row heights, which are `ButtonInput`'s own layout; the keypad's top edge
+ * is measured here, so no key is ever covered whatever the keypad looks
+ * like.
+ *
  * It is the last child of the scrolling column, positioned in it, so it
- * is drawn over the keypad and takes the touches there itself; a board
- * overflowing its own parent would let them through to the keys on
- * Android. Where the fitted board is already full width there is nothing
- * to expand, and it draws nothing.
+ * is drawn over the result line and takes the touches there itself; a
+ * board overflowing its own parent would let them through on Android.
+ * Where that gains less than `EXPAND_THRESHOLD` over the fitted board,
+ * there is nothing worth expanding, and it draws nothing.
  */
 function ExpandedBoard({
   top,
+  bottom,
   fitted,
   fen,
   moves,
@@ -500,6 +550,8 @@ function ExpandedBoard({
   onShrink,
 }: {
   top: number;
+  /** The keypad's top edge, in the same column coordinates as `top`. */
+  bottom: number;
   fitted: number | undefined;
   fen: string;
   moves: AlgebraicNotation[];
@@ -518,7 +570,8 @@ function ExpandedBoard({
     }
   }, [moves, startingFen]);
 
-  if (fitted === undefined || fitted >= fullSize - EXPAND_THRESHOLD) {
+  const size = Math.min(fullSize, Math.floor(bottom - top));
+  if (fitted === undefined || fitted >= size - EXPAND_THRESHOLD) {
     return null;
   }
   return (
@@ -534,6 +587,7 @@ function ExpandedBoard({
           flipped={flipped}
           playerColor={playerColor}
           lastMove={lastMove}
+          maxSize={size}
         />
       </Pressable>
     </View>
@@ -543,19 +597,20 @@ function ExpandedBoard({
 /** Below this much gain the fitted board is shown as it is, not expanded. */
 const EXPAND_THRESHOLD = 24;
 
-/** The result line's height, kept whether or not a result is showing. */
+/**
+ * The result line's height at the default text size, kept whether or not a
+ * result is showing. The system text size scales it, so `fitBoard` takes
+ * the measured line rather than this.
+ */
 const FEEDBACK_LINE_HEIGHT = 20;
 
 const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;
 const CONTENT_GAP = spacing.sm;
 
-/** The column's unmeasured height: padding, three gaps, the result line. */
+/** The column's unmeasured height: its padding and three gaps. */
 const FIXED_HEIGHT =
-  CONTENT_PADDING_TOP +
-  CONTENT_PADDING_BOTTOM +
-  CONTENT_GAP * 3 +
-  FEEDBACK_LINE_HEIGHT;
+  CONTENT_PADDING_TOP + CONTENT_PADDING_BOTTOM + CONTENT_GAP * 3;
 
 /** Brings the chip's touch area to the 44pt minimum. */
 const CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
@@ -604,7 +659,6 @@ const styles = StyleSheet.create({
   feedback: {
     fontSize: fontSize.sm,
     lineHeight: FEEDBACK_LINE_HEIGHT,
-    minHeight: FEEDBACK_LINE_HEIGHT,
     textAlign: "center",
   },
   footer: {

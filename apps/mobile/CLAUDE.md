@@ -218,12 +218,14 @@ header style (page-coloured, no hairline, chevron-only back).
   (`fitBoard`, `features/recall/lib/fit-board.ts`) so that nothing scrolls;
   on a phone too short even for a 200pt board the buttons move under the
   keypad instead. The fitted board is smaller than a game's, but it only
-  matters while open, so an opened board is drawn at full width over the
-  keypad (`ExpandedBoard`) and shrinks back, still open, at the first key
-  or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
+  matters while open, so an opened board is drawn larger, at full width
+  where it fits and never past the keypad's top edge (`ExpandedBoard`; a
+  board ending inside a key row hid those keys and swallowed their taps),
+  and shrinks back, still open, at the first key or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
-  is kept in `RecallSettings`, so every recall starts where the last one
-  left it.
+  is kept in `RecallSettings`, so a recall from the setup starts where the
+  last one left it, while one from an AI game or a saved game starts with
+  it on (the `auto` param), as the web's game recall link does.
 - **Two practices open from inside an AI game**, as on the web: the
   covered board (peek mask, `'never'` panel; `InlineBoard`'s
   `coveredAction`) carries "Recreate this position", a position-memory
@@ -337,8 +339,9 @@ header style (page-coloured, no hairline, chevron-only back).
   quit", posted by `useQuitSession` after its confirmation), a training
   run's End ("Training ended"), deleting a saved game (done or failed),
   closing an unfinished AI game ("Game saved" with Resume, or the save's
-  failure) and deleting the account ("Account deleted", onto settings) post
-  one. `PracticeSetupScreen` draws the snackbar itself; the play tab, the
+  failure) and deleting the account ("Account deleted", or "Signed out"
+  when the server refused the session, onto settings) post one.
+  `PracticeSetupScreen` draws the snackbar itself; the play tab, the
   saved games, a saved game's page and settings render it as their last
   child. A notice nobody takes within 3 s is dropped, so one never turns up
   later on an unrelated screen. A new kind is a member of `ScreenNoticeKind`

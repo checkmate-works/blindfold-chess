@@ -5,6 +5,7 @@ import {
   activityChallengeOf,
   activityDays,
   activityPracticeOf,
+  activityRecordsPeriod,
   activityShares,
 } from "./activity-week";
 
@@ -92,5 +93,74 @@ describe("activityShares", () => {
 
   it("is empty for a day without Exp", () => {
     expect(activityShares(activity, ["2026-11-28"])).toEqual([]);
+  });
+});
+
+describe("activityRecordsPeriod", () => {
+  // Noon UTC on a Monday is Monday or Tuesday on any phone's clock, and the
+  // Saturday before stays in the previous week, so these hold in every zone.
+  const monday = new Date("2026-11-30T12:00:00.000Z");
+  const week = [
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+  ];
+  const lastSaturday: ExpActivity = {
+    daily: { "2026-11-28": 15 },
+    dailyByModule: { "2026-11-28": { square_colors: 15 } },
+    asOf: monday,
+  };
+  const saturdayAndMonday: ExpActivity = {
+    daily: { "2026-11-28": 15, "2026-11-30": 5 },
+    dailyByModule: {
+      "2026-11-28": { square_colors: 15 },
+      "2026-11-30": { square_colors: 5 },
+    },
+    asOf: monday,
+  };
+
+  it("opens last week for Exp earned before this Monday", () => {
+    expect(
+      activityRecordsPeriod(lastSaturday, "square_colors", week, monday),
+    ).toBe("lastWeek");
+  });
+
+  it("follows the module's newest day", () => {
+    expect(
+      activityRecordsPeriod(saturdayAndMonday, "square_colors", week, monday),
+    ).toBe("thisWeek");
+  });
+
+  it("looks only at the days given, as for a tapped bar", () => {
+    expect(
+      activityRecordsPeriod(
+        saturdayAndMonday,
+        "square_colors",
+        ["2026-11-28"],
+        monday,
+      ),
+    ).toBe("lastWeek");
+  });
+
+  it("keeps today's Exp in this week before noon UTC", () => {
+    const early = new Date("2026-11-30T01:00:00.000Z");
+    const today: ExpActivity = {
+      daily: { "2026-11-30": 5 },
+      dailyByModule: { "2026-11-30": { legal_moves: 5 } },
+      asOf: early,
+    };
+    expect(activityRecordsPeriod(today, "legal_moves", week, early)).toBe(
+      "thisWeek",
+    );
+  });
+
+  it("falls back to this week when the module earned nothing", () => {
+    expect(
+      activityRecordsPeriod(lastSaturday, "legal_moves", week, monday),
+    ).toBe("thisWeek");
   });
 });

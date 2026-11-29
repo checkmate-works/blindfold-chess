@@ -15,6 +15,7 @@ import {
   resetDeviceProgressForTests,
 } from "./progress-store";
 import {
+  clearServerDojoSnapshot,
   getServerDojoProgress,
   loadServerDojoSnapshot,
   resetServerDojoProgressForTests,
@@ -167,6 +168,16 @@ describe("loadServerDojoSnapshot", () => {
     resetServerDojoProgressForTests();
 
     await loadServerDojoSnapshot("u2");
+    expect(getServerDojoProgress()).toBeUndefined();
+  });
+
+  it("has nothing to draw once the copy is cleared", async () => {
+    fetchDojo.mockResolvedValue(record(["guide:5kyu:1"]));
+    await syncDojoProgress("u1");
+    resetServerDojoProgressForTests();
+
+    await clearServerDojoSnapshot();
+    await loadServerDojoSnapshot("u1");
     expect(getServerDojoProgress()).toBeUndefined();
   });
 

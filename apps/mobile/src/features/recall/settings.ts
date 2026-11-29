@@ -8,8 +8,9 @@ export type RecallSettings = {
   playerColor: Side;
   /**
    * "Auto-fill opponent's moves", as the player last left it in a session.
-   * Every recall starts with it, whether opened from the setup, an AI game
-   * or a saved game, and a session's switch writes it back.
+   * A recall opened from the setup starts with it; one opened from an AI
+   * game or a saved game starts with it on regardless (the session's
+   * `auto` param). A session's switch writes it back either way.
    */
   autoOpponent: boolean;
 };
