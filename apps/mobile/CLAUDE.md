@@ -150,10 +150,13 @@ header style (page-coloured, no hairline, chevron-only back).
   (board orientation as the web's swatches, `BoardOrientationSelector`;
   the piece to drill as the web's piece buttons, `PieceSelector`), then the
   web's "Required Knowledge" / "Related Articles" as one row per article into
-  the learn screen (`RequiredKnowledgeSection` or `RelatedArticlesSection`,
-  whichever of the two headings the web's page uses — there is no free-text
-  title, so a screen cannot drift to a third name — from the slugs alone;
-  `pieces` draws a piece in a row's icon), then the
+  the learn screen (`PracticeArticlesSection`, which looks up both the
+  articles and the heading in `@blindfold-chess/features/practice-articles`'s
+  table by the module's menuType, and by the setting's variant where a
+  setting picks the subject — the heading is whichever of the two the
+  web's page uses, and there is no free-text title, so a screen cannot
+  drift to a third name; the piece drawn in a row's icon comes from
+  `ARTICLE_PIECES`, `features/learn/article-pieces.ts`), then the
   sign-in row (`ChallengeRulesNote`). The setup should fit on one screen
   above its footer, so its articles are a row or two: where a setting picks
   the subject, only that subject's articles show (legal moves and route
@@ -167,8 +170,8 @@ header style (page-coloured, no hairline, chevron-only back).
   Quadrants is a challenge that is never recorded, so in place of the
   sign-in row it says so. A free-play module (no challenge, no training)
   has the web's shorter setup: its description or settings
-  (`ListSection`), the related articles (`RelatedArticlesSection`, or
-  `RequiredKnowledgeSection` where the web says "Required Knowledge"), and a
+  (`ListSection`), the related articles (`PracticeArticlesSection`, under
+  whichever heading the table gives the module), and a
   single Start in the `BottomBar` — no demo and no sign-in row. Recall
   starts from its PGN box and colour picker; puzzles from the list, then a
   detail page `practice/puzzle/[id]` on the root stack (title set by the
@@ -572,7 +575,7 @@ at startup, whose multipart encoder takes a file part only as something with
     and every screen they appear on; `stageTarget` (`stage-target.ts`)
     picks the destination so the screens cannot disagree. A cell is the way
     into its whole stage, so every cell opens that stage's list: learn →
-    the learn tab's list of guides, practice → the practice list narrowed
+    the learn tab, whose contents list every guide by rank, practice → the practice list narrowed
     to the rank (both tabs, opened with `openTab`: `router.dismissTo` from a
     root-stack screen such as the rank screen, where `navigate` reuses a
     route only when it is on top and would push a second set of tabs, but
@@ -587,20 +590,37 @@ at startup, whose multipart encoder takes a file part only as something with
     is pushed. The
     next-step button (`stepTarget`) is what goes straight to the one next
     thing (for learn, the next unread page itself, `?page=<n>`).
-  - the learn tab (`(tabs)/learn`) opens with the guides, one row per guide
-    in ladder order, before the articles (the glossary list,
-    `learn/glossary`, is held back from the first release and has no row).
-    Each row is the web's guide index entry: the belt's dot (`BeltDot`)
-    in place of an icon, the subject the guide teaches as its title (the
-    web's curriculum section, bundled as `titles` by `bundle-guides`) and
-    the rank's name under it. It shows the done mark once
-    read through, "n / N" part way, nothing before the first page, and a
-    press opens the guide at its first unread page
+  - the learn tab (`(tabs)/learn`) is a table of contents by rank
+    (`learnToc` in `features/learn/learn-toc.ts`, drawn by `LearnToc`), in
+    ladder order, then "Columns" (the glossary list, `learn/glossary`, is
+    held back from the first release and has no entry). A rank's section
+    is a heading (the belt's dot, `BeltDot`, and the rank's name), its
+    guide's row, then the articles its requirements' practices build on,
+    indented under the heading as light rows of their title alone, with a
+    dashed line (svg: iOS draws no one-sided dashed border) from under the
+    dot to the section's last row. The sections sit on the page, not in
+    `ListSection` panels, whose row separators would cross the line. Each
+    article appears once, under the first rank that asks for it
+    (`learnTableOfContents` from `@blindfold-chess/features/practice-articles`),
+    so the contents split the articles; the ones no rank asks for are the
+    columns, in `LEARN_CATEGORIES` order. A rank with neither a guide nor
+    an article (1dan) has no section; 1kyu has its guide's row alone. The
+    guide's row has the subject the guide teaches as its title (the web's
+    curriculum section, bundled as `titles` by `bundle-guides`; the rank's
+    name is the heading's, so the row does not repeat it). It shows the
+    done mark once read through, "n / N" part way, nothing before the
+    first page, and a press opens the guide at its first unread page
     (`/dojo/guides/<rank>?page=<n>`; the guide screen ignores a page it
     does not have). Read
     pages are counted by `features/guides/reading-progress.ts`, which the
     guide screen reads too: a page is read when any rank's journey has it
     done, since the unranked guide belongs to 5kyu's.
+  - the rank screen (`dojo/ranks/[slug]`) lists the rank's related
+    articles (`RelatedArticlesSection` over `articlesForRank`) between its
+    card and its requirements: every article its practices build on, even
+    one an earlier rank's section of the learn tab already holds, so 3kyu
+    still lists the knight and bishop articles that the contents place
+    under 4kyu.
 - **Account pages** (root stack): mypage (the home header's entry: the
   avatar, which a tap changes or removes (`AvatarPicker`, `POST` / `DELETE
 /avatar`; the system photo picker, so iOS asks for no photo permission,
