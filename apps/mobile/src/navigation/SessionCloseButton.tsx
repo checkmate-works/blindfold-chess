@@ -1,8 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet } from "react-native";
-import { useTranslation } from "react-i18next";
-
-import { useTheme, touchTarget, borderRadius } from "../theme";
+import { CloseIconButton } from "./CloseIconButton";
 import { useQuitSession } from "./use-quit-session";
 
 type Props = {
@@ -30,32 +26,7 @@ export function SessionCloseButton({
   recorded = false,
   onClose,
 }: Props) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
   const handlePress = useQuitSession({ confirm, recorded, onClose });
 
-  return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={t("common.close")}
-      testID="session-close"
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: pressed ? colors.muted : "transparent" },
-      ]}
-    >
-      <Ionicons name="close" size={26} color={colors.foreground} />
-    </Pressable>
-  );
+  return <CloseIconButton onPress={handlePress} testID="session-close" />;
 }
-
-const styles = StyleSheet.create({
-  button: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.button,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
