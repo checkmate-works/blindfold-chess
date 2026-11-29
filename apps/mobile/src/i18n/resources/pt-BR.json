@@ -1323,7 +1323,7 @@
       "whitePiecesLabel": "Peças Brancas",
       "blackPiecesLabel": "Peças Pretas",
       "noPieces": "Nenhuma",
-      "memorizeOnly": "Apenas memorizar esta posição"
+      "memorize": "Só memorizar"
     },
     "white": "Brancas",
     "black": "Pretas",

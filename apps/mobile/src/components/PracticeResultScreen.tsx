@@ -146,7 +146,9 @@ function ResultFooter({
           primary={{
             title: t("practiceResult.backToPuzzle"),
             icon: "extension-puzzle-outline",
-            onPress: close,
+            // The run was started from the memorize setup pushed over the
+            // puzzle's page, so both come off: the modal and that setup.
+            onPress: closeToMenu,
             testID: "result-back-to-puzzle",
           }}
         />

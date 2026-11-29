@@ -1323,7 +1323,7 @@
       "whitePiecesLabel": "Piezas Blancas",
       "blackPiecesLabel": "Piezas Negras",
       "noPieces": "Ninguna",
-      "memorizeOnly": "Solo memorizar esta posición"
+      "memorize": "Solo memorizar"
     },
     "white": "Blancas",
     "black": "Negras",

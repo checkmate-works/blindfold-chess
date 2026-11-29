@@ -186,7 +186,7 @@ header style (page-coloured, no hairline, chevron-only back).
   the puzzle list's `BoardThumb` rows), a detail page
   `practice/position-memory/[id]` laid out as a puzzle's (the memorising
   time and the display mode — the board, or the piece list as text — are
-  set there and kept for the next problem and a puzzle's "Just memorize"),
+  set there and kept for the next problem and a puzzle's "Memorize only"),
   and a result whose footer is the puzzle's, Back to
   List and Try Again side by side in `ModeButtonRow` like every other
   practice result (`PracticeResultScreen`'s `featuredProblem` exits). A position-memory run
@@ -746,10 +746,15 @@ at startup, whose multipart encoder takes a file part only as something with
   `@blindfold-chess/features/puzzle`, and records a solved one for a
   signed-in player (`POST /puzzles/results`, free-play EXP). A puzzle's
   page also has the web's "Just memorize this position" beside "Start
-  solving" (`ModeButtonRow`): a position-memory run on the puzzle's
-  position with `from=puzzle` and no `id`, so nothing is recorded, and its
-  result leads back to the puzzle ("Back to Puzzle") and replays in place,
-  as a guide's problem does. Authors,
+  solving" (`ModeButtonRow`), labelled "Memorize only" (the app's own key,
+  `puzzle.detail.memorize`: the web's text wrapped at half the footer's
+  width). It pushes `practice/puzzle/memorize`, laid out as a featured
+  problem's page with the same display mode and memorization time
+  (`MemorizeSettingsSection`), whose Start opens a position-memory run on
+  the puzzle's position with `from=puzzle` and no `id`, so nothing is
+  recorded. Its result's "Back to Puzzle" pops that setup with the modal
+  (`closeToMenu`), landing on the puzzle's page, and "Try Again" replays
+  in place, as a guide's problem does. Authors,
   comments and the user-submitted pool stay on the web, under the rule
   above.
 
