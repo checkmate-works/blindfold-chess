@@ -160,7 +160,7 @@ export default function SavedGameScreen() {
           onPress={() =>
             router.push({
               pathname: "/practice/recall/session",
-              params: { pgn, color: game.playerColor, auto: "1" },
+              params: { pgn, color: game.playerColor },
             })
           }
         />

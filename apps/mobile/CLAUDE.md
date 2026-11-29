@@ -207,6 +207,13 @@ header style (page-coloured, no hairline, chevron-only back).
   session draws none: the list icon in its top row opens `MoveHistory`
   (a scoresheet, one row per move number) in a `BottomSheet`, and the
   player looks only when they choose to, as with the board.
+- **Recall is laid out as an AI game**, since it is opened from one: the
+  same `InlineBoard`, held to the tap-to-show cover whatever the player's
+  `boardVisibility` (a `GamePreferencesOverride`; the web follows the
+  preference), one result line where the game's error line is, the keypad,
+  and the moves entered so far in a `MoveHistory` sheet behind the header's
+  list icon. "Auto-fill opponent's moves" is kept in `RecallSettings`, so
+  every recall starts where the last one left it.
 - **Two practices open from inside an AI game**, as on the web: the
   covered board (peek mask, `'never'` panel; `InlineBoard`'s
   `coveredAction`) carries "Recreate this position", a position-memory
