@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import { POST } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
+vi.mock('@/lib/sentry/capture-error');
 
 const finishAttemptForUser = vi.fn();
 vi.mock('@/lib/challenge/finish-response', () => ({
@@ -45,7 +47,6 @@ describe('POST /api/mobile/v1/challenges/[id]/finish', () => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     finishAttemptForUser.mockReset();
     getChallengeResultSummary.mockReset();
-    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   it('adds the summary of the recorded result', async () => {
@@ -69,19 +70,23 @@ describe('POST /api/mobile/v1/challenges/[id]/finish', () => {
     });
   });
 
-  it('answers a null summary, not a failure, when the summary cannot be read', async () => {
+  it('answers a null summary, not a failure, when the summary cannot be read, and reports it', async () => {
     finishAttemptForUser.mockResolvedValue({
       status: 'done',
       success: true,
       grantedRanks: [],
       challengeResultId: 'r1',
     });
-    getChallengeResultSummary.mockRejectedValue(new Error('db down'));
+    const error = new Error('db down');
+    getChallengeResultSummary.mockRejectedValue(error);
 
     const response = await post();
 
     expect(response.status).toBe(200);
     expect((await response.json()).summary).toBeNull();
+    expect(captureError).toHaveBeenCalledWith(error, expect.any(String), {
+      tags: { feature: 'mobile-api', route: 'challenges/finish' },
+    });
   });
 
   it('passes a pending or unrecorded finish through without a summary', async () => {

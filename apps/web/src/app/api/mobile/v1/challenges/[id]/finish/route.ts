@@ -6,6 +6,7 @@ import {
 } from '@/lib/mobile-api/challenge-result-summary';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { captureError } from '@/lib/sentry/capture-error';
 
 /**
  * Finishes a recorded challenge — the web's `finishChallengeAttempt`:
@@ -17,7 +18,9 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
  * server from its `?grant=` param. The app has no second request to make
  * for them, so they ride on the answer that names the result. A failure to
  * read them answers `summary: null` rather than failing the finish: the run
- * is recorded either way, and a failed finish would be resent.
+ * is recorded either way, and a failed finish would be resent. The failure
+ * is still reported to Sentry: swallowing it keeps it from reaching
+ * `withMobileErrors`, so nothing else would.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return withMobileErrors('challenges/finish', async () => {
@@ -42,7 +45,9 @@ async function readSummary(
   try {
     return (await getChallengeResultSummary(userId, challengeResultId)) ?? null;
   } catch (error) {
-    console.error('[mobile finish] summary read failed:', error);
+    captureError(error, '[mobile finish] summary read failed', {
+      tags: { feature: 'mobile-api', route: 'challenges/finish' },
+    });
     return null;
   }
 }

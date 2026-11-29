@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { captureError } from '@/lib/sentry/capture-error';
 import { deleteAccount } from '@/lib/users/delete-account';
 
 import { DELETE } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/delete-account', () => ({ deleteAccount: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 const USER = { id: 'user-1' };
 
@@ -59,11 +61,11 @@ describe('DELETE /api/mobile/v1/account', () => {
   });
 
   it('answers 503 temporarilyUnavailable when the deletion throws', async () => {
-    vi.mocked(deleteAccount).mockRejectedValue(new Error('fetch failed'));
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('fetch failed');
+    vi.mocked(deleteAccount).mockRejectedValue(error);
     const response = await DELETE(deleteRequest());
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: 'temporarilyUnavailable' });
-    errorSpy.mockRestore();
+    expect(captureError).toHaveBeenCalledWith(error, '[mobile-api] account', expect.anything());
   });
 });

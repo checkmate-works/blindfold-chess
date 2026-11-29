@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 import { getLeaderboardPlacements } from './leaderboard-placements';
+
+vi.mock('@/lib/sentry/capture-error');
 
 const allTime = vi.fn();
 const monthly = vi.fn();
@@ -16,7 +20,6 @@ describe('getLeaderboardPlacements', () => {
     allTime.mockReset().mockResolvedValue({ rank: 12 });
     monthly.mockReset().mockResolvedValue({ rank: 5 });
     weekly.mockReset().mockResolvedValue({ rank: 2 });
-    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   it("lists the player's place in every period, all-time first", async () => {
@@ -36,8 +39,9 @@ describe('getLeaderboardPlacements', () => {
     expect(placements.map((p) => p.period)).toEqual(['all-time', 'monthly']);
   });
 
-  it('keeps the other periods when one read fails', async () => {
-    monthly.mockRejectedValue(new Error('db down'));
+  it('keeps the other periods when one read fails, and reports the failure', async () => {
+    const error = new Error('db down');
+    monthly.mockRejectedValue(error);
 
     const placements = await getLeaderboardPlacements('u1', 'square_colors', 'default');
 
@@ -45,6 +49,10 @@ describe('getLeaderboardPlacements', () => {
       { period: 'all-time', rank: 12 },
       { period: 'weekly', rank: 2 },
     ]);
+    expect(captureError).toHaveBeenCalledOnce();
+    expect(captureError).toHaveBeenCalledWith(error, expect.any(String), {
+      tags: expect.objectContaining({ period: 'monthly' }),
+    });
   });
 
   it('asks nothing for a key the menu has no leaderboard for', async () => {

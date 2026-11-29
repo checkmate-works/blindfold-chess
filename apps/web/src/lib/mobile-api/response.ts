@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import 'server-only';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 /**
  * JSON for the mobile API. Never cached by an intermediary (every answer is
  * the signed-in user's own), and CORS-open so the Expo web preview can call
@@ -43,6 +45,13 @@ export async function readJsonBody(request: Request): Promise<unknown> {
  * Runs a handler body and turns an unexpected throw (database or network
  * trouble) into 503 `temporarilyUnavailable`, which the app retries. The
  * challenge routes are idempotent per attempt, so a retry is always safe.
+ *
+ * The throw is reported to Sentry, not only logged. Catching it here means
+ * Next.js never sees it, so its `onRequestError` hook — the path that reports
+ * an uncaught route error — stays silent, and the server Sentry config has no
+ * console integration that would turn the log line into an event. Without
+ * the report a mobile outage would show up only as retries in the app. The
+ * `route` tag is `where`, so the events can be filtered per route.
  */
 export async function withMobileErrors(
   where: string,
@@ -51,7 +60,9 @@ export async function withMobileErrors(
   try {
     return await run();
   } catch (error) {
-    console.error(`[mobile-api] ${where}`, error);
+    captureError(error, `[mobile-api] ${where}`, {
+      tags: { feature: 'mobile-api', route: where },
+    });
     return mobileError('temporarilyUnavailable', 503);
   }
 }
