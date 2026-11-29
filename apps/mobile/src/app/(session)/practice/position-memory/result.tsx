@@ -16,9 +16,11 @@ import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   parseFenResultParams,
   FROM_GUIDE,
+  FROM_PUZZLE,
   gamePositionCheckSessionParams,
   guideProblemSessionParams,
   parseFenSessionParams,
+  puzzlePositionSessionParams,
   type FenResultParams,
 } from "../../../../features/fen/lib/route-params";
 
@@ -32,7 +34,9 @@ import {
  * recreated position is the answer graded — and "Play again" returns to the
  * exam rather than the practice setup. A guide's problem (`from=guide`,
  * opened from a guide's link card over the guide) leads back to the guide,
- * and its "Play again" replays the same problem in place. An AI game's
+ * and its "Play again" replays the same problem in place; a puzzle's
+ * position (`from=puzzle`, opened from the puzzle's page) does the same
+ * with the puzzle. An AI game's
  * position check (`from=game`, opened over the game) leads back to the game
  * the same way, the × included, and replays the check in place. A featured
  * problem (`id`) ends as a puzzle does: the run recorded for a signed-in
@@ -59,6 +63,8 @@ export default function PositionMemoryResult() {
   // A skipped problem has no recreation; the empty answer grades as a fail.
   const recreatedFen = entry?.recreatedFen ?? "";
   const guideProblems = !exam && params.from === FROM_GUIDE && params.problems;
+  const puzzleProblems =
+    !exam && params.from === FROM_PUZZLE && params.problems;
   const featuredId = !exam && !params.from && params.id ? params.id : null;
   const gameProblem =
     !exam && backToGame
@@ -91,9 +97,22 @@ export default function PositionMemoryResult() {
                 ),
               }),
           }
-        : featuredId
-          ? { kind: "featuredProblem", onBackToList: backToFeaturedList }
-          : { kind: "menu" };
+        : puzzleProblems
+          ? {
+              kind: "puzzle",
+              onPlayAgain: () =>
+                router.replace({
+                  pathname: "/practice/position-memory/session",
+                  params: puzzlePositionSessionParams({
+                    fens: parseFenSessionParams({ problems: puzzleProblems })
+                      .fens,
+                    seconds: params.seconds,
+                  }),
+                }),
+            }
+          : featuredId
+            ? { kind: "featuredProblem", onBackToList: backToFeaturedList }
+            : { kind: "menu" };
 
   return (
     <PracticeResultScreen

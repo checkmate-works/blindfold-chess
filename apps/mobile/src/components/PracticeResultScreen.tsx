@@ -18,6 +18,7 @@ export type ResultExits =
   | { kind: "menu" }
   | { kind: "exam" }
   | { kind: "guide"; onPlayAgain: () => void }
+  | { kind: "puzzle"; onPlayAgain: () => void }
   | { kind: "game"; onPlayAgain: () => void; onBackToGame: () => void }
   | { kind: "featuredProblem"; onBackToList: () => void };
 
@@ -41,6 +42,9 @@ type PracticeResultScreenProps = {
    *   guide: the primary button closes back to the guide ("Back to guide"),
    *   and "Play again" replays the problem in place (`onPlayAgain`), since
    *   closing the modal reveals the guide, not the practice's setup.
+   * - `"puzzle"` — the same for a puzzle's position, memorised from the
+   *   puzzle's page without solving it: "Back to Puzzle" closes back to
+   *   that page, and "Play again" replays the position in place.
    * - `"game"` — the session was opened from inside an AI game, on top of
    *   it in the same stack: the primary button goes back to the game
    *   (`onBackToGame`), and "Play again" replays the problem in place, since
@@ -127,6 +131,23 @@ function ResultFooter({
             icon: "book-outline",
             onPress: close,
             testID: "result-back-to-guide",
+          }}
+        />
+      );
+    case "puzzle":
+      return (
+        <ModeButtonRow
+          secondary={{
+            title: t("practiceResult.playAgain"),
+            icon: "refresh",
+            onPress: exits.onPlayAgain,
+            testID: "result-play-again",
+          }}
+          primary={{
+            title: t("practiceResult.backToPuzzle"),
+            icon: "extension-puzzle-outline",
+            onPress: close,
+            testID: "result-back-to-puzzle",
           }}
         />
       );

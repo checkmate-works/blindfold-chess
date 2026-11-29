@@ -27,6 +27,7 @@ import {
 } from "../../../../features/fen/lib/board";
 import {
   FROM_GUIDE,
+  FROM_PUZZLE,
   parseFenSessionParams,
   serializeFenResultParams,
   type FenSessionParams,
@@ -80,6 +81,11 @@ import {
  * so "View Again" is gone too; `start` is the game's starting position,
  * offered as a tool on the empty board; and the × and the result lead back
  * to the game.
+ *
+ * Opened from a puzzle's page (`from=puzzle`, "Just memorize this
+ * position"), the session is the web's instant problem on the puzzle's
+ * position: memorised and recreated without solving it, and the result
+ * leads back to the puzzle.
  *
  * Opened from a featured problem's page (`id`), the session is the web's
  * single saved-position run: that one problem on the player's clock, and
@@ -217,11 +223,13 @@ export default function PositionMemorySession() {
         // A dojo exam run (`dojo/exams/[rank]`) is graded on the result
         // screen, from the recreated position in `results`.
         ...(examProblem && params.exam ? { exam: params.exam } : {}),
-        // A guide's problem (`from=guide`) leads back to the guide, and its
-        // "play again" needs the problem it was, on the same clock.
-        ...(params.from === FROM_GUIDE && !examProblem
+        // A guide's problem (`from=guide`) or a puzzle's position
+        // (`from=puzzle`) leads back to where it was opened, and its "play
+        // again" needs the problem it was, on the same clock.
+        ...((params.from === FROM_GUIDE || params.from === FROM_PUZZLE) &&
+        !examProblem
           ? {
-              from: FROM_GUIDE,
+              from: params.from,
               problems: params.problems ?? "",
               ...(params.seconds ? { seconds: params.seconds } : {}),
             }
