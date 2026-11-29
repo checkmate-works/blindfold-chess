@@ -29,9 +29,9 @@ const ARTICLES_FOR: Record<
 };
 
 /**
- * The related articles the setup lists for the piece being drilled: only
- * the selected piece's movement, so the section stays a row or two and the
- * setup fits on one screen above its footer.
+ * The related articles the setup and the result list for the piece being
+ * drilled: only the selected piece's movement, so the section stays a row
+ * or two and the setup fits on one screen above its footer.
  */
 export function relatedArticlesFor(
   selection: LegalMovesPieceSelection,

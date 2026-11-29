@@ -93,10 +93,11 @@ function RoutePlannerChallengeRun({
             timeLimit: CHALLENGE_TIME_LIMIT,
           }),
           ...attemptResultParams(attemptId, run.current.remoteFailed),
+          piece: selectedPiece,
         },
       });
     },
-    [router, attemptId],
+    [router, attemptId, selectedPiece],
   );
 
   const {

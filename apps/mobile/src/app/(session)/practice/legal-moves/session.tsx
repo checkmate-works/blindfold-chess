@@ -86,10 +86,11 @@ function LegalMovesChallengeSession({
         params: {
           ...serializePracticeStatsParams(result),
           ...attemptResultParams(attemptId, remoteFailedRef.current),
+          piece: selectedPiece,
         },
       });
     },
-    [router, attemptId],
+    [router, attemptId, selectedPiece],
   );
 
   const {
