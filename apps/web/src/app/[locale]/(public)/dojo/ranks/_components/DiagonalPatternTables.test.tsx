@@ -12,15 +12,10 @@
  * header text actually render — guarding against re-introduction of the
  * hardcoded-language bug.
  */
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
-import esMessages from '@/messages/es.json';
-import jaMessages from '@/messages/ja.json';
-import { render, screen } from '@testing-library/react';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -30,24 +25,10 @@ import {
   DiagonalRank1Table,
 } from './DiagonalPatternTables';
 
-const localeMessages = {
-  en: enMessages,
-  es: esMessages,
-  ja: jaMessages,
-} as const;
+type Locale = 'en' | 'es' | 'ja';
 
-type Locale = keyof typeof localeMessages;
-
-function renderWithLocale(locale: Locale, ui: ReactNode) {
-  return render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={localeMessages[locale] as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
+function renderWithLocale(locale: Locale, ui: ReactElement) {
+  return renderWithIntl(ui, { locale });
 }
 
 type ExpectedStrings = {

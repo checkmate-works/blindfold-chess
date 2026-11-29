@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
+import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PgnDiagnosisHint } from './PgnDiagnosisHint';
@@ -18,21 +13,9 @@ afterEach(() => {
   cleanup();
 });
 
-function wrap(ui: ReactNode) {
-  return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
-}
-
 /** Render, then run past the debounce so the verdict has been computed. */
 function renderHint(pgn: string) {
-  const result = render(wrap(<PgnDiagnosisHint pgn={pgn} id="pgn-error" />));
+  const result = renderWithIntl(<PgnDiagnosisHint pgn={pgn} id="pgn-error" />);
   act(() => {
     vi.runAllTimers();
   });
@@ -62,19 +45,19 @@ describe('PgnDiagnosisHint', () => {
 
   it('waits for the typing pause before judging', () => {
     // "1. e" is not a move, but it is a plausible keystroke on the way to one.
-    render(wrap(<PgnDiagnosisHint pgn="1. e" id="pgn-error" />));
+    renderWithIntl(<PgnDiagnosisHint pgn="1. e" id="pgn-error" />);
 
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('clears once the author fixes the notation', () => {
-    const { rerender } = render(wrap(<PgnDiagnosisHint pgn="1. e4 Zz9" id="pgn-error" />));
+    const { rerender } = renderWithIntl(<PgnDiagnosisHint pgn="1. e4 Zz9" id="pgn-error" />);
     act(() => {
       vi.runAllTimers();
     });
     expect(screen.queryByRole('alert')).not.toBeNull();
 
-    rerender(wrap(<PgnDiagnosisHint pgn="1. e4 e5" id="pgn-error" />));
+    rerender(<PgnDiagnosisHint pgn="1. e4 e5" id="pgn-error" />);
     act(() => {
       vi.runAllTimers();
     });

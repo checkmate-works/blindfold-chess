@@ -1,8 +1,6 @@
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
 import jaMessages from '@/messages/ja.json';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LeaderboardRow } from '../_lib/types';
@@ -41,11 +39,7 @@ function createRow(overrides: Partial<LeaderboardRow> = {}): LeaderboardRow {
  * missing from the catalog fails here rather than shipping a raw key.
  */
 function renderWithJaIntl(ui: React.ReactElement) {
-  return render(
-    <NextIntlClientProvider locale="ja" messages={jaMessages}>
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
+  return renderWithIntl(ui, { locale: 'ja' });
 }
 
 function privacyLink() {

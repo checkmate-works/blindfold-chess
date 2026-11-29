@@ -1,8 +1,5 @@
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AttachmentAddButton } from './AttachmentAddButton';
@@ -23,16 +20,8 @@ const PGN_SAMPLE = '[Event "Test"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5';
  */
 async function attachPgnAndFail(error: string) {
   const attachPgnAction = vi.fn().mockResolvedValue({ error });
-  render(
-    <NextIntlClientProvider
-      locale="en"
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>
-        <AttachmentAddButton postId="post-1" locale="en" attachPgnAction={attachPgnAction} />
-      </IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
+  renderWithIntl(
+    <AttachmentAddButton postId="post-1" locale="en" attachPgnAction={attachPgnAction} />
   );
 
   fireEvent.click(screen.getByRole('button', { name: /Add attachment/i }));

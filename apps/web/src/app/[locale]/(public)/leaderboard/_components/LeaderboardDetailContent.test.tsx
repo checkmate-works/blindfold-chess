@@ -1,8 +1,5 @@
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import jaMessages from '@/messages/ja.json';
-import { render, screen } from '@testing-library/react';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
+import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LeaderboardDetailContent } from './LeaderboardDetailContent';
@@ -41,11 +38,7 @@ vi.mock('@/app/[locale]/_components', async () => {
  * the `Common.pagination` key wiring against typos and missing messages.
  */
 function renderWithJaIntl(ui: React.ReactElement) {
-  return render(
-    <NextIntlClientProvider locale="ja" messages={jaMessages}>
-      <IntlAvailableContext.Provider value={true}>{ui}</IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
+  return renderWithIntl(ui, { locale: 'ja' });
 }
 
 describe('LeaderboardDetailContent pagination labels', () => {

@@ -1,10 +1,6 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
 import jaMessages from '@/messages/ja.json';
-import { act, render, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GameFinishModal } from './GameFinishModal';
@@ -23,25 +19,21 @@ function renderModal(props: Partial<Parameters<typeof GameFinishModal>[0]> = {})
 } {
   const onShare = vi.fn();
   const onReview = vi.fn();
-  const ui: ReactNode = (
-    <NextIntlClientProvider locale="ja" messages={jaMessages}>
-      <IntlAvailableContext.Provider value={true}>
-        <GameFinishModal
-          isOpen
-          onClose={vi.fn()}
-          result="win"
-          onReview={onReview}
-          onRecall={vi.fn()}
-          onRepertoireCheck={vi.fn()}
-          {...props}
-        />
-      </IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
+  const ui = (
+    <GameFinishModal
+      isOpen
+      onClose={vi.fn()}
+      result="win"
+      onReview={onReview}
+      onRecall={vi.fn()}
+      onRepertoireCheck={vi.fn()}
+      {...props}
+    />
   );
   // `Modal` portals only after its mount effect runs, so a bare render()
   // returns nothing to query.
   act(() => {
-    render(ui);
+    renderWithIntl(ui, { locale: 'ja' });
   });
   return { onShare, onReview };
 }
@@ -70,21 +62,18 @@ describe('GameFinishModal — promotion view', () => {
     const onShare = vi.fn();
     const onReview = vi.fn();
     act(() => {
-      render(
-        <NextIntlClientProvider locale="ja" messages={jaMessages}>
-          <IntlAvailableContext.Provider value={true}>
-            <GameFinishModal
-              isOpen
-              onClose={vi.fn()}
-              result="win"
-              onReview={onReview}
-              onRecall={vi.fn()}
-              onRepertoireCheck={vi.fn()}
-              promotionRankSlug="1kyu"
-              onShare={onShare}
-            />
-          </IntlAvailableContext.Provider>
-        </NextIntlClientProvider>
+      renderWithIntl(
+        <GameFinishModal
+          isOpen
+          onClose={vi.fn()}
+          result="win"
+          onReview={onReview}
+          onRecall={vi.fn()}
+          onRepertoireCheck={vi.fn()}
+          promotionRankSlug="1kyu"
+          onShare={onShare}
+        />,
+        { locale: 'ja' }
       );
     });
 
@@ -164,22 +153,19 @@ describe('GameFinishModal — guest promotion view', () => {
     const onShare = vi.fn();
     const onReview = vi.fn();
     act(() => {
-      render(
-        <NextIntlClientProvider locale="ja" messages={jaMessages}>
-          <IntlAvailableContext.Provider value={true}>
-            <GameFinishModal
-              isOpen
-              onClose={vi.fn()}
-              result="win"
-              onReview={onReview}
-              onRecall={vi.fn()}
-              onRepertoireCheck={vi.fn()}
-              guestPromotionRankSlug="1dan"
-              guestSignUpHref={SIGN_UP_HREF}
-              onShare={onShare}
-            />
-          </IntlAvailableContext.Provider>
-        </NextIntlClientProvider>
+      renderWithIntl(
+        <GameFinishModal
+          isOpen
+          onClose={vi.fn()}
+          result="win"
+          onReview={onReview}
+          onRecall={vi.fn()}
+          onRepertoireCheck={vi.fn()}
+          guestPromotionRankSlug="1dan"
+          guestSignUpHref={SIGN_UP_HREF}
+          onShare={onShare}
+        />,
+        { locale: 'ja' }
       );
     });
 

@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react';
-
-import { NextIntlClientProvider } from 'next-intl';
-
-import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
-import enMessages from '@/messages/en.json';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { renderWithIntl } from '@/i18n/__test-support__/render-with-intl';
+import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { recordSharedGame } from '@/lib/games/shared-game-store';
@@ -48,19 +43,8 @@ beforeEach(() => {
 });
 
 function renderBanner(props: Partial<Parameters<typeof ClaimGameBanner>[0]> = {}) {
-  const ui: ReactNode = (
-    <NextIntlClientProvider
-      locale="en"
-      messages={enMessages as unknown as Record<string, unknown>}
-      timeZone="UTC"
-    >
-      <IntlAvailableContext.Provider value={true}>
-        <ClaimGameBanner gameId={GAME_ID} isAuthorless locale="en" {...props} />
-      </IntlAvailableContext.Provider>
-    </NextIntlClientProvider>
-  );
   act(() => {
-    render(ui);
+    renderWithIntl(<ClaimGameBanner gameId={GAME_ID} isAuthorless locale="en" {...props} />);
   });
 }
 
