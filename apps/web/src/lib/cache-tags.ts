@@ -136,7 +136,7 @@ export const glossaryPositionsTag = (slug: string): `glossary-positions:${string
  * and calls `revalidateTag(profileCacheTag(username), { expire: 0 })`. The
  * writers, exhaustively: `setUsername` (the INSERT — it also clears the
  * negative entry a crawler may have cached for a not-yet-taken username),
- * `updateProfile`, `saveOnboardingProfile`, `setLeaderboardVisibility`, the
+ * `updateProfile`, `saveOnboardingProfile`, `writeLeaderboardHidden`, the
  * avatar upload route, the admin ban / unban actions, and account deletion's
  * `anonymiseProfile`.
  *

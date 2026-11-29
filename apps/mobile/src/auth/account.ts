@@ -7,6 +7,11 @@ export type MobileAccount = {
   username: string | null;
   /** The avatar's public URL; null for none, absent from older servers. */
   avatarUrl?: string | null;
+  /**
+   * Opted out of the public leaderboards (scores are still recorded).
+   * Absent from servers older than the field.
+   */
+  hiddenFromLeaderboard?: boolean;
   banned: boolean;
   /** Absent from servers older than the app (the fields were added later). */
   totalExp?: number;
@@ -62,6 +67,24 @@ export async function submitUsername(username: string): Promise<string | null> {
  */
 export async function deleteOwnAccount(): Promise<string | null> {
   const response = await callMobileApi("/account", { method: "DELETE" });
+  if (typeof response === "string") return response;
+  if (response.ok) return null;
+  return (await errorCodeOf(response)) ?? "serverError";
+}
+
+/**
+ * Shows or hides the signed-in user on the public leaderboards
+ * (`POST /leaderboard-visibility`), the web's privacy setting. Returns null
+ * on success, or why not: an `ApiFailure`, the server's code
+ * (`username_required`, `banned`, …) or `serverError`.
+ */
+export async function submitLeaderboardHidden(
+  hidden: boolean,
+): Promise<string | null> {
+  const response = await callMobileApi("/leaderboard-visibility", {
+    method: "POST",
+    body: { hidden },
+  });
   if (typeof response === "string") return response;
   if (response.ok) return null;
   return (await errorCodeOf(response)) ?? "serverError";

@@ -1198,6 +1198,13 @@
     },
     "rules": "60 seconds · ends after 3 mistakes",
     "willRecord": "Your score will be recorded on the leaderboard.",
+    "willRecordHidden": "Your score will be recorded, but you are hidden from the leaderboard.",
+    "leaderboardVisibility": {
+      "title": "Leaderboard visibility",
+      "show": "Show me on leaderboards",
+      "help": "When off, your name and placement no longer appear on any leaderboard (challenges and Exp). Your scores are still recorded and shown in My Records. This is the same setting as Privacy on the website.",
+      "failed": "Couldn't change the setting. Check your connection and try again."
+    },
     "promoted": "Promoted to {{rank}}!",
     "recordCard": {
       "thisTime": "This time",

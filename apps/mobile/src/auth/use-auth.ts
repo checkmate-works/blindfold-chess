@@ -117,6 +117,19 @@ export function refreshAccount(): Promise<MobileAccount | undefined> {
   return promise;
 }
 
+/**
+ * Applies a change the server has accepted (or is about to) to the account
+ * on screen and to the device's copy, without waiting for `/me`. For a
+ * setting the player flips in place, where a round trip before the switch
+ * moves would read as lag. Does nothing while no account is loaded.
+ */
+export function patchAccount(patch: Partial<MobileAccount>): void {
+  if (state.status !== "signedIn" || !state.account) return;
+  const account = { ...state.account, ...patch };
+  setState({ account });
+  void saveAccountSnapshot(account);
+}
+
 export async function signOut(): Promise<void> {
   await supabase?.auth.signOut({ scope: "local" });
 }
