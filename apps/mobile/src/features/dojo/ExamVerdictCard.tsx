@@ -20,13 +20,13 @@ import {
   spacing,
   useTheme,
 } from "../../theme";
-import { rankLabel } from "../records/rank-label";
 import {
   examRunMode,
   examVerdict,
   runExamProblem,
   type ExamRunOutcome,
 } from "./exam-run";
+import { RankUpSheet } from "./RankUpSheet";
 import { useDojoJourney } from "./use-dojo-journey";
 
 /**
@@ -39,7 +39,8 @@ import { useDojoJourney } from "./use-dojo-journey";
  * and offers to send the same answer again, rather than falling back to a
  * device verdict that would look recorded. Once the server has answered, the
  * account and the dojo progress are re-read so a granted rank and the passed
- * problem show as soon as the result closes.
+ * problem show as soon as the result closes. A rank the pass granted is
+ * announced over the result by `RankUpSheet`; the card keeps the verdict.
  */
 export function ExamVerdictCard({
   exam,
@@ -131,35 +132,35 @@ export function ExamVerdictCard({
   const passed = outcome.passed;
   const granted = outcome.kind === "graded" ? outcome.grantedRanks : [];
   return (
-    <View
-      testID="exam-verdict"
-      style={[
-        styles.card,
-        { backgroundColor: passed ? colors.successSoft : colors.muted },
-      ]}
-      accessibilityLiveRegion="polite"
-    >
-      <Ionicons
-        name={passed ? "ribbon" : "refresh-circle-outline"}
-        size={32}
-        color={passed ? colors.successSoftForeground : colors.mutedForeground}
-      />
-      <Text
-        accessibilityRole="header"
+    <>
+      <View
+        testID="exam-verdict"
         style={[
-          styles.title,
-          { color: passed ? colors.successSoftForeground : colors.foreground },
+          styles.card,
+          { backgroundColor: passed ? colors.successSoft : colors.muted },
         ]}
+        accessibilityLiveRegion="polite"
       >
-        {/* dojo.exam.problemPassed / .problemFailed / .passedUnrecorded */}
-        {t(`dojo.exam.${verdict}`)}
-      </Text>
-      {granted.map((slug) => (
-        <Text key={slug} style={[styles.body, { color: colors.foreground }]}>
-          {t("challenge.promoted", { rank: rankLabel(slug, t) })}
+        <Ionicons
+          name={passed ? "ribbon" : "refresh-circle-outline"}
+          size={32}
+          color={passed ? colors.successSoftForeground : colors.mutedForeground}
+        />
+        <Text
+          accessibilityRole="header"
+          style={[
+            styles.title,
+            {
+              color: passed ? colors.successSoftForeground : colors.foreground,
+            },
+          ]}
+        >
+          {/* dojo.exam.problemPassed / .problemFailed / .passedUnrecorded */}
+          {t(`dojo.exam.${verdict}`)}
         </Text>
-      ))}
-    </View>
+      </View>
+      <RankUpSheet granted={granted} />
+    </>
   );
 }
 
