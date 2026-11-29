@@ -1412,7 +1412,8 @@
       "signedOut": "Your sign-in has expired. Sign in again and retry.",
       "banned": "A suspended account cannot be deleted from the app. Please contact us.",
       "rateLimited": "Too many attempts. Please wait a while and try again.",
-      "generic": "An error occurred while deleting your account. Your account was not deleted. Please try again."
+      "notDeleted": "An error occurred while deleting your account. Your account was not deleted. Please try again.",
+      "generic": "Something went wrong, and we could not confirm whether your account was deleted. Please try again."
     }
   }
 }

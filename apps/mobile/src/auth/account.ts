@@ -54,9 +54,11 @@ export async function submitUsername(username: string): Promise<string | null> {
  * Deletes the signed-in account (`DELETE /account`). Returns null on
  * success, or why it did not happen: an `ApiFailure`, the server's code
  * (`banned`, `rateLimited`, `failed_to_cancel_subscription`, …), or
- * `serverError`. On any failure the account is left as it was. The caller
- * signs out afterwards: the server has already invalidated the user, so the
- * stored session is no use.
+ * `serverError`. Only `failed_to_cancel_subscription` and
+ * `failed_to_delete_auth_user` mean the account is certainly still there; for
+ * the rest (a timeout, a 503) the server may have finished the deletion
+ * without the answer arriving. The caller signs out after a success: the
+ * server has already invalidated the user, so the stored session is no use.
  */
 export async function deleteOwnAccount(): Promise<string | null> {
   const response = await callMobileApi("/account", { method: "DELETE" });

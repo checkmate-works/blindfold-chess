@@ -17,12 +17,20 @@ const CONSEQUENCES = [
   "canReregister",
 ] as const;
 
-/** A failure's code → `deleteAccount.errors.*`; anything else is `generic`. */
+/**
+ * A failure's code → `deleteAccount.errors.*`; anything else is `generic`.
+ *
+ * Only `notDeleted` says the account still exists: the server sends those two
+ * codes before it deletes anything. `generic` covers the failures where
+ * nobody knows (a 503, an unreadable answer), so it must not claim either way.
+ */
 const ERROR_KEYS: Record<string, string> = {
   offline: "offline",
   signedOut: "signedOut",
   banned: "banned",
   rateLimited: "rateLimited",
+  failed_to_cancel_subscription: "notDeleted",
+  failed_to_delete_auth_user: "notDeleted",
 };
 
 /**
@@ -42,8 +50,8 @@ const ERROR_KEYS: Record<string, string> = {
  * the stored session is dropped (the server has already invalidated the
  * user) and the screen goes back to settings, whose account section now
  * offers sign-in and whose snackbar says the account was deleted
- * (`screen-notice.ts`). On failure nothing was deleted and the reason shows
- * above the button.
+ * (`screen-notice.ts`). On failure the reason shows above the button; it says
+ * the account still exists only when the server said so (`ERROR_KEYS`).
  */
 export default function DeleteAccountScreen() {
   const { t } = useTranslation();
@@ -59,7 +67,7 @@ export default function DeleteAccountScreen() {
     const code = await deleteOwnAccount();
     if (code !== null) {
       setBusy(false);
-      // deleteAccount.errors.{offline,signedOut,banned,rateLimited,generic}
+      // deleteAccount.errors.{offline,signedOut,banned,rateLimited,notDeleted,generic}
       setError(t(`deleteAccount.errors.${ERROR_KEYS[code] ?? "generic"}`));
       return;
     }

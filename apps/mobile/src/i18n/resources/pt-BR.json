@@ -1412,7 +1412,8 @@
       "signedOut": "Seu login expirou. Entre novamente e tente outra vez.",
       "banned": "Uma conta suspensa não pode ser excluída pelo app. Entre em contato conosco.",
       "rateLimited": "Muitas tentativas. Aguarde um pouco e tente novamente.",
-      "generic": "Ocorreu um erro ao excluir sua conta. Sua conta não foi excluída. Por favor, tente novamente."
+      "notDeleted": "Ocorreu um erro ao excluir sua conta. Sua conta não foi excluída. Por favor, tente novamente.",
+      "generic": "Ocorreu um erro e não foi possível confirmar se sua conta foi excluída. Por favor, tente novamente."
     }
   }
 }

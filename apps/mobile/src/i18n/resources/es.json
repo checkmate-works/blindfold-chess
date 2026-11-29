@@ -1412,7 +1412,8 @@
       "signedOut": "Tu sesión ha caducado. Inicia sesión de nuevo e inténtalo otra vez.",
       "banned": "Una cuenta suspendida no se puede eliminar desde la app. Ponte en contacto con nosotros.",
       "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-      "generic": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo."
+      "notDeleted": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo.",
+      "generic": "Ocurrió un error y no pudimos confirmar si tu cuenta se eliminó. Por favor, inténtalo de nuevo."
     }
   }
 }
