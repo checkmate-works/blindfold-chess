@@ -4,6 +4,7 @@ import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-num
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
 import type { MoveLogEntry } from '../_lib';
+import type { RecallMoveFeedback } from '../_lib/recall-feedback';
 
 type Props = {
   originalMoves: AlgebraicNotation[];
@@ -36,12 +37,7 @@ export function useRecallActions({
 }: Props) {
   const [isAnalyzingAll, setIsAnalyzingAll] = useState(false);
   const [dontKnowCount, setDontKnowCount] = useState(0);
-  const [lastFeedback, setLastFeedback] = useState<{
-    type: 'correct' | 'incorrect' | 'skipped';
-    moveNumber: number;
-    isWhiteMove: boolean;
-    move: string;
-  } | null>(null);
+  const [lastFeedback, setLastFeedback] = useState<RecallMoveFeedback | null>(null);
 
   /**
    * Shared logic for processing a correct / auto-filled move:
