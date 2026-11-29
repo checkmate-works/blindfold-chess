@@ -219,6 +219,7 @@
     "playAgain": "もう一度",
     "backToMenu": "メニューに戻る",
     "backToGuide": "教本に戻る",
+    "backToPuzzle": "パズルに戻る",
     "problemDetails": "問題ごとの詳細",
     "skipped": "スキップ",
     "timeUp": "時間切れ",
@@ -1317,7 +1318,8 @@
       "startSolving": "挑戦する",
       "whitePiecesLabel": "白の駒",
       "blackPiecesLabel": "黒の駒",
-      "noPieces": "なし"
+      "noPieces": "なし",
+      "memorizeOnly": "ポジションの記憶のみ行う"
     },
     "white": "白",
     "black": "黒",

@@ -253,8 +253,8 @@ PUZZLE_KEYS = {
                "peekCount", "statusSolved", "statusPartial", "statusRevealed",
                "likeCta", "likedCta"],
     "list": ["title", "empty"],
-    "detail": ["descriptionSection", "startSolving", "whitePiecesLabel",
-               "blackPiecesLabel", "noPieces"],
+    "detail": ["descriptionSection", "startSolving", "memorizeOnly",
+               "whitePiecesLabel", "blackPiecesLabel", "noPieces"],
 }
 # The web's shared practice words the puzzle screens use, flat under puzzle.*.
 PUZZLE_COMMON_KEYS = ["white", "black", "play", "replay"]

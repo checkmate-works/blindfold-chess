@@ -57,6 +57,36 @@ export function guideProblemSessionParams(
 }
 
 /**
+ * The `from` value of a position-memory session opened from a puzzle's page
+ * ("Just memorize this position"). Like a guide's problem, the session hands
+ * it on to its result, which then leads back to the puzzle and replays the
+ * position in place.
+ */
+export const FROM_PUZZLE = "puzzle";
+
+/**
+ * The position-memory session params for a puzzle's position, memorised and
+ * recreated without solving it: the puzzle's position as the one problem, on
+ * the player's memorization clock, marked `from=puzzle`. There is no `id`:
+ * a session's `id` names a featured position-memory problem, which the result
+ * records and likes against, and a puzzle's id is not one. The result's "Play
+ * again" replays the position with the same params.
+ */
+export function puzzlePositionSessionParams({
+  fens,
+  seconds,
+}: {
+  fens: readonly string[];
+  seconds?: string;
+}): Record<keyof FenSessionParams | "from", string> & { seconds?: string } {
+  return {
+    ...serializeFenSessionParams({ fens, problemCount: 1, shuffle: false }),
+    from: FROM_PUZZLE,
+    ...(seconds ? { seconds } : {}),
+  };
+}
+
+/**
  * The position-memory session params for a featured problem, opened from its
  * page (`practice/position-memory/[id]`): just that position, on the
  * player's memorization clock, with the problem's `id`. The session hands

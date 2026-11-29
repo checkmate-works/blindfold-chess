@@ -6,6 +6,7 @@ import {
   gamePositionCheckSessionParams,
   parseFenResultParams,
   parseFenSessionParams,
+  puzzlePositionSessionParams,
   serializeFenResultParams,
   serializeFenSessionParams,
 } from "./route-params";
@@ -164,5 +165,26 @@ describe("featuredProblemSessionParams", () => {
       problemCount: 1,
       shuffle: false,
     });
+  });
+});
+
+describe("puzzlePositionSessionParams", () => {
+  it("plays the puzzle's position once from the puzzle, without an id", () => {
+    const params = puzzlePositionSessionParams({ fens: [B], seconds: "45" });
+    expect(params).toMatchObject({ from: "puzzle", seconds: "45" });
+    // A session `id` is a featured problem the result records and likes;
+    // a puzzle's position is not one.
+    expect(params).not.toHaveProperty("id");
+    expect(parseFenSessionParams(params)).toEqual({
+      fens: [B],
+      problemCount: 1,
+      shuffle: false,
+    });
+  });
+
+  it("leaves the clock to the session's default without seconds", () => {
+    expect(puzzlePositionSessionParams({ fens: [A] })).not.toHaveProperty(
+      "seconds",
+    );
   });
 });

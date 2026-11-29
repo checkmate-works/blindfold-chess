@@ -219,6 +219,7 @@
     "playAgain": "Jogar novamente",
     "backToMenu": "Voltar ao menu",
     "backToGuide": "Voltar ao guia",
+    "backToPuzzle": "Voltar ao problema",
     "problemDetails": "Detalhes do problema",
     "skipped": "Pulado",
     "timeUp": "Tempo esgotado",
@@ -1317,7 +1318,8 @@
       "startSolving": "Começar a resolver",
       "whitePiecesLabel": "Peças Brancas",
       "blackPiecesLabel": "Peças Pretas",
-      "noPieces": "Nenhuma"
+      "noPieces": "Nenhuma",
+      "memorizeOnly": "Apenas memorizar esta posição"
     },
     "white": "Brancas",
     "black": "Pretas",
