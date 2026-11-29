@@ -3,13 +3,16 @@ import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
+import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { HowToPlayDemo } from "../../../features/diagonal-quiz/components";
 
 /**
- * Diagonal quiz: how to play and the sign-in row, then the challenge (fixed
- * rules, so no game settings) or untimed training. The web page lists no
- * articles, so neither does this; the ? in the header keeps the web
- * tutorial's two pages on what a diagonal and an anti-diagonal are.
+ * Diagonal quiz: how to play, the learn article on diagonals and the
+ * sign-in row, then the challenge (fixed rules, so no game settings) or
+ * untimed training. The web page lists no articles, but the diagonals
+ * article is the drill's subject, so the app links it; the ? in the header
+ * keeps the web tutorial's two pages on what a diagonal and an
+ * anti-diagonal are.
  */
 export default function DiagonalQuizSetup() {
   const router = useRouter();
@@ -27,6 +30,7 @@ export default function DiagonalQuizSetup() {
       >
         <HowToPlayDemo />
       </HowToPlaySection>
+      <RelatedArticlesSection slugs={["diagonals"]} />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
   );

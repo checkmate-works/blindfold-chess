@@ -150,7 +150,12 @@ header style (page-coloured, no hairline, chevron-only back).
   whichever of the two headings the web's page uses — there is no free-text
   title, so a screen cannot drift to a third name — from the slugs alone;
   `pieces` draws a piece in a row's icon), then the
-  sign-in row (`ChallengeRulesNote`). The demo is the web's picture, but it
+  sign-in row (`ChallengeRulesNote`). The setup should fit on one screen
+  above its footer, so its articles are a row or two: where a setting picks
+  the subject, only that subject's articles show (legal moves and route
+  planner follow the selected piece; legal moves' random keeps all four),
+  and a module may link an article the web's page does not (diagonal quiz)
+  or leave out one the web lists (coordinate quiz's algebraic notation). The demo is the web's picture, but it
   plays the answer on a loop (`useDemoAnswerLoop`, one beat for every
   module). The header names the module, as the web page's title does.
   That is the challenge modules' shape (coordinate quiz, legal moves, board

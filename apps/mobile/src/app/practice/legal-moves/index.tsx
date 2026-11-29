@@ -9,26 +9,15 @@ import {
   SettingsForm,
 } from "../../../features/legal-moves/components";
 import { useLegalMovesSettings } from "../../../features/legal-moves/hooks";
-
-/** The web's related articles for legal moves, in its order. */
-const RELATED_ARTICLES = [
-  "king-movement",
-  "knight-movement",
-  "rook-movement",
-  "bishop-movement",
-] as const;
-
-/** The piece the web's card draws for each article. */
-const ARTICLE_PIECES = {
-  "king-movement": "k",
-  "knight-movement": "n",
-  "rook-movement": "r",
-  "bishop-movement": "b",
-} as const;
+import {
+  RELATED_ARTICLE_PIECES,
+  relatedArticlesFor,
+} from "../../../features/legal-moves/lib/related-articles";
 
 /**
- * Legal moves: how to play, the piece to drill, the web's four movement
- * articles and the sign-in row, then the challenge or untimed training.
+ * Legal moves: how to play, the piece to drill, the movement article of
+ * that piece (the web lists all four; one or two keep the setup on one
+ * screen) and the sign-in row, then the challenge or untimed training.
  */
 export default function LegalMovesSetup() {
   const router = useRouter();
@@ -57,8 +46,8 @@ export default function LegalMovesSetup() {
         onChange={(selectedPiece) => updateSettings({ selectedPiece })}
       />
       <RelatedArticlesSection
-        slugs={RELATED_ARTICLES}
-        pieces={ARTICLE_PIECES}
+        slugs={relatedArticlesFor(settings.selectedPiece)}
+        pieces={RELATED_ARTICLE_PIECES}
       />
       <ChallengeRulesNote />
     </PracticeSetupScreen>
