@@ -186,6 +186,7 @@ export function SkeletonListRow({
  */
 export function SkeletonListSection({
   title,
+  eyebrow,
   rows,
   subtitle = false,
   leadingSize,
@@ -195,6 +196,8 @@ export function SkeletonListSection({
 }: {
   /** The section's real title: it is known before the rows are. */
   title?: string;
+  /** The section's real eyebrow (`ListSection`'s), known like the title. */
+  eyebrow?: string;
   rows: number;
   subtitle?: boolean;
   leadingSize?: number;
@@ -204,7 +207,7 @@ export function SkeletonListSection({
   children?: ReactNode;
 }) {
   return (
-    <ListSection title={title} footer={footer} style={style}>
+    <ListSection title={title} eyebrow={eyebrow} footer={footer} style={style}>
       {Array.from({ length: rows }, (_, i) => (
         <SkeletonListRow
           key={i}
