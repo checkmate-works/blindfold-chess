@@ -8,6 +8,7 @@ import {
   isInProgress,
   parseSavedGames,
   withGameAdded,
+  withGameRestored,
   type SavedGame,
 } from "./game-history";
 
@@ -89,6 +90,38 @@ describe("game history", () => {
     const saved = withGameAdded(games, later);
     expect(saved).toHaveLength(MAX_SAVED_GAMES + 2);
     expect(saved[0]).toEqual(later);
+  });
+
+  it("restores a deleted game to its place, not to the top", () => {
+    const at = (id: string, hour: number): SavedGame => ({
+      ...game(id),
+      finishedAt: `2026-11-29T${String(hour).padStart(2, "0")}:00:00.000Z`,
+    });
+    const games = [at("c", 12), at("a", 8)];
+    expect(withGameRestored(games, at("b", 10)).map((g) => g.id)).toEqual([
+      "c",
+      "b",
+      "a",
+    ]);
+    expect(withGameRestored(games, at("z", 1)).map((g) => g.id)).toEqual([
+      "c",
+      "a",
+      "z",
+    ]);
+    expect(withGameRestored(games, at("n", 13)).map((g) => g.id)).toEqual([
+      "n",
+      "c",
+      "a",
+    ]);
+  });
+
+  it("refuses to restore a game when the place it left is taken", () => {
+    const games = Array.from({ length: MAX_SAVED_GAMES }, (_, i) =>
+      game(String(i)),
+    );
+    expect(() => withGameRestored(games, game("gone"))).toThrow(
+      GameLimitReachedError,
+    );
   });
 
   it("has room below the limit only", () => {

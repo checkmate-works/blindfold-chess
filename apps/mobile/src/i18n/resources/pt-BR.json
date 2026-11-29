@@ -1003,7 +1003,7 @@
     "share": "Compartilhar PGN",
     "delete": "Excluir",
     "deleteConfirm": "Excluir esta partida?",
-    "deleteHint": "Toque e segure uma partida para excluí-la.",
+    "deleteHint": "Deslize uma partida para a esquerda ou toque e segure para excluí-la.",
     "you": "Você",
     "engine": "Stockfish (nível {{level}})",
     "inProgress": "Em andamento",
@@ -1015,7 +1015,9 @@
     "deleteFailedNotice": "Não foi possível excluir a partida",
     "limitTitle": "Suas partidas estão cheias",
     "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
-    "manageGames": "Abrir partidas salvas"
+    "manageGames": "Abrir partidas salvas",
+    "undo": "Desfazer",
+    "restoreFailedNotice": "Não foi possível restaurar a partida"
   },
   "glossary": {
     "title": "Glossário de Xadrez",

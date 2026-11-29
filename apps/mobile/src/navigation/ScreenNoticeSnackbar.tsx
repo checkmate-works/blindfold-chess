@@ -3,8 +3,10 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Snackbar } from "../components/Snackbar";
+import { restoreSavedGame } from "../features/game-history/game-history";
 import {
   getScreenNotice,
+  postScreenNotice,
   subscribeScreenNotice,
   takeScreenNotice,
   type ScreenNotice,
@@ -13,7 +15,7 @@ import {
 /**
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
- * ended", a saved game deleted or not, the account deleted.
+ * ended", a saved game deleted (with Undo) or not, the account deleted.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the play tab, the saved games and
@@ -72,22 +74,41 @@ export function ScreenNoticeSnackbar() {
     );
   }
 
+  if (shown.kind === "gameDeleted") {
+    const { game } = shown;
+    return (
+      <Snackbar
+        key={key}
+        message={t("gameHistory.deletedNotice")}
+        actionLabel={t("gameHistory.undo")}
+        onAction={() => {
+          // The lists re-read on every write, so the row comes back by
+          // itself; only a failed write needs a word.
+          void restoreSavedGame(game).catch(() =>
+            postScreenNotice({ kind: "gameRestoreFailed" }),
+          );
+        }}
+        onDismiss={onDismiss}
+      />
+    );
+  }
+
   return (
     <Snackbar key={key} message={messageFor(shown, t)} onDismiss={onDismiss} />
   );
 }
 
 function messageFor(
-  notice: Exclude<ScreenNotice, { kind: "gameSaved" }>,
+  notice: Exclude<ScreenNotice, { kind: "gameSaved" | "gameDeleted" }>,
   t: (key: string) => string,
 ): string {
   switch (notice.kind) {
     case "gameSaveFailed":
       return t("gameHistory.saveFailedNotice");
-    case "gameDeleted":
-      return t("gameHistory.deletedNotice");
     case "gameDeleteFailed":
       return t("gameHistory.deleteFailedNotice");
+    case "gameRestoreFailed":
+      return t("gameHistory.restoreFailedNotice");
     case "sessionQuit":
       return t("common.sessionQuitNotice");
     case "trainingEnded":

@@ -122,6 +122,27 @@ export function withGameAdded(
   return [game, ...others];
 }
 
+/**
+ * Puts a deleted `game` back where it stood. The list is newest first by
+ * its last save (`finishedAt`), so the game goes before the first one saved
+ * earlier than it rather than to the top, where `withGameAdded` would put
+ * it. Needs room as a new game does: a game started meanwhile may have
+ * taken the place it left.
+ */
+export function withGameRestored(
+  games: SavedGame[],
+  game: SavedGame,
+): SavedGame[] {
+  const others = games.filter((g) => g.id !== game.id);
+  if (others.length === games.length && !hasRoomForNewGame(games)) {
+    throw new GameLimitReachedError();
+  }
+  const at = others.findIndex((g) => g.finishedAt < game.finishedAt);
+  return at === -1
+    ? [...others, game]
+    : [...others.slice(0, at), game, ...others.slice(at)];
+}
+
 /** What the latest `loadSavedGames` read, or null before the first. */
 let lastLoaded: SavedGame[] | null = null;
 
@@ -184,6 +205,11 @@ export function saveGame(game: SavedGame): Promise<void> {
 
 export function deleteSavedGame(id: string): Promise<void> {
   return enqueueWrite((games) => games.filter((g) => g.id !== id));
+}
+
+/** Undoes `deleteSavedGame`: see {@link withGameRestored}. */
+export function restoreSavedGame(game: SavedGame): Promise<void> {
+  return enqueueWrite((games) => withGameRestored(games, game));
 }
 
 export async function loadSavedGame(id: string): Promise<SavedGame | null> {

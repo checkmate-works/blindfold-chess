@@ -108,6 +108,14 @@ header style (page-coloured, no hairline, chevron-only back).
   from `components/SettingRows.tsx`. Tab entry screens scroll in
   `TabScrollView` (automatic content insets, so the floating tab bar does not
   cover the last row).
+- **Swipe to delete** is the saved games' rows only (`GameRow`): swiped
+  left, a row uncovers a red Delete that deletes at once, beside the
+  press-and-hold that asks first and is the screen readers' way in. The
+  "Game deleted" notice carries Undo (`restoreSavedGame`, back to the
+  game's place in the list). The swipe is `react-native-gesture-handler`'s
+  `ReanimatedSwipeable`, which needs `GestureHandlerRootView` at the root
+  layout; the library is a native module, so adding or upgrading it needs a
+  new native build.
 - List values move below the title on narrow screens or when system text is
   enlarged. Switch rows expose one labelled switch to accessibility services;
   their nested native switch is visual only for hit testing and reading.

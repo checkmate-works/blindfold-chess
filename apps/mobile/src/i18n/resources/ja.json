@@ -1003,7 +1003,7 @@
     "share": "PGNを共有",
     "delete": "削除",
     "deleteConfirm": "この対局を削除しますか？",
-    "deleteHint": "対局を長押しすると削除できます。",
+    "deleteHint": "対局を左にスワイプするか長押しすると削除できます。",
     "you": "あなた",
     "engine": "Stockfish（レベル{{level}}）",
     "inProgress": "対局中",
@@ -1015,7 +1015,9 @@
     "deleteFailedNotice": "対局を削除できませんでした",
     "limitTitle": "保存できる対局数が上限に達しています",
     "limitMessage": "この端末に保存できる対局は最大{{max}}局です。新しい対局を始めるには、保存した対局を削除してください。",
-    "manageGames": "保存した対局を開く"
+    "manageGames": "保存した対局を開く",
+    "undo": "元に戻す",
+    "restoreFailedNotice": "対局を元に戻せませんでした"
   },
   "glossary": {
     "title": "チェス用語集",

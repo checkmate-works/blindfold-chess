@@ -1,4 +1,9 @@
-import { Alert, StyleSheet, View } from "react-native";
+import { useRef } from "react";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -6,7 +11,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 
 import { ListIcon, ListRow } from "../../components";
 import { postScreenNotice } from "../../navigation/screen-notice";
-import { useTheme } from "../../theme";
+import { fontWeight, useTheme } from "../../theme";
 import { deleteSavedGame, type SavedGame } from "./game-history";
 import { SideMark } from "./SideMark";
 
@@ -27,10 +32,20 @@ const RESULT_GLYPH = { win: "trophy", draw: "remove" } as const;
  * (`SideMark`), not a word in the title. The row's accessibility label still
  * says both in words.
  *
- * Press and hold deletes the game, finished or not, after a confirmation,
- * as the web's list offers a delete on every row. A game in progress has no
- * page of its own to carry a delete button, so this is its only way out of
- * the list. `onDeleted` lets the list read the games again.
+ * A game, finished or not, is deleted from its row two ways, as the web's
+ * list offers a delete on every row. A game in progress has no page of its
+ * own to carry a delete button, so the row is its only way out of the list.
+ *
+ * - Swiping the row left uncovers a red Delete, the iOS lists' gesture
+ *   (Mail, Notes), which deletes at once: uncovering it was the deliberate
+ *   act. The swipe does not reach a screen reader, so it is never the only
+ *   way.
+ * - Press and hold asks first, and is offered to screen readers as the
+ *   row's "Delete" action.
+ *
+ * Either way the notice that follows carries Undo, which writes the game
+ * back to its place (`restoreSavedGame`); a game in progress could not be
+ * played on again otherwise. `onDeleted` lets the list read the games again.
  */
 export function GameRow({
   game,
@@ -42,6 +57,7 @@ export function GameRow({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { feedbackColors, colors } = useTheme();
+  const swipeable = useRef<SwipeableMethods>(null);
   // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
   const resultText = game.result
     ? t(`gameHistory.result.${game.result}`)
@@ -53,69 +69,122 @@ export function GameRow({
     date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
   });
 
+  // The row going away is easy to miss at the bottom of a list, and a
+  // failed write leaves it in place with nothing said; the screen's
+  // snackbar says which. A failed swipe also closes the row again.
+  const deleteGame = () => {
+    void deleteSavedGame(game.id).then(
+      () => {
+        onDeleted();
+        postScreenNotice({ kind: "gameDeleted", game });
+      },
+      () => {
+        swipeable.current?.close();
+        postScreenNotice({ kind: "gameDeleteFailed" });
+      },
+    );
+  };
+
   const confirmDelete = () => {
     Alert.alert(t("gameHistory.deleteConfirm"), undefined, [
       { text: t("common.cancel"), style: "cancel" },
       {
         text: t("gameHistory.delete"),
         style: "destructive",
-        onPress: () => {
-          // The row going away is easy to miss at the bottom of a list, and
-          // a failed write leaves it in place with nothing said; the
-          // screen's snackbar says which.
-          void deleteSavedGame(game.id).then(
-            () => {
-              onDeleted();
-              postScreenNotice({ kind: "gameDeleted" });
-            },
-            () => postScreenNotice({ kind: "gameDeleteFailed" }),
-          );
-        },
+        onPress: deleteGame,
       },
     ]);
   };
 
+  // Hidden from screen readers: they reach the same delete through the
+  // row's long-press action, and a second "Delete" stop behind every row
+  // would only be noise.
+  const renderDeleteAction = () => (
+    <Pressable
+      onPress={deleteGame}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      testID={`delete-game-${game.id}`}
+      // No pressed look, as iOS's own swipe actions have none: the press
+      // deletes the row, which is the feedback.
+      style={[styles.deleteAction, { backgroundColor: colors.destructive }]}
+    >
+      <Ionicons
+        name="trash-outline"
+        size={22}
+        color={colors.destructiveForeground}
+      />
+      <Text
+        style={[styles.deleteLabel, { color: colors.destructiveForeground }]}
+      >
+        {t("gameHistory.delete")}
+      </Text>
+    </Pressable>
+  );
+
   return (
-    <ListRow
-      leading={
-        game.result === "loss" ? (
-          <ListIcon>
-            <View style={styles.fallenKing}>
-              <ChessPieceIcon type="k" color="w" size={30} />
-            </View>
-          </ListIcon>
-        ) : (
-          <ListIcon
-            ionicon={game.result ? RESULT_GLYPH[game.result] : "play"}
-            tint={
-              game.result === undefined
-                ? colors.foreground
-                : game.result === "win"
-                  ? feedbackColors.success
-                  : colors.mutedForeground
-            }
-          />
-        )
-      }
-      title={resultText}
-      subtitle={subtitle}
-      trailing={<SideMark side={game.playerColor} />}
-      accessibilityLabel={`${resultText} · ${sideText}, ${subtitle}`}
-      onPress={() =>
-        game.result
-          ? router.push(`/play/games/${game.id}` as Href)
-          : router.push({
-              pathname: "/play/ai-game/session",
-              params: { resume: game.id },
-            })
-      }
-      onLongPress={confirmDelete}
-      longPressLabel={t("gameHistory.delete")}
-    />
+    <ReanimatedSwipeable
+      ref={swipeable}
+      renderRightActions={renderDeleteAction}
+      rightThreshold={DELETE_ACTION_WIDTH / 2}
+      overshootRight={false}
+      friction={1.5}
+      childrenContainerStyle={{ backgroundColor: colors.card }}
+    >
+      <ListRow
+        leading={
+          game.result === "loss" ? (
+            <ListIcon>
+              <View style={styles.fallenKing}>
+                <ChessPieceIcon type="k" color="w" size={30} />
+              </View>
+            </ListIcon>
+          ) : (
+            <ListIcon
+              ionicon={game.result ? RESULT_GLYPH[game.result] : "play"}
+              tint={
+                game.result === undefined
+                  ? colors.foreground
+                  : game.result === "win"
+                    ? feedbackColors.success
+                    : colors.mutedForeground
+              }
+            />
+          )
+        }
+        title={resultText}
+        subtitle={subtitle}
+        trailing={<SideMark side={game.playerColor} />}
+        accessibilityLabel={`${resultText} · ${sideText}, ${subtitle}`}
+        onPress={() =>
+          game.result
+            ? router.push(`/play/games/${game.id}` as Href)
+            : router.push({
+                pathname: "/play/ai-game/session",
+                params: { resume: game.id },
+              })
+        }
+        onLongPress={confirmDelete}
+        longPressLabel={t("gameHistory.delete")}
+      />
+    </ReanimatedSwipeable>
   );
 }
 
+/** The width the swipe uncovers: the Delete button's. */
+const DELETE_ACTION_WIDTH = 88;
+
 const styles = StyleSheet.create({
+  deleteAction: {
+    width: DELETE_ACTION_WIDTH,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  deleteLabel: {
+    fontSize: 13,
+    fontWeight: fontWeight.semibold,
+  },
   // Laid on its side to the right, as a resigning player tips the king over.
   // The turn is on a wrapping view: react-native-svg does not take a
   // transform through the Svg's own style on every platform.

@@ -1003,7 +1003,7 @@
     "share": "Share PGN",
     "delete": "Delete",
     "deleteConfirm": "Delete this game?",
-    "deleteHint": "Press and hold a game to delete it.",
+    "deleteHint": "Swipe a game left, or press and hold it, to delete it.",
     "you": "You",
     "engine": "Stockfish (level {{level}})",
     "inProgress": "In progress",
@@ -1015,7 +1015,9 @@
     "deleteFailedNotice": "Couldn't delete the game",
     "limitTitle": "Your games are full",
     "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
-    "manageGames": "Open saved games"
+    "manageGames": "Open saved games",
+    "undo": "Undo",
+    "restoreFailedNotice": "Couldn't restore the game"
   },
   "glossary": {
     "title": "Chess Glossary",
