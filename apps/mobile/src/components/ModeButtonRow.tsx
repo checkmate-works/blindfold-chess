@@ -8,6 +8,8 @@ type ModeButton = {
   title: string;
   icon?: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
+  /** Disables this button alone, on top of the row's `disabled`. */
+  disabled?: boolean;
   testID?: string;
 };
 
@@ -25,7 +27,8 @@ type ModeButtonRowProps = {
  * equal and only the fill tells the primary apart: a narrower button would
  * squeeze its label. The setup screen's Training / Challenge and the result
  * screen's back-to-menu / play-again share it, so a module's footers keep
- * one shape from before a run to after it.
+ * one shape from before a run to after it. A guide's Previous / Next uses
+ * it too, with Previous disabled on its own on the first page.
  *
  * Both actions use the shared footer size and stretch to equal height
  * when either translated label wraps.
@@ -41,7 +44,7 @@ export function ModeButtonRow({
         title={secondary.title}
         icon={secondary.icon}
         onPress={secondary.onPress}
-        disabled={disabled}
+        disabled={disabled || secondary.disabled}
         variant="outline"
         size="lg"
         style={styles.button}
@@ -51,7 +54,7 @@ export function ModeButtonRow({
         title={primary.title}
         icon={primary.icon}
         onPress={primary.onPress}
-        disabled={disabled}
+        disabled={disabled || primary.disabled}
         size="lg"
         style={styles.button}
         testID={primary.testID}
