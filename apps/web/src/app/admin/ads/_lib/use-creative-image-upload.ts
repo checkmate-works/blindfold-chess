@@ -11,7 +11,8 @@ import type { CreativeImageTarget } from './creative-image-target';
  * avatar / thumbnail-override image, with per-target busy state so the two
  * upload widgets stay independent. `onError` feeds the form's shared error
  * banner (`useCreativeSubmit`'s `setError`); it is cleared on every new
- * attempt. With no `creativeId` yet (create mode) the API is never called:
+ * attempt, and a request that fails outright reports there too rather than
+ * rejecting. With no `creativeId` yet (create mode) the API is never called:
  * `upload` no-ops and `remove` reports success so the caller just drops its
  * local state.
  *
@@ -51,6 +52,13 @@ export function useCreativeImageUpload(
       }
       const data = (await res.json()) as { imagePath: string };
       return data.imagePath;
+    } catch {
+      // A request that never got a response (offline, connection reset)
+      // rejects instead of returning a non-OK `res`. The widgets fire this
+      // from `onChange` and drop the promise, so letting it escape would be
+      // an unhandled rejection with no message on screen.
+      onError('upload_failed');
+      return null;
     } finally {
       setTargetBusy(target, false);
     }
@@ -69,6 +77,10 @@ export function useCreativeImageUpload(
         return false;
       }
       return true;
+    } catch {
+      // Same as `upload`: the button's `onClick` drops the promise.
+      onError('delete_failed');
+      return false;
     } finally {
       setTargetBusy(target, false);
     }

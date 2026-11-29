@@ -132,7 +132,13 @@ describe("finishChallenge", () => {
 
   it("returns the EXP and record summary of a recorded result", async () => {
     const summary = {
-      exp: { earnedExp: 12, level: 3, levelUp: true, progressPercent: 40 },
+      exp: {
+        earnedExp: 12,
+        totalExp: 1234,
+        level: 3,
+        levelUp: true,
+        progressPercent: 40,
+      },
       record: {
         status: "new-best",
         currentScore: 9,
@@ -179,6 +185,28 @@ describe("finishChallenge", () => {
           { period: "weekly", rank: 9 },
         ],
       },
+    });
+  });
+
+  it("does not take an EXP block without its total for one", async () => {
+    // The server sends the shared ExpInfo, total included; one without it is
+    // not a shape this client knows, like any other malformed EXP block.
+    api.mockResolvedValue(
+      json({
+        status: "done",
+        success: true,
+        grantedRanks: [],
+        summary: {
+          exp: { earnedExp: 12, level: 3, levelUp: false, progressPercent: 40 },
+          record: { status: "none" },
+          menuType: "square_colors",
+        },
+      }),
+    );
+    await expect(finish()).resolves.toEqual({
+      kind: "recorded",
+      grantedRanks: [],
+      summary: null,
     });
   });
 

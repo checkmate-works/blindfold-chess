@@ -1,7 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { DEFAULT_LOCALE } from '@/config';
 import { needsLocalePrefix } from '@/i18n/locale-path';
 import { negotiateLocale } from '@/i18n/negotiate-locale';
+import { findSupportedLocale } from '@/i18n/supported-locale';
 
 import { refreshAdsHiddenCookieOnResponse } from '@/lib/ads/ads-hidden-cookie-writer';
 import { returnTargetFor, withReturnPath } from '@/lib/auth-return-path';
@@ -211,7 +213,14 @@ export async function proxy(request: NextRequest) {
   // the equivalent ones in `(protected)/layout.tsx` and `getAuthenticatedUser`,
   // so for `/mypage/*` it is the only one that actually fires.
   if (isAuthRequiredPath(pathname) && !authenticated) {
-    const locale = pathname.split('/')[1] || 'en';
+    // The first segment is not necessarily a locale here. The auth pattern
+    // accepts any segment before `/mypage`, and `needsLocalePrefix` passes
+    // through both a mis-cased locale (`/PT-BR/mypage`, left to 404 rather
+    // than canonicalized) and the route trees outside `[locale]`
+    // (`/auth/mypage`). Copied verbatim, either would send the guest to a
+    // sign-in page that does not exist. The return target keeps the path as
+    // requested: only the page we choose to send them to is ours to correct.
+    const locale = findSupportedLocale(pathname.split('/')[1] ?? '') ?? DEFAULT_LOCALE;
     const signInUrl = new URL(
       withReturnPath(`/${locale}/sign-in`, returnTargetFor(pathname, request.nextUrl.search)),
       request.url

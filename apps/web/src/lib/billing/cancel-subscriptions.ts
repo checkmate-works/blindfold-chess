@@ -3,6 +3,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import 'server-only';
 
 import { getStripe } from '@/lib/billing/stripe';
+import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, subscriptions } from '@/lib/db';
 
 /**
@@ -87,6 +88,14 @@ export async function cancelAllActiveSubscriptions(userId: string): Promise<void
       .update(subscriptions)
       .set({ status: 'canceled', cancelAt: null, updatedAt: new Date() })
       .where(eq(subscriptions.id, row.id));
+    // The webhook handler expires the user's cached `hasActiveSubscription`
+    // answer after the same write, and this write must too: it is the one that
+    // usually lands first, and without the expiry a banned or deleted user's
+    // cached `true` keeps them ad-free until the cache's own 60-second lifetime
+    // runs out (or the webhook arrives, if it ever does). Both callers — the
+    // ban Server Action and account deletion, reached from a Server Action and
+    // a Route Handler — run inside a request, where `revalidateTag` is legal.
+    expireSubscriptionStatus(userId);
 
     // Leave a trail for manual reconciliation (NOT activity_log — see OVERVIEW).
     console.info(
