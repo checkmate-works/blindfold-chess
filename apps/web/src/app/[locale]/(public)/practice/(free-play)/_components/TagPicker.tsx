@@ -2,13 +2,12 @@
 
 import { useMemo, useState } from 'react';
 
-import { useCombobox } from 'downshift';
-
 import type { ChunkOption } from '@/lib/chunks/types';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { NoImagePlaceholder } from '@/app/[locale]/_components/NoImagePlaceholder';
+import { usePickerCombobox } from '@/app/[locale]/_hooks/use-picker-combobox';
 
 import { type TagItem, computeTagSuggestions } from '../_lib/tag-suggestions';
 import { SelectedTagCard } from './SelectedTagCard';
@@ -113,60 +112,13 @@ export function TagPicker({
   }
 
   const { isOpen, getMenuProps, getInputProps, getItemProps, highlightedIndex, openMenu } =
-    useCombobox<TagItem>({
+    usePickerCombobox<TagItem>({
       items: displayItems,
-      // Downshift owns the input's text; `inputValue` here is only a mirror
-      // for filtering. Passing it back as a controlled `inputValue` prop breaks
-      // typing on iOS: downshift fires its change callbacks from an effect, so
-      // the render right after each keystroke still carries the previous text,
-      // and React writes that stale value into the DOM input. WebKit's
-      // predictive-text / composition session is then out of sync with the
-      // field, which shows up as doubled characters and a dead Backspace.
-      onInputValueChange: ({ inputValue: nextInput }) => setInputValue(nextInput ?? ''),
-      selectedItem: null,
-      defaultHighlightedIndex: 0,
-      itemToString: (item) => (item ? item.label : ''),
-      stateReducer: (state, { changes, type }) => {
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            // Close the menu after a pick and clear the query. Typing again
-            // reopens it (downshift's InputChange default), so adding several
-            // tags in a row still works without leaving the list hanging open.
-            return { ...changes, isOpen: false, highlightedIndex: 0, inputValue: '' };
-          // On a blur that is not a mouse press outside (Tab, the iOS
-          // keyboard's Done or next-field arrows) and on Alt+ArrowUp,
-          // downshift "selects" the highlighted item, which with
-          // `selectedItem` pinned to null only writes its label into the
-          // field: the text would read "Fork" with no tag added. Keep what
-          // the user typed instead.
-          case useCombobox.stateChangeTypes.InputBlur:
-          case useCombobox.stateChangeTypes.InputKeyDownArrowUp:
-            return { ...changes, inputValue: state.inputValue };
-          // Downshift's default InputClick action toggles isOpen, which
-          // collides with our onFocus → openMenu() flow: focus opens the
-          // menu, then the click that caused the focus immediately
-          // toggles it closed. Override to always open instead — clicks
-          // outside the input still close the menu via the standard
-          // outside-click handler.
-          case useCombobox.stateChangeTypes.InputClick:
-            return { ...changes, isOpen: true };
-          default:
-            return changes;
-        }
-      },
-      onStateChange: ({ type, selectedItem }) => {
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            if (selectedItem) {
-              addItem(selectedItem);
-            }
-            break;
-          default:
-            break;
-        }
-      },
+      onQueryChange: setInputValue,
+      onPick: addItem,
+      // Several tags are added from one field: the menu closes after each
+      // pick and typing again reopens it.
+      menuAfterPick: 'close',
     });
 
   const showMenu =

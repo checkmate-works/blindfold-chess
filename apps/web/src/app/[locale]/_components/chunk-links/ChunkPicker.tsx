@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react';
 
-import { useCombobox } from 'downshift';
-
 import type { ChunkOption } from '@/lib/chunks/types';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
+
+import { usePickerCombobox } from '@/app/[locale]/_hooks/use-picker-combobox';
 
 /**
  * Idle cap — mirrors `TagPicker`. Each row renders a 48px mini-board, so cap
@@ -59,51 +59,11 @@ export function ChunkPicker({
   const hiddenCount = isIdle ? Math.max(0, matched.length - IDLE_MAX) : 0;
 
   const { isOpen, getMenuProps, getInputProps, getItemProps, highlightedIndex, openMenu } =
-    useCombobox<ChunkOption>({
+    usePickerCombobox<ChunkOption>({
       items: displayItems,
-      // Downshift owns the input's text; `inputValue` here is only a mirror
-      // for filtering. Passing it back as a controlled `inputValue` prop breaks
-      // typing on iOS: downshift fires its change callbacks from an effect, so
-      // the render right after each keystroke still carries the previous text,
-      // and React writes that stale value into the DOM input. WebKit's
-      // predictive-text / composition session is then out of sync with the
-      // field, which shows up as doubled characters and a dead Backspace.
-      onInputValueChange: ({ inputValue: nextInput }) => setInputValue(nextInput ?? ''),
-      selectedItem: null,
-      defaultHighlightedIndex: 0,
-      itemToString: (item) => (item ? item.label : ''),
-      stateReducer: (state, { changes, type }) => {
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            return { ...changes, isOpen: true, highlightedIndex: 0, inputValue: '' };
-          // On a blur that is not a mouse press outside (Tab, the iOS
-          // keyboard's Done or next-field arrows) and on Alt+ArrowUp,
-          // downshift "selects" the highlighted item, which with
-          // `selectedItem` pinned to null only writes its label into the
-          // field: the text would read "Fork" with no tag added. Keep what
-          // the user typed instead.
-          case useCombobox.stateChangeTypes.InputBlur:
-          case useCombobox.stateChangeTypes.InputKeyDownArrowUp:
-            return { ...changes, inputValue: state.inputValue };
-          case useCombobox.stateChangeTypes.InputClick:
-            return { ...changes, isOpen: true };
-          default:
-            return changes;
-        }
-      },
-      onStateChange: ({ type, selectedItem }) => {
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            if (selectedItem) {
-              onSelect(selectedItem);
-            }
-            break;
-          default:
-            break;
-        }
-      },
+      onQueryChange: setInputValue,
+      onPick: onSelect,
+      menuAfterPick: 'open',
     });
 
   const showMenu =
