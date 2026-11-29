@@ -17,6 +17,7 @@ import {
   ListIcon,
   ListRow,
   ListSection,
+  ModeButtonRow,
   Screen,
 } from "../../../components";
 import { afterGuide } from "../../../features/guides/after-guide";
@@ -35,7 +36,7 @@ import {
   useDojoJourney,
 } from "../../../features/dojo/use-dojo-journey";
 import { routeBelow } from "../../../navigation/route-below";
-import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
+import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
  * Rank Guide (段級位別教本)
@@ -46,7 +47,8 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
  * (`features/guides`). Every guide is the web's flat format — pages in
  * order, no chapters.
  *
- * Read page by page, with Previous / Next pinned under the text, not as one
+ * Read page by page, with Previous / Next pinned under the text (the page
+ * count above them, where the practice setup puts its rules line), not as one
  * long scroll. The web's page breaks are the author's: each page is one
  * step of the lesson and ends where the next one needs a fresh look at the
  * board, so running them together loses the pauses the text was written
@@ -156,22 +158,19 @@ export default function GuideScreen() {
     else router.dismissTo(after.href);
   };
 
-  const doneButton = (
-    <Button
-      title={t(
-        after.kind === "guide"
-          ? lastPageRead
-            ? "dojo.guideNextGuide"
-            : "dojo.guideDoneNextGuide"
-          : lastPageRead
-            ? "dojo.guideToPractice"
-            : "dojo.guideDonePractice",
-      )}
-      onPress={finish}
-      style={styles.pagerButton}
-      testID="guide-done"
-    />
-  );
+  const done = {
+    title: t(
+      after.kind === "guide"
+        ? lastPageRead
+          ? "dojo.guideNextGuide"
+          : "dojo.guideDoneNextGuide"
+        : lastPageRead
+          ? "dojo.guideToPractice"
+          : "dojo.guideDonePractice",
+    ),
+    onPress: finish,
+    testID: "guide-done",
+  };
 
   return (
     <Screen edges={[]}>
@@ -213,32 +212,30 @@ export default function GuideScreen() {
           </ListSection>
         )}
       </ScrollView>
-      <BottomBar style={styles.pager}>
-        {pages.length > 1 && (
+      <BottomBar>
+        {pages.length > 1 ? (
           <>
-            <Button
-              title={t("common.previous")}
-              variant="outline"
-              disabled={pageIndex === 0}
-              onPress={() => turn(-1)}
-              style={styles.pagerButton}
-            />
             <Text
               style={[styles.pageCount, { color: colors.mutedForeground }]}
               accessibilityLabel={`${pageIndex + 1} / ${pages.length}`}
             >
               {pageIndex + 1} / {pages.length}
             </Text>
+            <ModeButtonRow
+              secondary={{
+                title: t("common.previous"),
+                disabled: pageIndex === 0,
+                onPress: () => turn(-1),
+              }}
+              primary={
+                isLast
+                  ? done
+                  : { title: t("common.next"), onPress: () => turn(1) }
+              }
+            />
           </>
-        )}
-        {isLast ? (
-          doneButton
         ) : (
-          <Button
-            title={t("common.next")}
-            onPress={() => turn(1)}
-            style={styles.pagerButton}
-          />
+          <Button size="lg" {...done} />
         )}
       </BottomBar>
     </Screen>
@@ -253,17 +250,12 @@ const styles = StyleSheet.create({
   neighbours: {
     marginTop: spacing.lg,
   },
-  pager: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  pagerButton: {
-    flex: 1,
-  },
+  // Sized and placed as the practice setup's rules line above Training /
+  // Challenge, so the two footers read as one pattern.
   pageCount: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
+    marginBottom: spacing.sm,
+    fontSize: fontSize.xs,
+    textAlign: "center",
     fontVariant: ["tabular-nums"],
   },
 });
