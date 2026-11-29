@@ -2,12 +2,15 @@ import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
 } from "@blindfold-chess/features/challenge-attempt";
-import type { ExpInfo } from "@blindfold-chess/features/exp";
+import type {
+  MobileChallengeResultSummary,
+  MobileLeaderboardPlacement,
+} from "@blindfold-chess/features/mobile-api";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 import { isRecord } from "../../auth/json-guards";
-import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
+import { RANK_PERIODS } from "../records/records-api";
 
 // A 2xx is not proof of a JSON body from our API: a captive portal or a
 // proxy can answer with an HTML page and a 200. Every body below is read
@@ -118,37 +121,18 @@ export async function beginChallenge<Q>(
 
 /**
  * What the web's result page shows of a recorded run beyond its score: the
- * EXP card and the "Your record" card. The server computes both (the badge
- * rule and the history cut are its own), and the app draws them as given.
+ * EXP card and the "Your record" card, plus the player's places on the run's
+ * leaderboard. The server builds it as the shared wire type, so a field added
+ * there reaches this one too. `leaderboardKey` alone stays optional: a server
+ * from before it sent one leaves it out, and the parser fills `placements`
+ * with `[]` in the same case.
  */
-export type ChallengeResultSummary = {
-  /**
-   * `null` when the run granted no EXP. The shared type the server builds the
-   * block from, so a field added there reaches this one too.
-   */
-  exp: ExpInfo | null;
-  record: {
-    status: "first" | "new-best" | "none";
-    currentScore?: number;
-    previousBestScore?: number;
-    previousLastScore?: number;
-    diffFromLast?: number;
-  };
-  /** The registry menu (`square_colors`, …), for the link into My Records. */
-  menuType: string;
-  /**
-   * The player's own place on the run's leaderboard (`leaderboardKey`) per
-   * period, after this run; empty where the server sent none (a server from
-   * before it did, or a player hidden from the leaderboard).
-   */
-  placements: LeaderboardPlacement[];
-  leaderboardKey?: string;
-};
+export type ChallengeResultSummary = Omit<
+  MobileChallengeResultSummary,
+  "leaderboardKey"
+> & { leaderboardKey?: string };
 
-export type LeaderboardPlacement = {
-  period: RankPeriod;
-  rank: number;
-};
+export type LeaderboardPlacement = MobileLeaderboardPlacement;
 
 export type FinishResult =
   | {

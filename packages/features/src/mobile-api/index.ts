@@ -1,3 +1,5 @@
+import type { LeaderboardPeriod } from "../challenge-records/leaderboard-page";
+import type { ExpInfo } from "../exp/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
 
 /**
@@ -52,3 +54,45 @@ export type MobileAnnouncement = {
 
 /** The viewer's like and the total, as the server counts them. */
 export type MobileLikeState = { liked: boolean; likeCount: number };
+
+/**
+ * The "Your record" card of a recorded challenge run, as it crosses the wire.
+ * The server's projection holds `undefined` for a score it does not know;
+ * JSON drops those keys, so here they are optional.
+ */
+export type MobileChallengeRecord = {
+  status: "first" | "new-best" | "none";
+  currentScore?: number;
+  previousBestScore?: number;
+  previousLastScore?: number;
+  /** Current score minus last score; absent unless both are known. */
+  diffFromLast?: number;
+};
+
+/** The player's own place on a leaderboard in one period. */
+export type MobileLeaderboardPlacement = {
+  period: LeaderboardPeriod;
+  /** 1-based, numbered as the web's leaderboard numbers it (`RANK()`). */
+  rank: number;
+};
+
+/**
+ * What the web's result page shows of a recorded challenge run beyond its
+ * score — the EXP card and the "Your record" card — plus where the run left
+ * the player on its leaderboard. The server computes all of it, so the badge
+ * rule and the history cut stay there and the app draws them as given.
+ */
+export type MobileChallengeResultSummary = {
+  /** `null` when no EXP was granted or the grant was taken back. */
+  exp: ExpInfo | null;
+  record: MobileChallengeRecord;
+  /** The registry menu (`square_colors`, …), for the link into My Records. */
+  menuType: string;
+  /** The board the run was ranked on, for the link to it on the web. */
+  leaderboardKey: string;
+  /**
+   * The player's own place on that board per period, after this run. A
+   * period the player has no place in is left out.
+   */
+  placements: MobileLeaderboardPlacement[];
+};
