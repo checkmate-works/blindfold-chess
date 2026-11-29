@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 
-import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { PositionAccuracy } from '@blindfold-chess/features/common';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
@@ -31,7 +30,7 @@ type Props = {
 };
 
 /**
- * What a piece-recreation drill shows after a problem: the accuracy heading,
+ * What a piece-recreation drill shows after a problem: the accuracy summary,
  * how much of the position was rebuilt, the two boards side by side, and the
  * button that moves on.
  *
@@ -56,16 +55,10 @@ export function ProblemRecreationSections({
   onFinishTutorial,
   extraActions,
 }: Props) {
-  const t = useTranslations(namespace);
   const isLastProblem = currentProblemIndex >= totalProblems - 1;
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-2xl font-bold text-center">
-        {t('accuracy')}: {accuracy.accuracy.toFixed(1)}% ({accuracy.correctPieces}/
-        {accuracy.totalPieces})
-      </h2>
-
       <PieceRecreationProgress accuracy={accuracy} namespace={namespace} />
 
       <RecreationComparison

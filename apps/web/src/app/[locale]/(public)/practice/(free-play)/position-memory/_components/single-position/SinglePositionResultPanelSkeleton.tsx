@@ -28,8 +28,8 @@ type Props = {
 
 /**
  * The PagePanel-inner skeleton for the single-position result (`[id]` and custom
- * `[token]`). Mirrors `SinglePositionResult`'s body — result heading, accuracy,
- * progress bar, the two-board comparison, the EXP card / sign-up banner, the
+ * `[token]`). Mirrors `SinglePositionResult`'s body — result heading, progress
+ * bar with its accuracy line, the two-board comparison, the EXP card / sign-up banner, the
  * three action buttons, and the required-knowledge grid — with NO chrome
  * (PageTitle / PagePanel / Breadcrumb), so the surrounding container drives the
  * rhythm.
@@ -55,15 +55,13 @@ export function SinglePositionResultPanelSkeleton({
     <div className="space-y-6">
       <SectionTitle>{labels.result}</SectionTitle>
 
-      {/* Accuracy heading — dynamic % → bar. */}
-      <div className="flex justify-center">
-        <Skeleton className="h-8 w-48 rounded" />
-      </div>
-
-      {/* SegmentedProgressBar (common, non-skipped case). */}
+      {/* PieceRecreationProgress (common, non-skipped case): label, bar,
+          legend, then the accuracy line. */}
       <div>
         <Skeleton className="h-4 w-40 rounded mb-2" />
-        <Skeleton className="h-3 w-full rounded-full" />
+        <Skeleton className="h-8 w-full rounded-lg" />
+        <Skeleton className="h-3 w-full rounded mt-2" />
+        <Skeleton className="h-4 w-40 rounded mt-4 mx-auto" />
       </div>
 
       {/* Board comparison: Original | Your Recreation. */}

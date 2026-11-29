@@ -3,22 +3,25 @@
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { PositionAccuracy } from '@blindfold-chess/features/common';
 
+import { ResultStatLine } from './ResultStatLine';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
 
 type Props = {
   accuracy: PositionAccuracy;
   /**
-   * Namespace holding `recreationProgress`, `correct`, `incorrect`, `missing`,
-   * `extra` and `extraDescription`. The keys are spelled the same under every
+   * Namespace holding `accuracy`, `recreationProgress`, `correct`, `incorrect`,
+   * `missing`, `extra` and `extraDescription`. The keys are spelled the same under every
    * practice module, so the namespace is all a caller has to supply.
    */
   namespace: string;
 };
 
 /**
- * How much of a position the player rebuilt: a heading, a three-way bar over
- * correct / incorrect / missing squares, and a note for pieces placed that the
- * original did not have.
+ * How much of a position the player rebuilt: a label, a three-way bar over
+ * correct / incorrect / missing squares, a note for pieces placed that the
+ * original did not have, and the accuracy line. Same order and sizes as the
+ * challenge result screens' summary, so the accuracy is a line under the bar
+ * rather than a heading over it.
  *
  * The three segments and their colors are fixed rather than passed in. Every
  * result screen that shows this shows the same three, and the one that spelled
@@ -63,6 +66,10 @@ export function PieceRecreationProgress({ accuracy, namespace }: Props) {
           {t('extraDescription')})
         </p>
       )}
+      <ResultStatLine className="mt-4">
+        {t('accuracy')}: {accuracy.accuracy.toFixed(1)}% ({accuracy.correctPieces}/
+        {accuracy.totalPieces})
+      </ResultStatLine>
     </div>
   );
 }

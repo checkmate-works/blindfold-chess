@@ -27,6 +27,13 @@ export type PracticeCompleteLabels = {
   tryAgain: string;
   morePractice: string;
   averageTime?: string;
+  /**
+   * Finished "accuracy: 85.0% (17/20)" line for the piece-recreation modules,
+   * shown under the bar next to the average time. Not the heading: `score`
+   * stays the section title ("Result") so these screens keep the challenge
+   * screens' layout.
+   */
+  accuracySummary?: string;
   recreationProgress?: string;
   correct?: string;
   incorrect?: string;

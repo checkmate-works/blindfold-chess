@@ -84,7 +84,7 @@ export const ResultClient = createPracticeResultClient({
   labelOverrides: (ctx) => {
     const stats = parseStats(ctx.searchParams);
     return {
-      score: `${ctx.t('accuracy')}: ${ctx.score.toFixed(1)}% (${stats?.correctPieces ?? 0}/${stats?.totalPieces ?? 0})`,
+      accuracySummary: `${ctx.t('accuracy')}: ${ctx.score.toFixed(1)}% (${stats?.correctPieces ?? 0}/${stats?.totalPieces ?? 0})`,
       recreationProgress: ctx.t('recreationProgress'),
       correct: ctx.t('correct'),
       incorrect: ctx.t('incorrect'),
