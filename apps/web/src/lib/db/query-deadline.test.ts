@@ -74,6 +74,7 @@ function rejectsWith(error: Error): FakeQuery {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe('withQueryDeadline', () => {
@@ -267,7 +268,10 @@ describe('withQueryDeadline', () => {
 
       await expect(result).resolves.toEqual([{ count: 42 }]);
       expect(dispatch).toHaveBeenCalledWith(['select count(*) from x', ['p1']]);
-      expect(report).toHaveBeenCalledWith('rescued', 'select 1', expect.any(Number));
+      expect(report).toHaveBeenCalledWith('rescued', 'select 1', expect.any(Number), {
+        deadlineOvershootMs: 0,
+        retryOvershootMs: 0,
+      });
     });
 
     it('rejects with the ORIGINAL deadline error when the retry also never answers', async () => {
@@ -300,7 +304,91 @@ describe('withQueryDeadline', () => {
       await vi.advanceTimersByTimeAsync(10_000);
       await settled;
 
-      expect(report).toHaveBeenCalledWith('failed', 'select 1', expect.any(Number));
+      expect(report).toHaveBeenCalledWith(
+        'failed',
+        'select 1',
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('reports a timed-out retry once, even when its socket is destroyed later', async () => {
+      let destroyRetrySocket!: (error: Error) => void;
+      const retryQuery = new FakeQuery((_resolve, reject) => {
+        destroyRetrySocket = reject;
+      });
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch: () => retryQuery, report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toBeInstanceOf(
+        QueryDeadlineError
+      );
+      await vi.advanceTimersByTimeAsync(20_000);
+      await settled;
+      // The next pool rebuild tears the wedged socket down, long after the
+      // caller already got its error.
+      destroyRetrySocket(new Error('CONNECTION_DESTROYED'));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith(
+        'failed',
+        'select 1',
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('does not report a rescue for a retry that answered after it was abandoned', async () => {
+      let answerLate!: (value: unknown) => void;
+      const retryQuery = new FakeQuery((resolve) => {
+        answerLate = resolve;
+      });
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch: () => retryQuery, report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toBeInstanceOf(
+        QueryDeadlineError
+      );
+      await vi.advanceTimersByTimeAsync(20_000);
+      await settled;
+      answerLate([{ id: 1 }]);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith(
+        'failed',
+        'select 1',
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('says how late the retry deadline fired when the process was suspended under it', async () => {
+      // Fake timers do not advance performance.now(), so drive it by hand: the
+      // original deadline fires on time, then the instance sleeps 5 minutes
+      // with the retry's deadline pending and fires it on thaw.
+      let now = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch: () => neverSettles(), report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toBeInstanceOf(
+        QueryDeadlineError
+      );
+      now = 10_000;
+      await vi.advanceTimersByTimeAsync(10_000);
+      now = 320_000;
+      await vi.advanceTimersByTimeAsync(10_000);
+      await settled;
+
+      expect(report).toHaveBeenCalledWith('failed', 'select 1', 310_000, {
+        deadlineOvershootMs: 0,
+        retryOvershootMs: 300_000,
+      });
     });
 
     it('never retries a write', async () => {

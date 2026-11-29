@@ -148,8 +148,42 @@ export type DeadlineRetry = {
    * raw pending query, or undefined when a retry is not possible right now.
    */
   dispatch: (unsafeArgs: unknown[]) => PendingQuery | undefined;
-  /** Outcome hook for logging/metrics. `retryMs` is the retry's own duration. */
-  report: (outcome: 'rescued' | 'failed', sql: string, retryMs: number) => void;
+  /**
+   * Outcome hook for logging/metrics. `retryMs` is the retry's own duration,
+   * from dispatch to the report; `timing` says how much of it — and of the
+   * original deadline before it — this process was not running.
+   */
+  report: (
+    outcome: 'rescued' | 'failed',
+    sql: string,
+    retryMs: number,
+    timing: DeadlineRetryTiming
+  ) => void;
+};
+
+/**
+ * How late the two timers behind a deadline retry fired past their schedule.
+ *
+ * A timer can only fire late when this process was not running JavaScript: a
+ * blocked event loop, or an instance that Fluid Compute suspended while the
+ * timer was pending and thawed for some later request. Either way the late
+ * part is time no query could have been answered in, so a large value marks
+ * the report as an artifact of the process, not a slow database.
+ *
+ * Suspension is the case that dominates the `failed` reports: a 10s retry
+ * deadline that reports minutes later fired on thaw, after the request that
+ * started it had already ended — nobody was waiting on it. A `failed` with
+ * both values near 0 is the real one: the caller waited out the deadline and
+ * the retry, and got an error page.
+ */
+export type DeadlineRetryTiming = {
+  /** Overshoot of the ORIGINAL query's deadline, i.e. how late the retry started. */
+  deadlineOvershootMs: number;
+  /**
+   * Overshoot of the retry's own deadline. 0 when the retry settled on its own
+   * (answered or rejected) before that deadline fired.
+   */
+  retryOvershootMs: number;
 };
 
 let deadlineRetry: DeadlineRetry | undefined;
@@ -437,13 +471,34 @@ function wrapQuery<T extends PendingQuery>(
             (retryQuery[method as keyof PendingQuery] as () => unknown)();
           }
           const retryStart = performance.now();
+          // One retry, one report. The retry's own deadline and the retry
+          // query's settlement race, and the loser still runs: a retry that
+          // timed out is usually rejected much later, when the next rebuild
+          // destroys its socket, and an unguarded second report would count
+          // the same failure twice — with a duration measuring how long the
+          // dead socket survived rather than anything the caller waited for.
+          // Whichever settles the caller decides the outcome.
+          let reported = false;
+          const reportOnce = (outcome: 'rescued' | 'failed', retryOvershootMs = 0) => {
+            if (reported) return;
+            reported = true;
+            deadlineRetry?.report(outcome, sql, Math.round(performance.now() - retryStart), {
+              deadlineOvershootMs: Math.round(overshootMs),
+              retryOvershootMs: Math.round(retryOvershootMs),
+            });
+          };
           const retryTimer = setTimeout(() => {
+            // Same measurement as the original deadline's `overshootMs`.
+            const retryOvershootMs = Math.max(
+              0,
+              performance.now() - retryStart - QUERY_DEADLINE_MS
+            );
             try {
               retryQuery.cancel();
             } catch {
               // Same as above: a dead connection has nothing to cancel.
             }
-            deadlineRetry?.report('failed', sql, Math.round(performance.now() - retryStart));
+            reportOnce('failed', retryOvershootMs);
             settle(() => reject(error));
           }, QUERY_DEADLINE_MS);
           // Tracking gives the retry the same observability and keepalive
@@ -453,12 +508,12 @@ function wrapQuery<T extends PendingQuery>(
           Promise.resolve(retryQuery).then(
             (rows) => {
               clearTimeout(retryTimer);
-              deadlineRetry?.report('rescued', sql, Math.round(performance.now() - retryStart));
+              reportOnce('rescued');
               settle(() => resolve(rows));
             },
             () => {
               clearTimeout(retryTimer);
-              deadlineRetry?.report('failed', sql, Math.round(performance.now() - retryStart));
+              reportOnce('failed');
               // The original deadline error is the truthful failure; the
               // retry's own error is usually the induced pool teardown.
               settle(() => reject(error));
