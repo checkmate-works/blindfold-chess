@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ForgotPasswordForm } from './ForgotPasswordForm';
-
-expect.extend(matchers);
 
 const mockForgotPassword = vi.fn();
 

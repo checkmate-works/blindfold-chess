@@ -4,15 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
 import enMessages from '@/messages/en.json';
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { recordSharedGame } from '@/lib/games/shared-game-store';
 
 import { ClaimGameBanner } from './ClaimGameBanner';
-
-expect.extend(matchers);
 
 const authState = vi.hoisted(() => ({
   user: null as { id: string } | null,

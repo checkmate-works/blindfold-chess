@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LoginMethodsCard } from './LoginMethodsCard';
-
-expect.extend(matchers);
 
 const mockShowToast = vi.fn();
 const mockReplace = vi.fn();

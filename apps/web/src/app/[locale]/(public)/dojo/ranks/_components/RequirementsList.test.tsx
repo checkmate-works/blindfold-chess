@@ -1,11 +1,8 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { RequirementsList } from './RequirementsList';
 import type { RequirementItem } from './RequirementsList';
-
-expect.extend(matchers);
 
 describe('RequirementsList', () => {
   it('renders plain string items without a link', () => {

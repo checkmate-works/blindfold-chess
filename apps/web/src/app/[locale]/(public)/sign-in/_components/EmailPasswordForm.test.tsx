@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EmailPasswordForm } from './EmailPasswordForm';
-
-expect.extend(matchers);
 
 const mockSignIn = vi.fn();
 

@@ -20,7 +20,6 @@ import { IntlAvailableContext } from '@/i18n/IntlAvailableContext';
 import enMessages from '@/messages/en.json';
 import esMessages from '@/messages/es.json';
 import jaMessages from '@/messages/ja.json';
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -30,8 +29,6 @@ import {
   DiagonalAFileTable,
   DiagonalRank1Table,
 } from './DiagonalPatternTables';
-
-expect.extend(matchers);
 
 const localeMessages = {
   en: enMessages,

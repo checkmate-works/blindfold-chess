@@ -1,10 +1,7 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ExpActivityHeatmap } from './ExpActivityHeatmap';
-
-expect.extend(matchers);
 
 vi.mock('@/i18n/routing');
 vi.mock('@/i18n/use-safe-translations');
