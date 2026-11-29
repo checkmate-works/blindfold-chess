@@ -14,6 +14,7 @@ import { adCreatives, db } from '@/lib/db';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { persistWithUploadRollback } from '@/lib/supabase/persist-with-upload-rollback';
+import { removeStorageObjectsBestEffort } from '@/lib/supabase/remove-best-effort';
 
 /**
  * Long-edge resize caps per upload target. The avatar renders small (32px, 2×
@@ -175,10 +176,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   // Best-effort: drop the previous image now that the row points at the new one.
   if (previousPath && previousPath !== storagePath) {
-    const { error } = await supabase.storage.from(AD_CREATIVES_BUCKET).remove([previousPath]);
-    if (error) {
-      console.warn('ad-creatives: failed to remove replaced image', previousPath, error);
-    }
+    await removeStorageObjectsBestEffort(
+      supabase,
+      AD_CREATIVES_BUCKET,
+      [previousPath],
+      'ad-creatives: failed to remove replaced image',
+      { path: previousPath }
+    );
   }
 
   return NextResponse.json({ imagePath: publicUrl }, { status: 200 });
@@ -215,11 +219,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const removedPath = storagePathFromPublicUrl(removedUrl);
   if (removedPath) {
-    const supabase = createAdminClient();
-    const { error } = await supabase.storage.from(AD_CREATIVES_BUCKET).remove([removedPath]);
-    if (error) {
-      console.warn('ad-creatives: failed to remove image on delete', removedPath, error);
-    }
+    await removeStorageObjectsBestEffort(
+      createAdminClient(),
+      AD_CREATIVES_BUCKET,
+      [removedPath],
+      'ad-creatives: failed to remove image on delete',
+      { path: removedPath }
+    );
   }
 
   return NextResponse.json({ ok: true }, { status: 200 });
