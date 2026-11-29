@@ -2,6 +2,7 @@ import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
 } from "@blindfold-chess/features/challenge-attempt";
+import type { ExpInfo } from "@blindfold-chess/features/exp";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
@@ -124,13 +125,11 @@ export async function beginChallenge<Q>(
  * rule and the history cut are its own), and the app draws them as given.
  */
 export type ChallengeResultSummary = {
-  /** `null` when the run granted no EXP. */
-  exp: {
-    earnedExp: number;
-    level: number;
-    levelUp: boolean;
-    progressPercent: number;
-  } | null;
+  /**
+   * `null` when the run granted no EXP. The shared type the server builds the
+   * block from, so a field added there reaches this one too.
+   */
+  exp: ExpInfo | null;
   record: {
     status: "first" | "new-best" | "none";
     currentScore?: number;
@@ -214,10 +213,15 @@ const isOptionalNumber = (v: unknown) =>
 export function readSummary(v: unknown): ChallengeResultSummary | null {
   if (!isRecord(v) || typeof v.menuType !== "string") return null;
   const { exp, record } = v;
+  // Every field of `ExpInfo`, `totalExp` included even though no card draws
+  // it yet: unlike `placements`, it is no concession to older servers, since
+  // the server has sent `summary.exp` as the full `ExpInfo` from the first
+  // release that sent a summary at all.
   const expOk =
     exp === null ||
     (isRecord(exp) &&
       typeof exp.earnedExp === "number" &&
+      typeof exp.totalExp === "number" &&
       typeof exp.level === "number" &&
       typeof exp.levelUp === "boolean" &&
       typeof exp.progressPercent === "number");
