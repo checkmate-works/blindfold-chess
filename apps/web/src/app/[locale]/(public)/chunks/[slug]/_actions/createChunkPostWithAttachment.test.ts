@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formDataOf } from '@/lib/__test-support__/form-data';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
+
+import {
+  chunkPostFormData,
+  generatedPostId,
+  testSlug,
+  testUserId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkPostWithAttachment } from './createChunkPostWithAttachment';
 
@@ -29,51 +34,27 @@ vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/supabase/server');
 
-const generatedPostId = 'post-00000000-0000-0000-0000-000000000001';
-
 // `tx.insert(...)` is called twice per attachment-bearing path:
 //   1. tx.insert(topicPosts).values(...).returning(...)
 //   2. tx.insert(postGamePgnAttachments).values(...)        ← afterInsert hook
 //
 // We branch on the table identity passed to insert(...) to spy on each.
-const mockTx = {
-  insert: (table: { __name?: string }) => {
-    if (table.__name === 'post_game_pgn_attachments') {
-      return {
-        values: (...args: unknown[]) => {
-          mockAttachmentInsertValues(...args);
-          return Promise.resolve();
-        },
-      };
-    }
-    return {
-      values: (...args: unknown[]) => {
-        mockInsertValues(...args);
-        return {
-          returning: () => mockInsertReturning(),
-        };
-      },
-    };
-  },
-};
+vi.mock('@/lib/db', async () => {
+  const { chunkPostDbMock } =
+    await import('@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    transaction: (fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx),
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          limit: () => mockSelectProfile(),
-        }),
-      }),
+  return chunkPostDbMock(
+    () => ({
+      insertValues: mockInsertValues,
+      insertReturning: mockInsertReturning,
+      selectProfile: mockSelectProfile,
+      attachmentInsertValues: mockAttachmentInsertValues,
     }),
-  },
-  topicPosts: { id: 'id', __name: 'topic_posts' },
-  postGamePgnAttachments: { __name: 'post_game_pgn_attachments' },
-  profiles: { id: 'id', __name: 'profiles' },
-  feedItems: { __name: 'feed_items' },
-}));
+    {
+      attachmentTable: { key: 'postGamePgnAttachments', name: 'post_game_pgn_attachments' },
+    }
+  );
+});
 
 vi.mock('@/lib/moderation/ban');
 
@@ -89,18 +70,15 @@ vi.mock('@/lib/games/resolve-lichess-attachment', () => ({
   resolveLichessAttachmentPgn: (...args: unknown[]) => mockResolveLichessAttachmentPgn(...args),
 }));
 
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const testSlug = 'rook-battery';
-
 function makeFormData(opts: {
   content?: string;
   replyPermission?: string;
   attachment?: string | null;
   anonymize?: boolean;
 }): FormData {
-  return formDataOf({
+  return chunkPostFormData({
     content: opts.content ?? 'a chunk comment',
-    replyPermission: opts.replyPermission ?? 'everyone',
+    replyPermission: opts.replyPermission,
     attachment: opts.attachment,
     attachmentAnonymize: opts.anonymize ? 'on' : null,
   });

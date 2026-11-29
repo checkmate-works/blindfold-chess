@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formDataOf } from '@/lib/__test-support__/form-data';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
+
+import {
+  chunkPostFormData,
+  testSlug,
+  testUserId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkPostWithFenAttachment } from './createChunkPostWithFenAttachment';
 
@@ -43,42 +47,22 @@ vi.mock('@/lib/supabase/server');
 
 const generatedPostId = 'post-00000000-0000-0000-0000-0000000000fe';
 
-const mockTx = {
-  insert: (table: { __name?: string }) => {
-    if (table.__name === 'post_fen_attachments') {
-      return {
-        values: (...args: unknown[]) => {
-          mockFenInsertValues(...args);
-          return Promise.resolve();
-        },
-      };
-    }
-    return {
-      values: (...args: unknown[]) => {
-        mockInsertValues(...args);
-        return { returning: () => mockInsertReturning() };
-      },
-    };
-  },
-};
+vi.mock('@/lib/db', async () => {
+  const { chunkPostDbMock } =
+    await import('@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    transaction: (fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx),
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          limit: () => mockSelectProfile(),
-        }),
-      }),
+  return chunkPostDbMock(
+    () => ({
+      insertValues: mockInsertValues,
+      insertReturning: mockInsertReturning,
+      selectProfile: mockSelectProfile,
+      attachmentInsertValues: mockFenInsertValues,
     }),
-  },
-  topicPosts: { id: 'id', __name: 'topic_posts' },
-  postFenAttachments: { __name: 'post_fen_attachments' },
-  profiles: { id: 'id', __name: 'profiles' },
-  feedItems: { __name: 'feed_items' },
-}));
+    {
+      attachmentTable: { key: 'postFenAttachments', name: 'post_fen_attachments' },
+    }
+  );
+});
 
 vi.mock('@/lib/moderation/ban');
 
@@ -90,9 +74,6 @@ vi.mock('@/lib/chunks/queries', () => ({
   getChunkBySlug: (slug: string) => mockGetChunkBySlug(slug),
 }));
 
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const testSlug = 'rook-battery';
-
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function makeFormData(opts: {
@@ -101,9 +82,9 @@ function makeFormData(opts: {
   fen?: string | null;
   caption?: string | null;
 }): FormData {
-  return formDataOf({
+  return chunkPostFormData({
     content: opts.content ?? 'a chunk comment with FEN',
-    replyPermission: opts.replyPermission ?? 'everyone',
+    replyPermission: opts.replyPermission,
     attachmentFen: opts.fen,
     attachmentFenCaption: opts.caption,
   });

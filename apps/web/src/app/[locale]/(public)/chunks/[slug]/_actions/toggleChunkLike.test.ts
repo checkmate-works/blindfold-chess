@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 
+import {
+  testSlug,
+  testUserId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
+
 import { toggleChunkLike } from './toggleChunkLike';
 
 const mockInsertValues = vi.fn();
@@ -62,10 +67,8 @@ vi.mock('@/lib/chunks/queries', () => ({
   getChunkBySlug: (slug: string) => mockGetChunkBySlug(slug),
 }));
 
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
 const testPostAuthorId = 'user-00000000-0000-0000-0000-000000000002';
 const testPostId = '11111111-2222-3333-4444-555555555555';
-const testSlug = 'rook-battery';
 
 describe('toggleChunkLike', () => {
   beforeEach(() => {

@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formDataOf } from '@/lib/__test-support__/form-data';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
+
+import {
+  chunkPostFormData,
+  generatedPostId,
+  testSlug,
+  testUserId,
+} from '@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock';
 
 import { createChunkPostWithEmbedAttachment } from './createChunkPostWithEmbedAttachment';
 
@@ -38,8 +43,6 @@ vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/supabase/server');
 
-const generatedPostId = 'post-00000000-0000-0000-0000-000000000001';
-
 // Embed Server Action runs:
 //   1. tx.insert(topicPosts).values(...).returning(...)              ← createPostBase
 //   2. tx.select(...).from(postGamePgnAttachments).where(...).limit() ← afterInsert defensive PGN check
@@ -47,52 +50,30 @@ const generatedPostId = 'post-00000000-0000-0000-0000-000000000001';
 //
 // We branch on the table identity passed to insert(...) / from(...) to
 // spy on each interaction.
-const mockTx = {
-  insert: (table: { __name?: string }) => {
-    if (table.__name === 'post_game_embed_attachments') {
-      return {
-        values: (...args: unknown[]) => {
-          mockEmbedInsertValues(...args);
-          return Promise.resolve();
-        },
-      };
-    }
-    return {
-      values: (...args: unknown[]) => {
-        mockInsertValues(...args);
-        return {
-          returning: () => mockInsertReturning(),
-        };
-      },
-    };
-  },
-  select: () => ({
-    from: () => ({
-      where: () => ({
-        limit: () => mockPgnSelectWhereLimit(),
-      }),
-    }),
-  }),
-};
+vi.mock('@/lib/db', async () => {
+  const { chunkPostDbMock } =
+    await import('@/app/[locale]/(public)/chunks/_lib/__test-support__/chunk-post-db-mock');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    transaction: (fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx),
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          limit: () => mockSelectProfile(),
-        }),
-      }),
+  return chunkPostDbMock(
+    () => ({
+      insertValues: mockInsertValues,
+      insertReturning: mockInsertReturning,
+      selectProfile: mockSelectProfile,
+      attachmentInsertValues: mockEmbedInsertValues,
+      txSelectLimit: mockPgnSelectWhereLimit,
     }),
-  },
-  topicPosts: { id: 'id', __name: 'topic_posts' },
-  postGamePgnAttachments: { id: 'id', postId: 'post_id', __name: 'post_game_pgn_attachments' },
-  postGameEmbedAttachments: { __name: 'post_game_embed_attachments' },
-  profiles: { id: 'id', __name: 'profiles' },
-  feedItems: { __name: 'feed_items' },
-}));
+    {
+      attachmentTable: { key: 'postGameEmbedAttachments', name: 'post_game_embed_attachments' },
+      extraTables: {
+        postGamePgnAttachments: {
+          id: 'id',
+          postId: 'post_id',
+          __name: 'post_game_pgn_attachments',
+        },
+      },
+    }
+  );
+});
 
 vi.mock('@/lib/moderation/ban');
 
@@ -104,9 +85,6 @@ vi.mock('@/lib/chunks/queries', () => ({
   getChunkBySlug: (slug: string) => mockGetChunkBySlug(slug),
 }));
 
-const testUserId = 'user-00000000-0000-0000-0000-000000000001';
-const testSlug = 'rook-battery';
-
 function makeFormData(opts: {
   content?: string;
   replyPermission?: string;
@@ -114,9 +92,9 @@ function makeFormData(opts: {
   embedSourceUrl?: string | null;
   embedId?: string | null;
 }): FormData {
-  return formDataOf({
+  return chunkPostFormData({
     content: opts.content ?? 'a chunk comment with embed',
-    replyPermission: opts.replyPermission ?? 'everyone',
+    replyPermission: opts.replyPermission,
     embedProvider: opts.embedProvider,
     embedSourceUrl: opts.embedSourceUrl,
     embedId: opts.embedId,
