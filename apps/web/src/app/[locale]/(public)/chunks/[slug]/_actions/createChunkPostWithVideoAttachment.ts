@@ -9,7 +9,6 @@
  * submit handler. The render layer (`AttachedVideoCard`) remains
  * wired so existing posts still display.
  */
-import { getChunkBySlug } from '@/lib/chunks/queries';
 import { postVideoAttachments } from '@/lib/db';
 import { parseYouTubeUrl } from '@/lib/games/youtube-validator';
 import {
@@ -17,14 +16,11 @@ import {
   reasonToErrorKey,
   videoAttachmentErrorKeyForPgError,
 } from '@/lib/post-video-attachment';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { validateContent } from '@/lib/validations/content';
 
-import { buildChunkCommentHref } from '@/app/[locale]/(public)/chunks/_lib/chunk-paths';
 import type { CreatePostState } from '@/app/[locale]/(public)/topics/_actions/createPost';
 import { createPostBase } from '@/app/[locale]/(public)/topics/_actions/createPost';
 
-import { CHUNK_TOPIC } from '../../_lib/wrapper-config';
+import { chunkPostCreatedRedirect, getChunkPostParams } from '../../_lib/wrapper-config';
 
 /**
  * Server Action: create a chunk-topic post with an attached YouTube
@@ -83,21 +79,10 @@ export async function createChunkPostWithVideoAttachment(
   }
   const { provider, providerVideoId, sourceUrl } = parsed.value;
 
-  const chunk = await getChunkBySlug(slug);
-
   try {
     return await createPostBase({
-      locale,
-      topicIdentifier: slug,
-      ...CHUNK_TOPIC,
-      topicKey: slug,
-      invalidTopicError: 'Invalid chunk',
-      rateLimit: RATE_LIMITS.createPost,
-      validateContent,
-      emitFeedItem: false,
-      topicAuthorId: chunk?.userId,
-      redirectPath: (postId) =>
-        buildChunkCommentHref(slug, postId, { locale, toast: 'post_created' }),
+      ...(await getChunkPostParams(locale, slug, formData)),
+      redirectPath: chunkPostCreatedRedirect(locale, slug),
       afterInsert: async (tx, postId) => {
         await tx.insert(postVideoAttachments).values({
           postId,
@@ -106,7 +91,6 @@ export async function createChunkPostWithVideoAttachment(
           sourceUrl,
         });
       },
-      formData,
     });
   } catch (err) {
     const errorKey = videoAttachmentErrorKeyForPgError(err);
