@@ -14,6 +14,25 @@ import {
  */
 const FIRST_GAME_SKILL_LEVEL = "1";
 
+/**
+ * The tab the first session is opened over.
+ *
+ * An AI game closes onto the play tab: its row is there, marked in
+ * progress, and the play tab draws the "Game saved" snackbar with Resume
+ * that every other closed game gets. Over home, which draws no snackbar,
+ * the closed game would be out of sight and its notice would wait out the
+ * claim window, so a tap on the play tab straight after would show "Game
+ * saved" there, seemingly about nothing just done.
+ *
+ * Training (and skipping) stays on home: closing a training run has no
+ * screen of its own to land on, and home is the app's entry.
+ */
+function tabUnderFirstSession(
+  destination: OnboardingDestination | null,
+): "/" | "/play" {
+  return destination === "ai-game" ? "/play" : "/";
+}
+
 export default function Onboarding() {
   const router = useRouter();
   const { setCompleted } = useOnboardingStatus();
@@ -23,16 +42,17 @@ export default function Onboarding() {
   const handleComplete = async (destination: OnboardingDestination | null) => {
     if (destination) await armSignUpOffer();
     await setCompleted();
-    // Home goes underneath, so closing the first session lands there (where
-    // the account offer opens) rather than on a setup screen. `dismissTo`
-    // also covers a replay from settings, where home is already below.
     if (!destination && router.canGoBack()) {
       // Skipping a replay (opened from settings) goes back to where it was
-      // opened; with no first session to start, home need not be below.
+      // opened; with no first session to start, no tab need be below.
       router.back();
       return;
     }
-    router.dismissTo("/");
+    // The tab the first session closes onto goes underneath it, so the ×
+    // lands where that session lives rather than on a setup screen, and the
+    // account offer opens there (`useSignUpOffer`). `dismissTo` also covers
+    // a replay from settings, where the tabs are already below.
+    router.dismissTo(tabUnderFirstSession(destination));
     if (destination === "ai-game") {
       // A replay from settings may find the device's games full; the setup
       // says so and leads to the saved games instead of a game that could
