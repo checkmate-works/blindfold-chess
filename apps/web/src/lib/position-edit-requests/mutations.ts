@@ -5,6 +5,7 @@ import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { db, positionChunks, positionEditRequests, positionThemes, positions } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
+import { canActOnEditRequest } from '@/lib/edit-requests/authorize-action';
 import { EDIT_REQUEST_TERMINAL_STATUS, type EditRequestAction } from '@/lib/edit-requests/shared';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
@@ -200,16 +201,16 @@ async function resolvePositionEditRequest(
     return { error: 'notFound' };
   }
 
-  // Per-action authorization.
-  if (params.action === 'withdraw') {
-    if (request.proposerId !== user.id) {
-      return { error: 'unauthorized' };
-    }
-  } else {
-    // accept / reject — position owner only.
-    if (position.userId !== user.id) {
-      return { error: 'unauthorized' };
-    }
+  // Per-action authorization: proposer withdraws, position owner accepts / rejects.
+  if (
+    !canActOnEditRequest({
+      action: params.action,
+      proposerId: request.proposerId,
+      ownerId: position.userId,
+      userId: user.id,
+    })
+  ) {
+    return { error: 'unauthorized' };
   }
 
   const now = new Date();

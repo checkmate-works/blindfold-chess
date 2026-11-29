@@ -5,6 +5,7 @@ import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { chunkEditRequests, chunks, db } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
+import { canActOnEditRequest } from '@/lib/edit-requests/authorize-action';
 import { EDIT_REQUEST_TERMINAL_STATUS, type EditRequestAction } from '@/lib/edit-requests/shared';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
@@ -201,21 +202,21 @@ async function resolveEditRequest(params: ResolveParams): Promise<ResolveEditReq
     return { error: 'notFound' };
   }
 
-  // Per-action authorization.
-  if (params.action === 'withdraw') {
-    if (request.proposerId !== user.id) {
-      return { error: 'unauthorized' };
-    }
-  } else {
-    // accept / reject — chunk owner only.
-    if (chunk.userId !== user.id) {
-      return { error: 'unauthorized' };
-    }
-    // Accept / reject only meaningful while the chunk is still in the
-    // workshop state. Withdrawals stay legal regardless.
-    if (chunk.status !== 'draft') {
-      return { error: 'chunkNotDraft' };
-    }
+  // Per-action authorization: proposer withdraws, chunk owner accepts / rejects.
+  if (
+    !canActOnEditRequest({
+      action: params.action,
+      proposerId: request.proposerId,
+      ownerId: chunk.userId,
+      userId: user.id,
+    })
+  ) {
+    return { error: 'unauthorized' };
+  }
+  // Accept / reject only meaningful while the chunk is still in the
+  // workshop state. Withdrawals stay legal regardless.
+  if (params.action !== 'withdraw' && chunk.status !== 'draft') {
+    return { error: 'chunkNotDraft' };
   }
 
   const now = new Date();
