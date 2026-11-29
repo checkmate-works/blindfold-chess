@@ -1,6 +1,9 @@
+import { revalidateTag } from 'next/cache';
+
 import { captureMessage } from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { subscriptionStatusTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
 import { cancelAllActiveSubscriptions } from './cancel-subscriptions';
@@ -88,6 +91,23 @@ describe('cancelAllActiveSubscriptions', () => {
     });
   });
 
+  it("expires the user's cached subscription answer after marking the row canceled", async () => {
+    mockSelectWhere.mockResolvedValue([
+      { id: 'row-1', stripeSubscriptionId: 'sub_1', status: 'active' },
+    ]);
+
+    await cancelAllActiveSubscriptions(testUserId);
+
+    // `hasActiveSubscription` serves its answer from a per-user cache, so a
+    // mirror write that leaves the tag alone keeps the banned or deleted user
+    // ad-free until the cache's own lifetime runs out. The expiry has to come
+    // after the write, or a read in between re-caches the old `true`.
+    expect(revalidateTag).toHaveBeenCalledWith(subscriptionStatusTag(testUserId), { expire: 60 });
+    expect(mockUpdateWhere.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(revalidateTag).mock.invocationCallOrder[0]
+    );
+  });
+
   it('skips a row already canceled without calling Stripe', async () => {
     mockSelectWhere.mockResolvedValue([
       { id: 'row-1', stripeSubscriptionId: 'sub_1', status: 'canceled' },
@@ -97,6 +117,7 @@ describe('cancelAllActiveSubscriptions', () => {
 
     expect(mockCancel).not.toHaveBeenCalled();
     expect(mockUpdateSet).not.toHaveBeenCalled();
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 
   it('treats a Stripe 404 as success and still syncs the DB', async () => {
@@ -109,6 +130,7 @@ describe('cancelAllActiveSubscriptions', () => {
 
     expect(mockCaptureMessage).toHaveBeenCalled();
     expect(mockUpdateSet).toHaveBeenCalledWith(expect.objectContaining({ status: 'canceled' }));
+    expect(revalidateTag).toHaveBeenCalledWith(subscriptionStatusTag(testUserId), { expire: 60 });
   });
 
   it('rethrows a genuine Stripe failure and does not update the DB', async () => {
