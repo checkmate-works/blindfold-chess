@@ -4,8 +4,14 @@ import { useRef } from 'react';
 
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { CastlingToken, NotationChar } from '@blindfold-chess/features/ai-game/notation-input';
-import type { AlgebraicNotation, PieceColor, PieceType } from '@blindfold-chess/types';
+import {
+  ANNOTATION_BUTTONS,
+  CASTLING_BUTTONS,
+  type CastlingToken,
+  type NotationChar,
+  PIECE_BUTTONS,
+} from '@blindfold-chess/features/ai-game/notation-input';
+import type { AlgebraicNotation, PieceColor } from '@blindfold-chess/types';
 import { FaBackspace, FaCheck, FaTrash } from 'react-icons/fa';
 
 import { CoordinateInput } from '@/app/[locale]/_components/CoordinateInput';
@@ -21,31 +27,6 @@ type Props = {
   playerColor?: PieceColor;
   onClearError?: () => void;
 };
-
-type PieceLabelKey = 'king' | 'queen' | 'rook' | 'bishop' | 'knight';
-
-const PIECE_BUTTONS: Array<{ char: NotationChar; type: PieceType; labelKey: PieceLabelKey }> = [
-  { char: 'K', type: 'k', labelKey: 'king' },
-  { char: 'Q', type: 'q', labelKey: 'queen' },
-  { char: 'R', type: 'r', labelKey: 'rook' },
-  { char: 'B', type: 'b', labelKey: 'bishop' },
-  { char: 'N', type: 'n', labelKey: 'knight' },
-];
-
-type AnnotationLabelKey = 'check' | 'promotion' | 'checkmate';
-
-const ANNOTATION_BUTTONS: Array<{ char: NotationChar; labelKey: AnnotationLabelKey }> = [
-  { char: '+', labelKey: 'check' },
-  { char: '=', labelKey: 'promotion' },
-  { char: '#', labelKey: 'checkmate' },
-];
-
-type CastlingLabelKey = 'kingside' | 'queenside';
-
-const CASTLING_BUTTONS: Array<{ move: CastlingToken; labelKey: CastlingLabelKey }> = [
-  { move: 'O-O', labelKey: 'kingside' },
-  { move: 'O-O-O', labelKey: 'queenside' },
-];
 
 // Buttons are 44px (`w-11`/`h-11`) below the `sm` breakpoint to meet the
 // mobile touch-target guideline, then drop to the desktop-tuned 36px.
