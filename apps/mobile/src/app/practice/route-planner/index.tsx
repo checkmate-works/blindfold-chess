@@ -7,14 +7,14 @@ import { RelatedArticlesSection } from "../../../features/learn/RequiredKnowledg
 import {
   HowToPlayDemo,
   RELATED_ARTICLE_PIECES,
-  RELATED_ARTICLES,
+  RELATED_ARTICLES_FOR,
   SettingsForm,
 } from "../../../features/route-planner/components";
 import { useRoutePlannerSettings } from "../../../features/route-planner/hooks";
 
 /**
- * Route planner: how to play, the piece to route, the movement articles of
- * the two pieces and the sign-in row, then the challenge or untimed
+ * Route planner: how to play, the piece to route, the movement article of
+ * that piece (the result lists both) and the sign-in row, then the challenge or untimed
  * training.
  */
 export default function RoutePlannerSetup() {
@@ -44,7 +44,7 @@ export default function RoutePlannerSetup() {
         onChange={(selectedPiece) => updateSettings({ selectedPiece })}
       />
       <RelatedArticlesSection
-        slugs={RELATED_ARTICLES}
+        slugs={[RELATED_ARTICLES_FOR[settings.selectedPiece]]}
         pieces={RELATED_ARTICLE_PIECES}
       />
       <ChallengeRulesNote />
