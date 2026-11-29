@@ -207,6 +207,23 @@ describe('proxy', () => {
       expect(location.searchParams.get('next')).toBe('/en/mypage/challenges?page=2');
     });
 
+    // The auth guard matches `/<anything>/mypage`, and the locale-prefix
+    // redirect ahead of it deliberately lets two kinds of first segment
+    // through: a supported locale in the wrong case and the top-level
+    // segments of the route trees outside `[locale]`. Copying that segment
+    // into the sign-in URL produced `/PT-BR/sign-in` and `/auth/sign-in`,
+    // neither of which exists.
+    it.each([
+      ['/pt-BR/mypage', '/pt-BR/sign-in'],
+      ['/PT-BR/mypage', '/pt-BR/sign-in'],
+      ['/JA/mypage/challenges', '/ja/sign-in'],
+      ['/auth/mypage', '/en/sign-in'],
+    ])('sends a guest at %s to the sign-in page of a real locale', async (path, signIn) => {
+      const location = locationOf(await proxy(makeRequest(path)));
+
+      expect(location.pathname).toBe(signIn);
+    });
+
     it('drops the RSC payload parameter from the return target', async () => {
       // A soft navigation fetches `?_rsc=<hash>`; carrying it through would
       // make the post-sign-in landing request the payload, not the page.
