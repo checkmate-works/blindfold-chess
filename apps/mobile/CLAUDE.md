@@ -234,6 +234,10 @@ header style (page-coloured, no hairline, chevron-only back).
   A board move goes through the same `submitMove`, logged as `'board'`.
   The move dots follow `showPieceDestinations` and are off whenever the
   pieces are disguised (`areDestinationsObscured`).
+  A puzzle's opened board (`BoardAccordion`) is played on the same way
+  and graded like a keypad answer, but draws every piece plainly: it gives
+  `movableColor` (the side that may move) and no `playerColor`, which is
+  what brings the blindfold piece preferences in.
 - **The AI game's moves are not on the screen.** A move list always in
   view is the game written out, which blindfold play takes away, so the
   session draws none: the list icon in its top row opens `MoveHistory`
