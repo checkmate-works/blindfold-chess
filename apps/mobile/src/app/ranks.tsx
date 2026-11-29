@@ -110,7 +110,12 @@ export default function RanksScreen() {
           <ListRow title={t("ownRanks.empty")} />
         ) : (
           ranks.map((rank) => {
-            const path = leaderboardPath(period, rank.module, rank.key);
+            const path = leaderboardPath(
+              period,
+              rank.module,
+              rank.key,
+              rank.rank,
+            );
             return (
               <ListRow
                 key={`${rank.module}/${rank.key}`}

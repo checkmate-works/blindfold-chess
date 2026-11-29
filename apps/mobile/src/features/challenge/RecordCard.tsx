@@ -122,7 +122,7 @@ export function RecordCard({
         const path =
           leaderboardKey === undefined
             ? undefined
-            : leaderboardPath(period, menuType, leaderboardKey);
+            : leaderboardPath(period, menuType, leaderboardKey, rank);
         return (
           <ListRow
             key={period}
