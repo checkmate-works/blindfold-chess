@@ -115,11 +115,11 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
  * Recall (the web's `/practice/recall/session`), laid out as an AI game so
  * the two read as one screen: the progress, the covered board, one line for
  * the latest move's result and the SAN keypad (an opened board grows to
- * full width over the keypad until a key is pressed, `ExpandedBoard`), with "I don't know" (and,
- * from the second, "Auto-fill All") pinned in the footer under them. The
- * moves entered so far are off the screen, behind the list icon in the
- * header, as an AI game's are: a list always in view is the game written
- * out.
+ * full width over the keypad until a key is pressed, `ExpandedBoard`),
+ * with "I don't know" (and, from the second, "Auto-fill All") pinned in
+ * the footer under them. The moves entered so far are off the screen,
+ * behind the list icon in the header, as an AI game's are: a list always
+ * in view is the game written out.
  *
  * Everything fits one screen without scrolling: "I don't know" is pressed
  * whenever the player is stuck, so it stays under the thumb rather than
@@ -127,12 +127,12 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
  * short phone (`fitBoard`). On a phone too short even for that (an
  * iPhone SE), the footer's buttons move to the end of the scrolling
  * content instead, so that the keypad's submit row is what stays in view.
- * "Auto-fill opponent's moves" is a setting,
- * not something pressed every move, so it moved off the screen into the
- * gear's sheet; the chip beside the progress keeps its state in view and
- * opens the same sheet. It is remembered on the device
- * (`useRecallSettings`), so the next recall from the setup starts where the
- * player left it; a recall from a game starts with it on (`Params.auto`).
+ * "Auto-fill opponent's moves" is a setting, not something pressed every
+ * move, so it moved off the screen into the gear's sheet; the chip beside
+ * the progress keeps its state in view and opens the same sheet. It is
+ * remembered on the device (`useRecallSettings`), so the next recall from
+ * the setup starts where the player left it; a recall from a game starts
+ * with it on (`Params.auto`).
  *
  * A wrong move is logged and can be tried again; after three on one move
  * "I don't know" turns into the primary "Show answer". The finished run
