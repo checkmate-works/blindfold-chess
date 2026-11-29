@@ -22,11 +22,13 @@ import type { BoardOrientation, PieceType } from "@blindfold-chess/types";
 
 import {
   BoardOrientationSelector,
+  BottomBar,
   Button,
   FilterChips,
   ListRow,
   ListSection,
   PieceSelector,
+  Screen,
   SelectRow,
   SkeletonBlock,
   SkeletonListSection,
@@ -64,9 +66,11 @@ const PIECE_OF: Record<string, PieceType | null> = {
  * - the score trend, this period over the one before (tap the previous
  *   period's legend entry to open it, as on the web);
  * - the five newest runs, with a row into every result (`records-results`);
- * - Take the Challenge, which opens the challenge's setup on top, so the
- *   back button returns here (or goes back to that setup when it is the
- *   screen underneath).
+ * - Take the Challenge, pinned in a `BottomBar` under the scrolling
+ *   dashboard as the setup screens pin their start buttons, so it is in
+ *   reach however far the history is scrolled. It opens the challenge's
+ *   setup on top, so the back button returns here (or goes back to that
+ *   setup when it is the screen underneath).
  *
  * A `menu` param opens on that challenge (a result screen's link names the
  * one just played), as the web's `?menu=`; a `period` param (one of
@@ -266,8 +270,54 @@ export default function RecordsScreen() {
             />
           ) : null}
         </ListSection>
+      </>
+    );
+  };
 
-        {selectedMenu && practiceModuleOf(selectedMenu) ? (
+  // Only once there is a challenge to open: not while loading, after a
+  // failed read, or when nothing was played (the empty state's own button
+  // leads to the practice tab instead).
+  const canTakeChallenge =
+    (availableMenuTypes?.length ?? 0) > 0 &&
+    selectedMenu !== null &&
+    practiceModuleOf(selectedMenu) !== undefined;
+
+  // The bar pads the home indicator itself, so the screen leaves "bottom"
+  // out of its edges and the scroll view adds no inset of its own.
+  return (
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await dashboard.refresh();
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        <View style={styles.chips}>
+          <FilterChips
+            options={DASHBOARD_PERIODS.map((p) => ({
+              value: p,
+              label: t(`records.periods.${p}`),
+            }))}
+            selected={period}
+            onSelect={(value) => {
+              const next = DASHBOARD_PERIODS.find((p) => p === value);
+              if (next) dashboard.setPeriod(next);
+            }}
+            accessibilityLabel={t("records.period")}
+            testID="records-period"
+          />
+        </View>
+        {body()}
+      </ScrollView>
+      {canTakeChallenge ? (
+        <BottomBar>
           <Button
             title={t("records.takeChallenge")}
             icon="play"
@@ -276,43 +326,9 @@ export default function RecordsScreen() {
             onPress={openChallenge}
             testID="records-take-challenge"
           />
-        ) : null}
-      </>
-    );
-  };
-
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await dashboard.refresh();
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      <View style={styles.chips}>
-        <FilterChips
-          options={DASHBOARD_PERIODS.map((p) => ({
-            value: p,
-            label: t(`records.periods.${p}`),
-          }))}
-          selected={period}
-          onSelect={(value) => {
-            const next = DASHBOARD_PERIODS.find((p) => p === value);
-            if (next) dashboard.setPeriod(next);
-          }}
-          accessibilityLabel={t("records.period")}
-          testID="records-period"
-        />
-      </View>
-      {body()}
-    </ScrollView>
+        </BottomBar>
+      ) : null}
+    </Screen>
   );
 }
 
