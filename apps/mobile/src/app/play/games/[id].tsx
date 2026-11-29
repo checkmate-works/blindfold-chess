@@ -91,7 +91,7 @@ export default function SavedGameScreen() {
           void deleteSavedGame(game.id).then(
             () => {
               router.back();
-              postScreenNotice({ kind: "gameDeleted" });
+              postScreenNotice({ kind: "gameDeleted", game });
             },
             () => postScreenNotice({ kind: "gameDeleteFailed" }),
           );

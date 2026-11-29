@@ -18,6 +18,15 @@ config.resolver.nodeModulesPaths = [
 ];
 
 // 3. Force Metro to resolve (sub)dependencies only from the `nodeModulesPaths`
+//
+// A package's own dependencies are therefore not found beside it in
+// node_modules/.pnpm, only in the app's node_modules or the hoisted copy at
+// the workspace root, whichever version happens to be hoisted there. That
+// is why `semver` is a direct dependency of the app: react-native-reanimated
+// (bundled since the saved games' swipe-to-delete) requires
+// `semver/functions/satisfies`, which the root's hoisted semver 6 lacks, so
+// the bundle failed with "Unable to resolve". Another package hitting the
+// same wall gets the same fix: list the version it needs in package.json.
 config.resolver.disableHierarchicalLookup = true;
 
 // 4. Add asset extensions for Stockfish WebView

@@ -1003,7 +1003,7 @@
     "share": "Compartir PGN",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar esta partida?",
-    "deleteHint": "Mantén pulsada una partida para eliminarla.",
+    "deleteHint": "Desliza una partida hacia la izquierda o mantenla pulsada para eliminarla.",
     "you": "Tú",
     "engine": "Stockfish (nivel {{level}})",
     "inProgress": "En curso",
@@ -1015,7 +1015,9 @@
     "deleteFailedNotice": "No se pudo eliminar la partida",
     "limitTitle": "Tus partidas están llenas",
     "limitMessage": "Este dispositivo guarda hasta {{max}} partidas. Elimina una partida guardada para empezar otra.",
-    "manageGames": "Abrir partidas guardadas"
+    "manageGames": "Abrir partidas guardadas",
+    "undo": "Deshacer",
+    "restoreFailedNotice": "No se pudo restaurar la partida"
   },
   "glossary": {
     "title": "Glosario de Ajedrez",

@@ -1,3 +1,5 @@
+import type { SavedGame } from "../features/game-history/game-history";
+
 /**
  * A one-line notice handed from the screen that just went away (or the row
  * that just acted) to the screen the player is looking at, which shows it as
@@ -32,8 +34,15 @@ export type ScreenNoticeKind =
   | { readonly kind: "gameSaved"; readonly gameId: string }
   /** An unfinished AI game was closed but its last write failed. */
   | { readonly kind: "gameSaveFailed" }
-  | { readonly kind: "gameDeleted" }
+  /**
+   * A saved game was deleted. It carries the game, so the snackbar's Undo
+   * can write it back: a swipe deletes without asking, and a game in
+   * progress could not be played again once gone.
+   */
+  | { readonly kind: "gameDeleted"; readonly game: SavedGame }
   | { readonly kind: "gameDeleteFailed" }
+  /** Undo on "Game deleted" could not write the game back. */
+  | { readonly kind: "gameRestoreFailed" }
   /** A session that asks before leaving (a timed run) was quit. */
   | { readonly kind: "sessionQuit" }
   /** A training run was ended with its End button. */

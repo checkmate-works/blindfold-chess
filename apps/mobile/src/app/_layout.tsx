@@ -3,6 +3,7 @@ import { View, ActivityIndicator } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { initI18n } from "../i18n";
@@ -167,13 +168,17 @@ function RootStack({ isDark }: { isDark: boolean }) {
 }
 
 export default function RootLayout() {
+  // react-native-gesture-handler's gestures (the saved games' swipe to
+  // delete) only work under its root view.
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <GamePreferencesProvider>
-          <RootLayoutContent />
-        </GamePreferencesProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <GamePreferencesProvider>
+            <RootLayoutContent />
+          </GamePreferencesProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
