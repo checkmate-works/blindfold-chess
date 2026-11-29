@@ -979,7 +979,7 @@
     "title": "Tus partidas",
     "detailTitle": "Partida",
     "empty": "Tus partidas aparecerán aquí. Puedes reanudar una partida que dejaste.",
-    "note": "Las partidas se guardan solo en este dispositivo (hasta 50).",
+    "note": "Las partidas se guardan solo en este dispositivo (hasta {{max}}).",
     "seeAll": "Ver todas ({{count}})",
     "rowDetail": "Nivel {{level}} · {{moves}} jugadas · {{date}}",
     "result": {
@@ -1008,7 +1008,10 @@
     "resumeShort": "Reanudar",
     "saveFailedNotice": "No se pudo guardar la partida",
     "deletedNotice": "Partida eliminada",
-    "deleteFailedNotice": "No se pudo eliminar la partida"
+    "deleteFailedNotice": "No se pudo eliminar la partida",
+    "limitTitle": "Tus partidas están llenas",
+    "limitMessage": "Este dispositivo guarda hasta {{max}} partidas. Elimina una partida guardada para empezar otra.",
+    "manageGames": "Abrir partidas guardadas"
   },
   "glossary": {
     "title": "Glosario de Ajedrez",

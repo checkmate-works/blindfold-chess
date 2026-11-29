@@ -672,8 +672,12 @@ web page), and starting an AI game from a position set up by hand, an
 opening or a PGN: a game in the app starts from the standard position, or
 from a guide's position when a guide's link card opens the setup. AI games
 are kept on the device (`features/game-history/`, AsyncStorage
-`"AI_GAME_HISTORY"`, newest first, at most 50), like the web keeps them in
-localStorage. The session saves the game after every move, so one that was
+`"AI_GAME_HISTORY"`, newest first), like the web keeps them in
+localStorage. At most `MAX_SAVED_GAMES` (10) are kept, and reaching it
+stops new games instead of dropping the oldest, as the web's `MAX_GAMES`
+does: the AI-game setup turns Start off and leads to the saved games, and
+`saveGame` refuses a new id as the backstop. A game already kept is saved
+again whatever the count. The session saves the game after every move, so one that was
 left is listed as in progress (no `result`) and its row opens the session
 again with `resume=<id>`; that is why the session's × asks nothing. A resumed
 game is written again only once it changes (`session-changes.ts`), so

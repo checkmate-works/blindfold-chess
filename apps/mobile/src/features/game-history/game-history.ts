@@ -44,8 +44,32 @@ export function countInProgress(games: readonly SavedGame[]): number {
   return games.filter(isInProgress).length;
 }
 
-/** Games kept; the oldest is dropped past this. */
-export const MAX_SAVED_GAMES = 50;
+/**
+ * Games kept on the device. Reaching it stops new games rather than
+ * dropping the oldest: a game in progress may be the oldest, and losing it
+ * without a word is worse than asking for a deletion. Games already over it
+ * (written while the cap was 50 and dropped the oldest) are all kept; only
+ * a new one waits for the count to fall below it.
+ */
+export const MAX_SAVED_GAMES = 10;
+
+/**
+ * Thrown by {@link withGameAdded} (and so rejected by `saveGame`) for a new
+ * game while the device already keeps {@link MAX_SAVED_GAMES}. The setup
+ * screen does not start one then, so this is the backstop for a game
+ * started anyway, which the session reports as not saved.
+ */
+export class GameLimitReachedError extends Error {
+  constructor() {
+    super(`At most ${MAX_SAVED_GAMES} games are kept on the device`);
+    this.name = "GameLimitReachedError";
+  }
+}
+
+/** Whether a new game can be started beside the saved `games`. */
+export function hasRoomForNewGame(games: readonly SavedGame[]): boolean {
+  return games.length < MAX_SAVED_GAMES;
+}
 
 const STORAGE_KEY = "AI_GAME_HISTORY";
 
@@ -83,15 +107,19 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
   }
 }
 
-/** Newest first, capped at {@link MAX_SAVED_GAMES}. */
+/**
+ * Newest first. A game already kept is replaced whatever the count; a new
+ * one throws {@link GameLimitReachedError} when there is no room for it.
+ */
 export function withGameAdded(
   games: SavedGame[],
   game: SavedGame,
 ): SavedGame[] {
-  return [game, ...games.filter((g) => g.id !== game.id)].slice(
-    0,
-    MAX_SAVED_GAMES,
-  );
+  const others = games.filter((g) => g.id !== game.id);
+  if (others.length === games.length && !hasRoomForNewGame(games)) {
+    throw new GameLimitReachedError();
+  }
+  return [game, ...others];
 }
 
 /** What the latest `loadSavedGames` read, or null before the first. */

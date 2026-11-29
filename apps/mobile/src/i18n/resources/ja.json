@@ -979,7 +979,7 @@
     "title": "対局履歴",
     "detailTitle": "対局",
     "empty": "対局するとここに表示されます。中断した対局はここから再開できます。",
-    "note": "対局はこの端末にのみ保存されます（最大50局）。",
+    "note": "対局はこの端末にのみ保存されます（最大{{max}}局）。",
     "seeAll": "すべて表示（{{count}}局）",
     "rowDetail": "レベル{{level}} · {{moves}}手 · {{date}}",
     "result": {
@@ -1008,7 +1008,10 @@
     "resumeShort": "再開",
     "saveFailedNotice": "対局を保存できませんでした",
     "deletedNotice": "対局を削除しました",
-    "deleteFailedNotice": "対局を削除できませんでした"
+    "deleteFailedNotice": "対局を削除できませんでした",
+    "limitTitle": "保存できる対局数が上限に達しています",
+    "limitMessage": "この端末に保存できる対局は最大{{max}}局です。新しい対局を始めるには、保存した対局を削除してください。",
+    "manageGames": "保存した対局を開く"
   },
   "glossary": {
     "title": "チェス用語集",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  GameLimitReachedError,
+  hasRoomForNewGame,
   MAX_SAVED_GAMES,
   countInProgress,
   isInProgress,
@@ -59,12 +61,40 @@ describe("game history", () => {
     ]);
   });
 
-  it("adds newest first and caps the list", () => {
+  it("adds newest first", () => {
+    expect(withGameAdded([game("a")], game("b"))).toEqual([
+      game("b"),
+      game("a"),
+    ]);
+  });
+
+  it("refuses a new game at the limit and drops none", () => {
     let games: SavedGame[] = [];
-    for (let i = 0; i < MAX_SAVED_GAMES + 3; i++) {
+    for (let i = 0; i < MAX_SAVED_GAMES; i++) {
       games = withGameAdded(games, game(String(i)));
     }
+    expect(hasRoomForNewGame(games)).toBe(false);
+    expect(() => withGameAdded(games, game("new"))).toThrow(
+      GameLimitReachedError,
+    );
     expect(games).toHaveLength(MAX_SAVED_GAMES);
-    expect(games[0].id).toBe(String(MAX_SAVED_GAMES + 2));
+    expect(games.at(-1)?.id).toBe("0");
+  });
+
+  it("still saves a kept game at or over the limit", () => {
+    const games = Array.from({ length: MAX_SAVED_GAMES + 2 }, (_, i) =>
+      game(String(i)),
+    );
+    const later = { ...game("5"), moves: ["e4"] };
+    const saved = withGameAdded(games, later);
+    expect(saved).toHaveLength(MAX_SAVED_GAMES + 2);
+    expect(saved[0]).toEqual(later);
+  });
+
+  it("has room below the limit only", () => {
+    const games = (n: number) =>
+      Array.from({ length: n }, (_, i) => game(String(i)));
+    expect(hasRoomForNewGame(games(MAX_SAVED_GAMES - 1))).toBe(true);
+    expect(hasRoomForNewGame(games(MAX_SAVED_GAMES))).toBe(false);
   });
 });

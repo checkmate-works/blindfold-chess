@@ -3,6 +3,10 @@ import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { useOnboardingStatus } from "../hooks/useOnboardingStatus";
 import type { OnboardingDestination } from "../features/onboarding/data/script";
 import { armSignUpOffer } from "../features/onboarding/sign-up-offer";
+import {
+  hasRoomForNewGame,
+  loadSavedGames,
+} from "../features/game-history/game-history";
 
 /**
  * The AI's weakest setting: the first game is for getting used to playing
@@ -30,6 +34,13 @@ export default function Onboarding() {
     }
     router.dismissTo("/");
     if (destination === "ai-game") {
+      // A replay from settings may find the device's games full; the setup
+      // says so and leads to the saved games instead of a game that could
+      // not be kept. A first launch has none.
+      if (!hasRoomForNewGame(await loadSavedGames().catch(() => []))) {
+        router.push("/play/ai-game");
+        return;
+      }
       router.push({
         pathname: "/play/ai-game/session",
         params: { playerColor: "white", skillLevel: FIRST_GAME_SKILL_LEVEL },
