@@ -3,6 +3,11 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Square } from "@blindfold-chess/types";
 import { fenToPlacements } from "@blindfold-chess/features/chess-core/fen";
 import {
+  computeSquareColor,
+  squareToFileIndex,
+  squareToRankIndex,
+} from "@blindfold-chess/features/common";
+import {
   A_FILE_ANTI_DIAGONALS,
   A_FILE_DIAGONALS,
   BREAKTHROUGH_LINE,
@@ -20,14 +25,7 @@ import { MarkdownView } from "../../learn/MarkdownView";
 import type { GuideVisualAidName } from "../generated/visual-aids";
 import type { GuideLocaleContent, GuideVisualAidRef } from "../types";
 import { GUIDE_COLORS, GuideBoard } from "./GuideBoard";
-import {
-  fileIndexOf,
-  isLightGuideSquare,
-  pieceReach,
-  rankOf,
-  squaresBetween,
-  tableArrow,
-} from "./geometry";
+import { pieceReach, squaresBetween, tableArrow } from "./geometry";
 import { MoveLineReplay } from "./MoveLineReplay";
 import { PatternTable } from "./PatternTable";
 import {
@@ -130,8 +128,8 @@ const QUADRANT_TINTS: Record<GuideQuadrant, string> = {
 };
 
 function quadrantOf(square: Square): GuideQuadrant {
-  const left = fileIndexOf(square) < 4;
-  const top = rankOf(square) > 4;
+  const left = squareToFileIndex(square) < 4;
+  const top = squareToRankIndex(square) > 3;
   if (top) return left ? "top-left" : "top-right";
   return left ? "bottom-left" : "bottom-right";
 }
@@ -173,9 +171,10 @@ function CoordinateBoard() {
             styles.squareName,
             {
               fontSize: Math.max(8, size * 0.24),
-              color: isLightGuideSquare(square)
-                ? "rgba(0, 0, 0, 0.5)"
-                : "rgba(255, 255, 255, 0.5)",
+              color:
+                computeSquareColor(square) === "light"
+                  ? "rgba(0, 0, 0, 0.5)"
+                  : "rgba(255, 255, 255, 0.5)",
             },
           ]}
         >

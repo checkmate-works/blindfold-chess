@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { computeSquareColor } from "@blindfold-chess/features/common";
+import type { Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { STATIC_BOARD_RADIUS } from "../../../components";
@@ -11,7 +13,6 @@ import {
   GuideSvgLayer,
   type GuideArrow,
 } from "./GuideBoard";
-import { isLightGuideSquare } from "./geometry";
 
 export type GuideQuadrant =
   "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -62,7 +63,7 @@ export function QuadrantGrid({
         <View key={rank} style={styles.row}>
           {files.map((file, col) => {
             const square = `${file}${rank}`;
-            const light = isLightGuideSquare(square);
+            const light = computeSquareColor(square as Square) === "light";
             const labelColor = light ? theme.lightText : theme.darkText;
             return (
               <View

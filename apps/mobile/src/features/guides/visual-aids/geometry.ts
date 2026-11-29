@@ -1,18 +1,23 @@
+import type { Square } from "@blindfold-chess/types";
+import {
+  fileRankToSquare,
+  squareToFileIndex,
+  squareToRankIndex,
+} from "@blindfold-chess/features/common";
+
 import type { GuideArrow } from "./GuideBoard";
 
-/** 0-based file index of a square name: a → 0 … h → 7. */
-export function fileIndexOf(square: string): number {
-  return square.charCodeAt(0) - 97;
+/**
+ * The guide boards name squares with the plain strings their content data
+ * carries; the shared square helpers want the `Square` type.
+ */
+function fileOf(square: string): number {
+  return squareToFileIndex(square as Square);
 }
 
-/** The rank number of a square name: "e4" → 4. */
-export function rankOf(square: string): number {
-  return Number(square.slice(1));
-}
-
-/** a1 is dark, h1 light: a square is light when file index + rank is even. */
-export function isLightGuideSquare(square: string): boolean {
-  return (fileIndexOf(square) + rankOf(square)) % 2 === 0;
+/** 0-based, like the shared helper: rank 1 → 0 … rank 8 → 7. */
+function rankIndexOf(square: string): number {
+  return squareToRankIndex(square as Square);
 }
 
 /**
@@ -20,7 +25,7 @@ export function isLightGuideSquare(square: string): boolean {
  * bottom (a8 is 0,0; h1 is 87.5,87.5).
  */
 export function squareOrigin(square: string): { x: number; y: number } {
-  return { x: fileIndexOf(square) * 12.5, y: (8 - rankOf(square)) * 12.5 };
+  return { x: fileOf(square) * 12.5, y: (7 - rankIndexOf(square)) * 12.5 };
 }
 
 /** The centre of a square in the same space. */
@@ -34,16 +39,14 @@ export function squareCentre(square: string): { x: number; y: number } {
  * ends included.
  */
 export function squaresBetween(from: string, to: string): string[] {
-  const df = Math.sign(fileIndexOf(to) - fileIndexOf(from));
-  const dr = Math.sign(rankOf(to) - rankOf(from));
+  const df = Math.sign(fileOf(to) - fileOf(from));
+  const dr = Math.sign(rankIndexOf(to) - rankIndexOf(from));
   const steps = Math.max(
-    Math.abs(fileIndexOf(to) - fileIndexOf(from)),
-    Math.abs(rankOf(to) - rankOf(from)),
+    Math.abs(fileOf(to) - fileOf(from)),
+    Math.abs(rankIndexOf(to) - rankIndexOf(from)),
   );
-  return Array.from(
-    { length: steps + 1 },
-    (_, i) =>
-      `${String.fromCharCode(97 + fileIndexOf(from) + df * i)}${rankOf(from) + dr * i}`,
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    fileRankToSquare(fileOf(from) + df * i, rankIndexOf(from) + dr * i),
   );
 }
 
@@ -95,10 +98,10 @@ export function pieceReach(
   const slides = piece === "b" || piece === "r" || piece === "q";
   const out: string[] = [];
   for (const [df, dr] of steps) {
-    let f = fileIndexOf(square) + df;
-    let r = rankOf(square) + dr;
-    while (f >= 0 && f < 8 && r >= 1 && r <= 8) {
-      out.push(`${String.fromCharCode(97 + f)}${r}`);
+    let f = fileOf(square) + df;
+    let r = rankIndexOf(square) + dr;
+    while (f >= 0 && f < 8 && r >= 0 && r < 8) {
+      out.push(fileRankToSquare(f, r));
       if (!slides) break;
       f += df;
       r += dr;
