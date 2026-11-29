@@ -237,9 +237,11 @@ const styles = StyleSheet.create({
   scroll: {
     flex: 1,
   },
+  // Top-aligned, not centred: the result grows after it first renders (the
+  // EXP and record cards replace the "saving" line once the finish request
+  // returns, the sign-in row appears once auth settles). Centred, every such
+  // growth moved the score already on screen up by half of it.
   content: {
-    flexGrow: 1,
     padding: spacing.lg,
-    justifyContent: "center",
   },
 });
