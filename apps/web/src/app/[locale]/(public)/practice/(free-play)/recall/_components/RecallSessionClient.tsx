@@ -20,6 +20,12 @@ type Props = {
   moves?: AlgebraicNotation[];
   playerColor: Side;
   initialOffset: number;
+  /**
+   * Starting value of "auto-fill opponent's moves", from the URL's
+   * `autoOpponent` param. The user can toggle it mid-review; "play again"
+   * keeps whatever they left it on rather than reverting to this.
+   */
+  initialAutoOpponent: boolean;
   startingFen?: string;
   gameId?: string;
   /**
@@ -37,6 +43,7 @@ export function RecallSessionClient({
   moves,
   playerColor,
   initialOffset,
+  initialAutoOpponent,
   startingFen,
   gameId,
   returnTo,
@@ -58,6 +65,11 @@ export function RecallSessionClient({
   const [isCompleted, setIsCompleted] = useState(false);
 
   const effectiveOffset = forceStartOver ? 0 : initialOffset;
+  // The remount on "play again" would reset the review's auto-opponent toggle
+  // to its starting value, silently undoing a change the user made mid-review.
+  // RecallClient hands back the value it ended on, and the next run starts
+  // from it.
+  const [runAutoOpponent, setRunAutoOpponent] = useState(initialAutoOpponent);
 
   const helpSteps: HelpStep[] = [
     {
@@ -120,14 +132,15 @@ export function RecallSessionClient({
         pgn={pgn}
         moves={moves}
         playerColor={playerColor}
-        autoOpponent={false}
+        autoOpponent={runAutoOpponent}
         initialOffset={effectiveOffset}
         startingFen={startingFen}
         gameId={gameId}
         returnTo={returnTo}
         onFeedbackChange={setFeedback}
         onCompletedChange={setIsCompleted}
-        onRestart={() => {
+        onRestart={({ autoOpponent }) => {
+          setRunAutoOpponent(autoOpponent);
           setForceStartOver(true);
           setRunId((n) => n + 1);
         }}
