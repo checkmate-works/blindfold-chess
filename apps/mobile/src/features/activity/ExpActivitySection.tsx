@@ -14,6 +14,7 @@ import {
   SkeletonText,
 } from "../../components";
 import {
+  borderRadius,
   fontSize,
   fontWeight,
   spacing,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
     // texts stay aligned with the plain rows and the heading.
     marginHorizontal: -spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: 6,
+    borderRadius: borderRadius.md,
     gap: spacing.sm,
   },
   shareName: {
