@@ -52,7 +52,10 @@ replaced by the platform's own parts or their common app equivalents.
   the setup opens on the key My Records is filtered by (coordinate quiz's
   `orientation`, legal moves' `piece`: `challengeKeyParams`), pushed as a
   param or set on the setup underneath; the setup writes it into its saved
-  settings and clears it (`useSettingParam`, `lib/use-setting-param.ts`). A link
+  settings and clears it (`useSettingParam`, `lib/use-setting-param.ts`).
+  A rank requirement's row opens its setup the same way, on the key the
+  requirement names (legal moves' bishop, route planner's knight:
+  `requirementTarget`), not on the piece practised last. A link
   from inside a modal to a pushed page closes the modal and then pushes:
   `useOpenRootScreen` (`navigation/use-open-root-screen.ts`) does it for
   parts drawn both on root-stack screens and in the session modal (the

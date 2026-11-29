@@ -30,9 +30,24 @@ describe("requirementTarget", () => {
     });
     expect(targets).toContainEqual({
       kind: "practice",
-      pathname: "/practice/route-planner",
+      pathname: "/practice/route-planner?piece=knight",
     });
     expect(targets.every((target) => target.kind === "practice")).toBe(true);
+  });
+
+  it("opens a challenge's setup on the key its requirement names", () => {
+    expect(requirementTarget(RANK_REQUIREMENTS["4kyu"][2]!)).toEqual({
+      kind: "practice",
+      pathname: "/practice/legal-moves?piece=bishop",
+    });
+    expect(requirementTarget(RANK_REQUIREMENTS["5kyu"][1]!)).toEqual({
+      kind: "practice",
+      pathname: "/practice/coordinate-quiz?orientation=white",
+    });
+    expect(requirementTarget(RANK_REQUIREMENTS["3kyu"][1]!)).toEqual({
+      kind: "practice",
+      pathname: "/practice/route-planner?piece=bishop",
+    });
   });
 
   it("sends every exam problem to its rank's exam screen", () => {
