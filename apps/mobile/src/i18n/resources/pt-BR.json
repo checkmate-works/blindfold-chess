@@ -923,7 +923,9 @@
       "goToStart": "Ir para o início",
       "previousMove": "Movimento anterior",
       "nextMove": "Próximo movimento",
-      "goToEnd": "Ir para o fim"
+      "goToEnd": "Ir para o fim",
+      "play": "Reproduzir",
+      "pause": "Pausar"
     },
     "help": {
       "input": {

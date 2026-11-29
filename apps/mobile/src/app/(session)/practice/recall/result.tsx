@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import {
 } from "../../../../features/ai-game/components";
 import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
 import { MoveNavigation } from "../../../../features/recall/components/MoveNavigation";
+import { useAutoReplay } from "../../../../features/recall/hooks/useAutoReplay";
 import { RecallMoveStrip } from "../../../../features/recall/components/RecallMoveStrip";
 import { SegmentedBar } from "../../../../features/recall/components/SegmentedBar";
 import { readRecallPgn } from "../../../../features/recall/lib/pgn";
@@ -43,7 +44,9 @@ import {
  * went. The recall is over, so the board is drawn with every piece, as the
  * web's finished board is revealed by default, and opens on the final
  * position; a marker or a move steps it to that point, where the web opens
- * its quick-peek. The footer is the other result screens' `ModeButtonRow`:
+ * its quick-peek. The play button between the step buttons replays the
+ * game a move a second (`useAutoReplay`); stepping or tapping stops it.
+ * The footer is the other result screens' `ModeButtonRow`:
  * "Play again" replays the same PGN from move 1, and the other button goes
  * back to where the recall was started (the setup's "Start with another
  * PGN", the saved game, or the AI game it was opened from, which is
@@ -74,7 +77,7 @@ export default function RecallResult() {
   );
   const playerColor = parseEnumParam<Side>(params.color, SIDES, "white");
   const lastPly = Math.max(positions.length - 1, 0);
-  const [ply, setPly] = useState(lastPly);
+  const { ply, playing, goTo: setPly, togglePlay } = useAutoReplay(lastPly);
   const shown = positions[Math.min(ply, lastPly)];
   // The step buttons span the board's width, not the screen's.
   const boardSize = useChessBoardSize();
@@ -152,7 +155,12 @@ export default function RecallResult() {
               lastMove={shown.lastMove ?? null}
             />
             <View style={{ width: boardSize }}>
-              <MoveNavigation ply={ply} lastPly={lastPly} onChange={setPly} />
+              <MoveNavigation
+                ply={ply}
+                lastPly={lastPly}
+                onChange={setPly}
+                playback={{ playing, onToggle: togglePlay }}
+              />
             </View>
           </View>
         )}
