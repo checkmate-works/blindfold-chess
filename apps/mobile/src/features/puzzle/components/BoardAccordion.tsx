@@ -17,12 +17,18 @@ import {
  * opening it draws the whole position — every piece, whatever the
  * blindfold board preferences say — facing the side to move. `onOpen` runs
  * on each opening, which the session counts as a peek.
+ *
+ * With `onMove`, the opened board is played on as the web's is: a tap on one
+ * of the side to move's pieces and then its destination, or a drag, hands
+ * the legal move in SAN to `onMove`, like an answer typed on the keypad.
  */
 export function BoardAccordion({
   fen,
   flipped,
   lastMove = null,
   onOpen,
+  onMove,
+  onDragActiveChange,
   maxSize,
   testID,
 }: {
@@ -30,6 +36,10 @@ export function BoardAccordion({
   flipped: boolean;
   lastMove?: { from: string; to: string } | null;
   onOpen?: () => void;
+  /** Makes the opened board playable; leave it unset once nothing is to be answered. */
+  onMove?: (san: string) => void;
+  /** See `ChessBoard`'s `onDragActiveChange`. */
+  onDragActiveChange?: (active: boolean) => void;
   /** Caps the board's width (see `ChessBoard`'s `maxSize`). */
   maxSize?: number;
   testID?: string;
@@ -70,6 +80,9 @@ export function BoardAccordion({
             flipped={flipped}
             lastMove={lastMove}
             maxSize={maxSize}
+            onMove={onMove}
+            movableColor={flipped ? "black" : "white"}
+            onDragActiveChange={onDragActiveChange}
           />
         </View>
       )}

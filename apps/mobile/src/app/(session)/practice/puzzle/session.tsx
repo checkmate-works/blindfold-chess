@@ -46,6 +46,8 @@ const SOLVED_PAUSE_MS = 900;
  * Solving one puzzle (the web's `/practice/puzzle/[id]/session`), stacked
  * as the web's panel is: the pieces as text, the board behind "Show Board"
  * (each opening counts as a peek), the SAN keypad, then "Show answer". The
+ * opened board is played on too (a tap then the destination, or a drag),
+ * graded like a move entered on the keypad, as on the web. The
  * header carries the puzzle's title, and after each right move the
  * opponent's reply with the progress ("● Black plays Nh2 (1/3)"), where the
  * web shows them as the page title. A wrong move says so under the keypad.
@@ -146,6 +148,9 @@ function PuzzleSolver({
   const [lastMove, setLastMove] = useState<MoveSquares | null>(null);
   const [feedback, setFeedback] = useState<"incorrect" | "solved" | null>(null);
   const [peekCount, setPeekCount] = useState(0);
+  // While a piece is held on the board, the screen must not scroll under
+  // the finger.
+  const [pieceHeld, setPieceHeld] = useState(false);
   const finished = useRef(false);
 
   const solved = feedback === "solved";
@@ -225,6 +230,7 @@ function PuzzleSolver({
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        scrollEnabled={!pieceHeld}
       >
         <View style={[styles.panel, { borderColor: colors.border }]}>
           <PiecesInfo fen={puzzle.fen} />
@@ -234,6 +240,8 @@ function PuzzleSolver({
             flipped={playerIsBlack}
             lastMove={lastMove}
             onOpen={() => setPeekCount((n) => n + 1)}
+            onMove={solved ? undefined : handleSubmit}
+            onDragActiveChange={setPieceHeld}
             maxSize={width - PANEL_INSET - 2}
             testID="puzzle-show-board"
           />

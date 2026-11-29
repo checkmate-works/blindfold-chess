@@ -74,11 +74,18 @@ type ChessBoardProps = {
   maxSize?: number;
   /**
    * Makes the board playable: tap a piece and then its destination, or drag
-   * it there, and the legal move arrives here in SAN. Only `playerColor`'s
+   * it there, and the legal move arrives here in SAN. Only `movableColor`'s
    * pieces respond. Leave it unset while the player cannot move (the AI's
    * turn, a covered board), and the board is a picture again.
    */
   onMove?: (san: string) => void;
+  /**
+   * The side whose pieces answer `onMove`; defaults to `playerColor`. A
+   * board that is played on but draws every piece plainly (a puzzle's
+   * opened board) gives this and leaves `playerColor` unset, which is what
+   * would apply the blindfold piece preferences.
+   */
+  movableColor?: Side;
   /** One completed but illegal board attempt, as the web board reports it. */
   onIllegalMove?: (attempt: string, squares: MoveSquares) => void;
   /**
@@ -146,6 +153,7 @@ export function ChessBoard({
   playerColor,
   maxSize,
   onMove,
+  movableColor = playerColor,
   onIllegalMove,
   onDragActiveChange,
 }: ChessBoardProps) {
@@ -155,7 +163,7 @@ export function ChessBoard({
   const theme = boardThemeColors[preferences.boardTheme];
   const coordinatesShown = showCoordinates ?? preferences.showCoordinates;
   const highlightedMove = preferences.highlightLastMove ? lastMove : null;
-  const interactive = onMove !== undefined && playerColor !== undefined;
+  const interactive = onMove !== undefined && movableColor !== undefined;
 
   const displaySettings = useMemo<BlindfoldDisplaySettings | null>(
     () =>
@@ -182,7 +190,7 @@ export function ChessBoard({
 
   const input = useBoardMoveInput({
     fen,
-    movableColor: playerColor === "black" ? "b" : "w",
+    movableColor: movableColor === "black" ? "b" : "w",
     enabled: interactive,
     onMove: onMove ?? noop,
     onIllegalMove,
@@ -515,7 +523,7 @@ export function ChessBoard({
           squareSize={squareSize}
           column={promotionCell.column}
           row={promotionCell.row}
-          color={playerColor === "black" ? "b" : "w"}
+          color={movableColor === "black" ? "b" : "w"}
           onSelect={input.choosePromotion}
           onCancel={input.cancelPromotion}
         />
