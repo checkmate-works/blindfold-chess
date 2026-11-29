@@ -18,13 +18,17 @@ import {
  * pieces as text ("K Q R a1 …"), so the position can be read without the
  * board. `showSideToMove` leaves the side to move out, as the web does for
  * position memory, where the task is only to recall the position.
+ * `frameless` draws the lines alone, for a caller that lays them inside a
+ * panel of its own (a puzzle session's covered board).
  */
 export function PiecesInfo({
   fen,
   showSideToMove = true,
+  frameless = false,
 }: {
   fen: string;
   showSideToMove?: boolean;
+  frameless?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -38,10 +42,15 @@ export function PiecesInfo({
 
   return (
     <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.card, borderColor: colors.border },
-      ]}
+      style={
+        frameless
+          ? styles.lines
+          : [
+              styles.lines,
+              styles.card,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]
+      }
     >
       {showSideToMove ? (
         <Text style={[styles.text, styles.label, { color: colors.foreground }]}>
@@ -62,6 +71,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: borderRadius.md,
     padding: spacing.md,
+  },
+  lines: {
     gap: spacing.sm,
   },
   text: {

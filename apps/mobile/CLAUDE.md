@@ -237,9 +237,10 @@ header style (page-coloured, no hairline, chevron-only back).
   (`ButtonInputHandle.clear`); the first key typed takes the snackbar away.
   Emptying the field the moment the snackbar appeared read as the move
   vanishing on its own, so the field changes only when the player asks.
-  Neither screen keeps a line under the board for it: under an opened
-  puzzle board the line was out of sight. Recall shows no snackbar, since
-  its own result line already says what happened.
+  Neither screen keeps a line under the board for it: the snackbar names
+  the move, which tells a misread line from a slipped drag, and a line
+  would take height from a board that is played on. Recall shows no
+  snackbar, since its own result line already says what happened.
 - **The AI game's board is also played on**, as on the web: while the
   board is uncovered (`'always'`, or an open peek) and it is the player's
   turn, `ChessBoard` takes `onMove` and accepts a tap on a piece then its
@@ -255,7 +256,7 @@ header style (page-coloured, no hairline, chevron-only back).
   A board move goes through the same `submitMove`, logged as `'board'`.
   The move dots follow `showPieceDestinations` and are off whenever the
   pieces are disguised (`areDestinationsObscured`).
-  A puzzle's opened board (`BoardAccordion`) is played on the same way
+  A puzzle's opened board (`PuzzleBoard`) is played on the same way
   and graded like a keypad answer, but draws every piece plainly: it gives
   `movableColor` (the side that may move) and no `playerColor`, which is
   what brings the blindfold piece preferences in.
@@ -283,6 +284,25 @@ header style (page-coloured, no hairline, chevron-only back).
   is kept in `RecallSettings`, so a recall from the setup starts where the
   last one left it, while one from an AI game or a saved game starts with
   it on (the `auto` param), as the web's game recall link does.
+- **A puzzle is laid out the same way**, with two differences that come
+  from what a puzzle is. Its covered board (`PuzzleBoard`) is the puzzle as
+  text, the side to move and both sides' pieces, since that list is all a
+  player solving blind has and a card of its own above the board left no
+  room for a pinned footer on a standard phone. The cover is not a button:
+  a peek counts against the run's EXP (the server adds peeks to wrong
+  moves), so only "Show Board" at its foot opens the board, and reading the
+  list with a finger on it costs nothing. And a right move does not close
+  the board, as it does not on the web: closing it would charge a player
+  solving on the board one peek per move where the web charges one. The
+  header's eye covers it again. The opponent's reply and the progress are
+  one row above the board (`OpponentReplyStrip`, which also taps and reads
+  the reply out), not on the cover, which is gone while the board is open.
+  "Show answer" is pinned in a `BottomBar` and the board fitted with
+  recall's `fitBoard`; an exam run has no "Show answer" and so no footer,
+  which `fitBoard` is told as a footer of 0, since it waits for every
+  height to be measured. There is no result line: the board takes that
+  height, a wrong move is a snackbar, and "Correct!" is laid over the
+  board.
 - **Two practices open from inside an AI game**, as on the web: the
   covered board (peek mask, `'never'` panel; `InlineBoard`'s
   `coveredAction`) carries "Recreate this position", a position-memory

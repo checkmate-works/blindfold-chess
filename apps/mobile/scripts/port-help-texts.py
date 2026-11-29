@@ -241,10 +241,11 @@ for locale in LOCALES:
 # stands alone in a tab; the app's header already sits over the puzzle.
 #
 # `session.incorrect` is not ported either. The web says it under the input;
-# the app says it in a snackbar, since under the keypad it sits below the
-# opened board and out of sight, and names the move entered so that a misread
-# line can be told from a slipped drag. That line is the app's own key,
-# `puzzle.session.incorrectMove`, edited by hand in the four dictionaries.
+# the app says it in a snackbar, which keeps the height for the board, and
+# names the move entered so that a misread line can be told from a slipped
+# drag. That line is the app's own key, `puzzle.session.incorrectMove`,
+# edited by hand in the four dictionaries, as is `puzzle.session.hideBoard`
+# (the web's accordion closes by its own header and needs no such label).
 PUZZLE_KEYS = {
     "session": ["correct", "showAnswer",
                 "showBoard", "whitePlayed", "blackPlayed"],

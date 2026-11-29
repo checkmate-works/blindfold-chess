@@ -32,25 +32,30 @@ const REPLY_TAP_DELAY_MS = 350;
 
 /**
  * The opponent's latest reply in a puzzle session, and how far into the
- * line the player is, drawn just above the keypad.
+ * line the player is: one row above the board, where an AI game has its
+ * status and recall its progress.
  *
  * @description
- * A blindfold solver is looking at the keypad, not the board, so the reply
- * has to land where the eyes already are. The web puts it in the page
- * title, at the top of a short page; on a phone the stack header is out of
- * the way and its centred title is cut short ("● 黒が Nh2 を指…") once the
+ * The reply has a row of its own rather than a place on the covered board
+ * (where an AI game announces the engine's move): the board stays open
+ * once opened, and a reply written on the cover would be gone exactly
+ * then, leaving only the last-move tint, which is a preference the player
+ * may have off. The web puts the reply in the page title; on a phone the
+ * stack header's centred title is cut short ("● 黒が Nh2 を指…") once the
  * close button takes its side, which loses the move and the progress first.
  *
- * Each new reply (a rise in `replyCount`) is announced three ways: the panel
+ * Each new reply (a rise in `replyCount`) is announced three ways: the row
  * flashes and fades like the web title's highlight (skipped with Reduce
  * Motion), the phone taps once a beat after the right-move buzz, and
- * VoiceOver / TalkBack reads the sentence. Before the first reply the panel
- * keeps its height with a "waiting" line, so the keypad does not jump when
- * the first reply arrives.
+ * VoiceOver / TalkBack reads the sentence. Before the first reply the row
+ * keeps its height with a "waiting" line, so the board under it does not
+ * jump when the first reply arrives.
  *
  * `total` is `null` until the first right move picks one of the puzzle's
  * alternative lines: before that the number of moves is not known, and the
- * progress row is left out, as on the web.
+ * progress is left out, as on the web. It is one dot per move of the
+ * player's, or the sentence ("Move 6 of 8") for a line too long for the
+ * dots to share the row with the reply.
  */
 export function OpponentReplyStrip({
   opponentColor,
@@ -135,16 +140,22 @@ export function OpponentReplyStrip({
         .join(". ")}
       style={[styles.card, { backgroundColor, borderColor: colors.border }]}
     >
-      <Text style={[styles.label, { color: colors.mutedForeground }]}>
-        {t("puzzle.session.replyLabel")}
-      </Text>
-      <View style={styles.moveRow}>
+      <View style={styles.reply}>
         {move === null ? (
-          <Text style={[styles.pending, { color: colors.mutedForeground }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.pending, { color: colors.mutedForeground }]}
+          >
             {t("puzzle.session.replyPending")}
           </Text>
         ) : (
           <>
+            <Text
+              numberOfLines={1}
+              style={[styles.label, { color: colors.mutedForeground }]}
+            >
+              {t("puzzle.session.replyLabel")}
+            </Text>
             <SideMarker black={opponentColor === "b"} />
             <Text
               testID="puzzle-opponent-reply-move"
@@ -155,72 +166,74 @@ export function OpponentReplyStrip({
           </>
         )}
       </View>
-      {total !== null && (
-        <View style={styles.progressRow}>
-          <View style={styles.dots}>
-            {Array.from({ length: total }, (_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.dot,
-                  i < done
-                    ? {
-                        backgroundColor: colors.primary,
-                        borderColor: colors.primary,
-                      }
-                    : { borderColor: colors.mutedForeground },
-                ]}
-              />
-            ))}
-          </View>
-          <Text
-            testID="puzzle-opponent-reply-progress"
-            style={[styles.progress, { color: colors.mutedForeground }]}
-          >
-            {progress}
-          </Text>
+      {total === null ? null : total <= MAX_DOTS ? (
+        <View testID="puzzle-opponent-reply-progress" style={styles.dots}>
+          {Array.from({ length: total }, (_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.dot,
+                i < done
+                  ? {
+                      backgroundColor: colors.primary,
+                      borderColor: colors.primary,
+                    }
+                  : { borderColor: colors.mutedForeground },
+              ]}
+            />
+          ))}
         </View>
+      ) : (
+        <Text
+          testID="puzzle-opponent-reply-progress"
+          numberOfLines={1}
+          style={[styles.progress, { color: colors.mutedForeground }]}
+        >
+          {progress}
+        </Text>
       )}
     </Animated.View>
   );
 }
 
+/** The longest line drawn as dots; a longer one is written out. */
+const MAX_DOTS = 5;
+
 const styles = StyleSheet.create({
+  // Tall enough for the move, so the waiting line does not make the row
+  // grow when the first reply replaces it.
   card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    minHeight: 44,
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.xs,
+    paddingVertical: spacing.xs,
   },
-  label: {
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
-  },
-  // Tall enough for the move, so the waiting line does not make the panel
-  // grow when the first reply replaces it.
-  moveRow: {
+  reply: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    minHeight: 32,
+  },
+  label: {
+    flexShrink: 1,
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.medium,
   },
   pending: {
+    flexShrink: 1,
     fontSize: fontSize.sm,
   },
   move: {
     fontFamily: monoFont,
-    fontSize: 26,
+    fontSize: fontSize.xl,
     fontWeight: fontWeight.bold,
-  },
-  progressRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
   },
   dots: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: 6,
   },
   dot: {
