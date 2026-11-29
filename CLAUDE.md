@@ -56,7 +56,8 @@ What matters is the job the reference is doing:
   browsers, how often. Put it after the explanation is complete, ideally in its
   own trailing sentence or paragraph. Never open with it — a leading ID makes
   the tracker the subject of the sentence. The model to copy is the
-  `unhandledrejection` filter in `apps/web/src/instrumentation-client.ts`.
+  TSDoc of `isReasonlessTeardownRejection` in
+  `apps/web/src/lib/sentry/client-event-filters.ts`.
 - **Forward pointer — allowed.** `Tracking: GitHub issue #89` next to a
   deliberately-weakened check names where the remaining work lives. Nothing is
   being explained, so nothing is lost if the issue disappears — the pointer

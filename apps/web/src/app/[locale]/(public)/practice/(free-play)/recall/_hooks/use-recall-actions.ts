@@ -99,6 +99,8 @@ export function useRecallActions({
   const handleSubmitMove = useCallback(
     (move: AlgebraicNotation, setMoveInputValue: React.Dispatch<React.SetStateAction<string>>) => {
       const expectedMove = originalMoves[currentMoveIndex];
+      // No move left to recall — see handleDontKnow.
+      if (expectedMove === undefined) return;
 
       if (move === expectedMove) {
         const { moveNumber, isWhiteMove } = computeMoveNumber(
@@ -141,10 +143,25 @@ export function useRecallActions({
   // Handle "I don't know" button
   const handleDontKnow = useCallback(
     (setMoveInputValue: React.Dispatch<React.SetStateAction<string>>) => {
+      const correctMove = originalMoves[currentMoveIndex];
+      // The session renders its input whenever it is not completed, and it is
+      // only marked completed after a move is played — so a game with no
+      // recallable moves (resigned before the first move, or a pasted PGN
+      // whose every move is illegal from the starting position) reaches here
+      // with nothing at `currentMoveIndex`. Revealing that would push
+      // `undefined` into the move list, which every consumer types and reads
+      // as a SAN string; in production the session's next render threw
+      // `Cannot read properties of undefined (reading 'replace')` and fell
+      // into the error boundary.
+      //
+      // Observed as BLINDFOLD-CHESS-7A: each event followed a "Don't know"
+      // click in a session opened from a finished game whose recall link
+      // carried `pgn=` empty.
+      if (correctMove === undefined) return;
+
       setDontKnowCount((prev) => prev + 1);
       setMoveInputValue('');
 
-      const correctMove = originalMoves[currentMoveIndex];
       const { moveNumber, isWhiteMove } = computeMoveNumber(
         currentMoveIndex,
         startsAsBlack,
