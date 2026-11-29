@@ -7,6 +7,7 @@ import type {
   CastlingToken,
   NotationChar,
 } from "@blindfold-chess/features/ai-game/notation-input";
+import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import { useNotationInput } from "@blindfold-chess/features/ai-game/notation-input/client";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
@@ -93,7 +94,7 @@ export function ButtonInput({
   const { colors } = useTheme();
   const { preferences } = useGamePreferences();
   const showIcons = preferences.buttonInputPieceLabel !== "text";
-  const pieceColor = fen.split(" ")[1] === "b" ? "b" : "w";
+  const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
 
   const n = useNotationInput({ fen, onSubmit });
   // Every editing key goes through here so the caller can drop a message
