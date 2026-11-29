@@ -69,7 +69,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   const initialNotesRef = useRef<string[]>([]);
 
   // `didHydrate` + the read ref keep this a strict once-on-mount handshake
-  // (same rationale as usePuzzleDraftHydration): remounts or `router`
+  // (same rationale as usePositionDraftHydration): remounts or `router`
   // identity changes must not re-hydrate over in-progress edits.
   const didHydrate = useRef(false);
   const readRef = useLatestRef(read);

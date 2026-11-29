@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useSubmitError } from '@/_hooks/useSubmitError';
 import { useUnsavedChanges } from '@/_hooks/useUnsavedChanges';
@@ -13,14 +13,8 @@ import { flushSync } from 'react-dom';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
-import { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
-import { useTagSelection } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-tag-selection';
-import { buildDefaultPracticeTitle } from '@/app/[locale]/(public)/practice/(free-play)/_lib/default-title';
-import {
-  normalizeBaselineFen,
-  toSortedIdKey,
-} from '@/app/[locale]/(public)/practice/(free-play)/_lib/dirty-baseline';
-import { resolveOptionsByIds } from '@/app/[locale]/(public)/practice/(free-play)/_lib/resolve-options';
+import { usePositionCreateState } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-create-state';
+import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 
 import { readDraft, writeDraft } from '../_lib/draft-storage';
 import { type PositionFormField, validatePositionForm } from '../_lib/position-form-validation';
@@ -90,46 +84,26 @@ export function CreatePositionForm({
   const router = useRouter();
   const t = useTranslations('practice.positionMemory.create');
 
-  // Resolve fork seed tag IDs into option objects using the loaded catalog.
-  // Computed once via useRef so option lookups don't repeat each render.
-  const seededThemes = useRef<ThemeOption[]>(
-    forkSeed ? resolveOptionsByIds(forkSeed.themeIds, availableThemes) : []
-  ).current;
-  const seededChunks = useRef<ChunkOption[]>(
-    resolveOptionsByIds(
-      [...(forkSeed?.chunkIds ?? []), ...(injectedChunkIds ?? [])],
-      availableChunks
-    )
-  ).current;
-
-  // A fork seeds the whole row; an injected `?fen=` seeds only the position.
-  const seededFen = forkSeed?.fen ?? injectedFen;
-  const board = useFenBoardEditor({ initialFen: seededFen });
-  const tags = useTagSelection({
-    initialThemes: seededThemes,
-    initialChunks: seededChunks,
+  const {
+    board,
+    tags,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    seeded,
+    fieldsChanged,
+    applyDraft,
+    draftFields,
+  } = usePositionCreateState({
+    titlePrefix: 'Position',
+    displayName,
+    availableThemes,
+    availableChunks,
+    forkSeed,
+    injectedFen,
+    injectedChunkIds,
   });
-
-  // Baselines for the dirty-check, captured once on mount. The form starts
-  // pre-populated — a default title is always present, and fork mode seeds
-  // every field — so the guard must compare against these initial values
-  // rather than against "empty". Without this, an untouched `/new` visit is
-  // immediately `isDirty: true` (the auto-generated title is non-empty) and
-  // the unsaved-changes guard prompts on the first navigation away.
-  const defaultTitleRef = useRef(
-    forkSeed ? forkSeed.title : buildDefaultPracticeTitle('Position', displayName)
-  );
-  const defaultDescriptionRef = useRef(forkSeed?.description ?? '');
-  const initialThemeIdsRef = useRef(toSortedIdKey(seededThemes));
-  const initialChunkIdsRef = useRef(toSortedIdKey(seededChunks));
-
-  const [title, setTitle] = useState(defaultTitleRef.current);
-  const [description, setDescription] = useState(defaultDescriptionRef.current);
-  // forkedFromId lives in React state (not just the prop) so the lineage
-  // survives a `/new?from=X` → preview → "Back to edit" round trip: later
-  // visits to `/new` arrive WITHOUT `?from=`, so `forkSeed` is undefined and
-  // only the draft remembers the source.
-  const [forkedFromId, setForkedFromId] = useState<string | undefined>(forkSeed?.sourceId);
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -139,47 +113,24 @@ export function CreatePositionForm({
     field === 'title' ? 'title' : board.activeTab === 'board' ? 'position-editor' : 'fen'
   );
 
-  // Once-on-mount draft hydration — silent by design. The draft only exists to
-  // carry the form's fields across the `/new → /new/preview` hop, so restoring
-  // it on a "Back to edit" return is the expected, unremarkable behavior; no
-  // banner is shown. `didHydrate` guards against remounts (e.g. Fast Refresh)
-  // clobbering user edits. Skipped when the form is seeded from a
-  // fork/injection — the seed owns initial state and an unrelated leftover
-  // draft would silently overwrite it. The draft is NOT cleared here — it is
-  // cleared only on a successful create (see the preview step).
-  const didHydrate = useRef(false);
-  useEffect(() => {
-    if (forkSeed || injectedFen) return;
-    if (didHydrate.current) return;
-    didHydrate.current = true;
-    const draft = readDraft();
-    if (!draft) return;
-    board.setFenInput(draft.fen);
-    board.setBoardFen(draft.fen);
-    board.setSideToMove(isBlackToMoveFromFen(draft.fen) ? 'b' : 'w');
-    board.setActiveTab(draft.activeTab);
-    board.setFlipped(draft.flipped);
-    setTitle(draft.title);
-    setDescription(draft.description);
-    if (draft.themeIds && draft.themeIds.length > 0) {
-      tags.setSelectedThemes(resolveOptionsByIds(draft.themeIds, availableThemes));
-    }
-    if (draft.chunkIds && draft.chunkIds.length > 0) {
-      tags.setSelectedChunks(resolveOptionsByIds(draft.chunkIds, availableChunks));
-    }
-    if (draft.forkedFromId) {
-      setForkedFromId(draft.forkedFromId);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Draft hydration is silent by design. The draft only exists to carry the
+  // form's fields across the `/new → /new/preview` hop, so restoring it on a
+  // "Back to edit" return is the expected, unremarkable behavior; no banner
+  // is shown. Skipped when the form is seeded from a fork/injection — the
+  // seed owns initial state and an unrelated leftover draft would silently
+  // overwrite it. The draft is NOT cleared here — it is cleared only on a
+  // successful create (see the preview step). Position-memory has no
+  // side-to-move control, so the side is read back from the FEN.
+  usePositionDraftHydration({
+    read: readDraft,
+    enabled: !seeded,
+    apply: (draft) => {
+      applyDraft(draft);
+      board.setSideToMove(isBlackToMoveFromFen(draft.fen) ? 'b' : 'w');
+    },
+  });
 
-  const isDirty =
-    !submitted &&
-    (title.trim() !== defaultTitleRef.current.trim() ||
-      description.trim() !== defaultDescriptionRef.current.trim() ||
-      normalizeBaselineFen(board.fenInput) !== normalizeBaselineFen(seededFen ?? '') ||
-      toSortedIdKey(tags.selectedThemes) !== initialThemeIdsRef.current ||
-      toSortedIdKey(tags.selectedChunks) !== initialChunkIdsRef.current);
+  const isDirty = !submitted && fieldsChanged;
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
     isDirty: disableUnsavedGuard ? false : isDirty,
@@ -201,17 +152,7 @@ export function CreatePositionForm({
 
     setPending(true);
 
-    const ok = writeDraft({
-      version: 1,
-      fen: board.trimmedFen,
-      title,
-      description,
-      activeTab: board.activeTab,
-      flipped: board.flipped,
-      themeIds: tags.selectedThemes.map((th) => th.id),
-      chunkIds: tags.selectedChunks.map((c) => c.id),
-      ...(forkedFromId ? { forkedFromId } : {}),
-    });
+    const ok = writeDraft({ version: 1, ...draftFields() });
     if (!ok) {
       setPending(false);
       submitError.report(null, t('draftWriteFailed'));
