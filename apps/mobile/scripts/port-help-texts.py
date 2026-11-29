@@ -239,8 +239,14 @@ for locale in LOCALES:
 # practice module's result header in the app reads "Results" (`<module>.result.
 # title`). The web's "Puzzle Result" names the module because a web page title
 # stands alone in a tab; the app's header already sits over the puzzle.
+#
+# `session.incorrect` is not ported either. The web says it under the input;
+# the app says it in a snackbar, since under the keypad it sits below the
+# opened board and out of sight, and names the move entered so that a misread
+# line can be told from a slipped drag. That line is the app's own key,
+# `puzzle.session.incorrectMove`, edited by hand in the four dictionaries.
 PUZZLE_KEYS = {
-    "session": ["correct", "incorrect", "showAnswer",
+    "session": ["correct", "showAnswer",
                 "showBoard", "whitePlayed", "blackPlayed"],
     "result": ["replaySection", "historySection", "solution", "note",
                "backToList", "tryAgain",

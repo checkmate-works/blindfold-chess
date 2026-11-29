@@ -1280,7 +1280,7 @@
   "puzzle": {
     "session": {
       "correct": "Correct! 🎉",
-      "incorrect": "Incorrect. Try again.",
+      "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
       "whitePlayed": "White plays {{move}}",
