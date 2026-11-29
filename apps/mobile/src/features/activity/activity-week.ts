@@ -1,9 +1,14 @@
+import { DASHBOARD_PERIODS } from "@blindfold-chess/features/challenge-records";
 import { getRecentDays } from "@blindfold-chess/features/exp";
 import {
   CHALLENGE_MENU_TYPES,
   PRACTICE_MODULE_REGISTRY,
   type ChallengeMenuType,
 } from "@blindfold-chess/features/practice-registry";
+import {
+  getPeriodRange,
+  type DatePeriod,
+} from "@blindfold-chess/features/utils";
 
 import {
   MOBILE_PRACTICE_MODULES,
@@ -94,4 +99,45 @@ export function activityShares(
     .filter(([, exp]) => exp > 0)
     .map(([module, exp]) => ({ module, exp }))
     .sort((a, b) => b.exp - a.exp || a.module.localeCompare(b.module));
+}
+
+/**
+ * The My Records period a breakdown row opens on: the first of the
+ * dashboard's periods (`DASHBOARD_PERIODS`, shortest first) that holds the
+ * newest of `days` on which `module` earned Exp.
+ *
+ * @description
+ * The chart covers the last seven UTC days, while My Records' "This Week"
+ * starts on the phone's Monday, so on a Monday last Saturday's Exp lies in
+ * "Last Week"; opening on "This Week" would find no run of that challenge
+ * and show another one instead. The day stands for one instant, its noon
+ * UTC (or `now`, if earlier, for today's Exp seen from west of Greenwich),
+ * which falls on that calendar day on any phone within twelve hours of
+ * UTC. A run played within a few hours of the phone's Monday midnight can
+ * still belong to the neighbouring week. "This Week" when the module
+ * earned nothing on those days.
+ */
+export function activityRecordsPeriod(
+  activity: ExpActivity,
+  module: string,
+  days: readonly string[],
+  now: Date = new Date(),
+): DatePeriod {
+  const latest = days
+    .filter((day) => (activity.dailyByModule[day]?.[module] ?? 0) > 0)
+    .reduce<string | null>(
+      (newest, day) => (newest === null || day > newest ? day : newest),
+      null,
+    );
+  if (latest === null) return "thisWeek";
+  const instant = Math.min(
+    new Date(`${latest}T12:00:00Z`).getTime(),
+    now.getTime(),
+  );
+  return (
+    DASHBOARD_PERIODS.find((period) => {
+      const { start, end } = getPeriodRange(period, now);
+      return start.getTime() <= instant && instant < end.getTime();
+    }) ?? "thisWeek"
+  );
 }

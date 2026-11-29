@@ -55,7 +55,9 @@ function filterByKey(
  * on an empty "random"; changing only the period keeps the player's key.
  *
  * `initialMenu` is the challenge to open on (a result screen's link names
- * the one just played), as the web's `?menu=`.
+ * the one just played), as the web's `?menu=`. `initialPeriod` is the
+ * period to open on, "This Week" unless the link names one (mypage's
+ * activity rows, whose Exp may be from last week).
  *
  * The data is read again whenever the screen comes back into view, so a
  * challenge finished in between shows up.
@@ -63,8 +65,9 @@ function filterByKey(
 export function useRecordsDashboard(
   locale: string,
   initialMenu: ChallengeMenuType | null = null,
+  initialPeriod: DatePeriod = "thisWeek",
 ) {
-  const [period, setPeriod] = useState<DatePeriod>("thisWeek");
+  const [period, setPeriod] = useState<DatePeriod>(initialPeriod);
   const [preferredMenu, setPreferredMenu] = useState<ChallengeMenuType | null>(
     initialMenu,
   );

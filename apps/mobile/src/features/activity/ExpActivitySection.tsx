@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import type { DatePeriod } from "@blindfold-chess/features/utils";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +19,7 @@ import {
   activityChallengeOf,
   activityDays,
   activityPracticeOf,
+  activityRecordsPeriod,
   activityShares,
   type ActivityDay,
   type ActivityShare,
@@ -121,13 +123,13 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
   // A reload whose week no longer has the tapped day (past midnight UTC)
   // falls back to the week instead of naming a day the chart left out.
   const selectedDay = days.find((d) => d.day === selected) ?? null;
+  const shownDays = useMemo(
+    () => (selectedDay ? [selectedDay.day] : days.map((d) => d.day)),
+    [days, selectedDay],
+  );
   const shares = useMemo(
-    () =>
-      activityShares(
-        activity,
-        selectedDay ? [selectedDay.day] : days.map((d) => d.day),
-      ),
-    [activity, days, selectedDay],
+    () => activityShares(activity, shownDays),
+    [activity, shownDays],
   );
   const total = selectedDay
     ? selectedDay.exp
@@ -180,7 +182,14 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
       ) : (
         <View style={styles.shares}>
           {shares.map((s) => (
-            <ShareRow key={s.module} share={s} locale={locale} />
+            <ShareRow
+              key={s.module}
+              share={s}
+              locale={locale}
+              recordsPeriod={() =>
+                activityRecordsPeriod(activity, s.module, shownDays)
+              }
+            />
           ))}
         </View>
       )}
@@ -190,13 +199,23 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
 
 /**
  * One practice's line of the breakdown. A practice with a challenge mode
- * opens My Records on that challenge (its `menu` param), drawn as a
- * tappable row: semibold name, a chevron, and the pressed `colors.muted`
- * of the app's list rows. Practices without a challenge, and "Other", stay
- * plain text: My Records lists challenge results only, so it would have
- * nothing of theirs to show.
+ * opens My Records on that challenge (its `menu` param), in the period
+ * holding the challenge's newest Exp among the days shown (`recordsPeriod`,
+ * asked at the tap so a screen left open over midnight still picks the
+ * right week), drawn as a tappable row: semibold name, a chevron, and the
+ * pressed `colors.muted` of the app's list rows. Practices without a
+ * challenge, and "Other", stay plain text: My Records lists challenge
+ * results only, so it would have nothing of theirs to show.
  */
-function ShareRow({ share, locale }: { share: ActivityShare; locale: string }) {
+function ShareRow({
+  share,
+  locale,
+  recordsPeriod,
+}: {
+  share: ActivityShare;
+  locale: string;
+  recordsPeriod: () => DatePeriod;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -230,7 +249,10 @@ function ShareRow({ share, locale }: { share: ActivityShare; locale: string }) {
   return (
     <Pressable
       onPress={() =>
-        router.push({ pathname: "/records", params: { menu: challenge } })
+        router.push({
+          pathname: "/records",
+          params: { menu: challenge, period: recordsPeriod() },
+        })
       }
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${exp}`}
