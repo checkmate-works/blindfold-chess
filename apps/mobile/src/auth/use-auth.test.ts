@@ -240,3 +240,38 @@ describe("the device's copy of the account", () => {
     );
   });
 });
+
+describe("patchAccount", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.fetchAccount.mockReset();
+    mocks.listener = undefined;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("changes the loaded account in place and in the device's copy", async () => {
+    const { refreshAccount, patchAccount, getAuthState } = await loadModule();
+    const { readAccountSnapshot } = await import("./account-snapshot");
+    mocks.fetchAccount.mockResolvedValue(account("u1"));
+    signIn("u1");
+    await refreshAccount();
+
+    patchAccount({ hiddenFromLeaderboard: true });
+    expect(getAuthState().account?.hiddenFromLeaderboard).toBe(true);
+    expect(getAuthState().account?.username).toBe("player");
+    await vi.waitFor(async () =>
+      expect((await readAccountSnapshot("u1"))?.hiddenFromLeaderboard).toBe(
+        true,
+      ),
+    );
+  });
+
+  it("does nothing while no account is loaded", async () => {
+    const { patchAccount, getAuthState } = await loadModule();
+    mocks.listener?.("SIGNED_OUT", null);
+    patchAccount({ hiddenFromLeaderboard: true });
+    expect(getAuthState().account).toBeUndefined();
+  });
+});
