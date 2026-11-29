@@ -22,6 +22,10 @@ const HOME_ANNOUNCEMENTS_LIMIT = 3;
  * rows of the section's shape instead of nothing, so it does not appear
  * later and lengthen home under the player's thumb.
  *
+ * "Announcements" is the panel's eyebrow rather than a heading over it: the
+ * same caption the next-rank and daily-puzzle cards above carry inside
+ * their frames, so the three blocks on home are labelled alike.
+ *
  * Renders nothing when the request fails with nothing kept, or when there
  * are none: like the daily puzzle, a section saying "could not load" or
  * "nothing yet" would only stand between the player and the rest of home.
@@ -43,7 +47,7 @@ export function HomeAnnouncements() {
   if (state.status === "loading") {
     return (
       <SkeletonListSection
-        title={t("announcements.title")}
+        eyebrow={t("announcements.title")}
         rows={HOME_ANNOUNCEMENTS_LIMIT}
         subtitle
       >
@@ -55,7 +59,7 @@ export function HomeAnnouncements() {
   if (items.length === 0) return null;
 
   return (
-    <ListSection title={t("announcements.title")}>
+    <ListSection eyebrow={t("announcements.title")}>
       {items.slice(0, HOME_ANNOUNCEMENTS_LIMIT).map((announcement) => (
         <AnnouncementRow key={announcement.slug} announcement={announcement} />
       ))}

@@ -10,12 +10,23 @@ import {
 } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
-import { useTheme, fontWeight, spacing, borderRadius } from "../theme";
+import {
+  useTheme,
+  fontSize,
+  fontWeight,
+  spacing,
+  borderRadius,
+} from "../theme";
 import { SectionTitle } from "./SectionTitle";
 
 type ListSectionProps = {
   /** The section's heading, drawn as a `SectionTitle`. */
   title?: string;
+  /**
+   * A small caption inside the panel, above the first row, in place of
+   * `title`: for a list among cards that caption themselves the same way.
+   */
+  eyebrow?: string;
   /** Explanatory text under the group. */
   footer?: string;
   children: ReactNode;
@@ -33,9 +44,18 @@ type ListSectionProps = {
  * 1px rather than a hairline, which vanishes on white on some devices).
  * Separators are inserted between the children here so rows do not need to
  * know whether they are last.
+ *
+ * `eyebrow` is for a list that sits among cards rather than among other
+ * lists: home stacks its next-rank and daily-puzzle cards, which caption
+ * themselves inside the frame in 12pt bold grey, above its announcements.
+ * A `SectionTitle` over that one list would make it the only block on home
+ * headed like a screen section. The eyebrow is the cards' caption, drawn at
+ * the panel's top-left inside its padding, with no separator under it: it
+ * names the rows, it is not one of them.
  */
 export function ListSection({
   title,
+  eyebrow,
   footer,
   children,
   style,
@@ -54,6 +74,14 @@ export function ListSection({
           { backgroundColor: colors.card, borderColor: colors.panelBorder },
         ]}
       >
+        {eyebrow ? (
+          <Text
+            accessibilityRole="header"
+            style={[styles.eyebrow, { color: colors.mutedForeground }]}
+          >
+            {eyebrow}
+          </Text>
+        ) : null}
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
             {index > 0 && (
@@ -272,6 +300,16 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.lg,
     borderWidth: 1,
     overflow: "hidden",
+  },
+  // The cards' caption (RankGoalCard, DailyPuzzleCard): 12pt bold, 16 in
+  // from the panel's top-left. The first row brings 14 of its own padding,
+  // so the caption pulls it up to sit 8 above the row's title.
+  eyebrow: {
+    paddingTop: spacing.md,
+    paddingHorizontal: 16,
+    marginBottom: -6,
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold,
   },
   separator: {
     height: 1,
