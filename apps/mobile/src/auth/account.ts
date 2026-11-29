@@ -1,4 +1,5 @@
 import { callMobileApi, errorCodeOf, type ApiFailure } from "./api-client";
+import { readMobileJson } from "./read-mobile-json";
 
 /** `GET /api/mobile/v1/me`. */
 export type MobileAccount = {
@@ -33,10 +34,9 @@ function isAccount(value: unknown): value is MobileAccount {
 export async function fetchAccount(): Promise<
   MobileAccount | { error: ApiFailure | "serverError" }
 > {
-  const response = await callMobileApi("/me");
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body: unknown = await response.json().catch(() => undefined);
+  const result = await readMobileJson("/me");
+  if ("error" in result) return { error: result.error };
+  const body: unknown = result.body;
   return isAccount(body) ? body : { error: "serverError" };
 }
 

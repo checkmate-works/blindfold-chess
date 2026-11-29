@@ -1,4 +1,4 @@
-import { callMobileApi } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
 
 export type AnnouncementSummary = {
   slug: string;
@@ -65,11 +65,11 @@ export async function fetchAnnouncementPage(
   locale: string,
 ): Promise<AnnouncementPage | "failed"> {
   const query = `page=${page}&locale=${encodeURIComponent(locale)}`;
-  const response = await callMobileApi(`/announcements?${query}`, {
+  const result = await readMobileJson(`/announcements?${query}`, {
     anonymous: true,
   });
-  if (typeof response === "string" || !response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) return "failed";
+  const body = result.body;
   if (
     !isRecord(body) ||
     !Array.isArray(body.items) ||
@@ -108,14 +108,14 @@ export async function fetchAnnouncement(
   slug: string,
   locale: string,
 ): Promise<Announcement | "notFound" | "failed"> {
-  const response = await callMobileApi(
+  const result = await readMobileJson(
     `/announcements/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
     { anonymous: true },
   );
-  if (typeof response === "string") return "failed";
-  if (response.status === 404) return "notFound";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) {
+    return result.status === 404 ? "notFound" : "failed";
+  }
+  const body = result.body;
   return isAnnouncement(body) ? body : "failed";
 }
 

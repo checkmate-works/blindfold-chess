@@ -14,7 +14,8 @@ import {
   getPreviousPeriodRange,
 } from "@blindfold-chess/features/utils";
 
-import { callMobileApi, type ApiFailure } from "../../auth/api-client";
+import { type ApiFailure } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
 
 export const RANK_PERIODS = LEADERBOARD_PERIODS;
 export type RankPeriod = LeaderboardPeriod;
@@ -31,11 +32,9 @@ export type OwnRank = {
 export async function fetchOwnRanks(
   period: RankPeriod,
 ): Promise<OwnRank[] | { error: ApiFailure | "serverError" }> {
-  const response = await callMobileApi(`/leaderboard/ranks?period=${period}`);
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body = (await response.json().catch(() => undefined)) as
-    { ranks?: unknown } | undefined;
+  const result = await readMobileJson(`/leaderboard/ranks?period=${period}`);
+  if ("error" in result) return { error: result.error };
+  const body = result.body as { ranks?: unknown } | undefined;
   if (!Array.isArray(body?.ranks)) return { error: "serverError" };
   return body.ranks.filter(
     (r): r is OwnRank =>
@@ -104,10 +103,9 @@ function asRecords(value: unknown): ChallengeRecord[] | null {
 async function getJson(
   path: string,
 ): Promise<Record<string, unknown> | Failure> {
-  const response = await callMobileApi(path);
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body: unknown = await response.json().catch(() => undefined);
+  const result = await readMobileJson(path);
+  if ("error" in result) return { error: result.error };
+  const body: unknown = result.body;
   return typeof body === "object" && body !== null
     ? (body as Record<string, unknown>)
     : { error: "serverError" };

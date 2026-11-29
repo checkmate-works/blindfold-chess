@@ -14,7 +14,8 @@ import {
   type MobileDojoStepsResponse,
 } from "@blindfold-chess/features/dojo-journey";
 
-import { callMobileApi, type ApiFailure } from "../../auth/api-client";
+import { type ApiFailure } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
 
 /** The user's best score on one challenge leaderboard. */
 export type BestScore = {
@@ -41,12 +42,9 @@ export type DojoApiError = { error: ApiFailure | "serverError" };
 export async function fetchDojoProgress(): Promise<
   DojoProgress | DojoApiError
 > {
-  const response = await callMobileApi("/dojo");
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body = parseMobileDojoResponse(
-    await response.json().catch(() => undefined),
-  );
+  const result = await readMobileJson("/dojo");
+  if ("error" in result) return { error: result.error };
+  const body = parseMobileDojoResponse(result.body);
   if (!body) return { error: "serverError" };
   return {
     achievedRanks: body.achievedRanks.filter(isRankSlug),
@@ -64,15 +62,12 @@ export async function fetchDojoProgress(): Promise<
 export async function postGuideSteps(
   steps: readonly string[],
 ): Promise<MobileDojoStepsResponse | DojoApiError> {
-  const response = await callMobileApi("/dojo/steps", {
+  const result = await readMobileJson("/dojo/steps", {
     method: "POST",
     body: { steps },
   });
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body = parseMobileDojoStepsResponse(
-    await response.json().catch(() => undefined),
-  );
+  if ("error" in result) return { error: result.error };
+  const body = parseMobileDojoStepsResponse(result.body);
   return body ?? { error: "serverError" };
 }
 
@@ -86,14 +81,11 @@ export async function submitExamProblem(
   problem: ExamProblemKind,
   answer: ExamAnswer,
 ): Promise<MobileDojoExamResponse | DojoApiError> {
-  const response = await callMobileApi(
+  const result = await readMobileJson(
     `/dojo/exams/${exam}/${examProblemSegment(problem)}`,
     { method: "POST", body: answer },
   );
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: "serverError" };
-  const body = parseMobileDojoExamResponse(
-    await response.json().catch(() => undefined),
-  );
+  if ("error" in result) return { error: result.error };
+  const body = parseMobileDojoExamResponse(result.body);
   return body ?? { error: "serverError" };
 }

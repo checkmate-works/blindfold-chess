@@ -1,6 +1,6 @@
 import type { ExpInfo } from "@blindfold-chess/features/exp";
 
-import { callMobileApi } from "../../auth/api-client";
+import { readMobileJson } from "../../auth/read-mobile-json";
 
 /** A finished AI game as reported for its Exp grant. */
 export type AiGameResultReport = {
@@ -35,12 +35,12 @@ export async function saveAiGameResult(
   report: AiGameResultReport,
 ): Promise<ExpInfo | null> {
   const { skillLevel, ...rest } = report;
-  const response = await callMobileApi("/games/results", {
+  const result = await readMobileJson("/games/results", {
     method: "POST",
     body: { ...rest, engine: { kind: "stockfish", skillLevel } },
   });
-  if (typeof response === "string" || !response.ok) return null;
-  const body: unknown = await response.json().catch(() => undefined);
+  if ("error" in result) return null;
+  const body = result.body;
   const exp = (body as { exp?: unknown } | undefined)?.exp;
   return isExpInfo(exp) ? exp : null;
 }
