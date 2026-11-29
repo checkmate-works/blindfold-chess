@@ -320,8 +320,7 @@
       "signOutConfirm": "Sign out?",
       "loading": "Loading…",
       "retry": "Tap to retry",
-      "deleteAccount": "Delete account",
-      "deleteAccountNote": "Account deletion opens the website: sign in there to delete your account. If you haven't set a username yet, you'll be asked to set one first."
+      "deleteAccount": "Delete account"
     }
   },
   "about": {
@@ -1389,6 +1388,30 @@
       "backspace": "Backspace",
       "clear": "Clear",
       "submit": "Submit"
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete Account",
+    "accountTitle": "Account to delete",
+    "consequencesTitle": "What happens",
+    "warning": "This action cannot be undone.",
+    "consequences": {
+      "personalData": "All personal information — display name, bio, country, chess accounts, and so on — will be permanently erased",
+      "usernameLocked": "You cannot register again with the same username",
+      "subscription": "If you subscribe to a paid plan on the website, that subscription is canceled too",
+      "canReregister": "You can sign up again as a new account with the same sign-in method (Apple, Google or email)"
+    },
+    "submit": "Delete My Account",
+    "confirmTitle": "Are you absolutely sure?",
+    "confirmMessage": "This will permanently delete your account and erase all personal data. This action cannot be undone.",
+    "confirmOk": "Delete",
+    "deletedNotice": "Account deleted",
+    "errors": {
+      "offline": "Could not reach the server. Check your connection and try again.",
+      "signedOut": "Your sign-in has expired. Sign in again and retry.",
+      "banned": "A suspended account cannot be deleted from the app. Please contact us.",
+      "rateLimited": "Too many attempts. Please wait a while and try again.",
+      "generic": "An error occurred while deleting your account. Your account was not deleted. Please try again."
     }
   }
 }

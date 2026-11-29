@@ -18,7 +18,13 @@ import {
 } from "../theme";
 import type { AppColors } from "../theme";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
+/**
+ * `destructive` is for an action that cannot be undone (deleting the
+ * account): the outline's shape with the label in red, and a soft red fill
+ * while pressed, rather than a solid red slab that would outshout the page.
+ */
+type ButtonVariant =
+  "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "sm" | "md" | "lg";
 
 type ButtonProps = {
@@ -69,6 +75,12 @@ function variantPaint(
         fill: pressed ? colors.muted : colors.card,
         border: colors.panelBorder,
         label: colors.foreground,
+      };
+    case "destructive":
+      return {
+        fill: pressed ? colors.destructiveSoft : colors.card,
+        border: colors.panelBorder,
+        label: colors.destructive,
       };
     case "ghost":
       return {

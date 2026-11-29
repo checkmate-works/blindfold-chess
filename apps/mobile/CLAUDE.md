@@ -335,10 +335,11 @@ header style (page-coloured, no hairline, chevron-only back).
   the two screens never meet), and that screen's `ScreenNoticeSnackbar`
   takes it once focused and shows it. Quitting a timed session ("Session
   quit", posted by `useQuitSession` after its confirmation), a training
-  run's End ("Training ended"), deleting a saved game (done or failed), and
+  run's End ("Training ended"), deleting a saved game (done or failed),
   closing an unfinished AI game ("Game saved" with Resume, or the save's
-  failure) post one. `PracticeSetupScreen` draws the snackbar itself; the
-  play tab, the saved games and a saved game's page render it as their last
+  failure) and deleting the account ("Account deleted", onto settings) post
+  one. `PracticeSetupScreen` draws the snackbar itself; the play tab, the
+  saved games, a saved game's page and settings render it as their last
   child. A notice nobody takes within 3 s is dropped, so one never turns up
   later on an unrelated screen. A new kind is a member of `ScreenNoticeKind`
   plus its line in `ScreenNoticeSnackbar`.
@@ -554,7 +555,13 @@ at startup, whose multipart encoder takes a file part only as something with
   it over that challenge's setup, `?menu=` as on the web), records-results
   (every run, `GET /records/results`, the next page loading near the end)
   and ranks (the user's own rank per leaderboard, the web home's "Your
-  Rankings"; `GET /leaderboard/ranks`).
+  Rankings"; `GET /leaderboard/ranks`), and delete-account (from settings'
+  Account section: the consequences, then a system confirmation;
+  `DELETE /account`, the web's own `deleteAccount`). It is done in the app,
+  not on the web page, because the browser does not share the app's session
+  and an account made with Sign in with Apple cannot sign in on the web;
+  Guideline 5.1.1(v) asks for it in the app anyway. On success it signs out
+  and goes back to settings with an "Account deleted" notice.
 - `(account)` modal: welcome (the account offer that ends onboarding),
   sign-in, sign-up, setup-username — tasks that close back onto the screen
   that opened them. Whichever screen opens the modal gets the ×; the layout
