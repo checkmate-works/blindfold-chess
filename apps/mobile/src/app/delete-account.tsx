@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Button, ListRow, ListSection, TabScrollView } from "../components";
@@ -52,6 +52,7 @@ const ERROR_KEYS: Record<string, string> = {
  * offers sign-in and whose snackbar says the account was deleted
  * (`screen-notice.ts`). On failure the reason shows above the button; it says
  * the account still exists only when the server said so (`ERROR_KEYS`).
+ * The screen cannot be left while the request is out (`usePreventRemove`).
  */
 export default function DeleteAccountScreen() {
   const { t } = useTranslation();
@@ -60,6 +61,18 @@ export default function DeleteAccountScreen() {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // While the request is out, the header's back, the swipe back and
+  // Android's back button are all held. Otherwise the player could already
+  // be back on settings when the answer arrives, and the success path's
+  // `router.back()` would then pop settings too, landing on mypage.
+  const allowLeaving = usePreventRemove(busy);
+
+  /** Ends the request and goes back to settings, this screen's opener. */
+  const leave = () => {
+    setBusy(false);
+    allowLeaving();
+    router.back();
+  };
 
   const runDeletion = async () => {
     setBusy(true);
@@ -73,7 +86,7 @@ export default function DeleteAccountScreen() {
     }
     await signOut();
     postScreenNotice({ kind: "accountDeleted" });
-    router.back();
+    leave();
   };
 
   const handlePress = () => {
