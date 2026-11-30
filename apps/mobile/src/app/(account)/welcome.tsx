@@ -1,10 +1,11 @@
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { Button } from "../../components";
 import { OAuthButtons } from "../../features/account/OAuthButtons";
 import { MENTOR } from "../../features/onboarding/constants/mentor";
+import { openWebPage } from "../../lib/web-pages";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 
 /**
@@ -12,14 +13,20 @@ import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
  * after the first game or practice onboarding sent the player into
  * (`useSignUpOffer`). The mentor says what an account adds — recorded
  * challenges, rank and level, the same account on the web — then the one-tap
- * providers, email, sign-in for an existing account, and "later".
+ * providers, email, and "later".
+ *
+ * There is no sign-in link: a player who has just finished the tutorial
+ * almost never has an account yet, and one who does still reaches sign-in
+ * from the sign-up screen and from settings. The words for the web app in
+ * the mentor's line are a link that opens it in the system browser, so "the
+ * web" is somewhere the player can go and look rather than a bare mention.
  *
  * It does not promise to keep the run just played: AI games stay on the
  * device either way, and a signed-out challenge or training run is graded on
  * the device, so the server has nothing it could record for it.
  */
 export default function WelcomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
   const { colors } = useTheme();
@@ -35,7 +42,18 @@ export default function WelcomeScreen() {
           {t("account.welcome.heading")}
         </Text>
         <Text style={[styles.body, { color: colors.mutedForeground }]}>
-          {t("account.welcome.body")}
+          <Trans
+            i18nKey="account.welcome.body"
+            components={{
+              web: (
+                <Text
+                  style={[styles.link, { color: colors.primary }]}
+                  onPress={() => openWebPage("", i18n.language)}
+                  accessibilityRole="link"
+                />
+              ),
+            }}
+          />
         </Text>
       </View>
       <OAuthButtons mode="signUp" />
@@ -45,12 +63,6 @@ export default function WelcomeScreen() {
         size="lg"
         fullWidth
         onPress={() => router.push("/sign-up")}
-      />
-      <Button
-        title={t("account.welcome.signIn")}
-        variant="ghost"
-        size="sm"
-        onPress={() => router.push("/sign-in")}
       />
       <Button
         title={t("account.welcome.later")}
@@ -86,5 +98,8 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     lineHeight: 22,
     textAlign: "center",
+  },
+  link: {
+    textDecorationLine: "underline",
   },
 });

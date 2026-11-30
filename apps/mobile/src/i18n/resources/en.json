@@ -1164,9 +1164,8 @@
     "welcome": {
       "title": "Account",
       "heading": "Nicely done!",
-      "body": "With an account, your challenge results are recorded and your rank and level go up. You can pick up where you left off on the web with the same account.",
+      "body": "With an account, your challenge results are recorded and your rank and level go up. You can pick up where you left off <web>on the web</web> with the same account.",
       "signUpWithEmail": "Sign up with email",
-      "signIn": "Already have an account? Sign in",
       "later": "Later"
     }
   },
