@@ -17,7 +17,10 @@ replaced by the platform's own parts or their common app equivalents.
   Practice, Learn, drawn by the OS through expo-router's `NativeTabs`
   (`expo-router/native-tabs`; on iOS 26 the floating Liquid Glass
   bar that shrinks on scroll, Material 3 on Android). Icons are SF Symbols on
-  iOS and Material Community Icons (via `VectorIcon`) on Android. Play sits
+  iOS and Material Community Icons (via `VectorIcon`) on Android, named once
+  in `navigation/tab-icons.ts`; a screen that stands for a tab (onboarding's
+  first question) draws the same picture with `expo-symbols`' `SymbolView`,
+  a native module, so adding or upgrading it needs a new native build. Play sits
   in the middle and is the only way into an AI game (home has no game
   card); its badge counts the games in progress (`useInProgressGameCount`,
   re-read after every write to the saved games), grey rather than the OS's
@@ -868,19 +871,60 @@ Each row closes the sheet before its confirmation alert asks.
 ## Onboarding
 
 A first launch opens `/onboarding`: the mentor's chat
-(`features/onboarding/`, script in `data/script.ts`). Statements play on their
-own; the player answers one question about how well they play, and the
-finish button opens the first session — blindfold-confident → an AI game at
-skill level 1 over the play tab, otherwise coordinate-quiz training over the
-home tab. The AI game goes over the play tab so its × lands where the game
-is listed and the "Game saved" snackbar shows at once; over home, which draws
-no snackbar, the notice waited and turned up on the play tab a moment later.
-It also arms a one-time flag (`sign-up-offer.ts`); when that session closes,
-the tab underneath (`useSignUpOffer`) opens `/welcome` for a signed-out
-player. Skip goes
-straight home without either. The offer never promises to keep the run just
+(`features/onboarding/`, script in `data/script.ts`). It explains nothing —
+whoever installed the app knows what blindfold chess is — and it does not
+ask how well the player plays: the player picks where to go. The mentor
+greets in one line, then asks:
+
+1. **What to start with** — play a game with me / start with practice /
+   read the guide: the app's Play, Practice and Learn tabs, in that order
+   and with their icons, so the answer is a map of the app.
+2. **Play → which position**, on two board cards: the endgame (K+Q vs K,
+   `GETTING_STARTED_ENDGAME_FEN`, the web getting-started page's position,
+   first and "Recommended": three pieces can be followed without looking)
+   or the standard start.
+3. **Practice → which one**, on cards with the practice tab's pictures:
+   coordinate quiz, square colours, route planner — or "pick from the list
+   myself", a quiet text row.
+
+Every answer leads to one line on how it works and a start button, except
+"pick from the list myself", which ends the chat the moment it is tapped.
+The seven destinations (`features/onboarding/onboarding-routes.ts`, a pure
+module tested without a router; `app/onboarding.tsx` carries it out):
+
+| Answer                        | Tab underneath | Opened over it                                             |
+| ----------------------------- | -------------- | ---------------------------------------------------------- |
+| Endgame / standard start      | play           | AI game as White at skill level 1 (endgame: `startingFen`) |
+| Coordinates / colours / route | home           | untimed training (White's side; the knight)                |
+| Pick from the list            | practice       | nothing                                                    |
+| Read the guide                | learn          | the unranked guide (`/dojo/guides/mukyu`)                  |
+
+A game goes over the play tab so its × lands where the game is listed and
+the "Game saved" snackbar shows at once; over home, which draws no snackbar,
+the notice waited and turned up on the play tab a moment later. A replay
+that finds the device's games full opens the AI-game setup instead. The
+guide is pushed rather than leaving the player on the learn tab's list,
+which would make them choose a second time; backing out lands on that list.
+
+Only the two destinations that open a session (a game, a training) arm the
+one-time account offer (`sign-up-offer.ts`); when that session closes, the
+tab underneath (`useSignUpOffer`, on home and the play tab) opens
+`/welcome` for a signed-out player. The list and the guide arm nothing: they
+open no session, so the flag would linger and the offer would appear out of
+context on some later visit to home. Skip goes straight home (or back, on a
+replay) without either. The offer never promises to keep the run just
 played: AI games stay on the device either way, and a signed-out challenge or
 training run is graded on the device, so the server has nothing to record.
+
+The answers are cards in the chat, right under the question
+(`ChoiceCards`), not buttons in a bottom bar: the positions and practices
+are chosen from their pictures, and answering sometimes in the chat and
+sometimes in a bar would leave the player looking for where to answer. Once
+tapped, the cards go and the player's bubble keeps the name and a small
+picture. The `BottomBar` holds only the final start button and "choose
+something else" under it, which replays the chat from the greeting: a card
+moves on at one tap, so a mistaken tap could otherwise only be undone by
+skipping.
 
 ## Practice modules: the shared registry plus a mobile table
 

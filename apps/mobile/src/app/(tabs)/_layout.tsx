@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useInProgressGameCount } from "../../features/game-history/useInProgressGameCount";
 import { useOnboardingStatus } from "../../hooks/useOnboardingStatus";
+import { TAB_ICONS } from "../../navigation/tab-icons";
 
 import { useTheme } from "../../theme";
 
@@ -46,7 +47,9 @@ import { useTheme } from "../../theme";
  *
  * Icons: iOS uses SF Symbols (filled when selected); Android has no symbol
  * set in the OS, so it gets Material Community Icons rendered to an image by
- * `VectorIcon`, passed as `src` (on iOS `sf` takes priority over `src`).
+ * `VectorIcon`, passed as `src` (on iOS `sf` takes priority over `src`). The
+ * names are in `navigation/tab-icons.ts`, shared with screens that stand for a
+ * tab (onboarding's first question).
  *
  * Each tab is a stack holding only its entry screen, so that the entry
  * screen gets the native-stack header. Detail screens (a practice module's
@@ -97,11 +100,11 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>{t("tabs.home")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "house", selected: "house.fill" }}
+          sf={TAB_ICONS.home.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name="home-variant"
+              name={TAB_ICONS.home.material}
             />
           }
         />
@@ -109,11 +112,11 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="dojo">
         <NativeTabs.Trigger.Label>{t("tabs.dojo")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf="figure.martial.arts"
+          sf={TAB_ICONS.dojo.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name="karate"
+              name={TAB_ICONS.dojo.material}
             />
           }
         />
@@ -126,11 +129,11 @@ export default function TabsLayout() {
           </NativeTabs.Trigger.Badge>
         )}
         <NativeTabs.Trigger.Icon
-          sf={{ default: "flag.2.crossed", selected: "flag.2.crossed.fill" }}
+          sf={TAB_ICONS.play.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name="chess-knight"
+              name={TAB_ICONS.play.material}
             />
           }
         />
@@ -140,11 +143,11 @@ export default function TabsLayout() {
           {t("tabs.practice")}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "dumbbell", selected: "dumbbell.fill" }}
+          sf={TAB_ICONS.practice.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name="dumbbell"
+              name={TAB_ICONS.practice.material}
             />
           }
         />
@@ -152,11 +155,11 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="learn">
         <NativeTabs.Trigger.Label>{t("tabs.learn")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "book", selected: "book.fill" }}
+          sf={TAB_ICONS.learn.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name="book-open-variant"
+              name={TAB_ICONS.learn.material}
             />
           }
         />

@@ -10,7 +10,20 @@ import {
 
 function nextIds(step: ScriptStep): string[] {
   if (step.type === "statement") return [step.nextId];
-  if (step.type === "question") return step.choices.map((c) => c.nextId);
+  if (step.type === "question") {
+    return step.choices.flatMap((c) => ("nextId" in c ? [c.nextId] : []));
+  }
+  return [];
+}
+
+/** Destinations a step ends the chat on: a finish's, or a choice's own. */
+function destinationsOf(step: ScriptStep): OnboardingDestination[] {
+  if (step.type === "finish") return [step.destination];
+  if (step.type === "question") {
+    return step.choices.flatMap((c) =>
+      "destination" in c ? [c.destination] : [],
+    );
+  }
   return [];
 }
 
@@ -38,37 +51,59 @@ describe("ONBOARDING_SCRIPT", () => {
     }
   });
 
-  it("reaches every step from the start and ends every path at a finish", () => {
+  it("gives each choice of a question its own id", () => {
+    for (const step of Object.values(ONBOARDING_SCRIPT)) {
+      if (step.type !== "question") continue;
+      const ids = step.choices.map((c) => c.id);
+      expect(new Set(ids).size, step.id).toBe(ids.length);
+    }
+  });
+
+  it("reaches every step from the start and ends on the seven destinations", () => {
     const seen = new Set<string>();
-    const destinations = new Set<OnboardingDestination>();
+    const destinations: OnboardingDestination[] = [];
     const walk = (id: string, depth: number) => {
       expect(depth, "the script has a loop").toBeLessThan(20);
       seen.add(id);
       const step = ONBOARDING_SCRIPT[id];
-      if (step.type === "finish") destinations.add(step.destination);
+      destinations.push(...destinationsOf(step));
       for (const next of nextIds(step)) walk(next, depth + 1);
     };
     walk(ONBOARDING_START_ID, 0);
     expect([...seen].sort()).toEqual(Object.keys(ONBOARDING_SCRIPT).sort());
-    expect([...destinations].sort()).toEqual(["ai-game", "practice"]);
+    expect(destinations).toHaveLength(7);
+    expect(destinations).toEqual(
+      expect.arrayContaining<OnboardingDestination>([
+        { kind: "ai-game", start: "endgame" },
+        { kind: "ai-game", start: "standard" },
+        { kind: "training", practice: "coordinate-quiz" },
+        { kind: "training", practice: "square-colors" },
+        { kind: "training", practice: "route-planner" },
+        { kind: "practice-list" },
+        { kind: "guide" },
+      ]),
+    );
   });
 
-  it("sends only the blindfold-confident answer to the AI game", () => {
-    const question = Object.values(ONBOARDING_SCRIPT).find(
-      (s) => s.type === "question",
+  it("says one line before the first question, and explains nothing", () => {
+    const statements: string[] = [];
+    let step = ONBOARDING_SCRIPT[ONBOARDING_START_ID];
+    while (step.type === "statement") {
+      statements.push(step.id);
+      step = ONBOARDING_SCRIPT[step.nextId];
+    }
+    expect(statements).toEqual([ONBOARDING_START_ID]);
+    expect(step.type).toBe("question");
+  });
+
+  it("ends the chat at once on a quiet choice (browse the list myself)", () => {
+    const quiet = Object.values(ONBOARDING_SCRIPT).flatMap((step) =>
+      step.type === "question" ? step.choices.filter((c) => c.quiet) : [],
     );
-    if (question?.type !== "question") throw new Error("no question step");
-    const destinationOf = (id: string): OnboardingDestination => {
-      const step = ONBOARDING_SCRIPT[id];
-      if (step.type === "finish") return step.destination;
-      if (step.type === "statement") return destinationOf(step.nextId);
-      throw new Error(`a second question at ${id}`);
-    };
-    expect(question.choices.map((c) => destinationOf(c.nextId))).toEqual([
-      "ai-game",
-      "practice",
-      "practice",
-    ]);
+    expect(quiet.length).toBeGreaterThan(0);
+    for (const choice of quiet) {
+      expect("destination" in choice, choice.id).toBe(true);
+    }
   });
 
   it("names only keys that exist in the dictionary", () => {
@@ -76,7 +111,11 @@ describe("ONBOARDING_SCRIPT", () => {
       const keys = [
         step.textKey,
         ...(step.type === "question"
-          ? step.choices.map((c) => c.labelKey)
+          ? step.choices.flatMap((c) =>
+              [c.labelKey, c.descriptionKey, c.badgeKey].filter(
+                (key): key is string => key !== undefined,
+              ),
+            )
           : []),
         ...(step.type === "finish" ? [step.ctaKey] : []),
       ];

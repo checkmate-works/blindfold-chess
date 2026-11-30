@@ -9,6 +9,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Button, ChessBoard } from '@/app/_components';
 import { Link } from '@/i18n/routing';
+import { GETTING_STARTED_ENDGAME_FEN } from '@blindfold-chess/features/chess-core/fen';
 import { FaChess, FaComments, FaDumbbell } from 'react-icons/fa';
 
 import { RankCard } from '@/app/[locale]/(public)/dojo/ranks/_components/RankCard';
@@ -35,8 +36,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const SIMPLE_FEN = '6k1/8/8/3KQ3/8/8/8/8 w - - 0 1';
-
 export default async function GettingStartedPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -62,10 +61,12 @@ export default async function GettingStartedPage({ params }: Props) {
           </div>
           <h2 className="text-lg font-semibold text-foreground">{t('cards.try.title')}</h2>
           <div className="w-48">
-            <ChessBoard fen={SIMPLE_FEN} showCoordinates={false} />
+            <ChessBoard fen={GETTING_STARTED_ENDGAME_FEN} showCoordinates={false} />
           </div>
           <div className="mt-auto pt-2 flex flex-col items-center gap-4">
-            <Link href={`/games/new/position?fen=${encodeURIComponent(SIMPLE_FEN)}`}>
+            <Link
+              href={`/games/new/position?fen=${encodeURIComponent(GETTING_STARTED_ENDGAME_FEN)}`}
+            >
               <Button asChild variant="primary" size="lg">
                 {t('cards.try.cta')}
               </Button>

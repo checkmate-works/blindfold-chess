@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import {
   ONBOARDING_SCRIPT,
   ONBOARDING_START_ID,
+  type ChoiceVisual,
+  type ScriptChoice,
   type ScriptStep,
 } from "../data/script";
 
@@ -10,6 +12,12 @@ export type ChatMessage = {
   id: string;
   text: string;
   isSystem: boolean;
+  /**
+   * The picture of the item the player chose, on the player's bubble: the
+   * cards disappear once answered, so the answer keeps a small copy of what
+   * was picked.
+   */
+  visual?: ChoiceVisual;
 };
 
 /**
@@ -24,6 +32,10 @@ export const MENTOR_TYPING_MS = 700;
  * their own; the player acts only on a question (a choice) and on the
  * finish step (its button, through the screen). `waitingFor` says which of
  * the two the screen should offer, and is `null` while the mentor is typing.
+ *
+ * Only choices that lead to another step come through `handleChoice`; a
+ * choice that carries a `destination` ends the chat, and the screen hands
+ * it straight to its `onComplete`.
  */
 export const useOnboardingChat = () => {
   const { t } = useTranslation();
@@ -59,12 +71,43 @@ export const useOnboardingChat = () => {
     return () => clearTimeout(timer);
   }, [currentStep, t]);
 
-  const handleChoice = useCallback((nextId: string, label: string) => {
-    setMessages((prev) => [
-      ...prev,
-      { id: `msg-${prev.length}`, text: label, isSystem: false },
-    ]);
-    setCurrentStepId(nextId);
+  /**
+   * Echoes the chosen card as the player's bubble (`label`, already
+   * translated, with the card's picture) and moves on to its step.
+   */
+  const handleChoice = useCallback(
+    (choice: ScriptChoice & { nextId: string }, label: string) => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-${prev.length}`,
+          text: label,
+          isSystem: false,
+          visual: choice.visual,
+        },
+      ]);
+      // Typing starts with the step, not one render later in the effect:
+      // until then the new step would count as answerable, and its cards or
+      // the finish bar would flash in for a frame ahead of the mentor's line.
+      setIsThinking(true);
+      setCurrentStepId(choice.nextId);
+    },
+    [],
+  );
+
+  /**
+   * Plays the chat again from the greeting, for "choose something else"
+   * under the finish button. The cards move on at a single tap, so without
+   * it a mistaken tap could only be undone by skipping onboarding
+   * altogether; the greeting is one line, so starting over costs a moment.
+   * It is offered only on the finish step, where no mentor line is pending;
+   * a timer still running would belong to the step being left, and the
+   * effect's cleanup cancels it when the step id changes.
+   */
+  const restart = useCallback(() => {
+    setMessages([]);
+    setIsThinking(true);
+    setCurrentStepId(ONBOARDING_START_ID);
   }, []);
 
   const waitingFor =
@@ -72,5 +115,5 @@ export const useOnboardingChat = () => {
       ? null
       : currentStep;
 
-  return { messages, isThinking, waitingFor, handleChoice };
+  return { messages, isThinking, waitingFor, handleChoice, restart };
 };
