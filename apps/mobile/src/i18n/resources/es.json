@@ -1167,6 +1167,12 @@
       "body": "Con una cuenta, se registran tus resultados en los desafíos y subes de rango y de nivel. Puedes continuar <web>en la web</web> con la misma cuenta.",
       "signUpWithEmail": "Registrarse con correo",
       "later": "Más tarde"
+    },
+    "registered": {
+      "title": "Todo listo",
+      "heading": "¡Tu cuenta está lista!",
+      "body": "A partir de ahora se registran tus resultados en los desafíos, y subes de rango y de nivel a medida que juegas.",
+      "done": "Empezar"
     }
   },
   "records": {

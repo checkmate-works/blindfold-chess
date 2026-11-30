@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { useTranslation } from "react-i18next";
 import {
@@ -33,7 +33,7 @@ const ERROR_KEYS: Record<string, string> = {
  */
 export default function SetupUsernameScreen() {
   const { t } = useTranslation();
-  const navigation = useNavigation();
+  const router = useRouter();
   const { colors } = useTheme();
   const [username, setUsername] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,10 @@ export default function SetupUsernameScreen() {
     if (code === null) {
       await refreshAccount();
       setBusy(false);
-      navigation.getParent()?.goBack();
+      // On to the screen that says so, in this screen's place: the modal
+      // then holds that screen alone, with no way back into a form whose
+      // name is already taken by its own account.
+      router.replace("/registered");
       return;
     }
     setBusy(false);

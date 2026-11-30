@@ -1167,6 +1167,12 @@
       "body": "With an account, your challenge results are recorded and your rank and level go up. You can pick up where you left off <web>on the web</web> with the same account.",
       "signUpWithEmail": "Sign up with email",
       "later": "Later"
+    },
+    "registered": {
+      "title": "All set",
+      "heading": "Your account is ready!",
+      "body": "From now on your challenge results are recorded, and your rank and level go up as you play.",
+      "done": "Get started"
     }
   },
   "records": {

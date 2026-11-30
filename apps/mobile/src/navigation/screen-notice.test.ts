@@ -90,7 +90,7 @@ describe("a notice under a screen the app opened over it", () => {
     coverScreenNotice(1100);
     expect(getScreenNotice()).toBeNull();
 
-    uncoverScreenNotice(1100 + LONG);
+    uncoverScreenNotice({ now: 1100 + LONG });
     expect(takeScreenNotice(1100 + LONG)).toEqual({
       kind: "gameSaved",
       gameId: "game-1",
@@ -103,7 +103,7 @@ describe("a notice under a screen the app opened over it", () => {
     takeScreenNotice(1050);
 
     coverScreenNotice(1100);
-    uncoverScreenNotice(1100 + LONG);
+    uncoverScreenNotice({ now: 1100 + LONG });
 
     expect(takeScreenNotice(1100 + LONG)?.kind).toBe("gameSaved");
   });
@@ -113,7 +113,7 @@ describe("a notice under a screen the app opened over it", () => {
     takeScreenNotice(1050);
 
     coverScreenNotice(1000 + NOTICE_CLAIM_WINDOW_MS + 1);
-    uncoverScreenNotice(1000 + LONG);
+    uncoverScreenNotice({ now: 1000 + LONG });
 
     expect(getScreenNotice()).toBeNull();
   });
@@ -122,7 +122,7 @@ describe("a notice under a screen the app opened over it", () => {
     coverScreenNotice(1000);
     postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1200);
 
-    uncoverScreenNotice(1200 + LONG);
+    uncoverScreenNotice({ now: 1200 + LONG });
 
     expect(takeScreenNotice(1200 + LONG)?.kind).toBe("gameSaved");
   });
@@ -131,7 +131,7 @@ describe("a notice under a screen the app opened over it", () => {
     postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
     takeScreenNotice(1050);
 
-    uncoverScreenNotice(1100);
+    uncoverScreenNotice({ now: 1100 });
 
     expect(getScreenNotice()).toBeNull();
   });
@@ -139,11 +139,55 @@ describe("a notice under a screen the app opened over it", () => {
   it("shows a held notice once", () => {
     postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
     coverScreenNotice(1100);
-    uncoverScreenNotice(2000);
+    uncoverScreenNotice({ now: 2000 });
     takeScreenNotice(2000);
 
-    uncoverScreenNotice(3000);
+    uncoverScreenNotice({ now: 3000 });
 
     expect(getScreenNotice()).toBeNull();
+  });
+
+  describe("when the player registered behind the cover", () => {
+    it.each([
+      { kind: "trainingEnded" } as const,
+      { kind: "sessionQuit", recorded: false } as const,
+    ])("drops a held $kind", (notice) => {
+      postScreenNotice(notice, 1000);
+      coverScreenNotice(1100);
+
+      uncoverScreenNotice({ dropRunEnd: true, now: 1100 + LONG });
+
+      expect(getScreenNotice()).toBeNull();
+    });
+
+    it("drops a run-end notice the snackbar had already taken", () => {
+      postScreenNotice({ kind: "trainingEnded" }, 1000);
+      takeScreenNotice(1050);
+      coverScreenNotice(1100);
+
+      uncoverScreenNotice({ dropRunEnd: true, now: 1100 + LONG });
+
+      expect(getScreenNotice()).toBeNull();
+    });
+
+    it("still shows a saved game, whose Resume has not gone stale", () => {
+      postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+      coverScreenNotice(1100);
+
+      uncoverScreenNotice({ dropRunEnd: true, now: 1100 + LONG });
+
+      expect(takeScreenNotice(1100 + LONG)?.kind).toBe("gameSaved");
+    });
+
+    it("holds nothing over to the next cover", () => {
+      postScreenNotice({ kind: "trainingEnded" }, 1000);
+      coverScreenNotice(1100);
+      uncoverScreenNotice({ dropRunEnd: true, now: 2000 });
+
+      coverScreenNotice(2100);
+      uncoverScreenNotice({ now: 2200 });
+
+      expect(getScreenNotice()).toBeNull();
+    });
   });
 });

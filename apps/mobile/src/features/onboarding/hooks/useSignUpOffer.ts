@@ -30,6 +30,11 @@ import { hasSignUpOffer, takeSignUpOffer } from "../sign-up-offer";
  * (`coverScreenNotice`), so the order is the offer, then the list with
  * "Game saved" and Resume. Home draws no snackbar and holds nothing: a
  * notice held there would only be posted again for some other screen.
+ *
+ * A player who registered from the offer comes back signed in, and a held
+ * "Training ended" is then dropped rather than shown: the last thing said
+ * was that the account is ready (`app/(account)/registered.tsx`), and the
+ * run ended a whole sign-up ago.
  */
 export function useSignUpOffer({
   showsNotices = false,
@@ -41,8 +46,11 @@ export function useSignUpOffer({
   useFocusEffect(
     useCallback(() => {
       // Back from the offer this tab opened: show what it covered. A no-op
-      // on every other focus.
-      if (showsNotices) uncoverScreenNotice();
+      // on every other focus. The offer only opens signed out, so being
+      // signed in here means the player registered from it.
+      if (showsNotices) {
+        uncoverScreenNotice({ dropRunEnd: status === "signedIn" });
+      }
       if (status === "loading") return;
       let cancelled = false;
       void (async () => {

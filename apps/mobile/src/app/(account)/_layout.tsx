@@ -15,7 +15,8 @@ type ScreenOptionsFn = Extract<
 
 /**
  * The account modal: the account offer after onboarding (`welcome`),
- * sign-in, sign-up and username setup, as a stack inside one modal (the
+ * sign-in, sign-up, username setup and the screen that says registration
+ * is done (`registered`), as a stack inside one modal (the
  * root stack presents `(account)` as `modal`, the iOS card sheet). Each is
  * a task that ends where it began — signing in closes the modal back onto
  * the screen that opened it (`useFinishSignIn`) — so it fits a modal. The
@@ -67,6 +68,18 @@ export default function AccountLayout() {
           name="setup-username"
           options={{
             title: t("account.setupUsername.title"),
+            headerLeft: () => <ModalCloseButton />,
+          }}
+        />
+        {/*
+         * Reached only by replacing username setup, so it is the modal's
+         * only screen too and gets the × the same way. No swipe back: there
+         * is nothing under it in this stack.
+         */}
+        <Stack.Screen
+          name="registered"
+          options={{
+            title: t("account.registered.title"),
             headerLeft: () => <ModalCloseButton />,
           }}
         />

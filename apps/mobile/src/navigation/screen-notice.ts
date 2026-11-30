@@ -151,13 +151,42 @@ export function coverScreenNotice(now = Date.now()): void {
  * Posts the held notice again, as if it had just been posted, so the
  * screen that is back in focus shows it for its full time. Does nothing
  * unless {@link coverScreenNotice} was called since the last uncover.
+ *
+ * `dropRunEnd` is for a cover the player did something lasting behind:
+ * the account offer they went on from to register. "Training ended" is
+ * about the moment the session closed. Behind an offer answered with
+ * "Later" it is still about what the player just did; behind a whole
+ * registration it turned up minutes later, right after the screen that
+ * said the account was ready, and read as that screen's result. A held
+ * run-end notice is then dropped. One about a saved game is still posted:
+ * its Resume leads to the game however long ago it was closed, and a
+ * failed save is news the player has not had.
  */
-export function uncoverScreenNotice(now = Date.now()): void {
+export function uncoverScreenNotice({
+  dropRunEnd = false,
+  now = Date.now(),
+}: { dropRunEnd?: boolean; now?: number } = {}): void {
   if (!covering) return;
   covering = false;
   const notice = current ?? covered;
   covered = null;
-  if (notice) postScreenNotice(notice, now);
+  if (!notice) return;
+  if (dropRunEnd && isRunEndNotice(notice)) {
+    if (current) {
+      current = null;
+      emit();
+    }
+    return;
+  }
+  postScreenNotice(notice, now);
+}
+
+/**
+ * Whether `notice` only says how a run ended ("Training ended", "Session
+ * quit"), with nothing on it to act on.
+ */
+function isRunEndNotice(notice: ScreenNotice): boolean {
+  return notice.kind === "trainingEnded" || notice.kind === "sessionQuit";
 }
 
 /** For `useSyncExternalStore`. */
