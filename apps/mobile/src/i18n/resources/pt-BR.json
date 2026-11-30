@@ -215,7 +215,6 @@
   "practiceResult": {
     "correctAnswers": "Respostas corretas",
     "accuracy": "Precisão",
-    "timeTaken": "Tempo gasto",
     "averageTime": "Tempo médio",
     "playAgain": "Jogar novamente",
     "backToMenu": "Voltar ao menu",

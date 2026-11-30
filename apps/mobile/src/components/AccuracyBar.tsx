@@ -13,8 +13,6 @@ import {
 type AccuracyBarProps = {
   correct: number;
   total: number;
-  /** The count in words at the caption's end, e.g. "2 / 4 · 50.0%". */
-  summary?: string;
 };
 
 /**
@@ -26,8 +24,12 @@ type AccuracyBarProps = {
  * The legend's incorrect count opens the missed problems when the screen has
  * a problem list that registered them (`useResultMistakes`); otherwise it is
  * plain text.
+ *
+ * The caption carries no count: the bar already shows the proportion, and the
+ * exact figures sit in the result card's stat lines under the graph, where the
+ * numbers do not compete with the graph for attention.
  */
-export function AccuracyBar({ correct, total, summary }: AccuracyBarProps) {
+export function AccuracyBar({ correct, total }: AccuracyBarProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const mistakes = useResultMistakes();
@@ -42,16 +44,9 @@ export function AccuracyBar({ correct, total, summary }: AccuracyBarProps) {
 
   return (
     <View>
-      <View style={styles.captionRow}>
-        <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-          {t("practiceResult.accuracy")}
-        </Text>
-        {summary !== undefined && (
-          <Text style={[styles.summary, { color: colors.foreground }]}>
-            {summary}
-          </Text>
-        )}
-      </View>
+      <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+        {t("practiceResult.accuracy")}
+      </Text>
       <View
         style={[styles.track, { backgroundColor: colors.muted }]}
         accessibilityRole="progressbar"
@@ -143,21 +138,10 @@ function LegendItem({
 
 /** The web's `h-8 rounded-lg` bar, its `text-sm` counts and `text-xs` legend. */
 const styles = StyleSheet.create({
-  captionRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
   caption: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
-  },
-  summary: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.semibold,
-    fontVariant: ["tabular-nums"],
+    marginBottom: spacing.sm,
   },
   track: {
     flexDirection: "row",
