@@ -1,0 +1,75 @@
+import { NextResponse } from 'next/server';
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { createProfileForUser } from '@/lib/users/create-profile';
+
+import { POST } from './route';
+
+vi.mock('@/lib/mobile-api/auth');
+vi.mock('@/lib/users/create-profile', () => ({ createProfileForUser: vi.fn() }));
+
+function request(body: unknown): Request {
+  return new Request('https://example.test/api/mobile/v1/username', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
+
+describe('POST /api/mobile/v1/username', () => {
+  beforeEach(() => {
+    vi.mocked(authorizeMobileRequest).mockResolvedValue({
+      ok: true,
+      user: { id: 'user-1' } as never,
+    });
+    vi.mocked(createProfileForUser).mockResolvedValue({ success: true });
+  });
+
+  it('creates the profile with the username and the display name', async () => {
+    const response = await POST(request({ username: 'chess_player1', displayName: 'チェス太郎' }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true });
+    expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
+      username: 'chess_player1',
+      displayName: 'チェス太郎',
+    });
+  });
+
+  it('leaves the display name to the core when the app sends only a username', async () => {
+    await POST(request({ username: 'chess_player1' }));
+    expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
+      username: 'chess_player1',
+      displayName: undefined,
+    });
+  });
+
+  it.each([{ username: 1, displayName: ['a'] }, 'not json'])(
+    'passes no name on from %j',
+    async (body) => {
+      await POST(request(body));
+      expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
+        username: undefined,
+        displayName: undefined,
+      });
+    }
+  );
+
+  it("answers 422 with the core's error code", async () => {
+    vi.mocked(createProfileForUser).mockResolvedValue({ error: 'display_name_inappropriate' });
+    const response = await POST(request({ username: 'chess_player1', displayName: 'x' }));
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: 'display_name_inappropriate' });
+  });
+
+  it('returns the auth failure untouched', async () => {
+    vi.mocked(authorizeMobileRequest).mockResolvedValue({
+      ok: false,
+      response: NextResponse.json({ error: 'banned' }, { status: 403 }),
+    });
+    const response = await POST(request({ username: 'chess_player1' }));
+    expect(response.status).toBe(403);
+    expect(createProfileForUser).not.toHaveBeenCalled();
+  });
+});

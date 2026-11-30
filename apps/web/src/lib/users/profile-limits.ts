@@ -20,8 +20,12 @@
  * with `display_name_too_long` on every save.
  */
 
-/** Maximum length of `profiles.display_name`, in characters. */
-export const DISPLAY_NAME_MAX_LENGTH = 50;
+/**
+ * Maximum length of `profiles.display_name`, in characters. The value lives
+ * in the shared package because the mobile app's registration form caps its
+ * field with the same number.
+ */
+export { DISPLAY_NAME_MAX_LENGTH } from '@blindfold-chess/features/username';
 
 /** Maximum length of `profiles.bio`, in characters. */
 export const BIO_MAX_LENGTH = 500;
