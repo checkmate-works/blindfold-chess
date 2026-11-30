@@ -137,13 +137,18 @@ export function MovesStrip({
  * `px-2 py-1 rounded border` chips; the undo button is its `w-8 h-8
  * rounded-full ml-2`. The minimum height is the padding plus the undo
  * button (the web's `min-h-[3rem]` is less), so the keypad below does not
- * jump when the first square and the button appear.
+ * jump when the first square and the button appear. Until then the line is
+ * shorter than that height, and a wrapping row places its lines with
+ * `alignContent` (`alignItems` only aligns within a line), whose default
+ * `flex-start` would leave all the spare height under the squares; centred,
+ * it is split above and below.
  */
 const styles = StyleSheet.create({
   strip: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    alignContent: "center",
     gap: 8,
     minHeight: 16 + 32 + 16 + 2,
     padding: 16,
