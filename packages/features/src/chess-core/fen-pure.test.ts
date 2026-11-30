@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  GETTING_STARTED_ENDGAME_FEN,
   LICHESS_PGN_PATH_LIMIT,
   STARTING_FEN,
   boardIndexToSquare,
@@ -79,6 +80,13 @@ describe("STARTING_FEN", () => {
     // without the library; this is what keeps that copy honest.
     const { DEFAULT_POSITION } = await import("chess.js");
     expect(STARTING_FEN).toBe(DEFAULT_POSITION);
+  });
+});
+
+describe("GETTING_STARTED_ENDGAME_FEN", () => {
+  it("is a well-formed position with White to move", () => {
+    expect(validateFenFormat(GETTING_STARTED_ENDGAME_FEN)).toBe(true);
+    expect(getTurnFromFen(GETTING_STARTED_ENDGAME_FEN)).toBe("w");
   });
 });
 
