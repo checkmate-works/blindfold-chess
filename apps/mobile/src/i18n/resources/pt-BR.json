@@ -191,7 +191,6 @@
       "description": "Pratique a leitura de notação FEN recriando posições"
     },
     "challengeSection": "Desafios",
-    "challengeSectionNote": "60 segundos, até 3 erros. Cada um também tem um modo de treino sem tempo.",
     "freePlaySection": "Prática livre",
     "positionMemory": {
       "title": "Memória de posições",

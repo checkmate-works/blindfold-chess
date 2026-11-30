@@ -191,7 +191,6 @@
       "description": "Practice reading FEN notation by recreating positions"
     },
     "challengeSection": "Challenges",
-    "challengeSectionNote": "60 seconds, up to 3 mistakes. Each also has an untimed training mode.",
     "freePlaySection": "Free play",
     "positionMemory": {
       "title": "Position Memory",
