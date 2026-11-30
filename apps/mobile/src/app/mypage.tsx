@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -20,8 +20,10 @@ import {
 import { AvatarPicker } from "../features/account/AvatarPicker";
 import { LevelProgress } from "../features/account/LevelProgress";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
+import { sampleExpActivity } from "../features/activity/activity-sample";
 import {
   ExpActivitySection,
+  ExpActivitySectionPreview,
   ExpActivitySectionSkeleton,
 } from "../features/activity/ExpActivitySection";
 import { openWebPage } from "../lib/web-pages";
@@ -52,11 +54,9 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   "Activity"), and rows into
  *   My Records (the web mypage's link of that name) and their own
  *   leaderboard ranks (the web home's "Your Rankings").
- * - A guest, or a player who has not chosen a username yet, sees the same
- *   sign-up card as the home tab (`RecordCtaCard`, worded for mypage) with a
- *   faded sample of the heading under it: what would be listed here is
- *   clearer as a picture than as a list of words. The sample takes no taps
- *   and is hidden from screen readers.
+ * - A guest, or a player who has not chosen a username yet, sees the page
+ *   they would get, faded, with the sign-up card laid over it
+ *   (`GuestPreview`).
  * - Settings and Help & About are the last two rows, for everyone. Settings
  *   used to be the gear in the home header; the header now has one entry,
  *   here, as in the mahjong app. Help & About (the tutorial replay, the contact,
@@ -132,24 +132,7 @@ function MypageBody() {
     );
   }
   if (status === "signedOut" || account?.username === null) {
-    return (
-      <>
-        <RecordCtaCard placement="mypage" />
-        <View
-          style={styles.preview}
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          testID="mypage-preview"
-        >
-          <ProfileHeading
-            username={t("mypage.preview.username")}
-            totalExp={PREVIEW_TOTAL_EXP}
-            avatar={<AvatarPicker avatarUrl={null} />}
-          />
-        </View>
-      </>
-    );
+    return <GuestPreview />;
   }
   if (!account) return null;
 
@@ -193,6 +176,65 @@ function MypageBody() {
         />
       </ListSection>
     </>
+  );
+}
+
+/**
+ * Mypage for a player who has no records here yet (signed out, or signed
+ * in without a username): a faded sample of the signed-in page's top, the
+ * heading and the activity chart in the same order, with the sign-up card
+ * (`RecordCtaCard`, worded for mypage) laid over it.
+ *
+ * @description
+ * The sample used to sit under the card, so the picture of the page put
+ * the card first and the heading second, the other way round from what
+ * the player got after signing up, and the card, the full home-tab one,
+ * outweighed the picture it was explaining. Laid over the sample, the
+ * card is the one thing to read and the page around it is the promise.
+ * The records and ranks rows are left out: faded rows read as buttons
+ * that do not work, and they picture nothing.
+ *
+ * The card's height, not the sample's, is the floor of the block: with
+ * system text enlarged the card can outgrow the sample, and a card laid
+ * over it absolutely would then run into the rows below. Its measured
+ * height sets the block's `minHeight`; until it is measured the sample
+ * alone sets it, which is taller at every ordinary text size, so nothing
+ * moves when the measurement lands.
+ *
+ * The sample takes no taps and is hidden from screen readers, which reach
+ * the card alone. The activity is `sampleExpActivity`, a made-up week on
+ * this week's dates, drawn by the real chart without asking the server.
+ */
+function GuestPreview() {
+  const { t } = useTranslation();
+  const [ctaHeight, setCtaHeight] = useState(0);
+  const activity = useMemo(() => sampleExpActivity(new Date()), []);
+
+  return (
+    <View style={[styles.guest, { minHeight: ctaHeight + spacing.md }]}>
+      <View
+        style={styles.preview}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        testID="mypage-preview"
+      >
+        <ProfileHeading
+          username={t("mypage.preview.username")}
+          totalExp={PREVIEW_TOTAL_EXP}
+          avatar={<AvatarPicker avatarUrl={null} />}
+        />
+        <ExpActivitySectionPreview activity={activity} />
+      </View>
+      <View style={styles.ctaLayer} pointerEvents="box-none">
+        <View
+          onLayout={(e) => setCtaHeight(e.nativeEvent.layout.height)}
+          testID="mypage-cta"
+        >
+          <RecordCtaCard placement="mypage" />
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -355,9 +397,24 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
   },
-  // Same layout as the real heading, faded so it reads as a sample.
+  guest: {
+    overflow: "hidden",
+  },
+  // Same layout as the real page, faded so it reads as a sample.
   preview: {
+    gap: spacing.lg,
     opacity: 0.4,
+  },
+  // Over the sample, a little in from its edges so the card reads as laid
+  // on top rather than as one more panel of the page. It sits at the
+  // bottom, over the activity's breakdown rows, the part that pictures
+  // least: centred, it cut through the "Activity" heading and hid the
+  // week's total.
+  ctaLayer: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "flex-end",
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
   },
   // LevelProgress's caption and remaining line spacing.
   levelLine: {

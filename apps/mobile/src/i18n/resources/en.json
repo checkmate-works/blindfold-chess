@@ -70,12 +70,10 @@
     },
     "mypage": {
       "signUp": {
-        "message": "Sign up free and your records will appear here",
-        "description": "See your level, EXP, daily activity and your place on the challenge leaderboards in one place."
+        "message": "Sign up free and your records will appear here"
       },
       "username": {
-        "message": "Choose a username and your records will appear here",
-        "description": "See your level, EXP, daily activity and your place on the challenge leaderboards in one place."
+        "message": "Choose a username and your records will appear here"
       }
     }
   },

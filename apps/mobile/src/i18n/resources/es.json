@@ -70,12 +70,10 @@
     },
     "mypage": {
       "signUp": {
-        "message": "Regístrate gratis y tus registros aparecerán aquí",
-        "description": "Consulta tu nivel, EXP, tu actividad diaria y tu posición en las clasificaciones de desafíos en un solo lugar."
+        "message": "Regístrate gratis y tus registros aparecerán aquí"
       },
       "username": {
-        "message": "Elige un nombre de usuario y tus registros aparecerán aquí",
-        "description": "Consulta tu nivel, EXP, tu actividad diaria y tu posición en las clasificaciones de desafíos en un solo lugar."
+        "message": "Elige un nombre de usuario y tus registros aparecerán aquí"
       }
     }
   },

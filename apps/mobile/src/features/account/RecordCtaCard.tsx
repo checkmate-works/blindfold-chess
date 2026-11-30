@@ -29,7 +29,10 @@ export type RecordCtaPlacement = "home" | "mypage";
  * What it promises depends on where it is (`recordCta.<placement>`): home
  * is seen by someone about to practise, so it says what an account keeps;
  * mypage is opened to look at one's records, so it says they would be listed
- * there, and the screen lays a faded sample of them under the card.
+ * there. On mypage the card is laid over a faded sample of the page itself
+ * (the heading and the activity chart), which shows what the home card's
+ * description spells out, so it keeps only the message and the buttons: a
+ * small card over the picture, not a large one above it.
  *
  * The message carries the whole point, so the card has no heading. It is a
  * flat panel; only the buttons inside are pressable.
@@ -46,9 +49,13 @@ export function RecordCtaCard({
   if (status === "signedOut") {
     return (
       <CtaFrame
-        // recordCta.{home,mypage}.signUp.{message,description}
+        // recordCta.{home,mypage}.signUp.message, recordCta.home.signUp.description
         message={t(`recordCta.${placement}.signUp.message`)}
-        description={t(`recordCta.${placement}.signUp.description`)}
+        description={
+          placement === "home"
+            ? t("recordCta.home.signUp.description")
+            : undefined
+        }
       >
         <Button
           title={t("recordCta.signUpButton")}
@@ -71,9 +78,13 @@ export function RecordCtaCard({
   if (status === "signedIn" && account?.username === null) {
     return (
       <CtaFrame
-        // recordCta.{home,mypage}.username.{message,description}
+        // recordCta.{home,mypage}.username.message, recordCta.home.username.description
         message={t(`recordCta.${placement}.username.message`)}
-        description={t(`recordCta.${placement}.username.description`)}
+        description={
+          placement === "home"
+            ? t("recordCta.home.username.description")
+            : undefined
+        }
       >
         <Button
           title={t("recordCta.usernameButton")}
@@ -95,7 +106,7 @@ function CtaFrame({
   children,
 }: {
   message: string;
-  description: string;
+  description?: string;
   children: ReactNode;
 }) {
   const { colors } = useTheme();
@@ -105,9 +116,11 @@ function CtaFrame({
         <Text style={[styles.message, { color: colors.foreground }]}>
           {message}
         </Text>
-        <Text style={[styles.description, { color: colors.mutedForeground }]}>
-          {description}
-        </Text>
+        {description ? (
+          <Text style={[styles.description, { color: colors.mutedForeground }]}>
+            {description}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.actions}>{children}</View>
     </Card>
