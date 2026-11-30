@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ScrollViewInstance } from "react-native";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import {
   EMPTY_BOARD_FEN,
   selectInitialPositions,
@@ -13,15 +19,15 @@ import {
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
 
-import { Button, ProgressBar, Screen } from "../../../../components";
+import { ModeButtonRow, ProgressBar, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoardEditor,
   FenDisplay,
   ProblemRecreationResult,
-  SessionLinks,
   confirmQuit,
 } from "../../../../features/fen/components";
+import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
 import {
   isBoardEmpty,
   useProblemOrientation,
@@ -35,10 +41,15 @@ import { useTheme, spacing, fontSize } from "../../../../theme";
 
 /**
  * The FEN drill's run, stacked top-down as the web's `FenRecreate`: the
- * progress, the FEN to read, the board tools and the editable board, Submit,
- * then the skip / quit links. After Submit the same column shows the
+ * progress, the FEN to read, the board tools and the editable board, then
+ * Skip and Submit side by side. After Submit the same column shows the
  * problem's result and the button to the next one. The stack header
- * carries the module's name and the ×.
+ * carries the module's name and the ×, which ends the run on its results
+ * so far.
+ *
+ * The web's skip and quit links under Submit are not ported as links: a
+ * grey underlined line reads as a web page. Skip is an answer, so it is the
+ * outlined half of the answer row; quit is the way out, so it is the ×.
  */
 export default function FenSession() {
   const { t } = useTranslation();
@@ -107,6 +118,19 @@ export default function FenSession() {
     });
   }, [phase, session, positions.length, router]);
 
+  // The stack's × (`moduleSessionScreens`) throws a timed run away; this
+  // run's × ends it early on the result of the problems done so far, as the
+  // web's quit link does.
+  const { finish } = session;
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <SessionCloseButton onClose={() => confirmQuit(t, finish)} />
+      ),
+    });
+  }, [navigation, t, finish]);
+
   // Blank while the hand-off to the result screen is in flight.
   if (!originalPosition || phase === "result") {
     return <Screen>{null}</Screen>;
@@ -150,27 +174,18 @@ export default function FenSession() {
               />
             </View>
 
-            <Button
-              title={t("fen.session.submit")}
-              onPress={session.submit}
-              size="lg"
-              fullWidth
-              testID="submit"
-            />
-
-            <SessionLinks
-              links={[
-                {
-                  label: t("fen.session.skip"),
-                  onPress: session.skip,
-                  testID: "skip",
-                },
-                {
-                  label: t("fen.session.quit"),
-                  onPress: () => confirmQuit(t, session.finish),
-                  testID: "quit",
-                },
-              ]}
+            <ModeButtonRow
+              secondary={{
+                title: t("common.skip"),
+                icon: "play-skip-forward",
+                onPress: session.skip,
+                testID: "skip",
+              }}
+              primary={{
+                title: t("fen.session.submit"),
+                onPress: session.submit,
+                testID: "submit",
+              }}
             />
           </>
         )}
@@ -192,7 +207,7 @@ export default function FenSession() {
 }
 
 const styles = StyleSheet.create({
-  // The web's `gap-6` column; the links' `space-y-4` is close enough to share it.
+  // The web's `gap-6` column.
   content: {
     padding: spacing.lg,
     gap: spacing.lg,

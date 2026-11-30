@@ -62,7 +62,9 @@ export function moduleSetupScreens(
  *   the setup screen underneath. There is no back button: the session it
  *   replaced must not be re-entered.
  * - `training` (when `hasTraining`) has a header with the same close button;
- *   nothing is lost by leaving an untimed run, so it does not ask.
+ *   nothing is lost by leaving an untimed run, so it does not ask. The
+ *   training screen swaps it for one that also says the run ended
+ *   (`PracticeTrainingScreen`).
  */
 export function moduleSessionScreens(
   t: Translate,

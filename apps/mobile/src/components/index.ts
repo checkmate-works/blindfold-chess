@@ -16,7 +16,6 @@ export { HowToPlaySection } from "./HowToPlaySection";
 export { OptionsField } from "./OptionsField";
 export { QuizTimer } from "./QuizTimer";
 export { ScoreFooter } from "./ScoreFooter";
-export { SessionTextAction } from "./SessionTextAction";
 export { SectionTitle } from "./SectionTitle";
 export { Screen } from "./Screen";
 export { SquarePrompt } from "./SquarePrompt";

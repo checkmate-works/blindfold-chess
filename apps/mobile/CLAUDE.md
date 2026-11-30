@@ -83,8 +83,12 @@ replaced by the platform's own parts or their common app equivalents.
   (`navigation/practice-modules.ts`; every practice module now) gives its
   session a stack header like its result and training screens: the
   module's name and the ×. A timed challenge renders `PracticeSessionScreen`
-  with `headerShown`: the hearts and the clock in a row of their own below,
-  and a Quit link under the score. With `countdownInBody` the countdown
+  with `headerShown`: the hearts and the clock in a row of their own below.
+  The × is the only way out: the web's Quit link under the score is not
+  ported, nor training's End (the training ×, `PracticeTrainingScreen`,
+  ends the run and says so), since a second exit drawn as a grey text link
+  read as a web page. An action that is part of answering (training's
+  Skip, the FEN drill's Skip) is a button in the answer area instead. With `countdownInBody` the countdown
   stands inside the body (over the board, or where the square will appear)
   instead of covering the screen. The free-play modules (knight tour,
   algebraic notation, FEN, position memory, recall, puzzle) have no clock or
@@ -449,7 +453,7 @@ header style (page-coloured, no hairline, chevron-only back).
   the two screens never meet), and that screen's `ScreenNoticeSnackbar`
   takes it once focused and shows it. Quitting a timed session ("Session
   quit", posted by `useQuitSession` after its confirmation), a training
-  run's End ("Training ended"), deleting a saved game (done or failed),
+  run's × ("Training ended"), deleting a saved game (done or failed),
   closing an unfinished AI game ("Game saved" with Resume, or the save's
   failure) and deleting the account ("Account deleted", or "Signed out"
   when the server refused the session, onto settings) post one.
@@ -930,10 +934,11 @@ rank.
 the untimed `training.tsx` beside each module's timed `session.tsx`: it runs
 on `useBatchTrainingSession` from `@blindfold-chess/features/practice-session`
 with the module's pure question/answer functions, renders inside
-`PracticeTrainingScreen` (score, optional skip, End → back to setup), and is
-opened by the setup screen's second button (`onStartTraining` on
-`PracticeSetupScreen`). It has a header with a × and closes without asking,
-unlike the timed session. Route planner's training runs its own loop over
+`PracticeTrainingScreen` (an optional Skip button under the body, the
+score), and is opened by the setup screen's second button
+(`onStartTraining` on `PracticeSetupScreen`). It has a header with a × that
+ends the run without asking, unlike the timed session, and goes back to
+setup with "Training ended". Route planner's training runs its own loop over
 `generateProblem` (its problems are not a question batch).
 
 ## i18n is a separate dictionary from the web app

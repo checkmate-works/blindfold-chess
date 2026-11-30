@@ -1,6 +1,7 @@
+import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -8,7 +9,7 @@ import { BottomBar, BottomBarCaption } from "./BottomBar";
 import { Button } from "./Button";
 import { Screen } from "./Screen";
 import { ScoreFooter } from "./ScoreFooter";
-import { SessionTextAction } from "./SessionTextAction";
+import { SessionCloseButton } from "../navigation/SessionCloseButton";
 import { postScreenNotice } from "../navigation/screen-notice";
 import { useTheme, spacing } from "../theme";
 
@@ -18,11 +19,11 @@ type PracticeTrainingScreenProps = {
   correctCount: number;
   incorrectCount: number;
   /**
-   * Skips the current question. Shown above "End" when given — pass
+   * Skips the current question. Shown under the body when given — pass
    * `undefined` while a result is on screen to hide it, as the web does.
    */
   onSkip?: () => void;
-  /** Leaves training. */
+  /** Leaves training: what the header's × does. */
   onEnd: () => void;
   /**
    * The module's challenge session, with the settings this run was started
@@ -47,8 +48,8 @@ type PracticeTrainingScreenProps = {
 
 /**
  * The frame every untimed training screen renders inside: the body, the
- * running score, the way out (plus skip, for modules that have it), and the
- * pitch to switch to the module's challenge.
+ * skip (for modules that have it), the running score, and the pitch to
+ * switch to the module's challenge.
  *
  * The counterpart of `PracticeSessionScreen` for training mode. There is no
  * countdown, clock or result screen — training never ends on its own — so
@@ -56,8 +57,15 @@ type PracticeTrainingScreenProps = {
  * started from (the web goes back to the module page the same way).
  * Training runs inside the full-screen session modal, which has no swipe to
  * dismiss; the stack hides the header's back button and puts the session
- * close button there instead, and that button leaves without asking, since
- * nothing is lost by leaving.
+ * close button there instead. That × is how the run ends: it leaves without
+ * asking, since nothing is lost by leaving, and the setup screen it lands
+ * on says the run ended, as the web's "Training ended" toast does. The
+ * web's End link under the score is not ported: it did what the × does,
+ * and a second exit drawn as a text link read as a web page.
+ *
+ * Skip is not a way out but an answer ("I don't know"), so it sits under
+ * the body, where the player answers, as a bordered button rather than a
+ * link under the score.
  */
 export function PracticeTrainingScreen({
   isReady,
@@ -72,6 +80,22 @@ export function PracticeTrainingScreen({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+
+  // The stack registers a plain × (`moduleSessionScreens`); swap in one that
+  // also posts the "Training ended" notice.
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <SessionCloseButton
+          onClose={() => {
+            onEnd();
+            postScreenNotice({ kind: "trainingEnded" });
+          }}
+        />
+      ),
+    });
+  }, [navigation, onEnd]);
 
   if (!isReady) {
     return (
@@ -94,33 +118,27 @@ export function PracticeTrainingScreen({
     <Screen edges={[]}>
       {children}
 
+      {onSkip && (
+        <View style={styles.skip}>
+          <Button
+            title={t("common.skip")}
+            icon="play-skip-forward"
+            onPress={onSkip}
+            variant="secondary"
+            testID="training-skip"
+          />
+        </View>
+      )}
+
       <ScoreFooter
         correctCount={correctCount}
         incorrectCount={incorrectCount}
-        style={styles.score}
       />
-
-      <View style={styles.actions}>
-        {onSkip && (
-          <SessionTextAction title={t("common.skip")} onPress={onSkip} />
-        )}
-        <SessionTextAction
-          title={t("common.endTraining")}
-          onPress={() => {
-            // The setup screen it goes back to says the run ended, as the
-            // web's "Training ended" toast does. The header's × leaves
-            // without a word: it is a dismissal, not the run's end.
-            onEnd();
-            postScreenNotice({ kind: "trainingEnded" });
-          }}
-          testID="training-end"
-        />
-      </View>
 
       {/* The same bar, caption and button size as the setup screen's
           footer, so the switch to the scored mode sits where that screen's
           Challenge button did. One button, not a pair: training's own way
-          out is the End link above. */}
+          out is the header's ×. */}
       <BottomBar>
         <BottomBarCaption>{t("common.readyForChallenge")}</BottomBarCaption>
         <Button
@@ -142,18 +160,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  /**
-   * The same spacing as a challenge's score and Quit link
-   * (`PracticeSessionScreen`): nothing under the score, then 24 above the
-   * text actions and 24 under them, so the two modes' footers line up.
-   * The actions stack without a gap of their own, since each is already a
-   * 44pt (iOS) / 48dp (Android) row around a 20pt label.
-   */
-  score: {
-    paddingBottom: 0,
-  },
-  actions: {
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
+  /** Centred under the body, at its own width rather than the screen's. */
+  skip: {
+    alignItems: "center",
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
   },
 });
