@@ -729,10 +729,14 @@ at startup, whose multipart encoder takes a file part only as something with
   Guideline 5.1.1(v) asks for it in the app anyway. On success it signs out
   and goes back to settings with an "Account deleted" notice.
 - `(account)` modal: welcome (the account offer that ends onboarding),
-  sign-in, sign-up, setup-username — tasks that close back onto the screen
-  that opened them. Whichever screen opens the modal gets the ×; the layout
-  decides from the screen's place in the stack, since sign-up opens both
-  ways.
+  sign-in, sign-up, setup-username, registered — tasks that close back onto
+  the screen that opened them. Whichever screen opens the modal gets the ×;
+  the layout decides from the screen's place in the stack, since sign-up
+  opens both ways. A username the server accepts does not close the modal:
+  setup-username is replaced by `registered`, which shows the name, says
+  what the account changes and closes on its one button. Closing at once
+  left the player on the screen underneath with nothing said about the
+  account, and whatever that screen said next read as the sign-up's result.
 - **One-tap sign-in** (`auth/oauth.ts`, `features/account/OAuthButtons.tsx`):
   Sign in with Apple through the native sheet and `signInWithIdToken` (iOS
   only), Google through Supabase's hosted page in an in-app browser session
@@ -925,7 +929,11 @@ tab underneath (`useSignUpOffer`, on home and the play tab) opens
 `/welcome` for a signed-out player. On the play tab the offer would cover
 an unfinished game's "Game saved" a moment after it appeared, so the tab
 holds the notice while the offer is up and shows it when the offer closes
-(`coverScreenNotice` / `uncoverScreenNotice`). The list and the guide arm nothing: they
+(`coverScreenNotice` / `uncoverScreenNotice`). A player who registered from
+the offer comes back signed in, and a held "Training ended" or "Session
+quit" is then dropped (`dropRunEnd`): it is a whole sign-up old, and the
+last thing said was `registered`. "Game saved" is still shown, for its
+Resume. The list and the guide arm nothing: they
 open no session, so the flag would linger and the offer would appear out of
 context on some later visit to home. Skip goes straight home (or back, on a
 replay) without either. The offer never promises to keep the run just

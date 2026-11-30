@@ -1167,6 +1167,12 @@
       "body": "Com uma conta, seus resultados nos desafios são registrados e seu rank e nível sobem. Você pode continuar <web>na web</web> com a mesma conta.",
       "signUpWithEmail": "Cadastrar com e-mail",
       "later": "Depois"
+    },
+    "registered": {
+      "title": "Tudo pronto",
+      "heading": "Sua conta está pronta!",
+      "body": "A partir de agora seus resultados nos desafios são registrados, e seu rank e nível sobem conforme você joga.",
+      "done": "Começar"
     }
   },
   "records": {
