@@ -18,13 +18,22 @@ export function useFinishSignIn(): () => Promise<void> {
       // rather than a back chevron (and edge swipe) into the welcome or
       // sign-in screen of an account that is now signed in. A `replace`
       // would swap only the top screen and leave those under it.
-      // `reset` exists on every navigator; the untyped route list is the
-      // account stack's own (`app/(account)/_layout.tsx`).
-      (
-        navigation as unknown as {
-          reset: (state: { index: number; routes: { name: string }[] }) => void;
-        }
-      ).reset({ index: 0, routes: [{ name: "setup-username" }] });
+      //
+      // The reset carries the account stack's current state with only its
+      // routes swapped, and the router mints the new route's key. Expo
+      // Router's routers no longer complete a partial state: a RESET without
+      // `key`, `routeNames`, `routeKeySeq` and `stale: false` is ignored with
+      // a warning. That left the code screen up after a successful sign-up,
+      // and pressing Confirm again sent the spent code, which Supabase
+      // rejects as wrong or expired.
+      const state = navigation.getState();
+      if (state) {
+        navigation.reset({
+          ...state,
+          index: 0,
+          routes: [{ name: "setup-username" }],
+        } as unknown as Parameters<typeof navigation.reset>[0]);
+      }
     } else {
       navigation.getParent()?.goBack();
     }
