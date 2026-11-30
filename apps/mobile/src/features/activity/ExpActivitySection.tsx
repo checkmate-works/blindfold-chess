@@ -75,6 +75,28 @@ export function ExpActivitySection() {
 }
 
 /**
+ * The section drawn from a week given to it rather than read from the
+ * server: mypage's faded sample for a player without a username or an
+ * account (`sampleExpActivity`), who has no week of their own to ask for.
+ * The caller makes it take no taps and hides it from screen readers.
+ */
+export function ExpActivitySectionPreview({
+  activity,
+}: {
+  activity: ExpActivity;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+      <Card>
+        <ActivityBody activity={activity} />
+      </Card>
+    </View>
+  );
+}
+
+/**
  * The whole section as a placeholder, for a page that does not know yet
  * whether it will show the section (mypage while the account loads).
  */
