@@ -4,7 +4,7 @@ import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Button, TextField } from "../../components";
+import { Button, EXTERNAL_LINK_ICON, TextField } from "../../components";
 import { supabase } from "../../auth/supabase-client";
 import {
   OAuthButtons,
@@ -109,6 +109,7 @@ export default function SignInScreen() {
       />
       <Button
         title={t("account.signIn.forgotPassword")}
+        icon={EXTERNAL_LINK_ICON}
         variant="ghost"
         size="sm"
         onPress={() => openWebPage("/forgot-password", i18n.language)}

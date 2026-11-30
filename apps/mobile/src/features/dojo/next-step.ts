@@ -14,6 +14,7 @@ import {
   type RequirementTarget,
 } from "./requirements";
 import { guidePageHref } from "../guides/reading-progress";
+import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 
 /** One suggestion of what to do next: a button's copy, glyph and route. */
 export type NextStep = {
@@ -93,7 +94,7 @@ function stepAction(
         label: requirementLabel(step.requirement, t),
         icon:
           target.kind === "web"
-            ? "open-outline"
+            ? EXTERNAL_LINK_ICON
             : step.requirement.type === "exam_problem"
               ? "school-outline"
               : "trophy-outline",
