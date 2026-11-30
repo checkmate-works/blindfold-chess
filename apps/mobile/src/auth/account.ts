@@ -41,13 +41,18 @@ export async function fetchAccount(): Promise<
 }
 
 /**
- * Sets the username (`POST /username`). Returns null on success, or the
- * web's error code (`username_taken`, `username_invalid_chars`, …).
+ * Sets the username and the display name (`POST /username`). Returns null
+ * on success, or the web's error code (`username_taken`,
+ * `display_name_inappropriate`, …). An empty display name is left out, and
+ * the server then uses the username for it.
  */
-export async function submitUsername(username: string): Promise<string | null> {
+export async function submitUsername(
+  username: string,
+  displayName: string,
+): Promise<string | null> {
   const response = await callMobileApi("/username", {
     method: "POST",
-    body: { username },
+    body: displayName ? { username, displayName } : { username },
   });
   if (typeof response === "string") return response;
   if (response.ok) return null;

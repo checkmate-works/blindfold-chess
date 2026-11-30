@@ -762,9 +762,12 @@ at startup, whose multipart encoder takes a file part only as something with
 - **The app shows no other user.** Only the user's own ranks; full
   leaderboards, profiles and anything other users wrote stay on the web, so
   the app needs none of the reporting and blocking an app showing
-  user-generated content must have. The two profile fields the web's
-  sign-up asks for, the username and the avatar, are set in the app too,
-  but the app shows them only to their owner; adding a screen that shows
+  user-generated content must have. The profile fields the web's
+  sign-up asks for, the username, the display name and the avatar, are set
+  in the app too (the two names together on setup-username, each with a
+  line saying what it is for, so the player can tell them apart), but the
+  app shows the username and the avatar only to their owner and the display
+  name on no screen at all; adding a screen that shows
   another user's name or picture brings Guideline 1.2 in. App Store
   Connect's App Privacy has to declare the avatar as Photos or Videos,
   linked to the user, not used for tracking, for app functionality. It was
