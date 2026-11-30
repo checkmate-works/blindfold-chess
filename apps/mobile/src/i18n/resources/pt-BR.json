@@ -496,6 +496,14 @@
         "body": "O adversário de IA é o Stockfish 17.1 (versão Lite de thread único), um motor de xadrez de código aberto. Ele roda neste aparelho."
       }
     },
+    "eloHelp": {
+      "open": "O que significa o ELO",
+      "title": "Sobre o ELO do Stockfish",
+      "what": "O ELO ao lado de cada nível é o rating ao qual o Stockfish limita sua força nesse nível, como uma referência aproximada.",
+      "scale": "Não é um rating de jogadores humanos como o da FIDE, do Chess.com ou do Lichess. É a escala própria do Stockfish, medida em partidas entre engines e ajustada à lista de ratings de engines CCRL 40/4, então o mesmo número não corresponde a um rating humano.",
+      "range": "O Stockfish só consegue limitar sua força entre {{min}} e {{max}}. Por isso o nível 1 começa em {{min}} e cada nível soma 100. O nível 20 é o Stockfish com força total.",
+      "guide": "O app dá pouco tempo por lance à engine, e a velocidade do seu aparelho também muda a força dela, então use o número como referência. Na dúvida, comece por um nível baixo."
+    },
     "session": {
       "yourTurn": "Sua vez",
       "aiThinking": "A IA está pensando...",
