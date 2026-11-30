@@ -30,6 +30,21 @@
 export const STARTING_FEN =
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
+/**
+ * The first game offered to a newcomer: White's king and queen against the
+ * lone black king, White to move.
+ *
+ * Three pieces are few enough to follow without looking at the board, so the
+ * first game ends in a mate the player can actually find — a better first
+ * success than holding all thirty-two pieces of the standard start in one's
+ * head. The web's getting-started page ("try a simple position") and the
+ * mobile onboarding chat (its recommended endgame start) both open this
+ * position; it is defined once here so the two cannot drift apart.
+ * Anything that classifies games by their start (e.g. whether a win counts
+ * as a standard-start win) sees it as a custom position.
+ */
+export const GETTING_STARTED_ENDGAME_FEN = "6k1/8/8/3KQ3/8/8/8/8 w - - 0 1";
+
 import type { PieceColor, PieceType } from "@blindfold-chess/types";
 
 import { findPiecePlacementError } from "./piece-placement";
