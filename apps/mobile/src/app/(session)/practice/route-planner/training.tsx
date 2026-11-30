@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
 import {
@@ -33,7 +33,7 @@ type Outcome = {
  * Untimed route planner (the web's `/route-planner/training`): one problem
  * after another with the selected piece, until the player ends it. Each
  * answer keeps the problem's header and shows the route on a board, with
- * the shortest one, before Next Problem.
+ * the shortest one, with Next Problem in the bottom bar.
  */
 export default function RoutePlannerTraining() {
   const { t } = useTranslation();
@@ -106,9 +106,21 @@ export default function RoutePlannerTraining() {
         pathname: "/practice/route-planner/session",
         params: { piece },
       }}
+      feedbackAction={
+        outcome && (
+          <Button
+            title={t("routePlanner.session.nextProblem")}
+            icon="refresh"
+            onPress={handleNext}
+            size="lg"
+            fullWidth
+            testID="route-next"
+          />
+        )
+      }
     >
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, outcome && styles.scrollAnswered]}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
@@ -120,25 +132,15 @@ export default function RoutePlannerTraining() {
           onSubmit={handleSubmit}
           feedback={
             outcome && (
-              <View style={styles.answered}>
-                <ProblemFeedback
-                  piece={problem.piece}
-                  start={problem.start}
-                  end={problem.end}
-                  moves={outcome.moves}
-                  shortestPath={outcome.shortestPath}
-                  success={outcome.success}
-                  skipped={outcome.skipped}
-                />
-                <Button
-                  title={t("routePlanner.session.nextProblem")}
-                  icon="refresh"
-                  onPress={handleNext}
-                  size="lg"
-                  fullWidth
-                  testID="route-next"
-                />
-              </View>
+              <ProblemFeedback
+                piece={problem.piece}
+                start={problem.start}
+                end={problem.end}
+                moves={outcome.moves}
+                shortestPath={outcome.shortestPath}
+                success={outcome.success}
+                skipped={outcome.skipped}
+              />
             )
           }
         />
@@ -150,18 +152,19 @@ export default function RoutePlannerTraining() {
 /**
  * Stacked from the top with the score, skip and End right under the panel,
  * as the web's training page; the scroll view takes only the content's
- * height and scrolls when the phone is too short for it.
+ * height and scrolls when the phone is too short for it. While an answer's
+ * feedback is up, the frame shows only Next Problem in its bar, so the
+ * scroll view fills the screen and the bar sits on the bottom edge.
  */
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 0,
     flexShrink: 1,
   },
+  scrollAnswered: {
+    flexGrow: 1,
+  },
   content: {
     padding: spacing.lg,
-  },
-  /** The web's `space-y-6` between the feedback and Next Problem. */
-  answered: {
-    gap: 24,
   },
 });
