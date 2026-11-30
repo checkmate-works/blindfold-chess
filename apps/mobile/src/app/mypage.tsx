@@ -211,7 +211,7 @@ function GuestPreview() {
   const activity = useMemo(() => sampleExpActivity(new Date()), []);
 
   return (
-    <View style={[styles.guest, { minHeight: ctaHeight + spacing.lg * 2 }]}>
+    <View style={[styles.guest, { minHeight: ctaHeight + spacing.md }]}>
       <View
         style={styles.preview}
         pointerEvents="none"
@@ -406,11 +406,15 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   // Over the sample, a little in from its edges so the card reads as laid
-  // on top rather than as one more panel of the page.
+  // on top rather than as one more panel of the page. It sits at the
+  // bottom, over the activity's breakdown rows, the part that pictures
+  // least: centred, it cut through the "Activity" heading and hid the
+  // week's total.
   ctaLayer: {
     ...StyleSheet.absoluteFill,
-    justifyContent: "center",
+    justifyContent: "flex-end",
     paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
   },
   // LevelProgress's caption and remaining line spacing.
   levelLine: {
