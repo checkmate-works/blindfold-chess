@@ -45,16 +45,17 @@ const MISSING_TEXT_COLOR = "#422006";
 const EXTRA_COLOR = "rgb(139, 92, 246)";
 
 /**
- * "7 / 8 · 87.5%", the count in words beside the score panel's "Accuracy"
- * caption, in the shape the other practice results' accuracy graph gives it
- * (`AccuracyBar`'s summary).
+ * "Accuracy: 87.5% (7/8)", the small stat line under the score panel's bar,
+ * in the shape the other practice results give it (`PracticeResultCard`'s
+ * `statLines`) and the web's position-memory result prints.
  */
-export function accuracySummary(
+export function accuracyStatLine(
+  label: string,
   accuracy: number,
   correct: number,
   total: number,
 ): string {
-  return `${correct} / ${total} · ${accuracy.toFixed(1)}%`;
+  return `${label}: ${accuracy.toFixed(1)}% (${correct}/${total})`;
 }
 
 /** Piece counts the progress bar splits, per problem or summed over a run. */
@@ -74,16 +75,17 @@ export type PieceCounts = {
  */
 export function RecreationProgress({
   counts,
-  summary,
+  statLine,
   compact = false,
 }: {
   counts: PieceCounts;
   /**
-   * The count in words ({@link accuracySummary}). When given, the caption
-   * over the bar is "Accuracy" with this at its end, as the other practice
-   * results' accuracy graph, instead of "Recreation Progress".
+   * The exact figures in words ({@link accuracyStatLine}). When given, the
+   * caption over the bar is "Accuracy", as the other practice results'
+   * accuracy graph, instead of "Recreation Progress", and this line sits
+   * small under the legend rather than in large type beside the caption.
    */
-  summary?: string;
+  statLine?: string;
   /** The problem list's smaller bar: no heading, `h-6`, `text-xs` numbers. */
   compact?: boolean;
 }) {
@@ -120,26 +122,13 @@ export function RecreationProgress({
 
   return (
     <View>
-      {!compact &&
-        (summary !== undefined ? (
-          <View style={styles.captionRow}>
-            <Text
-              style={[styles.captionInRow, { color: colors.mutedForeground }]}
-            >
-              {t("fen.problemResult.accuracy")}
-            </Text>
-            <Text
-              style={[styles.summary, { color: colors.foreground }]}
-              testID="result-score"
-            >
-              {summary}
-            </Text>
-          </View>
-        ) : (
-          <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-            {t("fen.problemResult.recreationProgress")}
-          </Text>
-        ))}
+      {!compact && (
+        <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+          {statLine !== undefined
+            ? t("fen.problemResult.accuracy")
+            : t("fen.problemResult.recreationProgress")}
+        </Text>
+      )}
       <View
         style={[
           compact ? styles.barCompact : styles.bar,
@@ -201,6 +190,14 @@ export function RecreationProgress({
           </Text>
         </View>
       )}
+      {!compact && statLine !== undefined && (
+        <Text
+          style={[styles.statLine, { color: colors.mutedForeground }]}
+          testID="result-score"
+        >
+          {statLine}
+        </Text>
+      )}
     </View>
   );
 }
@@ -247,8 +244,8 @@ export function RecreationBoard({
 
 /**
  * A recreation's score in the bordered panel every other practice result
- * opens on: "Accuracy" with the count in words beside it, then the
- * recreation bar and its legend. The web leads with a large centred
+ * opens on: "Accuracy" over the recreation bar and its legend, then the
+ * exact figures as a small stat line, as the other results' cards. The web leads with a large centred
  * "Accuracy: x% (a/b)" heading instead; here the score reads as the other
  * results' does. A skipped problem has no recreation to score (`counts`
  * null), so the panel says only that.
@@ -267,7 +264,8 @@ export function RecreationScoreCard({
       {counts ? (
         <RecreationProgress
           counts={counts}
-          summary={accuracySummary(
+          statLine={accuracyStatLine(
+            t("fen.problemResult.accuracy"),
             accuracy,
             counts.correctPieces,
             counts.totalPieces,
@@ -414,21 +412,11 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
     textAlign: "center",
   },
-  // The accuracy graph's caption row, as `AccuracyBar`'s.
-  captionRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  captionInRow: {
+  // `PracticeResultCard`'s stat line: the web's `ResultStatLine`.
+  statLine: {
+    marginTop: spacing.md,
     fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-  },
-  summary: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.semibold,
+    textAlign: "center",
     fontVariant: ["tabular-nums"],
   },
   // `text-sm font-medium text-muted-foreground mb-2`.

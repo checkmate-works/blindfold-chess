@@ -204,7 +204,8 @@ header style (page-coloured, no hairline, chevron-only back).
 - **A recreation result** (position memory, FEN;
   `ProblemRecreationSections`, `SessionResult`) opens on its score in the
   same bordered panel as a challenge result's (`RecreationScoreCard`:
-  "Accuracy" with "7 / 8 · 87.5%" beside it over the recreation bar),
+  "Accuracy" over the recreation bar, and "Accuracy: 87.5% (7/8)" as a
+  small stat line under its legend),
   not the web's large centred "Accuracy: x% (a/b)" heading. Its boards each carry "Copy FEN" and "Analyze on
   Lichess" under them (`FenActions`). The player's board offers them only
   when it is a legal position (`analyzablePosition` from `chess-core`, which
