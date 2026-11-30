@@ -398,6 +398,12 @@ header style (page-coloured, no hairline, chevron-only back).
   description, which the setup screen already opens with, so it goes too.
   Board symmetry, diagonal quiz and route planner keep the ? for the web
   tutorial's explanation steps.
+  The web draws a board under each tutorial step; a page of text alone
+  says what to do but not what it looks like, so a setup screen can hand
+  the sheet a picture per page (`helpVisuals`, `HelpVisuals`) built from
+  the parts its run uses. Route planner's are the problem header over its
+  `RouteBoard` and the strip and keypad playing the example's entry
+  (`ROUTE_PLANNER_HELP_VISUALS`).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the

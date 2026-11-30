@@ -10,6 +10,7 @@ import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNo
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import {
   HowToPlayDemo,
+  ROUTE_PLANNER_HELP_VISUALS,
   SettingsForm,
 } from "../../../features/route-planner/components";
 import { useRoutePlannerSettings } from "../../../features/route-planner/hooks";
@@ -46,6 +47,7 @@ export default function RoutePlannerSetup() {
       onStartTraining={() =>
         router.push({ pathname: "/practice/route-planner/training", params })
       }
+      helpVisuals={ROUTE_PLANNER_HELP_VISUALS}
     >
       <HowToPlaySection
         title={t("moduleHelp.routePlanner.howToPlay.title")}

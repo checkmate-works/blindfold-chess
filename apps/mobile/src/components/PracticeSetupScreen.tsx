@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import { BottomBar } from "./BottomBar";
 import { Button } from "./Button";
 import { ModeButtonRow } from "./ModeButtonRow";
-import { HelpSheet } from "../features/help/HelpSheet";
+import { HelpSheet, type HelpVisuals } from "../features/help/HelpSheet";
 import { helpPagesFor } from "../features/help/help-pages";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
@@ -59,6 +59,8 @@ type PracticeSetupScreenProps = {
    * without a training mode omit it.
    */
   onStartTraining?: () => void;
+  /** Pictures for the help sheet's pages (`HelpSheet`'s `visuals`). */
+  helpVisuals?: HelpVisuals;
   /** The feature's settings form. */
   children: ReactNode;
 };
@@ -166,6 +168,7 @@ export function PracticeSetupScreen({
   onStart,
   startDisabled = false,
   onStartTraining,
+  helpVisuals,
   children,
 }: PracticeSetupScreenProps) {
   const { t } = useTranslation();
@@ -273,6 +276,7 @@ export function PracticeSetupScreen({
         <HelpSheet
           moduleKey={moduleKey}
           pages={helpPages}
+          visuals={helpVisuals}
           visible={helpOpen}
           onClose={() => setHelpOpen(false)}
         />
