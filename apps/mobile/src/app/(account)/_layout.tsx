@@ -55,9 +55,20 @@ export default function AccountLayout() {
           name="sign-up"
           options={titled(t("account.signUp.title"))}
         />
+        {/*
+         * Username setup is always the modal's only screen: the username
+         * card opens the modal on it, and `useFinishSignIn` resets the stack
+         * to it. So it always gets the ×, rather than asking the stack — the
+         * state `navigation.getState()` returns while the navigator renders
+         * the reset is the one before it, whose first route is the sign-in
+         * or sign-up screen that was just replaced.
+         */}
         <Stack.Screen
           name="setup-username"
-          options={titled(t("account.setupUsername.title"))}
+          options={{
+            title: t("account.setupUsername.title"),
+            headerLeft: () => <ModalCloseButton />,
+          }}
         />
       </Stack>
       <ModalGrabber />
