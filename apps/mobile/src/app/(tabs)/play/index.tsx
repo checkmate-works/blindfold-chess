@@ -38,16 +38,6 @@ export default function PlayTab() {
   return (
     <>
       <TabScrollView>
-        {/* The tab's one action, on its own: the tab's name already says
-            what it plays, so a card with a title and a description over
-            the button only pushed the history down. */}
-        <Button
-          title={t("aiGame.setup.startGame")}
-          onPress={() => router.push("/play/ai-game")}
-          size="lg"
-          fullWidth
-        />
-
         <ListSection title={t("gameHistory.title")}>
           {games === null ? (
             // The first read has not answered: neither the rows nor "no
@@ -74,6 +64,24 @@ export default function PlayTab() {
             <ListRow title={t("gameHistory.empty")} />
           )}
         </ListSection>
+
+        {/* The tab's one action, on its own and under the list it adds
+            to, as every other screen puts its main action after the
+            content (a setup's or My Records' footer). The tab's name
+            already says what it plays, so it needs no card with a title
+            and a description. It waits for the first read of the games:
+            under a one-row skeleton it would jump down when the rows
+            arrive, and as the last thing on the screen it pushes nothing
+            when it appears. The games are on the device, so the wait is
+            a frame or two. */}
+        {games !== null && (
+          <Button
+            title={t("aiGame.setup.startGame")}
+            onPress={() => router.push("/play/ai-game")}
+            size="lg"
+            fullWidth
+          />
+        )}
       </TabScrollView>
       <ScreenNoticeSnackbar />
     </>
