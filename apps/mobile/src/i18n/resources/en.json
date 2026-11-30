@@ -507,6 +507,7 @@
       "moves": "Moves",
       "invalidMove": "Invalid move",
       "showBoard": "Show Board",
+      "hideBoard": "Hide Board",
       "aiPlayed": "AI played {{move}}",
       "invalidMoveWithInput": "Invalid move: {{move}}",
       "aiMoveFailed": "AI move failed",

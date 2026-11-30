@@ -236,8 +236,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       : null;
 
   // A peek opens the board until the player's next move is accepted, then
-  // the mask returns, as on the web. Only the player's own move closes it:
-  // the AI's reply or an undo leave an opened board open.
+  // the mask returns, as on the web. Of the game's events only the player's
+  // own move closes it: the AI's reply or an undo leave an opened board
+  // open. The player can also close it sooner with the board's eye badge
+  // (`hideBoard`), which costs nothing; opening it again is another peek.
   const [revealed, setRevealed] = useState(false);
   const { recordPeek, submitMove: submitGameMove } = game;
   // A typed move the game refused, while its snackbar is up, as the
@@ -312,6 +314,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     recordPeek();
     dismissAiReply();
   }, [recordPeek, dismissAiReply]);
+  const hideBoard = useCallback(() => setRevealed(false), []);
 
   const confirmUndo = () => {
     Alert.alert(
@@ -598,6 +601,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           flipped={flipped ?? playerColor === "black"}
           revealed={revealed}
           onReveal={revealBoard}
+          onHide={hideBoard}
           thinking={aiReply.thinking}
           announcedAiMove={announcedAiMove}
           onMove={canBoardMove ? submitBoardMove : undefined}

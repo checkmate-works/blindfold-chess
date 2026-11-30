@@ -325,6 +325,11 @@ header style (page-coloured, no hairline, chevron-only back).
   (`navigation/use-return-to-game.tsx`) swaps their × for one that pops back
   to it, and their results lead with "Back to game" instead of closing the
   modal. Neither opens before the first move or while the engine thinks.
+  An open peek carries an eye badge hung off the board's corner
+  (`InlineBoard`'s `onHide`) that covers the board again without waiting
+  for the player's move, so "Recreate this position" can follow a look.
+  It sits outside the corner rather than on it because the open board is
+  played on: a button on the corner square would swallow taps on it.
 - **Picture boards** — a board that explains an answer and takes no tap on
   its squares (diagonal quiz's `DiagonalBoard`, route planner's
   `RouteBoard`, quadrants' `QuadrantBoard`) — are `StaticBoard`
