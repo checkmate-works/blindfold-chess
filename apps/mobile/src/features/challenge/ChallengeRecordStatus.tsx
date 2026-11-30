@@ -14,7 +14,7 @@ import { markGuestAttempt } from "../dojo/progress-store";
 import { RankUpSheet } from "../dojo/RankUpSheet";
 import { finishChallenge, type ChallengeResultSummary } from "./challenge-api";
 import { ChallengeSignInRow } from "./ChallengeSignInRow";
-import { ExpGainCard } from "./ExpGainCard";
+import { EXP_ROW_LINE, ExpGainCard } from "./ExpGainCard";
 import { RecordCard } from "./RecordCard";
 import { takeSignedOutRunKey } from "./useChallengeAttempt";
 
@@ -160,20 +160,20 @@ function RecordedCardsSkeleton() {
       testID="challenge-record-saving"
     >
       <Card padding="md" style={styles.expSkeleton}>
+        <SkeletonText width={36} lineHeight={EXP_CAPTION_ROW} />
         <View style={styles.expRow}>
-          <SkeletonText width={36} lineHeight={EXP_LABEL_LINE} />
-          <SkeletonText width={88} lineHeight={EXP_EARNED_LINE} />
+          <SkeletonText width={44} lineHeight={EXP_ROW_LINE} />
+          <SkeletonText width={72} lineHeight={EXP_ROW_LINE} />
         </View>
-        <View style={styles.expLevel}>
-          <View style={styles.expRow}>
-            <SkeletonText width={44} lineHeight={EXP_LEVEL_LINE} />
-            <SkeletonText width={32} lineHeight={EXP_PERCENT_LINE} />
+        <View style={styles.expBarRow}>
+          <View style={styles.expTrack}>
+            <SkeletonBlock height={8} radius={borderRadius.full} />
           </View>
-          <SkeletonBlock height={8} radius={borderRadius.full} />
+          <SkeletonText width={32} lineHeight={EXP_PERCENT_LINE} />
         </View>
       </Card>
       <SkeletonListSection
-        title={t("challenge.recordCard.title")}
+        eyebrow={t("challenge.recordCard.title")}
         rows={RECORD_CARD_ROWS}
       />
     </View>
@@ -182,11 +182,10 @@ function RecordedCardsSkeleton() {
 
 /**
  * `ExpGainCard`'s line heights as React Native lays its text out: the
- * 14pt label, the 18pt earned EXP, the 14pt level and the 12pt percentage.
+ * caption row, as tall as the "?" glyph beside the 12pt caption; the 15pt
+ * level and earned Exp (`EXP_ROW_LINE`); the 12pt percentage.
  */
-const EXP_LABEL_LINE = 17;
-const EXP_EARNED_LINE = 22;
-const EXP_LEVEL_LINE = 17;
+const EXP_CAPTION_ROW = 18;
 const EXP_PERCENT_LINE = 15;
 
 const styles = StyleSheet.create({
@@ -201,7 +200,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.md,
   },
-  // ExpGainCard's own card, row and level-block styles.
+  // ExpGainCard's own card, row and bar-row styles.
   expSkeleton: {
     gap: 12,
   },
@@ -210,8 +209,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  expLevel: {
-    gap: 6,
+  expBarRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  expTrack: {
+    flex: 1,
   },
   signInRow: {
     marginTop: spacing.md,

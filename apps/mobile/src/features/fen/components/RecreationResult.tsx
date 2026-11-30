@@ -8,7 +8,7 @@ import {
   type SquareStatus,
 } from "@blindfold-chess/features/common";
 
-import { Button, Card } from "../../../components";
+import { Button, Card, CardCaption } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 import { FenActions, RecreationFenActions } from "./FenActions";
@@ -123,11 +123,11 @@ export function RecreationProgress({
   return (
     <View>
       {!compact && (
-        <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+        <CardCaption style={styles.barCaption}>
           {statLine !== undefined
             ? t("fen.problemResult.accuracy")
             : t("fen.problemResult.recreationProgress")}
-        </Text>
+        </CardCaption>
       )}
       <View
         style={[
@@ -260,7 +260,7 @@ export function RecreationScoreCard({
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Card padding="lg">
+    <Card padding="md">
       {counts ? (
         <RecreationProgress
           counts={counts}
@@ -420,6 +420,9 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   // `text-sm font-medium text-muted-foreground mb-2`.
+  barCaption: {
+    marginBottom: spacing.sm,
+  },
   caption: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,

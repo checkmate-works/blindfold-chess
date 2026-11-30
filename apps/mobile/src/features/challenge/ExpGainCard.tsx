@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, InfoButton } from "../../components";
+import { Card, CardCaption, InfoButton } from "../../components";
 import { ExpHelpSheet } from "../account/ExpHelpSheet";
 import {
   borderRadius,
@@ -21,11 +21,15 @@ type Exp = NonNullable<ChallengeResultSummary["exp"]>;
  * into it the player is, and "Level Up!" when the run crossed a level. The
  * numbers are the server's (`getExpInfoBySource`), as on the web.
  *
- * The "?" beside the label opens `ExpHelpSheet`, how a run's Exp is
- * counted: the web keeps that in its FAQ, which the app has no page for.
+ * Laid out as the result's other panels are: "EXP" is the panel's caption
+ * (`CardCaption`), then the level as a label in ink with the run's Exp as
+ * its value in the grey of `ListRow`'s values, then the level's bar with
+ * how far into the level the player is at its end. The run's Exp was once
+ * 18pt bold ink, the loudest text on a result whose score is the accuracy
+ * bar above.
  *
- * Ink rather than the web's blue for the figures and the bar: blue is kept
- * for what can be pressed.
+ * The "?" beside the caption opens `ExpHelpSheet`, how a run's Exp is
+ * counted: the web keeps that in its FAQ, which the app has no page for.
  */
 export function ExpGainCard({ exp }: { exp: Exp }) {
   const { t } = useTranslation();
@@ -35,30 +39,23 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
 
   return (
     <Card padding="md" style={styles.card}>
+      <View style={styles.captionRow}>
+        <CardCaption>EXP</CardCaption>
+        <InfoButton
+          accessibilityLabel={t("expHelp.open")}
+          onPress={() => setHelpOpen(true)}
+          testID="exp-help"
+        />
+      </View>
       <View style={styles.row}>
-        <View style={styles.labelGroup}>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            EXP
-          </Text>
-          <InfoButton
-            accessibilityLabel={t("expHelp.open")}
-            onPress={() => setHelpOpen(true)}
-            testID="exp-help"
-          />
-        </View>
-        <Text style={[styles.earned, { color: colors.foreground }]}>
+        <Text style={[styles.level, { color: colors.foreground }]}>
+          Lv.{exp.level}
+        </Text>
+        <Text style={[styles.earned, { color: colors.mutedForeground }]}>
           +{exp.earnedExp} EXP
         </Text>
       </View>
-      <View style={styles.levelBlock}>
-        <View style={styles.row}>
-          <Text style={[styles.level, { color: colors.foreground }]}>
-            Lv.{exp.level}
-          </Text>
-          <Text style={[styles.percent, { color: colors.mutedForeground }]}>
-            {percent}%
-          </Text>
-        </View>
+      <View style={styles.barRow}>
         <View
           style={[styles.track, { backgroundColor: colors.secondary }]}
           accessibilityRole="progressbar"
@@ -72,6 +69,9 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
             ]}
           />
         </View>
+        <Text style={[styles.percent, { color: colors.mutedForeground }]}>
+          {percent}%
+        </Text>
       </View>
       {exp.levelUp && (
         <View
@@ -90,40 +90,40 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
   );
 }
 
+/** `ExpGainCard`'s line heights as React Native lays its 15pt text out. */
+export const EXP_ROW_LINE = 18;
+
 const styles = StyleSheet.create({
   card: {
     gap: 12,
   },
+  captionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   row: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "baseline",
     justifyContent: "space-between",
+    gap: 12,
   },
-  labelGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  label: {
-    fontSize: fontSize.sm,
+  // `ListRow`'s 15pt title on a row that only shows information, and its
+  // value.
+  level: {
+    fontSize: 15,
     fontWeight: fontWeight.medium,
   },
   earned: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.bold,
+    fontSize: 15,
     fontVariant: ["tabular-nums"],
   },
-  levelBlock: {
-    gap: 6,
-  },
-  level: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
-  },
-  percent: {
-    fontSize: fontSize.xs,
-    fontVariant: ["tabular-nums"],
+  barRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
   track: {
+    flex: 1,
     height: 8,
     borderRadius: borderRadius.full,
     overflow: "hidden",
@@ -131,6 +131,10 @@ const styles = StyleSheet.create({
   fill: {
     height: "100%",
     borderRadius: borderRadius.full,
+  },
+  percent: {
+    fontSize: fontSize.xs,
+    fontVariant: ["tabular-nums"],
   },
   levelUp: {
     alignSelf: "center",

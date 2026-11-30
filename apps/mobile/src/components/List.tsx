@@ -10,13 +10,8 @@ import {
 } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
-import {
-  useTheme,
-  fontSize,
-  fontWeight,
-  spacing,
-  borderRadius,
-} from "../theme";
+import { useTheme, fontWeight, spacing, borderRadius } from "../theme";
+import { CardCaption } from "./CardCaption";
 import { SectionTitle } from "./SectionTitle";
 
 type ListSectionProps = {
@@ -75,12 +70,7 @@ export function ListSection({
         ]}
       >
         {eyebrow ? (
-          <Text
-            accessibilityRole="header"
-            style={[styles.eyebrow, { color: colors.mutedForeground }]}
-          >
-            {eyebrow}
-          </Text>
+          <CardCaption style={styles.eyebrow}>{eyebrow}</CardCaption>
         ) : null}
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
@@ -308,8 +298,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingHorizontal: 16,
     marginBottom: -6,
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.bold,
   },
   separator: {
     height: 1,
