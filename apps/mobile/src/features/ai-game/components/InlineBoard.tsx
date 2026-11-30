@@ -32,6 +32,12 @@ type InlineBoardProps = {
   /** In `'peek'` mode: whether the player has the board open right now. */
   revealed: boolean;
   onReveal: () => void;
+  /**
+   * Covers an open peek again before the player's move does. Drawn as a
+   * badge on the board's corner while a peek is open; without it there is
+   * no badge.
+   */
+  onHide?: () => void;
   /** The AI is computing its reply. */
   thinking: boolean;
   /**
@@ -79,8 +85,11 @@ type InlineBoardProps = {
  * - `'always'`: the board.
  * - `'peek'`: the board under a mask. Tapping the mask opens it (the screen
  *   counts that as a peek) and the screen closes it again once the
- *   player's next move is accepted. There is no button to close it sooner,
- *   as on the web, so the screen keeps its layout.
+ *   player's next move is accepted. The eye badge on the board's corner
+ *   (`onHide`) closes it sooner, so a player who has looked can cover the
+ *   board and try "Recreate this position" on what they just saw. The
+ *   badge is laid over the corner rather than given a row of its own, so
+ *   the screen keeps its layout.
  * - `'never'`: no board at all, but a panel of the board's size in its
  *   place that carries the AI's reply. A phone fits the whole game on one
  *   screen, so there is room to spare, and keeping the board's footprint
@@ -105,6 +114,7 @@ export function InlineBoard({
   startingFen,
   revealed,
   onReveal,
+  onHide,
   thinking,
   announcedAiMove,
   onMove,
@@ -181,6 +191,8 @@ export function InlineBoard({
 
   const masked =
     preferences.boardVisibility === "peek" && !revealed && !finished;
+  const peekOpen =
+    preferences.boardVisibility === "peek" && revealed && !finished;
 
   return (
     <View style={styles.container}>
@@ -232,6 +244,34 @@ export function InlineBoard({
             {coveredAction}
           </View>
         ) : null}
+        {/* The open board takes taps and drags as moves, and reaches the
+            screen's edge but for a narrow margin, so the badge hangs off
+            the board's corner: centred outside it, it covers only the
+            outer corner of the corner square, and a tap on that square's
+            middle still reaches the board. It is drawn after the board so
+            it stays on top. */}
+        {peekOpen && onHide ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("aiGame.session.hideBoard")}
+            onPress={onHide}
+            hitSlop={HIDE_BADGE_HIT_SLOP}
+            style={({ pressed }) => [
+              styles.hideBadge,
+              {
+                backgroundColor: pressed ? colors.muted : colors.card,
+                borderColor: colors.panelBorder,
+              },
+            ]}
+            testID="hide-board"
+          >
+            <Ionicons
+              name="eye-off-outline"
+              size={16}
+              color={colors.foreground}
+            />
+          </Pressable>
+        ) : null}
         {/* On a board that is always open the mask and its reply are never
             drawn, so the AI's turn reads here instead, as on the web: a
             light scrim that keeps the position readable and a spinning chip
@@ -274,10 +314,34 @@ export function InlineBoard({
   );
 }
 
+/** The hide badge's drawn side; small, since it sits over the board. */
+const HIDE_BADGE_SIZE = 28;
+/** How far the badge's centre sits outside the board's corner. */
+const HIDE_BADGE_OUTSET = 4;
+/**
+ * The badge's touch area grows outward only, off the board, to make up the
+ * platform's minimum target without taking more of the corner square.
+ */
+const HIDE_BADGE_HIT_SLOP = { top: 0, left: 0, right: 8, bottom: 8 };
+
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
     gap: spacing.xs,
+    // The hide badge hangs below the board, over the gap to the keypad;
+    // raised, so the keypad drawn after it does not cover it.
+    zIndex: 1,
+  },
+  hideBadge: {
+    position: "absolute",
+    right: -(HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET),
+    bottom: -(HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET),
+    width: HIDE_BADGE_SIZE,
+    height: HIDE_BADGE_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderRadius: borderRadius.full,
   },
   mask: {
     position: "absolute",

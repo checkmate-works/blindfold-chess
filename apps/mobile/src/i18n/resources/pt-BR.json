@@ -507,6 +507,7 @@
       "moves": "Movimentos",
       "invalidMove": "Jogada inválida",
       "showBoard": "Mostrar tabuleiro",
+      "hideBoard": "Ocultar tabuleiro",
       "aiPlayed": "A IA jogou {{move}}",
       "invalidMoveWithInput": "Movimento inválido: {{move}}",
       "aiMoveFailed": "Falha no movimento da IA",
