@@ -253,7 +253,7 @@
       "readyCoordinateQuiz": "Verás un nombre como \"e4\": toca esa casilla. No hay límite de tiempo.",
       "readySquareColors": "Verás un nombre como \"e4\": di si esa casilla es clara u oscura. No hay límite de tiempo.",
       "readyRoutePlanner": "Indica, en orden, las casillas por las que pasa el caballo hasta llegar a la casilla objetivo. No hay límite de tiempo.",
-      "readyGuide": "Empecemos por la primera guía. Al terminarla, podrás pasar directamente a practicar."
+      "readyGuide": "Empecemos por la primera guía. Al terminarla, podrás pasar directamente a la siguiente."
     }
   },
   "settings": {
