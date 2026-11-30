@@ -253,8 +253,17 @@
       "readyCoordinateQuiz": "You'll see a name like \"e4\" — tap that square. There's no time limit.",
       "readySquareColors": "You'll see a name like \"e4\" — say whether that square is light or dark. There's no time limit.",
       "readyRoutePlanner": "Name the squares a knight passes through on its way to the target square, in order. There's no time limit.",
-      "readyGuide": "Let's start with the first guide. When you finish, you can go straight on to the next one."
-    }
+      "readyGuide": "Let's start with the first guide. When you finish, you can go straight on to the next one.",
+      "readyBrowse": "Let’s find a practice you like. On the next screen, open any practice to see how it works and choose a mode."
+    },
+    "back": "Back",
+    "chooseTitle": "Choose your first step",
+    "readyTitle": "Ready to begin",
+    "changeChoice": "Change this choice",
+    "browsePractices": "Explore practices",
+    "practiceWelcomeTitle": "Choose your first practice",
+    "practiceWelcomeBody": "Here are all the practices. Open one that interests you to see how it works and choose a mode. You can come back to this tab whenever you want to try something else.",
+    "gotIt": "Got it"
   },
   "settings": {
     "language": "Language",
