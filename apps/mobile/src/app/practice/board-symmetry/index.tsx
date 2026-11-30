@@ -2,7 +2,10 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
-import { HowToPlayDemo } from "../../../features/board-symmetry/components";
+import {
+  BOARD_SYMMETRY_HELP_VISUALS,
+  HowToPlayDemo,
+} from "../../../features/board-symmetry/components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 
@@ -21,6 +24,7 @@ export default function BoardSymmetrySetup() {
       isLoaded
       onStart={() => router.push("/practice/board-symmetry/session")}
       onStartTraining={() => router.push("/practice/board-symmetry/training")}
+      helpVisuals={BOARD_SYMMETRY_HELP_VISUALS}
     >
       <HowToPlaySection
         title={t("moduleHelp.boardSymmetry.howToPlay.title")}
