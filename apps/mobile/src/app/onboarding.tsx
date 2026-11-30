@@ -5,7 +5,7 @@ import type { OnboardingDestination } from "../features/onboarding/data/script";
 import {
   armsSignUpOffer,
   sessionRouteFor,
-  tabUnderFirstSession,
+  tabHrefFor,
 } from "../features/onboarding/onboarding-routes";
 import { armSignUpOffer } from "../features/onboarding/sign-up-offer";
 import {
@@ -16,8 +16,8 @@ import {
 /**
  * Ends the onboarding chat and opens what the player chose. Which tab goes
  * underneath and which screen opens over it, per answer (the endgame or
- * standard AI game, the three trainings, the practice list, the unranked
- * guide), and why, are in `features/onboarding/onboarding-routes.ts`.
+ * standard AI game, the three trainings, the practice list, the learn
+ * tab), and why, are in `features/onboarding/onboarding-routes.ts`.
  */
 export default function Onboarding() {
   const router = useRouter();
@@ -44,11 +44,7 @@ export default function Onboarding() {
     // lands where that session lives rather than on a setup screen, and the
     // account offer opens there (`useSignUpOffer`). `dismissTo` also covers
     // a replay from settings, where the tabs are already below.
-    router.dismissTo(
-      destination?.kind === "practice-list"
-        ? { pathname: "/practice", params: { onboarding: "choose" } }
-        : tabUnderFirstSession(destination),
-    );
+    router.dismissTo(tabHrefFor(destination));
     if (destination?.kind === "ai-game") {
       // A replay from settings may find the device's games full; the setup
       // says so and leads to the saved games instead of a game that could

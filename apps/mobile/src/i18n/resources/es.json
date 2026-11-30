@@ -229,7 +229,7 @@
     "skip": "Omitir",
     "startAiGame": "Empezar una partida",
     "startPractice": "Empezar a practicar",
-    "startGuide": "Leer la guía",
+    "startGuide": "Ver las guías",
     "chooseAgain": "Elegir otra cosa",
     "script": {
       "greeting": "Bienvenido.",
@@ -253,7 +253,7 @@
       "readyCoordinateQuiz": "Verás un nombre como \"e4\": toca esa casilla. No hay límite de tiempo.",
       "readySquareColors": "Verás un nombre como \"e4\": di si esa casilla es clara u oscura. No hay límite de tiempo.",
       "readyRoutePlanner": "Indica, en orden, las casillas por las que pasa el caballo hasta llegar a la casilla objetivo. No hay límite de tiempo.",
-      "readyGuide": "Empecemos por la primera guía. Al terminarla, podrás pasar directamente a la siguiente.",
+      "readyGuide": "Las guías están en la pestaña Aprender, ordenadas por rango. En la siguiente pantalla, empieza a leer por la primera.",
       "readyBrowse": "Busquemos una práctica que te guste. En la siguiente pantalla, abre cualquier práctica para ver cómo funciona y elegir un modo."
     },
     "back": "Atrás",
@@ -263,6 +263,8 @@
     "browsePractices": "Explorar prácticas",
     "practiceWelcomeTitle": "Elige tu primera práctica",
     "practiceWelcomeBody": "Aquí están todas las prácticas. Abre la que te interese para ver cómo funciona y elegir un modo. Puedes volver a esta pestaña cuando quieras probar otra.",
+    "learnWelcomeTitle": "Empieza por la primera guía",
+    "learnWelcomeBody": "Aquí están las guías y las columnas, ordenadas por rango. Empieza por la primera, la de «Sin Rango». Al terminarla, podrás pasar directamente a la siguiente.",
     "gotIt": "Entendido"
   },
   "settings": {

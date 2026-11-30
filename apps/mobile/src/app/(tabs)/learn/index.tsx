@@ -1,8 +1,12 @@
+import { useTranslation } from "react-i18next";
+
 import { TabScrollView } from "../../../components";
 import { GUIDE_RANKS } from "../../../features/guides/content";
 import { LearnToc } from "../../../features/learn/LearnToc";
 import { LEARN_ARTICLES } from "../../../features/learn/generated/articles";
 import { learnToc } from "../../../features/learn/learn-toc";
+import { OnboardingWelcome } from "../../../features/onboarding/components/OnboardingWelcome";
+import { useOnboardingWelcome } from "../../../features/onboarding/hooks/useOnboardingWelcome";
 
 /**
  * The learn tab: a table of contents by rank, in ladder order, then the
@@ -25,10 +29,23 @@ import { learnToc } from "../../../features/learn/learn-toc";
  * The glossary list (`learn/glossary`) is built but has no entry here: it
  * is held back from the first release, so nothing links to it. A guide's
  * term links still open a single term's sheet.
+ *
+ * A player who answered "read the guide" in the onboarding chat lands here
+ * with the mentor's word above the contents (`OnboardingWelcome`), which
+ * says the guides are listed by rank and to start from the top one.
  */
 export default function LearnTab() {
+  const { t } = useTranslation();
+  const welcome = useOnboardingWelcome();
   return (
     <TabScrollView>
+      {welcome.shown && (
+        <OnboardingWelcome
+          title={t("onboarding.learnWelcomeTitle")}
+          body={t("onboarding.learnWelcomeBody")}
+          onDismiss={welcome.dismiss}
+        />
+      )}
       <LearnToc toc={learnToc(GUIDE_RANKS, LEARN_ARTICLES)} />
     </TabScrollView>
   );
