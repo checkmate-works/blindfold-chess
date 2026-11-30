@@ -10,11 +10,6 @@ export {
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
 export { FenSettingsForm } from "./FenSettingsForm";
-export {
-  BoardTools,
-  FenDisplay,
-  SessionLinks,
-  confirmQuit,
-} from "./SessionParts";
+export { BoardTools, FenDisplay, confirmQuit } from "./SessionParts";
 export { ProblemResultList } from "./ProblemResultList";
 export { SessionResult } from "./SessionResult";

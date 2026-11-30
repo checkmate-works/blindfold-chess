@@ -9,9 +9,8 @@ import { useTheme, fontSize, spacing, monoFont } from "../../../theme";
 /**
  * The parts the FEN drill and position memory stack the same way on their
  * session screens, after the web's `FenRecreate` and
- * `PositionMemoryRecreate`: the FEN box, the clear / flip tools above the
- * board and (the FEN drill's) muted text links under the submit button. The
- * problem progress over them is the shared `ProgressBar`.
+ * `PositionMemoryRecreate`: the FEN box and the clear / flip tools above the
+ * board. The problem progress over them is the shared `ProgressBar`.
  */
 
 /** The FEN to rebuild, in the web's muted `font-mono text-sm` box; selectable to copy. */
@@ -163,39 +162,9 @@ function ToolButton({
 }
 
 /**
- * The web's muted, underlined text links under the session's main button
- * (the FEN drill's skip and quit), centred in a `gap-2` column. Position
- * memory has none: its run is one problem, so skip and quit were the same
- * act, and it shows "View Again" / "Show Answer" as buttons instead.
- */
-export function SessionLinks({
-  links,
-}: {
-  links: readonly { label: string; onPress: () => void; testID: string }[];
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.links}>
-      {links.map((link) => (
-        <Pressable
-          key={link.testID}
-          onPress={link.onPress}
-          hitSlop={8}
-          accessibilityRole="button"
-          testID={link.testID}
-        >
-          <Text style={[styles.link, { color: colors.mutedForeground }]}>
-            {link.label}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-/**
  * Asks before ending the session early, with the web's wording: the
- * results so far are shown, nothing is thrown away.
+ * results so far are shown, nothing is thrown away. The FEN drill's header
+ * × asks this, in place of the web's quit link under Submit.
  */
 export function confirmQuit(
   t: ReturnType<typeof useTranslation>["t"],
@@ -243,13 +212,5 @@ const styles = StyleSheet.create({
   },
   toolText: {
     fontSize: fontSize.sm,
-  },
-  links: {
-    alignItems: "center",
-    gap: spacing.sm,
-  },
-  link: {
-    fontSize: fontSize.sm,
-    textDecorationLine: "underline",
   },
 });

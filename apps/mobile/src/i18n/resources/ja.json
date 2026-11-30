@@ -688,8 +688,6 @@
       "recreateFromFen": "FENから盤面を再現してください",
       "flipBoard": "盤面を反転",
       "submit": "提出",
-      "skip": "この問題をスキップ",
-      "quit": "練習を終了",
       "quitConfirmTitle": "練習を終了しますか？",
       "quitConfirmMessage": "現在までの結果を表示して練習を終了します。",
       "quitConfirmYes": "終了する",

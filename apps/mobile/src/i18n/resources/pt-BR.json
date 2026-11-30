@@ -688,8 +688,6 @@
       "recreateFromFen": "Recrie a Posição a partir do FEN",
       "flipBoard": "Inverter Tabuleiro",
       "submit": "Enviar",
-      "skip": "Pular Este Problema",
-      "quit": "Abandonar Prática",
       "quitConfirmTitle": "Abandonar a Prática?",
       "quitConfirmMessage": "Seu progresso será salvo e você verá seus resultados até o momento.",
       "quitConfirmYes": "Abandonar",
