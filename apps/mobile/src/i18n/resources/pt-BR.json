@@ -1465,5 +1465,21 @@
       "notDeleted": "Ocorreu um erro ao excluir sua conta. Sua conta não foi excluída. Por favor, tente novamente.",
       "generic": "Ocorreu um erro e não foi possível confirmar se sua conta foi excluída. Por favor, tente novamente."
     }
+  },
+  "expHelp": {
+    "open": "Como a experiência (Exp) é calculada",
+    "title": "Experiência (Exp)",
+    "challenge": "Você ganha pontos de experiência (Exp) ao completar desafios.",
+    "formula": "Exp = Respostas Corretas × Peso do Módulo × Bônus por Erros",
+    "moduleWeightTitle": "Pesos por Módulo",
+    "headerModule": "Módulo",
+    "headerWeight": "Peso",
+    "missBonusTitle": "Bônus por Erros",
+    "headerMisses": "Erros",
+    "headerMultiplier": "Multiplicador",
+    "missesPerfect": "0 (Perfeito)",
+    "misses": "{{count}}",
+    "missesBurst": "{{count}} (Burst)",
+    "aiGame": "Terminar uma partida contra a IA também dá Exp. Um adversário mais forte e um resultado melhor dão mais, e jogar sem ajudas como espiar o tabuleiro ou voltar lances adiciona um bônus."
   }
 }

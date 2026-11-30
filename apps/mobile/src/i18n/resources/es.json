@@ -1465,5 +1465,21 @@
       "notDeleted": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo.",
       "generic": "Ocurrió un error y no pudimos confirmar si tu cuenta se eliminó. Por favor, inténtalo de nuevo."
     }
+  },
+  "expHelp": {
+    "open": "Cómo se calcula la experiencia (Exp)",
+    "title": "Experiencia (Exp)",
+    "challenge": "Ganas puntos de experiencia (Exp) al completar desafíos.",
+    "formula": "Exp = Respuestas Correctas × Peso del Módulo × Bonificación por Errores",
+    "moduleWeightTitle": "Pesos por Módulo",
+    "headerModule": "Módulo",
+    "headerWeight": "Peso",
+    "missBonusTitle": "Bonificación por Errores",
+    "headerMisses": "Errores",
+    "headerMultiplier": "Multiplicador",
+    "missesPerfect": "0 (Perfecto)",
+    "misses": "{{count}}",
+    "missesBurst": "{{count}} (Burst)",
+    "aiGame": "Terminar una partida contra la IA también da Exp. Un rival más fuerte y un mejor resultado dan más, y jugar sin ayudas como mirar el tablero o deshacer jugadas añade una bonificación."
   }
 }
