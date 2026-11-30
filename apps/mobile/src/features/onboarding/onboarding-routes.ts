@@ -28,8 +28,8 @@ export type OnboardingTab = "/" | "/play" | "/practice" | "/learn";
  *   notice would wait out the claim window, so a tap on the play tab
  *   straight after would show "Game saved" there, seemingly about nothing
  *   just done.
- * - **Training** (and skipping) stays on home: closing a training run has
- *   no screen of its own to land on, and home is the app's entry.
+ * - **Training** returns to practice, where another drill can be chosen.
+ *   Skipping stays on home.
  * - **The practice list** is the practice tab itself, opened with nothing
  *   over it: the player said they would pick for themselves.
  * - **The guide** goes over the learn tab, so backing out of it lands on
@@ -46,6 +46,7 @@ export function tabUnderFirstSession(
     case "guide":
       return "/learn";
     case "training":
+      return "/practice";
     case undefined:
       return "/";
   }
@@ -117,7 +118,7 @@ export function sessionRouteFor(
  * Whether finishing with `destination` arms the one-time account offer.
  *
  * Only the destinations that open a session do. The offer is shown when the
- * first session closes back onto home or the play tab (`useSignUpOffer`);
+ * first session closes back onto practice or the play tab (`useSignUpOffer`);
  * a destination with no session never triggers it, so the flag would stay
  * set and the offer would pop up out of nowhere on some later visit to
  * home. A skip arms nothing either.

@@ -28,7 +28,7 @@ export default function Onboarding() {
   const handleComplete = async (destination: OnboardingDestination | null) => {
     // The account offer is armed only for an answer that opens a session
     // (an AI game or a training run). The offer opens when that first
-    // session closes back onto home or the play tab (`useSignUpOffer`);
+    // session closes back onto practice or the play tab (`useSignUpOffer`);
     // armed for the practice list or the guide, which open none, the flag
     // would linger and the offer would appear out of context the next time
     // home is opened.
@@ -44,7 +44,11 @@ export default function Onboarding() {
     // lands where that session lives rather than on a setup screen, and the
     // account offer opens there (`useSignUpOffer`). `dismissTo` also covers
     // a replay from settings, where the tabs are already below.
-    router.dismissTo(tabUnderFirstSession(destination));
+    router.dismissTo(
+      destination?.kind === "practice-list"
+        ? { pathname: "/practice", params: { onboarding: "choose" } }
+        : tabUnderFirstSession(destination),
+    );
     if (destination?.kind === "ai-game") {
       // A replay from settings may find the device's games full; the setup
       // says so and leads to the saved games instead of a game that could

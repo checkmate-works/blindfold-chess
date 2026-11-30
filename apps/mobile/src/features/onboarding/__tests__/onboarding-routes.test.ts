@@ -47,27 +47,27 @@ const cases: {
     },
   },
   {
-    name: "coordinate quiz opens its training from White's side over home",
+    name: "coordinate quiz opens its training from White's side over practice",
     destination: { kind: "training", practice: "coordinate-quiz" },
     arms: true,
-    tab: "/",
+    tab: "/practice",
     route: {
       pathname: "/practice/coordinate-quiz/training",
       params: { orientation: "white" },
     },
   },
   {
-    name: "square colours opens its training over home",
+    name: "square colours opens its training over practice",
     destination: { kind: "training", practice: "square-colors" },
     arms: true,
-    tab: "/",
+    tab: "/practice",
     route: "/practice/square-colors/training",
   },
   {
-    name: "route planner opens its knight training over home",
+    name: "route planner opens its knight training over practice",
     destination: { kind: "training", practice: "route-planner" },
     arms: true,
-    tab: "/",
+    tab: "/practice",
     route: {
       pathname: "/practice/route-planner/training",
       params: { piece: "knight" },
