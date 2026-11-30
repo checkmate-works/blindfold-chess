@@ -10,10 +10,11 @@ describe('engineApproxElo', () => {
   });
 
   it('maps a Stockfish skill level via the engine-configured Elo curve', () => {
-    // Mirrors getEloForSkillLevel: level<15 → max(800, 700 + level*100).
-    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 1 })).toBe(800);
-    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 5 })).toBe(1200);
-    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 14 })).toBe(2100);
+    // Mirrors getEloForSkillLevel: 1320 + (level - 1) * 100, and 3190 at full strength.
+    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 1 })).toBe(1320);
+    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 5 })).toBe(1720);
+    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 19 })).toBe(3120);
+    expect(engineApproxElo({ kind: 'stockfish', skillLevel: 20 })).toBe(3190);
   });
 
   it('increases monotonically with Stockfish skill level', () => {
