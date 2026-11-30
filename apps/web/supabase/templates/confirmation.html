@@ -18,9 +18,21 @@
             <tr>
               <td style="padding: 32px;">
                 <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #1a1a1a;">Confirm your email address</h2>
+                {{ if .Data.signup_client }}
+                <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #444444;">
+                  Thank you for signing up for Shingan Chess. Enter this code in the app to confirm your email address.
+                </p>
+                <p style="margin: 0 0 24px; padding: 16px; background-color: #f5f5f5; border-radius: 6px; text-align: center; font-size: 28px; font-weight: 600; letter-spacing: 6px; color: #1a1a1a;">
+                  {{ .Token }}
+                </p>
+                <p style="margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: #888888;">
+                  Or confirm in your browser, then sign in from the app:
+                </p>
+                {{ else }}
                 <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #444444;">
                   Thank you for signing up for Shingan Chess. Please confirm your email address by clicking the button below.
                 </p>
+                {{ end }}
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td align="center" style="padding: 8px 0;">
