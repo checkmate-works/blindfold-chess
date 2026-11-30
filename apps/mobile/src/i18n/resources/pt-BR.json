@@ -1133,7 +1133,6 @@
     },
     "setupUsername": {
       "title": "Crie sua Conta",
-      "description": "Escolha um nome de usuário para sua conta.",
       "usernameLabel": "Nome de usuário",
       "usernamePlaceholder": "ex., jogador_xadrez1",
       "usernameHint": "2-20 caracteres. Apenas letras minúsculas, números e underscores. Deve começar com uma letra.",
@@ -1151,7 +1150,12 @@
         "displayNameImpersonation": "Este nome de exibição se parece com um nome reservado ou oficial. Escolha outro.",
         "reserved": "Este nome de usuário não está disponível."
       },
-      "generateUsername": "Gerar um nome de usuário aleatório"
+      "generateUsername": "Gerar um nome de usuário aleatório",
+      "usernameDescription": "Um ID único usado na URL do seu perfil e menções.",
+      "displayNameLabel": "Nome de exibição",
+      "displayNameDescription": "Exibido nos rankings e no seu perfil.",
+      "displayNameCanChange": "Você pode alterar isso mais tarde.",
+      "displayNamePlaceholder": "ex., João Xadrez"
     },
     "validation": {
       "password": {

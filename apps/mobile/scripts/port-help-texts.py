@@ -205,6 +205,10 @@ print({k: len(v) for k, v in order.items()})
 # sign-in screen has no caption either. `verifyEmail` asks the user to click
 # the link in the email; the app confirms with the code from that email
 # instead, in its own `account.confirmCode` texts.
+#
+# The username screen takes the web form's field texts and no caption above
+# them: a sentence there named the thing being chosen a second time, in other
+# words than the field's own label ("account name" over "Username" in ja).
 ACCOUNT_KEYS = {
     "signIn": ["title", "emailLabel", "emailPlaceholder", "passwordLabel",
                "passwordPlaceholder", "emailSignIn", "emailSignInError",
@@ -215,8 +219,10 @@ ACCOUNT_KEYS = {
                "confirmPasswordPlaceholder", "emailSignUp", "emailSignUpError",
                "passwordMismatch", "alreadyHaveAccount", "signIn", "rateLimited",
                "googleOAuth", "orDivider", "authError"],
-    "setupUsername": ["title", "description", "usernameLabel",
+    "setupUsername": ["title", "usernameLabel", "usernameDescription",
                       "usernamePlaceholder", "usernameHint", "cannotChange",
+                      "displayNameLabel", "displayNameDescription",
+                      "displayNameCanChange", "displayNamePlaceholder",
                       "submit", "validation", "generateUsername"],
     "validation": ["password"],
 }

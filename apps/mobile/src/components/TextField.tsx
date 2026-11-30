@@ -12,6 +12,8 @@ import {
 
 type Props = TextInputProps & {
   label: string;
+  /** Shown between the label and the field: what the value is for. */
+  description?: string;
   /** Shown under the field; red when `error`. */
   hint?: string;
   error?: boolean;
@@ -22,7 +24,10 @@ type Props = TextInputProps & {
  *
  * @description
  * Sizes: label 15pt weight 600; the field is padded 11 vertical / 12
- * horizontal with 16pt text and an 8pt corner; the hint is 13pt.
+ * horizontal with 16pt text and an 8pt corner; the description and the hint
+ * are 13pt. The description says what the value is for and sits above the
+ * field, where it is read before typing; the hint says what may be typed
+ * and sits below, where an error replaces it.
  *
  * The field's border is `colors.border` — a step darker than the
  * `panelBorder` around panels, so a field still reads as something to type
@@ -34,7 +39,16 @@ type Props = TextInputProps & {
  */
 export const TextField = forwardRef<TextInputInstance, Props>(
   function TextField(
-    { label, hint, error = false, style, onFocus, onBlur, ...input },
+    {
+      label,
+      description,
+      hint,
+      error = false,
+      style,
+      onFocus,
+      onBlur,
+      ...input
+    },
     ref,
   ) {
     const { colors } = useTheme();
@@ -49,10 +63,17 @@ export const TextField = forwardRef<TextInputInstance, Props>(
         <Text style={[styles.label, { color: colors.foreground }]}>
           {label}
         </Text>
+        {description ? (
+          <Text style={[styles.hint, { color: colors.mutedForeground }]}>
+            {description}
+          </Text>
+        ) : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}
-          accessibilityHint={hint}
+          accessibilityHint={
+            [description, hint].filter(Boolean).join(" ") || undefined
+          }
           underlineColorAndroid="transparent"
           placeholderTextColor={colors.mutedForeground}
           style={[

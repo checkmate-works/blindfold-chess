@@ -1133,7 +1133,6 @@
     },
     "setupUsername": {
       "title": "Create Your Account",
-      "description": "Choose a username for your account.",
       "usernameLabel": "Username",
       "usernamePlaceholder": "e.g., chess_player1",
       "usernameHint": "2-20 characters. Lowercase letters, numbers, and underscores only. Must start with a letter.",
@@ -1151,7 +1150,12 @@
         "displayNameImpersonation": "This display name looks like a reserved or official name. Please choose a different one.",
         "reserved": "This username is not available."
       },
-      "generateUsername": "Generate a random username"
+      "generateUsername": "Generate a random username",
+      "usernameDescription": "A unique ID used in your profile URL and mentions.",
+      "displayNameLabel": "Display name",
+      "displayNameDescription": "Shown on rankings and your profile.",
+      "displayNameCanChange": "You can change this later.",
+      "displayNamePlaceholder": "e.g., John Chess"
     },
     "validation": {
       "password": {

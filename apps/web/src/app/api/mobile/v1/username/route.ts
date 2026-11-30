@@ -9,22 +9,31 @@ import {
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createProfileForUser } from '@/lib/users/create-profile';
 
+/** A body field as a string, or undefined when it is absent or not one. */
+function stringField(body: unknown, key: string): string | undefined {
+  if (typeof body !== 'object' || body === null) return undefined;
+  const value = (body as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
 /**
- * Sets the signed-in user's username (`{ username }`), once — the app's
- * counterpart of the web's `/mypage/setup-username`. Same validation, name
- * filters and rate limit (`createProfileForUser`); the error codes are the
- * web form's (`username_taken`, `username_invalid_chars`, …) with status 422.
+ * Sets the signed-in user's username, once (`{ username, displayName? }`) —
+ * the app's counterpart of the web's `/mypage/setup-username`. Same
+ * validation, name filters and rate limit (`createProfileForUser`); the error
+ * codes are the web form's (`username_taken`, `display_name_inappropriate`,
+ * …) with status 422. As on the web, a display name left out or blank
+ * becomes the username, so an app version that sends only `username` keeps
+ * working.
  */
 export async function POST(request: Request) {
   return withMobileErrors('username', async () => {
     const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.setupUsername });
     if (!auth.ok) return auth.response;
     const body = await readJsonBody(request);
-    const username =
-      typeof body === 'object' && body !== null && 'username' in body
-        ? String((body as { username: unknown }).username)
-        : undefined;
-    const result = await createProfileForUser(auth.user.id, { username });
+    const result = await createProfileForUser(auth.user.id, {
+      username: stringField(body, 'username'),
+      displayName: stringField(body, 'displayName'),
+    });
     if ('error' in result) return mobileError(result.error, 422);
     return mobileJson({ success: true });
   });

@@ -1,3 +1,4 @@
+export { DISPLAY_NAME_MAX_LENGTH } from "./display-name";
 export {
   GENERATED_USERNAME_PREFIX,
   generateUsername,
