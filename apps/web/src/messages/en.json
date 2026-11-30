@@ -3081,7 +3081,6 @@
     "selectLevel": "Select AI Skill Level",
     "levelWithNumber": "Level {level}",
     "maiaRatingOption": "{rating} ELO",
-    "skillLevelDescription": "Level 1 (800 ELO, easiest) to Level 20 (3200+ ELO, strongest). Higher levels take longer to think.",
     "selectEngine": "Select AI Engine",
     "engineStockfishLabel": "Stockfish",
     "engineStockfishDescription": "A strong open source engine with adjustable skill level — the classic AI opponent.",
@@ -3113,16 +3112,13 @@
     "completeSuggestion": "Complete \"{suggestion}\"",
     "tabToComplete": "Press Tab to complete \"{suggestion}\"",
     "skillLevelInfo": {
-      "title": "About Skill Levels",
-      "overview": "Level 1 (800 ELO, easiest) to Level 20 (3200+ ELO, strongest). Higher levels take longer to think.",
-      "eloCalculationTitle": "How ELO Ratings are Calculated",
-      "eloCalculationDescription": "The ELO ratings shown are approximate values based on Stockfish engine settings:",
-      "eloLevels1to14": "Levels 1-14",
-      "eloFormula1to14": "max(800, 700 + level × 100)",
-      "eloLevels15to20": "Levels 15-20",
-      "eloFormula15to20": "2000 + level × 100",
-      "examplesTitle": "Example Ratings",
-      "note": "These ELO ratings are approximations based on the Stockfish engine's UCI_Elo and Skill Level parameters. Actual playing strength may vary depending on the position."
+      "open": "What the ELO means",
+      "title": "About Stockfish's ELO",
+      "what": "The ELO beside a level is the rating Stockfish holds itself back to at that level, as a rough guide.",
+      "scale": "It is not a human rating such as FIDE, Chess.com or Lichess. It is Stockfish's own scale, measured from games between engines and anchored to the CCRL 40/4 engine rating list, so the same number does not match a human rating.",
+      "range": "Stockfish can only hold itself back to ratings between {min} and {max}. That is why level 1 starts at {min} and each level adds 100. Level 20 is Stockfish at full strength.",
+      "guide": "The engine gets little time per move, and your device's speed changes its strength too, so treat the number as a guide. If in doubt, start at a low level.",
+      "maia": "For an opponent weaker than {min}, or one that plays like a human, choose Maia. Maia's ELO is based on human Lichess ratings."
     }
   },
   "privacy": {
