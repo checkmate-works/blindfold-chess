@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
-import { getEloForSkillLevel } from "@blindfold-chess/features/ai-game";
+import { formatSkillLevelElo } from "@blindfold-chess/features/ai-game";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import type { GameStatus, SkillLevel } from "../lib/types";
 import { Spinner } from "./Spinner";
@@ -62,7 +62,7 @@ export function GameInfo({
       >
         {t("aiGame.setup.levelWithElo", {
           level: skillLevel,
-          elo: getEloForSkillLevel(skillLevel),
+          elo: formatSkillLevelElo(skillLevel),
         })}
       </Text>
     </View>

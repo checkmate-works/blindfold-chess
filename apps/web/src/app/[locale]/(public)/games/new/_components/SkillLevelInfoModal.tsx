@@ -1,73 +1,44 @@
 'use client';
 
+import { InfoModal } from '@/app/_components/InfoModal';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-
-import { Modal } from '@/app/[locale]/_components/Modal';
+import { STOCKFISH_MAX_ELO, STOCKFISH_MIN_ELO } from '@blindfold-chess/features/ai-game';
 
 type Props = {
   isOpen: boolean;
   onClose: () => void;
 };
 
+/**
+ * What the "ELO" beside a Stockfish level means, opened from the "What the
+ * ELO means" button under the level picker.
+ *
+ * A player reads "1320 ELO" against the rating they know from Chess.com or
+ * Lichess, and a ladder starting at 1320 rather than at a beginner's rating
+ * looks like a mistake. The dialog says what the number is (Stockfish's own
+ * engine scale), why the ladder runs where it does (the range Stockfish
+ * accepts for `UCI_Elo`), that the short thinking time makes it a guide,
+ * and points a player who wants a weaker or more human opponent at Maia,
+ * whose ratings are human Lichess ratings. The bounds come from the same
+ * constants the engine is configured with, so the text cannot drift from
+ * the levels.
+ *
+ * The mobile app says the same in a bottom sheet (`EloHelpSheet`); the web
+ * has no half-modal, so it is a centred dialog here.
+ */
 export function SkillLevelInfoModal({ isOpen, onClose }: Props) {
   const t = useTranslations('newGame.skillLevelInfo');
+  const bounds = { min: STOCKFISH_MIN_ELO, max: STOCKFISH_MAX_ELO };
 
   return (
-    <Modal isOpen={isOpen} title={t('title')} onClose={onClose} maxWidth="max-w-2xl">
-      <div className="space-y-4">
-        {/* Overview */}
-        <div>
-          <p className="text-foreground">{t('overview')}</p>
-        </div>
-
-        {/* ELO Calculation */}
-        <div>
-          <h3 className="font-semibold text-foreground mb-2">{t('eloCalculationTitle')}</h3>
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p>{t('eloCalculationDescription')}</p>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>
-                {t('eloLevels1to14')}: {t('eloFormula1to14')}
-              </li>
-              <li>
-                {t('eloLevels15to20')}: {t('eloFormula15to20')}
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Examples */}
-        <div>
-          <h3 className="font-semibold text-foreground mb-2">{t('examplesTitle')}</h3>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            <div className="bg-muted/50 p-2 rounded">
-              <span className="font-medium text-foreground">Level 1:</span>
-              <span className="text-muted-foreground ml-2">800 ELO</span>
-            </div>
-            <div className="bg-muted/50 p-2 rounded">
-              <span className="font-medium text-foreground">Level 5:</span>
-              <span className="text-muted-foreground ml-2">1200 ELO</span>
-            </div>
-            <div className="bg-muted/50 p-2 rounded">
-              <span className="font-medium text-foreground">Level 10:</span>
-              <span className="text-muted-foreground ml-2">1700 ELO</span>
-            </div>
-            <div className="bg-muted/50 p-2 rounded">
-              <span className="font-medium text-foreground">Level 15:</span>
-              <span className="text-muted-foreground ml-2">2500 ELO</span>
-            </div>
-            <div className="bg-muted/50 p-2 rounded">
-              <span className="font-medium text-foreground">Level 20:</span>
-              <span className="text-muted-foreground ml-2">3200 ELO</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Note */}
-        <div className="bg-muted/30 p-3 rounded text-sm text-muted-foreground">
-          <p>{t('note')}</p>
-        </div>
+    <InfoModal isOpen={isOpen} onClose={onClose} title={t('title')}>
+      <div className="space-y-3 text-sm leading-relaxed">
+        <p>{t('what')}</p>
+        <p>{t('scale')}</p>
+        <p>{t('range', bounds)}</p>
+        <p>{t('guide')}</p>
+        <p className="text-muted-foreground">{t('maia', bounds)}</p>
       </div>
-    </Modal>
+    </InfoModal>
   );
 }

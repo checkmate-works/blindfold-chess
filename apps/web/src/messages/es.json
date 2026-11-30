@@ -3081,7 +3081,6 @@
     "selectLevel": "Selecciona el Nivel de Habilidad de la IA",
     "levelWithNumber": "Nivel {level}",
     "maiaRatingOption": "{rating} ELO",
-    "skillLevelDescription": "Nivel 1 (800 ELO, más fácil) a Nivel 20 (3200+ ELO, más fuerte). Los niveles más altos tardan más en pensar.",
     "selectEngine": "Selecciona el motor de IA",
     "engineStockfishLabel": "Stockfish",
     "engineStockfishDescription": "Un motor de código abierto potente con nivel de habilidad ajustable — el oponente de IA clásico.",
@@ -3113,16 +3112,13 @@
     "completeSuggestion": "Completar \"{suggestion}\"",
     "tabToComplete": "Presiona Tab para completar \"{suggestion}\"",
     "skillLevelInfo": {
-      "title": "Acerca de los Niveles de Habilidad",
-      "overview": "Nivel 1 (800 ELO, más fácil) a Nivel 20 (3200+ ELO, más fuerte). Los niveles más altos tardan más en pensar.",
-      "eloCalculationTitle": "Cómo se Calculan las Calificaciones ELO",
-      "eloCalculationDescription": "Las calificaciones ELO mostradas son valores aproximados basados en la configuración del motor Stockfish:",
-      "eloLevels1to14": "Niveles 1-14",
-      "eloFormula1to14": "máx(800, 700 + nivel × 100)",
-      "eloLevels15to20": "Niveles 15-20",
-      "eloFormula15to20": "2000 + nivel × 100",
-      "examplesTitle": "Calificaciones de Ejemplo",
-      "note": "Estas calificaciones ELO son aproximaciones basadas en los parámetros UCI_Elo y Skill Level del motor Stockfish. La fuerza real de juego puede variar según la posición."
+      "open": "Qué significa el ELO",
+      "title": "Sobre el ELO de Stockfish",
+      "what": "El ELO junto a cada nivel es la puntuación a la que Stockfish limita su fuerza en ese nivel, como referencia aproximada.",
+      "scale": "No es una puntuación de jugadores humanos como la de FIDE, Chess.com o Lichess. Es la escala propia de Stockfish, medida con partidas entre motores y ajustada a la lista de puntuaciones de motores CCRL 40/4, así que el mismo número no equivale a una puntuación humana.",
+      "range": "Stockfish solo puede limitar su fuerza entre {min} y {max}. Por eso el nivel 1 empieza en {min} y cada nivel suma 100. El nivel 20 es Stockfish a plena fuerza.",
+      "guide": "El motor tiene poco tiempo por jugada y la velocidad de tu dispositivo también influye en su fuerza, así que toma el número como una referencia. Si dudas, empieza por un nivel bajo.",
+      "maia": "Si quieres un rival más débil que {min}, o uno que juegue como una persona, elige Maia. El ELO de Maia se basa en puntuaciones humanas de Lichess."
     }
   },
   "privacy": {

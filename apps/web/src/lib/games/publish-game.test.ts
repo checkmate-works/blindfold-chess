@@ -431,7 +431,7 @@ describe('deriveGameColumns', () => {
     if (!res.ok) throw new Error('expected valid');
     const cols = deriveGameColumns(res.game);
     expect(cols.engineKind).toBe('stockfish');
-    expect(cols.engineElo).toBe(1200); // getEloForSkillLevel(5)
+    expect(cols.engineElo).toBe(1720); // getEloForSkillLevel(5)
     expect(cols.cleanRate).toBe(50);
   });
 });

@@ -9,52 +9,24 @@ describe("buildSkillLevelCommands", () => {
     expect(commands[0]).toBe("setoption name Skill Level value 10");
   });
 
-  it("should enable UCI_LimitStrength and set Elo for levels below 15", () => {
+  it("should enable UCI_LimitStrength and set Elo for levels below 20", () => {
     const commands = buildSkillLevelCommands(5 as SkillLevel);
     expect(commands).toEqual([
       "setoption name Skill Level value 5",
       "setoption name UCI_LimitStrength value true",
-      "setoption name UCI_Elo value 1200",
+      "setoption name UCI_Elo value 1720",
     ]);
   });
 
-  it("should disable UCI_LimitStrength for level 15 and above", () => {
-    const commands = buildSkillLevelCommands(15 as SkillLevel);
-    expect(commands).toEqual([
-      "setoption name Skill Level value 15",
-      "setoption name UCI_LimitStrength value false",
-    ]);
-  });
-
-  it("should disable UCI_LimitStrength for level 20", () => {
-    const commands = buildSkillLevelCommands(20 as SkillLevel);
-    expect(commands).toEqual([
-      "setoption name Skill Level value 20",
-      "setoption name UCI_LimitStrength value false",
-    ]);
-  });
-
-  it("should set Elo 800 for level 1", () => {
-    const commands = buildSkillLevelCommands(1 as SkillLevel);
-    expect(commands).toContain("setoption name UCI_Elo value 800");
-  });
-
-  it("should set Elo 2100 for level 14 (boundary)", () => {
-    const commands = buildSkillLevelCommands(14 as SkillLevel);
-    expect(commands).toContain("setoption name UCI_Elo value 2100");
+  it("should set Elo 3120 for level 19 (boundary)", () => {
+    const commands = buildSkillLevelCommands(19 as SkillLevel);
+    expect(commands).toContain("setoption name UCI_Elo value 3120");
   });
 
   it("should return exactly 3 commands for limited strength levels", () => {
-    for (let level = 1; level <= 14; level++) {
+    for (let level = 1; level <= 19; level++) {
       const commands = buildSkillLevelCommands(level as SkillLevel);
       expect(commands).toHaveLength(3);
-    }
-  });
-
-  it("should return exactly 2 commands for full strength levels", () => {
-    for (let level = 15; level <= 20; level++) {
-      const commands = buildSkillLevelCommands(level as SkillLevel);
-      expect(commands).toHaveLength(2);
     }
   });
 
@@ -65,13 +37,15 @@ describe("buildSkillLevelCommands", () => {
     }
   });
 
-  it("should produce monotonically increasing Elo for limited strength levels", () => {
+  it("should produce strictly increasing Elo within Stockfish's range", () => {
     let previousElo = 0;
-    for (let level = 1; level <= 14; level++) {
+    for (let level = 1; level <= 19; level++) {
       const commands = buildSkillLevelCommands(level as SkillLevel);
       const eloCommand = commands.find((c) => c.includes("UCI_Elo"));
       const elo = parseInt(eloCommand!.split("value ")[1], 10);
       expect(elo).toBeGreaterThan(previousElo);
+      expect(elo).toBeGreaterThanOrEqual(1320);
+      expect(elo).toBeLessThanOrEqual(3190);
       previousElo = elo;
     }
   });
@@ -81,11 +55,11 @@ describe("buildSkillLevelCommands", () => {
     expect(commands).toEqual([
       "setoption name Skill Level value 1",
       "setoption name UCI_LimitStrength value true",
-      "setoption name UCI_Elo value 800",
+      "setoption name UCI_Elo value 1320",
     ]);
   });
 
-  it("should produce full command set for level 20 (maximum)", () => {
+  it("should play level 20 at full strength", () => {
     const commands = buildSkillLevelCommands(20 as SkillLevel);
     expect(commands).toEqual([
       "setoption name Skill Level value 20",

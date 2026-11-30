@@ -1,53 +1,46 @@
 import { describe, expect, it } from "vitest";
 
-import { getEloForSkillLevel, isLimitedStrength } from "./constants";
+import {
+  STOCKFISH_MAX_ELO,
+  STOCKFISH_MIN_ELO,
+  formatSkillLevelElo,
+  getEloForSkillLevel,
+  isLimitedStrength,
+} from "./constants";
 import type { SkillLevel } from "./types";
 
+const ALL_LEVELS = Array.from({ length: 20 }, (_, i) => (i + 1) as SkillLevel);
+const CAPPED_LEVELS = ALL_LEVELS.filter((level) => level < 20);
+
 describe("getEloForSkillLevel", () => {
-  it("should return 800 for level 1 (clamped by Math.max)", () => {
-    expect(getEloForSkillLevel(1)).toBe(800);
+  it("starts level 1 at the lowest rating Stockfish accepts", () => {
+    expect(getEloForSkillLevel(1)).toBe(STOCKFISH_MIN_ELO);
+    expect(getEloForSkillLevel(1)).toBe(1320);
   });
 
-  it("should return correct ELO for each skill level", () => {
-    const expectedElos: Record<number, number> = {
-      1: 800,
-      2: 900,
-      3: 1000,
-      4: 1100,
-      5: 1200,
-      6: 1300,
-      7: 1400,
-      8: 1500,
-      9: 1600,
-      10: 1700,
-      11: 1800,
-      12: 1900,
-      13: 2000,
-      14: 2100,
-      15: 3500,
-      16: 3600,
-      17: 3700,
-      18: 3800,
-      19: 3900,
-      20: 4000,
-    };
+  it("adds 100 per level up to level 19", () => {
+    expect(getEloForSkillLevel(2)).toBe(1420);
+    expect(getEloForSkillLevel(10)).toBe(2220);
+    expect(getEloForSkillLevel(19)).toBe(3120);
+  });
 
-    for (let level = 1; level <= 20; level++) {
-      expect(getEloForSkillLevel(level as SkillLevel)).toBe(
-        expectedElos[level],
-      );
+  it("keeps every capped level inside Stockfish's UCI_Elo range", () => {
+    for (const level of CAPPED_LEVELS) {
+      const elo = getEloForSkillLevel(level);
+      expect(elo).toBeGreaterThanOrEqual(STOCKFISH_MIN_ELO);
+      expect(elo).toBeLessThanOrEqual(STOCKFISH_MAX_ELO);
     }
   });
 
-  it("should always return at least 800", () => {
-    // Level 1: 700 + 100 = 800, Math.max(800, 800) = 800
-    expect(getEloForSkillLevel(1)).toBeGreaterThanOrEqual(800);
+  it("reports the top of the range for full strength", () => {
+    expect(getEloForSkillLevel(20)).toBe(STOCKFISH_MAX_ELO);
+    expect(getEloForSkillLevel(20)).toBe(3190);
   });
 
-  it("should increase monotonically with level", () => {
+  it("increases strictly with level", () => {
     let previousElo = 0;
-    for (let level = 1; level <= 20; level++) {
-      const elo = getEloForSkillLevel(level as SkillLevel);
+    for (const level of ALL_LEVELS) {
+      const elo = getEloForSkillLevel(level);
       expect(elo).toBeGreaterThan(previousElo);
       previousElo = elo;
     }
@@ -55,23 +48,24 @@ describe("getEloForSkillLevel", () => {
 });
 
 describe("isLimitedStrength", () => {
-  it("should return true for levels 1-14", () => {
-    for (let level = 1; level <= 14; level++) {
-      expect(isLimitedStrength(level as SkillLevel)).toBe(true);
+  it("caps levels 1-19", () => {
+    for (const level of CAPPED_LEVELS) {
+      expect(isLimitedStrength(level)).toBe(true);
     }
   });
 
-  it("should return false for levels 15-20", () => {
-    for (let level = 15; level <= 20; level++) {
-      expect(isLimitedStrength(level as SkillLevel)).toBe(false);
-    }
+  it("plays level 20 at full strength", () => {
+    expect(isLimitedStrength(20)).toBe(false);
+  });
+});
+
+describe("formatSkillLevelElo", () => {
+  it("shows a capped level's rating as the bare number", () => {
+    expect(formatSkillLevelElo(1)).toBe("1320");
+    expect(formatSkillLevelElo(19)).toBe("3120");
   });
 
-  it("should return true for boundary level 14", () => {
-    expect(isLimitedStrength(14 as SkillLevel)).toBe(true);
-  });
-
-  it("should return false for boundary level 15", () => {
-    expect(isLimitedStrength(15 as SkillLevel)).toBe(false);
+  it("marks full strength as stronger than the top of the range", () => {
+    expect(formatSkillLevelElo(20)).toBe("3190+");
   });
 });

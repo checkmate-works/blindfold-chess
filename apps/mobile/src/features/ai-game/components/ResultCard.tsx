@@ -1,7 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { Side } from "@blindfold-chess/types";
-import { getEloForSkillLevel } from "@blindfold-chess/features/ai-game";
+import { formatSkillLevelElo } from "@blindfold-chess/features/ai-game";
 
 import { ListRow, ListSection } from "../../../components";
 import { spacing } from "../../../theme";
@@ -48,7 +48,7 @@ export function ResultCard({
           title={t("aiGame.result.skillLevel")}
           value={t("aiGame.setup.levelWithElo", {
             level: skillLevel,
-            elo: getEloForSkillLevel(skillLevel),
+            elo: formatSkillLevelElo(skillLevel),
           })}
           accessory="none"
         />
