@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';
 
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { getClientIp } from '@/lib/security/client-ip';
@@ -92,6 +92,11 @@ export async function unbanUser(targetUserId: string): Promise<AdminActionResult
   if (targetProfile) {
     expireProfileCache(targetProfile.username);
   }
+
+  // The rankings list no suspended account (`listedOnLeaderboard`), so the
+  // change of suspension changes who is on them: purge their caches rather
+  // than wait out their lifetime.
+  expireLeaderboards();
 
   revalidatePath('/admin/users');
 

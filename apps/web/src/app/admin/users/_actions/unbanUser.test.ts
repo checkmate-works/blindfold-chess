@@ -1,5 +1,8 @@
+import { revalidateTag } from 'next/cache';
+
 import { describe, expect, it, vi } from 'vitest';
 
+import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 
@@ -77,6 +80,19 @@ describe('unbanUser', () => {
     expect(mockUpdateUserById).toHaveBeenCalledWith(targetUserId, {
       ban_duration: 'none',
     });
+  });
+
+  it('purges the ranking caches, since the account returns to the leaderboards', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere
+      .mockReturnValueOnce([{ role: 'admin' }])
+      .mockReturnValueOnce([{ bannedAt: new Date('2024-01-01') }]);
+    mockUpdateUserById.mockResolvedValue({ error: null });
+
+    await unbanUser(targetUserId);
+
+    expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
   });
 
   it('should return failedToUnban without touching DB if Supabase Auth unban fails', async () => {

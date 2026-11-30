@@ -100,6 +100,11 @@
     "loadFailed": "No se pudo cargar tu cuenta.",
     "retry": "Reintentar",
     "webProfile": "Ver tu perfil en el sitio web",
+    "suspended": {
+      "title": "Tu cuenta está suspendida",
+      "message": "Puedes seguir practicando y jugando contra la IA, pero nada se añade a tus registros, tu Exp ni las clasificaciones. Si crees que es un error, ponte en contacto con nosotros.",
+      "contact": "Contacto"
+    },
     "level": {
       "label": "Nivel {{level}}",
       "progress": "{{current}} / {{next}} Exp",

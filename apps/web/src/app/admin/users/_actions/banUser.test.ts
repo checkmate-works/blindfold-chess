@@ -1,7 +1,10 @@
+import { revalidateTag } from 'next/cache';
+
 import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
+import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
@@ -107,6 +110,17 @@ describe('banUser', () => {
     expect(mockUpdateUserById).toHaveBeenCalledWith(targetUserId, {
       ban_duration: '876000h',
     });
+  });
+
+  it('purges the ranking caches, since a suspended account leaves the leaderboards', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+    mockUpdateUserById.mockResolvedValue({ error: null });
+
+    await banUser(targetUserId, 'Cheating');
+
+    expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
   });
 
   it('should return failedToBan if Supabase Auth ban fails without touching DB', async () => {

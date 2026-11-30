@@ -7,7 +7,7 @@ import { and, asc, desc, eq, gte, sql, sum } from 'drizzle-orm';
 
 import { EXP_LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
 import { AUTHOR_PROFILE_COLUMNS, db, expEvents, profiles, userExp } from '@/lib/db';
-import { notHiddenFromLeaderboard } from '@/lib/db/leaderboard-visibility';
+import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 import { startOfCurrentMonth, startOfCurrentWeek } from '@/lib/db/period-range';
 import { handleServerActionError } from '@/lib/server-action-error';
 
@@ -77,7 +77,7 @@ const getCachedAllTimeRanking = unstable_cache(
       })
       .from(userExp)
       .innerJoin(profiles, eq(profiles.id, userExp.userId))
-      .where(notHiddenFromLeaderboard())
+      .where(listedOnLeaderboard())
       // `username` breaks the ties that `total_exp` alone leaves open, so the
       // order of equally-ranked players is stable between reads instead of
       // being whatever the database returned this time.
@@ -120,7 +120,7 @@ function getCachedPeriodRanking(period: Exclude<LeaderboardPeriod, 'all-time'>) 
         .from(expEvents)
         .innerJoin(profiles, eq(profiles.id, expEvents.userId))
         .leftJoin(userExp, eq(userExp.userId, expEvents.userId))
-        .where(and(gte(expEvents.createdAt, startDate), notHiddenFromLeaderboard()))
+        .where(and(gte(expEvents.createdAt, startDate), listedOnLeaderboard()))
         .groupBy(
           expEvents.userId,
           userExp.totalExp,

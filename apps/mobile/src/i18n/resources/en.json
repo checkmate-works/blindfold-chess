@@ -100,6 +100,11 @@
     "loadFailed": "Couldn't load your account.",
     "retry": "Try again",
     "webProfile": "View your profile on the website",
+    "suspended": {
+      "title": "Your account is suspended",
+      "message": "You can keep practicing and playing against the AI, but nothing is added to your records, Exp or the leaderboards. If you think this is a mistake, please contact us.",
+      "contact": "Contact us"
+    },
     "level": {
       "label": "Level {{level}}",
       "progress": "{{current}} / {{next}} Exp",
