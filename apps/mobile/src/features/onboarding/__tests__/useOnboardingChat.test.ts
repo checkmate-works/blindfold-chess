@@ -70,6 +70,40 @@ describe("useOnboardingChat", () => {
     expect(result.current.waitingFor).toBeNull();
   });
 
+  it("offers a step only once the mentor has said its line", () => {
+    // Every render, as the screen sees it: the step it would offer and
+    // whether the mentor's line for that step is already in the chat.
+    const seen: { offered: string; said: boolean }[] = [];
+    const { result } = renderHook(() => {
+      const chat = useOnboardingChat();
+      const offered = chat.waitingFor;
+      if (offered) {
+        seen.push({
+          offered: offered.id,
+          said: chat.messages.at(-1)?.text === offered.textKey,
+        });
+      }
+      return chat;
+    });
+    advance(2);
+
+    act(() =>
+      result.current.handleChoice(choiceOf("first_step", "play"), "Play"),
+    );
+    advance(1);
+    act(() =>
+      result.current.handleChoice(choiceOf("position", "endgame"), "Endgame"),
+    );
+    advance(1);
+    act(() => result.current.restart());
+    advance(2);
+
+    expect(seen.map((s) => s.offered)).toEqual(
+      expect.arrayContaining(["first_step", "position", "finish_endgame"]),
+    );
+    expect(seen.filter((s) => !s.said)).toEqual([]);
+  });
+
   it("ends on the finish step the choices lead to", () => {
     const { result } = renderHook(() => useOnboardingChat());
     advance(2);

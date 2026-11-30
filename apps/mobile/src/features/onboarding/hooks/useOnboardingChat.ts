@@ -86,6 +86,10 @@ export const useOnboardingChat = () => {
           visual: choice.visual,
         },
       ]);
+      // Typing starts with the step, not one render later in the effect:
+      // until then the new step would count as answerable, and its cards or
+      // the finish bar would flash in for a frame ahead of the mentor's line.
+      setIsThinking(true);
       setCurrentStepId(choice.nextId);
     },
     [],
@@ -102,6 +106,7 @@ export const useOnboardingChat = () => {
    */
   const restart = useCallback(() => {
     setMessages([]);
+    setIsThinking(true);
     setCurrentStepId(ONBOARDING_START_ID);
   }, []);
 
