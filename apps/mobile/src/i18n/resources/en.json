@@ -492,7 +492,11 @@
       },
       "preview": "Preview",
       "startingPosition": "Starting Position",
-      "display": "During the game"
+      "display": "During the game",
+      "engineHelp": {
+        "title": "The AI's chess engine",
+        "body": "The AI opponent is Stockfish 17.1 (Lite single-threaded version), an open-source chess engine. It runs on this device."
+      }
     },
     "session": {
       "yourTurn": "Your Turn",
@@ -532,7 +536,13 @@
       "undoHint": "Take back your last move and the AI's reply",
       "resignHint": "Concede the game and end it",
       "positionCheck": "Recreate this position",
-      "startRecall": "Recall"
+      "startRecall": "Recall",
+      "ambiguousHint": {
+        "prompt": "When two pieces can reach the same square",
+        "title": "Say which piece moves",
+        "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
+        "candidates": "Here, {{move}} could be {{candidates}}."
+      }
     },
     "result": {
       "title": "Game Over",

@@ -492,7 +492,11 @@
       },
       "preview": "プレビュー",
       "startingPosition": "開始局面",
-      "display": "対局中の表示"
+      "display": "対局中の表示",
+      "engineHelp": {
+        "title": "AI のチェスエンジン",
+        "body": "AI の対戦相手には、オープンソースのチェスエンジン Stockfish 17.1（Lite Single-threaded 版）を使っています。エンジンはこの端末の中で動いています。"
+      }
     },
     "session": {
       "yourTurn": "あなたの番",
@@ -532,7 +536,13 @@
       "undoHint": "あなたの直前の手とAIの応手を取り消します",
       "resignHint": "負けを認めて対局を終えます",
       "positionCheck": "このポジションを再現",
-      "startRecall": "棋譜再現"
+      "startRecall": "棋譜再現",
+      "ambiguousHint": {
+        "prompt": "同じマスに動ける駒が2つあるときは？",
+        "title": "どちらの駒かを指定する",
+        "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
+        "candidates": "この局面の {{move}} は {{candidates}} のどれかになります。"
+      }
     },
     "result": {
       "title": "ゲーム終了",

@@ -24,6 +24,7 @@ import type { ParamListBase } from "expo-router/react-navigation";
 import type { NativeStackNavigationProp } from "expo-router/native-stack";
 import { useTranslation } from "react-i18next";
 
+import { BottomSheet } from "./BottomSheet";
 import { BottomBar } from "./BottomBar";
 import { Button } from "./Button";
 import { ModeButtonRow } from "./ModeButtonRow";
@@ -36,7 +37,7 @@ import {
   MOBILE_PRACTICE_MODULES,
   practiceModuleRoute,
 } from "../navigation/practice-modules";
-import { useTheme, spacing, fontSize } from "../theme";
+import { useTheme, spacing, fontSize, fontWeight } from "../theme";
 
 type PracticeSetupScreenProps = {
   /** From the feature's settings hook; false renders the loading gate. */
@@ -59,6 +60,12 @@ type PracticeSetupScreenProps = {
    * without a training mode omit it.
    */
   onStartTraining?: () => void;
+  /**
+   * The help a setup screen that is not a practice module (the AI game)
+   * opens from the header's "?": one page, a title over a paragraph.
+   * Practice modules leave it out; their help is found from the route.
+   */
+  helpPage?: { title: string; body: string };
   /** The feature's settings form. */
   children: ReactNode;
 };
@@ -158,7 +165,8 @@ function useStartOnce() {
  * the tutorial's explanations). The module is found from the route, so a
  * setup screen needs nothing extra for it. A module whose help would only
  * repeat the screen — its how-to-play shown on it and no tutorial — gets
- * no "?" at all.
+ * no "?" at all. A screen that is not a practice module passes its one page
+ * as `helpPage`.
  */
 export function PracticeSetupScreen({
   isLoaded,
@@ -166,6 +174,7 @@ export function PracticeSetupScreen({
   onStart,
   startDisabled = false,
   onStartTraining,
+  helpPage,
   children,
 }: PracticeSetupScreenProps) {
   const { t } = useTranslation();
@@ -176,7 +185,7 @@ export function PracticeSetupScreen({
   const helpPages = module
     ? helpPagesFor(module.i18nKey, module.howToPlayOnSetup ?? false)
     : [];
-  const hasHelp = helpPages.length > 0;
+  const hasHelp = helpPages.length > 0 || helpPage !== undefined;
   const [helpOpen, setHelpOpen] = useState(false);
   const startOnce = useStartOnce();
 
@@ -277,11 +286,36 @@ export function PracticeSetupScreen({
           onClose={() => setHelpOpen(false)}
         />
       )}
+      {helpPage && (
+        <BottomSheet
+          visible={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          title={t("common.help")}
+        >
+          <Text style={[styles.helpTitle, { color: colors.foreground }]}>
+            {helpPage.title}
+          </Text>
+          <Text style={[styles.helpBody, { color: colors.foreground }]}>
+            {helpPage.body}
+          </Text>
+        </BottomSheet>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  // HelpSheet's page title and body.
+  helpTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.bold,
+    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  helpBody: {
+    fontSize: fontSize.md,
+    lineHeight: 24,
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
