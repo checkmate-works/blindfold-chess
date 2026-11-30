@@ -6,7 +6,7 @@ export {
   RecreationBoard,
   RecreationProgress,
   RecreationScoreCard,
-  accuracySummary,
+  accuracyStatLine,
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
 export { FenSettingsForm } from "./FenSettingsForm";
