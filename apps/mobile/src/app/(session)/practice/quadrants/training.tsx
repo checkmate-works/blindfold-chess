@@ -66,6 +66,10 @@ export default function QuadrantsTraining() {
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
+      challengeHref={{
+        pathname: "/practice/quadrants/session",
+        params: { orientation },
+      }}
     >
       <View style={styles.body}>
         {currentQuestion && (

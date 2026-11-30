@@ -87,6 +87,10 @@ export default function CoordinateQuizTraining() {
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
+      challengeHref={{
+        pathname: "/practice/coordinate-quiz/session",
+        params: { orientation },
+      }}
     >
       <View style={styles.body}>
         <View style={styles.turnRow}>

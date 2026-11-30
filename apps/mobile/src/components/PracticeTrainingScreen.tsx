@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "./Button";
 import { Screen } from "./Screen";
 import { ScoreFooter } from "./ScoreFooter";
 import { SessionTextAction } from "./SessionTextAction";
 import { postScreenNotice } from "../navigation/screen-notice";
-import { useTheme, spacing } from "../theme";
+import { useTheme, spacing, fontSize } from "../theme";
 
 type PracticeTrainingScreenProps = {
   /** False until the first question batch exists; renders a loading gate. */
@@ -20,12 +23,22 @@ type PracticeTrainingScreenProps = {
   onSkip?: () => void;
   /** Leaves training. */
   onEnd: () => void;
+  /**
+   * The module's challenge session, with the settings this run was started
+   * on (the board orientation, the piece), so "Take the Challenge" switches
+   * mode without a trip back to the setup screen — the web's
+   * `TrainingChallengeCTA`. The challenge replaces the training screen
+   * inside the session modal, so its × and its result still return to the
+   * setup the training came from.
+   */
+  challengeHref: Href;
   children: ReactNode;
 };
 
 /**
  * The frame every untimed training screen renders inside: the body, the
- * running score, and the way out (plus skip, for modules that have it).
+ * running score, the way out (plus skip, for modules that have it), and the
+ * pitch to switch to the module's challenge.
  *
  * The counterpart of `PracticeSessionScreen` for training mode. There is no
  * countdown, clock or result screen — training never ends on its own — so
@@ -42,10 +55,12 @@ export function PracticeTrainingScreen({
   incorrectCount,
   onSkip,
   onEnd,
+  challengeHref,
   children,
 }: PracticeTrainingScreenProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const router = useRouter();
 
   if (!isReady) {
     return (
@@ -81,6 +96,19 @@ export function PracticeTrainingScreen({
           testID="training-end"
         />
       </View>
+
+      <View style={[styles.challenge, { borderTopColor: colors.panelBorder }]}>
+        <Text style={[styles.challengePrompt, { color: colors.foreground }]}>
+          {t("common.readyForChallenge")}
+        </Text>
+        <Button
+          title={t("common.goToChallenge")}
+          onPress={() => router.replace(challengeHref)}
+          icon="play"
+          fullWidth
+          testID="training-go-to-challenge"
+        />
+      </View>
     </Screen>
   );
 }
@@ -104,5 +132,23 @@ const styles = StyleSheet.create({
   actions: {
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
+  },
+  /**
+   * The pitch to switch to the scored mode, set off from the training's own
+   * controls by a rule as the web's `<hr>` does. The screen has no scroll
+   * view, so it stays one line and one button tall to leave the board its
+   * room on a small phone.
+   */
+  challenge: {
+    borderTopWidth: 1,
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+    alignItems: "center",
+  },
+  challengePrompt: {
+    fontSize: fontSize.md,
+    fontWeight: "500",
   },
 });

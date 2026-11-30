@@ -54,6 +54,7 @@ export default function SquareColorsTraining() {
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
+      challengeHref="/practice/square-colors/session"
     >
       <View style={styles.body}>
         <QuestionPanel

@@ -11,6 +11,8 @@
     "challenge": "Challenge",
     "training": "Training",
     "endTraining": "End",
+    "readyForChallenge": "Are you ready?",
+    "goToChallenge": "Take the Challenge",
     "skip": "Skip",
     "close": "Close",
     "quit": "Quit",

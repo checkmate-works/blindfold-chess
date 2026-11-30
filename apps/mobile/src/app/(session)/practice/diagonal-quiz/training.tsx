@@ -123,6 +123,7 @@ export default function DiagonalQuizTraining() {
       incorrectCount={incorrectCount}
       onSkip={isDisabled ? undefined : () => handleSkip(answerHaptics)}
       onEnd={close}
+      challengeHref="/practice/diagonal-quiz/session"
     >
       <ScrollView
         style={styles.scroll}

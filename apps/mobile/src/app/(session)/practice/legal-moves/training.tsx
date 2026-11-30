@@ -31,13 +31,12 @@ const BATCH_SIZE = 100;
 export default function LegalMovesTraining() {
   const { close } = useCloseSession();
   const params = useLocalSearchParams<{ piece: string }>();
-  const selectedPieces: PieceType[] = legalMovesPiecesForSelection(
-    parseEnumParam<LegalMovesPieceSelection>(
-      params.piece,
-      LEGAL_MOVES_PIECE_SELECTIONS,
-      "random",
-    ),
+  const selection = parseEnumParam<LegalMovesPieceSelection>(
+    params.piece,
+    LEGAL_MOVES_PIECE_SELECTIONS,
+    "random",
   );
+  const selectedPieces: PieceType[] = legalMovesPiecesForSelection(selection);
 
   const {
     currentQuestion,
@@ -70,6 +69,10 @@ export default function LegalMovesTraining() {
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
+      challengeHref={{
+        pathname: "/practice/legal-moves/session",
+        params: { piece: selection },
+      }}
     >
       <View style={styles.body}>
         <QuestionPanel
