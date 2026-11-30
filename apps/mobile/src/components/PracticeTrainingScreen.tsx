@@ -33,6 +33,15 @@ type PracticeTrainingScreenProps = {
    * setup the training came from.
    */
   challengeHref: Href;
+  /**
+   * The one way on while an answer's feedback is on screen (route planner's
+   * Next Problem). Given, the bar holds it alone, and the score, skip, End
+   * and the challenge pitch step aside: under a feedback board they pushed
+   * it past a phone's height so it scrolled, and a second full-width
+   * primary button next to the pitch's read as two equal choices. The
+   * header's × still leaves, and the score is back with the next question.
+   */
+  feedbackAction?: ReactNode;
   children: ReactNode;
 };
 
@@ -57,6 +66,7 @@ export function PracticeTrainingScreen({
   onSkip,
   onEnd,
   challengeHref,
+  feedbackAction,
   children,
 }: PracticeTrainingScreenProps) {
   const { t } = useTranslation();
@@ -68,6 +78,15 @@ export function PracticeTrainingScreen({
       <View style={[styles.loading, { backgroundColor: colors.page }]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
+    );
+  }
+
+  if (feedbackAction) {
+    return (
+      <Screen edges={[]}>
+        {children}
+        <BottomBar>{feedbackAction}</BottomBar>
+      </Screen>
     );
   }
 
