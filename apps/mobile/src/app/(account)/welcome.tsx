@@ -2,7 +2,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 
-import { Button } from "../../components";
+import { Button, ExternalTextLink } from "../../components";
 import { OAuthButtons } from "../../features/account/OAuthButtons";
 import { MENTOR } from "../../features/onboarding/constants/mentor";
 import { openWebPage } from "../../lib/web-pages";
@@ -20,6 +20,7 @@ import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
  * from the sign-up screen and from settings. The words for the web app in
  * the mentor's line are a link that opens it in the system browser, so "the
  * web" is somewhere the player can go and look rather than a bare mention.
+ * The external mark after the words says that the tap leaves the app.
  *
  * It does not promise to keep the run just played: AI games stay on the
  * device either way, and a signed-out challenge or training run is graded on
@@ -46,10 +47,9 @@ export default function WelcomeScreen() {
             i18nKey="account.welcome.body"
             components={{
               web: (
-                <Text
-                  style={[styles.link, { color: colors.primary }]}
+                <ExternalTextLink
+                  fontSize={fontSize.md}
                   onPress={() => openWebPage("", i18n.language)}
-                  accessibilityRole="link"
                 />
               ),
             }}
@@ -98,8 +98,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     lineHeight: 22,
     textAlign: "center",
-  },
-  link: {
-    textDecorationLine: "underline",
   },
 });

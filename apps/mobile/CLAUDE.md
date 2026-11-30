@@ -514,6 +514,14 @@ header style (page-coloured, no hairline, chevron-only back).
   need the web sign-in, open in the system browser (`openWebPage`): a page
   with other users' names or posts in it shown inside the app would make
   them the app's own user-generated content.
+- **Leaving the app is one mark:** every control that opens a browser
+  (either kind above, or another site such as Lichess) carries
+  `EXTERNAL_LINK_ICON` (`components/external-link-icon.ts`, Ionicons
+  `open-outline`) — `ListRow`'s `accessory="external"` on a row, `icon` on
+  a `Button` or `BeltButton`, and `ExternalTextLink` for a link inside
+  running text (the welcome sheet's "the web", a markdown link to another
+  site). A control that opens one of the app's own screens never carries
+  it.
 
 ## Content copied from the web
 

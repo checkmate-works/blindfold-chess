@@ -11,7 +11,7 @@ import * as Clipboard from "expo-clipboard";
 import { analyzablePosition } from "@blindfold-chess/features/chess-core";
 import { fenToLichessUrl } from "@blindfold-chess/features/chess-core/fen";
 
-import { Button } from "../../../components";
+import { Button, EXTERNAL_LINK_ICON } from "../../../components";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /** How long "Copied" stands in for "Copy FEN" after a copy. */
@@ -64,7 +64,7 @@ export function FenActions({
       />
       <Button
         title={t("fen.problemResult.analyzeOnLichess")}
-        icon="open-outline"
+        icon={EXTERNAL_LINK_ICON}
         onPress={() => void Linking.openURL(fenToLichessUrl(fen))}
         variant="secondary"
         style={styles.button}

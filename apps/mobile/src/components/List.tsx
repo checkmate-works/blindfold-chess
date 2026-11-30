@@ -12,6 +12,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 
 import { useTheme, fontWeight, spacing, borderRadius } from "../theme";
 import { CardCaption } from "./CardCaption";
+import { EXTERNAL_LINK_ICON } from "./external-link-icon";
 import { SectionTitle } from "./SectionTitle";
 
 type ListSectionProps = {
@@ -231,7 +232,7 @@ export function ListRow({
         <Ionicons
           accessible={false}
           importantForAccessibility="no"
-          name="open-outline"
+          name={EXTERNAL_LINK_ICON}
           size={18}
           color={colors.mutedForeground}
         />

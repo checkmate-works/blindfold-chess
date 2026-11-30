@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { SvgXml } from "react-native-svg";
 
+import { ExternalTextLink } from "../../components/ExternalLink";
 import { openTab } from "../dojo/stage-target";
 
 import {
@@ -107,6 +108,19 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
               </Text>
             );
           case "link":
+            // A link to another site leaves the app, so it carries the
+            // external mark; a link to one of the app's screens does not.
+            if (/^https?:\/\//.test(node.href)) {
+              return (
+                <ExternalTextLink
+                  key={i}
+                  fontSize={fontSize.md}
+                  onPress={() => openLink(node.href)}
+                >
+                  <Inline nodes={node.children} />
+                </ExternalTextLink>
+              );
+            }
             return (
               <Text
                 key={i}
