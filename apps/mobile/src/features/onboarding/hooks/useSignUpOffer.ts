@@ -2,6 +2,10 @@ import { useCallback } from "react";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 
 import { useAuth } from "../../../auth/use-auth";
+import {
+  coverScreenNotice,
+  uncoverScreenNotice,
+} from "../../../navigation/screen-notice";
 import { hasSignUpOffer, takeSignUpOffer } from "../sign-up-offer";
 
 /**
@@ -17,25 +21,41 @@ import { hasSignUpOffer, takeSignUpOffer } from "../sign-up-offer";
  * read and only if the tab is still focused then; closing the session
  * focuses the tab again and the offer opens. A player who signed in
  * meanwhile, or a build without accounts, just drops the flag.
+ *
+ * `showsNotices` is for a tab that draws `ScreenNoticeSnackbar` (the play
+ * tab). The offer opens a moment after the session closed onto the tab,
+ * which is when the tab says "Game saved" for an unfinished first game;
+ * covering the tab took that snackbar away for good. Such a tab holds the
+ * notice while the offer is up and shows it once the offer is closed
+ * (`coverScreenNotice`), so the order is the offer, then the list with
+ * "Game saved" and Resume. Home draws no snackbar and holds nothing: a
+ * notice held there would only be posted again for some other screen.
  */
-export function useSignUpOffer() {
+export function useSignUpOffer({
+  showsNotices = false,
+}: { showsNotices?: boolean } = {}) {
   const router = useRouter();
   const navigation = useNavigation();
   const { status } = useAuth();
 
   useFocusEffect(
     useCallback(() => {
+      // Back from the offer this tab opened: show what it covered. A no-op
+      // on every other focus.
+      if (showsNotices) uncoverScreenNotice();
       if (status === "loading") return;
       let cancelled = false;
       void (async () => {
         if (!(await hasSignUpOffer())) return;
         if (cancelled || !navigation.isFocused()) return;
         await takeSignUpOffer();
-        if (status === "signedOut") router.push("/welcome");
+        if (status !== "signedOut") return;
+        if (showsNotices) coverScreenNotice();
+        router.push("/welcome");
       })();
       return () => {
         cancelled = true;
       };
-    }, [status, navigation, router]),
+    }, [status, navigation, router, showsNotices]),
   );
 }

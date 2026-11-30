@@ -44,6 +44,12 @@ const MAX_PRACTICE_VISUAL = 176;
  * description would otherwise be squeezed into a column a word or two wide.
  */
 const STACK_FONT_SCALE = 1.35;
+/**
+ * How far a card's badge rises above the card's top edge, and so the room
+ * left above a group of cards that has one: about half the badge's height
+ * at the default text size, which puts the pill across the card's frame.
+ */
+const BADGE_RISE = 10;
 
 type ChoiceCardsProps = {
   choices: readonly ScriptChoice[];
@@ -68,11 +74,17 @@ type ChoiceCardsProps = {
  *
  * How each answer is drawn follows its `visual`:
  * - `tab` — a row: the tab's icon, then the label.
- * - `board` — two cards side by side, a board above the label, description
- *   and badge; stacked when the text is enlarged.
+ * - `board` — two cards side by side, a board above the label and
+ *   description; stacked when the text is enlarged.
  * - `practice` — a row: the module's practice-tab picture, then the label
  *   and description.
  * - `quiet` — a line of primary text with a chevron under the cards.
+ *
+ * A badge ("Recommended") is a pill laid across the card's top edge, out
+ * of the card's flow. Set above the label inside the card, it pushed that
+ * one card's label and description a line below its neighbour's, so two
+ * cards of the same height read as misaligned; holding the same room open
+ * in the other card would have left a hole between its board and its label.
  *
  * Each card is one button, read as its label, badge and description; the
  * pictures in it are hidden from screen readers.
@@ -100,9 +112,16 @@ export function ChoiceCards({ choices, width, onSelect }: ChoiceCardsProps) {
     Math.floor((width - 2 * CARD_PADDING - 2) / 2),
   );
 
+  const hasBadge = cards.some((c) => c.badgeKey);
+
   return (
     <View style={styles.container}>
-      <View style={boards ? styles.boardGrid : styles.list}>
+      <View
+        style={[
+          boards ? styles.boardGrid : styles.list,
+          hasBadge && styles.badgeRoom,
+        ]}
+      >
         {cards.map((choice) => (
           <ChoiceCard
             key={choice.id}
@@ -152,15 +171,6 @@ function ChoiceCard({
 
   const text: ReactNode = (
     <View style={styles.text}>
-      {badge && (
-        <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-          <Text
-            style={[styles.badgeLabel, { color: colors.primaryForeground }]}
-          >
-            {badge}
-          </Text>
-        </View>
-      )}
       <Text style={[styles.label, { color: colors.foreground }]}>{label}</Text>
       {description && (
         <Text style={[styles.description, { color: colors.mutedForeground }]}>
@@ -247,6 +257,19 @@ function ChoiceCard({
       ]}
     >
       {body}
+      {badge && (
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.badge, { backgroundColor: colors.primary }]}
+        >
+          <Text
+            style={[styles.badgeLabel, { color: colors.primaryForeground }]}
+          >
+            {badge}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -318,8 +341,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: spacing.xs,
   },
+  badgeRoom: { paddingTop: BADGE_RISE },
   badge: {
-    alignSelf: "flex-start",
+    position: "absolute",
+    top: -BADGE_RISE,
+    left: CARD_PADDING,
     borderRadius: borderRadius.full,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
