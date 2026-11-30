@@ -310,3 +310,40 @@ export function isCheckmateFen(fen: string): boolean {
     return false;
   }
 }
+
+/**
+ * A piece move typed without its origin: `Nf3`, `Rxd8+` — the piece, an
+ * optional capture, the destination, an optional check or mate suffix.
+ */
+const UNDISAMBIGUATED_PIECE_MOVE = /^([KQRBN])x?([a-h][1-8])[+#]?$/;
+
+/**
+ * The legal moves `input` could have meant when it names a piece and a
+ * destination that two or more pieces of that kind can reach, so the move
+ * needs the origin's file or rank (`Ngf3`, `R1d1`). Empty when `input` is
+ * not such a move, already carries an origin, or only one piece can reach
+ * the square — the move was then refused for another reason. Never throws:
+ * an unparseable FEN yields an empty list.
+ *
+ * chess.js refuses an under-specified SAN rather than guessing which piece
+ * moves, which is why a player who types `Nd2` with knights on b1 and f3
+ * is told the move is invalid even though a knight can go there.
+ */
+export function findDisambiguations(
+  fen: string,
+  input: string,
+): AlgebraicNotation[] {
+  const match = UNDISAMBIGUATED_PIECE_MOVE.exec(input.trim());
+  if (!match) return [];
+  const [, piece, to] = match;
+  let moves: MoveResult[];
+  try {
+    moves = new Chess(fen).moves({ verbose: true }).map(toMoveResult);
+  } catch {
+    return [];
+  }
+  const candidates = moves.filter(
+    (move) => move.piece === piece.toLowerCase() && move.to === to,
+  );
+  return candidates.length >= 2 ? candidates.map((move) => move.san) : [];
+}

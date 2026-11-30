@@ -48,6 +48,7 @@ export {
   findLegalMoveByCoords,
   findLegalMovesByCoords,
   isCheckmateFen,
+  findDisambiguations,
 } from "./moves";
 
 export type {
