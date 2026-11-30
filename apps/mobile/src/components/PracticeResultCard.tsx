@@ -9,11 +9,17 @@ type PracticeResultCardProps = {
   scoreValue: string;
   statItems: StatItem[];
   /**
-   * The web's accuracy graph: right answers out of the questions asked, with
-   * `summary` ("2 / 4 · 50.0%") beside its caption. When given, it stands in
-   * for the big headline, which would only say the same count again.
+   * The web's accuracy graph: right answers out of the questions asked. When
+   * given, it stands in for the big headline, which would only say the same
+   * count again.
    */
-  accuracy?: { correct: number; total: number; summary: string };
+  accuracy?: { correct: number; total: number };
+  /**
+   * Small muted lines under the graph, as the web's `ResultStatLine`
+   * ("Average Time: 6.7s"): the exact figures behind the graph and the
+   * per-answer pace, which are worth reading but not worth a stat tile each.
+   */
+  statLines?: string[];
 };
 
 /**
@@ -22,8 +28,12 @@ type PracticeResultCardProps = {
  * With an accuracy count the panel opens on the web's graph rather than a
  * 48pt "2 / 4": the web's result has no such number either, and the bar
  * already shows the count, so the headline only took a third of the screen
- * to repeat it. The count stays in words beside the graph's caption. A
- * result with no right-or-wrong count keeps the headline.
+ * to repeat it. The exact count goes into a small stat line under the graph
+ * instead. A result with no right-or-wrong count keeps the headline.
+ *
+ * The stat grid (big label-over-value tiles) is only drawn when there is
+ * something in it, such as the coordinate quiz's points; the times used to
+ * fill it, and the elapsed time said nothing the player did not already know.
  */
 
 export function PracticeResultCard({
@@ -31,17 +41,14 @@ export function PracticeResultCard({
   scoreValue,
   statItems,
   accuracy,
+  statLines = [],
 }: PracticeResultCardProps) {
   const { colors, feedbackColors } = useTheme();
 
   return (
     <Card padding="lg">
       {accuracy && accuracy.total > 0 ? (
-        <AccuracyBar
-          correct={accuracy.correct}
-          total={accuracy.total}
-          summary={accuracy.summary}
-        />
+        <AccuracyBar correct={accuracy.correct} total={accuracy.total} />
       ) : (
         <View style={styles.scoreContainer}>
           <Text style={[styles.scoreLabel, { color: colors.mutedForeground }]}>
@@ -56,28 +63,47 @@ export function PracticeResultCard({
         </View>
       )}
 
-      <View
-        style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
-      />
-
-      <View style={styles.statsGrid}>
-        {statItems.map((item, index) => (
-          <View key={index} style={styles.statItem}>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
-              {item.label}
-            </Text>
+      {statLines.length > 0 && (
+        <View style={styles.statLines}>
+          {statLines.map((line, index) => (
             <Text
-              style={[
-                styles.statValue,
-                { color: colors.foreground },
-                item.highlight && { color: feedbackColors.success },
-              ]}
+              key={index}
+              style={[styles.statLine, { color: colors.mutedForeground }]}
             >
-              {item.value}
+              {line}
             </Text>
+          ))}
+        </View>
+      )}
+
+      {statItems.length > 0 && (
+        <>
+          <View
+            style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
+          />
+
+          <View style={styles.statsGrid}>
+            {statItems.map((item, index) => (
+              <View key={index} style={styles.statItem}>
+                <Text
+                  style={[styles.statLabel, { color: colors.mutedForeground }]}
+                >
+                  {item.label}
+                </Text>
+                <Text
+                  style={[
+                    styles.statValue,
+                    { color: colors.foreground },
+                    item.highlight && { color: feedbackColors.success },
+                  ]}
+                >
+                  {item.value}
+                </Text>
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
+        </>
+      )}
     </Card>
   );
 }
@@ -94,6 +120,16 @@ const styles = StyleSheet.create({
   scoreValue: {
     fontSize: 48,
     fontWeight: fontWeight.bold,
+  },
+  // The web's `mt-4 space-y-1` of `text-sm text-center text-muted-foreground`.
+  statLines: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
+  },
+  statLine: {
+    fontSize: fontSize.sm,
+    textAlign: "center",
+    fontVariant: ["tabular-nums"],
   },
   divider: {
     height: 1,

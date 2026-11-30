@@ -369,9 +369,11 @@ header style (page-coloured, no hairline, chevron-only back).
   the totals.
 - **A challenge result** has the web's sections in the web's order: the
   score card, which opens on the accuracy bar (`AccuracyBar`, right answers
-  against the rest, with a legend, and "2 / 4 · 50.0%" beside its caption)
-  rather than a big headline count, then a grid of the times only (the
-  coordinate quiz's points first), then for a recorded run the EXP card
+  against the rest, with a legend) rather than a big headline count, then
+  the figures as the web's small stat lines under it ("Accuracy: 50.0%
+  (2/4)", "Avg. Time: 6.7s"; `PracticeResultCard`'s `statLines`), and a
+  stat tile only for the coordinate quiz's points. The elapsed time is not
+  shown: a timed run lasts its time limit. Then for a recorded run the EXP card
   (`ExpGainCard`) and "Your record" (`RecordCard`: this run with its change
   against the last, the last run, the best before, a row into My Records),
   or the sign-in row for a signed-out player, then the problem details and
@@ -384,9 +386,10 @@ header style (page-coloured, no hairline, chevron-only back).
   place "Your record" lists the player's own place per period (the
   summary's `placements`), each row opening that board on the web. Its
   ads and its grid of same-band practices are left out too.
-- **Result stats** from `deriveResultStats` carry a `key`
-  (`ResultStatKey`); a module that leaves one out (quadrants' average time,
-  via `hideAverageTime`) filters by key, never by the translated label.
+- **Result stats:** a module that leaves one out (quadrants' average time)
+  passes `hideAverageTime` to `PracticeStatsResultCard`; where stats are
+  picked from `deriveResultStats`, pick by `key` (`ResultStatKey`), never by
+  the translated label.
 - **Help:** a practice setup screen's header has a ? that opens
   `HelpSheet` (`features/help/`), paged: how to play and the web tutorial's
   explanation steps. The web's challenge/training mode pages are not ported

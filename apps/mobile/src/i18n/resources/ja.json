@@ -214,7 +214,6 @@
   "practiceResult": {
     "correctAnswers": "正解数",
     "accuracy": "正答率",
-    "timeTaken": "経過時間",
     "averageTime": "平均時間",
     "playAgain": "もう一度",
     "backToMenu": "メニューに戻る",
