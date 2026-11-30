@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
   skip: {
     alignItems: "center",
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
   },
 });
