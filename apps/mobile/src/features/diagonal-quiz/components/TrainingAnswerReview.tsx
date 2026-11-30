@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { Square } from "@blindfold-chess/types";
 
-import { Button } from "../../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { DiagonalAnswerComparison } from "./DiagonalAnswerComparison";
 import { DiagonalBoard } from "./DiagonalBoard";
@@ -21,12 +20,11 @@ type TrainingAnswerReviewProps = {
     isDiagonalCorrect: boolean;
     isAntiDiagonalCorrect: boolean;
   };
-  onNext: () => void;
 };
 
 /**
- * The board's edge here: the web's 320 left the Next button under the
- * score on an iPhone 17, where training's Skip and End take the bottom.
+ * The board's edge here. The web's 320 is kept smaller so the review fits
+ * an iPhone 17 above the bottom bar that holds Next Problem.
  */
 const BOARD_SIZE = 280;
 
@@ -34,16 +32,17 @@ const BOARD_SIZE = 280;
  * What diagonal-quiz training shows in place of the question after a wrong
  * or skipped answer, as the web's result views: the question title, the
  * board with both lines tinted, 24 below it the answers side by side (a
- * skip has only the correct one, as a line of text), and 24 below that the
- * Next Problem button. Training waits on that button instead of moving on,
- * so the player can study the answer.
+ * skip has only the correct one, as a line of text). Training waits on Next
+ * Problem instead of moving on, so the player can study the answer; that
+ * button is not drawn here but in the training frame's bottom bar
+ * (`PracticeTrainingScreen`'s `feedbackAction`), in place of "Take the
+ * Challenge", so the two never stand as equal full-width choices.
  */
 export function TrainingAnswerReview({
   square,
   correctDiagonal,
   correctAntiDiagonal,
   userAnswer,
-  onNext,
 }: TrainingAnswerReviewProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -75,14 +74,6 @@ export function TrainingAnswerReview({
           </Text>
         )}
       </View>
-
-      <Button
-        title={t("diagonalQuiz.session.nextProblem")}
-        icon="refresh"
-        onPress={onNext}
-        size="lg"
-        fullWidth
-      />
     </View>
   );
 }
@@ -99,9 +90,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: spacing.md,
   },
-  // The web's `mt-6` around the answers.
+  // The web's `mt-6` above the answers.
   answer: {
-    marginVertical: spacing.lg,
+    marginTop: spacing.lg,
   },
   // The web's `text-sm text-muted-foreground`.
   skipAnswer: {

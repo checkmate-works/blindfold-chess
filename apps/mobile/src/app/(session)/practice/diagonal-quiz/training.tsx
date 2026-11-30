@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ScrollView, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import {
   FEEDBACK_FLASH_MS,
@@ -15,7 +16,7 @@ import { useDiagonalInput } from "@blindfold-chess/features/diagonal-quiz/client
 import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
 import type { Square } from "@blindfold-chess/types";
 
-import { PracticeTrainingScreen } from "../../../../components";
+import { Button, PracticeTrainingScreen } from "../../../../components";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import {
   QuestionPanel,
@@ -31,10 +32,12 @@ type DiagonalAnswer = { diagonalAnswer: string; antiDiagonalAnswer: string };
 /**
  * Untimed diagonal-quiz drill, matching the web training screen: a right
  * answer flashes and moves on, while a wrong or skipped one stays on screen
- * with the correct diagonals (and the player's own answer) until Next is
- * pressed. Skip is offered while a question is open.
+ * with the correct diagonals (and the player's own answer) until Next
+ * Problem, which the bottom bar holds alone meanwhile, as route planner's
+ * training does. Skip is offered while a question is open.
  */
 export default function DiagonalQuizTraining() {
+  const { t } = useTranslation();
   const { close } = useCloseSession();
 
   const {
@@ -124,9 +127,23 @@ export default function DiagonalQuizTraining() {
       onSkip={isDisabled ? undefined : () => handleSkip(answerHaptics)}
       onEnd={close}
       challengeHref="/practice/diagonal-quiz/session"
+      feedbackAction={
+        reviewed && (
+          <Button
+            title={t("diagonalQuiz.session.nextProblem")}
+            icon="refresh"
+            onPress={
+              reviewed.skipped ? handleNextAfterSkip : handleNextAfterIncorrect
+            }
+            size="lg"
+            fullWidth
+            testID="diagonal-next"
+          />
+        )
+      }
     >
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, reviewed && styles.scrollReviewed]}
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
@@ -144,9 +161,6 @@ export default function DiagonalQuizTraining() {
                     isAntiDiagonalCorrect: userScore.isAntiDiagonalCorrect,
                   }
                 : undefined
-            }
-            onNext={
-              reviewed.skipped ? handleNextAfterSkip : handleNextAfterIncorrect
             }
           />
         ) : (
@@ -171,11 +185,16 @@ export default function DiagonalQuizTraining() {
  * challenge's hearts and Quit, so the panel starts right under the header
  * and leaves 16 above the score rather than the web's 32: with the web's
  * spacing an iPhone 17 had to scroll to reach Clear. The body still
- * scrolls on a screen too short for it.
+ * scrolls on a screen too short for it. While a wrong or skipped answer is
+ * reviewed, the frame shows only Next Problem in its bar, so the scroll
+ * view fills the screen and the bar sits on the bottom edge.
  */
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 0,
+  },
+  scrollReviewed: {
+    flexGrow: 1,
   },
   body: {
     paddingBottom: spacing.md,
