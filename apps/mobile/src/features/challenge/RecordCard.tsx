@@ -35,7 +35,10 @@ type RecordCardProps = {
  * which closes the session and opens My Records over the challenge's setup.
  *
  * Grouped rows rather than the web's card: three label–value lines and a
- * link are what the inset-grouped list is for. The rows always number three,
+ * link are what the inset-grouped list is for. "Your record" is the
+ * panel's caption inside its frame (`ListSection`'s `eyebrow`), as the
+ * accuracy and EXP panels above it caption themselves, not a section
+ * heading over it. The rows always number three,
  * whatever the run was; a missing value is a dash, as on the web. The status and the values are the server's
  * (`deriveRecordView`), so the badge rule is decided in one place.
  *
@@ -79,13 +82,13 @@ export function RecordCard({
         : null;
 
   return (
-    <ListSection title={t("challenge.recordCard.title")}>
+    <ListSection eyebrow={t("challenge.recordCard.title")}>
       <ListRow
         title={t("challenge.recordCard.thisTime")}
         trailing={
           <View style={styles.current}>
             <View style={styles.valueLine}>
-              <Text style={[styles.value, { color: colors.foreground }]}>
+              <Text style={[styles.value, { color: colors.mutedForeground }]}>
                 {formatScore(record.currentScore)}
               </Text>
               {record.diffFromLast !== undefined && (
@@ -172,9 +175,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     fontWeight: fontWeight.semibold,
   },
+  // `ListRow`'s value, as the last and best rows draw theirs: the same
+  // size, weight and grey, so this run's score is not the one value on
+  // the panel in ink.
   value: {
     fontSize: 15,
-    fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
   },
   delta: {

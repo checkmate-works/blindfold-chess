@@ -390,7 +390,11 @@ header style (page-coloured, no hairline, chevron-only back).
   leaderboard preview is left out (the app shows no other user): in its
   place "Your record" lists the player's own place per period (the
   summary's `placements`), each row opening that board on the web. Its
-  ads and its grid of same-band practices are left out too.
+  ads and its grid of same-band practices are left out too. The score
+  card, the EXP card and "Your record" each name themselves with a
+  `CardCaption` inside the frame (for a list, `ListSection`'s `eyebrow`),
+  home's cards' 12pt bold grey caption, never a `SectionTitle` over one of
+  them; inside, a label is ink and its value the grey of `ListRow`'s value.
 - **Result stats:** a module that leaves one out (quadrants' average time)
   passes `hideAverageTime` to `PracticeStatsResultCard`; where stats are
   picked from `deriveResultStats`, pick by `key` (`ResultStatKey`), never by
