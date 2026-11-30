@@ -6,7 +6,7 @@
  * straight to asking where to start. Nor does it ask how well the player
  * plays: a self-assessment would only serve to pick a destination for them,
  * and here the player picks the destination themselves — a game, a practice,
- * or the first guide — and the mentor adds one line on how it works before
+ * or the guides — and the mentor adds one line on how it works before
  * the start button.
  */
 import {

@@ -32,8 +32,14 @@ export type OnboardingTab = "/" | "/play" | "/practice" | "/learn";
  *   Skipping stays on home.
  * - **The practice list** is the practice tab itself, opened with nothing
  *   over it: the player said they would pick for themselves.
- * - **The guide** goes over the learn tab, so backing out of it lands on
- *   the list of guides, where the next one is.
+ * - **The guide** is the learn tab itself, opened with nothing over it, as
+ *   the practice list is. The unranked guide used to be pushed over it, on
+ *   the grounds that the player had already said "read the guide" and
+ *   should not choose twice. But that dropped them on a page of a guide
+ *   with no word on where they were, and its back button led to a tab they
+ *   had never seen. Landing on the contents, with the mentor pointing at
+ *   the first guide (`OnboardingWelcome`), shows where the guides live
+ *   first; the first guide is the top row.
  */
 export function tabUnderFirstSession(
   destination: OnboardingDestination | null,
@@ -53,8 +59,29 @@ export function tabUnderFirstSession(
 }
 
 /**
+ * The value of the `onboarding` param a tab is opened with when it is the
+ * destination itself, read by `useOnboardingWelcome` to show the mentor's
+ * word about the tab.
+ */
+export const ONBOARDING_WELCOME_PARAM = "welcome";
+
+/**
+ * The href of `tabUnderFirstSession`, carrying the welcome param for the
+ * two destinations that open nothing over their tab (the practice list,
+ * the learn tab): with no session to explain itself, the tab says what it
+ * is. A tab that goes under a session gets no welcome, and neither does
+ * home after a skip.
+ */
+export function tabHrefFor(destination: OnboardingDestination | null): Href {
+  const tab = tabUnderFirstSession(destination);
+  return destination?.kind === "practice-list" || destination?.kind === "guide"
+    ? { pathname: tab, params: { onboarding: ONBOARDING_WELCOME_PARAM } }
+    : tab;
+}
+
+/**
  * The screen opened over `tabUnderFirstSession`, or `null` when the tab is
- * the destination itself (the practice list, or a skip).
+ * the destination itself (the practice list, the learn tab, or a skip).
  *
  * The AI game's "full device" fallback (its setup instead of a session) is
  * decided at the call site, since it needs the saved games.
@@ -102,11 +129,6 @@ export function sessionRouteFor(
       }
       break;
     case "guide":
-      // The unranked guide, opened over the learn tab. It is the first guide
-      // of 5kyu's learn stage, so it is where reading starts; landing on the
-      // list alone would make someone who just answered "read the guide"
-      // choose a second time.
-      return "/dojo/guides/mukyu";
     case "practice-list":
     case undefined:
       return null;

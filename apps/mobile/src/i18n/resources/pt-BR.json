@@ -229,7 +229,7 @@
     "skip": "Pular",
     "startAiGame": "Começar uma partida",
     "startPractice": "Começar a praticar",
-    "startGuide": "Ler o guia",
+    "startGuide": "Ver os guias",
     "chooseAgain": "Escolher outra opção",
     "script": {
       "greeting": "Bem-vindo.",
@@ -253,7 +253,7 @@
       "readyCoordinateQuiz": "Você verá um nome como \"e4\" — toque nessa casa. Não há limite de tempo.",
       "readySquareColors": "Você verá um nome como \"e4\" — diga se essa casa é clara ou escura. Não há limite de tempo.",
       "readyRoutePlanner": "Diga, em ordem, as casas por onde o cavalo passa até chegar à casa-alvo. Não há limite de tempo.",
-      "readyGuide": "Vamos começar pelo primeiro guia. Ao terminar, você pode seguir direto para o próximo.",
+      "readyGuide": "Os guias ficam na aba Aprender, organizados por faixa. Na próxima tela, comece a ler pelo primeiro.",
       "readyBrowse": "Vamos encontrar uma prática de que você goste. Na próxima tela, abra qualquer prática para ver como funciona e escolher um modo."
     },
     "back": "Voltar",
@@ -263,6 +263,8 @@
     "browsePractices": "Explorar práticas",
     "practiceWelcomeTitle": "Escolha sua primeira prática",
     "practiceWelcomeBody": "Aqui estão todas as práticas. Abra uma que te interesse para ver como funciona e escolher um modo. Você pode voltar a esta aba quando quiser experimentar outra.",
+    "learnWelcomeTitle": "Comece pelo primeiro guia",
+    "learnWelcomeBody": "Aqui estão os guias e as colunas, organizados por faixa. Comece pelo primeiro, o de «Sem Graduação». Ao terminar, você pode seguir direto para o próximo.",
     "gotIt": "Entendi"
   },
   "settings": {

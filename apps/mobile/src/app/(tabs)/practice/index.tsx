@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import {
   isRankSlug,
   MUKYU_SLUG,
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 import { PRACTICE_MODULE_REGISTRY } from "@blindfold-chess/features/practice-registry";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { FilterChips, TabScrollView } from "../../../components";
@@ -27,9 +27,10 @@ import { PracticeCard } from "../../../features/practice-list/PracticeCard";
 import { PracticeCardSection } from "../../../features/practice-list/PracticeCardSection";
 import { RankSheet } from "../../../features/practice-list/RankSheet";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
-import { ChatBubble } from "../../../features/onboarding/components/ChatBubble";
+import { OnboardingWelcome } from "../../../features/onboarding/components/OnboardingWelcome";
+import { useOnboardingWelcome } from "../../../features/onboarding/hooks/useOnboardingWelcome";
 import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffer";
-import { spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 const CHALLENGE_SLUGS = new Set<string>(
   PRACTICE_MODULE_REGISTRY.filter((m) => m.hasChallenge).map(
@@ -74,20 +75,13 @@ export default function PracticeIndex() {
   const router = useRouter();
   const { journeyOf } = useDojoJourney();
   useSignUpOffer({ showsNotices: true });
-  const { colors } = useTheme();
-  const { rank: rankParam, onboarding } = useLocalSearchParams<{
-    rank?: string;
-    onboarding?: string;
-  }>();
-  const [showWelcome, setShowWelcome] = useState(false);
+  const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
+  const welcome = useOnboardingWelcome();
+  // The mentor says "here are all the practices", so the list under the
+  // welcome is the whole one, whatever filter an earlier visit left on.
   useEffect(() => {
-    if (onboarding !== "choose") return;
-    setShowWelcome(true);
-    setSelected(ALL);
-    router.setParams({ onboarding: undefined, rank: undefined });
-  }, [onboarding, router]);
-  // The handoff belongs to this visit, never a later unrelated tab visit.
-  useFocusEffect(useCallback(() => () => setShowWelcome(false), []));
+    if (welcome.shown) setSelected(ALL);
+  }, [welcome.shown]);
   const [selected, setSelected] = useState<RankSlug | typeof ALL>(ALL);
   // The rank whose introduction is open, and the last one opened, which
   // the sheet keeps drawing while it slides away.
@@ -104,12 +98,12 @@ export default function PracticeIndex() {
   // filter the player picked in between would stay on. Clearing the param
   // once it is applied makes every `?rank=` a fresh request.
   useEffect(() => {
-    if (rankParam === undefined || onboarding === "choose") return;
+    if (rankParam === undefined) return;
     if (isRankSlug(rankParam) && FILTER_RANKS.includes(rankParam)) {
       setSelected(rankParam);
       router.setParams({ rank: undefined });
     }
-  }, [rankParam, onboarding, router]);
+  }, [rankParam, router]);
 
   const shown = modulesOfRank(selected === ALL ? undefined : selected);
   const challenges = shown.filter((m) => CHALLENGE_SLUGS.has(m.slug));
@@ -150,25 +144,12 @@ export default function PracticeIndex() {
           lastSlug={lastSheetRank}
           onClose={() => setSheetRank(undefined)}
         />
-        {showWelcome && (
-          <View style={styles.welcome}>
-            <Text
-              accessibilityRole="header"
-              style={[styles.welcomeTitle, { color: colors.foreground }]}
-            >
-              {t("onboarding.practiceWelcomeTitle")}
-            </Text>
-            <ChatBubble isSystem text={t("onboarding.practiceWelcomeBody")} />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setShowWelcome(false)}
-              style={styles.dismissWelcome}
-            >
-              <Text style={{ color: colors.primary }}>
-                {t("onboarding.gotIt")}
-              </Text>
-            </Pressable>
-          </View>
+        {welcome.shown && (
+          <OnboardingWelcome
+            title={t("onboarding.practiceWelcomeTitle")}
+            body={t("onboarding.practiceWelcomeBody")}
+            onDismiss={welcome.dismiss}
+          />
         )}
         <View style={styles.filter}>
           <FilterChips
@@ -196,14 +177,6 @@ export default function PracticeIndex() {
 }
 
 const styles = StyleSheet.create({
-  welcome: { marginBottom: spacing.md },
-  welcomeTitle: { fontSize: 20, fontWeight: "600" },
-  dismissWelcome: {
-    minHeight: 44,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-    paddingHorizontal: spacing.md,
-  },
   // The chips scroll under the screen's edges: the row cancels the scroll
   // view's side padding and `FilterChips` puts the same inset back inside,
   // so the first chip lines up with the panels below at rest.

@@ -901,14 +901,23 @@ module tested without a router; `app/onboarding.tsx` carries it out):
 | Endgame / standard start      | play           | AI game as White at skill level 1 (endgame: `startingFen`) |
 | Coordinates / colours / route | home           | untimed training (White's side; the knight)                |
 | Pick from the list            | practice       | nothing                                                    |
-| Read the guide                | learn          | the unranked guide (`/dojo/guides/mukyu`)                  |
+| Read the guide                | learn          | nothing                                                    |
 
 A game goes over the play tab so its × lands where the game is listed and
 the "Game saved" snackbar shows at once; over home, which draws no snackbar,
 the notice waited and turned up on the play tab a moment later. A replay
-that finds the device's games full opens the AI-game setup instead. The
-guide is pushed rather than leaving the player on the learn tab's list,
-which would make them choose a second time; backing out lands on that list.
+that finds the device's games full opens the AI-game setup instead.
+
+The two answers that open nothing land on a tab the player has not seen,
+so the tab says what it is: it is opened with `?onboarding=welcome`
+(`tabHrefFor`), and `useOnboardingWelcome` shows `OnboardingWelcome` above
+the tab's content for that one visit — a heading, the mentor's bubble, an
+outlined "Got it" at the trailing edge (the side the player answered on in
+the chat), and a 1px rule under it so the block does not run into the
+list. The guide used to push the unranked guide over the learn tab so the
+player would not choose twice, but that dropped them on a guide page with
+no word on where they were and a back button into a tab they had never
+seen; now the learn tab's welcome points at the top row instead.
 
 Only the two destinations that open a session (a game, a training) arm the
 one-time account offer (`sign-up-offer.ts`); when that session closes, the

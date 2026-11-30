@@ -5,6 +5,7 @@ import type { OnboardingDestination } from "../data/script";
 import {
   armsSignUpOffer,
   sessionRouteFor,
+  tabHrefFor,
   tabUnderFirstSession,
 } from "../onboarding-routes";
 
@@ -13,6 +14,8 @@ const cases: {
   destination: OnboardingDestination | null;
   arms: boolean;
   tab: string;
+  /** Whether the tab is opened with the mentor's word about it. */
+  welcome: boolean;
   route: ReturnType<typeof sessionRouteFor>;
 }[] = [
   {
@@ -20,6 +23,7 @@ const cases: {
     destination: null,
     arms: false,
     tab: "/",
+    welcome: false,
     route: null,
   },
   {
@@ -27,6 +31,7 @@ const cases: {
     destination: { kind: "ai-game", start: "endgame" },
     arms: true,
     tab: "/play",
+    welcome: false,
     route: {
       pathname: "/play/ai-game/session",
       params: {
@@ -41,6 +46,7 @@ const cases: {
     destination: { kind: "ai-game", start: "standard" },
     arms: true,
     tab: "/play",
+    welcome: false,
     route: {
       pathname: "/play/ai-game/session",
       params: { playerColor: "white", skillLevel: "1" },
@@ -51,6 +57,7 @@ const cases: {
     destination: { kind: "training", practice: "coordinate-quiz" },
     arms: true,
     tab: "/practice",
+    welcome: false,
     route: {
       pathname: "/practice/coordinate-quiz/training",
       params: { orientation: "white" },
@@ -61,6 +68,7 @@ const cases: {
     destination: { kind: "training", practice: "square-colors" },
     arms: true,
     tab: "/practice",
+    welcome: false,
     route: "/practice/square-colors/training",
   },
   {
@@ -68,31 +76,37 @@ const cases: {
     destination: { kind: "training", practice: "route-planner" },
     arms: true,
     tab: "/practice",
+    welcome: false,
     route: {
       pathname: "/practice/route-planner/training",
       params: { piece: "knight" },
     },
   },
   {
-    name: "the practice list is the practice tab with nothing over it, offer unarmed",
+    name: "the practice list is the practice tab with its welcome and nothing over it, offer unarmed",
     destination: { kind: "practice-list" },
     arms: false,
     tab: "/practice",
+    welcome: true,
     route: null,
   },
   {
-    name: "the guide opens the unranked guide over the learn tab, offer unarmed",
+    name: "the guide is the learn tab with its welcome and nothing over it, offer unarmed",
     destination: { kind: "guide" },
     arms: false,
     tab: "/learn",
-    route: "/dojo/guides/mukyu",
+    welcome: true,
+    route: null,
   },
 ];
 
 describe("onboarding routes", () => {
-  it.each(cases)("$name", ({ destination, arms, tab, route }) => {
+  it.each(cases)("$name", ({ destination, arms, tab, welcome, route }) => {
     expect(armsSignUpOffer(destination)).toBe(arms);
     expect(tabUnderFirstSession(destination)).toBe(tab);
+    expect(tabHrefFor(destination)).toEqual(
+      welcome ? { pathname: tab, params: { onboarding: "welcome" } } : tab,
+    );
     expect(sessionRouteFor(destination)).toEqual(route);
   });
 });
