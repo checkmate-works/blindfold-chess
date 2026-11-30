@@ -35,8 +35,8 @@ type PracticeTrainingScreenProps = {
    */
   challengeHref: Href;
   /**
-   * The one way on while an answer's feedback is on screen (route planner's
-   * Next Problem). Given, the bar holds it alone, and the score, skip, End
+   * The one way on while an answer's feedback is on screen (Next Problem in
+   * route planner and diagonal quiz). Given, the bar holds it alone, and the score, skip, End
    * and the challenge pitch step aside: under a feedback board they pushed
    * it past a phone's height so it scrolled, and a second full-width
    * primary button next to the pitch's read as two equal choices. The
