@@ -25,7 +25,7 @@ import type { NativeStackNavigationProp } from "expo-router/native-stack";
 import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "./BottomSheet";
-import { BottomBar } from "./BottomBar";
+import { BottomBar, BottomBarCaption } from "./BottomBar";
 import { Button } from "./Button";
 import { ModeButtonRow } from "./ModeButtonRow";
 import { HelpSheet, type HelpVisuals } from "../features/help/HelpSheet";
@@ -250,9 +250,7 @@ export function PracticeSetupScreen({
       <BottomBar>
         {onStartTraining ? (
           <>
-            <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-              {t("challenge.rules")}
-            </Text>
+            <BottomBarCaption>{t("challenge.rules")}</BottomBarCaption>
             <ModeButtonRow
               secondary={{
                 title: t("common.training"),
@@ -334,10 +332,5 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: spacing.lg,
     gap: spacing.lg,
-  },
-  hint: {
-    marginBottom: spacing.sm,
-    fontSize: fontSize.xs,
-    textAlign: "center",
   },
 });

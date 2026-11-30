@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { BottomBar, BottomBarCaption } from "./BottomBar";
 import { Button } from "./Button";
 import { Screen } from "./Screen";
 import { ScoreFooter } from "./ScoreFooter";
 import { SessionTextAction } from "./SessionTextAction";
 import { postScreenNotice } from "../navigation/screen-notice";
-import { useTheme, spacing, fontSize } from "../theme";
+import { useTheme, spacing } from "../theme";
 
 type PracticeTrainingScreenProps = {
   /** False until the first question batch exists; renders a loading gate. */
@@ -71,7 +72,7 @@ export function PracticeTrainingScreen({
   }
 
   return (
-    <Screen edges={["bottom"]}>
+    <Screen edges={[]}>
       {children}
 
       <ScoreFooter
@@ -97,18 +98,21 @@ export function PracticeTrainingScreen({
         />
       </View>
 
-      <View style={[styles.challenge, { borderTopColor: colors.panelBorder }]}>
-        <Text style={[styles.challengePrompt, { color: colors.foreground }]}>
-          {t("common.readyForChallenge")}
-        </Text>
+      {/* The same bar, caption and button size as the setup screen's
+          footer, so the switch to the scored mode sits where that screen's
+          Challenge button did. One button, not a pair: training's own way
+          out is the End link above. */}
+      <BottomBar>
+        <BottomBarCaption>{t("common.readyForChallenge")}</BottomBarCaption>
         <Button
           title={t("common.goToChallenge")}
           onPress={() => router.replace(challengeHref)}
           icon="play"
+          size="lg"
           fullWidth
           testID="training-go-to-challenge"
         />
-      </View>
+      </BottomBar>
     </Screen>
   );
 }
@@ -132,23 +136,5 @@ const styles = StyleSheet.create({
   actions: {
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
-  },
-  /**
-   * The pitch to switch to the scored mode, set off from the training's own
-   * controls by a rule as the web's `<hr>` does. The screen has no scroll
-   * view, so it stays one line and one button tall to leave the board its
-   * room on a small phone.
-   */
-  challenge: {
-    borderTopWidth: 1,
-    paddingTop: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
-    gap: spacing.sm,
-    alignItems: "center",
-  },
-  challengePrompt: {
-    fontSize: fontSize.md,
-    fontWeight: "500",
   },
 });

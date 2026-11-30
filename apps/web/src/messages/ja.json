@@ -1018,7 +1018,7 @@
     "trainingEnded": "訓練を終了しました",
     "trainingModeActive": "トレーニングモードで練習中",
     "readyForChallenge": "準備はできましたか？",
-    "goToChallenge": "チャレンジに挑戦",
+    "goToChallenge": "チャレンジする",
     "challengeAttempt": {
       "startFailed": "チャレンジを開始できませんでした。通信状態を確認して、もう一度お試しください。",
       "startRateLimited": "短時間にチャレンジを開始しすぎました。しばらく待ってから、もう一度お試しください。",

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
-import type { StyleProp, ViewStyle } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTheme, spacing } from "../theme";
+import { useTheme, spacing, fontSize } from "../theme";
 
 /**
  * The bar's padding above its content, and below it on a device without a
@@ -48,7 +48,41 @@ export function BottomBar({ children, style }: BottomBarProps) {
   );
 }
 
+type BottomBarCaptionProps = {
+  children: ReactNode;
+  style?: StyleProp<TextStyle>;
+  accessibilityLabel?: string;
+};
+
+/**
+ * The one small grey line some bars carry above their buttons: the setup
+ * screen's challenge rules, a guide's page count, training's "Are you
+ * ready?". Kept in one place so every bar's line has the same size, colour
+ * and gap to the buttons — a caption styled per screen came out larger and
+ * darker than the rest and made its bar look laid out differently.
+ */
+export function BottomBarCaption({
+  children,
+  style,
+  accessibilityLabel,
+}: BottomBarCaptionProps) {
+  const { colors } = useTheme();
+  return (
+    <Text
+      style={[styles.caption, { color: colors.mutedForeground }, style]}
+      accessibilityLabel={accessibilityLabel}
+    >
+      {children}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
+  caption: {
+    marginBottom: spacing.sm,
+    fontSize: fontSize.xs,
+    textAlign: "center",
+  },
   bar: {
     paddingHorizontal: spacing.lg,
     paddingTop: BAR_PADDING,
