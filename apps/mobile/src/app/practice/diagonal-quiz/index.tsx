@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next";
 import { HowToPlaySection, PracticeSetupScreen } from "../../../components";
 import { ChallengeRulesNote } from "../../../features/challenge/ChallengeRulesNote";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
-import { HowToPlayDemo } from "../../../features/diagonal-quiz/components";
+import {
+  DIAGONAL_QUIZ_HELP_VISUALS,
+  HowToPlayDemo,
+} from "../../../features/diagonal-quiz/components";
 
 /**
  * Diagonal quiz: how to play, the learn article on diagonals and the
@@ -23,6 +26,7 @@ export default function DiagonalQuizSetup() {
       isLoaded
       onStart={() => router.push("/practice/diagonal-quiz/session")}
       onStartTraining={() => router.push("/practice/diagonal-quiz/training")}
+      helpVisuals={DIAGONAL_QUIZ_HELP_VISUALS}
     >
       <HowToPlaySection
         title={t("moduleHelp.diagonalQuiz.howToPlay.title")}

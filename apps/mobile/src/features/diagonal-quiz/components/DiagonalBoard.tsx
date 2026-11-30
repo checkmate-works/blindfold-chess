@@ -21,20 +21,29 @@ const ANTI_DIAGONAL_TINT = "rgba(14, 165, 233, 0.4)";
  * (their crossing, the square itself, in the primary colour) and a white
  * bishop on the square, over a legend naming each colour. Up to `maxSize`
  * wide (the web's 320 by default), narrower when its container is.
+ *
+ * `lines` draws one of the two lines alone, with its legend entry only:
+ * the help sheet introduces them one page at a time.
  */
 export function DiagonalBoard({
   square,
   maxSize = DEFAULT_MAX_SIZE,
+  lines = "both",
 }: {
   square: Square;
   maxSize?: number;
+  lines?: "both" | "diagonal" | "antiDiagonal";
 }) {
   const { colors } = useTheme();
 
   const squareTint = useMemo(() => {
     const { diagonal, antiDiagonal } = getDiagonalSquares(square);
-    const onDiagonal = new Set<string>(diagonal);
-    const onAntiDiagonal = new Set<string>(antiDiagonal);
+    const onDiagonal = new Set<string>(
+      lines === "antiDiagonal" ? [] : diagonal,
+    );
+    const onAntiDiagonal = new Set<string>(
+      lines === "diagonal" ? [] : antiDiagonal,
+    );
     return (target: Square): string | null => {
       if (target === square) return withAlpha(colors.primary, 0.5);
       const d = onDiagonal.has(target);
@@ -44,7 +53,7 @@ export function DiagonalBoard({
       if (a) return ANTI_DIAGONAL_TINT;
       return null;
     };
-  }, [square, colors.primary]);
+  }, [square, lines, colors.primary]);
 
   return (
     <View style={[styles.container, { maxWidth: maxSize }]}>
@@ -59,8 +68,12 @@ export function DiagonalBoard({
       />
 
       <View style={styles.legend}>
-        <LegendItem type="diagonal" tint={DIAGONAL_TINT} />
-        <LegendItem type="antiDiagonal" tint={ANTI_DIAGONAL_TINT} />
+        {lines !== "antiDiagonal" && (
+          <LegendItem type="diagonal" tint={DIAGONAL_TINT} />
+        )}
+        {lines !== "diagonal" && (
+          <LegendItem type="antiDiagonal" tint={ANTI_DIAGONAL_TINT} />
+        )}
       </View>
     </View>
   );

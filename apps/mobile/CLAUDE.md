@@ -403,7 +403,10 @@ header style (page-coloured, no hairline, chevron-only back).
   the sheet a picture per page (`helpVisuals`, `HelpVisuals`) built from
   the parts its run uses. Route planner's are the problem header over its
   `RouteBoard` and the strip and keypad playing the example's entry
-  (`ROUTE_PLANNER_HELP_VISUALS`).
+  (`ROUTE_PLANNER_HELP_VISUALS`); board symmetry's are the text's example
+  pairs on a board with the axis in red (`BOARD_SYMMETRY_HELP_VISUALS`);
+  diagonal quiz's are its answer board, one line per page
+  (`DIAGONAL_QUIZ_HELP_VISUALS`).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the

@@ -6,3 +6,4 @@ export { QuestionPanel } from "./QuestionPanel";
 export { DiagonalBoard } from "./DiagonalBoard";
 export { DiagonalAnswerComparison } from "./DiagonalAnswerComparison";
 export { DiagonalProblemList } from "./DiagonalProblemList";
+export { DIAGONAL_QUIZ_HELP_VISUALS } from "./HelpVisuals";
