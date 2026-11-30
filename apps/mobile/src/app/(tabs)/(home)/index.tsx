@@ -10,9 +10,8 @@ import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffe
  * dojo (`NextRankCard`, from the account's current rank), the way into an
  * account for a player without a finished one (`RecordCtaCard`), the day's
  * puzzle (`DailyPuzzleCard`, the web dashboard's "Daily Puzzle"), then the
- * latest announcements (`HomeAnnouncements`). It is also where the account
- * offer that ends onboarding opens after a first training run
- * (`useSignUpOffer`; after a first AI game it opens on the play tab).
+ * latest announcements (`HomeAnnouncements`). The account offer hook also
+ * handles a pending offer if the player navigates home after a first session.
  *
  * The order puts the one thing to do now first: the rank ladder is what the
  * app is built around, so the next rank leads. The account card comes

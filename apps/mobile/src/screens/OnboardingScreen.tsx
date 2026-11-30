@@ -41,12 +41,13 @@ interface OnboardingScreenProps {
  * the positions and practices can be chosen from their pictures and the
  * player always answers in the same place; the bottom bar appears only for
  * the final start button and "choose something else" under it. A card that
- * carries a destination of its own (browse the practice list) ends the chat
- * as soon as it is tapped.
+ * carries a destination of its own ends the chat immediately; all current
+ * choices instead lead to a confirmation step, including browsing practices.
  */
 export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
-  const { messages, isThinking, waitingFor, handleChoice, restart } =
+  const { messages, isThinking, waitingFor, handleChoice, goBack, canGoBack } =
     useOnboardingChat();
+  const messagePositions = useRef<Record<string, number>>({});
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
@@ -56,13 +57,14 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
   const hasBar = waitingFor?.type === "finish";
   const chatWidth = windowWidth - insets.left - insets.right - 2 * CHAT_PADDING;
 
-  // Keep the end of the chat in view: after each line, when the cards
-  // appear under a question (they must not stay below the fold), and when
-  // the bottom bar comes or goes, which changes the height left for the
-  // chat.
+  // Reveal the latest question from its beginning, not the bottom of a
+  // long card list. The remaining choices stay reachable by scrolling.
   useEffect(() => {
     const timer = setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
+      scrollViewRef.current?.scrollTo({
+        y: messagePositions.current[messages.at(-1)?.id ?? ""] ?? 0,
+        animated: true,
+      });
     }, 100);
     return () => clearTimeout(timer);
   }, [messages, isThinking, waitingFor]);
@@ -92,7 +94,25 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
       ]}
     >
       <View style={styles.headerRow}>
+        {canGoBack && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={goBack}
+            style={styles.skipButton}
+          >
+            <Text style={[styles.skipText, { color: colors.primary }]}>
+              {t("onboarding.back")}
+            </Text>
+          </TouchableOpacity>
+        )}
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { color: colors.foreground }]}
+        >
+          {t(hasBar ? "onboarding.readyTitle" : "onboarding.chooseTitle")}
+        </Text>
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={() => onComplete(null)}
           style={styles.skipButton}
         >
@@ -107,19 +127,27 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
           ref={scrollViewRef}
           style={styles.chatArea}
           contentContainerStyle={styles.chatContent}
-          // Keeps the end in view when the content grows after the
-          // scroll (the cards' boards and pictures settle a frame late).
+          // Re-anchor when the cards finish laying out.
           onContentSizeChange={() =>
-            scrollViewRef.current?.scrollToEnd({ animated: true })
+            scrollViewRef.current?.scrollTo({
+              y: messagePositions.current[messages.at(-1)?.id ?? ""] ?? 0,
+              animated: true,
+            })
           }
         >
           {messages.map((msg) => (
-            <ChatBubble
+            <View
               key={msg.id}
-              text={msg.text}
-              isSystem={msg.isSystem}
-              visual={msg.visual}
-            />
+              onLayout={(event) => {
+                messagePositions.current[msg.id] = event.nativeEvent.layout.y;
+              }}
+            >
+              <ChatBubble
+                text={msg.text}
+                isSystem={msg.isSystem}
+                visual={msg.visual}
+              />
+            </View>
           ))}
           {isThinking && <TypingIndicator />}
           {waitingFor?.type === "question" && (
@@ -134,6 +162,7 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
         {waitingFor?.type === "finish" && (
           <BottomBar style={styles.inputArea}>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[styles.ctaButton, { backgroundColor: colors.primary }]}
               onPress={() => onComplete(waitingFor.destination)}
             >
@@ -149,7 +178,7 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
             <Pressable
               accessibilityRole="button"
               testID="onboarding-choose-again"
-              onPress={restart}
+              onPress={goBack}
               style={({ pressed }) => [
                 styles.chooseAgain,
                 pressed && { backgroundColor: colors.muted },
@@ -161,7 +190,7 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
                   { color: colors.mutedForeground },
                 ]}
               >
-                {t("onboarding.chooseAgain")}
+                {t("onboarding.changeChoice")}
               </Text>
             </Pressable>
           </BottomBar>
@@ -177,13 +206,17 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   skipButton: {
-    padding: 4,
+    minHeight: 44,
+    paddingHorizontal: 8,
+    justifyContent: "center",
   },
+  heading: { flex: 1, fontSize: 16, fontWeight: fontWeight.semibold },
   skipText: {
     fontSize: 15,
   },

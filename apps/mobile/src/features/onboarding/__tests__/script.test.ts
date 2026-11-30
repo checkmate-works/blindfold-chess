@@ -96,13 +96,19 @@ describe("ONBOARDING_SCRIPT", () => {
     expect(step.type).toBe("question");
   });
 
-  it("ends the chat at once on a quiet choice (browse the list myself)", () => {
+  it("offers a handoff before leaving the chat to browse practices", () => {
     const quiet = Object.values(ONBOARDING_SCRIPT).flatMap((step) =>
       step.type === "question" ? step.choices.filter((c) => c.quiet) : [],
     );
     expect(quiet.length).toBeGreaterThan(0);
     for (const choice of quiet) {
-      expect("destination" in choice, choice.id).toBe(true);
+      expect("nextId" in choice, choice.id).toBe(true);
+      if ("nextId" in choice) {
+        expect(ONBOARDING_SCRIPT[choice.nextId]).toMatchObject({
+          type: "finish",
+          destination: { kind: "practice-list" },
+        });
+      }
     }
   });
 

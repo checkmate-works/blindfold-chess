@@ -49,13 +49,9 @@ export type ChoiceVisual =
 /**
  * One answer to a question, drawn as a card under it.
  *
- * Most choices lead on to another step (`nextId`): the mentor says how the
- * chosen thing works and offers a start button, so a mistaken tap can still
- * be taken back ("choose something else"). A choice with a `destination`
- * ends the chat the moment it is tapped, with no line and no button: it is
- * for the player who has said they will pick for themselves (browse the
- * practice list), and the list needs no explanation of how to start, so
- * anything in between would only keep them waiting.
+ * Choices lead to a confirmation step before leaving the conversation.
+ * `destination` is supported for immediate links, but the practice browser
+ * also uses a finish step so the player can review or undo that choice.
  */
 export type ScriptChoice = {
   id: string;
@@ -188,7 +184,7 @@ export const ONBOARDING_SCRIPT: Record<string, ScriptStep> = {
         id: "browse",
         labelKey: "onboarding.script.choiceBrowse",
         quiet: true,
-        destination: { kind: "practice-list" },
+        nextId: "finish_browse",
       },
     ],
   },
@@ -231,6 +227,13 @@ export const ONBOARDING_SCRIPT: Record<string, ScriptStep> = {
     textKey: "onboarding.script.readyRoutePlanner",
     ctaKey: "onboarding.startPractice",
     destination: { kind: "training", practice: "route-planner" },
+  },
+  finish_browse: {
+    id: "finish_browse",
+    type: "finish",
+    textKey: "onboarding.script.readyBrowse",
+    ctaKey: "onboarding.browsePractices",
+    destination: { kind: "practice-list" },
   },
   finish_guide: {
     id: "finish_guide",

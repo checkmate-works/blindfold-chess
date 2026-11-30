@@ -11,7 +11,7 @@ import { hasSignUpOffer, takeSignUpOffer } from "../sign-up-offer";
 /**
  * Opens the account offer (`/welcome`) after the first game or practice
  * onboarding started, once, for a signed-out player. It runs on the tabs
- * that session can close onto: the play tab for an AI game, home for a
+ * that session can close onto: the play tab for an AI game, practice for a
  * training run (`app/onboarding.tsx`). Whichever is focused first with the
  * flag set takes it.
  *
@@ -22,8 +22,8 @@ import { hasSignUpOffer, takeSignUpOffer } from "../sign-up-offer";
  * focuses the tab again and the offer opens. A player who signed in
  * meanwhile, or a build without accounts, just drops the flag.
  *
- * `showsNotices` is for a tab that draws `ScreenNoticeSnackbar` (the play
- * tab). The offer opens a moment after the session closed onto the tab,
+ * `showsNotices` is for a tab that draws `ScreenNoticeSnackbar` (play and
+ * practice). The offer opens a moment after the session closed onto the tab,
  * which is when the tab says "Game saved" for an unfinished first game;
  * covering the tab took that snackbar away for good. Such a tab holds the
  * notice while the offer is up and shows it once the offer is closed

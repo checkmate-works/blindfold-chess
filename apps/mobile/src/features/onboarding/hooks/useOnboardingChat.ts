@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ONBOARDING_SCRIPT,
@@ -43,10 +43,20 @@ export const useOnboardingChat = () => {
   const [currentStepId, setCurrentStepId] = useState(ONBOARDING_START_ID);
   const [isThinking, setIsThinking] = useState(true);
 
+  const [history, setHistory] = useState<
+    { stepId: string; messages: ChatMessage[] }[]
+  >([]);
+  const restoring = useRef(false);
+  const choiceLocked = useRef(true);
+
   const currentStep: ScriptStep | undefined = ONBOARDING_SCRIPT[currentStepId];
 
   useEffect(() => {
     if (!currentStep) return;
+    if (restoring.current) {
+      restoring.current = false;
+      return;
+    }
 
     setIsThinking(true);
     const timer = setTimeout(() => {
@@ -64,6 +74,7 @@ export const useOnboardingChat = () => {
       if (currentStep.type === "statement") {
         setCurrentStepId(currentStep.nextId);
       } else {
+        choiceLocked.current = false;
         setIsThinking(false);
       }
     }, MENTOR_TYPING_MS);
@@ -77,6 +88,9 @@ export const useOnboardingChat = () => {
    */
   const handleChoice = useCallback(
     (choice: ScriptChoice & { nextId: string }, label: string) => {
+      if (choiceLocked.current || currentStep?.type !== "question") return;
+      choiceLocked.current = true;
+      setHistory((prev) => [...prev, { stepId: currentStepId, messages }]);
       setMessages((prev) => [
         ...prev,
         {
@@ -92,28 +106,43 @@ export const useOnboardingChat = () => {
       setIsThinking(true);
       setCurrentStepId(choice.nextId);
     },
-    [],
+    [currentStep, currentStepId, messages],
   );
 
-  /**
-   * Plays the chat again from the greeting, for "choose something else"
-   * under the finish button. The cards move on at a single tap, so without
-   * it a mistaken tap could only be undone by skipping onboarding
-   * altogether; the greeting is one line, so starting over costs a moment.
-   * It is offered only on the finish step, where no mentor line is pending;
-   * a timer still running would belong to the step being left, and the
-   * effect's cleanup cancels it when the step id changes.
-   */
+  /** Reset the conversation, including the saved choices. */
   const restart = useCallback(() => {
+    choiceLocked.current = true;
+    setHistory([]);
     setMessages([]);
     setIsThinking(true);
     setCurrentStepId(ONBOARDING_START_ID);
   }, []);
+
+  // Restore the previous question immediately, including its conversation.
+  // Changing the step cancels any pending mentor reply for the abandoned choice.
+  const goBack = useCallback(() => {
+    const previous = history.at(-1);
+    if (!previous) return;
+    restoring.current = true;
+    choiceLocked.current = false;
+    setHistory((prev) => prev.slice(0, -1));
+    setMessages(previous.messages);
+    setCurrentStepId(previous.stepId);
+    setIsThinking(false);
+  }, [history]);
 
   const waitingFor =
     isThinking || !currentStep || currentStep.type === "statement"
       ? null
       : currentStep;
 
-  return { messages, isThinking, waitingFor, handleChoice, restart };
+  return {
+    messages,
+    isThinking,
+    waitingFor,
+    handleChoice,
+    restart,
+    goBack,
+    canGoBack: history.length > 0,
+  };
 };

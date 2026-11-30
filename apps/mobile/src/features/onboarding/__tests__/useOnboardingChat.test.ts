@@ -171,4 +171,56 @@ describe("useOnboardingChat", () => {
       "onboarding.script.firstStep",
     ]);
   });
+  it("restores the previous question without replaying greeting or keeping abandoned replies", () => {
+    const { result } = renderHook(() => useOnboardingChat());
+    advance(2);
+    act(() =>
+      result.current.handleChoice(
+        choiceOf("first_step", "practice"),
+        "Practice",
+      ),
+    );
+    advance(1);
+    const before = result.current.messages;
+    act(() =>
+      result.current.handleChoice(
+        choiceOf("practice_pick", "browse"),
+        "Browse",
+      ),
+    );
+    act(() => result.current.goBack());
+    expect(result.current.waitingFor?.id).toBe("practice_pick");
+    expect(result.current.messages).toEqual(before);
+    advance(2);
+    expect(result.current.messages).toEqual(before);
+    act(() =>
+      result.current.handleChoice(
+        choiceOf("practice_pick", "square-colors"),
+        "Colors",
+      ),
+    );
+    advance(1);
+    expect(result.current.waitingFor?.id).toBe("finish_square_colors");
+    act(() => result.current.goBack());
+    act(() => result.current.goBack());
+    expect(result.current.waitingFor?.id).toBe("first_step");
+    expect(result.current.canGoBack).toBe(false);
+  });
+
+  it("ignores repeated taps before the next render", () => {
+    const { result } = renderHook(() => useOnboardingChat());
+    advance(2);
+    act(() => {
+      result.current.handleChoice(
+        choiceOf("first_step", "practice"),
+        "Practice",
+      );
+      result.current.handleChoice(choiceOf("first_step", "play"), "Play");
+    });
+    advance(1);
+    expect(result.current.waitingFor?.id).toBe("practice_pick");
+    expect(
+      result.current.messages.filter((message) => !message.isSystem),
+    ).toHaveLength(1);
+  });
 });

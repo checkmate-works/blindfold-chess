@@ -23,7 +23,7 @@ const RECENT_COUNT = 5;
  *
  * It is also where onboarding's first AI game closes onto, so the account
  * offer that ends onboarding opens here for that game (`useSignUpOffer`),
- * as it does on home for a first training run. An unfinished game's "Game
+ * as it does on practice for a first training run. An unfinished game's "Game
  * saved" waits under the offer and shows once it is closed.
  */
 export default function PlayTab() {
