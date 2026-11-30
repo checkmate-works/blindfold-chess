@@ -74,6 +74,12 @@ export type ScreenNotice = ScreenNoticeKind & {
 export const NOTICE_CLAIM_WINDOW_MS = 3000;
 
 let current: ScreenNotice | null = null;
+/** The notice last handed to a snackbar, in case its screen is covered. */
+let lastTaken: ScreenNotice | null = null;
+/** Set between `coverScreenNotice` and `uncoverScreenNotice`. */
+let covering = false;
+/** The notice `coverScreenNotice` took back, for `uncoverScreenNotice`. */
+let covered: ScreenNotice | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -103,7 +109,55 @@ export function takeScreenNotice(now = Date.now()): ScreenNotice | null {
   if (!notice) return null;
   current = null;
   emit();
-  return now - notice.postedAt <= NOTICE_CLAIM_WINDOW_MS ? notice : null;
+  if (now - notice.postedAt > NOTICE_CLAIM_WINDOW_MS) return null;
+  lastTaken = notice;
+  return notice;
+}
+
+/**
+ * Called by a screen that shows notices just before it opens something
+ * over itself unasked (the play tab, opening the account offer when
+ * onboarding's first game closes onto it). Pair it with
+ * {@link uncoverScreenNotice} when that screen is focused again.
+ *
+ * @description
+ * Losing focus takes a screen's snackbar away, and a notice still waiting
+ * goes stale while the other screen is up. For a screen the player opened
+ * that is right: the message is about something they have moved on from.
+ * But here the app itself covers the screen a moment after the session
+ * closed onto it, so "Game saved" was cut off before it could be read and
+ * the player came back to a list with nothing said about the game they had
+ * just left. Between the two calls the notice is held: the one waiting, or
+ * the one a snackbar took within the claim window (the cover follows the
+ * landing by a storage read, so the snackbar may already have it), and one
+ * posted while covered, when the session's last write settles late.
+ */
+export function coverScreenNotice(now = Date.now()): void {
+  covering = true;
+  const recent =
+    current ??
+    (lastTaken && now - lastTaken.postedAt <= NOTICE_CLAIM_WINDOW_MS
+      ? lastTaken
+      : null);
+  covered = recent;
+  lastTaken = null;
+  if (current) {
+    current = null;
+    emit();
+  }
+}
+
+/**
+ * Posts the held notice again, as if it had just been posted, so the
+ * screen that is back in focus shows it for its full time. Does nothing
+ * unless {@link coverScreenNotice} was called since the last uncover.
+ */
+export function uncoverScreenNotice(now = Date.now()): void {
+  if (!covering) return;
+  covering = false;
+  const notice = current ?? covered;
+  covered = null;
+  if (notice) postScreenNotice(notice, now);
 }
 
 /** For `useSyncExternalStore`. */

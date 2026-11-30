@@ -2,13 +2,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   NOTICE_CLAIM_WINDOW_MS,
+  coverScreenNotice,
   getScreenNotice,
   postScreenNotice,
   subscribeScreenNotice,
   takeScreenNotice,
+  uncoverScreenNotice,
 } from "./screen-notice";
 
 afterEach(() => {
+  uncoverScreenNotice();
+  takeScreenNotice();
+  // Forget the notice last taken too, which a later cover would hold.
+  coverScreenNotice();
+  uncoverScreenNotice();
   takeScreenNotice();
 });
 
@@ -71,5 +78,72 @@ describe("screen notice", () => {
     expect(takeScreenNotice()).toBeNull();
     expect(listener).not.toHaveBeenCalled();
     unsubscribe();
+  });
+});
+
+describe("a notice under a screen the app opened over it", () => {
+  const LONG = 10 * NOTICE_CLAIM_WINDOW_MS;
+
+  it("holds a waiting notice and shows it fresh once uncovered", () => {
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+
+    coverScreenNotice(1100);
+    expect(getScreenNotice()).toBeNull();
+
+    uncoverScreenNotice(1100 + LONG);
+    expect(takeScreenNotice(1100 + LONG)).toEqual({
+      kind: "gameSaved",
+      gameId: "game-1",
+      postedAt: 1100 + LONG,
+    });
+  });
+
+  it("holds the notice a snackbar had just taken", () => {
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+    takeScreenNotice(1050);
+
+    coverScreenNotice(1100);
+    uncoverScreenNotice(1100 + LONG);
+
+    expect(takeScreenNotice(1100 + LONG)?.kind).toBe("gameSaved");
+  });
+
+  it("leaves alone a notice taken before the claim window", () => {
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+    takeScreenNotice(1050);
+
+    coverScreenNotice(1000 + NOTICE_CLAIM_WINDOW_MS + 1);
+    uncoverScreenNotice(1000 + LONG);
+
+    expect(getScreenNotice()).toBeNull();
+  });
+
+  it("keeps a notice posted while covered, however long the cover lasts", () => {
+    coverScreenNotice(1000);
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1200);
+
+    uncoverScreenNotice(1200 + LONG);
+
+    expect(takeScreenNotice(1200 + LONG)?.kind).toBe("gameSaved");
+  });
+
+  it("posts nothing on an uncover with no cover before it", () => {
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+    takeScreenNotice(1050);
+
+    uncoverScreenNotice(1100);
+
+    expect(getScreenNotice()).toBeNull();
+  });
+
+  it("shows a held notice once", () => {
+    postScreenNotice({ kind: "gameSaved", gameId: "game-1" }, 1000);
+    coverScreenNotice(1100);
+    uncoverScreenNotice(2000);
+    takeScreenNotice(2000);
+
+    uncoverScreenNotice(3000);
+
+    expect(getScreenNotice()).toBeNull();
   });
 });

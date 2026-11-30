@@ -876,19 +876,23 @@ whoever installed the app knows what blindfold chess is — and it does not
 ask how well the player plays: the player picks where to go. The mentor
 greets in one line, then asks:
 
-1. **What to start with** — play a game with me / start with practice /
+1. **What to start with** — play a blindfold game / start with practice /
    read the guide: the app's Play, Practice and Learn tabs, in that order
    and with their icons, so the answer is a map of the app.
 2. **Play → which position**, on two board cards: the endgame (K+Q vs K,
    `GETTING_STARTED_ENDGAME_FEN`, the web getting-started page's position,
    first and "Recommended": three pieces can be followed without looking)
-   or the standard start.
+   or the standard start. The badge is a pill across its card's top edge,
+   outside the card's flow, so both cards' labels sit on one line.
 3. **Practice → which one**, on cards with the practice tab's pictures:
    coordinate quiz, square colours, route planner — or "pick from the list
    myself", a quiet text row.
 
 Every answer leads to one line on how it works and a start button, except
 "pick from the list myself", which ends the chat the moment it is tapped.
+Before a game that line is the player's side and, for the endgame, the
+goal; it names neither the AI's level nor the peek, which the session
+shows for itself.
 The seven destinations (`features/onboarding/onboarding-routes.ts`, a pure
 module tested without a router; `app/onboarding.tsx` carries it out):
 
@@ -909,7 +913,10 @@ which would make them choose a second time; backing out lands on that list.
 Only the two destinations that open a session (a game, a training) arm the
 one-time account offer (`sign-up-offer.ts`); when that session closes, the
 tab underneath (`useSignUpOffer`, on home and the play tab) opens
-`/welcome` for a signed-out player. The list and the guide arm nothing: they
+`/welcome` for a signed-out player. On the play tab the offer would cover
+an unfinished game's "Game saved" a moment after it appeared, so the tab
+holds the notice while the offer is up and shows it when the offer closes
+(`coverScreenNotice` / `uncoverScreenNotice`). The list and the guide arm nothing: they
 open no session, so the flag would linger and the offer would appear out of
 context on some later visit to home. Skip goes straight home (or back, on a
 replay) without either. The offer never promises to keep the run just
