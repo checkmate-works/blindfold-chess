@@ -1072,7 +1072,6 @@
     },
     "signUp": {
       "title": "アカウント登録",
-      "description": "Blindfold Chess のアカウントを作成",
       "emailLabel": "メールアドレス",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "パスワード",
@@ -1089,11 +1088,18 @@
       "orDivider": "または",
       "authError": "登録に失敗しました。もう一度お試しください。"
     },
-    "verifyEmail": {
-      "title": "メールをご確認ください",
-      "description": "確認リンクをメールアドレスに送信しました。",
-      "checkInbox": "受信トレイを確認し、リンクをクリックしてアカウントを認証してください。",
-      "checkSpam": "メールが見当たらない場合は、迷惑メールフォルダーもご確認ください。"
+    "confirmCode": {
+      "title": "確認コードを入力",
+      "description": "{{email}} に確認コードを送信しました。メールに記載のコードを入力すると登録が完了します。",
+      "checkSpam": "メールが見当たらない場合は、迷惑メールフォルダーもご確認ください。",
+      "codeLabel": "確認コード",
+      "submit": "確認",
+      "invalidCode": "コードが正しくないか、有効期限が切れています。",
+      "error": "確認に失敗しました。もう一度お試しください。",
+      "rateLimited": "試行回数が多すぎます。しばらくしてからお試しください。",
+      "resend": "コードを再送",
+      "resent": "コードを再送しました。",
+      "linkFallback": "メールのリンクから確認した場合は、ログインしてください。"
     },
     "setupUsername": {
       "title": "アカウント登録",

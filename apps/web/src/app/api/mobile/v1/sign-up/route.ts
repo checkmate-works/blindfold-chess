@@ -13,10 +13,19 @@ import { getPasswordValidationError } from '@/lib/validations/password';
 
 /**
  * Registers an email account for the app (`{ email, password }`), with the
- * web sign-up's checks: the per-IP rate limit, the password rules, and a
- * confirmation link that lands on the web's `/auth/callback`. The new user
- * confirms in the browser, then signs in from the app. Answers 200
- * `{ success: true }`, 422 `password:<reason>` / `signUpFailed`, or 429.
+ * web sign-up's checks: the per-IP rate limit and the password rules. Answers
+ * 200 `{ success: true }`, 422 `password:<reason>` / `signUpFailed`, or 429.
+ *
+ * The user confirms with a code rather than a link: the app's own Supabase
+ * client calls `verifyOtp` with the code from the email, which confirms the
+ * address and returns the session in one call, so sign-up ends signed in
+ * without leaving the app. Supabase sends one "Confirm signup" template for
+ * the web and the app alike, and its `{{ .Token }}` is that code;
+ * `signup_client` in the user metadata is what the template reads to show the
+ * code only in the app's email (`supabase/templates/confirmation.html`). It
+ * stays on the user, so a resent confirmation (`auth.resend` from the app)
+ * carries the code too. The link stays in that email as a fallback and still
+ * lands on the web's `/auth/callback`.
  *
  * Sign-in itself needs no route: the app calls Supabase Auth directly, which
  * rate-limits it there. Sign-up goes through here so the password rules and
@@ -43,7 +52,10 @@ export async function POST(request: Request) {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: new URL('/auth/callback', SITE_URL).toString() },
+      options: {
+        emailRedirectTo: new URL('/auth/callback', SITE_URL).toString(),
+        data: { signup_client: 'mobile' },
+      },
     });
     if (error) {
       return mobileError(error.code === 'weak_password' ? 'password:weak' : 'signUpFailed', 422);

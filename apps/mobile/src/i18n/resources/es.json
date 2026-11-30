@@ -1072,7 +1072,6 @@
     },
     "signUp": {
       "title": "Registrarse",
-      "description": "Regístrate en Ajedrez a Ciegas",
       "emailLabel": "Correo electrónico",
       "emailPlaceholder": "tu@ejemplo.com",
       "passwordLabel": "Contraseña",
@@ -1089,11 +1088,18 @@
       "orDivider": "o",
       "authError": "Error de registro. Por favor, inténtalo de nuevo."
     },
-    "verifyEmail": {
-      "title": "Revisa tu Correo Electrónico",
-      "description": "Hemos enviado un enlace de confirmación a tu dirección de correo electrónico.",
-      "checkInbox": "Revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.",
-      "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado."
+    "confirmCode": {
+      "title": "Introduce el Código de Confirmación",
+      "description": "Hemos enviado un código de confirmación a {{email}}. Introdúcelo para completar el registro.",
+      "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado.",
+      "codeLabel": "Código de confirmación",
+      "submit": "Confirmar",
+      "invalidCode": "El código es incorrecto o ha caducado.",
+      "error": "No se pudo confirmar. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
+      "resend": "Reenviar código",
+      "resent": "Hemos enviado un código nuevo.",
+      "linkFallback": "Si confirmaste con el enlace del correo, inicia sesión."
     },
     "setupUsername": {
       "title": "Crea tu Cuenta",

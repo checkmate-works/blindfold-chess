@@ -197,19 +197,24 @@ out_ts.write_text("\n".join(lines))
 print({k: len(v) for k, v in order.items()})
 
 
-# --- Accounts: the sign-in, sign-up, verify-email and username texts, under
+# --- Accounts: the sign-in, sign-up and username texts, under
 # `account.<web namespace>.*`, so the app says what the web says.
+#
+# Two of the web's sign-up texts are left out. `signUp.description`, the
+# caption over the form, says what the button already says, and the app's
+# sign-in screen has no caption either. `verifyEmail` asks the user to click
+# the link in the email; the app confirms with the code from that email
+# instead, in its own `account.confirmCode` texts.
 ACCOUNT_KEYS = {
     "signIn": ["title", "emailLabel", "emailPlaceholder", "passwordLabel",
                "passwordPlaceholder", "emailSignIn", "emailSignInError",
                "forgotPassword", "noAccount", "signUp", "rateLimited",
                "googleOAuth", "orDivider", "authError"],
-    "signUp": ["title", "description", "emailLabel", "emailPlaceholder",
+    "signUp": ["title", "emailLabel", "emailPlaceholder",
                "passwordLabel", "passwordPlaceholder", "confirmPasswordLabel",
                "confirmPasswordPlaceholder", "emailSignUp", "emailSignUpError",
                "passwordMismatch", "alreadyHaveAccount", "signIn", "rateLimited",
                "googleOAuth", "orDivider", "authError"],
-    "verifyEmail": ["title", "description", "checkInbox", "checkSpam"],
     "setupUsername": ["title", "description", "usernameLabel",
                       "usernamePlaceholder", "usernameHint", "cannotChange",
                       "submit", "validation", "generateUsername"],
