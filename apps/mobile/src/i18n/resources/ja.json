@@ -191,7 +191,6 @@
       "description": "FEN記法を読んで盤面を再現する練習"
     },
     "challengeSection": "チャレンジ",
-    "challengeSectionNote": "制限時間60秒・ミスは3回まで。時間制限のないトレーニングもあります。",
     "freePlaySection": "フリープレイ",
     "positionMemory": {
       "title": "ポジションの記憶",

@@ -142,10 +142,7 @@ export default function PracticeIndex() {
         />
       </View>
       {challenges.length > 0 && (
-        <PracticeCardSection
-          title={t("practice.challengeSection")}
-          footer={t("practice.challengeSectionNote")}
-        >
+        <PracticeCardSection title={t("practice.challengeSection")}>
           {challenges.map(renderCard)}
         </PracticeCardSection>
       )}
