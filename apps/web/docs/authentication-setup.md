@@ -48,6 +48,8 @@ The `config.toml` key next to each item is what local development reads. Dashboa
 | Secure password change  | ON                 | `[auth.email] secure_password_change` | A session older than 24h must re-authenticate to change its password. The app changes passwords through the recovery link, so it has no such UI |
 | Minimum password length | `6`                | `[auth] minimum_password_length`      | Same value as `MIN_PASSWORD_LENGTH` in `apps/web/src/config.ts`                                                                                 |
 | Password Requirements   | Letters and digits | `[auth] password_requirements`        | Same rule as `src/lib/validations/password.ts` (`letters_digits`)                                                                               |
+| Email OTP Length        | `6`                | `[auth.email] otp_length`             | Digits in the code the mobile app asks for at sign-up. The app accepts up to 10 digits and leaves the check to Supabase, so it needs no change  |
+| Email OTP Expiration    | `3600` (seconds)   | `[auth.email] otp_expiry`             | How long that code (and the confirmation link in the same email) stays valid                                                                    |
 
 **Google** — see [Google Sign-In Setup](#google-sign-in-setup) below.
 
