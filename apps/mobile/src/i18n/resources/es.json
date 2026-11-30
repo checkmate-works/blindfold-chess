@@ -335,7 +335,6 @@
     },
     "info": {
       "title": "Acerca de",
-      "faq": "Preguntas frecuentes",
       "contact": "Contacto",
       "terms": "Términos de servicio",
       "privacy": "Política de privacidad",
@@ -493,7 +492,11 @@
       },
       "preview": "Vista Previa",
       "startingPosition": "Posición Inicial",
-      "display": "Durante la partida"
+      "display": "Durante la partida",
+      "engineHelp": {
+        "title": "El motor de ajedrez de la IA",
+        "body": "El rival de IA es Stockfish 17.1 (versión Lite de un solo hilo), un motor de ajedrez de código abierto. Se ejecuta en este dispositivo."
+      }
     },
     "session": {
       "yourTurn": "Tu turno",
@@ -533,7 +536,13 @@
       "undoHint": "Deshace tu última jugada y la respuesta de la IA",
       "resignHint": "Reconoce la derrota y termina la partida",
       "positionCheck": "Recrear esta posición",
-      "startRecall": "De memoria"
+      "startRecall": "De memoria",
+      "ambiguousHint": {
+        "prompt": "Cuando dos piezas pueden ir a la misma casilla",
+        "title": "Indica qué pieza se mueve",
+        "body": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas indicar cuál se mueve poniendo su columna o fila justo después de la letra de la pieza, como Ngf3 o Rad8.",
+        "candidates": "Aquí, {{move}} puede ser {{candidates}}."
+      }
     },
     "result": {
       "title": "Fin de la partida",
@@ -1466,5 +1475,21 @@
       "notDeleted": "Ocurrió un error al eliminar tu cuenta. Tu cuenta no se ha eliminado. Por favor, inténtalo de nuevo.",
       "generic": "Ocurrió un error y no pudimos confirmar si tu cuenta se eliminó. Por favor, inténtalo de nuevo."
     }
+  },
+  "expHelp": {
+    "open": "Cómo se calcula la experiencia (Exp)",
+    "title": "Experiencia (Exp)",
+    "challenge": "Ganas puntos de experiencia (Exp) al completar desafíos.",
+    "formula": "Exp = Respuestas Correctas × Peso del Módulo × Bonificación por Errores",
+    "moduleWeightTitle": "Pesos por Módulo",
+    "headerModule": "Módulo",
+    "headerWeight": "Peso",
+    "missBonusTitle": "Bonificación por Errores",
+    "headerMisses": "Errores",
+    "headerMultiplier": "Multiplicador",
+    "missesPerfect": "0 (Perfecto)",
+    "misses": "{{count}}",
+    "missesBurst": "{{count}} (Burst)",
+    "aiGame": "Terminar una partida contra la IA también da Exp. Un rival más fuerte y un mejor resultado dan más, y jugar sin ayudas como mirar el tablero o deshacer jugadas añade una bonificación."
   }
 }

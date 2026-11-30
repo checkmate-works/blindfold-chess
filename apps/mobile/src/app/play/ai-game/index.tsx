@@ -103,6 +103,12 @@ export default function AiGameSetup() {
       startLabel={t("aiGame.setup.startGame")}
       onStart={handleStart}
       startDisabled={isFull}
+      // Which engine the AI is: the web answers it in its FAQ, which the
+      // app has no page for, so it is said where the opponent is chosen.
+      helpPage={{
+        title: t("aiGame.setup.engineHelp.title"),
+        body: t("aiGame.setup.engineHelp.body"),
+      }}
     >
       <View style={styles.container}>
         {isFull && (

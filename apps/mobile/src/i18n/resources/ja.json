@@ -335,7 +335,6 @@
     },
     "info": {
       "title": "このアプリについて",
-      "faq": "よくある質問",
       "contact": "お問い合わせ",
       "terms": "利用規約",
       "privacy": "プライバシーポリシー",
@@ -493,7 +492,11 @@
       },
       "preview": "プレビュー",
       "startingPosition": "開始局面",
-      "display": "対局中の表示"
+      "display": "対局中の表示",
+      "engineHelp": {
+        "title": "AI のチェスエンジン",
+        "body": "AI の対戦相手には、オープンソースのチェスエンジン Stockfish 17.1（Lite Single-threaded 版）を使っています。エンジンはこの端末の中で動いています。"
+      }
     },
     "session": {
       "yourTurn": "あなたの番",
@@ -533,7 +536,13 @@
       "undoHint": "あなたの直前の手とAIの応手を取り消します",
       "resignHint": "負けを認めて対局を終えます",
       "positionCheck": "このポジションを再現",
-      "startRecall": "棋譜再現"
+      "startRecall": "棋譜再現",
+      "ambiguousHint": {
+        "prompt": "同じマスに動ける駒が2つあるときは？",
+        "title": "どちらの駒かを指定する",
+        "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
+        "candidates": "この局面の {{move}} は {{candidates}} のどれかになります。"
+      }
     },
     "result": {
       "title": "ゲーム終了",
@@ -1466,5 +1475,21 @@
       "notDeleted": "アカウントの削除中にエラーが発生しました。アカウントは削除されていません。もう一度お試しください。",
       "generic": "エラーが発生したため、アカウントが削除されたかどうかを確認できませんでした。もう一度お試しください。"
     }
+  },
+  "expHelp": {
+    "open": "経験値（Exp）の計算方法",
+    "title": "経験値（Exp）",
+    "challenge": "チャレンジモードを完了すると経験値（Exp）を獲得できます。",
+    "formula": "Exp = 正解数 × モジュール重み × ミスボーナス",
+    "moduleWeightTitle": "モジュール別重み",
+    "headerModule": "モジュール",
+    "headerWeight": "重み",
+    "missBonusTitle": "ミスボーナス",
+    "headerMisses": "ミス回数",
+    "headerMultiplier": "倍率",
+    "missesPerfect": "0（パーフェクト）",
+    "misses": "{{count}}回",
+    "missesBurst": "{{count}}回（バースト）",
+    "aiGame": "AI との対局を終えたときにも Exp を獲得できます。相手が強いほど、また結果が良いほど多くなり、盤面のピークや待ったなどの補助を使わずに指すとボーナスが付きます。"
   }
 }

@@ -335,7 +335,6 @@
     },
     "info": {
       "title": "About",
-      "faq": "FAQ",
       "contact": "Contact",
       "terms": "Terms of Service",
       "privacy": "Privacy Policy",
@@ -493,7 +492,11 @@
       },
       "preview": "Preview",
       "startingPosition": "Starting Position",
-      "display": "During the game"
+      "display": "During the game",
+      "engineHelp": {
+        "title": "The AI's chess engine",
+        "body": "The AI opponent is Stockfish 17.1 (Lite single-threaded version), an open-source chess engine. It runs on this device."
+      }
     },
     "session": {
       "yourTurn": "Your Turn",
@@ -533,7 +536,13 @@
       "undoHint": "Take back your last move and the AI's reply",
       "resignHint": "Concede the game and end it",
       "positionCheck": "Recreate this position",
-      "startRecall": "Recall"
+      "startRecall": "Recall",
+      "ambiguousHint": {
+        "prompt": "When two pieces can reach the same square",
+        "title": "Say which piece moves",
+        "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
+        "candidates": "Here, {{move}} could be {{candidates}}."
+      }
     },
     "result": {
       "title": "Game Over",
@@ -1466,5 +1475,21 @@
       "notDeleted": "An error occurred while deleting your account. Your account was not deleted. Please try again.",
       "generic": "Something went wrong, and we could not confirm whether your account was deleted. Please try again."
     }
+  },
+  "expHelp": {
+    "open": "How experience (Exp) is calculated",
+    "title": "Experience (Exp)",
+    "challenge": "You earn experience points (Exp) by completing challenges.",
+    "formula": "Exp = Correct Answers × Module Weight × Miss Bonus",
+    "moduleWeightTitle": "Module Weights",
+    "headerModule": "Module",
+    "headerWeight": "Weight",
+    "missBonusTitle": "Miss Bonus",
+    "headerMisses": "Mistakes",
+    "headerMultiplier": "Multiplier",
+    "missesPerfect": "0 (Perfect)",
+    "misses": "{{count}}",
+    "missesBurst": "{{count}} (Burst)",
+    "aiGame": "Finishing a game against the AI earns Exp too. A stronger opponent and a better result earn more, and playing without aids such as board peeks or takebacks adds a bonus."
   }
 }

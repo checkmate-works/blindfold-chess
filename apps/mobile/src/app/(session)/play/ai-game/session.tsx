@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
-import { generatePgn, validateFen } from "@blindfold-chess/features/chess-core";
+import {
+  findDisambiguations,
+  generatePgn,
+  validateFen,
+} from "@blindfold-chess/features/chess-core";
 import { STARTING_FEN } from "@blindfold-chess/features/chess-core/fen";
 import {
   type GamePreferences,
@@ -26,6 +30,7 @@ import {
 
 import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
+  AmbiguousMoveHint,
   InlineBoard,
   ButtonInput,
   type ButtonInputHandle,
@@ -250,16 +255,36 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   } | null>(null);
   const inputRef = useRef<ButtonInputHandle>(null);
   const ply = game.moves.length;
+  // Moves refused for naming a square two pieces of the kind can reach
+  // (`Nd2` with knights on b1 and f3), counted over the game. From the
+  // `AMBIGUOUS_HINT_AFTER`th, the latest one's light bulb stays under the
+  // keypad until it is read or a move goes through, and only in the
+  // position it names (`ply`, as the snackbar's); a later one brings it
+  // back, since the player is evidently still caught by it.
+  const ambiguousCount = useRef(0);
+  const [ambiguous, setAmbiguous] = useState<{
+    move: string;
+    candidates: string[];
+    ply: number;
+  } | null>(null);
+  const { currentFen } = game;
   const submitMove = useCallback(
     (move: AlgebraicNotation) => {
       if (submitGameMove(move)) {
         setRevealed(false);
         setRejected(null);
+        setAmbiguous(null);
         return;
       }
       setRejected((prev) => ({ move, count: (prev?.count ?? 0) + 1, ply }));
+      const candidates = findDisambiguations(currentFen, move);
+      if (candidates.length === 0) return;
+      ambiguousCount.current += 1;
+      if (ambiguousCount.current >= AMBIGUOUS_HINT_AFTER) {
+        setAmbiguous({ move, candidates, ply });
+      }
     },
-    [submitGameMove, ply],
+    [submitGameMove, ply, currentFen],
   );
   // A move made on the board (tap or drag), as on the web: only on an
   // uncovered board (`InlineBoard` enforces that) and only while the player
@@ -612,6 +637,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             }
           />
 
+          {ambiguous?.ply === ply && game.gameStatus === "in_progress" && (
+            <AmbiguousMoveHint
+              move={ambiguous.move}
+              candidates={ambiguous.candidates}
+              onRead={() => setAmbiguous(null)}
+            />
+          )}
+
           {/* Said beside its button rather than in a snackbar: the game
               stays stopped until Retry is pressed, so the message must not
               go away on its own. */}
@@ -752,6 +785,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
  * short enough that the sheet still reads as the answer to the last move.
  */
 const FINISH_SHEET_DELAY_MS = 800;
+
+/**
+ * How many moves refused for an unnamed origin (`Nd2` that two knights
+ * reach) bring the light bulb that explains it. The first is left to the
+ * snackbar: one is as likely a slip as not knowing the rule.
+ */
+const AMBIGUOUS_HINT_AFTER = 2;
 
 const styles = StyleSheet.create({
   scrollView: {

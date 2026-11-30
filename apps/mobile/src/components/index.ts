@@ -47,6 +47,7 @@ export { ListIcon, ListRow, ListSection } from "./List";
 export { ModeButtonRow } from "./ModeButtonRow";
 export { TabScrollView } from "./TabScrollView";
 export { BottomSheet } from "./BottomSheet";
+export { InfoButton } from "./InfoButton";
 export { SelectRow, SwitchRow } from "./SettingRows";
 export { TextField } from "./TextField";
 export { Snackbar } from "./Snackbar";

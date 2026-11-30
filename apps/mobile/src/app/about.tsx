@@ -9,14 +9,13 @@ import { useTheme } from "../theme";
 
 /** The web pages the info section opens in the in-app browser, in display order. */
 const INFO_PAGES = [
-  { key: "faq", path: "/faq" },
   { key: "contact", path: "/contact" },
   { key: "terms", path: "/terms" },
   { key: "privacy", path: "/privacy" },
 ] as const;
 
 /**
- * Help & About: the tutorial replay, then the FAQ, contact and legal pages
+ * Help & About: the tutorial replay, then the contact and legal pages
  * and the app's own open-source licenses, with the app version under them.
  *
  * @description
@@ -35,7 +34,7 @@ export default function AboutScreen() {
   return (
     <TabScrollView>
       <TutorialSection />
-      {/* about.info.{faq,contact,terms,privacy} */}
+      {/* about.info.{contact,terms,privacy} */}
       <ListSection
         title={t("about.info.title")}
         footer={t("about.info.version", {

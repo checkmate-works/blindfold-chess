@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card } from "../../components";
+import { Card, InfoButton } from "../../components";
+import { ExpHelpSheet } from "../account/ExpHelpSheet";
 import {
   borderRadius,
   fontSize,
@@ -19,6 +21,9 @@ type Exp = NonNullable<ChallengeResultSummary["exp"]>;
  * into it the player is, and "Level Up!" when the run crossed a level. The
  * numbers are the server's (`getExpInfoBySource`), as on the web.
  *
+ * The "?" beside the label opens `ExpHelpSheet`, how a run's Exp is
+ * counted: the web keeps that in its FAQ, which the app has no page for.
+ *
  * Ink rather than the web's blue for the figures and the bar: blue is kept
  * for what can be pressed.
  */
@@ -26,13 +31,21 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const percent = Math.min(Math.max(exp.progressPercent, 0), 100);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   return (
     <Card padding="md" style={styles.card}>
       <View style={styles.row}>
-        <Text style={[styles.label, { color: colors.mutedForeground }]}>
-          EXP
-        </Text>
+        <View style={styles.labelGroup}>
+          <Text style={[styles.label, { color: colors.mutedForeground }]}>
+            EXP
+          </Text>
+          <InfoButton
+            accessibilityLabel={t("expHelp.open")}
+            onPress={() => setHelpOpen(true)}
+            testID="exp-help"
+          />
+        </View>
         <Text style={[styles.earned, { color: colors.foreground }]}>
           +{exp.earnedExp} EXP
         </Text>
@@ -72,6 +85,7 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
           </Text>
         </View>
       )}
+      <ExpHelpSheet visible={helpOpen} onClose={() => setHelpOpen(false)} />
     </Card>
   );
 }
@@ -84,6 +98,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  labelGroup: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   label: {
     fontSize: fontSize.sm,

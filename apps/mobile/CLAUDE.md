@@ -31,8 +31,12 @@ replaced by the platform's own parts or their common app equivalents.
   folds the rest into "More", so Settings is not a tab: the person icon in
   the home header (`TabStack`'s `headerRight`) pushes mypage
   (`mypage.tsx`), and settings (`settings.tsx`) and Help & About
-  (`about.tsx`: the tutorial replay, the FAQ, contact and legal pages, and
-  the native licenses screen `licenses/`) are rows there. Settings keeps only what the player sets.
+  (`about.tsx`: the tutorial replay, the contact and legal pages, and the
+  native licenses screen `licenses/`; the web's FAQ is not linked: each of
+  its answers is said where the question comes up — the Exp card's and
+  level bar's "?" (`ExpHelpSheet`), the AI-game setup's "?" (the engine),
+  and the light bulb an AI game shows after repeated ambiguous moves
+  (`AmbiguousMoveHint`)) are rows there. Settings keeps only what the player sets.
 - Detail screens are pushed on the root stack, above the tabs, so the tab
   bar hides on them: each module's setup at `practice/<route>/index.tsx`
   (URL `/practice/<route>`), the AI-game setup at `play/ai-game`, the saved
@@ -474,7 +478,7 @@ header style (page-coloured, no hairline, chevron-only back).
   `"bottom"` out of `Screen`'s `edges`; padded there too, the inset shows as
   a grey strip under the bar.
 - Web pages open through `lib/web-pages.ts`, never in a WebView. The
-  information pages that hold only the service's own text (FAQ, contact,
+  information pages that hold only the service's own text (contact,
   terms, privacy) open in the in-app browser (`openWebPageInApp`:
   SFSafariViewController / a Custom Tab), so reading them does not leave
   the app. The leaderboards and the public profile, and the pages that

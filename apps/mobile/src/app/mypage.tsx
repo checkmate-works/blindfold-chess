@@ -59,8 +59,8 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   and is hidden from screen readers.
  * - Settings and Help & About are the last two rows, for everyone. Settings
  *   used to be the gear in the home header; the header now has one entry,
- *   here, as in the mahjong app. Help & About (the tutorial replay, the FAQ,
- *   contact, legal and license pages) has its own page rather than a
+ *   here, as in the mahjong app. Help & About (the tutorial replay, the contact,
+ *   legal and license pages) has its own page rather than a
  *   section in settings, so settings holds only what the player sets.
  *   Sign-in and sign-up open in the account modal over this page and close
  *   back onto it.

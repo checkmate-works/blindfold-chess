@@ -1,3 +1,4 @@
+export { AmbiguousMoveHint } from "./AmbiguousMoveHint";
 export { BoardPeek } from "./BoardPeek";
 export { BoardViewModal } from "./BoardViewModal";
 export { ButtonInput, type ButtonInputHandle } from "./ButtonInput";

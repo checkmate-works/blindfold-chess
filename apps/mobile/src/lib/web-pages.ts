@@ -28,8 +28,8 @@ export function openWebPage(path: string, locale: string): void {
  * on iOS, a Custom Tab on Android), over the current screen.
  *
  * @description
- * For the information pages that hold only the service's own text (FAQ,
- * contact, terms, privacy): the player reads them without leaving the app,
+ * For the information pages that hold only the service's own text
+ * (contact, terms, privacy): the player reads them without leaving the app,
  * and Done returns to the screen underneath. On iOS the in-app browser does
  * not share Safari's cookies, so a page that needs the player signed in on
  * the web goes through `openWebPage` instead.
