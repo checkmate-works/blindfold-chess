@@ -192,6 +192,11 @@ export const ONBOARDING_SCRIPT: Record<string, ScriptStep> = {
       },
     ],
   },
+  // Before a game the mentor says only which side the player has and, for
+  // the endgame, what to do with it. The AI's level and the way to look at
+  // the board are left unsaid: the level was chosen for the player and asks
+  // nothing of them, and the session's own controls show how to uncover the
+  // board, so a line about either would be read once and add a wait.
   finish_endgame: {
     id: "finish_endgame",
     type: "finish",
