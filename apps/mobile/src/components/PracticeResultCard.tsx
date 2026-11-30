@@ -46,7 +46,7 @@ export function PracticeResultCard({
   const { colors, feedbackColors } = useTheme();
 
   return (
-    <Card padding="lg">
+    <Card padding="md">
       {accuracy && accuracy.total > 0 ? (
         <AccuracyBar correct={accuracy.correct} total={accuracy.total} />
       ) : (

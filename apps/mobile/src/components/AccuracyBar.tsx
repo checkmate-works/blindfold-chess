@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { CardCaption } from "./CardCaption";
 import { useResultMistakes } from "./result-mistakes";
 import {
   borderRadius,
@@ -44,9 +45,9 @@ export function AccuracyBar({ correct, total }: AccuracyBarProps) {
 
   return (
     <View>
-      <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+      <CardCaption style={styles.caption}>
         {t("practiceResult.accuracy")}
-      </Text>
+      </CardCaption>
       <View
         style={[styles.track, { backgroundColor: colors.muted }]}
         accessibilityRole="progressbar"
@@ -139,8 +140,6 @@ function LegendItem({
 /** The web's `h-8 rounded-lg` bar, its `text-sm` counts and `text-xs` legend. */
 const styles = StyleSheet.create({
   caption: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
     marginBottom: spacing.sm,
   },
   track: {

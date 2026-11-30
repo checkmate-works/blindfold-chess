@@ -6,6 +6,7 @@ export { BoardCountdown } from "./BoardCountdown";
 export { BottomBar, BottomBarCaption } from "./BottomBar";
 export { Button } from "./Button";
 export { Card } from "./Card";
+export { CardCaption } from "./CardCaption";
 export { CoordinateInput } from "./CoordinateInput";
 export { CoordinateKeyRow, coordinateKeypadStyles } from "./CoordinateKeyRow";
 export { CountdownOverlay } from "./CountdownOverlay";
