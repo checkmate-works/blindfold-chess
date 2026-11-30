@@ -3,7 +3,7 @@ export type { AnswerPairOption } from "./AnswerPair";
 export { BoardOrientationSelector } from "./BoardOrientationSelector";
 export { OrientationSettingSection } from "./OrientationSettingSection";
 export { BoardCountdown } from "./BoardCountdown";
-export { BottomBar } from "./BottomBar";
+export { BottomBar, BottomBarCaption } from "./BottomBar";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { CoordinateInput } from "./CoordinateInput";

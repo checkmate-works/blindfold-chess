@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import {
   Stack,
@@ -13,6 +13,7 @@ import { isRankSlug } from "@blindfold-chess/features/dojo-ranks";
 
 import {
   BottomBar,
+  BottomBarCaption,
   Button,
   ListIcon,
   ListRow,
@@ -36,7 +37,7 @@ import {
   useDojoJourney,
 } from "../../../features/dojo/use-dojo-journey";
 import { routeBelow } from "../../../navigation/route-below";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 /**
  * Rank Guide (段級位別教本)
@@ -107,7 +108,6 @@ import { fontSize, spacing, useTheme } from "../../../theme";
 export default function GuideScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
-  const { colors } = useTheme();
   const { rank, page: pageParam } = useLocalSearchParams<{
     rank: string;
     page?: string;
@@ -215,12 +215,12 @@ export default function GuideScreen() {
       <BottomBar>
         {pages.length > 1 ? (
           <>
-            <Text
-              style={[styles.pageCount, { color: colors.mutedForeground }]}
+            <BottomBarCaption
+              style={styles.pageCount}
               accessibilityLabel={`${pageIndex + 1} / ${pages.length}`}
             >
               {pageIndex + 1} / {pages.length}
-            </Text>
+            </BottomBarCaption>
             <ModeButtonRow
               secondary={{
                 title: t("common.previous"),
@@ -253,9 +253,6 @@ const styles = StyleSheet.create({
   // Sized and placed as the practice setup's rules line above Training /
   // Challenge, so the two footers read as one pattern.
   pageCount: {
-    marginBottom: spacing.sm,
-    fontSize: fontSize.xs,
-    textAlign: "center",
     fontVariant: ["tabular-nums"],
   },
 });
