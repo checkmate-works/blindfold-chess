@@ -17,7 +17,10 @@ replaced by the platform's own parts or their common app equivalents.
   Practice, Learn, drawn by the OS through expo-router's `NativeTabs`
   (`expo-router/native-tabs`; on iOS 26 the floating Liquid Glass
   bar that shrinks on scroll, Material 3 on Android). Icons are SF Symbols on
-  iOS and Material Community Icons (via `VectorIcon`) on Android. Play sits
+  iOS and Material Community Icons (via `VectorIcon`) on Android, named once
+  in `navigation/tab-icons.ts`; a screen that stands for a tab (onboarding's
+  first question) draws the same picture with `expo-symbols`' `SymbolView`,
+  a native module, so adding or upgrading it needs a new native build. Play sits
   in the middle and is the only way into an AI game (home has no game
   card); its badge counts the games in progress (`useInProgressGameCount`,
   re-read after every write to the saved games), grey rather than the OS's

@@ -10,9 +10,11 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { ListIcon } from "../../../components/List";
+import { TAB_ICONS } from "../../../navigation/tab-icons";
 import { PracticeCardVisual } from "../../practice-list/PracticeCardVisual";
 import {
   borderRadius,
@@ -21,7 +23,7 @@ import {
   spacing,
   useTheme,
 } from "../../../theme";
-import type { ChoiceVisual, ScriptChoice } from "../data/script";
+import type { ScriptChoice } from "../data/script";
 import { ChoiceBoard } from "./ChoiceBoard";
 
 /** The gap between cards, side by side or stacked. */
@@ -42,23 +44,6 @@ const MAX_PRACTICE_VISUAL = 176;
  * description would otherwise be squeezed into a column a word or two wide.
  */
 const STACK_FONT_SCALE = 1.35;
-
-/**
- * The tabs' own icons, so the first question reads as a map of the app.
- * The tab bar (`app/(tabs)/_layout.tsx`) is drawn by the OS through
- * `NativeTabs`, so its icons cannot be reused as components; these are the
- * Material Community Icons it hands Android. iOS draws SF Symbols there,
- * which need `expo-symbols` and a native build to draw in a screen. Keep
- * them in step with the layout when a tab's icon changes.
- */
-const TAB_ICONS = {
-  play: "chess-knight",
-  practice: "dumbbell",
-  learn: "book-open-variant",
-} as const satisfies Record<
-  Extract<ChoiceVisual, { kind: "tab" }>["tab"],
-  keyof typeof MaterialCommunityIcons.glyphMap
->;
 
 type ChoiceCardsProps = {
   choices: readonly ScriptChoice[];
@@ -193,12 +178,22 @@ function ChoiceCard({
       body = (
         <>
           <ListIcon>
-            <MaterialCommunityIcons
-              accessible={false}
-              importantForAccessibility="no"
-              name={TAB_ICONS[visual.tab]}
+            {/* The tab bar's own pictures (`TAB_ICONS`), so the first
+                question reads as a map of the app: the SF Symbol on iOS,
+                the Material Community icon everywhere else. */}
+            <SymbolView
+              name={{ ios: TAB_ICONS[visual.tab].sf.default }}
               size={20}
-              color={colors.foreground}
+              tintColor={colors.foreground}
+              fallback={
+                <MaterialCommunityIcons
+                  accessible={false}
+                  importantForAccessibility="no"
+                  name={TAB_ICONS[visual.tab].material}
+                  size={20}
+                  color={colors.foreground}
+                />
+              }
             />
           </ListIcon>
           {text}

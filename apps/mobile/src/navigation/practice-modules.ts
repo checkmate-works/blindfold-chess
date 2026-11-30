@@ -22,8 +22,9 @@ import type { PracticeModuleSlug } from "@blindfold-chess/features/practice-regi
  *   and its font, so a list of them never looks like one set; line icons
  *   share a single stroke and take the theme's colour. The type is the
  *   glyph map's keys, so a name the icon font does not have fails to
- *   compile instead of rendering a blank box. SF Symbols were considered
- *   and left for later: they need `expo-symbols` and a native rebuild.
+ *   compile instead of rendering a blank box. SF Symbols (`expo-symbols`,
+ *   already used for the tab icons) were considered and left for later:
+ *   each module would need a symbol picked to match its Ionicon.
  * @property hasTraining - The module also has an untimed `training` screen
  *   next to its timed session.
  * @property sessionHeader - The timed session sits under a stack header with
