@@ -2,7 +2,7 @@ import type { SQL } from 'drizzle-orm';
 import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
 
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
-import { notHiddenFromLeaderboard } from '@/lib/db/leaderboard-visibility';
+import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 
 import { db } from './index';
 import { startOfCurrentMonth, startOfCurrentWeek } from './period-range';
@@ -102,11 +102,12 @@ function rankOver(cols: {
  * `(user_id, score, incorrect_answers, time_taken)` — the score-source
  * contract expected by `lookupRank` / `lookupRankedRow`.
  *
- * Excludes users who opted out via `profiles.hidden_from_leaderboard`. The
+ * Excludes users who opted out via `profiles.hidden_from_leaderboard` and
+ * suspended accounts (`profiles.banned_at`), as `listedOnLeaderboard` does. The
  * filter deliberately lives HERE (the score-source layer) rather than in the
  * display queries: rank numbers are derived from this source's rows, so
  * filtering here keeps a visible user's own rank (`lookupRank`)
- * consistent with the public list, and makes a hidden user's rank resolve to
+ * consistent with the public list, and makes an excluded user's rank resolve to
  * null — which also suppresses their `challenge_rank_update` feed items
  * (see `decideChallengeRankFeedItem`).
  */
@@ -114,7 +115,7 @@ function allTimeBestScoresSql(menuType: string, leaderboardKey: string): SQL {
   return sql`(
       SELECT b.user_id, b.score, b.incorrect_answers, b.time_taken
       FROM challenge_best_scores b
-      JOIN profiles p ON p.id = b.user_id AND NOT p.hidden_from_leaderboard
+      JOIN profiles p ON p.id = b.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
       WHERE b.menu_type = ${menuType}
         AND b.leaderboard_key = ${leaderboardKey}
     ) all_time_best`;
@@ -139,7 +140,7 @@ function periodBestScoresSql(menuType: string, leaderboardKey: string, periodSta
       SELECT DISTINCT ON (r.user_id)
         r.user_id, r.score, r.incorrect_answers, r.time_taken
       FROM challenge_results r
-      JOIN profiles p ON p.id = r.user_id AND NOT p.hidden_from_leaderboard
+      JOIN profiles p ON p.id = r.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
       WHERE r.menu_type = ${menuType}
         AND r.leaderboard_key = ${leaderboardKey}
         AND r.created_at >= ${periodStart.toISOString()}
@@ -187,7 +188,7 @@ export async function getAllTimeRanking(
         and(
           eq(challengeBestScores.menuType, menuType),
           eq(challengeBestScores.leaderboardKey, leaderboardKey),
-          notHiddenFromLeaderboard()
+          listedOnLeaderboard()
         )
       )
       .orderBy(...byBestScoreThenUser(challengeBestScores))
@@ -204,7 +205,7 @@ export async function getAllTimeRanking(
         and(
           eq(challengeBestScores.menuType, menuType),
           eq(challengeBestScores.leaderboardKey, leaderboardKey),
-          notHiddenFromLeaderboard()
+          listedOnLeaderboard()
         )
       ),
   ]);
@@ -243,7 +244,7 @@ async function getPeriodRanking(
         eq(challengeResults.menuType, menuType),
         eq(challengeResults.leaderboardKey, leaderboardKey),
         gte(challengeResults.createdAt, periodStart),
-        notHiddenFromLeaderboard(),
+        listedOnLeaderboard(),
         liveChallengeResult()
       )
     )

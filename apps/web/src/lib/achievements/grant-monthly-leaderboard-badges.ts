@@ -105,8 +105,9 @@ async function processAchievementDef(
   // grants the badge to everyone holding it and leaves the placements it
   // swallowed ungranted, exactly as the board reads.
   //
-  // Users with `profiles.hidden_from_leaderboard` (checked at batch execution
-  // time — the flag's current value is the policy) are excluded BEFORE
+  // Users with `profiles.hidden_from_leaderboard`, and suspended accounts
+  // (`profiles.banned_at`), both checked at batch execution time — the
+  // current value is the policy — are excluded BEFORE
   // ranking, not by skipping the grant afterwards: skipping after ranking
   // would let a hidden user absorb a placement, so the user shown at that
   // placement on the public leaderboard would get no badge.
@@ -141,7 +142,7 @@ async function processAchievementDef(
           AND deleted_at IS NULL
         ORDER BY user_id, score DESC, incorrect_answers ASC, time_taken ASC
       ) best
-      JOIN profiles p ON p.id = best.user_id AND NOT p.hidden_from_leaderboard
+      JOIN profiles p ON p.id = best.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
     ) ranked
     WHERE rank = ${placement}
   `);

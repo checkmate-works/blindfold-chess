@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
@@ -122,6 +122,11 @@ export async function banUser(
   if (bannedUsername) {
     expireProfileCache(bannedUsername);
   }
+
+  // The rankings list no suspended account (`listedOnLeaderboard`), so the
+  // change of suspension changes who is on them: purge their caches rather
+  // than wait out their lifetime.
+  expireLeaderboards();
 
   revalidatePath('/admin/users');
 

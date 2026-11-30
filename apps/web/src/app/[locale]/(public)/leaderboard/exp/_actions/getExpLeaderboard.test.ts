@@ -127,6 +127,7 @@ vi.mock('drizzle-orm', () => ({
   desc: (col: unknown) => ({ __desc: col }),
   eq: (a: unknown, b: unknown) => ({ __eq: { a, b } }),
   gte: (a: unknown, b: unknown) => ({ __gte: { a, b } }),
+  isNull: (col: unknown) => ({ __isNull: col }),
   sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
     __sql: true,
     strings,

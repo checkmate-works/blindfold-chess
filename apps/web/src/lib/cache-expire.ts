@@ -26,7 +26,8 @@ export function expireProfileCache(username: string): void {
  * ({@link LEADERBOARD_CACHE_TAG}) and the EXP ranking
  * ({@link EXP_LEADERBOARD_CACHE_TAG}). Everything that changes who appears
  * on them or with what score calls this — recording a challenge, removing a
- * recorded result, a player hiding from or returning to the leaderboards —
+ * recorded result, a player hiding from or returning to the leaderboards, an
+ * account being suspended or reinstated —
  * so the change shows on the next read rather than after the cache's
  * lifetime.
  */
