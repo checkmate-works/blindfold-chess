@@ -1164,9 +1164,8 @@
     "welcome": {
       "title": "Cuenta",
       "heading": "¡Bien hecho!",
-      "body": "Con una cuenta, se registran tus resultados en los desafíos y subes de rango y de nivel. Puedes continuar en la web con la misma cuenta.",
+      "body": "Con una cuenta, se registran tus resultados en los desafíos y subes de rango y de nivel. Puedes continuar <web>en la web</web> con la misma cuenta.",
       "signUpWithEmail": "Registrarse con correo",
-      "signIn": "¿Ya tienes cuenta? Inicia sesión",
       "later": "Más tarde"
     }
   },
