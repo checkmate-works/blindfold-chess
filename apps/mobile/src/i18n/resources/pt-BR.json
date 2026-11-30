@@ -1072,7 +1072,6 @@
     },
     "signUp": {
       "title": "Cadastrar-se",
-      "description": "Cadastre-se no Xadrez às Cegas",
       "emailLabel": "E-mail",
       "emailPlaceholder": "voce@exemplo.com",
       "passwordLabel": "Senha",
@@ -1089,11 +1088,18 @@
       "orDivider": "ou",
       "authError": "Erro de cadastro. Por favor, tente novamente."
     },
-    "verifyEmail": {
-      "title": "Verifique seu E-mail",
-      "description": "Enviamos um link de confirmação para seu endereço de e-mail.",
-      "checkInbox": "Verifique sua caixa de entrada e clique no link para verificar sua conta.",
-      "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico."
+    "confirmCode": {
+      "title": "Digite o Código de Confirmação",
+      "description": "Enviamos um código de confirmação para {{email}}. Digite-o para concluir o cadastro.",
+      "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico.",
+      "codeLabel": "Código de confirmação",
+      "submit": "Confirmar",
+      "invalidCode": "O código está incorreto ou expirou.",
+      "error": "Não foi possível confirmar. Tente novamente.",
+      "rateLimited": "Muitas tentativas. Tente novamente mais tarde.",
+      "resend": "Reenviar código",
+      "resent": "Enviamos um novo código.",
+      "linkFallback": "Se você confirmou pelo link do e-mail, entre na sua conta."
     },
     "setupUsername": {
       "title": "Crie sua Conta",

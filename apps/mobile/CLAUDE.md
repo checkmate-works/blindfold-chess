@@ -580,7 +580,13 @@ Supabase access token goes in `Authorization: Bearer`, the routes reuse the
 web's cores (`createProfileForUser`, `lib/challenge/attempts`,
 `finishAttemptForUser`, `getUserRanks`) and the app never touches the
 database. Sign-in calls Supabase Auth directly; sign-up goes through
-`POST /sign-up` so the web's rate limit and password rules apply.
+`POST /sign-up` so the web's rate limit and password rules apply. Email
+sign-up is confirmed with the code in the confirmation email, which the app
+verifies itself (`verifyOtp`) to get its first session, not with the email's
+link: the browser that link opens does not share the app's session. The code
+appears only in the dashboard's "Confirm signup" template, copied from
+`apps/web/supabase/templates/confirmation.html`, so a change there is pasted
+into the dashboard too.
 The global `fetch` is not React Native's: Expo SDK 58 swaps in `expo/fetch`
 at startup, whose multipart encoder takes a file part only as something with
 `bytes()` (an expo-file-system `File`) and throws on React Native's

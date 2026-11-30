@@ -14,16 +14,19 @@ import {
   OAuthButtons,
   OAuthDivider,
 } from "../../features/account/OAuthButtons";
-import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
+import { SignUpCodeForm } from "../../features/account/SignUpCodeForm";
+import { useTheme, fontSize, spacing } from "../../theme";
 
 /**
  * Sign-up. The one-tap providers come first: they finish inside the app,
  * where email sign-up sends the user to their mailbox and back.
  *
  * Email sign-up (the web's `/sign-up`), through the mobile API so the web's
- * rate limit, password rules and confirmation link apply. Afterwards the
- * screen shows the web's "check your email" text; the user confirms in the
- * browser and comes back to sign in.
+ * rate limit and password rules apply. Afterwards the screen asks for the
+ * code from the confirmation email (`SignUpCodeForm`), which signs the user
+ * in without leaving the app. The web instead asks the user to open the
+ * email's link; a phone's mail app would open that link in the browser,
+ * whose session the app does not share.
  *
  * "Sign in" goes back when sign-up was pushed from sign-in. Opened any other
  * way — first in the account modal from the home tab's card, or pushed from
@@ -41,7 +44,7 @@ export default function SignUpScreen() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const state = useNavigation().getState();
   const cameFromSignIn =
     state !== undefined && state.routes[state.index - 1]?.name === "sign-in";
@@ -54,16 +57,17 @@ export default function SignUpScreen() {
       setError(t("account.signUp.passwordMismatch"));
       return;
     }
+    const address = email.trim();
     setBusy(true);
     setError(null);
     const response = await callMobileApi("/sign-up", {
       method: "POST",
-      body: { email: email.trim(), password },
+      body: { email: address, password },
       anonymous: true,
     });
     setBusy(false);
     if (typeof response !== "string" && response.ok) {
-      setSent(true);
+      setSentTo(address);
       return;
     }
     const code =
@@ -82,28 +86,8 @@ export default function SignUpScreen() {
     }
   };
 
-  if (sent) {
-    return (
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          {t("account.verifyEmail.title")}
-        </Text>
-        <Text style={[styles.body, { color: colors.foreground }]}>
-          {t("account.verifyEmail.description")}
-        </Text>
-        <Text style={[styles.body, { color: colors.mutedForeground }]}>
-          {t("account.verifyEmail.checkInbox")}
-          {"\n"}
-          {t("account.verifyEmail.checkSpam")}
-        </Text>
-        <Button
-          title={t("account.signUp.signIn")}
-          onPress={toSignIn}
-          size="lg"
-          fullWidth
-        />
-      </ScrollView>
-    );
+  if (sentTo !== null) {
+    return <SignUpCodeForm email={sentTo} onSignIn={toSignIn} />;
   }
 
   return (
@@ -115,9 +99,6 @@ export default function SignUpScreen() {
     >
       <OAuthButtons mode="signUp" />
       <OAuthDivider />
-      <Text style={[styles.body, { color: colors.mutedForeground }]}>
-        {t("account.signUp.description")}
-      </Text>
       <TextField
         label={t("account.signUp.emailLabel")}
         value={email}
@@ -199,14 +180,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.md,
-  },
-  title: {
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.bold,
-  },
-  body: {
-    fontSize: fontSize.md,
-    lineHeight: 24,
   },
   error: {
     fontSize: fontSize.sm,
