@@ -100,6 +100,11 @@
     "loadFailed": "アカウントを読み込めませんでした。",
     "retry": "もう一度読み込む",
     "webProfile": "Webサイトでプロフィールを見る",
+    "suspended": {
+      "title": "アカウントは利用停止中です",
+      "message": "練習やAI対戦は引き続き行えますが、記録・EXP・ランキングには反映されません。心当たりがない場合はお問い合わせください。",
+      "contact": "お問い合わせ"
+    },
     "level": {
       "label": "Level {{level}}",
       "progress": "{{current}} / {{next}} Exp",

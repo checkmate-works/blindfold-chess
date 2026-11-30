@@ -26,7 +26,7 @@ import {
   ExpActivitySectionPreview,
   ExpActivitySectionSkeleton,
 } from "../features/activity/ExpActivitySection";
-import { openWebPage } from "../lib/web-pages";
+import { openWebPage, openWebPageInApp } from "../lib/web-pages";
 import {
   borderRadius,
   fontSize,
@@ -160,22 +160,71 @@ function MypageBody() {
           ) : undefined
         }
       />
-      <ExpActivitySection />
-      <ListSection>
-        <ListRow
-          leading={<ListIcon ionicon="trophy-outline" />}
-          title={t("records.title")}
-          onPress={() => router.push("/records")}
-          testID="mypage-records"
-        />
-        <ListRow
-          leading={<ListIcon ionicon="podium-outline" />}
-          title={t("ownRanks.title")}
-          onPress={() => router.push("/ranks")}
-          testID="mypage-ranks"
-        />
-      </ListSection>
+      {account.banned ? (
+        <SuspendedNotice />
+      ) : (
+        <>
+          <ExpActivitySection />
+          <ListSection>
+            <ListRow
+              leading={<ListIcon ionicon="trophy-outline" />}
+              title={t("records.title")}
+              onPress={() => router.push("/records")}
+              testID="mypage-records"
+            />
+            <ListRow
+              leading={<ListIcon ionicon="podium-outline" />}
+              title={t("ownRanks.title")}
+              onPress={() => router.push("/ranks")}
+              testID="mypage-ranks"
+            />
+          </ListSection>
+        </>
+      )}
     </>
+  );
+}
+
+/**
+ * What a suspended account sees in place of the activity chart and the
+ * records and ranks rows.
+ *
+ * @description
+ * The server refuses a suspended account on every mobile endpoint but
+ * `/me` (403 `banned`), so the chart and the two pages behind the rows
+ * could only draw their "couldn't load" state with a retry that never
+ * works, which reads as a fault of the app. Practice and AI games still
+ * run, since they are graded on the device and open to a signed-out player
+ * anyway; what the suspension takes away is recording. The notice says
+ * that, and its button opens the contact page, the only way to appeal.
+ */
+function SuspendedNotice() {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Card style={styles.suspended}>
+      <Text
+        testID="mypage-suspended"
+        style={[styles.suspendedTitle, { color: colors.foreground }]}
+        accessibilityRole="header"
+      >
+        {t("mypage.suspended.title")}
+      </Text>
+      <Text
+        style={[styles.suspendedMessage, { color: colors.mutedForeground }]}
+      >
+        {t("mypage.suspended.message")}
+      </Text>
+      <Button
+        title={t("mypage.suspended.contact")}
+        variant="secondary"
+        size="sm"
+        onPress={() =>
+          openWebPageInApp("/contact", i18n.language, colors.primary)
+        }
+        testID="mypage-suspended-contact"
+      />
+    </Card>
   );
 }
 
@@ -396,6 +445,17 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
+  },
+  suspended: {
+    gap: spacing.sm,
+  },
+  suspendedTitle: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.bold,
+  },
+  suspendedMessage: {
+    fontSize: fontSize.sm,
+    lineHeight: 20,
   },
   guest: {
     overflow: "hidden",

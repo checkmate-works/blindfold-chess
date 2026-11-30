@@ -708,7 +708,10 @@ at startup, whose multipart encoder takes a file part only as something with
   that day's split by module; `features/activity/`, `GET /activity`, the
   days counted by `@blindfold-chess/features/exp`'s calendar helpers so
   both apps bucket alike) and rows into records and ranks for a
-  player with a username; the sign-up card over a faded sample for anyone
+  player with a username; for a suspended account (`account.banned`) a
+  notice with a contact button in place of the chart and those rows, since
+  the server refuses it on every endpoint but `/me` and they could only
+  fail to load; the sign-up card over a faded sample for anyone
   else; settings and Help & About for everyone), settings (with the
   Account section), about (Help & About),
   records (My Records, the web's `/mypage/challenges`: period chips, the
