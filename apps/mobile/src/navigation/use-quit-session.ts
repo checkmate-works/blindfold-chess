@@ -5,8 +5,8 @@ import { postScreenNotice } from "./screen-notice";
 import { useCloseSession } from "./use-close-session";
 
 /**
- * The handler behind every control that leaves the session modal: the × in
- * a header or top row, and the timed session's "Quit" link.
+ * The handler behind the × that leaves the session modal, in a header or a
+ * top row.
  *
  * @param confirm - Ask before leaving. Timed sessions pass true: closing one
  *   throws away the run. Results and training runs lose nothing.

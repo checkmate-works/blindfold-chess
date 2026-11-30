@@ -11,7 +11,6 @@ import { LivesIndicator } from "./LivesIndicator";
 import { QuizTimer } from "./QuizTimer";
 import { ScoreFooter } from "./ScoreFooter";
 import { SessionCloseButton } from "../navigation/SessionCloseButton";
-import { SessionQuitLink } from "../navigation/SessionQuitLink";
 import { spacing } from "../theme";
 
 type PracticeSessionScreenProps = {
@@ -39,9 +38,11 @@ type PracticeSessionScreenProps = {
    * The stack draws this session's header (the module's `sessionHeader`):
    * the × is there, so the top row holds only the hearts on the left and the
    * clock on the right, as the web's `ChallengeStatusHeader` does, and the
-   * header clears the status bar. A "Quit" link also sits under the score,
-   * the web's `ChallengeQuitControl`. Omitted → no header: the × leads the
-   * top row and the frame clears the status bar itself.
+   * header clears the status bar. The × is the run's only way out: the
+   * web's "Quit" link under the score (`ChallengeQuitControl`) is not
+   * ported, since it did what the × does and a second exit under the score
+   * read as a web page. Omitted → no header: the × leads the top row and
+   * the frame clears the status bar itself.
    */
   headerShown?: boolean;
   /**
@@ -132,13 +133,8 @@ export function PracticeSessionScreen({
           <ScoreFooter
             correctCount={correctCount}
             incorrectCount={incorrectCount}
-            style={[headerShown && styles.footerAboveQuit, footerStyle]}
+            style={footerStyle}
           />
-          {headerShown && (
-            <View style={styles.quit}>
-              <SessionQuitLink recorded={recorded} />
-            </View>
-          )}
         </>
       )}
     </Screen>
@@ -170,15 +166,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-  },
-  /** The score's own bottom padding gives way to the quit link's gap. */
-  footerAboveQuit: {
-    paddingBottom: 0,
-  },
-  /** 24pt under the score, as the web's `mt-6`. */
-  quit: {
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
   },
   leading: {
     flexDirection: "row",
