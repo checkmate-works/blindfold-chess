@@ -102,6 +102,10 @@ export default function RoutePlannerTraining() {
       incorrectCount={incorrectCount}
       onSkip={outcome ? undefined : handleSkip}
       onEnd={close}
+      challengeHref={{
+        pathname: "/practice/route-planner/session",
+        params: { piece },
+      }}
     >
       <ScrollView
         style={styles.scroll}

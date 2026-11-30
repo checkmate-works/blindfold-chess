@@ -88,6 +88,7 @@ export default function BoardSymmetryTraining() {
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
+      challengeHref="/practice/board-symmetry/session"
     >
       <View style={styles.body}>
         <QuestionPanel
