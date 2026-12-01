@@ -1027,6 +1027,9 @@
     "completed": "Revisão da Partida Concluída!"
   },
   "learn": {
+    "previousArticle": "Artigo anterior",
+    "nextArticle": "Próximo artigo",
+    "toContents": "Voltar ao índice de Aprender",
     "guide": "Guia",
     "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
     "columns": "Colunas",

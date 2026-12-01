@@ -73,3 +73,16 @@ export function learnToc(
 
   return { sections, columns };
 }
+
+/** Neighbouring topics within the same rank (or the columns), in TOC order. */
+export function adjacentLearnArticles(toc: LearnToc, slug: string) {
+  const group = [
+    ...toc.sections.map((section) => section.articles),
+    toc.columns,
+  ].find((articles) => articles.some((article) => article.slug === slug));
+  const index = group?.findIndex((article) => article.slug === slug) ?? -1;
+  return {
+    previous: index > 0 ? group?.[index - 1] : undefined,
+    next: index >= 0 ? group?.[index + 1] : undefined,
+  };
+}

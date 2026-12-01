@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { GUIDE_RANKS } from "../guides/content";
 import { LEARN_ARTICLES } from "./generated/articles";
-import { learnToc } from "./learn-toc";
+import { adjacentLearnArticles, learnToc } from "./learn-toc";
 
 describe("learnToc over the app's guides and articles", () => {
   const toc = learnToc(GUIDE_RANKS, LEARN_ARTICLES);
@@ -55,5 +55,39 @@ describe("learnToc over the app's guides and articles", () => {
     expect([...columns].sort()).toEqual(
       ["board-symmetry", "diagonals", "fen-notation", "knight-tour"].sort(),
     );
+  });
+});
+
+describe("adjacentLearnArticles", () => {
+  const toc = learnToc(GUIDE_RANKS, LEARN_ARTICLES);
+
+  it("follows the contents order without crossing rank boundaries", () => {
+    for (const group of [...toc.sections.map((s) => s.articles), toc.columns]) {
+      group.forEach((article, index) => {
+        expect(adjacentLearnArticles(toc, article.slug)).toEqual({
+          previous: group[index - 1],
+          next: group[index + 1],
+        });
+      });
+    }
+  });
+
+  it("offers no neighbours for an unknown article", () => {
+    expect(adjacentLearnArticles(toc, "missing")).toEqual({
+      previous: undefined,
+      next: undefined,
+    });
+  });
+
+  it("does not link a single article to another group", () => {
+    expect(
+      adjacentLearnArticles(
+        { sections: [], columns: [LEARN_ARTICLES[0]] },
+        LEARN_ARTICLES[0].slug,
+      ),
+    ).toEqual({
+      previous: undefined,
+      next: undefined,
+    });
   });
 });

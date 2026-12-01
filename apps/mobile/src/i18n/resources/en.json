@@ -1027,6 +1027,9 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "previousArticle": "Previous article",
+    "nextArticle": "Next article",
+    "toContents": "Back to Learn contents",
     "guide": "Guide",
     "description": "Educational articles and guides to improve your chess understanding",
     "columns": "Columns",
