@@ -444,7 +444,9 @@ header style (page-coloured, no hairline, chevron-only back).
   (`ROUTE_PLANNER_HELP_VISUALS`); board symmetry's are the text's example
   pairs on a board with the axis in red (`BOARD_SYMMETRY_HELP_VISUALS`);
   diagonal quiz's are its answer board, one line per page
-  (`DIAGONAL_QUIZ_HELP_VISUALS`).
+  (`DIAGONAL_QUIZ_HELP_VISUALS`); knight tour's replay a tour on its
+  `KnightTourBoard`, the opening with the run's crosses, then the whole
+  tour numbered as the web tutorial plays it (`KNIGHT_TOUR_HELP_VISUALS`).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the
