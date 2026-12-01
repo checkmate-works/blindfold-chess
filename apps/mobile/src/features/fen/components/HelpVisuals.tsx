@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useTheme, withAlpha } from "../../../theme";
 import type { HelpVisuals } from "../../help/HelpSheet";
+import { useFrameLoop } from "../../help/use-frame-loop";
 import { FenBoard } from "./FenBoard";
 import { FenDisplay } from "./SessionParts";
 
@@ -38,19 +39,16 @@ const TUTORIAL_FRAMES: readonly {
 const STEP_MS = 1300;
 const HOLD_MS = 2200;
 
-/** Steps through `count` frames, one every `STEP_MS`, the last held `HOLD_MS`. */
-function useFrameLoop(count: number): number {
-  const [frame, setFrame] = useState(0);
-  useEffect(() => {
-    const last = frame === count - 1;
-    const timer = setTimeout(
-      () => setFrame(last ? 0 : frame + 1),
-      last ? HOLD_MS : STEP_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [frame, count]);
-  return frame;
+/** `count` frames of `STEP_MS`, the last held `HOLD_MS`. */
+function stepsThenHold(count: number): number[] {
+  return Array.from({ length: count }, (_, i) =>
+    i === count - 1 ? HOLD_MS : STEP_MS,
+  );
 }
+
+/** Eight ranks, then one frame with nothing marked. */
+const RANK_FRAMES = stepsThenHold(9);
+const REBUILD_FRAMES = stepsThenHold(TUTORIAL_FRAMES.length);
 
 /** A picture the page's text says in words: no taps, no screen reader stop. */
 function Picture({ children }: { children: ReactNode }) {
@@ -73,8 +71,7 @@ function Picture({ children }: { children: ReactNode }) {
  */
 function RankByRank() {
   const { colors } = useTheme();
-  // Eight ranks, then one frame with nothing marked.
-  const frame = useFrameLoop(9);
+  const frame = useFrameLoop(RANK_FRAMES);
   const row = frame < 8 ? frame : undefined;
   const rank = row === undefined ? null : String(8 - row);
   const tint = withAlpha(colors.primary, 0.3);
@@ -98,7 +95,7 @@ function RankByRank() {
  */
 function Rebuild() {
   const { colors } = useTheme();
-  const frame = TUTORIAL_FRAMES[useFrameLoop(TUTORIAL_FRAMES.length)];
+  const frame = TUTORIAL_FRAMES[useFrameLoop(REBUILD_FRAMES)];
   const tint = withAlpha(colors.primary, 0.3);
 
   return (

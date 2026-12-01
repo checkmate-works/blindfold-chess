@@ -450,6 +450,14 @@ header style (page-coloured, no hairline, chevron-only back).
   (`DIAGONAL_QUIZ_HELP_VISUALS`); knight tour's replay a tour on its
   `KnightTourBoard`, the opening with the run's crosses, then the whole
   tour numbered as the web tutorial plays it (`KNIGHT_TOUR_HELP_VISUALS`).
+  FEN's read an example FEN rank by rank, the part of the string and the
+  rank on the board marked together, then fill the web tutorial's position
+  piece by piece under its FEN (`FEN_HELP_VISUALS`); recall's are the
+  session's board and result line over the result's move strip, a game
+  recalled move by move, then "I don't know" revealing the last move, then
+  the colour picker beside the log either side leaves
+  (`RECALL_HELP_VISUALS`). Animated pictures step with `useFrameLoop`
+  (`features/help/use-frame-loop.ts`).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the
