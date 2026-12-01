@@ -9,7 +9,7 @@ import { DiagonalBoard } from "./DiagonalBoard";
 /**
  * The web's `DiagonalQuizProblemList` under the challenge result: each
  * question's row names the asked square and opens onto the board with both
- * lines tinted and the answers side by side. The row, the verdict and which
+ * lines tinted and the answer cards training shows too. The row, the verdict and which
  * rows start open are `ProblemDetailsList`'s.
  */
 export function DiagonalProblemList({
@@ -34,10 +34,12 @@ export function DiagonalProblemList({
             <DiagonalAnswerComparison
               correctDiagonal={result.correctDiagonal}
               correctAntiDiagonal={result.correctAntiDiagonal}
-              userDiagonal={result.userDiagonal}
-              userAntiDiagonal={result.userAntiDiagonal}
-              isDiagonalCorrect={result.isDiagonalCorrect}
-              isAntiDiagonalCorrect={result.isAntiDiagonalCorrect}
+              answer={{
+                diagonal: result.userDiagonal,
+                antiDiagonal: result.userAntiDiagonal,
+                isDiagonalCorrect: result.isDiagonalCorrect,
+                isAntiDiagonalCorrect: result.isAntiDiagonalCorrect,
+              }}
             />
           </View>
         </>

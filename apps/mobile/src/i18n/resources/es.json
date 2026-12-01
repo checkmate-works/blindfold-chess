@@ -603,7 +603,6 @@
       "selectRank": "Selecciona una fila (1-8)",
       "backspace": "Retroceso",
       "clear": "Borrar",
-      "correctAnswer": "{{diagonal}}, {{antiDiagonal}}",
       "nextProblem": "Siguiente Problema",
       "yourAnswer": "Tu respuesta",
       "correctAnswerLabel": "Respuesta correcta"

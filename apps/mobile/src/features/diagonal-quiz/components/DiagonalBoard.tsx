@@ -11,9 +11,13 @@ import { fontSize, useTheme, withAlpha } from "../../../theme";
 /** The web board's `max-w-xs`. */
 const DEFAULT_MAX_SIZE = 320;
 
-/** The web's `bg-emerald-500/40` and `bg-sky-500/40`. */
-const DIAGONAL_TINT = "rgba(16, 185, 129, 0.4)";
-const ANTI_DIAGONAL_TINT = "rgba(14, 165, 233, 0.4)";
+/**
+ * The web's `bg-emerald-500/40` and `bg-sky-500/40`. The answer cards
+ * (`DiagonalAnswerComparison`) mark each line with the same tint, so a card
+ * is matched to its line on the board by colour.
+ */
+export const DIAGONAL_TINT = "rgba(16, 185, 129, 0.4)";
+export const ANTI_DIAGONAL_TINT = "rgba(14, 165, 233, 0.4)";
 
 /**
  * The web's `DiagonalBoard`: the board in the player's theme with the asked

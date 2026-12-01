@@ -603,7 +603,6 @@
       "selectRank": "ランクを選択 (1-8)",
       "backspace": "一文字削除",
       "clear": "クリア",
-      "correctAnswer": "{{diagonal}}, {{antiDiagonal}}",
       "nextProblem": "次の問題",
       "yourAnswer": "あなたの回答",
       "correctAnswerLabel": "正解"
