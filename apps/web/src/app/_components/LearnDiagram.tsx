@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
+import { computeSquareColor, isValidSquare } from '@blindfold-chess/features/common';
 import {
   type DiagramKind,
   diagramStatus,
@@ -29,7 +30,7 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
       <p className="text-sm leading-relaxed">{t[kind]}</p>
       <div className="mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-md">
         {ordered.map((square) => {
-          const dark = (square.charCodeAt(0) - 97 + Number(square[1]) - 1) % 2 === 0;
+          const dark = isValidSquare(square) && computeSquareColor(square) === 'dark';
           const marked = view.targets.includes(square);
           const piece = view.pieces[square];
           const visited = kind === 'tour' ? state.path.indexOf(square) : -1;
