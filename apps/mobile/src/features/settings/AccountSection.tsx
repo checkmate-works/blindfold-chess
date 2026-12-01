@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import { useAccountRecovery } from "../../auth/use-account-recovery";
 import { refreshAccount, signOut, useAuth } from "../../auth/use-auth";
+import { postScreenNotice } from "../../navigation/screen-notice";
 
 /**
  * The account block of the settings tab. Signing in is optional: every
@@ -79,7 +80,10 @@ export function AccountSection() {
             {
               text: t("settings.account.signOut"),
               style: "destructive",
-              onPress: () => void signOut(),
+              onPress: () =>
+                void signOut().then(() =>
+                  postScreenNotice({ kind: "signedOut" }),
+                ),
             },
           ])
         }

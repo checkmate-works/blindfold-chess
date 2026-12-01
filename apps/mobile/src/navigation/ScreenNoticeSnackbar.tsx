@@ -15,11 +15,11 @@ import {
 /**
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
- * ended", a saved game deleted (with Undo) or not, the account deleted.
+ * ended", a saved game deleted (with Undo) or not, signed out, the account deleted.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the play tab, the saved games and
- * a saved game's page, and settings (where deleting the account lands).
+ * a saved game's page, and settings (where signing out stays and deleting the account lands).
  *
  * Only the focused screen takes the notice, so while the session modal is
  * still up nothing below it does, and of two screens mounted under one
@@ -115,6 +115,8 @@ function messageFor(
         : t("common.sessionQuitNoticeUnrecorded");
     case "trainingEnded":
       return t("common.trainingEndedNotice");
+    case "signedOut":
+      return t("settings.account.signedOutNotice");
     case "accountDeleted":
       return t("deleteAccount.deletedNotice");
     case "accountSignedOut":

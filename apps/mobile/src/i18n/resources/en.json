@@ -329,6 +329,7 @@
       "setUsername": "Set",
       "signOut": "Sign out",
       "signOutConfirm": "Sign out?",
+      "signedOutNotice": "Signed out",
       "loading": "Loading…",
       "retry": "Tap to retry",
       "deleteAccount": "Delete account"

@@ -52,6 +52,13 @@ export type ScreenNoticeKind =
   | { readonly kind: "sessionQuit"; readonly recorded: boolean }
   /** A training run was ended with its End button. */
   | { readonly kind: "trainingEnded" }
+  /**
+   * The player signed out from settings' account section. Settings stays
+   * where it is (the app works signed out, so there is nowhere the player
+   * must be sent); the section's rows flip to "Sign in", and this notice
+   * says the change was the sign-out they confirmed.
+   */
+  | { readonly kind: "signedOut" }
   /** The account was deleted from its screen, which closed onto settings. */
   | { readonly kind: "accountDeleted" }
   /**
