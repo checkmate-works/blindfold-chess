@@ -1098,7 +1098,7 @@ therefore edited twice, in two different key schemas, and a feature that
 exists only on the web (Daily Puzzle, dojo, articles, …) has no mobile key at
 all. `src/i18n/__tests__/parity.test.ts` keeps the four files' key sets equal.
 Keys are read with `t("...")`; some call sites build the key from a namespace
-variable (for example `features/help/HelpSheet.tsx`), and those sites list the
+variable (for example `features/help/help-pages.ts`), and those sites list the
 concrete keys they produce in a comment so that a grep for the full key still
 finds them.
 
