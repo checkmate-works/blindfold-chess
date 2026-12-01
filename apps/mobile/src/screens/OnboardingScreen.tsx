@@ -36,6 +36,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const [page, setPage] = useState(-1);
   const [practice, setPractice] =
     useState<(typeof practices)[number]>("square-colors");
+  const [buttonLabelHeight, setButtonLabelHeight] = useState(0);
   const [isLeaving, setIsLeaving] = useState(false);
   const leaving = useRef(false);
   const insets = useSafeAreaInsets();
@@ -45,7 +46,9 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const slide = page >= 0 ? slides[page] : undefined;
   const isLast = page === slides.length - 1;
   const practiceKey = practiceKeys[practice];
-  const buttonStyle = { minHeight: Math.max(60, 60 * fontScale) };
+  const buttonStyle = {
+    minHeight: Math.max(60 * fontScale, buttonLabelHeight + 32),
+  };
 
   async function finish(destination: OnboardingDestination | null) {
     if (leaving.current) return;
@@ -159,6 +162,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                   <Pressable
                     key={value}
                     accessibilityRole="radio"
+                    aria-checked={practice === value}
                     accessibilityState={{
                       checked: practice === value,
                       disabled: isLeaving,
@@ -205,6 +209,35 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
       </ScrollView>
       <View style={[styles.footer, { borderTopColor: colors.panelBorder }]}>
         <View style={styles.panel}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+            pointerEvents="none"
+            style={styles.measure}
+          >
+            {[
+              "intro.explain",
+              "intro.next",
+              "intro.playAi",
+              "intro.start",
+              "intro.tryPractice",
+              "browsePractices",
+            ].map((key) => (
+              <Text
+                key={key}
+                style={[styles.measure, styles.buttonMeasure]}
+                onLayout={(event) => {
+                  const measured = event.nativeEvent.layout.height;
+                  setButtonLabelHeight((current) =>
+                    Math.max(current, measured),
+                  );
+                }}
+              >
+                {t(`onboarding.${key}`)}
+              </Text>
+            ))}
+          </View>
           <Button
             testID="onboarding-primary"
             title={t(
@@ -357,6 +390,14 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexShrink: 0,
+  },
+  buttonMeasure: {
+    left: 25,
+    right: 25,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: "600",
+    textAlign: "center",
   },
   progressSlot: { minHeight: 20, alignItems: "center" },
   progress: { fontSize: 14, lineHeight: 20, textAlign: "center" },
