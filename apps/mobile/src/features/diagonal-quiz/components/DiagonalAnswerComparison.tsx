@@ -1,171 +1,334 @@
-import { useState } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { fontSize, fontWeight, useTheme, monoFont } from "../../../theme";
+import {
+  fontSize,
+  fontWeight,
+  monoFont,
+  spacing,
+  useTheme,
+} from "../../../theme";
+import { lineSquares } from "../lib/line-squares";
+import { ANTI_DIAGONAL_TINT, DIAGONAL_TINT } from "./DiagonalBoard";
 
-type DiagonalAnswerComparisonProps = {
-  correctDiagonal: string;
-  correctAntiDiagonal: string;
+/** What the player entered for the two lines, with each half's grade. */
+export type DiagonalAnswer = {
   /** Absent when nothing was answered (the question the time ran out on). */
-  userDiagonal?: string;
-  userAntiDiagonal?: string;
+  diagonal?: string;
+  antiDiagonal?: string;
   isDiagonalCorrect: boolean;
   isAntiDiagonalCorrect: boolean;
 };
 
+type DiagonalAnswerComparisonProps = {
+  correctDiagonal: string;
+  correctAntiDiagonal: string;
+  /**
+   * The player's answer. Absent for a skipped training question, which
+   * shows the correct lines alone, with no verdict.
+   */
+  answer?: DiagonalAnswer;
+};
+
+type LineKind = "diagonal" | "antiDiagonal";
+
 /**
- * The web's `DiagonalAnswerComparison`: a three-column table, the line
- * (╱ Diagonal, ╲ Anti-diagonal) against the correct answer in green and the
- * player's in green or red, "—" where there is none. Up to 320 wide.
+ * The answer to a diagonal-quiz question, as two cards side by side, one
+ * per line, used both under a training question and in a challenge
+ * result's Problem Details, so the two read the same.
+ *
+ * Each card is headed by its line's glyph (╱ / ╲) on the tint the board
+ * paints that line with, so it is matched to the board above by colour,
+ * and a verdict pill. Under it the correct answer is drawn as square chips
+ * joined by an arrow ("c1 → h6"; a corner's one-square line is one chip
+ * marked as such) and, when the player got the line wrong, their own
+ * answer the same way in red, so the two ends can be compared chip for
+ * chip. A right answer is not repeated: the pill says it. A line left
+ * unanswered (the question the clock ran out on) shows "—" and no pill,
+ * since it is neither right nor wrong.
+ *
+ * It replaced the web's three-column text table, which on a phone read as
+ * a page of aligned plain text rather than as part of the app.
  */
 export function DiagonalAnswerComparison({
   correctDiagonal,
   correctAntiDiagonal,
-  userDiagonal,
-  userAntiDiagonal,
-  isDiagonalCorrect,
-  isAntiDiagonalCorrect,
+  answer,
 }: DiagonalAnswerComparisonProps) {
+  return (
+    <View style={styles.cards}>
+      <LineCard
+        kind="diagonal"
+        correct={correctDiagonal}
+        answer={
+          answer && {
+            value: answer.diagonal,
+            isCorrect: answer.isDiagonalCorrect,
+          }
+        }
+      />
+      <LineCard
+        kind="antiDiagonal"
+        correct={correctAntiDiagonal}
+        answer={
+          answer && {
+            value: answer.antiDiagonal,
+            isCorrect: answer.isAntiDiagonalCorrect,
+          }
+        }
+      />
+    </View>
+  );
+}
+
+function LineCard({
+  kind,
+  correct,
+  answer,
+}: {
+  kind: LineKind;
+  correct: string;
+  answer?: { value?: string; isCorrect: boolean };
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+
+  const label = t(`diagonalQuiz.board.${kind}`);
+  const answered = Boolean(answer?.value);
+  const verdict = !answer || !answered ? null : answer.isCorrect;
+  const showUserAnswer = answer !== undefined && verdict !== true;
+
+  const correctLabel = t("diagonalQuiz.session.correctAnswerLabel");
+  const yourLabel = t("diagonalQuiz.session.yourAnswer");
+  const spoken = [
+    label,
+    `${correctLabel}: ${correct}`,
+    showUserAnswer ? `${yourLabel}: ${answer?.value || "—"}` : null,
+    verdict === null
+      ? null
+      : t(verdict ? "practiceResult.correct" : "practiceResult.incorrect"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={spoken}
+      style={[
+        styles.card,
+        { backgroundColor: colors.page, borderColor: colors.panelBorder },
+      ]}
+    >
+      <View style={styles.header}>
+        <View
+          style={[
+            styles.glyph,
+            {
+              backgroundColor:
+                kind === "diagonal" ? DIAGONAL_TINT : ANTI_DIAGONAL_TINT,
+            },
+          ]}
+        >
+          <Text style={[styles.glyphText, { color: colors.foreground }]}>
+            {kind === "diagonal" ? "╱" : "╲"}
+          </Text>
+        </View>
+        <Text
+          style={[styles.lineLabel, { color: colors.foreground }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
+          {label}
+        </Text>
+        {verdict !== null && <VerdictPill correct={verdict} />}
+      </View>
+
+      <AnswerRow caption={correctLabel} value={correct} tone="correct" />
+      {showUserAnswer && (
+        <AnswerRow
+          caption={yourLabel}
+          value={answer?.value}
+          tone={answered ? "wrong" : "none"}
+        />
+      )}
+    </View>
+  );
+}
+
+function VerdictPill({ correct }: { correct: boolean }) {
+  const { t } = useTranslation();
+  const { feedbackColors } = useTheme();
+  const color = correct ? feedbackColors.success : feedbackColors.error;
+  return (
+    <View
+      style={[
+        styles.pill,
+        {
+          backgroundColor: correct
+            ? feedbackColors.successSoft
+            : feedbackColors.errorSoft,
+        },
+      ]}
+    >
+      <Text style={[styles.pillText, { color }]}>
+        {t(correct ? "practiceResult.correct" : "practiceResult.incorrect")}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * One answer to a line: a caption over its squares. `tone` paints the
+ * chips: the correct answer green, a wrong one red, and an answer that was
+ * never given is a muted dash instead of chips.
+ */
+function AnswerRow({
+  caption,
+  value,
+  tone,
+}: {
+  caption: string;
+  value: string | undefined;
+  tone: "correct" | "wrong" | "none";
+}) {
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
-  const [headingHeight, setHeadingHeight] = useState(24);
+  const squares = lineSquares(value);
 
-  const userColor = (answer: string | undefined, correct: boolean) =>
-    !answer
-      ? colors.mutedForeground
-      : correct
-        ? feedbackColors.success
-        : feedbackColors.error;
+  const chipFill =
+    tone === "correct" ? feedbackColors.successSoft : feedbackColors.errorSoft;
+  const chipBorder =
+    tone === "correct" ? feedbackColors.success : feedbackColors.error;
 
-  // The label column sits beside a block of three rows: the headings, then
-  // one row per line. A heading can wrap (the web's does at this width
-  // too), so the label column's blank top cell takes the heading row's
-  // measured height and the labels stay level with their answers.
   return (
-    <View style={styles.table}>
-      <View>
-        <View style={{ height: headingHeight }} />
-        <Text
-          style={[styles.cell, styles.rowLabel, { color: colors.foreground }]}
-        >
-          <Text style={{ color: colors.mutedForeground }}>╱ </Text>
-          {t("diagonalQuiz.board.diagonal")}
-        </Text>
-        <Text
-          style={[styles.cell, styles.rowLabel, { color: colors.foreground }]}
-        >
-          <Text style={{ color: colors.mutedForeground }}>╲ </Text>
-          {t("diagonalQuiz.board.antiDiagonal")}
-        </Text>
-      </View>
-      <View style={styles.values}>
-        <View
-          style={styles.row}
-          onLayout={(event) =>
-            setHeadingHeight(event.nativeEvent.layout.height)
-          }
-        >
-          <Text
-            style={[
-              styles.cell,
-              styles.heading,
-              { color: feedbackColors.success },
-            ]}
-          >
-            {t("diagonalQuiz.session.correctAnswerLabel")}
-          </Text>
-          <Text
-            style={[
-              styles.cell,
-              styles.heading,
-              { color: colors.mutedForeground },
-            ]}
-          >
-            {t("diagonalQuiz.session.yourAnswer")}
-          </Text>
+    <View style={styles.answer}>
+      <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+        {caption}
+      </Text>
+      {tone === "none" || squares.length === 0 ? (
+        <Text style={[styles.dash, { color: colors.mutedForeground }]}>—</Text>
+      ) : (
+        <View style={styles.chips}>
+          {squares.map((square, index) => (
+            <View key={`${square}-${index}`} style={styles.chipGroup}>
+              {index > 0 && (
+                <Ionicons
+                  name="arrow-forward"
+                  size={12}
+                  color={colors.mutedForeground}
+                />
+              )}
+              <View
+                style={[
+                  styles.chip,
+                  { backgroundColor: chipFill, borderColor: chipBorder },
+                ]}
+              >
+                <Text style={[styles.chipText, { color: colors.foreground }]}>
+                  {square}
+                </Text>
+              </View>
+            </View>
+          ))}
+          {squares.length === 1 && (
+            <Text style={[styles.single, { color: colors.mutedForeground }]}>
+              {t("diagonalQuiz.session.singleSquare")}
+            </Text>
+          )}
         </View>
-        <View style={styles.row}>
-          <Text
-            style={[
-              styles.cell,
-              styles.mono,
-              { color: feedbackColors.success },
-            ]}
-          >
-            {correctDiagonal}
-          </Text>
-          <Text
-            style={[
-              styles.cell,
-              styles.mono,
-              { color: userColor(userDiagonal, isDiagonalCorrect) },
-            ]}
-          >
-            {userDiagonal || "—"}
-          </Text>
-        </View>
-        <View style={styles.row}>
-          <Text
-            style={[
-              styles.cell,
-              styles.mono,
-              { color: feedbackColors.success },
-            ]}
-          >
-            {correctAntiDiagonal}
-          </Text>
-          <Text
-            style={[
-              styles.cell,
-              styles.mono,
-              { color: userColor(userAntiDiagonal, isAntiDiagonalCorrect) },
-            ]}
-          >
-            {userAntiDiagonal || "—"}
-          </Text>
-        </View>
-      </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The web's `mx-auto max-w-xs grid grid-cols-[auto_1fr_1fr] gap-x-4
-  // gap-y-2 text-sm`.
-  table: {
+  cards: {
     flexDirection: "row",
-    gap: 16,
+    gap: spacing.sm,
     width: "100%",
-    maxWidth: 320,
+    maxWidth: 360,
     alignSelf: "center",
   },
-  values: {
+  card: {
     flex: 1,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: spacing.sm + 4,
+    gap: spacing.sm,
   },
-  row: {
+  header: {
     flexDirection: "row",
-    gap: 16,
+    alignItems: "center",
+    gap: 6,
   },
-  cell: {
+  glyph: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  glyphText: {
+    fontSize: fontSize.sm,
+    lineHeight: 16,
+    fontWeight: fontWeight.bold,
+  },
+  lineLabel: {
     flex: 1,
     fontSize: fontSize.sm,
     lineHeight: 20,
-    marginBottom: 8,
-  },
-  rowLabel: {
-    flex: 0,
     fontWeight: fontWeight.bold,
   },
-  // The web's `text-xs font-medium uppercase tracking-wide`.
-  heading: {
+  pill: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  pillText: {
+    fontSize: fontSize.xs,
+    lineHeight: 16,
+    fontWeight: fontWeight.bold,
+  },
+  answer: {
+    gap: 4,
+  },
+  caption: {
     fontSize: fontSize.xs,
     lineHeight: 16,
     fontWeight: fontWeight.medium,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
   },
-  mono: {
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 4,
+  },
+  chipGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  chipText: {
     fontFamily: monoFont,
+    fontSize: fontSize.md,
+    lineHeight: 20,
+    fontWeight: fontWeight.semibold,
+  },
+  single: {
+    fontSize: fontSize.xs,
+    lineHeight: 16,
+  },
+  dash: {
+    fontSize: fontSize.md,
+    lineHeight: 28,
   },
 });

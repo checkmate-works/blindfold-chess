@@ -204,8 +204,7 @@
       "title": "Recordar partida",
       "description": "Reproduza de memória os lances de uma partida",
       "opponentAuto": "Adversário: automático",
-      "opponentManual": "Adversário: manual",
-      "shrinkBoard": "Reduzir tabuleiro"
+      "opponentManual": "Adversário: manual"
     },
     "puzzle": {
       "title": "Problemas",
@@ -597,7 +596,6 @@
       "selectRank": "Selecione uma linha (1-8)",
       "backspace": "Retrocesso",
       "clear": "Limpar",
-      "correctAnswer": "{{diagonal}}, {{antiDiagonal}}",
       "nextProblem": "Próximo Problema",
       "yourAnswer": "Sua resposta",
       "correctAnswerLabel": "Resposta correta"

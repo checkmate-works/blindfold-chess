@@ -212,6 +212,9 @@ header style (page-coloured, no hairline, chevron-only back).
   built-in problem (a single-choice list) or one FEN of the player's own,
   with no problem count or shuffle, Submit or Skip goes straight to the
   result, and the result is position memory's (`ProblemRecreationSections`).
+  Its FEN is pinned under the header, outside the `ScrollView`: the board
+  with a palette above and below it is taller than a phone's screen, and
+  the player reads the FEN for every piece, the lower palette's too.
 - **A recreation result** (position memory, FEN;
   `ProblemRecreationSections`) opens on its score in the
   same bordered panel as a challenge result's (`RecreationScoreCard`:
@@ -284,9 +287,12 @@ header style (page-coloured, no hairline, chevron-only back).
   (a scoresheet, one row per move number) in a `BottomSheet`, and the
   player looks only when they choose to, as with the board.
 - **Recall is laid out as an AI game**, since it is opened from one: the
-  same `InlineBoard`, held to the tap-to-show cover whatever the player's
-  `boardVisibility` (a `GamePreferencesOverride`; the web follows the
-  preference), one result line kept above the keypad, the keypad,
+  same `InlineBoard`, covered by recall's own setting
+  (`RecallSettings.boardVisibility`, tap-to-show by default, laid over the
+  game preferences with a `GamePreferencesOverride` and changed from the
+  gear's sheet; it is apart from the AI game's preference, since a look at
+  the board means something else here), one result line kept above the
+  keypad, the keypad,
   and the moves entered so far in a `MoveHistory` sheet behind the header's
   list icon. "I don't know" is pressed whenever the player is stuck, unlike
   an AI game's resign, so it (and "Auto-fill All" from the second) is
@@ -297,7 +303,14 @@ header style (page-coloured, no hairline, chevron-only back).
   matters while open, so an opened board is drawn larger, at full width
   where it fits and never past the keypad's top edge (`ExpandedBoard`; a
   board ending inside a key row hid those keys and swallowed their taps),
-  and shrinks back, still open, at the first key or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
+  and shrinks back, still open, at the first key or a wrong move made on
+  it. An uncovered board, fitted or enlarged, is played on as an AI
+  game's is, and the move is graded like a typed one; it answers the side
+  to move (`movableColor`), since the opponent's moves are the player's to
+  enter when they are not filled in. The larger board is given a `zIndex`
+  above the one `InlineBoard` raises itself with (for its hide badge):
+  without it the fitted board is drawn over the larger one from the second
+  opening on, which the first opening does not show. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
   is kept in `RecallSettings`, so a recall from the setup starts where the
   last one left it, while one from an AI game or a saved game starts with
@@ -447,7 +460,9 @@ header style (page-coloured, no hairline, chevron-only back).
   (`ROUTE_PLANNER_HELP_VISUALS`); board symmetry's are the text's example
   pairs on a board with the axis in red (`BOARD_SYMMETRY_HELP_VISUALS`);
   diagonal quiz's are its answer board, one line per page
-  (`DIAGONAL_QUIZ_HELP_VISUALS`).
+  (`DIAGONAL_QUIZ_HELP_VISUALS`); knight tour's replay a tour on its
+  `KnightTourBoard`, the opening with the run's crosses, then the whole
+  tour numbered as the web tutorial plays it (`KNIGHT_TOUR_HELP_VISUALS`).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the

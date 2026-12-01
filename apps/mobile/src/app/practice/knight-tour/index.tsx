@@ -3,7 +3,10 @@ import { resolveStartingSquare } from "@blindfold-chess/features/knight-tour";
 
 import { PracticeSetupScreen } from "../../../components";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
-import { SettingsForm } from "../../../features/knight-tour/components";
+import {
+  KNIGHT_TOUR_HELP_VISUALS,
+  SettingsForm,
+} from "../../../features/knight-tour/components";
 import { useKnightTourSettings } from "../../../features/knight-tour/hooks";
 
 /**
@@ -11,7 +14,7 @@ import { useKnightTourSettings } from "../../../features/knight-tour/hooks";
  * blindfold mode) and its two related articles, then one Start. No
  * how-to-play section, sign-in row or training button: the web's free-play
  * page has none of them, and the "?" in the header holds its overview and
- * tutorial text.
+ * tutorial, each over a tour replayed on the run's board.
  */
 export default function KnightTourSetup() {
   const router = useRouter();
@@ -28,7 +31,11 @@ export default function KnightTourSetup() {
   };
 
   return (
-    <PracticeSetupScreen isLoaded={isLoaded} onStart={handleStart}>
+    <PracticeSetupScreen
+      isLoaded={isLoaded}
+      onStart={handleStart}
+      helpVisuals={KNIGHT_TOUR_HELP_VISUALS}
+    >
       <SettingsForm settings={settings} onUpdate={updateSettings} />
       <PracticeArticlesSection menuType="knight_tour" placement="setup" />
     </PracticeSetupScreen>
