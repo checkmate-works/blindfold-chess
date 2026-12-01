@@ -46,6 +46,7 @@ import {
 import {
   ButtonInput,
   ChessBoard,
+  HideBoardBadge,
   InlineBoard,
   MoveHistory,
 } from "../../../../features/ai-game/components";
@@ -343,6 +344,14 @@ function RecallRun({
     onBoardVisibilityChange(visibility);
   };
 
+  // The eye badge on an open board covers it again before the next move
+  // does, as in an AI game, so a player who has looked can go back to
+  // recalling blind on the same position.
+  const hideBoard = () => {
+    setRevealed(false);
+    setExpanded(false);
+  };
+
   const changeAutoOpponent = (on: boolean) => {
     onAutoOpponentChange(on);
     advance(setAutoOpponent(state, on));
@@ -450,6 +459,7 @@ function RecallRun({
                 setRevealed(true);
                 setExpanded(true);
               }}
+              onHide={hideBoard}
               thinking={false}
               announcedAiMove={null}
               onMove={handleSubmit}
@@ -517,6 +527,7 @@ function RecallRun({
               onMove={handleSubmit}
               movableColor={sideToMove}
               onDragActiveChange={setPieceHeld}
+              onHide={hideBoard}
             />
           )}
         </ScrollView>
@@ -574,7 +585,7 @@ function RecallRun({
  * to the fitted size, still open, so the position stays in view while the
  * move is entered (a disambiguated `Nbd2`, say), and so does a wrong move
  * made on it, which uncovers the result line. The next move closes it as
- * usual.
+ * usual, and the eye badge on its corner (`onHide`) sooner.
  *
  * It stops at the keypad rather than running on over it. A board ending
  * partway down a key row hides the top of those keys and takes the taps
@@ -603,6 +614,7 @@ function ExpandedBoard({
   onMove,
   movableColor,
   onDragActiveChange,
+  onHide,
 }: {
   top: number;
   /** The keypad's top edge, in the same column coordinates as `top`. */
@@ -616,6 +628,8 @@ function ExpandedBoard({
   onMove: (san: string) => void;
   movableColor: Side;
   onDragActiveChange: (active: boolean) => void;
+  /** Covers the board again; drawn as the fitted board's eye badge. */
+  onHide: () => void;
 }) {
   const fullSize = useChessBoardSize();
   const lastMove = useMemo(() => {
@@ -642,6 +656,14 @@ function ExpandedBoard({
           onMove={onMove}
           movableColor={movableColor}
           onDragActiveChange={onDragActiveChange}
+        />
+        {/* The fitted board's badge lies under this board, so it is drawn
+            again here. The board ends at most at the keypad's top edge,
+            so the badge reaches no further down than that edge and covers
+            no key. */}
+        <HideBoardBadge
+          onPress={onHide}
+          maxDrop={Math.floor(bottom - top) - size}
         />
       </View>
     </View>

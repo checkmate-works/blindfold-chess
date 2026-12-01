@@ -314,7 +314,10 @@ header style (page-coloured, no hairline, chevron-only back).
   it. An uncovered board, fitted or enlarged, is played on as an AI
   game's is, and the move is graded like a typed one; it answers the side
   to move (`movableColor`), since the opponent's moves are the player's to
-  enter when they are not filled in. The larger board is given a `zIndex`
+  enter when they are not filled in. An open board carries the AI game's eye badge
+  (`HideBoardBadge`, also drawn on the larger board, where it reaches no
+  lower than the keypad's top edge), which covers it again before the next
+  move does. The larger board is given a `zIndex`
   above the one `InlineBoard` raises itself with (for its hide badge):
   without it the fitted board is drawn over the larger one from the second
   opening on, which the first opening does not show. "Auto-fill opponent's moves" is a setting, so it lives in
