@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "../../../components";
 import { spacing, useTheme } from "../../../theme";
-import { ChatBubble } from "./ChatBubble";
 
 type OnboardingWelcomeProps = {
   title: string;
@@ -12,21 +11,7 @@ type OnboardingWelcomeProps = {
   testID?: string;
 };
 
-/**
- * The mentor's word at the top of the tab the onboarding chat ended on (the
- * practice list, the learn tab): a heading, one bubble saying what the tab
- * holds and where to start, and the button that puts it away.
- *
- * @description
- * The block is drawn on the page itself, above the tab's own content, so two
- * things mark where it ends. A 1px rule closes it: without one the bubble
- * ran straight into the filter chips or the first rank heading and read as
- * part of the list. And the button sits at the trailing edge as an outlined
- * button, not as bare text at the leading edge: there it lined up with the
- * mentor's avatar and looked like a caption of the bubble, while the
- * trailing side is where the player's own answers were in the chat they
- * just left, so the reply stays on the side it has been on.
- */
+/** A dismissible introduction above the practice catalogue. */
 export function OnboardingWelcome({
   title,
   body,
@@ -46,7 +31,9 @@ export function OnboardingWelcome({
       >
         {title}
       </Text>
-      <ChatBubble isSystem text={body} />
+      <Text style={[styles.body, { color: colors.mutedForeground }]}>
+        {body}
+      </Text>
       <Button
         title={t("onboarding.gotIt")}
         onPress={onDismiss}
@@ -66,6 +53,7 @@ const styles = StyleSheet.create({
     // devices.
     borderBottomWidth: 1,
   },
+  body: { fontSize: 16, lineHeight: 24, marginVertical: spacing.sm },
   title: { fontSize: 20, fontWeight: "600" },
   dismiss: { alignSelf: "flex-end", marginTop: spacing.xs },
 });

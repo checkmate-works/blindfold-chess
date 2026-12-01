@@ -888,81 +888,18 @@ Each row closes the sheet before its confirmation alert asks.
 
 ## Onboarding
 
-A first launch opens `/onboarding`: the mentor's chat
-(`features/onboarding/`, script in `data/script.ts`). It explains nothing —
-whoever installed the app knows what blindfold chess is — and it does not
-ask how well the player plays: the player picks where to go. The mentor
-greets in one line, then asks:
+A first launch opens `/onboarding`, a full-screen introduction with two choices:
+read three slides or go straight to the practice catalogue. The slides explain
+blindfold chess, the Practice / Play / Learn tabs, and the untimed coordinate
+quiz. Back returns through the slides to the welcome screen; Skip completes
+onboarding and goes home (or back to settings when replayed).
 
-1. **What to start with** — play a blindfold game / start with practice /
-   read the guide: the app's Play, Practice and Learn tabs, in that order
-   and with their icons, so the answer is a map of the app.
-2. **Play → which position**, on two board cards: the endgame (K+Q vs K,
-   `GETTING_STARTED_ENDGAME_FEN`, the web getting-started page's position,
-   first and "Recommended": three pieces can be followed without looking)
-   or the standard start. The badge is a pill across its card's top edge,
-   outside the card's flow, so both cards' labels sit on one line.
-3. **Practice → which one**, on cards with the practice tab's pictures:
-   coordinate quiz, square colours, route planner — or "pick from the list
-   myself", a quiet text row.
-
-Every answer leads to one line on how it works and a start button, except
-"pick from the list myself", which ends the chat the moment it is tapped.
-Before a game that line is the player's side and, for the endgame, the
-goal; it names neither the AI's level nor the peek, which the session
-shows for itself.
-The seven destinations (`features/onboarding/onboarding-routes.ts`, a pure
-module tested without a router; `app/onboarding.tsx` carries it out):
-
-| Answer                        | Tab underneath | Opened over it                                             |
-| ----------------------------- | -------------- | ---------------------------------------------------------- |
-| Endgame / standard start      | play           | AI game as White at skill level 1 (endgame: `startingFen`) |
-| Coordinates / colours / route | home           | untimed training (White's side; the knight)                |
-| Pick from the list            | practice       | nothing                                                    |
-| Read the guide                | learn          | nothing                                                    |
-
-A game goes over the play tab so its × lands where the game is listed and
-the "Game saved" snackbar shows at once; over home, which draws no snackbar,
-the notice waited and turned up on the play tab a moment later. A replay
-that finds the device's games full opens the AI-game setup instead.
-
-The two answers that open nothing land on a tab the player has not seen,
-so the tab says what it is: it is opened with `?onboarding=welcome`
-(`tabHrefFor`), and `useOnboardingWelcome` shows `OnboardingWelcome` above
-the tab's content for that one visit — a heading, the mentor's bubble, an
-outlined "Got it" at the trailing edge (the side the player answered on in
-the chat), and a 1px rule under it so the block does not run into the
-list. The guide used to push the unranked guide over the learn tab so the
-player would not choose twice, but that dropped them on a guide page with
-no word on where they were and a back button into a tab they had never
-seen; now the learn tab's welcome points at the top row instead.
-
-Only the two destinations that open a session (a game, a training) arm the
-one-time account offer (`sign-up-offer.ts`); when that session closes, the
-tab underneath (`useSignUpOffer`, on home and the play tab) opens
-`/welcome` for a signed-out player. On the play tab the offer would cover
-an unfinished game's "Game saved" a moment after it appeared, so the tab
-holds the notice while the offer is up and shows it when the offer closes
-(`coverScreenNotice` / `uncoverScreenNotice`). A player who registered from
-the offer comes back signed in, and a held "Training ended" or "Session
-quit" is then dropped (`dropRunEnd`): it is a whole sign-up old, and the
-last thing said was `registered`. "Game saved" is still shown, for its
-Resume. The list and the guide arm nothing: they
-open no session, so the flag would linger and the offer would appear out of
-context on some later visit to home. Skip goes straight home (or back, on a
-replay) without either. The offer never promises to keep the run just
-played: AI games stay on the device either way, and a signed-out challenge or
-training run is graded on the device, so the server has nothing to record.
-
-The answers are cards in the chat, right under the question
-(`ChoiceCards`), not buttons in a bottom bar: the positions and practices
-are chosen from their pictures, and answering sometimes in the chat and
-sometimes in a bar would leave the player looking for where to answer. Once
-tapped, the cards go and the player's bubble keeps the name and a small
-picture. The `BottomBar` holds only the final start button and "choose
-something else" under it, which replays the chat from the greeting: a card
-moves on at one tap, so a mistaken tap could otherwise only be undone by
-skipping.
+The final slide opens coordinate training over the practice tab, or lets the
+player browse the catalogue. Completion is persisted before navigation. Only
+starting training arms the existing one-time account offer. Browsing opens the
+catalogue with a dismissible text introduction. There is no chat script, typing
+simulation or conversation state. The mentor artwork is still used by account
+screens.
 
 ## Practice modules: the shared registry plus a mobile table
 
