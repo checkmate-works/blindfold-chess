@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { SpotlightProvider, SpotlightScrim } from "../features/help/spotlight";
 import { initI18n } from "../i18n";
 import { GamePreferencesProvider } from "../lib/game-preferences";
 import { ALL_MODULE_ROUTES } from "../navigation/module-routes";
@@ -86,6 +87,11 @@ function RootLayoutContent() {
  * - `glossary/[slug]` — a sheet as tall as the term (`formSheet` with a
  *   grabber, sized to its content): a term is read and dismissed without
  *   losing one's place, and can be opened from anywhere.
+ * - `SpotlightScrim`, after the stack — the help sheet's spotlight: a shade
+ *   with a hole over the part of the screen the open help page describes.
+ *   It sits here, over every root-stack screen and its native header but
+ *   under the OS's sheet, which nothing inside a screen could reach. The
+ *   `(session)` modal is presented in front of it on iOS.
  */
 function RootStack({ isDark }: { isDark: boolean }) {
   const { t } = useTranslation();
@@ -162,6 +168,7 @@ function RootStack({ isDark }: { isDark: boolean }) {
           options={{ headerShown: false, presentation: "fullScreenModal" }}
         />
       </Stack>
+      <SpotlightScrim />
       <StatusBar style={isDark ? "light" : "dark"} />
     </>
   );
@@ -174,9 +181,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <GamePreferencesProvider>
-            <RootLayoutContent />
-          </GamePreferencesProvider>
+          <SpotlightProvider>
+            <GamePreferencesProvider>
+              <RootLayoutContent />
+            </GamePreferencesProvider>
+          </SpotlightProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
