@@ -246,6 +246,8 @@
       "start": "Get started",
       "next": "Next",
       "tryPractice": "Try the first exercise",
+      "openDojo": "Open the Dojo",
+      "finish": "Finish",
       "progress": "{{current}} of {{total}}",
       "overviewTitle": "Build your visualization skills",
       "overviewBody": "Blindfold chess trains your chess visualization. Build the ability to picture positions in your mind through short, regular exercises.",

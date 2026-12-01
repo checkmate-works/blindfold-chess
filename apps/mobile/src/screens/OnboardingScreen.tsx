@@ -16,7 +16,9 @@ import { Button } from "../components/Button";
 import { BeltBadge } from "../features/dojo/BeltBadge";
 import { MENTOR } from "../features/onboarding/constants/mentor";
 import type { OnboardingDestination } from "../features/onboarding/destinations";
-import { useTheme } from "../theme";
+import { HowToPlayDemo as RoutePlannerDemo } from "../features/route-planner/components/HowToPlayDemo";
+import { HowToPlayDemo as SquareColorsDemo } from "../features/square-colors/components/HowToPlayDemo";
+import { controlSize, useTheme } from "../theme";
 
 const slides = ["overview", "exercise", "ranks", "ai"] as const;
 const practices = ["square-colors", "route-planner"] as const;
@@ -46,8 +48,14 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const slide = page >= 0 ? slides[page] : undefined;
   const isLast = page === slides.length - 1;
   const practiceKey = practiceKeys[practice];
+  // The footer size every other screen's pinned buttons use; it grows only
+  // when the longest label on any slide wraps, so the buttons never change
+  // height between slides.
   const buttonStyle = {
-    minHeight: Math.max(60 * fontScale, buttonLabelHeight + 32),
+    minHeight: Math.max(
+      controlSize.lg.minHeight,
+      buttonLabelHeight + 2 * controlSize.lg.paddingVertical + 2,
+    ),
   };
 
   async function finish(destination: OnboardingDestination | null) {
@@ -87,13 +95,16 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         ) : (
           <View />
         )}
-        <Button
-          title={t("onboarding.skip")}
-          variant="ghost"
-          size="sm"
-          disabled={isLeaving}
-          onPress={() => void finish(null)}
-        />
+        {/* The last slide's own button finishes, so Skip would be a second way out. */}
+        {!isLast && (
+          <Button
+            title={t("onboarding.skip")}
+            variant="ghost"
+            size="sm"
+            disabled={isLeaving}
+            onPress={() => void finish(null)}
+          />
+        )}
       </View>
       <StableHeading
         key={`${width}:${fontScale}:${i18n.language}`}
@@ -115,7 +126,15 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
             importantForAccessibility="no-hide-descendants"
             style={styles.visualSlot}
           >
-            {!slide || slide === "overview" ? (
+            {slide === "exercise" ? (
+              // The setup screen's own demo, so the slide shows what the
+              // practice looks like while it is played, not an emblem of it.
+              practice === "square-colors" ? (
+                <SquareColorsDemo />
+              ) : (
+                <RoutePlannerDemo />
+              )
+            ) : !slide || slide === "overview" ? (
               <Image
                 source={MENTOR.avatar}
                 style={[
@@ -138,17 +157,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                   },
                 ]}
               >
-                <FontAwesome5
-                  name={
-                    slide === "ai"
-                      ? "robot"
-                      : practice === "square-colors"
-                        ? "palette"
-                        : "route"
-                  }
-                  size={56}
-                  color={colors.primary}
-                />
+                <FontAwesome5 name="robot" size={56} color={colors.primary} />
               </View>
             )}
           </View>
@@ -222,6 +231,8 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               "intro.playAi",
               "intro.start",
               "intro.tryPractice",
+              "intro.openDojo",
+              "intro.finish",
               "browsePractices",
             ].map((key) => (
               <Text
@@ -261,13 +272,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
           />
           <Button
             testID="onboarding-secondary"
-            title={t(
-              !slide
-                ? "onboarding.intro.start"
-                : slide === "exercise"
-                  ? "onboarding.intro.tryPractice"
-                  : "onboarding.browsePractices",
-            )}
+            title={t(secondaryLabelKey(slide))}
             size="lg"
             fullWidth
             variant="outline"
@@ -276,8 +281,10 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
             onPress={() =>
               void finish(
                 slide === "exercise"
-                  ? { kind: "training", practice }
-                  : { kind: "practice-list" },
+                  ? { kind: "practice-setup", practice }
+                  : slide === "ranks" || slide === "ai"
+                    ? { kind: "dojo" }
+                    : { kind: "practice-list" },
               )
             }
           />
@@ -299,6 +306,26 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
       </View>
     </View>
   );
+}
+
+/**
+ * The outlined button's label. The rank slide's leads to the dojo, where the
+ * ranks it just described are; the last slide's ends the introduction there
+ * too, since the dojo is where the path to the black belt starts.
+ */
+function secondaryLabelKey(slide: (typeof slides)[number] | undefined) {
+  switch (slide) {
+    case undefined:
+      return "onboarding.intro.start";
+    case "exercise":
+      return "onboarding.intro.tryPractice";
+    case "ranks":
+      return "onboarding.intro.openDojo";
+    case "ai":
+      return "onboarding.intro.finish";
+    default:
+      return "onboarding.browsePractices";
+  }
 }
 
 /** Measure every localized heading up front, so wrapping never moves the body on Next. */
@@ -361,7 +388,11 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: 24, paddingBottom: 24 },
   panel: { width: "100%", maxWidth: 480, alignSelf: "center", gap: 12 },
-  visualSlot: { height: 152, alignItems: "center", justifyContent: "center" },
+  visualSlot: {
+    minHeight: 152,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   visual: {
     width: 120,
     height: 120,

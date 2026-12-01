@@ -246,6 +246,8 @@
       "start": "Empezar ahora",
       "next": "Siguiente",
       "tryPractice": "Probar el primer ejercicio",
+      "openDojo": "Ir al Dojo",
+      "finish": "Terminar",
       "progress": "{{current}} de {{total}}",
       "overviewTitle": "Entrena tu visualización",
       "overviewBody": "El ajedrez a ciegas entrena la visualización. Desarrolla tu capacidad de imaginar posiciones con ejercicios cortos y regulares.",

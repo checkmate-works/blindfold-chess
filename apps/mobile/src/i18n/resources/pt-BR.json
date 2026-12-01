@@ -246,6 +246,8 @@
       "start": "Começar agora",
       "next": "Próximo",
       "tryPractice": "Experimentar o primeiro exercício",
+      "openDojo": "Ir ao Dojo",
+      "finish": "Concluir",
       "progress": "{{current}} de {{total}}",
       "overviewTitle": "Treine sua visualização",
       "overviewBody": "O xadrez às cegas treina a visualização. Desenvolva a capacidade de imaginar posições com exercícios curtos e regulares.",

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { OnboardingDestination } from "../destinations";
 import {
-  armsSignUpOffer,
   sessionRouteFor,
   tabHrefFor,
   tabUnderFirstSession,
@@ -11,60 +10,57 @@ import {
 const cases: {
   name: string;
   destination: OnboardingDestination | null;
-  arms: boolean;
   tab: string;
   /** Whether the tab is opened with its introduction. */
   welcome: boolean;
   route: ReturnType<typeof sessionRouteFor>;
 }[] = [
   {
-    name: "a skip opens nothing over home and arms nothing",
+    name: "a skip opens nothing over home",
     destination: null,
-    arms: false,
     tab: "/",
     welcome: false,
     route: null,
   },
   {
-    name: "square colours opens untimed training over practice",
-    destination: { kind: "training", practice: "square-colors" },
-    arms: true,
+    name: "square colours opens its setup over practice",
+    destination: { kind: "practice-setup", practice: "square-colors" },
     tab: "/practice",
     welcome: false,
-    route: "/practice/square-colors/training",
+    route: "/practice/square-colors",
   },
   {
-    name: "route planner opens knight training over practice",
-    destination: { kind: "training", practice: "route-planner" },
-    arms: true,
+    name: "route planner opens its setup on the knight over practice",
+    destination: { kind: "practice-setup", practice: "route-planner" },
     tab: "/practice",
     welcome: false,
-    route: {
-      pathname: "/practice/route-planner/training",
-      params: { piece: "knight" },
-    },
+    route: { pathname: "/practice/route-planner", params: { piece: "knight" } },
   },
   {
-    name: "AI setup opens over play without arming a premature account offer",
+    name: "AI play opens the game setup over play",
     destination: { kind: "ai-game" },
-    arms: false,
     tab: "/play",
     welcome: false,
     route: "/play/ai-game",
   },
   {
-    name: "the practice list is the practice tab with its welcome and nothing over it, offer unarmed",
+    name: "the practice list is the practice tab with its welcome and nothing over it",
     destination: { kind: "practice-list" },
-    arms: false,
     tab: "/practice",
     welcome: true,
+    route: null,
+  },
+  {
+    name: "the dojo is the dojo tab with nothing over it",
+    destination: { kind: "dojo" },
+    tab: "/dojo",
+    welcome: false,
     route: null,
   },
 ];
 
 describe("onboarding routes", () => {
-  it.each(cases)("$name", ({ destination, arms, tab, welcome, route }) => {
-    expect(armsSignUpOffer(destination)).toBe(arms);
+  it.each(cases)("$name", ({ destination, tab, welcome, route }) => {
     expect(tabUnderFirstSession(destination)).toBe(tab);
     expect(tabHrefFor(destination)).toEqual(
       welcome ? { pathname: tab, params: { onboarding: "welcome" } } : tab,

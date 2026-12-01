@@ -1,4 +1,3 @@
-import "@testing-library/jest-dom/vitest";
 import type { ReactNode } from "react";
 import {
   act,
@@ -53,7 +52,16 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "ja" } }),
 }));
-vi.mock("../../../theme", () => ({ useTheme: () => ({ colors: {} }) }));
+vi.mock("../../../theme", () => ({
+  useTheme: () => ({ colors: {} }),
+  controlSize: { lg: { minHeight: 52, paddingVertical: 15 } },
+}));
+vi.mock("../../square-colors/components/HowToPlayDemo", () => ({
+  HowToPlayDemo: () => <span>square-colors-demo</span>,
+}));
+vi.mock("../../route-planner/components/HowToPlayDemo", () => ({
+  HowToPlayDemo: () => <span>route-planner-demo</span>,
+}));
 vi.mock("@expo/vector-icons/FontAwesome5", () => ({ default: () => null }));
 vi.mock("../../dojo/BeltBadge", () => ({ BeltBadge: () => null }));
 vi.mock("../constants/mentor", () => ({ MENTOR: { avatar: 1 } }));
@@ -76,6 +84,9 @@ vi.mock("../../../components/Button", () => ({
 afterEach(cleanup);
 const click = (key: string) =>
   fireEvent.click(screen.getByRole("button", { name: `onboarding.${key}` }));
+const heading = () => screen.getByRole("heading").textContent;
+const hasButton = (key: string) =>
+  screen.queryByRole("button", { name: `onboarding.${key}` }) !== null;
 function lastSlide() {
   click("intro.explain");
   click("intro.next");
@@ -97,47 +108,59 @@ describe("onboarding introduction", () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     click("intro.explain");
-    expect(screen.getByRole("heading")).toHaveTextContent("overviewTitle");
+    expect(heading()).toContain("overviewTitle");
     click("back");
-    expect(
-      screen.getByRole("button", { name: "onboarding.intro.explain" }),
-    ).toBeInTheDocument();
+    expect(hasButton("intro.explain")).toBe(true);
     click("intro.explain");
     click("intro.next");
-    expect(screen.getByRole("heading")).toHaveTextContent("exerciseTitle");
+    expect(heading()).toContain("exerciseTitle");
+    expect(screen.queryByText("square-colors-demo")).not.toBeNull();
     fireEvent.click(
       screen.getByRole("radio", { name: "practice.routePlanner.title" }),
     );
     expect(
-      screen.getByText("onboarding.intro.routePlannerBody"),
-    ).toBeInTheDocument();
+      screen.queryByText("onboarding.intro.routePlannerBody"),
+    ).not.toBeNull();
+    expect(screen.queryByText("route-planner-demo")).not.toBeNull();
     click("intro.next");
-    expect(screen.getByRole("heading")).toHaveTextContent("ranksTitle");
+    expect(heading()).toContain("ranksTitle");
     click("intro.next");
-    expect(screen.getByRole("heading")).toHaveTextContent("aiTitle");
+    expect(heading()).toContain("aiTitle");
     click("back");
     click("back");
     expect(
-      screen.getByRole("radio", { name: "practice.routePlanner.title" }),
-    ).toHaveAttribute("aria-checked", "true");
+      screen
+        .getByRole("radio", { name: "practice.routePlanner.title" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
     expect(onComplete).not.toHaveBeenCalled();
     await act(async () => click("intro.tryPractice"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
-      kind: "training",
+      kind: "practice-setup",
       practice: "route-planner",
     });
   });
 
-  it("starts the default square colours training", async () => {
+  it("opens the square colours setup by default", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     click("intro.explain");
     click("intro.next");
     await act(async () => click("intro.tryPractice"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
-      kind: "training",
+      kind: "practice-setup",
       practice: "square-colors",
     });
+  });
+
+  it("leads from the rank slide to the dojo", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    click("intro.explain");
+    click("intro.next");
+    click("intro.next");
+    await act(async () => click("intro.openDojo"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
   });
 
   it("opens AI setup from the last slide", async () => {
@@ -148,23 +171,22 @@ describe("onboarding introduction", () => {
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "ai-game" });
   });
 
-  it.each([0, 1, 2, 3, 4])("allows skipping from page %i", async (page) => {
+  it("finishes on the dojo from the last slide, which has no Skip", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    lastSlide();
+    expect(hasButton("skip")).toBe(false);
+    await act(async () => click("intro.finish"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
+  });
+
+  it.each([0, 1, 2, 3])("allows skipping from page %i", async (page) => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     if (page > 0) click("intro.explain");
     for (let index = 1; index < page; index++) click("intro.next");
     await act(async () => click("skip"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith(null);
-  });
-
-  it("offers the catalogue after the explanation", async () => {
-    const onComplete = vi.fn();
-    render(<OnboardingScreen onComplete={onComplete} />);
-    lastSlide();
-    await act(async () => click("browsePractices"));
-    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
-      kind: "practice-list",
-    });
   });
 
   it("blocks further navigation while completion is pending", async () => {
@@ -179,10 +201,10 @@ describe("onboarding introduction", () => {
     lastSlide();
     click("intro.playAi");
     click("intro.playAi");
-    click("skip");
+    click("intro.finish");
     click("back");
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("heading")).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeNull();
     await act(async () => resolve());
   });
 });
