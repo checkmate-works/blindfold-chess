@@ -1319,8 +1319,8 @@
     },
     "requirement": {
       "challengeScore": "Score {{minScore}}+ in {{challengeName}}",
-      "gamePublishWin": "Beat the engine with at least one constraint enabled, and publish the game",
-      "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine with the board hidden throughout, and publish the game",
+      "gamePublishWin": "Beat the engine with at least one constraint enabled",
+      "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine without ever setting Blindfold to “Always visible” (up to {{maxPeeks}} peeks at the board)",
       "examProblem": "Pass the {{rank}} exam: {{problem}}",
       "examProblemNames": {
         "position_memory": "Position Memory",
@@ -1413,6 +1413,7 @@
     "nextRankSection": "Next rank",
     "criteriaTitle": "What it certifies",
     "challengeHint": "Take it in challenge mode",
+    "gameHint": "Play a game against the engine",
     "bestOfRequired": "Best {{best}} / needed {{required}}",
     "webOnly": "Available on the web",
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",

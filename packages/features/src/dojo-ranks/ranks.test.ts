@@ -106,11 +106,11 @@ describe("RANK_REQUIREMENTS", () => {
     }
   });
 
-  it("makes 5kyu to 2kyu earnable on mobile and the game-publishing ranks web-only", () => {
+  it("makes every rank earnable on mobile, 1kyu and 1dan included", () => {
     const playable = EARNED_RANK_SLUGS.filter((slug) =>
       RANK_REQUIREMENTS[slug].every(isRequirementPlayableOnMobile),
     );
-    expect(playable).toEqual(["5kyu", "4kyu", "3kyu", "2kyu"]);
+    expect(playable).toEqual([...EARNED_RANK_SLUGS]);
   });
 
   it("asks 2kyu for its two exam problems, position memory and a puzzle", () => {

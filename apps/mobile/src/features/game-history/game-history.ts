@@ -1,7 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
+  type GamePlaySettings,
   isMoveOperationLog,
+  isOperationTotals,
   type MoveOperationLog,
+  normalizePlaySettings,
+  normalizePlaySettingsLog,
+  type OperationTotals,
+  type PlaySettingsChangeEntry,
 } from "@blindfold-chess/features/game-record";
 import type { Side } from "@blindfold-chess/types";
 
@@ -32,6 +38,20 @@ export type SavedGame = {
    * Stored as written and validated where it is read.
    */
   gamePrefs?: Record<string, unknown>;
+  /**
+   * The display settings the game started under, taken once when it began
+   * and kept as they were through every resume: what the 1kyu / 1dan
+   * requirements grade (`buildRankEvidence`). Absent on games saved before
+   * it was kept, which can then never count toward a rank.
+   */
+  playSettings?: GamePlaySettings;
+  /** Every mid-game change of those settings, in order. */
+  playSettingsLog?: PlaySettingsChangeEntry[];
+  /**
+   * The game's lifetime peek / undo / invalid-move counters, which undo
+   * cannot shrink, so that resuming cannot reset them either.
+   */
+  operationTotals?: OperationTotals;
 };
 
 /** A saved game that can still be played on. */
@@ -96,12 +116,64 @@ function isSavedGame(value: unknown): value is SavedGame {
   );
 }
 
+/**
+ * A change log of any length: an entry made at a later move and then taken
+ * back by an undo is anchored past the game's current length and must be
+ * kept, so the log is not bounded by the moves here.
+ */
+const UNBOUNDED_MOVE_COUNT = Number.MAX_SAFE_INTEGER;
+
+/**
+ * Checks the rank record of a stored game (`playSettings`,
+ * `playSettingsLog`, `operationTotals`) without ever dropping the game for
+ * it: a game is the player's and stays playable whatever its record holds.
+ *
+ * Fail-closed for the rank instead: when any of the three is there but not
+ * readable, the start snapshot is dropped, which leaves the game unable to
+ * count toward a rank (`buildRankEvidence`). Keeping the snapshot while
+ * dropping an unreadable log or totals would make a game whose board was
+ * revealed, or whose peeks went uncounted, look as blind as it began.
+ */
+function withCheckedRankRecord(game: SavedGame): SavedGame {
+  const {
+    playSettings: rawSettings,
+    playSettingsLog: rawLog,
+    operationTotals: rawTotals,
+    ...rest
+  } = game as SavedGame & Record<string, unknown>;
+  const playSettings =
+    rawSettings === undefined ? undefined : normalizePlaySettings(rawSettings);
+  // `normalizePlaySettingsLog` skips the entries it cannot read, so a log
+  // that comes back shorter held some.
+  const playSettingsLog = Array.isArray(rawLog)
+    ? (normalizePlaySettingsLog(rawLog, UNBOUNDED_MOVE_COUNT) ?? [])
+    : undefined;
+  const logReadable =
+    rawLog === undefined ||
+    playSettingsLog?.length === (rawLog as unknown[]).length;
+  const totalsReadable =
+    rawTotals === undefined || isOperationTotals(rawTotals);
+
+  return {
+    ...rest,
+    ...(playSettings && logReadable && totalsReadable ? { playSettings } : {}),
+    ...(logReadable && playSettingsLog && playSettingsLog.length > 0
+      ? { playSettingsLog }
+      : {}),
+    ...(totalsReadable && rawTotals !== undefined
+      ? { operationTotals: rawTotals as OperationTotals }
+      : {}),
+  };
+}
+
 /** Reads a stored payload, dropping anything that is not a saved game. */
 export function parseSavedGames(raw: string | null): SavedGame[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isSavedGame) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isSavedGame).map(withCheckedRankRecord)
+      : [];
   } catch {
     return [];
   }

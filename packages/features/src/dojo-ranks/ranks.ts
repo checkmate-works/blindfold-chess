@@ -286,15 +286,19 @@ export function achievedRankCount(highest: RankSlug | undefined): number {
 
 /**
  * Whether a requirement can be met inside the mobile app. Challenge scores
- * can (the timed challenges record to the server when signed in), and so can
- * exam problems (the app sends the answer and the server grades it);
- * publishing games happens on the web only.
+ * can (the timed challenges record to the server when signed in), exam
+ * problems can (the app sends the answer and the server grades it), and so
+ * can the game requirements (the app's result report of a won AI game carries
+ * the evidence the server grades; publishing is not needed).
  */
 export function isRequirementPlayableOnMobile(
   requirement: RankRequirement,
 ): boolean {
-  return (
-    requirement.type === "challenge_score" ||
-    requirement.type === "exam_problem"
-  );
+  switch (requirement.type) {
+    case "challenge_score":
+    case "exam_problem":
+    case "game_publish_win":
+    case "game_publish_win_hidden_board":
+      return true;
+  }
 }

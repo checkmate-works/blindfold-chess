@@ -22,19 +22,23 @@ type Props = {
 };
 
 /**
- * The catch-all end of the sign-up funnel, shown on /games and /dojo: a
- * signed-in player may hold finished, unpublished games whose settings
- * already satisfy the 1kyu/1dan game requirement (played as a guest — the
- * sign-up CTA deliberately carries no post-registration hand-off). Ranks
- * grant independently, so publishing one promotes them on the spot; this
- * banner surfaces the best such game with a CTA to its publish form.
+ * The catch-all for wins that never counted toward a rank, shown on /games
+ * and /dojo. A signed-in player's win is graded from its result report the
+ * moment it ends, but some qualifying games were never reported with that
+ * evidence: ones played as a guest before signing up (the sign-up CTA
+ * deliberately carries no post-registration hand-off), and ones won before
+ * reports carried it. Publishing still grades a game, and ranks grant
+ * independently, so publishing one promotes the player on the spot; this
+ * banner surfaces the best such game with a CTA to its publish form. The
+ * copy offers that as a way to count the game, not as the way ranks are
+ * earned.
  *
  * The promise is validated per-user, not just per-game: the best game's
- * qualification is routed through `usePromotionTarget` (the same promise
- * the finish modal makes via `usePublishPromotion`), so a player who
- * already holds the rank is never promised it again — the wording
- * downgrades to 1kyu for dan holders and the banner hides entirely when
- * nothing would be granted. That hook is itself auth-gated (skips the
+ * qualification is routed through `usePromotionTarget`, so a player who
+ * already holds the rank is never promised it again — which also hides the
+ * banner for a win that was graded from its report, since that granted the
+ * rank. The wording downgrades to 1kyu for dan holders and the banner hides
+ * entirely when nothing would be granted. That hook is itself auth-gated (skips the
  * round-trip and stays null for guests and provisional users), so this
  * component needs no auth check of its own.
  *

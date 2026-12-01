@@ -51,6 +51,24 @@ describe("differsFromStart", () => {
         differsFromStart(start, { moves: ["e4", "e5"], prefsKey: OTHER_PREFS }),
       ).toBe(true);
     });
+
+    it("differs once its audit record grows, a peek with no move", () => {
+      const recorded = { ...start, recordKey: '{"peeks":1}' };
+      expect(
+        differsFromStart(recorded, {
+          moves: ["e4", "e5"],
+          prefsKey: PREFS,
+          recordKey: '{"peeks":1}',
+        }),
+      ).toBe(false);
+      expect(
+        differsFromStart(recorded, {
+          moves: ["e4", "e5"],
+          prefsKey: PREFS,
+          recordKey: '{"peeks":2}',
+        }),
+      ).toBe(true);
+    });
   });
 
   describe("a new game", () => {

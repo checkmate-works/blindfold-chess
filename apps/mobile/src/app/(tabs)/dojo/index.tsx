@@ -38,13 +38,13 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  *
  * 5kyu to 3kyu are earned with challenges the app has, and 2kyu with the
  * two problems of its exam, taken in the app (`dojo/exams/[rank]`). 1kyu
- * and 1dan ask for publishing a game, which the first mobile release
- * leaves to the web (it has none of the social side), so their rows open
- * the web page instead.
+ * and 1dan ask for a won AI game, played in the app too: the game's result
+ * report carries what the server grades, so their rows open the AI-game
+ * setup.
  *
  * @flow
  * 1. A requirement row of the next goal opens that module's setup (where
- *    the challenge starts), the rank's exam, or the web page
+ *    the challenge starts), the rank's exam, or the AI-game setup
  * 2. A rank row opens the rank's screen
  */
 export default function DojoTab() {

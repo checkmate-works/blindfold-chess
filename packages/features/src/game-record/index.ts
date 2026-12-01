@@ -36,6 +36,7 @@ export type { BlindfoldDisplayAxes } from "./play-settings-log";
 export {
   foldBoardVisibility,
   gameUsedNotablePlaySettings,
+  normalizePlaySettings,
   normalizePlaySettingsLog,
   playSettingsAreNotable,
   playSettingsAtHalfMove,

@@ -70,9 +70,11 @@
  *   `evaluateRanksAndRefreshEntitlements` (`./rank-grant-flow.ts`, which also
  *   refreshes the dan-tier ad-free cookie): `save-challenge-result.ts`,
  *   `games/shared/_actions/publish-game.ts`,
- *   `games/shared/[id]/_actions/claim-shared-game.ts` and the web's exam
- *   Server Action; the mobile exam route (`api/mobile/v1/dojo/exams/...`)
- *   calls `evaluateRanksAfterCreate` directly. `lib/positions/user-position-mutations.ts`
+ *   `games/shared/[id]/_actions/claim-shared-game.ts`, the web's exam
+ *   Server Action and the web's AI-game result action (`saveGameResult`,
+ *   when the win recorded a `game:` step key); the mobile exam route
+ *   (`api/mobile/v1/dojo/exams/...`) and the mobile game result route
+ *   (`api/mobile/v1/games/results`) call `evaluateRanksAfterCreate` directly. `lib/positions/user-position-mutations.ts`
  *   still evaluates after a post although no requirement counts posts any
  *   more — the evaluation is idempotent and harmless, and removing it would
  *   mean reworking how the post screens pass `grantedRanks` along.
@@ -90,8 +92,9 @@
  *   `./data/ranks.ts` is the one place that picks "the" rank of a user.
  * - "Claim" means something else in this codebase: `play.claim.*` /
  *   `claim-shared-game` attach an anonymous game to an account. A player
- *   earns 1kyu/1dan by *publishing* a qualifying game (`PublishNudgeBanner`,
- *   `getPublishPromotionTarget`), never by claiming a promotion.
+ *   earns 1kyu/1dan by *winning* a qualifying game while signed in (the
+ *   result report records it, `save-game-result.ts`) or by *publishing* one,
+ *   never by claiming a promotion.
  *
  * To add a rank: an entry in `ranksSeedData`, its slug in `ALL_RANK_SLUGS`
  * and colour in `RANK_COLORS`, `ranks.rankNames.<slug>` and
@@ -106,7 +109,7 @@
  * @see {@link checkAndGrantRanks} — entry point
  * @see {@link evaluators} — registry of requirement type evaluators
  */
-import { examStepKey } from '@blindfold-chess/features/dojo-journey';
+import { examStepKey, gameWinStepKey } from '@blindfold-chess/features/dojo-journey';
 import { and, asc, eq } from 'drizzle-orm';
 import 'server-only';
 
@@ -249,12 +252,20 @@ const evaluators: EvaluatorRegistry = {
   // cheap, indexed half of the filter goes to the database (via
   // `getWonPublicGames`); the row set left over is one user's won games,
   // which is small.
+  //
+  // A win graded from a finished game's result report (`saveAiGameResult`)
+  // is a `game:` step key and meets the requirement on its own: the game is
+  // never published, so it has no row here. A published win still counts.
   game_publish_win: async (ctx, requirement: GamePublishWinRequirement) => {
+    const completed = await ctx.getCompletedStepKeys();
+    if (completed.has(gameWinStepKey(requirement))) return true;
     const rows = await ctx.getWonPublicGames();
     const qualifying = rows.filter((row) => isConstrainedPlaySettings(row.playSettings));
     return qualifying.length >= requirement.minCount;
   },
   game_publish_win_hidden_board: async (ctx, requirement: GamePublishWinHiddenBoardRequirement) => {
+    const completed = await ctx.getCompletedStepKeys();
+    if (completed.has(gameWinStepKey(requirement))) return true;
     const rows = await ctx.getWonPublicGames();
     // The per-row rule (standard start, board hidden throughout, peeks within
     // budget, fail-closed on legacy rows) lives in `qualifiesAsHiddenBoardWin`
@@ -304,7 +315,7 @@ export async function evaluateRankRequirements(
  *
  * This is a deliberate product choice (UGC first): the old linear
  * "stop at the first unmet rank" gate was removed 2026-07-18 so a
- * single published game can promote anyone immediately.
+ * single won game can promote anyone immediately.
  *
  * Note: This function uses its own transaction. It should be called
  * AFTER the challenge result transaction commits, so that

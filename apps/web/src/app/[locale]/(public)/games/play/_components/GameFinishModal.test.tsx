@@ -13,18 +13,13 @@ vi.mock('@/app/[locale]/(public)/games/play/result/_components/CompactResultHead
   CompactResultHeader: ({ result }: { result: string }) => <div data-testid="result">{result}</div>,
 }));
 
-function renderModal(props: Partial<Parameters<typeof GameFinishModal>[0]> = {}): {
-  onShare: () => void;
-  onReview: () => void;
-} {
-  const onShare = vi.fn();
-  const onReview = vi.fn();
+function renderModal(props: Partial<Parameters<typeof GameFinishModal>[0]> = {}) {
   const ui = (
     <GameFinishModal
       isOpen
       onClose={vi.fn()}
       result="win"
-      onReview={onReview}
+      onReview={vi.fn()}
       onRecall={vi.fn()}
       onRepertoireCheck={vi.fn()}
       {...props}
@@ -35,75 +30,80 @@ function renderModal(props: Partial<Parameters<typeof GameFinishModal>[0]> = {})
   act(() => {
     renderWithIntl(ui, { locale: 'ja' });
   });
-  return { onShare, onReview };
 }
 
-const PROMO_TITLE = /昇格条件を満たしました/;
+const ACHIEVED_TITLE = jaMessages.rankAchievement.title;
+const RANKS_HREF = '/ja/dojo/ranks';
+const KYU_1 = { slug: '1kyu', level: 6, color: 'brown' };
+const DAN_1 = { slug: '1dan', level: 7, color: 'black' };
 
-describe('GameFinishModal — promotion view', () => {
-  it('offers publishing when this win would earn a rank', () => {
-    renderModal({ promotionRankSlug: '1kyu', onShare: vi.fn() });
+describe('GameFinishModal — rank granted by the result report', () => {
+  it('announces the promotion with the achievement copy and keeps the cards', () => {
+    renderModal({ grantedRanks: [KYU_1], ranksHref: RANKS_HREF });
 
-    expect(screen.getByText(/1級昇格条件を満たしました/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ゲームを公開する' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '公開しない' })).toBeInTheDocument();
+    expect(screen.getByText(ACHIEVED_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(jaMessages.rankAchievement.rankNames['1kyu'])).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: jaMessages.rankAchievement.viewRanks })
+    ).toHaveAttribute('href', RANKS_HREF);
+    // The rank is already earned, so nothing replaces the next steps.
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+    expect(screen.queryByText(jaMessages.play.finishModal.title)).not.toBeInTheDocument();
   });
 
-  it('replaces the three choice cards rather than sitting alongside them', () => {
-    renderModal({ promotionRankSlug: '1kyu', onShare: vi.fn() });
+  it('headlines the highest rank when several arrive together', () => {
+    renderModal({ grantedRanks: [KYU_1, DAN_1], ranksHref: RANKS_HREF });
 
-    expect(screen.queryByText(jaMessages.play.finishModal.recall.title)).not.toBeInTheDocument();
+    expect(screen.getByText(jaMessages.rankAchievement.rankNames['1dan'])).toBeInTheDocument();
     expect(
-      screen.queryByText(jaMessages.play.finishModal.repertoireCheck.title)
+      screen.queryByText(jaMessages.rankAchievement.rankNames['1kyu'])
     ).not.toBeInTheDocument();
   });
 
-  it('routes "publish" to onShare and "don\'t publish" to onReview', async () => {
-    const onShare = vi.fn();
-    const onReview = vi.fn();
-    act(() => {
-      renderWithIntl(
-        <GameFinishModal
-          isOpen
-          onClose={vi.fn()}
-          result="win"
-          onReview={onReview}
-          onRecall={vi.fn()}
-          onRepertoireCheck={vi.fn()}
-          promotionRankSlug="1kyu"
-          onShare={onShare}
-        />,
-        { locale: 'ja' }
-      );
-    });
+  it('shows the ordinary header while no rank has been granted', () => {
+    renderModal({ grantedRanks: [], ranksHref: RANKS_HREF });
 
-    screen.getByRole('button', { name: 'ゲームを公開する' }).click();
-    expect(onShare).toHaveBeenCalledTimes(1);
-
-    // "Don't publish" is not a dismiss — it lands on the result screen, the
-    // same place the Game Review card goes.
-    screen.getByRole('button', { name: '公開しない' }).click();
-    expect(onReview).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(ACHIEVED_TITLE)).not.toBeInTheDocument();
+    expect(screen.getByText(jaMessages.play.finishModal.title)).toBeInTheDocument();
   });
 
-  // The promise ("publish and you rank up") is only honest under conditions the
-  // server will agree with. Each of these would make it a lie.
-  describe('does not promise a promotion', () => {
-    it('when no rank is pending', () => {
-      renderModal({ promotionRankSlug: null, onShare: vi.fn() });
-      expect(screen.queryByText(PROMO_TITLE)).not.toBeInTheDocument();
-      expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
-    });
+  it('keeps the share invitation below the announcement', () => {
+    renderModal({ grantedRanks: [KYU_1], ranksHref: RANKS_HREF, onShare: vi.fn() });
 
-    it('when the game is already published — it has earned what it will earn', () => {
-      renderModal({ promotionRankSlug: '1kyu', onShare: vi.fn(), published: true });
-      expect(screen.queryByText(PROMO_TITLE)).not.toBeInTheDocument();
-    });
+    expect(screen.getByText(ACHIEVED_TITLE)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: jaMessages.play.result.publish })
+    ).toBeInTheDocument();
+  });
+});
 
-    it('when there is no way to publish', () => {
-      renderModal({ promotionRankSlug: '1kyu', onShare: undefined });
-      expect(screen.queryByText(PROMO_TITLE)).not.toBeInTheDocument();
-    });
+describe('GameFinishModal — share invitation', () => {
+  it('offers to publish an unpublished game alongside the cards, without rank copy', () => {
+    const onShare = vi.fn();
+    renderModal({ onShare });
+
+    expect(screen.getByText(jaMessages.play.finishModal.share.body)).toBeInTheDocument();
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+    expect(screen.queryByText(/昇級|昇格|黒帯/)).not.toBeInTheDocument();
+
+    screen.getByRole('button', { name: jaMessages.play.result.publish }).click();
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it('says the publish is anonymous for a signed-out player', () => {
+    renderModal({ onShare: vi.fn(), publishesAnonymously: true });
+
+    expect(
+      screen.getByRole('button', { name: jaMessages.play.finishModal.share.anonymously })
+    ).toBeInTheDocument();
+  });
+
+  it('is not offered for a game already published, or without a way to publish', () => {
+    renderModal({ onShare: vi.fn(), published: true });
+    expect(screen.queryByText(jaMessages.play.finishModal.share.body)).not.toBeInTheDocument();
+
+    renderModal({ onShare: undefined });
+    expect(screen.queryByText(jaMessages.play.finishModal.share.body)).not.toBeInTheDocument();
   });
 });
 
@@ -113,15 +113,14 @@ describe('GameFinishModal — guest promotion view', () => {
   const SIGN_UP_HREF = '/ja/sign-up';
 
   function renderGuest(props: Partial<Parameters<typeof GameFinishModal>[0]> = {}) {
-    return renderModal({
+    renderModal({
       guestPromotionRankSlug: '1dan',
       guestSignUpHref: SIGN_UP_HREF,
-      onShare: vi.fn(),
       ...props,
     });
   }
 
-  it('pitches 1dan as the black belt with the sign-up promise and the ad-exemption perk', () => {
+  it('pitches 1dan as the black belt with the sign-up promise and the perk', () => {
     renderGuest();
 
     expect(screen.getByText(DAN_TITLE)).toBeInTheDocument();
@@ -140,79 +139,28 @@ describe('GameFinishModal — guest promotion view', () => {
     expect(screen.queryByText(jaMessages.play.finishModal.dan.perk)).not.toBeInTheDocument();
   });
 
-  it('renders sign-up (link) primary, anonymous publish secondary, and skip last', () => {
-    renderGuest();
+  it('offers sign-up above the cards, with anonymous sharing as a separate option', () => {
+    renderGuest({ onShare: vi.fn(), publishesAnonymously: true });
 
-    const signUp = screen.getByRole('link', { name: '登録する' });
-    expect(signUp).toHaveAttribute('href', SIGN_UP_HREF);
-    expect(screen.getByRole('button', { name: '匿名でゲームを投稿する' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '公開しない' })).toBeInTheDocument();
-  });
-
-  it('routes anonymous publish to onShare and skip to onReview', () => {
-    const onShare = vi.fn();
-    const onReview = vi.fn();
-    act(() => {
-      renderWithIntl(
-        <GameFinishModal
-          isOpen
-          onClose={vi.fn()}
-          result="win"
-          onReview={onReview}
-          onRecall={vi.fn()}
-          onRepertoireCheck={vi.fn()}
-          guestPromotionRankSlug="1dan"
-          guestSignUpHref={SIGN_UP_HREF}
-          onShare={onShare}
-        />,
-        { locale: 'ja' }
-      );
-    });
-
-    screen.getByRole('button', { name: '匿名でゲームを投稿する' }).click();
-    expect(onShare).toHaveBeenCalledTimes(1);
-    screen.getByRole('button', { name: '公開しない' }).click();
-    expect(onReview).toHaveBeenCalledTimes(1);
-  });
-
-  it('yields to the signed-in promotion when both are set', () => {
-    renderGuest({ promotionRankSlug: '1kyu' });
-
-    expect(screen.getByText(/1級昇格条件を満たしました/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: '登録する' })).not.toBeInTheDocument();
-  });
-
-  it('does not pitch an already-published game', () => {
-    renderGuest({ published: true });
-
-    expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: jaMessages.play.finishModal.guestPromotion.signUp })
+    ).toHaveAttribute('href', SIGN_UP_HREF);
     expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: jaMessages.play.finishModal.share.anonymously })
+    ).toBeInTheDocument();
   });
 
-  it('does not pitch without a way to publish or without a sign-up URL', () => {
-    renderGuest({ onShare: undefined });
-    expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
+  it('yields to a granted rank when both are set', () => {
+    renderGuest({ grantedRanks: [KYU_1], ranksHref: RANKS_HREF });
 
+    expect(screen.getByText(ACHIEVED_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
+  });
+
+  it('does not pitch without a sign-up URL', () => {
     renderGuest({ guestSignUpHref: undefined });
+
     expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
-  });
-});
-
-describe('GameFinishModal — signed-in 1dan promotion (black-belt wording)', () => {
-  it('uses the black-belt title, publish promise, and perk instead of the rankName template', () => {
-    renderModal({ promotionRankSlug: '1dan', onShare: vi.fn() });
-
-    expect(screen.getByText(jaMessages.play.finishModal.dan.title)).toBeInTheDocument();
-    expect(screen.getByText(jaMessages.play.finishModal.dan.publishBody)).toBeInTheDocument();
-    expect(screen.getByText(jaMessages.play.finishModal.dan.perk)).toBeInTheDocument();
-    expect(screen.queryByText(/昇格条件を満たしました/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ゲームを公開する' })).toBeInTheDocument();
-  });
-
-  it('keeps the rankName template for a 1kyu promotion', () => {
-    renderModal({ promotionRankSlug: '1kyu', onShare: vi.fn() });
-
-    expect(screen.getByText(/1級昇格条件を満たしました/)).toBeInTheDocument();
-    expect(screen.queryByText(jaMessages.play.finishModal.dan.title)).not.toBeInTheDocument();
   });
 });

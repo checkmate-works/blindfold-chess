@@ -1319,8 +1319,8 @@
     },
     "requirement": {
       "challengeScore": "{{challengeName}}でスコア{{minScore}}以上",
-      "gamePublishWin": "何らかの制約を加えた設定でAIに勝利し、ゲームを公開する",
-      "gamePublishWinHiddenBoard": "初期配置から、Hide the board オプションを維持してAIに勝利し、ゲームを公開する",
+      "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
+      "gamePublishWinHiddenBoard": "初期配置から、目隠しの設定を一度も「常に表示」にせずにAIに勝利する（盤面の確認は{{maxPeeks}}回まで）",
       "examProblem": "{{rank}}の課題「{{problem}}」に合格する",
       "examProblemNames": {
         "position_memory": "ポジション記憶",
@@ -1413,6 +1413,7 @@
     "nextRankSection": "次の段級位",
     "criteriaTitle": "合格基準",
     "challengeHint": "チャレンジモードで挑戦する",
+    "gameHint": "AIと対局する",
     "bestOfRequired": "最高 {{best}} / 必要 {{required}}",
     "webOnly": "Web版で取り組めます",
     "webOnlyNote": "この条件はWeb版で満たせます。同じアカウントで取得した段級位はアプリにも反映されます。",

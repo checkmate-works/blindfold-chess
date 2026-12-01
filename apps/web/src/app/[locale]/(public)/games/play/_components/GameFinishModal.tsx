@@ -9,7 +9,8 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import type { FinalGameOutcome } from '@blindfold-chess/types';
 import { FaBook, FaBrain, FaClipboardList, FaCloudUploadAlt } from 'react-icons/fa';
 
-import type { RankSlug } from '@/lib/db/data/ranks';
+import { BELT_COLOR_HEX } from '@/lib/db/data/ranks';
+import type { GrantedRank } from '@/lib/db/data/ranks';
 import type { GuestPromotionQualification } from '@/lib/games/guest-promotion';
 
 import { CompactResultHeader } from '@/app/[locale]/(public)/games/play/result/_components/CompactResultHeader';
@@ -20,13 +21,46 @@ import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { FinishChoiceCard } from './FinishChoiceCard';
 
-/** Shared title/body(/perk) layout for the 4 promotion-pitch header variants. */
+/** Shared title/body(/perk) layout for the two guest-pitch header variants. */
 function PitchHeader({ title, body, perk }: { title: string; body: string; perk?: string }) {
   return (
     <>
       <p className="text-center font-semibold text-foreground">{title}</p>
       <p className="text-center text-sm text-muted-foreground">{body}</p>
       {perk && <p className="text-center text-xs text-muted-foreground">{perk}</p>}
+    </>
+  );
+}
+
+/**
+ * The promotion this game's result report just granted, in the words and belt
+ * colour of `RankAchievementModal` (the `rankAchievement.*` copy), so a rank
+ * earned at the board reads the same as one earned in a challenge or an exam.
+ * Headlines the highest rank: a 1dan-grade win also clears 1kyu's looser bar,
+ * and both arrive together.
+ */
+function RankAchievedHeader({
+  grantedRanks,
+  ranksHref,
+}: {
+  grantedRanks: GrantedRank[];
+  ranksHref: string;
+}) {
+  const t = useTranslations('rankAchievement');
+  const rank = grantedRanks.reduce((highest, r) => (r.level > highest.level ? r : highest));
+  const beltColor = BELT_COLOR_HEX[rank.color ?? ''] ?? '#6b7280';
+
+  return (
+    <>
+      <p className="text-center font-semibold text-foreground">{t('title')}</p>
+      <div className="h-2 w-24 rounded-full" style={{ backgroundColor: beltColor }} />
+      <p className="text-center text-lg font-bold text-foreground">
+        {/* rankAchievement.rankNames.<RankSlug>: rankAchievement.rankNames.mukyu, rankAchievement.rankNames.5kyu, rankAchievement.rankNames.4kyu, rankAchievement.rankNames.3kyu, rankAchievement.rankNames.2kyu, rankAchievement.rankNames.1kyu, rankAchievement.rankNames.1dan (ALL_RANK_SLUGS) */}
+        {t(`rankNames.${rank.slug}`)}
+      </p>
+      <Link href={ranksHref} className={`text-sm ${TEXT_LINK_CLASSES}`}>
+        {t('viewRanks')}
+      </Link>
     </>
   );
 }
@@ -57,28 +91,39 @@ type Props = {
    */
   published?: boolean;
   /**
-   * The rank this win would earn by being published, when it would earn one.
-   * Present only for a win that qualifies and a player one rung away — see
-   * {@link usePublishPromotion}.
+   * Ranks this game's result report granted (signed-in players only). They
+   * arrive a moment after the modal opens, when the report lands, and the
+   * header then announces the promotion.
    */
-  promotionRankSlug?: RankSlug | null;
+  grantedRanks?: GrantedRank[];
   /**
-   * The rank requirement this win satisfies, for a signed-out (or
-   * provisional) player — see {@link useGuestPromotion}. With independent
-   * rank evaluation this is a full promise: sign up, publish, and the rank
-   * is granted.
+   * The locale-prefixed /dojo/ranks URL the announcement links to (built by
+   * the caller). The announcement is not shown without it.
+   */
+  ranksHref?: string;
+  /**
+   * The rank requirement this win satisfies, for a signed-out player — see
+   * {@link useGuestPromotion}. A guest's game is not reported, so this only
+   * invites them to sign up.
    */
   guestPromotionRankSlug?: GuestPromotionQualification | null;
   /**
-   * Sign-up URL for the guest pitch's primary CTA (a plain, locale-prefixed
-   * /sign-up — built by the caller, since the modal doesn't know the
-   * locale). Deliberately carries no `next`: the email-confirmation hop
-   * makes a post-registration hand-off unreliable, so after onboarding the
-   * /games publish nudge picks the funnel back up instead.
+   * Sign-up URL for the guest pitch's CTA (a plain, locale-prefixed /sign-up
+   * — built by the caller). Deliberately carries no `next`: the
+   * email-confirmation hop makes a post-registration hand-off unreliable.
    */
   guestSignUpHref?: string;
-  /** Publish this game — the promotion view's primary action. */
+  /**
+   * Open this game's publish form. With it, an unpublished game gets a
+   * share invitation below the cards. Publishing is about sharing the game
+   * with other players; it plays no part in earning a rank.
+   */
   onShare?: () => void;
+  /**
+   * Whether a publish would be anonymous (the viewer is signed out), so the
+   * share button can say so.
+   */
+  publishesAnonymously?: boolean;
 };
 
 /**
@@ -89,21 +134,23 @@ type Props = {
  * help-tour explanation. Dismissing it leaves the
  * player on the finished board (reopen via the board's "Next action" button).
  *
- * When this win would earn a rank (`promotionRankSlug`), the cards give way to
- * a single call to publish. The rank is granted at publish, not at checkmate,
- * so the ordinary modal would send the player off to a screen where publishing
- * reads as an optional extra — and quietly cost them the promotion. The three
- * cards stay one click away behind "don't publish", which lands on the same
- * result screen the Game Review card does.
+ * A signed-in player's win is graded when its result report lands, and a rank
+ * that report grants (`grantedRanks`) takes the place of the "What's next?"
+ * line. The cards stay: the rank is already earned, so there is nothing left
+ * for the player to do about it.
  *
- * For a signed-out player the server-backed promotion never fires, so a
- * purely local pitch (`guestPromotionRankSlug`) takes its place when the
- * game satisfies the 1kyu / 1dan game requirement. Registration-first: the
- * primary CTA is a plain "sign up", with anonymous publishing as the
- * secondary path and "don't publish" last. After onboarding the /games
- * publish nudge surfaces the still-unpublished game and completes the
- * promotion. 1dan is pitched as the black belt, with its ad-exemption perk
- * called out.
+ * A signed-out player's game is never reported, so when it satisfies the
+ * 1kyu / 1dan game requirement (`guestPromotionRankSlug`) the header says so
+ * and a sign-up button sits above the cards: once signed in, a win like this
+ * one is recorded toward the rank. 1dan is pitched as the black belt, with
+ * its perk called out.
+ *
+ * An unpublished game, signed in or not, also gets a quiet invitation to
+ * publish it below the cards (`onShare`), worded as sharing the game with
+ * other players. It is deliberately separate from the rank copy: publishing
+ * is welcome because it adds games for others to watch and discuss, but no
+ * rank asks for it. A signed-out player's publish is anonymous, and the
+ * button says so.
  */
 export function GameFinishModal({
   isOpen,
@@ -113,43 +160,23 @@ export function GameFinishModal({
   onRecall,
   onRepertoireCheck,
   published = false,
-  promotionRankSlug = null,
+  grantedRanks = [],
+  ranksHref,
   guestPromotionRankSlug = null,
   guestSignUpHref,
   onShare,
+  publishesAnonymously = false,
 }: Props) {
   const t = useTranslations('play');
-  const tRanks = useTranslations('ranks');
   const titleId = useId();
 
-  // An already-published game has earned whatever it was going to earn, so the
-  // nudge would be stale.
-  const showPromotion = !!promotionRankSlug && !!onShare && !published;
-  // The signed-out pitch — never shown alongside the signed-in promotion,
-  // which makes the stronger (server-confirmed) promise.
-  const showGuestPromotion =
-    !showPromotion && !!guestPromotionRankSlug && !!onShare && !!guestSignUpHref && !published;
+  const showRankAchieved = grantedRanks.length > 0 && !!ranksHref;
+  // The two never meet in practice (a guest's game is not reported, so it
+  // grants nothing); the announcement wins regardless.
+  const showGuestPromotion = !showRankAchieved && !!guestPromotionRankSlug && !!guestSignUpHref;
 
-  // Flat (not nested) precomputation of the pitch header content: showPromotion
-  // and showGuestPromotion are mutually exclusive (see their definitions
-  // above), and each has a 1dan variant and a non-1dan variant.
   let pitchHeader: { title: string; body: string; perk?: string } | null = null;
-  if (showPromotion) {
-    pitchHeader =
-      promotionRankSlug === '1dan'
-        ? {
-            title: t('finishModal.dan.title'),
-            body: t('finishModal.dan.publishBody'),
-            perk: t('finishModal.dan.perk'),
-          }
-        : {
-            title: t('finishModal.promotion.title', {
-              // ranks.rankNames.<RankSlug>: ranks.rankNames.mukyu, ranks.rankNames.5kyu, ranks.rankNames.4kyu, ranks.rankNames.3kyu, ranks.rankNames.2kyu, ranks.rankNames.1kyu, ranks.rankNames.1dan (ALL_RANK_SLUGS)
-              rankName: tRanks(`rankNames.${promotionRankSlug}`),
-            }),
-            body: t('finishModal.promotion.description'),
-          };
-  } else if (showGuestPromotion) {
+  if (showGuestPromotion) {
     pitchHeader =
       guestPromotionRankSlug === '1dan'
         ? {
@@ -162,12 +189,6 @@ export function GameFinishModal({
             body: t('finishModal.guestPromotion.body1kyu'),
           };
   }
-
-  const skipButton = (
-    <button type="button" onClick={onReview} className={`text-sm ${TEXT_LINK_CLASSES}`}>
-      {t('finishModal.promotion.skip')}
-    </button>
-  );
 
   const tourSteps: HelpStep[] = [
     {
@@ -198,7 +219,9 @@ export function GameFinishModal({
 
         <div id={titleId} className="flex flex-col items-center gap-2 pr-8">
           {result && <CompactResultHeader result={result} />}
-          {pitchHeader ? (
+          {showRankAchieved ? (
+            <RankAchievedHeader grantedRanks={grantedRanks} ranksHref={ranksHref!} />
+          ) : pitchHeader ? (
             <PitchHeader {...pitchHeader} />
           ) : (
             <div className="flex items-center gap-2">
@@ -208,67 +231,57 @@ export function GameFinishModal({
           )}
         </div>
 
-        {showGuestPromotion ? (
-          <div className="flex flex-col items-center gap-3">
-            {/* Both actions full-width at matching heights — mismatched
-                widths/heights read as visual noise in a stacked pair. */}
-            <Link href={guestSignUpHref!} className="block w-full">
-              <Button asChild variant="primary" size="lg" fullWidth>
-                {t('finishModal.guestPromotion.signUp')}
-              </Button>
-            </Link>
-            <Button type="button" onClick={onShare} variant="outline" size="lg" fullWidth>
-              {t('finishModal.guestPromotion.publishAnonymously')}
+        {showGuestPromotion && (
+          <Link href={guestSignUpHref!} className="block w-full">
+            <Button asChild variant="primary" size="lg" fullWidth>
+              {t('finishModal.guestPromotion.signUp')}
             </Button>
-            {skipButton}
-          </div>
-        ) : showPromotion ? (
-          <div className="flex flex-col items-center gap-3">
-            <Button
-              type="button"
-              onClick={onShare}
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto sm:px-8"
-            >
-              {t('finishModal.promotion.publish')}
+          </Link>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <FinishChoiceCard
+            tourId="finish-card-review"
+            icon={<FaClipboardList aria-hidden />}
+            title={t('finishModal.review.title')}
+            description={t('finishModal.review.description')}
+            onClick={onReview}
+            badge={
+              published ? (
+                <span
+                  title={t('finishModal.publishedBadge')}
+                  className="inline-flex items-center rounded-full bg-success/15 p-1 text-success"
+                >
+                  <FaCloudUploadAlt className="h-3 w-3" aria-hidden />
+                  <span className="sr-only">{t('finishModal.publishedBadge')}</span>
+                </span>
+              ) : undefined
+            }
+          />
+          <FinishChoiceCard
+            tourId="finish-card-recall"
+            icon={<FaBrain aria-hidden />}
+            title={t('finishModal.recall.title')}
+            description={t('finishModal.recall.description')}
+            onClick={onRecall}
+          />
+          <FinishChoiceCard
+            tourId="finish-card-repertoire-check"
+            icon={<FaBook aria-hidden />}
+            title={t('finishModal.repertoireCheck.title')}
+            description={t('finishModal.repertoireCheck.description')}
+            onClick={onRepertoireCheck}
+          />
+        </div>
+
+        {onShare && !published && (
+          <div className="flex flex-col items-center gap-2 border-t border-border pt-4">
+            <p className="text-center text-sm text-muted-foreground">
+              {t('finishModal.share.body')}
+            </p>
+            <Button type="button" onClick={onShare} variant="outline" size="md">
+              {publishesAnonymously ? t('finishModal.share.anonymously') : t('result.publish')}
             </Button>
-            {skipButton}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <FinishChoiceCard
-              tourId="finish-card-review"
-              icon={<FaClipboardList aria-hidden />}
-              title={t('finishModal.review.title')}
-              description={t('finishModal.review.description')}
-              onClick={onReview}
-              badge={
-                published ? (
-                  <span
-                    title={t('finishModal.publishedBadge')}
-                    className="inline-flex items-center rounded-full bg-success/15 p-1 text-success"
-                  >
-                    <FaCloudUploadAlt className="h-3 w-3" aria-hidden />
-                    <span className="sr-only">{t('finishModal.publishedBadge')}</span>
-                  </span>
-                ) : undefined
-              }
-            />
-            <FinishChoiceCard
-              tourId="finish-card-recall"
-              icon={<FaBrain aria-hidden />}
-              title={t('finishModal.recall.title')}
-              description={t('finishModal.recall.description')}
-              onClick={onRecall}
-            />
-            <FinishChoiceCard
-              tourId="finish-card-repertoire-check"
-              icon={<FaBook aria-hidden />}
-              title={t('finishModal.repertoireCheck.title')}
-              description={t('finishModal.repertoireCheck.description')}
-              onClick={onRepertoireCheck}
-            />
           </div>
         )}
       </div>

@@ -6,7 +6,12 @@ import type { RankJourney } from "@blindfold-chess/features/dojo-journey";
 
 import { DoneMark, ListIcon, ListRow, ListSection } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
-import { requirementLabel, requirementTarget } from "./requirements";
+import {
+  GAME_REQUIREMENT_ICON,
+  isGameRequirement,
+  requirementLabel,
+  requirementTarget,
+} from "./requirements";
 
 /**
  * What a rank asks for, one row per requirement, each marked met once it
@@ -22,9 +27,10 @@ import { requirementLabel, requirementTarget } from "./requirements";
  * exactly when that stage counts it (and every row of a rank already held
  * is). A challenge row opens the module's setup screen, where the
  * challenge starts, set to the piece or orientation the requirement names
- * (`requirementTarget`); an exam-problem row opens the rank's exam; a
- * requirement the app cannot meet (publishing a game) opens the web page
- * where it is met, and says so.
+ * (`requirementTarget`); an exam-problem row opens the rank's exam; a game
+ * row (1kyu's and 1dan's win against the AI) opens the AI-game setup, since
+ * a won game's result report is graded for it; a challenge the app has no
+ * module for opens the web page where it is met, and says so.
  *
  * The screen passes the journey from its own `useDojoJourney`, so a screen
  * that also shows the stages reads and syncs the progress once.
@@ -78,6 +84,7 @@ export function RankRequirementList({
       });
     }
     if (requirement.type === "exam_problem") return t("dojo.exam.hint");
+    if (isGameRequirement(requirement)) return t("dojo.gameHint");
     return requirementTarget(requirement).kind === "practice"
       ? t("dojo.challengeHint")
       : t("dojo.webOnly");
@@ -101,7 +108,9 @@ export function RankRequirementList({
                     ? "globe-outline"
                     : requirement.type === "exam_problem"
                       ? "school-outline"
-                      : "stopwatch-outline"
+                      : isGameRequirement(requirement)
+                        ? GAME_REQUIREMENT_ICON
+                        : "stopwatch-outline"
                 }
               />
             }

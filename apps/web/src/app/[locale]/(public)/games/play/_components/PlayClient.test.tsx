@@ -102,15 +102,13 @@ vi.mock('./skeletons', () => ({
   IconButtonSkeleton: () => <div />,
   TextLinkSkeleton: () => <div />,
 }));
-// The promotion check reaches a Server Action, whose module graph pulls in the
-// DB. Next.js swaps that for a client reference in the real bundle; vitest
-// resolves it as plain ESM and trips `server-only`. The hook's own behaviour is
+// Cuts the AuthContext → getSessionUser → server-only import chain that
+// PlayClient (which reads the session for the result report) and the guest
+// hook would otherwise drag into this client test. Signed out: the report is
 // not what these tests are about.
-vi.mock('../_hooks/use-publish-promotion', () => ({
-  usePublishPromotion: () => null,
+vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
+  useAuth: () => ({ user: null, isProvisional: false, isLoading: false }),
 }));
-// Also cuts the AuthContext → getSessionUser → server-only import chain the
-// guest hook would otherwise drag into this client test.
 vi.mock('../_hooks/use-guest-promotion', () => ({
   useGuestPromotion: () => null,
 }));

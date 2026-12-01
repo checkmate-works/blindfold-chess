@@ -102,8 +102,10 @@ export async function publishGameAction(
       notifyFollowersOfNewGame({ actorId: authorId, gameId: id });
     }
 
-    // 1kyu is earned by publishing a won, constrained game, so the publish is
-    // the trigger — there is no challenge to hang it off. Runs after
+    // A published win is still graded for the 1kyu / 1dan game requirements —
+    // no longer the only way (a signed-in win is graded from its result
+    // report), but the way for a win that was never reported: one played
+    // signed out, or before reports carried the evidence. Runs after
     // `publishGame`'s transaction so the row just written counts, and only for
     // a real author: an account-less (or provisional) publisher has no user to
     // grant a rank to. Such a game starts counting once its author claims it

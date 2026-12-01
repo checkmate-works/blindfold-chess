@@ -9,8 +9,9 @@ import type { GuestPromotionQualification } from '@/lib/games/guest-promotion';
  * The rank the caller would earn by publishing THIS game right now — or
  * `null` if publishing it would not promote them.
  *
- * The caller classifies the game client-side (it is the only side that
- * knows the game, which lives in localStorage until publish) and passes the
+ * The caller (`PublishNudgeBanner`, through `usePromotionTarget`) classifies
+ * the game client-side (it is the only side that knows the game, which lives
+ * in localStorage until publish) and passes the
  * requirement tier it satisfies; this action contributes the half only the
  * server knows — which of those ranks the user has not earned yet. Ranks
  * are granted independently (skip-grants allowed), so any unachieved rank
@@ -22,7 +23,7 @@ import type { GuestPromotionQualification } from '@/lib/games/guest-promotion';
  *
  * Null for anonymous and provisional users: `publishGameAction` records
  * those games with no author, so no rank could be granted and promising one
- * would be a lie (they get the guest pitch instead).
+ * would be a lie.
  */
 export async function getPublishPromotionTarget(
   qualification: GuestPromotionQualification

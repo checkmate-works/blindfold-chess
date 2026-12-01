@@ -12,7 +12,7 @@ const valid = {
 
 describe('parseAiGameResultReport', () => {
   it('accepts a well-formed report', () => {
-    expect(parseAiGameResultReport(valid)).toEqual(valid);
+    expect(parseAiGameResultReport(valid)).toEqual({ ...valid, rankEvidence: null });
   });
 
   it('rejects a payload that cannot be a game', () => {
@@ -32,5 +32,63 @@ describe('parseAiGameResultReport', () => {
     const report = parseAiGameResultReport({ ...valid, playerMoveCount: 'many' });
     expect(report?.playerMoveCount).toBe(0);
     expect(report?.aidedMoveCount).toBe(0);
+  });
+
+  describe('rankEvidence', () => {
+    const evidence = {
+      moveCount: 61,
+      playSettings: {
+        boardVisibility: 'never',
+        showOwnPieces: true,
+        showOpponentPieces: true,
+        pieceShapeMode: 'normal',
+        pieceColors: 'normal',
+        pawnHideMode: 'none',
+      },
+      playSettingsLog: [{ atMoveIndex: 20, key: 'boardVisibility', to: 'peek' }],
+      operationTotals: { peeks: 2, movePeeks: 1, undos: 0, invalidMoves: 3 },
+    };
+
+    it("keeps a win's evidence, checked", () => {
+      expect(parseAiGameResultReport({ ...valid, rankEvidence: evidence })?.rankEvidence).toEqual({
+        playSettings: evidence.playSettings,
+        playSettingsLog: evidence.playSettingsLog,
+        operationTotals: evidence.operationTotals,
+        startingFen: null,
+        setupPlies: null,
+      });
+    });
+
+    it('drops the evidence of a game that was not won', () => {
+      expect(
+        parseAiGameResultReport({ ...valid, result: 'draw', rankEvidence: evidence })?.rankEvidence
+      ).toBeNull();
+    });
+
+    it('drops unusable evidence but keeps the report for its Exp', () => {
+      const withoutCount = parseAiGameResultReport({
+        ...valid,
+        rankEvidence: { ...evidence, moveCount: 'lots' },
+      });
+      expect(withoutCount?.playerMoveCount).toBe(30);
+      expect(withoutCount?.rankEvidence).toBeNull();
+      expect(
+        parseAiGameResultReport({ ...valid, rankEvidence: { ...evidence, operationTotals: null } })
+          ?.rankEvidence
+      ).toBeNull();
+    });
+
+    it('keeps a settings change anchored past the end of the game, at its last move', () => {
+      const report = parseAiGameResultReport({
+        ...valid,
+        rankEvidence: {
+          ...evidence,
+          playSettingsLog: [{ atMoveIndex: 62, key: 'boardVisibility', to: 'always' }],
+        },
+      });
+      expect(report?.rankEvidence?.playSettingsLog).toEqual([
+        { atMoveIndex: 61, key: 'boardVisibility', to: 'always' },
+      ]);
+    });
   });
 });

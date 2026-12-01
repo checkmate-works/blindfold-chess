@@ -8,7 +8,9 @@ import {
 } from "@blindfold-chess/features/dojo-journey";
 
 import {
+  GAME_REQUIREMENT_ICON,
   guidePath,
+  isGameRequirement,
   requirementLabel,
   requirementTarget,
   type RequirementTarget,
@@ -97,7 +99,9 @@ function stepAction(
             ? EXTERNAL_LINK_ICON
             : step.requirement.type === "exam_problem"
               ? "school-outline"
-              : "trophy-outline",
+              : isGameRequirement(step.requirement)
+                ? GAME_REQUIREMENT_ICON
+                : "trophy-outline",
         target,
       };
     }

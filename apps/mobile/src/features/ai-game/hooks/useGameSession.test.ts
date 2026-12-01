@@ -244,3 +244,41 @@ describe("useGameSession actions", () => {
     expect(result.current.aiMoveFailed).toBe(false);
   });
 });
+
+describe("useGameSession's operation totals", () => {
+  it("starts a resumed game from its stored totals and keeps counting", () => {
+    const stored = { peeks: 3, movePeeks: 0, undos: 1, invalidMoves: 2 };
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove: vi.fn().mockReturnValue(new Promise(() => {})),
+        isAiLoading: false,
+        initialMoves: san(["e4", "e5"]),
+        initialOperationTotals: stored,
+      }),
+    );
+
+    expect(result.current.operationTotals).toEqual(stored);
+    act(() => result.current.recordPeek());
+    expect(result.current.operationTotals.peeks).toBe(4);
+  });
+
+  it("starts a new game from zero", () => {
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove: vi.fn(),
+        isAiLoading: false,
+      }),
+    );
+
+    expect(result.current.operationTotals).toEqual({
+      peeks: 0,
+      movePeeks: 0,
+      undos: 0,
+      invalidMoves: 0,
+    });
+  });
+});

@@ -20,6 +20,7 @@ import {
   type RankStanding,
   rankStanding,
 } from "../dojo-ranks/ranks";
+import { gameWinStepKey } from "./game-win";
 import {
   MAX_GUIDE_PAGES,
   challengeKey,
@@ -67,7 +68,7 @@ export type JourneyStep =
 export type JourneyInput = {
   /** The server's highest rank for the player; undefined when signed out. */
   highest: RankSlug | undefined;
-  /** Step keys (`guide:…`, `exam:…`) the player has completed. */
+  /** Step keys (`guide:…`, `exam:…`, `game:…`) the player has completed. */
   completedSteps: ReadonlySet<string>;
   /** {@link challengeKey}s the player has finished at least once. */
   attemptedChallenges: ReadonlySet<string>;
@@ -147,11 +148,12 @@ function isRequirementMet(
       return input.completedSteps.has(
         examStepKey(requirement.exam, requirement.problem),
       );
-    // Published games are not part of the input: they are only known to be
+    // A win the server graded from a result report is recorded as a step
+    // key. A published win is not part of the input: it is only known to be
     // met once the server has granted the rank, which marks every step done.
     case "game_publish_win":
     case "game_publish_win_hidden_board":
-      return false;
+      return input.completedSteps.has(gameWinStepKey(requirement));
   }
 }
 
@@ -171,8 +173,9 @@ function isRequirementMet(
  * - **Exam**: the rank's requirements themselves, one step each — in chess,
  *   reaching a challenge's bar or passing an exam problem is the exam. A
  *   challenge is done once its best score reaches `minScore`, an exam
- *   problem once its `exam:` step key is completed; a published game counts
- *   only through the rank being held. With one requirement this reads as
+ *   problem once its `exam:` step key is completed, a game requirement once
+ *   its `game:` step key is (a published game counts only through the rank
+ *   being held). With one requirement this reads as
  *   passed / not yet, with several as "n / N". A challenge's step also
  *   carries the best score behind it (`bestScore`), when there is one.
  *

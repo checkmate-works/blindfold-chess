@@ -148,10 +148,10 @@ export default async function DojoPage({ params }: LocalePageProps) {
         <BeltStrip slug={beltSlug} rankName={beltLabel} />
       </section>
 
-      {/* A publishable promotion beats the "next rank to grind toward"
-          section below it: if an unpublished game already satisfies a rank
-          the viewer hasn't earned, say so right after their current rank.
-          Renders nothing otherwise. */}
+      {/* A promotion one publish away beats the "next rank to grind toward"
+          section below it: if a game that never counted toward the rank
+          already satisfies one the viewer hasn't earned, say so right after
+          their current rank. Renders nothing otherwise. */}
       <PublishNudgeBanner locale={locale} className="mt-6" />
 
       {/* Section 2: Next rank */}

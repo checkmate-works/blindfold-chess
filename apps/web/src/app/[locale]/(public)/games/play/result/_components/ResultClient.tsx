@@ -18,6 +18,7 @@ import { toReviewData } from '@/lib/games/to-review-data';
 import type { OpeningCatalogEntry } from '@/lib/openings/detect-game-opening';
 
 import { GameReview } from '@/app/[locale]/(public)/games/shared/[id]/_components/GameReview';
+import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { useSharedGameLink } from '../../_hooks/use-shared-game-link';
@@ -139,11 +140,11 @@ function ResultContent({
   // is rendered inside GameReview from the same operation logs.
   const stats = useMemo(() => computeGameStats(game.operationLogs ?? []), [game.operationLogs]);
 
-  // Grant (once) the Exp earned for this game. The result screen owns the
-  // grant, but — for parity with the shared game review, which shows no Exp —
-  // it is no longer *displayed* here; the earned Exp surfaces in the in-game
-  // finished-review (`?finished=1`) instead. Guests trigger no grant.
-  useGameExpGrant({ gameId, game, stats, isAuthenticated, initialExp });
+  // Report (once) this game's result. The Exp is not *displayed* here — for
+  // parity with the shared game review, which shows no Exp, it surfaces in the
+  // in-game finished-review (`?finished=1`) instead — but a rank the report
+  // grants is announced on the spot. Guests trigger no report.
+  const { grantedRanks } = useGameExpGrant({ gameId, game, stats, isAuthenticated, initialExp });
 
   // Share routing (open the published game vs. the publish form) and whether it
   // was already published from this browser — shared with the in-play finish
@@ -218,6 +219,8 @@ function ResultContent({
           gifPreview={gifPreview}
         />
       )}
+
+      <RankAchievementModal locale={locale} grantedRanks={grantedRanks} />
     </div>
   );
 }

@@ -35,12 +35,22 @@ import { rankUpHeadline } from "./rank-up";
  * a rank to announce and does not come back after it is closed. The rank
  * button closes the session modal first when drawn inside it
  * (`useOpenRootScreen`), so the rank screen opens over the setup.
+ *
+ * A screen with a sheet of its own (the AI game's finish sheet) holds this
+ * one back with `held` while its own is up, since the OS presents one sheet
+ * at a time, and learns from `onClose` when the player is done with it.
  */
 export function RankUpSheet({
   granted,
+  held = false,
+  onClose,
 }: {
   /** Every rank slug the run granted, as the server listed them. */
   readonly granted: readonly string[];
+  /** Keeps the sheet down for now, without counting as closed. */
+  readonly held?: boolean;
+  /** Called once, when the player closes the sheet. */
+  readonly onClose?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -48,11 +58,15 @@ export function RankUpSheet({
   const [closed, setClosed] = useState(false);
   const rank = rankUpHeadline(granted);
   const next = rank ? nextRankSlug(rank) : undefined;
-  const close = () => setClosed(true);
+  const close = () => {
+    if (closed) return;
+    setClosed(true);
+    onClose?.();
+  };
 
   return (
     <BottomSheet
-      visible={rank !== undefined && !closed}
+      visible={rank !== undefined && !closed && !held}
       onClose={close}
       footer={
         rank && (

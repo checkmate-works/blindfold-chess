@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import type { GameStats } from '@blindfold-chess/features/game-record';
 
+import type { GrantedRank } from '@/lib/db/data/ranks';
+import { buildRankEvidence } from '@/lib/games/rank-evidence';
 import type { Game } from '@/lib/games/saved-game-types';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -24,9 +26,16 @@ type Options = {
   initialExp: ExpInfo | null;
 };
 
+type GameExpGrant = {
+  /** The Exp to display: the server-resolved value, or the fresh grant's. */
+  exp: ExpInfo | null;
+  /** Ranks this screen's report granted, for the achievement modal. */
+  grantedRanks: GrantedRank[];
+};
+
 /**
- * Triggers the one-time AI-game Exp grant from the result screen and returns
- * the Exp to display.
+ * Triggers the one-time AI-game result report from the result screen and
+ * returns the Exp to display plus any rank the report granted.
  *
  * AI games live only in localStorage, so the grant must originate client-side
  * once the finished game is loaded. The `savedRef` guard plus the server-side
@@ -35,6 +44,12 @@ type Options = {
  *
  * No grant is attempted for guests, for games with no player moves, or when
  * `initialExp` was already resolved server-side (a reload of a granted game).
+ *
+ * A won game carries its rank evidence, as the in-play report does. Usually
+ * the in-play report has already been made and this one is a no-op, but this
+ * is the report that counts for a win whose in-play report never happened: a
+ * game won signed out by a player who has since signed in, or one whose
+ * in-play report failed.
  */
 export function useGameExpGrant({
   gameId,
@@ -42,8 +57,9 @@ export function useGameExpGrant({
   stats,
   isAuthenticated,
   initialExp,
-}: Options): ExpInfo | null {
+}: Options): GameExpGrant {
   const [exp, setExp] = useState<ExpInfo | null>(initialExp);
+  const [grantedRanks, setGrantedRanks] = useState<GrantedRank[]>([]);
   const savedRef = useRef(false);
 
   useEffect(() => {
@@ -52,6 +68,16 @@ export function useGameExpGrant({
     savedRef.current = true;
 
     const result = game.status === 'win' ? 'win' : game.status === 'loss' ? 'loss' : 'draw';
+    const rankEvidence = buildRankEvidence({
+      result,
+      playSettings: game.gamePreferences,
+      changeLog: game.preferenceChangeLog,
+      operationLogs: game.operationLogs,
+      operationTotals: game.operationTotals,
+      moveCount: game.moves.length,
+      startingFen: game.startingFen,
+      setupPlies: game.setupPlies,
+    });
 
     saveGameResult({
       gameId,
@@ -60,9 +86,12 @@ export function useGameExpGrant({
       engine: game.engineConfig,
       playerMoveCount: stats.totalMoves,
       aidedMoveCount: stats.aidedMoves,
+      ...(rankEvidence ? { rankEvidence } : {}),
     })
       .then((res) => {
-        if (res.success && res.exp) setExp(res.exp);
+        if (!res.success) return;
+        if (res.exp) setExp(res.exp);
+        if (res.grantedRanks && res.grantedRanks.length > 0) setGrantedRanks(res.grantedRanks);
       })
       .catch((error: unknown) => {
         // Best-effort: a failed grant must never break the result screen, but
@@ -71,5 +100,5 @@ export function useGameExpGrant({
       });
   }, [gameId, game, stats, isAuthenticated, initialExp]);
 
-  return exp;
+  return { exp, grantedRanks };
 }
