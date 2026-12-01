@@ -284,9 +284,12 @@ header style (page-coloured, no hairline, chevron-only back).
   (a scoresheet, one row per move number) in a `BottomSheet`, and the
   player looks only when they choose to, as with the board.
 - **Recall is laid out as an AI game**, since it is opened from one: the
-  same `InlineBoard`, held to the tap-to-show cover whatever the player's
-  `boardVisibility` (a `GamePreferencesOverride`; the web follows the
-  preference), one result line kept above the keypad, the keypad,
+  same `InlineBoard`, covered by recall's own setting
+  (`RecallSettings.boardVisibility`, tap-to-show by default, laid over the
+  game preferences with a `GamePreferencesOverride` and changed from the
+  gear's sheet; it is apart from the AI game's preference, since a look at
+  the board means something else here), one result line kept above the
+  keypad, the keypad,
   and the moves entered so far in a `MoveHistory` sheet behind the header's
   list icon. "I don't know" is pressed whenever the player is stuck, unlike
   an AI game's resign, so it (and "Auto-fill All" from the second) is
@@ -297,7 +300,14 @@ header style (page-coloured, no hairline, chevron-only back).
   matters while open, so an opened board is drawn larger, at full width
   where it fits and never past the keypad's top edge (`ExpandedBoard`; a
   board ending inside a key row hid those keys and swallowed their taps),
-  and shrinks back, still open, at the first key or a tap on it. "Auto-fill opponent's moves" is a setting, so it lives in
+  and shrinks back, still open, at the first key or a wrong move made on
+  it. An uncovered board, fitted or enlarged, is played on as an AI
+  game's is, and the move is graded like a typed one; it answers the side
+  to move (`movableColor`), since the opponent's moves are the player's to
+  enter when they are not filled in. The larger board has to be raised
+  over the fitted one (`zIndex`): `InlineBoard` raises itself for its hide
+  badge, and the view measuring it here is flattened away, so the two are
+  ordered against each other. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
   is kept in `RecallSettings`, so a recall from the setup starts where the
   last one left it, while one from an AI game or a saved game starts with

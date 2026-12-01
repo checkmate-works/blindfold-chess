@@ -204,8 +204,7 @@
       "title": "Recordar partida",
       "description": "Reproduza de memória os lances de uma partida",
       "opponentAuto": "Adversário: automático",
-      "opponentManual": "Adversário: manual",
-      "shrinkBoard": "Reduzir tabuleiro"
+      "opponentManual": "Adversário: manual"
     },
     "puzzle": {
       "title": "Problemas",

@@ -1,3 +1,4 @@
+import type { BoardVisibility } from "@blindfold-chess/features/game-preferences";
 import type { Side } from "@blindfold-chess/types";
 
 import { useAsyncStorageSettings } from "../../lib/persistent-settings/useAsyncStorageSettings";
@@ -13,12 +14,22 @@ export type RecallSettings = {
    * `auto` param). A session's switch writes it back either way.
    */
   autoOpponent: boolean;
+  /**
+   * How a session's board is shown, set from the session's gear. It is
+   * recall's own, apart from the AI game's `boardVisibility` preference:
+   * looking at the board means something different in each (in a game it is
+   * the position being played, here it is the help the player allows
+   * themselves while remembering), so a player who plays games without a
+   * board may still want one here, and the other way round.
+   */
+  boardVisibility: BoardVisibility;
 };
 
 export const DEFAULT_RECALL_SETTINGS: RecallSettings = {
   pgn: "",
   playerColor: "white",
   autoOpponent: false,
+  boardVisibility: "peek",
 };
 
 /**

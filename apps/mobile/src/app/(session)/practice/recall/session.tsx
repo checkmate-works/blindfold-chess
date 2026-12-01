@@ -17,7 +17,11 @@ import {
   getLastMoveDetails,
   replayMoves,
 } from "@blindfold-chess/features/chess-core";
-import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
+import {
+  BOARD_VISIBILITY_VALUES,
+  type BoardVisibility,
+  type GamePreferences,
+} from "@blindfold-chess/features/game-preferences";
 import {
   AUTO_FILL_ALL_THRESHOLD,
   DONT_KNOW_PROMPT_THRESHOLD,
@@ -36,6 +40,7 @@ import {
   ListSection,
   ProgressBar,
   Screen,
+  SelectRow,
   SwitchRow,
 } from "../../../../components";
 import {
@@ -103,20 +108,12 @@ type Params = {
 };
 
 /**
- * The board is always the tap-to-show kind here, whatever the player's
- * `boardVisibility`. Recall tests what the player remembers: an open board
- * would put the answer in view, and no board at all would leave "I don't
- * know" as the only way to check a position. The covered board lets the
- * player look when they choose to and keeps the board's footprint, so the
- * keypad stays where it is. The web follows the preference instead.
- */
-const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
-
-/**
  * Recall (the web's `/practice/recall/session`), laid out as an AI game so
  * the two read as one screen: the progress, the covered board, one line for
  * the latest move's result and the SAN keypad (an opened board grows over
  * the result line until a key is pressed, `ExpandedBoard`),
+ * and an uncovered board is played on, a move made there being graded like
+ * one typed on the keypad,
  * with "I don't know" (and, from the second, "Auto-fill All") pinned in
  * the footer under them. The moves entered so far are off the screen,
  * behind the list icon in the header, as an AI game's are: a list always
@@ -135,6 +132,12 @@ const RECALL_BOARD: Partial<GamePreferences> = { boardVisibility: "peek" };
  * the setup starts where the player left it; a recall from a game starts
  * with it on (`Params.auto`).
  *
+ * How the board is shown is the same sheet's other row and recall's own
+ * setting (`RecallSettings.boardVisibility`), laid over the player's game
+ * preferences so that `InlineBoard` reads it as it does in a game: always
+ * open, covered until tapped (the default: the player looks when they
+ * choose to), or no board at all.
+ *
  * A wrong move is logged and can be tried again; after three on one move
  * "I don't know" turns into the primary "Show answer". The finished run
  * goes to the summary with the whole move log.
@@ -146,6 +149,10 @@ export default function RecallSession() {
   const { settings, isLoaded, updateSettings } = useRecallSettings();
   const { updatePreferences } = useGamePreferences();
   useReturnToGame({ from: params.from, confirm: true });
+  const boardOverride = useMemo<Partial<GamePreferences>>(
+    () => ({ boardVisibility: settings.boardVisibility }),
+    [settings.boardVisibility],
+  );
 
   useEffect(() => {
     if (!game) close();
@@ -154,7 +161,7 @@ export default function RecallSession() {
   if (!game || !isLoaded) return <Screen>{null}</Screen>;
   return (
     <GamePreferencesOverride
-      overrides={RECALL_BOARD}
+      overrides={boardOverride}
       onUpdate={updatePreferences}
     >
       <RecallRun
@@ -174,6 +181,10 @@ export default function RecallSession() {
         onAutoOpponentChange={(autoOpponent) =>
           updateSettings({ autoOpponent })
         }
+        boardVisibility={settings.boardVisibility}
+        onBoardVisibilityChange={(boardVisibility) =>
+          updateSettings({ boardVisibility })
+        }
       />
     </GamePreferencesOverride>
   );
@@ -188,6 +199,8 @@ function RecallRun({
   startMoveNumber,
   initialAutoOpponent,
   onAutoOpponentChange,
+  boardVisibility,
+  onBoardVisibilityChange,
 }: {
   params: Params;
   moves: AlgebraicNotation[];
@@ -197,6 +210,8 @@ function RecallRun({
   startMoveNumber: number;
   initialAutoOpponent: boolean;
   onAutoOpponentChange: (on: boolean) => void;
+  boardVisibility: BoardVisibility;
+  onBoardVisibilityChange: (visibility: BoardVisibility) => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -221,6 +236,8 @@ function RecallRun({
   // An opened board is drawn larger, down to the keypad, until the player
   // starts typing or taps it (`ExpandedBoard`).
   const [expanded, setExpanded] = useState(false);
+  // A piece is held on the board: the column stops scrolling under it.
+  const [pieceHeld, setPieceHeld] = useState(false);
   const [boardTop, setBoardTop] = useState<number | null>(null);
   const [keypadTop, setKeypadTop] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(playerColor === "black");
@@ -250,11 +267,13 @@ function RecallRun({
             onPress={() => setMovesOpen(true)}
             testID="recall-moves"
           />
-          <HeaderIconButton
-            icon="swap-vertical"
-            accessibilityLabel={t("aiGame.session.flipBoard")}
-            onPress={() => setFlipped((current) => !current)}
-          />
+          {boardVisibility !== "never" && (
+            <HeaderIconButton
+              icon="swap-vertical"
+              accessibilityLabel={t("aiGame.session.flipBoard")}
+              onPress={() => setFlipped((current) => !current)}
+            />
+          )}
           <HeaderIconButton
             icon="settings-outline"
             accessibilityLabel={t("common.settings")}
@@ -264,7 +283,7 @@ function RecallRun({
         </View>
       ),
     });
-  }, [navigation, t]);
+  }, [navigation, t, boardVisibility]);
 
   const complete = isRecallComplete(state);
   const handedOff = useRef(false);
@@ -287,6 +306,11 @@ function RecallRun({
 
   const position = positions[state.index] ?? positions[positions.length - 1];
   const played = moves.slice(0, state.index);
+  // The move asked for is the side to move's, which is the opponent's when
+  // their moves are entered by hand, so the board answers that side rather
+  // than the player's own alone.
+  const sideToMove: Side =
+    position.fen.split(" ")[1] === "b" ? "black" : "white";
   const offerAnswer =
     countCurrentMoveMistakes(state.log) >= DONT_KNOW_PROMPT_THRESHOLD;
   const feedback = state.lastFeedback;
@@ -301,10 +325,22 @@ function RecallRun({
     setState(next);
   };
 
+  // A move from the keypad or from the board, graded alike. A wrong one
+  // made on the enlarged board shrinks it, since that board lies over the
+  // result line that says so; it stays open, at the fitted size.
   const handleSubmit = (san: string) => {
     const next = submitRecallMove(state, san);
     answerHaptics(next.lastFeedback?.type === "correct");
+    if (next.index === state.index) setExpanded(false);
     advance(next);
+  };
+
+  // A cover put on or taken off starts from the covered board, so an open
+  // peek never carries over into a mode chosen to hide it.
+  const changeBoardVisibility = (visibility: BoardVisibility) => {
+    setRevealed(false);
+    setExpanded(false);
+    onBoardVisibilityChange(visibility);
   };
 
   const changeAutoOpponent = (on: boolean) => {
@@ -356,6 +392,7 @@ function RecallRun({
     <Screen edges={[]}>
       <View style={styles.body} onLayout={measure("screen")}>
         <ScrollView
+          scrollEnabled={!pieceHeld}
           style={styles.scrollView}
           contentContainerStyle={[
             styles.content,
@@ -415,6 +452,9 @@ function RecallRun({
               }}
               thinking={false}
               announcedAiMove={null}
+              onMove={handleSubmit}
+              movableColor={sideToMove}
+              onDragActiveChange={setPieceHeld}
               maxSize={boardMaxSize}
             />
           </View>
@@ -474,7 +514,9 @@ function RecallRun({
               startingFen={startingFen}
               playerColor={playerColor}
               flipped={flipped}
-              onShrink={() => setExpanded(false)}
+              onMove={handleSubmit}
+              movableColor={sideToMove}
+              onDragActiveChange={setPieceHeld}
             />
           )}
         </ScrollView>
@@ -505,6 +547,14 @@ function RecallRun({
             onChange={changeAutoOpponent}
             testID="recall-auto-opponent"
           />
+          {/* settings.board.boardVisibilities.{always,peek,never} */}
+          <SelectRow
+            label={t("settings.board.boardVisibility")}
+            options={BOARD_VISIBILITY_VALUES}
+            value={boardVisibility}
+            onChange={changeBoardVisibility}
+            formatOption={(v) => t(`settings.board.boardVisibilities.${v}`)}
+          />
         </ListSection>
       </BottomSheet>
     </Screen>
@@ -518,14 +568,17 @@ function RecallRun({
  * the keypad allows, which is the result line and the gaps around it. The
  * fitted board is smaller than an AI game's (the footer and the progress
  * take the height), but it is only looked at while it is open, so the open
- * one takes the room nothing else needs while it is looked at. Typing a
- * key (the keypad's `onEdit`) or tapping the board shrinks it back to the
- * fitted size, still open, so the position stays in view while the move is
- * entered (a disambiguated `Nbd2`, say). The next move closes it as usual.
+ * one takes the room nothing else needs while it is looked at. It is
+ * played on like the fitted one, so a tap on it selects a piece rather
+ * than shrinking it. Typing a key (the keypad's `onEdit`) shrinks it back
+ * to the fitted size, still open, so the position stays in view while the
+ * move is entered (a disambiguated `Nbd2`, say), and so does a wrong move
+ * made on it, which uncovers the result line. The next move closes it as
+ * usual.
  *
  * It stops at the keypad rather than running on over it. A board ending
  * partway down a key row hides the top of those keys and takes the taps
- * there for itself (a tap only shrinks the board), so on a typical iPhone
+ * there for itself, so on a typical iPhone
  * the first row's keys could be pressed only on their lower edge. Ending
  * the board on a row boundary inside the keypad would need the keypad's
  * row heights, which are `ButtonInput`'s own layout; the keypad's top edge
@@ -547,7 +600,9 @@ function ExpandedBoard({
   startingFen,
   playerColor,
   flipped,
-  onShrink,
+  onMove,
+  movableColor,
+  onDragActiveChange,
 }: {
   top: number;
   /** The keypad's top edge, in the same column coordinates as `top`. */
@@ -558,9 +613,10 @@ function ExpandedBoard({
   startingFen: string | undefined;
   playerColor: Side;
   flipped: boolean;
-  onShrink: () => void;
+  onMove: (san: string) => void;
+  movableColor: Side;
+  onDragActiveChange: (active: boolean) => void;
 }) {
-  const { t } = useTranslation();
   const fullSize = useChessBoardSize();
   const lastMove = useMemo(() => {
     try {
@@ -576,20 +632,18 @@ function ExpandedBoard({
   }
   return (
     <View pointerEvents="box-none" style={[styles.expanded, { top }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("practice.recall.shrinkBoard")}
-        onPress={onShrink}
-        testID="recall-expanded-board"
-      >
+      <View testID="recall-expanded-board">
         <ChessBoard
           fen={fen}
           flipped={flipped}
           playerColor={playerColor}
           lastMove={lastMove}
           maxSize={size}
+          onMove={onMove}
+          movableColor={movableColor}
+          onDragActiveChange={onDragActiveChange}
         />
-      </Pressable>
+      </View>
     </View>
   );
 }

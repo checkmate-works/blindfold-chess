@@ -204,8 +204,7 @@
       "title": "Recall",
       "description": "Replay a game's moves from memory",
       "opponentAuto": "Opponent: auto",
-      "opponentManual": "Opponent: manual",
-      "shrinkBoard": "Shrink board"
+      "opponentManual": "Opponent: manual"
     },
     "puzzle": {
       "title": "Puzzles",
