@@ -12,7 +12,11 @@ import type { BoardOrientation, Square } from "@blindfold-chess/types";
 import { BOARD_ORIENTATIONS } from "@blindfold-chess/types";
 
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
-import { type RandomSource, isValidSquare } from "../common/utils";
+import {
+  type RandomSource,
+  isPlainObject,
+  isValidSquare,
+} from "../common/utils";
 import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { checkAnswer, generateSingleQuestion } from "./logic";
 import type { CoordinateQuestion } from "./types";
@@ -76,10 +80,6 @@ export function rememberRecentSquare(
  */
 const MIN_MEAN_THINK_MS = 450;
 
-function isRecord(raw: unknown): raw is Record<string, unknown> {
-  return typeof raw === "object" && raw !== null && !Array.isArray(raw);
-}
-
 function isOneOf<T extends string>(
   values: readonly T[],
   raw: unknown,
@@ -100,7 +100,7 @@ export const coordinateQuizChallengeDefinition: ChallengeModuleDefinition<
    * the feedback speed was removed, still send a `feedbackSpeed`.
    */
   parseSettings: (raw) => {
-    if (!isRecord(raw)) return null;
+    if (!isPlainObject(raw)) return null;
     const { boardOrientation } = raw;
     if (!isOneOf(BOARD_ORIENTATIONS, boardOrientation)) return null;
     return { boardOrientation };

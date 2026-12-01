@@ -166,3 +166,16 @@ export function shuffleArray<T>(
   }
   return result;
 }
+
+/**
+ * Whether `value` is a non-null object that is not an array, narrowing it to a
+ * string-keyed record. Arrays are rejected on purpose: the challenge and API
+ * parsers use this to decide that a decoded JSON body is an object whose
+ * fields they can read, and an array would otherwise pass `typeof` and then
+ * yield `undefined` for every field.
+ */
+export function isPlainObject(
+  value: unknown,
+): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}

@@ -11,6 +11,7 @@ import { FILES, RANKS } from "@blindfold-chess/types";
 
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
+import { isPlainObject } from "../common/utils";
 import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { checkSymmetryAnswer, generateProblem } from "./logic";
 import type { BoardSymmetryProblem } from "./types";
@@ -29,10 +30,6 @@ export type BoardSymmetryChallengeAnswer = { file: string; rank: string };
  * while a bot answering with no thinking time stays well below it.
  */
 const MIN_MEAN_THINK_MS = 600;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Board symmetry challenge definition.
