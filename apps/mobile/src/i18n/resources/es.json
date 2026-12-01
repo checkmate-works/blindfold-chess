@@ -1027,6 +1027,8 @@
     "completed": "¡Revisión de Partida Completada!"
   },
   "learn": {
+    "sampleGame": "Reproducir la partida de ejemplo",
+    "replayFromStart": "Volver al inicio",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",
     "toContents": "Volver al índice de Aprender",

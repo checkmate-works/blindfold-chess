@@ -1,7 +1,10 @@
+import { LEARN_RASTER_IMAGES } from "./generated/raster-images";
+import { OperaGameDiagram } from "./OperaGameDiagram";
 import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
 import { LearnDiagram } from "./LearnDiagram";
 import { Fragment, useMemo } from "react";
 import {
+  Image,
   Linking,
   ScrollView,
   StyleSheet,
@@ -242,6 +245,25 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
         </Text>
       );
     case "image": {
+      if (block.alt === "demo:opera-game") return <OperaGameDiagram />;
+      const raster = LEARN_RASTER_IMAGES[block.src];
+      if (raster)
+        return (
+          <View style={styles.figure}>
+            <Image
+              source={raster.source}
+              accessibilityLabel={block.alt}
+              resizeMode="contain"
+              style={{
+                width: Math.min(width - spacing.lg * 2, 420),
+                height: Math.min(width - spacing.lg * 2, 420) / raster.aspect,
+              }}
+            />
+            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+              {block.alt}
+            </Text>
+          </View>
+        );
       const kind = diagramKind(block.alt.replace(/^demo:learn-/, ""));
       if (block.alt.startsWith("demo:learn-") && kind)
         return <LearnDiagram kind={kind} />;

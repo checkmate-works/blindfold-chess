@@ -1027,6 +1027,8 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "sampleGame": "Replay the sample game",
+    "replayFromStart": "Replay from the start",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
     "toContents": "Back to Learn contents",

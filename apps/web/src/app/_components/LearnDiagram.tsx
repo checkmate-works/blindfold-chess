@@ -60,7 +60,8 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
                   <ChessPieceIcon
                     type={piece.toLowerCase() as PieceType}
                     color={piece === piece.toUpperCase() ? 'w' : 'b'}
-                    size="100%"
+                    size={40}
+                    className="h-auto w-full"
                   />
                 </span>
               ) : marked ? (
