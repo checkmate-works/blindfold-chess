@@ -247,12 +247,17 @@
       "next": "Próximo",
       "tryPractice": "Experimentar o primeiro exercício",
       "progress": "{{current}} de {{total}}",
-      "overviewTitle": "Aprenda a imaginar o tabuleiro",
-      "overviewBody": "No xadrez às cegas, você joga mantendo o tabuleiro e as peças na mente. Comece praticando a localização das casas e os movimentos.",
-      "featuresTitle": "Pratique, jogue e aprenda",
-      "featuresBody": "Em Praticar, aprenda casas e movimentos. Em Jogar, teste contra a IA. Em Aprender, leia os guias. Avance no seu ritmo.",
-      "exerciseTitle": "Comece encontrando e4",
-      "exerciseBody": "Experimente o exercício de coordenadas: leia o nome de uma casa e toque na posição dela no tabuleiro. Não há limite de tempo."
+      "overviewTitle": "Treine sua visualização",
+      "overviewBody": "O xadrez às cegas treina a visualização. Desenvolva a capacidade de imaginar posições com exercícios curtos e regulares.",
+      "exerciseTitle": "Amplos Modos de Treinamento",
+      "exerciseBody": "Se começar diretamente com o xadrez às cegas parece muito difícil, comece com exercícios simples para construir uma base sólida.",
+      "ranksTitle": "Conquiste sua Faixa Preta",
+      "ranksBody": "Nosso sistema de faixas foi projetado para desenvolver as habilidades que você precisa para vencer a IA no xadrez às cegas.",
+      "aiTitle": "Jogue contra a IA",
+      "aiBody": "Jogue xadrez às cegas contra o motor de xadrez padrão, Stockfish.",
+      "playAi": "Jogar contra a IA",
+      "squareColorsBody": "Leia o nome de uma casa e diga se ela é clara ou escura. Não há limite de tempo.",
+      "routePlannerBody": "Encontre um caminho para o cavalo chegar à casa de destino. Não há limite de tempo."
     }
   },
   "settings": {

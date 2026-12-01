@@ -6,7 +6,11 @@ export const ONBOARDING_WELCOME_PARAM = "welcome";
 export function tabUnderFirstSession(
   destination: OnboardingDestination | null,
 ) {
-  return destination ? "/practice" : "/";
+  return destination?.kind === "ai-game"
+    ? "/play"
+    : destination
+      ? "/practice"
+      : "/";
 }
 
 export function tabHrefFor(destination: OnboardingDestination | null): Href {
@@ -18,19 +22,21 @@ export function tabHrefFor(destination: OnboardingDestination | null): Href {
     : tabUnderFirstSession(destination);
 }
 
-/** The first exercise is untimed and returns to the practice catalogue. */
+/** Let the player choose AI difficulty and visibility before starting a game. */
 export function sessionRouteFor(
   destination: OnboardingDestination | null,
 ): Href | null {
-  return destination?.kind === "training"
-    ? {
-        pathname: "/practice/coordinate-quiz/training",
-        params: { orientation: "white" },
-      }
-    : null;
+  if (destination?.kind === "ai-game") return "/play/ai-game";
+  if (destination?.kind !== "training") return null;
+  return destination.practice === "square-colors"
+    ? "/practice/square-colors/training"
+    : {
+        pathname: "/practice/route-planner/training",
+        params: { piece: "knight" },
+      };
 }
 
-/** Browsing and skipping must not leave a pending account offer. */
+/** Only a direct training start arms the offer; browsing/setup may be cancelled. */
 export function armsSignUpOffer(
   destination: OnboardingDestination | null,
 ): boolean {

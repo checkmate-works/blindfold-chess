@@ -13,8 +13,37 @@ import { OnboardingScreen } from "../../../screens/OnboardingScreen";
 
 // Exercise the real screen's state and completion contract without native layout.
 vi.mock("react-native", () => ({
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
+  Image: () => null,
+  Pressable: ({
+    children,
+    onPress,
+    accessibilityState,
+  }: {
+    children: ReactNode;
+    onPress: () => void;
+    accessibilityState: { checked: boolean };
+  }) => (
+    <button
+      role="radio"
+      aria-checked={accessibilityState.checked}
+      onClick={onPress}
+    >
+      {children}
+    </button>
+  ),
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
-  Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
+  Text: ({
+    children,
+    accessibilityRole,
+  }: {
+    children?: ReactNode;
+    accessibilityRole?: string;
+  }) => (
+    <span role={accessibilityRole === "header" ? "heading" : undefined}>
+      {children}
+    </span>
+  ),
   ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   StyleSheet: { create: (styles: unknown) => styles },
 }));
@@ -22,10 +51,12 @@ vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "ja" } }),
 }));
 vi.mock("../../../theme", () => ({ useTheme: () => ({ colors: {} }) }));
-vi.mock("../../../components/StaticBoard", () => ({ StaticBoard: () => null }));
+vi.mock("@expo/vector-icons/FontAwesome5", () => ({ default: () => null }));
+vi.mock("../../dojo/BeltBadge", () => ({ BeltBadge: () => null }));
+vi.mock("../constants/mentor", () => ({ MENTOR: { avatar: 1 } }));
 vi.mock("../../../components/Button", () => ({
   Button: ({
     title,
@@ -49,6 +80,7 @@ function lastSlide() {
   click("intro.explain");
   click("intro.next");
   click("intro.next");
+  click("intro.next");
 }
 
 describe("onboarding introduction", () => {
@@ -61,40 +93,62 @@ describe("onboarding introduction", () => {
     });
   });
 
-  it("shows three slides, supports back to the welcome, and starts untimed training", async () => {
+  it("shows four slides and preserves the selected practice when returning", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     click("intro.explain");
-    expect(
-      screen.getByText("onboarding.intro.overviewTitle"),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading")).toHaveTextContent("overviewTitle");
     click("back");
     expect(
       screen.getByRole("button", { name: "onboarding.intro.explain" }),
     ).toBeInTheDocument();
     click("intro.explain");
     click("intro.next");
+    expect(screen.getByRole("heading")).toHaveTextContent("exerciseTitle");
+    fireEvent.click(
+      screen.getByRole("radio", { name: "practice.routePlanner.title" }),
+    );
     expect(
-      screen.getByText("onboarding.intro.featuresTitle"),
+      screen.getByText("onboarding.intro.routePlannerBody"),
     ).toBeInTheDocument();
     click("intro.next");
-    expect(
-      screen.getByText("onboarding.intro.exerciseTitle"),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading")).toHaveTextContent("ranksTitle");
+    click("intro.next");
+    expect(screen.getByRole("heading")).toHaveTextContent("aiTitle");
+    click("back");
     click("back");
     expect(
-      screen.getByText("onboarding.intro.featuresTitle"),
-    ).toBeInTheDocument();
-    click("intro.next");
+      screen.getByRole("radio", { name: "practice.routePlanner.title" }),
+    ).toHaveAttribute("aria-checked", "true");
     expect(onComplete).not.toHaveBeenCalled();
     await act(async () => click("intro.tryPractice"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
       kind: "training",
-      practice: "coordinate-quiz",
+      practice: "route-planner",
     });
   });
 
-  it.each([0, 1, 2, 3])("allows skipping from page %i", async (page) => {
+  it("starts the default square colours training", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    click("intro.explain");
+    click("intro.next");
+    await act(async () => click("intro.tryPractice"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
+      kind: "training",
+      practice: "square-colors",
+    });
+  });
+
+  it("opens AI setup from the last slide", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    lastSlide();
+    await act(async () => click("intro.playAi"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "ai-game" });
+  });
+
+  it.each([0, 1, 2, 3, 4])("allows skipping from page %i", async (page) => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     if (page > 0) click("intro.explain");
@@ -123,14 +177,12 @@ describe("onboarding introduction", () => {
     );
     render(<OnboardingScreen onComplete={onComplete} />);
     lastSlide();
-    click("intro.tryPractice");
-    click("intro.tryPractice");
+    click("intro.playAi");
+    click("intro.playAi");
     click("skip");
     click("back");
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByText("onboarding.intro.exerciseTitle"),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading")).toBeInTheDocument();
     await act(async () => resolve());
   });
 });

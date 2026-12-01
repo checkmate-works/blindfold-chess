@@ -1,14 +1,29 @@
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "../components/Button";
-import { StaticBoard } from "../components/StaticBoard";
+import { BeltBadge } from "../features/dojo/BeltBadge";
+import { MENTOR } from "../features/onboarding/constants/mentor";
 import type { OnboardingDestination } from "../features/onboarding/destinations";
 import { useTheme } from "../theme";
 
-const slides = ["overview", "features", "exercise"] as const;
+const slides = ["overview", "exercise", "ranks", "ai"] as const;
+const practices = ["square-colors", "route-planner"] as const;
+const practiceKeys = {
+  "square-colors": "squareColors",
+  "route-planner": "routePlanner",
+} as const;
 
 interface OnboardingScreenProps {
   onComplete: (
@@ -16,16 +31,21 @@ interface OnboardingScreenProps {
   ) => void | Promise<void>;
 }
 
-/** One full-screen introduction, with no nested modals or simulated chat. */
+/** Fixed heading and actions frame an independently scrollable slide body. */
 export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const [page, setPage] = useState(-1);
+  const [practice, setPractice] =
+    useState<(typeof practices)[number]>("square-colors");
   const [isLeaving, setIsLeaving] = useState(false);
   const leaving = useRef(false);
   const insets = useSafeAreaInsets();
+  const { fontScale, width } = useWindowDimensions();
   const { colors } = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const slide = page >= 0 ? slides[page] : undefined;
   const isLast = page === slides.length - 1;
+  const practiceKey = practiceKeys[practice];
+  const buttonStyle = { minHeight: Math.max(60, 60 * fontScale) };
 
   async function finish(destination: OnboardingDestination | null) {
     if (leaving.current) return;
@@ -72,124 +92,218 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
           onPress={() => void finish(null)}
         />
       </View>
-      <ScrollView key={page} contentContainerStyle={styles.content}>
+      <StableHeading
+        key={`${width}:${fontScale}:${i18n.language}`}
+        title={t(`onboarding.intro.${slide ? `${slide}Title` : "title"}`)}
+        titles={[
+          t("onboarding.intro.title"),
+          ...slides.map((s) => t(`onboarding.intro.${s}Title`)),
+        ]}
+      />
+      <ScrollView
+        key={page}
+        testID="onboarding-body"
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.panel}>
-          {slide && (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[styles.progress, { color: colors.mutedForeground }]}
-            >
-              {t("onboarding.intro.progress", {
-                current: page + 1,
-                total: slides.length,
-              })}
-            </Text>
-          )}
-          <Text
-            accessibilityRole="header"
-            style={[styles.title, { color: colors.foreground }]}
-          >
-            {t(`onboarding.intro.${slide ? `${slide}Title` : "title"}`)}
-          </Text>
           <View
-            accessible={false}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={[
-              styles.visual,
-              { backgroundColor: colors.card, borderColor: colors.panelBorder },
-            ]}
+            style={styles.visualSlot}
           >
-            <StaticBoard
-              maxSize={224}
-              horizontalInset={96}
-              squareTint={(square) =>
-                isLast && square === "e4" ? colors.primary : undefined
-              }
-              renderSquare={(square) =>
-                isLast && square === "e4" ? (
-                  <Text
-                    style={[
-                      styles.squareLabel,
-                      { color: colors.primaryForeground },
-                    ]}
-                  >
-                    e4
-                  </Text>
-                ) : null
-              }
-            />
+            {!slide || slide === "overview" ? (
+              <Image
+                source={MENTOR.avatar}
+                style={[
+                  styles.visual,
+                  {
+                    backgroundColor: colors.muted,
+                    borderColor: colors.panelBorder,
+                  },
+                ]}
+              />
+            ) : slide === "ranks" ? (
+              <BeltBadge slug="1dan" size={120} />
+            ) : (
+              <View
+                style={[
+                  styles.visual,
+                  {
+                    backgroundColor: colors.secondary,
+                    borderColor: colors.panelBorder,
+                  },
+                ]}
+              >
+                <FontAwesome5
+                  name={
+                    slide === "ai"
+                      ? "robot"
+                      : practice === "square-colors"
+                        ? "palette"
+                        : "route"
+                  }
+                  size={56}
+                  color={colors.primary}
+                />
+              </View>
+            )}
           </View>
-          {slide === "features" && (
-            <View style={styles.tabList}>
-              {(["practice", "play", "learn"] as const).map((tab) => (
-                <View
-                  key={tab}
-                  style={[styles.tab, { backgroundColor: colors.muted }]}
-                >
-                  <Text style={{ color: colors.foreground }}>
-                    {t(`tabs.${tab}`)}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
           <Text style={[styles.body, { color: colors.mutedForeground }]}>
             {t(`onboarding.intro.${slide ? `${slide}Body` : "body"}`)}
           </Text>
-          <View style={styles.actions}>
-            {!slide ? (
-              <>
-                <Button
-                  title={t("onboarding.intro.explain")}
-                  size="lg"
-                  fullWidth
-                  disabled={isLeaving}
-                  onPress={() => setPage(0)}
-                />
-                <Button
-                  title={t("onboarding.intro.start")}
-                  size="lg"
-                  fullWidth
-                  variant="outline"
-                  disabled={isLeaving}
-                  onPress={() => void finish({ kind: "practice-list" })}
-                />
-              </>
-            ) : isLast ? (
-              <>
-                <Button
-                  title={t("onboarding.intro.tryPractice")}
-                  size="lg"
-                  fullWidth
-                  disabled={isLeaving}
-                  onPress={() =>
-                    void finish({
-                      kind: "training",
-                      practice: "coordinate-quiz",
-                    })
-                  }
-                />
-                <Button
-                  title={t("onboarding.browsePractices")}
-                  fullWidth
-                  variant="outline"
-                  disabled={isLeaving}
-                  onPress={() => void finish({ kind: "practice-list" })}
-                />
-              </>
-            ) : (
-              <Button
-                title={t("onboarding.intro.next")}
-                size="lg"
-                fullWidth
-                disabled={isLeaving}
-                onPress={() => setPage(page + 1)}
-              />
+          {slide === "exercise" && (
+            <View style={styles.practiceSection}>
+              <View style={styles.choices}>
+                {practices.map((value) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      checked: practice === value,
+                      disabled: isLeaving,
+                    }}
+                    disabled={isLeaving}
+                    onPress={() => setPractice(value)}
+                    style={[
+                      styles.choice,
+                      {
+                        borderColor:
+                          practice === value
+                            ? colors.primary
+                            : colors.panelBorder,
+                        backgroundColor:
+                          practice === value ? colors.secondary : colors.card,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.choiceText,
+                        {
+                          color:
+                            practice === value
+                              ? colors.primary
+                              : colors.foreground,
+                        },
+                      ]}
+                    >
+                      {t(`practice.${practiceKeys[value]}.title`)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.detail, { color: colors.mutedForeground }]}
+              >
+                {t(`onboarding.intro.${practiceKey}Body`)}
+              </Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+      <View style={[styles.footer, { borderTopColor: colors.panelBorder }]}>
+        <View style={styles.panel}>
+          <Button
+            testID="onboarding-primary"
+            title={t(
+              !slide
+                ? "onboarding.intro.explain"
+                : isLast
+                  ? "onboarding.intro.playAi"
+                  : "onboarding.intro.next",
+            )}
+            size="lg"
+            fullWidth
+            style={buttonStyle}
+            disabled={isLeaving}
+            onPress={() =>
+              !slide
+                ? setPage(0)
+                : isLast
+                  ? void finish({ kind: "ai-game" })
+                  : setPage(page + 1)
+            }
+          />
+          <Button
+            testID="onboarding-secondary"
+            title={t(
+              !slide
+                ? "onboarding.intro.start"
+                : slide === "exercise"
+                  ? "onboarding.intro.tryPractice"
+                  : "onboarding.browsePractices",
+            )}
+            size="lg"
+            fullWidth
+            variant="outline"
+            style={buttonStyle}
+            disabled={isLeaving}
+            onPress={() =>
+              void finish(
+                slide === "exercise"
+                  ? { kind: "training", practice }
+                  : { kind: "practice-list" },
+              )
+            }
+          />
+          <View style={styles.progressSlot}>
+            {slide && (
+              <Text
+                testID="onboarding-progress"
+                accessibilityLiveRegion="polite"
+                style={[styles.progress, { color: colors.mutedForeground }]}
+              >
+                {t("onboarding.intro.progress", {
+                  current: page + 1,
+                  total: slides.length,
+                })}
+              </Text>
             )}
           </View>
         </View>
-      </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+/** Measure every localized heading up front, so wrapping never moves the body on Next. */
+function StableHeading({ title, titles }: { title: string; titles: string[] }) {
+  const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const [height, setHeight] = useState(96 * fontScale);
+  return (
+    <View style={styles.headingArea}>
+      <View style={[styles.headingSlot, { height }]}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={styles.measure}
+          pointerEvents="none"
+        >
+          {titles.map((text) => (
+            <Text
+              key={text}
+              style={[styles.title, styles.measure]}
+              onLayout={(event) => {
+                const measured = event.nativeEvent.layout.height;
+                setHeight((current) => Math.max(current, measured));
+              }}
+            >
+              {text}
+            </Text>
+          ))}
+        </View>
+        <Text
+          testID="onboarding-title"
+          accessibilityRole="header"
+          style={[styles.title, { color: colors.foreground }]}
+        >
+          {title}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -202,29 +316,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingBottom: 24,
+  headingArea: { paddingHorizontal: 24, paddingTop: 16, flexShrink: 0 },
+  headingSlot: { width: "100%", maxWidth: 480, alignSelf: "center" },
+  title: {
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: "700",
+    textAlign: "center",
   },
-  panel: { width: "100%", maxWidth: 480, alignSelf: "center", gap: 24 },
-  progress: { fontSize: 14, textAlign: "center" },
-  title: { fontSize: 28, fontWeight: "700", textAlign: "center" },
+  measure: { position: "absolute", top: 0, left: 0, right: 0, opacity: 0 },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: 24, paddingBottom: 24 },
+  panel: { width: "100%", maxWidth: 480, alignSelf: "center", gap: 12 },
+  visualSlot: { height: 152, alignItems: "center", justifyContent: "center" },
   visual: {
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 20,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     borderWidth: 1,
-  },
-  squareLabel: { fontSize: 16, fontWeight: "600" },
-  body: { fontSize: 17, lineHeight: 27 },
-  tabList: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    alignItems: "center",
     justifyContent: "center",
-    gap: 8,
   },
-  tab: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
-  actions: { gap: 12 },
+  body: { fontSize: 17, lineHeight: 27 },
+  detail: { fontSize: 15, lineHeight: 24 },
+  practiceSection: { gap: 12, marginTop: 8 },
+  choices: { flexDirection: "row", gap: 8 },
+  choice: {
+    flex: 1,
+    minHeight: 48,
+    borderWidth: 2,
+    borderRadius: 14,
+    padding: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  choiceText: { fontSize: 15, fontWeight: "600", textAlign: "center" },
+  footer: {
+    paddingTop: 16,
+    paddingHorizontal: 24,
+    paddingBottom: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexShrink: 0,
+  },
+  progressSlot: { minHeight: 20, alignItems: "center" },
+  progress: { fontSize: 14, lineHeight: 20, textAlign: "center" },
 });

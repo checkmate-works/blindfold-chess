@@ -247,12 +247,17 @@
       "next": "Next",
       "tryPractice": "Try the first exercise",
       "progress": "{{current}} of {{total}}",
-      "overviewTitle": "Learn to picture the board",
-      "overviewBody": "Blindfold chess means playing while keeping the board and pieces in your mind. Start by practising square locations and piece movements.",
-      "featuresTitle": "Practise, play and learn",
-      "featuresBody": "Use Practice to learn squares and moves, Play to try them against the AI, and Learn to read the guides. Move between them at your own pace.",
-      "exerciseTitle": "Start by finding e4",
-      "exerciseBody": "Try the coordinate quiz: read a square name and tap its location on the board. There is no time limit, so take your time."
+      "overviewTitle": "Build your visualization skills",
+      "overviewBody": "Blindfold chess trains your chess visualization. Build the ability to picture positions in your mind through short, regular exercises.",
+      "exerciseTitle": "Extensive Training Modes",
+      "exerciseBody": "If jumping straight into blindfold chess feels too challenging, start with simple drills to build a solid foundation.",
+      "ranksTitle": "Earn Your Black Belt",
+      "ranksBody": "Our belt ranking system is designed to build the skills you need to defeat AI in blindfold chess.",
+      "aiTitle": "Play against AI",
+      "aiBody": "Play blindfold chess against the standard chess engine, Stockfish.",
+      "playAi": "Play against AI",
+      "squareColorsBody": "Read a square name and decide whether it is light or dark. There is no time limit.",
+      "routePlannerBody": "Find a route for a knight to reach its target square. There is no time limit."
     }
   },
   "settings": {

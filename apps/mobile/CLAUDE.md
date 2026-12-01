@@ -889,17 +889,21 @@ Each row closes the sheet before its confirmation alert asks.
 ## Onboarding
 
 A first launch opens `/onboarding`, a full-screen introduction with two choices:
-read three slides or go straight to the practice catalogue. The slides explain
-blindfold chess, the Practice / Play / Learn tabs, and the untimed coordinate
-quiz. Back returns through the slides to the welcome screen; Skip completes
-onboarding and goes home (or back to settings when replayed).
+read four slides or go straight to the practice catalogue. The slides introduce
+visualization (the account-offer avatar), basic training (palette/route icons),
+belt ranks (black belt), and AI play (the LP's robot icon). All visuals use a
+120pt circular frame. The training slide offers square colours or knight routes;
+switching changes its icon and instructions, and the secondary action starts
+that untimed training immediately. The final primary action opens AI setup over
+the play tab, so difficulty and visibility can be chosen before playing.
 
-The final slide opens coordinate training over the practice tab, or lets the
-player browse the catalogue. Completion is persisted before navigation. Only
-starting training arms the existing one-time account offer. Browsing opens the
-catalogue with a dismissible text introduction. There is no chat script, typing
-simulation or conversation state. The mentor artwork is still used by account
-screens.
+The heading reserves the tallest localized title up front. Only the body scrolls;
+the two action rows and bottom page counter stay in place across slides. Back
+returns through the slides to the welcome screen; Skip goes home (or back to
+settings when replayed). Completion is persisted before navigation. Only a
+direct training start arms the one-time account offer; AI setup may be cancelled.
+Browsing opens the catalogue with a dismissible text introduction. No simulated
+chat or conversation state remains.
 
 ## Practice modules: the shared registry plus a mobile table
 

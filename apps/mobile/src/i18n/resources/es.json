@@ -247,12 +247,17 @@
       "next": "Siguiente",
       "tryPractice": "Probar el primer ejercicio",
       "progress": "{{current}} de {{total}}",
-      "overviewTitle": "Aprende a imaginar el tablero",
-      "overviewBody": "El ajedrez a ciegas consiste en jugar manteniendo el tablero y las piezas en la mente. Empieza practicando la ubicación de las casillas y los movimientos.",
-      "featuresTitle": "Practica, juega y aprende",
-      "featuresBody": "En Práctica puedes aprender casillas y movimientos, en Jugar probar contra la IA y en Aprender leer las guías. Avanza a tu ritmo.",
-      "exerciseTitle": "Empieza por encontrar e4",
-      "exerciseBody": "Prueba el ejercicio de coordenadas: lee el nombre de una casilla y toca su posición en el tablero. No hay límite de tiempo."
+      "overviewTitle": "Entrena tu visualización",
+      "overviewBody": "El ajedrez a ciegas entrena la visualización. Desarrolla tu capacidad de imaginar posiciones con ejercicios cortos y regulares.",
+      "exerciseTitle": "Amplios Modos de Entrenamiento",
+      "exerciseBody": "Si empezar directamente con el ajedrez a ciegas te parece demasiado difícil, comienza con ejercicios sencillos para construir una base sólida.",
+      "ranksTitle": "Obtén tu Cinturón Negro",
+      "ranksBody": "Nuestro sistema de cinturones está diseñado para desarrollar las habilidades que necesitas para vencer a la IA en ajedrez a ciegas.",
+      "aiTitle": "Juega contra la IA",
+      "aiBody": "Juega ajedrez a ciegas contra el motor de ajedrez estándar, Stockfish.",
+      "playAi": "Jugar contra la IA",
+      "squareColorsBody": "Lee el nombre de una casilla e indica si es blanca o negra. No hay límite de tiempo.",
+      "routePlannerBody": "Busca una ruta para que el caballo llegue a la casilla de destino. No hay límite de tiempo."
     }
   },
   "settings": {
