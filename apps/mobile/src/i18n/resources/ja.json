@@ -1002,7 +1002,6 @@
   },
   "learn": {
     "sampleGame": "サンプル対局を再生",
-    "replayFromStart": "最初から再生",
     "previousArticle": "前の記事",
     "nextArticle": "次の記事",
     "toContents": "学ぶの目次へ",
@@ -1010,7 +1009,10 @@
     "description": "チェスの理解を深めるための教育記事とガイド",
     "columns": "コラム",
     "guidePagesRead": "{{total}}ページ中{{done}}ページ読了",
-    "practiceThis": "この記事で練習"
+    "practiceThis": "この記事で練習",
+    "showScore": "棋譜をすべて表示",
+    "hideScore": "棋譜を閉じる",
+    "recallThisGame": "この対局で棋譜再現"
   },
   "gameHistory": {
     "title": "対局履歴",

@@ -1002,7 +1002,6 @@
   },
   "learn": {
     "sampleGame": "Reproduzir a partida de exemplo",
-    "replayFromStart": "Recomeçar a reprodução",
     "previousArticle": "Artigo anterior",
     "nextArticle": "Próximo artigo",
     "toContents": "Voltar ao índice de Aprender",
@@ -1010,7 +1009,10 @@
     "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
     "columns": "Colunas",
     "guidePagesRead": "{{done}} de {{total}} páginas lidas",
-    "practiceThis": "Pratique isto"
+    "practiceThis": "Pratique isto",
+    "showScore": "Mostrar a partida completa",
+    "hideScore": "Ocultar a partida",
+    "recallThisGame": "Recordar esta partida"
   },
   "gameHistory": {
     "title": "Suas partidas",

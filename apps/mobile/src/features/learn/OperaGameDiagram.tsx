@@ -1,20 +1,55 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   getFenAfterMoves,
   getStartingFen,
 } from "@blindfold-chess/features/chess-core";
 import { OPERA_GAME_MOVES } from "@blindfold-chess/features/learn-diagrams/opera-game";
-import { Button, ModeButtonRow, StaticBoard } from "../../components";
+import { Button, StaticBoard } from "../../components";
 import { useFenSquares } from "../../components/use-fen-squares";
-import { spacing, useTheme } from "../../theme";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  monoFont,
+  spacing,
+  useTheme,
+  withAlpha,
+} from "../../theme";
+import { MoveNavigation } from "../recall/components/MoveNavigation";
+import { useAutoReplay } from "../recall/hooks/useAutoReplay";
+import { RECALL_SAMPLE_PARAM } from "../recall/settings";
 
-/** A step-through replay of the article's shared sample score, without a network request. */
+const LAST_PLY = OPERA_GAME_MOVES.length;
+
+/** The score as numbered rows: White's move and Black's reply, by ply. */
+const SCORE_ROWS = Array.from(
+  { length: Math.ceil(LAST_PLY / 2) },
+  (_, row) => ({
+    number: row + 1,
+    plies: [row * 2 + 1, row * 2 + 2].filter((ply) => ply <= LAST_PLY),
+  }),
+);
+
+/**
+ * The article's sample game, replayed on the board without a network
+ * request. Under the board are the recall result's controls: to the start,
+ * one move back, play / pause (a move a second, `useAutoReplay`), one move
+ * on, to the end. The whole score opens under them on demand, each move a
+ * tap away from its position, the one shown marked: a score that showed
+ * only the move just played left the article's point, what a game written
+ * out looks like, behind twenty-odd taps. Last, the same game is offered
+ * to recall (the recall setup with the game filled in, as its sample).
+ */
 export function OperaGameDiagram() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { colors } = useTheme();
-  const [ply, setPly] = useState(0);
+  const [scoreOpen, setScoreOpen] = useState(false);
+  const { ply, playing, goTo, togglePlay } = useAutoReplay(LAST_PLY, 0);
   const positions = useMemo(() => {
     const result = [getStartingFen()];
     for (const move of OPERA_GAME_MOVES)
@@ -22,6 +57,7 @@ export function OperaGameDiagram() {
     return result;
   }, []);
   const renderSquare = useFenSquares(positions[ply]);
+
   return (
     <View style={[styles.panel, { borderColor: colors.panelBorder }]}>
       <Text
@@ -38,29 +74,88 @@ export function OperaGameDiagram() {
         {ply > 0
           ? `${Math.ceil(ply / 2)}${ply % 2 ? "." : "..."} ${OPERA_GAME_MOVES[ply - 1]} · `
           : ""}
-        {ply} / {OPERA_GAME_MOVES.length}
+        {ply} / {LAST_PLY}
       </Text>
-      <ModeButtonRow
-        secondary={{
-          title: t("common.previous"),
-          disabled: ply === 0,
-          onPress: () => setPly((p) => Math.max(0, p - 1)),
-        }}
-        primary={{
-          title: t("common.next"),
-          disabled: ply === OPERA_GAME_MOVES.length,
-          onPress: () =>
-            setPly((p) => Math.min(OPERA_GAME_MOVES.length, p + 1)),
-        }}
+      <MoveNavigation
+        ply={ply}
+        lastPly={LAST_PLY}
+        onChange={goTo}
+        playback={{ playing, onToggle: togglePlay }}
       />
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: scoreOpen }}
+        onPress={() => setScoreOpen((open) => !open)}
+        style={styles.scoreToggle}
+        testID="opera-game-score-toggle"
+      >
+        <Text style={[styles.scoreToggleText, { color: colors.primary }]}>
+          {scoreOpen ? t("learn.hideScore") : t("learn.showScore")}
+        </Text>
+        <Ionicons
+          name={scoreOpen ? "chevron-up" : "chevron-down"}
+          size={16}
+          color={colors.primary}
+        />
+      </Pressable>
+      {scoreOpen && (
+        <View style={styles.score} testID="opera-game-score">
+          {SCORE_ROWS.map((row) => (
+            <View key={row.number} style={styles.scoreRow}>
+              <Text
+                style={[styles.moveNumber, { color: colors.mutedForeground }]}
+              >
+                {row.number}.
+              </Text>
+              {row.plies.map((movePly) => {
+                const current = movePly === ply;
+                return (
+                  <Pressable
+                    key={movePly}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: current }}
+                    onPress={() => goTo(movePly)}
+                    style={[
+                      styles.move,
+                      current && {
+                        backgroundColor: withAlpha(colors.primary, 0.15),
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.moveText,
+                        { color: colors.foreground },
+                        current && styles.moveTextCurrent,
+                      ]}
+                    >
+                      {OPERA_GAME_MOVES[movePly - 1]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      )}
+
       <Button
-        variant="ghost"
-        title={t("learn.replayFromStart")}
-        onPress={() => setPly(0)}
+        variant="outline"
+        icon="repeat-outline"
+        title={t("learn.recallThisGame")}
+        testID="opera-game-recall"
+        onPress={() =>
+          router.push({
+            pathname: "/practice/recall",
+            params: { [RECALL_SAMPLE_PARAM]: "1" },
+          })
+        }
       />
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   panel: {
     borderWidth: 1,
@@ -70,4 +165,42 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 17, fontWeight: "600" },
   caption: { textAlign: "center", fontSize: 15 },
+  scoreToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    minHeight: 44,
+  },
+  scoreToggleText: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+  },
+  score: {
+    gap: 2,
+  },
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  moveNumber: {
+    width: 36,
+    fontFamily: monoFont,
+    fontSize: fontSize.sm,
+    textAlign: "right",
+    paddingRight: spacing.sm,
+  },
+  move: {
+    flex: 1,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  moveText: {
+    fontFamily: monoFont,
+    fontSize: fontSize.md,
+  },
+  moveTextCurrent: {
+    fontWeight: fontWeight.bold,
+  },
 });

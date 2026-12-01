@@ -620,7 +620,13 @@ Generated, not edited by hand; re-run the script after the web changes:
   learn articles and SVG figures into `features/learn/generated/`. They
   render through `features/learn/markdown.ts` + `MarkdownView` (the markdown
   subset the articles use; LaTeX becomes plain text). Articles have no pt-BR
-  text yet and fall back to English.
+  text yet and fall back to English. An article ends with "Practice this",
+  a row into each practice that links it (`ArticlePracticesSection`, the
+  reverse of `PracticeArticlesSection` over the same table). The
+  algebraic-notation article's sample game (`OperaGameDiagram`) has the
+  recall result's controls with play / pause, the whole score on demand
+  with each move a tap away, and "Recall this game", which opens the recall
+  setup filled with the same game (its `SAMPLE_PGN`, `?sample=1`).
 - `pnpm bundle-guides` (`scripts/bundle-guides.ts`) — the web's dojo guides
   (教本, `guides.pages` of the four dictionaries) into
   `features/guides/generated/`, with each paragraph's link card (asked of the
