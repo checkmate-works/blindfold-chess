@@ -14,6 +14,7 @@ import {
 } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -115,12 +116,11 @@ function BoardSymmetryChallengeSession({ locale, attemptId, remote }: SessionPro
 
   // Save result and redirect on finish
   const resultUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      score: correctCount.toString(),
-      total: (correctCount + incorrectCount).toString(),
-      time: timeElapsed.toString(),
+    return challengeResultUrl(locale, 'board-symmetry', {
+      score: correctCount,
+      total: correctCount + incorrectCount,
+      time: timeElapsed,
     });
-    return `/${locale}/practice/board-symmetry/result?${params.toString()}`;
   }, [correctCount, incorrectCount, timeElapsed, locale]);
 
   useChallengeResultSave({
