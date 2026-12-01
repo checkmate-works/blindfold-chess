@@ -96,15 +96,24 @@ export function holeFor({
 }
 
 /**
+ * The corner radius a hole is drawn with: `radius`, capped at half the
+ * hole's shorter side so a short hole ends in round caps rather than corners
+ * that cross. The scrim's cut-out and the ring around it both use it, so the
+ * two outlines coincide.
+ */
+export function holeCornerRadius(hole: Rect, radius: number): number {
+  return Math.max(0, Math.min(radius, hole.width / 2, hole.height / 2));
+}
+
+/**
  * The SVG path data of the scrim: the whole window, then the rounded hole,
  * as one path. Filled with `fillRule="evenodd"`, the hole's inside is
  * covered twice and so left unpainted.
  *
- * `radius` is capped at half the hole's shorter side, so a short hole ends
- * in round caps rather than corners that cross.
+ * `radius` is capped by `holeCornerRadius`.
  */
 export function scrimPath(window: Size, hole: Rect, radius: number): string {
-  const r = Math.max(0, Math.min(radius, hole.width / 2, hole.height / 2));
+  const r = holeCornerRadius(hole, radius);
   const { x, y, width, height } = hole;
   const outer = `M0 0H${window.width}V${window.height}H0Z`;
   const inner =

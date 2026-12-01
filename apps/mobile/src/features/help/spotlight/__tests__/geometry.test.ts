@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   HOLE_PADDING,
   SHEET_CHROME_ALLOWANCE,
+  holeCornerRadius,
   holeFor,
   obscuredHeight,
   sameRect,
@@ -76,6 +77,20 @@ describe("holeFor", () => {
 
   it("returns no hole for a target entirely off the side of the window", () => {
     expect(hole({ x: 500, y: 400, width: 100, height: 48 })).toBeNull();
+  });
+});
+
+describe("holeCornerRadius", () => {
+  it("keeps the radius on a hole large enough for it", () => {
+    expect(holeCornerRadius({ x: 0, y: 0, width: 100, height: 60 }, 12)).toBe(
+      12,
+    );
+  });
+
+  it("caps the radius at half the hole's shorter side", () => {
+    expect(holeCornerRadius({ x: 0, y: 0, width: 100, height: 10 }, 12)).toBe(
+      5,
+    );
   });
 });
 
