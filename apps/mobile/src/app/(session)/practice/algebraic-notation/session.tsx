@@ -25,6 +25,7 @@ import {
   MoveBoard,
 } from "../../../../features/algebraic-notation/components";
 import { useQuestionLocale } from "../../../../features/algebraic-notation/hooks";
+import { serializeAnswers } from "../../../../features/algebraic-notation/lib/result-params";
 import { useTheme, fontSize, spacing } from "../../../../theme";
 
 /**
@@ -62,6 +63,9 @@ export default function AlgebraicNotationSession() {
   // Set by an answer, consumed once the feedback has laid out and grown the
   // body: scrolling at the tap itself would run before it exists.
   const revealPending = useRef(false);
+  // Each pick in order, for the result's problem details: `onComplete`
+  // carries only the totals.
+  const answers = useRef<{ questionId: number; selected: string }[]>([]);
   const { width, height } = useWindowDimensions();
   const boardMaxSize = Math.min(width, height * BOARD_HEIGHT_SHARE);
 
@@ -69,7 +73,11 @@ export default function AlgebraicNotationSession() {
     ({ score, total }: AlgebraicNotationResult) => {
       router.replace({
         pathname: "/practice/algebraic-notation/result",
-        params: { score: score.toString(), total: total.toString() },
+        params: {
+          score: score.toString(),
+          total: total.toString(),
+          data: serializeAnswers(answers.current),
+        },
       });
     },
     [router],
@@ -97,6 +105,7 @@ export default function AlgebraicNotationSession() {
         : Haptics.NotificationFeedbackType.Error,
     );
     revealPending.current = true;
+    answers.current.push({ questionId: question.id, selected: option });
     selectOption(option);
   };
 
