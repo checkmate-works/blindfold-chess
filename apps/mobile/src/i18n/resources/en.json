@@ -1138,6 +1138,8 @@
     },
     "setupUsername": {
       "title": "Create Your Account",
+      "required": "Required",
+      "optional": "Optional",
       "usernameLabel": "Username",
       "usernamePlaceholder": "e.g., chess_player1",
       "usernameHint": "2-20 characters. Lowercase letters, numbers, and underscores only. Must start with a letter.",
