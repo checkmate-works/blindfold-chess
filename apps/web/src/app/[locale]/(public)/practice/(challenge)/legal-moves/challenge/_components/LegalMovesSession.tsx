@@ -15,6 +15,7 @@ import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 import { ChallengeAttemptGate } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -125,12 +126,12 @@ function LegalMovesChallengeSession({ locale, selectedPiece, attemptId, remote }
 
   // Save result and redirect on finish
   const resultUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set('score', correctCount.toString());
-    params.set('total', (correctCount + incorrectCount).toString());
-    params.set('time', timeElapsed.toString());
-    params.set('piece', selectedPiece);
-    return `/${locale}/practice/legal-moves/result?${params.toString()}`;
+    return challengeResultUrl(locale, 'legal-moves', {
+      score: correctCount,
+      total: correctCount + incorrectCount,
+      time: timeElapsed,
+      piece: selectedPiece,
+    });
   }, [correctCount, incorrectCount, timeElapsed, selectedPiece, locale]);
 
   useChallengeResultSave({

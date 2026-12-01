@@ -22,6 +22,7 @@ import { ChallengeQuitControl } from '@/app/[locale]/(public)/practice/(challeng
 import { ChallengeSessionVeil } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeSessionVeil';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { RoutePlannerPlaySkeleton } from '../../_components/RoutePlannerPlaySkeleton';
@@ -163,18 +164,19 @@ function RoutePlannerChallengeRun({
     const dataStr = encodeURIComponent(JSON.stringify(results));
     const piecesStr = allowedPieces.join('');
 
-    const params = new URLSearchParams();
-    params.set('data', dataStr);
-    params.set('mode', 'standard');
-    params.set('count', total.toString());
-    params.set('pieces', piecesStr);
-    params.set('time', timeElapsed.toString());
+    const params: Record<string, string | number> = {
+      data: dataStr,
+      mode: 'standard',
+      count: total,
+      pieces: piecesStr,
+      time: timeElapsed,
+    };
     if (allowedPieces.length === 1) {
       const pieceName = allowedPieces[0] === 'n' ? 'knight' : 'bishop';
-      params.set('piece', pieceName);
+      params.piece = pieceName;
     }
 
-    return `/${locale}/practice/route-planner/result?${params.toString()}`;
+    return challengeResultUrl(locale, 'route-planner', params);
   }, [finishReason, currentProblem, problemResults, allowedPieces, total, locale, timeElapsed]);
 
   useChallengeResultSave({

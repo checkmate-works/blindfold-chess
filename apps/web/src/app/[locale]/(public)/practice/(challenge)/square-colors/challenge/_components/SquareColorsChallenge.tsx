@@ -11,6 +11,7 @@ import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 import { ChallengeAttemptGate } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -85,12 +86,11 @@ function SquareColorsChallengeSession({ locale, attemptId, remote }: SessionProp
   // Save result and redirect on finish
   const total = correctCount + incorrectCount;
   const resultUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      score: correctCount.toString(),
-      total: total.toString(),
-      time: timeElapsed.toString(),
+    return challengeResultUrl(locale, 'square-colors', {
+      score: correctCount,
+      total,
+      time: timeElapsed,
     });
-    return `/${locale}/practice/square-colors/result?${params.toString()}`;
   }, [correctCount, total, timeElapsed, locale]);
 
   useChallengeResultSave({

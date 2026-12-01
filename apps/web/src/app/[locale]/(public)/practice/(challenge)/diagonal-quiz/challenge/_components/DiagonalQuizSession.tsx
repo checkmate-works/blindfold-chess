@@ -11,6 +11,7 @@ import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 import { ChallengeAttemptGate } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -117,14 +118,13 @@ function DiagonalQuizChallengeSession({ locale, attemptId, remote }: SessionProp
       }))
     );
 
-    const params = new URLSearchParams();
-    params.set('score', correctCount.toString());
-    params.set('total', (correctCount + incorrectCount).toString());
-    params.set('time', timeElapsed.toString());
-    params.set('timeLimit', TIME_LIMIT.toString());
-    params.set('data', encodeURIComponent(serializedData));
-
-    return `/${locale}/practice/diagonal-quiz/result?${params.toString()}`;
+    return challengeResultUrl(locale, 'diagonal-quiz', {
+      score: correctCount,
+      total: correctCount + incorrectCount,
+      time: timeElapsed,
+      timeLimit: TIME_LIMIT,
+      data: encodeURIComponent(serializedData),
+    });
   }, [correctCount, incorrectCount, timeElapsed, questionResults, locale]);
 
   useChallengeResultSave({
