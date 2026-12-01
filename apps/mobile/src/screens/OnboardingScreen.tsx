@@ -104,10 +104,10 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               maxSize={224}
               horizontalInset={96}
               squareTint={(square) =>
-                square === "e4" ? colors.primary : undefined
+                isLast && square === "e4" ? colors.primary : undefined
               }
               renderSquare={(square) =>
-                square === "e4" ? (
+                isLast && square === "e4" ? (
                   <Text
                     style={[
                       styles.squareLabel,
@@ -120,6 +120,20 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               }
             />
           </View>
+          {slide === "features" && (
+            <View style={styles.tabList}>
+              {(["practice", "play", "learn"] as const).map((tab) => (
+                <View
+                  key={tab}
+                  style={[styles.tab, { backgroundColor: colors.muted }]}
+                >
+                  <Text style={{ color: colors.foreground }}>
+                    {t(`tabs.${tab}`)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
           <Text style={[styles.body, { color: colors.mutedForeground }]}>
             {t(`onboarding.intro.${slide ? `${slide}Body` : "body"}`)}
           </Text>
@@ -205,5 +219,12 @@ const styles = StyleSheet.create({
   },
   squareLabel: { fontSize: 16, fontWeight: "600" },
   body: { fontSize: 17, lineHeight: 27 },
+  tabList: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 8,
+  },
+  tab: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
   actions: { gap: 12 },
 });

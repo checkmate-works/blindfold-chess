@@ -13,7 +13,7 @@ const cases: {
   destination: OnboardingDestination | null;
   arms: boolean;
   tab: string;
-  /** Whether the tab is opened with the mentor's word about it. */
+  /** Whether the tab is opened with its introduction. */
   welcome: boolean;
   route: ReturnType<typeof sessionRouteFor>;
 }[] = [
