@@ -681,7 +681,9 @@
       "correctAnswerIs": "正解は",
       "explanation": "解説",
       "next": "次へ",
-      "complete": "完了"
+      "complete": "完了",
+      "play": "手を再生",
+      "replay": "もう一度再生"
     }
   },
   "fen": {

@@ -29,13 +29,15 @@ import { useTheme, fontSize, spacing } from "../../../../theme";
 
 /**
  * Share of the window's height the board may take, so the question, the
- * board and both rows of choices fit above the footer without scrolling.
+ * board with its replay link and both rows of choices fit above the footer
+ * without scrolling.
  */
-const BOARD_HEIGHT_SHARE = 0.34;
+const BOARD_HEIGHT_SHARE = 0.32;
 
 /**
  * The web's free-play session under the module's header (the × asks before
- * leaving): the progress bar, the question, the board and the choices in
+ * leaving): the progress bar, the question, the board (the move played
+ * when the player presses its play button, `MoveBoard`) and the choices in
  * two columns, as the setup's demo shows them, with Next pinned in the
  * footer.
  *
@@ -128,6 +130,7 @@ export default function AlgebraicNotationSession() {
           key={question.id}
           fenBefore={question.fenBefore}
           fenAfter={question.fenAfter}
+          move={question.move}
           maxSize={boardMaxSize}
         />
 

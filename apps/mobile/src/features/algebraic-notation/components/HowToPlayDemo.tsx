@@ -23,8 +23,9 @@ const OPTIONS_WIDTH = DEMO_BOARD_SIZE + 40;
 
 /**
  * The setup screen's demo: the first question of a run, shrunk. The board
- * plays the move as the session's does (the position before it, then the
- * cut to the position after), and the four choices stand under it in two
+ * plays the move as the session's does (the position before it under the
+ * play button, then the cut to the position after), pressing the button by
+ * itself, and the four choices stand under it in two
  * columns. Like every module's demo it plays the answer on a loop: the
  * right choice takes the session's green border, then the board goes back
  * to the position before the move for the next round.
@@ -55,7 +56,9 @@ export function HowToPlayDemo() {
         key={round}
         fenBefore={DEMO_QUESTION.fenBefore}
         fenAfter={DEMO_QUESTION.fenAfter}
+        move={DEMO_QUESTION.move}
         maxSize={DEMO_BOARD_SIZE}
+        autoPlay
       />
       <View style={styles.options}>
         <AnswerOptions
