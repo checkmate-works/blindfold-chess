@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { useTheme, fontSize, spacing, monoFont } from "../../../theme";
+import {
+  useTheme,
+  fontSize,
+  fontWeight,
+  spacing,
+  monoFont,
+  withAlpha,
+} from "../../../theme";
 
 /**
  * The parts the FEN drill and position memory stack the same way on their
@@ -13,9 +20,27 @@ import { useTheme, fontSize, spacing, monoFont } from "../../../theme";
  * board. The problem progress over them is the shared `ProgressBar`.
  */
 
-/** The FEN to rebuild, in the web's muted `font-mono text-sm` box; selectable to copy. */
-export function FenDisplay({ fen }: { fen: string }) {
+/**
+ * The FEN to rebuild, in the web's muted `font-mono text-sm` box; selectable
+ * to copy. `highlightRow` marks one rank's part of the placement field (0 is
+ * the first written, the eighth rank), for the help sheet that reads a FEN
+ * out rank by rank beside its board.
+ */
+export function FenDisplay({
+  fen,
+  highlightRow,
+}: {
+  fen: string;
+  highlightRow?: number;
+}) {
   const { colors } = useTheme();
+  const [placement = "", ...rest] = fen.split(" ");
+  const fields = rest.length > 0 ? ` ${rest.join(" ")}` : "";
+  const highlight = {
+    color: colors.primary,
+    backgroundColor: withAlpha(colors.primary, 0.15),
+    fontWeight: fontWeight.bold,
+  };
   return (
     <Text
       selectable
@@ -29,7 +54,17 @@ export function FenDisplay({ fen }: { fen: string }) {
         },
       ]}
     >
-      {fen}
+      {highlightRow === undefined
+        ? fen
+        : placement.split("/").map((part, row) => (
+            <Text key={row}>
+              {row > 0 && "/"}
+              <Text style={row === highlightRow ? highlight : undefined}>
+                {part}
+              </Text>
+            </Text>
+          ))}
+      {highlightRow !== undefined && fields}
     </Text>
   );
 }

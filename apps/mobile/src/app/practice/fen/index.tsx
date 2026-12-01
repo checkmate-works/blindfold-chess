@@ -4,7 +4,10 @@ import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
 import { FEN_PROBLEMS } from "@blindfold-chess/features/fen-practice";
 
 import { PracticeSetupScreen } from "../../../components";
-import { FenProblemPicker } from "../../../features/fen/components";
+import {
+  FEN_HELP_VISUALS,
+  FenProblemPicker,
+} from "../../../features/fen/components";
 import { useFenSettings } from "../../../features/fen/hooks";
 import { serializeFenSessionParams } from "../../../features/fen/lib/route-params";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
@@ -42,6 +45,7 @@ export default function FenSetup() {
       isLoaded={isLoaded}
       onStart={handleStart}
       startDisabled={!fen}
+      helpVisuals={FEN_HELP_VISUALS}
     >
       <FenProblemPicker
         settings={settings}
