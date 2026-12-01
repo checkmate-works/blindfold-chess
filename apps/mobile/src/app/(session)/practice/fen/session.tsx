@@ -1,14 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import type { ScrollViewInstance } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   EMPTY_BOARD_FEN,
   selectInitialPositions,
@@ -19,15 +12,12 @@ import {
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
 
-import { ModeButtonRow, ProgressBar, Screen } from "../../../../components";
+import { ModeButtonRow, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoardEditor,
   FenDisplay,
-  ProblemRecreationResult,
-  confirmQuit,
 } from "../../../../features/fen/components";
-import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
 import {
   isBoardEmpty,
   useProblemOrientation,
@@ -40,12 +30,12 @@ import {
 import { useTheme, spacing, fontSize } from "../../../../theme";
 
 /**
- * The FEN drill's run, stacked top-down as the web's `FenRecreate`: the
- * progress, the FEN to read, the board tools and the editable board, then
- * Skip and Submit side by side. After Submit the same column shows the
- * problem's result and the button to the next one. The stack header
- * carries the module's name and the ×, which ends the run on its results
- * so far.
+ * The FEN drill's run, stacked top-down as the web's `FenRecreate`: the FEN
+ * to read, the board tools and the editable board, then Skip and Submit
+ * side by side. A run is one problem, as position memory's and a puzzle's
+ * are, so there is no progress bar and Submit or Skip goes straight to the
+ * result. The stack header carries the module's name and the ×, which
+ * leaves the run.
  *
  * The web's skip and quit links under Submit are not ported as links: a
  * grey underlined line reads as a web page. Skip is an answer, so it is the
@@ -66,15 +56,15 @@ export default function FenSession() {
   );
   const { pieceNames, accuracyDescriptions } = usePieceAccuracy(translateFen);
 
-  // Read once: a reshuffle on a later render would swap the problem under the
-  // player's fingers.
+  // Read once. A link without a readable FEN falls back to the first
+  // built-in problem.
   const [initialPositions] = useState(() => {
-    const { fens, problemCount, shuffle } = parseFenSessionParams(params);
+    const fens = parseFenSessionParams(params).fens.slice(0, 1);
     return selectInitialPositions(
       undefined,
       fens.length > 0 ? fens : undefined,
-      problemCount,
-      shuffle,
+      1,
+      false,
     );
   });
 
@@ -89,7 +79,6 @@ export default function FenSession() {
     currentProblemIndex,
     originalPosition,
     recreatedPosition,
-    currentAccuracy,
   } = session;
 
   const [flipped, toggleFlipped] = useProblemOrientation(
@@ -97,11 +86,12 @@ export default function FenSession() {
     originalPosition?.isBlackToMove ?? false,
   );
 
-  // Each problem starts at the top of the column, where its FEN is.
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  // A submitted problem is the end of the run: there is no next one, and
+  // the result screen shows this one.
+  const { finish } = session;
   useEffect(() => {
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [currentProblemIndex, phase]);
+    if (phase === "problem-result") finish();
+  }, [phase, finish]);
 
   // Hand the summary to the result screen once the session ends, replacing
   // this route so "back" cannot re-enter a finished session. `session` is a
@@ -118,89 +108,49 @@ export default function FenSession() {
     });
   }, [phase, session, positions.length, router]);
 
-  // The stack's × (`moduleSessionScreens`) throws a timed run away; this
-  // run's × ends it early on the result of the problems done so far, as the
-  // web's quit link does.
-  const { finish } = session;
-  const navigation = useNavigation();
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerLeft: () => (
-        <SessionCloseButton onClose={() => confirmQuit(t, finish)} />
-      ),
-    });
-  }, [navigation, t, finish]);
-
   // Blank while the hand-off to the result screen is in flight.
-  if (!originalPosition || phase === "result") {
+  if (!originalPosition || phase !== "recreate") {
     return <Screen>{null}</Screen>;
   }
 
-  const isLastProblem = currentProblemIndex >= positions.length - 1;
-
   return (
     <Screen edges={["bottom", "left", "right"]}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
-        {positions.length > 1 && (
-          <ProgressBar
-            current={currentProblemIndex + 1}
-            total={positions.length}
-          />
-        )}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View>
+          <Text style={[styles.prompt, { color: colors.mutedForeground }]}>
+            {t("fen.session.recreateFromFen")}
+          </Text>
+          <FenDisplay fen={originalPosition.fen} />
+        </View>
 
-        {phase === "recreate" && (
-          <>
-            <View>
-              <Text style={[styles.prompt, { color: colors.mutedForeground }]}>
-                {t("fen.session.recreateFromFen")}
-              </Text>
-              <FenDisplay fen={originalPosition.fen} />
-            </View>
-
-            <View style={styles.board}>
-              <View style={styles.toolsRow}>
-                <BoardTools
-                  boardEmpty={isBoardEmpty(recreatedPosition)}
-                  onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-                  onFlip={toggleFlipped}
-                />
-              </View>
-              <FenBoardEditor
-                // A fresh editor per problem resets the palette to its default.
-                key={currentProblemIndex}
-                fen={recreatedPosition}
-                onFenChange={session.setRecreatedPosition}
-                flipped={flipped}
-              />
-            </View>
-
-            <ModeButtonRow
-              secondary={{
-                title: t("common.skip"),
-                icon: "play-skip-forward",
-                onPress: session.skip,
-                testID: "skip",
-              }}
-              primary={{
-                title: t("fen.session.submit"),
-                onPress: session.submit,
-                testID: "submit",
-              }}
+        <View style={styles.board}>
+          <View style={styles.toolsRow}>
+            <BoardTools
+              boardEmpty={isBoardEmpty(recreatedPosition)}
+              onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
+              onFlip={toggleFlipped}
             />
-          </>
-        )}
-
-        {phase === "problem-result" && currentAccuracy && (
-          <ProblemRecreationResult
-            accuracy={currentAccuracy}
-            originalFen={originalPosition.fen}
-            recreatedFen={recreatedPosition}
-            flipped={originalPosition.isBlackToMove}
-            isLastProblem={isLastProblem}
-            onNextProblem={session.nextProblem}
-            onViewResults={session.finish}
+          </View>
+          <FenBoardEditor
+            fen={recreatedPosition}
+            onFenChange={session.setRecreatedPosition}
+            flipped={flipped}
           />
-        )}
+        </View>
+
+        <ModeButtonRow
+          secondary={{
+            title: t("common.skip"),
+            icon: "play-skip-forward",
+            onPress: session.skip,
+            testID: "skip",
+          }}
+          primary={{
+            title: t("fen.session.submit"),
+            onPress: session.submit,
+            testID: "submit",
+          }}
+        />
       </ScrollView>
     </Screen>
   );

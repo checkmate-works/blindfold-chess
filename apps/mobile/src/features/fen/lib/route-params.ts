@@ -8,29 +8,20 @@ import { parseIntParam } from "../../../lib/route-params";
 import type { DisplayMode } from "../../position-memory/display-mode";
 import { FROM_GAME } from "../../../navigation/from-game";
 
-/** Search params the setup screen hands the session screen. */
+/** Search params a session screen is opened with. */
 export type FenSessionParams = {
-  /** JSON array of FEN strings, in the order the setup listed them. */
+  /**
+   * JSON array of FEN strings. A run plays only the first: an array still,
+   * so links made before runs became one problem keep opening.
+   */
   problems?: string;
-  count?: string;
-  /** `"1"` to shuffle, anything else keeps the order. */
-  shuffle?: string;
 };
 
-export function serializeFenSessionParams({
-  fens,
-  problemCount,
-  shuffle,
-}: {
-  fens: readonly string[];
-  problemCount: number;
-  shuffle: boolean;
-}): Record<keyof FenSessionParams, string> {
-  return {
-    problems: JSON.stringify(fens),
-    count: String(Math.min(problemCount, fens.length)),
-    shuffle: shuffle ? "1" : "0",
-  };
+/** The session params for a run on `fen`, the run's one problem. */
+export function serializeFenSessionParams(
+  fen: string,
+): Record<keyof FenSessionParams, string> {
+  return { problems: JSON.stringify([fen]) };
 }
 
 /**
@@ -51,7 +42,7 @@ export function guideProblemSessionParams(
   seconds?: string,
 ): Record<keyof FenSessionParams | "from", string> & { seconds?: string } {
   return {
-    ...serializeFenSessionParams({ fens, problemCount: 1, shuffle: false }),
+    problems: JSON.stringify(fens),
     from: FROM_GUIDE,
     ...(seconds ? { seconds } : {}),
   };
@@ -87,7 +78,7 @@ export function puzzlePositionSessionParams({
   display?: DisplayMode;
 } {
   return {
-    ...serializeFenSessionParams({ fens, problemCount: 1, shuffle: false }),
+    problems: JSON.stringify(fens),
     from: FROM_PUZZLE,
     ...(seconds ? { seconds } : {}),
     ...displayParam(display),
@@ -116,11 +107,7 @@ export function featuredProblemSessionParams({
   display?: DisplayMode;
 } {
   return {
-    ...serializeFenSessionParams({
-      fens: [fen],
-      problemCount: 1,
-      shuffle: false,
-    }),
+    ...serializeFenSessionParams(fen),
     id,
     seconds: String(seconds),
     ...displayParam(display),
@@ -157,11 +144,7 @@ export function gamePositionCheckSessionParams({
   Record<keyof FenSessionParams | "from" | "skipMemorize" | "start", string>
 > {
   return {
-    ...serializeFenSessionParams({
-      fens: [fen],
-      problemCount: 1,
-      shuffle: false,
-    }),
+    ...serializeFenSessionParams(fen),
     from: FROM_GAME,
     skipMemorize: "1",
     ...(startFen ? { start: startFen } : {}),
@@ -175,32 +158,21 @@ export function gamePositionCheckSessionParams({
  */
 export function parseFenSessionParams(params: FenSessionParams): {
   fens: string[];
-  problemCount: number;
-  shuffle: boolean;
 } {
-  let fens: string[] = [];
-  if (params.problems) {
-    try {
-      const parsed: unknown = JSON.parse(params.problems);
-      if (Array.isArray(parsed)) {
-        fens = parsed.filter(
-          (fen): fen is string =>
-            typeof fen === "string" && validateFenFormat(fen),
-        );
-      }
-    } catch {
-      fens = [];
-    }
+  if (!params.problems) return { fens: [] };
+  try {
+    const parsed: unknown = JSON.parse(params.problems);
+    return {
+      fens: Array.isArray(parsed)
+        ? parsed.filter(
+            (fen): fen is string =>
+              typeof fen === "string" && validateFenFormat(fen),
+          )
+        : [],
+    };
+  } catch {
+    return { fens: [] };
   }
-
-  return {
-    fens,
-    problemCount: parseIntParam(params.count, {
-      min: 1,
-      fallback: fens.length > 0 ? fens.length : 5,
-    }),
-    shuffle: params.shuffle === "1",
-  };
 }
 
 /** Search params the session screen hands the result screen. */

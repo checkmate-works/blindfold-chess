@@ -707,15 +707,10 @@
       "problemSource": "Problem Source",
       "presetProblems": "Preset Problems",
       "enterFen": "Enter FEN",
-      "presetDescription": "Select a problem to preview",
-      "customFenDescription": "Enter FEN strings, one per line (max 10)",
+      "presetDescription": "Choose the problem to play",
+      "customFenDescription": "Enter one FEN",
       "customFenPlaceholder": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-      "tooManyFens": "Maximum {{max}} FEN positions allowed",
-      "invalidFenOnLine": "Invalid FEN on line {{lines}}",
-      "invalidFenOnLines": "Invalid FEN on lines {{lines}}",
-      "problemCount": "Number of Problems",
-      "settings": "Settings",
-      "shuffle": "Shuffle Problems"
+      "invalidFen": "This FEN is not valid"
     },
     "result": {
       "title": "Results"
@@ -724,10 +719,6 @@
       "recreateFromFen": "Recreate the Position from FEN",
       "flipBoard": "Flip Board",
       "submit": "Submit",
-      "quitConfirmTitle": "Quit Practice?",
-      "quitConfirmMessage": "Your progress will be saved and you'll see your results so far.",
-      "quitConfirmYes": "Quit",
-      "quitConfirmNo": "Continue",
       "whitePieces": "White Pieces",
       "blackPieces": "Black Pieces",
       "removePiece": "Remove piece",
@@ -750,8 +741,6 @@
       "extraDescription": "Extra pieces placed in empty squares",
       "original": "Original",
       "yourRecreation": "Your Recreation",
-      "nextProblem": "Next Problem",
-      "viewResults": "View Results",
       "copyFen": "Copy FEN",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",

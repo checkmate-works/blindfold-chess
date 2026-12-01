@@ -15,24 +15,10 @@ const A = "4k3/8/8/8/8/8/4p3/K7 w - - 0 1";
 const B = "8/3R4/8/8/2k2Q2/P7/8/7K b - - 4 49";
 
 describe("FEN session params", () => {
-  it("round-trips the FEN list, the count and the shuffle flag", () => {
-    const params = serializeFenSessionParams({
-      fens: [A, B],
-      problemCount: 1,
-      shuffle: true,
+  it("round-trips the run's one FEN", () => {
+    expect(parseFenSessionParams(serializeFenSessionParams(A))).toEqual({
+      fens: [A],
     });
-    expect(parseFenSessionParams(params)).toEqual({
-      fens: [A, B],
-      problemCount: 1,
-      shuffle: true,
-    });
-  });
-
-  it("caps the count at the number of FENs", () => {
-    expect(
-      serializeFenSessionParams({ fens: [A], problemCount: 5, shuffle: false })
-        .count,
-    ).toBe("1");
   });
 
   it("drops entries that are not FENs", () => {
@@ -44,8 +30,6 @@ describe("FEN session params", () => {
   it("falls back to an empty list on unreadable params", () => {
     expect(parseFenSessionParams({ problems: "{not json" })).toEqual({
       fens: [],
-      problemCount: 5,
-      shuffle: false,
     });
   });
 });
@@ -139,8 +123,6 @@ describe("gamePositionCheckSessionParams", () => {
     });
     expect(parseFenSessionParams(params)).toEqual({
       fens: [B],
-      problemCount: 1,
-      shuffle: false,
     });
   });
 
@@ -162,8 +144,6 @@ describe("featuredProblemSessionParams", () => {
     expect(params).not.toHaveProperty("from");
     expect(parseFenSessionParams(params)).toEqual({
       fens: [B],
-      problemCount: 1,
-      shuffle: false,
     });
   });
 });
@@ -204,8 +184,6 @@ describe("puzzlePositionSessionParams", () => {
     expect(params).not.toHaveProperty("id");
     expect(parseFenSessionParams(params)).toEqual({
       fens: [B],
-      problemCount: 1,
-      shuffle: false,
     });
   });
 

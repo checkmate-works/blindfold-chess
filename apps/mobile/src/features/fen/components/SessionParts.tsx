@@ -161,29 +161,6 @@ function ToolButton({
   );
 }
 
-/**
- * Asks before ending the session early, with the web's wording: the
- * results so far are shown, nothing is thrown away. The FEN drill's header
- * × asks this, in place of the web's quit link under Submit.
- */
-export function confirmQuit(
-  t: ReturnType<typeof useTranslation>["t"],
-  onQuit: () => void,
-) {
-  Alert.alert(
-    t("fen.session.quitConfirmTitle"),
-    t("fen.session.quitConfirmMessage"),
-    [
-      { text: t("fen.session.quitConfirmNo"), style: "cancel" },
-      {
-        text: t("fen.session.quitConfirmYes"),
-        style: "destructive",
-        onPress: onQuit,
-      },
-    ],
-  );
-}
-
 const styles = StyleSheet.create({
   // `px-3 py-2 bg-muted border rounded-md font-mono text-sm`.
   fen: {
