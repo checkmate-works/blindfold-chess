@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -32,7 +39,12 @@ import { useTheme, spacing, fontSize } from "../../../../theme";
 /**
  * The FEN drill's run, stacked top-down as the web's `FenRecreate`: the FEN
  * to read, the board tools and the editable board, then Skip and Submit
- * side by side. A run is one problem, as position memory's and a puzzle's
+ * side by side. The FEN stays pinned under the header while the rest
+ * scrolls: the board with a palette above and below it is taller than a
+ * phone's screen, and the player reads the FEN for every piece they place,
+ * including the ones from the lower palette, which is only in reach once the
+ * FEN has scrolled away. A hairline under it appears once content runs
+ * beneath it. A run is one problem, as position memory's and a puzzle's
  * are, so there is no progress bar and Submit or Skip goes straight to the
  * result. The stack header carries the module's name and the ×, which
  * leaves the run.
@@ -81,6 +93,15 @@ export default function FenSession() {
     recreatedPosition,
   } = session;
 
+  // Whether content has scrolled under the pinned FEN, which then gets a
+  // hairline so the edge where the board disappears reads as one.
+  const [scrolled, setScrolled] = useState(false);
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) =>
+      setScrolled(event.nativeEvent.contentOffset.y > 0),
+    [],
+  );
+
   const [flipped, toggleFlipped] = useProblemOrientation(
     currentProblemIndex,
     originalPosition?.isBlackToMove ?? false,
@@ -115,14 +136,23 @@ export default function FenSession() {
 
   return (
     <Screen edges={["bottom", "left", "right"]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={[styles.prompt, { color: colors.mutedForeground }]}>
-            {t("fen.session.recreateFromFen")}
-          </Text>
-          <FenDisplay fen={originalPosition.fen} />
-        </View>
-
+      <View
+        testID="fen-pinned"
+        style={[
+          styles.pinned,
+          { borderBottomColor: scrolled ? colors.rowSeparator : "transparent" },
+        ]}
+      >
+        <Text style={[styles.prompt, { color: colors.mutedForeground }]}>
+          {t("fen.session.recreateFromFen")}
+        </Text>
+        <FenDisplay fen={originalPosition.fen} />
+      </View>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.board}>
           <View style={styles.toolsRow}>
             <BoardTools
@@ -157,15 +187,25 @@ export default function FenSession() {
 }
 
 const styles = StyleSheet.create({
+  // Pinned over the scrolling column, so it is held as short as it can be:
+  // every point it takes comes off the board and palettes in view.
+  pinned: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   // The web's `gap-6` column.
   content: {
     padding: spacing.lg,
+    paddingTop: spacing.md,
     gap: spacing.lg,
   },
-  // `text-lg text-muted-foreground mb-3`.
+  // The web's `text-lg text-muted-foreground mb-3`, a step smaller here
+  // since it stays on the screen with the FEN.
   prompt: {
-    fontSize: fontSize.lg,
-    marginBottom: 12,
+    fontSize: fontSize.sm,
+    marginBottom: spacing.xs,
   },
   board: {
     gap: spacing.sm,
