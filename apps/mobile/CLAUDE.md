@@ -459,7 +459,14 @@ header style (page-coloured, no hairline, chevron-only back).
   record card down when it arrived, since the saving skeleton could not
   hold room for it; a snackbar would be gone before the player had read
   their score. Render the sheet outside a `gap` column, or its empty host
-  adds a gap.
+  adds a gap. A run that met one of a rank's requirements for the first
+  time without granting it gets `RequirementMetSheet` instead (decided by
+  `requirement-met.ts`: a score reaching the bar the best before it did
+  not, or a recorded pass of an exam problem the journey did not have): the
+  rank's belt, "n of N met", and its `RankRequirementList` with the one
+  just met marked done and the rest as rows into where they are met. A
+  run that only repeats a met requirement shows nothing, so the sheet
+  comes at most once per requirement.
 - **An action that ends by leaving says what it did** on the screen it
   lands on: it posts to `navigation/screen-notice.ts` (a module store, since
   the two screens never meet), and that screen's `ScreenNoticeSnackbar`

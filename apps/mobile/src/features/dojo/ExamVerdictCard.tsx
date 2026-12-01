@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -27,6 +27,8 @@ import {
   type ExamRunOutcome,
 } from "./exam-run";
 import { RankUpSheet } from "./RankUpSheet";
+import { examRequirementMet, type RequirementMet } from "./requirement-met";
+import { RequirementMetSheet } from "./RequirementMetSheet";
 import { useDojoJourney } from "./use-dojo-journey";
 
 /**
@@ -40,7 +42,9 @@ import { useDojoJourney } from "./use-dojo-journey";
  * device verdict that would look recorded. Once the server has answered, the
  * account and the dojo progress are re-read so a granted rank and the passed
  * problem show as soon as the result closes. A rank the pass granted is
- * announced over the result by `RankUpSheet`; the card keeps the verdict.
+ * announced over the result by `RankUpSheet`; a pass that met the problem
+ * for the first time without granting the rank, by `RequirementMetSheet`.
+ * The card keeps the verdict.
  *
  * `onPassedChange` tells the result screen whether the answer passed, so its
  * footer can lead back to the exam on a pass instead of offering the same
@@ -63,8 +67,15 @@ export function ExamVerdictCard({
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
   const auth = useAuth();
-  const { highest, refresh } = useDojoJourney();
+  const { highest, refresh, journeyOf } = useDojoJourney();
   const [outcome, setOutcome] = useState<ExamRunOutcome | undefined>();
+  const [requirementMet, setRequirementMet] = useState<
+    RequirementMet | undefined
+  >();
+  // The journey as it stood when the answer came back, before the refresh
+  // that follows it adds the pass: whether the problem was met already.
+  const journeyOfRef = useRef(journeyOf);
+  journeyOfRef.current = journeyOf;
   const [sendCount, setSendCount] = useState(0);
 
   const authResolved = auth.status !== "loading";
@@ -86,6 +97,25 @@ export function ExamVerdictCard({
         if (cancelled) return;
         setOutcome(result);
         if (result.kind === "graded") {
+          const wasMet = journeyOfRef
+            .current(exam)
+            .steps.some(
+              (step) =>
+                step.kind === "requirement" &&
+                step.requirement.type === "exam_problem" &&
+                step.requirement.problem === kind &&
+                step.done,
+            );
+          setRequirementMet(
+            examRequirementMet({
+              exam,
+              kind,
+              passed: result.passed,
+              recorded: result.recorded,
+              wasMet,
+              granted: result.grantedRanks,
+            }),
+          );
           void refreshAccount();
           void refresh();
         }
@@ -173,6 +203,7 @@ export function ExamVerdictCard({
         </Text>
       </View>
       <RankUpSheet granted={granted} />
+      <RequirementMetSheet met={requirementMet} />
     </>
   );
 }
