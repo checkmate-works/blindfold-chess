@@ -304,10 +304,9 @@ header style (page-coloured, no hairline, chevron-only back).
   it. An uncovered board, fitted or enlarged, is played on as an AI
   game's is, and the move is graded like a typed one; it answers the side
   to move (`movableColor`), since the opponent's moves are the player's to
-  enter when they are not filled in. The larger board has to be raised
-  over the fitted one (`zIndex`): `InlineBoard` raises itself for its hide
-  badge, and the view measuring it here is flattened away, so the two are
-  ordered against each other. "Auto-fill opponent's moves" is a setting, so it lives in
+  enter when they are not filled in. The larger board is given a `zIndex`
+  above the one `InlineBoard` raises itself with (for its hide badge), so
+  it always covers the fitted board. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
   is kept in `RecallSettings`, so a recall from the setup starts where the
   last one left it, while one from an AI game or a saved game starts with

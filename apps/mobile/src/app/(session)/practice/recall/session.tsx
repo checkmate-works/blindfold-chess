@@ -724,12 +724,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: "center",
-    // Above the fitted board, which `InlineBoard` raises (its own
-    // `zIndex`) so that the keypad does not cover what hangs off its
-    // corner. The view wrapping that board here only measures it, so it is
-    // flattened away and the two boards are ordered against each other:
-    // left at the default, this one was drawn under the fitted board, whose
-    // squares then showed in the middle of the larger one's.
+    // Kept above the fitted board whatever the two are ordered against:
+    // `InlineBoard` raises its own container (`zIndex` 1, for the badge
+    // hung off its corner), and this board has to cover it.
     zIndex: 2,
   },
   inlineFooter: {
