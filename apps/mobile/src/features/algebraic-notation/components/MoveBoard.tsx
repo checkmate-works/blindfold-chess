@@ -6,6 +6,8 @@ import { ChessBoard } from "../../ai-game/components";
 type MoveBoardProps = {
   fenBefore: string;
   fenAfter: string;
+  /** Caps the board's edge, for the setup screen's small demo. */
+  maxSize?: number;
 };
 
 /** How long the "before" position stays up before the move is shown. */
@@ -19,7 +21,7 @@ const MOVE_DELAY_MS = 800;
  * mobile stand-in, a cut from one position to the next. The parent remounts
  * it per question (`key`), which restarts the delay.
  */
-export function MoveBoard({ fenBefore, fenAfter }: MoveBoardProps) {
+export function MoveBoard({ fenBefore, fenAfter, maxSize }: MoveBoardProps) {
   const [showAfter, setShowAfter] = useState(false);
 
   useEffect(() => {
@@ -29,7 +31,11 @@ export function MoveBoard({ fenBefore, fenAfter }: MoveBoardProps) {
 
   return (
     <View style={styles.container}>
-      <ChessBoard fen={showAfter ? fenAfter : fenBefore} showCoordinates />
+      <ChessBoard
+        fen={showAfter ? fenAfter : fenBefore}
+        showCoordinates
+        maxSize={maxSize}
+      />
     </View>
   );
 }

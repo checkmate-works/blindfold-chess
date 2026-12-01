@@ -669,7 +669,8 @@
   "algebraicNotation": {
     "setup": {
       "title": "Notación Algebraica",
-      "description": "Domina el sistema de notación ajedrecística con ejercicios interactivos"
+      "howToPlayTitle": "Cómo Jugar",
+      "howToPlay": "Se harán preguntas como la siguiente. Observa la jugada en el tablero y elige la opción que la escribe correctamente en notación algebraica."
     },
     "result": {
       "title": "Resultados"

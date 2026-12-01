@@ -193,7 +193,13 @@ header style (page-coloured, no hairline, chevron-only back).
   has the web's shorter setup: its description or settings
   (`ListSection`), the related articles (`PracticeArticlesSection`, under
   whichever heading the table gives the module), and a
-  single Start in the `BottomBar` — no demo and no sign-in row. Recall
+  single Start in the `BottomBar` — no demo and no sign-in row. Algebraic
+  notation is the exception: its web setup is one line that does not say
+  what a question looks like, so it takes the challenge modules'
+  how-to-play section, the app's own text (`algebraicNotation.setup`, since
+  the web has none to generate `moduleHelp` from) over the session's first
+  question shrunk (`HowToPlayDemo`: the move played on a small board, then
+  the right choice of four ringed in green). Recall
   starts from its PGN box and colour picker; puzzles from the list, then a
   detail page `practice/puzzle/[id]` on the root stack (title set by the
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes
@@ -454,8 +460,8 @@ header style (page-coloured, no hairline, chevron-only back).
   text: how to play and the web tutorial's explanation steps. A module with
   `howToPlayOnSetup` leaves its how-to-play page out (`helpPagesFor`). For a
   module the web gives no help at all, the generated "about" page is the
-  module's own description, which the setup screen already opens with, so
-  it goes too.
+  module's own one-line description, which says less than the setup
+  screen's own how-to-play, so it goes too.
   A practice setup screen's header "?" opens one sheet holding both: the
   `practiceSetup` walk for a module with a training mode, then the module's
   pages. So every challenge module has the "?", and board symmetry,

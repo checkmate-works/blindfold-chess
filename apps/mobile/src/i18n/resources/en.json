@@ -669,7 +669,8 @@
   "algebraicNotation": {
     "setup": {
       "title": "Algebraic Notation",
-      "description": "Master the chess notation system with interactive exercises"
+      "howToPlayTitle": "How to Play",
+      "howToPlay": "Questions like the following will be asked. Watch the move played on the board and pick the option that writes it correctly in algebraic notation."
     },
     "result": {
       "title": "Results"

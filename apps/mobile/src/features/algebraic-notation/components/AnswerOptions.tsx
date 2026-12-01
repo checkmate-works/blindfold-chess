@@ -21,7 +21,13 @@ type AnswerOptionsProps = {
   question: AlgebraicNotationQuestion;
   selectedAnswer: string;
   answered: boolean;
-  onSelect: (option: string) => void;
+  /** Omitted by the setup screen's demo, whose choices are not tappable. */
+  onSelect?: (option: string) => void;
+  /**
+   * Two columns of smaller cells instead of full-width rows, so the setup
+   * screen's demo fits all four choices under its board.
+   */
+  compact?: boolean;
 };
 
 /** The web's `p-3`; a 2pt verdict border takes its extra point from here. */
@@ -39,6 +45,7 @@ export function AnswerOptions({
   selectedAnswer,
   answered,
   onSelect,
+  compact = false,
 }: AnswerOptionsProps) {
   const { colors, feedbackColors } = useTheme();
   const success = feedbackColors.success;
@@ -66,7 +73,7 @@ export function AnswerOptions({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={compact ? styles.grid : styles.container}>
       {question.options.map((option) => {
         const state = getOptionState(
           question,
@@ -77,8 +84,8 @@ export function AnswerOptions({
         return (
           <Pressable
             key={option}
-            onPress={() => onSelect(option)}
-            disabled={answered}
+            onPress={onSelect && (() => onSelect(option))}
+            disabled={answered || !onSelect}
             accessibilityRole="button"
             accessibilityState={{
               disabled: answered,
@@ -86,11 +93,18 @@ export function AnswerOptions({
             }}
             style={({ pressed }) => [
               styles.option,
+              compact && styles.compactOption,
               stateStyles[state],
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.optionText, { color: colors.foreground }]}>
+            <Text
+              style={[
+                styles.optionText,
+                compact && styles.compactOptionText,
+                { color: colors.foreground },
+              ]}
+            >
               {option}
             </Text>
           </Pressable>
@@ -105,6 +119,11 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.md - spacing.xs,
   },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+  },
   // `p-3 rounded-md`, 1pt border.
   option: {
     minHeight: touchTarget.minSize,
@@ -112,6 +131,12 @@ const styles = StyleSheet.create({
     padding: PADDING,
     borderRadius: 6,
     borderWidth: 1,
+  },
+  // Two to a row: half the width less half the gap.
+  compactOption: {
+    flexBasis: "45%",
+    flexGrow: 1,
+    alignItems: "center",
   },
   pressed: {
     opacity: 0.8,
@@ -121,5 +146,8 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     fontSize: fontSize.lg,
     fontWeight: fontWeight.medium,
+  },
+  compactOptionText: {
+    fontSize: fontSize.md,
   },
 });
