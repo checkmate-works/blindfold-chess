@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { readStoredJson } from "../lib/json-storage";
 import type { MobileAccount } from "./account";
 
 /**
@@ -44,14 +45,8 @@ function isSnapshot(v: unknown): v is MobileAccount {
 export async function readAccountSnapshot(
   userId: string,
 ): Promise<MobileAccount | undefined> {
-  const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
-  if (stored === null) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    return isSnapshot(parsed) && parsed.userId === userId ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+  const parsed = await readStoredJson(STORAGE_KEY);
+  return isSnapshot(parsed) && parsed.userId === userId ? parsed : undefined;
 }
 
 export function saveAccountSnapshot(account: MobileAccount): Promise<void> {

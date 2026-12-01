@@ -7,7 +7,6 @@ import {
 } from "react";
 import { View, StyleSheet } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import * as Haptics from "expo-haptics";
 import type { RemoteChallengePort } from "@blindfold-chess/features/challenge-attempt";
 import { useCoordinateQuizSession } from "@blindfold-chess/features/coordinate-quiz/client";
 import {
@@ -31,6 +30,7 @@ import type {
   QuizResult,
   Square,
 } from "../../../../features/coordinate-quiz/lib/types";
+import { answerHaptics } from "../../../../lib/answer-haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 
 /**
@@ -118,12 +118,7 @@ function CoordinateQuizSession({
     remote,
     disablePause: true,
     onComplete: handleComplete,
-    onAnswerEffect: (correct) =>
-      Haptics.notificationAsync(
-        correct
-          ? Haptics.NotificationFeedbackType.Success
-          : Haptics.NotificationFeedbackType.Error,
-      ),
+    onAnswerEffect: answerHaptics,
   });
   useInsertionEffect(() => {
     remoteFailedRef.current = remoteFailed;

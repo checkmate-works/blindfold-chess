@@ -14,8 +14,10 @@ import {
   type MobileDojoStepsResponse,
 } from "@blindfold-chess/features/dojo-journey";
 
-import { type ApiFailure } from "../../auth/api-client";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  type MobileReadFailure,
+} from "../../auth/read-mobile-json";
 
 /** The user's best score on one challenge leaderboard. */
 export type BestScore = {
@@ -32,7 +34,7 @@ export type DojoProgress = {
   readonly completedSteps: readonly string[];
 };
 
-export type DojoApiError = { error: ApiFailure | "serverError" };
+export type DojoApiError = MobileReadFailure;
 
 // Every body is read with `json().catch(() => undefined)` and checked by the
 // shared parsers: a 2xx from a captive portal or a proxy is not proof of a

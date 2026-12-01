@@ -1,5 +1,7 @@
-import { type ApiFailure } from "../../auth/api-client";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  type MobileReadFailure,
+} from "../../auth/read-mobile-json";
 
 /**
  * The signed-in player's Exp per day, as the web mypage's activity section
@@ -19,8 +21,6 @@ export type ExpActivity = {
   asOf: Date;
 };
 
-type Failure = { error: ApiFailure | "serverError" };
-
 function asAmounts(value: unknown): Record<string, number> | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
@@ -33,7 +33,9 @@ function asAmounts(value: unknown): Record<string, number> | null {
   );
 }
 
-export async function fetchExpActivity(): Promise<ExpActivity | Failure> {
+export async function fetchExpActivity(): Promise<
+  ExpActivity | MobileReadFailure
+> {
   const result = await readMobileJson("/activity");
   if ("error" in result) return { error: result.error };
   const body = result.body as Record<string, unknown> | undefined;

@@ -1,5 +1,5 @@
-import { callMobileApi, failureCodeOf, type ApiFailure } from "./api-client";
-import { readMobileJson } from "./read-mobile-json";
+import { callMobileApi, failureCodeOf } from "./api-client";
+import { readMobileJson, type MobileReadFailure } from "./read-mobile-json";
 
 /** `GET /api/mobile/v1/me`. */
 export type MobileAccount = {
@@ -32,7 +32,7 @@ function isAccount(value: unknown): value is MobileAccount {
 }
 
 export async function fetchAccount(): Promise<
-  MobileAccount | { error: ApiFailure | "serverError" }
+  MobileAccount | MobileReadFailure
 > {
   const result = await readMobileJson("/me");
   if ("error" in result) return { error: result.error };
