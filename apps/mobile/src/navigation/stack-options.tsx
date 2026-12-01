@@ -139,7 +139,10 @@ const styles = StyleSheet.create({
  * fraction also left the screen without a height to fill on iOS (it is laid
  * out absolutely, without a bottom edge), so a `flex: 1` body collapsed and
  * the definition was drawn over the title. The corner radius is the OS's, so
- * the sheet matches the system's own on each iOS version.
+ * the sheet matches the system's own on each iOS version. For the same
+ * reason the gap under it on iOS 26, where a sheet below full height floats
+ * inset from the screen's edges, is the system's and is left as it is (see
+ * the TSDoc of `BottomSheet` in `src/components/BottomSheet.tsx`).
  */
 export const SHEET_SCREEN_OPTIONS: NativeStackNavigationOptions = {
   presentation: "formSheet",
