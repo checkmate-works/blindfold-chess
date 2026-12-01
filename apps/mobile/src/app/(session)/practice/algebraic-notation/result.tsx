@@ -1,43 +1,48 @@
 import { StyleSheet, View } from "react-native";
-import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
 
-import { getScorePercentage } from "@blindfold-chess/features/algebraic-notation";
-
 import {
-  PracticeResultCard,
   PracticeResultScreen,
+  PracticeStatsResultCard,
 } from "../../../../components";
+import { AlgebraicNotationProblemList } from "../../../../features/algebraic-notation/components";
+import { parseAnswers } from "../../../../features/algebraic-notation/lib/result-params";
 import { PracticeArticlesSection } from "../../../../features/learn/RequiredKnowledgeSection";
 import { parseIntParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
 
 /**
- * The web's free-play result: the score and accuracy, then the article the
- * exercise builds on ("Related Learning" on the web). Score and accuracy
- * only: the quiz is untimed, so the time stats the other modules show (via
- * `PracticeStatsResultCard`) do not exist here, and nothing is recorded,
- * so there is no record status either.
+ * Laid out as the challenge modules' results: the score card on the
+ * accuracy bar with "Accuracy: 80.0% (4/5)" under it, the problem details
+ * (each question's position, choices and explanation; the wrong ones open)
+ * and the article the exercise builds on ("Related Learning" on the web).
+ * The quiz is untimed, so there is no average time, and nothing is
+ * recorded, so there is no record status or sign-in row.
  */
 export default function AlgebraicNotationResult() {
-  const { t } = useTranslation();
-  const params = useLocalSearchParams<{ score: string; total: string }>();
+  const params = useLocalSearchParams<{
+    score: string;
+    total: string;
+    data?: string;
+  }>();
   const total = parseIntParam(params.total, { fallback: 0 });
   const score = Math.min(parseIntParam(params.score, { fallback: 0 }), total);
+  const answers = parseAnswers(params.data);
 
   return (
     <PracticeResultScreen setupHref="/practice/algebraic-notation">
       <View style={styles.stack}>
-        <PracticeResultCard
-          scoreLabel={t("practiceResult.correctAnswers")}
-          scoreValue={`${score} / ${total}`}
-          statItems={[
-            {
-              label: t("practiceResult.accuracy"),
-              value: `${getScorePercentage(score, total)}%`,
-            },
-          ]}
+        <PracticeStatsResultCard
+          result={{
+            correctAnswers: score,
+            totalQuestions: total,
+            accuracy: total > 0 ? (score / total) * 100 : 0,
+            timeTaken: 0,
+            averageTime: 0,
+          }}
+          hideAverageTime
         />
+        <AlgebraicNotationProblemList answers={answers} />
         <PracticeArticlesSection
           menuType="algebraic_notation"
           placement="result"

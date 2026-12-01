@@ -209,7 +209,11 @@ header style (page-coloured, no hairline, chevron-only back).
   the web's play overlay (`BoardPlayOverlay`, shared with the puzzle
   result's `SolutionReplay`) and plays the move only when pressed, with a
   Replay link under it: played on arrival, the move was over before the
-  player had seen which piece it was about. Recall
+  player had seen which piece it was about. Its result is laid out as a
+  challenge's, though the web's is a big score and a percentage: the
+  accuracy bar with its stat line (`PracticeStatsResultCard`,
+  `hideAverageTime`, since the quiz is untimed), then each question's
+  position, choices and explanation in `ProblemDetailsList`. Recall
   starts from its PGN box and colour picker; puzzles from the list, then a
   detail page `practice/puzzle/[id]` on the root stack (title set by the
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes
@@ -413,7 +417,7 @@ header style (page-coloured, no hairline, chevron-only back).
   is ink), clamped, with the progressbar role. A module passes only
   `current` and `total`.
 - **Problem Details** under a challenge result (diagonal quiz, route
-  planner) is `ProblemDetailsList` (`components/ProblemDetailsList.tsx`):
+  planner, and algebraic notation's free-play result) is `ProblemDetailsList` (`components/ProblemDetailsList.tsx`):
   a `ListSection` titled `practiceResult.problemDetails` with one row per
   problem — "No.N", the module's subtitle, the verdict (OK / NG / skipped,
   or time-up in a neutral colour with a clock, never as one more wrong
