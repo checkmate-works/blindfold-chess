@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
+
 import { MODULE_HELP_PAGES } from "./module-help-pages";
+import type { SheetPage } from "./PagedSheet";
 
 /**
  * The pages that say what the module is, which a setup screen with
@@ -23,4 +26,39 @@ export function helpPagesFor(
   return howToPlayOnSetup
     ? pages.filter((page) => !SETUP_PAGES.has(page))
     : pages;
+}
+
+/**
+ * A picture per help page, by page name (`moduleHelp.<moduleKey>.<page>`):
+ * the module's own board or keypad, drawn the way the run draws it. A page
+ * without one is text alone.
+ *
+ * The web's tutorial steps each draw a board under the text; text alone
+ * tells a player what to do but not what it looks like, so a module hands
+ * its pages pictures built from the same components its run uses.
+ */
+export type HelpVisuals = Readonly<Partial<Record<string, ReactNode>>>;
+
+/**
+ * A module's help pages (`helpPagesFor`) as `PagedSheet` pages: how to play
+ * (unless the setup screen shows it) and the web tutorial's explanation
+ * steps. The texts are the web's (copied by `scripts/port-help-texts.py`);
+ * the web shows them as a spotlight tour on the module page and a separate
+ * tutorial page, neither of which has a native counterpart, so both become
+ * pages of the sheet.
+ *
+ * moduleHelp.<moduleKey>.<page>.title / .body: generated keys, see scripts/port-help-texts.py
+ */
+export function moduleHelpSheetPages(
+  t: (key: string) => string,
+  moduleKey: string,
+  pages: readonly string[],
+  visuals?: HelpVisuals,
+): SheetPage[] {
+  return pages.map((page) => ({
+    key: `${moduleKey}.${page}`,
+    title: t(`moduleHelp.${moduleKey}.${page}.title`),
+    body: t(`moduleHelp.${moduleKey}.${page}.body`),
+    visual: visuals?.[page],
+  }));
 }

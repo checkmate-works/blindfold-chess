@@ -232,24 +232,17 @@
   "onboarding": {
     "skip": "Pular",
     "back": "Voltar",
-    "browsePractices": "Explorar práticas",
-    "practiceWelcomeTitle": "Escolha sua primeira prática",
-    "practiceWelcomeBody": "Aqui estão todas as práticas. Abra uma que te interesse para ver como funciona e escolher um modo. Você pode voltar a esta aba quando quiser experimentar outra.",
-    "learnWelcomeTitle": "Comece pelo primeiro guia",
-    "learnWelcomeBody": "Aqui estão os guias e as colunas, organizados por faixa. Comece pelo primeiro, o de «Sem Graduação». Ao terminar, você pode seguir direto para o próximo.",
-    "gotIt": "Entendi",
     "intro": {
       "title": "Um tabuleiro na sua mente.",
-      "body": "Aprenda a jogar sem ver o tabuleiro com exercícios curtos, um passo de cada vez.",
+      "body": "O xadrez às cegas é um treino eficaz para desenvolver sua capacidade de visualização no xadrez.",
       "explain": "Ver como o aplicativo funciona",
       "start": "Começar agora",
-      "next": "Próximo",
-      "tryPractice": "Experimentar o primeiro exercício",
-      "openDojo": "Ir ao Dojo",
+      "startPractice": "Começar este exercício",
+      "toRanks": "A seguir: o Dojo",
+      "openDojo": "Abrir o Dojo",
+      "toAi": "A seguir: jogar contra a IA",
       "finish": "Concluir",
       "progress": "{{current}} de {{total}}",
-      "overviewTitle": "Treine sua visualização",
-      "overviewBody": "O xadrez às cegas treina a visualização. Desenvolva a capacidade de imaginar posições com exercícios curtos e regulares.",
       "exerciseTitle": "Amplos Modos de Treinamento",
       "exerciseBody": "Se começar diretamente com o xadrez às cegas parece muito difícil, comece com exercícios simples para construir uma base sólida.",
       "ranksTitle": "Conquiste sua Faixa Preta",
@@ -1531,5 +1524,53 @@
     "misses": "{{count}}",
     "missesBurst": "{{count}} (Burst)",
     "aiGame": "Terminar uma partida contra a IA também dá Exp. Um adversário mais forte e um resultado melhor dão mais, e jogar sem ajudas como espiar o tabuleiro ou voltar lances adiciona um bônus."
+  },
+  "tour": {
+    "home": {
+      "goal": {
+        "title": "Próximo objetivo",
+        "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
+      },
+      "tabs": {
+        "title": "As abas de baixo",
+        "body": "Dojo mostra o caminho até a faixa preta, Prática reúne todos os exercícios, Jogar inicia uma partida contra a IA e Aprender guarda os guias."
+      },
+      "account": {
+        "title": "Minha página",
+        "body": "O ícone de pessoa no canto superior direito abre a Minha página. Seus registros, as configurações e a ajuda ficam lá, e por ela você pode rever esta introdução."
+      }
+    },
+    "dojo": {
+      "ladder": {
+        "title": "Faixas",
+        "body": "No Dojo você conquista uma faixa de cada vez, da primeira até o 1º dan, a faixa preta. A fileira de faixas no topo mostra onde você está agora."
+      },
+      "goal": {
+        "title": "Próximo objetivo",
+        "body": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Toque em uma etapa para abrir a lista dela."
+      },
+      "requirements": {
+        "title": "Requisitos",
+        "body": "O que a próxima faixa pede. Toque em uma linha para abrir o exercício ou a tarefa que o cumpre. Cumprindo todos, você conquista a faixa."
+      },
+      "journey": {
+        "title": "Caminho até a faixa preta",
+        "body": "Todas as faixas em ordem. Toque em uma linha para ver o que aquela faixa ensina e o que ela pede."
+      }
+    },
+    "practiceSetup": {
+      "screen": {
+        "title": "Antes de começar",
+        "body": "De cima para baixo, esta tela mostra como jogar com um exemplo, as configurações e os guias relacionados. Quando estiver pronto, comece pelos botões de baixo."
+      },
+      "training": {
+        "title": "Treinamento",
+        "body": "Pratique no seu ritmo, sem limite de tempo. O × no topo encerra quando você quiser. É um bom lugar para começar."
+      },
+      "challenge": {
+        "title": "Desafio",
+        "body": "Veja quantas respostas você acerta em 60 segundos. A sessão termina no terceiro erro."
+      }
+    }
   }
 }

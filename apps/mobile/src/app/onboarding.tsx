@@ -14,6 +14,9 @@ export default function Onboarding() {
 
   // Await the flag: the tabs layout reads it on mount and would otherwise
   // send the player straight back here.
+  //
+  // `null` is a skip. Every other way out names a destination, and the tab
+  // or setup it opens comes up with its own tour (`onboarding-routes.ts`).
   const handleComplete = async (destination: OnboardingDestination | null) => {
     await setCompleted();
     if (!destination && router.canGoBack()) {

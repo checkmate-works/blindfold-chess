@@ -11,59 +11,62 @@ const cases: {
   name: string;
   destination: OnboardingDestination | null;
   tab: string;
-  /** Whether the tab is opened with its introduction. */
-  welcome: boolean;
+  /** Whether the tab is opened with its tour. */
+  tour: boolean;
   route: ReturnType<typeof sessionRouteFor>;
 }[] = [
   {
-    name: "a skip opens nothing over home",
+    name: "a skip opens home with no tour and nothing over it",
     destination: null,
     tab: "/",
-    welcome: false,
+    tour: false,
     route: null,
   },
   {
-    name: "square colours opens its setup over practice",
-    destination: { kind: "practice-setup", practice: "square-colors" },
-    tab: "/practice",
-    welcome: false,
-    route: "/practice/square-colors",
+    name: "starting right away or finishing opens home with its tour",
+    destination: { kind: "home" },
+    tab: "/",
+    tour: true,
+    route: null,
   },
   {
-    name: "route planner opens its setup on the knight over practice",
+    name: "square colours opens its setup over practice, on the setup's tour",
+    destination: { kind: "practice-setup", practice: "square-colors" },
+    tab: "/practice",
+    tour: false,
+    route: { pathname: "/practice/square-colors", params: { help: "tour" } },
+  },
+  {
+    name: "route planner opens its setup on the knight over practice, on the setup's tour",
     destination: { kind: "practice-setup", practice: "route-planner" },
     tab: "/practice",
-    welcome: false,
-    route: { pathname: "/practice/route-planner", params: { piece: "knight" } },
+    tour: false,
+    route: {
+      pathname: "/practice/route-planner",
+      params: { piece: "knight", help: "tour" },
+    },
   },
   {
     name: "AI play opens the game setup over play",
     destination: { kind: "ai-game" },
     tab: "/play",
-    welcome: false,
+    tour: false,
     route: "/play/ai-game",
   },
   {
-    name: "the practice list is the practice tab with its welcome and nothing over it",
-    destination: { kind: "practice-list" },
-    tab: "/practice",
-    welcome: true,
-    route: null,
-  },
-  {
-    name: "the dojo is the dojo tab with nothing over it",
+    name: "the dojo is the dojo tab with its tour and nothing over it",
     destination: { kind: "dojo" },
     tab: "/dojo",
-    welcome: false,
+    tour: true,
     route: null,
   },
 ];
 
 describe("onboarding routes", () => {
-  it.each(cases)("$name", ({ destination, tab, welcome, route }) => {
+  it.each(cases)("$name", ({ destination, tab, tour, route }) => {
     expect(tabUnderFirstSession(destination)).toBe(tab);
     expect(tabHrefFor(destination)).toEqual(
-      welcome ? { pathname: tab, params: { onboarding: "welcome" } } : tab,
+      tour ? { pathname: tab, params: { onboarding: "tour" } } : tab,
     );
     expect(sessionRouteFor(destination)).toEqual(route);
   });

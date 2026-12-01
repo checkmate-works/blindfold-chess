@@ -428,17 +428,30 @@ header style (page-coloured, no hairline, chevron-only back).
   passes `hideAverageTime` to `PracticeStatsResultCard`; where stats are
   picked from `deriveResultStats`, pick by `key` (`ResultStatKey`), never by
   the translated label.
-- **Help:** a practice setup screen's header has a ? that opens
-  `HelpSheet` (`features/help/`), paged: how to play and the web tutorial's
-  explanation steps. The web's challenge/training mode pages are not ported
-  (the setup screen already says all of it). A module with
-  `howToPlayOnSetup` leaves its how-to-play page out (`helpPagesFor`), and
-  one with no page left gets no ? at all (coordinate quiz, legal moves,
-  square colors, quadrants, algebraic notation). For a module the web gives
-  no help at all, the generated "about" page is the module's own
-  description, which the setup screen already opens with, so it goes too.
-  Board symmetry, diagonal quiz and route planner keep the ? for the web
-  tutorial's explanation steps.
+- **Help:** every help in the app is `PagedSheet` (`features/help/`): one
+  page at a time in a bottom sheet, with dots, Previous and Next. Two kinds
+  of pages go into it.
+  A **screen tour** (`SCREEN_TOURS` in `screen-tours.ts`, texts under
+  `tour.*`) says what the screen in front of the player holds, part by
+  part; the web does this with a spotlight that points at the part, which
+  has no native counterpart, so a page names the part in its title. Home
+  and the dojo have one (`ScreenTourSheet`; see Onboarding for how they
+  open), and `practiceSetup` is the walk through a setup screen: the
+  screen, training, the challenge. Those two mode pages are the app's own
+  text, not the web's, and exist because the introduction hands a new
+  player a setup screen.
+  A **module's help** (`moduleHelpSheetPages`, `help-pages.ts`) is the web's
+  text: how to play and the web tutorial's explanation steps. A module with
+  `howToPlayOnSetup` leaves its how-to-play page out (`helpPagesFor`). For a
+  module the web gives no help at all, the generated "about" page is the
+  module's own description, which the setup screen already opens with, so
+  it goes too.
+  A practice setup screen's header "?" opens one sheet holding both: the
+  `practiceSetup` walk for a module with a training mode, then the module's
+  pages. So every challenge module has the "?", and board symmetry,
+  diagonal quiz and route planner go on to the tutorial's steps after the
+  walk; a free-play module with no page left gets no "?" (algebraic
+  notation).
   The web draws a board under each tutorial step; a page of text alone
   says what to do but not what it looks like, so a setup screen can hand
   the sheet a picture per page (`helpVisuals`, `HelpVisuals`) built from
@@ -453,9 +466,10 @@ header style (page-coloured, no hairline, chevron-only back).
   `PracticeSetupScreen` finds the module from the route, so a setup screen
   needs nothing for it. `/practice/<route>?help=1` (`SETUP_HELP_PARAM`,
   `navigation/setup-help.ts`) opens the setup with the sheet up once the
-  push has finished: a guide's link to a web tutorial
-  (`/practice/<module>/tutorial`) lands there when the sheet carries that
-  tutorial's steps.
+  push has finished, on the module's own pages, past the walk: a guide's
+  link to a web tutorial (`/practice/<module>/tutorial`) lands there when
+  the sheet carries that tutorial's steps. `?help=tour` (`SETUP_TOUR_PARAM`)
+  opens it on the walk.
 - **Transient messages** are `Snackbar` (`components/Snackbar.tsx`):
   Material's snackbar, drawn the same on iOS (which has no system
   counterpart) — one line along the bottom with at most one action, gone
@@ -959,28 +973,50 @@ Each row closes the sheet before its confirmation alert asks.
 
 ## Onboarding
 
-A first launch opens `/onboarding`, a full-screen introduction with two choices:
-read four slides or go straight to the practice catalogue. The slides introduce
-visualization (the mentor's avatar), basic training, belt ranks (black belt),
-and AI play (the LP's robot icon). The training slide offers square colours or
-knight routes and draws the chosen practice's setup demo (`HowToPlayDemo`), so
-it shows what the practice looks like in play; its button opens that
-practice's setup (route planner on the knight) over the practice tab rather
-than starting a run, so the player sees how it is played and picks challenge or
-training. The rank slide's button opens the dojo. The last slide's primary
-action opens AI setup over the play tab, so difficulty and visibility can be
-chosen before playing; its outlined button is "Finish", which also lands on the
-dojo, and the last slide has no Skip.
+A first launch opens `/onboarding`, a full-screen introduction of four slides
+(`screens/OnboardingScreen.tsx`): the welcome (the mentor's avatar over one
+sentence on what blindfold chess trains), basic training, belt ranks (black
+belt), and AI play (the LP's robot icon). There is no separate welcome screen
+before the slides: it and the old overview slide said the same thing twice.
 
-The footer buttons are the shared footer size (`controlSize.lg`), grown only
-when the longest label on any slide wraps, and the heading reserves the tallest
-localized title up front, so only the body changes between slides. Back
-returns through the slides to the welcome screen; Skip goes home (or back to
-settings when replayed). Completion is persisted before navigation. Nothing in
-onboarding opens a run or the account offer, which comes at the end of a
-player's own game or challenge instead (`(account)` modal above). Browsing opens the
-catalogue with `OnboardingWelcome` above it (the mentor's avatar and bubble);
-the learn tab uses the same block.
+Each slide's filled button acts on what the slide showed, and its outlined
+button is the way past it:
+
+| Slide    | Filled button                                      | Outlined button      |
+| -------- | -------------------------------------------------- | -------------------- |
+| welcome  | on to the next slide                               | "Get started": home  |
+| training | the picked practice's setup, over the practice tab | on to the rank slide |
+| ranks    | the dojo tab                                       | on to the AI slide   |
+| AI play  | the AI-game setup, over the play tab               | "Finish": home       |
+
+The training slide offers square colours or knight routes and draws the
+chosen practice's setup demo (`HowToPlayDemo`), so it shows what the practice
+looks like in play; its button opens that practice's setup (route planner on
+the knight) rather than starting a run, so the player sees how it is played
+and picks challenge or training. The AI setup likewise, so difficulty and
+visibility can be chosen before playing. The outlined buttons in the middle
+are named for the slide they lead to ("Next: the Dojo"), not "Next".
+
+**Leaving the introduction opens the destination's tour**, so the explanation
+carries on over the screen instead of stopping at it
+(`features/onboarding/onboarding-routes.ts`). Home and the dojo are opened
+with `?onboarding=tour`, which `useOnboardingTour` reads, clears, and answers
+by raising the tab's `ScreenTourSheet` half a second later (once the
+introduction has slid away). A practice's setup is pushed with `?help=tour`
+(`SETUP_TOUR_PARAM`) and opens its help sheet on the walk through the screen.
+The AI-game setup opens as it is. Home's tour has no other way in, since its
+header's one slot is the person icon; the dojo's is also behind its header's
+"?". Skip (in the header of every slide but the last) asked for no
+explanation: it goes home without a tour, or back to Help & About when the
+introduction was replayed from there.
+
+The position is shown as dots (`PageDots`, read out as "2 of 4"), above the
+buttons. The footer buttons are the shared footer size (`controlSize.lg`),
+grown only when the longest label on any slide wraps, and the heading reserves
+the tallest localized title up front, so only the body changes between slides.
+Completion is persisted before navigation. Nothing in onboarding opens a run
+or the account offer, which comes at the end of a player's own game or
+challenge instead (`(account)` modal above).
 
 ## Practice modules: the shared registry plus a mobile table
 
@@ -1062,7 +1098,7 @@ therefore edited twice, in two different key schemas, and a feature that
 exists only on the web (Daily Puzzle, dojo, articles, …) has no mobile key at
 all. `src/i18n/__tests__/parity.test.ts` keeps the four files' key sets equal.
 Keys are read with `t("...")`; some call sites build the key from a namespace
-variable (for example `features/help/HelpSheet.tsx`), and those sites list the
+variable (for example `features/help/help-pages.ts`), and those sites list the
 concrete keys they produce in a comment so that a grep for the full key still
 finds them.
 

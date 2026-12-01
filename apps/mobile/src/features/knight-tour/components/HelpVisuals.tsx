@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { knightTourStateFromPath } from "@blindfold-chess/features/knight-tour";
 
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { HELP_TOUR } from "../help-tour";
 import { KnightTourBoard } from "./KnightTourBoard";
 
@@ -70,7 +70,7 @@ function TourReplay({
 }
 
 /**
- * The knight's tour help pictures, by page (`HelpSheet`'s `visuals`):
+ * The knight's tour help pictures, by page (`HelpVisuals`):
  *
  * - overview ("visit every square once"): the opening of a tour as the run
  *   draws it, the knight moving on and every square it leaves crossed out.

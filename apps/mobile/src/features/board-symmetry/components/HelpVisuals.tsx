@@ -5,7 +5,7 @@ import { calculateSymmetricSquare } from "@blindfold-chess/features/board-symmet
 import type { Square } from "@blindfold-chess/types";
 
 import { StaticBoard } from "../../../components";
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { fontSize, fontWeight, monoFont, useTheme } from "../../../theme";
 import type { SymmetryType } from "../lib/types";
 
@@ -215,7 +215,7 @@ function ThreeSymmetries() {
   );
 }
 
-/** The board symmetry help pictures, by page (`HelpSheet`'s `visuals`). */
+/** The board symmetry help pictures, by page (`HelpVisuals`). */
 export const BOARD_SYMMETRY_HELP_VISUALS: HelpVisuals = {
   step_intro: <ThreeSymmetries />,
   step_horizontal: <SymmetryBoard type="horizontal" />,
