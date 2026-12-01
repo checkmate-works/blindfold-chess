@@ -53,8 +53,10 @@ type Props = TextInputProps & {
  * may be typed and sits below, where an error replaces it.
  *
  * In a form whose fields are not all required, each says which it is with
- * a pill after the label (`requirement`): ink for required, grey for
- * optional, so the one that must be filled stands out without being red.
+ * a pill after the label (`requirement`): soft red for required, as
+ * forms commonly mark it, and grey for optional. The pill is a tinted
+ * fill with dark red text, so it stays apart from a red `warning` note,
+ * which is plain red text.
  * A `note` about the value's future (the username can never be changed,
  * the display name can) is a line of its own under the description,
  * behind an icon and at the description's size, so it reads as part of
@@ -108,7 +110,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(
                 {
                   backgroundColor:
                     requirement.kind === "required"
-                      ? colors.foreground
+                      ? colors.destructiveSoft
                       : colors.muted,
                 },
               ]}
@@ -119,7 +121,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(
                   {
                     color:
                       requirement.kind === "required"
-                        ? colors.page
+                        ? colors.destructiveSoftForeground
                         : colors.mutedForeground,
                   },
                 ]}
