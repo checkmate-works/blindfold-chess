@@ -1,4 +1,6 @@
 import { PLAYER_RESULTS } from '@blindfold-chess/features/ai-game';
+import type { GameWinEvidence } from '@blindfold-chess/features/dojo-journey';
+import { parseGameWinEvidence } from '@blindfold-chess/features/dojo-journey';
 import type { GameExpEngine, GameExpOutcome } from '@blindfold-chess/features/exp';
 
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -11,6 +13,11 @@ export type AiGameResultReport = {
   engine: GameExpEngine;
   playerMoveCount: number;
   aidedMoveCount: number;
+  /**
+   * What a won game shows about the 1kyu / 1dan game requirements; null for
+   * any other result and for a win reported without (gradable) evidence.
+   */
+  rankEvidence: GameWinEvidence | null;
 };
 
 /**
@@ -56,5 +63,28 @@ export function parseAiGameResultReport(input: unknown): AiGameResultReport | nu
     Math.max(0, Math.round(Number(v.aidedMoveCount) || 0))
   );
 
-  return { gameId: v.gameId, result, engine, playerMoveCount, aidedMoveCount };
+  return {
+    gameId: v.gameId,
+    result,
+    engine,
+    playerMoveCount,
+    aidedMoveCount,
+    rankEvidence: result === 'win' ? parseRankEvidence(v.rankEvidence) : null,
+  };
+}
+
+/**
+ * The game-requirement evidence of a won game, or null when it is absent or
+ * cannot be graded. A report without it (an older client, a game the client
+ * had no settings for) still earns its Exp; it simply cannot count toward
+ * 1kyu or 1dan.
+ *
+ * `moveCount` (the game's half-moves) travels inside the evidence because it
+ * only matters there: it bounds where a settings change may be anchored.
+ */
+function parseRankEvidence(raw: unknown): GameWinEvidence | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const moveCount = (raw as Record<string, unknown>).moveCount;
+  if (typeof moveCount !== 'number' || !Number.isInteger(moveCount) || moveCount < 0) return null;
+  return parseGameWinEvidence(raw, moveCount);
 }

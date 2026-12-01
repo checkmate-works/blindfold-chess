@@ -433,6 +433,63 @@ describe('game_publish_win evaluator', () => {
     expect(findEq(capturedWhere, games.result)?.__eq.value).toBe('win');
     expect(findEq(capturedWhere, games.authorId)?.__eq.value).toBe(userId);
   });
+
+  it('passes on a win recorded from a result report, with nothing published', async () => {
+    mockSelectResult.mockReturnValueOnce([{ stepKey: 'game:win' }]).mockReturnValue([]);
+
+    expect(await evaluateRankRequirements(makeCtx([]), [requirement])).toBe(true);
+  });
+
+  it('does not pass on the hidden-board key alone', async () => {
+    mockSelectResult.mockReturnValueOnce([{ stepKey: 'game:hidden_board_win:5' }]);
+    mockSelectResult.mockReturnValue([]);
+
+    // The 1dan grader records both keys for a 1dan-grade win; a lone
+    // hidden-board key is not 1kyu's evidence.
+    expect(await evaluateRankRequirements(makeCtx([]), [requirement])).toBe(false);
+  });
+});
+
+describe('game requirements recorded from a result report', () => {
+  beforeEach(() => {
+    mockSelectResult.mockReturnValue([]);
+    capturedWhere = null;
+  });
+
+  it("passes 1dan's requirement on its own key", async () => {
+    mockSelectResult.mockReturnValueOnce([{ stepKey: 'game:hidden_board_win:5' }]);
+
+    expect(
+      await evaluateRankRequirements(makeCtx([]), [
+        { type: 'game_publish_win_hidden_board', minCount: 1, maxPeeks: 5 },
+      ])
+    ).toBe(true);
+  });
+
+  it('does not pass a win graded under another peek allowance', async () => {
+    mockSelectResult.mockReturnValueOnce([{ stepKey: 'game:hidden_board_win:5' }]);
+
+    expect(
+      await evaluateRankRequirements(makeCtx([]), [
+        { type: 'game_publish_win_hidden_board', minCount: 1, maxPeeks: 3 },
+      ])
+    ).toBe(false);
+  });
+
+  it('reads the step keys once for both game requirements', async () => {
+    mockSelectResult.mockReturnValueOnce([
+      { stepKey: 'game:win' },
+      { stepKey: 'game:hidden_board_win:5' },
+    ]);
+    const ctx = makeCtx([]);
+
+    await evaluateRankRequirements(ctx, [{ type: 'game_publish_win', minCount: 1 }]);
+    await evaluateRankRequirements(ctx, [
+      { type: 'game_publish_win_hidden_board', minCount: 1, maxPeeks: 5 },
+    ]);
+
+    expect(mockSelectResult).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -878,8 +935,10 @@ describe('checkAndGrantRanks', () => {
           },
         ];
       if (callCount === 3) return []; // no challenge scores at all
-      // Call 4: the 1dan evaluator's games query — one qualifying hidden-board win
-      if (callCount === 4)
+      // Call 4: the 1dan evaluator's step keys — no win recorded from a report
+      if (callCount === 4) return [];
+      // Call 5: the 1dan evaluator's games query — one qualifying hidden-board win
+      if (callCount === 5)
         return [
           {
             playSettings: { boardVisibility: 'never' },
