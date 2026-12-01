@@ -4,11 +4,10 @@ import { useTranslation } from "react-i18next";
 import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
 import {
   calculateSquareDifferences,
-  type PositionAccuracy,
   type SquareStatus,
 } from "@blindfold-chess/features/common";
 
-import { Button, Card, CardCaption } from "../../../components";
+import { Card, CardCaption } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 import { FenActions, RecreationFenActions } from "./FenActions";
@@ -343,65 +342,6 @@ export function ProblemRecreationSections({
   );
 }
 
-type ProblemRecreationResultProps = {
-  accuracy: PositionAccuracy;
-  originalFen: string;
-  recreatedFen: string;
-  flipped: boolean;
-  isLastProblem: boolean;
-  onNextProblem: () => void;
-  onViewResults: () => void;
-};
-
-/**
- * What the FEN drill shows after a problem: {@link ProblemRecreationSections},
- * then the button that moves on — "View Results" after the last problem,
- * "Next Problem" before it.
- */
-export function ProblemRecreationResult({
-  accuracy,
-  originalFen,
-  recreatedFen,
-  flipped,
-  isLastProblem,
-  onNextProblem,
-  onViewResults,
-}: ProblemRecreationResultProps) {
-  const { t } = useTranslation();
-
-  return (
-    <View style={styles.result}>
-      <ProblemRecreationSections
-        accuracy={accuracy.accuracy}
-        counts={accuracy}
-        originalFen={originalFen}
-        recreatedFen={recreatedFen}
-        flipped={flipped}
-      />
-
-      <View style={styles.actions}>
-        {isLastProblem ? (
-          <Button
-            title={t("fen.problemResult.viewResults")}
-            onPress={onViewResults}
-            size="lg"
-            fullWidth
-            testID="view-results"
-          />
-        ) : (
-          <Button
-            title={t("fen.problemResult.nextProblem")}
-            onPress={onNextProblem}
-            size="lg"
-            fullWidth
-            testID="next-problem"
-          />
-        )}
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   // The web's `gap-6` column.
   result: {
@@ -500,10 +440,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   boardWithActions: {
-    gap: 12,
-  },
-  // `space-y-3`.
-  actions: {
     gap: 12,
   },
 });

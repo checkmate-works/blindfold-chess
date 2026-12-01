@@ -1,48 +1,39 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-import {
-  PRESET_POSITIONS,
-  parseCustomFenLines,
-  validateCustomFenInput,
-} from "@blindfold-chess/features/fen-practice";
+import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
+import { FEN_PROBLEMS } from "@blindfold-chess/features/fen-practice";
 
 import { PracticeSetupScreen } from "../../../components";
-import { FenSettingsForm } from "../../../features/fen/components";
+import { FenProblemPicker } from "../../../features/fen/components";
 import { useFenSettings } from "../../../features/fen/hooks";
 import { serializeFenSessionParams } from "../../../features/fen/lib/route-params";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 
 /**
- * FEN reconstruction, a free-play module: the web's setup form (problem
- * source, the built-in problems or the player's FENs, count and shuffle)
- * and its "Required Knowledge" article, then a single Start. No challenge,
- * so no training button and no sign-in row.
+ * FEN reconstruction, a free-play module: the one problem to play (a
+ * built-in one, or a FEN of the player's own) and its "Required Knowledge"
+ * article, then a single Start. A run is one problem, as position memory's
+ * and a puzzle's are. No challenge, so no training button and no sign-in
+ * row.
  */
-
 export default function FenSetup() {
-  const { t } = useTranslation();
   const router = useRouter();
   const { settings, isLoaded, updateSettings } = useFenSettings();
+  const [presetId, setPresetId] = useState(FEN_PROBLEMS[0]?.id ?? "");
 
-  const customFens = parseCustomFenLines(settings.customFenInput);
-  const customFenError = settings.useCustomFen
-    ? validateCustomFenInput(settings.customFenInput)
-    : null;
-  const fens = settings.useCustomFen
-    ? customFens
-    : PRESET_POSITIONS.map((p) => p.fen);
-  const cannotStart =
-    settings.useCustomFen && (customFenError !== null || fens.length === 0);
+  const customFen = settings.customFenInput.trim();
+  const customFenInvalid = customFen !== "" && !validateFenFormat(customFen);
+  const fen = settings.useCustomFen
+    ? customFenInvalid
+      ? ""
+      : customFen
+    : (FEN_PROBLEMS.find((p) => p.id === presetId)?.fen ?? "");
 
   const handleStart = () => {
-    if (cannotStart) return;
+    if (!fen) return;
     router.push({
       pathname: "/practice/fen/session",
-      params: serializeFenSessionParams({
-        fens,
-        problemCount: settings.problemCount,
-        shuffle: settings.shuffleProblems,
-      }),
+      params: serializeFenSessionParams(fen),
     });
   };
 
@@ -50,14 +41,14 @@ export default function FenSetup() {
     <PracticeSetupScreen
       isLoaded={isLoaded}
       onStart={handleStart}
-      startDisabled={cannotStart}
+      startDisabled={!fen}
     >
-      <FenSettingsForm
+      <FenProblemPicker
         settings={settings}
         onUpdate={updateSettings}
-        availableCount={fens.length}
-        customFenError={customFenError}
-        settingsTitle={t("fen.setup.settings")}
+        presetId={presetId}
+        onSelectPreset={setPresetId}
+        customFenInvalid={customFenInvalid}
       />
       <PracticeArticlesSection menuType="fen" placement="setup" />
     </PracticeSetupScreen>

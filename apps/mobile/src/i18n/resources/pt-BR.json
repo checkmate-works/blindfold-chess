@@ -707,15 +707,10 @@
       "problemSource": "Origem do Problema",
       "presetProblems": "Problemas Predefinidos",
       "enterFen": "Inserir FEN",
-      "presetDescription": "Selecione um problema para pré-visualizar",
-      "customFenDescription": "Insira cadeias FEN, uma por linha (máx. 10)",
+      "presetDescription": "Escolha o problema",
+      "customFenDescription": "Digite um FEN",
       "customFenPlaceholder": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-      "tooManyFens": "Máximo {{max}} posições FEN permitidas",
-      "invalidFenOnLine": "FEN inválido na linha {{lines}}",
-      "invalidFenOnLines": "FEN inválido nas linhas {{lines}}",
-      "problemCount": "Número de Problemas",
-      "settings": "Configurações",
-      "shuffle": "Embaralhar Problemas"
+      "invalidFen": "Este FEN não é válido"
     },
     "result": {
       "title": "Resultados"
@@ -724,10 +719,6 @@
       "recreateFromFen": "Recrie a Posição a partir do FEN",
       "flipBoard": "Inverter Tabuleiro",
       "submit": "Enviar",
-      "quitConfirmTitle": "Abandonar a Prática?",
-      "quitConfirmMessage": "Seu progresso será salvo e você verá seus resultados até o momento.",
-      "quitConfirmYes": "Abandonar",
-      "quitConfirmNo": "Continuar",
       "whitePieces": "Peças Brancas",
       "blackPieces": "Peças Pretas",
       "removePiece": "Remover peça",
@@ -750,8 +741,6 @@
       "extraDescription": "Peças extras colocadas em casas vazias",
       "original": "Original",
       "yourRecreation": "Sua Recriação",
-      "nextProblem": "Próximo Problema",
-      "viewResults": "Ver Resultados",
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analisar no Lichess",

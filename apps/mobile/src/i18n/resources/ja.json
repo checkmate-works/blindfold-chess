@@ -707,15 +707,10 @@
       "problemSource": "出題方式",
       "presetProblems": "プリセットの問題",
       "enterFen": "FENを入力",
-      "presetDescription": "問題を選択してプレビューを確認できます",
-      "customFenDescription": "FEN文字列を1行に1つずつ入力してください（最大10個）",
+      "presetDescription": "出題する問題を選んでください",
+      "customFenDescription": "FENを1つ入力してください",
       "customFenPlaceholder": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-      "tooManyFens": "FENは最大{{max}}個までです",
-      "invalidFenOnLine": "{{lines}}行目のFENが無効です",
-      "invalidFenOnLines": "{{lines}}行目のFENが無効です",
-      "problemCount": "問題数",
-      "settings": "設定",
-      "shuffle": "シャッフル"
+      "invalidFen": "FENが無効です"
     },
     "result": {
       "title": "結果"
@@ -724,10 +719,6 @@
       "recreateFromFen": "FENから盤面を再現してください",
       "flipBoard": "盤面を反転",
       "submit": "提出",
-      "quitConfirmTitle": "練習を終了しますか？",
-      "quitConfirmMessage": "現在までの結果を表示して練習を終了します。",
-      "quitConfirmYes": "終了する",
-      "quitConfirmNo": "続ける",
       "whitePieces": "白の駒",
       "blackPieces": "黒の駒",
       "removePiece": "駒を取り除く",
@@ -750,8 +741,6 @@
       "extraDescription": "空白のマスに配置された余分な駒",
       "original": "正解",
       "yourRecreation": "あなたの再現",
-      "nextProblem": "次の問題",
-      "viewResults": "結果を見る",
       "copyFen": "FENをコピー",
       "fenCopied": "コピーしました",
       "analyzeOnLichess": "Lichessで解析",

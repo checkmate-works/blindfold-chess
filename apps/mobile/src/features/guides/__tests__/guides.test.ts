@@ -196,8 +196,6 @@ describe("guideLinkTarget", () => {
     expect(pathname).toBe("/practice/position-memory/session");
     const params = new URLSearchParams(query);
     expect(JSON.parse(params.get("problems") ?? "")).toEqual([fen]);
-    expect(params.get("count")).toBe("1");
-    expect(params.get("shuffle")).toBe("0");
     expect(params.get("from")).toBe("guide");
   });
 
@@ -211,7 +209,6 @@ describe("guideLinkTarget", () => {
     expect(JSON.parse(params.get("problems") ?? "")).toEqual([
       POSITION_MEMORY_TUTORIAL_FEN,
     ]);
-    expect(params.get("count")).toBe("1");
     expect(params.get("seconds")).toBe("60");
     expect(params.get("from")).toBe("guide");
   });

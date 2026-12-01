@@ -1,7 +1,6 @@
 export { FenBoard } from "./FenBoard";
 export { FenBoardEditor } from "./FenBoardEditor";
 export {
-  ProblemRecreationResult,
   ProblemRecreationSections,
   RecreationBoard,
   RecreationProgress,
@@ -9,7 +8,5 @@ export {
   accuracyStatLine,
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
-export { FenSettingsForm } from "./FenSettingsForm";
-export { BoardTools, FenDisplay, confirmQuit } from "./SessionParts";
-export { ProblemResultList } from "./ProblemResultList";
-export { SessionResult } from "./SessionResult";
+export { FenProblemPicker } from "./FenProblemPicker";
+export { BoardTools, FenDisplay } from "./SessionParts";
