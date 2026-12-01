@@ -329,6 +329,7 @@
       "setUsername": "Configurar",
       "signOut": "Cerrar sesión",
       "signOutConfirm": "¿Cerrar sesión?",
+      "signedOutNotice": "Sesión cerrada",
       "loading": "Cargando…",
       "retry": "Toca para reintentar",
       "deleteAccount": "Eliminar cuenta"

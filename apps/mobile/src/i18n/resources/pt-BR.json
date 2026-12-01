@@ -329,6 +329,7 @@
       "setUsername": "Definir",
       "signOut": "Sair",
       "signOutConfirm": "Sair da conta?",
+      "signedOutNotice": "Você saiu da conta",
       "loading": "Carregando…",
       "retry": "Toque para tentar de novo",
       "deleteAccount": "Excluir conta"
