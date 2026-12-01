@@ -33,6 +33,7 @@ export type MdBlock =
   | { type: "image"; alt: string; src: string };
 
 const LATEX_REPLACEMENTS: [RegExp, string][] = [
+  [/\\vert\b ?/g, "|"],
   [/\\max\b/g, "max"],
   [/\\min\b/g, "min"],
   [/\\in\b/g, "∈"],

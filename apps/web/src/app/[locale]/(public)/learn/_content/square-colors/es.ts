@@ -22,17 +22,21 @@ Usando este método, puedes determinar instantáneamente el color de cualquier c
 
 ### Color de la casilla e4
 
-1.  **Casilla**: e4
-2.  **Coordenadas**: e=5, fila=4
-3.  **Cálculo**: 5 + 4 = 9 (impar)
-4.  **Resultado**: Casilla clara
+| Elemento | Detalle |
+| --- | --- |
+| Casilla | e4 |
+| Coordenadas | e=5, fila=4 |
+| Cálculo | 5 + 4 = 9 (impar) |
+| Resultado | Casilla clara |
 
 ### Color de la casilla d5
 
-1.  **Casilla**: d5
-2.  **Coordenadas**: d=4, fila=5
-3.  **Cálculo**: 4 + 5 = 9 (impar)
-4.  **Resultado**: Casilla clara
+| Elemento | Detalle |
+| --- | --- |
+| Casilla | d5 |
+| Coordenadas | d=4, fila=5 |
+| Cálculo | 4 + 5 = 9 (impar) |
+| Resultado | Casilla clara |
 
 ## Beneficio práctico de determinar los colores de las casillas en el ajedrez a ciegas
 

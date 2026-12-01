@@ -16,30 +16,33 @@ Esto significa que una jugada es legal solo si la **diferencia absoluta en colum
 
 ### a6 → f1
 
-1.  **Posición inicial**: a6 = $(1, 6)$
-2.  **Posición objetivo**: f1 = $(6, 1)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|1 - 6| = 5$
-    -   Diferencia de fila: $|6 - 1| = 5$
-    -   **Resultado**: ✅ Jugada legal (ambas diferencias son 5 e iguales)
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | a6 = $(1, 6)$ |
+| Posición objetivo | f1 = $(6, 1)$ |
+| Diferencia de columna | $\\vert 1 - 6\\vert  = 5$ |
+| Diferencia de fila | $\\vert 6 - 1\\vert  = 5$ |
+| Resultado | ✅ Jugada legal (ambas diferencias son 5 e iguales) |
 
 ### c3 → e5
 
-1.  **Posición inicial**: c3 = $(3, 3)$
-2.  **Posición objetivo**: e5 = $(5, 5)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|3 - 5| = 2$
-    -   Diferencia de fila: $|3 - 5| = 2$
-    -   **Resultado**: ✅ Jugada legal
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | c3 = $(3, 3)$ |
+| Posición objetivo | e5 = $(5, 5)$ |
+| Diferencia de columna | $\\vert 3 - 5\\vert  = 2$ |
+| Diferencia de fila | $\\vert 3 - 5\\vert  = 2$ |
+| Resultado | ✅ Jugada legal |
 
 ### b2 → e4 (Inválido)
 
-1.  **Posición inicial**: b2 = $(2, 2)$
-2.  **Posición objetivo**: e4 = $(5, 4)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|2 - 5| = 3$
-    -   Diferencia de fila: $|2 - 4| = 2$
-    -   **Resultado**: ❌ Jugada ilegal
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | b2 = $(2, 2)$ |
+| Posición objetivo | e4 = $(5, 4)$ |
+| Diferencia de columna | $\\vert 2 - 5\\vert  = 3$ |
+| Diferencia de fila | $\\vert 2 - 4\\vert  = 2$ |
+| Resultado | ❌ Jugada ilegal |
 
 ## Otras notas importantes
 

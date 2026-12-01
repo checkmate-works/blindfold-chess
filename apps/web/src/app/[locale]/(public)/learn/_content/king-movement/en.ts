@@ -14,9 +14,11 @@ $$
 This means that if the **maximum of the absolute differences in file and rank is 1**, it is a legal move. The following expressions represent all 8 possible moves for the
 King:
 
--   **Horizontal Movement**: $(1, 0)$
--   **Vertical Movement**: $(0, 1)$
--   **Diagonal Movement**: $(1, 1)$
+| Movement | Coordinate change |
+| --- | --- |
+| **Horizontal Movement** | $(1, 0)$ |
+| **Vertical Movement** | $(0, 1)$ |
+| **Diagonal Movement** | $(1, 1)$ |
 
 Since mathematical explanations alone can be difficult to understand, let's look at some practical examples.
 
@@ -26,33 +28,36 @@ Since mathematical explanations alone can be difficult to understand, let's look
 
 ### e4 → e5 (Vertical)
 
-1.  **Start Position**: e4 = $(5, 4)$
-2.  **Target Position**: e5 = $(5, 5)$
-3.  **Calculation**:
-    -   File difference: $|5 - 5| = 0$
-    -   Rank difference: $|4 - 5| = 1$
-    -   Maximum value: $\\max(0, 1) = 1$
-    -   **Result**: ✅ Legal Move
+| Item | Details |
+| --- | --- |
+| Start Position | e4 = $(5, 4)$ |
+| Target Position | e5 = $(5, 5)$ |
+| File difference | $\\vert 5 - 5\\vert  = 0$ |
+| Rank difference | $\\vert 4 - 5\\vert  = 1$ |
+| Maximum value | $\\max(0, 1) = 1$ |
+| Result | ✅ Legal Move |
 
 ### d3 → e4 (Diagonal)
 
-1.  **Start Position**: d3 = $(4, 3)$
-2.  **Target Position**: e4 = $(5, 4)$
-3.  **Calculation**:
-    -   File difference: $|4 - 5| = 1$
-    -   Rank difference: $|3 - 4| = 1$
-    -   Maximum value: $\\max(1, 1) = 1$
-    -   **Result**: ✅ Legal Move
+| Item | Details |
+| --- | --- |
+| Start Position | d3 = $(4, 3)$ |
+| Target Position | e4 = $(5, 4)$ |
+| File difference | $\\vert 4 - 5\\vert  = 1$ |
+| Rank difference | $\\vert 3 - 4\\vert  = 1$ |
+| Maximum value | $\\max(1, 1) = 1$ |
+| Result | ✅ Legal Move |
 
 ### c2 → e4 (Invalid)
 
-1.  **Start Position**: c2 = $(3, 2)$
-2.  **Target Position**: e4 = $(5, 4)$
-3.  **Calculation**:
-    -   File difference: $|3 - 5| = 2$
-    -   Rank difference: $|2 - 4| = 2$
-    -   Maximum value: $\\max(2, 2) = 2$
-    -   **Result**: ❌ Illegal Move
+| Item | Details |
+| --- | --- |
+| Start Position | c2 = $(3, 2)$ |
+| Target Position | e4 = $(5, 4)$ |
+| File difference | $\\vert 3 - 5\\vert  = 2$ |
+| Rank difference | $\\vert 2 - 4\\vert  = 2$ |
+| Maximum value | $\\max(2, 2) = 2$ |
+| Result | ❌ Illegal Move |
 `;
 
 export default content;
