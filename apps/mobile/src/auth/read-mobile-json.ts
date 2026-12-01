@@ -14,6 +14,15 @@ export type MobileJsonFailure =
   | { readonly error: "serverError"; readonly status: number };
 
 /**
+ * A {@link MobileJsonFailure} without its `status`: the shape the feature API
+ * modules hand to their screens when they pass the failure through as is.
+ * Screens only tell "signed out", "offline", "unavailable" and "the server
+ * answered wrongly" apart, so the HTTP status stays behind in the API module
+ * (which reads it itself where a 404 means something, e.g. `"notFound"`).
+ */
+export type MobileReadFailure = { error: ApiFailure | "serverError" };
+
+/**
  * Calls the mobile API and reads a 2xx response's JSON body — `undefined`
  * when the body is not JSON, which the caller's own shape check rejects.
  *
