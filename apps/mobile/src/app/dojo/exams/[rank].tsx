@@ -13,7 +13,13 @@ import {
   type ExamProblemKind,
 } from "@blindfold-chess/features/dojo-ranks";
 
-import { ListIcon, ListRow, ListSection, Screen } from "../../../components";
+import {
+  DoneMark,
+  ListIcon,
+  ListRow,
+  ListSection,
+  Screen,
+} from "../../../components";
 import { useAuth } from "../../../auth/use-auth";
 import { SignInRow } from "../../../features/account/SignInRow";
 import { examRunMode } from "../../../features/dojo/exam-run";
@@ -27,8 +33,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * @description
  * A rank's exam: the rank's card, how many problems earn it, then one row
  * per problem — its name, its rule (memorize for n seconds and reach the
- * accuracy; find the mate in n), and "Passed" once the server has recorded
- * it. A row opens that problem's page (`dojo/exams/[rank]/[problem]`), whose
+ * accuracy; find the mate in n), and the done mark (`DoneMark`) once the
+ * server has recorded it, as the rank's requirements screen marks a met
+ * requirement. A row opens that problem's page (`dojo/exams/[rank]/[problem]`), whose
  * Start opens the session (position memory or puzzle, with the `exam`
  * param); its result screen grades the answer and records a pass when it
  * can.
@@ -106,6 +113,10 @@ export default function DojoExamScreen() {
           {kinds.map((kind) => {
             const rule = examProblemRule(exam[kind]);
             const solved = passedKinds.has(kind);
+            // ranks.requirement.examProblemNames.position_memory / .puzzle
+            const title = t(`ranks.requirement.examProblemNames.${kind}`);
+            // dojo.exam.memoryRule / .memoryRulePerfect / .puzzleRule
+            const subtitle = t(`dojo.exam.${rule.key}`, rule.values);
             return (
               <ListRow
                 key={kind}
@@ -118,11 +129,15 @@ export default function DojoExamScreen() {
                     }
                   />
                 }
-                // ranks.requirement.examProblemNames.position_memory / .puzzle
-                title={t(`ranks.requirement.examProblemNames.${kind}`)}
-                // dojo.exam.memoryRule / .memoryRulePerfect / .puzzleRule
-                subtitle={t(`dojo.exam.${rule.key}`, rule.values)}
-                value={solved ? t("dojo.exam.solved") : undefined}
+                title={title}
+                subtitle={subtitle}
+                trailing={solved ? <DoneMark /> : undefined}
+                // The mark says nothing to a screen reader on its own.
+                accessibilityLabel={
+                  solved
+                    ? `${title}, ${subtitle}, ${t("dojo.exam.solved")}`
+                    : undefined
+                }
                 accessory="chevron"
                 onPress={() => open(kind)}
                 testID={`exam-problem-${kind}`}
