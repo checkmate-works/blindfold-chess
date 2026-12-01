@@ -208,8 +208,12 @@ header style (page-coloured, no hairline, chevron-only back).
   the session has neither: the header's × quits, and under Submit sit
   "View Again" (not on a game's position, which is never shown first) and
   "Show Answer" (not in a dojo exam, as the puzzle's exam) as buttons.
+  A FEN run is one problem too, for the same reason: its setup picks one
+  built-in problem (a single-choice list) or one FEN of the player's own,
+  with no problem count or shuffle, Submit or Skip goes straight to the
+  result, and the result is position memory's (`ProblemRecreationSections`).
 - **A recreation result** (position memory, FEN;
-  `ProblemRecreationSections`, `SessionResult`) opens on its score in the
+  `ProblemRecreationSections`) opens on its score in the
   same bordered panel as a challenge result's (`RecreationScoreCard`:
   "Accuracy" over the recreation bar, and "Accuracy: 87.5% (7/8)" as a
   small stat line under its legend),
@@ -363,7 +367,7 @@ header style (page-coloured, no hairline, chevron-only back).
   `BoardCountdown` (`components/BoardCountdown.tsx`), a sibling after the
   board in a wrapper the board fills. Give it the board's `borderRadius`,
   since the board's own clipping does not reach it.
-- **Run progress** over a free-play session (algebraic notation, FEN,
+- **Run progress** over a free-play session (algebraic notation,
   knight tour, recall) is `ProgressBar`
   (`components/ProgressBar.tsx`), the web's `ProgressBar`: "n / N" in
   tabular digits over an 8pt rounded track filled in `primary` (the web's
