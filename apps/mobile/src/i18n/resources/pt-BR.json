@@ -1138,6 +1138,8 @@
     },
     "setupUsername": {
       "title": "Crie sua Conta",
+      "required": "Obrigatório",
+      "optional": "Opcional",
       "usernameLabel": "Nome de usuário",
       "usernamePlaceholder": "ex., jogador_xadrez1",
       "usernameHint": "2-20 caracteres. Apenas letras minúsculas, números e underscores. Deve começar com uma letra.",

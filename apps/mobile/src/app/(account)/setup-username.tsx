@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
@@ -14,7 +14,7 @@ import {
 import { Button, TextField } from "../../components";
 import { submitUsername } from "../../auth/account";
 import { refreshAccount } from "../../auth/use-auth";
-import { useTheme, fontSize, spacing } from "../../theme";
+import { spacing } from "../../theme";
 
 /** The server's error codes → `account.setupUsername.validation.*`. */
 const ERROR_KEYS: Record<string, string> = {
@@ -42,6 +42,14 @@ type FormError = { field: "username" | "displayName"; message: string };
  * name this is. Nothing is written above the fields: a caption there named
  * the choice in a third way.
  *
+ * Each label carries "Required" or "Optional", since only the username
+ * must be filled. Whether a name can be changed later is a note under each
+ * field's description, behind an icon, in the same place for both: the
+ * username's in red with a lock, the display name's in grey with a pencil.
+ * The username's warning used to stand alone under the generate button at
+ * nearly the label's size and the display name's sat in the hint under the
+ * field, so the two read as unrelated and the warning as a stray heading.
+ *
  * As on the web, a button under the username fills in a random `player_…`
  * name to start from (`expo-crypto` supplies the bytes: React Native has no
  * Web Crypto). A rejection is shown under the field it is about.
@@ -49,7 +57,6 @@ type FormError = { field: "username" | "displayName"; message: string };
 export default function SetupUsernameScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const displayNameRef = useRef<TextInputInstance>(null);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -98,7 +105,16 @@ export default function SetupUsernameScreen() {
       <View style={styles.group}>
         <TextField
           label={t("account.setupUsername.usernameLabel")}
+          requirement={{
+            kind: "required",
+            text: t("account.setupUsername.required"),
+          }}
           description={t("account.setupUsername.usernameDescription")}
+          note={{
+            text: t("account.setupUsername.cannotChange"),
+            icon: "lock-closed",
+            tone: "warning",
+          }}
           value={username}
           onChangeText={(text) => {
             setUsername(text.toLowerCase());
@@ -125,14 +141,19 @@ export default function SetupUsernameScreen() {
           style={styles.generate}
           testID="generate-username"
         />
-        <Text style={[styles.note, { color: colors.destructive }]}>
-          {t("account.setupUsername.cannotChange")}
-        </Text>
       </View>
       <TextField
         ref={displayNameRef}
         label={t("account.setupUsername.displayNameLabel")}
+        requirement={{
+          kind: "optional",
+          text: t("account.setupUsername.optional"),
+        }}
         description={t("account.setupUsername.displayNameDescription")}
+        note={{
+          text: t("account.setupUsername.displayNameCanChange"),
+          icon: "create-outline",
+        }}
         value={displayName}
         onChangeText={(text) => {
           setDisplayName(text);
@@ -141,9 +162,7 @@ export default function SetupUsernameScreen() {
         placeholder={t("account.setupUsername.displayNamePlaceholder")}
         maxLength={DISPLAY_NAME_MAX_LENGTH}
         autoCorrect={false}
-        hint={
-          displayNameError ?? t("account.setupUsername.displayNameCanChange")
-        }
+        hint={displayNameError ?? undefined}
         error={displayNameError !== null}
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
@@ -171,8 +190,5 @@ const styles = StyleSheet.create({
   },
   generate: {
     alignSelf: "flex-end",
-  },
-  note: {
-    fontSize: fontSize.sm,
   },
 });

@@ -1138,6 +1138,8 @@
     },
     "setupUsername": {
       "title": "Crea tu Cuenta",
+      "required": "Obligatorio",
+      "optional": "Opcional",
       "usernameLabel": "Nombre de usuario",
       "usernamePlaceholder": "ej., jugador_ajedrez1",
       "usernameHint": "2-20 caracteres. Solo letras minúsculas, números y guiones bajos. Debe empezar con una letra.",

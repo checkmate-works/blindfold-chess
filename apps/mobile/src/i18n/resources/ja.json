@@ -1138,6 +1138,8 @@
     },
     "setupUsername": {
       "title": "アカウント登録",
+      "required": "必須",
+      "optional": "任意",
       "usernameLabel": "ユーザー名",
       "usernamePlaceholder": "例: chess_player1",
       "usernameHint": "2〜20文字。英小文字、数字、アンダースコアのみ使用できます。先頭は英小文字にしてください。",
