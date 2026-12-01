@@ -53,6 +53,12 @@ type InlineBoardProps = {
    */
   onMove?: (san: string) => void;
   /**
+   * The side whose pieces answer `onMove`, when it is not always
+   * `playerColor`: recall's player enters the opponent's moves too unless
+   * they are filled in automatically. See `ChessBoard`'s `movableColor`.
+   */
+  movableColor?: Side;
+  /**
    * The game is over: the board is drawn uncovered whatever the visibility,
    * so the player sees the position the game ended on — for a game played
    * blind, the answer to what they were holding in their head.
@@ -118,6 +124,7 @@ export function InlineBoard({
   thinking,
   announcedAiMove,
   onMove,
+  movableColor,
   finished = false,
   terminationMark = null,
   terminationMarkLabel,
@@ -206,6 +213,7 @@ export function InlineBoard({
           terminationMark={terminationMark}
           terminationMarkLabel={terminationMarkLabel}
           onMove={masked ? undefined : onMove}
+          movableColor={movableColor}
           onIllegalMove={masked ? undefined : onIllegalMove}
           onDragActiveChange={onDragActiveChange}
         />
