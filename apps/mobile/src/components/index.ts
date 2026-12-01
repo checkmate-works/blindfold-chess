@@ -18,7 +18,7 @@ export { QuizTimer } from "./QuizTimer";
 export { ScoreFooter } from "./ScoreFooter";
 export { SectionTitle } from "./SectionTitle";
 export { Screen } from "./Screen";
-export { SquarePrompt } from "./SquarePrompt";
+export { SquarePrompt, squarePromptLineHeight } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
 export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
 export { TurnIndicator } from "./TurnIndicator";
