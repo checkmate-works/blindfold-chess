@@ -258,8 +258,8 @@
       "aiTitle": "Jogue contra a IA",
       "aiBody": "Jogue xadrez às cegas contra o motor de xadrez padrão, Stockfish.",
       "playAi": "Jogar contra a IA",
-      "squareColorsBody": "Leia o nome de uma casa e diga se ela é clara ou escura. Não há limite de tempo.",
-      "routePlannerBody": "Encontre um caminho para o cavalo chegar à casa de destino. Não há limite de tempo."
+      "squareColorsBody": "Leia o nome de uma casa e diga se ela é clara ou escura.",
+      "routePlannerBody": "Encontre um caminho para o cavalo chegar à casa de destino."
     }
   },
   "settings": {

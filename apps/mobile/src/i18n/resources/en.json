@@ -258,8 +258,8 @@
       "aiTitle": "Play against AI",
       "aiBody": "Play blindfold chess against the standard chess engine, Stockfish.",
       "playAi": "Play against AI",
-      "squareColorsBody": "Read a square name and decide whether it is light or dark. There is no time limit.",
-      "routePlannerBody": "Find a route for a knight to reach its target square. There is no time limit."
+      "squareColorsBody": "Read a square name and decide whether it is light or dark.",
+      "routePlannerBody": "Find a route for a knight to reach its target square."
     }
   },
   "settings": {

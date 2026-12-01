@@ -258,8 +258,8 @@
       "aiTitle": "Juega contra la IA",
       "aiBody": "Juega ajedrez a ciegas contra el motor de ajedrez estándar, Stockfish.",
       "playAi": "Jugar contra la IA",
-      "squareColorsBody": "Lee el nombre de una casilla e indica si es blanca o negra. No hay límite de tiempo.",
-      "routePlannerBody": "Busca una ruta para que el caballo llegue a la casilla de destino. No hay límite de tiempo."
+      "squareColorsBody": "Lee el nombre de una casilla e indica si es blanca o negra.",
+      "routePlannerBody": "Busca una ruta para que el caballo llegue a la casilla de destino."
     }
   },
   "settings": {

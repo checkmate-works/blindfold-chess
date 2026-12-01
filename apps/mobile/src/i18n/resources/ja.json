@@ -258,8 +258,8 @@
       "aiTitle": "AIと目隠しチェスで対戦",
       "aiBody": "定番のチェスエンジン Stockfish と目隠しチェスで対戦できます。",
       "playAi": "AIと対戦する",
-      "squareColorsBody": "表示されたマスの名前を見て、白マスか黒マスかを答えます。時間制限はありません。",
-      "routePlannerBody": "ナイトが目的のマスに着くまでの道筋を考えます。時間制限はありません。"
+      "squareColorsBody": "表示されたマスの名前を見て、白マスか黒マスかを答えます。",
+      "routePlannerBody": "ナイトが目的のマスに着くまでの道筋を考えます。"
     }
   },
   "settings": {
