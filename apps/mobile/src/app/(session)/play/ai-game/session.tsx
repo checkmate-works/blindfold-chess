@@ -34,6 +34,7 @@ import {
   type Side,
 } from "@blindfold-chess/types";
 
+import { useArmSignUpOffer } from "../../../../features/account/use-arm-sign-up-offer";
 import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
   AmbiguousMoveHint,
@@ -575,6 +576,12 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       start.startingFen,
     ],
   );
+
+  // A signed-out player leaving a finished game is offered an account
+  // (`useArmSignUpOffer`): the game is over, and an account would have
+  // counted it for Exp. A game ended before any move has nothing to count.
+  useArmSignUpOffer("game", finished && game.moves.length > 0);
+
   const grant = useAiGameExpGrant({
     gameId,
     result: finished ? game.playerResult : null,

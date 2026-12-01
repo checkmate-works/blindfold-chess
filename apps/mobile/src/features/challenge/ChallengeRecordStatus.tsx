@@ -10,6 +10,7 @@ import {
 } from "../../components";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 import { refreshAccount, useAuth as useAuthState } from "../../auth/use-auth";
+import { useArmSignUpOffer } from "../account/use-arm-sign-up-offer";
 import { markGuestAttempt } from "../dojo/progress-store";
 import { RankUpSheet } from "../dojo/RankUpSheet";
 import { challengeRequirementMet } from "../dojo/requirement-met";
@@ -89,6 +90,12 @@ export function ChallengeRecordStatus({
     const key = takeSignedOutRunKey();
     if (key) void markGuestAttempt(key);
   }, [attemptId, signedOut]);
+
+  // An unrecorded run of a signed-out player is the moment an account
+  // would have changed something: leaving the result offers one
+  // (`useArmSignUpOffer`). The sign-in row below says the same thing in
+  // place, for a player who wants it now.
+  useArmSignUpOffer("challenge", !attemptId);
 
   useEffect(() => {
     if (!attemptId || interrupted) return;

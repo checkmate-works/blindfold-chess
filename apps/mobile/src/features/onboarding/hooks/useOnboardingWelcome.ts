@@ -4,14 +4,14 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { ONBOARDING_WELCOME_PARAM } from "../onboarding-routes";
 
 /**
- * Whether the tab was just opened by the onboarding chat and should show
- * the mentor's word about it (`OnboardingWelcome`), and how to put it away.
+ * Whether the tab was just opened by the onboarding and should show
+ * an introduction to it (`OnboardingWelcome`), and how to put it away.
  *
  * @description
- * The chat opens the tab with `?onboarding=welcome` (`tabHrefFor`). The
+ * Onboarding opens the tab with `?onboarding=welcome` (`tabHrefFor`). The
  * param is cleared as soon as it is read: a tab screen stays mounted after
  * it is left, so a param left in place would read the same on every later
- * visit and could not be told from a fresh handoff (a replay of the chat
+ * visit and could not be told from a fresh handoff (a replay of onboarding
  * from settings).
  *
  * The welcome belongs to that one visit. Leaving the tab, or opening

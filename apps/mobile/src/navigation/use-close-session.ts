@@ -2,6 +2,8 @@ import { useNavigation, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback } from "react";
 
+import { getAuthState } from "../auth/use-auth";
+import { takeSignUpOffer } from "../features/account/sign-up-offer";
 import { routeNameBelow } from "./route-below";
 
 /**
@@ -38,7 +40,7 @@ export function useCloseSession(fallbackHref: Href = "/practice") {
   const navigation = useNavigation();
   const router = useRouter();
 
-  const close = useCallback(() => {
+  const leave = useCallback(() => {
     const root = navigation.getParent();
     if (root?.canGoBack()) {
       root.goBack();
@@ -47,26 +49,43 @@ export function useCloseSession(fallbackHref: Href = "/practice") {
     }
   }, [navigation, router, fallbackHref]);
 
+  // A finished run of a signed-out player may have armed the account offer
+  // (`features/account/sign-up-offer.ts`); leaving for where the run was
+  // started opens it over that screen, the way `closeAndPush` opens a root
+  // screen. `closeAndPush` itself does not: it goes somewhere the player
+  // picked, and the offer would stand in front of it.
+  const openSignUpOffer = useCallback(() => {
+    const source = takeSignUpOffer();
+    if (source === null || getAuthState().status !== "signedOut") return;
+    router.push({ pathname: "/welcome", params: { from: source } });
+  }, [router]);
+
+  const close = useCallback(() => {
+    leave();
+    openSignUpOffer();
+  }, [leave, openSignUpOffer]);
+
   const closeOnto = useCallback(
     (name: string, href: Href) => {
       const root = navigation.getParent();
       if (!root?.canGoBack()) {
         router.replace(href);
-        return;
+      } else {
+        const revealed = routeNameBelow(root.getState());
+        root.goBack();
+        if (revealed !== name) router.push(href);
       }
-      const revealed = routeNameBelow(root.getState());
-      root.goBack();
-      if (revealed !== name) router.push(href);
+      openSignUpOffer();
     },
-    [navigation, router],
+    [navigation, router, openSignUpOffer],
   );
 
   const closeAndPush = useCallback(
     (href: Href) => {
-      close();
+      leave();
       router.push(href);
     },
-    [close, router],
+    [leave, router],
   );
 
   const closeToMenu = useCallback(() => {
@@ -80,7 +99,8 @@ export function useCloseSession(fallbackHref: Href = "/practice") {
     } else {
       router.replace(fallbackHref);
     }
-  }, [navigation, router, fallbackHref]);
+    openSignUpOffer();
+  }, [navigation, router, fallbackHref, openSignUpOffer]);
 
   return { close, closeOnto, closeAndPush, closeToMenu };
 }

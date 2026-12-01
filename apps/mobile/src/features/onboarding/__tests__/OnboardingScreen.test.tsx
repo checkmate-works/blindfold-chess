@@ -1,0 +1,210 @@
+import type { ReactNode } from "react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { OnboardingScreen } from "../../../screens/OnboardingScreen";
+
+// Exercise the real screen's state and completion contract without native layout.
+vi.mock("react-native", () => ({
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
+  Image: () => null,
+  Pressable: ({
+    children,
+    onPress,
+    accessibilityState,
+  }: {
+    children: ReactNode;
+    onPress: () => void;
+    accessibilityState: { checked: boolean };
+  }) => (
+    <button
+      role="radio"
+      aria-checked={accessibilityState.checked}
+      onClick={onPress}
+    >
+      {children}
+    </button>
+  ),
+  View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  Text: ({
+    children,
+    accessibilityRole,
+  }: {
+    children?: ReactNode;
+    accessibilityRole?: string;
+  }) => (
+    <span role={accessibilityRole === "header" ? "heading" : undefined}>
+      {children}
+    </span>
+  ),
+  ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  StyleSheet: { create: (styles: unknown) => styles },
+}));
+vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "ja" } }),
+}));
+vi.mock("../../../theme", () => ({
+  useTheme: () => ({ colors: {} }),
+  controlSize: { lg: { minHeight: 52, paddingVertical: 15 } },
+}));
+vi.mock("../../square-colors/components/HowToPlayDemo", () => ({
+  HowToPlayDemo: () => <span>square-colors-demo</span>,
+}));
+vi.mock("../../route-planner/components/HowToPlayDemo", () => ({
+  HowToPlayDemo: () => <span>route-planner-demo</span>,
+}));
+vi.mock("@expo/vector-icons/FontAwesome5", () => ({ default: () => null }));
+vi.mock("../../dojo/BeltBadge", () => ({ BeltBadge: () => null }));
+vi.mock("../constants/mentor", () => ({ MENTOR: { avatar: 1 } }));
+vi.mock("../../../components/Button", () => ({
+  Button: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onPress} disabled={disabled}>
+      {title}
+    </button>
+  ),
+}));
+
+afterEach(cleanup);
+const click = (key: string) =>
+  fireEvent.click(screen.getByRole("button", { name: `onboarding.${key}` }));
+const heading = () => screen.getByRole("heading").textContent;
+const hasButton = (key: string) =>
+  screen.queryByRole("button", { name: `onboarding.${key}` }) !== null;
+function lastSlide() {
+  click("intro.explain");
+  click("intro.next");
+  click("intro.next");
+  click("intro.next");
+}
+
+describe("onboarding introduction", () => {
+  it("lets the player start without reading slides", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    await act(async () => click("intro.start"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
+      kind: "practice-list",
+    });
+  });
+
+  it("shows four slides and preserves the selected practice when returning", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    click("intro.explain");
+    expect(heading()).toContain("overviewTitle");
+    click("back");
+    expect(hasButton("intro.explain")).toBe(true);
+    click("intro.explain");
+    click("intro.next");
+    expect(heading()).toContain("exerciseTitle");
+    expect(screen.queryByText("square-colors-demo")).not.toBeNull();
+    fireEvent.click(
+      screen.getByRole("radio", { name: "practice.routePlanner.title" }),
+    );
+    expect(
+      screen.queryByText("onboarding.intro.routePlannerBody"),
+    ).not.toBeNull();
+    expect(screen.queryByText("route-planner-demo")).not.toBeNull();
+    click("intro.next");
+    expect(heading()).toContain("ranksTitle");
+    click("intro.next");
+    expect(heading()).toContain("aiTitle");
+    click("back");
+    click("back");
+    expect(
+      screen
+        .getByRole("radio", { name: "practice.routePlanner.title" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(onComplete).not.toHaveBeenCalled();
+    await act(async () => click("intro.tryPractice"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
+      kind: "practice-setup",
+      practice: "route-planner",
+    });
+  });
+
+  it("opens the square colours setup by default", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    click("intro.explain");
+    click("intro.next");
+    await act(async () => click("intro.tryPractice"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
+      kind: "practice-setup",
+      practice: "square-colors",
+    });
+  });
+
+  it("leads from the rank slide to the dojo", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    click("intro.explain");
+    click("intro.next");
+    click("intro.next");
+    await act(async () => click("intro.openDojo"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
+  });
+
+  it("opens AI setup from the last slide", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    lastSlide();
+    await act(async () => click("intro.playAi"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "ai-game" });
+  });
+
+  it("finishes on the dojo from the last slide, which has no Skip", async () => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    lastSlide();
+    expect(hasButton("skip")).toBe(false);
+    await act(async () => click("intro.finish"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
+  });
+
+  it.each([0, 1, 2, 3])("allows skipping from page %i", async (page) => {
+    const onComplete = vi.fn();
+    render(<OnboardingScreen onComplete={onComplete} />);
+    if (page > 0) click("intro.explain");
+    for (let index = 1; index < page; index++) click("intro.next");
+    await act(async () => click("skip"));
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it("blocks further navigation while completion is pending", async () => {
+    let resolve!: () => void;
+    const onComplete = vi.fn(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done;
+        }),
+    );
+    render(<OnboardingScreen onComplete={onComplete} />);
+    lastSlide();
+    click("intro.playAi");
+    click("intro.playAi");
+    click("intro.finish");
+    click("back");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("heading")).not.toBeNull();
+    await act(async () => resolve());
+  });
+});
