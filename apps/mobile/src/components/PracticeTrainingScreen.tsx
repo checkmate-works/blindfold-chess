@@ -64,8 +64,8 @@ type PracticeTrainingScreenProps = {
  * and a second exit drawn as a text link read as a web page.
  *
  * Skip is not a way out but an answer ("I don't know"), so it sits under
- * the body, where the player answers, as a bordered button rather than a
- * link under the score.
+ * the body, where the player answers, as a low-emphasis button with space
+ * before the running score.
  */
 export function PracticeTrainingScreen({
   isReady,
@@ -124,7 +124,7 @@ export function PracticeTrainingScreen({
             title={t("common.skip")}
             icon="play-skip-forward"
             onPress={onSkip}
-            variant="secondary"
+            variant="ghost"
             testID="training-skip"
           />
         </View>
@@ -133,6 +133,7 @@ export function PracticeTrainingScreen({
       <ScoreFooter
         correctCount={correctCount}
         incorrectCount={incorrectCount}
+        style={onSkip ? styles.scoreAfterSkip : undefined}
       />
 
       {/* The same bar, caption and button size as the setup screen's
@@ -160,11 +161,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  // Redistribute the footer whitespace without reducing the answer area.
+  scoreAfterSkip: {
+    paddingBottom: spacing.xl,
+  },
   /** Centred under the body, at its own width rather than the screen's. */
   skip: {
     alignItems: "center",
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.lg,
   },
 });
