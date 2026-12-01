@@ -29,7 +29,6 @@ import { RankSheet } from "../../../features/practice-list/RankSheet";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { OnboardingWelcome } from "../../../features/onboarding/components/OnboardingWelcome";
 import { useOnboardingWelcome } from "../../../features/onboarding/hooks/useOnboardingWelcome";
-import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffer";
 import { spacing } from "../../../theme";
 
 const CHALLENGE_SLUGS = new Set<string>(
@@ -74,7 +73,6 @@ export default function PracticeIndex() {
   const { t } = useTranslation();
   const router = useRouter();
   const { journeyOf } = useDojoJourney();
-  useSignUpOffer({ showsNotices: true });
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
   const welcome = useOnboardingWelcome();
   // The mentor says "here are all the practices", so the list under the

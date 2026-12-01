@@ -11,7 +11,6 @@ import {
 import { GameRow } from "../../../features/game-history/GameRow";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
-import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffer";
 
 /** Rows of recent games shown before "see all". */
 const RECENT_COUNT = 5;
@@ -20,17 +19,11 @@ const RECENT_COUNT = 5;
  * The play tab: a new game against the engine and the games played on
  * this device (the web's `/games` list, which the web also keeps in the
  * browser). Recall is reached from the practice tab only.
- *
- * It is also where onboarding's first AI game closes onto, so the account
- * offer that ends onboarding opens here for that game (`useSignUpOffer`),
- * as it does on practice for a first training run. An unfinished game's "Game
- * saved" waits under the offer and shows once it is closed.
  */
 export default function PlayTab() {
   const { t } = useTranslation();
   const router = useRouter();
   const { games, reload } = useSavedGames();
-  useSignUpOffer({ showsNotices: true });
 
   // The snackbar is the scroll view's sibling, not its child: the scroll
   // view stays the screen's first view, which the native header and the
