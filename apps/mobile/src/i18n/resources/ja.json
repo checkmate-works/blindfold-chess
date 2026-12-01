@@ -1016,6 +1016,12 @@
     "completed": "感想戦完了！"
   },
   "learn": {
+    "sampleGame": "サンプル対局を再生",
+    "replayFromStart": "最初から再生",
+    "previousArticle": "前の記事",
+    "nextArticle": "次の記事",
+    "toContents": "学ぶの目次へ",
+    "guide": "教本",
     "description": "チェスの理解を深めるための教育記事とガイド",
     "columns": "コラム",
     "guidePagesRead": "{{total}}ページ中{{done}}ページ読了"

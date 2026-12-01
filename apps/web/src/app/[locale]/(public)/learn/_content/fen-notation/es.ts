@@ -6,6 +6,8 @@ const content = `# Uso de la notación FEN
 Aunque no estés familiarizado con el término, es posible que hayas visto cadenas como \`rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\` en las funciones de análisis o de compartir de lichess o chess.com.
 El ejemplo anterior representa la posición inicial en FEN.
 
+![demo:learn-fen]()
+
 ## ¿Qué es FEN?
 
 FEN permite expresar una posición de ajedrez en una sola línea de texto.

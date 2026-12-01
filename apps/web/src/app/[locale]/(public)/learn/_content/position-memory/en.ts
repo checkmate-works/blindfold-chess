@@ -8,6 +8,8 @@ The number of pieces of information a human can instantly recall is generally co
 
 While some individuals might possess exceptional memory or a photographic memory that allows them to recall what they've seen, such cases are quite rare. Generally, recreating complex positions involves techniques that reduce the amount of information that needs to be memorized, often by utilizing pattern recognition. This means that with training, even those without superior memory can achieve similar feats using memory techniques.
 
+![demo:learn-memory]()
+
 ## Reducing Information with Pattern Recognition
 
 Let's consider this specifically from the perspective of pattern recognition. How would you memorize a pawn structure like the one below?

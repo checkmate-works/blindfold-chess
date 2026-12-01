@@ -1016,6 +1016,12 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "sampleGame": "Replay the sample game",
+    "replayFromStart": "Replay from the start",
+    "previousArticle": "Previous article",
+    "nextArticle": "Next article",
+    "toContents": "Back to Learn contents",
+    "guide": "Guide",
     "description": "Educational articles and guides to improve your chess understanding",
     "columns": "Columns",
     "guidePagesRead": "{{done}} of {{total}} pages read"

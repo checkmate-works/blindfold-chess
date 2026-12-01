@@ -15,8 +15,10 @@ This article summarizes only the basic aspects.
 
 In algebraic notation, every square on the chessboard has a unique coordinate:
 
-- **Files (columns)**: Labeled a-h from left to right.
-- **Ranks (rows)**: Numbered 1-8 from bottom to top (from White's perspective).
+| Element | Convention |
+| --- | --- |
+| **Files (columns)** | Labeled a-h from left to right. |
+| **Ranks (rows)** | Numbered 1-8 from bottom to top (from White's perspective). |
 
 ![demo:coordinate-board]()
 
@@ -26,11 +28,13 @@ In algebraic notation, every square on the chessboard has a unique coordinate:
 
 These symbols refer to all pieces except pawns.
 
-- **King**: K
-- **Queen**: Q
-- **Rook**: R
-- **Bishop**: B
-- **Knight**: N (to avoid confusion with King)
+| Piece | Symbol |
+| --- | --- |
+| **King** | K |
+| **Queen** | Q |
+| **Rook** | R |
+| **Bishop** | B |
+| **Knight** | N (to avoid confusion with King) |
 
 ### Move Notation
 
@@ -43,28 +47,34 @@ Basic moves are written as: **[Piece][Destination Square]**
 For pawns, only the destination square is written.
 It is not necessary to add 'P' for pawn, like Pe4.
 
-- **e4**: Pawn moves to e4
-- **d5**: Pawn moves to d5
-- **a7**: Pawn moves to a7
+| Notation | Meaning |
+| --- | --- |
+| **e4** | Pawn moves to e4 |
+| **d5** | Pawn moves to d5 |
+| **a7** | Pawn moves to a7 |
 
 ### Piece Moves
 
 For pieces, their corresponding symbol is used as a prefix.
 
-- **Nf3**: Knight moves to f3
-- **Bc4**: Bishop moves to c4
-- **Qd2**: Queen moves to d2
-- **Kf1**: King moves to f1
-- **Ra1**: Rook moves to a1
+| Notation | Meaning |
+| --- | --- |
+| **Nf3** | Knight moves to f3 |
+| **Bc4** | Bishop moves to c4 |
+| **Qd2** | Queen moves to d2 |
+| **Kf1** | King moves to f1 |
+| **Ra1** | Rook moves to a1 |
 
 ## Captures
 
 When a piece captures another, **x** is used.
 
-- **exd5**: Pawn on the e-file captures on d5
-- **Nxe4**: Knight captures on e4
-- **Bxh7**: Bishop captures on h7
-- **Qxd8**: Queen captures on d8
+| Notation | Meaning |
+| --- | --- |
+| **exd5** | Pawn on the e-file captures on d5 |
+| **Nxe4** | Knight captures on e4 |
+| **Bxh7** | Bishop captures on h7 |
+| **Qxd8** | Queen captures on d8 |
 
 ## Disambiguation
 
@@ -72,20 +82,26 @@ When multiple pieces of the same type can move to the same square, it is necessa
 
 ### Disambiguation by File
 
-- **Nbd2**: Knight on the b-file moves to d2
-- **Rdf1**: Rook on the d-file moves to f1
+| Notation | Meaning |
+| --- | --- |
+| **Nbd2** | Knight on the b-file moves to d2 |
+| **Rdf1** | Rook on the d-file moves to f1 |
 
 ### Disambiguation by Rank
 
-- **R1a3**: Rook on the 1st rank moves to a3
-- **N1f3**: Knight on the 1st rank moves to f3
+| Notation | Meaning |
+| --- | --- |
+| **R1a3** | Rook on the 1st rank moves to a3 |
+| **N1f3** | Knight on the 1st rank moves to f3 |
 
 ## Special Moves
 
 ### Castling
 
-- **O-O**: Kingside castling (short castling)
-- **O-O-O**: Queenside castling (long castling)
+| Notation | Meaning |
+| --- | --- |
+| **O-O** | Kingside castling (short castling) |
+| **O-O-O** | Queenside castling (long castling) |
 
 ### En Passant
 
@@ -94,8 +110,10 @@ When multiple pieces of the same type can move to the same square, it is necessa
 
 ### Pawn Promotion
 
-- **e8=Q**: Pawn promotes to Queen on e8
-- **a1=N**: Pawn promotes to Knight on a1
+| Notation | Meaning |
+| --- | --- |
+| **e8=Q** | Pawn promotes to Queen on e8 |
+| **a1=N** | Pawn promotes to Knight on a1 |
 
 ## Checks and Checkmates
 
@@ -103,15 +121,19 @@ When multiple pieces of the same type can move to the same square, it is necessa
 
 Add **+** after the move.
 
-- **Qh5+**: Queen moves to h5, checking
-- **Bc4+**: Bishop moves to c4, checking
+| Notation | Meaning |
+| --- | --- |
+| **Qh5+** | Queen moves to h5, checking |
+| **Bc4+** | Bishop moves to c4, checking |
 
 ### Checkmate
 
 Add **#** after the move.
 
-- **Qh7#**: Queen moves to h7, checkmating
-- **Rd8#**: Rook moves to d8, checkmating
+| Notation | Meaning |
+| --- | --- |
+| **Qh7#** | Queen moves to h7, checkmating |
+| **Rd8#** | Rook moves to d8, checkmating |
 
 **++** is also accepted for checkmate.
 
@@ -121,20 +143,24 @@ Note that FIDE treats + and # as optional (Appendix C.13). Leaving them out is n
 
 ### Move Quality
 
-- **!**: Good move
-- **!!**: Brilliant move
-- **?**: Dubious move
-- **??**: Blunder
-- **!?**: Interesting move
-- **?!**: Questionable move
+| Notation | Meaning |
+| --- | --- |
+| **!** | Good move |
+| **!!** | Brilliant move |
+| **?** | Dubious move |
+| **??** | Blunder |
+| **!?** | Interesting move |
+| **?!** | Questionable move |
 
 ### Position Evaluation Symbols
 
-- **=**: Equal position
-- **±**: White has a slight advantage
-- **∓**: Black has a slight advantage
-- **+-**: White has a decisive advantage
-- **-+**: Black has a decisive advantage
+| Notation | Meaning |
+| --- | --- |
+| **=** | Equal position |
+| **±** | White has a slight advantage |
+| **∓** | Black has a slight advantage |
+| **+-** | White has a decisive advantage |
+| **-+** | Black has a decisive advantage |
 
 ## Sample Game Notation
 

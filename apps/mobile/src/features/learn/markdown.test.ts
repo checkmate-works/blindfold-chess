@@ -1,3 +1,4 @@
+import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
 import { describe, expect, it } from "vitest";
 
 import { LEARN_ARTICLES } from "./generated/articles";
@@ -60,5 +61,56 @@ describe("latexToText", () => {
   it("replaces the commands the articles use", () => {
     expect(latexToText("(a, b) \\in \\{(1,2)\\}")).toBe("(a, b) ∈ {(1,2)}");
     expect(latexToText("\\max(|x|, |y|)")).toBe("max(|x|, |y|)");
+  });
+});
+
+describe("shared article diagrams", () => {
+  it("gives every article and translation a supported interactive visual", () => {
+    for (const article of LEARN_ARTICLES) {
+      for (const body of Object.values(article.body)) {
+        const demos = parseMarkdown(body).filter(
+          (block) =>
+            block.type === "image" &&
+            (block.alt.startsWith("demo:learn-") ||
+              block.alt === "demo:coordinate-board"),
+        );
+        expect(demos.length, article.slug).toBeGreaterThan(0);
+        for (const demo of demos) {
+          if (demo.type === "image" && demo.alt.startsWith("demo:learn-"))
+            expect(
+              diagramKind(demo.alt.slice("demo:learn-".length)),
+            ).toBeDefined();
+        }
+      }
+    }
+  });
+});
+
+describe("article reference tables", () => {
+  it("preserves absolute-value notation without splitting table cells", () => {
+    const [table] = parseMarkdown(
+      "| Item | Value |\n| --- | --- |\n| Difference | $\\vert 5 - 4\\vert = 1$ |",
+    );
+    expect(table).toMatchObject({
+      type: "table",
+      rows: [
+        [
+          [{ type: "text", text: "Difference" }],
+          [{ type: "math", text: "|5 - 4|= 1" }],
+        ],
+      ],
+    });
+  });
+  it("keeps each bundled table's cells aligned with its header", () => {
+    for (const article of LEARN_ARTICLES) {
+      for (const body of Object.values(article.body)) {
+        for (const block of parseMarkdown(body)) {
+          if (block.type === "table") {
+            for (const row of block.rows)
+              expect(row.length, article.slug).toBe(block.header.length);
+          }
+        }
+      }
+    }
   });
 });

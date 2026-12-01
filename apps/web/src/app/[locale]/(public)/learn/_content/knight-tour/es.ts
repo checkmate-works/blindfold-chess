@@ -6,6 +6,8 @@ El recorrido del Caballo es un rompecabezas en el que se mueve un Caballo por to
 
 Utilizar el Caballo, la pieza con el movimiento más singular del ajedrez, hace de este un excelente ejercicio para desarrollar habilidades de visualización del tablero.
 
+![demo:learn-tour]()
+
 ## Historia del recorrido del Caballo
 
 El recorrido del Caballo tiene orígenes antiguos, apareciendo en manuscritos árabes ya en el siglo IX.

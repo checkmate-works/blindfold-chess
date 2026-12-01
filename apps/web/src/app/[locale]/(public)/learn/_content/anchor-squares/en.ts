@@ -8,6 +8,8 @@ That is the Anchor Point Method.
 
 The Anchor Point Method is a technique where you **use several key squares as "reference points (anchors)" and use them as footholds to recognize other squares**.
 
+![demo:learn-anchors]()
+
 ## Why Anchor Points are Effective
 
 The human brain is better at recognizing relative positions than absolute positions.

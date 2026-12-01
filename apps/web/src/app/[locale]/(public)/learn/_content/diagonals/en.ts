@@ -10,6 +10,8 @@ This article focuses on diagonals.
 The pieces that move along diagonals are the **bishop** and the **queen**.  
 Needless to say, these are powerful pieces, and understanding diagonals is essential for blindfold chess.
 
+![demo:learn-diagonals]()
+
 ## Diagonal Notation
 
 There are two diagonal directions on the board.  

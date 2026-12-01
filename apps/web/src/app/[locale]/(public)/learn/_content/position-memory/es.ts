@@ -8,6 +8,8 @@ La cantidad de información que un ser humano puede recordar instantáneamente s
 
 Aunque algunas personas podrían poseer una memoria excepcional o una memoria fotográfica que les permita recordar lo que han visto, estos casos son bastante raros. En general, recrear posiciones complejas implica técnicas que reducen la cantidad de información que necesita memorizarse, frecuentemente utilizando el reconocimiento de patrones. Esto significa que, con entrenamiento, incluso quienes no tienen una memoria superior pueden lograr hazañas similares usando técnicas de memorización.
 
+![demo:learn-memory]()
+
 ## Reducir la información con el reconocimiento de patrones
 
 Consideremos esto específicamente desde la perspectiva del reconocimiento de patrones. ¿Cómo memorizarías una estructura de peones como la que se muestra a continuación?

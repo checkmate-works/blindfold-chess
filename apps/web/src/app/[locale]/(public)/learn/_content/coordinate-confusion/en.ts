@@ -5,6 +5,8 @@ const content = `# Overcoming Coordinate Mirror Confusion
 One of the most common mistakes in blindfold chess is confusing the a-file with the h-file.  
 This problem becomes particularly pronounced when playing as Black. Let's explore the causes and solutions.
 
+![demo:learn-orientation]()
+
 ## Why Does Confusion Occur?
 
 ### The Perspective Problem

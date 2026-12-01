@@ -14,43 +14,50 @@ Esto significa que el Caballo debe moverse **dos casillas en vertical y una en h
 
 A menos que esté restringido por el borde del tablero, un Caballo puede moverse a 8 casillas diferentes desde cualquier casilla dada.
 
--   **$(+2, +1)$**: 2 columnas a la derecha, 1 fila arriba
--   **$(+2, -1)$**: 2 columnas a la derecha, 1 fila abajo
--   **$(-2, +1)$**: 2 columnas a la izquierda, 1 fila arriba
--   **$(-2, -1)$**: 2 columnas a la izquierda, 1 fila abajo
--   **$(+1, +2)$**: 1 columna a la derecha, 2 filas arriba
--   **$(+1, -2)$**: 1 columna a la derecha, 2 filas abajo
--   **$(-1, +2)$**: 1 columna a la izquierda, 2 filas arriba
--   **$(-1, -2)$**: 1 columna a la izquierda, 2 filas abajo
+| Cambio de coordenadas | Movimiento |
+| --- | --- |
+| **$(+2, +1)$** | 2 columnas a la derecha, 1 fila arriba |
+| **$(+2, -1)$** | 2 columnas a la derecha, 1 fila abajo |
+| **$(-2, +1)$** | 2 columnas a la izquierda, 1 fila arriba |
+| **$(-2, -1)$** | 2 columnas a la izquierda, 1 fila abajo |
+| **$(+1, +2)$** | 1 columna a la derecha, 2 filas arriba |
+| **$(+1, -2)$** | 1 columna a la derecha, 2 filas abajo |
+| **$(-1, +2)$** | 1 columna a la izquierda, 2 filas arriba |
+| **$(-1, -2)$** | 1 columna a la izquierda, 2 filas abajo |
+
+![demo:learn-knight]()
 
 ## Ejemplos
 
 ### e4 → f6
 
-1.  **Posición inicial**: e4 = $(5, 4)$
-2.  **Posición destino**: f6 = $(6, 6)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|5 - 6| = 1$
-    -   Diferencia de fila: $|4 - 6| = 2$
-    -   **Resultado**: ✅ Jugada legal
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | e4 = $(5, 4)$ |
+| Posición destino | f6 = $(6, 6)$ |
+| Diferencia de columna | $\\vert 5 - 6\\vert  = 1$ |
+| Diferencia de fila | $\\vert 4 - 6\\vert  = 2$ |
+| Resultado | ✅ Jugada legal |
 
 ### d3 → f4
 
-1.  **Posición inicial**: d3 = $(4, 3)$
-2.  **Posición destino**: f4 = $(6, 4)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|4 - 6| = 2$
-    -   Diferencia de fila: $|3 - 4| = 1$
-    -   **Resultado**: ✅ Jugada legal
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | d3 = $(4, 3)$ |
+| Posición destino | f4 = $(6, 4)$ |
+| Diferencia de columna | $\\vert 4 - 6\\vert  = 2$ |
+| Diferencia de fila | $\\vert 3 - 4\\vert  = 1$ |
+| Resultado | ✅ Jugada legal |
 
 ### c2 → e4
 
-1.  **Posición inicial**: c2 = $(3, 2)$
-2.  **Posición destino**: e4 = $(5, 4)$
-3.  **Cálculo**:
-    -   Diferencia de columna: $|3 - 5| = 2$
-    -   Diferencia de fila: $|2 - 4| = 2$
-    -   **Resultado**: ❌ Jugada ilegal
+| Elemento | Detalle |
+| --- | --- |
+| Posición inicial | c2 = $(3, 2)$ |
+| Posición destino | e4 = $(5, 4)$ |
+| Diferencia de columna | $\\vert 3 - 5\\vert  = 2$ |
+| Diferencia de fila | $\\vert 2 - 4\\vert  = 2$ |
+| Resultado | ❌ Jugada ilegal |
 
 ## Otras notas especiales
 

@@ -1,5 +1,10 @@
+import { LEARN_RASTER_IMAGES } from "./generated/raster-images";
+import { OperaGameDiagram } from "./OperaGameDiagram";
+import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
+import { LearnDiagram } from "./LearnDiagram";
 import { Fragment, useMemo } from "react";
 import {
+  Image,
   Linking,
   ScrollView,
   StyleSheet,
@@ -40,8 +45,7 @@ function svgAspect(xml: string): number {
  * (see `markdown.ts` for the subset). Links into the app (`/learn/…`,
  * `/practice/…`, `/announcements/…`) navigate inside it; other links open
  * in the browser. The figures are the web's
- * SVGs, bundled; the web-only interactive demos (`![demo:…]()`) are left
- * out.
+ * SVGs, bundled. Shared learning demos are rendered as native controls.
  */
 export function MarkdownView({ source }: { source: string }) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
@@ -139,7 +143,7 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
 
 function Block({ block, first }: { block: MdBlock; first?: boolean }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const body = { color: colors.foreground };
 
   switch (block.type) {
@@ -189,10 +193,22 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
           ))}
         </View>
       );
-    case "table":
+    case "table": {
+      // Two-column reference tables fit the article; wide comparisons and
+      // enlarged text retain horizontal scrolling rather than cramped cells.
+      const columns = block.header.length;
+      const tableWidth = Math.max(
+        width - spacing.lg * 2,
+        (columns <= 2 ? 240 : columns * 120) * fontScale,
+      );
       return (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={[styles.table, { borderColor: colors.border }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator>
+          <View
+            style={[
+              styles.table,
+              { borderColor: colors.panelBorder, width: tableWidth },
+            ]}
+          >
             {[block.header, ...block.rows].map((row, r) => (
               <View
                 key={r}
@@ -205,7 +221,18 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
                 {row.map((cell, c) => (
                   <Text
                     key={c}
-                    style={[styles.tableCell, body, r === 0 && styles.bold]}
+                    accessibilityRole={r === 0 ? "header" : undefined}
+                    style={[
+                      styles.tableCell,
+                      body,
+                      {
+                        width:
+                          columns === 2
+                            ? tableWidth * (c === 0 ? 0.36 : 0.64)
+                            : tableWidth / columns,
+                      },
+                      r === 0 && styles.bold,
+                    ]}
                   >
                     <Inline nodes={cell} />
                   </Text>
@@ -215,6 +242,7 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
           </View>
         </ScrollView>
       );
+    }
     case "quote":
       return (
         <View style={[styles.quote, { borderLeftColor: colors.primary }]}>
@@ -241,6 +269,30 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
         </Text>
       );
     case "image": {
+      if (block.alt === "demo:opera-game") return <OperaGameDiagram />;
+      const raster = LEARN_RASTER_IMAGES[block.src];
+      if (raster)
+        return (
+          <View style={styles.figure}>
+            <Image
+              source={raster.source}
+              accessibilityLabel={block.alt}
+              resizeMode="contain"
+              style={{
+                width: Math.min(width - spacing.lg * 2, 420),
+                height: Math.min(width - spacing.lg * 2, 420) / raster.aspect,
+              }}
+            />
+            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+              {block.alt}
+            </Text>
+          </View>
+        );
+      const kind = diagramKind(block.alt.replace(/^demo:learn-/, ""));
+      if (block.alt.startsWith("demo:learn-") && kind)
+        return <LearnDiagram kind={kind} />;
+      if (block.alt === "demo:coordinate-board")
+        return <LearnDiagram kind="coordinates" />;
       const xml = LEARN_IMAGES[block.src];
       if (!xml) return null;
       const imageWidth = Math.min(width - spacing.lg * 2, 420);
@@ -316,7 +368,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   tableCell: {
-    width: 120,
     padding: spacing.sm,
     fontSize: fontSize.sm,
     lineHeight: 20,

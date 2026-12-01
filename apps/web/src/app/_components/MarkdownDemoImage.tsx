@@ -9,15 +9,21 @@
 // you add new demo types, keep them here — do NOT re-inline this dispatch
 // back into `MarkdownRenderer`, which would force the renderer back to
 // `'use client'` and restore ~120–150 KB gzip to every markdown route.
+import { diagramKind } from '@blindfold-chess/features/learn-diagrams';
+
 import { CoordinateBoard } from '@/app/[locale]/(public)/dojo/ranks/_components';
 import { ChessBoardDemo } from '@/app/[locale]/_components/ChessBoardDemo';
 import { OperaGameDemo } from '@/app/[locale]/_components/OperaGameDemo';
+
+import { LearnDiagram } from './LearnDiagram';
 
 type Props = {
   alt: string;
 };
 
 export function MarkdownDemoImage({ alt }: Props) {
+  const kind = diagramKind(alt.replace(/^demo:learn-/, ''));
+  if (alt.startsWith('demo:learn-') && kind) return <LearnDiagram kind={kind} />;
   if (alt === 'demo:coordinate-board') {
     return (
       <div className="my-8">
