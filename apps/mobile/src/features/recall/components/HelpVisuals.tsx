@@ -11,7 +11,7 @@ import type { Side } from "@blindfold-chess/types";
 import { Button } from "../../../components";
 import { fontSize, spacing, useTheme } from "../../../theme";
 import { ChessBoard } from "../../ai-game/components";
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { useFrameLoop } from "../../help/use-frame-loop";
 import { recallFeedbackTitle } from "../lib/feedback";
 import type { RecallFeedback } from "../recall-state";

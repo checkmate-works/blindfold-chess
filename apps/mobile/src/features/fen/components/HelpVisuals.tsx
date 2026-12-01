@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useTheme, withAlpha } from "../../../theme";
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { useFrameLoop } from "../../help/use-frame-loop";
 import { FenBoard } from "./FenBoard";
 import { FenDisplay } from "./SessionParts";
