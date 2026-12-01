@@ -35,6 +35,12 @@ type BottomSheetProps = {
   size?: "content" | "tall";
   /** Pinned under the scrolling body (e.g. a primary button). */
   footer?: ReactNode;
+  /**
+   * The height of the sheet's React Native content, each time it is laid
+   * out: the part of the screen the sheet covers, short of the OS's own
+   * margins. The help spotlight reads it to lift a target above the sheet.
+   */
+  onContentHeight?: (height: number) => void;
   children: ReactNode;
 };
 
@@ -80,6 +86,16 @@ type BottomSheetProps = {
  * The backdrop is drawn by the OS and takes no accessibility label; closing
  * is the platform's (VoiceOver's two-finger scrub, Android's back), so a
  * sheet's content should still offer a close or done button of its own.
+ *
+ * The help spotlight (a page that points at a part of the screen underneath)
+ * leaves that backdrop alone too. Its own scrim is drawn below the sheet, so
+ * the OS's backdrop still lies over everything: inside the spotlight's hole
+ * only the OS's dimming shows, outside it both, and an outline around the
+ * hole makes up for the hole being less bright than it would be alone. Kept
+ * this way because the OS's backdrop is what blocks touches on the screen
+ * behind, closes the sheet on a tap outside it, and keeps VoiceOver and
+ * TalkBack inside the sheet; replacing it with the scrim alone (on iOS,
+ * letting the background take touches) would mean rebuilding all three.
  */
 export function BottomSheet({
   visible,
@@ -87,6 +103,7 @@ export function BottomSheet({
   title,
   size = "content",
   footer,
+  onContentHeight,
   children,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -104,6 +121,11 @@ export function BottomSheet({
       <RNHostView matchContents={sizesFromContent}>
         <View
           accessibilityViewIsModal
+          onLayout={
+            onContentHeight
+              ? (event) => onContentHeight(event.nativeEvent.layout.height)
+              : undefined
+          }
           style={[
             styles.sheet,
             // Sized to its content, the width is measured as fit-content too

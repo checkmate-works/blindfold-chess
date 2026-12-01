@@ -1,4 +1,4 @@
-import type { ThemeColors } from "@blindfold-chess/ui";
+import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
 
 /**
  * Surface colors: the app-only colors that paint the page and the panels on
@@ -43,6 +43,8 @@ export const surfaceColors = {
     snackbarPressed: "#4a4a4a",
     like: "#e11d48",
     likeTint: "#fff1f2",
+    spotlightScrim: "rgba(0,0,0,0.45)",
+    spotlightRing: lightColors.primary,
   },
   dark: {
     page: "#161512",
@@ -55,6 +57,8 @@ export const surfaceColors = {
     snackbarPressed: "#d6d4d1",
     like: "#fb7185",
     likeTint: "#2a1418",
+    spotlightScrim: "rgba(0,0,0,0.6)",
+    spotlightRing: darkColors.primary,
   },
 } as const satisfies Record<"light" | "dark", SurfaceColors>;
 
@@ -110,6 +114,28 @@ export type SurfaceColors = {
   like: string;
   /** The like button's fill once liked, and while pressed. */
   likeTint: string;
+  /**
+   * The help spotlight's scrim: the shade laid over the screen behind an
+   * open help sheet, with a hole cut where the part the page describes is.
+   *
+   * It sits under the OS's own sheet backdrop, so outside the hole the
+   * screen is shaded twice and inside it only by the OS. A token rather than
+   * a literal because a page is never painted with a hex, and dark needs a
+   * deeper shade to read as dimmed on its dark page.
+   */
+  spotlightScrim: string;
+  /**
+   * The outline drawn around the spotlight's hole. The OS backdrop still
+   * dims the hole a little, so the outline is what marks it as the thing
+   * being pointed at.
+   *
+   * The brand blue rather than white: the outline is drawn under the OS
+   * backdrop too, so it is dimmed exactly as much as the page inside the
+   * hole. On the white light page a white outline therefore came out the
+   * same grey as the page around the part and could not be seen at all; the
+   * blue keeps its contrast with the page after both are dimmed alike.
+   */
+  spotlightRing: string;
 };
 
 /**

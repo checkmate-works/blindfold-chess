@@ -13,9 +13,11 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  LayoutAnimation,
 } from "react-native";
 import {
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useNavigation,
   usePathname,
@@ -34,7 +36,15 @@ import {
   type HelpVisuals,
 } from "../features/help/help-pages";
 import { PagedSheet } from "../features/help/PagedSheet";
-import { screenTourPages } from "../features/help/screen-tours";
+import {
+  PRACTICE_SETUP_CHALLENGE_TARGET,
+  PRACTICE_SETUP_TRAINING_TARGET,
+  screenTourPages,
+} from "../features/help/screen-tours";
+import {
+  useSpotlightStage,
+  useSpotlightTarget,
+} from "../features/help/spotlight";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { SETUP_HELP_PARAM, SETUP_TOUR_PARAM } from "../navigation/setup-help";
@@ -73,6 +83,35 @@ type PracticeSetupScreenProps = {
   helpPage?: { title: string; body: string };
   /** Pictures for the help sheet's pages (`HelpVisuals`). */
   helpVisuals?: HelpVisuals;
+  /**
+   * Lets the help sheet's Training and Challenge pages point at the two
+   * mode buttons: the footer rises above the sheet and the button is cut
+   * out of a dimmed screen. Off by default.
+   *
+   * Only the diagonal quiz passes it for now, as the first screen to try
+   * the spotlight on. Its sheet holds both kinds of page in a row — the two
+   * mode pages that point at a button, then two concept pages with a board
+   * picture (diagonal, anti-diagonal) that point at nothing — so one screen
+   * shows how the two kinds sit together. It has no settings form or text
+   * field to get in the way, and the introduction never hands it to a new
+   * player, so trying it out cannot spoil a first launch. Coordinate quiz
+   * was passed over (no concept pages to mix in), route planner too (its
+   * piece selector is one more thing changing at once), and recall (its
+   * targets would be the play screen and a keyboard-backed input).
+   *
+   * A module that leaves it out registers no target, so its pages ask for
+   * a target nobody has and open as plain pages: every other module's
+   * setup, and the AI game's, look as they did. Bringing the spotlight to
+   * another module is passing this prop.
+   *
+   * Even with it, the screen registers its targets and its stage only while
+   * it is focused. Every setup's walk asks for the same two target ids, so
+   * a diagonal quiz setup left mounted under a pushed screen would answer
+   * the pushed screen's request with its own hidden button, and the scrim
+   * would cut a hole over nothing. Unfocused, it withdraws them; focused
+   * again, it registers them anew and an open page is measured again.
+   */
+  spotlightHelp?: boolean;
   /** The feature's settings form. */
   children: ReactNode;
 };
@@ -93,6 +132,12 @@ function moduleForPath(pathname: string) {
  * that a retry after a validation error does not feel ignored.
  */
 const START_RELEASE_MS = 1000;
+
+/**
+ * How the footer rises above the help sheet and settles back: a quarter
+ * second, eased at both ends, so it slides rather than jumps.
+ */
+const LIFT_ANIMATION = LayoutAnimation.create(250, "easeInEaseOut", "opacity");
 
 /**
  * Wraps the start handlers so that, while the setup screen has focus, only
@@ -179,6 +224,17 @@ function useStartOnce() {
  * would only repeat the screen — its description shown on it and no
  * tutorial — gets no "?" at all. A screen that is not a practice module
  * passes its one page as `helpPage`.
+ *
+ * With `spotlightHelp`, the walk's Training and Challenge pages point at
+ * their button: while such a page is open, the footer rises above the
+ * sheet and the button is cut out of a dimmed screen; the other pages
+ * leave the screen as it is. The footer rises by a bottom padding as tall
+ * as the strip the sheet covers (`lift`, on the view inside `Screen` that
+ * holds the form and the footer), not by a transform: as layout, the
+ * button is measured where it is drawn, and the form's `ScrollView` only
+ * gets shorter rather than having its top slide under the header. The
+ * change of padding is animated with `LayoutAnimation`, configured in the
+ * render that receives the new `lift` so it covers that very commit.
  */
 export function PracticeSetupScreen({
   isLoaded,
@@ -188,6 +244,7 @@ export function PracticeSetupScreen({
   onStartTraining,
   helpPage,
   helpVisuals,
+  spotlightHelp = false,
   children,
 }: PracticeSetupScreenProps) {
   const { t } = useTranslation();
@@ -213,6 +270,30 @@ export function PracticeSetupScreen({
   const helpOpen = helpIndex !== undefined;
   const closeHelp = () => setHelpIndex(undefined);
   const startOnce = useStartOnce();
+
+  // Called on every screen so the hooks never change; they register only
+  // while the screen uses the spotlight and is the one in front (see
+  // `spotlightHelp`), and the lift is 0 otherwise.
+  const isFocused = useIsFocused();
+  const spotlightRegistration = { enabled: spotlightHelp && isFocused };
+  const trainingTarget = useSpotlightTarget(
+    PRACTICE_SETUP_TRAINING_TARGET,
+    spotlightRegistration,
+  );
+  const challengeTarget = useSpotlightTarget(
+    PRACTICE_SETUP_CHALLENGE_TARGET,
+    spotlightRegistration,
+  );
+  const stage = useSpotlightStage(spotlightRegistration);
+  const lift = stage.lift;
+  // Configured during the render that first sees the new lift, so the
+  // animation applies to the commit that moves the footer. A layout effect
+  // would run after that commit and only animate the next one.
+  const [animatedLift, setAnimatedLift] = useState(lift);
+  if (lift !== animatedLift) {
+    LayoutAnimation.configureNext(LIFT_ANIMATION);
+    setAnimatedLift(lift);
+  }
 
   // `?help=` opens the help sheet once the push that brought the screen in
   // has finished. `1` (`SETUP_HELP_PARAM`) is a link that means the module's
@@ -264,52 +345,63 @@ export function PracticeSetupScreen({
 
   return (
     <Screen edges={[]}>
-      <View style={styles.body}>
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
-        {/* Laid over the bottom of the form, just above the start buttons:
+      {/* The spotlight's stage: the form and the footer, lifted together
+          above the help sheet while a page points at a mode button. */}
+      <View
+        ref={spotlightHelp ? stage.ref : undefined}
+        onLayout={spotlightHelp ? stage.onLayout : undefined}
+        collapsable={false}
+        style={[styles.stage, { paddingBottom: lift }]}
+      >
+        <View style={styles.body}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+          {/* Laid over the bottom of the form, just above the start buttons:
             what the session this screen opened said as it closed ("Session
             quit", "Training ended", the AI game's "Game saved"). */}
-        <ScreenNoticeSnackbar />
-      </View>
+          <ScreenNoticeSnackbar />
+        </View>
 
-      <BottomBar>
-        {onStartTraining ? (
-          <>
-            <BottomBarCaption>{t("challenge.rules")}</BottomBarCaption>
-            <ModeButtonRow
-              secondary={{
-                title: t("common.training"),
-                icon: "infinite",
-                onPress: startOnce(onStartTraining),
-                testID: "start-training",
-              }}
-              primary={{
-                title: t("common.challenge"),
-                icon: "play",
-                onPress: startOnce(onStart),
-                testID: "start-challenge",
-              }}
+        <BottomBar>
+          {onStartTraining ? (
+            <>
+              <BottomBarCaption>{t("challenge.rules")}</BottomBarCaption>
+              <ModeButtonRow
+                secondary={{
+                  title: t("common.training"),
+                  icon: "infinite",
+                  onPress: startOnce(onStartTraining),
+                  testID: "start-training",
+                  spotlightTarget: spotlightHelp ? trainingTarget : undefined,
+                }}
+                primary={{
+                  title: t("common.challenge"),
+                  icon: "play",
+                  onPress: startOnce(onStart),
+                  testID: "start-challenge",
+                  spotlightTarget: spotlightHelp ? challengeTarget : undefined,
+                }}
+                disabled={startDisabled}
+              />
+            </>
+          ) : (
+            <Button
+              title={startLabel ?? t("common.start")}
+              icon="play"
+              onPress={startOnce(onStart)}
               disabled={startDisabled}
+              size="lg"
+              fullWidth
+              testID="start"
             />
-          </>
-        ) : (
-          <Button
-            title={startLabel ?? t("common.start")}
-            icon="play"
-            onPress={startOnce(onStart)}
-            disabled={startDisabled}
-            size="lg"
-            fullWidth
-            testID="start"
-          />
-        )}
-      </BottomBar>
+          )}
+        </BottomBar>
+      </View>
       {sheetPages.length > 0 && (
         <PagedSheet
           pages={sheetPages}
@@ -352,6 +444,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  stage: {
+    flex: 1,
   },
   body: {
     flex: 1,
