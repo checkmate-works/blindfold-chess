@@ -10,7 +10,8 @@
  * passing a sourceId belonging to a different user yields `null`.
  *
  * @remarks `levelUp` is approximated by comparing `getLevel(totalExp)` with
- * `getLevel(totalExp - earnedExp)`. This is the same approximation the
+ * `getLevel(totalExp - earnedExp)`; that comparison lives in `buildExpInfo`,
+ * which this calls as a fresh grant. This is the same approximation the
  * original client-side flow used: it cannot distinguish "just granted" from
  * "granted minutes ago" (intervening EXP events can shift the comparison),
  * but it preserves the level-before-vs-after comparison for the most recent
@@ -24,7 +25,7 @@
  * that already treats the run as gone. The reversal is looked up only for a
  * source that can have one, and only once a grant was found.
  */
-import { getLevel, getLevelProgress } from '@blindfold-chess/features/exp';
+import { buildExpInfo } from '@blindfold-chess/features/exp';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { and, eq } from 'drizzle-orm';
 
@@ -76,15 +77,5 @@ export async function getExpInfoBySource(
   const totalExp = userExpRow?.totalExp ?? event.amount;
   const earnedExp = event.amount;
 
-  const levelAfter = getLevel(totalExp);
-  const levelBefore = getLevel(totalExp - earnedExp);
-  const progress = getLevelProgress(totalExp);
-
-  return {
-    earnedExp,
-    totalExp,
-    level: levelAfter,
-    levelUp: levelAfter > levelBefore,
-    progressPercent: Math.round(progress.progress * 100),
-  };
+  return buildExpInfo({ totalExp, alreadyGranted: false }, earnedExp);
 }
