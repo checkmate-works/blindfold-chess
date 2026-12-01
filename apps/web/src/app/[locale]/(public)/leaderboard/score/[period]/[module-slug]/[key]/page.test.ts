@@ -13,6 +13,7 @@ import { notFound } from 'next/navigation';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BreadcrumbItem } from '@/lib/seo/jsonld/breadcrumb';
 import { getUserMock } from '@/lib/supabase/__mocks__/server';
 
 vi.mock('next/navigation');
@@ -50,7 +51,6 @@ vi.mock('@/app/[locale]/(public)/leaderboard/_components/PeriodTabs', () => ({
 // Capture whatever `items` prop the page hands to <Breadcrumb>. The real
 // component walks the tree to produce JSON-LD; we just want to inspect
 // the structure the page authored.
-type BreadcrumbItem = { label: string; href?: string };
 const capturedBreadcrumbItems: BreadcrumbItem[][] = [];
 vi.mock('@/app/[locale]/_components/Breadcrumb', () => ({
   Breadcrumb: ({ items }: { items: BreadcrumbItem[] }) => {
