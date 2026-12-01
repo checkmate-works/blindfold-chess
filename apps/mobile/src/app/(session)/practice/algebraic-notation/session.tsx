@@ -1,9 +1,9 @@
 import { useCallback, useRef } from "react";
 import {
-  View,
   Text,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   type ScrollViewInstance,
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ import {
 } from "@blindfold-chess/features/algebraic-notation";
 import { useAlgebraicNotationSession } from "@blindfold-chess/features/algebraic-notation/client";
 
-import { Button, ProgressBar, Screen } from "../../../../components";
+import { BottomBar, Button, ProgressBar, Screen } from "../../../../components";
 import {
   AnswerFeedback,
   AnswerOptions,
@@ -28,15 +28,28 @@ import { useQuestionLocale } from "../../../../features/algebraic-notation/hooks
 import { useTheme, fontSize, spacing } from "../../../../theme";
 
 /**
- * The web's free-play session, stacked from the top under the module's
- * header (the × asks before leaving): the progress bar, the question, the
- * board, the choices, and once answered the verdict, the explanation and
- * Next where the web puts them, under the choices.
+ * Share of the window's height the board may take, so the question, the
+ * board and both rows of choices fit above the footer without scrolling.
+ */
+const BOARD_HEIGHT_SHARE = 0.34;
+
+/**
+ * The web's free-play session under the module's header (the × asks before
+ * leaving): the progress bar, the question, the board and the choices in
+ * two columns, as the setup's demo shows them, with Next pinned in the
+ * footer.
+ *
+ * The web stacks full-width choices and puts the verdict, the explanation
+ * and Next under them. On a phone that ran past the screen, so a tap only
+ * recoloured the choice and nothing said that there was more below. Here
+ * the board is capped and the choices take two rows, so the question fits
+ * on one screen; Next waits in the footer, greyed until the answer; and an
+ * answer scrolls the body down to the verdict and the explanation that
+ * appear under the choices.
  *
  * Untimed, so it does not use `PracticeSessionScreen` (whose frame is the
- * countdown, the clock and the running score). The body scrolls, since
- * the explanation under the board is taller than the screen, and returns
- * to the top for each new question, as the web realigns its panel.
+ * countdown, the clock and the running score). The body returns to the
+ * top for each new question, as the web realigns its panel.
  */
 export default function AlgebraicNotationSession() {
   const { t } = useTranslation();
@@ -44,6 +57,11 @@ export default function AlgebraicNotationSession() {
   const { colors } = useTheme();
   const locale = useQuestionLocale();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // Set by an answer, consumed once the feedback has laid out and grown the
+  // body: scrolling at the tap itself would run before it exists.
+  const revealPending = useRef(false);
+  const { width, height } = useWindowDimensions();
+  const boardMaxSize = Math.min(width, height * BOARD_HEIGHT_SHARE);
 
   const handleComplete = useCallback(
     ({ score, total }: AlgebraicNotationResult) => {
@@ -76,7 +94,14 @@ export default function AlgebraicNotationSession() {
         ? Haptics.NotificationFeedbackType.Success
         : Haptics.NotificationFeedbackType.Error,
     );
+    revealPending.current = true;
     selectOption(option);
+  };
+
+  const handleContentSizeChange = () => {
+    if (!revealPending.current) return;
+    revealPending.current = false;
+    scrollRef.current?.scrollToEnd({ animated: true });
   };
 
   const handleNext = () => {
@@ -87,8 +112,12 @@ export default function AlgebraicNotationSession() {
   };
 
   return (
-    <Screen edges={["bottom"]}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+    <Screen edges={["left", "right"]}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        onContentSizeChange={handleContentSizeChange}
+      >
         <ProgressBar current={currentIndex + 1} total={total} />
 
         <Text style={[styles.description, { color: colors.mutedForeground }]}>
@@ -99,6 +128,7 @@ export default function AlgebraicNotationSession() {
           key={question.id}
           fenBefore={question.fenBefore}
           fenAfter={question.fenAfter}
+          maxSize={boardMaxSize}
         />
 
         <AnswerOptions
@@ -106,44 +136,41 @@ export default function AlgebraicNotationSession() {
           selectedAnswer={selectedAnswer}
           answered={answered}
           onSelect={handleSelect}
+          compact
         />
 
         {answered && (
-          <View style={styles.answered}>
-            <AnswerFeedback
-              question={question}
-              selectedAnswer={selectedAnswer}
-            />
-            <Button
-              title={
-                isLastQuestion
-                  ? t("algebraicNotation.session.complete")
-                  : t("algebraicNotation.session.next")
-              }
-              onPress={handleNext}
-              size="lg"
-              fullWidth
-              testID="algebraic-notation-next"
-            />
-          </View>
+          <AnswerFeedback question={question} selectedAnswer={selectedAnswer} />
         )}
       </ScrollView>
+
+      <BottomBar>
+        <Button
+          title={
+            isLastQuestion
+              ? t("algebraicNotation.session.complete")
+              : t("algebraicNotation.session.next")
+          }
+          onPress={handleNext}
+          disabled={!answered}
+          size="lg"
+          fullWidth
+          testID="algebraic-notation-next"
+        />
+      </BottomBar>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  // The web's `gap-6` between every block.
+  // Tighter than the web's `gap-6`, so the question fits above the footer.
   content: {
     padding: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   // `text-lg text-muted-foreground`.
   description: {
     fontSize: fontSize.lg,
     lineHeight: 26,
-  },
-  answered: {
-    gap: spacing.lg,
   },
 });

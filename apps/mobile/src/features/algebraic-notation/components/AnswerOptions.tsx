@@ -24,8 +24,8 @@ type AnswerOptionsProps = {
   /** Omitted by the setup screen's demo, whose choices are not tappable. */
   onSelect?: (option: string) => void;
   /**
-   * Two columns of smaller cells instead of full-width rows, so the setup
-   * screen's demo fits all four choices under its board.
+   * Two columns of smaller cells instead of full-width rows, so all four
+   * choices fit under the board: the session's, and the setup demo's.
    */
   compact?: boolean;
 };
