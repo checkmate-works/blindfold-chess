@@ -6,8 +6,13 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { DiagonalInputFields, type FieldResult } from "./DiagonalInputFields";
 import { FileRankButtons } from "./FileRankButtons";
 
-/** The web's `text-6xl`: 60px, line height 1. */
-const SQUARE_SIZE = 60;
+/**
+ * Smaller than the web's `text-6xl` (60px), and closer to the fields under
+ * it, so the question, both fields and the keypad fit on a phone's screen.
+ */
+const SQUARE_SIZE = fontSize.xxl;
+/** Tall enough for the tail of a g, which a line set solid cut off. */
+const SQUARE_LINE_HEIGHT = Math.round(SQUARE_SIZE * 1.2);
 
 type QuestionPanelProps = {
   /** The square asked about; null before the first one arrives. */
@@ -26,8 +31,8 @@ type QuestionPanelProps = {
 /**
  * The question and its answer surface, laid out as the web's
  * `DiagonalAnswerPanel` under its question title: "What are the diagonals
- * of e4?", the square at 60, 24 below it the two fields (tinted with the
- * verdict), 24 below those the step hint and the keypad. Challenge and
+ * of e4?", the square at display size, 24 below it the two fields (tinted with the
+ * verdict), 16 below those the step hint and the keypad. Challenge and
  * training both stack it from the top, as the web does.
  */
 export function QuestionPanel({
@@ -104,25 +109,25 @@ const styles = StyleSheet.create({
   panel: {
     paddingHorizontal: spacing.lg,
   },
-  // The web's question title: `text-base font-medium mb-4`.
+  // The web's question title (`text-base font-medium`), closer to the
+  // square than the web's mb-4.
   title: {
     fontSize: fontSize.md,
     lineHeight: 24,
     fontWeight: fontWeight.medium,
     textAlign: "center",
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
-  // The web's `text-6xl font-bold mb-4` in a block with `mb-6`.
   square: {
     fontSize: SQUARE_SIZE,
-    lineHeight: SQUARE_SIZE,
+    lineHeight: SQUARE_LINE_HEIGHT,
     fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
     textAlign: "center",
-    marginBottom: spacing.md + spacing.lg,
-  },
-  // The web's `mb-6` under the fields.
-  fields: {
     marginBottom: spacing.lg,
+  },
+  // Under the fields, 16 rather than the web's mb-6.
+  fields: {
+    marginBottom: spacing.md,
   },
 });

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { SquarePrompt } from "../../../components";
-import { useFeedbackColor, useTheme } from "../../../theme";
+import { SquarePrompt, squarePromptLineHeight } from "../../../components";
+import { fontSize, useFeedbackColor, useTheme } from "../../../theme";
 
 type SquareQuestionProps = {
   square: string | null;
@@ -14,8 +14,11 @@ type SquareQuestionProps = {
   countdown?: number | null;
 };
 
-/** The web's `text-6xl`: 60px, line height 1. */
-const SQUARE_SIZE = 60;
+/**
+ * Smaller than the web's `text-6xl` (60px), the size board symmetry and
+ * the diagonal quiz show their square at.
+ */
+const SQUARE_SIZE = fontSize.xxl;
 
 /**
  * The square being asked about, as the web shows it: the name alone at
@@ -33,7 +36,7 @@ export function SquareQuestion({
   // The slot keeps the square's height while there is nothing to show (the
   // wait for the first square from the server), so the buttons never move.
   return (
-    <View style={{ height: SQUARE_SIZE }}>
+    <View style={{ height: squarePromptLineHeight(SQUARE_SIZE) }}>
       {countdown !== null ? (
         <SquarePrompt
           square={countdown > 0 ? String(countdown) : "START!"}

@@ -17,9 +17,9 @@ type SquarePromptProps = {
    */
   squareColor?: string;
   /**
-   * The square's type size, set solid (line height equal to it), for a quiz
-   * that follows a web size other than the 72pt default (square colours:
-   * the web's 60px `text-6xl`, whose line height is 1).
+   * The square's type size, for a quiz that uses a size other than the 72pt
+   * default (square colours: 48, as board symmetry and the diagonal quiz).
+   * The line is 1.2 times it: set solid, it cut off the tail of a g.
    */
   squareSize?: number;
   /**
@@ -31,6 +31,11 @@ type SquarePromptProps = {
    */
   children?: ReactNode;
 };
+
+/** The line height `SquarePrompt` gives a square drawn at `squareSize`. */
+export function squarePromptLineHeight(squareSize: number): number {
+  return Math.round(squareSize * 1.2);
+}
 
 /**
  * The "what colour / which diagonal is this square?" prompt: a question
@@ -64,7 +69,7 @@ export function SquarePrompt({
           { color: squareColor ?? colors.foreground },
           squareSize !== undefined && {
             fontSize: squareSize,
-            lineHeight: squareSize,
+            lineHeight: squarePromptLineHeight(squareSize),
           },
         ]}
       >
