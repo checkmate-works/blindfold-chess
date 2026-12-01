@@ -6,20 +6,15 @@ import {
 import {
   computeGameStats,
   isOperationTotals,
+  normalizePlaySettings,
   normalizePlaySettingsLog,
 } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
-import {
-  PAWN_HIDE_MODES,
-  PIECE_COLOR_MODES as PIECE_COLORS,
-  PIECE_SHAPE_MODES,
-  SIDES,
-} from '@blindfold-chess/types';
+import { SIDES } from '@blindfold-chess/types';
 
 import { engineApproxElo, isEngineConfig } from '@/lib/engines';
 import type { EngineConfig, EngineKind } from '@/lib/engines';
 
-import { isBoardVisibility } from './board-visibility';
 import { MAX_DESCRIPTION_LENGTH, MAX_MOVES, isValidGameTitle } from './publish-constants';
 import { sanitizeOperationLogs, sanitizeUndoneLogs } from './sanitize-published-logs';
 import type {
@@ -84,38 +79,6 @@ export type ValidatePublishResult =
   { ok: true; game: ValidatedGame } | { ok: false; error: string };
 
 const OUTCOMES: readonly FinalGameOutcome[] = ['win', 'loss', 'draw'];
-
-/**
- * Normalize the self-reported play settings into the validated display subset,
- * or null if absent / malformed. Display-only metadata, so a bad value is
- * dropped (settings simply won't render) rather than rejecting the publish.
- */
-function normalizePlaySettings(raw: unknown): GamePlaySettings | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  if (!isBoardVisibility(r.boardVisibility)) return null;
-  if (typeof r.showOwnPieces !== 'boolean' || typeof r.showOpponentPieces !== 'boolean') {
-    return null;
-  }
-  if (!PIECE_SHAPE_MODES.includes(r.pieceShapeMode as (typeof PIECE_SHAPE_MODES)[number])) {
-    return null;
-  }
-  if (!PIECE_COLORS.includes(r.pieceColors as (typeof PIECE_COLORS)[number])) return null;
-  // `pawnHideMode` was added after this shape settled, so older self-reported
-  // snapshots may omit it — default a missing / invalid value to 'none' rather
-  // than rejecting the whole settings blob (which would drop the indicator).
-  const pawnHideMode = PAWN_HIDE_MODES.includes(r.pawnHideMode as (typeof PAWN_HIDE_MODES)[number])
-    ? (r.pawnHideMode as GamePlaySettings['pawnHideMode'])
-    : 'none';
-  return {
-    boardVisibility: r.boardVisibility,
-    showOwnPieces: r.showOwnPieces,
-    showOpponentPieces: r.showOpponentPieces,
-    pieceShapeMode: r.pieceShapeMode as GamePlaySettings['pieceShapeMode'],
-    pieceColors: r.pieceColors as GamePlaySettings['pieceColors'],
-    pawnHideMode,
-  };
-}
 
 /**
  * Validate an untrusted publish payload. Returns a normalized snapshot or a

@@ -38,6 +38,42 @@ function isPawnHideMode(v: unknown): v is GamePlaySettings["pawnHideMode"] {
 }
 
 /**
+ * Normalize a self-reported start-of-game settings snapshot into the validated
+ * display subset, or null if absent / malformed.
+ *
+ * Shared by the two places an untrusted snapshot arrives: a game being
+ * published (where it is display-only metadata, so a bad value drops the
+ * snapshot rather than rejecting the publish) and a finished game's result
+ * report (where null means the win cannot count toward a rank — the same
+ * posture `isConstrainedPlaySettings` takes on a null row).
+ *
+ * `pawnHideMode` was added after this shape settled, so older snapshots may
+ * omit it: a missing or invalid value defaults to `'none'` rather than
+ * dropping the whole snapshot.
+ */
+export function normalizePlaySettings(raw: unknown): GamePlaySettings | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (!isBoardVisibility(r.boardVisibility)) return null;
+  if (
+    typeof r.showOwnPieces !== "boolean" ||
+    typeof r.showOpponentPieces !== "boolean"
+  ) {
+    return null;
+  }
+  if (!isPieceShapeMode(r.pieceShapeMode)) return null;
+  if (!isPieceColors(r.pieceColors)) return null;
+  return {
+    boardVisibility: r.boardVisibility,
+    showOwnPieces: r.showOwnPieces,
+    showOpponentPieces: r.showOpponentPieces,
+    pieceShapeMode: r.pieceShapeMode,
+    pieceColors: r.pieceColors,
+    pawnHideMode: isPawnHideMode(r.pawnHideMode) ? r.pawnHideMode : "none",
+  };
+}
+
+/**
  * Validate the self-reported per-game change log into the display subset, or
  * null if absent / empty after filtering.
  *

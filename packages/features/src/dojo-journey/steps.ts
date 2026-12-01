@@ -4,7 +4,9 @@
  *
  * @description
  * A step key is what the server stores per user once a step is done. There
- * are exactly two shapes:
+ * are three shapes; the third, `game:…` (a won AI game that meets a game
+ * requirement), is written only by the server like `exam:` and is defined
+ * beside its grader in `./game-win.ts` (`gameWinStepKey`). The other two:
  *
  * - `guide:<rank>:<page>` — the user worked through one page of a rank's
  *   guide (pages count from 1). This is a "worked on it" mark and nothing is
