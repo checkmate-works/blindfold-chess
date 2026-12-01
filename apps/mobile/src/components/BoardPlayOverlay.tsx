@@ -4,8 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { borderRadius, fontSize, spacing, useTheme } from "../theme";
 
 type BoardPlayOverlayProps = {
-  /** Omitted for a still picture (a setup demo): the button takes no tap. */
-  onPress?: () => void;
+  onPress: () => void;
   accessibilityLabel: string;
   testID?: string;
 };
@@ -23,27 +22,20 @@ export function BoardPlayOverlay({
   accessibilityLabel,
   testID,
 }: BoardPlayOverlayProps) {
-  const icon = (
-    <Ionicons name="play" size={48} color="#111111" style={styles.icon} />
-  );
   return (
-    <View style={styles.overlay} pointerEvents={onPress ? "auto" : "none"}>
-      {onPress ? (
-        <Pressable
-          onPress={onPress}
-          accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel}
-          testID={testID}
-          style={({ pressed }) => [
-            styles.button,
-            pressed && { transform: [{ scale: 1.1 }] },
-          ]}
-        >
-          {icon}
-        </Pressable>
-      ) : (
-        <View style={styles.button}>{icon}</View>
-      )}
+    <View style={styles.overlay}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        testID={testID}
+        style={({ pressed }) => [
+          styles.button,
+          pressed && { transform: [{ scale: 1.1 }] },
+        ]}
+      >
+        <Ionicons name="play" size={48} color="#111111" style={styles.icon} />
+      </Pressable>
     </View>
   );
 }

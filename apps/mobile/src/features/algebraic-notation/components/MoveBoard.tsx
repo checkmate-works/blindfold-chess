@@ -12,19 +12,10 @@ type MoveBoardProps = {
   fenAfter: string;
   /** The move in SAN, to mark its from and to squares once played. */
   move: string;
-  /** Caps the board's edge, for the setup screen's small demo. */
+  /** Caps the board's edge, so the question fits on one screen. */
   maxSize?: number;
-  /**
-   * Plays the move by itself after a beat, with the play button drawn as a
-   * still picture until then: the setup demo, which shows the button the
-   * session asks the player to press. Without it the board waits for the
-   * press, and offers to replay once played.
-   */
-  autoPlay?: boolean;
 };
 
-/** How long the play button stays up in the demo before it "is pressed". */
-const AUTO_PLAY_DELAY_MS = 600;
 /** How long the position before the move shows once play is pressed. */
 const MOVE_DELAY_MS = 500;
 
@@ -49,7 +40,6 @@ export function MoveBoard({
   fenAfter,
   move,
   maxSize,
-  autoPlay = false,
 }: MoveBoardProps) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("ready");
@@ -63,15 +53,10 @@ export function MoveBoard({
   }, [move, fenBefore]);
 
   useEffect(() => {
-    if (phase === "ready" && autoPlay) {
-      const timer = setTimeout(() => setPhase("moving"), AUTO_PLAY_DELAY_MS);
-      return () => clearTimeout(timer);
-    }
-    if (phase === "moving") {
-      const timer = setTimeout(() => setPhase("played"), MOVE_DELAY_MS);
-      return () => clearTimeout(timer);
-    }
-  }, [phase, autoPlay]);
+    if (phase !== "moving") return;
+    const timer = setTimeout(() => setPhase("played"), MOVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
   const played = phase === "played";
   const play = () => setPhase("moving");
@@ -87,27 +72,25 @@ export function MoveBoard({
         />
         {phase === "ready" && (
           <BoardPlayOverlay
-            onPress={autoPlay ? undefined : play}
+            onPress={play}
             accessibilityLabel={t("algebraicNotation.session.play")}
             testID="algebraic-notation-play"
           />
         )}
       </View>
-      {!autoPlay && (
-        // Held open before the move is played, so the link appearing does
-        // not push the choices down.
-        <View
-          style={[styles.replay, !played && styles.hidden]}
-          accessibilityElementsHidden={!played}
-          importantForAccessibility={played ? "auto" : "no-hide-descendants"}
-        >
-          <ReplayLink
-            label={t("algebraicNotation.session.replay")}
-            onPress={play}
-            testID="algebraic-notation-replay"
-          />
-        </View>
-      )}
+      {/* Held open before the move is played, so the link appearing does
+          not push the choices down. */}
+      <View
+        style={[styles.replay, !played && styles.hidden]}
+        accessibilityElementsHidden={!played}
+        importantForAccessibility={played ? "auto" : "no-hide-descendants"}
+      >
+        <ReplayLink
+          label={t("algebraicNotation.session.replay")}
+          onPress={play}
+          testID="algebraic-notation-replay"
+        />
+      </View>
     </View>
   );
 }
