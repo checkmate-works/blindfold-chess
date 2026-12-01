@@ -142,10 +142,12 @@ function sameRequest(
  * cancels the platforms' different window origins.
  *
  * **A page that cannot be shown falls back to the plain sheet.** When the
- * target is not registered, does not fit between the top of the stage and
- * the top of the sheet (`holeFor`), or never comes to rest, the request is
- * marked and gets neither lift nor hole until its target or sheet height
- * changes.
+ * target is not registered (no screen in sight holds it; a screen out of
+ * sight withdraws its registrations, see `useSpotlightTarget`), does not
+ * fit between the top of the stage and the top of the sheet (`holeFor`), or
+ * never comes to rest, the request is marked and gets neither lift nor hole
+ * until its target or sheet height changes, or a target or stage is
+ * registered or withdrawn while it is open.
  *
  * **Not handled: a target inside a `ScrollView`.** Nothing scrolls a target
  * into view; such a target is simply shown or not by the rule above. A
@@ -163,6 +165,9 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   const [lift, setLift] = useState(0);
   const [spot, setSpot] = useState<Spot | null>(null);
   const [trigger, setTrigger] = useState(0);
+  // Counts registrations coming and going while a request is open, so the
+  // lift is decided again when a screen leaves or returns under it.
+  const [registrations, setRegistrations] = useState(0);
   // The request marked as unshowable. `request` keeps its identity until its
   // target or sheet height changes, so a new request clears the mark.
   const [unshowable, setUnshowable] = useState<SpotlightRequest | null>(null);
@@ -180,20 +185,32 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
 
   const registry = useMemo<Registry>(() => {
     const bump = () => setTrigger((n) => n + 1);
+    // A registration arriving or leaving under an open request: a request
+    // given up for want of a target gets another try, and the lift and the
+    // hole are worked out again from what is registered now.
+    const registrationsChanged = (relevant: boolean) => {
+      if (!relevant) return;
+      setUnshowable(null);
+      setRegistrations((n) => n + 1);
+    };
     return {
       registerTarget: (id, ref) => {
         const targets = targetsRef.current;
         targets.set(id, [...(targets.get(id) ?? []), ref]);
+        registrationsChanged(requestRef.current?.targetId === id);
         return () => {
           const rest = (targets.get(id) ?? []).filter((r) => r !== ref);
           if (rest.length > 0) targets.set(id, rest);
           else targets.delete(id);
+          registrationsChanged(requestRef.current?.targetId === id);
         };
       },
       registerStage: (ref) => {
         stagesRef.current = [...stagesRef.current, ref];
+        registrationsChanged(requestRef.current !== null);
         return () => {
           stagesRef.current = stagesRef.current.filter((r) => r !== ref);
+          registrationsChanged(requestRef.current !== null);
         };
       },
       targetLaidOut: (id) => {
@@ -232,7 +249,7 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
       return;
     }
     setLift(obscuredHeight(request.sheetContentHeight, insets.bottom));
-  }, [request, blocked, insets.bottom]);
+  }, [request, blocked, insets.bottom, registrations]);
 
   // The hole: hidden on every trigger, placed once the target is at rest.
   useEffect(() => {
@@ -293,7 +310,15 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       cancelAnimationFrame(handle);
     };
-  }, [request, blocked, lift, trigger, windowWidth, windowHeight]);
+  }, [
+    request,
+    blocked,
+    lift,
+    trigger,
+    registrations,
+    windowWidth,
+    windowHeight,
+  ]);
 
   return (
     <RegistryContext.Provider value={registry}>
@@ -304,33 +329,66 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Options shared by `useSpotlightTarget` and `useSpotlightStage`. */
+export type SpotlightRegistrationOptions = {
+  /**
+   * Whether the view is registered at all; `true` when left out. While it
+   * is `false` nothing is registered (a registration already made is
+   * withdrawn), `onLayout` does nothing and a stage's `lift` is 0. Turning
+   * it back on registers again, and a request still open is measured anew.
+   */
+  enabled?: boolean;
+};
+
 /**
  * Registers the view `ref` is attached to as the target `id` while the
- * calling component is mounted. Spread both onto the target view; it must
- * not be flattened away (`collapsable={false}` on a plain `View`; a
- * `Pressable` never is), or it cannot be measured.
+ * calling component is mounted and `enabled`. Spread both onto the target
+ * view; it must not be flattened away (`collapsable={false}` on a plain
+ * `View`; a `Pressable` never is), or it cannot be measured.
+ *
+ * @description
+ * **A screen out of sight must not stay registered.** Ids are shared: every
+ * screen built from the same component asks for the same target id, and
+ * the provider answers a request with the last registered view that is
+ * still mounted. A screen pushed over another leaves the one underneath
+ * mounted, so if that one stayed registered, a request made on top — even
+ * by a screen that spotlights nothing — would be answered with a view
+ * hidden under it, and the scrim would cut a hole over nothing. A screen
+ * therefore passes `enabled: false` while it is not focused (and while it
+ * does not use the spotlight at all), so that an id nobody on screen holds
+ * is simply not registered and its page opens as a plain page.
  */
-export function useSpotlightTarget(id: string): {
+export function useSpotlightTarget(
+  id: string,
+  { enabled = true }: SpotlightRegistrationOptions = {},
+): {
   ref: RefObject<ViewInstance | null>;
   onLayout: () => void;
 } {
   const registry = useContext(RegistryContext);
   const ref = useRef<ViewInstance | null>(null);
-  useEffect(() => registry?.registerTarget(id, ref), [registry, id]);
-  const onLayout = useCallback(
-    () => registry?.targetLaidOut(id),
-    [registry, id],
+  useEffect(
+    () => (enabled ? registry?.registerTarget(id, ref) : undefined),
+    [registry, id, enabled],
   );
+  const onLayout = useCallback(() => {
+    if (enabled) registry?.targetLaidOut(id);
+  }, [registry, id, enabled]);
   return { ref, onLayout };
 }
 
 /**
- * Registers the screen that holds the targets. `lift` is the bottom padding
- * the screen must add (0 when nothing is spotlighted). Spread `ref` and
- * `onLayout` onto the screen's root view with `collapsable={false}`; the top
- * of that view is the highest a target may sit and still be shown.
+ * Registers the screen that holds the targets while the calling component
+ * is mounted and `enabled` (see `useSpotlightTarget` for why a screen out
+ * of sight passes `false`). `lift` is the bottom padding the screen must
+ * add (0 when nothing is spotlighted or the stage is not enabled). Spread
+ * `ref` and `onLayout` onto the screen's root view with
+ * `collapsable={false}`; the top of that view is the highest a target may
+ * sit and still be shown.
  */
-export function useSpotlightStage(): {
+export function useSpotlightStage({
+  enabled = true,
+}: SpotlightRegistrationOptions = {}): {
   ref: RefObject<ViewInstance | null>;
   onLayout: () => void;
   lift: number;
@@ -338,9 +396,14 @@ export function useSpotlightStage(): {
   const registry = useContext(RegistryContext);
   const lift = useContext(LiftContext);
   const ref = useRef<ViewInstance | null>(null);
-  useEffect(() => registry?.registerStage(ref), [registry]);
-  const onLayout = useCallback(() => registry?.stageLaidOut(), [registry]);
-  return { ref, onLayout, lift };
+  useEffect(
+    () => (enabled ? registry?.registerStage(ref) : undefined),
+    [registry, enabled],
+  );
+  const onLayout = useCallback(() => {
+    if (enabled) registry?.stageLaidOut();
+  }, [registry, enabled]);
+  return { ref, onLayout, lift: enabled ? lift : 0 };
 }
 
 /**

@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import {
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useNavigation,
   usePathname,
@@ -102,6 +103,13 @@ type PracticeSetupScreenProps = {
    * a target nobody has and open as plain pages: every other module's
    * setup, and the AI game's, look as they did. Bringing the spotlight to
    * another module is passing this prop.
+   *
+   * Even with it, the screen registers its targets and its stage only while
+   * it is focused. Every setup's walk asks for the same two target ids, so
+   * a diagonal quiz setup left mounted under a pushed screen would answer
+   * the pushed screen's request with its own hidden button, and the scrim
+   * would cut a hole over nothing. Unfocused, it withdraws them; focused
+   * again, it registers them anew and an open page is measured again.
    */
   spotlightHelp?: boolean;
   /** The feature's settings form. */
@@ -263,13 +271,21 @@ export function PracticeSetupScreen({
   const closeHelp = () => setHelpIndex(undefined);
   const startOnce = useStartOnce();
 
-  // Called on every screen so the hooks never change; only a screen with
-  // `spotlightHelp` attaches them, so the others register nothing that can
-  // be shown and ignore the lift.
-  const trainingTarget = useSpotlightTarget(PRACTICE_SETUP_TRAINING_TARGET);
-  const challengeTarget = useSpotlightTarget(PRACTICE_SETUP_CHALLENGE_TARGET);
-  const stage = useSpotlightStage();
-  const lift = spotlightHelp ? stage.lift : 0;
+  // Called on every screen so the hooks never change; they register only
+  // while the screen uses the spotlight and is the one in front (see
+  // `spotlightHelp`), and the lift is 0 otherwise.
+  const isFocused = useIsFocused();
+  const spotlightRegistration = { enabled: spotlightHelp && isFocused };
+  const trainingTarget = useSpotlightTarget(
+    PRACTICE_SETUP_TRAINING_TARGET,
+    spotlightRegistration,
+  );
+  const challengeTarget = useSpotlightTarget(
+    PRACTICE_SETUP_CHALLENGE_TARGET,
+    spotlightRegistration,
+  );
+  const stage = useSpotlightStage(spotlightRegistration);
+  const lift = stage.lift;
   // Configured during the render that first sees the new lift, so the
   // animation applies to the commit that moves the footer. A layout effect
   // would run after that commit and only animate the next one.
