@@ -22,7 +22,12 @@ type BottomBarProps = {
  * bar with a rule on top that runs down to the screen's bottom edge.
  *
  * The bar pads the home indicator's inset itself, in its own colour, with
- * max(inset, 16pt) under the content — the mahjong-scoring app's footer.
+ * max(inset, 16pt) under the content. The gap under the buttons is
+ * deliberate: the bottom inset is where the system's swipe-up-to-home
+ * gesture starts, so a button laid over it would compete with that gesture
+ * for the same touches. Only the bar's colour runs into the inset, so the
+ * bar still reads as reaching the bottom edge; on a device without a home
+ * indicator the inset is 0 and the 16pt keeps the buttons off the edge.
  * The screen around it must therefore leave the bottom edge out of its
  * safe area (`<Screen edges={[...]}>` without `"bottom"`). Padded by the
  * screen instead, the inset showed as a strip of page grey under a white
