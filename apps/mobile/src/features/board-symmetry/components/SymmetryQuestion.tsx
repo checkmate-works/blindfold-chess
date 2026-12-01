@@ -10,8 +10,16 @@ import {
 } from "../../../theme";
 import type { BoardSymmetryProblem } from "../lib/types";
 
-/** The web's `text-6xl`: 60px, line height 1. */
-const SQUARE_SIZE = 60;
+/**
+ * Smaller than the web's `text-6xl` (60px): the row holds three of them
+ * (`e4 → ?`), which at 60 filled a phone's width and crowded the pad below.
+ */
+const SQUARE_SIZE = fontSize.xxl;
+/**
+ * The row is as tall as the line, not as the font size: a row cut at the
+ * font size clipped the tail of a g.
+ */
+const SQUARE_LINE_HEIGHT = Math.round(SQUARE_SIZE * 1.25);
 
 type SymmetryQuestionProps = {
   /** Null while the first question is on its way: the rows keep their height. */
@@ -118,9 +126,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: spacing.md,
   },
-  // The web's `gap-4` row, set solid as its `text-6xl` is.
+  // The web's `gap-4` row.
   squareRow: {
-    height: SQUARE_SIZE,
+    height: SQUARE_LINE_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -128,7 +136,7 @@ const styles = StyleSheet.create({
   },
   square: {
     fontSize: SQUARE_SIZE,
-    lineHeight: SQUARE_SIZE * 1.15,
+    lineHeight: SQUARE_LINE_HEIGHT,
     fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
   },
