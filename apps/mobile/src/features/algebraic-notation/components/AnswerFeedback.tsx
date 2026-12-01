@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import {
   type AlgebraicNotationQuestion,
-  getQuestionExplanation,
   isCorrectAnswer,
 } from "@blindfold-chess/features/algebraic-notation";
 
@@ -13,9 +12,8 @@ import {
   fontWeight,
   spacing,
   monoFont,
-  withAlpha,
 } from "../../../theme";
-import { useQuestionLocale } from "../hooks";
+import { QuestionExplanation } from "./QuestionExplanation";
 
 type AnswerFeedbackProps = {
   question: AlgebraicNotationQuestion;
@@ -25,17 +23,15 @@ type AnswerFeedbackProps = {
 /**
  * The web's answer review: the verdict in green or red, centred, with the
  * correct answer under it after a wrong pick (after a right one it would
- * only repeat the choice the green border already marks); then the explanation bullets on a muted panel
- * (`bg-muted/50`, `bg-secondary` in dark mode), each bullet hanging so a
- * wrapped line starts under the text rather than under the dot.
+ * only repeat the choice the green border already marks); then the
+ * explanation (`QuestionExplanation`).
  */
 export function AnswerFeedback({
   question,
   selectedAnswer,
 }: AnswerFeedbackProps) {
   const { t } = useTranslation();
-  const { colors, feedbackColors, isDark } = useTheme();
-  const locale = useQuestionLocale();
+  const { colors, feedbackColors } = useTheme();
   const correct = isCorrectAnswer(question, selectedAnswer);
 
   return (
@@ -59,40 +55,7 @@ export function AnswerFeedback({
         )}
       </View>
 
-      <View
-        style={[
-          styles.explanation,
-          {
-            backgroundColor: isDark
-              ? colors.secondary
-              : withAlpha(colors.muted, 0.5),
-          },
-        ]}
-      >
-        <Text style={[styles.explanationTitle, { color: colors.foreground }]}>
-          {t("algebraicNotation.session.explanation")}
-        </Text>
-        <View style={styles.points}>
-          {getQuestionExplanation(question, locale).map((point, index) => (
-            <View key={index} style={styles.point}>
-              <Text
-                style={[styles.pointText, { color: colors.mutedForeground }]}
-              >
-                •
-              </Text>
-              <Text
-                style={[
-                  styles.pointText,
-                  styles.pointBody,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {point}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </View>
+      <QuestionExplanation question={question} />
     </View>
   );
 }
@@ -118,31 +81,5 @@ const styles = StyleSheet.create({
   answerValue: {
     fontFamily: monoFont,
     fontWeight: fontWeight.bold,
-  },
-  // `rounded-md p-4`.
-  explanation: {
-    borderRadius: 6,
-    padding: spacing.md,
-  },
-  // `text-sm font-medium mb-3`.
-  explanationTitle: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    marginBottom: spacing.md - spacing.xs,
-  },
-  // `space-y-1`.
-  points: {
-    gap: spacing.xs,
-  },
-  point: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  pointText: {
-    fontSize: fontSize.sm,
-    lineHeight: 20,
-  },
-  pointBody: {
-    flex: 1,
   },
 });
