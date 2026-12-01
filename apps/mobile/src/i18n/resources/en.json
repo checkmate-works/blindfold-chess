@@ -1027,6 +1027,7 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "guide": "Guide",
     "description": "Educational articles and guides to improve your chess understanding",
     "columns": "Columns",
     "guidePagesRead": "{{done}} of {{total}} pages read"

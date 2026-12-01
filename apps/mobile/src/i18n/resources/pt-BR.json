@@ -1027,6 +1027,7 @@
     "completed": "Revisão da Partida Concluída!"
   },
   "learn": {
+    "guide": "Guia",
     "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
     "columns": "Colunas",
     "guidePagesRead": "{{done}} de {{total}} páginas lidas"

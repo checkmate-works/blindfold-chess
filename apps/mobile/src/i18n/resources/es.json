@@ -1027,6 +1027,7 @@
     "completed": "¡Revisión de Partida Completada!"
   },
   "learn": {
+    "guide": "Guía",
     "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
     "columns": "Columnas",
     "guidePagesRead": "{{done}} de {{total}} páginas leídas"

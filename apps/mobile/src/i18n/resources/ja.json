@@ -1027,6 +1027,7 @@
     "completed": "感想戦完了！"
   },
   "learn": {
+    "guide": "教本",
     "description": "チェスの理解を深めるための教育記事とガイド",
     "columns": "コラム",
     "guidePagesRead": "{{total}}ページ中{{done}}ページ読了"
