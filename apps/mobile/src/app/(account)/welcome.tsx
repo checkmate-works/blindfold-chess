@@ -1,5 +1,5 @@
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 
 import { Button, ExternalTextLink } from "../../components";
@@ -9,28 +9,32 @@ import { openWebPage } from "../../lib/web-pages";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 
 /**
- * The account offer that closes onboarding: shown once, on the home tab,
- * after the first game or practice onboarding sent the player into
- * (`useSignUpOffer`). The mentor says what an account adds — recorded
- * challenges, rank and level, the same account on the web — then the one-tap
- * providers, email, and "later".
+ * The account offer, "Nicely done!": opened as a signed-out player leaves
+ * a finished AI game or a challenge whose score went unrecorded, at most a
+ * few times per device (`features/account/sign-up-offer.ts` says when and
+ * how often). The mentor says what an account would have done with the run
+ * just played — Exp and level for a game (`from=game`), the recorded
+ * challenge, rank and level for a challenge — and that it is the same
+ * account on the web, then the one-tap providers, email, and "later".
  *
- * There is no sign-in link: a player who has just finished the tutorial
- * almost never has an account yet, and one who does still reaches sign-in
- * from the sign-up screen and from settings. The words for the web app in
- * the mentor's line are a link that opens it in the system browser, so "the
- * web" is somewhere the player can go and look rather than a bare mention.
- * The external mark after the words says that the tap leaves the app.
+ * There is no sign-in link: the offer goes only to a player who is signed
+ * out on this device after playing, who is most likely new, and one with
+ * an account still reaches sign-in from the sign-up screen and from
+ * settings. The words for the web app in the mentor's line are a link that
+ * opens it in the system browser, so "the web" is somewhere the player can
+ * go and look rather than a bare mention. The external mark after the
+ * words says that the tap leaves the app.
  *
  * It does not promise to keep the run just played: AI games stay on the
- * device either way, and a signed-out challenge or training run is graded on
- * the device, so the server has nothing it could record for it.
+ * device either way, and a signed-out challenge is graded on the device,
+ * so the server has nothing it could record for it.
  */
 export default function WelcomeScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
   const { colors } = useTheme();
+  const { from } = useLocalSearchParams<{ from?: string }>();
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -44,7 +48,11 @@ export default function WelcomeScreen() {
         </Text>
         <Text style={[styles.body, { color: colors.mutedForeground }]}>
           <Trans
-            i18nKey="account.welcome.body"
+            i18nKey={
+              from === "game"
+                ? "account.welcome.bodyGame"
+                : "account.welcome.body"
+            }
             components={{
               web: (
                 <ExternalTextLink

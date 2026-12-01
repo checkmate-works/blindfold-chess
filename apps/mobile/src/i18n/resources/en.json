@@ -1164,6 +1164,7 @@
       "title": "Account",
       "heading": "Nicely done!",
       "body": "With an account, your challenge results are recorded and your rank and level go up. You can pick up where you left off <web>on the web</web> with the same account.",
+      "bodyGame": "With an account, your games against the AI earn Exp and raise your level, and your challenge results are recorded. You can pick up where you left off <web>on the web</web> with the same account.",
       "signUpWithEmail": "Sign up with email",
       "later": "Later"
     },

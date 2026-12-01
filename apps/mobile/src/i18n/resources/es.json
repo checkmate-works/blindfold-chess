@@ -1164,6 +1164,7 @@
       "title": "Cuenta",
       "heading": "¡Bien hecho!",
       "body": "Con una cuenta, se registran tus resultados en los desafíos y subes de rango y de nivel. Puedes continuar <web>en la web</web> con la misma cuenta.",
+      "bodyGame": "Con una cuenta, tus partidas contra la IA te dan Exp y suben tu nivel, y se registran tus resultados en los desafíos. Puedes continuar <web>en la web</web> con la misma cuenta.",
       "signUpWithEmail": "Registrarse con correo",
       "later": "Más tarde"
     },
