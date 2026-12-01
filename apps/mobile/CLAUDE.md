@@ -739,8 +739,7 @@ at startup, whose multipart encoder takes a file part only as something with
   and an account made with Sign in with Apple cannot sign in on the web;
   Guideline 5.1.1(v) asks for it in the app anyway. On success it signs out
   and goes back to settings with an "Account deleted" notice.
-- `(account)` modal: welcome (the account offer that ends onboarding),
-  sign-in, sign-up, setup-username, registered — tasks that close back onto
+- `(account)` modal: welcome (the account offer, below), sign-in, sign-up, setup-username, registered — tasks that close back onto
   the screen that opened them. Whichever screen opens the modal gets the ×;
   the layout decides from the screen's place in the stack, since sign-up
   opens both ways. A username the server accepts does not close the modal:
@@ -748,6 +747,22 @@ at startup, whose multipart encoder takes a file part only as something with
   what the account changes and closes on its one button. Closing at once
   left the player on the screen underneath with nothing said about the
   account, and whatever that screen said next read as the sign-up's result.
+- **The account offer** (`welcome`, "Nicely done!") opens only as a
+  signed-out player leaves a finished AI game (one with a move) or a
+  challenge result whose score went unrecorded. The screen showing the
+  run's end arms it while mounted (`useArmSignUpOffer`), and the session
+  modal's ways back to where the run started — `useCloseSession`'s
+  `close`, `closeOnto` and `closeToMenu`, so the result's ×, Play Again and
+  Back to Menu — open it over the screen they land on, with `from=game` or
+  `from=challenge` choosing what the mentor says an account adds.
+  `closeAndPush` (an article, My Records), a game's review and Android's
+  back button open nothing: the player went somewhere on purpose. It
+  opens at most `SIGN_UP_OFFER_MAX_SHOWN` (3) times per device, a week
+  apart (`features/account/sign-up-offer.ts`, AsyncStorage
+  `"SIGN_UP_OFFER_HISTORY"`). It used to open on a tab's focus after
+  onboarding, which gave it no context; a run's end is when an account
+  would have changed something. Rank sheets come only from recorded runs
+  and screen notices only from unfinished ones, so neither meets it.
 - **One-tap sign-in** (`auth/oauth.ts`, `features/account/OAuthButtons.tsx`):
   Sign in with Apple through the native sheet and `signInWithIdToken` (iOS
   only), Google through Supabase's hosted page in an in-app browser session
@@ -906,7 +921,8 @@ when the longest label on any slide wraps, and the heading reserves the tallest
 localized title up front, so only the body changes between slides. Back
 returns through the slides to the welcome screen; Skip goes home (or back to
 settings when replayed). Completion is persisted before navigation. Nothing in
-onboarding opens a run, so it arms no account offer. Browsing opens the
+onboarding opens a run or the account offer, which comes at the end of a
+player's own game or challenge instead (`(account)` modal above). Browsing opens the
 catalogue with `OnboardingWelcome` above it (the mentor's avatar and bubble);
 the learn tab uses the same block.
 

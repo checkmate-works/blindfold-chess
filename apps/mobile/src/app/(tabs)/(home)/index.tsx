@@ -3,15 +3,13 @@ import { RecordCtaCard } from "../../../features/account/RecordCtaCard";
 import { HomeAnnouncements } from "../../../features/announcements/HomeAnnouncements";
 import { NextRankCard } from "../../../features/dojo/NextRankCard";
 import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
-import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffer";
 
 /**
  * The home tab, top to bottom: the next rank to aim for with a way into the
  * dojo (`NextRankCard`, from the account's current rank), the way into an
  * account for a player without a finished one (`RecordCtaCard`), the day's
  * puzzle (`DailyPuzzleCard`, the web dashboard's "Daily Puzzle"), then the
- * latest announcements (`HomeAnnouncements`). The account offer hook also
- * handles a pending offer if the player navigates home after a first session.
+ * latest announcements (`HomeAnnouncements`).
  *
  * The order puts the one thing to do now first: the rank ladder is what the
  * app is built around, so the next rank leads. The account card comes
@@ -31,8 +29,6 @@ import { useSignUpOffer } from "../../../features/onboarding/hooks/useSignUpOffe
  * introduction lives in settings.
  */
 export default function HomeTab() {
-  useSignUpOffer();
-
   return (
     <TabScrollView>
       <NextRankCard />
