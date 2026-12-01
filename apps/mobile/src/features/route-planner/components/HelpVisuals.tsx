@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { RoutePlannerProblem } from "@blindfold-chess/features/route-planner";
 
 import { Button } from "../../../components";
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { MovesStrip } from "./MovesStrip";
 import { ProblemHeader } from "./ProblemHeader";
 import { RouteBoard } from "./RouteBoard";
@@ -111,7 +111,7 @@ function RouteEntryDemo() {
   );
 }
 
-/** The route planner's help pictures, by page (`HelpSheet`'s `visuals`). */
+/** The route planner's help pictures, by page (`HelpVisuals`). */
 export const ROUTE_PLANNER_HELP_VISUALS: HelpVisuals = {
   step_intro: <GoalOnBoard />,
   step_visualization: <RouteEntryDemo />,

@@ -31,7 +31,19 @@ vi.mock("react-native", () => ({
       {children}
     </button>
   ),
-  View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  View: ({
+    children,
+    testID,
+    accessibilityLabel,
+  }: {
+    children?: ReactNode;
+    testID?: string;
+    accessibilityLabel?: string;
+  }) => (
+    <div data-testid={testID} aria-label={accessibilityLabel}>
+      {children}
+    </div>
+  ),
   Text: ({
     children,
     accessibilityRole,
@@ -50,7 +62,11 @@ vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "ja" } }),
+  useTranslation: () => ({
+    t: (key: string, values?: { current: number; total: number }) =>
+      values ? `${key} ${values.current}/${values.total}` : key,
+    i18n: { language: "ja" },
+  }),
 }));
 vi.mock("../../../theme", () => ({
   useTheme: () => ({ colors: {} }),
@@ -89,31 +105,38 @@ const hasButton = (key: string) =>
   screen.queryByRole("button", { name: `onboarding.${key}` }) !== null;
 function lastSlide() {
   click("intro.explain");
-  click("intro.next");
-  click("intro.next");
-  click("intro.next");
+  click("intro.toRanks");
+  click("intro.toAi");
 }
+const progress = () =>
+  screen.getByTestId("onboarding-progress").getAttribute("aria-label");
 
 describe("onboarding introduction", () => {
-  it("lets the player start without reading slides", async () => {
+  it("opens on the welcome heading with one sentence under it", () => {
+    render(<OnboardingScreen onComplete={vi.fn()} />);
+    expect(heading()).toBe("onboarding.intro.title");
+    expect(screen.queryByText("onboarding.intro.body")).not.toBeNull();
+    expect(hasButton("back")).toBe(false);
+  });
+
+  it("lets the player start without reading slides, on home", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     await act(async () => click("intro.start"));
-    expect(onComplete).toHaveBeenCalledExactlyOnceWith({
-      kind: "practice-list",
-    });
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "home" });
   });
 
-  it("shows four slides and preserves the selected practice when returning", async () => {
+  it("shows four slides, one dot each, and preserves the selected practice when returning", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
+    expect(screen.getByTestId("onboarding-progress").children).toHaveLength(4);
+    expect(progress()).toBe("onboarding.intro.progress 1/4");
     click("intro.explain");
-    expect(heading()).toContain("overviewTitle");
+    expect(heading()).toContain("exerciseTitle");
+    expect(progress()).toBe("onboarding.intro.progress 2/4");
     click("back");
     expect(hasButton("intro.explain")).toBe(true);
     click("intro.explain");
-    click("intro.next");
-    expect(heading()).toContain("exerciseTitle");
     expect(screen.queryByText("square-colors-demo")).not.toBeNull();
     fireEvent.click(
       screen.getByRole("radio", { name: "practice.routePlanner.title" }),
@@ -122,10 +145,11 @@ describe("onboarding introduction", () => {
       screen.queryByText("onboarding.intro.routePlannerBody"),
     ).not.toBeNull();
     expect(screen.queryByText("route-planner-demo")).not.toBeNull();
-    click("intro.next");
+    click("intro.toRanks");
     expect(heading()).toContain("ranksTitle");
-    click("intro.next");
+    click("intro.toAi");
     expect(heading()).toContain("aiTitle");
+    expect(progress()).toBe("onboarding.intro.progress 4/4");
     click("back");
     click("back");
     expect(
@@ -134,7 +158,7 @@ describe("onboarding introduction", () => {
         .getAttribute("aria-checked"),
     ).toBe("true");
     expect(onComplete).not.toHaveBeenCalled();
-    await act(async () => click("intro.tryPractice"));
+    await act(async () => click("intro.startPractice"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
       kind: "practice-setup",
       practice: "route-planner",
@@ -145,20 +169,18 @@ describe("onboarding introduction", () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     click("intro.explain");
-    click("intro.next");
-    await act(async () => click("intro.tryPractice"));
+    await act(async () => click("intro.startPractice"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
       kind: "practice-setup",
       practice: "square-colors",
     });
   });
 
-  it("leads from the rank slide to the dojo", async () => {
+  it("opens the dojo from the rank slide", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     click("intro.explain");
-    click("intro.next");
-    click("intro.next");
+    click("intro.toRanks");
     await act(async () => click("intro.openDojo"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
   });
@@ -171,20 +193,20 @@ describe("onboarding introduction", () => {
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "ai-game" });
   });
 
-  it("finishes on the dojo from the last slide, which has no Skip", async () => {
+  it("finishes on home from the last slide, which has no Skip", async () => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
     lastSlide();
     expect(hasButton("skip")).toBe(false);
     await act(async () => click("intro.finish"));
-    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "dojo" });
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith({ kind: "home" });
   });
 
-  it.each([0, 1, 2, 3])("allows skipping from page %i", async (page) => {
+  it.each([0, 1, 2])("allows skipping from slide %i", async (page) => {
     const onComplete = vi.fn();
     render(<OnboardingScreen onComplete={onComplete} />);
-    if (page > 0) click("intro.explain");
-    for (let index = 1; index < page; index++) click("intro.next");
+    const forward = ["intro.explain", "intro.toRanks"];
+    for (let index = 0; index < page; index++) click(forward[index]);
     await act(async () => click("skip"));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith(null);
   });

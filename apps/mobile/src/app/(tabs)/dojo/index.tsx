@@ -1,6 +1,7 @@
+import { useLayoutEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Href } from "expo-router";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   EARNED_RANK_SLUGS,
@@ -17,6 +18,9 @@ import { RankLadder } from "../../../features/dojo/RankLadder";
 import { RankRequirementList } from "../../../features/dojo/RankRequirementList";
 import { RankStageProgress } from "../../../features/dojo/RankStageProgress";
 import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
+import { ScreenTourSheet } from "../../../features/help/ScreenTourSheet";
+import { useOnboardingTour } from "../../../features/onboarding/hooks/useOnboardingTour";
+import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -46,6 +50,10 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * 1. A requirement row of the next goal opens that module's setup (where
  *    the challenge starts), the rank's exam, or the AI-game setup
  * 2. A rank row opens the rank's screen
+ * 3. The header's "?" opens the dojo's tour (`SCREEN_TOURS.dojo`: the
+ *    ladder, the next goal, its requirements, the list of ranks), which
+ *    also comes up by itself when the introduction ends on this tab
+ *    (`useOnboardingTour`)
  */
 export default function DojoTab() {
   const { t } = useTranslation();
@@ -58,66 +66,89 @@ export default function DojoTab() {
     nextRank: next,
     nextJourney,
   } = useDojoJourney();
+  const tour = useOnboardingTour();
+  const navigation = useNavigation();
+  const openTour = tour.open;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <HeaderIconButton
+          icon="help-circle-outline"
+          accessibilityLabel={t("common.help")}
+          onPress={openTour}
+          testID="header-help"
+        />
+      ),
+    });
+  }, [navigation, openTour, t]);
 
   return (
-    <TabScrollView>
-      <View style={styles.ladder}>
-        <RankLadder highest={highest} />
-        {/* Only once it is known: the session is still being read at
+    <>
+      <TabScrollView>
+        <View style={styles.ladder}>
+          <RankLadder highest={highest} />
+          {/* Only once it is known: the session is still being read at
             launch, and a note that then vanishes moves the whole tab. */}
-        {rankKnown && !signedIn && (
-          <Text style={[styles.note, { color: colors.mutedForeground }]}>
-            {t("dojo.signInNote")}{" "}
-            <Text
-              accessibilityRole="link"
-              style={{ color: colors.primary }}
-              onPress={() => router.push("/sign-in")}
-            >
-              {t("dojo.signInLink")}
+          {rankKnown && !signedIn && (
+            <Text style={[styles.note, { color: colors.mutedForeground }]}>
+              {t("dojo.signInNote")}{" "}
+              <Text
+                accessibilityRole="link"
+                style={{ color: colors.primary }}
+                onPress={() => router.push("/sign-in")}
+              >
+                {t("dojo.signInLink")}
+              </Text>
             </Text>
-          </Text>
-        )}
-      </View>
-
-      {!rankKnown ? (
-        // The next goal is not known until the rank is: its placeholder
-        // rather than 5kyu's card and requirements, which would be replaced.
-        <RankGoalCardSkeleton />
-      ) : next ? (
-        <>
-          <RankGoalCard slug={next} eyebrow={t("dojo.nextRank")}>
-            {nextJourney && <RankStageProgress journey={nextJourney} />}
-          </RankGoalCard>
-          {nextJourney && (
-            <RankRequirementList
-              journey={nextJourney}
-              title={t("dojo.requirementsTitle")}
-            />
           )}
-        </>
-      ) : (
-        <RankGoalCard slug="1dan" standing="achieved">
-          <Text style={[styles.note, { color: colors.foreground }]}>
-            {t("dojo.allAchieved")}
-          </Text>
-        </RankGoalCard>
-      )}
+        </View>
 
-      <ListSection title={t("dojo.journeyTitle")}>
-        {EARNED_RANK_SLUGS.map((slug) => (
-          <ListRow
-            key={slug}
-            testID={`dojo-rank-${slug}`}
-            leading={<BeltBadge slug={slug} />}
-            title={t(`ranks.names.${slug}`)}
-            subtitle={t(`ranks.criteria.${slug}`)}
-            // dojo.status.achieved, dojo.status.next, dojo.status.locked
-            value={t(`dojo.status.${rankStanding(slug, highest)}`)}
-            onPress={() => router.push(`/dojo/ranks/${slug}` as Href)}
-          />
-        ))}
-      </ListSection>
-    </TabScrollView>
+        {!rankKnown ? (
+          // The next goal is not known until the rank is: its placeholder
+          // rather than 5kyu's card and requirements, which would be replaced.
+          <RankGoalCardSkeleton />
+        ) : next ? (
+          <>
+            <RankGoalCard slug={next} eyebrow={t("dojo.nextRank")}>
+              {nextJourney && <RankStageProgress journey={nextJourney} />}
+            </RankGoalCard>
+            {nextJourney && (
+              <RankRequirementList
+                journey={nextJourney}
+                title={t("dojo.requirementsTitle")}
+              />
+            )}
+          </>
+        ) : (
+          <RankGoalCard slug="1dan" standing="achieved">
+            <Text style={[styles.note, { color: colors.foreground }]}>
+              {t("dojo.allAchieved")}
+            </Text>
+          </RankGoalCard>
+        )}
+
+        <ListSection title={t("dojo.journeyTitle")}>
+          {EARNED_RANK_SLUGS.map((slug) => (
+            <ListRow
+              key={slug}
+              testID={`dojo-rank-${slug}`}
+              leading={<BeltBadge slug={slug} />}
+              title={t(`ranks.names.${slug}`)}
+              subtitle={t(`ranks.criteria.${slug}`)}
+              // dojo.status.achieved, dojo.status.next, dojo.status.locked
+              value={t(`dojo.status.${rankStanding(slug, highest)}`)}
+              onPress={() => router.push(`/dojo/ranks/${slug}` as Href)}
+            />
+          ))}
+        </ListSection>
+      </TabScrollView>
+      <ScreenTourSheet
+        tour="dojo"
+        visible={tour.visible}
+        onClose={tour.close}
+      />
+    </>
   );
 }
 

@@ -233,24 +233,17 @@
   "onboarding": {
     "skip": "Skip",
     "back": "Back",
-    "browsePractices": "Explore practices",
-    "practiceWelcomeTitle": "Choose your first practice",
-    "practiceWelcomeBody": "Here are all the practices. Open one that interests you to see how it works and choose a mode. You can come back to this tab whenever you want to try something else.",
-    "learnWelcomeTitle": "Start with the first guide",
-    "learnWelcomeBody": "Here are the guides and columns, listed by rank. Start with the Unranked guide at the top. When you finish it, you can go straight on to the next one.",
-    "gotIt": "Got it",
     "intro": {
       "title": "A chessboard in your mind.",
-      "body": "Build your ability to play without seeing the board, one short exercise at a time.",
+      "body": "Blindfold chess is an effective way to train your chess visualization.",
       "explain": "Show me how the app works",
       "start": "Get started",
-      "next": "Next",
-      "tryPractice": "Try the first exercise",
+      "startPractice": "Start this exercise",
+      "toRanks": "Next: the Dojo",
       "openDojo": "Open the Dojo",
+      "toAi": "Next: playing the AI",
       "finish": "Finish",
       "progress": "{{current}} of {{total}}",
-      "overviewTitle": "Build your visualization skills",
-      "overviewBody": "Blindfold chess trains your chess visualization. Build the ability to picture positions in your mind through short, regular exercises.",
       "exerciseTitle": "Extensive Training Modes",
       "exerciseBody": "If jumping straight into blindfold chess feels too challenging, start with simple drills to build a solid foundation.",
       "ranksTitle": "Earn Your Black Belt",
@@ -1533,5 +1526,53 @@
     "misses": "{{count}}",
     "missesBurst": "{{count}} (Burst)",
     "aiGame": "Finishing a game against the AI earns Exp too. A stronger opponent and a better result earn more, and playing without aids such as board peeks or takebacks adds a bonus."
+  },
+  "tour": {
+    "home": {
+      "goal": {
+        "title": "Next goal",
+        "body": "The top of Home shows the rank to aim for next and what to do now to get there. When in doubt, start from its button."
+      },
+      "tabs": {
+        "title": "The tabs below",
+        "body": "Dojo shows the road to black belt, Practice lists every exercise, Play starts a game against the AI, and Learn holds the guides."
+      },
+      "account": {
+        "title": "My Page",
+        "body": "The person icon at the top right opens My Page. Your records, the settings and the help are there, and you can watch this introduction again from it."
+      }
+    },
+    "dojo": {
+      "ladder": {
+        "title": "Ranks",
+        "body": "In the Dojo you earn one rank at a time, from Unranked to 1st dan, the black belt. The row of belts at the top shows where you are now."
+      },
+      "goal": {
+        "title": "Next goal",
+        "body": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Tap one to open that stage's list."
+      },
+      "requirements": {
+        "title": "Requirements",
+        "body": "What the next rank asks for. Tap a row to open the exercise or task that meets it. Meet them all and you earn the rank."
+      },
+      "journey": {
+        "title": "Road to black belt",
+        "body": "Every rank in order. Tap a row to see what that rank teaches and what it asks for."
+      }
+    },
+    "practiceSetup": {
+      "screen": {
+        "title": "Before you start",
+        "body": "From the top, this screen shows how to play with an example, the settings, and the related guides. When you are ready, start from the buttons at the bottom."
+      },
+      "training": {
+        "title": "Training",
+        "body": "Practice at your own pace with no time limit. The × at the top ends it whenever you like. It is a good place to start."
+      },
+      "challenge": {
+        "title": "Challenge",
+        "body": "See how many you can get right in 60 seconds. The run ends at your third mistake."
+      }
+    }
   }
 }

@@ -28,11 +28,16 @@ import { BottomSheet } from "./BottomSheet";
 import { BottomBar, BottomBarCaption } from "./BottomBar";
 import { Button } from "./Button";
 import { ModeButtonRow } from "./ModeButtonRow";
-import { HelpSheet, type HelpVisuals } from "../features/help/HelpSheet";
-import { helpPagesFor } from "../features/help/help-pages";
+import {
+  helpPagesFor,
+  moduleHelpSheetPages,
+  type HelpVisuals,
+} from "../features/help/help-pages";
+import { PagedSheet } from "../features/help/PagedSheet";
+import { screenTourPages } from "../features/help/screen-tours";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
-import { SETUP_HELP_PARAM } from "../navigation/setup-help";
+import { SETUP_HELP_PARAM, SETUP_TOUR_PARAM } from "../navigation/setup-help";
 import {
   MOBILE_PRACTICE_MODULES,
   practiceModuleRoute,
@@ -66,7 +71,7 @@ type PracticeSetupScreenProps = {
    * Practice modules leave it out; their help is found from the route.
    */
   helpPage?: { title: string; body: string };
-  /** Pictures for the help sheet's pages (`HelpSheet`'s `visuals`). */
+  /** Pictures for the help sheet's pages (`HelpVisuals`). */
   helpVisuals?: HelpVisuals;
   /** The feature's settings form. */
   children: ReactNode;
@@ -153,7 +158,7 @@ function useStartOnce() {
  * action). Every such module uses the same two labels, named after the
  * modes the practice tab and the help sheet use, rather than per-module
  * wording ("Start Quiz", "Start Practice", "Start"). Training's own
- * explanation (untimed, ends on End) lives in the help sheet, not in a
+ * explanation (untimed, ends on the ×) lives in the help sheet, not in a
  * second footer line.
  *
  * Rejected: the challenge button full width with the training button and
@@ -163,12 +168,17 @@ function useStartOnce() {
  * A module without a training mode has one full-width "Start" button, at
  * the same height as the row's.
  *
- * The header's trailing "?" opens the module's `HelpSheet` (how to play,
- * the tutorial's explanations). The module is found from the route, so a
- * setup screen needs nothing extra for it. A module whose help would only
- * repeat the screen — its how-to-play shown on it and no tutorial — gets
- * no "?" at all. A screen that is not a practice module passes its one page
- * as `helpPage`.
+ * The header's trailing "?" opens the help sheet (`PagedSheet`). For a
+ * module with a training mode it starts with a walk through the screen
+ * (`SCREEN_TOURS.practiceSetup`: what the screen holds, then training, then
+ * the challenge), which is also what the introduction opens the screen on,
+ * so that a new player handed a setup screen is told what it is; the
+ * module's own pages (the tutorial's explanations, and how to play where the
+ * screen does not show it) follow. The module is found from the route, so a
+ * setup screen needs nothing extra for it. A free-play module whose help
+ * would only repeat the screen — its description shown on it and no
+ * tutorial — gets no "?" at all. A screen that is not a practice module
+ * passes its one page as `helpPage`.
  */
 export function PracticeSetupScreen({
   isLoaded,
@@ -184,27 +194,48 @@ export function PracticeSetupScreen({
   const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const module = moduleForPath(usePathname());
-  const moduleKey = module?.i18nKey ?? null;
-  const helpPages = module
-    ? helpPagesFor(module.i18nKey, module.howToPlayOnSetup ?? false)
+  // The sheet's pages: the walk through the setup screen and its two modes
+  // (a module with a training mode), then the module's own help.
+  const tourPages =
+    module && onStartTraining ? screenTourPages(t, "practiceSetup") : [];
+  const modulePages = module
+    ? moduleHelpSheetPages(
+        t,
+        module.i18nKey,
+        helpPagesFor(module.i18nKey, module.howToPlayOnSetup ?? false),
+        helpVisuals,
+      )
     : [];
-  const hasHelp = helpPages.length > 0 || helpPage !== undefined;
-  const [helpOpen, setHelpOpen] = useState(false);
+  const sheetPages = [...tourPages, ...modulePages];
+  const hasHelp = sheetPages.length > 0 || helpPage !== undefined;
+  // The page the sheet opens on, and undefined while it is closed.
+  const [helpIndex, setHelpIndex] = useState<number>();
+  const helpOpen = helpIndex !== undefined;
+  const closeHelp = () => setHelpIndex(undefined);
   const startOnce = useStartOnce();
 
-  // `?help=1` (`SETUP_HELP_PARAM`) opens the help sheet once the push that
-  // brought the screen in has finished, for a link that means the module's
-  // tutorial (a guide's link card). A sheet presented mid-push would have to
-  // attach to a screen still sliding in, so it waits for the transition.
-  // Once only: coming back to the screen later leaves the sheet closed.
+  // `?help=` opens the help sheet once the push that brought the screen in
+  // has finished. `1` (`SETUP_HELP_PARAM`) is a link that means the module's
+  // tutorial (a guide's link card), so the sheet opens on the module's own
+  // pages, past the walk through the screen; `tour` (`SETUP_TOUR_PARAM`) is
+  // the introduction handing over a first practice, which opens on that
+  // walk. A sheet presented mid-push would have to attach to a screen still
+  // sliding in, so it waits for the transition. Once only: coming back to
+  // the screen later leaves the sheet closed.
   const { help } = useLocalSearchParams<{ help?: string }>();
-  const helpPending = useRef(help === SETUP_HELP_PARAM.help && hasHelp);
+  const helpPending = useRef<number | undefined>(
+    help === SETUP_HELP_PARAM.help && modulePages.length > 0
+      ? tourPages.length
+      : help === SETUP_TOUR_PARAM.help && hasHelp
+        ? 0
+        : undefined,
+  );
   useEffect(
     () =>
       navigation.addListener("transitionEnd", (event) => {
-        if (event.data.closing || !helpPending.current) return;
-        helpPending.current = false;
-        setHelpOpen(true);
+        if (event.data.closing || helpPending.current === undefined) return;
+        setHelpIndex(helpPending.current);
+        helpPending.current = undefined;
       }),
     [navigation],
   );
@@ -216,7 +247,7 @@ export function PracticeSetupScreen({
         <HeaderIconButton
           icon="help-circle-outline"
           accessibilityLabel={t("common.help")}
-          onPress={() => setHelpOpen(true)}
+          onPress={() => setHelpIndex(0)}
           testID="header-help"
         />
       ),
@@ -279,19 +310,18 @@ export function PracticeSetupScreen({
           />
         )}
       </BottomBar>
-      {moduleKey && hasHelp && (
-        <HelpSheet
-          moduleKey={moduleKey}
-          pages={helpPages}
-          visuals={helpVisuals}
+      {sheetPages.length > 0 && (
+        <PagedSheet
+          pages={sheetPages}
+          initialIndex={helpIndex}
           visible={helpOpen}
-          onClose={() => setHelpOpen(false)}
+          onClose={closeHelp}
         />
       )}
       {helpPage && (
         <BottomSheet
           visible={helpOpen}
-          onClose={() => setHelpOpen(false)}
+          onClose={closeHelp}
           title={t("common.help")}
         >
           <Text style={[styles.helpTitle, { color: colors.foreground }]}>
@@ -307,7 +337,7 @@ export function PracticeSetupScreen({
 }
 
 const styles = StyleSheet.create({
-  // HelpSheet's page title and body.
+  // The one-page help sheet's title and body, as `PagedSheet` draws them.
   helpTitle: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,

@@ -27,8 +27,6 @@ import { PracticeCard } from "../../../features/practice-list/PracticeCard";
 import { PracticeCardSection } from "../../../features/practice-list/PracticeCardSection";
 import { RankSheet } from "../../../features/practice-list/RankSheet";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
-import { OnboardingWelcome } from "../../../features/onboarding/components/OnboardingWelcome";
-import { useOnboardingWelcome } from "../../../features/onboarding/hooks/useOnboardingWelcome";
 import { spacing } from "../../../theme";
 
 const CHALLENGE_SLUGS = new Set<string>(
@@ -74,12 +72,6 @@ export default function PracticeIndex() {
   const router = useRouter();
   const { journeyOf } = useDojoJourney();
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
-  const welcome = useOnboardingWelcome();
-  // The mentor says "here are all the practices", so the list under the
-  // welcome is the whole one, whatever filter an earlier visit left on.
-  useEffect(() => {
-    if (welcome.shown) setSelected(ALL);
-  }, [welcome.shown]);
   const [selected, setSelected] = useState<RankSlug | typeof ALL>(ALL);
   // The rank whose introduction is open, and the last one opened, which
   // the sheet keeps drawing while it slides away.
@@ -142,13 +134,6 @@ export default function PracticeIndex() {
           lastSlug={lastSheetRank}
           onClose={() => setSheetRank(undefined)}
         />
-        {welcome.shown && (
-          <OnboardingWelcome
-            title={t("onboarding.practiceWelcomeTitle")}
-            body={t("onboarding.practiceWelcomeBody")}
-            onDismiss={welcome.dismiss}
-          />
-        )}
         <View style={styles.filter}>
           <FilterChips
             options={chipOptions}

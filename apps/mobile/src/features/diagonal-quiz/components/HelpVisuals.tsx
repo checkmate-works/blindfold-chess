@@ -1,4 +1,4 @@
-import type { HelpVisuals } from "../../help/HelpSheet";
+import type { HelpVisuals } from "../../help/help-pages";
 import { DiagonalBoard } from "./DiagonalBoard";
 
 /**
@@ -7,7 +7,7 @@ import { DiagonalBoard } from "./DiagonalBoard";
  */
 const EXAMPLE_SQUARE = "d4";
 
-/** The diagonal quiz help pictures, by page (`HelpSheet`'s `visuals`). */
+/** The diagonal quiz help pictures, by page (`HelpVisuals`). */
 export const DIAGONAL_QUIZ_HELP_VISUALS: HelpVisuals = {
   step_diagonal: <DiagonalBoard square={EXAMPLE_SQUARE} lines="diagonal" />,
   step_antiDiagonal: (

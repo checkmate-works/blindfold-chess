@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "../components/Button";
+import { PageDots } from "../components/PageDots";
 import { BeltBadge } from "../features/dojo/BeltBadge";
 import { MENTOR } from "../features/onboarding/constants/mentor";
 import type { OnboardingDestination } from "../features/onboarding/destinations";
@@ -20,7 +21,8 @@ import { HowToPlayDemo as RoutePlannerDemo } from "../features/route-planner/com
 import { HowToPlayDemo as SquareColorsDemo } from "../features/square-colors/components/HowToPlayDemo";
 import { controlSize, useTheme } from "../theme";
 
-const slides = ["overview", "exercise", "ranks", "ai"] as const;
+const slides = ["intro", "exercise", "ranks", "ai"] as const;
+type Slide = (typeof slides)[number];
 const practices = ["square-colors", "route-planner"] as const;
 const practiceKeys = {
   "square-colors": "squareColors",
@@ -33,9 +35,30 @@ interface OnboardingScreenProps {
   ) => void | Promise<void>;
 }
 
-/** Fixed heading and actions frame an independently scrollable slide body. */
+/**
+ * The introduction: four slides, each ending in a way into the app.
+ *
+ * @description
+ * A fixed heading and footer frame an independently scrollable slide body.
+ *
+ * Every slide's filled button acts on what the slide just showed: the
+ * first goes on to the explanation, the practice slide opens the practice
+ * picked on it, the rank slide opens the dojo, the last starts an AI game.
+ * The outlined button is the way past: on to the next slide, named for what
+ * it is about rather than "Next", or, on the first and last slides, out to
+ * home. A plain "Next" as the filled button made reading on the main action
+ * of every slide and left the slide's own subject to the lesser button.
+ *
+ * Wherever a button leaves, the screen it opens carries on the explanation
+ * with its own tour (`onboarding-routes.ts`), so leaving early does not end
+ * the introduction on an unexplained screen.
+ *
+ * The first slide used to be two: a welcome screen and an overview slide
+ * that said the same thing again in other words. They are one slide now,
+ * the welcome's heading over one sentence.
+ */
 export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
-  const [page, setPage] = useState(-1);
+  const [page, setPage] = useState(0);
   const [practice, setPractice] =
     useState<(typeof practices)[number]>("square-colors");
   const [buttonLabelHeight, setButtonLabelHeight] = useState(0);
@@ -45,7 +68,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const { fontScale, width } = useWindowDimensions();
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
-  const slide = page >= 0 ? slides[page] : undefined;
+  const slide = slides[page];
   const isLast = page === slides.length - 1;
   const practiceKey = practiceKeys[practice];
   // The footer size every other screen's pinned buttons use; it grows only
@@ -84,7 +107,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
       ]}
     >
       <View style={styles.header}>
-        {slide ? (
+        {page > 0 ? (
           <Button
             title={t("onboarding.back")}
             variant="ghost"
@@ -108,11 +131,8 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
       </View>
       <StableHeading
         key={`${width}:${fontScale}:${i18n.language}`}
-        title={t(`onboarding.intro.${slide ? `${slide}Title` : "title"}`)}
-        titles={[
-          t("onboarding.intro.title"),
-          ...slides.map((s) => t(`onboarding.intro.${s}Title`)),
-        ]}
+        title={t(titleKey(slide))}
+        titles={slides.map((s) => t(titleKey(s)))}
       />
       <ScrollView
         key={page}
@@ -134,7 +154,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               ) : (
                 <RoutePlannerDemo />
               )
-            ) : !slide || slide === "overview" ? (
+            ) : slide === "intro" ? (
               <Image
                 source={MENTOR.avatar}
                 style={[
@@ -162,7 +182,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
             )}
           </View>
           <Text style={[styles.body, { color: colors.mutedForeground }]}>
-            {t(`onboarding.intro.${slide ? `${slide}Body` : "body"}`)}
+            {t(bodyKey(slide))}
           </Text>
           {slide === "exercise" && (
             <View style={styles.practiceSection}>
@@ -227,13 +247,13 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
           >
             {[
               "intro.explain",
-              "intro.next",
-              "intro.playAi",
               "intro.start",
-              "intro.tryPractice",
+              "intro.startPractice",
+              "intro.toRanks",
               "intro.openDojo",
+              "intro.toAi",
+              "intro.playAi",
               "intro.finish",
-              "browsePractices",
             ].map((key) => (
               <Text
                 key={key}
@@ -249,26 +269,34 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               </Text>
             ))}
           </View>
+          <PageDots
+            testID="onboarding-progress"
+            count={slides.length}
+            index={page}
+            accessibilityLabel={t("onboarding.intro.progress", {
+              current: page + 1,
+              total: slides.length,
+            })}
+          />
           <Button
             testID="onboarding-primary"
-            title={t(
-              !slide
-                ? "onboarding.intro.explain"
-                : isLast
-                  ? "onboarding.intro.playAi"
-                  : "onboarding.intro.next",
-            )}
+            title={t(primaryLabelKey(slide))}
             size="lg"
             fullWidth
             style={buttonStyle}
             disabled={isLeaving}
-            onPress={() =>
-              !slide
-                ? setPage(0)
-                : isLast
-                  ? void finish({ kind: "ai-game" })
-                  : setPage(page + 1)
-            }
+            onPress={() => {
+              switch (slide) {
+                case "intro":
+                  return setPage(page + 1);
+                case "exercise":
+                  return void finish({ kind: "practice-setup", practice });
+                case "ranks":
+                  return void finish({ kind: "dojo" });
+                case "ai":
+                  return void finish({ kind: "ai-game" });
+              }
+            }}
           />
           <Button
             testID="onboarding-secondary"
@@ -279,52 +307,58 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
             style={buttonStyle}
             disabled={isLeaving}
             onPress={() =>
-              void finish(
-                slide === "exercise"
-                  ? { kind: "practice-setup", practice }
-                  : slide === "ranks" || slide === "ai"
-                    ? { kind: "dojo" }
-                    : { kind: "practice-list" },
-              )
+              slide === "exercise" || slide === "ranks"
+                ? setPage(page + 1)
+                : void finish({ kind: "home" })
             }
           />
-          <View style={styles.progressSlot}>
-            {slide && (
-              <Text
-                testID="onboarding-progress"
-                accessibilityLiveRegion="polite"
-                style={[styles.progress, { color: colors.mutedForeground }]}
-              >
-                {t("onboarding.intro.progress", {
-                  current: page + 1,
-                  total: slides.length,
-                })}
-              </Text>
-            )}
-          </View>
         </View>
       </View>
     </View>
   );
 }
 
-/**
- * The outlined button's label. The rank slide's leads to the dojo, where the
- * ranks it just described are; the last slide's ends the introduction there
- * too, since the dojo is where the path to the black belt starts.
- */
-function secondaryLabelKey(slide: (typeof slides)[number] | undefined) {
+/** The first slide keeps the welcome's heading and text keys. */
+function titleKey(slide: Slide) {
+  return slide === "intro"
+    ? "onboarding.intro.title"
+    : `onboarding.intro.${slide}Title`;
+}
+
+function bodyKey(slide: Slide) {
+  return slide === "intro"
+    ? "onboarding.intro.body"
+    : `onboarding.intro.${slide}Body`;
+}
+
+/** The filled button's label: what the slide is about, opened. */
+function primaryLabelKey(slide: Slide) {
   switch (slide) {
-    case undefined:
-      return "onboarding.intro.start";
+    case "intro":
+      return "onboarding.intro.explain";
     case "exercise":
-      return "onboarding.intro.tryPractice";
+      return "onboarding.intro.startPractice";
     case "ranks":
       return "onboarding.intro.openDojo";
     case "ai":
+      return "onboarding.intro.playAi";
+  }
+}
+
+/**
+ * The outlined button's label. In the middle it names the slide it goes on
+ * to ("Next: the Dojo"); at either end it leaves for home.
+ */
+function secondaryLabelKey(slide: Slide) {
+  switch (slide) {
+    case "intro":
+      return "onboarding.intro.start";
+    case "exercise":
+      return "onboarding.intro.toRanks";
+    case "ranks":
+      return "onboarding.intro.toAi";
+    case "ai":
       return "onboarding.intro.finish";
-    default:
-      return "onboarding.browsePractices";
   }
 }
 
@@ -430,6 +464,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
-  progressSlot: { minHeight: 20, alignItems: "center" },
-  progress: { fontSize: 14, lineHeight: 20, textAlign: "center" },
 });
