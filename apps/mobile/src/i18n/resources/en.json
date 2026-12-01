@@ -1393,6 +1393,11 @@
     "rankUp": {
       "openNext": "See the next goal"
     },
+    "requirementMet": {
+      "title": "{{rank}} requirement met",
+      "progress": "{{done}} of {{total}} requirements met. Meet the rest to reach {{rank}}.",
+      "openRequirements": "See requirements"
+    },
     "journeyTitle": "Road to black belt",
     "signInNote": "An account is needed to record your rank.",
     "signInLink": "Sign in",

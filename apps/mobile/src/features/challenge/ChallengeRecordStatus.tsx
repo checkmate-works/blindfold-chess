@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +12,9 @@ import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 import { refreshAccount, useAuth as useAuthState } from "../../auth/use-auth";
 import { markGuestAttempt } from "../dojo/progress-store";
 import { RankUpSheet } from "../dojo/RankUpSheet";
+import { challengeRequirementMet } from "../dojo/requirement-met";
+import { RequirementMetSheet } from "../dojo/RequirementMetSheet";
+import { useDojoJourney } from "../dojo/use-dojo-journey";
 import { finishChallenge, type ChallengeResultSummary } from "./challenge-api";
 import { ChallengeSignInRow } from "./ChallengeSignInRow";
 import { EXP_ROW_LINE, ExpGainCard } from "./ExpGainCard";
@@ -32,7 +35,9 @@ type Status = "saving" | "recorded" | "notRecorded" | "failed" | "interrupted";
  * web's order: the EXP card, then the player's record against it with the
  * way into My Records (`summary` of the finish). When the server could not
  * read those, the line saying the score was recorded stands in for them.
- * A rank the run granted is announced over the result by `RankUpSheet`.
+ * A rank the run granted is announced over the result by `RankUpSheet`;
+ * a requirement it met for the first time without granting the rank, by
+ * `RequirementMetSheet`.
  *
  * A run that ended because its answers stopped reaching the server
  * (`interrupted`, see `attempt-result-params.ts`) is not finished; the line
@@ -53,6 +58,21 @@ export function ChallengeRecordStatus({
   );
   const [promoted, setPromoted] = useState<string[]>([]);
   const [summary, setSummary] = useState<ChallengeResultSummary | null>(null);
+  const { highest } = useDojoJourney();
+  const requirementMet = useMemo(
+    () =>
+      summary
+        ? challengeRequirementMet({
+            menuType: summary.menuType,
+            leaderboardKey: summary.leaderboardKey,
+            currentScore: summary.record.currentScore,
+            previousBestScore: summary.record.previousBestScore,
+            highest,
+            granted: promoted,
+          })
+        : undefined,
+    [summary, highest, promoted],
+  );
 
   // A signed-out run that reached its result marks its challenge as
   // practised on this device. The dojo's "practice" stage asks, per
@@ -129,6 +149,7 @@ export function ChallengeRecordStatus({
           hold room for that box only by holding it on every run. The sheet
           sits outside the cards so it adds no gap to their column. */}
       <RankUpSheet granted={promoted} />
+      <RequirementMetSheet met={requirementMet} />
     </>
   );
 }

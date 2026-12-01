@@ -28,13 +28,23 @@ import { requirementLabel, requirementTarget } from "./requirements";
  *
  * The screen passes the journey from its own `useDojoJourney`, so a screen
  * that also shows the stages reads and syncs the progress once.
+ *
+ * `alsoMet` marks one more requirement met than the journey knows of: the
+ * one a run has just met, which the journey only learns at its next sync.
+ * `openScreen` replaces the push of a row's screen, for a list drawn
+ * inside the session modal, which must close before a root-stack screen
+ * can open (`useOpenRootScreen`).
  */
 export function RankRequirementList({
   journey,
   title,
+  alsoMet,
+  openScreen,
 }: {
   readonly journey: RankJourney;
   readonly title?: string;
+  readonly alsoMet?: RankRequirement;
+  readonly openScreen?: (href: Href) => void;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -45,7 +55,7 @@ export function RankRequirementList({
       ? [
           {
             requirement: step.requirement,
-            met: step.done,
+            met: step.done || step.requirement === alsoMet,
             bestScore: step.bestScore,
           },
         ]
@@ -101,7 +111,7 @@ export function RankRequirementList({
             accessory={target.kind === "web" ? "external" : "chevron"}
             onPress={() =>
               target.kind === "practice"
-                ? router.push(target.pathname as Href)
+                ? (openScreen ?? router.push)(target.pathname as Href)
                 : openWebPage(target.path, i18n.language)
             }
           />

@@ -1393,6 +1393,11 @@
     "rankUp": {
       "openNext": "Ver o próximo objetivo"
     },
+    "requirementMet": {
+      "title": "Requisito de {{rank}} cumprido",
+      "progress": "{{done}} de {{total}} requisitos cumpridos. Cumpra o restante para alcançar {{rank}}.",
+      "openRequirements": "Ver requisitos"
+    },
     "journeyTitle": "Caminho até a faixa preta",
     "signInNote": "É preciso uma conta para registrar sua faixa.",
     "signInLink": "Entrar",

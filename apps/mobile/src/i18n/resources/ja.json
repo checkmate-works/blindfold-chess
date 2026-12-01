@@ -1393,6 +1393,11 @@
     "rankUp": {
       "openNext": "次の目標を見る"
     },
+    "requirementMet": {
+      "title": "{{rank}}の昇級条件をクリア",
+      "progress": "{{total}}つの条件のうち{{done}}つを達成しました。残りを満たすと{{rank}}に昇級します。",
+      "openRequirements": "昇級条件を見る"
+    },
     "journeyTitle": "黒帯への道",
     "signInNote": "段級位を記録するにはアカウントが必要です。",
     "signInLink": "ログイン",
