@@ -1387,6 +1387,11 @@
     "rankUp": {
       "openNext": "Ver el próximo objetivo"
     },
+    "requirementMet": {
+      "title": "Requisito de {{rank}} cumplido",
+      "progress": "{{done}} de {{total}} requisitos cumplidos. Cumple el resto para alcanzar {{rank}}.",
+      "openRequirements": "Ver requisitos"
+    },
     "journeyTitle": "Camino al cinturón negro",
     "signInNote": "Necesitas una cuenta para registrar tu rango.",
     "signInLink": "Iniciar sesión",
