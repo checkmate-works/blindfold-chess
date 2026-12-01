@@ -122,6 +122,30 @@ export function gameWinStepKeys(evidence: GameWinEvidence): string[] {
 }
 
 /**
+ * Pulls every settings change anchored past the end of the game back to its
+ * last half-move.
+ *
+ * `normalizePlaySettingsLog` drops such an entry, which suits a published
+ * replay (there is no position to show it at) but not grading: a change made
+ * at move 30 and then taken back by undo to move 24 is still a change the
+ * player made. Dropped, a board revealed and then undone would vanish from the
+ * 1dan check; clamped, it still counts, at the end of the game. Entries that
+ * are not objects with a numeric anchor are passed through for the
+ * normalizer to discard.
+ */
+function clampLogAnchors(raw: unknown, moveCount: number): unknown {
+  if (!Array.isArray(raw)) return raw;
+  return raw.map((item: unknown) => {
+    if (!item || typeof item !== "object") return item;
+    const entry = item as Record<string, unknown>;
+    return typeof entry.atMoveIndex === "number" &&
+      entry.atMoveIndex > moveCount
+      ? { ...entry, atMoveIndex: moveCount }
+      : entry;
+  });
+}
+
+/**
  * Checks an untrusted report of {@link GameWinEvidence}, or returns null when
  * it cannot be graded. `moveCount` is the game's length in half-moves, which
  * bounds where a settings change may be anchored.
@@ -166,7 +190,10 @@ export function parseGameWinEvidence(
 
   return {
     playSettings,
-    playSettingsLog: normalizePlaySettingsLog(v.playSettingsLog, moveCount),
+    playSettingsLog: normalizePlaySettingsLog(
+      clampLogAnchors(v.playSettingsLog, moveCount),
+      moveCount,
+    ),
     operationTotals: {
       peeks: v.operationTotals.peeks,
       movePeeks: v.operationTotals.movePeeks,

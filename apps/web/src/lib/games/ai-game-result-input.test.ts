@@ -78,7 +78,7 @@ describe('parseAiGameResultReport', () => {
       ).toBeNull();
     });
 
-    it('drops a settings change anchored past the end of the game', () => {
+    it('keeps a settings change anchored past the end of the game, at its last move', () => {
       const report = parseAiGameResultReport({
         ...valid,
         rankEvidence: {
@@ -86,7 +86,9 @@ describe('parseAiGameResultReport', () => {
           playSettingsLog: [{ atMoveIndex: 62, key: 'boardVisibility', to: 'always' }],
         },
       });
-      expect(report?.rankEvidence?.playSettingsLog).toBeNull();
+      expect(report?.rankEvidence?.playSettingsLog).toEqual([
+        { atMoveIndex: 61, key: 'boardVisibility', to: 'always' },
+      ]);
     });
   });
 });

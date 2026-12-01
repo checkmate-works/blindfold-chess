@@ -138,6 +138,22 @@ describe("parseGameWinEvidence", () => {
     });
   });
 
+  it("keeps a reveal that undo left anchored past the end of the game", () => {
+    const parsed = parseGameWinEvidence(
+      {
+        ...raw,
+        playSettingsLog: [
+          { atMoveIndex: 30, key: "boardVisibility", to: "always" },
+        ],
+      },
+      24,
+    );
+    expect(parsed?.playSettingsLog).toEqual([
+      { atMoveIndex: 24, key: "boardVisibility", to: "always" },
+    ]);
+    expect(parsed && gameWinStepKeys(parsed)).toEqual([KYU_KEY]);
+  });
+
   it("refuses a report without settings or peek totals", () => {
     expect(parseGameWinEvidence({ ...raw, playSettings: null }, 40)).toBeNull();
     expect(
