@@ -1322,8 +1322,8 @@
     },
     "requirement": {
       "challengeScore": "Puntuación {{minScore}}+ en {{challengeName}}",
-      "gamePublishWin": "Gana al motor con al menos una restricción activada y publica la partida",
-      "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor manteniendo el tablero oculto todo el tiempo, y publica la partida",
+      "gamePublishWin": "Gana al motor con al menos una restricción activada",
+      "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor sin poner nunca el Modo a ciegas en «Siempre visible» (como máximo {{maxPeeks}} vistazos al tablero)",
       "examProblem": "Aprueba el examen de {{rank}}: {{problem}}",
       "examProblemNames": {
         "position_memory": "Memoria de Posiciones",
@@ -1411,6 +1411,7 @@
     "nextRankSection": "Siguiente rango",
     "criteriaTitle": "Qué certifica",
     "challengeHint": "Hazlo en modo desafío",
+    "gameHint": "Juega una partida contra el motor",
     "bestOfRequired": "Mejor {{best}} / necesario {{required}}",
     "webOnly": "Disponible en la web",
     "webOnlyNote": "Este requisito se cumple en la web. Los rangos obtenidos con la misma cuenta también aparecen en la app.",

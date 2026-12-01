@@ -448,7 +448,11 @@ header style (page-coloured, no hairline, chevron-only back).
 - **A rank-up is a sheet, not a box in the result**: `RankUpSheet`
   (`features/dojo/`), the web's achievement modal as a `BottomSheet`,
   comes up over a challenge's or an exam's result once the server says
-  the run granted a rank (`ChallengeRecordStatus`, `ExamVerdictCard`). It
+  the run granted a rank (`ChallengeRecordStatus`, `ExamVerdictCard`), and
+  over a won AI game. The OS presents one sheet at a time, so the AI game
+  holds its finish sheet back (or takes it down) while the rank-up is up
+  and brings it back once that is closed (`useOneSheetAtATime` and the
+  sheet's `held` / `onClose`). It
   names the highest rank granted (`rankUpHeadline`) in its belt and puts
   the next rank's `RankGoalCard` under it as the next goal, with a button
   on to that rank's screen. A box that came only on a rank-up pushed the
@@ -653,7 +657,12 @@ at startup, whose multipart encoder takes a file part only as something with
     exam is the next rank or a held one sends the answer to
     `POST /dojo/exams/[rank]/[problem]` and the server grades and records
     it; anyone else is graded on the device and nothing is recorded.
-    1kyu and 1dan (publishing a game) still open the web.
+  - 1kyu and 1dan ask for a won AI game, played in the app: their rows
+    open the AI-game setup (`play/ai-game`, as it opens from the play tab,
+    with the player's own per-game settings, whose default board is
+    already `'peek'`), and the game's result report carries what the server
+    grades (below, under the saved games). The web's publishing is not
+    involved.
   - a rank's stage cells (`RankStageProgress`, a chevron on each line
     between them, since the stages come in order) are links on every rank
     and every screen they appear on; `stageTarget` (`stage-target.ts`)
@@ -870,6 +879,27 @@ sends is its Exp report: as the game ends, `useAiGameExpGrant` posts a
 signed-in player's game to `POST /games/results` (the web's
 `saveGameResult`), with the move and aided-move counts from the session's
 operation log (`useMoveOperationTracker`, shared with the web).
+
+A win goes with its `rankEvidence` (`buildRankEvidence`,
+`features/ai-game/lib/rank-evidence.ts`), which the server grades for the
+1kyu and 1dan game requirements with the shared predicates and records
+with the grant: the display settings the game started under
+(`playSettings`), every change the session's gear made to them, anchored
+at the half-moves played (`playSettingsLog`; a change an undo carried past
+the game's end is brought back to its last move, as the server also does,
+so a board revealed and then taken back still counts), and the lifetime operation totals, which undo
+never shrinks (`operationTotals`, read for 1dan's peek allowance). All
+three are kept with the saved game, so a resumed game keeps the snapshot
+it was first saved with, its log and its peek count; a resumed game in
+which the player only peeked is written too (`differsFromStart`'s
+`recordKey`). A game saved before they were kept has no snapshot: it
+resumes with totals seeded from its per-move logs (`sumOperationLogs`,
+the web's legacy floor) but sends no evidence, since what the earlier part
+was played under is unknown; it still earns its Exp. A stored record that
+cannot be read is fail-closed the same way: the game stays, the snapshot
+goes. When the answer lists `grantedRanks`, `RankUpSheet` announces the
+highest, and the account and the dojo record are read again
+(`refreshAccount`, `syncDojoProgress`) so the dojo tab shows them.
 
 An AI game has no result screen (`resultInSession` in `module-routes.ts`).
 A finished game stays on its board, uncovered in every visibility mode, with

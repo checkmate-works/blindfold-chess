@@ -10,6 +10,13 @@ import { MAX_UNDONE_LOGS } from "./undone-logs";
 
 type UseMoveOperationTrackerOptions = {
   initialLogs?: MoveOperationLog[];
+  /**
+   * The lifetime totals of a game being resumed, read once on mount like
+   * `initialLogs`. For a caller that has the stored game before it mounts
+   * the tracker (the mobile session); one that only learns it later
+   * restores it with `restoreTotals` instead.
+   */
+  initialTotals?: OperationTotals;
 };
 
 /**
@@ -31,9 +38,12 @@ type UseMoveOperationTrackerOptions = {
  */
 export function useMoveOperationTracker({
   initialLogs,
+  initialTotals,
 }: UseMoveOperationTrackerOptions = {}) {
   const [logs, setLogs] = useState<MoveOperationLog[]>(initialLogs ?? []);
-  const [totals, setTotals] = useState<OperationTotals>(EMPTY_OPERATION_TOTALS);
+  const [totals, setTotals] = useState<OperationTotals>(
+    () => initialTotals ?? EMPTY_OPERATION_TOTALS,
+  );
   const [undoneLogs, setUndoneLogs] = useState<UndoneMoveLog[]>([]);
   // Synchronous mirror of `logs`, updated by every mutator below (not by a
   // render-time assignment): the rollback handlers must archive the entries

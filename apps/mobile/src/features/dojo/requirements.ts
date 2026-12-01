@@ -16,17 +16,35 @@ import {
 } from "../../navigation/practice-modules";
 
 /**
- * Where a requirement row takes the player: a practice module's setup
- * screen or a rank's exam in the app, or a page of the web app for what the
- * app does not do (publishing games, the social side the first mobile
- * release leaves out).
+ * Where a requirement row takes the player: a screen of the app (a practice
+ * module's setup, a rank's exam, the AI-game setup), or a page of the web
+ * app for a challenge the app has no module for.
  */
 export type RequirementTarget =
   | { readonly kind: "practice"; readonly pathname: string }
   | { readonly kind: "web"; readonly path: string };
 
-/** Where a published game starts on the web. */
-const NEW_GAME_PATH = "/games/new/standard";
+/**
+ * Where a game requirement is played: the AI-game setup. A won game's result
+ * report carries what the server grades (`buildRankEvidence`), so the game
+ * needs nothing else. The setup opens on the player's own per-game
+ * settings, which by default already hide the board (`'peek'`).
+ */
+export const AI_GAME_SETUP_PATH = "/play/ai-game";
+
+/** Whether a requirement asks for a won game against the AI. */
+export function isGameRequirement(requirement: RankRequirement): boolean {
+  return (
+    requirement.type === "game_publish_win" ||
+    requirement.type === "game_publish_win_hidden_board"
+  );
+}
+
+/**
+ * The icon of a game requirement wherever it is listed: a flag, after the
+ * play tab's crossed flags, where games are played.
+ */
+export const GAME_REQUIREMENT_ICON = "flag-outline";
 
 /**
  * The in-app guide (教本) of a rank, when it has one: the ranks are the ones
@@ -86,7 +104,7 @@ export function requirementTarget(
     }
     case "game_publish_win":
     case "game_publish_win_hidden_board":
-      return { kind: "web", path: NEW_GAME_PATH };
+      return { kind: "practice", pathname: AI_GAME_SETUP_PATH };
   }
 }
 

@@ -130,4 +130,73 @@ describe("game history", () => {
     expect(hasRoomForNewGame(games(MAX_SAVED_GAMES - 1))).toBe(true);
     expect(hasRoomForNewGame(games(MAX_SAVED_GAMES))).toBe(false);
   });
+
+  describe("the rank record", () => {
+    const playSettings = {
+      boardVisibility: "peek",
+      showOwnPieces: true,
+      showOpponentPieces: true,
+      pieceShapeMode: "normal",
+      pieceColors: "normal",
+      pawnHideMode: "none",
+    } as const;
+    const operationTotals = {
+      peeks: 2,
+      movePeeks: 0,
+      undos: 1,
+      invalidMoves: 3,
+    };
+    const recorded: SavedGame = {
+      ...game("a"),
+      playSettings,
+      // Anchored past the two moves: made later, then taken back by undo.
+      playSettingsLog: [
+        { atMoveIndex: 4, key: "boardVisibility", to: "always" },
+      ],
+      operationTotals,
+    };
+
+    it("reads back what was written, including a change past the moves", () => {
+      expect(parseSavedGames(JSON.stringify([recorded]))).toEqual([recorded]);
+    });
+
+    it("still reads a game saved before the record was kept", () => {
+      expect(parseSavedGames(JSON.stringify([game("a")]))).toEqual([game("a")]);
+    });
+
+    it("keeps the game but drops the snapshot when the log is unreadable", () => {
+      const [read] = parseSavedGames(
+        JSON.stringify([
+          {
+            ...recorded,
+            playSettingsLog: [
+              { atMoveIndex: 1, key: "boardVisibility", to: "sideways" },
+            ],
+          },
+        ]),
+      );
+      expect(read?.id).toBe("a");
+      expect(read?.playSettings).toBeUndefined();
+      expect(read?.playSettingsLog).toBeUndefined();
+    });
+
+    it("keeps the game but drops the snapshot when the totals are unreadable", () => {
+      const [read] = parseSavedGames(
+        JSON.stringify([
+          { ...recorded, operationTotals: { ...operationTotals, peeks: -1 } },
+        ]),
+      );
+      expect(read?.id).toBe("a");
+      expect(read?.playSettings).toBeUndefined();
+      expect(read?.operationTotals).toBeUndefined();
+    });
+
+    it("drops an unreadable snapshot on its own", () => {
+      const [read] = parseSavedGames(
+        JSON.stringify([{ ...recorded, playSettings: { boardVisibility: 1 } }]),
+      );
+      expect(read?.playSettings).toBeUndefined();
+      expect(read?.operationTotals).toEqual(operationTotals);
+    });
+  });
 });

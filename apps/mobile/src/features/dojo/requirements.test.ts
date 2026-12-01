@@ -10,6 +10,7 @@ import en from "../../i18n/resources/en.json";
 import ja from "../../i18n/resources/ja.json";
 import {
   guidePath,
+  isGameRequirement,
   parseHighestRank,
   requirementLabel,
   requirementTarget,
@@ -59,11 +60,26 @@ describe("requirementTarget", () => {
     }
   });
 
-  it("sends publishing a game to the web", () => {
-    expect(requirementTarget(RANK_REQUIREMENTS["1dan"][0]!)).toEqual({
-      kind: "web",
-      path: "/games/new/standard",
-    });
+  it("sends a game requirement to the AI-game setup in the app", () => {
+    for (const requirement of [
+      ...RANK_REQUIREMENTS["1kyu"],
+      ...RANK_REQUIREMENTS["1dan"],
+    ].filter(isGameRequirement)) {
+      expect(requirementTarget(requirement)).toEqual({
+        kind: "practice",
+        pathname: "/play/ai-game",
+      });
+    }
+    expect(RANK_REQUIREMENTS["1dan"].some(isGameRequirement)).toBe(true);
+    expect(RANK_REQUIREMENTS["1kyu"].some(isGameRequirement)).toBe(true);
+  });
+
+  it("leaves no requirement of any rank on the web", () => {
+    expect(
+      ALL_REQUIREMENTS.map(requirementTarget).filter(
+        (target) => target.kind === "web",
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -98,6 +114,22 @@ describe("requirementLabel", () => {
     expect(requirementLabel(RANK_REQUIREMENTS["4kyu"][1]!, t.t)).toBe(
       "合法手チャレンジ（ナイト）でスコア20以上",
     );
+  });
+
+  it("asks for a won game without publishing it, with the peek allowance", async () => {
+    await t.changeLanguage("ja");
+    const hiddenBoard = RANK_REQUIREMENTS["1dan"].find(
+      (r) => r.type === "game_publish_win_hidden_board",
+    )!;
+    const label = requirementLabel(hiddenBoard, t.t);
+    expect(label).toContain("「常に表示」");
+    expect(label).toContain("5回まで");
+    for (const lng of ["ja", "en"]) {
+      await t.changeLanguage(lng);
+      for (const requirement of ALL_REQUIREMENTS.filter(isGameRequirement)) {
+        expect(requirementLabel(requirement, t.t)).not.toMatch(/公開|publish/i);
+      }
+    }
   });
 });
 

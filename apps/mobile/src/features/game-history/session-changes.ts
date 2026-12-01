@@ -16,7 +16,10 @@
  * - the moves differ (a move played, or one taken back — compared move by
  *   move, since undoing one and playing another leaves the count alone);
  * - for a resumed game, also a result (a resignation ends it without a
- *   move) or the game's preferences changed from the session's gear.
+ *   move), the game's preferences changed from the session's gear, or its
+ *   audit record grown (a peek, a settings change later changed back): a
+ *   peek that was never written would be forgotten by the next resume, and
+ *   the peek count is what the 1dan requirement is graded on.
  *
  * A new game keeps its old rule: nothing is written before its first move,
  * so a game resigned or re-configured before any move leaves no row.
@@ -32,6 +35,11 @@ export type SessionState = {
   readonly result?: string | null;
   /** The game's preferences, serialised so that two snapshots compare. */
   readonly prefsKey: string;
+  /**
+   * The game's audit record (operation totals, settings change log),
+   * serialised the same way. Optional for a caller that keeps none.
+   */
+  readonly recordKey?: string;
 };
 
 export function differsFromStart(
@@ -41,7 +49,11 @@ export function differsFromStart(
   if (!sameMoves(start.moves, current.moves)) return true;
   const resumed = start.moves.length > 0;
   if (!resumed) return false;
-  return Boolean(current.result) || current.prefsKey !== start.prefsKey;
+  return (
+    Boolean(current.result) ||
+    current.prefsKey !== start.prefsKey ||
+    current.recordKey !== start.recordKey
+  );
 }
 
 function sameMoves(a: readonly string[], b: readonly string[]): boolean {

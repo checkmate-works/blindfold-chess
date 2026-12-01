@@ -58,7 +58,7 @@ export function rankDetailHref(rank: RankSlug): Href {
  * - **Exam** opens the rank's requirements screen
  *   (`dojo/requirements/[rank]`): only that rank's requirements, each
  *   marked once met and opening where it is met (a challenge's setup, the
- *   exam, or the web for 1dan's published game). Going to the first unmet
+ *   exam, or the AI-game setup for 1kyu's and 1dan's game). Going to the first unmet
  *   requirement's screen instead would hide which ones are already passed,
  *   and on a rank of several requirements would choose one for the player.
  *

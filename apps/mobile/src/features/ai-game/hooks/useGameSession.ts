@@ -11,6 +11,7 @@ import type { MoveSquares } from "@blindfold-chess/features/board-display";
 import type {
   MoveInputMethod,
   MoveOperationLog,
+  OperationTotals,
 } from "@blindfold-chess/features/game-record";
 import { useMoveOperationTracker } from "@blindfold-chess/features/game-record/client";
 
@@ -47,6 +48,11 @@ type UseGameSessionProps = {
   initialMoves?: AlgebraicNotation[];
   /** The operation logs of a game being resumed. Read once on mount. */
   initialOperationLogs?: MoveOperationLog[];
+  /**
+   * The lifetime operation totals of a game being resumed, so that leaving
+   * and resuming cannot reset its peek count. Read once on mount.
+   */
+  initialOperationTotals?: OperationTotals;
 };
 
 /**
@@ -70,6 +76,7 @@ export function useGameSession({
   startingFen,
   initialMoves,
   initialOperationLogs,
+  initialOperationTotals,
 }: UseGameSessionProps) {
   const [moves, setMoves] = useState<AlgebraicNotation[]>(
     () => initialMoves ?? [],
@@ -82,15 +89,20 @@ export function useGameSession({
   const isAiMoveInProgressRef = useRef(false);
   // One log per player move: how it was entered and what help it took (board
   // peeks, takebacks, invalid attempts). The same record the web keeps; the
-  // Exp grant reads its aided-move count.
+  // Exp grant reads its aided-move count. Beside it, the lifetime totals,
+  // which undo never shrinks: the 1dan requirement counts peeks from them.
   const {
     logs: operationLogs,
+    totals: operationTotals,
     recordPeek,
     recordInvalid,
     recordUndo,
     commitMove,
     handleUndoLog,
-  } = useMoveOperationTracker({ initialLogs: initialOperationLogs });
+  } = useMoveOperationTracker({
+    initialLogs: initialOperationLogs,
+    initialTotals: initialOperationTotals,
+  });
 
   // Derive game state synchronously whenever moves change
   const gameState = useMemo(
@@ -264,6 +276,7 @@ export function useGameSession({
     aiMoveFailed,
     aiMoveSignal,
     operationLogs,
+    operationTotals,
     recordPeek,
     currentFen,
     submitMove,

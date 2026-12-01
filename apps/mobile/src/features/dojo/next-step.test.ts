@@ -138,10 +138,13 @@ describe("nextStepOf", () => {
     });
   });
 
-  it("opens the web for a requirement the app cannot meet", () => {
+  it("opens the AI-game setup for a game requirement", () => {
     const step = nextStepOf(journey("1dan", { highest: "1kyu" }), i18n.t);
-    expect(step?.icon).toBe("open-outline");
-    expect(step?.target).toEqual({ kind: "web", path: "/games/new/standard" });
+    expect(step?.icon).toBe("flag-outline");
+    expect(step?.target).toEqual({
+      kind: "practice",
+      pathname: "/play/ai-game",
+    });
   });
 
   it("has nothing to suggest on a rank already held", () => {

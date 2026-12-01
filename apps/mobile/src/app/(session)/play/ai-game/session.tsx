@@ -16,7 +16,13 @@ import {
   pickPerGamePreferences,
 } from "@blindfold-chess/features/game-preferences";
 import { findLastAiMoveNotation } from "@blindfold-chess/features/game-play";
-import type { MoveOperationLog } from "@blindfold-chess/features/game-record";
+import {
+  type GamePlaySettings,
+  type MoveOperationLog,
+  type OperationTotals,
+  type PlaySettingsChangeEntry,
+  sumOperationLogs,
+} from "@blindfold-chess/features/game-record";
 import {
   resolveLosingColor,
   resolveTerminationMark,
@@ -46,6 +52,13 @@ import {
   useGameSession,
 } from "../../../../features/ai-game/hooks";
 import type { SkillLevel } from "../../../../features/ai-game/lib/types";
+import {
+  buildRankEvidence,
+  playSettingsChanges,
+  playSettingsOf,
+} from "../../../../features/ai-game/lib/rank-evidence";
+import { RankUpSheet } from "../../../../features/dojo/RankUpSheet";
+import { rankUpHeadline } from "../../../../features/dojo/rank-up";
 import {
   decodeGamePrefsParam,
   pickValidPerGamePreferences,
@@ -88,6 +101,18 @@ type GameSetup = {
   operationLogs: MoveOperationLog[];
   /** This game's preferences, laid over the global ones. */
   gamePrefs: Partial<GamePreferences>;
+  /** Whether the game was picked up from the history. */
+  resumed: boolean;
+  /**
+   * A resumed game's start-of-game display settings, as first taken; a new
+   * game takes its own once its preferences are known. Absent on a game
+   * saved before they were kept, which then never gets one.
+   */
+  playSettings?: GamePlaySettings;
+  /** A resumed game's mid-game settings changes so far. */
+  playSettingsLog: PlaySettingsChangeEntry[];
+  /** A resumed game's lifetime operation totals; a new game starts at 0. */
+  operationTotals?: OperationTotals;
 };
 
 function skillLevelOf(value: number): SkillLevel {
@@ -132,6 +157,8 @@ export default function AiGameSession() {
           moves: [],
           operationLogs: [],
           gamePrefs: decodeGamePrefsParam(params.gamePrefs),
+          resumed: false,
+          playSettingsLog: [],
         },
   );
 
@@ -154,6 +181,16 @@ export default function AiGameSession() {
         moves: saved.moves as AlgebraicNotation[],
         operationLogs: saved.operationLogs ?? [],
         gamePrefs: pickValidPerGamePreferences(saved.gamePrefs),
+        resumed: true,
+        playSettings: saved.playSettings,
+        playSettingsLog: saved.playSettingsLog ?? [],
+        // A game saved before the totals were kept starts from what its
+        // per-move logs still show, as the web does for its legacy games:
+        // a floor, since an undo erased its move's peeks from the logs.
+        // Such a game has no start snapshot either, so it never counts
+        // toward a rank and the floor only keeps its record monotonic.
+        operationTotals:
+          saved.operationTotals ?? sumOperationLogs(saved.operationLogs ?? []),
       });
     });
     return () => {
@@ -189,7 +226,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { preferences, updatePreferences } = useGamePreferences();
+  const {
+    preferences,
+    isLoaded: preferencesLoaded,
+    updatePreferences,
+  } = useGamePreferences();
   // The board starts from the player's side and can be turned round.
   const [flipped, setFlipped] = useState<boolean | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -220,7 +261,41 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     startingFen: start.startingFen,
     initialMoves: start.moves,
     initialOperationLogs: start.operationLogs,
+    initialOperationTotals: start.operationTotals,
   });
+
+  // What the 1kyu / 1dan requirements grade (`buildRankEvidence`): the
+  // display settings the game started under, taken once — a resumed game
+  // keeps the snapshot it was first saved with — and every change the gear
+  // makes to them, anchored at the half-moves played. A new game takes its
+  // snapshot once the preferences are read: before that they are the
+  // defaults, not what the game is played under.
+  const [playSettings, setPlaySettings] = useState<
+    GamePlaySettings | undefined
+  >(() =>
+    start.resumed || !preferencesLoaded
+      ? start.playSettings
+      : playSettingsOf(preferences),
+  );
+  useEffect(() => {
+    if (start.resumed || playSettings || !preferencesLoaded) return;
+    setPlaySettings(playSettingsOf(preferences));
+  }, [start.resumed, playSettings, preferencesLoaded, preferences]);
+  const [playSettingsLog, setPlaySettingsLog] = useState(start.playSettingsLog);
+  const changeGameSettings = useCallback(
+    (updates: Partial<GamePreferences>) => {
+      const changes = playSettingsChanges(
+        playSettingsOf(preferences),
+        playSettingsOf({ ...preferences, ...updates }),
+        game.moves.length,
+      );
+      if (changes.length > 0) {
+        setPlaySettingsLog((log) => [...log, ...changes]);
+      }
+      updatePreferences(updates);
+    },
+    [preferences, updatePreferences, game.moves.length],
+  );
 
   // The AI's reply is announced where the board would be, for as long as the
   // player chose, and only while the board is out of sight: on an open board
@@ -354,17 +429,29 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     [preferences],
   );
   const [startPrefsKey] = useState(() => JSON.stringify(perGamePrefs));
+  // The audit record compared the same way: a resumed game in which the
+  // player only peeked is written too, or the next resume would forget it.
+  const recordKey = JSON.stringify({
+    totals: game.operationTotals,
+    log: playSettingsLog,
+  });
+  const [startRecordKey] = useState(() => recordKey);
   const hasBeenSaved = useRef(false);
   const lastSave = useRef<Promise<boolean>>(Promise.resolve(true));
   useEffect(() => {
     if (
       !hasBeenSaved.current &&
       !differsFromStart(
-        { moves: start.moves, prefsKey: startPrefsKey },
+        {
+          moves: start.moves,
+          prefsKey: startPrefsKey,
+          recordKey: startRecordKey,
+        },
         {
           moves: game.moves,
           result: game.playerResult,
           prefsKey: JSON.stringify(perGamePrefs),
+          recordKey,
         },
       )
     ) {
@@ -383,6 +470,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       startingFen: start.startingFen,
       operationLogs: game.operationLogs,
       gamePrefs: perGamePrefs,
+      ...(playSettings ? { playSettings } : {}),
+      ...(playSettingsLog.length > 0 ? { playSettingsLog } : {}),
+      operationTotals: game.operationTotals,
     }).then(
       () => true,
       () => false,
@@ -391,13 +481,18 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     game.moves,
     game.playerResult,
     game.operationLogs,
+    game.operationTotals,
     perGamePrefs,
+    playSettings,
+    playSettingsLog,
+    recordKey,
     gameId,
     playerColor,
     skillLevel,
     start.startingFen,
     start.moves,
     startPrefsKey,
+    startRecordKey,
   ]);
 
   // Closing an unfinished game that this session saved tells the screen
@@ -458,12 +553,49 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     ],
   );
 
-  const exp = useAiGameExpGrant({
+  const rankEvidence = useMemo(
+    () =>
+      finished && game.playerResult
+        ? buildRankEvidence({
+            result: game.playerResult,
+            moveCount: game.moves.length,
+            playSettings,
+            playSettingsLog,
+            operationTotals: game.operationTotals,
+            startingFen: start.startingFen,
+          })
+        : undefined,
+    [
+      finished,
+      game.playerResult,
+      game.moves.length,
+      playSettings,
+      playSettingsLog,
+      game.operationTotals,
+      start.startingFen,
+    ],
+  );
+  const grant = useAiGameExpGrant({
     gameId,
     result: finished ? game.playerResult : null,
     skillLevel,
     operationLogs: game.operationLogs,
+    rankEvidence,
   });
+
+  // A rank the win granted is announced by `RankUpSheet`, as a challenge's
+  // or an exam's is. The OS presents one sheet at a time, so the rank-up
+  // goes first, over the board, whether it arrives before the finish sheet
+  // or while it is up (which steps aside for it), and the finish sheet
+  // comes back once the rank-up is closed: it holds the next step, so it
+  // must not be lost behind the announcement.
+  const grantedRanks = grant?.grantedRanks ?? NO_RANKS;
+  const [rankUpSeen, setRankUpSeen] = useState(false);
+  const rankUpWanted =
+    rankUpHeadline(grantedRanks) !== undefined && !rankUpSeen;
+  const sheet = useOneSheetAtATime(
+    rankUpWanted ? "rankUp" : finishSheetOpen ? "finish" : null,
+  );
 
   // The two practices the web offers mid-game, opened over the game in the
   // same session stack so the game stays underneath and their × and result
@@ -716,14 +848,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       </BottomSheet>
       {game.playerResult && game.termination ? (
         <GameFinishSheet
-          visible={finishSheetOpen}
-          onClose={() => setFinishSheetOpen(false)}
+          visible={sheet === "finish"}
+          // Stepping aside for the rank-up dismisses the native sheet too,
+          // which reports it as closed; only the player's own closing
+          // counts, so that the sheet comes back after the rank-up.
+          onClose={() => {
+            if (!rankUpWanted) setFinishSheetOpen(false);
+          }}
           result={game.playerResult}
           termination={game.termination}
           playerColor={playerColor}
           skillLevel={skillLevel}
           moveCount={game.moves.length}
-          earnedExp={exp?.earnedExp}
+          earnedExp={grant?.exp?.earnedExp}
           // A game with no move is never saved (`differsFromStart`), so
           // there is no page to review.
           onReview={game.moves.length > 0 ? reviewGame : undefined}
@@ -737,6 +874,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           }}
         />
       ) : null}
+      <RankUpSheet
+        granted={grantedRanks}
+        held={sheet !== "rankUp"}
+        onClose={() => setRankUpSeen(true)}
+      />
       <GameMenuSheet
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -756,7 +898,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           {perGameSettingRows({
             t,
             preferences,
-            onChange: updatePreferences,
+            onChange: changeGameSettings,
           })}
         </ListSection>
       </BottomSheet>
@@ -789,6 +931,44 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
  * short enough that the sheet still reads as the answer to the last move.
  */
 const FINISH_SHEET_DELAY_MS = 800;
+
+const NO_RANKS: readonly string[] = [];
+
+/**
+ * How long a sheet that stepped aside is given to finish going down before
+ * the next one comes up: the OS refuses to present a sheet while another
+ * is still being dismissed.
+ */
+const SHEET_SWAP_MS = 400;
+
+/**
+ * Which of a screen's sheets is up, given the one it `wanted`, so that
+ * never two are at once. Closing is immediate, and so is opening from
+ * nothing; a change from one sheet to another closes the first and opens
+ * the second {@link SHEET_SWAP_MS} later.
+ */
+function useOneSheetAtATime<T extends string>(wanted: T | null): T | null {
+  const [shown, setShown] = useState<T | null>(wanted);
+  const swapping = useRef(false);
+  useEffect(() => {
+    if (wanted === shown) return;
+    if (shown !== null) {
+      swapping.current = wanted !== null;
+      setShown(null);
+      return;
+    }
+    if (!swapping.current) {
+      setShown(wanted);
+      return;
+    }
+    const timer = setTimeout(() => {
+      swapping.current = false;
+      setShown(wanted);
+    }, SHEET_SWAP_MS);
+    return () => clearTimeout(timer);
+  }, [wanted, shown]);
+  return shown;
+}
 
 /**
  * How many moves refused for an unnamed origin (`Nd2` that two knights
