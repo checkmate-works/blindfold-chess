@@ -12,7 +12,7 @@ import { FileRankButtons } from "./FileRankButtons";
  */
 const SQUARE_SIZE = fontSize.xxl;
 /** Tall enough for the tail of a g, which a line set solid cut off. */
-const SQUARE_LINE_HEIGHT = Math.round(SQUARE_SIZE * 1.25);
+const SQUARE_LINE_HEIGHT = Math.round(SQUARE_SIZE * 1.2);
 
 type QuestionPanelProps = {
   /** The square asked about; null before the first one arrives. */
@@ -32,7 +32,7 @@ type QuestionPanelProps = {
  * The question and its answer surface, laid out as the web's
  * `DiagonalAnswerPanel` under its question title: "What are the diagonals
  * of e4?", the square at display size, 24 below it the two fields (tinted with the
- * verdict), 24 below those the step hint and the keypad. Challenge and
+ * verdict), 16 below those the step hint and the keypad. Challenge and
  * training both stack it from the top, as the web does.
  */
 export function QuestionPanel({
@@ -109,13 +109,14 @@ const styles = StyleSheet.create({
   panel: {
     paddingHorizontal: spacing.lg,
   },
-  // The web's question title: `text-base font-medium mb-4`.
+  // The web's question title (`text-base font-medium`), closer to the
+  // square than the web's mb-4.
   title: {
     fontSize: fontSize.md,
     lineHeight: 24,
     fontWeight: fontWeight.medium,
     textAlign: "center",
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   square: {
     fontSize: SQUARE_SIZE,
@@ -125,8 +126,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: spacing.lg,
   },
-  // The web's `mb-6` under the fields.
+  // Under the fields, 16 rather than the web's mb-6.
   fields: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
 });
