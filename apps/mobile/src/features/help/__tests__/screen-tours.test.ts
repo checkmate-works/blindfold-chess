@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import en from "../../../i18n/resources/en.json";
 import {
+  PRACTICE_SETUP_CHALLENGE_TARGET,
+  PRACTICE_SETUP_TRAINING_TARGET,
+  SCREEN_TOUR_TARGETS,
   SCREEN_TOURS,
   screenTourPages,
   type ScreenTour,
@@ -34,5 +37,37 @@ describe("screen tours", () => {
       title: "tour.home.goal.title",
       body: "tour.home.goal.body",
     });
+  });
+});
+
+describe("screen tour spotlight targets", () => {
+  it("points the setup walk's training and challenge pages at the two mode buttons", () => {
+    const pages = screenTourPages((key) => key, "practiceSetup");
+    expect(
+      Object.fromEntries(pages.map((page) => [page.key, page.spotlight])),
+    ).toEqual({
+      "practiceSetup.screen": undefined,
+      "practiceSetup.training": PRACTICE_SETUP_TRAINING_TARGET,
+      "practiceSetup.challenge": PRACTICE_SETUP_CHALLENGE_TARGET,
+    });
+  });
+
+  it("leaves the spotlight key off every page without a target", () => {
+    for (const tour of tours) {
+      for (const page of screenTourPages((key) => key, tour)) {
+        if (page.spotlight === undefined) {
+          expect(page).not.toHaveProperty("spotlight");
+        }
+      }
+    }
+  });
+
+  it("names only pages that exist in their tour", () => {
+    for (const [tour, targets] of Object.entries(SCREEN_TOUR_TARGETS)) {
+      expect(tours).toContain(tour);
+      for (const page of Object.keys(targets ?? {})) {
+        expect(SCREEN_TOURS[tour as ScreenTour]).toContain(page);
+      }
+    }
   });
 });
