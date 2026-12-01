@@ -5,13 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { JsonLd, generateBreadcrumbListSchema } from '@/lib/seo/jsonld';
+import type { BreadcrumbItem } from '@/lib/seo/jsonld/breadcrumb';
 
 import { Skeleton } from './Skeleton';
 
-export type BreadcrumbItem = {
-  label: string;
-  href?: string;
-};
+export type { BreadcrumbItem };
 
 type Density = 'default' | 'compact';
 

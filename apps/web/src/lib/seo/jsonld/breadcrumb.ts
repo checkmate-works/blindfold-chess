@@ -1,5 +1,11 @@
 import { SITE_URL } from './base';
 
+/**
+ * One step of a breadcrumb trail. The visible breadcrumb component and the
+ * BreadcrumbList JSON-LD are built from the same list of items, so a page
+ * passes one trail to both and they cannot drift apart. `href` is omitted for
+ * the current page, the last step.
+ */
 export type BreadcrumbItem = {
   label: string;
   href?: string;
