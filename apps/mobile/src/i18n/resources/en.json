@@ -1002,14 +1002,17 @@
   },
   "learn": {
     "sampleGame": "Replay the sample game",
-    "replayFromStart": "Replay from the start",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
     "toContents": "Back to Learn contents",
     "guide": "Guide",
     "description": "Educational articles and guides to improve your chess understanding",
     "columns": "Columns",
-    "guidePagesRead": "{{done}} of {{total}} pages read"
+    "guidePagesRead": "{{done}} of {{total}} pages read",
+    "practiceThis": "Practice this",
+    "showScore": "Show the full score",
+    "hideScore": "Hide the score",
+    "recallThisGame": "Recall this game"
   },
   "gameHistory": {
     "title": "Your games",

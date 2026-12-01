@@ -17,9 +17,11 @@ import {
   readRecallPgn,
 } from "../../../features/recall/lib/pgn";
 import {
+  RECALL_SAMPLE_PARAM,
   SAMPLE_PGN,
   useRecallSettings,
 } from "../../../features/recall/settings";
+import { useSettingParam } from "../../../lib/use-setting-param";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -44,6 +46,11 @@ export default function RecallSetup() {
   // The web re-derives the side only until it is picked by hand, for this
   // visit; a side kept from an earlier visit is not overridden on load.
   const sidePicked = useRef(false);
+
+  useSettingParam(RECALL_SAMPLE_PARAM, ["1"], isLoaded, () => {
+    sidePicked.current = true;
+    updateSettings({ pgn: SAMPLE_PGN, playerColor: "white" });
+  });
 
   const game = readRecallPgn(settings.pgn);
   const invalid = settings.pgn.trim() !== "" && game === null;

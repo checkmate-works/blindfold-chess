@@ -138,3 +138,21 @@ export function practiceArticles(
     variant === undefined ? undefined : entry.byVariant?.[variant];
   return { kind: entry.kind, slugs: narrowed ?? entry.slugs };
 }
+
+/**
+ * The practices that link to an article, in the table's order: the way
+ * back from an article to where it is put to use. Every practice whose
+ * list holds the article counts, whichever of its variants narrows to it.
+ *
+ * @param slug The article's slug.
+ */
+export function practicesForArticle(slug: string): PracticeMenuType[] {
+  return (
+    Object.entries(PRACTICE_ARTICLES) as [
+      PracticeMenuType,
+      PracticeArticleEntry,
+    ][]
+  )
+    .filter(([, entry]) => entry.slugs.includes(slug))
+    .map(([menuType]) => menuType);
+}

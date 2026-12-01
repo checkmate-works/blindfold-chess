@@ -11,6 +11,7 @@ import {
   Screen,
 } from "../../components";
 import { GUIDE_RANKS } from "../../features/guides/content";
+import { ArticlePracticesSection } from "../../features/learn/ArticlePracticesSection";
 import {
   adjacentLearnArticles,
   learnToc,
@@ -45,6 +46,7 @@ export default function LearnArticleScreen() {
           {title}
         </Text>
         <MarkdownView source={localized(article.body, i18n.language)} />
+        <ArticlePracticesSection slug={article.slug} />
         {(neighbours.previous || neighbours.next) && (
           <ListSection style={styles.neighbours}>
             {(["previous", "next"] as const).map((direction) => {
