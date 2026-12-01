@@ -9,4 +9,5 @@ export {
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
 export { FenProblemPicker } from "./FenProblemPicker";
+export { FEN_HELP_VISUALS } from "./HelpVisuals";
 export { BoardTools, FenDisplay } from "./SessionParts";

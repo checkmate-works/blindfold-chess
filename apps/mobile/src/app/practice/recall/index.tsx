@@ -10,6 +10,7 @@ import {
   PracticeSetupScreen,
 } from "../../../components";
 import { ColorSelector } from "../../../features/recall/components/ColorSelector";
+import { RECALL_HELP_VISUALS } from "../../../features/recall/components/HelpVisuals";
 import { PgnField } from "../../../features/recall/components/PgnField";
 import {
   defaultSideFor,
@@ -69,6 +70,7 @@ export default function RecallSetup() {
       isLoaded={isLoaded}
       onStart={handleStart}
       startDisabled={game === null}
+      helpVisuals={RECALL_HELP_VISUALS}
     >
       <ListSection title={t("recall.setup.pgnLabel")}>
         <View style={styles.panelBody}>
