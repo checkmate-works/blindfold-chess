@@ -68,6 +68,15 @@ type BottomSheetProps = {
  * itself, so adding `useSafeAreaInsets().bottom` would double it. It also
  * moves out of the keyboard's way itself.
  *
+ * On iOS 26 a sheet that rests below full height floats: the OS insets it
+ * from the bottom and side edges of the screen and rounds its corners to
+ * follow the display's, and only a sheet pulled up to full height meets the
+ * edges. The gap under the sheet is that system look, not a stray margin in
+ * this component, so it is left alone rather than closed with negative
+ * margins — the sheet would then stop matching every other app's on the
+ * same iOS version. Earlier iOS versions and Android's Material sheet sit
+ * flush with the bottom edge.
+ *
  * The backdrop is drawn by the OS and takes no accessibility label; closing
  * is the platform's (VoiceOver's two-finger scrub, Android's back), so a
  * sheet's content should still offer a close or done button of its own.
