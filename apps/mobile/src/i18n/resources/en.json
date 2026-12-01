@@ -603,7 +603,6 @@
       "selectRank": "Select a rank (1-8)",
       "backspace": "Backspace",
       "clear": "Clear",
-      "correctAnswer": "{{diagonal}}, {{antiDiagonal}}",
       "nextProblem": "Next Problem",
       "yourAnswer": "Your answer",
       "correctAnswerLabel": "Correct answer"
