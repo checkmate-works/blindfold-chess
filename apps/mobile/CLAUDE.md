@@ -198,13 +198,18 @@ header style (page-coloured, no hairline, chevron-only back).
   what a question looks like, so it takes the challenge modules'
   how-to-play section, the app's own text (`algebraicNotation.setup`, since
   the web has none to generate `moduleHelp` from) over the session's first
-  question shrunk (`HowToPlayDemo`: the move played on a small board, then
-  the right choice of four ringed in green). Its session lays the
+  question shrunk (`HowToPlayDemo`: a still small board after the move,
+  its squares marked, over the four choices, the right one ringed in green
+  on the loop; a board replaying the move beside that loop flickered). Its session lays the
   question out the same way, board capped to the screen's height and the
   choices in two columns, with Next pinned in a `BottomBar`: the web's
   stack of full-width choices with the explanation and Next under them ran
   past a phone's screen, so a tap only recoloured a choice. An answer
-  scrolls the body to the verdict and explanation. Recall
+  scrolls the body to the verdict and explanation. The board waits under
+  the web's play overlay (`BoardPlayOverlay`, shared with the puzzle
+  result's `SolutionReplay`) and plays the move only when pressed, with a
+  Replay link under it: played on arrival, the move was over before the
+  player had seen which piece it was about. Recall
   starts from its PGN box and colour picker; puzzles from the list, then a
   detail page `practice/puzzle/[id]` on the root stack (title set by the
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes

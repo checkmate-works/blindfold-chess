@@ -1,41 +1,96 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
+import { replayMoves } from "@blindfold-chess/features/chess-core";
 
+import { BoardPlayOverlay, ReplayLink } from "../../../components";
+import { spacing } from "../../../theme";
 import { ChessBoard } from "../../ai-game/components";
 
 type MoveBoardProps = {
   fenBefore: string;
   fenAfter: string;
-  /** Caps the board's edge, for the setup screen's small demo. */
+  /** The move in SAN, to mark its from and to squares once played. */
+  move: string;
+  /** Caps the board's edge, so the question fits on one screen. */
   maxSize?: number;
 };
 
-/** How long the "before" position stays up before the move is shown. */
-const MOVE_DELAY_MS = 800;
+/** How long the position before the move shows once play is pressed. */
+const MOVE_DELAY_MS = 500;
+
+type Phase = "ready" | "moving" | "played";
 
 /**
- * Shows the position before the move, then switches to the position after
- * it, so the player sees which piece went where.
+ * The board a question is asked on: the position before the move under the
+ * web's play overlay, so the player can see where every piece stands, and
+ * the move played only when they press it. "Moving" keeps the position
+ * before the move for a beat after the press, since the overlay lifting and
+ * the move landing at once would hide which piece went; then the board
+ * cuts to the position after it, the move's two squares marked when the
+ * player's last-move highlight is on. A "Replay" link under the board
+ * plays it again.
  *
- * The web animates the piece sliding across the board; this is the cheaper
- * mobile stand-in, a cut from one position to the next. The parent remounts
- * it per question (`key`), which restarts the delay.
+ * The web slides the piece across the board; this is the cheaper mobile
+ * stand-in, a cut from one position to the next. The parent remounts it per
+ * question (`key`), which starts it over at "ready".
  */
-export function MoveBoard({ fenBefore, fenAfter, maxSize }: MoveBoardProps) {
-  const [showAfter, setShowAfter] = useState(false);
+export function MoveBoard({
+  fenBefore,
+  fenAfter,
+  move,
+  maxSize,
+}: MoveBoardProps) {
+  const { t } = useTranslation();
+  const [phase, setPhase] = useState<Phase>("ready");
+
+  const lastMove = useMemo(() => {
+    try {
+      return replayMoves([move], fenBefore)[1]?.lastMove ?? null;
+    } catch {
+      return null;
+    }
+  }, [move, fenBefore]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowAfter(true), MOVE_DELAY_MS);
+    if (phase !== "moving") return;
+    const timer = setTimeout(() => setPhase("played"), MOVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [phase]);
+
+  const played = phase === "played";
+  const play = () => setPhase("moving");
 
   return (
     <View style={styles.container}>
-      <ChessBoard
-        fen={showAfter ? fenAfter : fenBefore}
-        showCoordinates
-        maxSize={maxSize}
-      />
+      <View>
+        <ChessBoard
+          fen={played ? fenAfter : fenBefore}
+          lastMove={played ? lastMove : null}
+          showCoordinates
+          maxSize={maxSize}
+        />
+        {phase === "ready" && (
+          <BoardPlayOverlay
+            onPress={play}
+            accessibilityLabel={t("algebraicNotation.session.play")}
+            testID="algebraic-notation-play"
+          />
+        )}
+      </View>
+      {/* Held open before the move is played, so the link appearing does
+          not push the choices down. */}
+      <View
+        style={[styles.replay, !played && styles.hidden]}
+        accessibilityElementsHidden={!played}
+        importantForAccessibility={played ? "auto" : "no-hide-descendants"}
+      >
+        <ReplayLink
+          label={t("algebraicNotation.session.replay")}
+          onPress={play}
+          testID="algebraic-notation-replay"
+        />
+      </View>
     </View>
   );
 }
@@ -43,5 +98,12 @@ export function MoveBoard({ fenBefore, fenAfter, maxSize }: MoveBoardProps) {
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
+  },
+  replay: {
+    marginTop: spacing.sm,
+  },
+  hidden: {
+    opacity: 0,
+    pointerEvents: "none",
   },
 });

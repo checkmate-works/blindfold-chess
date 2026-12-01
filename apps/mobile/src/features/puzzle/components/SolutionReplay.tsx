@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -13,6 +12,7 @@ import {
   type PuzzleSolutionMove,
 } from "@blindfold-chess/features/puzzle";
 
+import { BoardPlayOverlay, ReplayLink } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
 import {
   borderRadius,
@@ -47,7 +47,6 @@ export function SolutionReplay({
   maxSize?: number;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const positions = useMemo(() => {
     try {
       return replayMoves(
@@ -92,40 +91,21 @@ export function SolutionReplay({
           maxSize={maxSize}
         />
         {!playing && !played && positions.length > 1 && (
-          <View style={styles.overlay}>
-            <Pressable
-              onPress={play}
-              accessibilityRole="button"
-              accessibilityLabel={t("puzzle.play")}
-              testID="puzzle-replay-play"
-              style={({ pressed }) => [
-                styles.playButton,
-                pressed && { transform: [{ scale: 1.1 }] },
-              ]}
-            >
-              <Ionicons
-                name="play"
-                size={48}
-                color="#111111"
-                style={styles.playIcon}
-              />
-            </Pressable>
-          </View>
+          <BoardPlayOverlay
+            onPress={play}
+            accessibilityLabel={t("puzzle.play")}
+            testID="puzzle-replay-play"
+          />
         )}
       </View>
       {played && !playing && (
-        <Pressable
-          onPress={play}
-          accessibilityRole="button"
-          hitSlop={8}
-          testID="puzzle-replay-again"
-          style={styles.replay}
-        >
-          <Ionicons name="refresh" size={12} color={colors.mutedForeground} />
-          <Text style={[styles.replayText, { color: colors.mutedForeground }]}>
-            {t("puzzle.replay")}
-          </Text>
-        </Pressable>
+        <View style={styles.replay}>
+          <ReplayLink
+            label={t("puzzle.replay")}
+            onPress={play}
+            testID="puzzle-replay-again"
+          />
+        </View>
       )}
       {showMoveList && solution.length > 0 && (
         <SolutionMoves fen={fen} solution={solution} />
@@ -214,31 +194,8 @@ const styles = StyleSheet.create({
   boardWrap: {
     alignSelf: "center",
   },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.3)",
-    borderRadius: borderRadius.sm,
-  },
-  playButton: {
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderRadius: borderRadius.full,
-    padding: spacing.lg,
-  },
-  // The triangle's optical centre sits left of its box.
-  playIcon: {
-    marginLeft: 4,
-  },
   replay: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
-    gap: spacing.xs,
     marginTop: -spacing.md,
-  },
-  replayText: {
-    fontSize: fontSize.sm,
   },
   single: {
     fontSize: fontSize.md,

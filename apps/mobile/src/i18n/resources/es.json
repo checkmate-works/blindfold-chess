@@ -681,7 +681,9 @@
       "correctAnswerIs": "La respuesta correcta es",
       "explanation": "Explicación",
       "next": "Siguiente",
-      "complete": "Completado"
+      "complete": "Completado",
+      "play": "Reproducir la jugada",
+      "replay": "Repetir"
     }
   },
   "fen": {

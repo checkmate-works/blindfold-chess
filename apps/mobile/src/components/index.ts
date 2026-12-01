@@ -64,3 +64,4 @@ export {
   SkeletonListSection,
   SkeletonText,
 } from "./Skeleton";
+export { BoardPlayOverlay, ReplayLink } from "./BoardPlayOverlay";
