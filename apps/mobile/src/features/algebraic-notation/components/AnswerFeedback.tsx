@@ -23,8 +23,9 @@ type AnswerFeedbackProps = {
 };
 
 /**
- * The web's answer review: the verdict in green or red and the correct
- * answer under it, centred; then the explanation bullets on a muted panel
+ * The web's answer review: the verdict in green or red, centred, with the
+ * correct answer under it after a wrong pick (after a right one it would
+ * only repeat the choice the green border already marks); then the explanation bullets on a muted panel
  * (`bg-muted/50`, `bg-secondary` in dark mode), each bullet hanging so a
  * wrapped line starts under the text rather than under the dot.
  */
@@ -50,10 +51,12 @@ export function AnswerFeedback({
             ? t("algebraicNotation.session.correct")
             : t("algebraicNotation.session.incorrect")}
         </Text>
-        <Text style={[styles.answerText, { color: colors.mutedForeground }]}>
-          {t("algebraicNotation.session.correctAnswerIs")}{" "}
-          <Text style={styles.answerValue}>{question.correctAnswer}</Text>
-        </Text>
+        {!correct && (
+          <Text style={[styles.answerText, { color: colors.mutedForeground }]}>
+            {t("algebraicNotation.session.correctAnswerIs")}{" "}
+            <Text style={styles.answerValue}>{question.correctAnswer}</Text>
+          </Text>
+        )}
       </View>
 
       <View
@@ -102,13 +105,13 @@ const styles = StyleSheet.create({
   verdict: {
     alignItems: "center",
   },
-  // `text-lg font-semibold mb-2`.
+  // `text-lg font-semibold`; `mb-2` before the correct answer.
   verdictText: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
-    marginBottom: spacing.sm,
   },
   answerText: {
+    marginTop: spacing.sm,
     fontSize: fontSize.sm,
     textAlign: "center",
   },
