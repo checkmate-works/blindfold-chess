@@ -13,6 +13,7 @@ import { sanitizeNext } from '@/lib/safe-next';
 import { buildProfileHref } from '@/lib/users/author-profile';
 
 import { toggleLike } from '@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike';
+import type { ProfileLike } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionAuthorHeader';
 import { RecreationComparison } from '@/app/[locale]/(public)/practice/(free-play)/_components/RecreationComparison';
 import { ResultLikeCta } from '@/app/[locale]/(public)/practice/(free-play)/_components/ResultLikeCta';
 import { ExpGainDisplay } from '@/app/[locale]/(public)/practice/_components/ExpGainDisplay';
@@ -28,11 +29,6 @@ import { parseResults, parseStats } from '../../_lib/result-serde';
 import type { PositionAccuracy } from '../../_lib/types';
 
 const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
-
-type ProfileLike = {
-  username?: string | null;
-  avatarUrl?: string | null;
-} | null;
 
 type Props = {
   locale: Locale;

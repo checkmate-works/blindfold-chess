@@ -11,7 +11,7 @@ import type { Square } from "@blindfold-chess/types";
 
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
-import { isValidSquare } from "../common/utils";
+import { isPlainObject, isValidSquare } from "../common/utils";
 import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { evaluateAttempt } from "./attempt";
 import { generateProblem } from "./generate";
@@ -50,10 +50,6 @@ export type RoutePlannerChallengeAnswer =
  * no thinking time stays well below it.
  */
 const MIN_MEAN_THINK_MS = 2000;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isChallengePiece(value: unknown): value is RoutePlannerChallengePiece {
   return (

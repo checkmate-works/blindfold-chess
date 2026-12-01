@@ -9,6 +9,8 @@
  * filled value, so the app treats a malformed response like a failed request.
  */
 
+import { isPlainObject } from "../common/utils";
+
 /** The player's dojo record: ranks held, best challenge scores, completed step keys. */
 export type MobileDojoResponse = {
   achievedRanks: string[];
@@ -47,10 +49,6 @@ export type MobileDojoExamResponse = {
   highestRank: string | null;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) && value.every((item) => typeof item === "string")
@@ -61,7 +59,7 @@ function isBestScore(
   value: unknown,
 ): value is MobileDojoResponse["bestScores"][number] {
   return (
-    isRecord(value) &&
+    isPlainObject(value) &&
     typeof value.menuType === "string" &&
     typeof value.leaderboardKey === "string" &&
     typeof value.score === "number" &&
@@ -72,7 +70,7 @@ function isBestScore(
 export function parseMobileDojoResponse(
   body: unknown,
 ): MobileDojoResponse | undefined {
-  if (!isRecord(body)) return undefined;
+  if (!isPlainObject(body)) return undefined;
   const { achievedRanks, bestScores, completedSteps } = body;
   if (
     !isStringArray(achievedRanks) ||
@@ -96,7 +94,7 @@ export function parseMobileDojoResponse(
 export function parseMobileDojoStepsResponse(
   body: unknown,
 ): MobileDojoStepsResponse | undefined {
-  if (!isRecord(body)) return undefined;
+  if (!isPlainObject(body)) return undefined;
   const { completed, rejected } = body;
   if (!isStringArray(completed) || !isStringArray(rejected)) return undefined;
   return { completed: [...completed], rejected: [...rejected] };
@@ -105,7 +103,7 @@ export function parseMobileDojoStepsResponse(
 export function parseMobileDojoExamResponse(
   body: unknown,
 ): MobileDojoExamResponse | undefined {
-  if (!isRecord(body)) return undefined;
+  if (!isPlainObject(body)) return undefined;
   const { passed, accuracy, recorded, grantedRanks, highestRank } = body;
   if (
     typeof passed !== "boolean" ||

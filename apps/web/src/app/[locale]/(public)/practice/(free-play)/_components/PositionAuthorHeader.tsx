@@ -11,7 +11,13 @@ import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-type ProfileLike = {
+/**
+ * The slice of a user profile the author header reads. Both fields are
+ * optional and nullable, and the whole profile may be null, so callers can pass
+ * whatever shape their query returns for an anonymous or deleted author
+ * without reshaping it first.
+ */
+export type ProfileLike = {
   username?: string | null;
   avatarUrl?: string | null;
 } | null;
