@@ -13,6 +13,7 @@ import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 import { ChallengeAttemptGate } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -121,13 +122,12 @@ function CoordinateQuizChallengeSession({ locale, settings, attemptId, remote }:
   );
 
   const resultUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      score: correctCount.toString(),
-      total: (correctCount + incorrectCount).toString(),
-      time: timeElapsed.toString(),
+    return challengeResultUrl(locale, 'coordinate-quiz', {
+      score: correctCount,
+      total: correctCount + incorrectCount,
+      time: timeElapsed,
       orientation: boardOrientation,
     });
-    return `/${locale}/practice/coordinate-quiz/result?${params.toString()}`;
   }, [correctCount, incorrectCount, timeElapsed, boardOrientation, locale]);
 
   useChallengeResultSave({

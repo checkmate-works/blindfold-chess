@@ -1,10 +1,6 @@
 import { PageLayout } from '@/app/[locale]/_components';
+import type { BreadcrumbItem } from '@/app/[locale]/_components/Breadcrumb';
 import type { Locale } from '@/app/[locale]/_lib/types';
-
-type BreadcrumbItem = {
-  label: string;
-  href?: string;
-};
 
 type Props = {
   /** The locale for the current page. */

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "expo-router";
 
+import { readStoredJson } from "./json-storage";
+
 /**
  * What a screen holding a cached server read can draw:
  *
@@ -34,14 +36,8 @@ export async function readCachedResource<T>(
   key: string,
   isValue: (v: unknown) => v is T,
 ): Promise<T | undefined> {
-  const stored = await AsyncStorage.getItem(storageKey(key)).catch(() => null);
-  if (stored === null) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    return isValue(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+  const parsed = await readStoredJson(storageKey(key));
+  return isValue(parsed) ? parsed : undefined;
 }
 
 /** Forgets every copy held in memory. Tests only. */

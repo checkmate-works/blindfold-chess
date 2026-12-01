@@ -17,6 +17,7 @@ import { readSessionItem } from '@/lib/storage/session-storage';
 import { buildProfileHref } from '@/lib/users/author-profile';
 
 import { toggleLike } from '@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike';
+import type { ProfileLike } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionAuthorHeader';
 import { ExpGainDisplay } from '@/app/[locale]/(public)/practice/_components/ExpGainDisplay';
 import { SignUpBanner } from '@/app/[locale]/(public)/practice/_components/SignUpBanner';
 import { SectionTitle } from '@/app/[locale]/_components';
@@ -29,11 +30,6 @@ import { ResultLikeCta } from '../../_components/ResultLikeCta';
 import { puzzleResultStorageKey } from '../_lib/puzzle-result-storage';
 import { AttemptHistoryPanel, AttemptStatusBadge } from './AttemptHistoryPanel';
 import { PuzzleSolutionReplay } from './PuzzleSolutionReplay';
-
-type ProfileLike = {
-  username?: string | null;
-  avatarUrl?: string | null;
-} | null;
 
 type Props = {
   locale: Locale;

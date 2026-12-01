@@ -14,8 +14,10 @@ import {
   getPreviousPeriodRange,
 } from "@blindfold-chess/features/utils";
 
-import { type ApiFailure } from "../../auth/api-client";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  type MobileReadFailure,
+} from "../../auth/read-mobile-json";
 
 export const RANK_PERIODS = LEADERBOARD_PERIODS;
 export type RankPeriod = LeaderboardPeriod;
@@ -31,7 +33,7 @@ export type OwnRank = {
 
 export async function fetchOwnRanks(
   period: RankPeriod,
-): Promise<OwnRank[] | { error: ApiFailure | "serverError" }> {
+): Promise<OwnRank[] | MobileReadFailure> {
   const result = await readMobileJson(`/leaderboard/ranks?period=${period}`);
   if ("error" in result) return { error: result.error };
   const body = result.body as { ranks?: unknown } | undefined;
@@ -50,8 +52,6 @@ export async function fetchOwnRanks(
 export function slugOfModule(module: string): string | undefined {
   return (MODULE_TO_SLUG as Record<string, string>)[module];
 }
-
-type Failure = { error: ApiFailure | "serverError" };
 
 function asMenu(value: unknown): ChallengeMenuType | null {
   return CHALLENGE_MENU_TYPES.find((m) => m === value) ?? null;
@@ -102,7 +102,7 @@ function asRecords(value: unknown): ChallengeRecord[] | null {
 /** The JSON body of a GET, or the failure in its place. */
 async function getJson(
   path: string,
-): Promise<Record<string, unknown> | Failure> {
+): Promise<Record<string, unknown> | MobileReadFailure> {
   const result = await readMobileJson(path);
   if ("error" in result) return { error: result.error };
   const body: unknown = result.body;
@@ -111,7 +111,7 @@ async function getJson(
     : { error: "serverError" };
 }
 
-function isFailure(body: object): body is Failure {
+function isFailure(body: object): body is MobileReadFailure {
   return "error" in body;
 }
 
@@ -134,7 +134,7 @@ export type RecordsDashboard = {
 export async function fetchRecordsDashboard(
   period: DatePeriod,
   preferredMenu: ChallengeMenuType | null,
-): Promise<RecordsDashboard | Failure> {
+): Promise<RecordsDashboard | MobileReadFailure> {
   const current = getPeriodRange(period);
   const previous = getPreviousPeriodRange(period);
   const query = new URLSearchParams({
@@ -178,7 +178,7 @@ export async function fetchRecordsResults(params: {
   page: number;
   menu: ChallengeMenuType | null;
   key: string | null;
-}): Promise<RecordsResultsPage | Failure> {
+}): Promise<RecordsResultsPage | MobileReadFailure> {
   const query = new URLSearchParams({ page: String(params.page) });
   if (params.menu) {
     query.set("menu", params.menu);

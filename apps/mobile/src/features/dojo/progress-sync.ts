@@ -34,6 +34,7 @@ import {
   postGuideSteps,
   type DojoProgress,
 } from "./dojo-api";
+import { readStoredJson } from "../../lib/json-storage";
 import {
   pendingStepsOf,
   readDeviceProgress,
@@ -63,14 +64,8 @@ const SNAPSHOT_KEY = "DOJO_SERVER_PROGRESS_V1";
  */
 export async function loadServerDojoSnapshot(userId: string): Promise<void> {
   if (server?.userId === userId) return;
-  const stored = await AsyncStorage.getItem(SNAPSHOT_KEY).catch(() => null);
-  if (stored === null) return;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stored);
-  } catch {
-    return;
-  }
+  const parsed = await readStoredJson(SNAPSHOT_KEY);
+  if (parsed === undefined) return;
   const owner =
     typeof parsed === "object" && parsed !== null
       ? (parsed as Record<string, unknown>).userId

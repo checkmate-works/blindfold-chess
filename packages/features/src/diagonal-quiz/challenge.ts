@@ -11,7 +11,7 @@ import type { Square } from "@blindfold-chess/types";
 
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
-import { generateSquareSequence } from "../common/utils";
+import { generateSquareSequence, isPlainObject } from "../common/utils";
 import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { EXCLUDED_QUIZ_SQUARES, scoreDiagonalAnswer } from "./logic";
 
@@ -33,10 +33,6 @@ export type DiagonalQuizChallengeAnswer = {
  * thinking time stays well below it.
  */
 const MIN_MEAN_THINK_MS = 1200;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Diagonal quiz challenge definition.

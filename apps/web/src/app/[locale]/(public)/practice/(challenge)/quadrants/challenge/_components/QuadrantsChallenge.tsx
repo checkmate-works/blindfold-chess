@@ -10,6 +10,7 @@ import { useQuadrantsSession } from '@blindfold-chess/features/quadrants/client'
 import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
+import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
 import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import { useScrollToElement } from '@/app/[locale]/(public)/practice/_hooks/use-scroll-to-element';
 import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
@@ -57,12 +58,11 @@ export default function QuadrantsChallenge({ locale, orientation }: Props) {
   // Redirect on finish
   const total = correctCount + incorrectCount;
   const resultUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      score: correctCount.toString(),
-      total: total.toString(),
-      time: totalTime.toString(),
+    return challengeResultUrl(locale, 'quadrants', {
+      score: correctCount,
+      total,
+      time: totalTime,
     });
-    return `/${locale}/practice/quadrants/result?${params.toString()}`;
   }, [correctCount, total, totalTime, locale]);
 
   // Simple redirect without saving (no leaderboard)
