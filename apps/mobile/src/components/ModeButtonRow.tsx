@@ -1,5 +1,6 @@
 import type Ionicons from "@expo/vector-icons/Ionicons";
-import { StyleSheet, View } from "react-native";
+import type { RefObject } from "react";
+import { StyleSheet, View, type ViewInstance } from "react-native";
 
 import { Button } from "./Button";
 import { spacing } from "../theme";
@@ -11,6 +12,15 @@ type ModeButton = {
   /** Disables this button alone, on top of the row's `disabled`. */
   disabled?: boolean;
   testID?: string;
+  /**
+   * Registers this button as a help spotlight target
+   * (`useSpotlightTarget`'s result). Attached to the button itself rather
+   * than a wrapper, which would undo the row's equal widths and heights.
+   */
+  spotlightTarget?: {
+    ref: RefObject<ViewInstance | null>;
+    onLayout: () => void;
+  };
 };
 
 type ModeButtonRowProps = {
@@ -49,6 +59,8 @@ export function ModeButtonRow({
         size="lg"
         style={styles.button}
         testID={secondary.testID}
+        ref={secondary.spotlightTarget?.ref}
+        onLayout={secondary.spotlightTarget?.onLayout}
       />
       <Button
         title={primary.title}
@@ -58,6 +70,8 @@ export function ModeButtonRow({
         size="lg"
         style={styles.button}
         testID={primary.testID}
+        ref={primary.spotlightTarget?.ref}
+        onLayout={primary.spotlightTarget?.onLayout}
       />
     </View>
   );
