@@ -204,7 +204,11 @@ header style (page-coloured, no hairline, chevron-only back).
   choices in two columns, with Next pinned in a `BottomBar`: the web's
   stack of full-width choices with the explanation and Next under them ran
   past a phone's screen, so a tap only recoloured a choice. An answer
-  scrolls the body to the verdict and explanation. Recall
+  scrolls the body to the verdict and explanation. The board waits under
+  the web's play overlay (`BoardPlayOverlay`, shared with the puzzle
+  result's `SolutionReplay`) and plays the move only when pressed, with a
+  Replay link under it: played on arrival, the move was over before the
+  player had seen which piece it was about. The demo presses it by itself. Recall
   starts from its PGN box and colour picker; puzzles from the list, then a
   detail page `practice/puzzle/[id]` on the root stack (title set by the
   screen's own `<Stack.Screen options>`). A puzzle result's Try Again closes
