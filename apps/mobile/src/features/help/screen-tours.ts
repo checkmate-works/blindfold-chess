@@ -1,3 +1,5 @@
+import type { SheetPage } from "./PagedSheet";
+
 /**
  * The pages of each screen's tour, in the order `ScreenTourSheet` shows
  * them. A page's texts are `tour.<tour>.<page>.title` / `.body` in the
@@ -24,17 +26,61 @@ export const SCREEN_TOURS = {
 
 export type ScreenTour = keyof typeof SCREEN_TOURS;
 
+/** The setup screen's Training button, as a spotlight target. */
+export const PRACTICE_SETUP_TRAINING_TARGET = "practice-setup-training";
+/** The setup screen's Challenge button, as a spotlight target. */
+export const PRACTICE_SETUP_CHALLENGE_TARGET = "practice-setup-challenge";
+
 /**
- * A tour's pages as `PagedSheet` pages.
+ * The part of the screen each tour page points at, as a spotlight target
+ * id: the screen registers the view under that id (`useSpotlightTarget`)
+ * and the page carries it as `SheetPage.spotlight`.
+ *
+ * @description
+ * A page is matched to its part by id, as the web's tour finds its parts by
+ * `data-tour-id`, so a target can live anywhere in the screen, even deep in
+ * a module's own `children` (a piece selector), and be reached later
+ * without threading refs through. The ids name the screen's part
+ * (`practice-setup-training`), not the web's ids.
+ *
+ * A page whose id no mounted view has registered simply opens as a plain
+ * page with no lift and no hole. So listing a page here changes nothing on
+ * a screen that does not register the target: today only the diagonal
+ * quiz's setup does (`PracticeSetupScreen`'s `spotlightHelp`), and every
+ * other module's setup, the AI game's and the home and dojo tours look as
+ * they did.
+ */
+export const SCREEN_TOUR_TARGETS: {
+  [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
+} = {
+  practiceSetup: {
+    training: PRACTICE_SETUP_TRAINING_TARGET,
+    challenge: PRACTICE_SETUP_CHALLENGE_TARGET,
+  },
+};
+
+/**
+ * A tour's pages as `PagedSheet` pages. A page listed in
+ * `SCREEN_TOUR_TARGETS` carries its target as `spotlight`; the others have
+ * no `spotlight` key at all.
  * tour.home.goal, tour.home.tabs, tour.home.account,
  * tour.dojo.ladder, tour.dojo.goal, tour.dojo.requirements, tour.dojo.journey,
  * tour.practiceSetup.screen, tour.practiceSetup.training, tour.practiceSetup.challenge
  * (each with .title and .body)
  */
-export function screenTourPages(t: (key: string) => string, tour: ScreenTour) {
-  return SCREEN_TOURS[tour].map((page) => ({
-    key: `${tour}.${page}`,
-    title: t(`tour.${tour}.${page}.title`),
-    body: t(`tour.${tour}.${page}.body`),
-  }));
+export function screenTourPages(
+  t: (key: string) => string,
+  tour: ScreenTour,
+): SheetPage[] {
+  const targets: Partial<Record<string, string>> =
+    SCREEN_TOUR_TARGETS[tour] ?? {};
+  return SCREEN_TOURS[tour].map((page) => {
+    const spotlight = targets[page];
+    return {
+      key: `${tour}.${page}`,
+      title: t(`tour.${tour}.${page}.title`),
+      body: t(`tour.${tour}.${page}.body`),
+      ...(spotlight === undefined ? {} : { spotlight }),
+    };
+  });
 }

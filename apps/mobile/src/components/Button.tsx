@@ -6,7 +6,14 @@ import {
   ActivityIndicator,
   View,
 } from "react-native";
-import type { StyleProp, ViewStyle, TextStyle } from "react-native";
+import type { Ref } from "react";
+import type {
+  LayoutChangeEvent,
+  StyleProp,
+  ViewInstance,
+  ViewStyle,
+  TextStyle,
+} from "react-native";
 import {
   useTheme,
   spacing,
@@ -40,6 +47,13 @@ type ButtonProps = {
   /** A glyph before the title, drawn in the title's colour. */
   icon?: keyof typeof Ionicons.glyphMap;
   testID?: string;
+  /**
+   * The button's own outer view, so the button itself can be measured (a
+   * help spotlight target) without wrapping it in another view, which would
+   * break a row that sizes its buttons with `flex`.
+   */
+  ref?: Ref<ViewInstance>;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
 const ICON_SIZE: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 18 };
@@ -108,6 +122,8 @@ export function Button({
   textStyle,
   icon,
   testID,
+  ref,
+  onLayout,
 }: ButtonProps) {
   const { colors } = useTheme();
   const isDisabled = disabled || loading;
@@ -128,6 +144,8 @@ export function Button({
 
   return (
     <Pressable
+      ref={ref}
+      onLayout={onLayout}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"

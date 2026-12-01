@@ -157,6 +157,13 @@ header style (page-coloured, no hairline, chevron-only back).
   account modal is an iOS card modal rather than a sheet, and the OS gives
   a grabber only to form sheets, so its layout draws one (`ModalGrabber`):
   every surface that closes on a drag down shows the bar.
+  The help spotlight (`features/help/spotlight/`) has one scrim, mounted at
+  the root layout and drawn under the sheet; the OS's backdrop is left as
+  it is, since it blocks touches and keeps screen readers in the sheet. A
+  screen registers a part with `useSpotlightTarget` and a page points at
+  it with `SheetPage.spotlight`. Only the diagonal quiz's setup registers
+  any today (`spotlightHelp`), and screens inside `(session)` cannot be
+  reached yet.
 - **Setup screens** take the web's sections, above the app's own
   two-button footer, as grouped panels (`ListSection`) rather than the web's
   underlined headings: `HowToPlaySection` (the `moduleHelp` how-to-play text
@@ -433,8 +440,8 @@ header style (page-coloured, no hairline, chevron-only back).
   of pages go into it.
   A **screen tour** (`SCREEN_TOURS` in `screen-tours.ts`, texts under
   `tour.*`) says what the screen in front of the player holds, part by
-  part; the web does this with a spotlight that points at the part, which
-  has no native counterpart, so a page names the part in its title. Home
+  part; a page names the part in its title, and where the screen
+  registers it, also points at it with the spotlight (Half modals). Home
   and the dojo have one (`ScreenTourSheet`; see Onboarding for how they
   open), and `practiceSetup` is the walk through a setup screen: the
   screen, training, the challenge. Those two mode pages are the app's own
