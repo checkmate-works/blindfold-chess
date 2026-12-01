@@ -669,7 +669,8 @@
   "algebraicNotation": {
     "setup": {
       "title": "Notação Algébrica",
-      "description": "Domine o sistema de notação enxadrística com exercícios interativos"
+      "howToPlayTitle": "Como Jogar",
+      "howToPlay": "Serão feitas perguntas como a seguinte. Observe o lance jogado no tabuleiro e escolha a opção que o escreve corretamente em notação algébrica."
     },
     "result": {
       "title": "Resultados"

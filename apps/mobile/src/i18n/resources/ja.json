@@ -669,7 +669,8 @@
   "algebraicNotation": {
     "setup": {
       "title": "代数式表記法",
-      "description": "問題を解きながら、チェスの棋譜の書き方を身につけます"
+      "howToPlayTitle": "問題方式",
+      "howToPlay": "以下のような問題が出題されます。盤上で指された手を見て、代数式表記法で正しく書いたものを選びましょう。"
     },
     "result": {
       "title": "結果"

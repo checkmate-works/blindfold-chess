@@ -7,8 +7,8 @@ import type { SheetPage } from "./PagedSheet";
  * The pages that say what the module is, which a setup screen with
  * `howToPlayOnSetup` already shows: the web's how-to-play text, or, for a
  * module the web gives no help at all (algebraic notation), the generated
- * "about" page — the module's own description, which that setup screen
- * opens with.
+ * "about" page — the module's one-line description, which says less than
+ * the how-to-play section and demo that setup screen opens with.
  */
 const SETUP_PAGES: ReadonlySet<string> = new Set(["howToPlay", "about"]);
 
