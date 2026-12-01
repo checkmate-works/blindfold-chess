@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, ScrollView, View } from "react-native";
 import type { ScrollViewInstance, ViewInstance } from "react-native";
 import type { Href } from "expo-router";
+import type { EarnedRankSlug } from "@blindfold-chess/features/dojo-ranks";
 import { useTranslation } from "react-i18next";
 
 import { BottomBar } from "./BottomBar";
@@ -16,7 +17,7 @@ import { spacing } from "../theme";
 /** The footer's ways out; see `PracticeResultScreenProps.exits`. */
 export type ResultExits =
   | { kind: "menu" }
-  | { kind: "exam" }
+  | { kind: "exam"; rank: EarnedRankSlug; passed: boolean }
   | { kind: "guide"; onPlayAgain: () => void }
   | { kind: "puzzle"; onPlayAgain: () => void }
   | { kind: "game"; onPlayAgain: () => void; onBackToGame: () => void }
@@ -34,10 +35,16 @@ type PracticeResultScreenProps = {
    * "Play again"; they differ in what stands beside it:
    *
    * - `"menu"` — "Back to menu", which pops the setup too.
-   * - `"exam"` — nothing: the run was started from the exam's problem page,
-   *   which "Play again" returns to, and "Back to menu" would pop the exam's
-   *   screens out from under the player (the puzzle exam's result has only
-   *   Try Again for the same reason).
+   * - `"exam"` — one button. Until the answer has passed it is "Play
+   *   again", back to the exam's problem page the run was started from
+   *   ("Back to menu" would pop the exam's screens out from under the
+   *   player). Once it has passed (`passed`, from `ExamVerdictCard`), the
+   *   same problem again is no next step, so the button becomes "Back to
+   *   the <rank> exam" and pops the problem's page too, landing on the
+   *   exam's list with the problem marked passed and the others still to
+   *   take. A pass that completes the exam grants the rank, which
+   *   `RankUpSheet` announces over the result. The puzzle exam's result
+   *   draws the same footer (`ExamResultFooterButton`).
    * - `"guide"` — the session was opened from a guide's link card, over the
    *   guide: the primary button closes back to the guide ("Back to guide"),
    *   and "Play again" replays the problem in place (`onPlayAgain`), since
@@ -189,13 +196,13 @@ function ResultFooter({
       );
     case "exam":
       return (
-        <Button
-          title={t("practiceResult.playAgain")}
-          icon="refresh"
-          size="lg"
-          fullWidth
-          onPress={close}
-          testID="result-play-again"
+        <ExamResultFooterButton
+          rank={exits.rank}
+          passed={exits.passed}
+          retryLabel={t("practiceResult.playAgain")}
+          retryTestID="result-play-again"
+          close={close}
+          closeToMenu={closeToMenu}
         />
       );
     case "menu":
@@ -216,6 +223,48 @@ function ResultFooter({
         />
       );
   }
+}
+
+/**
+ * The one button under a dojo exam problem's result: retry the problem
+ * until the answer passes, then back to the exam's list (popping the
+ * problem's page with the modal). See `ResultExits`' `"exam"`.
+ */
+export function ExamResultFooterButton({
+  rank,
+  passed,
+  retryLabel,
+  retryTestID,
+  close,
+  closeToMenu,
+}: {
+  readonly rank: EarnedRankSlug;
+  readonly passed: boolean;
+  readonly retryLabel: string;
+  readonly retryTestID: string;
+  readonly close: () => void;
+  readonly closeToMenu: () => void;
+}) {
+  const { t } = useTranslation();
+  return passed ? (
+    <Button
+      title={t("dojo.exam.backToExam", { rank: t(`ranks.names.${rank}`) })}
+      icon="school-outline"
+      size="lg"
+      fullWidth
+      onPress={closeToMenu}
+      testID="result-back-to-exam"
+    />
+  ) : (
+    <Button
+      title={retryLabel}
+      icon="refresh"
+      size="lg"
+      fullWidth
+      onPress={close}
+      testID={retryTestID}
+    />
+  );
 }
 
 /** The gap left above a view scrolled to the top: the content's padding. */

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -31,7 +31,7 @@ import type {
 
 import {
   BottomBar,
-  Button,
+  ExamResultFooterButton,
   ListSection,
   ModeButtonRow,
   Screen,
@@ -79,7 +79,9 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
  *
  * A dojo exam run (`exam` param) leads with the verdict on the player's
  * moves (`ExamVerdictCard`), earns no free-play EXP (the exam records its
- * own pass), and has one way out, back to the exam.
+ * own pass), and has one way out: Try Again back to the problem's page, or
+ * once the answer has passed, back to the exam's list
+ * (`ExamResultFooterButton`).
  */
 export default function PuzzleResult() {
   const { t } = useTranslation();
@@ -109,7 +111,8 @@ export default function PuzzleResult() {
     [params.moves],
   );
   const navigation = useNavigation();
-  const { close } = useCloseSession(
+  const [examPassed, setExamPassed] = useState(false);
+  const { close, closeToMenu } = useCloseSession(
     exam ? (`/dojo/exams/${exam}` as Href) : "/practice/puzzle",
   );
   const attempts = useMemo(
@@ -180,6 +183,7 @@ export default function PuzzleResult() {
             kind="puzzle"
             problem={examProblem}
             answer={{ moves: examMoves }}
+            onPassedChange={setExamPassed}
           />
         )}
         {fen ? (
@@ -235,13 +239,13 @@ export default function PuzzleResult() {
       </ScrollView>
       <BottomBar>
         {exam ? (
-          <Button
-            title={t("puzzle.result.tryAgain")}
-            icon="refresh"
-            size="lg"
-            fullWidth
-            testID="puzzle-try-again"
-            onPress={close}
+          <ExamResultFooterButton
+            rank={exam}
+            passed={examPassed}
+            retryLabel={t("puzzle.result.tryAgain")}
+            retryTestID="puzzle-try-again"
+            close={close}
+            closeToMenu={closeToMenu}
           />
         ) : (
           <ModeButtonRow

@@ -1434,6 +1434,7 @@
       "resend": "Enviar de nuevo",
       "problemPassed": "Aprobaste",
       "problemFailed": "No aprobaste. Puedes intentarlo de nuevo.",
+      "backToExam": "Volver al examen de {{rank}}",
       "passedUnrecorded": "Alcanzaste la nota de aprobado (sin registrar)",
       "attempt": "Empezar",
       "memoryDescriptionSection": "Descripción de la Posición",

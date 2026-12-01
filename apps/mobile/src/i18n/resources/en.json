@@ -1434,6 +1434,7 @@
       "resend": "Send again",
       "problemPassed": "You passed",
       "problemFailed": "Not passed. You can try again.",
+      "backToExam": "Back to the {{rank}} exam",
       "passedUnrecorded": "You reached the pass mark (not recorded)",
       "attempt": "Start",
       "memoryDescriptionSection": "Position Description",
