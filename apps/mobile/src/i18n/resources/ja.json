@@ -1436,6 +1436,7 @@
       "resend": "もう一度送信する",
       "problemPassed": "合格しました",
       "problemFailed": "不合格でした。もう一度挑戦できます。",
+      "backToExam": "{{rank}}の課題に戻る",
       "passedUnrecorded": "合格ラインに届きました（記録なし）",
       "attempt": "挑戦する",
       "memoryDescriptionSection": "ポジションの説明",

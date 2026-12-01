@@ -26,7 +26,11 @@ export { SegmentedControl } from "./SegmentedControl";
 export { SelectableChip } from "./SelectableChip";
 export { PieceSelector } from "./PieceSelector";
 export { PracticeResultCard } from "./PracticeResultCard";
-export { PracticeResultScreen, type ResultExits } from "./PracticeResultScreen";
+export {
+  ExamResultFooterButton,
+  PracticeResultScreen,
+  type ResultExits,
+} from "./PracticeResultScreen";
 export {
   PracticeSessionScreen,
   practiceSessionStyles,

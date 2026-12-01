@@ -41,17 +41,24 @@ import { useDojoJourney } from "./use-dojo-journey";
  * account and the dojo progress are re-read so a granted rank and the passed
  * problem show as soon as the result closes. A rank the pass granted is
  * announced over the result by `RankUpSheet`; the card keeps the verdict.
+ *
+ * `onPassedChange` tells the result screen whether the answer passed, so its
+ * footer can lead back to the exam on a pass instead of offering the same
+ * problem again: it is called with `true` once a verdict passes, and with
+ * `false` while there is none or it failed.
  */
 export function ExamVerdictCard({
   exam,
   kind,
   problem,
   answer,
+  onPassedChange,
 }: {
   readonly exam: EarnedRankSlug;
   readonly kind: ExamProblemKind;
   readonly problem: ExamProblem;
   readonly answer: ExamAnswer;
+  readonly onPassedChange?: (passed: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
@@ -91,6 +98,12 @@ export function ExamVerdictCard({
     // `sendCount` is the resend.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, sendCount]);
+
+  const outcomePassed =
+    outcome !== undefined && outcome.kind !== "sendFailed" && outcome.passed;
+  useEffect(() => {
+    onPassedChange?.(outcomePassed);
+  }, [onPassedChange, outcomePassed]);
 
   if (outcome === undefined) {
     return (

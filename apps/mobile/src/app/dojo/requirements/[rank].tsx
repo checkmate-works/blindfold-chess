@@ -71,6 +71,13 @@ function NoRequirements({ rank }: { readonly rank: RankSlug | undefined }) {
  * and opening the requirements alone would skip the player past them.
  * 1dan, the top of the ladder, has no such row.
  *
+ * A rank whose requirements are exam problems (2kyu) lists them here as
+ * rows into the rank's exam (`dojo/exams/[rank]`), which lists the same
+ * problems again. That screen is kept apart on purpose: it holds what
+ * only an exam has (each problem's rule, whether a pass would be
+ * recorded), which this screen, drawn alike for every rank, has no place
+ * for. Its TSDoc gives the full reason.
+ *
  * @flow
  * 1. Opened from a rank's exam stage cell (home tab, dojo tab, rank screen)
  * 2. A requirement row → that challenge's setup, the rank's exam or the web

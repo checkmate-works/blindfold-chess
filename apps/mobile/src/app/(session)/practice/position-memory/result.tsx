@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Href } from "expo-router";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -61,6 +62,7 @@ export default function PositionMemoryResult() {
   const result = parseFenResultParams(params);
   const exam = examRankOf(params.exam);
   const problem = examProblemOf(params.exam, "position_memory");
+  const [examPassed, setExamPassed] = useState(false);
   const entry = result.results[0];
   // A skipped problem has no recreation; the empty answer grades as a fail.
   const recreatedFen = entry?.recreatedFen ?? "";
@@ -73,7 +75,7 @@ export default function PositionMemoryResult() {
       ? parseFenSessionParams({ problems: params.problems }).fens[0]
       : undefined;
   const exits: ResultExits = exam
-    ? { kind: "exam" }
+    ? { kind: "exam", rank: exam, passed: examPassed }
     : backToGame && gameProblem
       ? {
           kind: "game",
@@ -130,6 +132,7 @@ export default function PositionMemoryResult() {
           kind="position_memory"
           problem={problem}
           answer={{ fen: recreatedFen }}
+          onPassedChange={setExamPassed}
         />
       )}
       {entry && (
