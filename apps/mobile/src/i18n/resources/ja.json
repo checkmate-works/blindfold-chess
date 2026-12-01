@@ -1009,7 +1009,8 @@
     "guide": "教本",
     "description": "チェスの理解を深めるための教育記事とガイド",
     "columns": "コラム",
-    "guidePagesRead": "{{total}}ページ中{{done}}ページ読了"
+    "guidePagesRead": "{{total}}ページ中{{done}}ページ読了",
+    "practiceThis": "この記事で練習"
   },
   "gameHistory": {
     "title": "対局履歴",

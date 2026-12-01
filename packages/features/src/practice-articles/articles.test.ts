@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { PRACTICE_MENU_TYPES } from "../practice-registry/registry";
-import { PRACTICE_ARTICLES, practiceArticles } from "./articles";
+import {
+  PRACTICE_ARTICLES,
+  practiceArticles,
+  practicesForArticle,
+} from "./articles";
 
 describe("practiceArticles", () => {
   it("returns the practice's kind and every article when no variant is given", () => {
@@ -69,5 +73,22 @@ describe("PRACTICE_ARTICLES", () => {
         for (const slug of narrowed) expect(entry?.slugs).toContain(slug);
       }
     }
+  });
+});
+
+describe("practicesForArticle", () => {
+  it("lists every practice that links to the article, in table order", () => {
+    expect(practicesForArticle("algebraic-notation")).toEqual([
+      "algebraic_notation",
+    ]);
+    expect(practicesForArticle("knight-movement")).toEqual([
+      "legal_moves",
+      "route_planner",
+      "knight_tour",
+    ]);
+  });
+
+  it("is empty for an article no practice links to", () => {
+    expect(practicesForArticle("no-such-article")).toEqual([]);
   });
 });

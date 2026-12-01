@@ -1009,7 +1009,8 @@
     "guide": "Guía",
     "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
     "columns": "Columnas",
-    "guidePagesRead": "{{done}} de {{total}} páginas leídas"
+    "guidePagesRead": "{{done}} de {{total}} páginas leídas",
+    "practiceThis": "Practica esto"
   },
   "gameHistory": {
     "title": "Tus partidas",
