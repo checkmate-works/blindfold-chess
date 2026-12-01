@@ -101,8 +101,12 @@ function RecallFrame({
   );
 }
 
-/** One frame per ply, the last held before the game starts over. */
-const INPUT_FRAMES = [1000, 1100, 1100, 1100, 1100, 2400];
+/**
+ * One frame per ply, from the first move made, the last held before the
+ * game starts over. No frame has an empty log: the strip and its legend
+ * would vanish, and the sheet, which sizes to its content, would jump.
+ */
+const INPUT_FRAMES = [1100, 1100, 1100, 1100, 2400];
 
 /**
  * The input page: the game recalled move by move, each right move named
@@ -110,12 +114,12 @@ const INPUT_FRAMES = [1000, 1100, 1100, 1100, 1100, 2400];
  * goes on to the next" is something seen.
  */
 function MoveByMove() {
-  const plies = useFrameLoop(INPUT_FRAMES);
+  const plies = useFrameLoop(INPUT_FRAMES) + 1;
   return (
     <Picture>
       <RecallFrame
         plies={plies}
-        feedback={plies > 0 ? feedbackFor(plies - 1, "correct") : null}
+        feedback={feedbackFor(plies - 1, "correct")}
         log={GAME.slice(0, plies).map((_, i) => entry(i, "correct"))}
       />
     </Picture>
