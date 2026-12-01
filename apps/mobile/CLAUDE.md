@@ -212,6 +212,9 @@ header style (page-coloured, no hairline, chevron-only back).
   built-in problem (a single-choice list) or one FEN of the player's own,
   with no problem count or shuffle, Submit or Skip goes straight to the
   result, and the result is position memory's (`ProblemRecreationSections`).
+  Its FEN is pinned under the header, outside the `ScrollView`: the board
+  with a palette above and below it is taller than a phone's screen, and
+  the player reads the FEN for every piece, the lower palette's too.
 - **A recreation result** (position memory, FEN;
   `ProblemRecreationSections`) opens on its score in the
   same bordered panel as a challenge result's (`RecreationScoreCard`:
