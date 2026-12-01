@@ -18,9 +18,11 @@ import { FaBrain, FaChessBoard } from 'react-icons/fa';
 
 import type { BoardVisibility } from '@/lib/games/board-visibility';
 import { writeBoardVisibilityCookieClient } from '@/lib/games/board-visibility-cookie';
+import type { FinishedGameEvidence } from '@/lib/games/guest-promotion';
 import type { MoveInputPreferenceHint } from '@/lib/games/move-input-cookie';
 
 import { ExpGainDisplay } from '@/app/[locale]/(public)/practice/_components/ExpGainDisplay';
+import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
 import { useTerminationMarkLabel } from '@/app/[locale]/_hooks/use-termination-mark-label';
 import { buildLichessAnalysisUrls } from '@/app/[locale]/_lib/lichess-analysis-urls';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -34,7 +36,6 @@ import { useGuestPromotion } from '../_hooks/use-guest-promotion';
 import { usePeekState } from '../_hooks/use-peek-state';
 import { usePlayBoardViews } from '../_hooks/use-play-board-views';
 import { usePlayClientPreferences } from '../_hooks/use-play-client-preferences';
-import { usePublishPromotion } from '../_hooks/use-publish-promotion';
 import { buildPositionCheckPath } from '../_lib';
 import { useAiReplyChip } from './AiReplyChip';
 import { GameFinishModal } from './GameFinishModal';
@@ -326,45 +327,54 @@ export function PlayClient({
     isInitializing,
   });
 
-  // Would publishing this win earn a rank? The grant happens at publish, not
-  // at checkmate, so the finish modal is the last place to say so before the
-  // player walks away from it.
-  const promotionRankSlug = usePublishPromotion({
-    result: playerResult,
-    playSettings: initialPerGamePrefs,
-    changeLog: preferenceChangeLog,
-    operationLogs,
-    operationTotals,
-    moveCount: moves.length,
-    startingFen,
-    setupPlies,
-    enabled: isFinished && !isFinishedView,
-  });
+  // What the finished game shows: its result and the facts the 1kyu / 1dan
+  // game requirements read. Memoized so the report below sees one stable
+  // object per game state rather than a fresh one per render.
+  const finishedGameEvidence = useMemo<FinishedGameEvidence>(
+    () => ({
+      result: playerResult,
+      playSettings: initialPerGamePrefs,
+      changeLog: preferenceChangeLog,
+      operationLogs,
+      operationTotals,
+      moveCount: moves.length,
+      startingFen,
+      setupPlies,
+    }),
+    [
+      playerResult,
+      initialPerGamePrefs,
+      preferenceChangeLog,
+      operationLogs,
+      operationTotals,
+      moves.length,
+      startingFen,
+      setupPlies,
+    ]
+  );
 
-  // The signed-out counterpart: does this game satisfy the 1kyu / 1dan game
-  // requirement? Purely local — a guest has no progression to consult.
+  // Signed-out players: does this game satisfy the 1kyu / 1dan game
+  // requirement? Purely local — a guest's game is never reported, so the
+  // finish modal can only invite them to sign up.
   const guestPromotionRankSlug = useGuestPromotion({
-    result: playerResult,
-    playSettings: initialPerGamePrefs,
-    changeLog: preferenceChangeLog,
-    operationLogs,
-    operationTotals,
-    moveCount: moves.length,
-    startingFen,
-    setupPlies,
+    ...finishedGameEvidence,
     enabled: isFinished && !isFinishedView,
   });
 
-  // Grant AI-game Exp on finish, independent of navigation (the game-finished
+  // Report the result on finish, independent of navigation (the game-finished
   // modal makes visiting the result screen optional). Once, terminal-only,
-  // signed-in, outside review mode — see the hook.
-  useAiGameExpGrant({
+  // signed-in, outside review mode — see the hook. A win's report carries its
+  // rank evidence, and the ranks it grants are announced in the finish modal.
+  // Signed-in is read from the session, not the `isAuthenticated` prop: the
+  // page resolves that prop only for the finished review (`?finished=1`), so
+  // in live play it is always false.
+  const { user, isProvisional } = useAuth();
+  const grantedRanks = useAiGameExpGrant({
     isFinishedView,
     isFinished,
     gameId,
-    isAuthenticated,
-    playerResult,
-    operationLogs,
+    isAuthenticated: user != null,
+    evidence: finishedGameEvidence,
     engineConfig,
   });
 
@@ -633,10 +643,12 @@ export function PlayClient({
         onRecall={() => openRecall()}
         onRepertoireCheck={openRepertoireCheck}
         published={isShared}
-        promotionRankSlug={promotionRankSlug}
+        grantedRanks={grantedRanks}
+        ranksHref={`/${locale}/dojo/ranks`}
         guestPromotionRankSlug={guestPromotionRankSlug}
         guestSignUpHref={`/${locale}/sign-up`}
         onShare={handleShare}
+        publishesAnonymously={user == null || isProvisional}
       />
     </div>
   );

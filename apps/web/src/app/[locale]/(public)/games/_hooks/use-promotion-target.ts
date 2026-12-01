@@ -10,18 +10,14 @@ import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
 
 /**
  * Given a rank requirement a game already satisfies, resolve whether the
- * signed-in caller still lacks that rank — the server-backed half of a
- * publish promotion promise. Shared by `usePublishPromotion` (this game,
- * about to be published) and `PublishNudgeBanner` (an already-finished,
- * still-unpublished game).
+ * signed-in caller still lacks that rank — the server-backed half of
+ * `PublishNudgeBanner`'s promise that publishing a finished, unpublished
+ * game would promote them.
  *
  * Auth-gated client-side before ever calling the server: `getOptionalUser` +
  * profile-required on the server would return null anyway for a signed-out
  * or provisional caller, so skipping the round-trip here saves a wasted
- * fetch for exactly the guest-pitch audience this release targets. This is
- * the precise complement of `useGuestPromotion`'s `user !== null &&
- * !isProvisional` gate — together the two fully partition every caller with
- * no overlap and no gap.
+ * fetch for signed-out visitors.
  *
  * Resolution is atomic: the returned rank is only ever reported alongside
  * the `qualification` it was resolved for. If `qualification` changes while

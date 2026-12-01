@@ -17,9 +17,16 @@ import { takeGrantedRanks } from '../_lib/granted-ranks-stash';
 
 type Props = {
   locale: string;
+  /**
+   * Ranks granted on this page, for a page that learns of the grant after it
+   * has mounted (the AI-game result screen's report resolves while the
+   * screen is open). Without it the modal reads the sessionStorage hand-off
+   * once on mount — the path for a grant made on the page before a redirect.
+   */
+  grantedRanks?: GrantedRank[];
 };
 
-export function RankAchievementModal({ locale }: Props) {
+export function RankAchievementModal({ locale, grantedRanks: grantedOnPage }: Props) {
   const [grantedRanks, setGrantedRanks] = useState<GrantedRank[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const t = useTranslations('rankAchievement');
@@ -33,6 +40,13 @@ export function RankAchievementModal({ locale }: Props) {
       setIsOpen(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (grantedOnPage && grantedOnPage.length > 0) {
+      setGrantedRanks(grantedOnPage);
+      setIsOpen(true);
+    }
+  }, [grantedOnPage]);
 
   if (!isOpen || grantedRanks.length === 0) return null;
 

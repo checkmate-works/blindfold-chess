@@ -2196,8 +2196,8 @@
       "bulkDelete": "Exclusão em Massa",
       "ranksLink": "🥋 Programa para vencer a IA",
       "publishNudge": {
-        "body1dan": "Você tem uma partida não publicada que cumpre as condições da faixa preta (1.º Dan). Publique-a e você será promovido.",
-        "body1kyu": "Você tem uma partida não publicada que cumpre as condições de promoção a 1.º Kyū. Publique-a e você será promovido.",
+        "body1dan": "Você tem uma partida anterior que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
+        "body1kyu": "Você tem uma partida anterior que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
         "cta": "Publicar esta partida"
       },
       "startGuidance": "Você pode iniciar uma partida de xadrez às cegas contra a IA a partir de <link>aqui</link>.",
@@ -2533,6 +2533,10 @@
       "help": "Sobre estas opções",
       "comingSoon": "Em breve",
       "publishedBadge": "Publicada",
+      "share": {
+        "body": "Publique esta partida para que outros jogadores possam reproduzi-la e comentar qualquer lance.",
+        "anonymously": "Compartilhar anonimamente"
+      },
       "trigger": "Próxima ação",
       "review": {
         "title": "Revisão",
@@ -2546,23 +2550,15 @@
         "title": "Kata",
         "description": "Verifique se sua abertura seguiu seu kata registrado."
       },
-      "promotion": {
-        "title": "Você cumpriu as condições para {rankName}",
-        "description": "Publique esta partida para conquistar o grau.",
-        "publish": "Publicar esta partida",
-        "skip": "Não publicar"
-      },
       "dan": {
         "title": "Você cumpriu as condições para a faixa preta (1.º Dan)",
         "perk": "Detentores da faixa preta são isentos de anúncios.",
-        "publishBody": "Publique esta partida para ser promovido à faixa preta.",
-        "signUpBody": "Registre-se e publique esta partida para ser promovido à faixa preta."
+        "signUpBody": "Registre-se e, ao vencer uma partida assim com a sessão iniciada, você será promovido à faixa preta."
       },
       "guestPromotion": {
         "title1kyu": "Você cumpriu as condições de promoção para 1.º Kyū",
-        "body1kyu": "Registre-se e publique esta partida para ser promovido a 1.º Kyū.",
-        "signUp": "Registrar-me",
-        "publishAnonymously": "Publicar anonimamente"
+        "body1kyu": "Registre-se e, ao vencer uma partida assim com a sessão iniciada, você será promovido a 1.º Kyū.",
+        "signUp": "Registrar-me"
       }
     },
     "repertoireCheck": {
@@ -6026,8 +6022,8 @@
     "comingSoon": "Em breve",
     "challengeScore": "Pontuação {minScore}+ em {challengeName}",
     "examProblem": "Passe na prova de {rankName}: {problemName}",
-    "gamePublishWin": "Vença o motor com ao menos uma restrição ativada e publique a partida",
-    "gamePublishWinHiddenBoard": "Partindo da posição inicial padrão, vença o motor mantendo o tabuleiro oculto o tempo todo, e publique a partida",
+    "gamePublishWin": "Vença o motor com ao menos uma restrição ativada",
+    "gamePublishWinHiddenBoard": "Partindo da posição inicial padrão, vença o motor mantendo o tabuleiro oculto o tempo todo",
     "gamePublishWinHiddenBoardNote": "※ A opção “Permitir espiar” ainda pode ser usada, até {maxPeeks} vezes",
     "challengeNames": {
       "square_colors": "Cor das Casas",

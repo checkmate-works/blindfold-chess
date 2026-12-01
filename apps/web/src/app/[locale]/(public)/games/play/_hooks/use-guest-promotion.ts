@@ -14,29 +14,28 @@ type Args = FinishedGameEvidence & {
 };
 
 /**
- * The signed-out sibling of `usePublishPromotion`: which rank requirement
- * this finished game satisfies, for the guest pitch in the finish modal.
+ * Which rank requirement this finished game satisfies, for the signed-out
+ * pitch in the finish modal.
  *
- * `usePublishPromotion` answers "would publishing promote YOU right now?" —
- * which needs the server (has this user already earned the rank?). For a
- * guest there is no account to consult, so this hook answers entirely
- * client-side: "does this game satisfy the 1kyu / 1dan game requirement?"
- * Ranks are granted independently (skip-grants allowed), so the pitch can
- * promise promotion outright: sign up, publish, and the rank is granted —
- * no lower ranks needed.
+ * A signed-in player's win is reported when it ends and graded by the server,
+ * which grants the rank on the spot; the finish modal announces that grant.
+ * A guest's game is never reported, so there is nothing to grant — this hook
+ * answers entirely client-side whether the game satisfies the 1kyu / 1dan
+ * game requirement, so the modal can say that a signed-in player's win like
+ * this one is recorded toward the rank.
  *
- * Returns null for confirmed signed-in users (the server-backed promotion
- * owns them). Provisional users (signed in, no profile) are included: their
- * publishes are anonymous too, so the same pitch applies.
+ * Returns null for any signed-in user, provisional ones included: the result
+ * report needs only a session, so their wins are graded like everyone
+ * else's.
  */
 export function useGuestPromotion({
   enabled,
   ...evidence
 }: Args): GuestPromotionQualification | null {
-  const { user, isProvisional, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
 
   if (!enabled || isLoading) return null;
-  if (user !== null && !isProvisional) return null;
+  if (user !== null) return null;
 
   return classifyGuestPromotionQualification(evidence);
 }

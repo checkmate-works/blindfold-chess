@@ -77,4 +77,21 @@ describe('RankAchievementModal', () => {
     renderModal();
     expect(sessionStorage.getItem(SESSION_STORAGE_KEYS.GRANTED_RANKS)).toBeNull();
   });
+
+  it('opens for ranks handed to it after mount, with nothing stashed', () => {
+    const { container, rerender } = renderWithIntl(
+      <RankAchievementModal locale="en" grantedRanks={[]} />,
+      { locale: 'en' }
+    );
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(
+      <RankAchievementModal
+        locale="en"
+        grantedRanks={[{ slug: '1kyu', level: 50, color: 'brown' }]}
+      />
+    );
+
+    expect(screen.getByText('1st Kyū')).toBeInTheDocument();
+  });
 });

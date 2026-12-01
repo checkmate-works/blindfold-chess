@@ -94,7 +94,7 @@ export function withReturnPath(base: string, next: string | null | undefined): s
  * username setup, and `next` is dropped. Onboarding comes before whatever
  * the user was about to do; carrying `next` through it was tried and
  * abandoned because the email-confirmation hop makes it unreliable, so funnel
- * tails (e.g. "sign up and publish this game") are picked up by in-app
+ * tails (e.g. a guest's rank-qualifying win) are picked up by in-app
  * surfaces instead — the /games publish nudge and the shared-game claim
  * banner.
  *

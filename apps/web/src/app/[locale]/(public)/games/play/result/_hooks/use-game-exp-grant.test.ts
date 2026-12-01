@@ -17,6 +17,7 @@ vi.mock('@/lib/sentry/capture-error');
 const game = {
   status: 'win',
   engineConfig: { kind: 'stockfish', skillLevel: 5 },
+  moves: ['e4', 'e5'],
 } as unknown as Game;
 const stats = { totalMoves: 20, aidedMoves: 2 } as GameStats;
 
@@ -38,8 +39,52 @@ describe('useGameExpGrant', () => {
 
     const { result } = renderGrant();
 
-    await waitFor(() => expect(result.current).toEqual(exp));
+    await waitFor(() => expect(result.current.exp).toEqual(exp));
     expect(vi.mocked(captureError)).not.toHaveBeenCalled();
+  });
+
+  it('sends rank evidence for a gradable win and returns the ranks it granted', async () => {
+    const granted = [{ slug: '1kyu', level: 6, color: 'brown' }];
+    mockSaveGameResult.mockResolvedValue({ success: true, grantedRanks: granted });
+    const gradable = {
+      ...game,
+      gamePreferences: {
+        boardVisibility: 'never',
+        showOwnPieces: true,
+        showOpponentPieces: true,
+        pieceShapeMode: 'normal',
+        pieceColors: 'normal',
+      },
+      operationTotals: { peeks: 0, movePeeks: 0, undos: 0, invalidMoves: 0 },
+    } as unknown as Game;
+
+    const { result } = renderHook(() =>
+      useGameExpGrant({
+        gameId: 'g1',
+        game: gradable,
+        stats,
+        isAuthenticated: true,
+        initialExp: null,
+      })
+    );
+
+    await waitFor(() => expect(result.current.grantedRanks).toEqual(granted));
+    expect(mockSaveGameResult.mock.calls[0][0].rankEvidence).toMatchObject({
+      moveCount: 2,
+      playSettings: { boardVisibility: 'never' },
+      operationTotals: { peeks: 0 },
+      startingFen: null,
+      setupPlies: null,
+    });
+  });
+
+  it('sends no rank evidence for a win without a settings snapshot', async () => {
+    mockSaveGameResult.mockResolvedValue({ success: true });
+
+    renderGrant();
+
+    await waitFor(() => expect(mockSaveGameResult).toHaveBeenCalledTimes(1));
+    expect(mockSaveGameResult.mock.calls[0][0]).not.toHaveProperty('rankEvidence');
   });
 
   it('reports a failed grant without surfacing it to the screen', async () => {
@@ -54,6 +99,7 @@ describe('useGameExpGrant', () => {
         '[useGameExpGrant] saveGameResult'
       )
     );
-    expect(result.current).toBeNull();
+    expect(result.current.exp).toBeNull();
+    expect(result.current.grantedRanks).toEqual([]);
   });
 });

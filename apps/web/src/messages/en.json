@@ -2196,8 +2196,8 @@
       "bulkDelete": "Bulk Delete",
       "ranksLink": "🥋 Curriculum to beat the AI",
       "publishNudge": {
-        "body1dan": "You have an unpublished game that meets the black belt (1st Dan) conditions. Publish it and you are promoted.",
-        "body1kyu": "You have an unpublished game that meets the 1st Kyū promotion conditions. Publish it and you are promoted.",
+        "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
+        "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "cta": "Publish this game"
       },
       "startGuidance": "You can start a blindfold chess game against AI from <link>here</link>.",
@@ -2533,6 +2533,10 @@
       "help": "About these options",
       "comingSoon": "Coming soon",
       "publishedBadge": "Published",
+      "share": {
+        "body": "Publish this game so other players can replay it and comment on any move.",
+        "anonymously": "Share anonymously"
+      },
       "trigger": "Next action",
       "review": {
         "title": "Game Review",
@@ -2546,23 +2550,15 @@
         "title": "Kata",
         "description": "Check whether your opening followed your registered kata."
       },
-      "promotion": {
-        "title": "You have met the conditions for {rankName}",
-        "description": "Publish this game to earn the rank.",
-        "publish": "Publish this game",
-        "skip": "Don't publish"
-      },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",
         "perk": "Black belt holders are exempt from ads.",
-        "publishBody": "Publish this game to be promoted to the black belt.",
-        "signUpBody": "Sign up and publish this game to be promoted to the black belt."
+        "signUpBody": "Sign up, and a win like this one played while signed in promotes you to the black belt."
       },
       "guestPromotion": {
         "title1kyu": "You have met the promotion conditions for 1st Kyū",
-        "body1kyu": "Sign up and publish this game to be promoted to 1st Kyū.",
-        "signUp": "Sign Up",
-        "publishAnonymously": "Publish anonymously"
+        "body1kyu": "Sign up, and a win like this one played while signed in promotes you to 1st Kyū.",
+        "signUp": "Sign Up"
       }
     },
     "repertoireCheck": {
@@ -6026,8 +6022,8 @@
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",
     "examProblem": "Pass the {rankName} exam: {problemName}",
-    "gamePublishWin": "Beat the engine with at least one constraint enabled, and publish the game",
-    "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine with the board hidden throughout, and publish the game",
+    "gamePublishWin": "Beat the engine with at least one constraint enabled",
+    "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine with the board hidden throughout",
     "gamePublishWinHiddenBoardNote": "※ The \"Allow peeking\" option may still be used, up to {maxPeeks} times",
     "challengeNames": {
       "square_colors": "Square Colors",

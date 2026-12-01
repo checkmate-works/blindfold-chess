@@ -315,7 +315,7 @@ export async function evaluateRankRequirements(
  *
  * This is a deliberate product choice (UGC first): the old linear
  * "stop at the first unmet rank" gate was removed 2026-07-18 so a
- * single published game can promote anyone immediately.
+ * single won game can promote anyone immediately.
  *
  * Note: This function uses its own transaction. It should be called
  * AFTER the challenge result transaction commits, so that

@@ -2196,8 +2196,8 @@
       "bulkDelete": "一括削除",
       "ranksLink": "🥋 AIに勝つためのカリキュラム",
       "publishNudge": {
-        "body1dan": "黒帯（初段）の取得条件を満たした未公開の対局があります。公開すると昇格します。",
-        "body1kyu": "1級への昇級条件を満たした未公開の対局があります。公開すると昇級します。",
+        "body1dan": "黒帯（初段）の取得条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇格できます。",
+        "body1kyu": "1級への昇級条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇級できます。",
         "cta": "ゲームを公開する"
       },
       "startGuidance": "AIとの目隠しチェス対局は<link>ここ</link>から開始できます。",
@@ -2533,6 +2533,10 @@
       "help": "各オプションの説明",
       "comingSoon": "近日公開",
       "publishedBadge": "公開済み",
+      "share": {
+        "body": "公開すると、他のプレイヤーがこの対局を再生したり、各手にコメントしたりできます。",
+        "anonymously": "匿名で共有する"
+      },
       "trigger": "次のアクション",
       "review": {
         "title": "振り返り",
@@ -2546,23 +2550,15 @@
         "title": "Kata",
         "description": "登録した型どおりにオープニングを指せたかを確認します。"
       },
-      "promotion": {
-        "title": "{rankName}昇格条件を満たしました",
-        "description": "ゲームを公開すると、昇級できます。",
-        "publish": "ゲームを公開する",
-        "skip": "公開しない"
-      },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
         "perk": "黒帯は広告表示が免除される特典があります。",
-        "publishBody": "ゲームを公開すると黒帯に昇格します。",
-        "signUpBody": "登録後にゲームを公開することで黒帯に昇格します。"
+        "signUpBody": "登録すると、ログイン中にこのような対局で勝利したときに黒帯に昇格します。"
       },
       "guestPromotion": {
         "title1kyu": "1級への昇級条件を満たしました",
-        "body1kyu": "登録後にゲームを公開することで1級に昇級します。",
-        "signUp": "登録する",
-        "publishAnonymously": "匿名でゲームを投稿する"
+        "body1kyu": "登録すると、ログイン中にこのような対局で勝利したときに1級に昇級します。",
+        "signUp": "登録する"
       }
     },
     "repertoireCheck": {
@@ -6026,8 +6022,8 @@
     "comingSoon": "近日公開",
     "challengeScore": "{challengeName}でスコア{minScore}以上",
     "examProblem": "{rankName}の課題「{problemName}」に合格する",
-    "gamePublishWin": "何らかの制約を加えた設定でAIに勝利し、ゲームを公開する",
-    "gamePublishWinHiddenBoard": "初期配置から、Hide the board オプションを維持してAIに勝利し、ゲームを公開する",
+    "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
+    "gamePublishWinHiddenBoard": "初期配置から、Hide the board オプションを維持してAIに勝利する",
     "gamePublishWinHiddenBoardNote": "※〈ピークを許可〉は{maxPeeks}回まで有効",
     "challengeNames": {
       "square_colors": "マス色チャレンジ",

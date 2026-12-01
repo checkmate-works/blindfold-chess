@@ -139,8 +139,9 @@ export function buildRequirementItems(
 
 /**
  * Unlike every other requirement, this one is not earned in `practice/` — it
- * links to the game setup, since the way to satisfy it is to play the engine
- * with something hidden and publish the win.
+ * links to the game setup, since the way to satisfy it is to beat the engine
+ * with something hidden. The win is graded when the game's result is
+ * reported, so there is nothing more to do after it.
  */
 function buildGamePublishWinItem(
   req: GamePublishWinRequirement,
@@ -172,7 +173,7 @@ function buildGamePublishWinHiddenBoardItem(
 
 /**
  * Requirement types that are earned at the board rather than in `practice/`.
- * Both game-publish variants route their CTA to the game setup instead of the
+ * Both game-win variants route their CTA to the game setup instead of the
  * practice index — see {@link isRankEarnedByPlaying}.
  */
 const GAME_BASED_REQUIREMENT_TYPES: readonly RankRequirement['type'][] = [
@@ -184,7 +185,7 @@ const GAME_BASED_REQUIREMENT_TYPES: readonly RankRequirement['type'][] = [
  * Whether a rank is earned at the board rather than in `practice/`.
  *
  * Everything up to 2kyu is drilled in the practice modules; 1kyu and 1dan are
- * earned by publishing a won game. Callers use this to point their CTA
+ * earned by winning an engine game. Callers use this to point their CTA
  * somewhere that can actually satisfy the rank — the practice index is a dead
  * end for either of those.
  *

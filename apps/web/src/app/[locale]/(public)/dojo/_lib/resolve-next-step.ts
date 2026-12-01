@@ -33,7 +33,7 @@ import { isRankEarnedByPlaying } from '@/app/[locale]/(public)/dojo/ranks/_lib/r
  * **Where the CTA points.** Everything up to 2kyu is drilled in the practice
  * modules, so the CTA below the requirement list is the practice index
  * (`/practice`, label `dojo.viewAllPractices`). 1kyu and 1dan are earned by
- * publishing a won engine game, and for those the practice index is a dead
+ * winning an engine game under the requirement's settings, and for those the practice index is a dead
  * end — the CTA becomes the game setup (`/games/new`, label
  * `dojo.startAiGame`). The switch is keyed on the requirement types
  * (`isRankEarnedByPlaying`), not on the slug, so a rank lands on the right
@@ -50,12 +50,14 @@ import { isRankEarnedByPlaying } from '@/app/[locale]/(public)/dojo/ranks/_lib/r
  * and the link would open an identical page.
  *
  * **What is deliberately not decided here.** "The requirements are already
- * satisfied by a game the viewer has not published yet" is a different next
- * step — publish it — and it is resolved client-side by `PublishNudgeBanner`
- * (`games/_components`) through `usePromotionTarget`. A qualifying game lives
- * in the browser's localStorage until it is published, so this server-side
- * decision cannot see it; the banner renders above the next-rank section and
- * takes precedence visually, but the two never share state.
+ * satisfied by a game that was never recorded toward the rank" (one won
+ * signed out, or before wins were graded from the result report) is a
+ * different next step — publish it, which grades it too — and it is resolved
+ * client-side by `PublishNudgeBanner` (`games/_components`) through
+ * `usePromotionTarget`. Such a game lives only in the browser's localStorage,
+ * so this server-side decision cannot see it; the banner renders above the
+ * next-rank section and takes precedence visually, but the two never share
+ * state.
  */
 
 export type DojoNextStepCta = {

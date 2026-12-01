@@ -2196,8 +2196,8 @@
       "bulkDelete": "Eliminación Masiva",
       "ranksLink": "🥋 Programa para vencer a la IA",
       "publishNudge": {
-        "body1dan": "Tienes una partida sin publicar que cumple las condiciones del cinturón negro (1.er Dan). Publícala y ascenderás.",
-        "body1kyu": "Tienes una partida sin publicar que cumple las condiciones de ascenso a 1.er Kyū. Publícala y ascenderás.",
+        "body1dan": "Tienes una partida anterior que cumple las condiciones del cinturón negro (1.er Dan) pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
+        "body1kyu": "Tienes una partida anterior que cumple las condiciones de ascenso a 1.er Kyū pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
         "cta": "Publicar esta partida"
       },
       "startGuidance": "Puedes iniciar una partida de ajedrez a ciegas contra la IA desde <link>aquí</link>.",
@@ -2533,6 +2533,10 @@
       "help": "Acerca de estas opciones",
       "comingSoon": "Próximamente",
       "publishedBadge": "Publicada",
+      "share": {
+        "body": "Publica esta partida para que otros jugadores puedan reproducirla y comentar cualquier jugada.",
+        "anonymously": "Compartir de forma anónima"
+      },
       "trigger": "Siguiente acción",
       "review": {
         "title": "Repaso",
@@ -2546,23 +2550,15 @@
         "title": "Kata",
         "description": "Comprueba si tu apertura siguió tu kata registrado."
       },
-      "promotion": {
-        "title": "Has cumplido las condiciones para {rankName}",
-        "description": "Publica esta partida para conseguir el rango.",
-        "publish": "Publicar esta partida",
-        "skip": "No publicar"
-      },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
         "perk": "Los poseedores del cinturón negro están exentos de anuncios.",
-        "publishBody": "Publica esta partida para ascender al cinturón negro.",
-        "signUpBody": "Regístrate y publica esta partida para ascender al cinturón negro."
+        "signUpBody": "Regístrate y, cuando ganes una partida así con la sesión iniciada, ascenderás al cinturón negro."
       },
       "guestPromotion": {
         "title1kyu": "Has cumplido las condiciones de ascenso a 1.er Kyū",
-        "body1kyu": "Regístrate y publica esta partida para ascender a 1.er Kyū.",
-        "signUp": "Registrarme",
-        "publishAnonymously": "Publicar de forma anónima"
+        "body1kyu": "Regístrate y, cuando ganes una partida así con la sesión iniciada, ascenderás a 1.er Kyū.",
+        "signUp": "Registrarme"
       }
     },
     "repertoireCheck": {
@@ -6026,8 +6022,8 @@
     "comingSoon": "Próximamente",
     "challengeScore": "Puntuación {minScore}+ en {challengeName}",
     "examProblem": "Aprueba el examen de {rankName}: {problemName}",
-    "gamePublishWin": "Gana al motor con al menos una restricción activada y publica la partida",
-    "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor manteniendo el tablero oculto todo el tiempo, y publica la partida",
+    "gamePublishWin": "Gana al motor con al menos una restricción activada",
+    "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor manteniendo el tablero oculto todo el tiempo",
     "gamePublishWinHiddenBoardNote": "※ La opción «Permitir vistazos» puede usarse hasta {maxPeeks} veces",
     "challengeNames": {
       "square_colors": "Color de Casillas",
