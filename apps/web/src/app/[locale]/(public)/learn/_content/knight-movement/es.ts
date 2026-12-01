@@ -23,6 +23,8 @@ A menos que esté restringido por el borde del tablero, un Caballo puede moverse
 -   **$(-1, +2)$**: 1 columna a la izquierda, 2 filas arriba
 -   **$(-1, -2)$**: 1 columna a la izquierda, 2 filas abajo
 
+![demo:learn-knight]()
+
 ## Ejemplos
 
 ### e4 → f6

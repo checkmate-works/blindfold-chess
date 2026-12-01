@@ -6,6 +6,8 @@ Forsyth–Edwards Notation (FEN) という記法をご存知ですか？
 この用語を知らない人でも、 \`rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\` のような書式をlichessやchess.comの解析や共有機能で見たことがあるかもしれません。
 上記は FEN によって初期配置を表現したものです。
 
+![demo:learn-fen]()
+
 ## FENとは何か
 
 FENを利用すればチェス盤のポジションを一行の文字列で表現することが可能です。

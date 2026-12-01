@@ -10,6 +10,8 @@ $$
 
 Esto significa que una jugada es legal solo si la **diferencia absoluta en columna y fila es igual**. Veamos algunos ejemplos.
 
+![demo:learn-bishop]()
+
 ## Ejemplos
 
 ### a6 → f1

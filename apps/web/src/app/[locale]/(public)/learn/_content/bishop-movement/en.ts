@@ -10,6 +10,8 @@ $$
 
 This means that a move is legal only if the **absolute difference in file and rank is equal**. Let's look at some examples.
 
+![demo:learn-bishop]()
+
 ## Examples
 
 ### a6 → f1

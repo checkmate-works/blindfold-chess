@@ -18,6 +18,8 @@ Esto significa que si el **máximo de las diferencias absolutas en columna y fil
 
 Como las explicaciones matemáticas por sí solas pueden ser difíciles de entender, veamos algunos ejemplos prácticos.
 
+![demo:learn-king]()
+
 ## Ejemplos
 
 ### e4 → e5 (Vertical)

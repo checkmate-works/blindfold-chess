@@ -5,6 +5,8 @@ const content = `# Understanding Square Colors
 A chessboard consists of 64 squares arranged in an 8x8 grid, with alternating light and dark colors. Understanding this pattern is crucial for blindfold chess, as it helps in
 visualizing piece placement and movement patterns.
 
+![demo:learn-colors]()
+
 ## Color Rule
 
 The color of a square can be easily determined by whether the sum of its file (column) and rank (row) is even or odd.

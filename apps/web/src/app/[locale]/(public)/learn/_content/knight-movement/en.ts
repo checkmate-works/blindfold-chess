@@ -23,6 +23,8 @@ Unless restricted by the edge of the board, a Knight can move to 8 different squ
 -   **$(-1, +2)$**: 1 file left, 2 ranks up
 -   **$(-1, -2)$**: 1 file left, 2 ranks down
 
+![demo:learn-knight]()
+
 ## Examples
 
 ### e4 → f6

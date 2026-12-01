@@ -12,6 +12,8 @@ $$
 
 This means it can move either **vertically (up or down) on the same file**, or **horizontally (left or right) on the same rank**.
 
+![demo:learn-rook]()
+
 ## Examples
 
 ### a1 → a8 (Vertical - Valid)

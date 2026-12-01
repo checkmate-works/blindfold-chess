@@ -4,6 +4,8 @@ const content = `# Comprender los colores de las casillas
 
 Un tablero de ajedrez consta de 64 casillas dispuestas en una cuadrícula de 8x8, con colores claros y oscuros alternados. Comprender este patrón es crucial para el ajedrez a ciegas, ya que ayuda a visualizar la colocación de las piezas y los patrones de movimiento.
 
+![demo:learn-colors]()
+
 ## Regla de los colores
 
 El color de una casilla se puede determinar fácilmente según si la suma de su columna y su fila es par o impar.

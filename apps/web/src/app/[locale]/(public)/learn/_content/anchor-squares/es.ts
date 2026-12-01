@@ -8,6 +8,8 @@ Es el método de puntos de anclaje.
 
 El método de puntos de anclaje es una técnica en la que **utilizas varias casillas clave como "puntos de referencia (anclas)" y las usas como base para reconocer las demás casillas**.
 
+![demo:learn-anchors]()
+
 ## Por qué los puntos de anclaje son eficaces
 
 El cerebro humano es mejor reconociendo posiciones relativas que posiciones absolutas.

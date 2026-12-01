@@ -20,6 +20,8 @@ King:
 
 Since mathematical explanations alone can be difficult to understand, let's look at some practical examples.
 
+![demo:learn-king]()
+
 ## Examples
 
 ### e4 → e5 (Vertical)

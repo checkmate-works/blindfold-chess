@@ -5,6 +5,8 @@ const content = `# Usar la simetría para aprender las coordenadas
 Un tablero de ajedrez tiene 64 casillas, pero no necesitas memorizar cada una individualmente.
 Aprovechando la simetría del tablero, puedes reducir la cantidad de información que necesitas recordar.
 
+![demo:learn-symmetry]()
+
 ## Las tres simetrías del tablero de ajedrez
 
 ### 1. Simetría horizontal (simetría de columnas)

@@ -6,6 +6,8 @@ The Knight's Tour is a puzzle where you move a knight across a chessboard, visit
 
 Using the knight—the piece with the most unique movement in chess—makes this an excellent exercise for developing board visualization skills.
 
+![demo:learn-tour]()
+
 ## History of the Knight's Tour
 
 The Knight's Tour has ancient origins, appearing in Arab manuscripts as early as the 9th century.

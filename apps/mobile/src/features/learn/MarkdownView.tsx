@@ -1,3 +1,5 @@
+import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
+import { LearnDiagram } from "./LearnDiagram";
 import { Fragment, useMemo } from "react";
 import {
   Linking,
@@ -40,8 +42,7 @@ function svgAspect(xml: string): number {
  * (see `markdown.ts` for the subset). Links into the app (`/learn/…`,
  * `/practice/…`, `/announcements/…`) navigate inside it; other links open
  * in the browser. The figures are the web's
- * SVGs, bundled; the web-only interactive demos (`![demo:…]()`) are left
- * out.
+ * SVGs, bundled. Shared learning demos are rendered as native controls.
  */
 export function MarkdownView({ source }: { source: string }) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
@@ -241,6 +242,11 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
         </Text>
       );
     case "image": {
+      const kind = diagramKind(block.alt.replace(/^demo:learn-/, ""));
+      if (block.alt.startsWith("demo:learn-") && kind)
+        return <LearnDiagram kind={kind} />;
+      if (block.alt === "demo:coordinate-board")
+        return <LearnDiagram kind="coordinates" />;
       const xml = LEARN_IMAGES[block.src];
       if (!xml) return null;
       const imageWidth = Math.min(width - spacing.lg * 2, 420);

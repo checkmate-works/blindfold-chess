@@ -12,6 +12,8 @@ $$
 
 Esto significa que puede moverse **verticalmente (arriba o abajo) en la misma columna**, o **horizontalmente (izquierda o derecha) en la misma fila**.
 
+![demo:learn-rook]()
+
 ## Ejemplos
 
 ### a1 → a8 (Vertical - Válido)

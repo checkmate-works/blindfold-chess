@@ -10,6 +10,8 @@ Este artículo se centra en las diagonales.
 Las piezas que se mueven por las diagonales son el **alfil** y la **dama**.
 Evidentemente, son piezas poderosas, y comprender las diagonales es esencial para el ajedrez a ciegas.
 
+![demo:learn-diagonals]()
+
 ## Notación de las diagonales
 
 Hay dos direcciones diagonales en el tablero.
