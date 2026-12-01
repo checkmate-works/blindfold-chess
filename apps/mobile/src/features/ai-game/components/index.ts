@@ -12,4 +12,4 @@ export { ResultHeadline } from "./ResultHeadline";
 export { SettingsForm } from "./SettingsForm";
 export { GameSettingsSection } from "./GameSettingsSection";
 export { Spinner } from "./Spinner";
-export { InlineBoard } from "./InlineBoard";
+export { HideBoardBadge, InlineBoard } from "./InlineBoard";

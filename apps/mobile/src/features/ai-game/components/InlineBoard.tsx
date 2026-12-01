@@ -258,28 +258,7 @@ export function InlineBoard({
             outer corner of the corner square, and a tap on that square's
             middle still reaches the board. It is drawn after the board so
             it stays on top. */}
-        {peekOpen && onHide ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("aiGame.session.hideBoard")}
-            onPress={onHide}
-            hitSlop={HIDE_BADGE_HIT_SLOP}
-            style={({ pressed }) => [
-              styles.hideBadge,
-              {
-                backgroundColor: pressed ? colors.muted : colors.card,
-                borderColor: colors.panelBorder,
-              },
-            ]}
-            testID="hide-board"
-          >
-            <Ionicons
-              name="eye-off-outline"
-              size={16}
-              color={colors.foreground}
-            />
-          </Pressable>
-        ) : null}
+        {peekOpen && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {/* On a board that is always open the mask and its reply are never
             drawn, so the AI's turn reads here instead, as on the web: a
             light scrim that keeps the position readable and a spinning chip
@@ -322,6 +301,62 @@ export function InlineBoard({
   );
 }
 
+/**
+ * The eye badge that covers an open peek again, hung off the bottom-right
+ * corner of the board it is drawn beside: the last child of a view the
+ * board fills, so it lands on the board's corner and on top of it.
+ *
+ * `maxDrop` caps how far it reaches below the board's bottom edge, for a
+ * board with something taking taps right under it (recall's enlarged
+ * board ends at the keypad's top edge): the badge then sits higher, more
+ * of it over the corner square, rather than over a key.
+ */
+export function HideBoardBadge({
+  onPress,
+  maxDrop,
+}: {
+  onPress: () => void;
+  maxDrop?: number;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const drop = Math.min(
+    HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET,
+    Math.max(0, maxDrop ?? Infinity),
+  );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("aiGame.session.hideBoard")}
+      onPress={onPress}
+      hitSlop={
+        maxDrop === undefined
+          ? HIDE_BADGE_HIT_SLOP
+          : // Grow the touch area downward only as far as the badge may
+            // reach, so it never takes a tap meant for what lies below.
+            {
+              ...HIDE_BADGE_HIT_SLOP,
+              bottom: Math.min(
+                HIDE_BADGE_HIT_SLOP.bottom,
+                Math.max(0, maxDrop - drop),
+              ),
+            }
+      }
+      style={({ pressed }) => [
+        styles.hideBadge,
+        {
+          bottom: -drop,
+          backgroundColor: pressed ? colors.muted : colors.card,
+          borderColor: colors.panelBorder,
+        },
+      ]}
+      testID="hide-board"
+    >
+      <Ionicons name="eye-off-outline" size={16} color={colors.foreground} />
+    </Pressable>
+  );
+}
+
 /** The hide badge's drawn side; small, since it sits over the board. */
 const HIDE_BADGE_SIZE = 28;
 /** How far the badge's centre sits outside the board's corner. */
@@ -343,7 +378,6 @@ const styles = StyleSheet.create({
   hideBadge: {
     position: "absolute",
     right: -(HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET),
-    bottom: -(HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET),
     width: HIDE_BADGE_SIZE,
     height: HIDE_BADGE_SIZE,
     alignItems: "center",
