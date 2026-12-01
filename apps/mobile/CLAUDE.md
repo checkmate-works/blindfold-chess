@@ -305,8 +305,9 @@ header style (page-coloured, no hairline, chevron-only back).
   game's is, and the move is graded like a typed one; it answers the side
   to move (`movableColor`), since the opponent's moves are the player's to
   enter when they are not filled in. The larger board is given a `zIndex`
-  above the one `InlineBoard` raises itself with (for its hide badge), so
-  it always covers the fitted board. "Auto-fill opponent's moves" is a setting, so it lives in
+  above the one `InlineBoard` raises itself with (for its hide badge):
+  without it the fitted board is drawn over the larger one from the second
+  opening on, which the first opening does not show. "Auto-fill opponent's moves" is a setting, so it lives in
   the gear's sheet, with a chip beside the progress showing its state; it
   is kept in `RecallSettings`, so a recall from the setup starts where the
   last one left it, while one from an AI game or a saved game starts with

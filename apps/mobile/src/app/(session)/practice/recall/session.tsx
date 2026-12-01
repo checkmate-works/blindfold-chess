@@ -724,9 +724,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: "center",
-    // Kept above the fitted board whatever the two are ordered against:
-    // `InlineBoard` raises its own container (`zIndex` 1, for the badge
-    // hung off its corner), and this board has to cover it.
+    // Above the fitted board, which `InlineBoard` raises (`zIndex` 1, for
+    // the badge hung off its corner). The view wrapping that board here
+    // only measures it and is flattened away, so the two boards are ordered
+    // against each other. Without this the first opening still came out
+    // right, but from the second on (after a move) the fitted board was
+    // drawn over this one, its squares showing inside the larger board's
+    // outer files and ranks.
     zIndex: 2,
   },
   inlineFooter: {
