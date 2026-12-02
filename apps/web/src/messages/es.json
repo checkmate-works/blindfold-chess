@@ -3386,6 +3386,8 @@
     "description": "Inicia sesión en tu cuenta de Ajedrez a Ciegas",
     "googleOAuth": "Iniciar sesión con Google",
     "googleOAuthLoading": "Iniciando sesión...",
+    "appleOAuth": "Iniciar sesión con Apple",
+    "appleOAuthLoading": "Iniciando sesión...",
     "authError": "Error de inicio de sesión. Por favor, inténtalo de nuevo.",
     "noAccount": "¿No tienes una cuenta?",
     "signUp": "Registrarse",
@@ -3405,6 +3407,8 @@
     "description": "Regístrate en Ajedrez a Ciegas",
     "googleOAuth": "Registrarse con Google",
     "googleOAuthLoading": "Registrando...",
+    "appleOAuth": "Registrarse con Apple",
+    "appleOAuthLoading": "Registrando...",
     "authError": "Error de registro. Por favor, inténtalo de nuevo.",
     "alreadyHaveAccount": "¿Ya tienes una cuenta?",
     "signIn": "Iniciar sesión",
@@ -5943,8 +5947,9 @@
     "breadcrumbMypage": "Mi Página",
     "notices": {
       "linkedGoogle": "Cuenta de Google añadida.",
-      "linkDuplicate": "Esa cuenta de Google ya está vinculada a esta cuenta o a otra.",
-      "linkFailed": "No se pudo añadir la cuenta de Google. Inténtalo de nuevo.",
+      "linkedApple": "Cuenta de Apple añadida.",
+      "linkDuplicate": "Esa cuenta de Google o Apple ya está vinculada a esta cuenta o a otra.",
+      "linkFailed": "No se pudo añadir la cuenta. Inténtalo de nuevo.",
       "emailChangePending": "Confirmación recibida. Abre también el enlace del otro correo de confirmación para completar el cambio de correo.",
       "emailChangeDone": "Tu dirección de correo ha sido cambiada.",
       "emailChangeLinkInvalid": "Este enlace de cambio de correo no es válido o ha caducado. Vuelve a iniciar el cambio."
@@ -5988,10 +5993,14 @@
         "add": "Añadir una cuenta de Google",
         "adding": "Redirigiendo a Google..."
       },
+      "apple": {
+        "add": "Añadir una cuenta de Apple",
+        "adding": "Redirigiendo a Apple..."
+      },
       "remove": "Quitar",
       "removing": "Quitando...",
       "cannotRemove": {
-        "lastWebMethod": "Si lo quitas no quedará ninguna forma de iniciar sesión en la web. Crea una contraseña o añade otra cuenta de Google primero."
+        "lastWebMethod": "Si la eliminas, no tendrás forma de iniciar sesión en la web. Primero establece una contraseña o añade otra cuenta de Google o Apple."
       },
       "confirmRemove": {
         "title": "¿Quitar esta {provider}?",
@@ -6003,7 +6012,7 @@
       "errors": {
         "removal:notLinked": "No se encontró este método de inicio de sesión. Recarga la página.",
         "removal:notRemovable": "Este método de inicio de sesión no se puede quitar.",
-        "removal:lastWebMethod": "Si lo quitas no quedará ninguna forma de iniciar sesión en la web. Crea una contraseña o añade otra cuenta de Google primero.",
+        "removal:lastWebMethod": "Si la eliminas, no tendrás forma de iniciar sesión en la web. Primero establece una contraseña o añade otra cuenta de Google o Apple.",
         "unlinkFailed": "No se pudo quitar el método de inicio de sesión. Inténtalo de nuevo.",
         "noEmail": "Esta cuenta no tiene una dirección de correo a la que enviar.",
         "sendFailed": "No se pudo enviar el correo. Inténtalo de nuevo.",

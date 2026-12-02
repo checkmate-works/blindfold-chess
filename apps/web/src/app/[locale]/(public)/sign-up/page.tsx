@@ -2,7 +2,7 @@
  * Sign Up Page (アカウント登録, `/sign-up`)
  *
  * @description
- * Registration page using Google OAuth or email/password.
+ * Registration page using Google / Apple OAuth or email/password.
  * Since OAuth treats sign-up and sign-in as the same operation (signInWithOAuth),
  * existing users authenticating from this page are silently logged in.
  * This is industry-standard behavior and also prevents account enumeration attacks.
@@ -12,10 +12,13 @@ import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
 
+import { APPLE_SIGN_IN_ENABLED } from '@/lib/apple/sign-in-enabled';
+
 import { Divider, PageLayout } from '@/app/[locale]/_components';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 
+import { AppleOAuthButton } from '../_components/AppleOAuthButton';
 import { AuthErrorMessage } from '../_components/AuthErrorMessage';
 import { GoogleOAuthButton } from '../_components/GoogleOAuthButton';
 import { type AuthPageProps, resolveAuthPageEntry } from '../_lib/auth-page-entry';
@@ -52,8 +55,9 @@ export default async function SignUpPage({ params, searchParams }: Props) {
     >
       {error && <AuthErrorMessage namespace="signUp" locale={locale} />}
 
-      <div>
+      <div className="flex flex-col gap-3">
         <GoogleOAuthButton namespace="signUp" next={next ?? undefined} />
+        {APPLE_SIGN_IN_ENABLED && <AppleOAuthButton namespace="signUp" next={next ?? undefined} />}
       </div>
 
       <p className="mt-2 text-center text-xs text-muted-foreground">

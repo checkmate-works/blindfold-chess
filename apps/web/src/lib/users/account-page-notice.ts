@@ -2,7 +2,7 @@
  * The query contract that carries a result back to the account page
  * (`/mypage/account`) from a flow that completes in another request.
  *
- * Adding a Google account (auth server → Google → `/auth/callback`) and
+ * Adding a Google or Apple account (auth server → provider → `/auth/callback`) and
  * confirming an email change (link in the email → `/auth/callback`) both
  * finish in a request the page never started, so the in-page toast cannot
  * report them — the page does not even learn that they failed. Instead
@@ -25,9 +25,11 @@ const NOTICE_PARAM = 'notice';
 export const ACCOUNT_PAGE_NOTICES = [
   /** A Google account was linked */
   'linkedGoogle',
-  /** The chosen Google account is already linked to this or another account */
+  /** An Apple account was linked */
+  'linkedApple',
+  /** The chosen Google / Apple account is already linked to this or another account */
   'linkDuplicate',
-  /** The round-trip to Google failed somewhere */
+  /** The round-trip to the provider failed somewhere */
   'linkFailed',
   /** The first of the two email-change confirmation links was opened */
   'emailChangePending',
@@ -64,7 +66,8 @@ function isAccountPageNotice(value: string): value is AccountPageNotice {
 
 /**
  * Query that tells `/auth/callback` it is the return leg of "Add a Google
- * account" (`linkIdentity`), not a sign-in.
+ * account" / "Add an Apple account" (`linkIdentity`), not a sign-in, and
+ * which provider it was.
  *
  * Attached to the `redirectTo` of `linkIdentity`; the auth server echoes it
  * back on success (`code`) and on failure (`error_code`) alike, so the
@@ -72,4 +75,18 @@ function isAccountPageNotice(value: string): value is AccountPageNotice {
  * sign-in landing.
  */
 export const LINK_RETURN_PARAM = 'link';
-export const LINK_RETURN_GOOGLE = 'google';
+export const LINK_RETURN_PROVIDERS = ['google', 'apple'] as const;
+export type LinkReturnProvider = (typeof LINK_RETURN_PROVIDERS)[number];
+
+export function readLinkReturnProvider(value: string | null): LinkReturnProvider | undefined {
+  return LINK_RETURN_PROVIDERS.find((provider) => provider === value);
+}
+
+/**
+ * Query that tells `/auth/callback` a sign-in went through Apple. Supabase's
+ * session does not say which provider a sign-in used, and only an Apple
+ * sign-in hands back a refresh token worth keeping (account deletion revokes
+ * it at Apple), so the Apple button marks its own return.
+ */
+export const SIGN_IN_PROVIDER_PARAM = 'provider';
+export const SIGN_IN_PROVIDER_APPLE = 'apple';

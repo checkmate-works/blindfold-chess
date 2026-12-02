@@ -3386,6 +3386,8 @@
     "description": "Blindfold Chess アカウントにサインイン",
     "googleOAuth": "Google でサインイン",
     "googleOAuthLoading": "サインイン中...",
+    "appleOAuth": "Apple でサインイン",
+    "appleOAuthLoading": "サインイン中...",
     "authError": "サインインに失敗しました。もう一度お試しください。",
     "noAccount": "アカウントをお持ちでないですか？",
     "signUp": "登録はこちら",
@@ -3405,6 +3407,8 @@
     "description": "Blindfold Chess のアカウントを作成",
     "googleOAuth": "Google で登録",
     "googleOAuthLoading": "登録中...",
+    "appleOAuth": "Apple で登録",
+    "appleOAuthLoading": "登録中...",
     "authError": "登録に失敗しました。もう一度お試しください。",
     "alreadyHaveAccount": "既にアカウントをお持ちですか？",
     "signIn": "ログイン",
@@ -5943,8 +5947,9 @@
     "breadcrumbMypage": "マイページ",
     "notices": {
       "linkedGoogle": "Google アカウントを追加しました。",
-      "linkDuplicate": "この Google アカウントは、すでにこのアカウントか別のアカウントに連携されています。",
-      "linkFailed": "Google アカウントを追加できませんでした。もう一度お試しください。",
+      "linkedApple": "Apple アカウントを追加しました。",
+      "linkDuplicate": "その Google / Apple アカウントは、このアカウントまたは別のアカウントにすでに連携されています。",
+      "linkFailed": "アカウントを追加できませんでした。もう一度お試しください。",
       "emailChangePending": "確認を受け付けました。もう 1 通の確認メールのリンクも開くと、メールアドレスの変更が完了します。",
       "emailChangeDone": "メールアドレスを変更しました。",
       "emailChangeLinkInvalid": "メールアドレス変更のリンクが無効か、有効期限が切れています。もう一度変更を始めてください。"
@@ -5988,10 +5993,14 @@
         "add": "Google アカウントを追加",
         "adding": "Google へ移動中..."
       },
+      "apple": {
+        "add": "Apple アカウントを追加",
+        "adding": "Apple に移動しています..."
+      },
       "remove": "外す",
       "removing": "外しています...",
       "cannotRemove": {
-        "lastWebMethod": "外すと web でログインできる手段が無くなります。先にパスワードを設定するか、別の Google アカウントを追加してください。"
+        "lastWebMethod": "これを削除すると Web でサインインする手段がなくなります。先にパスワードを設定するか、別の Google / Apple アカウントを追加してください。"
       },
       "confirmRemove": {
         "title": "{provider}の連携を外しますか？",
@@ -6003,7 +6012,7 @@
       "errors": {
         "removal:notLinked": "この連携は見つかりませんでした。画面を読み込み直してください。",
         "removal:notRemovable": "この連携は外せません。",
-        "removal:lastWebMethod": "外すと web でログインできる手段が無くなります。先にパスワードを設定するか、別の Google アカウントを追加してください。",
+        "removal:lastWebMethod": "これを削除すると Web でサインインする手段がなくなります。先にパスワードを設定するか、別の Google / Apple アカウントを追加してください。",
         "unlinkFailed": "連携を外せませんでした。もう一度お試しください。",
         "noEmail": "メールアドレスが未設定のため送れません。",
         "sendFailed": "メールを送れませんでした。もう一度お試しください。",

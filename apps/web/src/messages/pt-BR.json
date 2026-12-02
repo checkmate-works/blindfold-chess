@@ -3386,6 +3386,8 @@
     "description": "Faça login na sua conta do Xadrez às Cegas",
     "googleOAuth": "Entrar com Google",
     "googleOAuthLoading": "Iniciando sessão...",
+    "appleOAuth": "Entrar com a Apple",
+    "appleOAuthLoading": "Entrando...",
     "authError": "Erro de login. Por favor, tente novamente.",
     "noAccount": "Não tem uma conta?",
     "signUp": "Cadastrar-se",
@@ -3405,6 +3407,8 @@
     "description": "Cadastre-se no Xadrez às Cegas",
     "googleOAuth": "Cadastrar-se com Google",
     "googleOAuthLoading": "Cadastrando...",
+    "appleOAuth": "Cadastrar-se com a Apple",
+    "appleOAuthLoading": "Cadastrando...",
     "authError": "Erro de cadastro. Por favor, tente novamente.",
     "alreadyHaveAccount": "Já tem uma conta?",
     "signIn": "Entrar",
@@ -5943,8 +5947,9 @@
     "breadcrumbMypage": "Minha Página",
     "notices": {
       "linkedGoogle": "Conta do Google adicionada.",
-      "linkDuplicate": "Essa conta do Google já está vinculada a esta conta ou a outra.",
-      "linkFailed": "Não foi possível adicionar a conta do Google. Tente novamente.",
+      "linkedApple": "Conta Apple adicionada.",
+      "linkDuplicate": "Essa conta Google ou Apple já está vinculada a esta conta ou a outra.",
+      "linkFailed": "Não foi possível adicionar a conta. Tente novamente.",
       "emailChangePending": "Confirmação recebida. Abra também o link do outro e-mail de confirmação para concluir a troca de e-mail.",
       "emailChangeDone": "Seu endereço de e-mail foi alterado.",
       "emailChangeLinkInvalid": "Este link de troca de e-mail é inválido ou expirou. Inicie a troca novamente."
@@ -5988,10 +5993,14 @@
         "add": "Adicionar uma conta do Google",
         "adding": "Redirecionando para o Google..."
       },
+      "apple": {
+        "add": "Adicionar uma conta Apple",
+        "adding": "Redirecionando para a Apple..."
+      },
       "remove": "Remover",
       "removing": "Removendo...",
       "cannotRemove": {
-        "lastWebMethod": "Remover isto não deixaria nenhuma forma de entrar pela web. Defina uma senha ou adicione outra conta do Google primeiro."
+        "lastWebMethod": "Remover isto deixaria você sem nenhuma forma de entrar pela web. Defina uma senha ou adicione outra conta Google ou Apple antes."
       },
       "confirmRemove": {
         "title": "Remover esta {provider}?",
@@ -6003,7 +6012,7 @@
       "errors": {
         "removal:notLinked": "Este método de login não foi encontrado. Recarregue a página.",
         "removal:notRemovable": "Este método de login não pode ser removido.",
-        "removal:lastWebMethod": "Remover isto não deixaria nenhuma forma de entrar pela web. Defina uma senha ou adicione outra conta do Google primeiro.",
+        "removal:lastWebMethod": "Remover isto deixaria você sem nenhuma forma de entrar pela web. Defina uma senha ou adicione outra conta Google ou Apple antes.",
         "unlinkFailed": "Não foi possível remover o método de login. Tente novamente.",
         "noEmail": "Esta conta não tem um endereço de e-mail para envio.",
         "sendFailed": "Não foi possível enviar o e-mail. Tente novamente.",

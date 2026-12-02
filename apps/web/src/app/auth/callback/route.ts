@@ -1,16 +1,22 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+
+import type { Session } from '@supabase/supabase-js';
 
 import { applyAdsHiddenCookieValue } from '@/lib/ads/ads-hidden-cookie';
 import { computeAdsHiddenValueForUser } from '@/lib/ads/ads-hidden-cookie-compute';
+import { rememberAppleRefreshToken } from '@/lib/apple/refresh-tokens';
 import { getOptionalUser } from '@/lib/auth';
 import { postSignInPath, withReturnPath } from '@/lib/auth-return-path';
 import { getLocaleFromRequest } from '@/lib/locale';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createClient } from '@/lib/supabase/server';
 import {
-  LINK_RETURN_GOOGLE,
   LINK_RETURN_PARAM,
+  type LinkReturnProvider,
+  SIGN_IN_PROVIDER_APPLE,
+  SIGN_IN_PROVIDER_PARAM,
   accountPageHref,
+  readLinkReturnProvider,
 } from '@/lib/users/account-page-notice';
 import { logActivityEvent } from '@/lib/users/activity-log';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
@@ -26,9 +32,13 @@ import { getViewerProfile } from '@/lib/users/viewer-profile';
  * 5. `token_hash` + `type=email_change` — verifies email change OTP. Both the old and the new
  *    address get a link; the first one opened is accepted without a session, the second
  *    completes the change and issues one. Each lands on the account page with a notice.
- * 6. `link=google` + `code` / `error_code` — the return leg of "Add a Google account"
- *    (`linkIdentity`) on the account page. Not a sign-in: both outcomes go back to the
- *    account page with a notice (`accountPageHref`).
+ * 6. `link=google|apple` + `code` / `error_code` — the return leg of "Add a Google account" /
+ *    "Add an Apple account" (`linkIdentity`) on the account page. Not a sign-in: both outcomes
+ *    go back to the account page with a notice (`accountPageHref`).
+ *
+ * After an Apple sign-in (`provider=apple`, set by the Apple button) or an Apple link, the
+ * Apple refresh token Supabase hands back is kept so that account deletion can revoke it
+ * at Apple ({@link keepAppleRefreshToken}).
  *
  * Note: The login session is established here (via exchangeCodeForSession or verifyOtp)
  * BEFORE the user sets their username. This is because the OAuth
@@ -80,6 +90,34 @@ async function handleSuccessfulAuth(
 type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 
 /**
+ * Keep the Apple refresh token of a session that came from Apple, once the
+ * response has gone out (`after`): it costs a round trip to Apple, which the
+ * redirect does not wait for. Never fails the sign-in: without the token the
+ * account works as before, and only its revocation at deletion is lost.
+ */
+function keepAppleRefreshToken(session: Session): void {
+  const refreshToken = session.provider_refresh_token;
+  if (!refreshToken) return;
+  after(async () => {
+    try {
+      const outcome = await rememberAppleRefreshToken({
+        userId: session.user.id,
+        identities: session.user.identities,
+        refreshToken,
+      });
+      if (outcome === 'rejected' || outcome === 'notOwnIdentity') {
+        captureError(
+          new Error(`Apple refresh token not kept: ${outcome}`),
+          '[auth/callback] Apple refresh token not kept'
+        );
+      }
+    } catch (error) {
+      captureError(error, '[auth/callback] failed to keep the Apple refresh token');
+    }
+  });
+}
+
+/**
  * Email change confirmation. With `double_confirm_changes` on, the old and the
  * new address each get an `email_change` link, and the change completes only
  * once both have been opened.
@@ -118,16 +156,17 @@ async function handleEmailChangeOtp(
 }
 
 /**
- * Return leg of "Add a Google account" (`linkIdentity`).
+ * Return leg of "Add a Google account" / "Add an Apple account" (`linkIdentity`).
  *
  * The auth server comes back with `code` on success and `error_code` on
- * failure. A Google account that is already linked — to this account or to
+ * failure. An account that is already linked — to this account or to
  * another one — is `identity_already_exists` in both cases. Exchanging the
  * success `code` only re-issues a session for the same user, so no `login`
  * activity is recorded.
  */
 async function handleLinkReturn(
   supabase: ServerSupabase,
+  provider: LinkReturnProvider,
   searchParams: URLSearchParams,
   locale: string,
   origin: string
@@ -145,9 +184,14 @@ async function handleLinkReturn(
   logActivityEvent({
     userId: data.session.user.id,
     action: 'link_identity',
-    metadata: { provider: LINK_RETURN_GOOGLE },
+    metadata: { provider },
   });
-  return NextResponse.redirect(`${origin}${accountPageHref(locale, 'linkedGoogle')}`);
+  if (provider === 'apple') {
+    keepAppleRefreshToken(data.session);
+  }
+  return NextResponse.redirect(
+    `${origin}${accountPageHref(locale, provider === 'apple' ? 'linkedApple' : 'linkedGoogle')}`
+  );
 }
 
 export async function GET(request: Request) {
@@ -160,8 +204,9 @@ export async function GET(request: Request) {
 
   const supabase = await createClient();
 
-  if (searchParams.get(LINK_RETURN_PARAM) === LINK_RETURN_GOOGLE) {
-    return handleLinkReturn(supabase, searchParams, locale, origin);
+  const linkProvider = readLinkReturnProvider(searchParams.get(LINK_RETURN_PARAM));
+  if (linkProvider) {
+    return handleLinkReturn(supabase, linkProvider, searchParams, locale, origin);
   }
 
   // Handle signup email confirmation (PKCE flow)
@@ -204,6 +249,10 @@ export async function GET(request: Request) {
       // PKCE recovery flow: redirectTo included ?type=recovery
       if (type === 'recovery') {
         return NextResponse.redirect(`${origin}/${locale}/reset-password`);
+      }
+
+      if (searchParams.get(SIGN_IN_PROVIDER_PARAM) === SIGN_IN_PROVIDER_APPLE) {
+        keepAppleRefreshToken(data.session);
       }
 
       return handleSuccessfulAuth(data.session.user.id, locale, origin, next);
