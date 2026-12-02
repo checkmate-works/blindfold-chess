@@ -10,19 +10,27 @@ import { DISPLAY_NAME_MAX_LENGTH } from '@/lib/users/profile-limits';
 import { setUsername } from './setUsername';
 
 const mockInsertValues = vi.fn();
+const mockPlatformInsertValues = vi.fn();
 
 vi.mock('@/lib/auth');
 
 vi.mock('@/lib/security/rate-limit');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    insert: () => ({
-      values: (...args: unknown[]) => mockInsertValues(...args),
+vi.mock('@/lib/db', async () => {
+  const schema = await actualDbSchema();
+  const tx = {
+    insert: (table: unknown) => ({
+      values: (...args: unknown[]) =>
+        table === schema.signupPlatforms
+          ? mockPlatformInsertValues(...args)
+          : mockInsertValues(...args),
     }),
-  },
-}));
+  };
+  return {
+    ...schema,
+    db: { transaction: (fn: (t: typeof tx) => Promise<unknown>) => fn(tx) },
+  };
+});
 
 const TEST_USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
@@ -31,6 +39,23 @@ describe('setUsername', () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
     mockUserHasProfile.mockResolvedValue(false);
     mockInsertValues.mockResolvedValue(undefined);
+    mockPlatformInsertValues.mockResolvedValue(undefined);
+  });
+
+  it('records the web as where the member registered', async () => {
+    await setUsername({ username: 'tester' });
+
+    expect(mockPlatformInsertValues).toHaveBeenCalledWith({
+      userId: TEST_USER_ID,
+      platform: 'web',
+    });
+  });
+
+  it('records no platform when the username is refused', async () => {
+    const result = await setUsername({ username: '' });
+
+    expect(result).toEqual({ error: 'username_required' });
+    expect(mockPlatformInsertValues).not.toHaveBeenCalled();
   });
 
   it('should create the profile with the chosen display name', async () => {

@@ -5,9 +5,10 @@ import type { ActionResult } from '@/lib/action-types';
 import { userHasProfile } from '@/lib/auth';
 import { expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
-import { db, profiles } from '@/lib/db';
+import { db, profiles, signupPlatforms } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { checkDisplayName } from '@/lib/users/profile-text-rules';
+import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 export type CreateProfileInput = {
   username?: string;
@@ -21,10 +22,15 @@ export type CreateProfileInput = {
  * authenticated `userId` and applied the rate limit. Shared by the web's
  * `setUsername` action (cookie session) and the mobile API's
  * `POST /api/mobile/v1/username` (bearer token).
+ *
+ * `platform` is where the member is registering, recorded beside the profile
+ * in `signup_platforms` for the admin pages; `null` (an app build that does
+ * not say) records nothing rather than a guess.
  */
 export async function createProfileForUser(
   userId: string,
-  input: CreateProfileInput
+  input: CreateProfileInput,
+  platform: SignupPlatform | null
 ): Promise<ActionResult> {
   const username = input.username?.trim();
   if (!username) {
@@ -58,11 +64,18 @@ export async function createProfileForUser(
 
   // Create profile with chosen username.
   // The DB UNIQUE constraint on username handles race conditions.
+  // One transaction, so a username taken in the race leaves no platform row
+  // behind for a member who has no profile yet.
   try {
-    await db.insert(profiles).values({
-      id: userId,
-      username,
-      displayName,
+    await db.transaction(async (tx) => {
+      await tx.insert(profiles).values({
+        id: userId,
+        username,
+        displayName,
+      });
+      if (platform) {
+        await tx.insert(signupPlatforms).values({ userId, platform });
+      }
     });
   } catch (e) {
     if (isUniqueViolation(e)) {
