@@ -9,23 +9,14 @@ vi.mock("../../auth/api-client", () => ({
   errorCodeOf: vi.fn(),
 }));
 
+import {
+  jsonResponse as json,
+  captivePortalResponse as portalPage,
+} from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import { beginChallenge, finishChallenge } from "./challenge-api";
 
 const api = vi.mocked(callMobileApi);
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-
-/** What a captive portal answers with: a 200 that is not JSON. */
-const portalPage = () =>
-  new Response("<html><body>Sign in to the Wi-Fi</body></html>", {
-    status: 200,
-    headers: { "Content-Type": "text/html" },
-  });
 
 const beginBody = { attemptId: "a1", first: { sequence: 0, question: "e4" } };
 

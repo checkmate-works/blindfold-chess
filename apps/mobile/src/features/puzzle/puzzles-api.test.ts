@@ -2,23 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../auth/api-client");
 
+import {
+  jsonResponse as json,
+  captivePortalResponse as portalPage,
+} from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import { fetchPuzzle, fetchPuzzleList } from "./puzzles-api";
 
 const api = vi.mocked(callMobileApi);
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-
-/** What a captive portal answers with: a 200 that is not JSON. */
-const portalPage = () =>
-  new Response("<html><body>Sign in to the Wi-Fi</body></html>", {
-    status: 200,
-    headers: { "Content-Type": "text/html" },
-  });
 
 const summary = {
   id: "p1",
