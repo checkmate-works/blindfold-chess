@@ -1,10 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { checkSymmetryAnswer, generateProblem } from '@blindfold-chess/features/board-symmetry';
-import type { BoardSymmetryProblem } from '@blindfold-chess/features/board-symmetry';
+import {
+  checkSymmetryAnswer,
+  generateProblem,
+  pickSymmetryCoordinate,
+} from '@blindfold-chess/features/board-symmetry';
+import type {
+  BoardSymmetryProblem,
+  SymmetryAnswer,
+  SymmetryPick,
+} from '@blindfold-chess/features/board-symmetry';
 import { FEEDBACK_FLASH_MS, applyCoordinateBackspace } from '@blindfold-chess/features/common';
+import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
 import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
@@ -17,83 +26,79 @@ type Props = {
   locale: Locale;
 };
 
+const BATCH_SIZE = 100;
+
+/**
+ * Untimed board-symmetry drill. The session flow — the problem list, the
+ * right/wrong counters and the verdict flash before the next problem — is
+ * `useBatchTrainingSession`, the hook every other training screen on both
+ * apps runs on; this screen keeps only the file/rank selection.
+ *
+ * The answer is submitted from the pickers' tap handler through
+ * `pickSymmetryCoordinate`, not from an effect watching the selection. The
+ * session hides the result and moves to the next problem in the same render,
+ * so an effect that submits "when file and rank are both set" would still see
+ * the previous problem's file and rank there and submit them to the new
+ * problem before the pickers are cleared; reordering the effects does not
+ * help, because both see the same stale selection.
+ */
 export default function BoardSymmetryTrainingSession({ locale }: Props) {
-  const [problem, setProblem] = useState<BoardSymmetryProblem | null>(null);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [selectedRank, setSelectedRank] = useState<string | null>(null);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [incorrectCount, setIncorrectCount] = useState(0);
 
-  const hasStarted = useRef(false);
-
-  // Generate initial problem
-  useEffect(() => {
-    if (hasStarted.current) return;
-    hasStarted.current = true;
-    setProblem(generateProblem());
-  }, []);
+  const {
+    currentQuestion: problem,
+    hasQuestions,
+    showResult,
+    lastAnswer,
+    correctCount,
+    incorrectCount,
+    handleAnswer,
+  } = useBatchTrainingSession<BoardSymmetryProblem, SymmetryAnswer>({
+    batchSize: BATCH_SIZE,
+    generateBatch: (size) => Array.from({ length: size }, () => generateProblem()),
+    checkAnswer: (question, { file, rank }) => checkSymmetryAnswer(file, rank, question).isCorrect,
+    feedbackDelayMs: (correct) =>
+      correct ? FEEDBACK_FLASH_MS.correct : FEEDBACK_FLASH_MS.incorrect,
+  });
 
   const { sessionElementId, handleEndTraining } = useTrainingSessionShell({
     locale,
     slug: 'board-symmetry',
   });
 
-  const advanceToNextProblem = useCallback(() => {
+  // Clear the pickers when the next problem arrives.
+  useEffect(() => {
     setSelectedFile(null);
     setSelectedRank(null);
-    setIsCorrect(null);
-    setIsProcessing(false);
-    setProblem(generateProblem());
-  }, []);
+  }, [problem]);
 
-  const checkAnswer = useCallback(
-    (file: string, rank: string) => {
-      if (!problem || isProcessing) return;
-
-      const { isCorrect: correct } = checkSymmetryAnswer(file, rank, problem);
-      setIsCorrect(correct);
-      setIsProcessing(true);
-
-      if (correct) {
-        setCorrectCount((prev) => prev + 1);
-      } else {
-        setIncorrectCount((prev) => prev + 1);
-      }
-
-      const delay = correct ? FEEDBACK_FLASH_MS.correct : FEEDBACK_FLASH_MS.incorrect;
-      setTimeout(advanceToNextProblem, delay);
-    },
-    [problem, isProcessing, advanceToNextProblem]
-  );
-
-  const handleFileToggle = (file: string) => {
-    if (isProcessing) return;
-    setSelectedFile((prev) => (prev === file ? null : file));
-  };
-
-  const handleRankToggle = (rank: string) => {
-    if (isProcessing) return;
-    setSelectedRank((prev) => (prev === rank ? null : rank));
+  // The next selection is computed from this render's state, outside any
+  // setState updater, so handleAnswer runs once per tap that completes the
+  // selection and never on a render the user did not cause. While the verdict
+  // shows, the pickers do not change at all, as the pad is locked then.
+  const handlePick = (pick: SymmetryPick) => {
+    if (showResult) return;
+    const { selection, answer } = pickSymmetryCoordinate(
+      { file: selectedFile, rank: selectedRank },
+      pick,
+      showResult
+    );
+    setSelectedFile(selection.file);
+    setSelectedRank(selection.rank);
+    if (answer) handleAnswer(answer);
   };
 
   // Rank-first deletion: clear the rank if present, otherwise clear the file.
   const handleBackspace = useCallback(() => {
-    if (isProcessing) return;
+    if (showResult) return;
     const { next } = applyCoordinateBackspace({ selectedFile, selectedRank });
     setSelectedFile(next.selectedFile);
     setSelectedRank(next.selectedRank);
-  }, [isProcessing, selectedFile, selectedRank]);
+  }, [showResult, selectedFile, selectedRank]);
 
-  // Auto-submit when both file and rank are selected
-  useEffect(() => {
-    if (selectedFile && selectedRank && !isProcessing && isCorrect === null) {
-      checkAnswer(selectedFile, selectedRank);
-    }
-  }, [selectedFile, selectedRank, checkAnswer, isProcessing, isCorrect]);
-
-  if (!problem) {
+  // The hook has a first render with no problem; show the skeleton there.
+  if (!hasQuestions || !problem) {
     return (
       <div id={sessionElementId} className={`min-h-screen ${PAGE_PANEL_SCROLL_MARGIN}`}>
         <BoardSymmetryPlaySkeleton />
@@ -107,13 +112,13 @@ export default function BoardSymmetryTrainingSession({ locale }: Props) {
         problem={problem}
         selectedFile={selectedFile}
         selectedRank={selectedRank}
-        isCorrect={isCorrect}
+        isCorrect={showResult && lastAnswer ? lastAnswer.correct : null}
         correctCount={correctCount}
         incorrectCount={incorrectCount}
-        onFileToggle={handleFileToggle}
-        onRankToggle={handleRankToggle}
+        onFileToggle={(value) => handlePick({ kind: 'file', value })}
+        onRankToggle={(value) => handlePick({ kind: 'rank', value })}
         onBackspace={handleBackspace}
-        isProcessing={isProcessing}
+        isProcessing={showResult}
         onEndTraining={handleEndTraining}
         locale={locale}
       />
