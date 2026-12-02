@@ -14,9 +14,9 @@ import type { SheetPage } from "./PagedSheet";
  * - `home` opens only from the introduction: the home header's one slot is
  *   the way into mypage, so there is no "?" to open it again.
  * - `dojo` also opens from the "?" in the dojo tab's header.
- * - `practiceSetup` is the part of a practice setup screen's help that every
- *   module with a training mode shares (the screen, then its two modes);
- *   the module's own help pages follow it in the same sheet.
+ * - `practiceSetup` is the walk through a practice setup screen (the
+ *   screen, then its two modes), at the head of its help sheet only on the
+ *   setup the introduction opens; the module's own help pages follow it.
  */
 export const SCREEN_TOURS = {
   home: ["goal", "tabs", "account"],
