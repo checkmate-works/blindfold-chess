@@ -1,9 +1,6 @@
-import {
-  listMobileAnnouncements,
-  mobileAnnouncementLocale,
-  mobileAnnouncementPageNumber,
-} from '@/lib/mobile-api/announcements';
+import { listMobileAnnouncements, mobileAnnouncementLocale } from '@/lib/mobile-api/announcements';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
+import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +15,7 @@ export async function GET(request: Request) {
     return mobileJson(
       await listMobileAnnouncements(
         mobileAnnouncementLocale(searchParams.get('locale')),
-        mobileAnnouncementPageNumber(searchParams.get('page'))
+        parsePageParam(searchParams.get('page'))
       )
     );
   });
