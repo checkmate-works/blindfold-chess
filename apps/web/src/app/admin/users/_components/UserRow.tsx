@@ -38,6 +38,7 @@ type UserRowProps = {
     active: string;
     viewDetail: string;
     google: string;
+    apple: string;
     email: string;
     unknown: string;
     copyUserId: string;

@@ -4343,6 +4343,7 @@
       "filterByCountry": "Filter by country",
       "allProviders": "All",
       "providerGoogle": "Google",
+      "providerApple": "Apple",
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "copyUserId": "ユーザーIDをコピー",

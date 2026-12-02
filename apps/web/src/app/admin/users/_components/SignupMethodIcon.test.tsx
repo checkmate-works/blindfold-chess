@@ -8,6 +8,7 @@ afterEach(cleanup);
 describe('SignupMethodIcon', () => {
   it.each([
     ['google', 'Google'],
+    ['apple', 'Apple'],
     ['email', 'Email'],
   ] as const)('renders %s as an icon named by its label', (method, label) => {
     render(<SignupMethodIcon method={method} label={label} />);

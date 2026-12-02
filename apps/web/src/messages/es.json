@@ -4343,6 +4343,7 @@
       "filterByCountry": "Filter by country",
       "allProviders": "Todos",
       "providerGoogle": "Google",
+      "providerApple": "Apple",
       "providerEmail": "Correo electrónico",
       "providerUnknown": "Desconocido",
       "copyUserId": "Copiar ID de usuario",

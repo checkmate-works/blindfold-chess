@@ -4371,6 +4371,7 @@
       "filterByCountry": "Filter by country",
       "allProviders": "Todos",
       "providerGoogle": "Google",
+      "providerApple": "Apple",
       "providerEmail": "E-mail",
       "providerUnknown": "Desconhecido",
       "copyUserId": "Copiar ID do usuário",

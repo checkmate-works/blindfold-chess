@@ -7,7 +7,7 @@
  * (no `lib/db`, no `SupabaseClient`, no Node built-ins) because it
  * is imported from Client Components such as `ProviderFilter.tsx`.
  */
-export const SIGNUP_METHOD_ORDER = ['google', 'email', 'unknown'] as const;
+export const SIGNUP_METHOD_ORDER = ['google', 'apple', 'email', 'unknown'] as const;
 
 /**
  * `SignupMethod` → the `Admin.usersTable.provider*` i18n key naming it. Lives
@@ -16,6 +16,7 @@ export const SIGNUP_METHOD_ORDER = ['google', 'email', 'unknown'] as const;
  */
 export const SIGNUP_METHOD_I18N_KEY: Record<(typeof SIGNUP_METHOD_ORDER)[number], string> = {
   google: 'providerGoogle',
+  apple: 'providerApple',
   email: 'providerEmail',
   unknown: 'providerUnknown',
 };

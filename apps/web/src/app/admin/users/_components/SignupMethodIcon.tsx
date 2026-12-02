@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { FaApple } from 'react-icons/fa';
+
 import type { SignupMethod } from '../_lib/signup-method';
 
 /** Envelope outline, for email + password signups. */
@@ -44,8 +46,14 @@ function GoogleIcon() {
   );
 }
 
+/** The Apple mark, in the text colour as Apple's own monochrome logo is. */
+function AppleIcon() {
+  return <FaApple className="size-4 text-foreground" aria-hidden="true" />;
+}
+
 const SIGNUP_METHOD_ICONS: Record<Exclude<SignupMethod, 'unknown'>, ReactNode> = {
   google: <GoogleIcon />,
+  apple: <AppleIcon />,
   email: <EnvelopeIcon />,
 };
 

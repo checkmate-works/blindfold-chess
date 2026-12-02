@@ -74,8 +74,13 @@ describe('getSignupMethod', () => {
     expect(getSignupMethod(user as never)).toBe('email');
   });
 
-  it('should return "unknown" for an unrecognized provider like "apple"', async () => {
+  it('should return "apple" when app_metadata.provider is "apple"', async () => {
     const user = makeUser('u1', { appMetadataProvider: 'apple' });
+    expect(getSignupMethod(user as never)).toBe('apple');
+  });
+
+  it('should return "unknown" for an unrecognized provider like "github"', async () => {
+    const user = makeUser('u1', { appMetadataProvider: 'github' });
     expect(getSignupMethod(user as never)).toBe('unknown');
   });
 
@@ -134,9 +139,10 @@ describe('getSignupMethod', () => {
 });
 
 describe('aggregateSignupMethodStats', () => {
-  it('returns all three buckets in fixed order even when empty', () => {
+  it('returns every bucket in fixed order even when empty', () => {
     expect(aggregateSignupMethodStats([])).toEqual([
       { method: 'google', count: 0 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 0 },
       { method: 'unknown', count: 0 },
     ]);
@@ -151,6 +157,7 @@ describe('aggregateSignupMethodStats', () => {
     ];
     expect(aggregateSignupMethodStats(users)).toEqual([
       { method: 'google', count: 2 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 1 },
       { method: 'unknown', count: 1 },
     ]);
@@ -158,7 +165,7 @@ describe('aggregateSignupMethodStats', () => {
 });
 
 describe('fetchSignupMethodStats', () => {
-  it('should return three buckets in fixed [google, email, unknown] order', async () => {
+  it('should return the buckets in fixed [google, apple, email, unknown] order', async () => {
     const mockUsers = [
       makeUser('user-1', { appMetadataProvider: 'google' }),
       makeUser('user-2', { appMetadataProvider: 'email' }),
@@ -177,9 +184,10 @@ describe('fetchSignupMethodStats', () => {
     const result = await fetchSignupMethodStats(mockAdminClient as never, EMPTY_ADMIN_USER_FILTERS);
 
     // Fixed order — unknown bucket still present with count 0
-    expect(result.map((r) => r.method)).toEqual(['google', 'email', 'unknown']);
+    expect(result.map((r) => r.method)).toEqual(['google', 'apple', 'email', 'unknown']);
     expect(result).toEqual([
       { method: 'google', count: 1 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 1 },
       { method: 'unknown', count: 0 },
     ]);
@@ -191,7 +199,7 @@ describe('fetchSignupMethodStats', () => {
       makeUser('user-2', { appMetadataProvider: 'google' }),
       makeUser('user-3', { appMetadataProvider: 'google' }),
       makeUser('user-4', { appMetadataProvider: 'email' }),
-      makeUser('user-5', { appMetadataProvider: 'apple' }), // unknown
+      makeUser('user-5', { appMetadataProvider: 'apple' }), // apple
       makeUser('user-6', { appMetadataMissing: true, noIdentities: true }), // unknown
     ];
     const mockAdminClient = createMockAdminClient(mockUsers);
@@ -211,8 +219,9 @@ describe('fetchSignupMethodStats', () => {
 
     expect(result).toEqual([
       { method: 'google', count: 3 },
+      { method: 'apple', count: 1 },
       { method: 'email', count: 1 },
-      { method: 'unknown', count: 2 },
+      { method: 'unknown', count: 1 },
     ]);
   });
 
@@ -241,6 +250,7 @@ describe('fetchSignupMethodStats', () => {
 
     expect(result).toEqual([
       { method: 'google', count: 1 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 1 },
       { method: 'unknown', count: 0 },
     ]);
@@ -267,6 +277,7 @@ describe('fetchSignupMethodStats', () => {
 
     expect(result).toEqual([
       { method: 'google', count: 2 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 0 },
       { method: 'unknown', count: 0 },
     ]);
@@ -300,18 +311,20 @@ describe('fetchSignupMethodStats', () => {
 
     expect(result).toEqual([
       { method: 'google', count: 2 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 0 },
       { method: 'unknown', count: 0 },
     ]);
   });
 
-  it('should return all three buckets with count 0 for an empty user set', async () => {
+  it('should return every bucket with count 0 for an empty user set', async () => {
     const mockAdminClient = createMockAdminClient([], { total: 0 });
 
     const result = await fetchSignupMethodStats(mockAdminClient as never, EMPTY_ADMIN_USER_FILTERS);
 
     expect(result).toEqual([
       { method: 'google', count: 0 },
+      { method: 'apple', count: 0 },
       { method: 'email', count: 0 },
       { method: 'unknown', count: 0 },
     ]);
