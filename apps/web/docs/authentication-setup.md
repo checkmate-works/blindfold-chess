@@ -228,7 +228,19 @@ Requires Apple Developer Program membership. Labels below are as of 2026-12.
 
 1. **Keys** > **+**. Name: e.g. `Sign in with Apple`. Check **Sign in with Apple** > **Configure** > Primary App ID `online.blindfoldchess.app` > Save.
 2. Continue > Register > **Download** the `AuthKey_<KEY_ID>.p8`. Apple lets you download it **once**; keep it in the password manager, never in the repository.
-3. Note the **Key ID** (on the key's page) and the **Team ID** (top right of the developer portal, also under Membership details).
+3. Note the **Key ID** (on the key's page) and the **Team ID** (top right of the developer portal, also under Membership details; it is also `appleTeamId` in `apps/mobile/eas.json`).
+
+An existing `.p8` is very likely not this key. Three kinds share the file name pattern and none stands in for another:
+
+| Kind                      | Created in                                          | Used for                              |
+| ------------------------- | --------------------------------------------------- | ------------------------------------- |
+| App Store Connect API key | App Store Connect > Users and Access > Integrations | Uploading builds, editing the listing |
+| APNs key                  | Developer portal > Keys                             | Push notifications                    |
+| Sign in with Apple key    | Developer portal > Keys                             | This setup                            |
+
+A Sign in with Apple key is also bound to the Primary App ID chosen when it was made, so one created for another app of the same team does not sign for this one. Create a key per app; a new key leaves the existing ones working.
+
+In the password manager, store the `.p8` as a file attachment with the Key ID, Team ID, Services ID and Primary App ID beside it, and list the places that hold a copy (the Vercel variable in step 7 and the GitHub secret in step 6): those are what to replace if the key is ever revoked.
 
 ### 4. Private Email Relay (for "Hide My Email")
 
@@ -252,7 +264,29 @@ The secret key is a JWT signed with the `.p8` key, and **Apple lets it live at m
 pnpm --filter web apple:client-secret --team <TEAM_ID> --key-id <KEY_ID> --services-id online.blindfoldchess.web --p8 ~/path/to/AuthKey_<KEY_ID>.p8
 ```
 
-The script prints the JWT and its expiry date (180 days). Paste the JWT and save. Once a secret expires, Apple sign-in on the web and Android fails (the iOS sheet keeps working, since it does not use it), so it is never renewed by hand: [step 6](#6-automatic-secret-rotation-github-actions) replaces it every week.
+The script prints the JWT and its expiry date (180 days). Paste the JWT and save.
+
+To put the JWT on the clipboard without showing it, do not pipe the command above as it is: `pnpm` prints a header naming the script on standard output, and it would be copied too. Silence it and keep only the last line (the expiry goes to standard error, so it still shows):
+
+```bash
+pnpm --silent --filter web apple:client-secret --team <TEAM_ID> --key-id <KEY_ID> --services-id online.blindfoldchess.web --p8 ~/path/to/AuthKey_<KEY_ID>.p8 | tail -n 1 | tr -d '\n' | pbcopy
+pbpaste | cut -c1-3   # eyJ
+```
+
+Whether the save took effect can be read from outside, without a token:
+
+```bash
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://<reference-id>.supabase.co/auth/v1/authorize?provider=apple"
+```
+
+| Response                                                    | Meaning                                                                                |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `302` to `appleid.apple.com` with `client_id=<Services ID>` | Enabled, a secret is stored, and the Services ID is first in Client IDs                |
+| `302` with `client_id=<bundle ID>`                          | The Client IDs are in the wrong order                                                  |
+| `400`, body `missing OAuth secret`                          | Enabled, Secret Key empty — the state an iOS-only setup is in, and the iOS sheet works |
+| `400`, provider not enabled                                 | The provider is off                                                                    |
+
+This shows that a secret is stored, not that Apple accepts it; a web sign-in or a run of step 6 (which asks Apple before storing) shows that. Once a secret expires, Apple sign-in on the web and Android fails (the iOS sheet keeps working, since it does not use it), so it is never renewed by hand: [step 6](#6-automatic-secret-rotation-github-actions) replaces it every week.
 
 The Redirect URLs need no Apple-specific entry: the web's `https://your-domain.com/**` and the app's `blindfold-chess://auth-callback` ([URL Configuration](#authentication--url-configuration)) cover it.
 
@@ -288,7 +322,24 @@ Then, in that environment:
 | Variable | `APPLE_SERVICES_ID`                 | `online.blindfoldchess.web`                                       |
 | Variable | `SUPABASE_PROJECT_REF`              | The production project's ref (`<reference-id>`, as in step 2)     |
 
-**Noticing a run that never happened.** GitHub emails the workflow's last editor when a run fails, but a scheduled tick can also be dropped under load, and scheduled workflows are disabled after 60 days without repository activity; neither leaves a failed run behind. A Sentry cron monitor alerts on a missing run too: Sentry > Crons > Add Monitor, slug e.g. `rotate-apple-client-secret`, schedule crontab `23 4 * * 1` (UTC), check-in margin a few hours, and alert after 2 consecutive failures or misses. Its setup page shows a check-in URL of the form `https://<host>/api/<project-id>/cron/<monitor-slug>/<public-key>/`; store that, without a query string, as `SENTRY_APPLE_ROTATION_CHECKIN_URL`. The workflow reports start, success and failure to it, and skips it when the secret is unset.
+The same with the GitHub CLI, which keeps the secret values off the screen (`<owner>/<repo>` is this repository):
+
+```bash
+R=<owner>/<repo>; E=apple-secret-rotation
+echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' | gh api -X PUT "repos/$R/environments/$E" --input -
+gh api -X POST "repos/$R/environments/$E/deployment-branch-policies" -f name=main -f type=branch
+gh variable set APPLE_TEAM_ID --env $E --repo $R --body <TEAM_ID>
+gh variable set APPLE_SIGN_IN_KEY_ID --env $E --repo $R --body <KEY_ID>
+gh variable set APPLE_SERVICES_ID --env $E --repo $R --body online.blindfoldchess.web
+gh variable set SUPABASE_PROJECT_REF --env $E --repo $R --body <reference-id>
+gh secret set APPLE_SIGN_IN_PRIVATE_KEY --env $E --repo $R < ~/path/to/AuthKey_<KEY_ID>.p8
+gh secret set SUPABASE_ACCESS_TOKEN --env $E --repo $R   # asks for the value; the paste is not echoed
+gh secret set SENTRY_APPLE_ROTATION_CHECKIN_URL --env $E --repo $R --body "<check-in URL>"
+```
+
+`gh variable list --env $E --repo $R` and `gh secret list --env $E --repo $R` show what is registered (secrets by name only).
+
+**Noticing a run that never happened.** GitHub emails the workflow's last editor when a run fails, but a scheduled tick can also be dropped under load, and scheduled workflows are disabled after 60 days without repository activity; neither leaves a failed run behind. A Sentry cron monitor alerts on a missing run too: Sentry > Crons > Add Monitor, slug e.g. `rotate-apple-client-secret`, schedule crontab `23 4 * * 1` (UTC), check-in margin a few hours, and alert after 2 consecutive failures or misses. Its setup page shows a check-in URL of the form `https://<host>/api/<project-id>/cron/<monitor-slug>/<public-key>/`; store that, without a query string, as `SENTRY_APPLE_ROTATION_CHECKIN_URL`. The workflow reports start, success and failure to it, and skips it when the secret is unset. The URL can also be put together from the project's DSN `https://<public-key>@<host>/<project-id>` (Project Settings > Client Keys); the public key is the one the browser SDK already ships, so the URL is kept as a secret only to keep strangers from sending check-ins. A new monitor stays quiet until its first check-in arrives. An issue it opens reaches people through the project's alert rules, so check that one of them covers it.
 
 **First run.** After merging to `main`: Actions > Rotate Apple client secret > Run workflow. A green run prints the new expiry date; Supabase's Apple provider then holds a secret the workflow signed.
 
@@ -304,6 +355,8 @@ The same rotation can be run by hand from a machine with the values exported: `p
 | `APPLE_SERVICES_ID`                 | `online.blindfoldchess.web`                                 | 〃, for tokens from the web and Android                                                    |
 | `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` | `true` once steps 1–6 work                                  | Shows the Apple button on sign-in / sign-up and "Add an Apple account" on the account page |
 
+`APPLE_SIGN_IN_PRIVATE_KEY` is the whole file, from the `-----BEGIN PRIVATE KEY-----` line to the `-----END PRIVATE KEY-----` line: the value is parsed as PEM, and without those two lines it is not a key. `pbcopy < ~/path/to/AuthKey_<KEY_ID>.p8` puts exactly that on the clipboard. The GitHub secret of the same name in step 6 holds the same text.
+
 The first four are server-only and are read at request time. `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` is baked in at build time, so redeploy after setting it. Set the first four before (or together with) the flag, so that every Apple sign-in from then on keeps the token deletion needs. Signing in after the variables are set is also how an existing Apple user's token gets stored.
 
 ### 8. Mobile app
@@ -318,6 +371,28 @@ The first four are server-only and are read at request time. `NEXT_PUBLIC_APPLE_
 3. Account page: "Add an Apple account" from a Google or email account; then "Remove" it. The removal also revokes that Apple account's tokens.
 4. iOS app: sign in with the sheet using an Apple ID that signed up on the web — the same account opens.
 5. Delete a test account made with Apple: in the Apple ID settings (Sign-In & Security > Sign in with Apple) the app disappears from the list.
+
+### Order for a first rollout
+
+The steps above are grouped by where they are done. When the iOS app already offers the sheet and the web does not offer Apple yet, do them in this order, so that nothing users can reach is half set up:
+
+1. Apple Developer (steps 1–4).
+2. Supabase Apple provider (step 5). Then sign in from the iOS app: this changes the provider the app depends on, so check it before going on.
+3. Vercel: the four server variables of step 7, without `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED`.
+4. Rotation (step 6): token, GitHub environment, Sentry monitor.
+5. Merge and deploy. The `apple_refresh_tokens` table arrives with the deployment's migration.
+6. Run the rotation workflow by hand; it must end green and check in at Sentry.
+7. Sign in from the iOS app again: a row appears in `apple_refresh_tokens`. An account that signed in before step 5 has no row until it does.
+8. Set `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED=true`, redeploy, and go through step 9.
+
+Keep the time between 5 and 8 short: in between, the account page counts Apple as a web login method while the sign-in page shows no Apple button.
+
+Things that look wrong along the way and are not:
+
+- A user who chose "Hide My Email" has an `@privaterelay.appleid.com` address. That is the address; Apple forwards mail sent to it (step 4).
+- Before step 5 is deployed, the admin user list shows an Apple user's signup method as Unknown.
+
+What can be checked without opening the Apple developer portal: the App Store Connect API lists the team's identifiers (`GET /v1/bundleIds?include=bundleIdCapabilities`) — the App ID with its `APPLE_ID_AUTH` capability, and the Services ID as an entry with `platform: SERVICES` — but not a Services ID's domains and return URLs, keys, or email sources. A Return URL can be probed instead: `https://appleid.apple.com/auth/authorize?client_id=<Services ID>&redirect_uri=<URL>&response_type=code&response_mode=form_post&scope=name%20email` answers 200 for a registered URL and 403 for any other. Email sources can only be read in the portal.
 
 ### Local development
 
