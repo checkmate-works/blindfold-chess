@@ -140,7 +140,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
               {role ?? t('usersTable.defaultRole')}
             </InfoRow>
             <InfoRow label={t('usersTable.signupMethod')}>
-              {/* Admin.usersTable.<SIGNUP_METHOD_I18N_KEY[SignupMethod]>: Admin.usersTable.providerGoogle, Admin.usersTable.providerEmail, Admin.usersTable.providerUnknown (SIGNUP_METHOD_ORDER) */}
+              {/* Admin.usersTable.<SIGNUP_METHOD_I18N_KEY[SignupMethod]>: Admin.usersTable.providerGoogle, Admin.usersTable.providerApple, Admin.usersTable.providerEmail, Admin.usersTable.providerUnknown (SIGNUP_METHOD_ORDER) */}
               {t(`usersTable.${SIGNUP_METHOD_I18N_KEY[signupMethod]}`)}
             </InfoRow>
             <InfoRow label={t('usersTable.createdAt')}>{formatDate(authUser.created_at)}</InfoRow>

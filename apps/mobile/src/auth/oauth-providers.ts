@@ -10,16 +10,18 @@ export type OAuthProvider = "apple" | "google";
  * The providers to show.
  *
  * - Apple is offered on every iOS build, with nothing to turn on. It uses the
- *   native Sign in with Apple sheet, which exists only on iOS; Android would
- *   need the browser flow and an Apple Services ID, which this app does not
- *   set up. It needs Apple enabled in the Supabase project with the bundle
- *   ID as a client ID.
+ *   native Sign in with Apple sheet and needs Apple enabled in the Supabase
+ *   project with the bundle ID among its client IDs. On Android, which has
+ *   no such sheet, Apple goes through the browser like Google and is offered
+ *   when the build variable lists `apple`: that flow needs the web's Apple
+ *   Services ID, the same one the web's Apple button uses. Without it an
+ *   account made with Apple on an iPhone could not sign in on Android.
  * - Google is offered when the build variable `EXPO_PUBLIC_OAUTH_PROVIDERS`
- *   (comma-separated, e.g. `google`) lists it, so a build made before Google
- *   is set up in Supabase shows no button that could only fail. `apple` may
- *   still be listed; it changes nothing. App Store Review Guideline 4.8
+ *   (comma-separated, e.g. `google,apple`) lists it, so a build made before
+ *   Google is set up in Supabase shows no button that could only fail. On
+ *   iOS listing `apple` changes nothing. App Store Review Guideline 4.8
  *   rejects an app that offers a third-party login such as Google without
- *   Sign in with Apple, which iOS now always has.
+ *   Sign in with Apple, which iOS always has.
  *
  * The order is fixed — Apple first — because Apple's Human Interface
  * Guidelines ask for its button to be at least as prominent as the others.
@@ -38,7 +40,7 @@ export function resolveOAuthProviders({
       .filter(Boolean),
   );
   return [
-    ...(platform === "ios" ? (["apple"] as const) : []),
+    ...(platform === "ios" || listed.has("apple") ? (["apple"] as const) : []),
     ...(listed.has("google") ? (["google"] as const) : []),
   ];
 }

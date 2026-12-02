@@ -2,17 +2,20 @@
  * Sign In (サインイン, `/sign-in`)
  *
  * @description
- * Sign-in page with Google OAuth and email + password, preserving the `?next=` return path.
+ * Sign-in page with Google / Apple OAuth and email + password, preserving the `?next=` return path.
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
 
+import { APPLE_SIGN_IN_ENABLED } from '@/lib/apple/sign-in-enabled';
+
 import { Divider, PageLayout } from '@/app/[locale]/_components';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 
+import { AppleOAuthButton } from '../_components/AppleOAuthButton';
 import { AuthErrorMessage } from '../_components/AuthErrorMessage';
 import { GoogleOAuthButton } from '../_components/GoogleOAuthButton';
 import { type AuthPageProps, resolveAuthPageEntry } from '../_lib/auth-page-entry';
@@ -38,8 +41,9 @@ export default async function SignInPage({ params, searchParams }: Props) {
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
       {error && <AuthErrorMessage namespace="signIn" locale={locale} />}
 
-      <div>
+      <div className="flex flex-col gap-3">
         <GoogleOAuthButton namespace="signIn" next={next ?? undefined} />
+        {APPLE_SIGN_IN_ENABLED && <AppleOAuthButton namespace="signIn" next={next ?? undefined} />}
       </div>
 
       <div className="flex items-center gap-4 max-w-sm mx-auto">

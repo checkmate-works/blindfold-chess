@@ -1,9 +1,12 @@
 'use server';
 
+import { after } from 'next/server';
+
 import type { IdentityRemovalBlocker } from '@blindfold-chess/features/account';
 import { evaluateIdentityRemoval } from '@blindfold-chess/features/account';
 
 import type { ActionResult } from '@/lib/action-types';
+import { revokeAppleTokens } from '@/lib/apple/refresh-tokens';
 import type { AuthGuardError } from '@/lib/auth';
 import { authenticateAndGuard } from '@/lib/auth';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -34,7 +37,11 @@ export type UnlinkLoginIdentityResult = ActionResult<
  * Runs the shared guard (`evaluateIdentityRemoval`), gives a password user the
  * `email` identity the auth server never created for them (it refuses to
  * delete an account's only identity), then asks the auth server to unlink
- * through the user's own session.
+ * through the user's own session. Removing an Apple identity also revokes
+ * the Apple tokens kept for that Apple account, once the answer is out
+ * (`after`), so the app leaves the user's "Sign in with Apple" list as it
+ * does on account deletion. A failed revocation is reported and left: the
+ * row stays, and account deletion revokes it later.
  *
  * @param identityId - `LinkedIdentity.id` of the identity to remove
  */
@@ -73,5 +80,16 @@ export async function unlinkLoginIdentity(identityId: string): Promise<UnlinkLog
     action: 'unlink_identity',
     metadata: { provider: identity.provider },
   });
+  if (identity.provider === 'apple') {
+    const sub = target.identity_data?.sub;
+    const appleSub = typeof sub === 'string' && sub !== '' ? sub : target.id;
+    after(async () => {
+      try {
+        await revokeAppleTokens(user.id, { appleSub });
+      } catch (revokeError) {
+        captureError(revokeError, '[unlinkLoginIdentity] Apple token revocation failed');
+      }
+    });
+  }
   return { success: true };
 }

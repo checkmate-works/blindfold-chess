@@ -74,11 +74,20 @@ describe("evaluateIdentityRemoval", () => {
     ).toEqual({ allowed: false, reason: "lastWebMethod" });
   });
 
-  it("does not count a remaining Apple as a web method", () => {
+  it("counts a remaining Apple as a web method", () => {
     expect(
       evaluateIdentityRemoval(
         { identities: [googleA, apple], hasPassword: false },
         googleA.id,
+      ),
+    ).toEqual({ allowed: true, identity: googleA });
+  });
+
+  it("refuses to remove the only Apple when there is no password", () => {
+    expect(
+      evaluateIdentityRemoval(
+        { identities: [apple], hasPassword: false },
+        apple.id,
       ),
     ).toEqual({ allowed: false, reason: "lastWebMethod" });
   });
@@ -106,17 +115,17 @@ describe("evaluateIdentityRemoval", () => {
 });
 
 describe("hasWebLoginMethod", () => {
-  it("is true with a password or a Google identity", () => {
+  it("is true with a password, a Google or an Apple identity", () => {
     expect(hasWebLoginMethod({ identities: [], hasPassword: true })).toBe(true);
     expect(
       hasWebLoginMethod({ identities: [googleA], hasPassword: false }),
     ).toBe(true);
+    expect(hasWebLoginMethod({ identities: [apple], hasPassword: false })).toBe(
+      true,
+    );
   });
 
-  it("is false with only Apple or only a password-less email identity", () => {
-    expect(hasWebLoginMethod({ identities: [apple], hasPassword: false })).toBe(
-      false,
-    );
+  it("is false with only a password-less email identity", () => {
     expect(hasWebLoginMethod({ identities: [email], hasPassword: false })).toBe(
       false,
     );

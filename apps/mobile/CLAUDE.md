@@ -844,9 +844,10 @@ at startup, whose multipart encoder takes a file part only as something with
   Rankings"; `GET /leaderboard/ranks`), and delete-account (from settings'
   Account section: the consequences, then a system confirmation;
   `DELETE /account`, the web's own `deleteAccount`). It is done in the app,
-  not on the web page, because the browser does not share the app's session
-  and an account made with Sign in with Apple cannot sign in on the web;
-  Guideline 5.1.1(v) asks for it in the app anyway. On success it signs out
+  not on the web page, because the browser does not share the app's session;
+  Guideline 5.1.1(v) asks for it in the app anyway. The server's
+  `deleteAccount` also revokes the account's Sign in with Apple tokens at
+  Apple, which is why the app reports them after an Apple sign-in (below). On success it signs out
   and goes back to settings with an "Account deleted" notice.
 - `(account)` modal: welcome (the account offer, below), sign-in, sign-up, setup-username, registered — tasks that close back onto
   the screen that opened them. Whichever screen opens the modal gets the ×;
@@ -873,18 +874,26 @@ at startup, whose multipart encoder takes a file part only as something with
   would have changed something. Rank sheets come only from recorded runs
   and screen notices only from unfinished ones, so neither meets it.
 - **One-tap sign-in** (`auth/oauth.ts`, `features/account/OAuthButtons.tsx`):
-  Sign in with Apple through the native sheet and `signInWithIdToken` (iOS
-  only), Google through Supabase's hosted page in an in-app browser session
-  with PKCE, returning to `blindfold-chess://auth-callback`. Apple's
-  button is on every iOS build; Google's needs the build variable
-  `EXPO_PUBLIC_OAUTH_PROVIDERS=google`, and on iOS it always sits beside
-  Apple's (App Store Review Guideline 4.8). Before shipping a provider, enable it
-  in the Supabase dashboard (Apple: the bundle ID as a client ID) and add
-  `blindfold-chess://auth-callback` to the Redirect URLs (the local
-  `config.toml` also allows Expo Go's `exp://**/--/auth-callback`; production
-  must not). Either provider's
+  Sign in with Apple on iOS through the native sheet and
+  `signInWithIdToken`; Google, and Apple on Android, through Supabase's
+  hosted page in an in-app browser session with PKCE, returning to
+  `blindfold-chess://auth-callback`. Apple's button is on every iOS build;
+  the others need the build variable `EXPO_PUBLIC_OAUTH_PROVIDERS`
+  (`google`, or `google,apple` to offer Apple on Android too, which needs
+  the web's Apple Services ID), and on iOS Google always sits beside
+  Apple's (App Store Review Guideline 4.8). Before shipping a provider,
+  enable it in the Supabase dashboard (Apple: the Services ID first, then
+  the bundle ID, as client IDs; `apps/web/docs/authentication-setup.md`
+  has the steps) and add `blindfold-chess://auth-callback` to the Redirect
+  URLs (the local `config.toml` also allows Expo Go's
+  `exp://**/--/auth-callback`; production must not). Either provider's
   first sign-in creates the user without a username, and
   `useFinishSignIn` sends it on to setup-username, as email sign-in does.
+  After an Apple sign-in the app hands the server what lets it revoke the
+  sign-in at account deletion (`POST /apple-token`): the sheet's one-time
+  authorization code, or the browser session's `provider_refresh_token`.
+  A failure there is only logged. The same Apple ID signs in on the web,
+  since the web offers Apple too.
 
 - **Challenges follow the web's rules** (60 s, `MISTAKE_LIMIT`): the six
   challenge sessions mount inside `ChallengeAttemptGate`

@@ -367,6 +367,12 @@ CREATE POLICY "dojo_step_completions_select_policy" ON "dojo_step_completions"
   FOR SELECT USING (auth.uid() = user_id);
 
 -- =============================================================================
+-- apple_refresh_tokens (Sign in with Apple tokens — no client access at all)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "apple_refresh_tokens" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- achievements (master data — public read, service role only write)
 -- =============================================================================
 ALTER TABLE "achievements" ENABLE ROW LEVEL SECURITY;

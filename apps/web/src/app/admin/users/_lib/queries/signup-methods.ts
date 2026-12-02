@@ -8,8 +8,8 @@ export type SignupMethodStat = {
 };
 
 /**
- * Classify a Supabase auth user's signup provider into one of three buckets:
- * `google`, `email`, or `unknown` (any other / missing provider).
+ * Classify a Supabase auth user's signup provider into one of four buckets:
+ * `google`, `apple`, `email`, or `unknown` (any other / missing provider).
  *
  * Reads `user.app_metadata.provider` first (the canonical field), falling back
  * to the first entry of `user.identities` for legacy rows.
@@ -31,14 +31,16 @@ export function getSignupMethod(user: User): SignupMethod {
         : '';
 
   if (provider === 'google') return 'google';
+  if (provider === 'apple') return 'apple';
   if (provider === 'email') return 'email';
   return 'unknown';
 }
 
 /**
- * Aggregate user counts grouped by signup method (google / email / unknown).
+ * Aggregate user counts grouped by signup method (google / apple / email /
+ * unknown).
  *
- * Always returns all three buckets in a fixed order (google → email → unknown),
+ * Always returns every bucket in `SIGNUP_METHOD_ORDER`'s order,
  * even when a bucket is empty, so the chart is stable across renders.
  *
  * Pure function — takes the already-fetched population and computes stats.

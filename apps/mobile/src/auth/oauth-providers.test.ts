@@ -24,13 +24,16 @@ describe("resolveOAuthProviders", () => {
     ).toEqual(["apple", "google"]);
   });
 
-  it("offers Google alone on Android and never Apple there", () => {
+  it("offers Apple on Android only when listed, still first", () => {
     expect(
-      resolveOAuthProviders({ setting: "apple,google", platform: "android" }),
+      resolveOAuthProviders({ setting: "google", platform: "android" }),
     ).toEqual(["google"]);
     expect(
+      resolveOAuthProviders({ setting: "google,apple", platform: "android" }),
+    ).toEqual(["apple", "google"]);
+    expect(
       resolveOAuthProviders({ setting: "apple", platform: "android" }),
-    ).toEqual([]);
+    ).toEqual(["apple"]);
   });
 
   it("ignores names it does not know", () => {

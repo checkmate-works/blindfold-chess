@@ -51,6 +51,23 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 For authentication setup instructions, see [authentication-setup.md](authentication-setup.md).
 
+### Sign in with Apple (Optional)
+
+The Apple button and the key the server uses to revoke Apple tokens when an account is deleted. Setup, including where each value comes from: [authentication-setup.md](authentication-setup.md#sign-in-with-apple-setup).
+
+```bash
+# Build time: shows the Apple button on sign-in / sign-up and the account page.
+NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED=true
+
+# Server-only. Apple's token API: keeping and revoking refresh tokens.
+APPLE_TEAM_ID=XXXXXXXXXX
+APPLE_SIGN_IN_KEY_ID=XXXXXXXXXX
+APPLE_SIGN_IN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+APPLE_SERVICES_ID=online.blindfoldchess.web
+```
+
+Without the four server variables Apple sign-in still works, but no refresh token is kept, so deleting an account cannot revoke its Sign in with Apple at Apple as Apple requires.
+
 ### Google Analytics (Optional)
 
 The application supports Google Analytics 4 for usage tracking. To enable it:

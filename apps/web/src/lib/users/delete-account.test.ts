@@ -30,6 +30,7 @@ const mockList = vi.fn();
 const mockRemove = vi.fn();
 const mockLogActivityEvent = vi.fn();
 const mockCancelAllActiveSubscriptions = vi.fn();
+const mockRevokeAppleTokens = vi.fn();
 
 const mockSet = vi.fn();
 // The chunk soft-delete awaits `update(...).set(...).where(...)` directly while
@@ -65,6 +66,10 @@ vi.mock('drizzle-orm', () => ({
 
 vi.mock('@/lib/billing/cancel-subscriptions', () => ({
   cancelAllActiveSubscriptions: (...args: unknown[]) => mockCancelAllActiveSubscriptions(...args),
+}));
+
+vi.mock('@/lib/apple/refresh-tokens', () => ({
+  revokeAppleTokens: (...args: unknown[]) => mockRevokeAppleTokens(...args),
 }));
 
 vi.mock('@/lib/db', async () => ({
@@ -110,6 +115,7 @@ describe('deleteAccount', () => {
     mockList.mockResolvedValue({ data: [{ name: 'avatar.webp' }] });
     mockRemove.mockResolvedValue({ data: [], error: null });
     mockCancelAllActiveSubscriptions.mockResolvedValue(undefined);
+    mockRevokeAppleTokens.mockResolvedValue({ revoked: 0 });
   });
 
   it('soft-deletes the auth user first', async () => {
@@ -353,6 +359,43 @@ describe('deleteAccount', () => {
     });
   });
 
+  describe('Sign in with Apple revocation', () => {
+    it("revokes the user's Apple tokens after the auth soft-delete", async () => {
+      const order: string[] = [];
+      mockDeleteUser.mockImplementation(async () => {
+        order.push('deleteUser');
+        return { error: null };
+      });
+      mockRevokeAppleTokens.mockImplementation(async () => {
+        order.push('revoke');
+        return { revoked: 1 };
+      });
+
+      await deleteAccount(testUserId);
+
+      expect(mockRevokeAppleTokens).toHaveBeenCalledWith(testUserId);
+      expect(order).toEqual(['deleteUser', 'revoke']);
+    });
+
+    it('still succeeds and reports to Sentry when Apple cannot be reached', async () => {
+      mockRevokeAppleTokens.mockRejectedValueOnce(new Error('fetch failed'));
+
+      const result = await deleteAccount(testUserId);
+
+      expect(result).toEqual({ ok: true });
+      expect(Sentry.captureException).toHaveBeenCalled();
+      expect(mockRemove).toHaveBeenCalled();
+    });
+
+    it('does not revoke when the auth deletion fails', async () => {
+      mockDeleteUser.mockResolvedValueOnce({ error: { message: 'boom' } });
+
+      await deleteAccount(testUserId);
+
+      expect(mockRevokeAppleTokens).not.toHaveBeenCalled();
+    });
+  });
+
   describe('avatar storage cleanup', () => {
     it('removes the avatar file(s) from Storage', async () => {
       await deleteAccount(testUserId);
@@ -405,12 +448,19 @@ describe('deleteAccount', () => {
   });
 
   describe('retireOwnedLeftovers (run by the purge before each hard delete)', () => {
-    it('retires drafts and deletes received likes, without touching the profile', async () => {
+    it('retires drafts, deletes received likes and revokes Apple tokens, without touching the profile', async () => {
       await retireOwnedLeftovers(testUserId);
 
       expect(mockSet.mock.calls).toEqual([[{ deletedAt: expect.any(Date) }]]);
       expect(mockDelete).toHaveBeenCalledTimes(8);
+      expect(mockRevokeAppleTokens).toHaveBeenCalledWith(testUserId);
       expect(mockRemove).not.toHaveBeenCalled();
+    });
+
+    it('throws when an Apple token could not be revoked, holding the hard delete back', async () => {
+      mockRevokeAppleTokens.mockRejectedValueOnce(new Error('invalid_client'));
+
+      await expect(retireOwnedLeftovers(testUserId)).rejects.toThrow('invalid_client');
     });
 
     it('throws when a step fails, so the purge can hold the hard delete back', async () => {

@@ -125,6 +125,8 @@ export const RATE_LIMITS = {
   // three when re-pointing a Google login. The two email senders also sit
   // behind the auth server's own send interval (60s).
   unlinkLoginIdentity: { action: 'unlink_login_identity', maxAttempts: 10, windowMs: 600_000 },
+  /** The app reports its Apple sign-in once per sign-in; each report costs a call to Apple. */
+  rememberAppleToken: { action: 'remember_apple_token', maxAttempts: 10, windowMs: 600_000 },
   requestEmailChange: { action: 'request_email_change', maxAttempts: 5, windowMs: 600_000 },
   requestPasswordSetup: { action: 'request_password_setup', maxAttempts: 3, windowMs: 300_000 },
   deleteAccount: { action: 'delete_account', maxAttempts: 3, windowMs: 3_600_000 },

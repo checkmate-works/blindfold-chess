@@ -9,6 +9,17 @@ const mockGetUserIdentities = vi.fn();
 const mockUnlinkIdentity = vi.fn();
 const mockGetAccountLoginState = vi.fn();
 const mockEnsureEmailIdentity = vi.fn();
+const mockRevokeAppleTokens = vi.fn();
+const afterCallbacks: (() => Promise<void>)[] = [];
+
+vi.mock('next/server', () => ({
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+vi.mock('@/lib/apple/refresh-tokens', () => ({
+  revokeAppleTokens: (...args: unknown[]) => mockRevokeAppleTokens(...args),
+}));
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -58,6 +69,37 @@ describe('unlinkLoginIdentity', () => {
     mockEnsureEmailIdentity.mockResolvedValue(undefined);
     mockGetUserIdentities.mockResolvedValue(serverIdentities(google.id));
     mockUnlinkIdentity.mockResolvedValue({ data: {}, error: null });
+    mockRevokeAppleTokens.mockResolvedValue({ revoked: 1 });
+    afterCallbacks.length = 0;
+  });
+
+  it('revokes the kept tokens of an unlinked Apple account after answering', async () => {
+    const apple = { id: 'id-apple', provider: 'apple', email: 'x@privaterelay.appleid.com' };
+    mockGetAccountLoginState.mockResolvedValue(loginState({ identities: [google, apple] }));
+    mockGetUserIdentities.mockResolvedValue({
+      data: {
+        identities: [
+          { identity_id: google.id },
+          { identity_id: apple.id, id: 'apple-sub', identity_data: { sub: 'apple-sub' } },
+        ],
+      },
+      error: null,
+    });
+
+    expect(await unlinkLoginIdentity(apple.id)).toEqual({ success: true });
+    expect(mockRevokeAppleTokens).not.toHaveBeenCalled();
+    for (const callback of afterCallbacks) await callback();
+
+    expect(mockRevokeAppleTokens).toHaveBeenCalledWith(userId, { appleSub: 'apple-sub' });
+  });
+
+  it('revokes nothing when a Google identity is unlinked', async () => {
+    mockGetAccountLoginState.mockResolvedValue(loginState({ identities: [google, googleB] }));
+    mockGetUserIdentities.mockResolvedValue(serverIdentities(google.id, googleB.id));
+
+    await unlinkLoginIdentity(google.id);
+
+    expect(afterCallbacks).toHaveLength(0);
   });
 
   it('stops at the guard for a signed-out, banned or rate-limited caller', async () => {

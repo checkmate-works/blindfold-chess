@@ -14,10 +14,11 @@ import { deleteAccount } from '@/lib/users/delete-account';
  * (`deleteAccount`, which documents what happens to each kind of data), the
  * same per-user rate limit, and, as there, refused for a banned account.
  *
- * The app needs its own route because an account made in the app may have no
- * way to sign in on the web at all (Sign in with Apple is only offered by the
- * native sheet), and the browser never shares the app's session anyway. App
- * Store Guideline 5.1.1(v) asks for the deletion to be possible in the app.
+ * The app needs its own route because the browser never shares the app's
+ * session, and App Store Guideline 5.1.1(v) asks for the deletion to be
+ * possible in the app. `deleteAccount` also revokes the account's Sign in
+ * with Apple tokens at Apple, which the same guideline expects of an app
+ * offering it.
  *
  * No username is required, unlike the web page (which sits behind the
  * username setup gate): an account that never chose one must still be able

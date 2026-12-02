@@ -8,6 +8,25 @@ import { logActivityEvent } from '@/lib/users/activity-log';
 
 vi.mock('@/lib/sentry/capture-error');
 
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+async function runAfterCallbacks() {
+  for (const callback of afterCallbacks.splice(0)) await callback();
+}
+
+const mockRememberAppleRefreshToken = vi.fn().mockResolvedValue('stored');
+vi.mock('@/lib/apple/refresh-tokens', () => ({
+  rememberAppleRefreshToken: (...args: unknown[]) => mockRememberAppleRefreshToken(...args),
+}));
+
 const mockComputeAdsHiddenValueForUser = vi.fn().mockResolvedValue(null);
 vi.mock('@/lib/ads/ads-hidden-cookie-compute', () => ({
   computeAdsHiddenValueForUser: mockComputeAdsHiddenValueForUser,
@@ -78,6 +97,7 @@ describe('Auth callback route', () => {
     mockDbSelect.mockResolvedValue([{ username: 'alice' }]);
     // Default: no session on this device
     mockGetUser.mockResolvedValue({ data: { user: null } });
+    afterCallbacks.length = 0;
   });
 
   describe('successful code exchange', () => {
@@ -730,6 +750,74 @@ describe('Auth callback route', () => {
       expect(mockRedirect).toHaveBeenCalledWith(
         'http://localhost:3000/ja/mypage/account?notice=linkFailed'
       );
+    });
+  });
+
+  describe('Apple refresh token', () => {
+    const identities = [{ provider: 'apple', identity_data: { sub: 'apple-sub' } }];
+
+    function appleSession() {
+      return {
+        error: null,
+        data: {
+          session: {
+            user: { id: mockUserId, identities },
+            provider_refresh_token: 'apple-refresh',
+          },
+        },
+      };
+    }
+
+    it('keeps the token of an Apple sign-in after the redirect has gone out', async () => {
+      mockExchangeCodeForSession.mockResolvedValue(appleSession());
+
+      await GET(new Request('http://localhost:3000/auth/callback?code=abc&provider=apple'));
+      expect(mockRememberAppleRefreshToken).not.toHaveBeenCalled();
+      await runAfterCallbacks();
+
+      expect(mockRememberAppleRefreshToken).toHaveBeenCalledWith({
+        userId: mockUserId,
+        identities,
+        refreshToken: 'apple-refresh',
+      });
+    });
+
+    it('keeps nothing from a sign-in that did not come through the Apple button', async () => {
+      mockExchangeCodeForSession.mockResolvedValue(appleSession());
+
+      await GET(new Request('http://localhost:3000/auth/callback?code=abc'));
+      await runAfterCallbacks();
+
+      expect(mockRememberAppleRefreshToken).not.toHaveBeenCalled();
+    });
+
+    it('keeps the token of an Apple link and lands with the Apple notice', async () => {
+      mockExchangeCodeForSession.mockResolvedValue(appleSession());
+
+      await GET(new Request('http://localhost:3000/auth/callback?link=apple&code=abc'));
+      await runAfterCallbacks();
+
+      expect(mockRedirect).toHaveBeenCalledWith(
+        'http://localhost:3000/en/mypage/account?notice=linkedApple'
+      );
+      expect(logActivityEvent).toHaveBeenCalledWith({
+        userId: mockUserId,
+        action: 'link_identity',
+        metadata: { provider: 'apple' },
+      });
+      expect(mockRememberAppleRefreshToken).toHaveBeenCalled();
+    });
+
+    it('still signs the user in when the token cannot be kept', async () => {
+      mockExchangeCodeForSession.mockResolvedValue(appleSession());
+      mockRememberAppleRefreshToken.mockRejectedValueOnce(new Error('fetch failed'));
+
+      await GET(new Request('http://localhost:3000/auth/callback?code=abc&provider=apple'));
+      await runAfterCallbacks();
+
+      const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
+      expect(redirectUrl.pathname).toBe('/en/mypage');
+      expect(captureError).toHaveBeenCalled();
     });
   });
 });

@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import 'server-only';
 
+import { revokeAppleTokens } from '@/lib/apple/refresh-tokens';
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
 import { expireProfileCache } from '@/lib/cache-expire';
 import {
@@ -50,6 +51,7 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * | Physical delete  | avatar file in Storage (`avatars/${userId}/...`)        | Best-effort `remove()` (this function)   |
  * | Physical delete  | likes *received* on the user's own content              | Deleted immediately (this function)      |
  * | Soft delete      | the user's *draft* (unpublished) chunks                 | Retired immediately (this function)      |
+ * | Revoke           | kept Sign in with Apple tokens (`apple_refresh_tokens`) | Revoked at Apple immediately (this fn)   |
  * | Keep (anonymise) | likes the user *gave* to others' content                | Kept; `user_id → NULL` on purge (FK)     |
  * | Keep public UGC  | games, comments, *published* chunks, posts, positions…  | Retained; author anonymised on purge     |
  *
@@ -61,6 +63,18 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * polymorphic over `(target_type, target_id)` with no constraint on the target —
  * so it is deleted explicitly here, synchronously at deletion time, by
  * {@link deleteReceivedLikes}.
+ *
+ * ### Sign in with Apple is revoked at Apple
+ * Apple asks an app offering Sign in with Apple to revoke the user's tokens
+ * through its REST API when the account is deleted; that is what removes the
+ * app from the user's "Sign in with Apple" list in their Apple account. The
+ * tokens it takes are kept in `apple_refresh_tokens` (its TSDoc says how they
+ * get there) and revoked by {@link revokeAppleTokens}. It runs after the auth
+ * soft-delete with the other cleanup steps, so a failure (Apple unreachable,
+ * the key missing) never keeps an account alive; the purge tries again before
+ * the hard delete and holds the hard delete back until it succeeds, because
+ * the cascade would otherwise drop the only copy of a token Apple still
+ * honours.
  *
  * ### Why `username` is kept (NOT nulled)
  * Retained deliberately to prevent re-registration under the same handle and
@@ -189,6 +203,12 @@ export async function cleanUpDeletedAccount(
   const likesDeleted = await runCleanupStep(userId, 'delete received likes', () =>
     deleteReceivedLikes(userId)
   );
+  // Not part of the result: the recovery sweep re-runs this function only for
+  // an account whose anonymisation failed, while the purge retries the
+  // revocation before every hard delete regardless (`retireOwnedLeftovers`).
+  await runCleanupStep(userId, 'revoke Apple tokens', async () => {
+    await revokeAppleTokens(userId);
+  });
   await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
   return anonymised && draftsRetired && likesDeleted;
 }
@@ -197,14 +217,17 @@ export async function cleanUpDeletedAccount(
  * The cleanup steps whose leftovers the physical purge would make
  * unreachable: draft retirement and received-like deletion both find their
  * rows through the user's `user_id` / author column, which the purge's
- * `ON DELETE SET NULL` erases. The purge calls this right before each hard
- * delete so a step that failed at deletion time gets one more chance while
- * the rows are still attributable. Both steps are no-ops when they already
- * succeeded. Throws on failure, so the caller can hold the hard delete back.
+ * `ON DELETE SET NULL` erases, and the Apple tokens to revoke live in a table
+ * the purge's `ON DELETE CASCADE` empties. The purge calls this right before
+ * each hard delete so a step that failed at deletion time gets one more
+ * chance while the rows are still there. Every step is a no-op when it
+ * already succeeded. Throws on failure, so the caller can hold the hard
+ * delete back.
  */
 export async function retireOwnedLeftovers(userId: string): Promise<void> {
   await softDeleteDraftChunks(userId);
   await deleteReceivedLikes(userId);
+  await revokeAppleTokens(userId);
 }
 
 /**

@@ -258,6 +258,10 @@ template = "Your code is {{ .Code }}"
 max_frequency = "5s"
 
 # Use an external OAuth provider.
+# Apple stays off locally: Apple accepts no localhost / 127.0.0.1 Return URL,
+# so the hosted flow cannot finish against this stack. Production's settings
+# (Services ID first, then the bundle ID, as client IDs) are in
+# docs/authentication-setup.md, "Sign in with Apple Setup".
 [auth.external.apple]
 enabled = false
 client_id = ""

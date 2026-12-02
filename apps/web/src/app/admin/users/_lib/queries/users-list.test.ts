@@ -318,7 +318,7 @@ describe('fetchUsersPageData — provider filter', () => {
   it('should return only unknown users when providerFilter="unknown"', async () => {
     const mockUsers = [
       makeUser('user-1', { appMetadataProvider: 'google' }),
-      makeUser('user-2', { appMetadataProvider: 'apple' }),
+      makeUser('user-2', { appMetadataProvider: 'github' }),
       makeUser('user-3', { appMetadataMissing: true, noIdentities: true }),
     ];
     const mockAdminClient = createMockAdminClient(mockUsers);

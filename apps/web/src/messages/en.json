@@ -3386,6 +3386,8 @@
     "description": "Sign in to your Blindfold Chess account",
     "googleOAuth": "Sign in with Google",
     "googleOAuthLoading": "Signing in...",
+    "appleOAuth": "Sign in with Apple",
+    "appleOAuthLoading": "Signing in...",
     "authError": "Sign-in failed. Please try again.",
     "noAccount": "Don't have an account?",
     "signUp": "Register",
@@ -3405,6 +3407,8 @@
     "description": "Register for Blindfold Chess",
     "googleOAuth": "Register with Google",
     "googleOAuthLoading": "Registering...",
+    "appleOAuth": "Sign up with Apple",
+    "appleOAuthLoading": "Registering...",
     "authError": "Registration failed. Please try again.",
     "alreadyHaveAccount": "Already have an account?",
     "signIn": "Sign in",
@@ -4339,6 +4343,7 @@
       "filterByCountry": "Filter by country",
       "allProviders": "All",
       "providerGoogle": "Google",
+      "providerApple": "Apple",
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "copyUserId": "Copy user ID",
@@ -5943,8 +5948,9 @@
     "breadcrumbMypage": "My Page",
     "notices": {
       "linkedGoogle": "Google account added.",
-      "linkDuplicate": "That Google account is already linked to this account or to another one.",
-      "linkFailed": "The Google account could not be added. Please try again.",
+      "linkedApple": "Apple account added.",
+      "linkDuplicate": "That Google or Apple account is already linked to this account or to another one.",
+      "linkFailed": "The account could not be added. Please try again.",
       "emailChangePending": "Confirmation received. Open the link in the other confirmation email as well to complete the email change.",
       "emailChangeDone": "Your email address has been changed.",
       "emailChangeLinkInvalid": "This email change link is invalid or has expired. Please start the change again."
@@ -5988,10 +5994,14 @@
         "add": "Add a Google account",
         "adding": "Redirecting to Google..."
       },
+      "apple": {
+        "add": "Add an Apple account",
+        "adding": "Redirecting to Apple..."
+      },
       "remove": "Remove",
       "removing": "Removing...",
       "cannotRemove": {
-        "lastWebMethod": "Removing this would leave no way to sign in on the web. Set a password or add another Google account first."
+        "lastWebMethod": "Removing this would leave no way to sign in on the web. Set a password or add another Google or Apple account first."
       },
       "confirmRemove": {
         "title": "Remove this {provider}?",
@@ -6003,7 +6013,7 @@
       "errors": {
         "removal:notLinked": "This login method was not found. Please reload the page.",
         "removal:notRemovable": "This login method cannot be removed.",
-        "removal:lastWebMethod": "Removing this would leave no way to sign in on the web. Set a password or add another Google account first.",
+        "removal:lastWebMethod": "Removing this would leave no way to sign in on the web. Set a password or add another Google or Apple account first.",
         "unlinkFailed": "The login method could not be removed. Please try again.",
         "noEmail": "This account has no email address to send to.",
         "sendFailed": "The email could not be sent. Please try again.",

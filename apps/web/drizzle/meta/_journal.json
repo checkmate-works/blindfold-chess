@@ -617,6 +617,13 @@
       "when": 1795901671687,
       "tag": "20261128213431_create_featured_memory_positions_table",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796198710726,
+      "tag": "20261202080510_create_apple_refresh_tokens",
+      "breakpoints": true
     }
   ]
 }
