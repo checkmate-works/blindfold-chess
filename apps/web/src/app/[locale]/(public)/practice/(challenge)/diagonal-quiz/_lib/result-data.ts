@@ -1,10 +1,8 @@
+import { parseEncodedJson } from '@blindfold-chess/features/common';
 import {
-  isJsonObject,
-  isString,
-  isValidSquare,
-  parseEncodedJson,
-} from '@blindfold-chess/features/common';
-import type { DiagonalQuestionResult } from '@blindfold-chess/features/diagonal-quiz';
+  type DiagonalQuestionResult,
+  decodeDiagonalQuizResults,
+} from '@blindfold-chess/features/diagonal-quiz';
 
 /**
  * The question list the challenge hands its result page in the `data` param,
@@ -20,30 +18,5 @@ import type { DiagonalQuestionResult } from '@blindfold-chess/features/diagonal-
  * React as a child and throw.
  */
 export function parseDiagonalQuizResults(dataParam: string | null): DiagonalQuestionResult[] {
-  const parsed = parseEncodedJson(dataParam);
-  if (!Array.isArray(parsed)) return [];
-  return parsed.flatMap((item: unknown): DiagonalQuestionResult[] => {
-    if (
-      !isJsonObject(item) ||
-      !isString(item.s) ||
-      !isValidSquare(item.s) ||
-      !isString(item.cd) ||
-      !isString(item.ca)
-    ) {
-      return [];
-    }
-    return [
-      {
-        square: item.s,
-        isCorrect: item.c === 1,
-        isDiagonalCorrect: item.dc === 1,
-        isAntiDiagonalCorrect: item.ac === 1,
-        correctDiagonal: item.cd,
-        correctAntiDiagonal: item.ca,
-        ...(isString(item.ud) ? { userDiagonal: item.ud } : {}),
-        ...(isString(item.ua) ? { userAntiDiagonal: item.ua } : {}),
-        ...(item.t === 1 ? { timedOut: true } : {}),
-      },
-    ];
-  });
+  return decodeDiagonalQuizResults(parseEncodedJson(dataParam));
 }

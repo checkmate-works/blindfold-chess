@@ -1,29 +1,11 @@
-/**
- * The shapes of the web's dojo guides (教本, `guides.pages.<rank>` in the
- * web dictionaries) as `scripts/bundle-guides.ts` copies them.
- */
+import type { FlatGuide } from "@blindfold-chess/features/dojo-guides";
 
-/**
- * One paragraph-sized block of prose: plain text, a bold heading over its
- * body, or a bulleted list. Text may carry the web's glossary markup
- * `[[slug|label]]` and authored line breaks.
- */
-export type GuideParagraph =
-  | string
-  | { readonly heading: string; readonly body: string }
-  | { readonly items: readonly string[] };
-
-export type GuidePage = { readonly paragraphs: readonly GuideParagraph[] };
-
-/**
- * A guide read page by page. The web also defines a chaptered format, but no
- * guide uses it; the generator refuses one, so the app grows a chapter
- * screen only when a guide needs it.
- */
-export type FlatGuide = {
-  readonly format: "flat";
-  readonly pages: readonly GuidePage[];
-};
+// Only the flat format is bundled: the app has no chapter screen yet.
+export type {
+  FlatGuide,
+  GuidePage,
+  GuideParagraph,
+} from "@blindfold-chess/features/dojo-guides";
 
 /**
  * A link card the web shows after a paragraph: an article, a practice, a

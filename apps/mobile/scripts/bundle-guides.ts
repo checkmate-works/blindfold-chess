@@ -30,6 +30,12 @@
  * Run from apps/mobile after the web guides change: `pnpm bundle-guides`.
  * Generated, not edited by hand.
  */
+import type {
+  FlatGuide,
+  GuidePage,
+  GuideParagraph,
+} from "@blindfold-chess/features/dojo-guides";
+
 import { mkdir, readFile, writeFile } from "fs/promises";
 import { join, resolve } from "path";
 import { pathToFileURL } from "url";
@@ -39,11 +45,7 @@ const GUIDE_LIB = join(WEB, "app/[locale]/(public)/dojo/guides/[rank]/_lib");
 const OUT_DIR = resolve("src/features/guides/generated");
 const LOCALES = ["ja", "en", "es", "pt-BR"] as const;
 
-type Paragraph =
-  string | { heading: string; body: string } | { items: string[] };
-type Page = { paragraphs: Paragraph[] };
-
-function isParagraph(value: unknown): value is Paragraph {
+function isParagraph(value: unknown): value is GuideParagraph {
   if (typeof value === "string") return true;
   if (typeof value !== "object" || value === null) return false;
   const keys = Object.keys(value).sort().join(",");
@@ -62,8 +64,8 @@ function isParagraph(value: unknown): value is Paragraph {
 function readGuides(
   locale: string,
   pages: Record<string, unknown>,
-): Record<string, { format: "flat"; pages: Page[] }> {
-  const out: Record<string, { format: "flat"; pages: Page[] }> = {};
+): Record<string, FlatGuide> {
+  const out: Record<string, FlatGuide> = {};
   for (const [rank, guide] of Object.entries(pages)) {
     const g = guide as { format?: string; pages?: unknown[] };
     if (g.format !== "flat" || !Array.isArray(g.pages)) {
@@ -84,7 +86,7 @@ function readGuides(
         }
       });
     });
-    out[rank] = { format: "flat", pages: g.pages as Page[] };
+    out[rank] = { format: "flat", pages: g.pages as GuidePage[] };
   }
   return out;
 }

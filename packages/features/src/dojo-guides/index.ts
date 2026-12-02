@@ -14,3 +14,11 @@ export {
   RANK_1_DIAGONALS,
   RANK_8_ANTI_DIAGONALS,
 } from "./diagonal-patterns";
+
+export type {
+  FlatGuide,
+  GuideHeadingParagraph,
+  GuideListParagraph,
+  GuidePage,
+  GuideParagraph,
+} from "./content-types";

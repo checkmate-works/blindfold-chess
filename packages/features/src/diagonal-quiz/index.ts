@@ -6,3 +6,4 @@ export type {
   UseDiagonalQuizSessionReturn,
 } from "./use-diagonal-quiz-session";
 export * from "./challenge";
+export { decodeDiagonalQuizResults } from "./result-data";

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../auth/api-client");
 
+import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import {
   fetchMemoryPosition,
@@ -10,12 +11,6 @@ import {
 } from "./memory-positions-api";
 
 const api = vi.mocked(callMobileApi);
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
 
 const summary = {
   id: "m1",

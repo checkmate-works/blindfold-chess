@@ -11,16 +11,11 @@ vi.mock("../../auth/api-client", () => ({
   },
 }));
 
+import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import { fetchLikeState, likePath, toggleLike } from "./likes-api";
 
 const api = vi.mocked(callMobileApi);
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
 
 const puzzle = { kind: "puzzle", id: "p 1" } as const;
 const announcement = {
