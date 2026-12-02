@@ -11,6 +11,7 @@ import {
   index,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -18,7 +19,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
-import { createdAtOnly, softDeleteTimestamp } from './columns';
+import { createdAtOnly, softDeleteTimestamp, timestamps } from './columns';
 
 /**
  * Profiles
@@ -133,3 +134,54 @@ export const userRoles = pgTable(
 
 export type UserRole = typeof userRoles.$inferSelect;
 export type NewUserRole = typeof userRoles.$inferInsert;
+
+/**
+ * Apple refresh tokens, kept so that the app's access can be revoked at Apple
+ * when the account is deleted.
+ *
+ * @design Why the token is kept at all
+ *
+ * Apple asks an app that offers Sign in with Apple to revoke the user's
+ * tokens through its REST API (`/auth/revoke`) when the account is deleted,
+ * which ends the "Sign in with Apple" link the user sees under Settings →
+ * Apple Account. Supabase Auth does not keep a token it could revoke with, so
+ * this table does: the refresh token is the long-lived one, and revoking it
+ * also ends every access token issued from it. One row per Apple account and
+ * client ID, because the same Apple account signs in through two clients —
+ * the iOS app's bundle ID (native sheet) and the web's Services ID (browser
+ * redirect) — and a token can only be revoked by the client that received it.
+ *
+ * @design How rows arrive and leave
+ *
+ * Written by `@/lib/apple/refresh-tokens` after a sign-in or a link, only
+ * once Apple has confirmed that the token's subject is one of the user's
+ * `apple` identities. Removed when the token is revoked: on unlinking that
+ * identity, on account deletion, and again right before the purge hard-deletes
+ * the auth user (`retireOwnedLeftovers`), which holds the purge back while a
+ * revocation keeps failing, since the cascade below would otherwise drop the
+ * only copy of a token Apple still honours.
+ *
+ * @design Stored in plain text, readable by no client role
+ *
+ * A refresh token is useless without a client secret, which only the server
+ * can sign (with the Sign in with Apple key in its environment), so the column
+ * is not encrypted. `authenticated` and `anon` have no grant on the table and
+ * RLS has no policy (`drizzle/supabase/`); only the server's Drizzle
+ * connection reads it. The FK to `auth.users` is `ON DELETE CASCADE`, defined
+ * in that custom SQL like the other user tables.
+ */
+export const appleRefreshTokens = pgTable(
+  'apple_refresh_tokens',
+  {
+    userId: uuid('user_id').notNull(), // references auth.users — FK defined in custom SQL
+    /** Apple's `sub` for the account, the same as the `apple` identity's. */
+    appleSub: varchar('apple_sub', { length: 255 }).notNull(),
+    /** The client the token was issued to: the bundle ID or the Services ID. */
+    clientId: varchar('client_id', { length: 255 }).notNull(),
+    refreshToken: text('refresh_token').notNull(),
+    ...timestamps,
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.appleSub, table.clientId] })]
+);
+
+export type AppleRefreshToken = typeof appleRefreshTokens.$inferSelect;

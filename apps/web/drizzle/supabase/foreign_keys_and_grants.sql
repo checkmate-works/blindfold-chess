@@ -512,6 +512,19 @@ REVOKE ALL ON TABLE public.dojo_step_completions FROM authenticated, anon;
 GRANT SELECT ON TABLE public.dojo_step_completions TO authenticated;
 
 -- =============================================================================
+-- apple_refresh_tokens (tokens kept to revoke Sign in with Apple — server only)
+-- =============================================================================
+
+-- FK constraint: apple_refresh_tokens.user_id → auth.users(id) ON DELETE CASCADE
+-- The purge revokes every row before the hard delete and holds it back while
+-- a revocation fails, so the cascade only ever removes rows already revoked.
+SELECT public.ensure_auth_users_fk('apple_refresh_tokens', 'apple_refresh_tokens_user_id_fkey', 'user_id', 'CASCADE');
+
+-- No client role reads or writes a refresh token: only the server's Drizzle
+-- connection touches the table, and the user never needs to see the token.
+REVOKE ALL ON TABLE public.apple_refresh_tokens FROM authenticated, anon;
+
+-- =============================================================================
 -- exp_events
 -- =============================================================================
 
