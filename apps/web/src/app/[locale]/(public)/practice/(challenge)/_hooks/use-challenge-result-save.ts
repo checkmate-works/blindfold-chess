@@ -4,6 +4,12 @@ import { useEffect, useRef } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import {
+  FINISH_FAILURE_RESEND_DELAYS_MS,
+  FINISH_MAX_PENDING_RESENDS,
+  FINISH_PENDING_RESEND_MARGIN_MS,
+} from '@blindfold-chess/features/challenge-attempt';
+
 import { captureError } from '@/lib/sentry/capture-error';
 import { writeSessionItem } from '@/lib/storage/session-storage';
 
@@ -12,30 +18,6 @@ import { SESSION_STORAGE_KEYS } from '@/app/[locale]/(public)/practice/_lib/sess
 
 import { finishChallengeAttempt } from '../_actions/challenge-attempt';
 import type { SaveResultResponse } from '../_lib/save-result-response';
-
-/**
- * How many times a finish answered `pending` is sent again before the save is
- * given up as failed. Once the device clock has run out the server's time
- * left is the difference between the two clocks — milliseconds, not seconds —
- * so a handful of resends is plenty.
- */
-const MAX_PENDING_RESENDS = 5;
-
-/** Added to the server's `remainingMs` so the resend lands after its limit, not on it. */
-const PENDING_RESEND_MARGIN_MS = 100;
-
-/**
- * Waits before each resend of a finish that failed in transit, or inside the
- * action; one resend per entry, then the save is given up as failed.
- *
- * Such a failure says nothing about the run itself, which the server has
- * already scored answer by answer, and the attempt stays finishable for ten
- * minutes after its start. The waits double so the resends span about fifteen
- * seconds: long enough for a connection that dropped while changing networks
- * to come back, where the two resends half a second apart that this replaced
- * gave up after one second and lost a fully played run.
- */
-const FAILURE_RESEND_DELAYS_MS = [500, 1000, 2000, 4000, 8000];
 
 /**
  * The code `finishChallengeAttempt` answers with when it caught an exception
@@ -110,15 +92,16 @@ async function finishWithResends(attemptId: string): Promise<SaveResultResponse>
     try {
       response = await finishChallengeAttempt(attemptId);
     } catch (error) {
-      if (failureResends >= FAILURE_RESEND_DELAYS_MS.length) throw error;
-      await wait(FAILURE_RESEND_DELAYS_MS[failureResends++]);
+      if (failureResends >= FINISH_FAILURE_RESEND_DELAYS_MS.length) throw error;
+      await wait(FINISH_FAILURE_RESEND_DELAYS_MS[failureResends++]);
       continue;
     }
 
     if (response.status === 'pending') {
-      if (pendingResends >= MAX_PENDING_RESENDS) return { success: false, error: 'still_pending' };
+      if (pendingResends >= FINISH_MAX_PENDING_RESENDS)
+        return { success: false, error: 'still_pending' };
       pendingResends++;
-      await wait(response.remainingMs + PENDING_RESEND_MARGIN_MS);
+      await wait(response.remainingMs + FINISH_PENDING_RESEND_MARGIN_MS);
       continue;
     }
 
@@ -129,8 +112,11 @@ async function finishWithResends(attemptId: string): Promise<SaveResultResponse>
         challengeResultId: response.challengeResultId,
       };
     }
-    if (response.error === UNEXPECTED_ERROR && failureResends < FAILURE_RESEND_DELAYS_MS.length) {
-      await wait(FAILURE_RESEND_DELAYS_MS[failureResends++]);
+    if (
+      response.error === UNEXPECTED_ERROR &&
+      failureResends < FINISH_FAILURE_RESEND_DELAYS_MS.length
+    ) {
+      await wait(FINISH_FAILURE_RESEND_DELAYS_MS[failureResends++]);
       continue;
     }
     return { success: false, error: response.error };
