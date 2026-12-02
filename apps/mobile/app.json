@@ -22,7 +22,7 @@
       "package": "online.blindfoldchess.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#e6e3de"
       },
       "predictiveBackGestureEnabled": false
     },
