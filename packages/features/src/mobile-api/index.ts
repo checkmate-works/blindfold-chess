@@ -96,3 +96,73 @@ export type MobileChallengeResultSummary = {
    */
   placements: MobileLeaderboardPlacement[];
 };
+
+/*
+ * The three bodies below were once written as anonymous objects by their
+ * routes and read through hand-written types by the app, outside the rule
+ * this module exists for. Responses whose server-side value still holds a
+ * `Date` (the records dashboard and results, the activity calendar) are not
+ * typed here: naming them would need a mapped type from `Date` to the ISO
+ * string JSON turns it into.
+ */
+
+/**
+ * `GET /me`: the signed-in account as the app needs it. The server always
+ * sends every field; the app treats the later additions as optional so it
+ * still reads an older server.
+ */
+export type MobileMeResponse = {
+  userId: string;
+  email: string | null;
+  /** `null` until the user picks one; appearing on the leaderboards needs it. */
+  username: string | null;
+  /** The avatar's public URL; `null` for none. */
+  avatarUrl: string | null;
+  /** Opted out of the public leaderboards (scores are still recorded). */
+  hiddenFromLeaderboard: boolean;
+  banned: boolean;
+  totalExp: number;
+  /** The level `totalExp` gives on the shared curve. */
+  level: number;
+  /**
+   * Highest dojo rank achieved (`5kyu` … `1dan`), or `null` for none. A plain
+   * string rather than a rank-slug type: the app parses it itself and must
+   * cope with a slug added to the server after the app was built.
+   */
+  highestRank: string | null;
+};
+
+/**
+ * `POST /challenges/[id]/finish`: `pending` (send again after
+ * `remainingMs`), a recorded run with the ranks it granted and its result
+ * summary (`null` when the server could not read it — the run is recorded
+ * either way), or a refusal with its code.
+ */
+export type MobileFinishResponse =
+  | { status: "pending"; remainingMs: number }
+  | {
+      status: "done";
+      success: true;
+      grantedRanks: { slug: string }[];
+      summary: MobileChallengeResultSummary | null;
+    }
+  | { status: "done"; success: false; error: string };
+
+/** One of the signed-in user's own leaderboard positions. */
+export type MobileOwnRank = {
+  /** Registry module (`square_colors`, …). */
+  module: string;
+  /** The leaderboard within the module (`default`, `white`, `knight`, …). */
+  key: string;
+  /** 1-based. */
+  rank: number;
+};
+
+/**
+ * `GET /leaderboard/ranks`: the user's own place on every challenge board in
+ * `period`. A board the user has no place on is left out.
+ */
+export type MobileLeaderboardRanksResponse = {
+  period: LeaderboardPeriod;
+  ranks: MobileOwnRank[];
+};

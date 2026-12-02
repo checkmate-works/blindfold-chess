@@ -76,3 +76,36 @@ export const ATTEMPT_MAX_AGE_MS = 600_000;
  * human by (one lucky instant answer would dominate it).
  */
 export const MIN_ANSWERS_FOR_SPEED_CHECK = 5;
+
+/*
+ * Finish resend policy, shared by the web's result save and the app's finish
+ * call. Only the numbers are shared: the loops that apply them stay in each
+ * client, because the web finishes through a Server Action and the app
+ * through `fetch`, and each tells a resendable failure apart in its own way.
+ */
+
+/**
+ * How many times a finish answered `pending` is sent again before the save is
+ * given up as failed. Once the device clock has run out the server's time
+ * left is the difference between the two clocks — milliseconds, not seconds —
+ * so a handful of resends is plenty.
+ */
+export const FINISH_MAX_PENDING_RESENDS = 5;
+
+/** Added to the server's `remainingMs` so the resend lands after its limit, not on it. */
+export const FINISH_PENDING_RESEND_MARGIN_MS = 100;
+
+/**
+ * Waits before each resend of a finish that failed in transit or on the
+ * server; one resend per entry, then the save is given up as failed.
+ *
+ * Such a failure says nothing about the run itself, which the server has
+ * already scored answer by answer, and the attempt stays finishable until
+ * {@link ATTEMPT_MAX_AGE_MS} after its start. The waits double so the resends
+ * span about fifteen seconds: long enough for a connection that dropped while
+ * changing networks to come back, where the two resends half a second apart
+ * that this replaced gave up after one second and lost a fully played run.
+ */
+export const FINISH_FAILURE_RESEND_DELAYS_MS: readonly number[] = [
+  500, 1000, 2000, 4000, 8000,
+];

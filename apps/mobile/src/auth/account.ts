@@ -1,25 +1,29 @@
+import type { MobileMeResponse } from "@blindfold-chess/features/mobile-api";
+
 import { callMobileApi, failureCodeOf } from "./api-client";
 import { readMobileJson, type MobileReadFailure } from "./read-mobile-json";
 
-/** `GET /api/mobile/v1/me`. */
-export type MobileAccount = {
-  userId: string;
-  email: string | null;
-  username: string | null;
-  /** The avatar's public URL; null for none, absent from older servers. */
-  avatarUrl?: string | null;
-  /**
-   * Opted out of the public leaderboards (scores are still recorded).
-   * Absent from servers older than the field.
-   */
-  hiddenFromLeaderboard?: boolean;
-  banned: boolean;
-  /** Absent from servers older than the app (the fields were added later). */
-  totalExp?: number;
-  level?: number;
-  /** Highest dojo rank achieved (`5kyu` … `1dan`), or null for none. */
-  highestRank?: string | null;
-};
+/**
+ * `GET /api/mobile/v1/me`. The server's {@link MobileMeResponse} always
+ * carries every field, but only four are required here. The other five —
+ * the avatar, the leaderboard opt-out, total EXP, level and highest rank —
+ * were added to the server after the app, so they are absent from servers
+ * older than the field.
+ */
+export type MobileAccount = Pick<
+  MobileMeResponse,
+  "userId" | "email" | "username" | "banned"
+> &
+  Partial<
+    Pick<
+      MobileMeResponse,
+      | "avatarUrl"
+      | "hiddenFromLeaderboard"
+      | "totalExp"
+      | "level"
+      | "highestRank"
+    >
+  >;
 
 function isAccount(value: unknown): value is MobileAccount {
   if (typeof value !== "object" || value === null) return false;
@@ -54,10 +58,7 @@ export async function submitUsername(
     method: "POST",
     body: displayName ? { username, displayName } : { username },
   });
-  if (typeof response === "string") return response;
-  if (response.ok) return null;
-  const body = (await response.json().catch(() => ({}))) as { error?: string };
-  return body.error ?? "serverError";
+  return failureCodeOf(response);
 }
 
 /**
