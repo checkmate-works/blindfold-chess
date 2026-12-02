@@ -1,4 +1,4 @@
-import type { ExpInfo } from "@blindfold-chess/features/exp";
+import { isExpInfo, type ExpInfo } from "@blindfold-chess/features/exp";
 
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { RankEvidenceReport } from "./lib/rank-evidence";
@@ -32,16 +32,6 @@ export type AiGameResultGrant = {
    */
   readonly grantedRanks: readonly string[];
 };
-
-function isExpInfo(value: unknown): value is ExpInfo {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.earnedExp === "number" &&
-    typeof v.totalExp === "number" &&
-    typeof v.level === "number"
-  );
-}
 
 /**
  * Reads the answer to a game's report. Unreadable parts are left out rather

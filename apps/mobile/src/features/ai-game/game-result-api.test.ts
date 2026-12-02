@@ -18,7 +18,13 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json" },
   });
 
-const exp = { earnedExp: 30, totalExp: 1200, level: 7 };
+const exp = {
+  earnedExp: 30,
+  totalExp: 1200,
+  level: 7,
+  levelUp: false,
+  progressPercent: 42,
+};
 
 const report = {
   gameId: "00000000-0000-4000-8000-000000000000",
@@ -54,6 +60,15 @@ describe("parseAiGameResultGrant", () => {
       exp,
       grantedRanks: [],
     });
+  });
+
+  it("reads an Exp missing its level-up or progress as none", () => {
+    expect(
+      parseAiGameResultGrant({
+        exp: { earnedExp: 30, totalExp: 1200, level: 7 },
+        grantedRanks: ["1kyu"],
+      }),
+    ).toEqual({ exp: null, grantedRanks: ["1kyu"] });
   });
 
   it("reads a body with no Exp (a game with no moves) as none", () => {
