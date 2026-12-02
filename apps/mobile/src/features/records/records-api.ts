@@ -3,6 +3,7 @@ import {
   LEADERBOARD_PERIODS,
   type LeaderboardPeriod,
 } from "@blindfold-chess/features/challenge-records";
+import type { MobileOwnRank } from "@blindfold-chess/features/mobile-api";
 import {
   CHALLENGE_MENU_TYPES,
   MODULE_TO_SLUG,
@@ -23,13 +24,7 @@ export const RANK_PERIODS = LEADERBOARD_PERIODS;
 export type RankPeriod = LeaderboardPeriod;
 
 /** One of the user's own leaderboard positions. */
-export type OwnRank = {
-  /** Registry module (`square_colors`, …). */
-  module: string;
-  /** The leaderboard within the module (`default`, `white`, `knight`, …). */
-  key: string;
-  rank: number;
-};
+export type OwnRank = MobileOwnRank;
 
 export async function fetchOwnRanks(
   period: RankPeriod,
