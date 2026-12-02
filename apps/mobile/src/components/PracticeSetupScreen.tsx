@@ -213,13 +213,15 @@ function useStartOnce() {
  * A module without a training mode has one full-width "Start" button, at
  * the same height as the row's.
  *
- * The header's trailing "?" opens the help sheet (`PagedSheet`). For a
- * module with a training mode it starts with a walk through the screen
+ * The header's trailing "?" opens the help sheet (`PagedSheet`) on the
+ * module's own pages (the tutorial's explanations, and how to play where
+ * the screen does not show it). Only the setup the introduction hands a new
+ * player (`SETUP_TOUR_PARAM`) starts with a walk through the screen
  * (`SCREEN_TOURS.practiceSetup`: what the screen holds, then training, then
- * the challenge), which is also what the introduction opens the screen on,
- * so that a new player handed a setup screen is told what it is; the
- * module's own pages (the tutorial's explanations, and how to play where the
- * screen does not show it) follow. The module is found from the route, so a
+ * the challenge), opened on it, and keeps it behind its "?" while it stays
+ * mounted. Every challenge setup used to start its sheet with the walk,
+ * and once the player had seen one setup screen it only stood between the
+ * "?" and the module's pages, which says nothing the screen does not. The module is found from the route, so a
  * setup screen needs nothing extra for it. A free-play module whose help
  * would only repeat the screen — its description shown on it and no
  * tutorial — gets no "?" at all. A screen that is not a practice module
@@ -251,10 +253,14 @@ export function PracticeSetupScreen({
   const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const module = moduleForPath(usePathname());
+  const { help } = useLocalSearchParams<{ help?: string }>();
   // The sheet's pages: the walk through the setup screen and its two modes
-  // (a module with a training mode), then the module's own help.
+  // (a module with a training mode, opened by the introduction), then the
+  // module's own help.
   const tourPages =
-    module && onStartTraining ? screenTourPages(t, "practiceSetup") : [];
+    module && onStartTraining && help === SETUP_TOUR_PARAM.help
+      ? screenTourPages(t, "practiceSetup")
+      : [];
   const modulePages = module
     ? moduleHelpSheetPages(
         t,
@@ -303,7 +309,6 @@ export function PracticeSetupScreen({
   // walk. A sheet presented mid-push would have to attach to a screen still
   // sliding in, so it waits for the transition. Once only: coming back to
   // the screen later leaves the sheet closed.
-  const { help } = useLocalSearchParams<{ help?: string }>();
   const helpPending = useRef<number | undefined>(
     help === SETUP_HELP_PARAM.help && modulePages.length > 0
       ? tourPages.length

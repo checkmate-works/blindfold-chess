@@ -476,12 +476,15 @@ header style (page-coloured, no hairline, chevron-only back).
   module the web gives no help at all, the generated "about" page is the
   module's own one-line description, which says less than the setup
   screen's own how-to-play, so it goes too.
-  A practice setup screen's header "?" opens one sheet holding both: the
-  `practiceSetup` walk for a module with a training mode, then the module's
-  pages. So every challenge module has the "?", and board symmetry,
-  diagonal quiz and route planner go on to the tutorial's steps after the
-  walk; a free-play module with no page left gets no "?" (algebraic
-  notation).
+  A practice setup screen's header "?" opens the module's pages. The
+  `practiceSetup` walk comes before them only on the setup the introduction
+  opens (`?help=tour`), for as long as that screen stays mounted: once a
+  player has seen one setup screen the walk says nothing the screen does
+  not, and at the head of every challenge's "?" it only stood in the way.
+  A module with no page left gets no "?" (coordinate quiz, legal moves,
+  square colors, quadrants, algebraic notation). Diagonal quiz's
+  `spotlightHelp` points the walk's mode pages at its buttons, but the
+  introduction never opens that setup, so it is not reached today.
   The web draws a board under each tutorial step; a page of text alone
   says what to do but not what it looks like, so a setup screen can hand
   the sheet a picture per page (`helpVisuals`, `HelpVisuals`) built from
