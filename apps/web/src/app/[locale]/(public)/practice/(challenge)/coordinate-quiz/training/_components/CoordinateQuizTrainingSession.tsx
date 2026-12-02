@@ -1,8 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 
-import { COORDINATE_QUIZ_FEEDBACK_MS } from '@blindfold-chess/features/coordinate-quiz';
+import {
+  COORDINATE_QUIZ_FEEDBACK_MS,
+  generateCoordinateTrainingBatch,
+} from '@blindfold-chess/features/coordinate-quiz';
+import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
 import type { Square } from '@blindfold-chess/types';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
@@ -11,7 +15,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { CoordinateQuizPlaySkeleton } from '../../_components/CoordinateQuizPlaySkeleton';
 import type { BoardOrientation, CoordinateQuestion } from '../../_lib/types';
-import { checkAnswer, generateSingleQuestion } from '../../_lib/utils';
+import { checkAnswer } from '../../_lib/utils';
 import { CoordinateQuizTrainingPlaying } from './CoordinateQuizTrainingPlaying';
 
 type Props = {
@@ -19,68 +23,47 @@ type Props = {
   boardOrientation: string;
 };
 
+const BATCH_SIZE = 100;
+
+/**
+ * Untimed coordinate quiz. The session flow — the question list, the
+ * right/wrong counters and the verdict flash before the next question — is
+ * `useBatchTrainingSession`, the hook every other training screen on both
+ * apps runs on, so this screen only maps its state onto the playing view.
+ * Questions come from `generateCoordinateTrainingBatch`, which keeps a target
+ * out of the previous `COORDINATE_RECENT_SQUARE_WINDOW` targets, the same
+ * rule as the timed challenge and the mobile drill.
+ */
 export default function CoordinateQuizTrainingSession({
   locale,
   boardOrientation: initialBoardOrientation,
 }: Props) {
   const boardOrientation = initialBoardOrientation as BoardOrientation;
 
-  const [currentQuestion, setCurrentQuestion] = useState<CoordinateQuestion | null>(null);
-  const [recentSquares, setRecentSquares] = useState<Square[]>([]);
-  const [correctAnswers, setCorrectAnswers] = useState(0);
-  const [wrongAnswers, setWrongAnswers] = useState(0);
-  const [lastClickedSquare, setLastClickedSquare] = useState<Square | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-
-  const hasStarted = useRef(false);
-
-  // Auto-start the game on mount
-  useEffect(() => {
-    if (hasStarted.current) return;
-    hasStarted.current = true;
-
-    const firstQuestion = generateSingleQuestion(boardOrientation);
-    setCurrentQuestion(firstQuestion);
-    setRecentSquares([firstQuestion.targetSquare]);
-  }, [boardOrientation]);
+  const {
+    currentQuestion,
+    hasQuestions,
+    showResult,
+    lastAnswer,
+    correctCount,
+    incorrectCount,
+    handleAnswer,
+  } = useBatchTrainingSession<CoordinateQuestion, Square>({
+    batchSize: BATCH_SIZE,
+    generateBatch: (size) => generateCoordinateTrainingBatch(boardOrientation, size),
+    checkAnswer: (question, square) => checkAnswer(square, question.targetSquare),
+    feedbackDelayMs: COORDINATE_QUIZ_FEEDBACK_MS,
+  });
 
   const { sessionElementId, handleEndTraining } = useTrainingSessionShell({
     locale,
     slug: 'coordinate-quiz',
   });
 
-  const handleSquareClick = useCallback(
-    (square: Square) => {
-      if (!currentQuestion || showFeedback) return;
+  const handleSquareClick = useCallback((square: Square) => handleAnswer(square), [handleAnswer]);
 
-      setLastClickedSquare(square);
-      const correct = checkAnswer(square, currentQuestion.targetSquare);
-      setIsCorrect(correct);
-      setShowFeedback(true);
-
-      if (correct) {
-        setCorrectAnswers((prev) => prev + 1);
-      } else {
-        setWrongAnswers((prev) => prev + 1);
-      }
-
-      // Generate next question after feedback delay
-      setTimeout(() => {
-        const updatedRecentSquares = [...recentSquares, currentQuestion.targetSquare].slice(-10);
-        setRecentSquares(updatedRecentSquares);
-
-        const nextQuestion = generateSingleQuestion(boardOrientation, updatedRecentSquares);
-        setCurrentQuestion(nextQuestion);
-        setShowFeedback(false);
-        setLastClickedSquare(null);
-      }, COORDINATE_QUIZ_FEEDBACK_MS);
-    },
-    [currentQuestion, showFeedback, boardOrientation, recentSquares]
-  );
-
-  // Show loading state while question is being generated
-  if (!currentQuestion) {
+  // The hook has a first render with no question; show the skeleton there.
+  if (!hasQuestions || !currentQuestion) {
     return (
       <div id={sessionElementId} className={`min-h-screen ${PAGE_PANEL_SCROLL_MARGIN}`}>
         <CoordinateQuizPlaySkeleton />
@@ -88,17 +71,19 @@ export default function CoordinateQuizTrainingSession({
     );
   }
 
+  const answered = showResult && lastAnswer?.skipped === false ? lastAnswer : null;
+
   return (
     <div id={sessionElementId} className={`min-h-screen ${PAGE_PANEL_SCROLL_MARGIN}`}>
       <CoordinateQuizTrainingPlaying
         locale={locale}
         boardOrientation={boardOrientation}
         currentQuestion={currentQuestion}
-        correctAnswers={correctAnswers}
-        wrongAnswers={wrongAnswers}
-        lastClickedSquare={lastClickedSquare}
-        showFeedback={showFeedback}
-        isCorrect={isCorrect}
+        correctAnswers={correctCount}
+        wrongAnswers={incorrectCount}
+        lastClickedSquare={answered?.userAnswerData ?? null}
+        showFeedback={showResult}
+        isCorrect={answered?.correct ?? false}
         onSquareClick={handleSquareClick}
         onEndTraining={handleEndTraining}
       />
