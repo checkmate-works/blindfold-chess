@@ -61,6 +61,8 @@ export default async function ResultPage({ params, searchParams }: Props) {
     getOpeningEntries(),
   ]);
 
+  // Not `getOptionalUser()`: this page exports `generateStaticParams`, and
+  // `isr-user-scope-guard.test.ts` bans user-scoped `@/lib/auth` helpers in such pages.
   const {
     data: { user },
   } = await supabase.auth.getUser();

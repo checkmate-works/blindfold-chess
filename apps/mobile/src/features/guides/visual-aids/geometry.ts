@@ -1,6 +1,7 @@
 import type { Square } from "@blindfold-chess/types";
 import {
   fileRankToSquare,
+  getMovesForPiece,
   squareToFileIndex,
   squareToRankIndex,
 } from "@blindfold-chess/features/common";
@@ -50,41 +51,6 @@ export function squaresBetween(from: string, to: string): string[] {
   );
 }
 
-const STEPS = {
-  k: [
-    [1, 0],
-    [1, 1],
-    [0, 1],
-    [-1, 1],
-    [-1, 0],
-    [-1, -1],
-    [0, -1],
-    [1, -1],
-  ],
-  n: [
-    [1, 2],
-    [2, 1],
-    [2, -1],
-    [1, -2],
-    [-1, -2],
-    [-2, -1],
-    [-2, 1],
-    [-1, 2],
-  ],
-  b: [
-    [1, 1],
-    [-1, 1],
-    [-1, -1],
-    [1, -1],
-  ],
-  r: [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-  ],
-} as const;
-
 /**
  * The squares a lone piece on `square` reaches on an otherwise empty board:
  * what the 4kyu movement boards dot. The king and knight take one step; the
@@ -94,20 +60,7 @@ export function pieceReach(
   piece: "k" | "n" | "b" | "r" | "q",
   square: string,
 ): string[] {
-  const steps = piece === "q" ? [...STEPS.b, ...STEPS.r] : STEPS[piece];
-  const slides = piece === "b" || piece === "r" || piece === "q";
-  const out: string[] = [];
-  for (const [df, dr] of steps) {
-    let f = fileOf(square) + df;
-    let r = rankIndexOf(square) + dr;
-    while (f >= 0 && f < 8 && r >= 0 && r < 8) {
-      out.push(fileRankToSquare(f, r));
-      if (!slides) break;
-      f += df;
-      r += dr;
-    }
-  }
-  return out;
+  return getMovesForPiece(piece, fileOf(square), rankIndexOf(square));
 }
 
 /**

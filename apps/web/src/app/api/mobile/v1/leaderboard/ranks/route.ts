@@ -1,3 +1,5 @@
+import type { MobileLeaderboardRanksResponse } from '@blindfold-chess/features/mobile-api';
+
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 
@@ -16,7 +18,8 @@ export async function GET(request: Request) {
     const requested = new URL(request.url).searchParams.get('period');
     const period = VALID_PERIODS.find((p) => p === requested) ?? 'all-time';
     const ranks = await getUserRanks(auth.user.id, period);
-    return mobileJson({ period, ranks });
+    const body: MobileLeaderboardRanksResponse = { period, ranks };
+    return mobileJson(body);
   });
 }
 

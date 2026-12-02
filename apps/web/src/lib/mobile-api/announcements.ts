@@ -13,6 +13,7 @@ import 'server-only';
 import { ANNOUNCEMENTS_CACHE_TAG } from '@/lib/cache-tags';
 import { announcements, db } from '@/lib/db';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
+import { paginateItems } from '@/lib/pagination';
 
 import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
 
@@ -27,8 +28,14 @@ import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
  * listing's rule, so the app and the web show the same text side by side.
  */
 
-/** How many rows one page of the app's list holds; the web listing's size. */
-export const MOBILE_ANNOUNCEMENTS_PER_PAGE = 20;
+/**
+ * How many announcements one page holds, on the web's `/announcements`
+ * listing and in the app's list alike. Both read it from here so that page N
+ * of the app is page N of the web: a reader who moves between them, or a link
+ * that carries `?page=`, lands on the same rows. Server-only by way of this
+ * module's imports, so only server components may import it.
+ */
+export const ANNOUNCEMENTS_PER_PAGE = 20;
 
 /** The listing row as the query hands it back. */
 export type AnnouncementListingRow = {
@@ -47,17 +54,19 @@ export function mobileAnnouncementLocale(value: string | null): string {
   return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
 }
 
-/** The 1-based page the app asked for; anything that is not a positive integer is 1. */
-export function mobileAnnouncementPageNumber(value: string | null): number {
-  const page = value === null ? NaN : Number(value);
-  return Number.isInteger(page) && page >= 1 ? page : 1;
-}
-
 /**
  * One page of the list from every public row, already in the listing's order
  * (pinned first, then newest first). Picking a slug's locale here rather than
  * in SQL keeps a slug where its first row sits, which is where the order puts
  * the slug as a whole.
+ *
+ * `page` is expected to come from `parsePageParam`, and the slicing and the
+ * clamp to the last page are `paginateItems`, so a `?page=` value picks the
+ * same page here as on every web list and the mobile records API — `2.5`
+ * reads as page 2 everywhere rather than as page 1 here alone. The one
+ * difference kept from `paginateItems` is the empty list: it reports 0 pages,
+ * while `MobileAnnouncementPage.totalPages` promises the app at least 1, so an
+ * empty list answers as one empty page.
  */
 export function toMobileAnnouncementPage(
   rows: readonly AnnouncementListingRow[],
@@ -76,14 +85,12 @@ export function toMobileAnnouncementPage(
     if (publishedAt === null) return [];
     return [{ slug: row.slug, title: row.title, publishedAt, pinned: row.pinnedAt !== null }];
   });
-  const totalPages = Math.max(1, Math.ceil(items.length / MOBILE_ANNOUNCEMENTS_PER_PAGE));
-  const current = Math.min(page, totalPages);
-  const start = (current - 1) * MOBILE_ANNOUNCEMENTS_PER_PAGE;
-  return {
-    items: items.slice(start, start + MOBILE_ANNOUNCEMENTS_PER_PAGE),
-    page: current,
-    totalPages,
-  };
+  const { paginatedItems, currentPage, totalPages } = paginateItems(
+    items,
+    ANNOUNCEMENTS_PER_PAGE,
+    page
+  );
+  return { items: paginatedItems, page: currentPage, totalPages: Math.max(1, totalPages) };
 }
 
 /**

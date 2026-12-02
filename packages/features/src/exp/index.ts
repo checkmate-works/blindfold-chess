@@ -7,3 +7,5 @@ export * from "./types";
 export * from "./build-exp-info";
 export * from "./level-bands";
 export * from "./activity-calendar";
+export * from "./is-exp-info";
+export * from "./help-table";

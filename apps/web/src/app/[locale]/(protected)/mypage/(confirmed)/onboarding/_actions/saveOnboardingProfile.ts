@@ -5,9 +5,8 @@ import { eq } from 'drizzle-orm';
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndCheckBan } from '@/lib/auth';
 import { expireProfileCache } from '@/lib/cache-expire';
-import { isValidCountryCode } from '@/lib/countries';
 import { db, profiles } from '@/lib/db';
-import { BIO_MAX_LENGTH } from '@/lib/users/profile-limits';
+import { readBio, readCountry } from '@/lib/users/profile-text-rules';
 
 export type SaveOnboardingProfileInput = {
   country: string;
@@ -39,27 +38,21 @@ export async function saveOnboardingProfile(
     return { error: auth.error === 'banned' ? 'banned' : 'signInRequired' };
   }
 
-  // Real ISO 3166-1 alpha-2 membership, not merely two letters. A bare
-  // two-letter regex here used to accept unassigned codes like "ZZ", which
-  // this action — the trust boundary, since the form's own <select> is only a
-  // convenience — would then write to `profiles.country`. Such a value fails
-  // silently downstream: it renders as a broken flag, and ad country
-  // targeting compares the column with the uppercase geo header by `===`, so
-  // it simply never matches. Uppercasing first is required by the helper,
-  // which is case-sensitive for the same reason.
-  const country = input.country.trim().toUpperCase() || null;
-  if (country && !isValidCountryCode(country)) {
+  // Country before bio: when both are invalid, the country error is the one
+  // reported.
+  const country = readCountry(input.country);
+  if (!country.ok) {
     return { error: 'invalidCountry' };
   }
 
-  const bio = input.bio.trim() || null;
-  if (bio && bio.length > BIO_MAX_LENGTH) {
+  const bio = readBio(input.bio);
+  if (!bio.ok) {
     return { error: 'bioTooLong' };
   }
 
   const [updated] = await db
     .update(profiles)
-    .set({ country, bio, updatedAt: new Date() })
+    .set({ country: country.country, bio: bio.bio, updatedAt: new Date() })
     .where(eq(profiles.id, auth.user.id))
     .returning({ username: profiles.username });
 

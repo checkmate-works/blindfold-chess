@@ -1,13 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
-
-import { Textarea } from '@/app/_components';
-import { useConfirmModalAction } from '@/app/admin/_hooks/useConfirmModalAction';
-
-import { MODERATION_REASON_MAX_LENGTH } from '@/lib/moderation/validate-reason';
-
-import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
+import { ReasonConfirmButton } from '@/app/admin/_components/ReasonConfirmButton';
 
 import { deleteChallengeResult } from '../_actions/deleteChallengeResult';
 
@@ -42,56 +35,14 @@ export function DeleteChallengeResultButton({
     reasonRequired: string;
   };
 }) {
-  const { isOpen, open, cancel, isPending, error, setError, run } = useConfirmModalAction();
-  const reasonRef = useRef<HTMLTextAreaElement>(null);
-
-  async function handleDelete() {
-    const reason = reasonRef.current?.value.trim();
-    if (!reason) {
-      setError(labels.reasonRequired);
-      return;
-    }
-
-    await run(() => deleteChallengeResult(resultId, reason));
-  }
-
-  const reasonId = `delete-challenge-result-reason-${resultId}`;
-
   return (
-    <>
-      <button
-        type="button"
-        onClick={open}
-        className="px-3 py-1 text-xs font-medium rounded bg-destructive text-destructive-foreground hover:opacity-80 transition-opacity"
-      >
-        {labels.button}
-      </button>
-
-      <ConfirmationModal
-        isOpen={isOpen}
-        title={labels.title}
-        confirmText={labels.confirm}
-        cancelText={labels.cancel}
-        confirmVariant="danger"
-        isLoading={isPending}
-        error={error}
-        onConfirm={handleDelete}
-        onCancel={cancel}
-      >
-        <p className="text-sm font-medium mb-1">{labels.target}</p>
-        <p className="text-sm text-muted-foreground mb-4">{labels.description}</p>
-        <label htmlFor={reasonId} className="block text-sm font-medium mb-2">
-          {labels.reasonLabel}
-        </label>
-        <Textarea
-          id={reasonId}
-          ref={reasonRef}
-          inputSize="sm"
-          rows={3}
-          maxLength={MODERATION_REASON_MAX_LENGTH}
-          placeholder={labels.reasonPlaceholder}
-        />
-      </ConfirmationModal>
-    </>
+    <ReasonConfirmButton
+      reasonId={`delete-challenge-result-reason-${resultId}`}
+      labels={labels}
+      action={(reason) => deleteChallengeResult(resultId, reason)}
+    >
+      <p className="text-sm font-medium mb-1">{labels.target}</p>
+      <p className="text-sm text-muted-foreground mb-4">{labels.description}</p>
+    </ReasonConfirmButton>
   );
 }

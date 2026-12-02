@@ -1,4 +1,5 @@
 import { getLevel } from '@blindfold-chess/features/exp';
+import type { MobileMeResponse } from '@blindfold-chess/features/mobile-api';
 import { eq } from 'drizzle-orm';
 
 import { db } from '@/lib/db';
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
       readTotalExp(auth.user.id),
       getAchievedSlugsForUser(auth.user.id),
     ]);
-    return mobileJson({
+    const body: MobileMeResponse = {
       userId: auth.user.id,
       email: auth.user.email ?? null,
       username: profile?.username ?? null,
@@ -53,7 +54,8 @@ export async function GET(request: Request) {
       totalExp,
       level: getLevel(totalExp),
       highestRank: resolveHighestAchievedSlug(achieved),
-    });
+    };
+    return mobileJson(body);
   });
 }
 

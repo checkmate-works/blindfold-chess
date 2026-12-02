@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { LEGAL_MOVES_PIECE_OF } from '@blindfold-chess/features/legal-moves';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
 import type { PieceType } from '@blindfold-chess/types';
 import { FaQuestion } from 'react-icons/fa';
@@ -25,13 +26,11 @@ const EMOJI_CLASSES: Record<IconSize, string> = {
   lg: 'text-3xl sm:text-4xl leading-none',
 };
 
-const PIECE_KEYS: Record<string, PieceType> = {
-  king: 'k',
-  queen: 'q',
-  rook: 'r',
-  bishop: 'b',
-  knight: 'n',
-};
+/**
+ * The shared selection-to-piece table, looked up by an arbitrary leaderboard
+ * key: a key of another module is not a selection and yields `undefined`.
+ */
+const PIECE_KEYS: Readonly<Record<string, PieceType | null>> = LEGAL_MOVES_PIECE_OF;
 
 export function getLeaderboardIcon(
   module: LeaderboardModule,

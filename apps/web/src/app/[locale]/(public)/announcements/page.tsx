@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { ANNOUNCEMENTS_PER_PAGE } from '@/lib/mobile-api/announcements';
 import { buildPageHref, getPaginationParams, parsePageParam } from '@/lib/pagination';
 
 import { ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
@@ -29,8 +30,6 @@ import { getPublishedAnnouncementCount, getPublishedAnnouncementsPaginated } fro
 // no longer reads the viewer at all — it marks the announcement, not the
 // reader — so nothing on this page varies per request.
 export const revalidate = 86400;
-
-const ANNOUNCEMENTS_PER_PAGE = 20;
 
 type Props = {
   params: Promise<{

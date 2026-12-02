@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  ANNOUNCEMENTS_PER_PAGE,
   type AnnouncementListingRow,
-  MOBILE_ANNOUNCEMENTS_PER_PAGE,
   mobileAnnouncementLocale,
-  mobileAnnouncementPageNumber,
   toMobileAnnouncementPage,
 } from './announcements';
 
@@ -65,21 +64,19 @@ describe('toMobileAnnouncementPage', () => {
     expect(page.items[0].publishedAt).toBe('2026-10-05T09:00:00.000Z');
   });
 
-  it('pages by the listing size and clamps a page past the end', () => {
-    const rows = Array.from({ length: MOBILE_ANNOUNCEMENTS_PER_PAGE + 1 }, (_, i) =>
+  it('pages by the size the web listing uses and clamps a page past the end', () => {
+    const rows = Array.from({ length: ANNOUNCEMENTS_PER_PAGE + 1 }, (_, i) =>
       row({ slug: `s${i}` })
     );
-    expect(toMobileAnnouncementPage(rows, 'en', 1).items).toHaveLength(
-      MOBILE_ANNOUNCEMENTS_PER_PAGE
-    );
+    expect(toMobileAnnouncementPage(rows, 'en', 1).items).toHaveLength(ANNOUNCEMENTS_PER_PAGE);
     expect(toMobileAnnouncementPage(rows, 'en', 9)).toMatchObject({
-      items: [{ slug: `s${MOBILE_ANNOUNCEMENTS_PER_PAGE}` }],
+      items: [{ slug: `s${ANNOUNCEMENTS_PER_PAGE}` }],
       page: 2,
       totalPages: 2,
     });
   });
 
-  it('answers an empty list as one empty page', () => {
+  it('answers an empty list as one empty page, never zero pages', () => {
     expect(toMobileAnnouncementPage([], 'en', 3)).toEqual({ items: [], page: 1, totalPages: 1 });
   });
 });
@@ -89,13 +86,5 @@ describe('query parameters', () => {
     expect(mobileAnnouncementLocale('pt-BR')).toBe('pt-BR');
     expect(mobileAnnouncementLocale('fr')).toBe('en');
     expect(mobileAnnouncementLocale(null)).toBe('en');
-  });
-
-  it('reads a positive integer page and defaults the rest to 1', () => {
-    expect(mobileAnnouncementPageNumber('2')).toBe(2);
-    expect(mobileAnnouncementPageNumber('0')).toBe(1);
-    expect(mobileAnnouncementPageNumber('1.5')).toBe(1);
-    expect(mobileAnnouncementPageNumber('x')).toBe(1);
-    expect(mobileAnnouncementPageNumber(null)).toBe(1);
   });
 });

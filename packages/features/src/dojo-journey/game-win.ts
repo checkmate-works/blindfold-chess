@@ -35,6 +35,7 @@ import {
   RANK_REQUIREMENTS,
   type GamePublishWinHiddenBoardRequirement,
   type GamePublishWinRequirement,
+  type RankRequirement,
 } from "../dojo-ranks/ranks";
 
 /** A requirement a single won game can meet. */
@@ -79,8 +80,18 @@ export function gameWinStepKey(requirement: GameWinRequirement): string {
     : `game:hidden_board_win:${requirement.maxPeeks}`;
 }
 
-function isGameWinRequirement(
-  requirement: (typeof RANK_REQUIREMENTS)[keyof typeof RANK_REQUIREMENTS][number],
+/**
+ * Whether a requirement asks for a won game, i.e. is earned at the board
+ * rather than in a practice module.
+ *
+ * The one place that names the game requirement types. Both apps route such
+ * a requirement to the game setup instead of a practice screen, and the
+ * server grades it from a game's result report; listing the two types again
+ * at each of those sites would let a third game requirement be added here
+ * and missed there.
+ */
+export function isGameWinRequirement(
+  requirement: RankRequirement,
 ): requirement is GameWinRequirement {
   return (
     requirement.type === "game_publish_win" ||

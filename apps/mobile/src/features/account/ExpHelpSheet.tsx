@@ -1,50 +1,36 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
-  MISS_BONUS,
-  NO_ACCURACY_BONUS_MULTIPLIER,
+  EXP_WEIGHT_TABLE_ORDER,
+  MISS_BONUS_TABLE_ROWS,
+  formatMultiplier,
   getModuleWeight,
+  type ExpWeightTableModule,
 } from "@blindfold-chess/features/exp";
 
 import { BottomSheet } from "../../components/BottomSheet";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
 /**
- * The modules of the weight table, lightweight first, each with the
- * challenge `menuType` its weight is keyed by and the `practice.<i18nKey>`
- * title it is shown under. The web's table lists the same modules in the
- * same order.
+ * The `practice.<i18nKey>` title each module of the weight table is shown
+ * under, keyed by the challenge `menuType` its weight is keyed by. Typed
+ * over the shared table order, so a module added there fails the typecheck
+ * here until it has a title.
  */
-const WEIGHT_ROWS = [
-  { menuType: "coordinate_quiz", i18nKey: "coordinateQuiz" },
-  { menuType: "square_colors", i18nKey: "squareColors" },
-  { menuType: "legal_moves", i18nKey: "legalMoves" },
-  { menuType: "board_symmetry", i18nKey: "boardSymmetry" },
-  { menuType: "position_memory", i18nKey: "positionMemory" },
-  { menuType: "diagonal_quiz", i18nKey: "diagonalQuiz" },
-  { menuType: "route_planner", i18nKey: "routePlanner" },
-] as const;
+const WEIGHT_ROW_I18N_KEYS = {
+  coordinate_quiz: "coordinateQuiz",
+  square_colors: "squareColors",
+  legal_moves: "legalMoves",
+  board_symmetry: "boardSymmetry",
+  position_memory: "positionMemory",
+  diagonal_quiz: "diagonalQuiz",
+  route_planner: "routePlanner",
+} as const satisfies Record<ExpWeightTableModule, string>;
 
-/**
- * One row per rung of the miss-bonus ladder, plus the burst row the ladder
- * does not carry: `MISS_BONUS` stops at the last miss count that still
- * earns a bonus, and one more miss ends the challenge with
- * `NO_ACCURACY_BONUS_MULTIPLIER`. Derived rather than written out, so a
- * rung added or removed moves the table with it.
- */
-const MISS_ROWS: { misses: number; multiplier: number }[] = [
-  ...MISS_BONUS,
-  {
-    misses: (MISS_BONUS.at(-1)?.misses ?? -1) + 1,
-    multiplier: NO_ACCURACY_BONUS_MULTIPLIER,
-  },
-];
-
-/** `×1.5`, `×1.0`: at least one decimal, and never rounded away. */
-function formatMultiplier(multiplier: number): string {
-  const decimals = (multiplier.toString().split(".")[1] ?? "").length;
-  return `×${multiplier.toFixed(Math.max(1, decimals))}`;
-}
+const WEIGHT_ROWS = EXP_WEIGHT_TABLE_ORDER.map((menuType) => ({
+  menuType,
+  i18nKey: WEIGHT_ROW_I18N_KEYS[menuType],
+}));
 
 type Row = { key: string; label: string; value: string };
 
@@ -89,7 +75,7 @@ export function ExpHelpSheet({ visible, onClose }: Props) {
     </View>
   );
 
-  const lastMissRow = MISS_ROWS.length - 1;
+  const lastMissRow = MISS_BONUS_TABLE_ROWS.length - 1;
 
   return (
     <BottomSheet
@@ -114,7 +100,7 @@ export function ExpHelpSheet({ visible, onClose }: Props) {
         {table(
           t("expHelp.missBonusTitle"),
           [t("expHelp.headerMisses"), t("expHelp.headerMultiplier")],
-          MISS_ROWS.map(({ misses, multiplier }, index) => ({
+          MISS_BONUS_TABLE_ROWS.map(({ misses, multiplier }, index) => ({
             key: String(misses),
             label:
               misses === 0

@@ -1,5 +1,5 @@
 import type { InterpolatingTranslator } from '@/i18n/translator';
-import { examProblemSegment } from '@blindfold-chess/features/dojo-journey';
+import { examProblemSegment, isGameWinRequirement } from '@blindfold-chess/features/dojo-journey';
 import { challengeNameKey } from '@blindfold-chess/features/dojo-ranks';
 
 import { parseRequirements, ranksSeedData } from '@/lib/db/data/ranks';
@@ -172,16 +172,6 @@ function buildGamePublishWinHiddenBoardItem(
 }
 
 /**
- * Requirement types that are earned at the board rather than in `practice/`.
- * Both game-win variants route their CTA to the game setup instead of the
- * practice index — see {@link isRankEarnedByPlaying}.
- */
-const GAME_BASED_REQUIREMENT_TYPES: readonly RankRequirement['type'][] = [
-  'game_publish_win',
-  'game_publish_win_hidden_board',
-];
-
-/**
  * Whether a rank is earned at the board rather than in `practice/`.
  *
  * Everything up to 2kyu is drilled in the practice modules; 1kyu and 1dan are
@@ -194,12 +184,7 @@ const GAME_BASED_REQUIREMENT_TYPES: readonly RankRequirement['type'][] = [
  * ("Coming Soon") is not earned by playing — there is nothing to earn.
  */
 export function isRankEarnedByPlaying(requirements: RankRequirement[]): boolean {
-  return (
-    requirements.length > 0 &&
-    requirements.every((req) =>
-      (GAME_BASED_REQUIREMENT_TYPES as readonly string[]).includes(req.type)
-    )
-  );
+  return requirements.length > 0 && requirements.every(isGameWinRequirement);
 }
 
 /**

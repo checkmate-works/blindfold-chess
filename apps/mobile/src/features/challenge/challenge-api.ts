@@ -1,9 +1,14 @@
-import type {
-  ChallengeAnswerResponse,
-  RemoteChallengePort,
+import {
+  type ChallengeAnswerResponse,
+  FINISH_FAILURE_RESEND_DELAYS_MS,
+  FINISH_MAX_PENDING_RESENDS,
+  FINISH_PENDING_RESEND_MARGIN_MS,
+  type RemoteChallengePort,
 } from "@blindfold-chess/features/challenge-attempt";
+import { isExpInfo } from "@blindfold-chess/features/exp";
 import type {
   MobileChallengeResultSummary,
+  MobileFinishResponse,
   MobileLeaderboardPlacement,
 } from "@blindfold-chess/features/mobile-api";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
@@ -144,21 +149,20 @@ export type FinishResult =
   | { kind: "notRecorded" }
   | { kind: "failed" };
 
-const MAX_PENDING_RESENDS = 5;
-const PENDING_RESEND_MARGIN_MS = 100;
-const FAILURE_RESEND_DELAYS_MS = [500, 1000, 2000, 4000, 8000];
-
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The server's {@link MobileFinishResponse} as far as this client reads it.
+ * The summary is the client's own looser {@link ChallengeResultSummary}
+ * (`leaderboardKey` may be absent), and a refusal keeps no `error` code:
+ * every refusal ends the same way, as `notRecorded`.
+ */
 type FinishBody =
-  | { status: "pending"; remainingMs: number }
-  | {
-      status: "done";
-      success: true;
-      grantedRanks: { slug: string }[];
+  | Extract<MobileFinishResponse, { status: "pending" }>
+  | (Omit<Extract<MobileFinishResponse, { success: true }>, "summary"> & {
       summary: ChallengeResultSummary | null;
-    }
-  | { status: "done"; success: false };
+    })
+  | Omit<Extract<MobileFinishResponse, { success: false }>, "error">;
 
 /** The finish body, or undefined when it is not one this client can act on. */
 function readFinishBody(v: unknown): FinishBody | undefined {
@@ -198,14 +202,7 @@ export function readSummary(v: unknown): ChallengeResultSummary | null {
   // it yet: unlike `placements`, it is no concession to older servers, since
   // the server has sent `summary.exp` as the full `ExpInfo` from the first
   // release that sent a summary at all.
-  const expOk =
-    exp === null ||
-    (isRecord(exp) &&
-      typeof exp.earnedExp === "number" &&
-      typeof exp.totalExp === "number" &&
-      typeof exp.level === "number" &&
-      typeof exp.levelUp === "boolean" &&
-      typeof exp.progressPercent === "number");
+  const expOk = exp === null || isExpInfo(exp);
   const recordOk =
     isRecord(record) &&
     (record.status === "first" ||
@@ -217,7 +214,7 @@ export function readSummary(v: unknown): ChallengeResultSummary | null {
     isOptionalNumber(record.diffFromLast);
   if (!expOk || !recordOk) return null;
   return {
-    exp: exp as ChallengeResultSummary["exp"],
+    exp,
     record: record as ChallengeResultSummary["record"],
     menuType: v.menuType,
     leaderboardKey:
@@ -266,15 +263,15 @@ export async function finishChallenge(
         ? undefined
         : readFinishBody(await response.json().catch(() => undefined));
     if (body === undefined) {
-      if (failures >= FAILURE_RESEND_DELAYS_MS.length)
+      if (failures >= FINISH_FAILURE_RESEND_DELAYS_MS.length)
         return { kind: "failed" };
-      await wait(FAILURE_RESEND_DELAYS_MS[failures++]);
+      await wait(FINISH_FAILURE_RESEND_DELAYS_MS[failures++]);
       continue;
     }
     if (body.status === "pending") {
-      if (pending >= MAX_PENDING_RESENDS) return { kind: "failed" };
+      if (pending >= FINISH_MAX_PENDING_RESENDS) return { kind: "failed" };
       pending += 1;
-      await wait(body.remainingMs + PENDING_RESEND_MARGIN_MS);
+      await wait(body.remainingMs + FINISH_PENDING_RESEND_MARGIN_MS);
       continue;
     }
     if (body.success)
