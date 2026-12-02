@@ -146,6 +146,8 @@ function TryTutorial({
       <Button
         title={label}
         icon="play-outline"
+        // Outlined: the sheet's own Close below it is the primary action.
+        variant="outline"
         onPress={onTry}
         testID="position-memory-help-try"
       />
