@@ -29,6 +29,8 @@ import {
 } from "@blindfold-chess/features/dojo-journey";
 import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
 import { PuzzleBoard } from "../../../../features/puzzle/components/PuzzleBoard";
+import { usePuzzleHelp } from "../../../../features/puzzle/use-puzzle-help";
+import { HelpHeaderButton } from "../../../../features/help/ScreenHelp";
 import {
   fetchPuzzle,
   type Puzzle,
@@ -195,6 +197,8 @@ function PuzzleSolver({
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
   const finished = useRef(false);
+  const help = usePuzzleHelp();
+  const openHelp = help.open;
 
   const total =
     session.lockedSolutionIndex === null
@@ -203,19 +207,23 @@ function PuzzleSolver({
   useLayoutEffect(() => {
     navigation.setOptions({
       title: puzzle.title,
-      // Covering the board again is free; only opening it counts.
-      headerRight: revealed
-        ? () => (
+      // Covering the board again is free; only opening it counts. The
+      // help stays last, so the eye comes and goes without moving it.
+      headerRight: () => (
+        <View style={styles.headerButtons}>
+          {revealed ? (
             <HeaderIconButton
               icon="eye-off-outline"
               accessibilityLabel={t("puzzle.session.hideBoard")}
               onPress={() => setRevealed(false)}
               testID="puzzle-hide-board"
             />
-          )
-        : undefined,
+          ) : null}
+          <HelpHeaderButton onPress={openHelp} />
+        </View>
+      ),
     });
-  }, [navigation, puzzle.title, revealed, t]);
+  }, [navigation, puzzle.title, revealed, t, openHelp]);
 
   const [heights, setHeights] = useState<MeasuredHeights>({});
   const measure = (part: keyof MeasuredHeights) => (e: LayoutChangeEvent) => {
@@ -405,6 +413,7 @@ function PuzzleSolver({
           </View>
         )}
       </View>
+      {help.sheet}
     </Screen>
   );
 }
@@ -418,6 +427,9 @@ const FIXED_HEIGHT =
   CONTENT_PADDING_TOP + CONTENT_PADDING_BOTTOM + CONTENT_GAP * 2;
 
 const styles = StyleSheet.create({
+  headerButtons: {
+    flexDirection: "row",
+  },
   center: {
     flex: 1,
     alignItems: "center",

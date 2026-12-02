@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
@@ -11,11 +11,13 @@ import {
   ListSection,
   SkeletonListSection,
 } from "../../../components";
+import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
 import {
   DailyPuzzleContent,
   DailyPuzzleSkeleton,
 } from "../../../features/puzzle/DailyPuzzleCard";
 import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
+import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
 import { spacing } from "../../../theme";
 
@@ -39,6 +41,15 @@ export default function PuzzleList() {
   const router = useRouter();
   const { state, reload } = usePuzzleList();
   const [refreshing, setRefreshing] = useState(false);
+  const navigation = useNavigation();
+  const help = usePuzzleHelp();
+  const openHelp = help.open;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => <HelpHeaderButton onPress={openHelp} />,
+    });
+  }, [navigation, openHelp]);
 
   const open = (puzzle: PuzzleSummary) =>
     router.push({
@@ -68,52 +79,58 @@ export default function PuzzleList() {
       : [];
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await reload();
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      {state.status === "loading" ? (
-        <>
-          <DailyPuzzleSkeleton />
-          <SkeletonListSection
-            title={t("puzzle.featured")}
-            footer={t("puzzle.moreOnWeb")}
-            rows={FEATURED_SKELETON_ROWS}
-            subtitle
-            leadingSize={BOARD_THUMB_SIZE}
+    <>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await reload();
+              setRefreshing(false);
+            }}
           />
-        </>
-      ) : state.status === "failed" ? (
-        <ListSection>
-          <ListRow title={t("puzzle.loadFailed")} />
-        </ListSection>
-      ) : (
-        <>
-          {daily && (
-            <DailyPuzzleContent puzzle={daily} testID={`puzzle-${daily.id}`} />
-          )}
-          <ListSection
-            title={t("puzzle.featured")}
-            footer={t("puzzle.moreOnWeb")}
-          >
-            {featured.length > 0 ? (
-              featured.map((p) => row(p))
-            ) : (
-              <ListRow title={t("puzzle.list.empty")} />
-            )}
+        }
+      >
+        {state.status === "loading" ? (
+          <>
+            <DailyPuzzleSkeleton />
+            <SkeletonListSection
+              title={t("puzzle.featured")}
+              footer={t("puzzle.moreOnWeb")}
+              rows={FEATURED_SKELETON_ROWS}
+              subtitle
+              leadingSize={BOARD_THUMB_SIZE}
+            />
+          </>
+        ) : state.status === "failed" ? (
+          <ListSection>
+            <ListRow title={t("puzzle.loadFailed")} />
           </ListSection>
-        </>
-      )}
-    </ScrollView>
+        ) : (
+          <>
+            {daily && (
+              <DailyPuzzleContent
+                puzzle={daily}
+                testID={`puzzle-${daily.id}`}
+              />
+            )}
+            <ListSection
+              title={t("puzzle.featured")}
+              footer={t("puzzle.moreOnWeb")}
+            >
+              {featured.length > 0 ? (
+                featured.map((p) => row(p))
+              ) : (
+                <ListRow title={t("puzzle.list.empty")} />
+              )}
+            </ListSection>
+          </>
+        )}
+      </ScrollView>
+      {help.sheet}
+    </>
   );
 }
 
