@@ -6,6 +6,8 @@ import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
 import { formatDate } from '@/app/admin/_lib/format';
 import type { User } from '@supabase/supabase-js';
 
+import type { SignupPlatform } from '@/lib/users/signup-platform';
+
 import type { AdminUserFilters } from '../_lib/filters';
 import type { SignupMethod } from '../_lib/signup-method';
 import { CopyUserIdButton } from './CopyUserIdButton';
@@ -29,6 +31,10 @@ type UserRowProps = {
   hasSubscription: boolean;
   banReason: string | null;
   signupMethod: SignupMethod;
+  /** Where the member registered; null when it was not recorded. */
+  signupPlatform: SignupPlatform | null;
+  /** Each platform's name, and the text for a member with none recorded. */
+  platformLabels: Record<SignupPlatform | 'notRecorded', string>;
   labels: {
     premium: string;
     free: string;
@@ -56,6 +62,8 @@ export function UserRow({
   hasSubscription,
   banReason,
   signupMethod,
+  signupPlatform,
+  platformLabels,
   labels,
 }: UserRowProps) {
   return (
@@ -112,6 +120,15 @@ export function UserRow({
       </td>
       <td className="px-4 py-3">
         <SignupMethodIcon method={signupMethod} label={labels[signupMethod]} />
+      </td>
+      <td
+        className={
+          signupPlatform
+            ? 'whitespace-nowrap px-4 py-3'
+            : 'whitespace-nowrap px-4 py-3 text-muted-foreground'
+        }
+      >
+        {platformLabels[signupPlatform ?? 'notRecorded']}
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(user.created_at)}</td>
       <td className="px-4 py-3">

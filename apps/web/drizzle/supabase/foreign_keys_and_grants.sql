@@ -525,6 +525,19 @@ SELECT public.ensure_auth_users_fk('apple_refresh_tokens', 'apple_refresh_tokens
 REVOKE ALL ON TABLE public.apple_refresh_tokens FROM authenticated, anon;
 
 -- =============================================================================
+-- signup_platforms (where a member registered — server only)
+-- =============================================================================
+
+-- FK constraint: signup_platforms.user_id → auth.users(id) ON DELETE CASCADE
+-- Where a purged account registered means nothing once it is gone.
+SELECT public.ensure_auth_users_fk('signup_platforms', 'signup_platforms_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: which device a member registered on is not public, the
+-- reason it is not a `profiles` column. Read by the admin user pages and
+-- written by `createProfileForUser`, both on the Drizzle connection.
+REVOKE ALL ON TABLE public.signup_platforms FROM authenticated, anon;
+
+-- =============================================================================
 -- exp_events
 -- =============================================================================
 

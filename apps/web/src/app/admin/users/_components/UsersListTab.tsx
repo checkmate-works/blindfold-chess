@@ -38,8 +38,16 @@ export async function UsersListTab({
 }) {
   const { statusFilter, countryFilter, rankFilter, levelFilter, providerFilter, usernameFilter } =
     filters;
-  const { users, currentPage, totalPages, totalCount, profileMap, subscriptionMap, banReasonMap } =
-    await fetchUsersPageData(adminClient, page, filters);
+  const {
+    users,
+    currentPage,
+    totalPages,
+    totalCount,
+    profileMap,
+    subscriptionMap,
+    banReasonMap,
+    signupPlatformMap,
+  } = await fetchUsersPageData(adminClient, page, filters);
 
   const buildHref = (p: number) => buildAdminUsersHref(filters, p);
   const pageRange = getPageRange(currentPage, DEFAULT_PAGE_SIZE, users.length);
@@ -61,6 +69,13 @@ export async function UsersListTab({
     hideEmail: t('usersTable.hideEmail'),
     filterByCountry: t('usersTable.filterByCountry'),
     ...providerNames,
+  };
+
+  const platformLabels = {
+    web: t('usersTable.platformWeb'),
+    ios: t('usersTable.platformIos'),
+    android: t('usersTable.platformAndroid'),
+    notRecorded: t('usersTable.platformNotRecorded'),
   };
 
   return (
@@ -100,6 +115,7 @@ export async function UsersListTab({
           t('usersTable.plan'),
           t('usersTable.status'),
           t('usersTable.signupMethod'),
+          t('usersTable.signupPlatform'),
           t('usersTable.createdAt'),
           t('usersTable.viewDetail'),
         ]}
@@ -114,6 +130,8 @@ export async function UsersListTab({
             hasSubscription={subscriptionMap.has(user.id)}
             banReason={banReasonMap.get(user.id) ?? null}
             signupMethod={getSignupMethod(user)}
+            signupPlatform={signupPlatformMap.get(user.id) ?? null}
+            platformLabels={platformLabels}
             labels={rowLabels}
           />
         )}

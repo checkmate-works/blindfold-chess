@@ -10,10 +10,14 @@ import { POST } from './route';
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/create-profile', () => ({ createProfileForUser: vi.fn() }));
 
-function request(body: unknown): Request {
+function request(body: unknown, platform?: string): Request {
   return new Request('https://example.test/api/mobile/v1/username', {
     method: 'POST',
-    headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: 'Bearer token',
+      'Content-Type': 'application/json',
+      ...(platform ? { 'X-App-Platform': platform } : {}),
+    },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
@@ -31,30 +35,60 @@ describe('POST /api/mobile/v1/username', () => {
     const response = await POST(request({ username: 'chess_player1', displayName: 'チェス太郎' }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ success: true });
-    expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
-      username: 'chess_player1',
-      displayName: 'チェス太郎',
-    });
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      {
+        username: 'chess_player1',
+        displayName: 'チェス太郎',
+      },
+      null
+    );
   });
 
   it('leaves the display name to the core when the app sends only a username', async () => {
     await POST(request({ username: 'chess_player1' }));
-    expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
-      username: 'chess_player1',
-      displayName: undefined,
-    });
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      {
+        username: 'chess_player1',
+        displayName: undefined,
+      },
+      null
+    );
   });
 
   it.each([{ username: 1, displayName: ['a'] }, 'not json'])(
     'passes no name on from %j',
     async (body) => {
       await POST(request(body));
-      expect(createProfileForUser).toHaveBeenCalledWith('user-1', {
-        username: undefined,
-        displayName: undefined,
-      });
+      expect(createProfileForUser).toHaveBeenCalledWith(
+        'user-1',
+        {
+          username: undefined,
+          displayName: undefined,
+        },
+        null
+      );
     }
   );
+
+  it.each(['ios', 'android'])('records %s as where the member registered', async (platform) => {
+    await POST(request({ username: 'chess_player1' }, platform));
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      { username: 'chess_player1', displayName: undefined },
+      platform
+    );
+  });
+
+  it('records no platform for the react-native-web preview', async () => {
+    await POST(request({ username: 'chess_player1' }, 'web'));
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      { username: 'chess_player1', displayName: undefined },
+      null
+    );
+  });
 
   it("answers 422 with the core's error code", async () => {
     vi.mocked(createProfileForUser).mockResolvedValue({ error: 'display_name_inappropriate' });

@@ -185,3 +185,35 @@ export const appleRefreshTokens = pgTable(
 );
 
 export type AppleRefreshToken = typeof appleRefreshTokens.$inferSelect;
+
+/**
+ * Signup platforms — where each member registered (web, iOS or Android), for
+ * the admin user list and detail.
+ *
+ * @design Written with the profile, in the same transaction
+ * `createProfileForUser` inserts this row with the `profiles` row, so a
+ * member has one exactly when they registered after this table existed and
+ * the client said where it was. See `@/lib/users/signup-platform` for why
+ * profile creation, not auth-user creation, is the recorded moment.
+ *
+ * @design No row is "not recorded", never a guess
+ * Members who registered before the table existed have no row, and none was
+ * backfilled: TestFlight testers registered through the app before release,
+ * so calling every earlier member `web` would be wrong for some of them. An
+ * app build from before the platform header also writes none.
+ *
+ * @design Its own table, not a column on `profiles`
+ * `profiles` is readable column-for-column by `anon` through PostgREST, and
+ * which device a member signed up on is not public. Like
+ * `join_announcement_decisions`, this table has no client privileges; only
+ * the server's Drizzle connection reads it. varchar rather than pgEnum, like
+ * `feed_items.entity_type`. The FK to `auth.users` is `ON DELETE CASCADE`,
+ * defined in `drizzle/supabase/foreign_keys_and_grants.sql`.
+ */
+export const signupPlatforms = pgTable('signup_platforms', {
+  userId: uuid('user_id').primaryKey(), // references auth.users — FK defined in custom SQL
+  platform: varchar('platform', { length: 10 }).$type<'web' | 'ios' | 'android'>().notNull(),
+  ...createdAtOnly,
+});
+
+export type SignupPlatformRow = typeof signupPlatforms.$inferSelect;

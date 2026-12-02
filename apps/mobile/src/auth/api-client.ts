@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import { backendConfig, supabase } from "./supabase-client";
 
 /**
@@ -35,6 +37,9 @@ async function send(
       method: init.method ?? "GET",
       headers: {
         Accept: "application/json",
+        // Where a username set through this request registered the member
+        // (the server's signup_platforms); ignored by every other route.
+        "X-App-Platform": Platform.OS,
         ...(json ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

@@ -8,6 +8,7 @@ import {
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createProfileForUser } from '@/lib/users/create-profile';
+import { appPlatformOf } from '@/lib/users/signup-platform';
 
 /** A body field as a string, or undefined when it is absent or not one. */
 function stringField(body: unknown, key: string): string | undefined {
@@ -23,17 +24,22 @@ function stringField(body: unknown, key: string): string | undefined {
  * codes are the web form's (`username_taken`, `display_name_inappropriate`,
  * …) with status 422. As on the web, a display name left out or blank
  * becomes the username, so an app version that sends only `username` keeps
- * working.
+ * working. The platform the app names in `X-App-Platform` is recorded as
+ * where the member registered (`appPlatformOf`).
  */
 export async function POST(request: Request) {
   return withMobileErrors('username', async () => {
     const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.setupUsername });
     if (!auth.ok) return auth.response;
     const body = await readJsonBody(request);
-    const result = await createProfileForUser(auth.user.id, {
-      username: stringField(body, 'username'),
-      displayName: stringField(body, 'displayName'),
-    });
+    const result = await createProfileForUser(
+      auth.user.id,
+      {
+        username: stringField(body, 'username'),
+        displayName: stringField(body, 'displayName'),
+      },
+      appPlatformOf(request)
+    );
     if ('error' in result) return mobileError(result.error, 422);
     return mobileJson({ success: true });
   });
