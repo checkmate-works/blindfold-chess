@@ -4,11 +4,13 @@
 
 User authentication is **Supabase Auth**. One account can have several login methods linked to it:
 
-| Login method     | Web | iOS app (planned) | Notes                                                                                                                         |
-| ---------------- | --- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Email + password | ○   | ○                 | A password is set or changed through the recovery email (`/reset-password`), never typed into the account page                |
-| Google           | ○   | —                 | The same provider can be linked more than once (work and personal). One Google account can belong to only one of our accounts |
-| Apple            | —   | ○                 | No web entry point. Once the iOS app links an Apple identity, the web account page lists it and can remove it                 |
+| Login method     | Web | Mobile app                                            | Notes                                                                                                                         |
+| ---------------- | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Email + password | ○   | ○                                                     | A password is set or changed through the recovery email (`/reset-password`), never typed into the account page                |
+| Google           | ○   | ○ (`EXPO_PUBLIC_OAUTH_PROVIDERS` lists `google`)      | The same provider can be linked more than once (work and personal). One Google account can belong to only one of our accounts |
+| Apple            | ○   | ○ iOS always; Android when the variable lists `apple` | The web button appears once `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED=true`. Same rules as Google for linking and removal            |
+
+Apple counts as a web login method, so an account made with Sign in with Apple in the iOS app can sign in on the web with the same Apple ID.
 
 Linking, unlinking and changing the email address happen on the web account page (`/mypage/account`). The reasoning behind the design (why several identities of one provider are allowed, the "keep a web login" rule for removal, why passwords go through the recovery email) is in the TSDoc of `apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/account/page.tsx` and in `packages/features/src/account/login-methods.ts`.
 
@@ -32,11 +34,11 @@ The `config.toml` key next to each item is what local development reads. Dashboa
 
 ### Authentication > Sign In / Providers
 
-| Dashboard item             | Value  | `config.toml`                      | Used for                                                                                                                 |
-| -------------------------- | ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Allow new users to sign up | ON     | `[auth] enable_signup`             | Registration                                                                                                             |
-| Allow manual linking       | **ON** | `[auth] enable_manual_linking`     | "Add a Google account" and "Remove" on the account page (`linkIdentity` / `unlinkIdentity`). Both fail while this is OFF |
-| Allow anonymous sign-ins   | OFF    | `[auth] enable_anonymous_sign_ins` | Not used                                                                                                                 |
+| Dashboard item             | Value  | `config.toml`                      | Used for                                                                                                                         |
+| -------------------------- | ------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Allow new users to sign up | ON     | `[auth] enable_signup`             | Registration                                                                                                                     |
+| Allow manual linking       | **ON** | `[auth] enable_manual_linking`     | "Add a Google / Apple account" and "Remove" on the account page (`linkIdentity` / `unlinkIdentity`). Both fail while this is OFF |
+| Allow anonymous sign-ins   | OFF    | `[auth] enable_anonymous_sign_ins` | Not used                                                                                                                         |
 
 **Email** (same page, under Auth Providers)
 
@@ -53,14 +55,14 @@ The `config.toml` key next to each item is what local development reads. Dashboa
 
 **Google** — see [Google Sign-In Setup](#google-sign-in-setup) below.
 
-**Apple** — for the iOS app; not configured yet. See [Apple Sign-In (Planned)](#apple-sign-in-planned).
+**Apple** — see [Sign in with Apple Setup](#sign-in-with-apple-setup) below.
 
 ### Authentication > URL Configuration
 
-| Dashboard item | Value                                                                     | `config.toml`                     |
-| -------------- | ------------------------------------------------------------------------- | --------------------------------- |
-| Site URL       | The production URL (`https://your-domain.com`)                            | `[auth] site_url`                 |
-| Redirect URLs  | `https://your-domain.com/**`, plus `http://chess.localhost:3100/**` (dev) | `[auth] additional_redirect_urls` |
+| Dashboard item | Value                                                                                                                     | `config.toml`                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Site URL       | The production URL (`https://your-domain.com`)                                                                            | `[auth] site_url`                 |
+| Redirect URLs  | `https://your-domain.com/**`, `blindfold-chess://auth-callback` (mobile app), plus `http://chess.localhost:3100/**` (dev) | `[auth] additional_redirect_urls` |
 
 Every authentication email links to `{{ .SiteURL }}/auth/callback?...`, so a wrong Site URL sends the links to the wrong site.
 
@@ -191,14 +193,96 @@ If Google Cloud Console refuses `http://chess.localhost:3100` as an Authorized J
 
 The Supabase API URL (`http://127.0.0.1:55321`) uses `127.0.0.1` because that is the address Supabase CLI binds to. The redirect URI in Google Cloud Console must also use `127.0.0.1` to match.
 
-## Apple Sign-In (Planned)
+## Sign in with Apple Setup
 
-Apple Sign-In requires:
+One Apple setup serves three entry points:
 
-- Apple Developer Program membership ($99/year)
-- Service ID, Key, and domain verification in Apple Developer Portal
-- Provider configuration in Supabase Dashboard
+| Entry point              | Flow                                          | Apple client ID used                          |
+| ------------------------ | --------------------------------------------- | --------------------------------------------- |
+| Web (button and linking) | Redirect through Supabase's hosted page       | The **Services ID**                           |
+| Android app              | The same redirect, in an in-app browser       | The **Services ID**                           |
+| iOS app                  | Native sheet, ID token to `signInWithIdToken` | The **bundle ID** `online.blindfoldchess.app` |
 
-Detailed instructions will be added when Apple Sign-In is implemented. The account page and the unlink guard already know the `apple` provider, so an Apple identity linked from the iOS app will be listed (and removable while a web login remains) without web changes. Two things will need attention then: a user who chose "Hide My Email" has a `@privaterelay.appleid.com` address, which does not receive our confirmation emails until the sending domain is registered with Apple's Private Email Relay; and unlinking should revoke the Apple token.
+Apple also requires that deleting an account revokes its Sign in with Apple tokens. The server does that itself (`revokeAppleTokens` in `src/lib/apple/refresh-tokens.ts`, called from `deleteAccount` and the purge cron) with the refresh tokens it keeps in `apple_refresh_tokens`; it needs the key in step 6 to talk to Apple. Without those variables sign-in still works, but no token is kept, so a deletion has nothing to revoke at Apple. If the variables are removed after tokens were kept, the purge holds those accounts back (and reports to Sentry) until they are set again.
 
-> **Note:** Apple Sign-In is required by App Store guidelines if the iOS app offers Google Sign-In.
+Requires Apple Developer Program membership. Labels below are as of 2026-12.
+
+### 1. App ID (already exists for the iOS app)
+
+[Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list) > **Identifiers** > the App ID `online.blindfoldchess.app` > **Capabilities**: **Sign in with Apple** is checked (as the **primary** App ID). Save if you changed it.
+
+### 2. Services ID (the web's client ID)
+
+1. **Identifiers** > **+** > **Services IDs** > Continue.
+2. Description: e.g. `Blindfold Chess Web`. Identifier: a reverse-DNS name that is **not** the bundle ID, e.g. `online.blindfoldchess.web`. Register.
+3. Open the new Services ID, check **Sign in with Apple**, then **Configure**:
+   - Primary App ID: `online.blindfoldchess.app`
+   - Domains and Subdomains: `<reference-id>.supabase.co` (no `https://`)
+   - Return URLs: `https://<reference-id>.supabase.co/auth/v1/callback`
+
+   `<reference-id>` is the Supabase Project ID (see the tip under Google step 1). Apple sends the user back to Supabase, not to our domain, so our own domain is not listed here.
+
+4. Done > Continue > Save.
+
+### 3. Key
+
+1. **Keys** > **+**. Name: e.g. `Sign in with Apple`. Check **Sign in with Apple** > **Configure** > Primary App ID `online.blindfoldchess.app` > Save.
+2. Continue > Register > **Download** the `AuthKey_<KEY_ID>.p8`. Apple lets you download it **once**; keep it in the password manager, never in the repository.
+3. Note the **Key ID** (on the key's page) and the **Team ID** (top right of the developer portal, also under Membership details).
+
+### 4. Private Email Relay (for "Hide My Email")
+
+A user who picks "Hide My Email" gets an `@privaterelay.appleid.com` address. Apple delivers mail to it only from registered senders, so without this step our confirmation and recovery emails to those users are silently dropped.
+
+**Services** > **Sign in with Apple for Email Communication** > Configure > **+** next to Email Sources: add the sending domain used by Resend ([resend-smtp-setup.md](resend-smtp-setup.md)) and the from address. Apple checks the domain's SPF; Resend's DNS records already provide it. The source must show as verified (green).
+
+### 5. Supabase Dashboard: Authentication > Sign In / Providers > Apple
+
+| Field                     | Value                                                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Enable Sign in with Apple | ON                                                                                                                                |
+| Client IDs                | `online.blindfoldchess.web,online.blindfoldchess.app` — the **Services ID first**, then the bundle ID, comma-separated, no spaces |
+| Secret Key (for OAuth)    | The JWT from `pnpm apple:client-secret` (below)                                                                                   |
+
+The order of Client IDs matters: Supabase uses the first one for the redirect flow (web, Android), and accepts ID tokens issued to any of them (the iOS sheet's are issued to the bundle ID). With only the bundle ID listed, as the iOS app needed before, the web button fails at Apple with `invalid_client`.
+
+The secret key is a JWT signed with the `.p8` key, and **Apple lets it live at most six months**. Generate it on your machine (the key never leaves it):
+
+```bash
+pnpm --filter web apple:client-secret --team <TEAM_ID> --key-id <KEY_ID> --services-id online.blindfoldchess.web --p8 ~/path/to/AuthKey_<KEY_ID>.p8
+```
+
+The script prints the JWT and its expiry date (180 days). Paste the JWT, save, and **put the expiry in the calendar**: once it passes, Apple sign-in on the web and Android fails until a new one is pasted. The iOS sheet keeps working, since it does not use this secret.
+
+The Redirect URLs need no Apple-specific entry: the web's `https://your-domain.com/**` and the app's `blindfold-chess://auth-callback` ([URL Configuration](#authentication--url-configuration)) cover it.
+
+### 6. Vercel environment variables (Production)
+
+| Variable                            | Value                                                       | Used for                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `APPLE_TEAM_ID`                     | Team ID                                                     | Talking to Apple's token API (revocation, token exchange)                                  |
+| `APPLE_SIGN_IN_KEY_ID`              | Key ID                                                      | 〃                                                                                         |
+| `APPLE_SIGN_IN_PRIVATE_KEY`         | The `.p8` file's contents (newlines may be written as `\n`) | 〃 (sensitive: mark it so in Vercel)                                                       |
+| `APPLE_SERVICES_ID`                 | `online.blindfoldchess.web`                                 | 〃, for tokens from the web and Android                                                    |
+| `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` | `true` once steps 1–5 work                                  | Shows the Apple button on sign-in / sign-up and "Add an Apple account" on the account page |
+
+The first four are server-only and are read at request time. `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` is baked in at build time, so redeploy after setting it. Set the first four before (or together with) the flag, so that every Apple sign-in from then on keeps the token deletion needs. Signing in after the variables are set is also how an existing Apple user's token gets stored.
+
+### 7. Mobile app
+
+- iOS: nothing to set; the sheet is always offered.
+- Android: add `apple` to `EXPO_PUBLIC_OAUTH_PROVIDERS` (`google,apple`) in the EAS environment and build again, once the web's Apple sign-in works (it uses the same Services ID). See `apps/mobile/README.md`.
+
+### 8. Verify
+
+1. Web: sign in with Apple on `/sign-in`, both with "Share My Email" and "Hide My Email". The first sign-in leads to username setup, as Google's does.
+2. Database: a row for the user appears in `apple_refresh_tokens` (only after step 6's variables are set).
+3. Account page: "Add an Apple account" from a Google or email account; then "Remove" it. The removal also revokes that Apple account's tokens.
+4. iOS app: sign in with the sheet using an Apple ID that signed up on the web — the same account opens.
+5. Delete a test account made with Apple: in the Apple ID settings (Sign-In & Security > Sign in with Apple) the app disappears from the list.
+
+### Local development
+
+`config.toml` keeps Apple disabled: Apple does not accept `127.0.0.1` or `localhost` as a Return URL, so the hosted flow cannot complete against the local stack. The web button stays hidden unless `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED=true`. Test Apple on a Preview or production deployment.
+
+> **Note:** App Store Review Guideline 4.8 requires Sign in with Apple in the iOS app because it offers Google sign-in.
