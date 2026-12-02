@@ -246,7 +246,16 @@ In the password manager, store the `.p8` as a file attachment with the Key ID, T
 
 A user who picks "Hide My Email" gets an `@privaterelay.appleid.com` address. Apple delivers mail to it only from registered senders, so without this step our confirmation and recovery emails to those users are silently dropped.
 
-**Services** > **Sign in with Apple for Email Communication** > Configure > **+** next to Email Sources: add the sending domain used by Resend ([resend-smtp-setup.md](resend-smtp-setup.md)) and the from address. Apple checks the domain's SPF; Resend's DNS records already provide it. The source must show as verified (green).
+**Services** > **Sign in with Apple for Email Communication** > Configure > **+** next to Email Sources. With Resend ([resend-smtp-setup.md](resend-smtp-setup.md)) two entries are needed, because the two checks Apple makes look at different domains:
+
+| Field                  | Entry                                                                    | What it satisfies                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Domains and Subdomains | `send.<your-domain>` — the Return-Path subdomain                         | SPF. Apple checks the envelope sender's domain, and the registered domain must match it exactly       |
+| Email Addresses        | The sender address of Supabase's SMTP settings (`noreply@<your-domain>`) | The match of the message's From address against the registered sources, made after SPF or DKIM passed |
+
+Resend puts the SPF record on `send.<your-domain>`, not on the domain itself (`dig +short TXT send.<your-domain>` shows `v=spf1 include:amazonses.com ~all`; the same query on the bare domain shows no SPF). So `send.<your-domain>` shows green, while the bare domain registered as a domain stays red and does nothing — leave it out. The from-address entry also shows red, since the table reports the SPF of the address's own domain; mail is relayed all the same.
+
+The table cannot tell you that mail arrives; sending one does. Request a password reset on the web for an account's `@privaterelay.appleid.com` address (the admin user list shows it) and see it land in the inbox of that Apple ID. Opening the link is not needed, so the account is left as it was. Apple's rules are in [Configure private email relay service](https://developer.apple.com/help/account/capabilities/configure-private-email-relay-service/).
 
 ### 5. Supabase Dashboard: Authentication > Sign In / Providers > Apple
 
