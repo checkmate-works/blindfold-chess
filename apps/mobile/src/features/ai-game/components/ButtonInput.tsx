@@ -49,6 +49,12 @@ type ButtonInputProps = {
    */
   onEdit?: () => void;
   ref?: Ref<ButtonInputHandle>;
+  /**
+   * For a help picture: the field shows `input` instead of what was typed,
+   * and submit is lit when `submittable`. The keys still work, but a
+   * picture takes no touches.
+   */
+  demo?: { input: string; submittable: boolean };
 };
 
 const PIECE_ICON_SIZE = 24;
@@ -80,6 +86,7 @@ export function ButtonInput({
   disabled = false,
   onEdit,
   ref,
+  demo,
 }: ButtonInputProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -98,8 +105,8 @@ export function ButtonInput({
       onEdit?.();
       action(...args);
     };
-  const input = n.state.input;
-  const canSubmit = n.isSubmittable && !disabled;
+  const input = demo?.input ?? n.state.input;
+  const canSubmit = (demo?.submittable ?? n.isSubmittable) && !disabled;
   const submit = () => {
     if (!canSubmit) return;
     onSubmit(input as AlgebraicNotation);
