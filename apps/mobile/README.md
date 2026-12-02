@@ -168,7 +168,7 @@ only.
 | `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`           |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key |
 | `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`  |
-| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google` to offer Google sign-in      |
+| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google` (or `google,apple`, below)   |
 
 The Supabase URL and publishable key are in the Supabase Dashboard under
 Project Settings > API. Everything in `EXPO_PUBLIC_*` ships inside the app, so
@@ -176,11 +176,11 @@ never put a secret in one.
 
 ### Which sign-in methods a build offers
 
-| Method | Offered when                                                   |
-| ------ | -------------------------------------------------------------- |
-| Email  | Always (with the three backend variables above)                |
-| Apple  | Always on iOS; never on Android                                |
-| Google | `EXPO_PUBLIC_OAUTH_PROVIDERS` lists `google` (comma-separated) |
+| Method | Offered when                                                                              |
+| ------ | ----------------------------------------------------------------------------------------- |
+| Email  | Always (with the three backend variables above)                                           |
+| Apple  | Always on iOS (native sheet); on Android when `EXPO_PUBLIC_OAUTH_PROVIDERS` lists `apple` |
+| Google | `EXPO_PUBLIC_OAUTH_PROVIDERS` lists `google` (comma-separated)                            |
 
 Google is behind a variable so that a build made before the provider is set
 up shows no button that can only fail. Before turning it on for a release
@@ -191,11 +191,22 @@ build, in the production Supabase project:
    `blindfold-chess://auth-callback`. Do not add Expo Go's
    `exp://**/--/auth-callback` here; only the local `config.toml` allows it.
 
-Apple needs no variable, because App Store Review Guideline 4.8 requires Sign
-in with Apple next to any third-party login such as Google. It does need
-Apple enabled in Supabase with the bundle ID (`online.blindfoldchess.app`) as
-a client ID. The rule is `resolveOAuthProviders` in
+Apple needs no variable on iOS, because App Store Review Guideline 4.8
+requires Sign in with Apple next to any third-party login such as Google. It
+does need Apple enabled in Supabase with the bundle ID
+(`online.blindfoldchess.app`) among its client IDs, after the web's Services
+ID: the full procedure, Apple Developer side included, is "Sign in with
+Apple" in [`apps/web/docs/authentication-setup.md`](../web/docs/authentication-setup.md).
+Android has no native sheet, so Apple goes through the browser there like
+Google and uses the web's Services ID; list `apple` only once the web's
+Apple sign-in works. The rule is `resolveOAuthProviders` in
 [`src/auth/oauth-providers.ts`](src/auth/oauth-providers.ts).
+
+After an Apple sign-in the app sends the server what lets it revoke that
+sign-in when the account is deleted (`POST /api/mobile/v1/apple-token`). That
+needs the web's Apple key variables (`APPLE_TEAM_ID` and the rest, in the
+same document); without them the app still signs in, but deletion cannot
+revoke the tokens at Apple as Apple asks.
 
 ### Release builds
 

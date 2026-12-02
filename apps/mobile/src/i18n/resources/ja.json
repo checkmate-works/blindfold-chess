@@ -1086,7 +1086,8 @@
       "rateLimited": "サインイン試行回数が多すぎます。しばらくしてからお試しください。",
       "googleOAuth": "Google でサインイン",
       "orDivider": "または",
-      "authError": "サインインに失敗しました。もう一度お試しください。"
+      "authError": "サインインに失敗しました。もう一度お試しください。",
+      "appleOAuth": "Apple でサインイン"
     },
     "signUp": {
       "title": "アカウント登録",
@@ -1104,7 +1105,8 @@
       "rateLimited": "サインアップ試行回数が多すぎます。しばらくしてからお試しください。",
       "googleOAuth": "Google で登録",
       "orDivider": "または",
-      "authError": "登録に失敗しました。もう一度お試しください。"
+      "authError": "登録に失敗しました。もう一度お試しください。",
+      "appleOAuth": "Apple で登録"
     },
     "confirmCode": {
       "title": "確認コードを入力",

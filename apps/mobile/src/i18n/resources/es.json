@@ -1086,7 +1086,8 @@
       "rateLimited": "Demasiados intentos de inicio de sesión. Por favor, inténtalo más tarde.",
       "googleOAuth": "Iniciar sesión con Google",
       "orDivider": "o",
-      "authError": "Error de inicio de sesión. Por favor, inténtalo de nuevo."
+      "authError": "Error de inicio de sesión. Por favor, inténtalo de nuevo.",
+      "appleOAuth": "Iniciar sesión con Apple"
     },
     "signUp": {
       "title": "Registrarse",
@@ -1104,7 +1105,8 @@
       "rateLimited": "Demasiados intentos de registro. Por favor, inténtalo más tarde.",
       "googleOAuth": "Registrarse con Google",
       "orDivider": "o",
-      "authError": "Error de registro. Por favor, inténtalo de nuevo."
+      "authError": "Error de registro. Por favor, inténtalo de nuevo.",
+      "appleOAuth": "Registrarse con Apple"
     },
     "confirmCode": {
       "title": "Introduce el Código de Confirmación",

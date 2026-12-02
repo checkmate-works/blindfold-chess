@@ -1086,7 +1086,8 @@
       "rateLimited": "Too many sign-in attempts. Please try again later.",
       "googleOAuth": "Sign in with Google",
       "orDivider": "or",
-      "authError": "Sign-in failed. Please try again."
+      "authError": "Sign-in failed. Please try again.",
+      "appleOAuth": "Sign in with Apple"
     },
     "signUp": {
       "title": "Register",
@@ -1104,7 +1105,8 @@
       "rateLimited": "Too many sign-up attempts. Please try again later.",
       "googleOAuth": "Register with Google",
       "orDivider": "or",
-      "authError": "Registration failed. Please try again."
+      "authError": "Registration failed. Please try again.",
+      "appleOAuth": "Sign up with Apple"
     },
     "confirmCode": {
       "title": "Enter Confirmation Code",

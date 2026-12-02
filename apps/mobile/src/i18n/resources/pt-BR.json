@@ -1086,7 +1086,8 @@
       "rateLimited": "Muitas tentativas de login. Por favor, tente mais tarde.",
       "googleOAuth": "Entrar com Google",
       "orDivider": "ou",
-      "authError": "Erro de login. Por favor, tente novamente."
+      "authError": "Erro de login. Por favor, tente novamente.",
+      "appleOAuth": "Entrar com a Apple"
     },
     "signUp": {
       "title": "Cadastrar-se",
@@ -1104,7 +1105,8 @@
       "rateLimited": "Muitas tentativas de cadastro. Por favor, tente mais tarde.",
       "googleOAuth": "Cadastrar-se com Google",
       "orDivider": "ou",
-      "authError": "Erro de cadastro. Por favor, tente novamente."
+      "authError": "Erro de cadastro. Por favor, tente novamente.",
+      "appleOAuth": "Cadastrar-se com a Apple"
     },
     "confirmCode": {
       "title": "Digite o Código de Confirmação",
