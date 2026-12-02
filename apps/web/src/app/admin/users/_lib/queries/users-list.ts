@@ -2,9 +2,18 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import { BENEFIT_ACTIVE_STATUSES } from '@/lib/billing/subscription-constants';
-import { db, moderationActions, profiles, subscriptions, userRanks, userRoles } from '@/lib/db';
+import {
+  db,
+  moderationActions,
+  profiles,
+  signupPlatforms,
+  subscriptions,
+  userRanks,
+  userRoles,
+} from '@/lib/db';
 import type { Profile } from '@/lib/db/schema';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
+import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import type { AdminUserFilters } from '../filters';
 import { type CountryStat, aggregateCountryStats } from './country-stats';
@@ -23,6 +32,8 @@ export type UsersPageData = {
   roleMap: Map<string, string>;
   subscriptionMap: Map<string, string>;
   banReasonMap: Map<string, string | null>;
+  /** Where each member on the page registered; absent when not recorded. */
+  signupPlatformMap: Map<string, SignupPlatform>;
 };
 
 export async function fetchUsersPageData(
@@ -103,6 +114,15 @@ export async function fetchUsersPageData(
       : [];
   const subscriptionMap = new Map(userSubscriptions.map((s) => [s.userId, s.status]));
 
+  const platformRows =
+    userIds.length > 0
+      ? await db
+          .select({ userId: signupPlatforms.userId, platform: signupPlatforms.platform })
+          .from(signupPlatforms)
+          .where(inArray(signupPlatforms.userId, userIds))
+      : [];
+  const signupPlatformMap = new Map(platformRows.map((r) => [r.userId, r.platform]));
+
   const bannedUserIds = [...profileMap.values()].filter((p) => p.bannedAt != null).map((p) => p.id);
   const banReasonMap = new Map<string, string | null>();
   if (bannedUserIds.length > 0) {
@@ -138,6 +158,7 @@ export async function fetchUsersPageData(
     roleMap,
     subscriptionMap,
     banReasonMap,
+    signupPlatformMap,
   };
 }
 

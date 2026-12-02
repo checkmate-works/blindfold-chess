@@ -30,6 +30,7 @@ import { StatusBadge } from '../_components/StatusBadge';
 import { UnbanButton } from '../_components/UnbanButton';
 import { getSignupMethod } from '../_lib/queries';
 import { SIGNUP_METHOD_I18N_KEY } from '../_lib/signup-method';
+import { signupPlatformLabelKey } from '../_lib/signup-platform-label';
 import { DetailSection } from './_components/DetailSection';
 import { GrantRankButton } from './_components/GrantRankButton';
 import { InfoRow } from './_components/InfoRow';
@@ -53,6 +54,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
     ranks,
     currentRank,
     banReason,
+    signupPlatform,
   } = detail;
 
   const currentUser = await getOptionalUser();
@@ -142,6 +144,10 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             <InfoRow label={t('usersTable.signupMethod')}>
               {/* Admin.usersTable.<SIGNUP_METHOD_I18N_KEY[SignupMethod]>: Admin.usersTable.providerGoogle, Admin.usersTable.providerApple, Admin.usersTable.providerEmail, Admin.usersTable.providerUnknown (SIGNUP_METHOD_ORDER) */}
               {t(`usersTable.${SIGNUP_METHOD_I18N_KEY[signupMethod]}`)}
+            </InfoRow>
+            <InfoRow label={t('usersTable.signupPlatform')}>
+              {/* Admin.usersTable.<signupPlatformLabelKey>: Admin.usersTable.platformWeb, Admin.usersTable.platformIos, Admin.usersTable.platformAndroid, Admin.usersTable.platformNotRecorded */}
+              {t(`usersTable.${signupPlatformLabelKey(signupPlatform)}`)}
             </InfoRow>
             <InfoRow label={t('usersTable.createdAt')}>{formatDate(authUser.created_at)}</InfoRow>
           </dl>

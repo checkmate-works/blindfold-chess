@@ -1,8 +1,17 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
-import { db, moderationActions, profiles, subscriptions, userRanks, userRoles } from '@/lib/db';
+import {
+  db,
+  moderationActions,
+  profiles,
+  signupPlatforms,
+  subscriptions,
+  userRanks,
+  userRoles,
+} from '@/lib/db';
 import type { ModerationAction, Profile, Subscription } from '@/lib/db/schema';
+import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import { getAllRanks } from '../../_lib/queries/population';
 
@@ -26,6 +35,8 @@ export type UserDetail = {
   currentRank: UserRankEntry | null;
   /** Latest ban reason, surfaced for the status badge. */
   banReason: string | null;
+  /** Where the member registered; null when it was not recorded. */
+  signupPlatform: SignupPlatform | null;
 };
 
 /**
@@ -44,6 +55,11 @@ export async function fetchUserDetail(
 
   const [profile] = await db.select().from(profiles).where(eq(profiles.id, id)).limit(1);
   const [roleRow] = await db.select().from(userRoles).where(eq(userRoles.userId, id)).limit(1);
+  const [platformRow] = await db
+    .select({ platform: signupPlatforms.platform })
+    .from(signupPlatforms)
+    .where(eq(signupPlatforms.userId, id))
+    .limit(1);
 
   const userSubscriptions = await db
     .select()
@@ -100,5 +116,6 @@ export async function fetchUserDetail(
     ranks,
     currentRank: ranks[0] ?? null,
     banReason,
+    signupPlatform: platformRow?.platform ?? null,
   };
 }
