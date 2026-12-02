@@ -508,6 +508,19 @@ header style (page-coloured, no hairline, chevron-only back).
   link to a web tutorial (`/practice/<module>/tutorial`) lands there when
   the sheet carries that tutorial's steps. `?help=tour` (`SETUP_TOUR_PARAM`)
   opens it on the walk.
+  Puzzles and position memory have no setup screen, so their screens draw
+  the "?" themselves: `HelpHeaderButton` in the header and `useHelpSheet`
+  (`features/help/ScreenHelp.tsx`) for the sheet, on the list, a
+  problem's page and, for puzzles, the session (beside the eye). Puzzles'
+  pages are the app's own text (`puzzleHelp.*`, `puzzleHelpPages`), since
+  the web has none: the covered board, the keypad typing a move
+  (`ButtonInput`'s `demo`), the reply row, the board opening, the ways out.
+  Position memory's open and close on the web's overview and tutorial
+  (`moduleHelp.positionMemory`) with the app's own pages between them
+  (`positionMemoryHelp.*`, `positionMemoryHelpPages`) for what the web
+  says on its setup form and spotlight tour; the tutorial page's button
+  closes the sheet and starts a run on the web tutorial's position on its
+  60 s clock.
 - **Transient messages** are `Snackbar` (`components/Snackbar.tsx`):
   Material's snackbar, drawn the same on iOS (which has no system
   counterpart) — one line along the bottom with at most one action, gone
