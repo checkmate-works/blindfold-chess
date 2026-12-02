@@ -12,6 +12,11 @@
  * the clearing effect runs. Reordering the effects does not help, because both
  * see the same stale selection. Deciding at the tap means only a user's tap
  * can ever submit.
+ *
+ * Both apps' training screens use this step on top of
+ * `useBatchTrainingSession`, so the web and the mobile drill share one
+ * session flow and one submit rule instead of each keeping its own state,
+ * timer and counters.
  */
 
 export type SymmetrySelection = {

@@ -5,6 +5,7 @@ import {
   COORDINATE_QUIZ_FEEDBACK_MS,
   COORDINATE_RECENT_SQUARE_WINDOW,
   coordinateQuizChallengeDefinition as definition,
+  generateCoordinateTrainingBatch,
 } from "./challenge";
 import { generateSingleQuestion } from "./logic";
 import { seededRng } from "../__test-support__/seeded-rng";
@@ -120,5 +121,45 @@ describe("coordinateQuizChallengeDefinition", () => {
   it("allows 450 ms mean thinking time and 144 questions", () => {
     expect(definition.minMeanThinkMs).toBe(450);
     expect(definition.maxQuestions).toBe(144);
+  });
+});
+
+describe("generateCoordinateTrainingBatch", () => {
+  it("returns the requested number of questions", () => {
+    expect(generateCoordinateTrainingBatch("white", 100)).toHaveLength(100);
+  });
+
+  it("has no repeated target in any run of window + 1 consecutive questions", () => {
+    const questions = generateCoordinateTrainingBatch(
+      "white",
+      200,
+      seededRng(11),
+    );
+    const span = COORDINATE_RECENT_SQUARE_WINDOW + 1;
+    for (let start = 0; start + span <= questions.length; start++) {
+      const targets = questions
+        .slice(start, start + span)
+        .map((q) => q.targetSquare);
+      expect(new Set(targets).size).toBe(span);
+    }
+  });
+
+  it("resolves a random orientation per question to white or black", () => {
+    const orientations = new Set(
+      generateCoordinateTrainingBatch("random", 50, seededRng(3)).map(
+        (q) => q.orientation,
+      ),
+    );
+    expect([...orientations].sort()).toEqual(["black", "white"]);
+  });
+
+  it("produces the same list as the challenge's generateQuestions for the same seed", () => {
+    expect(generateCoordinateTrainingBatch("black", 30, seededRng(5))).toEqual(
+      definition.generateQuestions(
+        { boardOrientation: "black" },
+        30,
+        seededRng(5),
+      ),
+    );
   });
 });

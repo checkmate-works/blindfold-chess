@@ -3,18 +3,18 @@ import { StyleSheet, View } from "react-native";
 import {
   checkSymmetryAnswer,
   generateProblem,
+  pickSymmetryCoordinate,
 } from "@blindfold-chess/features/board-symmetry";
-import type { BoardSymmetryProblem } from "@blindfold-chess/features/board-symmetry";
+import type {
+  BoardSymmetryProblem,
+  SymmetryAnswer,
+  SymmetryPick,
+} from "@blindfold-chess/features/board-symmetry";
 import { FEEDBACK_FLASH_MS } from "@blindfold-chess/features/common";
 import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
 
 import { PracticeTrainingScreen } from "../../../../components";
 import { QuestionPanel } from "../../../../features/board-symmetry/components";
-import {
-  pickSymmetryCoordinate,
-  type SymmetryAnswer,
-  type SymmetryPick,
-} from "../../../../features/board-symmetry/lib/selection";
 import { answerHaptics } from "../../../../lib/answer-haptics";
 import { spacing } from "../../../../theme";
 import { useCloseSession } from "../../../../navigation/use-close-session";

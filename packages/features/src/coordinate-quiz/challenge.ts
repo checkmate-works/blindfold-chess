@@ -71,6 +71,37 @@ export function rememberRecentSquare(
 }
 
 /**
+ * `size` questions in which no target repeats one of the previous
+ * {@link COORDINATE_RECENT_SQUARE_WINDOW} targets, with `"random"`
+ * orientation resolved per question.
+ *
+ * This is the one place the no-repeat rule is applied to a whole list: the
+ * challenge's `generateQuestions` and both apps' untimed training drills
+ * (as the `generateBatch` of `useBatchTrainingSession`) call it. The drills
+ * used to carry their own copies, the mobile one redefining the window as a
+ * local 8 and the web one hard-coding 10, so the same practice avoided a
+ * different number of recent squares depending on where it was played.
+ *
+ * Each batch starts with an empty recent list, so the rule holds within a
+ * batch and the first few questions of a new batch may repeat the last
+ * targets of the previous one.
+ */
+export function generateCoordinateTrainingBatch(
+  orientation: BoardOrientation,
+  size: number,
+  rng: RandomSource = Math.random,
+): CoordinateQuestion[] {
+  const questions: CoordinateQuestion[] = [];
+  let recent: Square[] = [];
+  for (let i = 0; i < size; i++) {
+    const question = generateSingleQuestion(orientation, recent, rng);
+    recent = rememberRecentSquare(recent, question.targetSquare);
+    questions.push(question);
+  }
+  return questions;
+}
+
+/**
  * Mean thinking time per answer below which a run is not recorded.
  *
  * The best production run answered 78 questions in 60 seconds, a mean of
@@ -115,20 +146,8 @@ export const coordinateQuizChallengeDefinition: ChallengeModuleDefinition<
    * orientation resolved per question — the same rule the session hook
    * applies when it generates questions one at a time.
    */
-  generateQuestions: (settings, count, rng: RandomSource = Math.random) => {
-    const questions: CoordinateQuestion[] = [];
-    let recent: Square[] = [];
-    for (let i = 0; i < count; i++) {
-      const question = generateSingleQuestion(
-        settings.boardOrientation,
-        recent,
-        rng,
-      );
-      recent = rememberRecentSquare(recent, question.targetSquare);
-      questions.push(question);
-    }
-    return questions;
-  },
+  generateQuestions: (settings, count, rng: RandomSource = Math.random) =>
+    generateCoordinateTrainingBatch(settings.boardOrientation, count, rng),
 
   /**
    * The tapped square. Any real square is a valid (possibly wrong) answer;

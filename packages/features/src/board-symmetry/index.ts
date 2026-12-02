@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./logic";
+export * from "./selection";
 export type {
   UseBoardSymmetrySessionConfig,
   UseBoardSymmetrySessionReturn,
