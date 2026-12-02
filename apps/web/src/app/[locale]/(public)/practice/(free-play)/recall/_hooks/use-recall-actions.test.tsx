@@ -117,6 +117,22 @@ describe('useRecallActions single-move paths', () => {
     expect(result.current.currentMoveIndex).toBe(1);
   });
 
+  it('accepts a typed move without the check mark the game records', () => {
+    const { result } = renderHook(() =>
+      useHarness({
+        originalMoves: ['e4', 'e5', 'Qh5+'] as AlgebraicNotation[],
+        initialMoveIndex: 2,
+      })
+    );
+
+    act(() => result.current.actions.handleSubmitMove('Qh5' as AlgebraicNotation, () => {}));
+
+    expect(result.current.moveLog).toEqual([
+      expect.objectContaining({ status: 'correct', move: 'Qh5' }),
+    ]);
+    expect(result.current.isCompleted).toBe(true);
+  });
+
   it('logs an incorrect attempt without advancing', () => {
     const { result } = renderHook(() => useHarness({}));
 

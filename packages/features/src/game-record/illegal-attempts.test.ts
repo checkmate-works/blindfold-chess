@@ -46,6 +46,10 @@ describe("parseAttemptSquares", () => {
       from: "e1",
       to: "g1",
     });
+    expect(parseAttemptSquares("0-0-0", "black")).toEqual({
+      from: "e8",
+      to: "c8",
+    });
     expect(parseAttemptSquares("O-O+", "white")).toEqual({
       from: "e1",
       to: "g1",

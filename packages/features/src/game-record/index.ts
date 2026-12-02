@@ -21,6 +21,8 @@ export {
 } from "./move-operation-log";
 export type { GameStats, MoveMarker } from "./compute-game-stats";
 export { computeGameStats, markerForLog } from "./compute-game-stats";
+export type { CastlingSide } from "./castling-notation";
+export { castlingSideOf } from "./castling-notation";
 export type { IllegalAttemptSquares } from "./illegal-attempts";
 export {
   parseAttemptSquares,

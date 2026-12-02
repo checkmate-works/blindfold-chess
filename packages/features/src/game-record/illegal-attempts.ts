@@ -1,5 +1,6 @@
 import type { Side } from "@blindfold-chess/types";
 
+import { castlingSideOf } from "./castling-notation";
 import type { MoveOperationLog } from "./types";
 
 /**
@@ -23,7 +24,7 @@ const TRAILING_SQUARE_RE = /([a-h][1-8])(?:=[QRBNqrbn])?$/;
  *
  * Checked in order, first match wins:
  * 1. Coordinate long form (`e2-e4`) — the only shape with both squares known.
- * 2. Castling (`O-O` / `O-O-O`, letter-O or digit-0) — squares derived from
+ * 2. Castling (`O-O` / `O-O-O`, letter-O or digit-0; see `castlingSideOf`) — squares derived from
  *    `playerColor` since the notation names no square directly.
  * 3. Pawn capture (`exd5`) — only the destination is recoverable; the file
  *    letter names a file, not a departure square.
@@ -42,12 +43,12 @@ export function parseAttemptSquares(
   const coordinateLong = stripped.match(/^([a-h][1-8])-([a-h][1-8])$/);
   if (coordinateLong) return { from: coordinateLong[1], to: coordinateLong[2] };
 
-  if (/^[O0]-[O0](-[O0])?$/i.test(stripped)) {
+  const castlingSide = castlingSideOf(stripped);
+  if (castlingSide) {
     const homeRank = playerColor === "white" ? "1" : "8";
-    const isLongCastle = stripped.split("-").length === 3;
     return {
       from: `e${homeRank}`,
-      to: `${isLongCastle ? "c" : "g"}${homeRank}`,
+      to: `${castlingSide === "queenside" ? "c" : "g"}${homeRank}`,
     };
   }
 
