@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
+import { isRecallMoveMatch } from '@blindfold-chess/features/recall';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
 import type { MoveLogEntry } from '../_lib';
@@ -98,7 +99,7 @@ export function useRecallActions({
       // No move left to recall — see handleDontKnow.
       if (expectedMove === undefined) return;
 
-      if (move === expectedMove) {
+      if (isRecallMoveMatch(move, expectedMove)) {
         const { moveNumber, isWhiteMove } = computeMoveNumber(
           currentMoveIndex,
           startsAsBlack,

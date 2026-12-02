@@ -1,4 +1,5 @@
 import { computeMoveNumber } from "@blindfold-chess/features/chess-core/move-numbering";
+import { isRecallMoveMatch } from "@blindfold-chess/features/recall";
 import type { MoveLogEntry } from "@blindfold-chess/features/recall";
 import type { Side } from "@blindfold-chess/types";
 
@@ -104,11 +105,6 @@ export function setAutoOpponent(
   return advanceOpponent({ ...state, autoOpponent });
 }
 
-/** Strips check and mate marks so `Qh5` matches `Qh5+`. */
-function normalizeSan(san: string): string {
-  return san.replace(/[+#!?]+$/u, "");
-}
-
 /**
  * Scores one entered move. A correct move advances (and lets the auto
  * opponent reply); a wrong one stays on the same move and is logged.
@@ -117,7 +113,7 @@ export function submitRecallMove(state: RecallState, san: string): RecallState {
   if (isRecallComplete(state)) return state;
   const expected = state.moves[state.index];
   const numbering = moveNumberOf(state, state.index);
-  if (normalizeSan(san) !== normalizeSan(expected)) {
+  if (!isRecallMoveMatch(san, expected)) {
     return {
       ...state,
       lastFeedback: { type: "incorrect", ...numbering, move: san },
