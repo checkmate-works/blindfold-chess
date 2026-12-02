@@ -6,10 +6,10 @@
  *   pnpm apple:client-secret --team <TEAM_ID> --key-id <KEY_ID> \
  *     --services-id <SERVICES_ID> --p8 <path to AuthKey_XXXX.p8>
  *
- * Apple caps a client secret at six months, so the Dashboard's value stops
- * working on the printed expiry date and Apple sign-in on the web (and on
- * Android) fails until a new one is pasted. Run this again before then.
- * The iOS app's native sheet does not use this secret.
+ * Needed once, to set the provider up: Apple caps a client secret at six
+ * months, and from then on `.github/workflows/rotate-apple-client-secret.yml`
+ * replaces it every week (`scripts/rotate-apple-client-secret.ts`). The iOS
+ * app's native sheet does not use this secret.
  *
  * Signing here rather than in a browser tool keeps the private key on this
  * machine. Nothing is sent anywhere; the secret is only printed.

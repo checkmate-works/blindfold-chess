@@ -242,7 +242,7 @@ A user who picks "Hide My Email" gets an `@privaterelay.appleid.com` address. Ap
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Enable Sign in with Apple | ON                                                                                                                                |
 | Client IDs                | `online.blindfoldchess.web,online.blindfoldchess.app` — the **Services ID first**, then the bundle ID, comma-separated, no spaces |
-| Secret Key (for OAuth)    | The JWT from `pnpm apple:client-secret` (below)                                                                                   |
+| Secret Key (for OAuth)    | The first JWT from `pnpm apple:client-secret` (below); after that, step 6 replaces it every week                                  |
 
 The order of Client IDs matters: Supabase uses the first one for the redirect flow (web, Android), and accepts ID tokens issued to any of them (the iOS sheet's are issued to the bundle ID). With only the bundle ID listed, as the iOS app needed before, the web button fails at Apple with `invalid_client`.
 
@@ -252,11 +252,40 @@ The secret key is a JWT signed with the `.p8` key, and **Apple lets it live at m
 pnpm --filter web apple:client-secret --team <TEAM_ID> --key-id <KEY_ID> --services-id online.blindfoldchess.web --p8 ~/path/to/AuthKey_<KEY_ID>.p8
 ```
 
-The script prints the JWT and its expiry date (180 days). Paste the JWT, save, and **put the expiry in the calendar**: once it passes, Apple sign-in on the web and Android fails until a new one is pasted. The iOS sheet keeps working, since it does not use this secret.
+The script prints the JWT and its expiry date (180 days). Paste the JWT and save. Once a secret expires, Apple sign-in on the web and Android fails (the iOS sheet keeps working, since it does not use it), so it is never renewed by hand: [step 6](#6-automatic-secret-rotation-github-actions) replaces it every week.
 
 The Redirect URLs need no Apple-specific entry: the web's `https://your-domain.com/**` and the app's `blindfold-chess://auth-callback` ([URL Configuration](#authentication--url-configuration)) cover it.
 
-### 6. Vercel environment variables (Production)
+### 6. Automatic secret rotation (GitHub Actions)
+
+`.github/workflows/rotate-apple-client-secret.yml` runs every Monday (and from the Actions tab with "Run workflow"). It signs a new 180-day secret, checks that Supabase's first Apple client ID is the Services ID and that Apple accepts the secret, and only then stores it through the Supabase Management API (`PATCH /v1/projects/{ref}/config/auth`, field `external_apple_secret`). The secret is never printed. Weekly rather than every few months, so that many runs in a row can fail before sign-in breaks.
+
+**Supabase access token.** [Account > Access Tokens](https://supabase.com/dashboard/account/tokens) > Generate new token, name e.g. `github-apple-secret-rotation`, with no expiry (an expiring token would be one more thing to renew by hand). Supabase personal tokens cannot be narrowed to one project or one setting: this token can change every project of the account, which is why it lives only in the environment below.
+
+**GitHub environment.** Repository Settings > Environments > New environment `apple-secret-rotation`:
+
+- Deployment branches and tags: **Selected branches** > add `main`. Only a workflow run from `main` can read the values, so a branch or pull request cannot.
+- Leave "Required reviewers" off; the job runs unattended.
+
+Then, in that environment:
+
+| Kind     | Name                                | Value                                                             |
+| -------- | ----------------------------------- | ----------------------------------------------------------------- |
+| Secret   | `SUPABASE_ACCESS_TOKEN`             | The token above                                                   |
+| Secret   | `APPLE_SIGN_IN_PRIVATE_KEY`         | The `.p8` file's contents, as is (several lines are fine)         |
+| Secret   | `SENTRY_APPLE_ROTATION_CHECKIN_URL` | Optional but recommended: the cron monitor's check-in URL (below) |
+| Variable | `APPLE_TEAM_ID`                     | Team ID                                                           |
+| Variable | `APPLE_SIGN_IN_KEY_ID`              | Key ID                                                            |
+| Variable | `APPLE_SERVICES_ID`                 | `online.blindfoldchess.web`                                       |
+| Variable | `SUPABASE_PROJECT_REF`              | The production project's ref (`<reference-id>`, as in step 2)     |
+
+**Noticing a run that never happened.** GitHub emails the workflow's last editor when a run fails, but a scheduled tick can also be dropped under load, and scheduled workflows are disabled after 60 days without repository activity; neither leaves a failed run behind. A Sentry cron monitor alerts on a missing run too: Sentry > Crons > Add Monitor, slug e.g. `rotate-apple-client-secret`, schedule crontab `23 4 * * 1` (UTC), check-in margin a few hours, and alert after 2 consecutive failures or misses. Its setup page shows a check-in URL of the form `https://<host>/api/<project-id>/cron/<monitor-slug>/<public-key>/`; store that, without a query string, as `SENTRY_APPLE_ROTATION_CHECKIN_URL`. The workflow reports start, success and failure to it, and skips it when the secret is unset.
+
+**First run.** After merging to `main`: Actions > Rotate Apple client secret > Run workflow. A green run prints the new expiry date; Supabase's Apple provider then holds a secret the workflow signed.
+
+The same rotation can be run by hand from a machine with the values exported: `pnpm --filter web apple:rotate-client-secret`.
+
+### 7. Vercel environment variables (Production)
 
 | Variable                            | Value                                                       | Used for                                                                                   |
 | ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -264,19 +293,19 @@ The Redirect URLs need no Apple-specific entry: the web's `https://your-domain.c
 | `APPLE_SIGN_IN_KEY_ID`              | Key ID                                                      | 〃                                                                                         |
 | `APPLE_SIGN_IN_PRIVATE_KEY`         | The `.p8` file's contents (newlines may be written as `\n`) | 〃 (sensitive: mark it so in Vercel)                                                       |
 | `APPLE_SERVICES_ID`                 | `online.blindfoldchess.web`                                 | 〃, for tokens from the web and Android                                                    |
-| `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` | `true` once steps 1–5 work                                  | Shows the Apple button on sign-in / sign-up and "Add an Apple account" on the account page |
+| `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` | `true` once steps 1–6 work                                  | Shows the Apple button on sign-in / sign-up and "Add an Apple account" on the account page |
 
 The first four are server-only and are read at request time. `NEXT_PUBLIC_APPLE_SIGN_IN_ENABLED` is baked in at build time, so redeploy after setting it. Set the first four before (or together with) the flag, so that every Apple sign-in from then on keeps the token deletion needs. Signing in after the variables are set is also how an existing Apple user's token gets stored.
 
-### 7. Mobile app
+### 8. Mobile app
 
 - iOS: nothing to set; the sheet is always offered.
 - Android: add `apple` to `EXPO_PUBLIC_OAUTH_PROVIDERS` (`google,apple`) in the EAS environment and build again, once the web's Apple sign-in works (it uses the same Services ID). See `apps/mobile/README.md`.
 
-### 8. Verify
+### 9. Verify
 
 1. Web: sign in with Apple on `/sign-in`, both with "Share My Email" and "Hide My Email". The first sign-in leads to username setup, as Google's does.
-2. Database: a row for the user appears in `apple_refresh_tokens` (only after step 6's variables are set).
+2. Database: a row for the user appears in `apple_refresh_tokens` (only after step 7's variables are set).
 3. Account page: "Add an Apple account" from a Google or email account; then "Remove" it. The removal also revokes that Apple account's tokens.
 4. iOS app: sign in with the sheet using an Apple ID that signed up on the web — the same account opens.
 5. Delete a test account made with Apple: in the Apple ID settings (Sign-In & Security > Sign in with Apple) the app disappears from the list.
