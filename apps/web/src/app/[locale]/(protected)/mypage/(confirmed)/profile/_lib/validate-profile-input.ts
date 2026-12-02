@@ -1,6 +1,4 @@
-import { isValidCountryCode } from '@/lib/countries';
-import { checkDisplayNameHomoglyphs } from '@/lib/users/display-name-homoglyph';
-import { BIO_MAX_LENGTH, DISPLAY_NAME_MAX_LENGTH } from '@/lib/users/profile-limits';
+import { checkDisplayName, readBio, readCountry } from '@/lib/users/profile-text-rules';
 
 import {
   CHESS_USERNAME_PATTERN,
@@ -163,27 +161,18 @@ export function validateProfileInput(
   if (!displayName) {
     return { ok: false, error: 'display_name_required' };
   }
-  if (displayName.length > DISPLAY_NAME_MAX_LENGTH) {
-    return { ok: false, error: 'display_name_too_long' };
-  }
-  if (deps.isLameName(displayName)) {
-    return { ok: false, error: 'display_name_inappropriate' };
-  }
-  const homoglyphError = checkDisplayNameHomoglyphs(displayName, deps);
-  if (homoglyphError) {
-    return { ok: false, error: homoglyphError };
+  const displayNameError = checkDisplayName(displayName, deps);
+  if (displayNameError) {
+    return { ok: false, error: displayNameError };
   }
 
-  const bio = normalize(input.bio);
-  if (bio && bio.length > BIO_MAX_LENGTH) {
+  const bio = readBio(input.bio);
+  if (!bio.ok) {
     return { ok: false, error: 'bio_too_long' };
   }
 
-  // Real ISO 3166-1 alpha-2 membership. A bare two-letter regex here used to
-  // accept codes like "ZZ", back when the form ran its own copy of these
-  // rules and rejected them.
-  const country = input.country?.trim().toUpperCase() || null;
-  if (country && !isValidCountryCode(country)) {
+  const country = readCountry(input.country);
+  if (!country.ok) {
     return { ok: false, error: 'invalid_country' };
   }
 
@@ -202,5 +191,8 @@ export function validateProfileInput(
     optional[field] = value;
   }
 
-  return { ok: true, values: { displayName, bio, country, ...optional } };
+  return {
+    ok: true,
+    values: { displayName, bio: bio.bio, country: country.country, ...optional },
+  };
 }
