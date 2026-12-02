@@ -16,6 +16,7 @@
     "copy-stockfish": "tsx scripts/copy-stockfish.ts",
     "download-maia": "tsx scripts/download-maia.ts",
     "bundle-licenses": "tsx scripts/bundle-licenses.ts",
+    "apple:client-secret": "tsx scripts/apple-client-secret.ts",
     "db:run-migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/lib/db/seed.ts",

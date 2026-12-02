@@ -1,6 +1,6 @@
-import { createPrivateKey, sign } from 'node:crypto';
 import 'server-only';
 
+import { signAppleClientSecret } from './client-secret';
 import type { AppleSignInConfig } from './config';
 
 const APPLE_ORIGIN = 'https://appleid.apple.com';
@@ -11,39 +11,17 @@ const CLIENT_SECRET_TTL_SECONDS = 300;
 /** Abort a call to Apple after this long, so a hung request cannot stall a deletion. */
 const REQUEST_TIMEOUT_MS = 10_000;
 
-function base64url(input: Buffer | string): string {
-  return Buffer.from(input).toString('base64url');
-}
-
 /**
- * The client secret Apple's token API asks for: an ES256 JWT signed with the
- * Sign in with Apple key, issued by the team, for one client ID. Apple accepts
- * one valid for up to six months; this one lives five minutes, because a new
- * one is signed for every request.
+ * The client secret for one request to Apple's token API. Apple accepts one
+ * valid for up to six months; this one lives five minutes, because a new one
+ * is signed for every request.
  */
 export function createAppleClientSecret(
   config: AppleSignInConfig,
   clientId: string,
   now: Date = new Date()
 ): string {
-  const iat = Math.floor(now.getTime() / 1000);
-  const header = base64url(JSON.stringify({ alg: 'ES256', kid: config.keyId }));
-  const payload = base64url(
-    JSON.stringify({
-      iss: config.teamId,
-      iat,
-      exp: iat + CLIENT_SECRET_TTL_SECONDS,
-      aud: APPLE_ORIGIN,
-      sub: clientId,
-    })
-  );
-  const signingInput = `${header}.${payload}`;
-  // ES256 in a JWT is the raw r‖s pair, not the DER that Node signs by default.
-  const signature = sign('sha256', Buffer.from(signingInput), {
-    key: createPrivateKey(config.privateKey),
-    dsaEncoding: 'ieee-p1363',
-  });
-  return `${signingInput}.${base64url(signature)}`;
+  return signAppleClientSecret(config, clientId, { now, ttlSeconds: CLIENT_SECRET_TTL_SECONDS });
 }
 
 /**
