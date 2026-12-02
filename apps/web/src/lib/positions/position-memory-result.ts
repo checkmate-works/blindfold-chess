@@ -2,6 +2,8 @@ import 'server-only';
 
 import { saveFreePlayResult } from '@/lib/db/save-free-play-result';
 
+import { clampCount } from './clamp-count';
+
 export type PositionMemoryResultInput = {
   /** Pieces placed on the right square. */
   correctCount: number;
@@ -21,11 +23,6 @@ const MAX_CORRECT_COUNT = 32;
  * hurt the player; the cap keeps a huge value out of the arithmetic.
  */
 const MAX_MISTAKES = 1000;
-
-function clampCount(value: number, max: number): number {
-  const finite = Number.isFinite(value) ? value : 0;
-  return Math.min(max, Math.max(0, Math.round(finite)));
-}
 
 /**
  * Records a finished single-position position-memory run for `userId`

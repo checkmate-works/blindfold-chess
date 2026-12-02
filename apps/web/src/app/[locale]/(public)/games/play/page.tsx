@@ -22,11 +22,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
+import { getOptionalUser } from '@/lib/auth';
 import { getExpInfoBySource } from '@/lib/db/get-exp-info-by-source';
 import { AI_GAME_RESULT_SOURCE } from '@/lib/db/save-exp';
 import { readBoardVisibilityFromCookies } from '@/lib/games/board-visibility-cookie.server';
 import { readMoveInputPreferenceFromCookies } from '@/lib/games/move-input-cookie.server';
-import { createClient } from '@/lib/supabase/server';
 
 import { PagePanel, PageTitle } from '@/app/[locale]/_components';
 import { BreadcrumbContent } from '@/app/[locale]/_components/Breadcrumb';
@@ -105,9 +105,7 @@ async function PlayContent({ params, searchParams }: Props) {
   let isAuthenticated = false;
   let expInfo: ExpInfo | null = null;
   if (isFinishedView) {
-    const {
-      data: { user },
-    } = await (await createClient()).auth.getUser();
+    const user = await getOptionalUser();
     isAuthenticated = Boolean(user);
     const gameId = typeof sp.gameId === 'string' ? sp.gameId : undefined;
     if (user && gameId) {

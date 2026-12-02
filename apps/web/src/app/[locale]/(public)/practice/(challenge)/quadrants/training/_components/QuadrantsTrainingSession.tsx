@@ -11,6 +11,7 @@ import type {
 import {
   checkQuadrantAnswer,
   generateQuadrantQuestionBatch,
+  quadrantFeedbackDuration,
 } from '@blindfold-chess/features/quadrants';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
@@ -41,7 +42,7 @@ export default function QuadrantsTrainingSession({ locale, orientation }: Props)
     generateBatch: () => generateQuadrantQuestionBatch(BATCH_SIZE, orientation),
     checkAnswer: (question, selectedQuadrant) =>
       checkQuadrantAnswer(question.square, selectedQuadrant),
-    feedbackDelayMs: (isCorrect: boolean) => (isCorrect ? 500 : 1500),
+    feedbackDelayMs: quadrantFeedbackDuration,
   });
 
   const { sessionElementId, handleEndTraining } = useTrainingSessionShell({

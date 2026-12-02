@@ -3,6 +3,8 @@ import 'server-only';
 
 import { saveFreePlayResult } from '@/lib/db/save-free-play-result';
 
+import { clampCount } from './clamp-count';
+
 export type PuzzleResultInput = {
   playerMoveCount: number;
   incorrectAttempts: number;
@@ -15,16 +17,6 @@ export type PuzzleResultInput = {
  * value cannot overflow the arithmetic or the integer columns downstream.
  */
 const MAX_PENALTY_COUNT = 1000;
-
-/**
- * Turns a client-reported count into a whole number in `[0, max]`. JSON cannot
- * carry NaN or Infinity, but a non-finite value is treated as 0 anyway so the
- * clamp never depends on the transport.
- */
-function clampCount(value: number, max: number): number {
-  const finite = Number.isFinite(value) ? value : 0;
-  return Math.min(max, Math.max(0, Math.round(finite)));
-}
 
 /**
  * Records a solved puzzle for `userId` (free-play EXP): the counts are

@@ -5,6 +5,7 @@ import {
   type RankRequirement,
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
+import { isGameWinRequirement } from "@blindfold-chess/features/dojo-journey";
 import { MODULE_TO_SLUG } from "@blindfold-chess/features/practice-registry";
 import { ROUTE_PLANNER_CHALLENGE_PIECES } from "@blindfold-chess/features/route-planner";
 
@@ -34,10 +35,7 @@ export const AI_GAME_SETUP_PATH = "/play/ai-game";
 
 /** Whether a requirement asks for a won game against the AI. */
 export function isGameRequirement(requirement: RankRequirement): boolean {
-  return (
-    requirement.type === "game_publish_win" ||
-    requirement.type === "game_publish_win_hidden_board"
-  );
+  return isGameWinRequirement(requirement);
 }
 
 /**
