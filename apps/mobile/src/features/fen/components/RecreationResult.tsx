@@ -30,7 +30,7 @@ import { FenActions, RecreationFenActions } from "./FenActions";
  * whose colours come from the board theme, not the app theme. They are the
  * web's (`green-500/40`, `red-500/50`, `yellow-500/40`, `violet-500/45`).
  */
-const SQUARE_TINTS: Record<SquareStatus, string> = {
+export const SQUARE_TINTS: Record<SquareStatus, string> = {
   correct: "rgba(34, 197, 94, 0.4)",
   incorrect: "rgba(239, 68, 68, 0.5)",
   missing: "rgba(234, 179, 8, 0.4)",

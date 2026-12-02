@@ -17,6 +17,8 @@ import {
   ModeButtonRow,
   Screen,
 } from "../../../components";
+import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
+import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
@@ -38,6 +40,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();
+  const help = usePuzzleHelp();
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -49,7 +52,10 @@ export default function PuzzleDetail() {
   return (
     <Screen edges={[]}>
       <Stack.Screen
-        options={{ title: loaded?.title ?? title ?? t("puzzle.title") }}
+        options={{
+          headerRight: () => <HelpHeaderButton onPress={help.open} />,
+          title: loaded?.title ?? title ?? t("puzzle.title"),
+        }}
       />
       {loaded === null ? (
         <View style={styles.center}>
@@ -107,6 +113,7 @@ export default function PuzzleDetail() {
           </BottomBar>
         </>
       )}
+      {help.sheet}
     </Screen>
   );
 }

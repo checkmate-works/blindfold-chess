@@ -17,6 +17,8 @@ import { parseDisplayMode } from "../../../features/position-memory/display-mode
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
+import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
+import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
 import { fontSize, spacing, useTheme } from "../../../theme";
@@ -33,6 +35,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();
+  const help = usePositionMemoryHelp();
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -46,6 +49,7 @@ export default function MemoryPositionDetail() {
     <Screen edges={[]}>
       <Stack.Screen
         options={{
+          headerRight: () => <HelpHeaderButton onPress={help.open} />,
           title: loaded?.title ?? title ?? t("practice.positionMemory.title"),
         }}
       />
@@ -107,6 +111,7 @@ export default function MemoryPositionDetail() {
           </BottomBar>
         </>
       )}
+      {help.sheet}
     </Screen>
   );
 }
