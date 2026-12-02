@@ -373,6 +373,12 @@ CREATE POLICY "dojo_step_completions_select_policy" ON "dojo_step_completions"
 ALTER TABLE "apple_refresh_tokens" ENABLE ROW LEVEL SECURITY;
 
 -- =============================================================================
+-- signup_platforms (where a member registered — server only)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "signup_platforms" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- achievements (master data — public read, service role only write)
 -- =============================================================================
 ALTER TABLE "achievements" ENABLE ROW LEVEL SECURITY;

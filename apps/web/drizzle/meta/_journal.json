@@ -624,6 +624,13 @@
       "when": 1796198710726,
       "tag": "20261202080510_create_apple_refresh_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796238332538,
+      "tag": "20261202190532_create_signup_platforms",
+      "breakpoints": true
     }
   ]
 }
