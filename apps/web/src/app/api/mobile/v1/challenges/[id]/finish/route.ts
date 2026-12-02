@@ -1,3 +1,5 @@
+import type { MobileFinishResponse } from '@blindfold-chess/features/mobile-api';
+
 import { finishAttemptForUser } from '@/lib/challenge/finish-response';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
@@ -30,11 +32,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!auth.ok) return auth.response;
     const { id } = await params;
     const result = await finishAttemptForUser(auth.user.id, id);
-    if (result.status !== 'done' || !result.success) return mobileJson(result);
-    return mobileJson({
+    if (result.status !== 'done' || !result.success) {
+      const body: MobileFinishResponse = result;
+      return mobileJson(body);
+    }
+    // The body also carries `challengeResultId` and every field of each
+    // granted rank, which the type does not name: a spread is not
+    // excess-checked. They have always been part of this answer, so they stay.
+    const body: MobileFinishResponse = {
       ...result,
       summary: await readSummary(auth.user.id, result.challengeResultId),
-    });
+    };
+    return mobileJson(body);
   });
 }
 
