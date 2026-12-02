@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("./account", () => ({ fetchAccount: mocks.fetchAccount }));
+// The API client names the platform in a header; the real module is Flow,
+// which Vitest cannot parse.
+vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
 vi.mock("./supabase-client", () => ({
   supabase: {
     auth: {

@@ -14,7 +14,8 @@ import { captureError } from '@/lib/sentry/capture-error';
 const MOBILE_HEADERS = {
   'Cache-Control': 'private, no-store',
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  // X-App-Platform: the app names its OS on every request (`appPlatformOf`).
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-App-Platform',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
 } as const;
 
