@@ -1,5 +1,7 @@
-import type { DiagonalQuestionResult } from "@blindfold-chess/features/diagonal-quiz";
-import { isValidSquare } from "@blindfold-chess/features/common";
+import {
+  decodeDiagonalQuizResults,
+  type DiagonalQuestionResult,
+} from "@blindfold-chess/features/diagonal-quiz";
 
 /**
  * One question in the result route's `data` param, with the web's
@@ -53,30 +55,5 @@ export function parseQuestionResults(
   } catch {
     return [];
   }
-  if (!Array.isArray(parsed)) return [];
-  return parsed.flatMap((item: unknown): DiagonalQuestionResult[] => {
-    if (typeof item !== "object" || item === null) return [];
-    const q = item as Partial<Record<keyof SerializedQuestion, unknown>>;
-    if (
-      typeof q.s !== "string" ||
-      !isValidSquare(q.s) ||
-      typeof q.cd !== "string" ||
-      typeof q.ca !== "string"
-    ) {
-      return [];
-    }
-    return [
-      {
-        square: q.s,
-        isCorrect: q.c === 1,
-        isDiagonalCorrect: q.dc === 1,
-        isAntiDiagonalCorrect: q.ac === 1,
-        correctDiagonal: q.cd,
-        correctAntiDiagonal: q.ca,
-        ...(typeof q.ud === "string" ? { userDiagonal: q.ud } : {}),
-        ...(typeof q.ua === "string" ? { userAntiDiagonal: q.ua } : {}),
-        ...(q.t === 1 ? { timedOut: true as const } : {}),
-      },
-    ];
-  });
+  return decodeDiagonalQuizResults(parsed);
 }
