@@ -1,22 +1,13 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
+  LEGAL_MOVES_PIECE_OF,
   LEGAL_MOVES_PIECE_SELECTIONS,
   type LegalMovesPieceSelection,
 } from "@blindfold-chess/features/legal-moves";
-import type { PieceType } from "@blindfold-chess/types";
 
 import { ListSection, PieceSelector } from "../../../components";
 import { spacing } from "../../../theme";
-
-const PIECE_OF: Record<LegalMovesPieceSelection, PieceType | null> = {
-  king: "k",
-  queen: "q",
-  rook: "r",
-  bishop: "b",
-  knight: "n",
-  random: null,
-};
 
 type SettingsFormProps = {
   selectedPiece: LegalMovesPieceSelection;
@@ -37,7 +28,7 @@ export function SettingsForm({ selectedPiece, onChange }: SettingsFormProps) {
           options={LEGAL_MOVES_PIECE_SELECTIONS}
           value={selectedPiece}
           onChange={onChange}
-          pieceOf={(piece) => PIECE_OF[piece]}
+          pieceOf={(piece) => LEGAL_MOVES_PIECE_OF[piece]}
           // records.keys.{king,queen,rook,bishop,knight,random}
           formatOption={(piece) => t(`records.keys.${piece}`)}
         />

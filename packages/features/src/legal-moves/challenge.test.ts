@@ -1,12 +1,46 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  LEGAL_MOVES_PIECE_OF,
   LEGAL_MOVES_PIECE_SELECTIONS,
   legalMovesChallengeDefinition as definition,
   legalMovesPiecesForSelection,
 } from "./challenge";
 import { generateBalancedMoveQuestions } from "./logic";
+import { PIECE_TYPES } from "./types";
 import { seededRng } from "../__test-support__/seeded-rng";
+
+describe("LEGAL_MOVES_PIECE_OF", () => {
+  it("has an entry for every selection and nothing else", () => {
+    expect(Object.keys(LEGAL_MOVES_PIECE_OF).sort()).toEqual(
+      [...LEGAL_MOVES_PIECE_SELECTIONS].sort(),
+    );
+  });
+
+  it("names no piece for random", () => {
+    expect(LEGAL_MOVES_PIECE_OF.random).toBeNull();
+  });
+
+  it("maps every named selection to a distinct drillable piece", () => {
+    const named = LEGAL_MOVES_PIECE_SELECTIONS.filter(
+      (selection) => selection !== "random",
+    );
+    const pieces = named.map((selection) => LEGAL_MOVES_PIECE_OF[selection]);
+    for (const piece of pieces) {
+      expect(PIECE_TYPES).toContain(piece);
+    }
+    expect(new Set(pieces).size).toBe(named.length);
+  });
+
+  it("agrees with the pieces a named selection drills", () => {
+    for (const selection of LEGAL_MOVES_PIECE_SELECTIONS) {
+      if (selection === "random") continue;
+      expect(legalMovesPiecesForSelection(selection)).toEqual([
+        LEGAL_MOVES_PIECE_OF[selection],
+      ]);
+    }
+  });
+});
 
 describe("legalMovesPiecesForSelection", () => {
   it("drills only the named piece", () => {

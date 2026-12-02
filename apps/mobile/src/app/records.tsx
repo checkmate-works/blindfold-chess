@@ -16,7 +16,10 @@ import {
   getNavigablePreviousPeriod,
   getPreviousPeriodLabel,
 } from "@blindfold-chess/features/challenge-records";
-import { LEGAL_MOVES_PIECE_SELECTIONS } from "@blindfold-chess/features/legal-moves";
+import {
+  LEGAL_MOVES_PIECE_OF,
+  LEGAL_MOVES_PIECE_SELECTIONS,
+} from "@blindfold-chess/features/legal-moves";
 import { CHALLENGE_MENU_TYPES } from "@blindfold-chess/features/practice-registry";
 import type { BoardOrientation, PieceType } from "@blindfold-chess/types";
 
@@ -44,14 +47,12 @@ import { menuNameOf, practiceModuleOf } from "../features/records/menu-name";
 import { useRecordsDashboard } from "../features/records/use-records-dashboard";
 import { fontSize, spacing, useTheme } from "../theme";
 
-const PIECE_OF: Record<string, PieceType | null> = {
-  king: "k",
-  queen: "q",
-  rook: "r",
-  bishop: "b",
-  knight: "n",
-  random: null,
-};
+/**
+ * The shared selection-to-piece table, looked up by the key filter, which is
+ * any stored key: one that is not a selection draws no piece.
+ */
+const PIECE_OF: Readonly<Record<string, PieceType | null>> =
+  LEGAL_MOVES_PIECE_OF;
 
 /**
  * My Records (the web's `/mypage/challenges`): the player's own challenge
