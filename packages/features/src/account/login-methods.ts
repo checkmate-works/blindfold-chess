@@ -34,13 +34,16 @@ export interface LoginMethods {
 /**
  * Providers that can sign a user in on the web.
  *
- * Apple's only entry point is the iOS app, so an account left with nothing
- * but an Apple identity could not sign in here again. The unlink guard counts
- * remaining web methods against this set.
+ * Every provider the product knows is one today: the web has Sign in with
+ * Apple beside Google, so an account that signed up with Apple in the iOS app
+ * can sign in here too. The set stays so that a provider offered only in an
+ * app (as Apple was before the web had it) can be left out of the unlink
+ * guard, which counts the remaining web methods against it.
  */
 const WEB_LOGIN_PROVIDERS: ReadonlySet<KnownAuthProvider> = new Set([
   "email",
   "google",
+  "apple",
 ]);
 
 /**
@@ -51,8 +54,8 @@ const WEB_LOGIN_PROVIDERS: ReadonlySet<KnownAuthProvider> = new Set([
  *   cannot be deleted through the auth API, and the account's email address
  *   exists independently of how the user signs in
  * - `lastWebMethod` — removing it would leave no way to sign in on the web
- *   (neither a password nor a Google identity). Setting a password or adding
- *   another Google account first makes it removable
+ *   (neither a password nor an OAuth identity). Setting a password or linking
+ *   another Google or Apple account first makes it removable
  */
 export type IdentityRemovalBlocker =
   "notLinked" | "notRemovable" | "lastWebMethod";
@@ -67,8 +70,8 @@ export type IdentityRemovalDecision =
  * Three rules: the identity exists, it is a removable kind, and at least one
  * web login method survives the removal. This is stricter than the auth
  * server's own rule (it only refuses to delete the last identity): an account
- * whose last identity is Apple could still sign in on iOS, but not on the web
- * the user is currently using.
+ * left with only a password-less `email` identity still has an identity, but
+ * no way to sign in.
  *
  * The Server Action and the "Remove" button share this function so the
  * button is disabled (with the reason shown) exactly when the server would
