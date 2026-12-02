@@ -1580,5 +1580,42 @@
         "body": "Comprueba cuántas respuestas aciertas en 60 segundos. La sesión termina al tercer error."
       }
     }
+  },
+  "puzzleHelp": {
+    "blind": {
+      "title": "Resolver a ciegas",
+      "body": "El tablero está tapado. En su lugar ves el turno y las piezas de ambos bandos en texto. Construye la posición en tu cabeza a partir de esa lista y encuentra la secuencia ganadora."
+    },
+    "input": {
+      "title": "Introducir una jugada",
+      "body": "Escribe la jugada en notación algebraica con el teclado, tecla a tecla, y pulsa ✓ (por ejemplo Re8+). Una jugada incorrecta aparece en la parte inferior de la pantalla, y \"Editar\" vacía el campo para volver a intentarlo."
+    },
+    "reply": {
+      "title": "La respuesta del rival",
+      "body": "Tras una jugada correcta, el rival responde y su jugada aparece en la franja sobre el tablero (también con vibración y aviso por voz). Los puntos cuentan las jugadas que ya has resuelto."
+    },
+    "peek": {
+      "title": "Mirar el tablero",
+      "body": "\"Mostrar Tablero\" abre el tablero, y entonces puedes responder moviendo las piezas en él. Pero cada vez que lo abres se cuenta y reduce la EXP que puedes ganar. El botón del ojo vuelve a taparlo."
+    },
+    "answer": {
+      "title": "La respuesta y \"Solo memorizar\"",
+      "body": "¿Atascado? \"Ver respuesta\" muestra la solución. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
+    }
+  },
+  "positionMemoryHelp": {
+    "settings": {
+      "title": "Elige cómo memorizar",
+      "body": "En la página de un problema, elige el tiempo de memorización y el modo de visualización. \"Tablero\" muestra el tablero; \"Texto\" enumera dónde están las piezas. Memorizar a partir del texto se parece más al ajedrez a ciegas, donde el tablero solo existe en tu cabeza. Tu elección se mantiene para el siguiente problema."
+    },
+    "place": {
+      "title": "Coloca las piezas",
+      "body": "Cuando se acaba el tiempo, o al pulsar \"Ya la memoricé\", el tablero se vacía. Elige una pieza en las paletas de arriba y abajo y toca una casilla para colocarla; vuelve a tocar la casilla de la misma pieza para quitarla. \"Ver de nuevo\" muestra la posición otra vez y \"Enviar\" termina."
+    },
+    "result": {
+      "title": "Leer el resultado",
+      "body": "El resultado colorea las casillas del tablero que colocaste: verde para una pieza correcta, rojo para una incorrecta, amarillo para una pieza que faltó y violeta para una pieza de más que la posición no tiene."
+    },
+    "tryTutorial": "Probar esta posición"
   }
 }

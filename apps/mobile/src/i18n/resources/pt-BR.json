@@ -1580,5 +1580,42 @@
         "body": "Veja quantas respostas você acerta em 60 segundos. A sessão termina no terceiro erro."
       }
     }
+  },
+  "puzzleHelp": {
+    "blind": {
+      "title": "Resolver às cegas",
+      "body": "O tabuleiro está coberto. No lugar dele você vê a vez de jogar e as peças dos dois lados em texto. Monte a posição na cabeça a partir dessa lista e encontre a sequência vencedora."
+    },
+    "input": {
+      "title": "Digitar um lance",
+      "body": "Digite o lance em notação algébrica no teclado, uma tecla por vez, e toque em ✓ (por exemplo Re8+). Um lance errado aparece na parte de baixo da tela, e \"Editar\" esvazia o campo para tentar de novo."
+    },
+    "reply": {
+      "title": "A resposta do adversário",
+      "body": "Depois de um lance certo, o adversário responde e o lance aparece na faixa acima do tabuleiro (também com vibração e aviso falado). Os pontos contam os lances que você já resolveu."
+    },
+    "peek": {
+      "title": "Olhar o tabuleiro",
+      "body": "\"Mostrar Tabuleiro\" abre o tabuleiro, e então você pode responder movendo as peças nele. Mas cada abertura é contada e reduz a EXP que você pode ganhar. O botão do olho cobre o tabuleiro de novo."
+    },
+    "answer": {
+      "title": "A resposta e \"Só memorizar\"",
+      "body": "Travou? \"Ver resposta\" mostra a solução. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+    }
+  },
+  "positionMemoryHelp": {
+    "settings": {
+      "title": "Escolha como memorizar",
+      "body": "Na página de um problema, escolha o tempo de memorização e o modo de exibição. \"Tabuleiro\" mostra o tabuleiro; \"Texto\" lista onde as peças estão. Memorizar pelo texto é mais próximo do xadrez às cegas, em que o tabuleiro só existe na sua cabeça. Sua escolha vale também para o próximo problema."
+    },
+    "place": {
+      "title": "Monte as peças",
+      "body": "Quando o tempo acaba, ou ao tocar em \"Já memorizei\", o tabuleiro fica vazio. Escolha uma peça nas paletas acima e abaixo e toque numa casa para colocá-la; toque de novo na casa da mesma peça para tirá-la. \"Ver novamente\" mostra a posição outra vez e \"Enviar\" termina."
+    },
+    "result": {
+      "title": "Lendo o resultado",
+      "body": "O resultado colore as casas do tabuleiro que você montou: verde para uma peça certa, vermelho para uma errada, amarelo para uma peça que faltou e violeta para uma peça a mais que a posição não tem."
+    },
+    "tryTutorial": "Testar esta posição"
   }
 }

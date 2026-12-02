@@ -1580,5 +1580,42 @@
         "body": "See how many you can get right in 60 seconds. The run ends at your third mistake."
       }
     }
+  },
+  "puzzleHelp": {
+    "blind": {
+      "title": "Solve blindfolded",
+      "body": "The board is covered. In its place you get the side to move and both sides' pieces as text. Build the position in your head from that list and find the winning line."
+    },
+    "input": {
+      "title": "Enter a move",
+      "body": "Type the move in algebraic notation on the keypad, one key at a time, then press ✓ (for example Re8+). A wrong move is named at the bottom of the screen, and \"Edit\" empties the field so you can try again."
+    },
+    "reply": {
+      "title": "The opponent's reply",
+      "body": "After a right move the opponent answers, and the reply appears in the strip above the board (with a tap and a spoken announcement too). The dots count the moves you have solved."
+    },
+    "peek": {
+      "title": "Looking at the board",
+      "body": "\"Show Board\" opens the board, and you can then answer by moving the pieces on it. Every time you open it is counted, though, and lowers the EXP you can earn. The eye button covers the board again."
+    },
+    "answer": {
+      "title": "The answer and \"Memorize only\"",
+      "body": "Stuck? \"Show answer\" plays out the solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+    }
+  },
+  "positionMemoryHelp": {
+    "settings": {
+      "title": "Choose how to memorize",
+      "body": "On a problem's page, pick the memorization time and the display mode. \"Board\" shows the board; \"Text\" lists where the pieces stand. Memorizing from text is closer to blindfold chess, where the board exists only in your head. Your choice carries over to the next problem."
+    },
+    "place": {
+      "title": "Set up the pieces",
+      "body": "When the time runs out, or when you press \"I've Memorized\", the board empties. Pick a piece from the palettes above and below the board, then tap a square to place it; tap the same piece's square again to take it off. \"View Again\" shows the position once more, and \"Submit\" ends the run."
+    },
+    "result": {
+      "title": "Reading the result",
+      "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
+    },
+    "tryTutorial": "Try this position"
   }
 }

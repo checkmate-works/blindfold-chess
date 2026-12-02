@@ -1,8 +1,12 @@
+import { useLayoutEffect } from "react";
 import { ScrollView, StyleSheet } from "react-native";
+import { useNavigation } from "expo-router";
 
 import { Screen } from "../../../components";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
+import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
 import { FeaturedPositionsSection } from "../../../features/position-memory/FeaturedPositionsSection";
+import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
 import { spacing } from "../../../theme";
 
 /**
@@ -18,12 +22,23 @@ import { spacing } from "../../../theme";
  * left to set.
  */
 export default function PositionMemoryList() {
+  const navigation = useNavigation();
+  const help = usePositionMemoryHelp();
+  const openHelp = help.open;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => <HelpHeaderButton onPress={openHelp} />,
+    });
+  }, [navigation, openHelp]);
+
   return (
     <Screen edges={[]}>
       <ScrollView contentContainerStyle={styles.content}>
         <FeaturedPositionsSection />
         <PracticeArticlesSection menuType="position_memory" placement="setup" />
       </ScrollView>
+      {help.sheet}
     </Screen>
   );
 }
