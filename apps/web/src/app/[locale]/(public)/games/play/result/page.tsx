@@ -9,11 +9,11 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { getOptionalUser } from '@/lib/auth';
 import { getCommentUserProfile } from '@/lib/db/game-comments';
 import { getExpInfoBySource } from '@/lib/db/get-exp-info-by-source';
 import { AI_GAME_RESULT_SOURCE } from '@/lib/db/save-exp';
 import { getOpeningEntries } from '@/lib/openings/detect-game-opening';
-import { createClient } from '@/lib/supabase/server';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PageLayout } from '@/app/[locale]/_components';
@@ -50,20 +50,18 @@ export default async function ResultPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   // The result game lives only in the browser's localStorage, so the opening
   // is detected client-side; ship the (cached, ~100-row) opening master for
-  // it. It is viewer-independent, so it loads alongside the session lookup.
-  const [tMetadata, tPlay, tGames, tCommon, supabase, sp, openingEntries] = await Promise.all([
+  // it. It is viewer-independent, so it loads alongside the translations,
+  // ahead of the session lookup.
+  const [tMetadata, tPlay, tGames, tCommon, sp, openingEntries] = await Promise.all([
     getTranslations({ locale, namespace: 'metadata' }),
     getTranslations({ locale, namespace: 'play' }),
     getTranslations({ locale, namespace: 'gamesPage' }),
     getTranslations({ locale, namespace: 'Common' }),
-    createClient(),
     searchParams,
     getOpeningEntries(),
   ]);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getOptionalUser();
 
   const gameIdRaw = sp.gameId;
   const gameId = typeof gameIdRaw === 'string' ? gameIdRaw : undefined;
