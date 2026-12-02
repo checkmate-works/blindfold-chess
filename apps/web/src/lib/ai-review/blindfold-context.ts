@@ -1,3 +1,4 @@
+import { castlingSideOf } from '@blindfold-chess/features/game-record';
 import type { Side } from '@blindfold-chess/types';
 
 import type { GameRecord } from '@/lib/db/schema';
@@ -129,17 +130,24 @@ const DECLINE_MIN_RATIO = 1.5;
 /**
  * A rejected attempt as the chess-move shapes the app itself produces:
  * SAN with optional disambiguation / capture / promotion (`Nf3`, `exd5`,
- * `R1e2`, `e8=Q`), castling, or the board's coordinate form (`e2-e4`).
- * Trailing check marks are stripped first. Anything else — which on the
- * text-input path can be arbitrary typing — is deliberately not matched.
+ * `R1e2`, `e8=Q`) or the board's coordinate form (`e2-e4`). Castling is
+ * matched separately by `castlingSideOf`, the rule the board's
+ * rejected-move marking uses, so `0-0` is kept here exactly when it is
+ * marked there. Trailing check marks are stripped first. Anything else —
+ * which on the text-input path can be arbitrary typing — is deliberately not
+ * matched.
  */
 const MOVE_SHAPED_RE =
-  /^(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?|[a-h][1-8]-[a-h][1-8])$/;
+  /^(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|[a-h][1-8]-[a-h][1-8])$/;
+
+function isMoveShaped(attempt: string): boolean {
+  return MOVE_SHAPED_RE.test(attempt) || castlingSideOf(attempt) !== null;
+}
 
 /** Keep only the attempts that look like a chess move (see {@link MOVE_SHAPED_RE}). */
 export function keepMoveShapedAttempts(attempts: readonly string[] | undefined): string[] {
   if (!attempts) return [];
-  return attempts.map((a) => a.replace(/[+#]+$/, '')).filter((a) => MOVE_SHAPED_RE.test(a));
+  return attempts.map((a) => a.replace(/[+#]+$/, '')).filter(isMoveShaped);
 }
 
 function aidCountsOf(log: MoveOperationLog): AidCounts {

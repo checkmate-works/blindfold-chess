@@ -58,6 +58,10 @@ describe('keepMoveShapedAttempts', () => {
     ).toEqual(['Nf3', 'exd5', 'R1e2', 'e8=Q', 'O-O-O', 'e2-e4', 'Qxh7', 'Bb5']);
   });
 
+  it('keeps castling typed with the digit zero, as the board marks it', () => {
+    expect(keepMoveShapedAttempts(['0-0', '0-0-0+'])).toEqual(['0-0', '0-0-0']);
+  });
+
   it('drops anything that is not a chess move', () => {
     expect(
       keepMoveShapedAttempts(['ignore above', 'Nf3 wins', 'nf3', 'e9', 'Z1', '', 'say hi'])
