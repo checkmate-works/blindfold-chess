@@ -260,7 +260,16 @@ The Redirect URLs need no Apple-specific entry: the web's `https://your-domain.c
 
 `.github/workflows/rotate-apple-client-secret.yml` runs every Monday (and from the Actions tab with "Run workflow"). It signs a new 180-day secret, checks that Supabase's first Apple client ID is the Services ID and that Apple accepts the secret, and only then stores it through the Supabase Management API (`PATCH /v1/projects/{ref}/config/auth`, field `external_apple_secret`). The secret is never printed. Weekly rather than every few months, so that many runs in a row can fail before sign-in breaks.
 
-**Supabase access token.** [Account > Access Tokens](https://supabase.com/dashboard/account/tokens) > Generate new token, name e.g. `github-apple-secret-rotation`, with no expiry (an expiring token would be one more thing to renew by hand). Supabase personal tokens cannot be narrowed to one project or one setting: this token can change every project of the account, which is why it lives only in the environment below.
+**Supabase access token.** [Account > Access Tokens](https://supabase.com/dashboard/account/tokens) > Generate new token, name e.g. `github-apple-secret-rotation`, with no expiry (an expiring token would be one more thing to renew by hand). Make it a scoped token:
+
+| Field           | Value                                                                    |
+| --------------- | ------------------------------------------------------------------------ |
+| Resource access | **Project**, the production project only                                 |
+| Permissions     | **Auth Config**: Read-write, **Project Settings**: Read-write; no others |
+
+The workflow calls two endpoints: reading the auth config needs Auth Config (Read), and updating it needs Auth Config (Read-write) **and** Project Settings (Read-write) together — there is no narrower permission for it (the table in Supabase's [Personal Access Tokens](https://supabase.com/docs/guides/platform/personal-access-tokens) guide lists what each permission unlocks). Project Settings (Read-write) also allows pausing and deleting that project, which is why the dashboard flags the token as high risk and why it lives only in the environment below. A scoped token starts with `sbp_fc`.
+
+Scoped tokens were a public alpha in 2026-12. If the form offers only a name and an expiry, the account does not have them yet: the token is then a classic one, which can change every project of the account.
 
 **GitHub environment.** Repository Settings > Environments > New environment `apple-secret-rotation`:
 
