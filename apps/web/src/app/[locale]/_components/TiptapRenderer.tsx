@@ -253,9 +253,13 @@ function XEmbedNode({ node }: { node: TiptapNode }) {
   const tweetId = node.attrs?.tweetId as string | undefined;
 
   if (!tweetId) {
-    // Fallback: render as a link if we only have URL
-    const url = node.attrs?.url as string | undefined;
-    if (!url) return null;
+    // Fallback: render as a link if we only have URL. The URL is whatever the
+    // stored document holds — nothing checks it when the article is saved — so
+    // it gets the same scheme check as a link mark: anything but an absolute
+    // http(s) URL (`javascript:`, `data:`, a bare path) renders nothing rather
+    // than becoming a clickable href.
+    const url = node.attrs?.url;
+    if (typeof url !== 'string' || classifyLinkTarget(url) === 'unsafe') return null;
     return (
       <div className="tiptap-render-tweet-fallback">
         <a href={url} target="_blank" rel="noopener noreferrer">

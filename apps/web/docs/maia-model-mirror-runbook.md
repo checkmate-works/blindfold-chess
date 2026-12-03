@@ -99,5 +99,6 @@ Every URL signed for the old object stops working once the object is gone.
 
 A new version needs a new filename everywhere — the rule and the list of places
 to change are on `ALLOWED_FILES` in `src/app/api/engines/maia/[file]/route.ts`.
-For the mirror, also update `LOCAL_PATH`, `OBJECT_PATH` and `EXPECTED_SHA256` in
-`scripts/mirror-maia-model.ts`, then run the procedure.
+Update `MAIA_MODEL_SHA256` in `src/lib/engines/maia/model-integrity.ts` — the
+build refuses a download whose digest differs — and, for the mirror, `LOCAL_PATH`
+and `OBJECT_PATH` in `scripts/mirror-maia-model.ts`, then run the procedure.

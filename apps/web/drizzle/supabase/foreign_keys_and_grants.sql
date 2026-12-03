@@ -112,8 +112,25 @@ SELECT public.ensure_auth_users_fk('profiles', 'profiles_id_fkey', 'id', 'CASCAD
 -- All profile writes run through Server Actions on the Drizzle connection
 -- (`updateProfile`, `@/lib/users/delete-account`), which bypasses RLS and
 -- validates every field first, so the client never needed this privilege.
-GRANT SELECT ON TABLE public.profiles TO authenticated;
-GRANT SELECT ON TABLE public.profiles TO anon;
+--
+-- SELECT is granted per column, not on the table. A profile row is public, but
+-- two of its columns are not the public's to read: `banned_at` says whether and
+-- when a member was banned, and `hidden_from_leaderboard` is a member's own
+-- privacy choice. With a table-wide grant both were one PostgREST request away
+-- for anyone holding the publishable key. Neither the web app nor the mobile app
+-- reads profiles through PostgREST — every read goes through the service-role
+-- connection — so the only effect on clients is that `select=*` and any request
+-- naming either column now fail with a permission error.
+--
+-- The REVOKE comes first because GRANT is additive and this file is re-applied
+-- on every deploy: without it the table-wide grant from an earlier deploy would
+-- survive and the column list would restrict nothing.
+--
+-- A new profiles column is readable by nobody over PostgREST until it is added
+-- to this list; `postgrest-write-surface.test.ts` fails until the column is
+-- either listed here or named there as private.
+REVOKE SELECT ON TABLE public.profiles FROM anon, authenticated;
+GRANT SELECT (id, username, display_name, avatar_url, bio, country, flair, fide_id, chesscom_username, lichess_username, x_username, instagram_username, youtube_handle, deleted_at, created_at, updated_at) ON TABLE public.profiles TO anon, authenticated;
 REVOKE UPDATE ON TABLE public.profiles FROM authenticated;
 
 -- =============================================================================

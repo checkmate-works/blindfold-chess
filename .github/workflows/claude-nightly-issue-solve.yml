@@ -237,7 +237,7 @@ jobs:
             git rev-parse --verify "claude/issue-$N" >/dev/null 2>&1 \
               || { echo "::error::status=$status but branch claude/issue-$N does not exist"; exit 1; }
             changed=$(git diff --name-only "origin/main...claude/issue-$N")
-            if printf '%s\n' "$changed" | grep -E '^(\.github/|\.claude/|\.husky/|\.npmrc$|pnpm-lock\.yaml$|turbo\.json$|package\.json$|\.gitignore$|\.gitattributes$|\.claude-nightly-result\.json$)'; then
+            if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$|\.claude-nightly-result\.json$)'; then
               echo "::error::protected path touched"
               exit 1
             fi
