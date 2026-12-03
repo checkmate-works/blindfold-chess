@@ -1,4 +1,4 @@
-import { Alert, Share, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Share, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { generatePgn } from "@blindfold-chess/features/chess-core";
@@ -81,24 +81,18 @@ export default function SavedGameScreen() {
   );
 
   const handleDelete = () => {
-    Alert.alert(t("gameHistory.deleteConfirm"), undefined, [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("gameHistory.delete"),
-        style: "destructive",
-        onPress: () => {
-          // Deleted: the list it goes back to says so. Not deleted: this
-          // page stays and says so, rather than nothing happening.
-          void deleteSavedGame(game.id).then(
-            () => {
-              router.back();
-              postScreenNotice({ kind: "gameDeleted", game });
-            },
-            () => postScreenNotice({ kind: "gameDeleteFailed" }),
-          );
-        },
+    // No confirmation: the notice the list shows carries Undo, which is
+    // the cheaper safeguard for a deletion that can be taken back (HIG:
+    // no alert for a common, undoable action). Deleted: the list it goes
+    // back to says so. Not deleted: this page stays and says so, rather
+    // than nothing happening.
+    void deleteSavedGame(game.id).then(
+      () => {
+        router.back();
+        postScreenNotice({ kind: "gameDeleted", game });
       },
-    ]);
+      () => postScreenNotice({ kind: "gameDeleteFailed" }),
+    );
   };
 
   return (

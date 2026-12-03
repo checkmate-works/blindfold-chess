@@ -78,8 +78,9 @@ export function AccountSection() {
           Alert.alert(t("settings.account.signOutConfirm"), undefined, [
             { text: t("common.cancel"), style: "cancel" },
             {
+              // Not destructive: signing out removes no data, and the
+              // account signs back in.
               text: t("settings.account.signOut"),
-              style: "destructive",
               onPress: () =>
                 void signOut().then(() =>
                   postScreenNotice({ kind: "signedOut" }),
