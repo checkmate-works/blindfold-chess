@@ -37,6 +37,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { isPlainObject } from "@blindfold-chess/features/common";
 
+import { readStoredJson } from "../../lib/json-storage";
+
 export const DOJO_PROGRESS_STORAGE_KEY = "DOJO_PROGRESS";
 
 export type DeviceProgress = {
@@ -204,12 +206,9 @@ function emit() {
  */
 function ensureLoaded(): Promise<void> {
   loading ??= (async () => {
-    try {
-      const raw = await AsyncStorage.getItem(DOJO_PROGRESS_STORAGE_KEY);
-      progress = parseDeviceProgress(raw ? JSON.parse(raw) : undefined);
-    } catch {
-      progress = EMPTY_DEVICE_PROGRESS;
-    }
+    progress = parseDeviceProgress(
+      await readStoredJson(DOJO_PROGRESS_STORAGE_KEY),
+    );
     emit();
   })();
   return loading;
