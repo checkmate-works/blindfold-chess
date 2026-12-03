@@ -18,7 +18,7 @@ import type {
   MoveQuestion,
   PieceType,
 } from "../../../../features/legal-moves/lib/types";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
 

@@ -1,7 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { borderRadius, fontSize, spacing, useTheme } from "../theme";
+import {
+  borderRadius,
+  fontSize,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../theme";
 
 type BoardPlayOverlayProps = {
   onPress: () => void;
@@ -53,7 +59,6 @@ export function ReplayLink({ label, onPress, testID }: ReplayLinkProps) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      hitSlop={8}
       testID={testID}
       style={styles.replay}
     >
@@ -83,11 +88,16 @@ const styles = StyleSheet.create({
   icon: {
     marginLeft: 4,
   },
+  // A 44pt-tall touch target laid out around the small text, rather than
+  // the text's own ~18pt with `hitSlop` (34pt in all), which also reached
+  // over whatever sits under the link.
   replay: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "center",
     gap: spacing.xs,
+    minHeight: touchTarget.minSize,
+    paddingHorizontal: spacing.sm,
   },
   replayText: {
     fontSize: fontSize.sm,

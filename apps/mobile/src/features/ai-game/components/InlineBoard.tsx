@@ -16,6 +16,7 @@ import {
   fontWeight,
   spacing,
   borderRadius,
+  boardSideInset,
 } from "../../../theme";
 import { ChessBoard, useChessBoardSize } from "./ChessBoard";
 import { Spinner } from "./Spinner";
@@ -254,10 +255,10 @@ export function InlineBoard({
         ) : null}
         {/* The open board takes taps and drags as moves, and reaches the
             screen's edge but for a narrow margin, so the badge hangs off
-            the board's corner: centred outside it, it covers only the
-            outer corner of the corner square, and a tap on that square's
-            middle still reaches the board. It is drawn after the board so
-            it stays on top. */}
+            the board's corner, mostly below it: it covers only the bottom
+            strip of the corner square, and a tap on that square's middle
+            still reaches the board. It is drawn after the board so it
+            stays on top. */}
         {peekOpen && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {/* On a board that is always open the mask and its reply are never
             drawn, so the AI's turn reads here instead, as on the web: a
@@ -321,7 +322,7 @@ export function HideBoardBadge({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const drop = Math.min(
-    HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET,
+    HIDE_BADGE_HEIGHT - HIDE_BADGE_OVERLAP,
     Math.max(0, maxDrop ?? Infinity),
   );
   return (
@@ -357,15 +358,32 @@ export function HideBoardBadge({
   );
 }
 
-/** The hide badge's drawn side; small, since it sits over the board. */
-const HIDE_BADGE_SIZE = 28;
-/** How far the badge's centre sits outside the board's corner. */
-const HIDE_BADGE_OUTSET = 4;
 /**
- * The badge's touch area grows outward only, off the board, to make up the
- * platform's minimum target without taking more of the corner square.
+ * The hide badge's drawn size: a pill wider than it is tall, since the
+ * height is what it can take from outside the board (downward) and the
+ * width only from the corner square.
  */
-const HIDE_BADGE_HIT_SLOP = { top: 0, left: 0, right: 8, bottom: 8 };
+const HIDE_BADGE_WIDTH = 36;
+const HIDE_BADGE_HEIGHT = 32;
+/**
+ * How much of the badge's height lies over the board: the bottom strip of
+ * the corner square only, well short of the square's middle (a 44pt
+ * square's is 22pt up), so a tap there still reaches the board.
+ */
+const HIDE_BADGE_OVERLAP = 12;
+/**
+ * The badge's touch area grows outward only, off the board, never onto
+ * it: downward to 44pt tall, and rightward where the board leaves room.
+ * A full-width board is `boardSideInset` from the screen's edge, which is
+ * where the badge's right edge sits, so there the slop to the right finds
+ * no screen and the badge is touched on its drawn 36pt width.
+ */
+const HIDE_BADGE_HIT_SLOP = {
+  top: 0,
+  left: 0,
+  right: 8,
+  bottom: 44 - HIDE_BADGE_HEIGHT,
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -377,9 +395,11 @@ const styles = StyleSheet.create({
   },
   hideBadge: {
     position: "absolute",
-    right: -(HIDE_BADGE_SIZE / 2 + HIDE_BADGE_OUTSET),
-    width: HIDE_BADGE_SIZE,
-    height: HIDE_BADGE_SIZE,
+    // Its right edge at the screen's edge for a full-width board, which
+    // stands `boardSideInset` in from it.
+    right: -boardSideInset,
+    width: HIDE_BADGE_WIDTH,
+    height: HIDE_BADGE_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,

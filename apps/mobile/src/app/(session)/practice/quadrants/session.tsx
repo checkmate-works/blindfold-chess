@@ -13,7 +13,7 @@ import { isBoardOrientation } from "@blindfold-chess/types";
 
 import { PracticeSessionScreen } from "../../../../components";
 import { QuestionPanel } from "../../../../features/quadrants/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { serializePracticeStatsParams } from "../../../../lib/practice-result-params";
 import { spacing } from "../../../../theme";
 

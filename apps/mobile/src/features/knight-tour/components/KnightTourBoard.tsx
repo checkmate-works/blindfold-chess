@@ -13,7 +13,12 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useGamePreferences } from "../../../lib/game-preferences";
-import { fontWeight, spacing, useTheme, withAlpha } from "../../../theme";
+import {
+  boardSideInset,
+  fontWeight,
+  useTheme,
+  withAlpha,
+} from "../../../theme";
 
 /** The web board's `max-w-md`. */
 const MAX_BOARD_SIZE = 448;
@@ -33,7 +38,10 @@ type KnightTourBoardProps = {
   showMoveNumbers?: boolean;
   /**
    * Width taken off the screen's for the board's size: the padding of
-   * everything around it. Defaults to the screen padding on both sides.
+   * everything around it. Defaults to `boardSideInset` on both sides, the
+   * played-on board's margin that makes each square a 44pt target on a
+   * 375pt phone; a host padded wider lets the board out with `boardBleed`
+   * or passes its own padding here (a board only looked at).
    */
   horizontalInset?: number;
 };
@@ -55,7 +63,7 @@ export function KnightTourBoard({
   tappableSquares,
   onSquarePress,
   showMoveNumbers = false,
-  horizontalInset = spacing.lg * 2,
+  horizontalInset = boardSideInset * 2,
 }: KnightTourBoardProps) {
   const { width: screenWidth } = useWindowDimensions();
   const { colors } = useTheme();
@@ -139,7 +147,12 @@ const BoardSquare = memo(function BoardSquare({
   } else if (moveNumber !== undefined) {
     content = showMoveNumber ? (
       <View style={styles.numberBadge}>
-        <Text style={styles.numberText}>{moveNumber}</Text>
+        {/* The number, like the letters below, is sized to the square and
+            its badge, so the system text size leaves it alone: scaled, it
+            ran out of the badge and over the next square. */}
+        <Text allowFontScaling={false} style={styles.numberText}>
+          {moveNumber}
+        </Text>
       </View>
     ) : (
       <Ionicons name="close" size={size * 0.5} color={crossColor} />
@@ -159,12 +172,18 @@ const BoardSquare = memo(function BoardSquare({
     >
       {content}
       {rankLabel && (
-        <Text style={[styles.rankLabel, { color: labelColor }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.rankLabel, { color: labelColor }]}
+        >
           {rankLabel}
         </Text>
       )}
       {fileLabel && (
-        <Text style={[styles.fileLabel, { color: labelColor }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.fileLabel, { color: labelColor }]}
+        >
           {fileLabel}
         </Text>
       )}

@@ -7,7 +7,6 @@ import {
   View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import * as Haptics from "expo-haptics";
 import type { PieceColor } from "@blindfold-chess/types";
 
 import {
@@ -19,6 +18,7 @@ import {
   useTheme,
   withAlpha,
 } from "../../../theme";
+import { opponentMovedHaptics } from "../../../lib/haptics";
 import { SideMarker } from "./AttemptHistoryPanel";
 
 /** How long a fresh reply's highlight takes to fade, as the web's title. */
@@ -102,7 +102,7 @@ export function OpponentReplyStrip({
       progress === null ? sentence : `${sentence}. ${progress}`,
     );
     const tap = setTimeout(() => {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      opponentMovedHaptics();
     }, REPLY_TAP_DELAY_MS);
     let cancelled = false;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {

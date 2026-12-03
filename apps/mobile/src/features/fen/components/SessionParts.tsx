@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   useTheme,
+  controlSize,
   fontSize,
   fontWeight,
   spacing,
@@ -181,7 +182,6 @@ function ToolButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      hitSlop={4}
       testID={testID}
       style={({ pressed }) => [
         styles.tool,
@@ -207,15 +207,22 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     lineHeight: 20,
   },
+  // Wraps when enlarged text makes the labelled buttons outgrow the row.
   tools: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.sm,
   },
+  // The buttons sit side by side, so each is drawn at the app's small
+  // control size (at least 44pt tall, 48dp on Android) rather than a 34pt
+  // box widened by `hitSlop`, whose slop would overlap its neighbour's. The
+  // icon-only flip button is 48pt wide from the horizontal padding alone.
   tool: {
+    ...controlSize.sm,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
-    padding: spacing.sm,
     borderWidth: 1,
     borderRadius: 6,
   },

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
@@ -40,8 +40,11 @@ const RESULT_GLYPH = { win: "trophy", draw: "remove" } as const;
  *   (Mail, Notes), which deletes at once: uncovering it was the deliberate
  *   act. The swipe does not reach a screen reader, so it is never the only
  *   way.
- * - Press and hold asks first, and is offered to screen readers as the
- *   row's "Delete" action.
+ * - Press and hold deletes at once too, and is offered to screen readers as
+ *   the row's "Delete" action. It does not ask first: Undo below makes the
+ *   deletion cheap to take back, and an alert in front of an undoable
+ *   action is the pattern the HIG says to avoid. A screen reader's entry
+ *   should not behave differently from the swipe it stands in for.
  *
  * Either way the notice that follows carries Undo, which writes the game
  * back to its place (`restoreSavedGame`); a game in progress could not be
@@ -93,17 +96,6 @@ export function GameRow({
         postScreenNotice({ kind: "gameDeleteFailed" });
       },
     );
-  };
-
-  const confirmDelete = () => {
-    Alert.alert(t("gameHistory.deleteConfirm"), undefined, [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("gameHistory.delete"),
-        style: "destructive",
-        onPress: deleteGame,
-      },
-    ]);
   };
 
   // Hidden from screen readers: they reach the same delete through the
@@ -193,7 +185,7 @@ export function GameRow({
             });
           }
         }}
-        onLongPress={confirmDelete}
+        onLongPress={deleteGame}
         longPressLabel={t("gameHistory.delete")}
       />
     </ReanimatedSwipeable>

@@ -14,6 +14,7 @@ import {
 } from "../../../../features/knight-tour/components";
 import {
   useTheme,
+  boardBleed,
   spacing,
   fontSize,
   fontWeight,
@@ -79,10 +80,11 @@ export default function KnightTourSession() {
       t("knightTour.session.quitConfirmTitle"),
       t("knightTour.session.quitConfirmMessage"),
       [
-        { text: t("knightTour.session.quitConfirmNo"), style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
+          // Not destructive: ending shows the result so far and loses
+          // nothing.
           text: t("knightTour.session.quitConfirmYes"),
-          style: "destructive",
           onPress: () => finish(moveHistory),
         },
       ],
@@ -139,12 +141,14 @@ export default function KnightTourSession() {
             onMove={handleMove}
           />
         ) : (
-          <KnightTourBoard
-            currentSquare={tour.currentSquare}
-            visitedSquares={tour.visitedSquares}
-            tappableSquares={availableMoves}
-            onSquarePress={handleMove}
-          />
+          <View style={styles.board}>
+            <KnightTourBoard
+              currentSquare={tour.currentSquare}
+              visitedSquares={tour.visitedSquares}
+              tappableSquares={availableMoves}
+              onSquarePress={handleMove}
+            />
+          </View>
         )}
 
         <MoveHistory
@@ -185,6 +189,12 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.lg,
+  },
+  // The board's squares are what the player taps, so it reaches out of
+  // the column's margins to `boardSideInset`, where they are 44pt on a
+  // 375pt phone.
+  board: {
+    marginHorizontal: boardBleed,
   },
   position: {
     alignItems: "center",

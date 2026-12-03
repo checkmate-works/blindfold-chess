@@ -26,7 +26,7 @@ import { PracticeSessionScreen } from "../../../../components";
 import { ChallengeAttemptGate } from "../../../../features/challenge/ChallengeAttemptGate";
 import { attemptResultParams } from "../../../../features/challenge/attempt-result-params";
 import { QuestionPanel } from "../../../../features/legal-moves/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { serializePracticeStatsParams } from "../../../../lib/practice-result-params";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";

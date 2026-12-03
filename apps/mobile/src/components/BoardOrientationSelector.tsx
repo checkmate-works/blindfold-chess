@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import * as Haptics from "expo-haptics";
 import { Check } from "lucide-react-native";
 import { boardThemeColors } from "@blindfold-chess/ui";
 import type { BoardOrientation } from "@blindfold-chess/types";
@@ -32,10 +31,11 @@ type BoardOrientationSelectorProps = {
  * web's `BoardOrientationSelector`. The chosen swatch takes the primary
  * border and check badge; all options keep their size and legibility.
  *
- * Two touches the web has no use for: a check badge on the chosen swatch,
+ * One touch the web has no use for: a check badge on the chosen swatch,
  * as iOS's Light / Dark appearance picker marks its choice, so the choice
- * does not rest on the border colour alone; and a selection haptic when
- * the choice changes.
+ * does not rest on the border colour alone. It makes no vibration, like the
+ * app's other pickers (`SelectableChip`, `FilterChips`, `SelectRow`): the
+ * badge moving is feedback enough for a tap.
  */
 export function BoardOrientationSelector({
   label,
@@ -49,7 +49,6 @@ export function BoardOrientationSelector({
 
   const select = (orientation: BoardOrientation) => {
     if (orientation === value) return;
-    void Haptics.selectionAsync();
     onChange(orientation);
   };
 

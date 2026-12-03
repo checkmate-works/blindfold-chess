@@ -7,6 +7,7 @@ import {
   fontSize,
   monoFont,
   spacing,
+  touchTarget,
   useTheme,
 } from "../../../theme";
 
@@ -77,7 +78,6 @@ export function PgnField({ value, onChange, valid, invalid }: PgnFieldProps) {
             onPress={confirmClear}
             accessibilityRole="button"
             accessibilityLabel={t("recall.pgnInput.clear")}
-            hitSlop={8}
             style={styles.clear}
             testID="recall-pgn-clear"
           >
@@ -99,15 +99,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: 12,
     paddingBottom: 12,
-    paddingRight: 72,
+    paddingRight: 80,
     fontFamily: monoFont,
     fontSize: fontSize.md,
     textAlignVertical: "top",
   },
+  // Pinned 2pt in from the corner so that the clear button's 44pt box, with
+  // the × centred in it, draws the × where the web's 24pt button has it,
+  // 12pt in from the corner.
   corner: {
     position: "absolute",
-    top: 12,
-    right: 12,
+    top: 2,
+    right: 2,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
@@ -119,9 +122,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // The 44pt touch target is the button's own box, the × centred in it, so
+  // the area that clears is laid out (and reserved by the input's right
+  // padding) rather than spilling over the text as a `hitSlop` does.
   clear: {
-    width: 24,
-    height: 24,
+    width: touchTarget.minSize,
+    height: touchTarget.minSize,
     alignItems: "center",
     justifyContent: "center",
   },

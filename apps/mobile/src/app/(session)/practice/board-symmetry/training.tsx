@@ -15,7 +15,7 @@ import { useBatchTrainingSession } from "@blindfold-chess/features/practice-sess
 
 import { PracticeTrainingScreen } from "../../../../components";
 import { QuestionPanel } from "../../../../features/board-symmetry/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 

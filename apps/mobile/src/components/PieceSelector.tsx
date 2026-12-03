@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import * as Haptics from "expo-haptics";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceType } from "@blindfold-chess/types";
 
@@ -35,7 +34,7 @@ type PieceSelectorProps<T extends string> = {
  * Picks the piece to drill, as the web's `PieceSelector` does: one row of
  * square buttons with the white piece on each (and "?" for random), the
  * chosen one filled with the primary colour, and its name under the row.
- * Like `BoardOrientationSelector` it adds a selection haptic.
+ * Like the app's other pickers it makes no vibration.
  */
 export function PieceSelector<T extends string>({
   label,
@@ -49,7 +48,6 @@ export function PieceSelector<T extends string>({
 
   const select = (option: T) => {
     if (option === value) return;
-    void Haptics.selectionAsync();
     onChange(option);
   };
 

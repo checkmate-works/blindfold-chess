@@ -13,6 +13,7 @@ import {
   fontWeight,
   useTheme,
   monoFont,
+  touchTarget,
   withAlpha,
 } from "../../../theme";
 import { RouteBoard } from "./RouteBoard";
@@ -189,32 +190,35 @@ function PathChips({
               onPress={() => onPress(i)}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              hitSlop={4}
-              style={[
-                styles.chip,
-                selected
-                  ? {
-                      backgroundColor: colors.primary,
-                      borderColor: colors.primary,
-                    }
-                  : {
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                    },
-              ]}
+              style={styles.chipHit}
             >
-              <Text
+              <View
                 style={[
-                  isEndpoint ? styles.endpoint : styles.step,
-                  {
-                    color: selected
-                      ? colors.primaryForeground
-                      : colors.foreground,
-                  },
+                  styles.chip,
+                  selected
+                    ? {
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
+                      }
+                    : {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                      },
                 ]}
               >
-                {square}
-              </Text>
+                <Text
+                  style={[
+                    isEndpoint ? styles.endpoint : styles.step,
+                    {
+                      color: selected
+                        ? colors.primaryForeground
+                        : colors.foreground,
+                    },
+                  ]}
+                >
+                  {square}
+                </Text>
+              </View>
             </Pressable>
           </Fragment>
         );
@@ -242,11 +246,21 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
     marginBottom: 8,
   },
+  // No gap: the chips' 44pt cells and the arrows between them space the
+  // chips apart, and lines of cells stack without overlapping.
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
+  },
+  // Each square is a 44pt touch cell with the chip drawn inside it. The
+  // chips run side by side and wrap, so a `hitSlop` around the ~27pt chip
+  // would reach into the next one's; the cell is the hit area instead.
+  chipHit: {
+    minWidth: touchTarget.minSize,
+    minHeight: touchTarget.minSize,
+    alignItems: "center",
+    justifyContent: "center",
   },
   chip: {
     paddingHorizontal: 8,

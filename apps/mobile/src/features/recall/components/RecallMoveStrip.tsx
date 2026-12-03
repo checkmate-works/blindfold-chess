@@ -7,6 +7,7 @@ import {
   fontSize,
   monoFont,
   spacing,
+  touchTarget,
   useTheme,
   withAlpha,
 } from "../../../theme";
@@ -91,14 +92,19 @@ export function RecallMoveStrip({
                 onPress={() => onEntryPress(index)}
                 accessibilityRole="button"
                 accessibilityLabel={label}
-                hitSlop={4}
-                style={({ pressed }) => [
-                  styles.pill,
-                  { backgroundColor: markerColor.incorrect },
-                  pressed && styles.pressed,
-                ]}
+                style={styles.hitCell}
               >
-                <Text style={styles.pillText}>{entry.incorrectMove}</Text>
+                {({ pressed }) => (
+                  <View
+                    style={[
+                      styles.pill,
+                      { backgroundColor: markerColor.incorrect },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.pillText}>{entry.incorrectMove}</Text>
+                  </View>
+                )}
               </Pressable>
             );
           }
@@ -110,13 +116,18 @@ export function RecallMoveStrip({
               accessibilityLabel={`${prefix} ${entry.move} — ${t(
                 SQUARE_LABEL_KEY[status],
               )}`}
-              hitSlop={4}
-              style={({ pressed }) => [
-                styles.square,
-                { backgroundColor: markerColor[status] },
-                pressed && styles.pressed,
-              ]}
-            />
+              style={styles.hitCell}
+            >
+              {({ pressed }) => (
+                <View
+                  style={[
+                    styles.square,
+                    { backgroundColor: markerColor[status] },
+                    pressed && styles.pressed,
+                  ]}
+                />
+              )}
+            </Pressable>
           );
         })}
         {autoFilledCount > 0 && (
@@ -124,15 +135,25 @@ export function RecallMoveStrip({
             onPress={() => onEntryPress(firstAutoFilled)}
             accessibilityRole="button"
             accessibilityLabel={t("recall.logAutoFilled")}
-            style={({ pressed }) => [
-              styles.chip,
-              { backgroundColor: colors.muted },
-              pressed && styles.pressed,
-            ]}
+            style={styles.hitCell}
           >
-            <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
-              {t("recall.summary.autoFilledCount", { count: autoFilledCount })}
-            </Text>
+            {({ pressed }) => (
+              <View
+                style={[
+                  styles.chip,
+                  { backgroundColor: colors.muted },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text
+                  style={[styles.chipText, { color: colors.mutedForeground }]}
+                >
+                  {t("recall.summary.autoFilledCount", {
+                    count: autoFilledCount,
+                  })}
+                </Text>
+              </View>
+            )}
           </Pressable>
         )}
       </View>
@@ -164,22 +185,39 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.sm,
   },
+  // No gap: the cells' own transparent margins space the markers apart, and
+  // two cells touching edge to edge still never share a point of hit area.
   strip: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: spacing.xs,
   },
-  // 20pt markers (`h-5 w-5 rounded-sm`), a touch target with the hit slop.
+  // Every marker sits in a 44pt touch cell of its own. The markers run side
+  // by side in a wrapping strip, so a `hitSlop` around a small marker would
+  // overlap its neighbours' and a tap between two would land on either;
+  // the cell is the hit area, and the marker is drawn inside it.
+  hitCell: {
+    minWidth: touchTarget.minSize,
+    minHeight: touchTarget.minSize,
+    // Keeps two pills wider than the cell from touching each other.
+    paddingHorizontal: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // 28pt markers, up from the web's 20pt `h-5 w-5 rounded-sm`, so a marker
+  // reads as the thing to tap inside its 44pt cell.
   square: {
-    width: 20,
-    height: 20,
-    borderRadius: 2,
+    width: 28,
+    height: 28,
+    borderRadius: 3,
   },
+  // The pill and chip carry text, so they grow with the system text size
+  // (`minHeight`) instead of clipping it at 28pt.
   pill: {
-    height: 20,
-    borderRadius: 2,
-    paddingHorizontal: 6,
+    minHeight: 28,
+    borderRadius: 3,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
     justifyContent: "center",
   },
   pillText: {
@@ -188,9 +226,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
   },
   chip: {
-    height: 20,
+    minHeight: 28,
     borderRadius: borderRadius.full,
     paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
     justifyContent: "center",
   },
   chipText: {

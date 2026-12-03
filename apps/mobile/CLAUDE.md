@@ -128,9 +128,17 @@ header style (page-coloured, no hairline, chevron-only back).
   cover the last row).
 - **Swipe to delete** is the saved games' rows only (`GameRow`): swiped
   left, a row uncovers a red Delete that deletes at once, beside the
-  press-and-hold that asks first and is the screen readers' way in. The
-  "Game deleted" notice carries Undo (`restoreSavedGame`, back to the
-  game's place in the list). The swipe is `react-native-gesture-handler`'s
+  press-and-hold that deletes at once too and is the screen readers' way in,
+  and the saved game's page Delete. None asks first: the "Game deleted"
+  notice carries Undo (`restoreSavedGame`, back to the game's place in the
+  list), and the HIG says to keep alerts off common, undoable actions.
+  **Confirmations in general:** ask only before what Undo cannot take back
+  (quitting a timed run, a puzzle's × once a move is made, resigning,
+  deleting the account); a button is `destructive` only when it destroys
+  data (not sign-out, not ending a knight tour, which shows its result).
+  A confirmation that stays says what it costs: the AI game's take-back is
+  kept in the operation log, and recall's "Auto-fill All" counts as missed
+  in the recall rate. The swipe is `react-native-gesture-handler`'s
   `ReanimatedSwipeable`, which needs `GestureHandlerRootView` at the root
   layout; the library is a native module, so adding or upgrading it needs a
   new native build.
@@ -378,8 +386,10 @@ header style (page-coloured, no hairline, chevron-only back).
   An open peek carries an eye badge hung off the board's corner
   (`InlineBoard`'s `onHide`) that covers the board again without waiting
   for the player's move, so "Recreate this position" can follow a look.
-  It sits outside the corner rather than on it because the open board is
-  played on: a button on the corner square would swallow taps on it.
+  It hangs mostly below the corner, over only the corner square's bottom
+  strip, because the open board is played on: a button on the corner
+  square would swallow taps on it. The board's 8pt side margin leaves it
+  no room beside the board, so its touch area grows downward to 44pt.
 - **Picture boards** — a board that explains an answer and takes no tap on
   its squares (diagonal quiz's `DiagonalBoard`, route planner's
   `RouteBoard`, quadrants' `QuadrantBoard`) — are `StaticBoard`
@@ -586,6 +596,21 @@ header style (page-coloured, no hairline, chevron-only back).
   centred spinner stays only on a detail page whose whole body is the
   content (a puzzle's or an announcement's page), where nothing below it
   can move.
+- **Vibration** goes through `lib/haptics.ts` only, one function per
+  event; nothing else imports `expo-haptics`. Settings' "Haptics" switch
+  (AsyncStorage `"HAPTICS_ENABLED"`, on by default, read at startup with
+  the language so each call checks it synchronously) silences them all.
+
+  | Event                                      | Function               | Feel                 |
+  | ------------------------------------------ | ---------------------- | -------------------- |
+  | practice answer right / wrong              | `answerHaptics(ok)`    | light impact / error |
+  | move refused (AI game, board, knight tour) | `moveRejectedHaptics`  | error notification   |
+  | opponent moved (engine, puzzle reply)      | `opponentMovedHaptics` | medium impact        |
+  | piece picked up on the AI-game board       | `pieceLiftedHaptics`   | selection            |
+
+  A success that was expected (a legal move, a picker's choice) makes no
+  vibration, so the error stays the one that stands out.
+
 - **Header buttons** are `HeaderIconButton`; the session close button is
   `SessionCloseButton`.
 - **Control geometry** comes from `controlSize` and `controlLabel` in
@@ -598,6 +623,25 @@ header style (page-coloured, no hairline, chevron-only back).
   keep stable label weight and show press feedback through fill; board swatches
   keep their size and mark selection with a badge. Header icon targets occupy
   a real 44pt (iOS) / 48dp (Android) square rather than relying on hit slop outside a smaller view.
+  Controls that sit side by side (chips, pills, a strip of squares) reach
+  44pt by their drawn size and the space between them, not by hit slop,
+  which would overlap the neighbour's.
+- **A board that is played on** (AI game, puzzle, recall, knight tour)
+  stands `boardSideInset` (8pt) from each side of the screen
+  (`useChessBoardSize`, `KnightTourBoard`'s default inset), so each square
+  is a 44pt target from a 375pt phone up; its session column keeps its
+  wider margin and lets the board out with `boardBleed`. A board only
+  looked at (a result's replay) passes its column's margin as `maxSize` or
+  `horizontalInset` instead, and a board fitted to the height left
+  (`fitBoard`) may come out smaller, which its drag makes up for.
+- **Text and the system text size:** reading text scales without limit —
+  wrap it, and give its box `minHeight` / `minWidth`, never a fixed
+  `height` / `width` that cuts it. Text drawn to a board's squares
+  (coordinates, square names, move numbers) takes
+  `allowFontScaling={false}`: it is sized from the square, and scaled it
+  runs over the pieces. Text that must stay inside a fixed grid or badge
+  (keypad keys, a count in a bar) scales up to a cap with
+  `maxFontSizeMultiplier` (about 1.3–1.5).
 
 - **Buttons pinned under scrolling content** (setup, session, result and
   onboarding footers) go in `BottomBar`, which pads the home indicator's
@@ -1223,8 +1267,9 @@ mid-game.
 settings through `useAsyncStorageSettings` (`src/lib/persistent-settings/`,
 the AsyncStorage adapter for `usePersistentSettings` from
 `@blindfold-chess/features/common/client`), under its own storage key
-(`"COORDINATE_QUIZ_SETTINGS"` etc.). The language choice and the onboarding
-flag bypass the hook and use AsyncStorage directly (`src/i18n/index.ts`,
+(`"COORDINATE_QUIZ_SETTINGS"` etc.). The language choice, the haptics
+switch and the onboarding flag bypass the hook and use AsyncStorage
+directly (`src/i18n/index.ts`, `src/lib/haptics.ts`,
 `src/hooks/useOnboardingStatus.ts`). The web app's counterpart for per-module
 settings is `useLocalStorageSettings`.
 

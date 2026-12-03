@@ -156,8 +156,12 @@ export function StaticBoard({
                     />
                   )}
                   {renderSquare?.(square, squareSize)}
+                  {/* The letters are sized to the square, not to the
+                      reading text, so the system text size leaves them
+                      alone: scaled, they ran over the square's piece. */}
                   {showCoordinates && col === 0 && (
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.rankLabel,
                         labelStyle,
@@ -169,6 +173,7 @@ export function StaticBoard({
                   )}
                   {showCoordinates && row === ranks.length - 1 && (
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.fileLabel,
                         labelStyle,
