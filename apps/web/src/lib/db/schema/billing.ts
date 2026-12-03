@@ -57,7 +57,7 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  * @design stripePriceId for future multi-plan identification
  *
  * Stores the Stripe Price ID to identify which plan a subscription belongs to.
- * Enables future expansion (e.g., $1/month ad-free + $5/month premium).
+ * Enables future expansion (e.g., a $1/month supporter plan + a $5/month premium plan).
  *
  * @design cancelAt timestamp
  *

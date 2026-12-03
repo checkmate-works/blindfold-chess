@@ -32,7 +32,6 @@ export * from './interview';
 export * from './ranks';
 export * from './achievements';
 export * from './exp';
-export * from './grants';
 export * from './chunks';
 export * from './positions';
 export * from './puzzles';

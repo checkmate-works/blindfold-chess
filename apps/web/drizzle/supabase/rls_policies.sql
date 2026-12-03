@@ -606,28 +606,10 @@ ALTER TABLE "featured_memory_positions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "featured_memory_positions" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
--- user_grants (admin-only write, server-side only read; deny-by-default)
--- =============================================================================
-ALTER TABLE "user_grants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "user_grants" FORCE ROW LEVEL SECURITY;
-
--- =============================================================================
 -- announcements (admin-only write; deny-by-default)
 -- =============================================================================
 ALTER TABLE "announcements" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "announcements" FORCE ROW LEVEL SECURITY;
-
--- =============================================================================
--- ad_creatives (admin-only write; deny-by-default)
--- =============================================================================
--- Reads go through server-side Drizzle (BYPASSRLS role), same posture as
--- articles/positions, so no SELECT policy is defined for anon/authenticated.
-ALTER TABLE "ad_creatives" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "ad_creatives" FORCE ROW LEVEL SECURITY;
-
--- Per-locale copy for the rows above: same posture, same reader.
-ALTER TABLE "ad_creative_translations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "ad_creative_translations" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
 -- articles (admin-only write; deny-by-default)
