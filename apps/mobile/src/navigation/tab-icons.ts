@@ -13,7 +13,7 @@ export type TabIcon = {
 
 /**
  * Each bottom tab's icon, read by the tab bar (`app/(tabs)/_layout.tsx`) and
- * by anything that stands for a tab elsewhere (onboarding's first question,
+ * by anything that stands for a tab elsewhere (the introduction's slides,
  * whose answers are the Play, Practice and Learn tabs). The tab bar is drawn
  * by the OS, so its icons cannot be reused as components; keeping the names
  * in one table is what keeps the two pictures the same on both platforms.

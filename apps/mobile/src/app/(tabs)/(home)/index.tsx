@@ -30,7 +30,7 @@ import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
  * with a badge counting the games left in progress. Replaying the
  * introduction lives in settings.
  *
- * The introduction's "Get started" and "Finish" land here with the home
+ * The introduction, read to its last slide, lands here with the home
  * tour up (`useOnboardingTour`, `SCREEN_TOURS.home`): what the top card is,
  * what the tabs hold, where mypage is. That is the tour's only way in. The
  * header's one trailing slot is the person icon, and a "?" beside it would

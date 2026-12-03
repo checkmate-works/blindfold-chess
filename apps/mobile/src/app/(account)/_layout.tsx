@@ -14,7 +14,7 @@ type ScreenOptionsFn = Extract<
 >;
 
 /**
- * The account modal: the account offer after onboarding (`welcome`),
+ * The account modal: the account offer after a run (`welcome`),
  * sign-in, sign-up, username setup and the screen that says registration
  * is done (`registered`), as a stack inside one modal (the
  * root stack presents `(account)` as `modal`, the iOS card sheet). Each is
