@@ -13,6 +13,7 @@ import {
   spacing,
   borderRadius,
   monoFont,
+  touchTarget,
 } from "../../../theme";
 
 type MoveHistoryProps = {
@@ -101,7 +102,7 @@ export function MoveHistory({
             onPress={() => onMovePress(index)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            hitSlop={{ top: 6, bottom: 6 }}
+            style={styles.movePressable}
           >
             {text}
           </Pressable>
@@ -119,6 +120,7 @@ export function MoveHistory({
           key={pair.moveNumber}
           style={[
             styles.row,
+            onMovePress && styles.pressableRow,
             i > 0 && {
               borderTopWidth: StyleSheet.hairlineWidth,
               borderTopColor: colors.rowSeparator,
@@ -151,8 +153,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: spacing.sm,
   },
+  // With moves to press, each move is a 44pt-tall button that fills the row
+  // by itself, so the row drops its padding: rows of buttons stacked with
+  // only a hairline between them must not reach into each other, which a
+  // `hitSlop` around a text-sized button would.
+  pressableRow: {
+    paddingVertical: 0,
+  },
+  // `minWidth`, not `width`: at the largest text sizes "100." outgrows 48pt
+  // and would otherwise wrap or be cut. Tabular digits keep the usual
+  // one- and two-digit numbers the same width, so the columns stay aligned.
   moveNumber: {
-    width: 48,
+    minWidth: 48,
     fontSize: fontSize.md,
     fontWeight: fontWeight.medium,
     fontVariant: ["tabular-nums"],
@@ -160,6 +172,13 @@ const styles = StyleSheet.create({
   moveCell: {
     flex: 1,
     alignItems: "flex-start",
+  },
+  // Spans the whole half-row, so the tap lands on the move anywhere in its
+  // column, not only on the few points its text covers.
+  movePressable: {
+    alignSelf: "stretch",
+    minHeight: touchTarget.minSize,
+    justifyContent: "center",
   },
   moveContent: {
     flexDirection: "row",
