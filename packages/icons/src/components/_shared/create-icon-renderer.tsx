@@ -2,6 +2,10 @@ import type { ElementType, ReactNode } from "react";
 
 import { getPieceData } from "../../data/chess-pieces";
 import { beltData } from "../../data/belt";
+import {
+  antiDiagonalArrowData,
+  diagonalArrowData,
+} from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
@@ -181,6 +185,14 @@ export function createIconRenderer(primitives: IconPrimitives) {
 
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
+  const DiagonalArrowIcon = createStrokeIcon(
+    diagonalArrowData,
+    "DiagonalArrowIcon",
+  );
+  const AntiDiagonalArrowIcon = createStrokeIcon(
+    antiDiagonalArrowData,
+    "AntiDiagonalArrowIcon",
+  );
 
   return {
     SpinnerIcon,
@@ -188,6 +200,8 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    DiagonalArrowIcon,
+    AntiDiagonalArrowIcon,
     BeltIcon,
     createStrokeIcon,
   };
