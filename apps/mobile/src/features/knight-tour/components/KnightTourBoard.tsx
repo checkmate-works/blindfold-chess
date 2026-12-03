@@ -13,7 +13,12 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useGamePreferences } from "../../../lib/game-preferences";
-import { fontWeight, spacing, useTheme, withAlpha } from "../../../theme";
+import {
+  boardSideInset,
+  fontWeight,
+  useTheme,
+  withAlpha,
+} from "../../../theme";
 
 /** The web board's `max-w-md`. */
 const MAX_BOARD_SIZE = 448;
@@ -33,7 +38,10 @@ type KnightTourBoardProps = {
   showMoveNumbers?: boolean;
   /**
    * Width taken off the screen's for the board's size: the padding of
-   * everything around it. Defaults to the screen padding on both sides.
+   * everything around it. Defaults to `boardSideInset` on both sides, the
+   * played-on board's margin that makes each square a 44pt target on a
+   * 375pt phone; a host padded wider lets the board out with `boardBleed`
+   * or passes its own padding here (a board only looked at).
    */
   horizontalInset?: number;
 };
@@ -55,7 +63,7 @@ export function KnightTourBoard({
   tappableSquares,
   onSquarePress,
   showMoveNumbers = false,
-  horizontalInset = spacing.lg * 2,
+  horizontalInset = boardSideInset * 2,
 }: KnightTourBoardProps) {
   const { width: screenWidth } = useWindowDimensions();
   const { colors } = useTheme();
