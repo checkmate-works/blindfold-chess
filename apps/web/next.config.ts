@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
   // Enable React strict mode for better development experience
   reactStrictMode: true,
 
+  // Do not add the `X-Powered-By: Next.js` response header: nothing reads it,
+  // so it is one header less on every response.
+  poweredByHeader: false,
+
   // `pnpm bundle-licenses` turns browser source maps on: it reads them to
   // list the open-source packages the client bundle is made of. A normal
   // build must leave the option unset rather than `false`: `withSentryConfig`
