@@ -30,13 +30,9 @@ function resultToken(game: SavedGame): string {
  * and the result; `SetUp` / `FEN` from a custom start are kept.
  */
 function pgnOf(game: SavedGame, you: string, engine: string): string {
-  let generated: string;
-  try {
-    generated = generatePgn(game.moves, game.startingFen);
-  } catch {
-    return game.moves.join(" ");
-  }
-  const lines = generated.split("\n");
+  const generated = generatePgn(game.moves, game.startingFen);
+  if (!generated.ok) return game.moves.join(" ");
+  const lines = generated.value.split("\n");
   const kept = lines.filter((l) => /^\[(SetUp|FEN) /.test(l));
   const movetext = lines
     .filter((l) => !l.startsWith("["))

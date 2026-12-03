@@ -1,13 +1,14 @@
-import { generatePgn, replayMoves, toPositionKey } from '@blindfold-chess/features/chess-core';
+import { replayMoves, toPositionKey } from '@blindfold-chess/features/chess-core';
 import { describe, expect, it } from 'vitest';
 
 import type { ScannableLine } from './line-position-scan';
 import { scanLinesForPositionKeys } from './line-position-scan';
+import { pgnOfLegalMoves } from './pgn-of-legal-moves';
 
 function line(lineNo: number, moves: string[], startingFen?: string): ScannableLine {
   return {
     lineNo,
-    pgn: generatePgn(moves, startingFen),
+    pgn: pgnOfLegalMoves(moves, startingFen),
     startingFen: startingFen ?? null,
   };
 }

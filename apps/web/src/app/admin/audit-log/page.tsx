@@ -16,15 +16,17 @@ import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/ser
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import { db, moderationActions, profiles } from '@/lib/db';
+import type { ModerationActionType } from '@/lib/moderation/audit';
 import { getPaginationParams } from '@/lib/pagination';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import { ActionUserFilterForm } from '../_components/ActionUserFilterForm';
-import { AdminBadge, type AdminBadgeVariant } from '../_components/AdminBadge';
+import { AdminBadge } from '../_components/AdminBadge';
 import { AdminDataTable } from '../_components/AdminDataTable';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 import { AdminPaginationNav } from '../_components/AdminPaginationNav';
 import { AdminUserLink } from '../_components/AdminUserLink';
+import { actionBadgeVariant } from './_lib/action-badge';
 
 /** Characters of the raw id shown for a target that is not a person. */
 const ID_PREFIX_LENGTH = 8;
@@ -46,35 +48,13 @@ const FILTERABLE_ACTIONS = [
   'create_grant',
   'revoke_grant',
   'create_point_grant',
-] as const;
+] as const satisfies readonly ModerationActionType[];
 
 const searchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),
   action: parseAsString.withDefault(''),
   user: parseAsString.withDefault(''),
 });
-
-function actionBadgeVariant(action: string): AdminBadgeVariant {
-  switch (action) {
-    case 'ban':
-      return 'danger';
-    case 'unban':
-    case 'create_grant':
-    case 'create_point_grant':
-    case 'feature_puzzle':
-    case 'feature_memory_position':
-      return 'success';
-    case 'delete_post':
-    case 'delete_position':
-    case 'delete_challenge_result':
-    case 'revoke_grant':
-    case 'unfeature_puzzle':
-    case 'unfeature_memory_position':
-      return 'caution';
-    default:
-      return 'neutral';
-  }
-}
 
 export default async function AdminAuditLogPage({
   searchParams,

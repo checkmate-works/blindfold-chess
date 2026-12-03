@@ -58,12 +58,12 @@ export function useNotation(initialMovesOrOptions: AlgebraicNotation[] | UseNota
   }, [moves, startingFen]);
 
   const getPgn = useCallback(() => {
-    try {
-      return generatePgn(moves as string[], startingFen);
-    } catch (error) {
-      console.error('[getPgn] Critical error:', error);
+    const pgn = generatePgn(moves, startingFen);
+    if (!pgn.ok) {
+      console.error('[getPgn] Critical error:', pgn.error);
       return '';
     }
+    return pgn.value;
   }, [moves, startingFen]);
 
   const getStartingFen = useCallback(() => {

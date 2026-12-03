@@ -67,7 +67,16 @@ export function getNavigablePreviousPeriod(
       return "lastWeek";
     case "thisMonth":
       return "lastMonth";
-    default:
+    case "lastWeek":
+    case "lastMonth":
       return null;
+    default: {
+      // A new period has to say above whether the one before it can be
+      // selected: this line stops compiling until it does. `null` is kept
+      // only for a value that is not a period at run time.
+      const _exhaustive: never = period;
+      void _exhaustive;
+      return null;
+    }
   }
 }
