@@ -3487,7 +3487,12 @@
     "error": "Error al restablecer la contraseña. Por favor, inténtalo de nuevo.",
     "passwordMismatch": "Las contraseñas no coinciden.",
     "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
-    "rateLimited": "Demasiadas solicitudes. Inténtalo de nuevo más tarde."
+    "rateLimited": "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
+    "afterSignUp": {
+      "title": "Elige tu Contraseña",
+      "description": "Tu dirección de correo electrónico está confirmada. Abriste el enlace en un navegador o dispositivo distinto del que usaste para registrarte, así que elige tu contraseña aquí para terminar.",
+      "submit": "Guardar contraseña"
+    }
   },
   "articles": {
     "pageTitle": "Artículos",
