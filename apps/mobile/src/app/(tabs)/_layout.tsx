@@ -49,7 +49,7 @@ import { useTheme } from "../../theme";
  * set in the OS, so it gets Material Community Icons rendered to an image by
  * `VectorIcon`, passed as `src` (on iOS `sf` takes priority over `src`). The
  * names are in `navigation/tab-icons.ts`, shared with screens that stand for a
- * tab (onboarding's first question).
+ * tab (the introduction's slides).
  *
  * Each tab is a stack holding only its entry screen, so that the entry
  * screen gets the native-stack header. Detail screens (a practice module's
@@ -63,7 +63,7 @@ import { useTheme } from "../../theme";
  * Expo SDK is upgraded.
  *
  * The tabs are the app's entry (`/` is the home tab), so this layout is
- * also where a first launch is sent to the onboarding chat. Nothing renders
+ * also where a first launch is sent to the introduction. Nothing renders
  * while the flag loads, which takes one AsyncStorage read.
  */
 export default function TabsLayout() {

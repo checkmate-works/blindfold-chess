@@ -19,7 +19,7 @@ replaced by the platform's own parts or their common app equivalents.
   bar that shrinks on scroll, Material 3 on Android). Icons are SF Symbols on
   iOS and Material Community Icons (via `VectorIcon`) on Android, named once
   in `navigation/tab-icons.ts`; a screen that stands for a tab (onboarding's
-  first question) draws the same picture with `expo-symbols`' `SymbolView`,
+  slides) draws the same picture with `expo-symbols`' `SymbolView`,
   a native module, so adding or upgrading it needs a new native build. Play sits
   in the middle and is the only way into an AI game (home has no game
   card); its badge counts the games in progress (`useInProgressGameCount`,
@@ -478,8 +478,8 @@ header style (page-coloured, no hairline, chevron-only back).
   and the dojo have one (`ScreenTourSheet`; see Onboarding for how they
   open), and `practiceSetup` is the walk through a setup screen: the
   screen, training, the challenge. Those two mode pages are the app's own
-  text, not the web's, and exist because the introduction hands a new
-  player a setup screen.
+  text, not the web's, written for when the introduction handed a new
+  player a setup screen (it no longer does; see Onboarding).
   A **module's help** (`moduleHelpSheetPages`, `help-pages.ts`) is the web's
   text: how to play and the web tutorial's explanation steps. A module with
   `howToPlayOnSetup` leaves its how-to-play page out (`helpPagesFor`). For a
@@ -487,8 +487,8 @@ header style (page-coloured, no hairline, chevron-only back).
   module's own one-line description, which says less than the setup
   screen's own how-to-play, so it goes too.
   A practice setup screen's header "?" opens the module's pages. The
-  `practiceSetup` walk comes before them only on the setup the introduction
-  opens (`?help=tour`), for as long as that screen stays mounted: once a
+  `practiceSetup` walk comes before them only on a setup opened with
+  `?help=tour` (once the introduction's; no screen links so now), for as long as that screen stays mounted: once a
   player has seen one setup screen the walk says nothing the screen does
   not, and at the head of every challenge's "?" it only stood in the way.
   A module with no page left gets no "?" (coordinate quiz, legal moves,
@@ -1086,50 +1086,58 @@ Each row closes the sheet before its confirmation alert asks.
 
 ## Onboarding
 
-A first launch opens `/onboarding`, a full-screen introduction of four slides
-(`screens/OnboardingScreen.tsx`): the welcome (the mentor's avatar over one
-sentence on what blindfold chess trains), basic training, belt ranks (black
-belt), and AI play (the LP's robot icon). There is no separate welcome screen
-before the slides: it and the old overview slide said the same thing twice.
+A first launch opens `/onboarding`, a full-screen introduction
+(`screens/OnboardingScreen.tsx`) in the mahjong app's layout (PaiForge
+mahjong-scoring), so the two apps introduce themselves the same way. Its
+slides are swiped sideways, one thing the app does per slide
+(`features/onboarding/slides.ts`): practice, the dojo's belts, blindfold
+play against the engine, and, for a guest only, what an account adds.
 
-Each slide's filled button acts on what the slide showed, and its outlined
-button is the way past it:
+A slide is the tab's icon (`TAB_ICONS`, drawn with `SymbolView`), a heading
+that keeps two lines, a line or two of text, then a sample of the screen in
+a phone's outline (`DeviceFrame`) that runs under the footer. The samples
+(`SlidePreview`) are the screens' own components with made-up values, laid
+out at the device's width and scaled down, never screenshots: they come out
+in the app's language and change when the screen does.
 
-| Slide    | Filled button                                      | Outlined button      |
-| -------- | -------------------------------------------------- | -------------------- |
-| welcome  | on to the next slide                               | "Get started": home  |
-| training | the picked practice's setup, over the practice tab | on to the rank slide |
-| ranks    | the dojo tab                                       | on to the AI slide   |
-| AI play  | the AI-game setup, over the play tab               | "Finish": home       |
+Outside the slides:
 
-The training slide offers square colours or knight routes and draws the
-chosen practice's setup demo (`HowToPlayDemo`), so it shows what the practice
-looks like in play; its button opens that practice's setup (route planner on
-the knight) rather than starting a run, so the player sees how it is played
-and picks challenge or training. The AI setup likewise, so difficulty and
-visibility can be chosen before playing. The outlined buttons in the middle
-are named for the slide they lead to ("Next: the Dojo"), not "Next".
+| Where         | Before the last slide | Last slide, guest          | Last slide, otherwise |
+| ------------- | --------------------- | -------------------------- | --------------------- |
+| top right     | "Skip"                | "Start without an account" | nothing               |
+| footer button | "Next"                | "Sign up free"             | "Get started"         |
+| under it      | sign-in link (guest)  | sign-in link               | nothing               |
 
-**Leaving the introduction opens the destination's tour**, so the explanation
-carries on over the screen instead of stopping at it
-(`features/onboarding/onboarding-routes.ts`). Home and the dojo are opened
-with `?onboarding=tour`, which `useOnboardingTour` reads, clears, and answers
-by raising the tab's `ScreenTourSheet` half a second later (once the
-introduction has slid away). A practice's setup is pushed with `?help=tour`
-(`SETUP_TOUR_PARAM`) and opens its help sheet on the walk through the screen.
-The AI-game setup opens as it is. Home's tour has no other way in, since its
-header's one slot is the person icon; the dojo's is also behind its header's
-"?". Skip (in the header of every slide but the last) asked for no
-explanation: it goes home without a tour, or back to Help & About when the
-introduction was replayed from there.
+The sign-in link ("I already have an account") is for a player who made
+their account on the web. It is on every slide, so they need not read to
+the end, and so the footer's height never changes between slides. The route
+draws nothing until the session is read (`useAuth`'s `loading`), since
+whether the viewer is a guest fixes the slides when the screen mounts.
+
+Where each way out goes (`features/onboarding/onboarding-routes.ts`):
+
+- "Skip" asked for no explanation: home without a tour, or back to Help &
+  About when the introduction was replayed from there.
+- "Start without an account" and "Get started" open home with
+  `?onboarding=tour`, which `useOnboardingTour` reads, clears, and answers
+  by raising home's `ScreenTourSheet` half a second later (once the
+  introduction has slid away). Home's tour has no other way in, since its
+  header's one slot is the person icon.
+- "Sign up free" and the sign-in link open home plain and push `/sign-up`
+  or `/sign-in` (the `(account)` modal) over it.
+
+The introduction used to end each slide with a button into what the slide
+showed (a practice's setup with `?help=tour`, the dojo with its tour, the
+AI-game setup). Those went with the layout: two buttons whose labels changed
+per slide took the room the sample has now. `SETUP_TOUR_PARAM` and the
+`practiceSetup` walk are still in the code, but nothing opens a setup with
+them at present.
 
 The position is shown as dots (`PageDots`, read out as "2 of 4"), above the
-buttons. The footer buttons are the shared footer size (`controlSize.lg`),
-grown only when the longest label on any slide wraps, and the heading reserves
-the tallest localized title up front, so only the body changes between slides.
-Completion is persisted before navigation. Nothing in onboarding opens a run
-or the account offer, which comes at the end of a player's own game or
-challenge instead (`(account)` modal above).
+button. Completion is persisted before navigation. Android's back button
+goes one slide back. The account offer (`welcome`) is still not part of
+onboarding; it comes at the end of a player's own game or challenge
+(`(account)` modal above).
 
 ## Practice modules: the shared registry plus a mobile table
 

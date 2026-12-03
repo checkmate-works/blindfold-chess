@@ -7,16 +7,17 @@ import type { SheetPage } from "./PagedSheet";
  *
  * @description
  * A tour says what the screen in front of the player is for, part by part.
- * The introduction (`/onboarding`) ends by opening one of these screens, and
- * the tour comes up over it, so the player is not dropped from a guided
- * slide onto a screen that explains nothing.
+ * The introduction (`/onboarding`), read to the end, lands on home with its
+ * tour up, so the player is not dropped from a guided slide onto a screen
+ * that explains nothing.
  *
  * - `home` opens only from the introduction: the home header's one slot is
  *   the way into mypage, so there is no "?" to open it again.
- * - `dojo` also opens from the "?" in the dojo tab's header.
+ * - `dojo` opens from the "?" in the dojo tab's header.
  * - `practiceSetup` is the walk through a practice setup screen (the
- *   screen, then its two modes), at the head of its help sheet only on the
- *   setup the introduction opens; the module's own help pages follow it.
+ *   screen, then its two modes), at the head of its help sheet only on a
+ *   setup opened with `?help=tour`; the module's own help pages follow it.
+ *   The introduction used to open a setup that way; nothing does now.
  */
 export const SCREEN_TOURS = {
   home: ["goal", "tabs", "account"],

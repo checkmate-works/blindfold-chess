@@ -230,27 +230,29 @@
   },
   "onboarding": {
     "skip": "スキップ",
-    "back": "戻る",
-    "intro": {
-      "title": "頭の中に、チェス盤を。",
-      "body": "目隠しチェスは、チェスのビジュアライゼーション能力を高めるための有効なトレーニングです。",
-      "explain": "まずアプリの説明を見る",
-      "start": "すぐに始める",
-      "startPractice": "この練習を始める",
-      "toRanks": "次は道場について",
-      "openDojo": "道場を開く",
-      "toAi": "次はAI対戦について",
-      "finish": "終了する",
-      "progress": "{{current}} / {{total}}",
-      "exerciseTitle": "簡単な練習から基礎を固めよう",
-      "exerciseBody": "いきなり目隠しチェスで対局するのは難しい場合は、簡単なトレーニングから始めて基礎を固めましょう。",
-      "ranksTitle": "黒帯を取得しよう",
-      "ranksBody": "AIを目隠しチェスで打ち負かす実力がつくよう、段級位制度を設計しています",
-      "aiTitle": "AIと目隠しチェスで対戦",
-      "aiBody": "定番のチェスエンジン Stockfish と目隠しチェスで対戦できます。",
-      "playAi": "AIと対戦する",
-      "squareColorsBody": "表示されたマスの名前を見て、白マスか黒マスかを答えます。",
-      "routePlannerBody": "ナイトが目的のマスに着くまでの道筋を考えます。"
+    "next": "次へ",
+    "start": "始める",
+    "signUp": "無料で登録する",
+    "startAsGuest": "登録せずに始める",
+    "signIn": "アカウントをお持ちの方はログイン",
+    "progress": "{{current}} / {{total}}",
+    "slides": {
+      "practice": {
+        "title": "簡単な練習から\n基礎を固める",
+        "description": "短い練習で、盤面を頭に描く力をつけます。"
+      },
+      "dojo": {
+        "title": "道場で黒帯を目指す",
+        "description": "5級から初段まで。AIに目隠しで勝てる力がつくよう、段階を踏んで進みます。"
+      },
+      "play": {
+        "title": "AIと目隠しチェスで対局",
+        "description": "盤面を見ずに、定番エンジン Stockfish と\n指し手だけで対局します。"
+      },
+      "account": {
+        "title": "登録すると\n記録が残る",
+        "description": "成績が記録され、段級位やレベルが上がります。\nWeb版と同じアカウントで使えます。"
+      }
     }
   },
   "settings": {

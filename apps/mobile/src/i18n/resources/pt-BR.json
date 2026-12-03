@@ -230,27 +230,29 @@
   },
   "onboarding": {
     "skip": "Pular",
-    "back": "Voltar",
-    "intro": {
-      "title": "Um tabuleiro na sua mente.",
-      "body": "O xadrez às cegas é um treino eficaz para desenvolver sua capacidade de visualização no xadrez.",
-      "explain": "Ver como o aplicativo funciona",
-      "start": "Começar agora",
-      "startPractice": "Começar este exercício",
-      "toRanks": "A seguir: o Dojo",
-      "openDojo": "Abrir o Dojo",
-      "toAi": "A seguir: jogar contra a IA",
-      "finish": "Concluir",
-      "progress": "{{current}} de {{total}}",
-      "exerciseTitle": "Amplos Modos de Treinamento",
-      "exerciseBody": "Se começar diretamente com o xadrez às cegas parece muito difícil, comece com exercícios simples para construir uma base sólida.",
-      "ranksTitle": "Conquiste sua Faixa Preta",
-      "ranksBody": "Nosso sistema de faixas foi projetado para desenvolver as habilidades que você precisa para vencer a IA no xadrez às cegas.",
-      "aiTitle": "Jogue contra a IA",
-      "aiBody": "Jogue xadrez às cegas contra o motor de xadrez padrão, Stockfish.",
-      "playAi": "Jogar contra a IA",
-      "squareColorsBody": "Leia o nome de uma casa e diga se ela é clara ou escura.",
-      "routePlannerBody": "Encontre um caminho para o cavalo chegar à casa de destino."
+    "next": "Próximo",
+    "start": "Começar",
+    "signUp": "Cadastrar-se grátis",
+    "startAsGuest": "Começar sem conta",
+    "signIn": "Já tenho uma conta",
+    "progress": "{{current}} de {{total}}",
+    "slides": {
+      "practice": {
+        "title": "Firme a base com\ntreinos curtos",
+        "description": "Cores das casas, rotas do cavalo e mais: treinos curtos para ver o tabuleiro na sua mente."
+      },
+      "dojo": {
+        "title": "Conquiste a faixa\npreta no Dojo",
+        "description": "Do 5.º Kyū ao 1.º Dan, cada graduação prepara você para vencer a IA às cegas."
+      },
+      "play": {
+        "title": "Jogue às cegas\ncontra a IA",
+        "description": "Jogue contra o Stockfish, o motor de xadrez de referência, só com lances e sem ver o tabuleiro."
+      },
+      "account": {
+        "title": "Cadastre-se e guarde\nseu progresso",
+        "description": "Seus resultados ficam registrados e sua graduação e nível sobem. É a mesma conta da web."
+      }
     }
   },
   "settings": {

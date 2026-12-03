@@ -51,9 +51,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  *    the challenge starts), the rank's exam, or the AI-game setup
  * 2. A rank row opens the rank's screen
  * 3. The header's "?" opens the dojo's tour (`SCREEN_TOURS.dojo`: the
- *    ladder, the next goal, its requirements, the list of ranks), which
- *    also comes up by itself when the introduction ends on this tab
- *    (`useOnboardingTour`)
+ *    ladder, the next goal, its requirements, the list of ranks)
  */
 export default function DojoTab() {
   const { t } = useTranslation();

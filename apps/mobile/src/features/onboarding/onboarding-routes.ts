@@ -1,61 +1,31 @@
 import type { Href } from "expo-router";
 
-import { SETUP_TOUR_PARAM } from "../../navigation/setup-help";
-import type { OnboardingDestination } from "./destinations";
+import type { OnboardingExit } from "./slides";
 
 /** `?onboarding=tour` on a tab: open the tab's tour (`useOnboardingTour`). */
 export const ONBOARDING_TOUR_PARAM = "tour";
 
 /**
- * The tab left underneath when the introduction ends: the one a screen
- * opened over it belongs to, so its back button lands where that screen
- * lives. A skip (`null`) is home, like "Get started" and "Finish".
- */
-export function tabUnderFirstSession(
-  destination: OnboardingDestination | null,
-) {
-  switch (destination?.kind) {
-    case "ai-game":
-      return "/play";
-    case "practice-setup":
-      return "/practice";
-    case "dojo":
-      return "/dojo";
-    default:
-      return "/";
-  }
-}
-
-/**
- * That tab's href. Where the tab is itself the destination (home, the
- * dojo) it carries the param that opens its tour, so the introduction
+ * The home tab as the introduction leaves it underneath. Read to the end
+ * (`home`), it carries the param that opens home's tour, so the explanation
  * carries on over the screen instead of stopping at it. A skip asked for no
- * explanation, so home then opens without one.
+ * explanation, and an account screen is about to cover home, so those open
+ * it plain: a tour raised under the account modal would be waiting, stale,
+ * when the modal closes.
  */
-export function tabHrefFor(destination: OnboardingDestination | null): Href {
-  const pathname = tabUnderFirstSession(destination);
-  return destination?.kind === "home" || destination?.kind === "dojo"
-    ? { pathname, params: { onboarding: ONBOARDING_TOUR_PARAM } }
-    : pathname;
+export function homeHrefFor(exit: OnboardingExit): Href {
+  return exit === "home"
+    ? { pathname: "/", params: { onboarding: ONBOARDING_TOUR_PARAM } }
+    : "/";
 }
 
 /**
- * The screen pushed over that tab, if any. Both are setup screens rather
- * than a run: starting a run the moment the introduction closed gave the
- * player no say in how it is played (the AI's level and the board's
- * visibility, or challenge against untimed training), and the setup shows
- * how the practice is played before it starts. A practice's setup opens
- * with its help sheet up, on the pages that walk through the screen.
+ * The account screen pushed over home, if the exit asked for one. Both open
+ * the `(account)` modal, which closes back onto home whether the player
+ * finishes or gives up.
  */
-export function sessionRouteFor(
-  destination: OnboardingDestination | null,
-): Href | null {
-  if (destination?.kind === "ai-game") return "/play/ai-game";
-  if (destination?.kind !== "practice-setup") return null;
-  return destination.practice === "square-colors"
-    ? { pathname: "/practice/square-colors", params: SETUP_TOUR_PARAM }
-    : {
-        pathname: "/practice/route-planner",
-        params: { piece: "knight", ...SETUP_TOUR_PARAM },
-      };
+export function accountRouteFor(exit: OnboardingExit): Href | null {
+  if (exit === "sign-up") return "/sign-up";
+  if (exit === "sign-in") return "/sign-in";
+  return null;
 }

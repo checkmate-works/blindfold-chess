@@ -230,27 +230,29 @@
   },
   "onboarding": {
     "skip": "Omitir",
-    "back": "Atrás",
-    "intro": {
-      "title": "Un tablero en tu mente.",
-      "body": "El ajedrez a ciegas es un entrenamiento eficaz para mejorar tu capacidad de visualización en ajedrez.",
-      "explain": "Ver cómo funciona la app",
-      "start": "Empezar ahora",
-      "startPractice": "Empezar este ejercicio",
-      "toRanks": "Siguiente: el Dojo",
-      "openDojo": "Abrir el Dojo",
-      "toAi": "Siguiente: jugar contra la IA",
-      "finish": "Terminar",
-      "progress": "{{current}} de {{total}}",
-      "exerciseTitle": "Amplios Modos de Entrenamiento",
-      "exerciseBody": "Si empezar directamente con el ajedrez a ciegas te parece demasiado difícil, comienza con ejercicios sencillos para construir una base sólida.",
-      "ranksTitle": "Obtén tu Cinturón Negro",
-      "ranksBody": "Nuestro sistema de cinturones está diseñado para desarrollar las habilidades que necesitas para vencer a la IA en ajedrez a ciegas.",
-      "aiTitle": "Juega contra la IA",
-      "aiBody": "Juega ajedrez a ciegas contra el motor de ajedrez estándar, Stockfish.",
-      "playAi": "Jugar contra la IA",
-      "squareColorsBody": "Lee el nombre de una casilla e indica si es blanca o negra.",
-      "routePlannerBody": "Busca una ruta para que el caballo llegue a la casilla de destino."
+    "next": "Siguiente",
+    "start": "Empezar",
+    "signUp": "Registrarse gratis",
+    "startAsGuest": "Empezar sin cuenta",
+    "signIn": "Ya tengo una cuenta",
+    "progress": "{{current}} de {{total}}",
+    "slides": {
+      "practice": {
+        "title": "Afianza la base con\nejercicios cortos",
+        "description": "Colores de casillas, rutas de caballo y más: ejercicios cortos para ver el tablero en tu mente."
+      },
+      "dojo": {
+        "title": "Consigue el cinturón\nnegro en el Dojo",
+        "description": "De 5.º Kyū a 1.er Dan, cada rango te prepara para vencer a la IA a ciegas."
+      },
+      "play": {
+        "title": "Juega a ciegas\ncontra la IA",
+        "description": "Juega contra Stockfish, el motor de ajedrez de referencia, solo con jugadas y sin ver el tablero."
+      },
+      "account": {
+        "title": "Regístrate y guarda\ntu progreso",
+        "description": "Tus resultados quedan registrados y tu rango y nivel suben. Es la misma cuenta que en la web."
+      }
     }
   },
   "settings": {
