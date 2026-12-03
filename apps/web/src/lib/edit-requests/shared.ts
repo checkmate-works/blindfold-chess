@@ -54,6 +54,12 @@ export const EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
  */
 export type EditRequestAction = 'accept' | 'reject' | 'withdraw';
 
+/** What a resolve call names: the request, and what to do with it. */
+export type ResolveEditRequestParams = {
+  requestId: string;
+  action: EditRequestAction;
+};
+
 export type EditRequestTerminalStatus = Exclude<EditRequestStatus, 'pending'>;
 
 /** Maps a resolve action to the terminal status written to the request row. */
