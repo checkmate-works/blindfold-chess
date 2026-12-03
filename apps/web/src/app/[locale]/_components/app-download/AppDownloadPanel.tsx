@@ -3,35 +3,14 @@ import Image from 'next/image';
 
 import { iosAppStoreUrl } from '@/config';
 
+import { APP_STORE_BADGES } from '@/lib/app-download/app-store-badges';
+
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { AppStoreQrCode } from './AppStoreQrCode';
 
-/**
- * Apple's official "Download on the App Store" badge, per page language.
- *
- * The files are Apple's own art, served from `public/badges/`. Apple's terms
- * fix the colour, the wording and the aspect ratio, and put the floor for the
- * on-screen height at 40px — `h-10` is that floor, so no size below it. The
- * wording follows the language of the page: an English page never shows the
- * Japanese badge. The width differs per language (the Japanese badge is
- * narrower); the numbers below are each file's own `viewBox`.
- *
- * Typed `Record<Locale, …>` so adding a locale to `SUPPORTED_LOCALES` without
- * adding its badge is a compile-time error rather than a missing image.
- */
-const BADGES = {
-  en: { src: '/badges/app-store-download-en.svg', width: 120, height: 40 },
-  ja: { src: '/badges/app-store-download-ja.svg', width: 109, height: 40 },
-  es: { src: '/badges/app-store-download-es.svg', width: 120, height: 40 },
-  'pt-BR': { src: '/badges/app-store-download-pt-BR.svg', width: 120, height: 40 },
-} as const satisfies Record<
-  Locale,
-  { readonly src: string; readonly width: number; readonly height: number }
->;
-
-/** Per-placement sizing. */
+/** Per-placement sizing. `h-10` is Apple's 40px floor for the badge. */
 const SIZE_CLASSES = {
   sm: { badge: 'h-10', qr: 'size-20', gap: 'gap-3' },
   lg: { badge: 'h-12', qr: 'size-28', gap: 'gap-6' },
@@ -70,7 +49,7 @@ type Props = {
 export async function AppDownloadPanel({ locale, size, align }: Props) {
   const t = await getTranslations({ locale, namespace: 'appDownload' });
   const classes = SIZE_CLASSES[size];
-  const badge = BADGES[locale];
+  const badge = APP_STORE_BADGES[locale];
   const storeUrl = iosAppStoreUrl(locale);
 
   return (

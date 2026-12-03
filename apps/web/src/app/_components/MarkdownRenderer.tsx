@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 
+import { findAppStoreBadge } from '@/lib/app-download/app-store-badges';
 import { IS_LOCAL_SUPABASE } from '@/lib/image-optimization';
 
 import { PageTitle } from '@/app/[locale]/_components/PageTitle';
@@ -99,6 +100,24 @@ export function MarkdownRenderer({ content, skipFirstH1 = false }: Props) {
             return <MarkdownDemoImage alt={alt} />;
           }
           if (!src || typeof src !== 'string') return null;
+
+          // Apple's App Store badge: drawn at a fixed height like the download
+          // panel does, inline so `[![…](badge)](store URL)` stays a link of
+          // its own size. The SVG frame below is a square sized for diagrams
+          // and would stretch the 3:1 badge across the column.
+          const badge = findAppStoreBadge(src);
+          if (badge) {
+            return (
+              <Image
+                src={badge.src}
+                alt={alt || ''}
+                width={badge.width}
+                height={badge.height}
+                unoptimized
+                className="inline-block h-12 w-auto align-middle"
+              />
+            );
+          }
 
           // External images (e.g. Supabase Storage): use unoptimized to skip
           // Next.js Image Optimization which rejects private IPs during local dev.
