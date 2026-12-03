@@ -147,7 +147,12 @@ const BoardSquare = memo(function BoardSquare({
   } else if (moveNumber !== undefined) {
     content = showMoveNumber ? (
       <View style={styles.numberBadge}>
-        <Text style={styles.numberText}>{moveNumber}</Text>
+        {/* The number, like the letters below, is sized to the square and
+            its badge, so the system text size leaves it alone: scaled, it
+            ran out of the badge and over the next square. */}
+        <Text allowFontScaling={false} style={styles.numberText}>
+          {moveNumber}
+        </Text>
       </View>
     ) : (
       <Ionicons name="close" size={size * 0.5} color={crossColor} />
@@ -167,12 +172,18 @@ const BoardSquare = memo(function BoardSquare({
     >
       {content}
       {rankLabel && (
-        <Text style={[styles.rankLabel, { color: labelColor }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.rankLabel, { color: labelColor }]}
+        >
           {rankLabel}
         </Text>
       )}
       {fileLabel && (
-        <Text style={[styles.fileLabel, { color: labelColor }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.fileLabel, { color: labelColor }]}
+        >
           {fileLabel}
         </Text>
       )}

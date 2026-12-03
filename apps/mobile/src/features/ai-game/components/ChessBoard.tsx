@@ -453,13 +453,21 @@ export function ChessBoard({
                     <PieceGlyph display={display} size={pieceSize} />
                   </View>
                 )}
+                {/* Sized to the square, so the system text size leaves the
+                    letters alone: scaled, they ran over the pieces. */}
                 {coordinatesShown && fileIndex === 0 && (
-                  <Text style={[styles.rankLabel, { color: labelColor }]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.rankLabel, { color: labelColor }]}
+                  >
                     {displayRanks[rankIndex]}
                   </Text>
                 )}
                 {coordinatesShown && rankIndex === 7 && (
-                  <Text style={[styles.fileLabel, { color: labelColor }]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.fileLabel, { color: labelColor }]}
+                  >
                     {displayFiles[fileIndex]}
                   </Text>
                 )}
