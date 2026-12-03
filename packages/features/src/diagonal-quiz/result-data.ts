@@ -1,6 +1,5 @@
-import { isJsonObject } from "../common/encoded-json";
 import { isString } from "../common/pick-valid-fields";
-import { isValidSquare } from "../common/utils";
+import { isPlainObject, isValidSquare } from "../common/utils";
 import type { DiagonalQuestionResult } from "./types";
 
 /** Expand the shared short-key result payload after the route decodes its JSON. */
@@ -10,7 +9,7 @@ export function decodeDiagonalQuizResults(
   if (!Array.isArray(parsed)) return [];
   return parsed.flatMap((item: unknown): DiagonalQuestionResult[] => {
     if (
-      !isJsonObject(item) ||
+      !isPlainObject(item) ||
       !isString(item.s) ||
       !isValidSquare(item.s) ||
       !isString(item.cd) ||

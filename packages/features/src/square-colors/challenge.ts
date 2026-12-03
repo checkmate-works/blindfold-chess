@@ -12,7 +12,11 @@ import type { Square } from "@blindfold-chess/types";
 
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { DEFAULT_FEEDBACK_MS } from "../common/flash-policy";
-import { type RandomSource, generateSquareSequence } from "../common/utils";
+import {
+  type RandomSource,
+  generateSquareSequence,
+  isPlainObject,
+} from "../common/utils";
 import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { getSquareColor } from "./logic";
 import type { SquareColor } from "./types";
@@ -44,8 +48,7 @@ export const squareColorsChallengeDefinition: ChallengeModuleDefinition<
    * Any object is accepted and normalised to `{}`: there is nothing to choose,
    * so no field can steer the questions or the leaderboard key.
    */
-  parseSettings: (raw) =>
-    typeof raw === "object" && raw !== null && !Array.isArray(raw) ? {} : null,
+  parseSettings: (raw) => (isPlainObject(raw) ? {} : null),
 
   /** The single leaderboard existing square-colours rankings use. */
   leaderboardKey: () => "default",

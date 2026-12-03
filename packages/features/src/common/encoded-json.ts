@@ -19,8 +19,3 @@ export function parseEncodedJson(param: string | null | undefined): unknown {
     return undefined;
   }
 }
-
-/** Whether a decoded value is a plain JSON object (not `null`, not an array). */
-export function isJsonObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}

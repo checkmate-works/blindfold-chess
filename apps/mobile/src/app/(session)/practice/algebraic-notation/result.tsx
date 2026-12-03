@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { calculateAnswerAccuracy } from "@blindfold-chess/features/common";
 
 import {
   PracticeResultScreen,
@@ -36,7 +37,7 @@ export default function AlgebraicNotationResult() {
           result={{
             correctAnswers: score,
             totalQuestions: total,
-            accuracy: total > 0 ? (score / total) * 100 : 0,
+            accuracy: calculateAnswerAccuracy(score, total),
             timeTaken: 0,
             averageTime: 0,
           }}

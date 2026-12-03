@@ -35,6 +35,10 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { isPlainObject } from "@blindfold-chess/features/common";
+
+import { readStoredJson } from "../../lib/json-storage";
+
 export const DOJO_PROGRESS_STORAGE_KEY = "DOJO_PROGRESS";
 
 export type DeviceProgress = {
@@ -59,10 +63,6 @@ export const EMPTY_DEVICE_PROGRESS: DeviceProgress = {
 // store can skip the write and the re-render.
 // ---------------------------------------------------------------------------
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function stringsOf(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.filter((v): v is string => typeof v === "string"))];
@@ -70,12 +70,14 @@ function stringsOf(value: unknown): string[] {
 
 /** A stored value read back; anything unreadable reads as empty. */
 export function parseDeviceProgress(raw: unknown): DeviceProgress {
-  if (!isRecord(raw)) return EMPTY_DEVICE_PROGRESS;
-  const guest = isRecord(raw.guest) ? raw.guest : {};
+  if (!isPlainObject(raw)) return EMPTY_DEVICE_PROGRESS;
+  const guest = isPlainObject(raw.guest) ? raw.guest : {};
   const byUser: Record<string, { pendingSteps: string[] }> = {};
-  if (isRecord(raw.byUser)) {
+  if (isPlainObject(raw.byUser)) {
     for (const [userId, entry] of Object.entries(raw.byUser)) {
-      const pendingSteps = isRecord(entry) ? stringsOf(entry.pendingSteps) : [];
+      const pendingSteps = isPlainObject(entry)
+        ? stringsOf(entry.pendingSteps)
+        : [];
       if (pendingSteps.length > 0) byUser[userId] = { pendingSteps };
     }
   }
@@ -204,12 +206,9 @@ function emit() {
  */
 function ensureLoaded(): Promise<void> {
   loading ??= (async () => {
-    try {
-      const raw = await AsyncStorage.getItem(DOJO_PROGRESS_STORAGE_KEY);
-      progress = parseDeviceProgress(raw ? JSON.parse(raw) : undefined);
-    } catch {
-      progress = EMPTY_DEVICE_PROGRESS;
-    }
+    progress = parseDeviceProgress(
+      await readStoredJson(DOJO_PROGRESS_STORAGE_KEY),
+    );
     emit();
   })();
   return loading;

@@ -5,7 +5,8 @@
  * number is treated, and that difference is deliberate — pick by whether the
  * caller renders the requested page or the nearest existing one:
  *
- * 1. `paginateItems` — for in-memory arrays (re-exported from @blindfold-chess/features).
+ * 1. `paginateItems` — for in-memory arrays (re-exported from @blindfold-chess/features,
+ *    as is the `clampPage` it clamps with).
  * 2. `getPaginationParams` — for DB-level pagination (returns limit/offset for a
  *    query). Clamps the LOWER bound only: `?page=999` on a 3-page list keeps
  *    page 999 and returns an empty result set. Admin list pages rely on this so
@@ -17,8 +18,9 @@
  *    content. `clampPage` is the same rule on its own, for callers that already
  *    got `totalPages` back from a query helper.
  */
+import { clampPage } from '@blindfold-chess/features/utils';
 
-export { paginateItems } from '@blindfold-chess/features/utils';
+export { clampPage, paginateItems } from '@blindfold-chess/features/utils';
 
 /**
  * The 1-based page a `?page=` value asks for: its leading integer when that
@@ -60,16 +62,6 @@ export function getPaginationParams(
   const offset = (currentPage - 1) * pageSize;
 
   return { currentPage, totalPages, limit, offset };
-}
-
-/**
- * Clamp a requested page number into `[1, totalPages]`.
- *
- * `totalPages === 0` (an empty list) collapses to page 1 rather than 0, so the
- * empty state renders as "page 1 of 0 results" instead of a nonexistent page.
- */
-export function clampPage(requestedPage: number, totalPages: number): number {
-  return Math.max(1, Math.min(requestedPage, totalPages || 1));
 }
 
 /**

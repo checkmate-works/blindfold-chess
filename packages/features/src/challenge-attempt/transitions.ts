@@ -50,6 +50,7 @@ import type {
   ChallengeModuleDefinition,
 } from "./types";
 
+import { isPlainObject } from "../common/utils";
 import {
   ATTEMPT_MAX_AGE_MS,
   COUNTDOWN_TOTAL_MS,
@@ -294,7 +295,7 @@ function jsonEqual(a: unknown, b: unknown): boolean {
 
 function canonicalJson(value: unknown): string | undefined {
   return JSON.stringify(value, (_key, nested: unknown) =>
-    typeof nested === "object" && nested !== null && !Array.isArray(nested)
+    isPlainObject(nested)
       ? Object.fromEntries(
           Object.entries(nested).sort(([a], [b]) => (a < b ? -1 : 1)),
         )

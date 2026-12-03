@@ -6,7 +6,10 @@ import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/
 import { chunkEditRequests, chunks, db } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { canActOnEditRequest } from '@/lib/edit-requests/authorize-action';
-import { EDIT_REQUEST_TERMINAL_STATUS, type EditRequestAction } from '@/lib/edit-requests/shared';
+import {
+  EDIT_REQUEST_TERMINAL_STATUS,
+  type ResolveEditRequestParams,
+} from '@/lib/edit-requests/shared';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -171,12 +174,9 @@ export async function submitEditRequestEntry(params: {
   return { success: true, id: inserted.id };
 }
 
-type ResolveParams = {
-  requestId: string;
-  action: EditRequestAction;
-};
-
-async function resolveEditRequest(params: ResolveParams): Promise<ResolveEditRequestResult> {
+async function resolveEditRequest(
+  params: ResolveEditRequestParams
+): Promise<ResolveEditRequestResult> {
   const guardResult = await authenticateAndGuard(RATE_LIMITS.resolveChunkEditRequest);
   if ('error' in guardResult) {
     return { error: guardResult.error };
