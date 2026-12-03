@@ -211,7 +211,13 @@ jobs:
           # merge nobody reads line by line, and from there it runs with
           # GITHUB_TOKEN on every later invocation. Same list as the nightly
           # workflow's guard, deliberately.
-          if printf '%s\n' "$changed" | grep -E '^(\.github/|\.claude/|\.husky/|\.npmrc$|pnpm-lock\.yaml$|turbo\.json$|package\.json$|\.gitignore$|\.gitattributes$)'; then
+          #
+          # package.json and .npmrc are matched at any depth: the gates run
+          # `pnpm lint / typecheck / test` through each workspace's own
+          # scripts, so apps/web/package.json decides what those commands
+          # execute just as much as the root one does. pnpm-workspace.yaml
+          # carries the overrides and the build-script allowlist.
+          if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$)'; then
             echo "::error::protected path touched; not opening a PR"
             exit 1
           fi
