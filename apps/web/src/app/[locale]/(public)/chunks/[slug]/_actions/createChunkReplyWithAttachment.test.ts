@@ -101,6 +101,8 @@ function setupParentPost(overrides: { userId?: string; replyPermission?: string 
       id: validPostId,
       userId: overrides.userId ?? otherUserId,
       replyPermission: overrides.replyPermission ?? 'everyone',
+      topicType: 'chunk',
+      topicKey: testSlug,
     },
   ]);
   mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);

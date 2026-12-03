@@ -65,9 +65,19 @@ function makeFormData(content: string, replyToId?: string): FormData {
   return formDataOf({ content, replyToId: replyToId || null });
 }
 
-function setupParentPostExists(overrides: { userId?: string; replyPermission?: string } = {}) {
+/** The topic `baseParams` replies in; a stored post has to be filed under it. */
+const IN_TOPIC = { topicType: 'opening', topicKey: 'test-topic' };
+
+function setupParentPostExists(
+  overrides: {
+    userId?: string;
+    replyPermission?: string;
+    topic?: { topicType: string; topicKey: string };
+  } = {}
+) {
   mockSelectFromWhere.mockReturnValue([
     {
+      ...(overrides.topic ?? IN_TOPIC),
       id: validPostId,
       userId: overrides.userId ?? otherUserId,
       replyPermission: overrides.replyPermission ?? 'everyone',
@@ -378,7 +388,7 @@ describe('createReplyBase', () => {
     it('should return followRequired when reply_permission is followers and user is not a follower', async () => {
       mockSelectFromWhere
         .mockReturnValueOnce([
-          { id: validPostId, userId: otherUserId, replyPermission: 'followers' },
+          { ...IN_TOPIC, id: validPostId, userId: otherUserId, replyPermission: 'followers' },
         ])
         .mockReturnValueOnce([]);
 
@@ -390,7 +400,7 @@ describe('createReplyBase', () => {
     it('should allow reply when reply_permission is followers and user is a follower', async () => {
       mockSelectFromWhere
         .mockReturnValueOnce([
-          { id: validPostId, userId: otherUserId, replyPermission: 'followers' },
+          { ...IN_TOPIC, id: validPostId, userId: otherUserId, replyPermission: 'followers' },
         ])
         .mockReturnValueOnce([{ id: 'follow-1' }]);
       mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
@@ -455,7 +465,10 @@ describe('createReplyBase', () => {
     });
 
     it('should keep type reply for a direct reply on a comment-thread topic (position_memory)', async () => {
-      setupParentPostExists({ userId: otherUserId });
+      setupParentPostExists({
+        userId: otherUserId,
+        topic: { topicType: 'position_memory', topicKey: validPostId },
+      });
 
       await expect(
         createReplyBase({
@@ -483,7 +496,10 @@ describe('createReplyBase', () => {
     });
 
     it('should pass correct metadata for square topic type', async () => {
-      setupParentPostExists({ userId: otherUserId });
+      setupParentPostExists({
+        userId: otherUserId,
+        topic: { topicType: 'square', topicKey: 'e4' },
+      });
 
       await expect(
         createReplyBase({
@@ -527,6 +543,27 @@ describe('createReplyBase', () => {
     });
   });
 
+  describe('a post from another topic', () => {
+    beforeEach(() => {
+      mockSignedInUser(testUserId);
+    });
+
+    // The topic is validated on its own, and the post id is a separate
+    // argument: naming a topic one may post in must not open a thread that
+    // lives somewhere else, such as inside a repertoire the caller cannot see.
+    it('refuses to attach a reply to a post filed under a different topic', async () => {
+      setupParentPostExists({
+        userId: otherUserId,
+        topic: { topicType: 'repertoire', topicKey: 'someone-elses-private-repertoire' },
+      });
+
+      expect(await createReplyBase(baseParams)).toEqual({ error: 'postNotFound' });
+
+      expect(mockInsertReturning).not.toHaveBeenCalled();
+      expect(createNotification).not.toHaveBeenCalled();
+    });
+  });
+
   describe('reply to a reply (Case B)', () => {
     beforeEach(() => {
       mockSignedInUser(testUserId);
@@ -535,11 +572,11 @@ describe('createReplyBase', () => {
     it('should insert reply with correct parentId and rootPostId when replying to a reply', async () => {
       // First select: look up the target reply
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
+        { ...IN_TOPIC, id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
       ]);
       // Second select: look up the root post for permission check
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
+        { ...IN_TOPIC, id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
       ]);
       mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
 
@@ -563,10 +600,10 @@ describe('createReplyBase', () => {
     it('should propagate rootPostId from the target reply', async () => {
       const deepRootPostId = '00000000-0000-0000-0000-000000000050';
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: targetReplyId, userId: targetReplyAuthorId, rootPostId: deepRootPostId },
+        { ...IN_TOPIC, id: targetReplyId, userId: targetReplyAuthorId, rootPostId: deepRootPostId },
       ]);
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: deepRootPostId, userId: otherUserId, replyPermission: 'everyone' },
+        { ...IN_TOPIC, id: deepRootPostId, userId: otherUserId, replyPermission: 'everyone' },
       ]);
       mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
 
@@ -585,11 +622,11 @@ describe('createReplyBase', () => {
     it('should check reply permission on the root post, not the target reply', async () => {
       // Target reply exists
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
+        { ...IN_TOPIC, id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
       ]);
       // Root post has replies disabled
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: validPostId, userId: otherUserId, replyPermission: 'nobody' },
+        { ...IN_TOPIC, id: validPostId, userId: otherUserId, replyPermission: 'nobody' },
       ]);
 
       const result = await createReplyBase({
@@ -603,10 +640,10 @@ describe('createReplyBase', () => {
 
     it('should notify the target reply author, not the root post author', async () => {
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
+        { ...IN_TOPIC, id: targetReplyId, userId: targetReplyAuthorId, rootPostId: validPostId },
       ]);
       mockSelectFromWhere.mockReturnValueOnce([
-        { id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
+        { ...IN_TOPIC, id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
       ]);
       mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
 

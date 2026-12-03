@@ -89,10 +89,15 @@ const validParams = {
   validateTopic: vi.fn().mockResolvedValue(true),
 };
 
+/** A stored post in the topic `validParams` names, as the action reads it. */
+function livePost(userId: string, overrides: Record<string, unknown> = {}) {
+  return { userId, topicType: 'opening', topicKey: 'test-topic', deletedAt: null, ...overrides };
+}
+
 describe('toggleLikeBase', () => {
   beforeEach(() => {
     validParams.validateTopic.mockResolvedValue(true);
-    mockSelectPostAuthor.mockResolvedValue([{ userId: testPostAuthorId }]);
+    mockSelectPostAuthor.mockResolvedValue([livePost(testPostAuthorId)]);
     mockSelectProfile.mockResolvedValue([{ id: testUserId }]);
   });
 
@@ -156,6 +161,37 @@ describe('toggleLikeBase', () => {
     });
   });
 
+  describe('the post must be a live one in the validated topic', () => {
+    beforeEach(() => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+      mockIsUserBanned.mockResolvedValue(false);
+    });
+
+    // `postId` and the topic are separate arguments and only the topic is
+    // validated, so each of these would otherwise have stored a like — and,
+    // for a real post, notified its author from a thread the caller may not
+    // be able to see.
+    it.each([
+      ['does not exist', []],
+      ['was deleted', [livePost(testPostAuthorId, { deletedAt: new Date() })]],
+      [
+        'belongs to another topic type',
+        [livePost(testPostAuthorId, { topicType: 'repertoire', topicKey: 'private-repertoire' })],
+      ],
+      [
+        'belongs to another key of the same type',
+        [livePost(testPostAuthorId, { topicKey: 'other' })],
+      ],
+    ])('refuses a post that %s', async (_, rows) => {
+      mockSelectPostAuthor.mockResolvedValue(rows);
+
+      expect(await toggleLikeBase(validParams)).toEqual({ error: 'postNotFound' });
+
+      expect(mockInsertValues).not.toHaveBeenCalled();
+      expect(createNotification).not.toHaveBeenCalled();
+    });
+  });
+
   describe('like toggle', () => {
     beforeEach(() => {
       mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
@@ -204,7 +240,7 @@ describe('toggleLikeBase', () => {
     });
 
     it('should create notification for post author when liking another user post', async () => {
-      mockSelectPostAuthor.mockResolvedValue([{ userId: testPostAuthorId }]);
+      mockSelectPostAuthor.mockResolvedValue([livePost(testPostAuthorId)]);
 
       await toggleLikeBase(validParams);
 
@@ -223,7 +259,7 @@ describe('toggleLikeBase', () => {
     });
 
     it('should not create notification when liking own post', async () => {
-      mockSelectPostAuthor.mockResolvedValue([{ userId: testUserId }]);
+      mockSelectPostAuthor.mockResolvedValue([livePost(testUserId)]);
 
       await toggleLikeBase(validParams);
 

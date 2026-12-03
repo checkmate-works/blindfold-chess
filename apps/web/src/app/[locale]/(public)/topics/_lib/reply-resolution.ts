@@ -18,7 +18,16 @@ export type ReplyTarget = {
 export type ReplyResolutionPost = PermissionPost & {
   id: string;
   rootPostId: string | null;
+  topicType: string;
+  topicKey: string;
 };
+
+/** The thread a reply claims to belong to: what its own row will be filed under. */
+export type ReplyTopic = { topicType: string; topicKey: string };
+
+function isInTopic(post: ReplyResolutionPost, topic: ReplyTopic): boolean {
+  return post.topicType === topic.topicType && post.topicKey === topic.topicKey;
+}
 
 /**
  * Decide where a reply attaches in the thread and which post governs its
@@ -37,9 +46,18 @@ export function decideReplyTarget(
   targetId: string,
   postId: string,
   target: ReplyResolutionPost | undefined,
-  root: ReplyResolutionPost | undefined
+  root: ReplyResolutionPost | undefined,
+  topic: ReplyTopic
 ): { error: string } | ReplyTarget {
   if (!target || !root) {
+    return { error: 'postNotFound' };
+  }
+  // The post ids and the topic arrive as separate action arguments, and the
+  // topic is the only one the wrapper validates. Without this, a caller could
+  // name a topic they may post in together with a post from another thread —
+  // one in a repertoire they cannot see, say — and the reply would be attached
+  // there, under that thread's parent, and its author notified.
+  if (!isInTopic(target, topic) || !isInTopic(root, topic)) {
     return { error: 'postNotFound' };
   }
   const permissionPost = { userId: root.userId, replyPermission: root.replyPermission };
@@ -65,6 +83,8 @@ async function findLivePost(id: string): Promise<ReplyResolutionPost | undefined
       userId: topicPosts.userId,
       rootPostId: topicPosts.rootPostId,
       replyPermission: topicPosts.replyPermission,
+      topicType: topicPosts.topicType,
+      topicKey: topicPosts.topicKey,
     })
     .from(topicPosts)
     .where(and(eq(topicPosts.id, id), isNull(topicPosts.deletedAt)));
@@ -78,10 +98,11 @@ async function findLivePost(id: string): Promise<ReplyResolutionPost | undefined
  */
 export async function resolveReplyTarget(
   targetId: string,
-  postId: string
+  postId: string,
+  topic: ReplyTopic
 ): Promise<{ error: string } | ReplyTarget> {
   const target = await findLivePost(targetId);
   const root =
     !target || targetId === postId ? target : await findLivePost(rootPostIdOf(target, postId));
-  return decideReplyTarget(targetId, postId, target, root);
+  return decideReplyTarget(targetId, postId, target, root, topic);
 }

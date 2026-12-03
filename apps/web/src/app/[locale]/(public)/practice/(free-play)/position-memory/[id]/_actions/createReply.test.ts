@@ -59,7 +59,13 @@ describe('position-memory parent-page createReply', () => {
     mockSignedInUser(testUserId);
     mockSelectProfile.mockResolvedValue([{ id: testUserId }]);
     mockSelectFromWhere.mockReturnValue([
-      { id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
+      {
+        id: validPostId,
+        userId: otherUserId,
+        replyPermission: 'everyone',
+        topicType: 'position_memory',
+        topicKey: positionId,
+      },
     ]);
     mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
   });

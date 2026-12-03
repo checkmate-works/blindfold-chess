@@ -77,7 +77,9 @@ describe('toggleChunkLike', () => {
     mockIsUserBanned.mockResolvedValue(false);
     mockInsertValues.mockResolvedValue(undefined);
     mockSelectCount.mockResolvedValue([{ count: 1 }]);
-    mockSelectPostAuthor.mockResolvedValue([{ userId: testPostAuthorId }]);
+    mockSelectPostAuthor.mockResolvedValue([
+      { userId: testPostAuthorId, topicType: 'chunk', topicKey: testSlug, deletedAt: null },
+    ]);
     mockSelectProfile.mockResolvedValue([{ id: testUserId }]);
   });
 

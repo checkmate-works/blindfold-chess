@@ -62,7 +62,13 @@ describe('createChunkReply', () => {
     mockSignedInUser(testUserId);
     mockSelectProfile.mockResolvedValue([{ id: testUserId }]);
     mockSelectFromWhere.mockReturnValue([
-      { id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
+      {
+        id: validPostId,
+        userId: otherUserId,
+        replyPermission: 'everyone',
+        topicType: 'chunk',
+        topicKey: testSlug,
+      },
     ]);
     mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
   });

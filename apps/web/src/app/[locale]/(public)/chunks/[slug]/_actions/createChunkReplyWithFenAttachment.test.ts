@@ -76,7 +76,13 @@ function makeFormData(opts: { fen?: string | null; caption?: string | null }): F
 
 function setupParentPost() {
   mockSelectFromWhere.mockReturnValue([
-    { id: validPostId, userId: otherUserId, replyPermission: 'everyone' },
+    {
+      id: validPostId,
+      userId: otherUserId,
+      replyPermission: 'everyone',
+      topicType: 'chunk',
+      topicKey: testSlug,
+    },
   ]);
   mockInsertReturning.mockResolvedValue([{ id: generatedReplyId }]);
 }
