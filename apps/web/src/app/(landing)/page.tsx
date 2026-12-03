@@ -35,6 +35,7 @@ import {
   RanksSection,
   TrainingSection,
 } from './_components';
+import { AppSection } from './_components/AppSection';
 import { Footer } from './_components/Footer';
 import { getLandingLocale } from './_lib/getLandingLocale';
 
@@ -133,6 +134,7 @@ export default async function RootPage({ searchParams }: { searchParams: SearchP
       <AiBattleSection locale={locale} t={t} />
       <RanksSection locale={locale} t={t} tRanks={tRanks} />
       <TrainingSection locale={locale} t={t} />
+      <AppSection locale={locale} t={t} />
       <Footer locale={locale} t={t} />
     </main>
   );
