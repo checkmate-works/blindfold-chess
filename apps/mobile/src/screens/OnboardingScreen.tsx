@@ -282,7 +282,7 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
             total: slides.length,
           })}
         />
-        <View>
+        <View style={styles.actions}>
           {isLast ? (
             <Button
               testID={
@@ -369,4 +369,6 @@ const styles = StyleSheet.create({
     marginHorizontal: PREVIEW_MARGIN,
   },
   footer: { gap: spacing.md },
+  // Closer together than the dots are to the button: the link belongs to it.
+  actions: { gap: spacing.xs },
 });

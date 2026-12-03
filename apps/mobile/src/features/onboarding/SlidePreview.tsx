@@ -90,6 +90,13 @@ const SAMPLE_GAME = {
   skillLevel: 5,
 } as const;
 
+/**
+ * The side of the panel that stands for the board. At the board's real
+ * size it fills the frame and pushes the keypad, the part that shows how a
+ * blindfold game is played, out of sight under the footer.
+ */
+const SAMPLE_BOARD_SIZE = 240;
+
 /** The sample is a blindfold game whatever the player's own setting is. */
 const BLINDFOLD: Partial<GamePreferences> = { boardVisibility: "never" };
 
@@ -119,6 +126,7 @@ function PlayPreview() {
           onReveal={noop}
           thinking={false}
           announcedAiMove={SAMPLE_GAME.aiMove}
+          maxSize={SAMPLE_BOARD_SIZE}
         />
         <ButtonInput
           fen={SAMPLE_GAME.fen}
