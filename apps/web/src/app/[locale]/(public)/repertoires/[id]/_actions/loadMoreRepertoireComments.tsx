@@ -1,7 +1,6 @@
 'use server';
 
-import { getRepertoireById } from '@/lib/repertoires/queries';
-import { isValidUUID } from '@/lib/validations/uuid';
+import { getRepertoireVisibleTo } from '@/lib/repertoires/queries';
 
 import type { LoadMoreCommentsResult } from '@/app/[locale]/(public)/topics/_lib/load-more-comments';
 import { loadMoreCommentsBase } from '@/app/[locale]/(public)/topics/_lib/load-more-comments-base';
@@ -29,9 +28,11 @@ export async function loadMoreRepertoireComments(
     sortBy: validateSort(sort),
     offset,
     topicType: 'repertoire',
-    resolveWiring: async ({ locale }) => {
-      // Malformed key, or the repertoire was deleted between render and click.
-      if (!isValidUUID(repertoireId) || !(await getRepertoireById(repertoireId))) return null;
+    resolveWiring: async ({ viewerId, locale }) => {
+      // Malformed key, the repertoire was deleted between render and click, or
+      // this viewer may not see it: the id is an action argument, so the
+      // visibility gate the page passed has to be passed again here.
+      if (!(await getRepertoireVisibleTo(repertoireId, viewerId ?? null))) return null;
       return repertoireCommentThread(locale, repertoireId);
     },
   });

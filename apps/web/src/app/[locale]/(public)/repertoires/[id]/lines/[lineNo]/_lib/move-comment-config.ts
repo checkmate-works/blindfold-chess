@@ -1,10 +1,10 @@
 import { REPERTOIRE_MOVE_TOPIC_TYPE, parseMoveTopicKey } from '@/lib/repertoires/move-topic-key';
-import { getRepertoireById } from '@/lib/repertoires/queries';
 import { resolveLineForPosition } from '@/lib/repertoires/resolve-line-position';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { readSpoilerFlag } from '@/lib/spoiler-flag';
 import { validateContent } from '@/lib/validations/content';
 
+import { getRepertoireForCurrentViewer } from '@/app/[locale]/(public)/repertoires/_lib/wrapper-config';
 import type { TopicType } from '@/app/[locale]/(public)/topics/_lib/constants';
 
 // In an inline base-action call `topicType` is contextually typed as TopicType;
@@ -52,7 +52,7 @@ export async function buildMovePostConfig(opts: {
   const parsed = parseMoveTopicKey(opts.topicKey);
   if (!parsed) return { error: 'Invalid move' } satisfies MoveError;
   const { repertoireId } = parsed;
-  const repertoire = await getRepertoireById(repertoireId);
+  const repertoire = await getRepertoireForCurrentViewer(repertoireId);
   const { locale, topicKey, lineNo, ply, formData } = opts;
 
   return {
@@ -94,7 +94,7 @@ export async function buildMoveReplyConfig(opts: {
     topicType: MOVE_TOPIC_TYPE,
     topicKey,
     urlSegment: 'repertoires',
-    validateTopic: async () => (await getRepertoireById(repertoireId)) !== null,
+    validateTopic: async () => (await getRepertoireForCurrentViewer(repertoireId)) !== null,
     redirectPath: (_postId: string, replyId: string) =>
       `${path}${resolved ? '&' : '?'}toast=post_created#post-${replyId}`,
     isSpoiler: readSpoilerFlag(formData),

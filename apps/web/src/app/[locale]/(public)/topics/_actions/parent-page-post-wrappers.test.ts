@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getPositionById } from '@/lib/positions/queries';
-import { getRepertoireById } from '@/lib/repertoires/queries';
+import { getRepertoireVisibleTo } from '@/lib/repertoires/queries';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { validateContent } from '@/lib/validations/content';
 
@@ -20,7 +20,8 @@ import { createPostWithAttachmentBase } from './createPostWithAttachmentBase';
 import { createPostWithFenAttachmentBase } from './createPostWithFenAttachmentBase';
 
 vi.mock('@/lib/positions/queries', () => ({ getPositionById: vi.fn() }));
-vi.mock('@/lib/repertoires/queries', () => ({ getRepertoireById: vi.fn() }));
+vi.mock('@/lib/repertoires/queries', () => ({ getRepertoireVisibleTo: vi.fn() }));
+vi.mock('@/lib/auth', () => ({ getOptionalUser: vi.fn(async () => ({ id: 'viewer-id' })) }));
 vi.mock('./createPost', () => ({ createPostForImageAttachBase: vi.fn() }));
 vi.mock('./createPostWithAttachmentBase', () => ({ createPostWithAttachmentBase: vi.fn() }));
 vi.mock('./createPostWithFenAttachmentBase', () => ({ createPostWithFenAttachmentBase: vi.fn() }));
@@ -119,7 +120,7 @@ const flows = [
 
 describe.each(flows)('$name', ({ topicType, urlSegment, spoiler, image, core, run }) => {
   beforeEach(() => {
-    vi.mocked(getRepertoireById).mockResolvedValue({ userId: 'author-id' } as never);
+    vi.mocked(getRepertoireVisibleTo).mockResolvedValue({ userId: 'author-id' } as never);
     vi.mocked(getPositionById).mockResolvedValue({ userId: 'author-id' } as never);
     core.mockResolvedValue({ error: 'core-result' });
   });
@@ -149,19 +150,21 @@ describe.each(flows)('$name', ({ topicType, urlSegment, spoiler, image, core, ru
         `/ja/${urlSegment}/parent-id?toast=post_created#post-post-id`
       );
     if (topicType === 'repertoire') {
-      expect(getRepertoireById).toHaveBeenCalledExactlyOnceWith('parent-id');
+      // The gate is asked about the signed-in viewer, not just the id: a
+      // repertoire this viewer may not see must read as missing.
+      expect(getRepertoireVisibleTo).toHaveBeenCalledExactlyOnceWith('parent-id', 'viewer-id');
       expect(getPositionById).not.toHaveBeenCalled();
     } else {
       expect(getPositionById).toHaveBeenCalledExactlyOnceWith({
         id: 'parent-id',
         type: topicType === 'position_puzzle' ? 'puzzle' : 'memory',
       });
-      expect(getRepertoireById).not.toHaveBeenCalled();
+      expect(getRepertoireVisibleTo).not.toHaveBeenCalled();
     }
   });
 
   it('rejects a missing parent through the existing core validation', async () => {
-    vi.mocked(getRepertoireById).mockResolvedValue(null);
+    vi.mocked(getRepertoireVisibleTo).mockResolvedValue(null);
     vi.mocked(getPositionById).mockResolvedValue(null);
     await run(new FormData());
     const params = core.mock.calls[0][0];
@@ -173,7 +176,7 @@ describe.each(flows)('$name', ({ topicType, urlSegment, spoiler, image, core, ru
   });
 
   it('keeps a parent whose author was deleted valid and does not invent a notification recipient', async () => {
-    vi.mocked(getRepertoireById).mockResolvedValue({ userId: null } as never);
+    vi.mocked(getRepertoireVisibleTo).mockResolvedValue({ userId: null } as never);
     vi.mocked(getPositionById).mockResolvedValue({ userId: null } as never);
     await run(new FormData());
     const params = core.mock.calls[0][0];

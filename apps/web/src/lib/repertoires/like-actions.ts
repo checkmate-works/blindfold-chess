@@ -1,9 +1,10 @@
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
-import { eq } from 'drizzle-orm';
 
-import { db, repertoires } from '@/lib/db';
+import { getOptionalUser } from '@/lib/auth';
 import { performEntityToggleLike } from '@/lib/db/like-actions';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
+
+import { getRepertoireVisibleTo } from './queries';
 
 export type { ToggleLikeResult };
 
@@ -25,11 +26,10 @@ export async function toggleRepertoireLike(
     fieldName: 'repertoireId',
     targetType: 'repertoire',
     fetchOwner: async (id) => {
-      const [row] = await db
-        .select({ userId: repertoires.userId })
-        .from(repertoires)
-        .where(eq(repertoires.id, id))
-        .limit(1);
+      // Visible to this viewer, not merely present: a like notifies the owner,
+      // and the id is an action argument that can name any repertoire.
+      const viewer = await getOptionalUser();
+      const row = await getRepertoireVisibleTo(id, viewer?.id ?? null);
       if (!row) return null;
       return { userId: row.userId, extra: {} };
     },

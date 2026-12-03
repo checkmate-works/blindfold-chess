@@ -27,6 +27,7 @@ import { excludeBlockedAuthors } from '@/lib/moderation/block';
 import { guardOwnership } from '@/lib/ownership-guard';
 import { isFollowing } from '@/lib/social/follows';
 import type { AuthorProfile } from '@/lib/users/author-profile';
+import { isValidUUID } from '@/lib/validations/uuid';
 
 /**
  * The repertoire-wide display order of lines: chapter by chapter, then within
@@ -528,10 +529,11 @@ export async function assertRepertoireOwner(
 }
 
 /**
- * Existence + author lookup for the comment system (topicType 'repertoire').
- * Returns the owner id (for notification targeting) when the repertoire exists
- * and is not deleted; null otherwise. Mirrors the puzzle's `getPositionById`
- * existence check used in the post-creation actions.
+ * Existence + owner lookup that ignores visibility: the owner id of any
+ * repertoire that is not deleted, whatever its tier. For server-internal use
+ * where the caller already holds the right to the repertoire (notifying its
+ * owner about a chunk link the line page let a viewer add). Anything driven by
+ * a client-supplied id uses {@link getRepertoireVisibleTo} instead.
  */
 export async function getRepertoireById(id: string): Promise<{ userId: string | null } | null> {
   const [row] = await db
@@ -540,4 +542,39 @@ export async function getRepertoireById(id: string): Promise<{ userId: string | 
     .where(and(eq(repertoires.id, id), isNull(repertoires.deletedAt)))
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * The gate for everything a viewer does to a repertoire by id other than
+ * loading its page: commenting on it or on one of its moves, replying, liking
+ * a comment, liking the repertoire, paging through its comments. Returns the
+ * owner id (the notification recipient) when the repertoire is live and
+ * `viewerId` passes the same {@link canViewRepertoire} tiers as the read path;
+ * null otherwise, so a restricted repertoire is indistinguishable from a
+ * missing one.
+ *
+ * These actions take the repertoire id as an argument, so the page that
+ * rendered the form having passed the gate proves nothing — the id arrives
+ * over the wire and can name any repertoire. Checking only that the row
+ * exists let a signed-in stranger post into, and anyone read the comments of,
+ * a private or followers-only course whose id they had learned.
+ *
+ * `viewerId` is null for anonymous visitors. A malformed id is null too,
+ * rather than a failed uuid cast.
+ */
+export async function getRepertoireVisibleTo(
+  id: string,
+  viewerId: string | null
+): Promise<{ userId: string | null } | null> {
+  if (!isValidUUID(id)) return null;
+  const [repertoire] = await db
+    .select()
+    .from(repertoires)
+    .where(and(eq(repertoires.id, id), isNull(repertoires.deletedAt)))
+    .limit(1);
+  if (!repertoire) return null;
+
+  const isOwner = viewerId != null && repertoire.userId === viewerId;
+  if (!(await canViewRepertoire(repertoire, viewerId, isOwner))) return null;
+  return { userId: repertoire.userId };
 }
