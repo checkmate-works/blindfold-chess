@@ -19,7 +19,7 @@ type CheckoutError = {
 };
 
 /**
- * Starts a Stripe Checkout session for the ad-free subscription.
+ * Starts a Stripe Checkout session for the supporter subscription.
  *
  * Guarded by `authenticateAndGuard` (auth + ban + rate limit) rather than by
  * the `(protected)` layout: this action is called from the public `/pricing`

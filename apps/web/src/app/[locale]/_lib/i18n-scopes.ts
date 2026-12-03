@@ -58,11 +58,6 @@ export const GLOBAL_CLIENT_NAMESPACES = [
   'error',
   'forgotPassword',
   'interview',
-  // Three words of ad chrome. Here rather than in a scope of their own for
-  // the ad-bearing subtrees with no scoped dictionary — the glossary and the
-  // articles: giving them one would mean re-listing everything else they
-  // read to save 0.2 KB sitewide.
-  'nativeAd',
   'openingSearch',
   'pricing',
   'redirect',
@@ -95,7 +90,6 @@ export const INTL_SCOPES = {
       'leaderboard',
       'lichessAnalysis',
       'moderation',
-      'nativeAd',
       'navigation',
       'newGame',
       'pgnDiagnosis',
@@ -123,7 +117,6 @@ export const INTL_SCOPES = {
       'leaderboard',
       'memberJoinedCard',
       'moderation',
-      'nativeAd',
       'pgnDiagnosis',
       'play',
       'postFenAttachment',
@@ -145,7 +138,6 @@ export const INTL_SCOPES = {
       'home',
       'largeDownloadConsent',
       'lichessAnalysis',
-      'nativeAd',
       'newGame',
       'openingSearch',
       'pgnDiagnosis',
@@ -169,7 +161,6 @@ export const INTL_SCOPES = {
       'authPrompt',
       'chunks',
       'moderation',
-      'nativeAd',
       'pgnDiagnosis',
       'play',
       'postFenAttachment',
@@ -207,7 +198,6 @@ export const INTL_SCOPES = {
       'dojo',
       'guides',
       'home',
-      'nativeAd',
       'play',
       'ranks',
       'unsavedChanges',
@@ -238,7 +228,6 @@ export const INTL_SCOPES = {
       'home',
       'leaderboard',
       'memberJoinedCard',
-      'nativeAd',
       'sharedGames',
       'topics',
       'unsavedChanges',
@@ -246,7 +235,7 @@ export const INTL_SCOPES = {
   },
   leaderboard: {
     dir: '[locale]/(public)/leaderboard',
-    namespaces: ['Common', 'expLeaderboard', 'leaderboard', 'nativeAd', 'unsavedChanges'],
+    namespaces: ['Common', 'expLeaderboard', 'leaderboard', 'unsavedChanges'],
   },
   profile: {
     dir: '[locale]/(public)/u',
@@ -256,7 +245,6 @@ export const INTL_SCOPES = {
       'home',
       'leaderboard',
       'memberJoinedCard',
-      'nativeAd',
       'publicProfile',
       'sharedGames',
       'topics',
@@ -278,7 +266,6 @@ export const INTL_SCOPES = {
       'authPrompt',
       'deleteAccount',
       'memberJoinedCard',
-      'nativeAd',
       'onboardingProfile',
       'onboardingWizard',
       'profile',
@@ -304,7 +291,7 @@ export const INTL_SCOPES = {
   },
   learn: {
     dir: '[locale]/(public)/learn',
-    namespaces: ['Common', 'learn', 'nativeAd', 'navigation', 'unsavedChanges'],
+    namespaces: ['Common', 'learn', 'navigation', 'unsavedChanges'],
   },
 } as const satisfies Record<string, IntlScope>;
 

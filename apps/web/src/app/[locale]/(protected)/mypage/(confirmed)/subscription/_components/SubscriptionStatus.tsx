@@ -48,7 +48,7 @@ export function SubscriptionStatus({ subscription, locale }: Props) {
   return (
     <div className="rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold">{t('adFreePlan')}</h3>
+        <h3 className="font-semibold">{t('supporterPlan')}</h3>
         <span
           className={`rounded-full px-3 py-1 text-xs font-medium ${
             isActive

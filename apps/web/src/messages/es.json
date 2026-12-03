@@ -779,10 +779,6 @@
         "question": "Introduje un movimiento correcto pero obtuve el error \"Movimiento inválido\".",
         "answer": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas especificar cuál pieza mover explícitamente, como Cgf3 o Tad8. Puedes activar la visualización de movimientos legales en la <settingsLink>configuración</settingsLink> para ayudarte con esto."
       },
-      "ads": {
-        "question": "¿Por qué hay anuncios en este sitio?",
-        "answer": "Este servicio se proporciona de forma gratuita, pero mantener servidores y dominios tiene costos. Los ingresos publicitarios ayudan a cubrir estos gastos. Además, los ingresos de programas de afiliados también se utilizan para cubrir los costos operativos. Para más información, consulta nuestra <affiliateLink>Divulgación de Afiliados</affiliateLink>."
-      },
       "chessEngine": {
         "question": "¿Qué motor de ajedrez usa la IA?",
         "answer": "Hay dos motores disponibles según el modo. Por defecto se usa Stockfish 17.1 (versión Lite de un solo hilo). Para un juego más humano, puedes cambiar a Maia 3 (maia3_simplified), que se ejecuta en el navegador mediante onnxruntime-web y utiliza el modelo público bajo licencia GPL-3.0."
@@ -2267,11 +2263,6 @@
       }
     }
   },
-  "nativeAd": {
-    "avatarLabel": "Ad",
-    "sponsorName": "Lectura recomendada",
-    "disclosure": "Anuncio"
-  },
   "gamesPage": {
     "tabs": {
       "label": "Partidas",
@@ -3131,9 +3122,6 @@
     "analyticsPrivacyPolicy": "Los datos recopilados por Google Analytics se gestionan según la Política de Privacidad de Google. Para más detalles, consulta:",
     "googlePrivacyPolicyLink": "Política de Privacidad de Google",
     "analyticsConsent": "Google Analytics solo se carga después de que des tu consentimiento en el banner de cookies. Si lo rechazas, nunca se carga y no se instala ninguna cookie analítica. Puedes cambiar tu elección en cualquier momento desde «Configuración de cookies» en el pie de página.",
-    "advertisingTitle": "Publicidad",
-    "advertisingDescription": "El Sitio sirve por sí mismo sus espacios publicitarios y de afiliados. Cuál se muestra lo decide la página en la que aparece, no la información sobre ti: en este sitio no funciona ninguna red publicitaria de terceros, no se elabora ningún perfil y no se instalan cookies publicitarias. Al seguir un enlace de afiliado, puede transmitirse a la red de afiliados del comerciante un identificador del espacio para que el clic pueda atribuirse.",
-    "advertisingLearnMore": "Para más información sobre los enlaces de afiliados, consulta:",
     "localStorageTitle": "Uso del Almacenamiento Local",
     "localStorageDescription": "El Sitio utiliza el almacenamiento local del navegador para los siguientes propósitos:",
     "localStorageItem1": "Guardar el progreso del juego y la configuración del usuario",
@@ -3854,7 +3842,6 @@
       "accountTitle": "Cuenta",
       "accountSettingsTitle": "Ajustes de la Cuenta",
       "subscriptionTitle": "Suscripción",
-      "benefitsTitle": "Beneficios",
       "practiceTitle": "Práctica",
       "myPositionMemory": "Memoria de Posición",
       "myPuzzles": "Puzzles"
@@ -3914,45 +3901,6 @@
       "unknown": "Otro"
     },
     "takeChallenge": "Hacer el desafío"
-  },
-  "MypageBenefits": {
-    "title": "Beneficios",
-    "sectionTitle": "Beneficios sin anuncios",
-    "breadcrumbMypage": "Mi Página",
-    "adFree": {
-      "statusActive": "Modo sin anuncios activo",
-      "statusInactive": "El modo sin anuncios no está activo actualmente",
-      "activeUntil": "hasta {date}",
-      "activeIndefinitely": "Permanente: sin fecha de caducidad",
-      "sourceSubscription": "Suscripción",
-      "learnHowToEarn": "Aprende cómo obtener beneficios sin anuncios",
-      "viewFullHistory": "Ver historial completo",
-      "grantPeriod": "{startDate} – {endDate}",
-      "grantStatusActive": "Activa",
-      "grantStatusUpcoming": "Próxima",
-      "grantStatusExpired": "Expirada",
-      "tableSourceHeader": "Fuente",
-      "tablePeriodHeader": "Período",
-      "tableStatusHeader": "Estado"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "Concedido por el equipo",
-      "topic_post": "Concedido por publicación de tema",
-      "position_creation": "Concedido por envío de posición"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "Historial de beneficios",
-    "sectionTitle": "Tus concesiones de beneficios",
-    "breadcrumbMypage": "Mi Página",
-    "breadcrumbBenefits": "Beneficios",
-    "showing": "Mostrando {from}-{to} de {total}",
-    "empty": "No se encontraron concesiones de beneficios.",
-    "grantPeriod": "{startDate} – {endDate}",
-    "statusActive": "Activa",
-    "statusUpcoming": "Próxima",
-    "statusExpired": "Expirada",
-    "statusRevoked": "Revocada"
   },
   "MypageLikes": {
     "title": "Publicaciones que te Gustan",
@@ -4065,12 +4013,6 @@
     "memoryForkedMessage": "{actor} bifurcó tu memoria de posición",
     "achievementSingleMessage": "🏆 Obtuviste {name}",
     "achievementMultipleMessage": "🏆 Obtuviste {count} logros",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "Gracias por tu publicación de tema — recibiste {days} días de beneficio sin anuncios",
-        "default": "Recibiste {days} días de beneficio sin anuncios"
-      }
-    },
     "rankGrantMessage": {
       "default": "Se te otorgó el rango {rankName}"
     },
@@ -4784,92 +4726,6 @@
         "publishedConfirmMessage": "Este artículo está publicado. Tus cambios se reflejarán inmediatamente. ¿Estás seguro?",
         "publishedConfirmConfirm": "Guardar",
         "publishedConfirmCancel": "Cancelar"
-      }
-    },
-    "ads": "Anuncios",
-    "adsManagement": {
-      "title": "Gestión de Anuncios",
-      "slot": "Espacio",
-      "surfaces": "Dónde aparece",
-      "href": "URL del Enlace",
-      "hrefHint": "Pega la URL tal como te la dio la red, sin ningún clickref: la interfaz de Awin entrega uno de muestra que se tragaría la atribución de este creativo. Al renderizar se añade automáticamente un clickref que identifica este creativo, de modo que los informes de Awin desglosan los clics por creativo.",
-      "hrefNotSet": "URL sin definir",
-      "hrefNotSetHint": "Este creativo todavía apunta a la URL de marcador de posición del seed. Sustitúyela por el destino real antes de activarlo.",
-      "isActive": "Activo",
-      "actions": "Acciones",
-      "edit": "Editar",
-      "creativeId": "ID del creativo",
-      "copyId": "Copiar el ID del creativo",
-      "copiedId": "Copiado",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "saving": "Guardando...",
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "noCreatives": "No se encontraron creativos.",
-      "creatives": "Creativos",
-      "manage": "Gestionar",
-      "newCreative": "Nuevo creativo",
-      "createTitle": "Crear creativo de anuncio",
-      "slotPlaceholder": "ej. native-ad",
-      "hrefPlaceholder": "https://ejemplo.com",
-      "create": "Crear",
-      "creating": "Creando...",
-      "kind": "Tipo",
-      "summary": "Resumen",
-      "editTitle": "Editar creativo de anuncio",
-      "avatar": "Avatar",
-      "avatarAlt": "Texto alternativo del avatar",
-      "avatarUpload": "Subir imagen",
-      "avatarUploading": "Subiendo...",
-      "avatarHintCreate": "Guarda primero y luego sube un avatar en la pantalla de edición.",
-      "cardTitle": "Título",
-      "cardDescription": "Descripción",
-      "cardCopyHint": "Escribe el texto para cada idioma. El inglés es obligatorio y es lo que ve quien navega en un idioma que dejaste vacío.",
-      "thumbDescriptionHint": "Obligatorio por el formato de almacenamiento, pero no se muestra en la cuadrícula de siguientes puzzles: esa tarjeta es una miniatura y una línea de título. Nadie lo lee.",
-      "reorderHint": "Arrastra para reordenar.",
-      "thumbnail": "Miniatura",
-      "thumbnailFen": "Posición del tablero (FEN)",
-      "thumbnailFenPlaceholder": "Cadena FEN",
-      "thumbnailImageUpload": "Subir imagen",
-      "thumbnailImageUploading": "Subiendo...",
-      "thumbnailImageHintCreate": "Guarda primero y luego sube una imagen de miniatura en la pantalla de edición.",
-      "thumbnailAlt": "Texto alternativo de la miniatura",
-      "tileIcon": "Emoji del mosaico",
-      "tileIconHint": "Un emoji, mostrado antes del título. Todos los mosaicos de la cuadrícula de práctica llevan uno, así que un mosaico sin él es lo único de la página que no se parece al resto.",
-      "preview": "Vista previa",
-      "previewCaption": "La vista previa muestra el texto en inglés. La etiqueta “Anuncio” y el nombre del patrocinador se localizan para cada visitante al renderizar.",
-      "thumbnailImageOverride": "Imagen de reemplazo (opcional)",
-      "thumbnailImageRemove": "Eliminar imagen",
-      "linksTitle": "Enlaces por título",
-      "linksIntro": "Las creatividades con el mismo título en inglés anuncian lo mismo en distintos espacios. Define aquí su enlace una vez y se aplicará a todas; después puedes activarlas o desactivarlas juntas.",
-      "linksMixed": "Enlaces distintos",
-      "linksApply": "Aplicar a {count}",
-      "linksApplied": "Creatividades actualizadas: {count}",
-      "linksActiveCount": "{active} / {total} activas",
-      "linksActivate": "Activar las {count}",
-      "linksDeactivate": "Desactivar las {count}",
-      "linksActivateBlocked": "Define primero el enlace: algunas de estas creatividades aún apuntan a la URL de marcador de posición."
-    },
-    "grants": {
-      "title": "Concesiones",
-      "navLabel": "Concesiones",
-      "noGrantsFound": "No se encontraron concesiones",
-      "showing": "Mostrando {from}–{to} de {total} concesiones",
-      "columns": {
-        "user": "Usuario",
-        "benefit": "Beneficio",
-        "grantType": "Tipo de concesión",
-        "reason": "Motivo",
-        "period": "Periodo",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
-      "status": {
-        "revoked": "Revocada",
-        "expired": "Expirada",
-        "upcoming": "Próxima",
-        "active": "Activa"
       }
     },
     "achievements": {
@@ -5918,19 +5774,18 @@
   "pricing": {
     "title": "Precios",
     "description": "Elige el plan adecuado para ti",
-    "subtitle": "Apoya Ajedrez a Ciegas y disfruta de una experiencia sin anuncios",
+    "subtitle": "Apoya Ajedrez a Ciegas y desbloquea la revisión IA",
     "freePlan": {
       "name": "Gratuito",
       "price": "$0",
       "feature1": "Todas las funciones excepto la revisión IA"
     },
-    "adFreePlan": {
-      "name": "Sin Anuncios",
+    "supporterPlan": {
+      "name": "Colaborador",
       "price": "$1",
       "priceUnit": "/ mes",
       "feature1": "Todas las funciones",
-      "feature2": "Ocultar todos los anuncios",
-      "feature3": "Revisión IA ({limit, plural, one {# generación} other {# generaciones}} al día)"
+      "feature2": "Revisión IA ({limit, plural, one {# generación} other {# generaciones}} al día)"
     },
     "currentPlan": "Plan actual",
     "subscribe": "Suscribirse",
@@ -5944,7 +5799,7 @@
     "noSubscription": "Sin suscripción activa",
     "noSubscriptionDescription": "Suscríbete para eliminar los anuncios y apoyar Ajedrez a Ciegas.",
     "viewPlans": "Ver planes",
-    "adFreePlan": "Plan Sin Anuncios",
+    "supporterPlan": "Plan Colaborador",
     "statusActive": "Activo",
     "statusCanceling": "Cancelando",
     "statusInactive": "Inactivo",
@@ -6074,8 +5929,6 @@
       "criteria": "Criterios",
       "requirements": "Requisitos",
       "achieved": "Conseguido",
-      "benefits": "Beneficios",
-      "benefitsAdFree": "Los anuncios en todo el sitio quedan ocultos.",
       "criteriaDescriptions": {
         "mukyu": "Listo para comenzar el entrenamiento básico de ajedrez a ciegas.",
         "5kyu": "Capacidad de identificar correctamente la casilla en el tablero de ajedrez a partir de la notación algebraica (ej., e4, Ag7).",

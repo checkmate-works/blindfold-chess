@@ -28,12 +28,12 @@ type Props = {
  * the unauthenticated state for a hydration tick before their personal
  * state replaces it.
  *
- * The paid plan is still named "Ad-Free" after the only thing it used to buy.
- * It now also buys AI review generation (`resolveAiReviewGenerationState`),
- * which is why the free plan no longer advertises "all features" — that line
- * became false the day generation was gated. Keep the feature list honest as
- * further paid-only capabilities land; a plan named after one of its benefits
- * is not a promise that it has only that one.
+ * The paid plan buys AI review generation (`resolveAiReviewGenerationState`),
+ * which is why the free plan does not advertise "all features" — that line
+ * became false the day generation was gated. It was named "Ad-Free" until the
+ * site stopped showing ads; the name now says what the money does rather than
+ * naming one benefit. Keep the feature list honest as further paid-only
+ * capabilities land.
  */
 export function PricingPlans({ locale }: Props) {
   const t = useTranslations('pricing');
@@ -73,15 +73,14 @@ export function PricingPlans({ locale }: Props) {
 
       <PricingCard
         variant="paid"
-        name={t('adFreePlan.name')}
-        price={t('adFreePlan.price')}
-        priceUnit={t('adFreePlan.priceUnit')}
+        name={t('supporterPlan.name')}
+        price={t('supporterPlan.price')}
+        priceUnit={t('supporterPlan.priceUnit')}
         features={[
-          t('adFreePlan.feature1'),
-          t('adFreePlan.feature2'),
+          t('supporterPlan.feature1'),
           // The daily cap applies to subscribers too, so the plan states it
           // rather than leaving "AI review" to read as unlimited.
-          t('adFreePlan.feature3', { limit: AI_REVIEW_GENERATIONS_PER_DAY }),
+          t('supporterPlan.feature2', { limit: AI_REVIEW_GENERATIONS_PER_DAY }),
         ]}
         isCurrent={isSubscribed}
         currentLabel={t('currentPlan')}

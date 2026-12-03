@@ -779,10 +779,6 @@
         "question": "I entered a correct move but got \"Invalid move\" error.",
         "answer": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to specify which piece to move explicitly, such as Ngf3 or Rad8. You can enable the legal moves display in <settingsLink>settings</settingsLink> to help with this."
       },
-      "ads": {
-        "question": "Why are there advertisements on this site?",
-        "answer": "This service is provided free of charge, but maintaining servers and domains incurs costs. Ad revenue helps cover these expenses. Additionally, revenue from affiliate programs is also used to cover operating costs. For more information, please see our <affiliateLink>Affiliate Disclosure</affiliateLink>."
-      },
       "chessEngine": {
         "question": "What chess engine does the AI use?",
         "answer": "Two engines are available depending on the mode. The default is Stockfish 17.1 (Lite Single-threaded version). For more human-like play, you can switch to Maia 3 (maia3_simplified), which runs in your browser via onnxruntime-web and uses the publicly available GPL-3.0 licensed model."
@@ -2267,11 +2263,6 @@
       }
     }
   },
-  "nativeAd": {
-    "avatarLabel": "Ad",
-    "sponsorName": "Recommended Reading",
-    "disclosure": "Ad"
-  },
   "gamesPage": {
     "tabs": {
       "label": "Games",
@@ -3131,9 +3122,6 @@
     "analyticsPrivacyPolicy": "Data collected by Google Analytics is managed according to Google's Privacy Policy. For details, please see:",
     "googlePrivacyPolicyLink": "Google Privacy Policy",
     "analyticsConsent": "Google Analytics is only loaded after you agree through the cookie banner. If you decline, it is never loaded and no analytics cookies are set. You can change your choice at any time from “Cookie settings” in the footer.",
-    "advertisingTitle": "Advertising",
-    "advertisingDescription": "The Site serves its own advertising and affiliate placements. Which one appears is decided by the page it appears on, not by anything known about you: no third-party advertising network runs on this site, no profile is built, and no advertising cookies are set. Following an affiliate link may pass an identifier for the placement to the merchant's affiliate network so that the click can be credited.",
-    "advertisingLearnMore": "For details on affiliate links, please see:",
     "localStorageTitle": "Use of Local Storage",
     "localStorageDescription": "The Site uses browser local storage for the following purposes:",
     "localStorageItem1": "Saving game progress and user settings",
@@ -3854,7 +3842,6 @@
       "accountTitle": "Account",
       "accountSettingsTitle": "Account Settings",
       "subscriptionTitle": "Subscription",
-      "benefitsTitle": "Benefits",
       "practiceTitle": "Practice",
       "myPositionMemory": "Position Memory",
       "myPuzzles": "Puzzles"
@@ -3914,45 +3901,6 @@
       "unknown": "Other"
     },
     "takeChallenge": "Take the Challenge"
-  },
-  "MypageBenefits": {
-    "title": "Benefits",
-    "sectionTitle": "Ad-Free Benefits",
-    "breadcrumbMypage": "My Page",
-    "adFree": {
-      "statusActive": "Ad-free is active",
-      "statusInactive": "Ad-free is not currently active",
-      "activeUntil": "until {date}",
-      "activeIndefinitely": "Permanent — no expiry date",
-      "sourceSubscription": "Subscription",
-      "learnHowToEarn": "Learn how to earn ad-free benefits",
-      "viewFullHistory": "View full history",
-      "grantPeriod": "{startDate} – {endDate}",
-      "grantStatusActive": "Active",
-      "grantStatusUpcoming": "Upcoming",
-      "grantStatusExpired": "Expired",
-      "tableSourceHeader": "Source",
-      "tablePeriodHeader": "Period",
-      "tableStatusHeader": "Status"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "Granted by staff",
-      "topic_post": "Granted for topic post",
-      "position_creation": "Granted for position submission"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "Benefit History",
-    "sectionTitle": "Your benefit grants",
-    "breadcrumbMypage": "My Page",
-    "breadcrumbBenefits": "Benefits",
-    "showing": "Showing {from}-{to} of {total}",
-    "empty": "No benefit grants found.",
-    "grantPeriod": "{startDate} – {endDate}",
-    "statusActive": "Active",
-    "statusUpcoming": "Upcoming",
-    "statusExpired": "Expired",
-    "statusRevoked": "Revoked"
   },
   "MypageLikes": {
     "title": "Liked Posts",
@@ -4065,12 +4013,6 @@
     "memoryForkedMessage": "{actor} forked your position memory",
     "achievementSingleMessage": "🏆 You earned {name}",
     "achievementMultipleMessage": "🏆 You earned {count} achievements",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "Thank you for your topic post — you've received {days} days of ad-free benefit",
-        "default": "You received {days} days of ad-free benefit"
-      }
-    },
     "rankGrantMessage": {
       "default": "You were granted the {rankName} rank"
     },
@@ -4784,92 +4726,6 @@
         "publishedConfirmMessage": "This article is published. Your changes will be reflected immediately. Are you sure?",
         "publishedConfirmConfirm": "Save",
         "publishedConfirmCancel": "Cancel"
-      }
-    },
-    "ads": "Ads",
-    "adsManagement": {
-      "title": "Ads Management",
-      "slot": "Slot",
-      "surfaces": "Where it appears",
-      "href": "Link URL",
-      "hrefHint": "Paste the URL exactly as the network gave it, with no clickref on it — Awin's UI hands out a sample one that would swallow this creative's attribution. A clickref identifying this creative is appended automatically at render time, so Awin's reports break clicks down per creative.",
-      "hrefNotSet": "URL not set",
-      "hrefNotSetHint": "This creative still links to the placeholder URL from the seed. Replace it with the real destination before activating.",
-      "isActive": "Active",
-      "actions": "Actions",
-      "edit": "Edit",
-      "creativeId": "Creative ID",
-      "copyId": "Copy creative ID",
-      "copiedId": "Copied",
-      "save": "Save",
-      "cancel": "Cancel",
-      "saving": "Saving...",
-      "active": "Active",
-      "inactive": "Inactive",
-      "noCreatives": "No creatives found.",
-      "creatives": "Creatives",
-      "manage": "Manage",
-      "newCreative": "New creative",
-      "createTitle": "Create Ad Creative",
-      "slotPlaceholder": "e.g. native-ad",
-      "hrefPlaceholder": "https://example.com",
-      "create": "Create",
-      "creating": "Creating...",
-      "kind": "Kind",
-      "summary": "Summary",
-      "editTitle": "Edit Ad Creative",
-      "avatar": "Avatar",
-      "avatarAlt": "Avatar Alt Text",
-      "avatarUpload": "Upload image",
-      "avatarUploading": "Uploading...",
-      "avatarHintCreate": "Save first, then upload an avatar on the edit screen.",
-      "cardTitle": "Title",
-      "cardDescription": "Description",
-      "cardCopyHint": "Write the copy for each language. English is required and is what a visitor sees when their language is left blank.",
-      "thumbDescriptionHint": "Required by the storage format, but not rendered in the next-puzzles grid — that tile is a thumbnail and one line of title. Anything will do; no reader sees it.",
-      "reorderHint": "Drag to reorder.",
-      "thumbnail": "Thumbnail",
-      "thumbnailFen": "Board position (FEN)",
-      "thumbnailFenPlaceholder": "FEN string",
-      "thumbnailImageUpload": "Upload image",
-      "thumbnailImageUploading": "Uploading...",
-      "thumbnailImageHintCreate": "Save first, then upload a thumbnail image on the edit screen.",
-      "thumbnailAlt": "Thumbnail alt text",
-      "tileIcon": "Tile emoji",
-      "tileIconHint": "One emoji, shown before the title. Every tile in the practice grid carries one, so a tile without it is the only thing on the page that looks unlike the rest.",
-      "preview": "Preview",
-      "previewCaption": "The English copy is previewed. The “Ad” label and sponsor name are localized per viewer at render time.",
-      "thumbnailImageOverride": "Override image (optional)",
-      "thumbnailImageRemove": "Remove image",
-      "linksTitle": "Links by title",
-      "linksIntro": "Creatives with the same English title advertise the same thing across slots. Set its link here once and every one of them gets it, then switch them all on or off together.",
-      "linksMixed": "Links differ",
-      "linksApply": "Apply to {count}",
-      "linksApplied": "Creatives updated: {count}",
-      "linksActiveCount": "{active} / {total} active",
-      "linksActivate": "Activate all {count}",
-      "linksDeactivate": "Deactivate all {count}",
-      "linksActivateBlocked": "Set the link first: some of these creatives still point at the placeholder URL."
-    },
-    "grants": {
-      "title": "Grants",
-      "navLabel": "Grants",
-      "noGrantsFound": "No grants found",
-      "showing": "Showing {from}–{to} of {total} grants",
-      "columns": {
-        "user": "User",
-        "benefit": "Benefit",
-        "grantType": "Grant Type",
-        "reason": "Reason",
-        "period": "Period",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "status": {
-        "revoked": "Revoked",
-        "expired": "Expired",
-        "upcoming": "Upcoming",
-        "active": "Active"
       }
     },
     "achievements": {
@@ -5918,19 +5774,18 @@
   "pricing": {
     "title": "Pricing",
     "description": "Choose the plan that's right for you",
-    "subtitle": "Support Blindfold Chess and enjoy an ad-free experience",
+    "subtitle": "Support Blindfold Chess and unlock AI review",
     "freePlan": {
       "name": "Free",
       "price": "$0",
       "feature1": "Every feature except AI review"
     },
-    "adFreePlan": {
-      "name": "Ad-Free",
+    "supporterPlan": {
+      "name": "Supporter",
       "price": "$1",
       "priceUnit": "/ month",
       "feature1": "All features",
-      "feature2": "Hide all advertisements",
-      "feature3": "AI review ({limit, plural, one {# generation} other {# generations}} per day)"
+      "feature2": "AI review ({limit, plural, one {# generation} other {# generations}} per day)"
     },
     "currentPlan": "Current plan",
     "subscribe": "Subscribe",
@@ -5944,7 +5799,7 @@
     "noSubscription": "No active subscription",
     "noSubscriptionDescription": "Subscribe to remove ads and support Blindfold Chess.",
     "viewPlans": "View plans",
-    "adFreePlan": "Ad-Free Plan",
+    "supporterPlan": "Supporter Plan",
     "statusActive": "Active",
     "statusCanceling": "Canceling",
     "statusInactive": "Inactive",
@@ -6074,8 +5929,6 @@
       "criteria": "Criteria",
       "requirements": "Requirements",
       "achieved": "Achieved",
-      "benefits": "Benefits",
-      "benefitsAdFree": "Ads across the site are hidden.",
       "criteriaDescriptions": {
         "mukyu": "Ready to begin simple blindfold chess training.",
         "5kyu": "Ability to correctly identify the square on the chess board from algebraic notation (e.g., e4, Bg7).",

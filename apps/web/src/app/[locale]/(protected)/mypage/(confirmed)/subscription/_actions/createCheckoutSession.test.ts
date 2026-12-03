@@ -13,8 +13,8 @@ import { getUserMock } from '@/lib/supabase/__mocks__/server';
  * The `success_url` must point at the Checkout return route
  * (`/api/stripe/checkout/return`) and carry the literal
  * `{CHECKOUT_SESSION_ID}` placeholder, which Stripe substitutes on redirect.
- * That route is what mirrors the subscription and sets the `bfc_ads_hidden`
- * cookie before the user reaches `/mypage/subscription`; if the URL drifts
+ * That route is what mirrors the subscription before the user reaches
+ * `/mypage/subscription`; if the URL drifts
  * back to the page itself, or the placeholder is encoded or dropped, a
  * freshly-paid user lands ahead of the webhook and is told they have no
  * subscription.
