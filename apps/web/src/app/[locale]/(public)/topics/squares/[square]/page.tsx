@@ -14,7 +14,6 @@ import { BoardFrame, BoardSkeleton } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
-import { TOPIC_DETAIL_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { getPaginationParams } from '@/lib/pagination';
 
@@ -106,15 +105,10 @@ async function SquarePostsContent({ params, searchParams }: Props) {
   // to a ReactNode upstream — PostCard is a client component and cannot
   // call the server-only `getAttachmentsForPosts` itself. Posts with no
   // attachment row drop out of the map.
-  const { attachments, fallbackVideoTitle, nativeAdCreatives } = await loadPostListRenderData({
+  const { attachments, fallbackVideoTitle } = await loadPostListRenderData({
     postIds: posts.map((p) => p.id),
     locale,
-    userId: user?.id ?? null,
-    adSlot: TOPIC_DETAIL_NATIVE_AD_SLOT,
   });
-  // Server-gated: an ad-free reader gets an empty pool, and the layout places
-  // no cards from one. The `.ad-slot-wrapper` CSS hide that `NativeAdCard`
-  // owns is the second layer, for the first paint.
 
   const MAX_OPENING_CARDS = 3;
   const visibleOpenings = openingsForSquare.slice(0, MAX_OPENING_CARDS);
@@ -188,7 +182,6 @@ async function SquarePostsContent({ params, searchParams }: Props) {
       topicHeader={topicHeader}
       communitySection={communitySection}
       hasPosts={posts.length > 0}
-      nativeAdCreatives={nativeAdCreatives}
       postCards={posts.map((post) => {
         const att = attachments.get(post.id);
         return (

@@ -10,7 +10,6 @@ import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { FaPlusCircle, FaPuzzlePiece } from 'react-icons/fa';
 
-import { POSITION_MEMORY_DETAIL_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getPositionWithProfileById } from '@/lib/positions/queries';
 
 import { createPositionDetailPage } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page';
@@ -73,7 +72,6 @@ async function PositionMemoryPlaySection({
 
 const { generateMetadata, Page } = createPositionDetailPage(POSITION_MEMORY_ROUTE, {
   loadRow: (id) => getPositionWithProfileById({ id, type: 'memory' }),
-  nativeAdSlot: POSITION_MEMORY_DETAIL_NATIVE_AD_SLOT,
   showSideToMove: false,
   // Unreachable here: a position-memory entry's forkedFromId can only point
   // at another position-memory row (POSITION_FORK_SOURCE_TYPES is memory-only

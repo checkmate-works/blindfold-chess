@@ -17,8 +17,8 @@
  *   `next/script`) pick up the nonce automatically: Next extracts it from the
  *   `Content-Security-Policy(-Report-Only)` header visible to the renderer
  *   and stamps it on every script it emits during a dynamic render.
- * - The app's own four build-time-constant inline bootstrap scripts (theme,
- *   ad-hide, consent, announcement-dismiss) are allowed via `'sha256-...'` hash
+ * - The app's own three build-time-constant inline bootstrap scripts (theme,
+ *   consent, announcement-dismiss) are allowed via `'sha256-...'` hash
  *   sources (`./inline-script-hashes.ts`) rather than the nonce. Hashes are
  *   honored alongside `'strict-dynamic'` (CSP3), and — critically — they need
  *   no `headers()` read in Server Components. The previous design threaded

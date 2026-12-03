@@ -48,7 +48,7 @@ describe('readConsentDecision', () => {
 
   it('returns null when the cookie is absent', () => {
     expect(readConsentDecision('')).toBeNull();
-    expect(readConsentDecision('theme=dark; bfc_ads_hidden=1')).toBeNull();
+    expect(readConsentDecision('theme=dark; other_cookie=1')).toBeNull();
   });
 
   it('does not match a cookie whose name merely ends with ours', () => {

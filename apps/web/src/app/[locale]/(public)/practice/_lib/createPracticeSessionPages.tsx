@@ -5,8 +5,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import type { ServerTranslator } from '@/i18n/translator';
 
-import { PRACTICE_CHALLENGE_NATIVE_AD_SLOT } from '@/lib/ads/registry';
-
 import { PracticeSessionPage } from '@/app/[locale]/(public)/practice/_components/PracticeSessionPage';
 import { RelatedPracticeSection } from '@/app/[locale]/(public)/practice/_components/RelatedPracticeSection';
 import { Divider, PageLayout, PageTitle, SectionTitle } from '@/app/[locale]/_components';
@@ -197,11 +195,7 @@ export function createPracticeChallengePage({ practiceId, ...config }: Challenge
       renderContent: (context) => (
         <>
           {config.renderContent(context)}
-          <RelatedPracticeSection
-            locale={context.locale}
-            practiceId={practiceId}
-            ad={{ slot: PRACTICE_CHALLENGE_NATIVE_AD_SLOT }}
-          />
+          <RelatedPracticeSection locale={context.locale} practiceId={practiceId} />
         </>
       ),
     },

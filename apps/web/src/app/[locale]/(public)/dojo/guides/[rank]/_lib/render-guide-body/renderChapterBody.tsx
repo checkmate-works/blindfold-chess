@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { notFound } from 'next/navigation';
 
-import type { NativeAdView } from '@/lib/ads/ad';
 import type { RankRequirement, RankSlug } from '@/lib/db/data/ranks';
 import { buildChapterHref, findChapter } from '@/lib/guides';
 import type { ChapteredGuide } from '@/lib/guides';
@@ -11,7 +10,6 @@ import { JsonLd } from '@/lib/seo/jsonld';
 import { GuidePageFooter } from '@/app/[locale]/(public)/dojo/guides/_components/GuidePageFooter';
 import { RankHeader } from '@/app/[locale]/(public)/dojo/ranks/_components/RankHeader';
 import { Divider, PageLayout } from '@/app/[locale]/_components';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -35,8 +33,7 @@ export async function renderChapterBody(
   ctx: GuideContext,
   guide: ChapteredGuide,
   props: ChapterBodyProps,
-  _requirements: RankRequirement[],
-  nativeAd: NativeAdView | undefined
+  _requirements: RankRequirement[]
 ): Promise<ReactNode> {
   // `_requirements` is accepted for symmetry with `renderFlatBody` and to
   // leave the door open for a chapter-last-page CTA later. Currently unused.
@@ -51,13 +48,6 @@ export async function renderChapterBody(
 
   const currentPage = chapter.pages[pageNumber - 1];
   const showPagination = chapter.pages.length > 1;
-  // Same rule as `renderFlatBody`: the ad card follows the body only on the
-  // chapter's last page, and sits below the pager on every earlier one.
-  // "Last" is per chapter because the pager is — the next chapter is a
-  // separate page set reached from the chapter list, not from this pager.
-  const isLastPageOfChapter = pageNumber === chapter.pages.length;
-  const adAfterBody = nativeAd !== undefined && isLastPageOfChapter;
-  const adAfterPagination = nativeAd !== undefined && !isLastPageOfChapter;
   // "Last reachable page of this rank's guide" — only true on the final
   // page of the final chapter. Lower-walks the same termination semantics
   // as `renderFlatBody::isLastPage`.
@@ -93,8 +83,6 @@ export async function renderChapterBody(
 
         {renderPageParagraphs({ rankSlug, pageNumber, page: currentPage, tGuides, locale })}
 
-        {adAfterBody && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
-
         {showPagination && (
           <>
             <Divider />
@@ -106,8 +94,6 @@ export async function renderChapterBody(
             />
           </>
         )}
-
-        {adAfterPagination && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
 
         {isLastPageOfRank && <RankNavigation ctx={ctx} />}
 

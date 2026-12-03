@@ -8,9 +8,6 @@ import type { ReactNode } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 
-import { resolveNativeTileCreatives } from '@/lib/ads/ad';
-import { MYPAGE_CHALLENGES_NATIVE_AD_SLOT } from '@/lib/ads/registry';
-import { getOptionalUser } from '@/lib/auth';
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 import { CHALLENGE_MENU_TYPES } from '@/lib/db/practice-menu-types';
 
@@ -43,33 +40,14 @@ function readMenuParam(menu: string | string[] | undefined): ChallengeMenuType |
  *
  * All of them are rendered here and the dashboard shows the one for the
  * module it has selected: the selection is client state that changes without
- * a navigation, and the grid is a server read. The tile is resolved once and
- * handed to each grid rather than read per module.
+ * a navigation, and the grid is a server read.
  */
-async function buildRelatedPracticeByMenu(
-  locale: Locale
-): Promise<Partial<Record<ChallengeMenuType, ReactNode>>> {
-  const user = await getOptionalUser();
-  const [creative] = await resolveNativeTileCreatives(
-    MYPAGE_CHALLENGES_NATIVE_AD_SLOT,
-    user?.id ?? null,
-    locale
-  );
+function buildRelatedPracticeByMenu(locale: Locale): Partial<Record<ChallengeMenuType, ReactNode>> {
   return Object.fromEntries(
     CHALLENGE_MENU_TYPES.flatMap((menu) => {
       const entry = PRACTICE_CATALOG.find((practice) => practice.menuType === menu);
       if (!entry) return [];
-      return [
-        [
-          menu,
-          <RelatedPracticeSection
-            key={menu}
-            locale={locale}
-            practiceId={entry.id}
-            ad={{ creative: creative ?? null }}
-          />,
-        ],
-      ];
+      return [[menu, <RelatedPracticeSection key={menu} locale={locale} practiceId={entry.id} />]];
     })
   );
 }
@@ -88,7 +66,7 @@ export default async function ChallengesPage({ params, searchParams }: Props) {
   const initialMenu = readMenuParam(menu);
   const t = await getTranslations({ locale, namespace: 'MypageChallenges' });
   const tHelp = await getTranslations({ locale, namespace: 'MypageChallenges.help' });
-  const relatedPracticeByMenu = await buildRelatedPracticeByMenu(locale);
+  const relatedPracticeByMenu = buildRelatedPracticeByMenu(locale);
 
   const helpSteps: HelpStep[] = [
     {

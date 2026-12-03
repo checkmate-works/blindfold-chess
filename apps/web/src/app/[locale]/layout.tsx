@@ -13,7 +13,6 @@ import { routing } from '@/i18n/routing';
 import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 
-import { AdHideBootstrapScript } from '@/lib/ads/AdHideBootstrapScript';
 import { ConsentAttributeSync } from '@/lib/consent/ConsentAttributeSync';
 import { ConsentBootstrapScript } from '@/lib/consent/ConsentBootstrapScript';
 import { CONSENT_BANNER_HIDE_CSS } from '@/lib/consent/consent-bootstrap-script';
@@ -94,8 +93,7 @@ export const dynamicParams = false;
  * Freshness does not depend on this timer. Runtime content baked into
  * prerendered pages propagates through cache tags — admin announcement
  * mutations invalidate the `announcements` tag
- * (`admin/announcements/_lib/revalidate.ts`), articles and ad creatives have
- * their own — which marks every page that read the query stale, so each
+ * (`admin/announcements/_lib/revalidate.ts`), articles have their own — which marks every page that read the query stale, so each
  * re-renders on its next visit. The timer only backstops writes that bypass
  * those actions (a direct SQL / service-role write, a path we do not use);
  * such a write now takes up to seven days to surface on prerendered pages.
@@ -264,31 +262,18 @@ export default async function Layout({
         <style
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `${generateThemeCSS()}\n\n/* No-flash ad-hide — see [locale]/layout.tsx comment near the bootstrap script. */\nhtml[data-ads-hidden='true'] .ad-slot-wrapper{display:none!important;}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}`,
+            __html: `${generateThemeCSS()}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}`,
           }}
         />
-        {/*
-          No-flash ad-hide bootstrap. Reads the `bfc_ads_hidden` cookie and,
-          when set to `'1'`, flags `<html data-ads-hidden="true">`. The
-          matching CSS rule lives in the inline <style> block directly above
-          (not in `globals.css`) so it is render-blocking with <head> and
-          applies before the first paint even on cold-cache loads — this
-          prevents a brief flash of the ad slot before the external
-          stylesheet arrives. Mirrors the AnnouncementBanner no-flash pattern
-          (see Header.tsx) and keeps the page free of a server-side
-          `cookies()` read so descendant pages can stay static/ISR.
-
-          AdHideBootstrapScript is a Server Component, parallel to
-          ThemeScript — the <script> must be in the SSR'd HTML to execute
-          synchronously before first paint.
-        */}
-        <AdHideBootstrapScript />
         {/*
           No-flash consent bootstrap. Reads the `bfc_consent` cookie and, when
           it carries a decision, flags `<html data-consent="granted|denied">`,
           which the CSS rule above uses to keep the banner out of sight for
-          anyone who has already answered. Same shape and the same reasons as
-          the ad-hide bootstrap directly above.
+          anyone who has already answered. The CSS rule lives in the inline
+          <style> above (not in `globals.css`) so it is render-blocking and
+          applies before the first paint, and the script is a Server Component
+          so it is in the SSR'd HTML and runs synchronously — all without a
+          server-side `cookies()` read, so descendant pages stay static/ISR.
         */}
         <ConsentBootstrapScript />
       </head>

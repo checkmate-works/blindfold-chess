@@ -2,7 +2,7 @@
  * Articles List (記事, `/articles`)
  *
  * @description
- * Paginated list of published articles with an ItemList JSON-LD and a native ad card.
+ * Paginated list of published articles with an ItemList JSON-LD.
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -10,14 +10,11 @@ import { notFound } from 'next/navigation';
 
 import { SITE_URL } from '@/config';
 
-import { getNativeAdCreatives } from '@/lib/ads/ad';
-import { ARTICLE_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { formatLocalDate } from '@/lib/i18n/format-date';
 import { buildPageHref, getPaginationParams, parsePageParam } from '@/lib/pagination';
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
 import { ListLink, ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -56,10 +53,7 @@ export default async function ArticlesPage({ params, searchParams }: Props) {
   if (currentPage > totalPages && totalPages > 0) {
     notFound();
   }
-  const [articles, [nativeAd]] = await Promise.all([
-    getPublishedArticlesPaginated(locale, ARTICLES_PER_PAGE, offset),
-    getNativeAdCreatives(ARTICLE_NATIVE_AD_SLOT, locale),
-  ]);
+  const articles = await getPublishedArticlesPaginated(locale, ARTICLES_PER_PAGE, offset);
 
   const itemListItems = articles.map((article) => ({
     name: article.title,
@@ -94,7 +88,6 @@ export default async function ArticlesPage({ params, searchParams }: Props) {
                 );
               })}
             </ListLinkContainer>
-            {nativeAd && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
             <PaginationNav
               currentPage={currentPage}
               totalPages={totalPages}

@@ -6,7 +6,6 @@
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import Link from 'next/link';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { LastUpdated } from '@/app/[locale]/_components/LastUpdated';
@@ -19,7 +18,7 @@ import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 export const generateStaticParams = generateLocaleStaticParams;
 
 /** Date this policy was last revised (single source of truth, not per-locale). */
-const LAST_UPDATED = '2026-09-19';
+const LAST_UPDATED = '2026-12-04';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'privacy', path: 'privacy' });
@@ -28,10 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tAffiliate] = await Promise.all([
-    getTranslations({ locale, namespace: 'privacy' }),
-    getTranslations({ locale, namespace: 'affiliateDisclosure' }),
-  ]);
+  const t = await getTranslations({ locale, namespace: 'privacy' });
 
   return (
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
@@ -61,19 +57,6 @@ export default async function PrivacyPage({ params }: Props) {
           </a>
         </p>
         <p>{t('analyticsConsent')}</p>
-
-        <SectionTitle>{t('advertisingTitle')}</SectionTitle>
-        <p>{t('advertisingDescription')}</p>
-        <p>
-          {t('advertisingLearnMore')}{' '}
-          <Link
-            href={`/${locale}/affiliate-disclosure`}
-            prefetch={false}
-            className={TEXT_LINK_MUTED_CLASSES}
-          >
-            {tAffiliate('title')}
-          </Link>
-        </p>
 
         <SectionTitle>{t('localStorageTitle')}</SectionTitle>
         <p>{t('localStorageDescription')}</p>

@@ -5,11 +5,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
-import { resolveNativeTileCreatives } from '@/lib/ads/ad';
-import {
-  PRACTICE_RESULT_NATIVE_AD_SLOT,
-  PRACTICE_RESULT_RELATED_NATIVE_AD_SLOT,
-} from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { getExpInfoBySource } from '@/lib/db/get-exp-info-by-source';
 import type { ScoreComparison } from '@/lib/db/score-comparison';
@@ -21,7 +16,6 @@ import type {
   LeaderboardRow,
 } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 import { RelatedPracticeSection } from '@/app/[locale]/(public)/practice/_components/RelatedPracticeSection';
-import { NativeAdTile } from '@/app/[locale]/_components/NativeAdTile';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale, LocalePageProps, LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 
@@ -137,44 +131,12 @@ export function createPracticeResultMetadata(config: MetadataConfig) {
 }
 
 /**
- * The result screen's native ad card, or nothing.
- *
- * Read here rather than in either factory's body so both give every practice
- * module the same placement from the same pool — a module that opts into a
- * result page at all gets it, and there is no per-module wiring to forget.
- *
- * Nothing for an ad-free viewer, rather than a card left to the CSS hide:
- * `PracticeComplete` spaces the ad with a `mt-12` wrapper of its own, which
- * the `.ad-slot-wrapper` rule does not reach, so a hidden card still left its
- * margin behind. The `link` variant is the `CardLink` shape this screen
- * already speaks in.
- */
-async function resolvePracticeResultNativeAd(
-  userId: string | null,
-  locale: Locale
-): Promise<ReactNode> {
-  const [creative] = await resolveNativeTileCreatives(
-    PRACTICE_RESULT_NATIVE_AD_SLOT,
-    userId,
-    locale
-  );
-  return creative ? <NativeAdTile creative={creative} variant="link" /> : undefined;
-}
-
-/**
  * The same-band grid every result screen ends with, under the leaderboard.
- * `mt-12` matches the ad card and the leaderboard preview above it, the other
- * sections of a result screen.
+ * `mt-12` matches the leaderboard preview above it, the other section of a
+ * result screen.
  */
-function renderRelatedPractice(locale: Locale, practiceId: string, userId: string | null) {
-  return (
-    <RelatedPracticeSection
-      locale={locale}
-      practiceId={practiceId}
-      ad={{ slot: PRACTICE_RESULT_RELATED_NATIVE_AD_SLOT, userId }}
-      className="mt-12"
-    />
-  );
+function renderRelatedPractice(locale: Locale, practiceId: string) {
+  return <RelatedPracticeSection locale={locale} practiceId={practiceId} className="mt-12" />;
 }
 
 // ---------------------------------------------------------------------------
@@ -186,8 +148,6 @@ type SimpleResultClientProps = {
   expInfo?: ExpInfo | null;
   /** Server-decided guest banner; `undefined` for a signed-in viewer. */
   signUpBanner?: ReactNode;
-  /** The screen's native ad card; `undefined` when the slot's pool is empty. */
-  nativeAd?: ReactNode;
   /** The same-band practice grid closing the screen. */
   relatedPractice?: ReactNode;
 };
@@ -224,10 +184,7 @@ export function createSimplePracticeResultPage(
     const searchParams = await props.searchParams;
     const grant = readGrantParam(searchParams);
     const user = await getOptionalUser();
-    const [expInfo, nativeAd] = await Promise.all([
-      user && grant ? getExpInfoBySource(user.id, expSource, grant) : null,
-      resolvePracticeResultNativeAd(user?.id ?? null, locale),
-    ]);
+    const expInfo = user && grant ? await getExpInfoBySource(user.id, expSource, grant) : null;
     return (
       // Fallback mirrors the route `loading.tsx`. The outer `loading.tsx`
       // boundary resolves the instant this server `Page` returns (after the
@@ -240,8 +197,7 @@ export function createSimplePracticeResultPage(
         <ResultClient
           locale={locale}
           expInfo={expInfo}
-          nativeAd={nativeAd}
-          relatedPractice={renderRelatedPractice(locale, options.practiceId, user?.id ?? null)}
+          relatedPractice={renderRelatedPractice(locale, options.practiceId)}
           signUpBanner={user ? undefined : <GuestSignUpBanner locale={locale} />}
         />
       </Suspense>
@@ -259,8 +215,6 @@ type LeaderboardResultClientProps = AuthSlot & {
   leaderboardDetailPath?: string;
   leaderboardPeriod?: LeaderboardPeriod;
   expInfo?: ExpInfo | null;
-  /** The screen's native ad card; `undefined` when the slot's pool is empty. */
-  nativeAd?: ReactNode;
   /** The same-band practice grid closing the screen, under the leaderboard. */
   relatedPractice?: ReactNode;
 };
@@ -299,11 +253,10 @@ export function createLeaderboardPracticeResultPage(
     const grant = readGrantParam(searchParams);
 
     const user = await getOptionalUser();
-    const [leaderboardData, expInfo, comparison, nativeAd] = await Promise.all([
+    const [leaderboardData, expInfo, comparison] = await Promise.all([
       resolveLeaderboardWithFallback(leaderboard.module, key),
       user && grant ? getExpInfoBySource(user.id, 'challenge_result', grant) : null,
       user ? fetchComparisonOrEmpty(user.id, leaderboard.module, key, grant) : undefined,
-      resolvePracticeResultNativeAd(user?.id ?? null, locale),
     ]);
 
     const authSlot: AuthSlot = user
@@ -327,8 +280,7 @@ export function createLeaderboardPracticeResultPage(
           leaderboardDetailPath={leaderboardData?.detailPath}
           leaderboardPeriod={leaderboardData?.period}
           expInfo={expInfo}
-          nativeAd={nativeAd}
-          relatedPractice={renderRelatedPractice(locale, leaderboard.practiceId, user?.id ?? null)}
+          relatedPractice={renderRelatedPractice(locale, leaderboard.practiceId)}
           {...authSlot}
         />
       </Suspense>

@@ -45,10 +45,6 @@ export default async function FAQPage({ params }: Props) {
       answer: stripTags(t.raw('items.invalidMove.answer')),
     },
     {
-      question: t('items.ads.question'),
-      answer: stripTags(t.raw('items.ads.answer')),
-    },
-    {
       question: t('items.chessEngine.question'),
       answer: t('items.chessEngine.answer'),
     },
@@ -66,21 +62,6 @@ export default async function FAQPage({ params }: Props) {
         settingsLink: (chunks) => (
           <Link
             href="/preferences?tab=game"
-            locale={locale}
-            className="text-foreground underline hover:opacity-80 transition-colors"
-          >
-            {chunks}
-          </Link>
-        ),
-      }),
-    },
-    {
-      id: 'ads',
-      question: t('items.ads.question'),
-      answer: t.rich('items.ads.answer', {
-        affiliateLink: (chunks) => (
-          <Link
-            href="/affiliate-disclosure"
             locale={locale}
             className="text-foreground underline hover:opacity-80 transition-colors"
           >

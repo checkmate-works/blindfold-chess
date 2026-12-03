@@ -10,8 +10,6 @@ import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { FaBrain, FaPlay, FaPlusCircle } from 'react-icons/fa';
 
-import { PUZZLE_DETAIL_NATIVE_AD_SLOT } from '@/lib/ads/registry';
-
 import { createPositionDetailPage } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page';
 import { PUZZLE_ROUTE } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-route-pages';
 import { encodeFenToBase64Url } from '@/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/share-url';
@@ -78,7 +76,6 @@ async function PuzzlePlaySection({
 
 const { generateMetadata, Page } = createPositionDetailPage(PUZZLE_ROUTE, {
   loadRow: loadPuzzleWithSolutions,
-  nativeAdSlot: PUZZLE_DETAIL_NATIVE_AD_SLOT,
   showSideToMove: true,
   crossTypeLabels: (t) => ({
     crossTypeFrom: t('detail.createdFromPositionMemory'),

@@ -4,8 +4,6 @@ import { NextResponse, after } from 'next/server';
 import type { Session } from '@supabase/supabase-js';
 import { randomBytes, randomInt } from 'node:crypto';
 
-import { applyAdsHiddenCookieValue } from '@/lib/ads/ads-hidden-cookie';
-import { computeAdsHiddenValueForUser } from '@/lib/ads/ads-hidden-cookie-compute';
 import { rememberAppleRefreshToken } from '@/lib/apple/refresh-tokens';
 import { getOptionalUser } from '@/lib/auth';
 import { postSignInPath, withReturnPath } from '@/lib/auth-return-path';
@@ -73,30 +71,10 @@ async function handleSuccessfulAuth(
     action: 'login',
   });
 
-  const [profile, adsHiddenValue] = await Promise.all([
-    getViewerProfile(userId),
-    // Initialize the `bfc_ads_hidden` cookie based on the freshly-signed-in
-    // user's entitlement state. Subsequent visits refresh this cookie via
-    // `getSessionUser()` (called by `AuthProvider` on every mount) and via
-    // the request proxy (`apps/web/src/proxy.ts`) on `/mypage/subscription`
-    // — including the Stripe success landing. See
-    // `@/lib/ads/ads-hidden-cookie.ts` for the overall no-flash flow.
-    //
-    // A transient failure here (DB blip, Supabase timeout) is isolated so
-    // sign-in still succeeds: the cookie is deleted (null), the user sees
-    // ads for their first few page loads, and the next `getSessionUser()`
-    // call self-corrects the state. The error is reported to Sentry so the
-    // regression is observable.
-    computeAdsHiddenValueForUser(userId).catch((error) => {
-      captureError(error, '[auth/callback] failed to compute the ads-hidden cookie');
-      return null;
-    }),
-  ]);
+  const profile = await getViewerProfile(userId);
 
   const destination = postSignInPath({ locale, next, hasProfile: profile !== null });
-  const response = NextResponse.redirect(new URL(destination, origin));
-  applyAdsHiddenCookieValue(response.cookies, adsHiddenValue);
-  return response;
+  return NextResponse.redirect(new URL(destination, origin));
 }
 
 type ServerSupabase = Awaited<ReturnType<typeof createClient>>;

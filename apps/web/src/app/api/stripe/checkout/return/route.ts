@@ -5,14 +5,11 @@ import { isSupportedLocale } from '@/i18n/supported-locale';
 import * as Sentry from '@sentry/nextjs';
 import type Stripe from 'stripe';
 
-import { ADS_HIDDEN_COOKIE_NAME, adsHiddenCookieOptions } from '@/lib/ads/ads-hidden-cookie';
-import { refreshAdsHiddenCookieOnResponse } from '@/lib/ads/ads-hidden-cookie-writer';
 import { authenticateAndGuardApi } from '@/lib/auth';
 import { withReturnPath } from '@/lib/auth-return-path';
 import { getStripe } from '@/lib/billing/stripe';
 import { getStripeCustomerId } from '@/lib/billing/stripe-customer';
 import { upsertSubscriptionMirror } from '@/lib/billing/stripe-webhook-handlers';
-import { isSubscriptionActive } from '@/lib/billing/subscription-constants';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -25,8 +22,8 @@ import { captureError } from '@/lib/sentry/capture-error';
  * a user who arrived before the webhook saw "no active subscription" next to
  * a "your subscription is now active" banner. This route closes that gap: it
  * fetches the Checkout Session Stripe named in the URL, mirrors its
- * subscription itself, sets the ad-hide cookie, and only then sends the user
- * on to the subscription page. The webhook still arrives and writes the same
+ * subscription itself, and only then sends the user on to the subscription
+ * page. The webhook still arrives and writes the same
  * row (`upsertSubscriptionMirror` is shared), so nothing depends on this
  * route having run.
  *
@@ -38,17 +35,6 @@ import { captureError } from '@/lib/sentry/capture-error';
  * could have that subscription mirrored onto their own account. The route
  * therefore requires the session's `customer` to be the Stripe customer
  * recorded for the signed-in user, and answers 403 otherwise.
- *
- * ## Why the cookie is set to '1' directly on success
- *
- * `upsertSubscriptionMirror` expires the user's entitlement tag with
- * `expire: 60`, which lets the cached `false` be served for up to a minute
- * while it revalidates in the background. Recomputing the cookie through the
- * cache right after the write could therefore still read the pre-purchase
- * answer. The subscription that was just mirrored is the entitlement, so when
- * its status is benefit-active the cookie is written from that fact, the way
- * the dan-promotion path does; only when it is not (an `incomplete` first
- * payment, say) does the route fall back to the cached computation.
  *
  * ## Failure handling
  *
@@ -125,22 +111,6 @@ export async function GET(request: Request) {
     await upsertSubscriptionMirror(user.id, subscription);
   } catch (error) {
     captureError(error, '[stripe/checkout/return] failed to mirror the subscription');
-    await refreshCookieBestEffort(success, user.id);
-    return success;
-  }
-
-  if (isSubscriptionActive(subscription)) {
-    success.cookies.set(ADS_HIDDEN_COOKIE_NAME, '1', adsHiddenCookieOptions());
-  } else {
-    await refreshCookieBestEffort(success, user.id);
   }
   return success;
-}
-
-async function refreshCookieBestEffort(response: NextResponse, userId: string): Promise<void> {
-  try {
-    await refreshAdsHiddenCookieOnResponse(response, userId);
-  } catch (error) {
-    captureError(error, '[stripe/checkout/return] failed to refresh the ads-hidden cookie');
-  }
 }

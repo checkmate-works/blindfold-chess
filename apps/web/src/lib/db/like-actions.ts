@@ -89,7 +89,7 @@ export async function toggleLikeForTarget(params: {
  * Next.js re-render the *caller's current page* server-side and ship its whole
  * RSC tree back alongside the action result. Measured on the home feed
  * (2026-07-29, Next 16.2): 256,249 B per like with it vs 94 B without —
- * plus a full `getFeedData()` / `resolveNativeAds()` / `auth.getUser()`
+ * plus a full `getFeedData()` / `auth.getUser()`
  * round-trip on every tap, and a wipe of the client Router Cache. The
  * client already applies the new count optimistically (`useLikeToggle`),
  * so the extra render never even reached the screen.

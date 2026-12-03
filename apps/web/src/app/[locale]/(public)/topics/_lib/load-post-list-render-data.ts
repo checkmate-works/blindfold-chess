@@ -1,7 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { resolveNativeAds } from '@/lib/ads/ad';
-import type { AdSlot } from '@/lib/ads/registry';
 import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -16,25 +14,17 @@ import type { Locale } from '@/app/[locale]/_lib/types';
  *   Posts with no attachment row are absent from the map.
  * - `fallbackVideoTitle`: the title a video attachment renders with when the
  *   provider gave none.
- * - `nativeAdCreatives`: the native ads interleaved with the posts.
- *   Server-gated — an ad-free reader gets an empty pool, and an empty pool
- *   places no cards at all.
  */
 export async function loadPostListRenderData({
   postIds,
   locale,
-  userId,
-  adSlot,
 }: {
   postIds: readonly string[];
   locale: Locale;
-  userId: string | null;
-  adSlot: AdSlot;
 }) {
-  const [attachments, tVideo, { creatives: nativeAdCreatives }] = await Promise.all([
+  const [attachments, tVideo] = await Promise.all([
     getAttachmentsForPosts(postIds),
     getTranslations({ locale, namespace: 'postVideoAttachmentRender' }),
-    resolveNativeAds(adSlot, userId, locale),
   ]);
-  return { attachments, fallbackVideoTitle: tVideo('fallbackTitle'), nativeAdCreatives };
+  return { attachments, fallbackVideoTitle: tVideo('fallbackTitle') };
 }
