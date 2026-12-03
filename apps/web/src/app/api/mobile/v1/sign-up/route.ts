@@ -9,6 +9,7 @@ import {
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
+import { registerEmailAccount } from '@/lib/users/email-sign-up';
 import { getPasswordValidationError } from '@/lib/validations/password';
 
 /**
@@ -26,6 +27,17 @@ import { getPasswordValidationError } from '@/lib/validations/password';
  * stays on the user, so a resent confirmation (`auth.resend` from the app)
  * carries the code too. The link stays in that email as a fallback and still
  * lands on the web's `/auth/callback`.
+ *
+ * Registration goes through `registerEmailAccount`, the same path as the web
+ * sign-up: an earlier unconfirmed registration of the address is deleted and
+ * a new user is created, so `signup_client` is set on every registration
+ * rather than surviving from an earlier one, and the newest password is the
+ * one that counts. Its per-address limit answers 429 like the IP limit.
+ *
+ * No registration cookie is set (the app keeps no cookies). Opening this
+ * registration's link in a browser therefore counts as a confirmation from
+ * a browser that did not register: `/auth/callback` replaces the password
+ * and asks for a new one, which is intended — the app's own path is the code.
  *
  * Sign-in itself needs no route: the app calls Supabase Auth directly, which
  * rate-limits it there. Sign-up goes through here so the password rules and
@@ -49,16 +61,14 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
-    const { error } = await supabase.auth.signUp({
+    const result = await registerEmailAccount(supabase, {
       email,
       password,
-      options: {
-        emailRedirectTo: new URL('/auth/callback', SITE_URL).toString(),
-        data: { signup_client: 'mobile' },
-      },
+      emailRedirectTo: new URL('/auth/callback', SITE_URL).toString(),
+      data: { signup_client: 'mobile' },
     });
-    if (error) {
-      return mobileError(error.code === 'weak_password' ? 'password:weak' : 'signUpFailed', 422);
+    if (!result.ok) {
+      return mobileError(result.error, result.error === 'rateLimited' ? 429 : 422);
     }
     return mobileJson({ success: true });
   });

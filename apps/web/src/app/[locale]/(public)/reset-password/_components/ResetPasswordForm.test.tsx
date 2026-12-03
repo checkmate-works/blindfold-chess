@@ -145,6 +145,36 @@ describe('ResetPasswordForm', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  describe('after a sign-up confirmed in another browser', () => {
+    it('labels the submit button as saving the password', () => {
+      render(<ResetPasswordForm afterSignUp />);
+
+      expect(screen.getByRole('button', { name: 'afterSignUp.submit' })).toBeInTheDocument();
+    });
+
+    it('goes on to the username setup once the password is saved', async () => {
+      mockResetPassword.mockResolvedValue({ success: true });
+
+      render(<ResetPasswordForm afterSignUp />);
+
+      fireEvent.change(screen.getByLabelText('passwordLabel'), {
+        target: { value: 'validpassword123' },
+      });
+      fireEvent.change(screen.getByLabelText('confirmPasswordLabel'), {
+        target: { value: 'validpassword123' },
+      });
+
+      fireEvent.submit(screen.getByRole('button', { name: 'afterSignUp.submit' }));
+
+      await waitFor(() => {
+        expect(mockResetPassword).toHaveBeenCalledWith('validpassword123');
+      });
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith('/en/mypage/setup-username');
+      });
+    });
+  });
+
   it('should show loading state while submitting', async () => {
     let resolveUpdate: (value: unknown) => void;
     mockResetPassword.mockReturnValue(

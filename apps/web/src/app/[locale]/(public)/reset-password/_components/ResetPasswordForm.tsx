@@ -17,7 +17,19 @@ import { useAuthSubmit } from '@/app/[locale]/(public)/_hooks/use-auth-submit';
 
 import { resetPassword } from '../_actions/resetPassword';
 
-export function ResetPasswordForm() {
+/**
+ * New-password form for `/reset-password`.
+ *
+ * `afterSignUp` is the step after a sign-up confirmed in a browser that did
+ * not register: the account has no usable password yet. It changes the
+ * submit label and sends the user on to the username setup directly. Sending
+ * them to `/mypage` instead would bounce a user without a profile through the
+ * `(confirmed)` layout's server-side redirect to the username setup, and a
+ * redirect thrown beneath the `(protected)` layout's Suspense boundary
+ * intermittently fails hydration ("Rendered more hooks than during the
+ * previous render") on exactly that navigation.
+ */
+export function ResetPasswordForm({ afterSignUp = false }: { afterSignUp?: boolean }) {
   const t = useTranslations('resetPassword');
   const tPassword = useTranslations('validation.password');
   const locale = useLocale();
@@ -35,7 +47,11 @@ export function ResetPasswordForm() {
         onOther: () => t('error'),
       }),
     onSuccess: () => {
-      router.push(`/${locale}/mypage?toast=password_reset_success`);
+      router.push(
+        afterSignUp
+          ? `/${locale}/mypage/setup-username`
+          : `/${locale}/mypage?toast=password_reset_success`
+      );
     },
   });
 
@@ -56,7 +72,7 @@ export function ResetPasswordForm() {
 
       <AuthSubmitButton
         isLoading={isLoading}
-        idleLabel={t('submit')}
+        idleLabel={afterSignUp ? t('afterSignUp.submit') : t('submit')}
         loadingLabel={t('submitLoading')}
       />
     </AuthFormLayout>
