@@ -378,8 +378,10 @@ header style (page-coloured, no hairline, chevron-only back).
   An open peek carries an eye badge hung off the board's corner
   (`InlineBoard`'s `onHide`) that covers the board again without waiting
   for the player's move, so "Recreate this position" can follow a look.
-  It sits outside the corner rather than on it because the open board is
-  played on: a button on the corner square would swallow taps on it.
+  It hangs mostly below the corner, over only the corner square's bottom
+  strip, because the open board is played on: a button on the corner
+  square would swallow taps on it. The board's 8pt side margin leaves it
+  no room beside the board, so its touch area grows downward to 44pt.
 - **Picture boards** — a board that explains an answer and takes no tap on
   its squares (diagonal quiz's `DiagonalBoard`, route planner's
   `RouteBoard`, quadrants' `QuadrantBoard`) — are `StaticBoard`
@@ -598,6 +600,25 @@ header style (page-coloured, no hairline, chevron-only back).
   keep stable label weight and show press feedback through fill; board swatches
   keep their size and mark selection with a badge. Header icon targets occupy
   a real 44pt (iOS) / 48dp (Android) square rather than relying on hit slop outside a smaller view.
+  Controls that sit side by side (chips, pills, a strip of squares) reach
+  44pt by their drawn size and the space between them, not by hit slop,
+  which would overlap the neighbour's.
+- **A board that is played on** (AI game, puzzle, recall, knight tour)
+  stands `boardSideInset` (8pt) from each side of the screen
+  (`useChessBoardSize`, `KnightTourBoard`'s default inset), so each square
+  is a 44pt target from a 375pt phone up; its session column keeps its
+  wider margin and lets the board out with `boardBleed`. A board only
+  looked at (a result's replay) passes its column's margin as `maxSize` or
+  `horizontalInset` instead, and a board fitted to the height left
+  (`fitBoard`) may come out smaller, which its drag makes up for.
+- **Text and the system text size:** reading text scales without limit —
+  wrap it, and give its box `minHeight` / `minWidth`, never a fixed
+  `height` / `width` that cuts it. Text drawn to a board's squares
+  (coordinates, square names, move numbers) takes
+  `allowFontScaling={false}`: it is sized from the square, and scaled it
+  runs over the pieces. Text that must stay inside a fixed grid or badge
+  (keypad keys, a count in a bar) scales up to a cap with
+  `maxFontSizeMultiplier` (about 1.3–1.5).
 
 - **Buttons pinned under scrolling content** (setup, session, result and
   onboarding footers) go in `BottomBar`, which pads the home indicator's
