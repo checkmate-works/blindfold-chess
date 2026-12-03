@@ -70,7 +70,7 @@ export function EditPositionForm({ positionId, initial, available }: Props) {
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     submitError.clear();
     board.setPositionError(false);

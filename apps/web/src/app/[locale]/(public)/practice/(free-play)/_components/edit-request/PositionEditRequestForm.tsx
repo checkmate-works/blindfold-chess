@@ -137,7 +137,7 @@ export function PositionEditRequestForm({ positionId, current, available, cancel
     setAddedChunks(chunks);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     submitError.clear();
     setPending(true);

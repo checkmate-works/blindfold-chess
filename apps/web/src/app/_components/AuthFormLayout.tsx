@@ -1,11 +1,11 @@
 'use client';
 
-import type { FormEventHandler, ReactNode } from 'react';
+import type { ReactNode, SubmitEventHandler } from 'react';
 
 import { FormErrorBanner } from './FormErrorBanner';
 
 type Props = {
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
   /** Submit error message, surfaced as a bordered banner above the fields. */
   error: string | null;
   children: ReactNode;

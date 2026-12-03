@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useCallback, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
@@ -71,7 +71,7 @@ export function UsernameForm({ locale }: Props) {
     handleUsernameChange(generateUsername());
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     const trimmedUsername = username.trim();

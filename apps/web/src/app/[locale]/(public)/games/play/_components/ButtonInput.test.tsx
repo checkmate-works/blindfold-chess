@@ -100,7 +100,7 @@ describe('ButtonInput', () => {
   // rendered by ButtonInput can submit a parent form.
   describe('does not submit a surrounding form', () => {
     function renderInForm() {
-      const parentSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+      const parentSubmit = vi.fn((e: React.SubmitEvent) => e.preventDefault());
       render(
         <form onSubmit={parentSubmit} data-testid="parent-form">
           <ButtonInput fen={STARTING_FEN} onSubmit={() => {}} disabled={false} />

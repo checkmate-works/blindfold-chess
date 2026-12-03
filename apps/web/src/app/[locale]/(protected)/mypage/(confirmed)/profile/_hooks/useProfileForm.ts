@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useReducer, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
@@ -64,7 +64,7 @@ export function useProfileForm(profile: Profile) {
     dispatch({ type: 'SET_FIELD', field, value });
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     const validationError = validateProfileFields(fields);
