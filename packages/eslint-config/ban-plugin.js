@@ -48,6 +48,7 @@ export const banPlugin = {
     // which the core rule lacks (see client-intl-hooks-ban.js).
     "client-intl-hooks": tseslint.plugin.rules["no-restricted-imports"],
     "hover-underline": builtinRules.get("no-restricted-syntax"),
+    "direct-haptics": builtinRules.get("no-restricted-imports"),
   },
 };
 

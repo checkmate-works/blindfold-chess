@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
+import { Platform } from "react-native";
 
 /**
  * Every vibration the app makes, one function per thing that happened, and
@@ -8,24 +9,76 @@ import * as Haptics from "expo-haptics";
  *
  * Screens call these instead of `expo-haptics`, so that one event always
  * feels the same wherever it happens and the off switch has one place to
- * act. The mapping follows Apple's haptics guidance:
+ * act; the `ban/direct-haptics` lint rule keeps it that way. Which events
+ * vibrate, and what each one means, follows Apple's haptics guidance and is
+ * the same on both platforms. How it is played differs:
  *
- * | Event                                   | Function          | Feel                 |
- * | --------------------------------------- | ----------------- | -------------------- |
- * | a practice answer was right             | `answer(true)`    | impact, light        |
- * | a practice answer was wrong             | `answer(false)`   | notification, error  |
- * | a move was refused (illegal, revisited) | `moveRejected()`  | notification, error  |
- * | the opponent (engine, puzzle) moved     | `opponentMoved()` | impact, medium       |
- * | a piece was picked up on a board        | `pieceLifted()`   | selection            |
+ * | Event                                   | Function                 | iOS                 | Android      |
+ * | --------------------------------------- | ------------------------ | ------------------- | ------------ |
+ * | a practice answer was right             | `answerHaptics(true)`    | impact, light       | `Confirm`    |
+ * | a practice answer was wrong             | `answerHaptics(false)`   | notification, error | `Reject`     |
+ * | a move was refused (illegal, revisited) | `moveRejectedHaptics()`  | notification, error | `Reject`     |
+ * | the opponent (engine, puzzle) moved     | `opponentMovedHaptics()` | impact, medium      | none         |
+ * | a piece was picked up on a board        | `pieceLiftedHaptics()`   | selection           | `Drag_Start` |
  *
- * A right answer is a light tap rather than the success notification: the
- * player expects to be right, so the buzz that has to stand out is the
- * wrong one, and Success and Error are two similar triple patterns that are
- * hard to tell apart under a thumb. A legal move of the player's own in an
- * AI game makes no vibration at all: it is the expected outcome of every
- * turn, the board already shows it, and a buzz on each of forty moves would
- * wear the signal out before a refusal needs it.
+ * On iOS a right answer is a light tap rather than the success
+ * notification: the player expects to be right, so the buzz that has to
+ * stand out is the wrong one, and Success and Error are two similar triple
+ * patterns that are hard to tell apart under a thumb. A legal move of the
+ * player's own in an AI game makes no vibration at all: it is the expected
+ * outcome of every turn, the board already shows it, and a buzz on each of
+ * forty moves would wear the signal out before a refusal needs it.
+ *
+ * Android plays only the system's own feedback constants
+ * (`performAndroidHapticsAsync`, which is `View.performHapticFeedback`).
+ * Those are tuned per device and silenced by the system's touch-feedback
+ * setting. The other `expo-haptics` functions are never called there: on
+ * Android they drive the vibrator with fixed waveforms that imitate the iOS
+ * patterns, the kind Android's guidance tells apps to avoid for touch
+ * feedback because it rings on weak actuators.
+ * The constants are named for what the user did, so each event gets the one
+ * whose meaning matches, and an event with no match stays silent rather
+ * than borrowing one:
+ *
+ * - `Confirm` and `Reject` are the platform's pair for an interaction that
+ *   succeeded or failed, designed to be told apart. Android has no reason
+ *   to step a right answer down to an impact as iOS does.
+ * - `Drag_Start` is defined as a dragged object being picked up.
+ * - The opponent's move is not something the user did, and no constant
+ *   describes it. The reply strip and the board show it, as they do for a
+ *   player who has vibration switched off.
+ *
+ * A constant newer than the device's Android version (`Confirm` and
+ * `Reject` before Android 11, `Drag_Start` before Android 14) makes the
+ * library reject instead of vibrating. That rejection is swallowed like
+ * every other failure here, so those devices are silent for that event:
+ * a vibration that does not happen is never a reason to interrupt a move.
  */
+type Pattern = {
+  readonly ios: () => Promise<void>;
+  /** `null`: this event makes no vibration on Android. */
+  readonly android: Haptics.AndroidHaptics | null;
+};
+
+const TAP_LIGHT: Pattern = {
+  ios: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+  android: Haptics.AndroidHaptics.Confirm,
+};
+
+const ERROR: Pattern = {
+  ios: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+  android: Haptics.AndroidHaptics.Reject,
+};
+
+const TAP_MEDIUM: Pattern = {
+  ios: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+  android: null,
+};
+
+const LIFT: Pattern = {
+  ios: () => Haptics.selectionAsync(),
+  android: Haptics.AndroidHaptics.Drag_Start,
+};
 
 const STORAGE_KEY = "HAPTICS_ENABLED";
 
@@ -71,39 +124,47 @@ export function useHapticsEnabled(): boolean {
 }
 
 /**
+ * Plays one pattern if the switch is on. Not awaited, and a failure is
+ * dropped: Low Power Mode, an active camera, a device without an actuator
+ * and an Android version older than the constant all end here, and none of
+ * them should hold up or surface in the action that caused the vibration.
+ */
+function play(pattern: Pattern): void {
+  if (!enabled) return;
+  if (Platform.OS === "android") {
+    if (pattern.android === null) return;
+    Haptics.performAndroidHapticsAsync(pattern.android).catch(() => {});
+    return;
+  }
+  pattern.ios().catch(() => {});
+}
+
+/**
  * A practice answer was graded. Shaped as the `onAnswerEffect` of the timed
  * session hooks and the `onFeedbackStart` of `useBatchTrainingSession`, so
  * the timed and training screens of a module feel the same.
  */
 export function answerHaptics(correct: boolean): void {
-  if (!enabled) return;
-  if (correct) {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  } else {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-  }
+  play(correct ? TAP_LIGHT : ERROR);
 }
 
 /** The player's move was refused: illegal, or a square already visited. */
 export function moveRejectedHaptics(): void {
-  if (!enabled) return;
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+  play(ERROR);
 }
 
 /** The other side (the engine, a puzzle's scripted reply) made its move. */
 export function opponentMovedHaptics(): void {
-  if (!enabled) return;
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  play(TAP_MEDIUM);
 }
 
 /**
- * A piece was picked up and starts following the finger. Selection rather
- * than a light impact: a right answer already uses the light impact, and
- * lifting a piece is the start of a choice, not its outcome.
+ * A piece was picked up and starts following the finger. On iOS, selection
+ * rather than a light impact: a right answer already uses the light impact,
+ * and lifting a piece is the start of a choice, not its outcome.
  */
 export function pieceLiftedHaptics(): void {
-  if (!enabled) return;
-  void Haptics.selectionAsync();
+  play(LIFT);
 }
 
 export function resetHapticsForTests(): void {

@@ -30,6 +30,7 @@ import { ESLint } from "eslint";
 
 import { chessJsBan } from "../chess-js-ban.js";
 import { clientIntlHooksBan } from "../client-intl-hooks-ban.js";
+import { directHapticsBan } from "../direct-haptics-ban.js";
 import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 
@@ -100,6 +101,18 @@ export type T = typeof useTranslations;
 `;
 const HOVER_UNDERLINE = `export const d = "text-sm hover:underline";
 `;
+const EXPO_HAPTICS = `import * as Haptics from "expo-haptics";
+export const e = Haptics;
+`;
+const RN_VIBRATION = `import { Platform, Vibration } from "react-native";
+export const f = [Platform, Vibration];
+`;
+const RN_VIBRATION_DEEP = `import Vibration from "react-native/Libraries/Vibration/Vibration";
+export const g = Vibration;
+`;
+const RN_WITHOUT_VIBRATION = `import { Platform } from "react-native";
+export const h = Platform;
+`;
 const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
@@ -161,6 +174,23 @@ const CASES = {
   "apps/mobile": [
     ["src/a.ts", CHESS_JS, ["ban/chess-js"]],
     ["src/a.test.ts", CHESS_JS, ["ban/chess-js"]],
+    // Vibration: everywhere under src/, tests included, except the haptics
+    // module and its own test (see direct-haptics-ban.js).
+    ["src/features/a.tsx", EXPO_HAPTICS, ["ban/direct-haptics"]],
+    ["src/features/a.test.tsx", EXPO_HAPTICS, ["ban/direct-haptics"]],
+    ["src/features/a.tsx", RN_VIBRATION, ["ban/direct-haptics"]],
+    ["src/features/a.tsx", RN_VIBRATION_DEEP, ["ban/direct-haptics"]],
+    ["src/features/a.tsx", RN_WITHOUT_VIBRATION, []],
+    ["src/lib/haptics.ts", EXPO_HAPTICS, []],
+    ["src/lib/haptics.test.ts", EXPO_HAPTICS, []],
+    // Only that one module: a neighbour in src/lib is not exempt.
+    ["src/lib/a.ts", EXPO_HAPTICS, ["ban/direct-haptics"]],
+    // Both mobile bans in one file report both.
+    [
+      "src/a.ts",
+      combine(CHESS_JS, EXPO_HAPTICS),
+      ["ban/chess-js", "ban/direct-haptics"],
+    ],
     // The apps/web bans do not reach mobile.
     ["src/a.tsx", combine(REVALIDATE_PATH, INTL_HOOKS, HOVER_UNDERLINE), []],
   ],
@@ -180,7 +210,10 @@ const DISABLE_CASES = {
     ["src/components/a.tsx", INTL_HOOKS, "ban/client-intl-hooks"],
     ["src/app/[locale]/a.tsx", HOVER_UNDERLINE, "ban/hover-underline"],
   ],
-  "apps/mobile": [["src/a.ts", CHESS_JS, "ban/chess-js"]],
+  "apps/mobile": [
+    ["src/a.ts", CHESS_JS, "ban/chess-js"],
+    ["src/a.ts", EXPO_HAPTICS, "ban/direct-haptics"],
+  ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
 
@@ -251,6 +284,7 @@ describe("ban modules", () => {
     "ban/chess-js": chessJsBan,
     "ban/client-intl-hooks": clientIntlHooksBan,
     "ban/hover-underline": hoverUnderlineBan,
+    "ban/direct-haptics": directHapticsBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {
