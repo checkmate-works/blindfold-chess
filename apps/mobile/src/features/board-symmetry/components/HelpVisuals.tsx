@@ -2,6 +2,10 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { calculateSymmetricSquare } from "@blindfold-chess/features/board-symmetry";
+import {
+  squareToFileIndex,
+  squareToRankIndex,
+} from "@blindfold-chess/features/common";
 import type { Square } from "@blindfold-chess/types";
 
 import { StaticBoard } from "../../../components";
@@ -46,14 +50,12 @@ const INTRO_COLORS: Record<SymmetryType, string> = {
 /** The square being mirrored, in a neutral slate apart from the three. */
 const ORIGIN_COLOR = "rgb(71, 85, 105)";
 
-const FILES = "abcdefgh";
-
 /** The centre of `square` on a board of `size`, seen from White's side. */
 function centreOf(square: Square, size: number) {
   const cell = size / 8;
   return {
-    x: (FILES.indexOf(square[0]) + 0.5) * cell,
-    y: (8 - Number(square[1]) + 0.5) * cell,
+    x: (squareToFileIndex(square) + 0.5) * cell,
+    y: (7 - squareToRankIndex(square) + 0.5) * cell,
   };
 }
 

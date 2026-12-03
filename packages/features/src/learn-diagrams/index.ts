@@ -1,4 +1,6 @@
 /** Shared educational diagrams: content, geometry and interaction rules. No platform UI. */
+import { boardIndexToSquare } from "../chess-core/fen-pure";
+
 export const diagramKinds = [
   "coordinates",
   "anchors",
@@ -18,9 +20,8 @@ export type DiagramKind = (typeof diagramKinds)[number];
 export function diagramKind(value: string): DiagramKind | undefined {
   return diagramKinds.find((kind) => kind === value);
 }
-export const squares = Array.from(
-  { length: 64 },
-  (_, i) => `${"abcdefgh"[i % 8]}${8 - Math.floor(i / 8)}`,
+export const squares = Array.from({ length: 64 }, (_, i) =>
+  boardIndexToSquare(i),
 );
 const xy = (square: string) => [
   square.charCodeAt(0) - 97,
