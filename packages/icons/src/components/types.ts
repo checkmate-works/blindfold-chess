@@ -1,4 +1,5 @@
 import type { PieceType } from "../data/chess-pieces";
+import type { PracticeIconName } from "../data/practice";
 import type { PieceColor, RatingFaceLevel } from "../data/types";
 
 export type SpinnerIconProps = {
@@ -29,4 +30,9 @@ export type BeltIconProps = {
   size?: number;
   /** The belt's line colour. Defaults to the text colour. */
   color?: string;
+};
+
+export type PracticeIconProps = StrokeIconProps & {
+  /** The practice module's registry id (`route_planner`). */
+  name: PracticeIconName;
 };

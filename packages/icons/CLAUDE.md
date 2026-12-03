@@ -24,7 +24,7 @@ src/
 ### Data / Renderer Separation
 
 - **`src/data/`**: Contains only plain JavaScript objects describing SVG shapes. No React imports, no platform-specific code. This layer is shared as-is across all platforms.
-- **`src/components/_shared/create-icon-renderer.tsx`**: A platform-neutral factory that takes the set of SVG primitives (`Svg`, `Circle`, `Path`, `G`) and returns the icon components (`SpinnerIcon`, `ChessPieceIcon`, `RatingFaceIcon`, `UndoIcon`, `FlagIcon`, plus the `createStrokeIcon` HOF). All rendering logic — including the recursive `<g>` element walker and the stroke-icon builder — lives here exactly once.
+- **`src/components/_shared/create-icon-renderer.tsx`**: A platform-neutral factory that takes the set of SVG primitives (`Svg`, `Circle`, `Path`, `G`) and returns the icon components (`SpinnerIcon`, `ChessPieceIcon`, `RatingFaceIcon`, `UndoIcon`, `FlagIcon`, `PracticeIcon`, plus the `createStrokeIcon` HOF). All rendering logic — including the recursive `<g>` element walker and the stroke-icon builder — lives here exactly once.
 - **`src/components/web/`**: Calls the factory with the standard HTML SVG element names (`"svg"`, `"path"`, `"circle"`, `"g"`) and re-exports the returned components with web-flavored prop types (`className`, `SVGProps<SVGSVGElement>`). Used by the Next.js web app.
 - **`src/components/native/`**: Calls the factory with the `Svg`, `Path`, `Circle`, `G` components from `react-native-svg` and re-exports them with React Native-flavored prop types (`StyleProp<ViewStyle>`). Used by the Expo mobile app.
 
@@ -52,3 +52,18 @@ The `exports` field automatically resolves the correct renderer based on the pla
    - The actual rendering code is written **only once** in the factory; the per-renderer files just narrow the prop types for their platform.
 
 4. **Update shared types** in `src/components/types.ts` if the new icon needs custom props beyond `size` and `color`.
+
+## Practice module icons
+
+`PracticeIcon` takes a practice module's registry id as `name` and draws that
+module's line icon; the thirteen drawings are in `src/data/practice.ts`. They
+share one grid (24 units), one stroke (1.5, round caps and joins) and one
+colour (`color`, the text colour by default), and each is built with
+`createStrokeIcon`, so a drawing is a list of path strings and nothing else.
+
+A new practice module needs an entry in both `PRACTICE_ICON_NAMES` and
+`practiceIconData`. The names are written out here, not imported from
+`@blindfold-chess/features`, to keep this package free of that dependency;
+`apps/web/src/app/[locale]/(public)/practice/_lib/practice-icons.test.ts`
+fails when the two lists differ. Use `isPracticeIconName` before passing an
+id that came from storage or a route.
