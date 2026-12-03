@@ -586,6 +586,21 @@ header style (page-coloured, no hairline, chevron-only back).
   centred spinner stays only on a detail page whose whole body is the
   content (a puzzle's or an announcement's page), where nothing below it
   can move.
+- **Vibration** goes through `lib/haptics.ts` only, one function per
+  event; nothing else imports `expo-haptics`. Settings' "Haptics" switch
+  (AsyncStorage `"HAPTICS_ENABLED"`, on by default, read at startup with
+  the language so each call checks it synchronously) silences them all.
+
+  | Event                                      | Function               | Feel                 |
+  | ------------------------------------------ | ---------------------- | -------------------- |
+  | practice answer right / wrong              | `answerHaptics(ok)`    | light impact / error |
+  | move refused (AI game, board, knight tour) | `moveRejectedHaptics`  | error notification   |
+  | opponent moved (engine, puzzle reply)      | `opponentMovedHaptics` | medium impact        |
+  | piece picked up on the AI-game board       | `pieceLiftedHaptics`   | selection            |
+
+  A success that was expected (a legal move, a picker's choice) makes no
+  vibration, so the error stays the one that stands out.
+
 - **Header buttons** are `HeaderIconButton`; the session close button is
   `SessionCloseButton`.
 - **Control geometry** comes from `controlSize` and `controlLabel` in
@@ -1223,8 +1238,9 @@ mid-game.
 settings through `useAsyncStorageSettings` (`src/lib/persistent-settings/`,
 the AsyncStorage adapter for `usePersistentSettings` from
 `@blindfold-chess/features/common/client`), under its own storage key
-(`"COORDINATE_QUIZ_SETTINGS"` etc.). The language choice and the onboarding
-flag bypass the hook and use AsyncStorage directly (`src/i18n/index.ts`,
+(`"COORDINATE_QUIZ_SETTINGS"` etc.). The language choice, the haptics
+switch and the onboarding flag bypass the hook and use AsyncStorage
+directly (`src/i18n/index.ts`, `src/lib/haptics.ts`,
 `src/hooks/useOnboardingStatus.ts`). The web app's counterpart for per-module
 settings is `useLocalStorageSettings`.
 
