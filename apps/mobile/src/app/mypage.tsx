@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -11,14 +11,15 @@ import {
   ListIcon,
   ListRow,
   ListSection,
-  SkeletonBlock,
-  SkeletonListRow,
   SkeletonListSection,
-  SkeletonText,
   TabScrollView,
 } from "../components";
 import { AvatarPicker } from "../features/account/AvatarPicker";
-import { LevelProgress } from "../features/account/LevelProgress";
+import {
+  PROFILE_LIST_ICON_SIZE,
+  ProfileHeading,
+  ProfileHeadingSkeleton,
+} from "../features/account/ProfileHeading";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
 import { sampleExpActivity } from "../features/activity/activity-sample";
 import {
@@ -27,13 +28,7 @@ import {
   ExpActivitySectionSkeleton,
 } from "../features/activity/ExpActivitySection";
 import { openWebPage, openWebPageInApp } from "../lib/web-pages";
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  useTheme,
-} from "../theme";
+import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 
 /** The made-up Exp of the sample a guest sees under the sign-up card. */
 const PREVIEW_TOTAL_EXP = 2480;
@@ -293,102 +288,12 @@ function GuestPreview() {
  * the records and ranks rows.
  */
 function MypageSkeleton() {
-  const { colors } = useTheme();
   return (
     <>
-      <Card style={styles.heading}>
-        <View style={styles.identity}>
-          <SkeletonBlock
-            width={AVATAR_SIZE}
-            height={AVATAR_SIZE}
-            radius={borderRadius.full}
-          />
-          <View style={styles.names}>
-            <SkeletonText width="50%" lineHeight={24} />
-          </View>
-        </View>
-        <View>
-          <SkeletonText width="40%" lineHeight={19} style={styles.levelLine} />
-          <SkeletonBlock height={8} radius={borderRadius.full} />
-          <SkeletonText
-            width="30%"
-            lineHeight={16}
-            style={styles.levelRemaining}
-          />
-        </View>
-        <View style={styles.cardFooter}>
-          <View
-            style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
-          />
-          <SkeletonListRow index={2} leadingSize={LIST_ICON_SIZE} />
-        </View>
-      </Card>
+      <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
-      <SkeletonListSection rows={2} leadingSize={LIST_ICON_SIZE} />
+      <SkeletonListSection rows={2} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
-  );
-}
-
-/** `AvatarPicker`'s circle and `ListIcon`'s square, in points. */
-const AVATAR_SIZE = 64;
-const LIST_ICON_SIZE = 32;
-
-/**
- * The heading card: the avatar and username over the level bar.
- *
- * @description
- * `footer` is a `ListRow` laid across the card's bottom edge under a
- * separator, as the last row of a `ListSection` is: the web profile link,
- * which shows the username and avatar of this card to other players, so it
- * sits with them rather than among the rows into the player's own records.
- * The card itself takes no tap, since the avatar is already the button
- * that changes the picture.
- */
-function ProfileHeading({
-  username,
-  email,
-  totalExp,
-  avatar,
-  footer,
-}: {
-  username: string;
-  email?: string;
-  totalExp: number;
-  avatar: ReactNode;
-  footer?: ReactNode;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Card style={styles.heading}>
-      <View style={styles.identity}>
-        {avatar}
-        <View style={styles.names}>
-          <Text
-            style={[styles.username, { color: colors.foreground }]}
-            numberOfLines={1}
-          >
-            {username}
-          </Text>
-          {email ? (
-            <Text
-              style={[styles.email, { color: colors.mutedForeground }]}
-              numberOfLines={1}
-            >
-              {email}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-      <LevelProgress totalExp={totalExp} />
-      {footer ? (
-        <View style={styles.cardFooter}>
-          <View
-            style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
-          />
-          {footer}
-        </View>
-      ) : null}
-    </Card>
   );
 }
 
@@ -413,38 +318,6 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
 const styles = StyleSheet.create({
   content: {
     gap: spacing.lg,
-  },
-  heading: {
-    gap: spacing.md,
-  },
-  identity: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  names: {
-    flex: 1,
-    gap: 2,
-  },
-  username: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.bold,
-  },
-  email: {
-    fontSize: fontSize.sm,
-  },
-  // Out to the card's edges past its `md` padding, so the separator spans
-  // the card and the row's pressed fill reaches its rounded bottom corners
-  // (the card's corner less its 1px border).
-  cardFooter: {
-    marginHorizontal: -spacing.md,
-    marginBottom: -spacing.md,
-    borderBottomLeftRadius: borderRadius.lg - 1,
-    borderBottomRightRadius: borderRadius.lg - 1,
-    overflow: "hidden",
-  },
-  separator: {
-    height: 1,
   },
   suspended: {
     gap: spacing.sm,
@@ -475,13 +348,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
-  },
-  // LevelProgress's caption and remaining line spacing.
-  levelLine: {
-    marginBottom: 6,
-  },
-  levelRemaining: {
-    marginTop: spacing.xs,
   },
   failed: {
     alignItems: "center",
