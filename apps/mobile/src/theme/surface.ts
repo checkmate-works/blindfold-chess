@@ -37,10 +37,10 @@ export const surfaceColors = {
     panelBorder: "#dddddd",
     rowSeparator: "#ececec",
     primaryPressed: "#2c7ac4",
-    snackbar: "#323232",
+    snackbar: "#1c3550",
     snackbarForeground: "#ffffff",
     snackbarAction: "#8ec5f5",
-    snackbarPressed: "#4a4a4a",
+    snackbarPressed: "#2d4966",
     like: "#e11d48",
     likeTint: "#fff1f2",
     spotlightScrim: "rgba(0,0,0,0.45)",
@@ -92,9 +92,16 @@ export type SurfaceColors = {
   /** The primary button's fill while it is pressed. */
   primaryPressed: string;
   /**
-   * The snackbar's fill: the inverse of the page, so the one message that
-   * floats over the content stands apart from every panel on it without a
-   * shadow (the flat look has none).
+   * The snackbar's fill: the inverse of the page in lightness, so the one
+   * message that floats over the content stands apart from every panel on
+   * it without a shadow (the flat look has none).
+   *
+   * On the light page it is a navy of the primary blue's hue rather than
+   * Material's neutral `#323232`: a colorless near-black was the only such
+   * surface in the app and read as foreign to it. It is not the primary
+   * blue itself, for two reasons: white 14px text on `#3893E8` has a
+   * contrast of about 3.2:1, and a blue bar along the bottom reads as a
+   * primary button.
    */
   snackbar: string;
   /** The snackbar's message. */
