@@ -9,7 +9,13 @@ import {
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import type { ChartDataPoint } from "@blindfold-chess/features/challenge-records";
 
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import {
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../../theme";
 
 export const SCORE_CHART_HEIGHT = 180;
 /** Room for the y-axis numbers on the left, and for the last dot on the right. */
@@ -17,6 +23,15 @@ const PAD_LEFT = 28;
 const PAD_RIGHT = 10;
 const PAD_TOP = 8;
 const PAD_BOTTOM = 22;
+/**
+ * How far the axis labels follow the system text size. They sit in fixed
+ * slots around the plot (the y numbers in the 22pt left margin, each date in
+ * a 48pt box under its point), so past this they would wrap, be cut, or run
+ * into their neighbours; 1.3x keeps the 11pt labels inside. A y number that
+ * still does not fit ("100") shrinks to its slot. The readout above the plot
+ * and the legend below are ordinary text and scale without a cap.
+ */
+const AXIS_MAX_FONT_SCALE = 1.3;
 /** Horizontal grid lines, counting the baseline. */
 const Y_TICKS = 4;
 /** At most this many x-axis labels; the rest are skipped evenly. */
@@ -194,11 +209,15 @@ export function ScoreChart({
           </Svg>
         ) : null}
         {/* The axis numbers and day names are Text over the plot, so they
-            follow the app's font and its text scaling. */}
+            follow the app's font and its text scaling, up to
+            AXIS_MAX_FONT_SCALE. */}
         {width > 0
           ? ticks.map((tick) => (
               <Text
                 key={`y${tick}`}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={AXIS_MAX_FONT_SCALE}
                 style={[
                   styles.yLabel,
                   { top: yOf(tick) - 7, color: colors.mutedForeground },
@@ -214,6 +233,7 @@ export function ScoreChart({
                 <Text
                   key={`x${i}`}
                   numberOfLines={1}
+                  maxFontSizeMultiplier={AXIS_MAX_FONT_SCALE}
                   style={[
                     styles.xLabel,
                     { left: xOf(i) - 24, color: colors.mutedForeground },
@@ -239,8 +259,10 @@ export function ScoreChart({
             onPress={onPreviousLabelPress}
             disabled={!onPreviousLabelPress}
             accessibilityRole={onPreviousLabelPress ? "button" : undefined}
-            hitSlop={12}
-            style={styles.legendItem}
+            style={[
+              styles.legendItem,
+              onPreviousLabelPress && styles.legendButton,
+            ]}
           >
             <View
               style={[
@@ -300,14 +322,23 @@ const styles = StyleSheet.create({
   },
   legend: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
-    gap: spacing.lg,
+    alignItems: "center",
+    columnGap: spacing.lg,
     paddingTop: spacing.xs,
   },
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
+  },
+  // The previous period's label, when it is a button, is a 44pt-tall touch
+  // target laid out in the legend row, rather than ~16pt of text with 12pt
+  // of `hitSlop` (40pt) that reached up over the date labels.
+  legendButton: {
+    minHeight: touchTarget.minSize,
+    minWidth: touchTarget.minSize,
   },
   legendSwatch: {
     width: 12,
