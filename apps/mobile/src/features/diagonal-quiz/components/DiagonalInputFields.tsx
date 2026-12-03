@@ -1,5 +1,9 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import {
+  AntiDiagonalArrowIcon,
+  DiagonalArrowIcon,
+} from "@blindfold-chess/icons";
 
 import {
   fontSize,
@@ -144,17 +148,25 @@ export function DiagonalInputFields({
     result: FieldResult,
   ) => {
     const isActiveField = activeField === field && !disabled;
+    // Shows the direction at a glance. The label beside it still names it,
+    // and a screen reader reads only the label: an svg carries no
+    // accessibility label of its own.
+    const DirectionIcon =
+      field === "diagonal" ? DiagonalArrowIcon : AntiDiagonalArrowIcon;
     return (
       <View>
-        <Text style={[styles.label, { color: colors.mutedForeground }]}>
-          {label}
-          {isSingle && (
-            <Text style={styles.singleLabel}>
-              {" "}
-              ({t("diagonalQuiz.session.singleSquare")})
-            </Text>
-          )}
-        </Text>
+        <View style={styles.labelRow}>
+          <DirectionIcon size={16} color={colors.mutedForeground} />
+          <Text style={[styles.label, { color: colors.mutedForeground }]}>
+            {label}
+            {isSingle && (
+              <Text style={styles.singleLabel}>
+                {" "}
+                ({t("diagonalQuiz.session.singleSquare")})
+              </Text>
+            )}
+          </Text>
+        </View>
         {isSingle ? (
           renderBox(
             field,
@@ -223,12 +235,18 @@ const styles = StyleSheet.create({
   container: {
     gap: 12,
   },
-  // The web's `text-sm font-medium mb-1`.
+  // The web's `flex items-center gap-1.5 mb-1`.
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: spacing.xs,
+  },
+  // The web's `text-sm font-medium`.
   label: {
     fontSize: fontSize.sm,
     lineHeight: 20,
     fontWeight: fontWeight.medium,
-    marginBottom: spacing.xs,
   },
   // The web's `text-xs text-muted-foreground/70`.
   singleLabel: {
