@@ -58,7 +58,7 @@ export function EmailCard({ email, pendingEmail }: Props) {
     setError(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);

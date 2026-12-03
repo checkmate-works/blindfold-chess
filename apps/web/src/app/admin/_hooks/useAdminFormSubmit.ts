@@ -32,7 +32,7 @@ export function useAdminFormSubmit(
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<FormMessageState>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     setPending(true);

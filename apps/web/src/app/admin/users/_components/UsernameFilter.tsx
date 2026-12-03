@@ -26,7 +26,7 @@ export function UsernameFilter({ labels }: UsernameFilterProps) {
     page: parseAsInteger.withDefault(1),
   });
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const trimmed = (formData.get('username') as string | null)?.trim() ?? '';

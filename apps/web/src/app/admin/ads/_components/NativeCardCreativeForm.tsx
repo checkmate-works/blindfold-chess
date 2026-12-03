@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
 import Image from 'next/image';
@@ -55,7 +55,7 @@ export function NativeCardCreativeForm({ mode, slot, creativeId, initial, labels
     if (path) setAvatarImagePath(path);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     submit(mode, creativeId, {
       ...common.toFields(),

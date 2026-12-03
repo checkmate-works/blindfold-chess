@@ -198,7 +198,7 @@ export function ChunkForm(props: Props) {
     router.push(path as '/chunks/[slug]');
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     if (checkingSlug) return;
     submitError.clear();

@@ -26,7 +26,7 @@ export function ContactForm({ locale }: Props) {
     message: searchParams.get('message') || '',
   }));
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formElement = e.currentTarget;

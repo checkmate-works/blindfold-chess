@@ -32,7 +32,7 @@ interface UseAuthSubmitOptions<TSuccess extends object> {
 export interface UseAuthSubmitReturn {
   error: string;
   isLoading: boolean;
-  handleSubmit: (e: React.FormEvent) => Promise<void>;
+  handleSubmit: (e: React.SubmitEvent) => Promise<void>;
 }
 
 export function useAuthSubmit<TSuccess extends object>({
@@ -44,7 +44,7 @@ export function useAuthSubmit<TSuccess extends object>({
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError('');
 

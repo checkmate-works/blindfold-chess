@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 import type { AdSlot } from '@/lib/ads/registry';
 import type { FormMode } from '@/lib/form-mode';
@@ -46,7 +46,7 @@ export function NativeThumbCreativeForm({ mode, slot, creativeId, initial, label
   const images = useCreativeImageUpload(creativeId, setError);
   const thumbnail = useCreativeThumbnailState(initial.thumbnail, images);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     submit(mode, creativeId, {
       ...common.toFields(),

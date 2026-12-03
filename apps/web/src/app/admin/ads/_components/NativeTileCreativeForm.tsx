@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
 import { Field, Input } from '@/app/admin/_components/forms';
@@ -46,7 +46,7 @@ export function NativeTileCreativeForm({ mode, slot, creativeId, initial, labels
   const images = useCreativeImageUpload(creativeId, setError);
   const thumbnail = useCreativeThumbnailState(initial.thumbnail, images);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     submit(mode, creativeId, {
       ...common.toFields(),

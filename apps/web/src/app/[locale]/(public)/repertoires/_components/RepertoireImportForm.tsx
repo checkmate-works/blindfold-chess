@@ -178,7 +178,7 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
     });
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
     void submit();
   }

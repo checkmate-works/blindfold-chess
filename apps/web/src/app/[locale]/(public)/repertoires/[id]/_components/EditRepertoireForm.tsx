@@ -117,7 +117,7 @@ export function EditRepertoireForm({
 
   const detailHref = `/repertoires/${repertoireId}`;
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
 
     // Publishing needs at least one line (`publishRepertoireEntry` enforces

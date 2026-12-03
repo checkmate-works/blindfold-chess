@@ -82,7 +82,7 @@ export function ChallengeResultFilters({
     setParams({ ...changes, page: null }, { history: 'push', shallow: false });
   }
 
-  function handleUserSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleUserSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const trimmed = (formData.get('user') as string | null)?.trim() ?? '';

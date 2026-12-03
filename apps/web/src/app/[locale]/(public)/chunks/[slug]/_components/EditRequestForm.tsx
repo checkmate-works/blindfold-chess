@@ -221,7 +221,7 @@ export function EditRequestForm({
     submitError.report(field ?? null, message);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     submitError.clear();
     setPending(true);

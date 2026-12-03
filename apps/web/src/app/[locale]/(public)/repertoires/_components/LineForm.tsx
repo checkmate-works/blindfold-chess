@@ -173,7 +173,7 @@ export function LineForm({
       changedShapes.length > 0);
   const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
 
-  function handleSubmit(event: React.FormEvent) {
+  function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
     void lifecycle.run(async () => {
       const result = await saveLine({

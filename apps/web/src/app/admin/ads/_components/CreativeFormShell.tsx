@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 
 import Link from 'next/link';
 
@@ -16,7 +16,7 @@ type Props = {
   labels: AdCreativeFormLabels;
   error: string | null;
   isPending: boolean;
-  onSubmit: (e: FormEvent) => void;
+  onSubmit: (e: SubmitEvent) => void;
   cancelHref: string;
   /** Kind-specific fields, rendered between `href` and the shared metadata. */
   children: ReactNode;
