@@ -29,6 +29,7 @@ import {
 } from "@blindfold-chess/features/dojo-journey";
 import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
 import { PuzzleBoard } from "../../../../features/puzzle/components/PuzzleBoard";
+import { puzzleCloseNeedsConfirm } from "../../../../features/puzzle/close-needs-confirm";
 import { usePuzzleHelp } from "../../../../features/puzzle/use-puzzle-help";
 import { HelpHeaderButton } from "../../../../features/help/ScreenHelp";
 import {
@@ -80,7 +81,9 @@ const SOLVED_PAUSE_MS = 900;
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
- * session closes without asking, as the web page can be left at any time.
+ * × closes without asking until the player has made a move, then asks as a
+ * timed session's does (the web page can be left at any time, but an alert
+ * for a board nobody has touched would ask about nothing).
  *
  * A dojo exam run (`exam` param, from `dojo/exams/[rank]`) solves the
  * exam's puzzle instead of fetching one, offers no "Show answer" (the exam
@@ -207,6 +210,13 @@ function PuzzleSolver({
   useLayoutEffect(() => {
     navigation.setOptions({
       title: puzzle.title,
+      // Replaces the loading screen's plain ×: once a move is made the
+      // close asks, as a timed session's does.
+      headerLeft: () => (
+        <SessionCloseButton
+          confirm={puzzleCloseNeedsConfirm(session.playerMoves)}
+        />
+      ),
       // Covering the board again is free; only opening it counts. The
       // help stays last, so the eye comes and goes without moving it.
       headerRight: () => (
@@ -223,7 +233,7 @@ function PuzzleSolver({
         </View>
       ),
     });
-  }, [navigation, puzzle.title, revealed, t, openHelp]);
+  }, [navigation, puzzle.title, revealed, t, openHelp, session.playerMoves]);
 
   const [heights, setHeights] = useState<MeasuredHeights>({});
   const measure = (part: keyof MeasuredHeights) => (e: LayoutChangeEvent) => {
