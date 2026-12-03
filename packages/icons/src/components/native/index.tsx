@@ -4,6 +4,7 @@ import Svg, { Circle, G, Path } from "react-native-svg";
 import { createIconRenderer } from "../_shared/create-icon-renderer";
 import type {
   ChessPieceIconProps,
+  PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
   StrokeIconProps,
@@ -56,10 +57,17 @@ export const AntiDiagonalArrowIcon = factory.AntiDiagonalArrowIcon as (
 export const BeltIcon = factory.BeltIcon as (
   props: NativeStrokeIconProps,
 ) => ReturnType<typeof factory.BeltIcon>;
+export const PracticeIcon = factory.PracticeIcon as (
+  props: PracticeIconProps &
+    Omit<NativeStrokeIconProps, keyof PracticeIconProps>,
+) => ReturnType<typeof factory.PracticeIcon>;
+export { PRACTICE_ICON_NAMES, isPracticeIconName } from "../../data/practice";
+export type { PracticeIconName } from "../../data/practice";
 
 export type {
   BeltIconProps,
   ChessPieceIconProps,
+  PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
   StrokeIconProps,

@@ -7,6 +7,8 @@ import {
   diagonalArrowData,
 } from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
+import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
+import type { PracticeIconName } from "../../data/practice";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
 import type { SvgElement, StrokeIconSvgData } from "../../data/types";
@@ -14,6 +16,7 @@ import { undoData } from "../../data/undo";
 import type {
   BeltIconProps,
   ChessPieceIconProps,
+  PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
   StrokeIconProps,
@@ -194,8 +197,26 @@ export function createIconRenderer(primitives: IconPrimitives) {
     "AntiDiagonalArrowIcon",
   );
 
+  // One component per module, built once: `PracticeIcon` only picks among
+  // them, so a row of icons does not rebuild a component on every render.
+  const practiceIcons = Object.fromEntries(
+    PRACTICE_ICON_NAMES.map((name) => [
+      name,
+      createStrokeIcon(practiceIconData[name], `PracticeIcon(${name})`),
+    ]),
+  ) as Record<PracticeIconName, ReturnType<typeof createStrokeIcon>>;
+
+  function PracticeIcon({
+    name,
+    ...rest
+  }: PracticeIconProps & ContainerExtras) {
+    const Icon = practiceIcons[name];
+    return <Icon {...rest} />;
+  }
+
   return {
     SpinnerIcon,
+    PracticeIcon,
     ChessPieceIcon,
     RatingFaceIcon,
     UndoIcon,

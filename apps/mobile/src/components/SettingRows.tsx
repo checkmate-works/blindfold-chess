@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { useTheme, fontSize, fontWeight, spacing } from "../theme";
@@ -28,6 +29,11 @@ type SelectRowProps<T> = {
   subtitle?: string;
   /** A line under each option in the sheet, saying what it does. */
   describeOption?: (option: T) => string;
+  /**
+   * A leading element for an option (usually a `ListIcon`), drawn on each
+   * of the sheet's rows and, for the chosen option, on the row itself.
+   */
+  renderLeading?: (option: T) => ReactNode;
   /** The sheet's options get `${optionTestID}-${option}`. */
   optionTestID?: string;
   testID?: string;
@@ -49,6 +55,7 @@ export function SelectRow<T>({
   description,
   subtitle,
   describeOption,
+  renderLeading,
   optionTestID,
   testID,
 }: SelectRowProps<T>) {
@@ -60,6 +67,7 @@ export function SelectRow<T>({
       <ListRow
         title={label}
         subtitle={subtitle}
+        leading={value === null ? undefined : renderLeading?.(value)}
         value={valueLabel ?? (value === null ? undefined : formatOption(value))}
         onPress={() => setOpen(true)}
         testID={testID}
@@ -76,6 +84,7 @@ export function SelectRow<T>({
               key={String(option)}
               title={formatOption(option)}
               subtitle={describeOption?.(option)}
+              leading={renderLeading?.(option)}
               accessory={option === value ? "check" : "none"}
               onPress={() => {
                 onChange(option);

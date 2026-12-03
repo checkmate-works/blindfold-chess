@@ -3,6 +3,12 @@ export type { PieceType } from "./chess-pieces";
 export { beltData } from "./belt";
 export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";
 export { flagData } from "./flag";
+export {
+  PRACTICE_ICON_NAMES,
+  isPracticeIconName,
+  practiceIconData,
+} from "./practice";
+export type { PracticeIconName } from "./practice";
 export { getRatingFaceData } from "./rating-faces";
 export { spinnerData } from "./spinner";
 export type {

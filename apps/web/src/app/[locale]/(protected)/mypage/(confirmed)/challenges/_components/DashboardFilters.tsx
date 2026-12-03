@@ -3,6 +3,7 @@
 import { PieceSelector } from '@/app/_components';
 import type { PieceSelection } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { PracticeIcon } from '@blindfold-chess/icons';
 import type { BoardOrientation } from '@blindfold-chess/types';
 
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
@@ -67,17 +68,32 @@ export function DashboardFilters({
       </select>
 
       {menuOptions.length > 0 && (
-        <select
-          value={selectedMenu ?? ''}
-          onChange={(e) => setSelectedMenu(e.target.value as ChallengeMenuType)}
-          className={`block w-full sm:w-64 ${selectClassName}`}
-        >
-          {menuOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        // The selected challenge's icon leads its select, so which challenge
+        // the numbers below belong to can be told at a glance; an <option>
+        // cannot hold a picture, so the tile changes with the selection
+        // instead. The tile is 36px inside the select's 38px row, so the
+        // row is the height `PeriodSelectorSkeleton` reserves for it.
+        <div className="flex w-full items-center gap-2 sm:w-64">
+          {selectedMenu && (
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+              data-testid="records-menu-icon"
+            >
+              <PracticeIcon name={selectedMenu} size={22} aria-hidden="true" />
+            </span>
+          )}
+          <select
+            value={selectedMenu ?? ''}
+            onChange={(e) => setSelectedMenu(e.target.value as ChallengeMenuType)}
+            className={`block min-w-0 flex-1 ${selectClassName}`}
+          >
+            {menuOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
 
       {selectedMenu && ORIENTATION_FILTER_MENUS.has(selectedMenu) && (
