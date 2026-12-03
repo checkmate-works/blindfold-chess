@@ -260,6 +260,7 @@
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
+    "haptics": "Haptics",
     "board": {
       "title": "Board Settings",
       "displayOptions": "Display Options",

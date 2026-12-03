@@ -1,10 +1,16 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ListSection, SelectRow, TabScrollView } from "../components";
+import {
+  ListSection,
+  SelectRow,
+  SwitchRow,
+  TabScrollView,
+} from "../components";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { changeLanguage, type Locale } from "../i18n";
 import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
+import { setHapticsEnabled, useHapticsEnabled } from "../lib/haptics";
 
 const LANGUAGE_LABELS: Record<Locale, string> = {
   ja: "settings.languageJapanese",
@@ -23,7 +29,7 @@ const LANGUAGE_LABELS: Record<Locale, string> = {
 const LANGUAGE_ORDER = Object.keys(LANGUAGE_LABELS) as Locale[];
 
 /**
- * Settings: account, language and board appearance — only what the player
+ * Settings: account, language, vibration and board appearance — only what the player
  * sets. The tutorial replay and the About pages are on the Help & About
  * page beside this one on mypage (`about.tsx`).
  *
@@ -38,6 +44,7 @@ const LANGUAGE_ORDER = Object.keys(LANGUAGE_LABELS) as Locale[];
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language as Locale;
+  const hapticsEnabled = useHapticsEnabled();
 
   const handleLanguageChange = (language: Locale) => {
     if (language !== currentLanguage) {
@@ -57,6 +64,12 @@ export default function SettingsScreen() {
             onChange={handleLanguageChange}
             formatOption={(language) => t(LANGUAGE_LABELS[language])}
             testID="settings-language"
+          />
+          <SwitchRow
+            label={t("settings.haptics")}
+            value={hapticsEnabled}
+            onChange={setHapticsEnabled}
+            testID="settings-haptics"
           />
         </ListSection>
         <BoardPreferencesSection />
