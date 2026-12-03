@@ -3320,6 +3320,11 @@
       "message": "申し訳ございません。送信中にエラーが発生しました。しばらく経ってから再度お試しください。"
     }
   },
+  "appDownload": {
+    "badgeAlt": "App Store からダウンロード",
+    "qrLabel": "App Store のアプリのページを開く QR コード",
+    "androidComingSoon": "Android 版は準備中です"
+  },
   "landing": {
     "tagline": "目隠しチェスSNS",
     "getStarted": "はじめる",
@@ -3371,6 +3376,10 @@
       "announcements": "お知らせ",
       "articles": "記事・ガイド",
       "viewAll": "すべて見る"
+    },
+    "app": {
+      "title": "iPhone アプリ",
+      "description": "目隠しチェスの対局もトレーニングも iPhone で。web と同じアカウントでログインすれば、棋譜と記録、段級位をそのまま引き継げます。"
     }
   },
   "AuthStatusDisplay": {
@@ -6697,7 +6706,8 @@
   "Footer": {
     "resources": "リソース",
     "support": "サポート",
-    "legal": "法的情報"
+    "legal": "法的情報",
+    "app": "アプリ"
   },
   "buttonInput": {
     "piece": {
