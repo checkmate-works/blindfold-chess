@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
-import { createHash } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
+
+import { MAIA_MODEL_SHA256, checkMaiaModel } from '../src/lib/engines/maia/model-integrity';
 
 /**
  * Uploads the local Maia 3 model to the private `engine-models` Supabase
@@ -28,9 +29,6 @@ const BUCKET = 'engine-models';
 const LOCAL_PATH = join('engines', 'maia', 'maia3_simplified.onnx');
 const OBJECT_PATH = 'maia/maia3_simplified.onnx';
 
-/** SHA-256 of the upstream maia3_simplified.onnx this mirror is meant to hold. */
-const EXPECTED_SHA256 = '405bf76c15727dad8728b352c06a8f3c1b80fb2760e8d666b32485c63d75b856';
-
 /** Ten years. The URL only has to outlive the deploys that read it. */
 const SIGNED_URL_TTL_SECONDS = 10 * 365 * 24 * 60 * 60;
 
@@ -45,9 +43,11 @@ async function main(): Promise<void> {
   }
 
   const bytes = readFileSync(LOCAL_PATH);
-  const sha256 = createHash('sha256').update(bytes).digest('hex');
-  if (sha256 !== EXPECTED_SHA256) {
-    throw new Error(`${LOCAL_PATH} has SHA-256 ${sha256}, expected ${EXPECTED_SHA256}.`);
+  const check = checkMaiaModel(bytes);
+  if (!check.ok) {
+    throw new Error(
+      `${LOCAL_PATH} has SHA-256 ${check.actualSha256}, expected ${MAIA_MODEL_SHA256}.`
+    );
   }
 
   const supabase = createClient(url, key, {

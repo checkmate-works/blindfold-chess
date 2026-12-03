@@ -1,6 +1,8 @@
-import { existsSync, mkdirSync, statSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
+
+import { MAIA_MODEL_SHA256, checkMaiaModel } from '../src/lib/engines/maia/model-integrity';
 
 /**
  * Downloads the Maia 3 "simplified" ONNX model to `apps/web/public/engines/maia/`.
@@ -38,33 +40,23 @@ const TARGET_DIR = join('engines', 'maia');
 const TARGET_FILENAME = 'maia3_simplified.onnx';
 const TARGET_PATH = join(TARGET_DIR, TARGET_FILENAME);
 
-/**
- * Minimum acceptable file size (in bytes) — guards against partial /
- * truncated downloads being treated as success. The real file is
- * ~45.7 MB; we accept anything ≥ 40 MB to leave headroom for future
- * minor changes.
- */
-const MIN_EXPECTED_SIZE_BYTES = 40 * 1024 * 1024;
-
 async function downloadMaiaModel(): Promise<void> {
   if (existsSync(TARGET_PATH)) {
-    const stats = statSync(TARGET_PATH);
-    if (stats.size >= MIN_EXPECTED_SIZE_BYTES) {
-      console.log(
-        `Maia model already present at ${TARGET_PATH} (${formatMb(stats.size)}); skipping download.`
-      );
+    const cached = checkMaiaModel(readFileSync(TARGET_PATH));
+    if (cached.ok) {
+      console.log(`Maia model already present at ${TARGET_PATH}; skipping download.`);
       return;
     }
     console.log(
-      `Maia model at ${TARGET_PATH} looks truncated (${formatMb(stats.size)} < ${formatMb(
-        MIN_EXPECTED_SIZE_BYTES
-      )}); re-downloading.`
+      `Maia model at ${TARGET_PATH} has SHA-256 ${cached.actualSha256}, expected ${MAIA_MODEL_SHA256} (truncated or a different file); re-downloading.`
     );
   }
 
   mkdirSync(TARGET_DIR, { recursive: true });
 
-  console.log(`Downloading Maia 3 model from ${MAIA_MODEL_URL} ...`);
+  // MAIA_MODEL_URL is a signed URL in Production and Preview, and a signed
+  // URL is a credential: log the host only.
+  console.log(`Downloading Maia 3 model from ${new URL(MAIA_MODEL_URL).host} ...`);
   const response = await fetch(MAIA_MODEL_URL);
   if (!response.ok) {
     throw new Error(`Failed to fetch Maia model: ${response.status} ${response.statusText}`);
@@ -74,17 +66,18 @@ async function downloadMaiaModel(): Promise<void> {
   // simpler than bridging a Web ReadableStream into a Node write stream,
   // and a one-off install script does not benefit from streaming I/O.
   const buffer = Buffer.from(await response.arrayBuffer());
-  await writeFile(TARGET_PATH, buffer);
 
-  const stats = statSync(TARGET_PATH);
-  if (stats.size < MIN_EXPECTED_SIZE_BYTES) {
+  // Checked before the bytes touch the disk, so a truncated download, a
+  // bot-protection page served with HTTP 200 and a replaced file all fail
+  // the build instead of being bundled into the deployment.
+  const downloaded = checkMaiaModel(buffer);
+  if (!downloaded.ok) {
     throw new Error(
-      `Downloaded Maia model is too small (${formatMb(stats.size)} < ${formatMb(
-        MIN_EXPECTED_SIZE_BYTES
-      )}); aborting to avoid shipping a truncated file.`
+      `Downloaded Maia model (${formatMb(buffer.length)}) has SHA-256 ${downloaded.actualSha256}, expected ${MAIA_MODEL_SHA256}; refusing to ship it.`
     );
   }
-  console.log(`Downloaded Maia model to ${TARGET_PATH} (${formatMb(stats.size)}).`);
+  await writeFile(TARGET_PATH, buffer);
+  console.log(`Downloaded Maia model to ${TARGET_PATH} (${formatMb(buffer.length)}).`);
 }
 
 function formatMb(bytes: number): string {
