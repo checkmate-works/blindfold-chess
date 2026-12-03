@@ -33,7 +33,7 @@ type Props = {
  * Laid out like a phone app's link card and kept short, so a screen holds
  * several: the title with the rank's belt pill beside it, the worked
  * example, then one footer line — the progress mark on the left ("Tried",
- * or "Tried n / N" for a practice with several challenges on its rank) and
+ * or "Tried n / N" while several challenges on its rank are under way) and
  * "Details ›" on the right, which says the card opens a page rather than
  * starting a run. The description is not drawn (the setup screen opens
  * with it) but is still read out with the card.
@@ -98,8 +98,8 @@ export function PracticeCard({
       <PracticeCardVisual slug={module.slug} />
       <View style={[styles.footer, progress && styles.footerWithMark]}>
         {progress && (
-          // A finished single challenge is the green "done" chip; a count
-          // ("Tried 1 / 3") is still under way, so it stays neutral.
+          // A practice with every challenge tried is the green "done" chip;
+          // a count ("Tried 1 / 3") is still under way, so it stays neutral.
           <View
             style={[
               styles.progress,

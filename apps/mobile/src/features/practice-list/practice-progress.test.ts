@@ -87,6 +87,18 @@ describe("practiceProgressLabel", () => {
     });
   });
 
+  it("shows the done mark, not N / N, once every one of several challenges is tried", () => {
+    expect(practiceProgressLabel({ done: 2, total: 3 }, i18n.t)).toEqual({
+      kind: "count",
+      value: "2 / 3",
+      accessibilityLabel: "Tried 2 / 3",
+    });
+    expect(practiceProgressLabel({ done: 3, total: 3 }, i18n.t)).toEqual({
+      kind: "done",
+      accessibilityLabel: "Tried",
+    });
+  });
+
   it("shows nothing for a practice without challenges", () => {
     expect(practiceProgressLabel(undefined, i18n.t)).toBeUndefined();
   });
