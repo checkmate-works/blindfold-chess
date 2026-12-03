@@ -5,6 +5,7 @@ import { hoverUnderlineBan } from "@blindfold-chess/eslint-config/hover-underlin
 import { revalidatePathBan } from "@blindfold-chess/eslint-config/revalidate-path-ban";
 import { clientIntlHooksBan } from "@blindfold-chess/eslint-config/client-intl-hooks-ban";
 import { chessJsBan } from "@blindfold-chess/eslint-config/chess-js-ban";
+import { directHapticsBan } from "@blindfold-chess/eslint-config/direct-haptics-ban";
 
 /** @type {import("eslint").Linter.Config} */
 export default [
@@ -30,6 +31,7 @@ export default [
     ...chessJsBan("apps/web/"),
     ...chessJsBan("apps/mobile/"),
     ...chessJsBan("packages/features/"),
+    ...directHapticsBan("apps/mobile/"),
     {
         ignores: [
             "apps/web/.next/**",
