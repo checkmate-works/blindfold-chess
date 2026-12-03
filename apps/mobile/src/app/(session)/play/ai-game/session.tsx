@@ -24,6 +24,7 @@ import {
   sumOperationLogs,
 } from "@blindfold-chess/features/game-record";
 import {
+  type MoveSquares,
   resolveLosingColor,
   resolveTerminationMark,
 } from "@blindfold-chess/features/board-display";
@@ -318,9 +319,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // (`hideBoard`), which costs nothing; opening it again is another peek.
   const [revealed, setRevealed] = useState(false);
   const { recordPeek, submitMove: submitGameMove } = game;
-  // A typed move the game refused, while its snackbar is up, as the
-  // puzzle's: the move stays in the keypad and the snackbar's "Edit"
-  // empties it for the next try. `count` keys the snackbar, so the same
+  // A move the game refused, while its snackbar is up, as the puzzle's. A
+  // typed one (`typed`) stays in the keypad and the snackbar's "Edit"
+  // empties it for the next try. One made on the board has nothing to edit,
+  // but is announced all the same: a piece that slides back to its square
+  // looks exactly like a drag the player cancelled, so without the snackbar
+  // the refusal would be told by the error vibration alone, and not at all
+  // to a player who has vibration switched off. `count` keys the snackbar, so the same
   // move refused twice is a new snackbar with its own timeout; `ply` ties
   // it to the position it was refused in, so after an undo or the AI's
   // reply the snackbar no longer speaks of the position on the board. The
@@ -330,6 +335,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     move: string;
     count: number;
     ply: number;
+    typed: boolean;
   } | null>(null);
   const inputRef = useRef<ButtonInputHandle>(null);
   const ply = game.moves.length;
@@ -354,7 +360,12 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         setAmbiguous(null);
         return;
       }
-      setRejected((prev) => ({ move, count: (prev?.count ?? 0) + 1, ply }));
+      setRejected((prev) => ({
+        move,
+        count: (prev?.count ?? 0) + 1,
+        ply,
+        typed: true,
+      }));
       const candidates = findDisambiguations(currentFen, move);
       if (candidates.length === 0) return;
       ambiguousCount.current += 1;
@@ -375,6 +386,22 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       }
     },
     [submitGameMove],
+  );
+  // A tap or a drop the board found no legal move for. `attempt` is the
+  // SAN-shaped label the game record keeps for it (`Nf3`, `exd5`), which is
+  // what the snackbar names, as it names a typed move.
+  const { recordIllegalBoardMove } = game;
+  const rejectBoardMove = useCallback(
+    (attempt: string, squares: MoveSquares) => {
+      recordIllegalBoardMove(attempt, squares);
+      setRejected((prev) => ({
+        move: attempt,
+        count: (prev?.count ?? 0) + 1,
+        ply,
+        typed: false,
+      }));
+    },
+    [recordIllegalBoardMove, ply],
   );
   const canBoardMove =
     !ai.isLoading &&
@@ -753,9 +780,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
                   t(`aiGame.result.termination.${terminationMark.kind}`)
                 : undefined
             }
-            onIllegalMove={
-              canBoardMove ? game.recordIllegalBoardMove : undefined
-            }
+            onIllegalMove={canBoardMove ? rejectBoardMove : undefined}
             onDragActiveChange={setPieceHeld}
             coveredAction={positionCheckAction}
           />
@@ -919,7 +944,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           message={t("aiGame.session.invalidMoveWithInput", {
             move: rejected.move,
           })}
-          actionLabel={t("buttonInput.action.restore")}
+          actionLabel={
+            rejected.typed ? t("buttonInput.action.restore") : undefined
+          }
           onAction={() => {
             game.clearInvalidMove();
             inputRef.current?.clear();

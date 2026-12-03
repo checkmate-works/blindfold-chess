@@ -224,7 +224,8 @@ export function useGameSession({
   // An illegal board attempt (a tap or a drop no legal move reaches). The
   // board only ever sends legal moves to `submitMove`, so its mistakes are
   // counted here, with the squares, as the web counts them. Nothing is
-  // written under the keypad: the piece simply stays where it was.
+  // written under the keypad; the screen names the attempt in a snackbar,
+  // because the piece sliding back looks the same as a cancelled drag.
   const recordIllegalBoardMove = useCallback(
     (attempt: string, squares: MoveSquares) => {
       moveRejectedHaptics();
