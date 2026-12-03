@@ -128,9 +128,17 @@ header style (page-coloured, no hairline, chevron-only back).
   cover the last row).
 - **Swipe to delete** is the saved games' rows only (`GameRow`): swiped
   left, a row uncovers a red Delete that deletes at once, beside the
-  press-and-hold that asks first and is the screen readers' way in. The
-  "Game deleted" notice carries Undo (`restoreSavedGame`, back to the
-  game's place in the list). The swipe is `react-native-gesture-handler`'s
+  press-and-hold that deletes at once too and is the screen readers' way in,
+  and the saved game's page Delete. None asks first: the "Game deleted"
+  notice carries Undo (`restoreSavedGame`, back to the game's place in the
+  list), and the HIG says to keep alerts off common, undoable actions.
+  **Confirmations in general:** ask only before what Undo cannot take back
+  (quitting a timed run, a puzzle's × once a move is made, resigning,
+  deleting the account); a button is `destructive` only when it destroys
+  data (not sign-out, not ending a knight tour, which shows its result).
+  A confirmation that stays says what it costs: the AI game's take-back is
+  kept in the operation log, and recall's "Auto-fill All" counts as missed
+  in the recall rate. The swipe is `react-native-gesture-handler`'s
   `ReanimatedSwipeable`, which needs `GestureHandlerRootView` at the root
   layout; the library is a native module, so adding or upgrading it needs a
   new native build.
