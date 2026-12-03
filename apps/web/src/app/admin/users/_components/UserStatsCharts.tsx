@@ -4,6 +4,7 @@ import type { createAdminClient } from '@/lib/supabase/admin';
 
 import type { AdminUserFilters } from '../_lib/filters';
 import { buildLevelBucketNames } from '../_lib/level-names';
+import type { ProviderNames } from '../_lib/provider-filter';
 import {
   fetchCountryStats,
   fetchLevelStats,
@@ -11,7 +12,6 @@ import {
   fetchSignupMethodStats,
 } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
-import type { SIGNUP_METHOD_ORDER } from '../_lib/signup-method';
 import { CountryBarChart } from './CountryBarChart';
 import { LevelBarChart } from './LevelBarChart';
 import { RankBarChart } from './RankBarChart';
@@ -20,7 +20,6 @@ import { StatsChartNav } from './StatsChartNav';
 
 type Translator = ServerTranslator;
 type AdminClient = ReturnType<typeof createAdminClient>;
-type ProviderNames = Record<(typeof SIGNUP_METHOD_ORDER)[number], string>;
 
 /** Anchor ids of the chart sections, in page order. Shared with the jump nav. */
 const SECTION_IDS = ['country', 'rank', 'level', 'signup-method'] as const;

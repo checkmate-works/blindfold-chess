@@ -7,15 +7,14 @@ import { AdminDataTable } from '../../_components/AdminDataTable';
 import { AdminPaginationNav } from '../../_components/AdminPaginationNav';
 import { type AdminUserFilters, buildAdminUsersHref } from '../_lib/filters';
 import { buildLevelBucketNames } from '../_lib/level-names';
+import type { ProviderNames } from '../_lib/provider-filter';
 import { fetchUsersPageData, getSignupMethod } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
-import type { SIGNUP_METHOD_ORDER } from '../_lib/signup-method';
 import { ActiveFilters } from './ActiveFilters';
 import { UserRow } from './UserRow';
 
 type Translator = ServerTranslator;
 type AdminClient = ReturnType<typeof createAdminClient>;
-type ProviderNames = Record<(typeof SIGNUP_METHOD_ORDER)[number], string>;
 
 /**
  * Server-rendered "Users" tab. Owns the page-data fetch, the active-
