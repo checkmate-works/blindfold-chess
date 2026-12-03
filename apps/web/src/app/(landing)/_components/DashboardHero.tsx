@@ -17,7 +17,7 @@ export function DashboardHero({ t, siteName }: Props) {
             width={120}
             height={120}
             className="w-32 h-32 md:w-40 md:h-40"
-            priority
+            preload
           />
         </div>
         <div>

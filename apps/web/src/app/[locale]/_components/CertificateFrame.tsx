@@ -4,11 +4,11 @@ type Props = {
   children: React.ReactNode;
   className?: string;
   /**
-   * Whether to mark the underlying frame image as a high-priority preload.
+   * Whether to preload the underlying frame image.
    * Defaults to true because the current caller (`/games/play` victory)
    * renders the frame above the fold as the page's hero.
    */
-  priority?: boolean;
+  preload?: boolean;
 };
 
 /**
@@ -21,7 +21,7 @@ type Props = {
  * margin of `certificate-frame.webp`; do not tighten it without re-checking
  * the artwork or text will overflow the engraved area.
  */
-export function CertificateFrame({ children, className = '', priority = true }: Props) {
+export function CertificateFrame({ children, className = '', preload = true }: Props) {
   return (
     <div className={`relative w-full ${className}`} style={{ aspectRatio: '3 / 2' }}>
       <Image
@@ -30,7 +30,7 @@ export function CertificateFrame({ children, className = '', priority = true }: 
         width={768}
         height={512}
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-        priority={priority}
+        preload={preload}
       />
       <div className="absolute inset-0 flex flex-col items-center justify-center px-[18%] py-[22%]">
         {children}
