@@ -1,4 +1,4 @@
-import { isValidSquare } from '@blindfold-chess/features/common';
+import { isPlainObject, isValidSquare } from '@blindfold-chess/features/common';
 import type { Square } from '@blindfold-chess/types';
 
 import type { AnnotationColor, Arrow, BoardAnnotations, Circle } from './types';
@@ -12,12 +12,8 @@ function isColor(value: unknown): value is AnnotationColor {
   return typeof value === 'string' && (ANNOTATION_COLORS as readonly string[]).includes(value);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function parseArrow(value: unknown): Arrow | null {
-  if (!isRecord(value)) return null;
+  if (!isPlainObject(value)) return null;
   const { from, to, color } = value;
   if (!isSquare(from) || !isSquare(to) || !isColor(color)) return null;
   if (from === to) return null;
@@ -25,7 +21,7 @@ function parseArrow(value: unknown): Arrow | null {
 }
 
 function parseCircle(value: unknown): Circle | null {
-  if (!isRecord(value)) return null;
+  if (!isPlainObject(value)) return null;
   const { square, color } = value;
   if (!isSquare(square) || !isColor(color)) return null;
   return { square, color };
@@ -43,7 +39,7 @@ function parseCircle(value: unknown): Circle | null {
  */
 export function parseBoardAnnotations(input: unknown): BoardAnnotations {
   if (input == null) return EMPTY_BOARD_ANNOTATIONS;
-  if (!isRecord(input)) return EMPTY_BOARD_ANNOTATIONS;
+  if (!isPlainObject(input)) return EMPTY_BOARD_ANNOTATIONS;
 
   const arrowsRaw = input.arrows;
   const circlesRaw = input.circles;

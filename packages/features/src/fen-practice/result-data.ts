@@ -1,5 +1,6 @@
 import type { PositionAccuracy } from "../common/accuracy";
-import { isJsonObject, parseEncodedJson } from "../common/encoded-json";
+import { parseEncodedJson } from "../common/encoded-json";
+import { isPlainObject } from "../common/utils";
 import {
   isBoolean,
   isFiniteNumber,
@@ -37,7 +38,7 @@ export function parseFenResultData(
   dataParam: string | null,
 ): FenResultData | null {
   const parsed = parseEncodedJson(dataParam);
-  if (!isJsonObject(parsed)) return null;
+  if (!isPlainObject(parsed)) return null;
 
   const data: FenResultData = pickValidFields<Omit<FenResultData, "results">>(
     parsed,
@@ -63,7 +64,7 @@ const DETAILED_STATS_FIELDS = [
 
 function isFenDetailedStats(value: unknown): value is FenDetailedStats {
   return (
-    isJsonObject(value) &&
+    isPlainObject(value) &&
     DETAILED_STATS_FIELDS.every((field) => isFiniteNumber(value[field]))
   );
 }
@@ -84,7 +85,7 @@ function isFenProblemResultEntry(
   value: unknown,
 ): value is FenProblemResultEntry {
   return (
-    isJsonObject(value) &&
+    isPlainObject(value) &&
     isString(value.fen) &&
     isString(value.recreatedFen) &&
     isBoolean(value.isBlackToMove) &&

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { isPlainObject } from '@blindfold-chess/features/common';
 import * as Sentry from '@sentry/nextjs';
 
 /**
@@ -359,26 +360,22 @@ function extractViolations(parsed: unknown, contentType: string): CspViolation[]
   if (contentType.includes('application/reports+json') && Array.isArray(parsed)) {
     return parsed
       .map((entry): CspViolation | null => {
-        if (!isRecord(entry)) return null;
+        if (!isPlainObject(entry)) return null;
         const body = entry.body;
-        return isRecord(body) ? (body as CspViolation) : null;
+        return isPlainObject(body) ? (body as CspViolation) : null;
       })
       .filter((v): v is CspViolation => v !== null);
   }
 
-  if (isRecord(parsed) && isRecord(parsed['csp-report'])) {
+  if (isPlainObject(parsed) && isPlainObject(parsed['csp-report'])) {
     return [parsed['csp-report'] as CspViolation];
   }
 
-  if (isRecord(parsed)) {
+  if (isPlainObject(parsed)) {
     return [parsed as CspViolation];
   }
 
   return [];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toStringOrUndefined(value: unknown): string | undefined {

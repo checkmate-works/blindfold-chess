@@ -1,8 +1,7 @@
 import type { Square } from "@blindfold-chess/types";
 
-import { isJsonObject } from "../common/encoded-json";
 import { isBoolean } from "../common/pick-valid-fields";
-import { isValidSquare } from "../common/utils";
+import { isPlainObject, isValidSquare } from "../common/utils";
 import { ROUTE_PLANNER_PIECES, type RoutePlannerProblemResult } from "./types";
 
 const isSquare = (value: unknown): value is Square =>
@@ -26,7 +25,7 @@ export function isRoutePlannerProblemResult(
   value: unknown,
 ): value is RoutePlannerProblemResult {
   return (
-    isJsonObject(value) &&
+    isPlainObject(value) &&
     (ROUTE_PLANNER_PIECES as readonly unknown[]).includes(value.piece) &&
     isSquare(value.start) &&
     isSquare(value.end) &&

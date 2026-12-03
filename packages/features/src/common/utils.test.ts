@@ -8,6 +8,7 @@ import {
   formatTime,
   generateRandomSquare,
   generateSquareSequence,
+  isPlainObject,
   resolveOrientation,
   shuffleArray,
   ALL_SQUARES,
@@ -283,5 +284,15 @@ describe("shuffleArray", () => {
     const result = shuffleArray(input, () => 0);
     expect(result).not.toBe(input);
     expect(input).toEqual([1, 2, 3]);
+  });
+});
+
+describe("isPlainObject", () => {
+  it("accepts a plain object", () => {
+    expect(isPlainObject({})).toBe(true);
+  });
+
+  it.each([null, [], "x", 1, undefined])("rejects %j", (value) => {
+    expect(isPlainObject(value)).toBe(false);
   });
 });

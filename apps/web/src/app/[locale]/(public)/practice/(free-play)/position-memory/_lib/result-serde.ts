@@ -20,7 +20,7 @@
  */
 import {
   isFiniteNumber,
-  isJsonObject,
+  isPlainObject,
   isString,
   parseEncodedJson,
 } from '@blindfold-chess/features/common';
@@ -189,7 +189,7 @@ const RESULT_ITEM_NUMBER_FIELDS = ['b', 'a', 'c', 't', 'i', 'm', 'e', 'o', 's'] 
  */
 function isSerializedResultItem(value: unknown): value is SerializedResultItem {
   return (
-    isJsonObject(value) &&
+    isPlainObject(value) &&
     isString(value.f) &&
     isString(value.r) &&
     RESULT_ITEM_NUMBER_FIELDS.every((field) => isFiniteNumber(value[field]))
@@ -200,7 +200,7 @@ const STATS_NUMBER_FIELDS = ['c', 't', 'i', 'm', 'e'] as const;
 
 function isSerializedStats(value: unknown): value is SerializedStats {
   return (
-    isJsonObject(value) &&
+    isPlainObject(value) &&
     STATS_NUMBER_FIELDS.every((field) => isFiniteNumber(value[field])) &&
     (value.k === undefined || isFiniteNumber(value.k))
   );

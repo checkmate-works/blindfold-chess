@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isJsonObject, parseEncodedJson } from "./encoded-json";
+import { parseEncodedJson } from "./encoded-json";
 
 describe("parseEncodedJson", () => {
   it("decodes a URI-encoded JSON value", () => {
@@ -31,14 +31,4 @@ describe("parseEncodedJson", () => {
       expect(parseEncodedJson(param)).toBeUndefined();
     },
   );
-});
-
-describe("isJsonObject", () => {
-  it("accepts a plain object", () => {
-    expect(isJsonObject({})).toBe(true);
-  });
-
-  it.each([null, [], "x", 1, undefined])("rejects %j", (value) => {
-    expect(isJsonObject(value)).toBe(false);
-  });
 });

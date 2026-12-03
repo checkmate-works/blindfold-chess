@@ -2,7 +2,7 @@ import {
   type FieldGuard,
   isBoolean,
   isFiniteNumber,
-  isJsonObject,
+  isPlainObject,
   isValidSquare,
   parseEncodedJson,
   pickValidFields,
@@ -54,7 +54,7 @@ const isVisitedEntry = (value: unknown): value is [string, number] =>
 export function parseKnightTourResult(dataParam: string | null): KnightTourResultData {
   const parsed = parseEncodedJson(dataParam);
   if (
-    !isJsonObject(parsed) ||
+    !isPlainObject(parsed) ||
     !Array.isArray(parsed.visitedSquares) ||
     !parsed.visitedSquares.every(isVisitedEntry) ||
     !isSquare(parsed.lastSquare) ||
