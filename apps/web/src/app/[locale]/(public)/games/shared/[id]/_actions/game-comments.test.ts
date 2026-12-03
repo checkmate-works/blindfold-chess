@@ -6,7 +6,8 @@ import { MAX_CONTENT_LENGTH } from '@/lib/validations/content';
 const mockInsertGameComment = vi.fn();
 const mockGetGameCommentAuthorId = vi.fn();
 const mockEditGameComment = vi.fn();
-const mockGetLiveGameAuthorId = vi.fn();
+const mockGetPublicGameAuthorId = vi.fn();
+const mockGetGameCommentParent = vi.fn();
 
 vi.mock('@/lib/auth');
 
@@ -14,14 +15,14 @@ vi.mock('@/lib/db/game-comments', () => ({
   GAME_COMMENT_LIKE_TARGET: 'game_comment',
   editGameComment: (...args: unknown[]) => mockEditGameComment(...args),
   getGameCommentAuthorId: (...args: unknown[]) => mockGetGameCommentAuthorId(...args),
-  getGameCommentParent: vi.fn(),
+  getGameCommentParent: (...args: unknown[]) => mockGetGameCommentParent(...args),
   getGameCommentTarget: vi.fn(),
   insertGameComment: (...args: unknown[]) => mockInsertGameComment(...args),
   softDeleteGameComment: vi.fn(),
 }));
 
 vi.mock('@/lib/db/games-read', () => ({
-  getLiveGameAuthorId: (...args: unknown[]) => mockGetLiveGameAuthorId(...args),
+  getPublicGameAuthorId: (...args: unknown[]) => mockGetPublicGameAuthorId(...args),
 }));
 
 vi.mock('@/lib/db/like-actions', () => ({
@@ -54,7 +55,7 @@ const { addGameCommentAction, editGameCommentAction } = await import('./game-com
 describe('addGameCommentAction body validation', () => {
   beforeEach(() => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: CALLER } });
-    mockGetLiveGameAuthorId.mockResolvedValue(OWNER);
+    mockGetPublicGameAuthorId.mockResolvedValue(OWNER);
     mockInsertGameComment.mockResolvedValue({
       id: COMMENT_ID,
       createdAt: new Date('2026-07-30T00:00:00Z'),
@@ -88,6 +89,31 @@ describe('addGameCommentAction body validation', () => {
 
     expect(result).toMatchObject({ success: true, id: COMMENT_ID });
     expect(mockInsertGameComment).toHaveBeenCalledWith(expect.objectContaining({ body }));
+  });
+});
+
+describe('addGameCommentAction on a game the shared page does not serve', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: CALLER } });
+    // Missing, deleted, or not public: the lookup has no author to give.
+    mockGetPublicGameAuthorId.mockResolvedValue(undefined);
+  });
+
+  it('stores nothing for a top-level comment', async () => {
+    expect(await addGameCommentAction({ gameId: GAME_ID, ply: null, body: 'hello' })).toEqual({
+      success: false,
+      error: 'not_found',
+    });
+    expect(mockInsertGameComment).not.toHaveBeenCalled();
+  });
+
+  it('stores nothing for a reply either, even to a live comment on that game', async () => {
+    mockGetGameCommentParent.mockResolvedValue({ gameId: GAME_ID, ply: 3, authorId: OWNER });
+
+    expect(
+      await addGameCommentAction({ gameId: GAME_ID, ply: null, parentId: COMMENT_ID, body: 'hi' })
+    ).toEqual({ success: false, error: 'not_found' });
+    expect(mockInsertGameComment).not.toHaveBeenCalled();
   });
 });
 

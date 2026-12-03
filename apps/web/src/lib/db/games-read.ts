@@ -301,6 +301,25 @@ export async function countGamesByAuthorId(authorId: string): Promise<number> {
 }
 
 /**
+ * Author id of a game anyone may see ({@link publiclyVisible}: not deleted and
+ * `status = 'public'`). `null` for an account-less (anonymous) game;
+ * `undefined` if the game is missing, deleted or not public.
+ *
+ * The gate for commenting: a comment is written against a game id the client
+ * supplies, and the shared-game page — the only place comments are shown —
+ * serves public games only, so anything else would store a comment nobody can
+ * reach on a game its viewer was never shown.
+ */
+export async function getPublicGameAuthorId(gameId: string): Promise<string | null | undefined> {
+  const [row] = await db
+    .select({ authorId: games.authorId })
+    .from(games)
+    .where(and(eq(games.id, gameId), publiclyVisible()))
+    .limit(1);
+  return row ? row.authorId : undefined;
+}
+
+/**
  * Author id of a live (non-deleted) game. `null` for an account-less
  * (anonymous) game; `undefined` if the game is missing or deleted.
  */

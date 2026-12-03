@@ -10,7 +10,7 @@ import {
   insertGameComment,
   softDeleteGameComment,
 } from '@/lib/db/game-comments';
-import { getLiveGameAuthorId } from '@/lib/db/games-read';
+import { getPublicGameAuthorId } from '@/lib/db/games-read';
 import { performEntityToggleLike } from '@/lib/db/like-actions';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { assertNotBlocked } from '@/lib/moderation/block';
@@ -97,10 +97,14 @@ export async function addGameCommentAction(
       parentAuthorId = parent.authorId;
     }
 
-    // Resolve the block target before writing: the parent-comment author for a
-    // reply, otherwise the game owner (`undefined` for an account-less game).
-    // Hoisted so the top-level notification below can reuse it.
-    const ownerId = parentId === null ? await getLiveGameAuthorId(input.gameId) : undefined;
+    // The game has to be one the shared-game page serves — a reply included,
+    // since the thread it joins is only as reachable as its game. `undefined`
+    // means missing, deleted or not public; `null` is an account-less game.
+    const ownerId = await getPublicGameAuthorId(input.gameId);
+    if (ownerId === undefined) return { success: false, error: 'not_found' };
+
+    // The block target: the parent-comment author for a reply, otherwise the
+    // game owner (none for an account-less game).
     const blockTarget = parentId === null ? ownerId : parentAuthorId;
     const blocked = await assertNotBlocked(user.id, blockTarget);
     if (blocked) return { success: false, ...blocked };
@@ -120,7 +124,7 @@ export async function addGameCommentAction(
     // same as position/chunk comment threads. Both recipients may be null
     // (account-less game / anonymised author); createNotification no-ops.
     if (parentId === null) {
-      if (ownerId !== undefined && ownerId !== user.id) {
+      if (ownerId !== user.id) {
         createNotification({
           userId: ownerId,
           actorId: user.id,
