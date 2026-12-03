@@ -3487,7 +3487,12 @@
     "error": "Erro ao redefinir a senha. Por favor, tente novamente.",
     "passwordMismatch": "As senhas não coincidem.",
     "passwordTooShort": "A senha deve ter pelo menos 8 caracteres.",
-    "rateLimited": "Muitas solicitações. Tente novamente mais tarde."
+    "rateLimited": "Muitas solicitações. Tente novamente mais tarde.",
+    "afterSignUp": {
+      "title": "Escolha sua Senha",
+      "description": "Seu endereço de e-mail foi confirmado. Você abriu o link em um navegador ou dispositivo diferente daquele em que se cadastrou, então escolha sua senha aqui para concluir.",
+      "submit": "Salvar senha"
+    }
   },
   "articles": {
     "pageTitle": "Artigos",

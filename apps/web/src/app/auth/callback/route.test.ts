@@ -37,6 +37,8 @@ const mockUserId = 'test-user-id-12345678';
 const mockExchangeCodeForSession = vi.fn();
 const mockVerifyOtp = vi.fn();
 const mockGetUser = vi.fn();
+const mockUpdateUser = vi.fn();
+const mockSignOut = vi.fn();
 
 vi.mock('@/lib/users/activity-log');
 
@@ -47,7 +49,29 @@ vi.mock('@/lib/supabase/server', () => ({
         exchangeCodeForSession: mockExchangeCodeForSession,
         verifyOtp: mockVerifyOtp,
         getUser: mockGetUser,
+        updateUser: mockUpdateUser,
+        signOut: mockSignOut,
       },
+    }),
+}));
+
+const mockAdminUpdateUserById = vi.fn();
+vi.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({
+    auth: { admin: { updateUserById: mockAdminUpdateUserById } },
+  }),
+}));
+
+// Value of the sign-up registration cookie on the incoming request.
+let mockRegistrationCookie: string | undefined;
+vi.mock('next/headers', async (importActual) => ({
+  ...(await importActual<typeof import('next/headers')>()),
+  cookies: () =>
+    Promise.resolve({
+      get: (name: string) =>
+        name === 'bfc_signup_registration' && mockRegistrationCookie !== undefined
+          ? { name, value: mockRegistrationCookie }
+          : undefined,
     }),
 }));
 
@@ -78,6 +102,13 @@ const { GET } = await import('./route');
 
 const mockRedirect = vi.spyOn(NextResponse, 'redirect');
 
+/** The `Set-Cookie` that deletes the registration cookie, if the response has one. */
+function registrationCookieDeletion(response: Response): string | undefined {
+  return response.headers
+    .getSetCookie()
+    .find((cookie) => cookie.startsWith('bfc_signup_registration='));
+}
+
 function mockSuccessfulExchange(userId = mockUserId) {
   return {
     error: null,
@@ -97,6 +128,11 @@ describe('Auth callback route', () => {
     mockDbSelect.mockResolvedValue([{ username: 'alice' }]);
     // Default: no session on this device
     mockGetUser.mockResolvedValue({ data: { user: null } });
+    // Default: no sign-up registration cookie
+    mockRegistrationCookie = undefined;
+    mockUpdateUser.mockResolvedValue({ data: { user: { id: mockUserId } }, error: null });
+    mockSignOut.mockResolvedValue({ error: null });
+    mockAdminUpdateUserById.mockResolvedValue({ data: { user: null }, error: null });
     afterCallbacks.length = 0;
   });
 
@@ -350,6 +386,12 @@ describe('Auth callback route', () => {
   });
 
   describe('signup email confirmation (token_hash + type=signup)', () => {
+    // These cases open the link in the browser that registered: the
+    // registration cookie names the user being confirmed.
+    beforeEach(() => {
+      mockRegistrationCookie = mockUserId;
+    });
+
     it('should verify OTP and redirect to mypage with toast on success', async () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
@@ -429,6 +471,144 @@ describe('Auth callback route', () => {
       await GET(request);
 
       expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
+    });
+
+    it('keeps the registration password and honours next when the cookie names the confirmed user', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      await GET(
+        new Request(
+          'http://localhost:3000/auth/callback?token_hash=abc123&type=signup&next=/en/games/play'
+        )
+      );
+
+      expect(mockUpdateUser).not.toHaveBeenCalled();
+      expect(mockAdminUpdateUserById).not.toHaveBeenCalled();
+      const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
+      expect(redirectUrl.pathname).toBe('/en/games/play');
+    });
+
+    it('clears the registration cookie on the callback path after a matching confirmation', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      const response = await GET(
+        new Request('http://localhost:3000/auth/callback?token_hash=abc123&type=signup')
+      );
+
+      expect(registrationCookieDeletion(response)).toMatch(/Path=\/auth\/callback/);
+    });
+
+    it('leaves the registration cookie in place when the link is invalid', async () => {
+      mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid OTP') });
+
+      const response = await GET(
+        new Request('http://localhost:3000/auth/callback?token_hash=invalid&type=signup')
+      );
+
+      expect(registrationCookieDeletion(response)).toBeUndefined();
+      expect(mockUpdateUser).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('signup confirmation from a browser that did not register', () => {
+    const SIGNUP_URL = 'http://localhost:3000/auth/callback?token_hash=abc123&type=signup';
+
+    function replacedPassword(): string {
+      const [[attributes]] = mockUpdateUser.mock.calls as [[{ password: string }]];
+      return attributes.password;
+    }
+
+    it.each([
+      ['there is no registration cookie', undefined],
+      ['the registration cookie names another user', 'someone-else-id'],
+    ])(
+      'replaces the registration password and asks for a new one when %s',
+      async (_case, cookie) => {
+        mockRegistrationCookie = cookie;
+        mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+        await GET(new Request(SIGNUP_URL));
+
+        expect(mockUpdateUser).toHaveBeenCalledTimes(1);
+        const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
+        expect(redirectUrl.pathname).toBe('/en/reset-password');
+        expect(redirectUrl.searchParams.get('mode')).toBe('after-sign-up');
+      }
+    );
+
+    it('replaces the password with a long random one that has a letter and a digit', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      await GET(new Request(SIGNUP_URL));
+      const first = replacedPassword();
+      mockUpdateUser.mockClear();
+      await GET(new Request(SIGNUP_URL));
+      const second = replacedPassword();
+
+      expect(first.length).toBeGreaterThanOrEqual(40);
+      expect(first).toMatch(/[a-zA-Z]/);
+      expect(first).toMatch(/[0-9]/);
+      expect(first).not.toBe(second);
+    });
+
+    it('uses the locale and drops next on the way to choosing a password', async () => {
+      mockGetLocaleFromRequest.mockResolvedValue('ja');
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      await GET(new Request(`${SIGNUP_URL}&next=/ja/games/play`));
+
+      const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
+      expect(redirectUrl.pathname).toBe('/ja/reset-password');
+      expect(redirectUrl.searchParams.get('next')).toBeNull();
+    });
+
+    it('records the sign-in and clears the registration cookie', async () => {
+      mockRegistrationCookie = 'someone-else-id';
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      const response = await GET(new Request(SIGNUP_URL));
+
+      expect(logActivityEvent).toHaveBeenCalledWith({ userId: mockUserId, action: 'login' });
+      expect(registrationCookieDeletion(response)).toMatch(/Path=\/auth\/callback/);
+    });
+
+    it('does not touch the password through the Admin API when updateUser succeeds', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+
+      await GET(new Request(SIGNUP_URL));
+
+      expect(mockAdminUpdateUserById).not.toHaveBeenCalled();
+      expect(mockSignOut).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the Admin API, signs out and shows the sign-in error when updateUser fails', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+      mockUpdateUser.mockResolvedValue({ data: { user: null }, error: new Error('boom') });
+
+      await GET(new Request(SIGNUP_URL));
+
+      expect(captureError).toHaveBeenCalled();
+      expect(mockAdminUpdateUserById).toHaveBeenCalledWith(mockUserId, {
+        password: expect.stringMatching(/^(?=.*[a-zA-Z])(?=.*[0-9]).{40,}$/),
+      });
+      expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(mockRedirect).toHaveBeenCalledWith(
+        'http://localhost:3000/en/sign-in?error=auth_callback_error'
+      );
+      expect(logActivityEvent).not.toHaveBeenCalled();
+    });
+
+    it('still signs out and shows the sign-in error when the Admin API fallback throws', async () => {
+      mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
+      mockUpdateUser.mockResolvedValue({ data: { user: null }, error: new Error('boom') });
+      mockAdminUpdateUserById.mockRejectedValue(new Error('timeout'));
+
+      await GET(new Request(SIGNUP_URL));
+
+      expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(mockRedirect).toHaveBeenCalledWith(
+        'http://localhost:3000/en/sign-in?error=auth_callback_error'
+      );
     });
   });
 

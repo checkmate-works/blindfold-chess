@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button, TextField } from "../../components";
 import { supabase } from "../../auth/supabase-client";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
+import { confirmSignUpCode } from "./sign-up-confirmation";
 import { useFinishSignIn } from "./use-finish-sign-in";
 
 /**
@@ -17,6 +18,11 @@ const MAX_CODE_LENGTH = 10;
 
 type Props = {
   email: string;
+  /**
+   * The password typed on the sign-up screen, set again once the code is
+   * confirmed (`confirmSignUpCode`).
+   */
+  password: string;
   /** Leaves for sign-in, for a user who confirmed with the email's link. */
   onSignIn: () => void;
 };
@@ -27,13 +33,21 @@ type Props = {
  * so a correct code ends sign-up signed in — on to username setup, like any
  * first sign-in — without the browser.
  *
+ * Right after the code is accepted, `confirmSignUpCode` makes the password
+ * typed on the sign-up screen the account's password: the Auth server keeps
+ * the first registration's password when an unconfirmed address is
+ * registered again, and the app's confirmation reaches Supabase without
+ * passing the web server, which checks the registering browser instead. A
+ * password that still fails to save after a retry does not hold the user
+ * here: the code is used up, so the form carries on signed in.
+ *
  * Supabase answers a wrong code and an expired one with the same error
  * (`otp_expired`), so the screen cannot tell them apart either. "Resend"
  * calls Supabase Auth directly, which applies the project's per-address send
  * interval; the user metadata set at sign-up stays on the user, so the new
  * email carries a code too.
  */
-export function SignUpCodeForm({ email, onSignIn }: Props) {
+export function SignUpCodeForm({ email, password, onSignIn }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const finishSignIn = useFinishSignIn();
@@ -49,17 +63,17 @@ export function SignUpCodeForm({ email, onSignIn }: Props) {
     setBusy(true);
     setError(null);
     setNotice(null);
-    const { error: verifyError } = await supabase.auth.verifyOtp({
+    const result = await confirmSignUpCode(supabase.auth, {
       email,
       token,
-      type: "email",
+      password,
     });
-    if (verifyError) {
+    if (!result.ok) {
       setBusy(false);
       setError(
-        verifyError.code === "otp_expired"
+        result.code === "otp_expired"
           ? t("account.confirmCode.invalidCode")
-          : verifyError.code === "over_request_rate_limit"
+          : result.code === "over_request_rate_limit"
             ? t("account.confirmCode.rateLimited")
             : t("account.confirmCode.error"),
       );
