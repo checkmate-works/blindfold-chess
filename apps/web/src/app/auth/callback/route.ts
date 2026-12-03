@@ -1,6 +1,8 @@
+import { cookies } from 'next/headers';
 import { NextResponse, after } from 'next/server';
 
 import type { Session } from '@supabase/supabase-js';
+import { randomBytes, randomInt } from 'node:crypto';
 
 import { applyAdsHiddenCookieValue } from '@/lib/ads/ads-hidden-cookie';
 import { computeAdsHiddenValueForUser } from '@/lib/ads/ads-hidden-cookie-compute';
@@ -9,6 +11,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { postSignInPath, withReturnPath } from '@/lib/auth-return-path';
 import { getLocaleFromRequest } from '@/lib/locale';
 import { captureError } from '@/lib/sentry/capture-error';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import {
   LINK_RETURN_PARAM,
@@ -19,6 +22,12 @@ import {
   readLinkReturnProvider,
 } from '@/lib/users/account-page-notice';
 import { logActivityEvent } from '@/lib/users/activity-log';
+import {
+  AFTER_SIGN_UP_MODE,
+  RESET_PASSWORD_MODE_PARAM,
+  SIGN_UP_REGISTRATION_COOKIE,
+  SIGN_UP_REGISTRATION_COOKIE_OPTIONS,
+} from '@/lib/users/sign-up-registration';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
 
 /**
@@ -27,7 +36,10 @@ import { getViewerProfile } from '@/lib/users/viewer-profile';
  * Handles six types of callbacks:
  * 1. OAuth `code` — exchanges authorization code for session (existing flow)
  * 2. `code` + `type=recovery` — PKCE recovery flow, exchanges code and redirects to password reset
- * 3. `token_hash` + `type=signup` — verifies signup email confirmation OTP
+ * 3. `token_hash` + `type=signup` — verifies the sign-up confirmation. Signs in directly only
+ *    when the registration cookie names the confirmed user (the browser that registered);
+ *    otherwise the registration's password is replaced and the visitor chooses a new one on
+ *    `/reset-password` ({@link handleSignUpConfirmation}).
  * 4. `token_hash` + `type=recovery` — verifies recovery OTP, redirects to password reset page
  * 5. `token_hash` + `type=email_change` — verifies email change OTP. Both the old and the new
  *    address get a link; the first one opened is accepted without a session, the second
@@ -156,6 +168,130 @@ async function handleEmailChangeOtp(
 }
 
 /**
+ * A password nobody knows, used to invalidate the one typed at registration.
+ * 256 random bits, plus one letter and one digit so it always satisfies the
+ * Auth server's `letters_digits` password requirement.
+ */
+function unguessablePassword(): string {
+  const letter = String.fromCharCode('a'.charCodeAt(0) + randomInt(26));
+  return `${randomBytes(32).toString('base64url')}${letter}${randomInt(10)}`;
+}
+
+/**
+ * Email sign-up confirmation (`token_hash` + `type=signup`).
+ *
+ * The link proves that whoever opened it controls the mailbox. It does not
+ * prove that they are the person who typed the registration's password. The
+ * two are tied together by the registration cookie
+ * (`@/lib/users/sign-up-registration`): the web sign-up stores the id of the
+ * user it created, and every registration of an unconfirmed address creates
+ * a new user, so a matching id means this browser typed the password that is
+ * about to become valid.
+ *
+ * - Cookie matches the confirmed user → signed in as before
+ *   ({@link handleSuccessfulAuth}), honouring `next`.
+ * - Anything else (no cookie: another browser, a mail app's in-app browser, a
+ *   registration started in the mobile app, a registration from before the
+ *   cookie existed; or a different id) → the confirmation stands, but
+ *   the registration's password is replaced with {@link unguessablePassword}
+ *   through `updateUser` on the session the confirmation just issued, and
+ *   the visitor is sent to `/reset-password` in `AFTER_SIGN_UP_MODE` to
+ *   choose their own. `next` is dropped: a new user goes to the username
+ *   setup afterwards either way, just as `postSignInPath` does.
+ *
+ * Why `updateUser` on the user's own session: the Auth server keeps the
+ * session that makes the call and revokes every other session of the user,
+ * so one call both disables the registration password and signs out anyone
+ * who used it, while the confirming visitor stays signed in. A session that
+ * was just issued by the confirmation is recent enough that the Auth
+ * server's "secure password change" reauthentication does not apply.
+ *
+ * Rejected alternatives: replacing the password before confirming is not
+ * possible (an Admin API password change on an unconfirmed user clears the
+ * pending confirmation token, so the link stops working); replacing it
+ * through the Admin API after confirming revokes the confirming visitor's
+ * session too and would need a new one to be minted; refusing confirmations
+ * from other browsers would lock out the many people whose mail app opens
+ * links in its own browser.
+ *
+ * If `updateUser` fails, the registration password must still not stay
+ * valid: the Admin API replaces it (which revokes every session, the
+ * confirming visitor's included), the local session cookies are cleared, and
+ * the visitor lands on the sign-in error. They can use "forgot password".
+ *
+ * Remaining window, accepted: between the confirmation and the `updateUser`
+ * call (tens of milliseconds), the registration password is valid. A session
+ * created with it in that window is revoked by the `updateUser` call. Closing
+ * the window entirely would mean checking the confirmation token ourselves
+ * before letting the Auth server confirm, which depends on the Auth server's
+ * internal token storage (`auth.users.confirmation_token`,
+ * `auth.one_time_tokens`) and would break silently when that changes.
+ *
+ * The registration cookie is cleared once the confirmation has gone through,
+ * whichever branch is taken.
+ */
+async function handleSignUpConfirmation(
+  supabase: ServerSupabase,
+  tokenHash: string,
+  locale: string,
+  origin: string,
+  next: string | null
+): Promise<NextResponse> {
+  const { error, data } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type: 'signup',
+  });
+  if (error || !data.session) {
+    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+  }
+
+  const userId = data.session.user.id;
+  const registrationId = (await cookies()).get(SIGN_UP_REGISTRATION_COOKIE)?.value;
+  const response =
+    registrationId === userId
+      ? await handleSuccessfulAuth(userId, locale, origin, next)
+      : await replaceRegistrationPassword(supabase, userId, locale, origin);
+  response.cookies.delete({
+    name: SIGN_UP_REGISTRATION_COOKIE,
+    path: SIGN_UP_REGISTRATION_COOKIE_OPTIONS.path,
+  });
+  return response;
+}
+
+/**
+ * The "anything else" branch of {@link handleSignUpConfirmation}: make the
+ * registration password unusable and send the visitor to choose their own.
+ */
+async function replaceRegistrationPassword(
+  supabase: ServerSupabase,
+  userId: string,
+  locale: string,
+  origin: string
+): Promise<NextResponse> {
+  const { error } = await supabase.auth.updateUser({ password: unguessablePassword() });
+  if (!error) {
+    logActivityEvent({ userId, action: 'login' });
+    const destination = new URL(`/${locale}/reset-password`, origin);
+    destination.searchParams.set(RESET_PASSWORD_MODE_PARAM, AFTER_SIGN_UP_MODE);
+    return NextResponse.redirect(destination);
+  }
+
+  captureError(error, '[auth/callback] failed to replace the registration password');
+  try {
+    const { error: adminError } = await createAdminClient().auth.admin.updateUserById(userId, {
+      password: unguessablePassword(),
+    });
+    if (adminError) {
+      captureError(adminError, '[auth/callback] failed to replace the registration password');
+    }
+  } catch (adminError) {
+    captureError(adminError, '[auth/callback] failed to replace the registration password');
+  }
+  await supabase.auth.signOut({ scope: 'local' });
+  return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+}
+
+/**
  * Return leg of "Add a Google account" / "Add an Apple account" (`linkIdentity`).
  *
  * The auth server comes back with `code` on success and `error_code` on
@@ -209,18 +345,8 @@ export async function GET(request: Request) {
     return handleLinkReturn(supabase, linkProvider, searchParams, locale, origin);
   }
 
-  // Handle signup email confirmation (PKCE flow)
   if (tokenHash && type === 'signup') {
-    const { error, data } = await supabase.auth.verifyOtp({
-      token_hash: tokenHash,
-      type: 'signup',
-    });
-
-    if (!error && data.session) {
-      return handleSuccessfulAuth(data.session.user.id, locale, origin, next);
-    }
-
-    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+    return handleSignUpConfirmation(supabase, tokenHash, locale, origin, next);
   }
 
   // Handle password recovery
