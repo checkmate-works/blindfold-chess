@@ -72,12 +72,16 @@ export const EMAIL_RATE_LIMITS = {
    * does not apply across those replacements: without this bucket, anyone
    * rotating IPs could keep one inbox receiving confirmation emails.
    *
-   * Unlike `forgotPassword`, an exceeded bucket is reported to the caller as
-   * `rateLimited`. Hiding it there keeps the answer independent of whether
-   * the address is registered; here the bucket is consumed before anything
-   * about the address is looked up, so the answer is already independent of
-   * that, and a silent success would leave a real user waiting for an email
-   * that never comes.
+   * The bucket cannot be used to learn whether an address is registered: it
+   * is consumed before anything about the address is looked up, so it fills
+   * at the same rate for a registered address, an unconfirmed one and an
+   * unknown one, and when it trips is independent of the address's state.
+   *
+   * That is also why, unlike `forgotPassword`, an exceeded bucket is reported
+   * to the caller as `rateLimited`. `forgotPassword` hides it to keep its
+   * answer independent of whether the address is registered; here the answer
+   * already is, and a silent success would leave a real user waiting for an
+   * email that never comes.
    */
   signUp: { maxRequests: 5, windowMs: 3_600_000 },
 } as const;

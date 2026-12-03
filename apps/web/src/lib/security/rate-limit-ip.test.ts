@@ -154,9 +154,9 @@ describe('IP_RATE_LIMITS / EMAIL_RATE_LIMITS', () => {
     expect(IP_RATE_LIMITS.contact).toEqual({ maxRequests: 3, windowMs: 60_000 });
   });
 
-  it('defines email caps only for signIn and forgotPassword (NOT signUp — enumeration oracle)', () => {
+  it('defines per-email caps for signIn, forgotPassword and signUp', () => {
     expect(EMAIL_RATE_LIMITS.signIn).toEqual({ maxRequests: 5, windowMs: 900_000 });
     expect(EMAIL_RATE_LIMITS.forgotPassword).toEqual({ maxRequests: 3, windowMs: 3_600_000 });
-    expect('signUp' in EMAIL_RATE_LIMITS).toBe(false);
+    expect(EMAIL_RATE_LIMITS.signUp).toEqual({ maxRequests: 5, windowMs: 3_600_000 });
   });
 });
