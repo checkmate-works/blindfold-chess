@@ -14,8 +14,8 @@ const OPEN_DELAY_MS = 500;
 
 /**
  * Whether a tab's tour (`ScreenTourSheet`) is up, and the ways to open and
- * close it. The introduction opens the tab with `?onboarding=tour`
- * (`tabHrefFor`), and the tour then comes up by itself, once.
+ * close it. The introduction opens home with `?onboarding=tour`
+ * (`homeHrefFor`), and the tour then comes up by itself, once.
  *
  * @description
  * The param is cleared as soon as it is read: a tab screen stays mounted

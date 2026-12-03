@@ -1,73 +1,42 @@
 import { describe, expect, it } from "vitest";
 
-import type { OnboardingDestination } from "../destinations";
-import {
-  sessionRouteFor,
-  tabHrefFor,
-  tabUnderFirstSession,
-} from "../onboarding-routes";
+import { accountRouteFor, homeHrefFor } from "../onboarding-routes";
+import { onboardingSlides } from "../slides";
 
-const cases: {
-  name: string;
-  destination: OnboardingDestination | null;
-  tab: string;
-  /** Whether the tab is opened with its tour. */
-  tour: boolean;
-  route: ReturnType<typeof sessionRouteFor>;
-}[] = [
-  {
-    name: "a skip opens home with no tour and nothing over it",
-    destination: null,
-    tab: "/",
-    tour: false,
-    route: null,
-  },
-  {
-    name: "starting right away or finishing opens home with its tour",
-    destination: { kind: "home" },
-    tab: "/",
-    tour: true,
-    route: null,
-  },
-  {
-    name: "square colours opens its setup over practice, on the setup's tour",
-    destination: { kind: "practice-setup", practice: "square-colors" },
-    tab: "/practice",
-    tour: false,
-    route: { pathname: "/practice/square-colors", params: { help: "tour" } },
-  },
-  {
-    name: "route planner opens its setup on the knight over practice, on the setup's tour",
-    destination: { kind: "practice-setup", practice: "route-planner" },
-    tab: "/practice",
-    tour: false,
-    route: {
-      pathname: "/practice/route-planner",
-      params: { piece: "knight", help: "tour" },
-    },
-  },
-  {
-    name: "AI play opens the game setup over play",
-    destination: { kind: "ai-game" },
-    tab: "/play",
-    tour: false,
-    route: "/play/ai-game",
-  },
-  {
-    name: "the dojo is the dojo tab with its tour and nothing over it",
-    destination: { kind: "dojo" },
-    tab: "/dojo",
-    tour: true,
-    route: null,
-  },
-];
+describe("where the introduction leaves the player", () => {
+  it("opens home with its tour after the last slide", () => {
+    expect(homeHrefFor("home")).toEqual({
+      pathname: "/",
+      params: { onboarding: "tour" },
+    });
+    expect(accountRouteFor("home")).toBeNull();
+  });
 
-describe("onboarding routes", () => {
-  it.each(cases)("$name", ({ destination, tab, tour, route }) => {
-    expect(tabUnderFirstSession(destination)).toBe(tab);
-    expect(tabHrefFor(destination)).toEqual(
-      tour ? { pathname: tab, params: { onboarding: "tour" } } : tab,
-    );
-    expect(sessionRouteFor(destination)).toEqual(route);
+  it("opens home plain on a skip", () => {
+    expect(homeHrefFor("skip")).toBe("/");
+    expect(accountRouteFor("skip")).toBeNull();
+  });
+
+  it.each([
+    ["sign-up", "/sign-up"],
+    ["sign-in", "/sign-in"],
+  ] as const)("opens %s over a plain home", (exit, route) => {
+    expect(homeHrefFor(exit)).toBe("/");
+    expect(accountRouteFor(exit)).toBe(route);
+  });
+});
+
+describe("which slides a viewing shows", () => {
+  it("ends on the account slide for a guest", () => {
+    expect(onboardingSlides(true)).toEqual([
+      "practice",
+      "dojo",
+      "play",
+      "account",
+    ]);
+  });
+
+  it("leaves the account slide out otherwise", () => {
+    expect(onboardingSlides(false)).toEqual(["practice", "dojo", "play"]);
   });
 });

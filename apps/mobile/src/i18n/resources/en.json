@@ -230,27 +230,29 @@
   },
   "onboarding": {
     "skip": "Skip",
-    "back": "Back",
-    "intro": {
-      "title": "A chessboard in your mind.",
-      "body": "Blindfold chess is an effective way to train your chess visualization.",
-      "explain": "Show me how the app works",
-      "start": "Get started",
-      "startPractice": "Start this exercise",
-      "toRanks": "Next: the Dojo",
-      "openDojo": "Open the Dojo",
-      "toAi": "Next: playing the AI",
-      "finish": "Finish",
-      "progress": "{{current}} of {{total}}",
-      "exerciseTitle": "Extensive Training Modes",
-      "exerciseBody": "If jumping straight into blindfold chess feels too challenging, start with simple drills to build a solid foundation.",
-      "ranksTitle": "Earn Your Black Belt",
-      "ranksBody": "Our belt ranking system is designed to build the skills you need to defeat AI in blindfold chess.",
-      "aiTitle": "Play against AI",
-      "aiBody": "Play blindfold chess against the standard chess engine, Stockfish.",
-      "playAi": "Play against AI",
-      "squareColorsBody": "Read a square name and decide whether it is light or dark.",
-      "routePlannerBody": "Find a route for a knight to reach its target square."
+    "next": "Next",
+    "start": "Get started",
+    "signUp": "Sign up free",
+    "startAsGuest": "Start without an account",
+    "signIn": "I already have an account",
+    "progress": "{{current}} of {{total}}",
+    "slides": {
+      "practice": {
+        "title": "Build the basics\nwith short drills",
+        "description": "Square colors, knight routes and more: short drills that train you to see the board in your head."
+      },
+      "dojo": {
+        "title": "Earn your black belt\nin the Dojo",
+        "description": "From 5th Kyū to 1st Dan, each rank builds toward beating the AI blindfolded."
+      },
+      "play": {
+        "title": "Play the AI\nblindfolded",
+        "description": "Play Stockfish, the standard chess engine, by moves alone, without seeing the board."
+      },
+      "account": {
+        "title": "Sign up to keep\nyour progress",
+        "description": "Your results are recorded and your rank and level go up. It is the same account as on the web."
+      }
     }
   },
   "settings": {

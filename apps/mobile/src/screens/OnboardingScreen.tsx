@@ -1,97 +1,179 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Image,
-  Pressable,
+  BackHandler,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from "react-native";
-import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
+import { BottomBar } from "../components/BottomBar";
 import { Button } from "../components/Button";
 import { PageDots } from "../components/PageDots";
-import { BeltBadge } from "../features/dojo/BeltBadge";
-import { MENTOR } from "../features/onboarding/constants/mentor";
-import type { OnboardingDestination } from "../features/onboarding/destinations";
-import { HowToPlayDemo as RoutePlannerDemo } from "../features/route-planner/components/HowToPlayDemo";
-import { HowToPlayDemo as SquareColorsDemo } from "../features/square-colors/components/HowToPlayDemo";
-import { controlSize, useTheme } from "../theme";
+import { DeviceFrame } from "../features/onboarding/DeviceFrame";
+import { SlidePreview } from "../features/onboarding/SlidePreview";
+import {
+  onboardingSlides,
+  type OnboardingExit,
+  type OnboardingSlide,
+} from "../features/onboarding/slides";
+import { TAB_ICONS, type TabIcon } from "../navigation/tab-icons";
+import { fontWeight, spacing, touchTarget, useTheme } from "../theme";
 
-const slides = ["intro", "exercise", "ranks", "ai"] as const;
-type Slide = (typeof slides)[number];
-const practices = ["square-colors", "route-planner"] as const;
-const practiceKeys = {
-  "square-colors": "squareColors",
-  "route-planner": "routePlanner",
-} as const;
+/**
+ * The picture over each slide's heading: the tab the slide is about, drawn
+ * as the tab bar draws it. Mypage has no tab, so the account slide gets the
+ * person of the home header's way into it.
+ */
+const SLIDE_ICONS: Readonly<Record<OnboardingSlide, TabIcon>> = {
+  practice: TAB_ICONS.practice,
+  dojo: TAB_ICONS.dojo,
+  play: TAB_ICONS.play,
+  account: {
+    sf: { default: "person", selected: "person.fill" },
+    material: "account-outline",
+  },
+};
+
+const ICON_SIZE = 26;
+
+/** A slide's side padding. */
+const SLIDE_PADDING = spacing.lg;
+
+/** The sample's side margin, inside the slide's padding. */
+const PREVIEW_MARGIN = spacing.lg;
 
 interface OnboardingScreenProps {
-  onComplete: (
-    destination: OnboardingDestination | null,
-  ) => void | Promise<void>;
+  /**
+   * Whether the viewer is signed out in a build that has accounts: they get
+   * the account slide and the sign-in link.
+   */
+  guest: boolean;
+  /** Leaves the introduction. Recording that it was seen, and where to go, are the route's. */
+  onExit: (exit: OnboardingExit) => void | Promise<void>;
 }
 
 /**
- * The introduction: four slides, each ending in a way into the app.
+ * The introduction: full-screen slides, one thing the app does per slide.
  *
  * @description
- * A fixed heading and footer frame an independently scrollable slide body.
+ * Practise, earn a belt in the dojo, play the engine blindfold, and, for a
+ * guest, what an account adds (`onboardingSlides`). The layout is the
+ * mahjong app's (PaiForge mahjong-scoring), so the two apps introduce
+ * themselves the same way.
  *
- * Every slide's filled button acts on what the slide just showed: the
- * first goes on to the explanation, the practice slide opens the practice
- * picked on it, the rank slide opens the dojo, the last starts an AI game.
- * The outlined button is the way past: on to the next slide, named for what
- * it is about rather than "Next", or, on the first and last slides, out to
- * home. A plain "Next" as the filled button made reading on the main action
- * of every slide and left the slide's own subject to the lesser button.
+ * A slide reads top to bottom: the tab's icon, a heading (two lines kept),
+ * a line or two under it, then a sample of the screen in a phone's outline
+ * (`DeviceFrame`, `SlidePreview`). The sample runs under the fixed footer,
+ * which cuts it off, so the screen reads as carrying on.
  *
- * Wherever a button leaves, the screen it opens carries on the explanation
- * with its own tour (`onboarding-routes.ts`), so leaving early does not end
- * the introduction on an unexplained screen.
+ * Outside the slides there are only:
+ * - the text action at the top right: "Skip", which on the last slide
+ *   becomes "Start without an account" for a guest (same place, same
+ *   meaning: out without going further) and is gone otherwise;
+ * - the footer's dots: which slide this is;
+ * - the footer's filled button: "Next", which on the last slide becomes
+ *   "Sign up free" for a guest and "Get started" otherwise;
+ * - for a guest, the sign-in link under that button.
  *
- * The first slide used to be two: a welcome screen and an overview slide
- * that said the same thing again in other words. They are one slide now,
- * the welcome's heading over one sentence.
+ * Slides are swiped sideways; "Next" moves the same pager one slide on.
+ * Android's back button moves one slide back.
+ *
+ * The sign-in link is for a player who already has an account from the
+ * web: it is the same account, and without the link the only thing the
+ * introduction offers them is registering again. It is on every slide
+ * rather than the last one only, so they need not read to the end to find
+ * it, and so the footer is the same height on every slide. A link on the
+ * last slide alone made the dots and the button jump up there and the
+ * sample shorter.
+ *
+ * An account is optional and a guest can use everything but what is
+ * recorded, so the last slide always has a way out without one.
+ *
+ * Rejected:
+ * - A button per slide that opens what the slide showed (the practice's
+ *   setup, the dojo, the AI-game setup), which this screen had before. Two
+ *   stacked buttons whose labels changed on every slide took the room the
+ *   sample has now, and each destination needed its own way to carry the
+ *   explanation on. Reading to the end now lands on home with its tour
+ *   (`homeHrefFor`), which points at the first thing to do.
+ * - Screenshots as samples; `SlidePreview` says why.
+ *
+ * @flow
+ * 1. "Next" or a swipe moves on a slide
+ * 2. "Skip" leaves with `skip`; "Start without an account" and "Get
+ *    started" with `home`
+ * 3. "Sign up free" leaves with `sign-up`, the sign-in link with `sign-in`
  */
-export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
+export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
+  // Fixed for one viewing: the slides do not come and go if the account
+  // state changes while it is open.
+  const [slides] = useState(() => onboardingSlides(guest));
   const [page, setPage] = useState(0);
-  const [practice, setPractice] =
-    useState<(typeof practices)[number]>("square-colors");
-  const [buttonLabelHeight, setButtonLabelHeight] = useState(0);
   const [isLeaving, setIsLeaving] = useState(false);
   const leaving = useRef(false);
+  const pager = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
-  const { fontScale, width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const { colors } = useTheme();
-  const { t, i18n } = useTranslation();
-  const slide = slides[page];
+  const { t } = useTranslation();
+  const width = windowWidth - insets.left - insets.right;
   const isLast = page === slides.length - 1;
-  const practiceKey = practiceKeys[practice];
-  // The footer size every other screen's pinned buttons use; it grows only
-  // when the longest label on any slide wraps, so the buttons never change
-  // height between slides.
-  const buttonStyle = {
-    minHeight: Math.max(
-      controlSize.lg.minHeight,
-      buttonLabelHeight + 2 * controlSize.lg.paddingVertical + 2,
-    ),
-  };
+  const endsWithAccount = slides[slides.length - 1] === "account";
 
-  async function finish(destination: OnboardingDestination | null) {
+  async function exit(to: OnboardingExit) {
     if (leaving.current) return;
     leaving.current = true;
     setIsLeaving(true);
     try {
-      await onComplete(destination);
+      await onExit(to);
     } finally {
       leaving.current = false;
       setIsLeaving(false);
     }
   }
+
+  const goTo = useCallback(
+    (next: number) => pager.current?.scrollTo({ x: next * width }),
+    [width],
+  );
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (width <= 0) return;
+    const next = Math.round(event.nativeEvent.contentOffset.x / width);
+    setPage(Math.min(Math.max(next, 0), slides.length - 1));
+  };
+
+  // Android's back button: one slide back. On the first slide it is left to
+  // the OS, which goes back to Help & About on a replay and leaves the app
+  // on a first launch (the introduction is then shown again next time).
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (page === 0) return false;
+        goTo(page - 1);
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [page, goTo]);
+
+  /** The sampled screen's header title: the tab's own. The game screen has none. */
+  const previewTitles: Readonly<Record<OnboardingSlide, string | undefined>> = {
+    practice: t("tabs.practice"),
+    dojo: t("tabs.dojo"),
+    play: undefined,
+    account: t("mypage.title"),
+  };
 
   return (
     <View
@@ -100,368 +182,191 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         {
           backgroundColor: colors.page,
           paddingTop: insets.top,
-          paddingBottom: insets.bottom,
           paddingLeft: insets.left,
           paddingRight: insets.right,
         },
       ]}
     >
-      <View style={styles.header}>
-        {page > 0 ? (
-          <Button
-            title={t("onboarding.back")}
-            variant="ghost"
-            size="sm"
-            disabled={isLeaving}
-            onPress={() => setPage(page - 1)}
-          />
-        ) : (
-          <View />
-        )}
-        {/* The last slide's own button finishes, so Skip would be a second way out. */}
+      <View style={styles.top}>
         {!isLast && (
           <Button
+            testID="onboarding-skip"
             title={t("onboarding.skip")}
             variant="ghost"
             size="sm"
             disabled={isLeaving}
-            onPress={() => void finish(null)}
+            onPress={() => void exit("skip")}
+          />
+        )}
+        {isLast && endsWithAccount && (
+          <Button
+            testID="onboarding-guest"
+            title={t("onboarding.startAsGuest")}
+            variant="ghost"
+            size="sm"
+            disabled={isLeaving}
+            onPress={() => void exit("home")}
           />
         )}
       </View>
-      <StableHeading
-        key={`${width}:${fontScale}:${i18n.language}`}
-        title={t(titleKey(slide))}
-        titles={slides.map((s) => t(titleKey(s)))}
-      />
+
       <ScrollView
-        key={page}
-        testID="onboarding-body"
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
+        ref={pager}
+        testID="onboarding-pager"
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        scrollEnabled={!isLeaving}
+        onScroll={onScroll}
+        style={styles.pager}
       >
-        <View style={styles.panel}>
+        {slides.map((slide, index) => (
           <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={styles.visualSlot}
+            key={slide}
+            testID={`onboarding-slide-${slide}`}
+            // Only the slide on screen is read out; the others are a swipe away.
+            accessibilityElementsHidden={index !== page}
+            importantForAccessibility={
+              index === page ? "auto" : "no-hide-descendants"
+            }
+            style={[styles.slide, { width }]}
           >
-            {slide === "exercise" ? (
-              // The setup screen's own demo, so the slide shows what the
-              // practice looks like while it is played, not an emblem of it.
-              practice === "square-colors" ? (
-                <SquareColorsDemo />
-              ) : (
-                <RoutePlannerDemo />
-              )
-            ) : slide === "intro" ? (
-              <Image
-                source={MENTOR.avatar}
-                style={[
-                  styles.visual,
-                  {
-                    backgroundColor: colors.muted,
-                    borderColor: colors.panelBorder,
-                  },
-                ]}
+            <View style={[styles.icon, { backgroundColor: colors.secondary }]}>
+              <SymbolView
+                name={SLIDE_ICONS[slide].sf.default}
+                size={ICON_SIZE}
+                tintColor={colors.primary}
+                fallback={
+                  <MaterialCommunityIcons
+                    name={SLIDE_ICONS[slide].material}
+                    size={ICON_SIZE}
+                    color={colors.primary}
+                  />
+                }
               />
-            ) : slide === "ranks" ? (
-              <BeltBadge slug="1dan" size={120} />
-            ) : (
-              <View
-                style={[
-                  styles.visual,
-                  {
-                    backgroundColor: colors.secondary,
-                    borderColor: colors.panelBorder,
-                  },
-                ]}
-              >
-                <FontAwesome5 name="robot" size={56} color={colors.primary} />
-              </View>
-            )}
-          </View>
-          <Text style={[styles.body, { color: colors.mutedForeground }]}>
-            {t(bodyKey(slide))}
-          </Text>
-          {slide === "exercise" && (
-            <View style={styles.practiceSection}>
-              <View style={styles.choices}>
-                {practices.map((value) => (
-                  <Pressable
-                    key={value}
-                    accessibilityRole="radio"
-                    aria-checked={practice === value}
-                    accessibilityState={{
-                      checked: practice === value,
-                      disabled: isLeaving,
-                    }}
-                    disabled={isLeaving}
-                    onPress={() => setPractice(value)}
-                    style={[
-                      styles.choice,
-                      {
-                        borderColor:
-                          practice === value
-                            ? colors.primary
-                            : colors.panelBorder,
-                        backgroundColor:
-                          practice === value ? colors.secondary : colors.card,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.choiceText,
-                        {
-                          color:
-                            practice === value
-                              ? colors.primary
-                              : colors.foreground,
-                        },
-                      ]}
-                    >
-                      {t(`practice.${practiceKeys[value]}.title`)}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[styles.detail, { color: colors.mutedForeground }]}
-              >
-                {t(`onboarding.intro.${practiceKey}Body`)}
-              </Text>
             </View>
+            {/* onboarding.slides.practice.title, onboarding.slides.dojo.title, onboarding.slides.play.title, onboarding.slides.account.title */}
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, { color: colors.foreground }]}
+            >
+              {t(`onboarding.slides.${slide}.title`)}
+            </Text>
+            {/* Keeps a word or two from being left alone on the last line (iOS). */}
+            <Text
+              style={[styles.description, { color: colors.mutedForeground }]}
+              lineBreakStrategyIOS="push-out"
+            >
+              {t(`onboarding.slides.${slide}.description`)}
+            </Text>
+            <View style={styles.preview}>
+              <DeviceFrame
+                title={previewTitles[slide]}
+                width={width - 2 * (SLIDE_PADDING + PREVIEW_MARGIN)}
+              >
+                <SlidePreview slide={slide} />
+              </DeviceFrame>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+
+      <BottomBar style={styles.footer}>
+        <PageDots
+          testID="onboarding-progress"
+          count={slides.length}
+          index={page}
+          accessibilityLabel={t("onboarding.progress", {
+            current: page + 1,
+            total: slides.length,
+          })}
+        />
+        <View>
+          {isLast ? (
+            <Button
+              testID={
+                endsWithAccount ? "onboarding-sign-up" : "onboarding-start"
+              }
+              title={t(
+                endsWithAccount ? "onboarding.signUp" : "onboarding.start",
+              )}
+              size="lg"
+              fullWidth
+              disabled={isLeaving}
+              onPress={() => void exit(endsWithAccount ? "sign-up" : "home")}
+            />
+          ) : (
+            <Button
+              testID="onboarding-next"
+              title={t("onboarding.next")}
+              size="lg"
+              fullWidth
+              disabled={isLeaving}
+              onPress={() => goTo(page + 1)}
+            />
+          )}
+          {guest && (
+            <Button
+              testID="onboarding-sign-in"
+              title={t("onboarding.signIn")}
+              variant="ghost"
+              size="sm"
+              disabled={isLeaving}
+              onPress={() => void exit("sign-in")}
+            />
           )}
         </View>
-      </ScrollView>
-      <View style={[styles.footer, { borderTopColor: colors.panelBorder }]}>
-        <View style={styles.panel}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            aria-hidden
-            pointerEvents="none"
-            style={styles.measure}
-          >
-            {[
-              "intro.explain",
-              "intro.start",
-              "intro.startPractice",
-              "intro.toRanks",
-              "intro.openDojo",
-              "intro.toAi",
-              "intro.playAi",
-              "intro.finish",
-            ].map((key) => (
-              <Text
-                key={key}
-                style={[styles.measure, styles.buttonMeasure]}
-                onLayout={(event) => {
-                  const measured = event.nativeEvent.layout.height;
-                  setButtonLabelHeight((current) =>
-                    Math.max(current, measured),
-                  );
-                }}
-              >
-                {t(`onboarding.${key}`)}
-              </Text>
-            ))}
-          </View>
-          <PageDots
-            testID="onboarding-progress"
-            count={slides.length}
-            index={page}
-            accessibilityLabel={t("onboarding.intro.progress", {
-              current: page + 1,
-              total: slides.length,
-            })}
-          />
-          <Button
-            testID="onboarding-primary"
-            title={t(primaryLabelKey(slide))}
-            size="lg"
-            fullWidth
-            style={buttonStyle}
-            disabled={isLeaving}
-            onPress={() => {
-              switch (slide) {
-                case "intro":
-                  return setPage(page + 1);
-                case "exercise":
-                  return void finish({ kind: "practice-setup", practice });
-                case "ranks":
-                  return void finish({ kind: "dojo" });
-                case "ai":
-                  return void finish({ kind: "ai-game" });
-              }
-            }}
-          />
-          <Button
-            testID="onboarding-secondary"
-            title={t(secondaryLabelKey(slide))}
-            size="lg"
-            fullWidth
-            variant="outline"
-            style={buttonStyle}
-            disabled={isLeaving}
-            onPress={() =>
-              slide === "exercise" || slide === "ranks"
-                ? setPage(page + 1)
-                : void finish({ kind: "home" })
-            }
-          />
-        </View>
-      </View>
-    </View>
-  );
-}
-
-/** The first slide keeps the welcome's heading and text keys. */
-function titleKey(slide: Slide) {
-  return slide === "intro"
-    ? "onboarding.intro.title"
-    : `onboarding.intro.${slide}Title`;
-}
-
-function bodyKey(slide: Slide) {
-  return slide === "intro"
-    ? "onboarding.intro.body"
-    : `onboarding.intro.${slide}Body`;
-}
-
-/** The filled button's label: what the slide is about, opened. */
-function primaryLabelKey(slide: Slide) {
-  switch (slide) {
-    case "intro":
-      return "onboarding.intro.explain";
-    case "exercise":
-      return "onboarding.intro.startPractice";
-    case "ranks":
-      return "onboarding.intro.openDojo";
-    case "ai":
-      return "onboarding.intro.playAi";
-  }
-}
-
-/**
- * The outlined button's label. In the middle it names the slide it goes on
- * to ("Next: the Dojo"); at either end it leaves for home.
- */
-function secondaryLabelKey(slide: Slide) {
-  switch (slide) {
-    case "intro":
-      return "onboarding.intro.start";
-    case "exercise":
-      return "onboarding.intro.toRanks";
-    case "ranks":
-      return "onboarding.intro.toAi";
-    case "ai":
-      return "onboarding.intro.finish";
-  }
-}
-
-/** Measure every localized heading up front, so wrapping never moves the body on Next. */
-function StableHeading({ title, titles }: { title: string; titles: string[] }) {
-  const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const [height, setHeight] = useState(96 * fontScale);
-  return (
-    <View style={styles.headingArea}>
-      <View style={[styles.headingSlot, { height }]}>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          aria-hidden
-          style={styles.measure}
-          pointerEvents="none"
-        >
-          {titles.map((text) => (
-            <Text
-              key={text}
-              style={[styles.title, styles.measure]}
-              onLayout={(event) => {
-                const measured = event.nativeEvent.layout.height;
-                setHeight((current) => Math.max(current, measured));
-              }}
-            >
-              {text}
-            </Text>
-          ))}
-        </View>
-        <Text
-          testID="onboarding-title"
-          accessibilityRole="header"
-          style={[styles.title, { color: colors.foreground }]}
-        >
-          {title}
-        </Text>
-      </View>
+      </BottomBar>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
+  top: {
+    // Kept on a slide with no text action too, so the slides do not move.
+    minHeight: touchTarget.actionSize,
+    paddingHorizontal: spacing.sm,
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  headingArea: { paddingHorizontal: 24, paddingTop: 16, flexShrink: 0 },
-  headingSlot: { width: "100%", maxWidth: 480, alignSelf: "center" },
-  title: {
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  measure: { position: "absolute", top: 0, left: 0, right: 0, opacity: 0 },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: 24, paddingBottom: 24 },
-  panel: { width: "100%", maxWidth: 480, alignSelf: "center", gap: 12 },
-  visualSlot: {
-    minHeight: 152,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-end",
   },
-  visual: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  body: { fontSize: 17, lineHeight: 27 },
-  detail: { fontSize: 15, lineHeight: 24 },
-  practiceSection: { gap: 12, marginTop: 8 },
-  choices: { flexDirection: "row", gap: 8 },
-  choice: {
+  pager: { flex: 1 },
+  slide: {
     flex: 1,
-    minHeight: 48,
-    borderWidth: 2,
-    borderRadius: 14,
-    padding: 12,
+    alignItems: "center",
+    paddingHorizontal: SLIDE_PADDING,
+  },
+  icon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
   },
-  choiceText: { fontSize: 15, fontWeight: "600", textAlign: "center" },
-  footer: {
-    paddingTop: 16,
-    paddingHorizontal: 24,
-    paddingBottom: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexShrink: 0,
-  },
-  buttonMeasure: {
-    left: 25,
-    right: 25,
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: "600",
+  title: {
+    marginTop: spacing.md,
+    // Two lines always, so a heading that fits on one leaves the sample
+    // where it is on the other slides and in the other languages.
+    minHeight: 60,
+    fontSize: 22,
+    lineHeight: 30,
+    fontWeight: fontWeight.bold,
     textAlign: "center",
   },
+  description: {
+    marginTop: spacing.sm,
+    minHeight: 44,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: "center",
+  },
+  preview: {
+    flex: 1,
+    alignSelf: "stretch",
+    marginTop: 20,
+    marginHorizontal: PREVIEW_MARGIN,
+  },
+  footer: { gap: spacing.md },
 });
