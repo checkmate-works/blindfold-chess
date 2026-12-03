@@ -10,7 +10,13 @@ import {
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 
-import { useTheme, spacing, fontSize, withAlpha } from "../../../theme";
+import {
+  useTheme,
+  spacing,
+  fontSize,
+  touchTarget,
+  withAlpha,
+} from "../../../theme";
 import { FenBoard } from "./FenBoard";
 
 type FenBoardEditorProps = {
@@ -23,8 +29,14 @@ type FenBoardEditorProps = {
 const WHITE_PIECES = PALETTE_PIECES.filter((p) => p === p.toUpperCase());
 const BLACK_PIECES = PALETTE_PIECES.filter((p) => p === p.toLowerCase());
 
-/** The web palette's `w-10 h-10` keys, with a 32pt piece in each. */
-const KEY_SIZE = 40;
+/**
+ * One palette key, with a 32pt piece in it. The web's keys are `w-10 h-10`
+ * (40px), but here a key is pressed with a finger, so it takes the 44pt
+ * minimum touch target. The keys sit side by side 4pt apart, so the drawn
+ * key itself is the full 44 rather than a 40 widened by `hitSlop`, which
+ * would overlap the next key's.
+ */
+const KEY_SIZE = touchTarget.minSize;
 
 /**
  * The recreation board as the web's `EditableChessBoard` lays it out: the
@@ -172,14 +184,19 @@ const styles = StyleSheet.create({
   palette: {
     alignItems: "center",
     gap: spacing.sm,
+    maxWidth: "100%",
   },
   paletteLabel: {
     fontSize: fontSize.xs,
     fontWeight: "500",
   },
-  // `flex gap-1 p-2 border rounded-lg`.
+  // `flex gap-1 p-2 border rounded-lg`. Seven 44pt keys make the row 350pt
+  // wide, more than a 375pt-wide phone leaves inside a screen's margins, so
+  // there it wraps onto a second line instead of running off the edge.
   paletteRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     gap: spacing.xs,
     padding: spacing.sm,
     borderWidth: 1,
