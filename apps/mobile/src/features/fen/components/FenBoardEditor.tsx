@@ -11,6 +11,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 
 import {
+  boardBleed,
   useTheme,
   spacing,
   fontSize,
@@ -181,18 +182,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
+  // Seven 44pt keys make a row 350pt wide, more than a 375pt phone leaves
+  // inside the session's 24pt margins (327pt), so the palette reaches out
+  // to `boardSideInset` as a played-on board does (359pt). On a phone
+  // narrower still the row wraps rather than run off the edge.
   palette: {
     alignItems: "center",
     gap: spacing.sm,
-    maxWidth: "100%",
+    marginHorizontal: boardBleed,
   },
   paletteLabel: {
     fontSize: fontSize.xs,
     fontWeight: "500",
   },
-  // `flex gap-1 p-2 border rounded-lg`. Seven 44pt keys make the row 350pt
-  // wide, more than a 375pt-wide phone leaves inside a screen's margins, so
-  // there it wraps onto a second line instead of running off the edge.
+  // `flex gap-1 p-2 border rounded-lg`.
   paletteRow: {
     flexDirection: "row",
     flexWrap: "wrap",
