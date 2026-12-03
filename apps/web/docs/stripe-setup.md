@@ -1,7 +1,7 @@
 # Stripe Setup Guide
 
 Steps to configure the Stripe Dashboard so that the Blindfold Chess paid plan
-($1/month ad-free) works correctly.
+($1/month Supporter plan) works correctly.
 
 ## Prerequisites
 
@@ -28,8 +28,8 @@ Steps to configure the Stripe Dashboard so that the Blindfold Chess paid plan
 
 1. [Stripe Dashboard](https://dashboard.stripe.com/test/products) > Products > + Add product
 2. Configure the following:
-   - **Name**: `Ad-Free Plan` (or any name you prefer)
-   - **Description**: `Remove all advertisements from Blindfold Chess` (optional)
+   - **Name**: `Supporter Plan` (or any name you prefer)
+   - **Description**: `AI review generation for Blindfold Chess` (optional)
 3. Pricing:
    - **Pricing model**: Standard pricing
    - **Price**: `$1.00`
