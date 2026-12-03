@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -289,6 +290,8 @@ function RecallRun({
 
   const complete = isRecallComplete(state);
   const handedOff = useRef(false);
+  // The result line's opacity, dipped by `blinkFeedback` on a wrong move.
+  const feedbackOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!complete || handedOff.current) return;
     handedOff.current = true;
@@ -327,13 +330,31 @@ function RecallRun({
     setState(next);
   };
 
+  // A wrong move blinks the result line. The line's words alone cannot be
+  // relied on to change: a refused move stays in the keypad, so the same
+  // one sent again writes the same sentence, and the error vibration would
+  // then be the only sign that it was graded a second time. The blink is a
+  // fade, not a movement, so it plays under Reduce Motion as well.
+  const blinkFeedback = () => {
+    feedbackOpacity.stopAnimation();
+    feedbackOpacity.setValue(FEEDBACK_BLINK_OPACITY);
+    Animated.timing(feedbackOpacity, {
+      toValue: 1,
+      duration: FEEDBACK_BLINK_MS,
+      useNativeDriver: true,
+    }).start();
+  };
+
   // A move from the keypad or from the board, graded alike. A wrong one
   // made on the enlarged board shrinks it, since that board lies over the
   // result line that says so; it stays open, at the fitted size.
   const handleSubmit = (san: string) => {
     const next = submitRecallMove(state, san);
     answerHaptics(next.lastFeedback?.type === "correct");
-    if (next.index === state.index) setExpanded(false);
+    if (next.index === state.index) {
+      setExpanded(false);
+      blinkFeedback();
+    }
     advance(next);
   };
 
@@ -476,12 +497,13 @@ function RecallRun({
           {/* One line kept whether or not there is a result, so the keypad
             does not move under the player's finger from one move to the
             next. */}
-          <Text
+          <Animated.Text
             numberOfLines={1}
             accessibilityLiveRegion="polite"
             onLayout={measure("feedback")}
             style={[
               styles.feedback,
+              { opacity: feedbackOpacity },
               {
                 // The empty line keeps the height a result line takes at the
                 // current text size, which scales its `lineHeight` too, so
@@ -498,7 +520,7 @@ function RecallRun({
             testID="recall-feedback"
           >
             {feedback ? recallFeedbackTitle(feedback, t) : ""}
-          </Text>
+          </Animated.Text>
 
           <View
             onLayout={(e) => {
@@ -683,6 +705,15 @@ const EXPAND_THRESHOLD = 24;
  * the measured line rather than this.
  */
 const FEEDBACK_LINE_HEIGHT = 20;
+
+/**
+ * The blink a wrong move gives the result line: it drops to this opacity
+ * and fades back over this long. Dim enough and slow enough to be seen out
+ * of the corner of the eye from the keypad, short enough to be over before
+ * the next move can be entered.
+ */
+const FEEDBACK_BLINK_OPACITY = 0.25;
+const FEEDBACK_BLINK_MS = 350;
 
 const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;
