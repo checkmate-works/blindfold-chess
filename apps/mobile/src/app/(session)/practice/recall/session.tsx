@@ -68,7 +68,7 @@ import {
   fitBoard,
   type MeasuredHeights,
 } from "../../../../features/recall/lib/fit-board";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import {
   GamePreferencesOverride,
   useGamePreferences,

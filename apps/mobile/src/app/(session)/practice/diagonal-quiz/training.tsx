@@ -22,7 +22,7 @@ import {
   QuestionPanel,
   TrainingAnswerReview,
 } from "../../../../features/diagonal-quiz/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
 
 const BATCH_SIZE = 100;

@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import * as Haptics from "expo-haptics";
 
 import {
   ALGEBRAIC_NOTATION_QUESTIONS,
@@ -26,6 +25,7 @@ import {
 } from "../../../../features/algebraic-notation/components";
 import { useQuestionLocale } from "../../../../features/algebraic-notation/hooks";
 import { serializeAnswers } from "../../../../features/algebraic-notation/lib/result-params";
+import { answerHaptics } from "../../../../lib/haptics";
 import { useTheme, fontSize, spacing } from "../../../../theme";
 
 /**
@@ -99,11 +99,7 @@ export default function AlgebraicNotationSession() {
 
   const handleSelect = (option: string) => {
     if (answered) return;
-    Haptics.notificationAsync(
-      isCorrectAnswer(question, option)
-        ? Haptics.NotificationFeedbackType.Success
-        : Haptics.NotificationFeedbackType.Error,
-    );
+    answerHaptics(isCorrectAnswer(question, option));
     revealPending.current = true;
     answers.current.push({ questionId: question.id, selected: option });
     selectOption(option);

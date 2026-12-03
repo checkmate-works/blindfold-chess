@@ -16,7 +16,7 @@ import { ChallengeAttemptGate } from "../../../../features/challenge/ChallengeAt
 import { attemptResultParams } from "../../../../features/challenge/attempt-result-params";
 import { QuestionPanel } from "../../../../features/diagonal-quiz/components";
 import { serializeQuestionResults } from "../../../../features/diagonal-quiz/lib/result-params";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { serializePracticeStatsParams } from "../../../../lib/practice-result-params";
 import { spacing } from "../../../../theme";
 

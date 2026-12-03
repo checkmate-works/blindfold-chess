@@ -18,7 +18,7 @@ import { isBoardOrientation } from "@blindfold-chess/types";
 import { PracticeTrainingScreen } from "../../../../components";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { QuestionPanel } from "../../../../features/quadrants/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
 
 const BATCH_SIZE = 100;
