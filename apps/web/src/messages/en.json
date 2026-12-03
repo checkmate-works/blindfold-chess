@@ -3320,6 +3320,11 @@
       "message": "We apologize, but an error occurred during submission. Please try again later."
     }
   },
+  "appDownload": {
+    "badgeAlt": "Download on the App Store",
+    "qrLabel": "QR code that opens the app's page on the App Store",
+    "androidComingSoon": "An Android version is in the works"
+  },
   "landing": {
     "tagline": "Blindfold Chess Community",
     "getStarted": "Get Started",
@@ -3371,6 +3376,10 @@
       "announcements": "Announcements",
       "articles": "Articles & Guides",
       "viewAll": "View All"
+    },
+    "app": {
+      "title": "iPhone app",
+      "description": "Play blindfold chess and train on your iPhone too. Sign in with the same account you use on the web and your games, your records and your belt rank carry over as they are."
     }
   },
   "AuthStatusDisplay": {
@@ -6697,7 +6706,8 @@
   "Footer": {
     "resources": "Resources",
     "support": "Support",
-    "legal": "Legal"
+    "legal": "Legal",
+    "app": "App"
   },
   "buttonInput": {
     "piece": {

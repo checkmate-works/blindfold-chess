@@ -3320,6 +3320,11 @@
       "message": "Pedimos desculpas, ocorreu um erro durante o envio. Por favor, tente mais tarde."
     }
   },
+  "appDownload": {
+    "badgeAlt": "Baixe na App Store",
+    "qrLabel": "Código QR que abre a página do aplicativo na App Store",
+    "androidComingSoon": "A versão para Android está em preparação"
+  },
   "landing": {
     "tagline": "Comunidade de Xadrez às Cegas",
     "getStarted": "Começar",
@@ -3371,6 +3376,10 @@
       "announcements": "Avisos",
       "articles": "Artigos e Guias",
       "viewAll": "Ver tudo"
+    },
+    "app": {
+      "title": "Aplicativo para iPhone",
+      "description": "Jogue xadrez às cegas e treine também no seu iPhone. Entre com a mesma conta que você usa na web e suas partidas, seus registros e sua graduação continuam como estão."
     }
   },
   "AuthStatusDisplay": {
@@ -6697,7 +6706,8 @@
   "Footer": {
     "resources": "Recursos",
     "support": "Suporte",
-    "legal": "Legal"
+    "legal": "Legal",
+    "app": "Aplicativo"
   },
   "buttonInput": {
     "piece": {
