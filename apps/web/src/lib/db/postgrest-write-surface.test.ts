@@ -34,9 +34,12 @@
  * not withdraw the privilege. Removing one requires an explicit `REVOKE`, and
  * this test models both so it fails if a `REVOKE` line is dropped.
  */
+import { getTableColumns } from 'drizzle-orm';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+
+import { profiles } from './schema/auth';
 
 const SUPABASE_SQL_DIR = join(__dirname, '..', '..', '..', 'drizzle', 'supabase');
 
@@ -178,6 +181,53 @@ describe('PostgREST visibility of soft-deleted content', () => {
     const create = 'CREATE POLICY "topic_posts_select" ON "topic_posts"';
     expect(sql.indexOf(drop)).toBeGreaterThanOrEqual(0);
     expect(sql.indexOf(drop)).toBeLessThan(sql.indexOf(create));
+  });
+});
+
+describe('PostgREST column visibility of profiles', () => {
+  /**
+   * Profile columns no client role may read: whether and when a member was
+   * banned, and a member's own leaderboard opt-out. Every other column is part
+   * of the public profile.
+   */
+  const PRIVATE_COLUMNS = ['banned_at', 'hidden_from_leaderboard'];
+
+  const sql = grantsSql.replace(/--[^\n]*/g, '');
+  const selectStatements = [
+    ...sql.matchAll(
+      /^\s*(GRANT|REVOKE)\s+SELECT\s*(\(([^)]*)\))?\s+ON\s+TABLE\s+public\.profiles\s+(?:TO|FROM)\s+([^;]+);/gim
+    ),
+  ].map(([, verb, , columns, roles]) => ({
+    verb: verb.toUpperCase(),
+    columns: columns?.split(',').map((c) => c.trim()),
+    roles: roles.split(',').map((r) => r.trim()),
+  }));
+
+  it('grants SELECT on a column list only, after revoking the table-wide grant', () => {
+    // GRANT is additive and the file is re-applied to existing databases, so a
+    // column list restricts nothing unless the earlier table-wide grant is
+    // withdrawn first.
+    expect(selectStatements.map(({ verb, columns }) => [verb, columns !== undefined])).toEqual([
+      ['REVOKE', false],
+      ['GRANT', true],
+    ]);
+    for (const { roles } of selectStatements) {
+      expect(roles.sort()).toEqual(['anon', 'authenticated']);
+    }
+  });
+
+  it('lists every profile column except the private ones', () => {
+    const schemaColumns = Object.values(getTableColumns(profiles)).map((column) => column.name);
+    const granted = selectStatements.find(({ verb }) => verb === 'GRANT')?.columns ?? [];
+
+    // A column missing from both lists is unreadable over PostgREST; decide
+    // which it is — public (add it to the GRANT) or private (name it above).
+    expect([...granted].sort()).toEqual(
+      schemaColumns.filter((name) => !PRIVATE_COLUMNS.includes(name)).sort()
+    );
+    for (const name of PRIVATE_COLUMNS) {
+      expect(schemaColumns).toContain(name);
+    }
   });
 });
 
