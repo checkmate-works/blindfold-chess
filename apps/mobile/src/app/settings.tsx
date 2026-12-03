@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SUPPORTED_LOCALES } from "@blindfold-chess/types";
 import {
   ListSection,
   SelectRow,
@@ -12,21 +13,17 @@ import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
 import { setHapticsEnabled, useHapticsEnabled } from "../lib/haptics";
 
+/**
+ * The label key per language. The picker lists the languages in the order
+ * the shared SUPPORTED_LOCALES declares, which is also the order the web
+ * app's language switcher uses, so the two apps show the same list.
+ */
 const LANGUAGE_LABELS: Record<Locale, string> = {
-  ja: "settings.languageJapanese",
   en: "settings.languageEnglish",
   es: "settings.languageSpanish",
   "pt-BR": "settings.languagePortuguese",
+  ja: "settings.languageJapanese",
 };
-
-/**
- * The order the picker lists the languages in — Japanese first, which is
- * not the order the shared SUPPORTED_LOCALES declares. Taken from the label
- * map's keys so the membership list stays single-sourced: `Record<Locale,
- * string>` makes the compiler demand an entry per locale, so a locale added
- * to the shared list cannot go missing from the picker.
- */
-const LANGUAGE_ORDER = Object.keys(LANGUAGE_LABELS) as Locale[];
 
 /**
  * Settings: account, language, vibration and board appearance — only what the player
@@ -59,7 +56,7 @@ export default function SettingsScreen() {
         <ListSection>
           <SelectRow
             label={t("settings.language")}
-            options={LANGUAGE_ORDER}
+            options={SUPPORTED_LOCALES}
             value={currentLanguage}
             onChange={handleLanguageChange}
             formatOption={(language) => t(LANGUAGE_LABELS[language])}
