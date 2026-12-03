@@ -42,6 +42,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { adminPageSearchParamsCache } from '@/app/admin/_lib/admin-search-params';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDate } from '@/app/admin/_lib/format';
 import { desc, inArray, sql } from 'drizzle-orm';
@@ -91,6 +92,8 @@ export default async function AdminGrantsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const { page } = await adminPageSearchParamsCache.parse(searchParams);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
 

@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server';
 import { NavigationGuardProvider } from 'next-navigation-guard';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
 
 import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
@@ -17,7 +16,7 @@ import '../globals.css';
 import { AdminShell } from './_components/AdminShell';
 import { type AdminNavGroup, AdminSidebarNav } from './_components/AdminSidebarNav';
 import { AdminToastContainer } from './_components/AdminToastContainer';
-import { requireAdmin } from './_lib/auth';
+import { requireAdminPage } from './_lib/auth';
 import './admin-theme.css';
 
 const inter = Inter({
@@ -35,11 +34,9 @@ export const metadata: Metadata = {
 export const maxDuration = 60;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // The same check the admin API routes run, mapped to a 404: the panel's
-  // existence is not something a signed-out or non-admin visitor is told about.
-  if ('error' in (await requireAdmin())) {
-    notFound();
-  }
+  // 404 for a signed-out or non-admin visitor. This covers the shell only —
+  // each page repeats the call, for the reason in `requireAdminPage`'s TSDoc.
+  await requireAdminPage();
 
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
 

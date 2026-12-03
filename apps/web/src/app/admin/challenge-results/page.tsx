@@ -36,6 +36,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
 import { resolveUserFilter } from '@/app/admin/_lib/resolve-user-filter';
@@ -103,6 +104,8 @@ export default async function AdminChallengeResultsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const {
     page,
     menu,

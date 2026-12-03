@@ -19,6 +19,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString, parseAsStringLiteral } from 'nuqs/server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -39,6 +40,8 @@ export default async function AdminUserStatsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const { status: statusFilter, provider: providerFilter } =
     await searchParamsCache.parse(searchParams);
   const filters: AdminUserFilters = {

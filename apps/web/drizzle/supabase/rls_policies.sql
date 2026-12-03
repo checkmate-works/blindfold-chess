@@ -136,11 +136,38 @@ DROP POLICY IF EXISTS "moderation_actions_insert" ON "moderation_actions";
 -- =============================================================================
 -- Direct API reads must exclude soft-deleted content just like app queries.
 -- The service-role connection bypasses RLS for moderation and retention.
+--
+-- A comment on a repertoire, or on one of its moves, is as visible as the
+-- repertoire: the same "public parent or owner" gate as repertoire_lines.
+-- Without it the comments of a private or followers-only course could be
+-- listed with the publishable key, repertoire id included, while the course
+-- itself stayed hidden. followers_only is not opened here either — fail-closed
+-- for direct API reads, like the parent's own policy; the app reads comments
+-- through the service role and applies the follower tier itself.
+--
+-- topic_key is the repertoire id for 'repertoire' and
+-- `<repertoire id>_<position hash>` for 'repertoire_move', so the text before
+-- the first underscore is the id in both.
+--
+-- The attachment tables and the post-images bucket gate on
+-- `EXISTS (SELECT 1 FROM topic_posts ...)`, which runs under this policy, so
+-- they inherit the restriction without repeating it.
 ALTER TABLE "topic_posts" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "topic_posts_select" ON "topic_posts";
 CREATE POLICY "topic_posts_select" ON "topic_posts"
-  FOR SELECT USING (deleted_at IS NULL);
+  FOR SELECT USING (
+    deleted_at IS NULL
+    AND (
+      topic_type NOT IN ('repertoire', 'repertoire_move')
+      OR EXISTS (
+        SELECT 1 FROM public.repertoires r
+        WHERE r.id::text = split_part(topic_posts.topic_key, '_', 1)
+          AND r.deleted_at IS NULL
+          AND (r.status = 'public' OR auth.uid() = r.user_id)
+      )
+    )
+  );
 
 DROP POLICY IF EXISTS "topic_posts_insert" ON "topic_posts";
 

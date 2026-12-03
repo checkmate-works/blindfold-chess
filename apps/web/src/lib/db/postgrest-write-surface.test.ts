@@ -125,7 +125,7 @@ const TABLES_WITH_POLICIES = [
 ];
 
 describe('PostgREST visibility of soft-deleted content', () => {
-  it.each(['topic_posts', 'positions', 'chunks', 'user_interview_answers'])(
+  it.each(['positions', 'chunks', 'user_interview_answers'])(
     '%s: client reads exclude deleted rows, including rows owned by the caller',
     (table) => {
       const sql = rlsSql.replace(/--[^\n]*/g, '');
@@ -151,6 +151,34 @@ describe('PostgREST visibility of soft-deleted content', () => {
       expect(sql.indexOf(drop)).toBeLessThan(sql.indexOf(create));
     }
   );
+
+  // topic_posts carries one more condition than the tables above: a comment on
+  // a repertoire (or on one of its moves) is only as visible as the repertoire.
+  // Before this gate, the comments of a private or followers-only repertoire
+  // could be listed with the publishable key while the repertoire stayed hidden.
+  it('topic_posts: client reads exclude deleted rows and comments on a repertoire the caller cannot see', () => {
+    const sql = rlsSql.replace(/--[^\n]*/g, '');
+    const policies = [
+      ...sql.matchAll(/CREATE\s+POLICY\s+"[^"]+"\s+ON\s+"topic_posts"\s+([^;]+);/gi),
+    ].map(([, body]) => body.trim().replace(/\s+/g, ' '));
+
+    // One permissive policy only — a second one would be ORed with this.
+    expect(policies).toHaveLength(1);
+    const [policy] = policies;
+    // `deleted_at IS NULL` is ANDed with everything else, not one arm of an OR.
+    expect(policy).toMatch(/^FOR SELECT USING \( deleted_at IS NULL AND \(/i);
+    expect(policy).toContain("topic_type NOT IN ('repertoire', 'repertoire_move')");
+    expect(policy).toContain("r.id::text = split_part(topic_posts.topic_key, '_', 1)");
+    expect(policy).toContain(
+      "r.deleted_at IS NULL AND (r.status = 'public' OR auth.uid() = r.user_id)"
+    );
+    expect(tablesWithRlsEnabled()).toContain('topic_posts');
+
+    const drop = 'DROP POLICY IF EXISTS "topic_posts_select" ON "topic_posts";';
+    const create = 'CREATE POLICY "topic_posts_select" ON "topic_posts"';
+    expect(sql.indexOf(drop)).toBeGreaterThanOrEqual(0);
+    expect(sql.indexOf(drop)).toBeLessThan(sql.indexOf(create));
+  });
 });
 
 /** The last `;`-terminated statement of `sql`, comments stripped. */

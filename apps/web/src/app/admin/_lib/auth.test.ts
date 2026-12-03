@@ -4,7 +4,7 @@ import { whereThenLimit } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 
-import { requireAdmin } from './auth';
+import { requireAdmin, requireAdminPage } from './auth';
 
 const mockSelectFromWhere = vi.fn();
 
@@ -84,5 +84,30 @@ describe('requireAdmin', () => {
     mockGetUser.mockRejectedValue(new Error('Auth service unavailable'));
 
     await expect(requireAdmin()).rejects.toThrow('Auth service unavailable');
+  });
+});
+
+describe('requireAdminPage', () => {
+  /** What `notFound()` throws: Next.js recognises the error by this digest. */
+  const notFoundError = { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' };
+
+  it('answers 404 to a signed-out visitor', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    await expect(requireAdminPage()).rejects.toMatchObject(notFoundError);
+  });
+
+  it('answers 404 to a signed-in member who is not an admin', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere.mockReturnValue([]);
+
+    await expect(requireAdminPage()).rejects.toMatchObject(notFoundError);
+  });
+
+  it("returns the admin's id", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+
+    await expect(requireAdminPage()).resolves.toBe(adminUserId);
   });
 });

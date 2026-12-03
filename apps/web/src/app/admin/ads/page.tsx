@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { DEFAULT_LOCALE } from '@/config';
 
 import { getAllAdCreatives } from '@/lib/ads/ad';
@@ -16,6 +17,8 @@ import { AdminBadge } from '../_components/AdminBadge';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 
 export default async function AdminAdsPage() {
+  await requireAdminPage();
+
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.adsManagement' });
   const creatives = await getAllAdCreatives();
 

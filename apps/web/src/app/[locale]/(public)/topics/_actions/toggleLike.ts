@@ -52,14 +52,32 @@ export async function toggleLikeBase(params: {
   }
   const { user } = guardResult;
 
-  // Look up the author before toggling so a block can reject the like outright.
+  // The post must be a live one in the topic that was just validated. `postId`
+  // and the topic are separate action arguments, so validating the topic alone
+  // says nothing about the post: without this a caller could name any public
+  // topic and like — and so notify the author of — a post in a thread they
+  // cannot see, or leave a like on a deleted or nonexistent id.
   const [post] = await db
-    .select({ userId: topicPosts.userId })
+    .select({
+      userId: topicPosts.userId,
+      topicType: topicPosts.topicType,
+      topicKey: topicPosts.topicKey,
+      deletedAt: topicPosts.deletedAt,
+    })
     .from(topicPosts)
     .where(eq(topicPosts.id, postId))
     .limit(1);
+  if (
+    !post ||
+    post.deletedAt !== null ||
+    post.topicType !== topicType ||
+    post.topicKey !== topicIdentifier
+  ) {
+    return { error: 'postNotFound' };
+  }
 
-  const blocked = await assertNotBlocked(user.id, post?.userId);
+  // Checked before toggling so a block rejects the like outright.
+  const blocked = await assertNotBlocked(user.id, post.userId);
   if (blocked) return blocked;
 
   const { liked, likeCount } = await toggleLikeForTarget({
@@ -69,7 +87,7 @@ export async function toggleLikeBase(params: {
   });
 
   // (createNotification no-ops when post.userId is null — anonymised author.)
-  if (liked && post && post.userId !== user.id) {
+  if (liked && post.userId !== user.id) {
     createNotification({
       userId: post.userId,
       actorId: user.id,

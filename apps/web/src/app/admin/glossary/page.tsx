@@ -9,10 +9,13 @@ import Link from 'next/link';
 
 import { AdminDataTable } from '@/app/admin/_components/AdminDataTable';
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 
 import { listGlossaryTermsForAdmin } from '@/lib/glossary-admin/queries';
 
 export default async function AdminGlossaryListPage() {
+  await requireAdminPage();
+
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.glossary' });
   const terms = await listGlossaryTermsForAdmin();
 

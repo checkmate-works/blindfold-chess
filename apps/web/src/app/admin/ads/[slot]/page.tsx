@@ -8,6 +8,8 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
+
 import { getAdCreativeCopy, getAllAdCreatives } from '@/lib/ads/ad';
 import { isPlaceholderAdHref } from '@/lib/ads/placeholder';
 import { isAdSlot, kindForSlot } from '@/lib/ads/registry';
@@ -20,6 +22,8 @@ import type { SlotCreativeRow } from '../_components/SlotCreativeList';
 type Props = { params: Promise<{ slot: string }> };
 
 export default async function AdminSlotCreativesPage({ params }: Props) {
+  await requireAdminPage();
+
   const { slot } = await params;
   if (!isAdSlot(slot)) notFound();
 

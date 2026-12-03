@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { AdminBreadcrumb } from '@/app/admin/_components/AdminBreadcrumb';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 
 import { NewArticleForm } from '../_components/NewArticleForm';
 import { getArticleFormLabels } from '../_lib/labels';
@@ -19,6 +20,8 @@ export default async function NewArticlePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.articlesTable' });
   const params = await searchParams;
 

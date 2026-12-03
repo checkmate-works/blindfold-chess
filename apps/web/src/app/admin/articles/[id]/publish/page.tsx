@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { eq } from 'drizzle-orm';
 
 import { articles, db } from '@/lib/db';
@@ -17,6 +18,8 @@ import { ArticlePublishForm } from '../../_components/ArticlePublishForm';
 import type { ContentFormat, TiptapJsonContent } from '../../_lib/types';
 
 export default async function PublishArticlePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
+
   const { id } = await params;
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.articlesTable' });
 

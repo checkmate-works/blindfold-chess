@@ -10,6 +10,10 @@ import AdminArticleSlugPage from './page';
 const mockDbSelectFromWhereOrderBy = vi.fn();
 const mockGetTranslations = vi.fn();
 
+// These tests render the page as an admin; the guard itself is covered in
+// `_lib/auth.test.ts`.
+vi.mock('@/app/admin/_lib/auth', () => ({ requireAdminPage: vi.fn() }));
+
 vi.mock('next-intl/server', () => ({
   getTranslations: (...args: unknown[]) => mockGetTranslations(...args),
 }));

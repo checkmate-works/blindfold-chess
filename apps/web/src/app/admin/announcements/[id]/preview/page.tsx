@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { and, eq } from 'drizzle-orm';
 
 import { announcements, db, notifications } from '@/lib/db';
@@ -21,6 +22,8 @@ export default async function PreviewAnnouncementPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
+
   const { id } = await params;
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.announcementsTable' });
 

@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { formatDate, formatDateTime } from '@/app/admin/_lib/format';
 
 import { getOptionalUser } from '@/lib/auth';
@@ -37,6 +38,8 @@ import { InfoRow } from './_components/InfoRow';
 import { fetchUserDetail } from './_lib/queries';
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
+
   const { id } = await params;
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const adminClient = createAdminClient();

@@ -102,7 +102,7 @@ async function insertReply(
   const { user } = guardResult;
 
   // Determine parentId, rootPostId, and which post governs reply permission.
-  const targetResult = await resolveReplyTarget(targetId, postId);
+  const targetResult = await resolveReplyTarget(targetId, postId, { topicType, topicKey });
   if ('error' in targetResult) {
     return targetResult;
   }

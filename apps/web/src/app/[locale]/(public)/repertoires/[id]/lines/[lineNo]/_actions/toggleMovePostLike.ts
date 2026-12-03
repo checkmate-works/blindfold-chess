@@ -1,8 +1,8 @@
 'use server';
 
 import { REPERTOIRE_MOVE_TOPIC_TYPE, parseMoveTopicKey } from '@/lib/repertoires/move-topic-key';
-import { getRepertoireById } from '@/lib/repertoires/queries';
 
+import { getRepertoireForCurrentViewer } from '@/app/[locale]/(public)/repertoires/_lib/wrapper-config';
 import { toggleLikeBase } from '@/app/[locale]/(public)/topics/_actions/toggleLike';
 
 /**
@@ -23,6 +23,6 @@ export async function toggleMovePostLike(postId: string, locale: string, topicKe
     locale,
     topicIdentifier: topicKey,
     topicType: REPERTOIRE_MOVE_TOPIC_TYPE,
-    validateTopic: async () => (await getRepertoireById(repertoireId)) !== null,
+    validateTopic: async () => (await getRepertoireForCurrentViewer(repertoireId)) !== null,
   });
 }

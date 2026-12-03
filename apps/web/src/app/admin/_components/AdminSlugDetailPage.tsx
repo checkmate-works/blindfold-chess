@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { SUPPORTED_LOCALES } from '@/config';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 
@@ -57,6 +58,8 @@ export function createAdminSlugDetailPage<T extends AdminSlugDetailRow>(
   config: AdminSlugDetailPageConfig<T>
 ) {
   return async function AdminSlugDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    await requireAdminPage();
+
     const { slug } = await params;
     const t = await getTranslations({ locale: 'en', namespace: config.translationNamespace });
     const items = await config.fetchBySlug(slug);

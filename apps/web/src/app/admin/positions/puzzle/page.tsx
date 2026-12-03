@@ -4,6 +4,8 @@
  * @description
  * Paginated table of puzzles with a featured toggle per row.
  */
+import { requireAdminPage } from '@/app/admin/_lib/auth';
+
 import { listFeaturedPuzzleIds } from '@/lib/positions/queries';
 
 import { FeaturePositionToggle } from '../_components/FeaturePositionToggle';
@@ -16,6 +18,8 @@ export default async function AdminPositionPuzzlePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const featuredIds = await listFeaturedPuzzleIds();
 
   return (

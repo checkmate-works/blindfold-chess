@@ -6,6 +6,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDate } from '@/app/admin/_lib/format';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
@@ -50,6 +51,8 @@ export default async function AdminSubscriptionsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const {
     page,
     status: statusFilter,
