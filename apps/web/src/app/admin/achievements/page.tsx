@@ -20,6 +20,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { adminPageSearchParamsCache } from '@/app/admin/_lib/admin-search-params';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 
 import { getAchievementDisplayName, getAchievementIconEmoji } from '@/lib/achievements/display';
@@ -35,6 +36,8 @@ export default async function AdminAchievementsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const { page } = await adminPageSearchParamsCache.parse(searchParams);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   // Root-scoped translator so `getAchievementDisplayName` can resolve

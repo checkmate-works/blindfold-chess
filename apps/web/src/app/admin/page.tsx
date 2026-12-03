@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
 import { DailyTrendChart } from './_components/DailyTrendChart';
@@ -25,6 +26,8 @@ export default async function AdminDashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const { from: startDate, to: endDate } = await searchParamsCache.parse(searchParams);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
 

@@ -6,6 +6,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { findPurgedUserIds } from '@/app/admin/_lib/find-purged-user-ids';
 import { formatDateTime } from '@/app/admin/_lib/format';
@@ -80,6 +81,8 @@ export default async function AdminAuditLogPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const { page, action: actionFilter, user: rawUser } = await searchParamsCache.parse(searchParams);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const adminClient = createAdminClient();

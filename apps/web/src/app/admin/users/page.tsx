@@ -20,6 +20,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import {
   createSearchParamsCache,
   parseAsInteger,
@@ -54,6 +55,8 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const {
     page,
     status: statusFilter,

@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { CreativeFormForKind } from '@/app/admin/ads/_components/CreativeFormForKind';
 import { buildAdCreativeFormLabels } from '@/app/admin/ads/_lib/form-labels';
 import type { CreativeFormInitial } from '@/app/admin/ads/_lib/use-common-creative-state';
@@ -22,6 +23,8 @@ const EMPTY_INITIAL: CreativeFormInitial = {
 };
 
 export default async function NewCreativePage({ params }: Props) {
+  await requireAdminPage();
+
   const { slot } = await params;
   if (!isAdSlot(slot)) notFound();
 

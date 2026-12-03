@@ -6,6 +6,8 @@
  */
 import { getTranslations } from 'next-intl/server';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
+
 import { getAdCreativeCopy, getAllAdCreatives } from '@/lib/ads/ad';
 
 import { AdminPageLayout } from '../../_components/AdminPageLayout';
@@ -19,6 +21,8 @@ import { groupCreativesByTitle } from '../_lib/link-groups';
  * pasting the same link into each of them is where mistakes happen.
  */
 export default async function AdminAdLinksPage() {
+  await requireAdminPage();
+
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.adsManagement' });
   const creatives = await getAllAdCreatives();
   const copyById = await getAdCreativeCopy(creatives.map((c) => c.id));

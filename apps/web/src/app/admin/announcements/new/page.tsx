@@ -7,6 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { AdminBreadcrumb } from '@/app/admin/_components/AdminBreadcrumb';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 
 import { NewAnnouncementForm } from '../_components/NewAnnouncementForm';
 import { getAnnouncementFormLabels } from '../_lib/labels';
@@ -16,6 +17,8 @@ export default async function NewAnnouncementPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.announcementsTable' });
   const params = await searchParams;
 

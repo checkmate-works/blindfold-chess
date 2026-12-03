@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 
 import { getGlossaryTermForAdmin } from '@/lib/glossary-admin/queries';
 
@@ -18,6 +19,8 @@ export default async function AdminGlossaryTermPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireAdminPage();
+
   const { slug } = await params;
   const t = await getTranslations({ locale: 'en', namespace: 'Admin.glossary' });
 

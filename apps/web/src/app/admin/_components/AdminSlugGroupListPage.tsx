@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { utcDateKey } from '@blindfold-chess/features/exp';
 import { sql } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
@@ -44,6 +45,8 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
   }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
   }) {
+    await requireAdminPage();
+
     const { page } = await searchParamsCache.parse(searchParams);
     const t = await getTranslations({ locale: 'en', namespace: config.translationNamespace });
 

@@ -6,6 +6,8 @@
  * row: the featured ones are the only user-made problems the mobile app
  * lists.
  */
+import { requireAdminPage } from '@/app/admin/_lib/auth';
+
 import { listFeaturedMemoryPositionIds } from '@/lib/positions/queries';
 
 import { FeaturePositionToggle } from '../_components/FeaturePositionToggle';
@@ -18,6 +20,8 @@ export default async function AdminPositionMemoryPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage();
+
   const featuredIds = await listFeaturedMemoryPositionIds();
 
   return (
