@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 
 import { ConsentBanner } from '@/app/_components/ConsentBanner';
 import { GoogleScripts } from '@/app/_components/GoogleScripts';
-import { AUTHOR_NAME, GA_MEASUREMENT_ID, SITE_URL } from '@/config';
+import { AUTHOR_NAME, GA_MEASUREMENT_ID, IOS_APP_STORE_ID, SITE_URL } from '@/config';
 import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 
@@ -42,6 +42,7 @@ export function generateMetadata(): Metadata {
   return {
     authors: [{ name: AUTHOR_NAME }],
     metadataBase: new URL(SITE_URL),
+    itunes: { appId: IOS_APP_STORE_ID },
   };
 }
 
