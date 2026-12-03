@@ -10,6 +10,15 @@ export type SegmentedBarSegment = {
 };
 
 /**
+ * How far the counts inside the bar follow the system text size. The bar is
+ * a graph, so its 32pt height stays put rather than growing with the text;
+ * at 1.5x the 14pt count is 21pt and still sits inside it, where the
+ * largest accessibility sizes would be cut off at the bar's clipped edges.
+ * The legend under the bar repeats every count without a cap.
+ */
+const COUNT_MAX_FONT_SCALE = 1.5;
+
+/**
  * The web's `SegmentedProgressBar`: a 32pt bar split by value, each part
  * carrying its count in white, and a legend under it with a swatch and
  * "label: count" for every segment (an empty one too, so the legend keeps
@@ -39,7 +48,13 @@ export function SegmentedBar({
                 },
               ]}
             >
-              <Text style={styles.count}>{segment.value}</Text>
+              <Text
+                style={styles.count}
+                numberOfLines={1}
+                maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
+              >
+                {segment.value}
+              </Text>
             </View>
           ))}
       </View>
@@ -76,9 +91,13 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontWeight: fontWeight.semibold,
   },
+  // Wraps so that at large text sizes the labels go onto more lines instead
+  // of squeezing each other into broken words.
   legend: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    columnGap: spacing.md,
     marginTop: spacing.sm,
   },
   legendItem: {
