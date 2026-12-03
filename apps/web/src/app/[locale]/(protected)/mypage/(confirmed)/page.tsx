@@ -11,7 +11,7 @@
  * - Interview banner (hidden when all questions answered)
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
- * - Account section: Account settings (email, login methods), Subscription, Benefits
+ * - Account section: Account settings (email, login methods), Subscription
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -255,12 +255,6 @@ export default async function MypagePage({ params }: Props) {
               href="/mypage/subscription"
               label={t('dashboard.subscriptionTitle')}
               icon="💳"
-            />
-            <ChallengeCard
-              locale={locale}
-              href="/mypage/benefits"
-              label={t('dashboard.benefitsTitle')}
-              icon="🎁"
             />
           </div>
         </DashboardSection>

@@ -6,7 +6,7 @@ describe('resolveSupersedeRule', () => {
   it('returns null for a type that belongs to no collision class', () => {
     // These keep the plain exact-type dedup — a like and a reply from the same
     // actor on the same post are two things worth telling the recipient about.
-    for (const type of ['follow', 'like', 'reply', 'announcement', 'benefit_grant']) {
+    for (const type of ['follow', 'like', 'reply', 'announcement']) {
       expect(resolveSupersedeRule(type)).toBeNull();
     }
   });

@@ -1,11 +1,7 @@
-import {
-  revalidatePath as mockRevalidatePath,
-  revalidateTag as mockRevalidateTag,
-} from 'next/cache';
+import { revalidatePath as mockRevalidatePath } from 'next/cache';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { rankStatusTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
 const mockRequireAdmin = vi.fn();
@@ -20,8 +16,7 @@ vi.mock('../../_lib/auth', () => ({
   requireAdmin: () => mockRequireAdmin(),
 }));
 
-// Distinguish inserts by mocked table identity, following the pattern in
-// admin/grants/_actions/createGrant.test.ts.
+// Distinguish inserts by mocked table identity.
 const ranksTable = { __table: 'ranks' };
 const userRanksTable = { __table: 'user_ranks' };
 const moderationActionsTable = { __table: 'moderation_actions' };
@@ -186,13 +181,6 @@ describe('grantRank', () => {
 
     await grantRank(targetUserId, '1dan', 'reason');
     expect(mockRevalidatePath).not.toHaveBeenCalled();
-  });
-
-  it('should revalidate the rank-status cache tag on success so ad-hiding reflects the manual grant', async () => {
-    mockRequireAdmin.mockResolvedValue({ userId: 'admin-id' });
-
-    await grantRank(targetUserId, '1dan', 'reason');
-    expect(mockRevalidateTag).toHaveBeenCalledWith(rankStatusTag(targetUserId), { expire: 60 });
   });
 
   it('should notify the recipient so they have a way to notice the manual grant', async () => {

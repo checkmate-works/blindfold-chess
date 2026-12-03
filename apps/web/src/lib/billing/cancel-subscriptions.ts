@@ -91,7 +91,7 @@ export async function cancelAllActiveSubscriptions(userId: string): Promise<void
     // The webhook handler expires the user's cached `hasActiveSubscription`
     // answer after the same write, and this write must too: it is the one that
     // usually lands first, and without the expiry a banned or deleted user's
-    // cached `true` keeps them ad-free until the cache's own 60-second lifetime
+    // cached `true` keeps their subscription perks until the cache's own 60-second lifetime
     // runs out (or the webhook arrives, if it ever does). Both callers — the
     // ban Server Action and account deletion, reached from a Server Action and
     // a Route Handler — run inside a request, where `revalidateTag` is legal.

@@ -7,7 +7,7 @@
  * belongs in `subscription.ts` instead.
  */
 
-/** Statuses that grant active subscriber benefits (e.g., ad-free). */
+/** Statuses that grant active subscriber benefits (e.g., AI review generation). */
 export const BENEFIT_ACTIVE_STATUSES = ['active', 'trialing'] as const;
 
 /** Statuses that indicate a displayable (non-terminal) subscription. */
@@ -33,12 +33,12 @@ export const DISPLAYABLE_STATUSES = ['active', 'trialing', 'past_due'] as const;
  *   past means "we have not processed the renewal yet", not "this user stopped
  *   paying". Requiring `currentPeriodEnd > now` turns webhook delivery lag into
  *   a benefit outage for a paying subscriber.
- * - Ad suppression is decided by `hasActiveSubscription`, a cached SQL
+ * - Subscriber benefits are gated by `hasActiveSubscription`, a cached SQL
  *   existence check keyed by user and invalidated by cache tag, never by the
  *   clock. It cannot honestly evaluate a time-dependent term: the answer would
  *   freeze at cache-fill time and stay wrong until something revalidated the
- *   tag. So a stricter rule applied only in memory would let /mypage/benefits
- *   report that ads are back while ads are in fact still suppressed.
+ *   tag. So a stricter rule applied only in memory would let one screen
+ *   report that the benefits have ended while the gate still grants them.
  *
  * What this leaves open is the mirror image: if the event that should have
  * moved the status never arrives, the row grants benefits forever. That is

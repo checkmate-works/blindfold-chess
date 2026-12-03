@@ -5,7 +5,7 @@ import type { GrantedRank } from '@/lib/db/data/ranks';
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { getLiveGameAuthorId } from '@/lib/db/games-read';
 import { claimSharedGame } from '@/lib/db/games-write';
-import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -66,16 +66,11 @@ export async function claimSharedGameAction(
     if (!claimed) return { success: false, error: 'already_claimed' };
 
     // Same post-commit tail as publishing with an author: evaluate ranks
-    // (best-effort, never fails the claim) and make a dan promotion's
-    // ad-free perk visible immediately.
-    const grantedRanks = await evaluateRanksAndRefreshEntitlements(
-      guardResult.user.id,
-      'game claim'
-    );
+    // (best-effort, never fails the claim).
+    const grantedRanks = await evaluateRanksAfterCreate(guardResult.user.id, 'game claim');
 
     // Audit trail (issue #95, item 2): claiming converts bare token
-    // possession into authorship — and possibly a rank + permanent ad-free —
-    // yet afterwards the games row is indistinguishable from an authored
+    // possession into authorship — and possibly a rank — yet afterwards the games row is indistinguishable from an authored
     // publish (author_id is all the claim writes). Record who claimed what,
     // and which ranks it minted, so a disputed or abusive claim can be
     // investigated after the fact. Fire-and-forget like every activity log.

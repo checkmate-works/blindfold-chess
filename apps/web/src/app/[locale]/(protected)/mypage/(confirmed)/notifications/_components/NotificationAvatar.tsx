@@ -1,6 +1,6 @@
 import type { IconType } from 'react-icons';
 import { GiBlackBelt } from 'react-icons/gi';
-import { HiGift, HiMegaphone, HiSparkles, HiTrophy } from 'react-icons/hi2';
+import { HiMegaphone, HiSparkles, HiTrophy } from 'react-icons/hi2';
 
 import { buildProfileHref } from '@/lib/users/author-profile';
 
@@ -20,7 +20,6 @@ const ICON_WRAPPER_CLASS =
 /** System notification types that render a fixed icon instead of an actor avatar. */
 const SYSTEM_ICONS: Record<string, IconType> = {
   achievement_granted: HiTrophy,
-  benefit_grant: HiGift,
   rank_grant: GiBlackBelt,
   announcement: HiMegaphone,
   ai_review_ready: HiSparkles,

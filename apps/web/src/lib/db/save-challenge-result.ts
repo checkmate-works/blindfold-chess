@@ -6,7 +6,7 @@ import type { GrantedRank } from '@/lib/db/data/ranks';
 import { detectScoreImprovement } from './challenge-best-score';
 import { getUserAllTimeRank } from './challenge-queries';
 import { decideChallengeRankFeedItem } from './challenge-rank-feed';
-import { evaluateRanksAndRefreshEntitlements } from './rank-grant-flow';
+import { evaluateRanksAfterCreate } from './rank-evaluation';
 import { grantChallengeExp } from './save-exp';
 import { challengeBestScores, challengeResults, feedItems } from './schema';
 import type { DbTx } from './types';
@@ -203,13 +203,12 @@ export async function writeChallengeResult(
 
 /**
  * Checks and grants any newly achievable belt ranks after a challenge result
- * was committed, then refreshes the ad-free cookie if a dan promotion just
- * happened.
+ * was committed.
  *
  * Must run after the transaction that wrote the result has committed, so the
  * evaluation reads the updated `challenge_best_scores`. Best-effort — a
  * failure here never undoes or fails the committed save.
  */
 export async function evaluateRanksAfterChallenge(userId: string): Promise<GrantedRank[]> {
-  return evaluateRanksAndRefreshEntitlements(userId, 'challenge completion');
+  return evaluateRanksAfterCreate(userId, 'challenge completion');
 }

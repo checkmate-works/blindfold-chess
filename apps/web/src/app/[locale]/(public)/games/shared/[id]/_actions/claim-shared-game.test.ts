@@ -5,7 +5,6 @@ import { authenticateGuardAndRequireProfile as mockGuard } from '@/lib/__mocks__
 const mockAuthorize = vi.fn();
 const mockClaim = vi.fn();
 const mockEvaluateRanks = vi.fn();
-const mockCookieRefresh = vi.fn();
 const mockGameLookup = vi.fn();
 const mockLogActivityEvent = vi.fn();
 
@@ -29,10 +28,6 @@ vi.mock('@/lib/db/games-write', () => ({
 
 vi.mock('@/lib/db/rank-evaluation', () => ({
   evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanks(...args),
-}));
-
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
-  refreshAdsHiddenCookieOnDanPromotion: (...args: unknown[]) => mockCookieRefresh(...args),
 }));
 
 vi.mock('@/lib/security/rate-limit');
@@ -154,7 +149,6 @@ describe('claimSharedGameAction', () => {
 
     expect(mockClaim).toHaveBeenCalledWith(GAME_ID, USER_ID);
     expect(mockEvaluateRanks).toHaveBeenCalledWith(USER_ID, 'game claim');
-    expect(mockCookieRefresh).toHaveBeenCalledWith(USER_ID, granted);
     expect(result).toEqual({ success: true, grantedRanks: granted });
   });
 

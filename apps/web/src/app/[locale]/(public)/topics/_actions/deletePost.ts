@@ -34,7 +34,7 @@ export async function deletePost(postId: string, locale: string): Promise<Delete
   // `requireNotDeleted: true` makes the soft-delete idempotent: a stale
   // tab that re-submits the action lands on a no-op write rather than
   // re-stamping `deletedAt`.
-  await deletePostCore(postId, user.id, { requireNotDeleted: true });
+  await deletePostCore(postId, { requireNotDeleted: true });
 
   return { success: true };
 }

@@ -2,9 +2,8 @@ import { revalidateTag } from 'next/cache';
 
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { expireGrantStatus } from '@/lib/cache-expire';
 import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
-import { db, postImageAttachments, topicPosts, userGrants } from '@/lib/db';
+import { db, postImageAttachments, topicPosts } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 import {
   type StorageBucketClient,
@@ -46,8 +45,7 @@ export async function purgePostImageAttachmentsFromStorage(
 
 /**
  * The transactional core shared by user-initiated and admin-initiated
- * post deletion. Soft-deletes the `topic_posts` row and revokes any legacy
- * `user_grants` rows the post triggered.
+ * post deletion. Soft-deletes the `topic_posts` row.
  *
  * Caller responsibilities (NOT done here, because they diverge between
  * user and admin paths):
@@ -61,26 +59,20 @@ export async function purgePostImageAttachmentsFromStorage(
  *     to refresh (the user path revalidates the topic detail; the admin
  *     path revalidates the admin tables)
  *
- * @param postId The post being deleted. Used as both the soft-delete
- *   target and the source for `userGrants` revocation.
- * @param authorUserId The post's author, whose cached grant status is
- *   invalidated. On the user path this is `user.id`; on the admin path it is
- *   the post's own `userId`, NOT the admin actor. `null` when the author was
- *   anonymised (account purged) — there is no grant status left to refresh.
+ * @param postId The post being deleted.
  * @param options.requireNotDeleted When `true`, the soft-delete is
  *   gated on `deletedAt IS NULL`, so a re-delete is a no-op. The user
  *   path sets this to preserve idempotency; the admin path leaves it
  *   off because moderators may re-delete to update audit context (the
  *   `moderation_actions` insert is what changes on a re-run).
  * @param options.insideTransaction Optional callback run inside the
- *   same DB transaction as the soft-delete / grants revoke.
+ *   same DB transaction as the soft-delete.
  *   The admin path uses this to write its `moderation_actions` audit
  *   row atomically with the deletion — preserving the original
  *   single-transaction semantics this function was extracted from.
  */
 export async function deletePostCore(
   postId: string,
-  authorUserId: string | null,
   options: { requireNotDeleted: boolean; insideTransaction?: (tx: DbTx) => Promise<void> }
 ): Promise<void> {
   await db.transaction(async (tx: DbTx) => {
@@ -93,34 +85,11 @@ export async function deletePostCore(
       await tx.update(topicPosts).set({ deletedAt: new Date() }).where(eq(topicPosts.id, postId));
     }
 
-    // Revoke any legacy benefit grants triggered by this post. New posts
-    // no longer create user_grants directly (the point system superseded
-    // that path), but rows from before the migration still exist and
-    // need revocation. After all legacy grants expire (~5 days
-    // post-cutover), this can be removed.
-    await tx
-      .update(userGrants)
-      .set({ revokedAt: new Date() })
-      .where(
-        and(
-          eq(userGrants.sourceType, 'topic_post'),
-          eq(userGrants.sourceId, postId),
-          isNull(userGrants.revokedAt)
-        )
-      );
-
     if (options.insideTransaction) {
       await options.insideTransaction(tx);
     }
   });
 
-  // Invalidate grant cache so the affected user's ad_free state updates
-  // immediately. Outside the transaction because Next.js' revalidate APIs
-  // observe the writes — calling them inside would still work but adds
-  // no atomicity guarantee.
-  if (authorUserId) {
-    expireGrantStatus(authorUserId);
-  }
   // The topic index pages paginate against cached top-level COUNTs; a
   // removed post must drop out of the denominator at once, or the last
   // page shows an empty slot. Fires for replies too, harmlessly.

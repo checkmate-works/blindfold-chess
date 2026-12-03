@@ -77,11 +77,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     },
     {
       heading: 'Economy',
-      links: [
-        { href: '/admin/grants', label: t('grants.navLabel') },
-        { href: '/admin/subscriptions', label: t('subscriptions') },
-        { href: '/admin/ads', label: t('ads') },
-      ],
+      links: [{ href: '/admin/subscriptions', label: t('subscriptions') }],
     },
     // Achievements has no natural group yet — keep it standalone at the bottom.
     { links: [{ href: '/admin/achievements', label: t('achievements.navLabel') }] },

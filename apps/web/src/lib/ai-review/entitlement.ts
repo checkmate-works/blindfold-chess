@@ -32,12 +32,10 @@ import type { GameRecord } from '@/lib/db/schema';
  * use (three coin-paid reviews in its lifetime), and the offer went with it
  * rather than becoming free.
  *
- * @design A subscription, not the ad-free set
- * Ad-free access is broader than a subscription on purpose — a dan-tier belt
- * or an admin grant also removes ads (`hasAdFreeEntitlement`) — because ads
- * cost the *user* attention, not the operator money. Review generation is the
- * opposite: it costs real money per use, so it deliberately does NOT reuse
- * that entitlement. Do not "unify" the two checks.
+ * @design A subscription, nothing broader
+ * Review generation costs real money per use, so the only way to it is an
+ * active subscription (`hasActiveSubscription`). Do not widen the check to a
+ * free or earned entitlement.
  *
  * @design Reading stays free
  * Only generation is gated. A review, once it exists, is served to every
