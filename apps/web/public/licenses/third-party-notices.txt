@@ -529,6 +529,7 @@ limitations under the License.
 @tiptap/extension-bubble-menu@3.35.1 (MIT)
 @tiptap/extension-code@3.35.1 (MIT)
 @tiptap/extension-code-block@3.35.1 (MIT)
+@tiptap/extension-document@3.35.1 (MIT)
 @tiptap/extension-floating-menu@3.35.1 (MIT)
 @tiptap/extension-hard-break@3.35.1 (MIT)
 @tiptap/extension-heading@3.35.1 (MIT)
@@ -539,6 +540,7 @@ limitations under the License.
 @tiptap/extension-list@3.35.1 (MIT)
 @tiptap/extension-paragraph@3.35.1 (MIT)
 @tiptap/extension-strike@3.35.1 (MIT)
+@tiptap/extension-text@3.35.1 (MIT)
 @tiptap/extension-underline@3.35.1 (MIT)
 @tiptap/extension-youtube@3.35.1 (MIT)
 @tiptap/extensions@3.35.1 (MIT)
@@ -2026,7 +2028,7 @@ prosemirror-model@1.25.13 (MIT)
 prosemirror-schema-list@1.5.1 (MIT)
 prosemirror-state@1.4.4 (MIT)
 prosemirror-transform@1.12.7 (MIT)
-prosemirror-view@1.42.3 (MIT)
+prosemirror-view@1.44.0 (MIT)
 
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
