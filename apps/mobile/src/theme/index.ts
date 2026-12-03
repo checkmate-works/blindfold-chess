@@ -57,6 +57,22 @@ export const touchTarget = {
   actionSize: Platform.OS === "android" ? 48 : 44,
 } as const;
 
+/**
+ * How far a board that is played on (tapped or dragged) stands from each
+ * side of the screen. Narrow on purpose: the board's square is its touch
+ * target, and only at 8pt a side does a 375pt-wide phone give each square
+ * the 44pt minimum (359 / 8 = 44.9; at 24pt a side it was 40.9).
+ */
+export const boardSideInset = spacing.sm;
+
+/**
+ * The horizontal margin that lets such a board reach `boardSideInset`
+ * from the screen's edge while it sits in a column padded `spacing.lg`,
+ * as the session screens' columns are: the rest of the column keeps its
+ * wider margin, and only the board reaches out.
+ */
+export const boardBleed = boardSideInset - spacing.lg;
+
 export const shadows = {
   sm: {
     shadowColor: "#000",

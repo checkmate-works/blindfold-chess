@@ -78,6 +78,7 @@ import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import {
+  boardBleed,
   borderRadius,
   fontSize,
   fontWeight,
@@ -447,7 +448,10 @@ function RecallRun({
             </Pressable>
           </View>
 
-          <View onLayout={(e) => setBoardTop(e.nativeEvent.layout.y)}>
+          <View
+            onLayout={(e) => setBoardTop(e.nativeEvent.layout.y)}
+            style={styles.board}
+          >
             <InlineBoard
               fen={position.fen}
               moves={played}
@@ -740,6 +744,13 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: "row",
     gap: spacing.sm,
+  },
+  // Out of the column's margins to `boardSideInset`, as the AI game's
+  // board, where the fitted height leaves it the width. A margin is still
+  // only layout, so this view is flattened away as before (see
+  // `expanded`).
+  board: {
+    marginHorizontal: boardBleed,
   },
   expanded: {
     position: "absolute",

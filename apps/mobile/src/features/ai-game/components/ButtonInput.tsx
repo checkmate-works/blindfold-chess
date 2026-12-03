@@ -26,6 +26,22 @@ import {
 } from "../../../theme";
 import { ChessPiece } from "./ChessPiece";
 
+/**
+ * How far the key labels follow the system text size. The keypad is a
+ * fixed grid of 44pt keys (narrower still when a row shares out the width),
+ * and growing the keys would push the pad off a phone's screen, so the
+ * labels are capped instead: at 1.3x the 18pt letters still sit inside a
+ * key, where the accessibility sizes would run past its border. Each key
+ * also carries its name as an accessibility label for screen readers.
+ */
+const KEY_LABEL_MAX_FONT_SCALE = 1.3;
+/**
+ * The typed move in its 56pt field beside the action keys. The field
+ * shares its row with three 56pt keys, so it cannot widen; at 1.5x the
+ * longest move ("exd8=Q+") still fits on its one line.
+ */
+const PREVIEW_MAX_FONT_SCALE = 1.5;
+
 /** What a screen can do to the keypad from outside. */
 export type ButtonInputHandle = {
   /**
@@ -193,6 +209,7 @@ export function ButtonInput({
         >
           <Text
             numberOfLines={1}
+            maxFontSizeMultiplier={PREVIEW_MAX_FONT_SCALE}
             testID="move-preview"
             style={[styles.previewText, { color: colors.foreground }]}
           >
@@ -302,6 +319,7 @@ function KeyText({ small, children }: { small?: boolean; children: string }) {
   const { colors } = useTheme();
   return (
     <Text
+      maxFontSizeMultiplier={KEY_LABEL_MAX_FONT_SCALE}
       style={[
         styles.keyText,
         small && styles.keyTextSmall,

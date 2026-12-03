@@ -89,7 +89,7 @@ import {
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
-import { useTheme, fontSize, spacing } from "../../../../theme";
+import { useTheme, boardBleed, fontSize, spacing } from "../../../../theme";
 
 /** Everything a session starts from: a new game's choices or a saved game. */
 type GameSetup = {
@@ -732,30 +732,34 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <InlineBoard
-          fen={game.currentFen}
-          moves={game.moves}
-          startingFen={start.startingFen}
-          playerColor={playerColor}
-          flipped={flipped ?? playerColor === "black"}
-          revealed={revealed}
-          onReveal={revealBoard}
-          onHide={hideBoard}
-          thinking={aiReply.thinking}
-          announcedAiMove={announcedAiMove}
-          onMove={canBoardMove ? submitBoardMove : undefined}
-          finished={finished}
-          terminationMark={terminationMark}
-          terminationMarkLabel={
-            terminationMark
-              ? // aiGame.result.termination.<TerminationMarkKind>: aiGame.result.termination.checkmate, aiGame.result.termination.resignation
-                t(`aiGame.result.termination.${terminationMark.kind}`)
-              : undefined
-          }
-          onIllegalMove={canBoardMove ? game.recordIllegalBoardMove : undefined}
-          onDragActiveChange={setPieceHeld}
-          coveredAction={positionCheckAction}
-        />
+        <View style={styles.board}>
+          <InlineBoard
+            fen={game.currentFen}
+            moves={game.moves}
+            startingFen={start.startingFen}
+            playerColor={playerColor}
+            flipped={flipped ?? playerColor === "black"}
+            revealed={revealed}
+            onReveal={revealBoard}
+            onHide={hideBoard}
+            thinking={aiReply.thinking}
+            announcedAiMove={announcedAiMove}
+            onMove={canBoardMove ? submitBoardMove : undefined}
+            finished={finished}
+            terminationMark={terminationMark}
+            terminationMarkLabel={
+              terminationMark
+                ? // aiGame.result.termination.<TerminationMarkKind>: aiGame.result.termination.checkmate, aiGame.result.termination.resignation
+                  t(`aiGame.result.termination.${terminationMark.kind}`)
+                : undefined
+            }
+            onIllegalMove={
+              canBoardMove ? game.recordIllegalBoardMove : undefined
+            }
+            onDragActiveChange={setPieceHeld}
+            coveredAction={positionCheckAction}
+          />
+        </View>
 
         {/* The controls stay in place for the whole game, only disabled, as
             on the web: the keypad through the AI's turn (that the AI is
@@ -995,6 +999,14 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
     gap: spacing.sm,
+  },
+  // The board reaches out of the column's margins to `boardSideInset`, so
+  // its squares are 44pt targets on a 375pt phone; the keypad keeps the
+  // wider margin. Raised as `InlineBoard` raises itself, for the hide badge
+  // that hangs over the gap to the keypad.
+  board: {
+    marginHorizontal: boardBleed,
+    zIndex: 1,
   },
   retry: {
     marginTop: spacing.sm,

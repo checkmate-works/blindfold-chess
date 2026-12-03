@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet } from "react-native";
 import type { Side } from "@blindfold-chess/types";
 import { ChessBoard } from "./ChessBoard";
-import { spacing } from "../../../theme";
+import { boardSideInset } from "../../../theme";
 
 type BoardViewModalProps = {
   visible: boolean;
@@ -46,8 +46,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  // The board's own margin (`useChessBoardSize` sizes it to the screen
+  // less `boardSideInset` a side); a wider padding here pushed it off the
+  // right edge.
   content: {
     width: "100%",
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: boardSideInset,
   },
 });

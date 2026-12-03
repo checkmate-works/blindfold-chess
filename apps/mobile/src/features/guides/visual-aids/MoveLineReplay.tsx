@@ -12,6 +12,7 @@ import {
   fontWeight,
   monoFont,
   spacing,
+  touchTarget,
   useTheme,
 } from "../../../theme";
 import { GuideBoard } from "./GuideBoard";
@@ -67,23 +68,27 @@ export function MoveLineReplay({ fen, line }: { fen: string; line: string }) {
                   onPress={() => setPly(i + 1)}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  style={[
-                    styles.move,
-                    selected && { backgroundColor: colors.primary },
-                  ]}
+                  style={styles.moveHit}
                 >
-                  <Text
+                  <View
                     style={[
-                      styles.moveText,
-                      {
-                        color: selected
-                          ? colors.primaryForeground
-                          : colors.foreground,
-                      },
+                      styles.move,
+                      selected && { backgroundColor: colors.primary },
                     ]}
                   >
-                    {san}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.moveText,
+                        {
+                          color: selected
+                            ? colors.primaryForeground
+                            : colors.foreground,
+                        },
+                      ]}
+                    >
+                      {san}
+                    </Text>
+                  </View>
                 </Pressable>
               </View>
             );
@@ -124,7 +129,6 @@ function StepButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={8}
       style={[styles.stepButton, disabled && styles.disabled]}
     >
       <Ionicons name={icon} size={22} color={colors.foreground} />
@@ -146,7 +150,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    rowGap: spacing.xs,
   },
   moveGroup: {
     flexDirection: "row",
@@ -156,6 +159,16 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontFamily: monoFont,
     marginLeft: spacing.xs,
+  },
+  // Each move is a 44pt touch cell with the pill drawn inside it. The moves
+  // wrap side by side and in rows, so the cells meet edge to edge (no gap)
+  // and a tap between two moves lands on exactly one; a `hitSlop` around
+  // the small pill would overlap its neighbours'.
+  moveHit: {
+    minWidth: touchTarget.minSize,
+    minHeight: touchTarget.minSize,
+    alignItems: "center",
+    justifyContent: "center",
   },
   move: {
     paddingHorizontal: spacing.xs + 2,
@@ -167,9 +180,11 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     fontWeight: fontWeight.medium,
   },
+  // 44pt boxes with no `hitSlop`: they sit 4pt from the first and last
+  // moves, whose cells a slop would reach into.
   stepButton: {
-    width: 36,
-    height: 36,
+    width: touchTarget.minSize,
+    height: touchTarget.minSize,
     alignItems: "center",
     justifyContent: "center",
   },

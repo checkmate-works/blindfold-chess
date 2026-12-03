@@ -8,8 +8,18 @@ import {
   fontSize,
   fontWeight,
   spacing,
+  touchTarget,
   useTheme,
 } from "../theme";
+
+/**
+ * How far the counts inside the bar follow the system text size. The bar is
+ * a graph, so its 32pt height stays put rather than growing with the text;
+ * at 1.5× the 14pt count is 21pt and still sits inside it, where the
+ * largest accessibility sizes would push it past the bar's clipped edges.
+ * The legend under the bar repeats both counts at full size.
+ */
+const COUNT_MAX_FONT_SCALE = 1.5;
 
 type AccuracyBarProps = {
   correct: number;
@@ -68,6 +78,7 @@ export function AccuracyBar({ correct, total }: AccuracyBarProps) {
             <Text
               style={[styles.count, { color: colors.primaryForeground }]}
               numberOfLines={1}
+              maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
             >
               {segment.value}
             </Text>
@@ -115,8 +126,8 @@ function LegendItem({
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
-      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-      style={styles.legendItem}
+      hitSlop={{ left: 8, right: 8 }}
+      style={[styles.legendItem, styles.legendLinkItem]}
       testID="result-reveal-mistakes"
     >
       {({ pressed }) => (
@@ -157,15 +168,26 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
   },
+  // Wraps so that at large text sizes the two labels stack instead of
+  // squeezing each other.
   legend: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    alignItems: "center",
+    columnGap: spacing.md,
     marginTop: spacing.sm,
   },
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
+  },
+  // The incorrect count as a link is a 44pt-tall touch target laid out in
+  // the row, not ~20pt of text with 12pt of `hitSlop` above and below that
+  // reached over the bar and the stat lines under the legend.
+  legendLinkItem: {
+    minHeight: touchTarget.minSize,
   },
   swatch: {
     width: 12,

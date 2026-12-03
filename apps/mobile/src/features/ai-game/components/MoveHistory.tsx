@@ -1,4 +1,10 @@
-import { Pressable, View, Text, StyleSheet } from "react-native";
+import {
+  Pressable,
+  View,
+  Text,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -13,7 +19,17 @@ import {
   spacing,
   borderRadius,
   monoFont,
+  touchTarget,
 } from "../../../theme";
+
+/**
+ * The move-number column at the default text size, grown by the system
+ * font scale where it is drawn. A fixed 48pt cut or wrapped "100." at the
+ * largest sizes; a `minWidth` would let a row whose number outgrew it push
+ * its moves right of the others'. Scaling the one width keeps every row's
+ * moves on the same edge.
+ */
+const MOVE_NUMBER_WIDTH = 48;
 
 type MoveHistoryProps = {
   moves: AlgebraicNotation[];
@@ -50,6 +66,7 @@ export function MoveHistory({
 }: MoveHistoryProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
 
   if (moves.length === 0) {
     return (
@@ -101,7 +118,7 @@ export function MoveHistory({
             onPress={() => onMovePress(index)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            hitSlop={{ top: 6, bottom: 6 }}
+            style={styles.movePressable}
           >
             {text}
           </Pressable>
@@ -119,13 +136,22 @@ export function MoveHistory({
           key={pair.moveNumber}
           style={[
             styles.row,
+            onMovePress && styles.pressableRow,
             i > 0 && {
               borderTopWidth: StyleSheet.hairlineWidth,
               borderTopColor: colors.rowSeparator,
             },
           ]}
         >
-          <Text style={[styles.moveNumber, { color: colors.mutedForeground }]}>
+          <Text
+            style={[
+              styles.moveNumber,
+              {
+                width: MOVE_NUMBER_WIDTH * Math.max(fontScale, 1),
+                color: colors.mutedForeground,
+              },
+            ]}
+          >
             {pair.moveNumber}.
           </Text>
           {moveCell(pair.whiteMove, pair.whiteMoveIndex)}
@@ -151,8 +177,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: spacing.sm,
   },
+  // With moves to press, each move is a 44pt-tall button that fills the row
+  // by itself, so the row drops its padding: rows of buttons stacked with
+  // only a hairline between them must not reach into each other, which a
+  // `hitSlop` around a text-sized button would.
+  pressableRow: {
+    paddingVertical: 0,
+  },
+  // Its width is set where it is drawn: MOVE_NUMBER_WIDTH, scaled.
   moveNumber: {
-    width: 48,
     fontSize: fontSize.md,
     fontWeight: fontWeight.medium,
     fontVariant: ["tabular-nums"],
@@ -160,6 +193,13 @@ const styles = StyleSheet.create({
   moveCell: {
     flex: 1,
     alignItems: "flex-start",
+  },
+  // Spans the whole half-row, so the tap lands on the move anywhere in its
+  // column, not only on the few points its text covers.
+  movePressable: {
+    alignSelf: "stretch",
+    minHeight: touchTarget.minSize,
+    justifyContent: "center",
   },
   moveContent: {
     flexDirection: "row",

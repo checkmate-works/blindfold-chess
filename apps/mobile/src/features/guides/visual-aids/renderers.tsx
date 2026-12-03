@@ -166,7 +166,10 @@ function CoordinateBoard() {
     <GuideBoard
       showCoordinates={false}
       renderSquare={(square, size) => (
+        // Sized from the square (`size`), so the system text size leaves
+        // it alone: scaled, the name ran out of its square.
         <Text
+          allowFontScaling={false}
           style={[
             styles.squareName,
             {

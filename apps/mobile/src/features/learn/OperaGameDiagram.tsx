@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -25,6 +31,15 @@ import { RECALL_SAMPLE_PARAM } from "../recall/settings";
 
 const LAST_PLY = OPERA_GAME_MOVES.length;
 
+/**
+ * The score's move-number column at the default text size, grown by the
+ * system font scale where it is drawn. A fixed 36pt held "17." only up to
+ * about 1.1x, so larger text wrapped or cut the number; a `minWidth` would
+ * let the two-digit rows grow past the one-digit ones and the moves would
+ * no longer line up. Scaling the one width keeps every row on one edge.
+ */
+const MOVE_NUMBER_WIDTH = 36;
+
 /** The score as numbered rows: White's move and Black's reply, by ply. */
 const SCORE_ROWS = Array.from(
   { length: Math.ceil(LAST_PLY / 2) },
@@ -48,6 +63,7 @@ export function OperaGameDiagram() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const [scoreOpen, setScoreOpen] = useState(false);
   const { ply, playing, goTo, togglePlay } = useAutoReplay(LAST_PLY, 0);
   const positions = useMemo(() => {
@@ -104,7 +120,13 @@ export function OperaGameDiagram() {
           {SCORE_ROWS.map((row) => (
             <View key={row.number} style={styles.scoreRow}>
               <Text
-                style={[styles.moveNumber, { color: colors.mutedForeground }]}
+                style={[
+                  styles.moveNumber,
+                  {
+                    width: MOVE_NUMBER_WIDTH * Math.max(fontScale, 1),
+                    color: colors.mutedForeground,
+                  },
+                ]}
               >
                 {row.number}.
               </Text>
@@ -183,8 +205,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
+  // Its width is set where it is drawn: MOVE_NUMBER_WIDTH, scaled.
   moveNumber: {
-    width: 36,
     fontFamily: monoFont,
     fontSize: fontSize.sm,
     textAlign: "right",

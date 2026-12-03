@@ -37,7 +37,7 @@ import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { pieceLiftedHaptics } from "../../../lib/haptics";
-import { chessColors, spacing, fontSize } from "../../../theme";
+import { boardSideInset, chessColors, fontSize } from "../../../theme";
 import { useBoardMoveInput } from "../hooks/useBoardMoveInput";
 import { squareAtPoint } from "../lib/board-geometry";
 import { PromotionPicker } from "./PromotionPicker";
@@ -98,13 +98,18 @@ type ChessBoardProps = {
 const RANKS = DISPLAY_RANKS;
 
 /**
- * The width (and height) `ChessBoard` draws at: the screen less 24pt a side,
- * at most 400pt, and at most `maxSize`. Exported so a panel that stands in
- * for the board takes exactly its place.
+ * The width (and height) `ChessBoard` draws at: the screen less
+ * `boardSideInset` a side, at most 400pt, and at most `maxSize`. Exported
+ * so a panel that stands in for the board takes exactly its place.
+ *
+ * The narrow inset is what makes a square a 44pt touch target on a 375pt
+ * phone; a host whose column is padded wider lets the board out with
+ * `boardBleed`, and a board that is only looked at (a result's replay)
+ * caps itself with `maxSize` instead.
  */
 export function useChessBoardSize(maxSize?: number): number {
   const { width: screenWidth } = useWindowDimensions();
-  return Math.min(screenWidth - spacing.lg * 2, 400, maxSize ?? Infinity);
+  return Math.min(screenWidth - boardSideInset * 2, 400, maxSize ?? Infinity);
 }
 
 /** `chessColors.boardHighlight` at the strength lichess tints a last move. */
@@ -448,13 +453,21 @@ export function ChessBoard({
                     <PieceGlyph display={display} size={pieceSize} />
                   </View>
                 )}
+                {/* Sized to the square, so the system text size leaves the
+                    letters alone: scaled, they ran over the pieces. */}
                 {coordinatesShown && fileIndex === 0 && (
-                  <Text style={[styles.rankLabel, { color: labelColor }]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.rankLabel, { color: labelColor }]}
+                  >
                     {displayRanks[rankIndex]}
                   </Text>
                 )}
                 {coordinatesShown && rankIndex === 7 && (
-                  <Text style={[styles.fileLabel, { color: labelColor }]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.fileLabel, { color: labelColor }]}
+                  >
                     {displayFiles[fileIndex]}
                   </Text>
                 )}

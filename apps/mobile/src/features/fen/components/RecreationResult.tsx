@@ -57,6 +57,15 @@ export function accuracyStatLine(
   return `${label}: ${accuracy.toFixed(1)}% (${correct}/${total})`;
 }
 
+/**
+ * How far the counts inside the bar follow the system text size. The bar is
+ * a graph of fixed height (32pt, 24pt compact) that clips its segments, so
+ * it does not grow with the text; at 1.5x the 14pt count (12pt compact)
+ * still fits inside it, where the largest accessibility sizes would be cut
+ * off. The legend under the bar repeats every count without a cap.
+ */
+const SEGMENT_MAX_FONT_SCALE = 1.5;
+
 /** Piece counts the progress bar splits, per problem or summed over a run. */
 export type PieceCounts = {
   correctPieces: number;
@@ -148,6 +157,8 @@ export function RecreationProgress({
               ]}
             >
               <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={SEGMENT_MAX_FONT_SCALE}
                 style={[
                   compact ? styles.segmentTextCompact : styles.segmentText,
                   s.textColor !== undefined && { color: s.textColor },
@@ -396,9 +407,13 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     fontWeight: fontWeight.semibold,
   },
+  // Wraps so that at large text sizes the three labels go onto more lines
+  // instead of squeezing each other into broken words.
   legend: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    columnGap: spacing.md,
     marginTop: spacing.sm,
   },
   legendItem: {

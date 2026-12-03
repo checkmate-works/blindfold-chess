@@ -43,7 +43,7 @@ import {
 import { answerHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
-import { spacing, useTheme } from "../../../../theme";
+import { boardBleed, spacing, useTheme } from "../../../../theme";
 
 /** How long "Correct! 🎉" stays up before the result replaces the session. */
 const SOLVED_PAUSE_MS = 900;
@@ -366,21 +366,23 @@ function PuzzleSolver({
               />
             </View>
 
-            <PuzzleBoard
-              fen={session.currentFen}
-              piecesFen={puzzle.fen}
-              flipped={playerIsBlack}
-              lastMove={lastMove}
-              revealed={revealed}
-              onReveal={() => {
-                setRevealed(true);
-                setPeekCount((n) => n + 1);
-              }}
-              onMove={solved ? undefined : (san) => handleSubmit(san, false)}
-              onDragActiveChange={setPieceHeld}
-              solved={solved}
-              maxSize={fit.boardMaxSize}
-            />
+            <View style={styles.board}>
+              <PuzzleBoard
+                fen={session.currentFen}
+                piecesFen={puzzle.fen}
+                flipped={playerIsBlack}
+                lastMove={lastMove}
+                revealed={revealed}
+                onReveal={() => {
+                  setRevealed(true);
+                  setPeekCount((n) => n + 1);
+                }}
+                onMove={solved ? undefined : (san) => handleSubmit(san, false)}
+                onDragActiveChange={setPieceHeld}
+                solved={solved}
+                maxSize={fit.boardMaxSize}
+              />
+            </View>
 
             <View onLayout={measure("keypad")}>
               <ButtonInput
@@ -457,5 +459,10 @@ const styles = StyleSheet.create({
   },
   inlineFooter: {
     marginTop: spacing.md,
+  },
+  // Out of the column's margins to `boardSideInset`, as the AI game's
+  // board, where the fitted height leaves it the width.
+  board: {
+    marginHorizontal: boardBleed,
   },
 });

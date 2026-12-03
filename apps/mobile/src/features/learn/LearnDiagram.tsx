@@ -74,7 +74,11 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
               ) : marked ? (
                 <View style={styles.dot} />
               ) : visited >= 0 ? (
-                <Text style={styles.visit}>{visited + 1}</Text>
+                // Sized to the square, so the system text size leaves the
+                // number alone: scaled, it ran out of the square.
+                <Text allowFontScaling={false} style={styles.visit}>
+                  {visited + 1}
+                </Text>
               ) : null}
               {kind !== "memory" &&
                 !state.hidden &&

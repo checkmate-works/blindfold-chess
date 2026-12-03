@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -32,18 +32,35 @@ export function SideMarker({ black }: { black: boolean }) {
   );
 }
 
+/** The move-number column's width at the default text size. */
+const NUMBER_COLUMN_WIDTH = 40;
+
+/**
+ * The move-number column's width, grown with the system text size. A fixed
+ * 40pt holds "12." only up to about 1.25x; past that the number wrapped or
+ * was cut. A `minWidth` would let each row grow on its own, and then a
+ * one-digit and a two-digit row, or a row and the header's empty cell,
+ * would no longer line up. Scaling the one width by the font scale keeps
+ * every row and the header on the same column edge.
+ */
+export function useMoveNumberColumnWidth(): number {
+  const { fontScale } = useWindowDimensions();
+  return NUMBER_COLUMN_WIDTH * Math.max(fontScale, 1);
+}
+
 /**
  * The header row of a White/Black move table: an empty move-number column,
  * then each side's marker and name. Shared by the attempt history and the
- * solution replay, whose body rows line up with it (40-wide number column,
- * two flexible side columns).
+ * solution replay, whose body rows line up with it (the number column of
+ * `useMoveNumberColumnWidth`, two flexible side columns).
  */
 export function MoveTableHeader() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const numberWidth = useMoveNumberColumnWidth();
   return (
     <View style={styles.headRow}>
-      <View style={styles.headNumber} />
+      <View style={{ width: numberWidth }} />
       <View style={styles.headCell}>
         <SideMarker black={false} />
         <Text style={[styles.head, { color: colors.mutedForeground }]}>
@@ -68,6 +85,7 @@ export function MoveTableHeader() {
  */
 export function AttemptHistoryPanel({ rows }: { rows: readonly AttemptRow[] }) {
   const { colors } = useTheme();
+  const numberWidth = useMoveNumberColumnWidth();
   if (rows.length === 0) return null;
 
   return (
@@ -80,7 +98,7 @@ export function AttemptHistoryPanel({ rows }: { rows: readonly AttemptRow[] }) {
               style={[
                 styles.number,
                 styles.mono,
-                { color: colors.mutedForeground },
+                { width: numberWidth, color: colors.mutedForeground },
               ]}
             >
               {row.moveNumber}.
@@ -233,9 +251,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: 12,
   },
-  headNumber: {
-    width: 40,
-  },
   headCell: {
     flex: 1,
     flexDirection: "row",
@@ -255,8 +270,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
   },
+  // Its width is `useMoveNumberColumnWidth`'s, set where it is drawn.
   number: {
-    width: 40,
     textAlign: "right",
     paddingRight: spacing.sm,
     fontSize: fontSize.sm,

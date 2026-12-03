@@ -126,9 +126,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: spacing.md,
   },
-  // The web's `gap-4` row.
+  // The web's `gap-4` row. `minHeight`, not `height`: the line height scales
+  // with the system text size, and a row fixed at the default size would
+  // let enlarged squares spill over the sentence and the line below. The
+  // row's height still does not depend on what it shows (a countdown, the
+  // squares, or nothing), since every case is one line of the same text.
   squareRow: {
-    height: SQUARE_LINE_HEIGHT,
+    minHeight: SQUARE_LINE_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -146,11 +150,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   // Sits in the web's 40 between the row and the pad (mb-4 + mb-6): 4 above,
-  // 20 for the line, 16 below.
+  // 20 for the line, 16 below. `minHeight`, not `height`, so enlarged text
+  // is not cut off; the blank " " it shows otherwise is one line of the same
+  // scaled line height, so the pad below still keeps its place.
   solution: {
     marginTop: spacing.xs,
     marginBottom: spacing.md,
-    height: 20,
+    minHeight: 20,
     fontSize: fontSize.sm,
     lineHeight: 20,
     fontWeight: fontWeight.medium,

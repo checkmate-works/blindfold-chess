@@ -67,6 +67,8 @@ export default function KnightTourResult() {
             visitedSquares={summary.visitedSquares}
             tappableSquares={NO_SQUARES}
             showMoveNumbers
+            // Only looked at here, so the board keeps the screen's margins.
+            horizontalInset={spacing.lg * 2}
           />
         </View>
 
