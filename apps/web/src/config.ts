@@ -11,6 +11,18 @@ export const SITE_DOMAIN = (() => {
   }
 })();
 export const AUTHOR_NAME = 'CheckmateWorks';
+/**
+ * App Store ID of the iOS app (the digits after `id` in its App Store URL).
+ * Emitted as `<meta name="apple-itunes-app">`, which makes Safari on iOS and
+ * iPadOS draw its own Smart App Banner at the top of the page: "View" when
+ * the app is not installed, "Open" when it is. Safari decides everything —
+ * other browsers ignore the tag, so no device detection happens here, and
+ * Safari itself remembers a visitor who dismissed the banner.
+ *
+ * Other iOS browsers (Chrome, in-app web views) show nothing; reaching them
+ * would take a banner of our own.
+ */
+export const IOS_APP_STORE_ID = '6837850874';
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 /**
  * True under `next dev`, and for a production build served from this machine

@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 
 import { ConsentBanner } from '@/app/_components/ConsentBanner';
 import { GoogleScripts } from '@/app/_components/GoogleScripts';
-import { AUTHOR_NAME, GA_MEASUREMENT_ID, SITE_URL } from '@/config';
+import { AUTHOR_NAME, GA_MEASUREMENT_ID, IOS_APP_STORE_ID, SITE_URL } from '@/config';
 import { OG_LOCALE_MAP } from '@/i18n/og-locale';
 import { resolveLocale } from '@/i18n/resolve-locale';
 import { routing } from '@/i18n/routing';
@@ -158,6 +158,7 @@ export async function generateMetadata({
     authors: [{ name: AUTHOR_NAME }],
     metadataBase: new URL(SITE_URL),
     manifest: '/manifest.webmanifest',
+    itunes: { appId: IOS_APP_STORE_ID },
     icons: {
       icon: [
         { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
