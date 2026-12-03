@@ -79,10 +79,11 @@ export default function KnightTourSession() {
       t("knightTour.session.quitConfirmTitle"),
       t("knightTour.session.quitConfirmMessage"),
       [
-        { text: t("knightTour.session.quitConfirmNo"), style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
+          // Not destructive: ending shows the result so far and loses
+          // nothing.
           text: t("knightTour.session.quitConfirmYes"),
-          style: "destructive",
           onPress: () => finish(moveHistory),
         },
       ],

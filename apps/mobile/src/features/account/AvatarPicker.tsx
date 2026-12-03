@@ -83,15 +83,9 @@ export function AvatarPicker({
       {
         text: t("mypage.avatar.remove"),
         style: "destructive",
-        onPress: () =>
-          Alert.alert(t("mypage.avatar.removeConfirm"), undefined, [
-            { text: t("common.cancel"), style: "cancel" },
-            {
-              text: t("mypage.avatar.remove"),
-              style: "destructive",
-              onPress: remove,
-            },
-          ]),
+        // Choosing the destructive row of this alert is the confirmation:
+        // a second alert asking the same thing would be a double check.
+        onPress: remove,
       },
       { text: t("common.cancel"), style: "cancel" },
     ]);
