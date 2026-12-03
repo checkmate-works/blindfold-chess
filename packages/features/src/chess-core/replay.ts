@@ -38,9 +38,9 @@ function tryMove(chess: Chess, san: string): Move | null {
  * rejected outright by another is then a visible choice, not an accident.
  *
  * The tolerant contract is deliberately not universal: `getFenAfterMoves`
- * and `generatePgn` let an illegal move throw, because a caller asking for
- * "the position after these moves" or "the PGN of this game" cannot be
- * handed a silently shortened game. Both run their own loop instead
+ * throws on an illegal move and `generatePgn` returns it as an error,
+ * because a caller asking for "the position after these moves" or "the PGN
+ * of this game" cannot be handed a silently shortened game. Both run their own loop instead
  * (`generatePgn` over a {@link boardFrom} board, `getFenAfterMoves` over one
  * it constructs from its required FEN).
  *

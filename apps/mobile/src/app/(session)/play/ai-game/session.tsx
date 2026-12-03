@@ -676,16 +676,17 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // game. The sheet closes first: a native sheet left open would sit over
   // the pushed screen.
   const openRecall = () => {
-    let pgn: string;
-    try {
-      pgn = generatePgn(game.moves, start.startingFen);
-    } catch {
-      return;
-    }
+    const pgn = generatePgn(game.moves, start.startingFen);
+    if (!pgn.ok) return;
     setMovesOpen(false);
     router.push({
       pathname: "/practice/recall/session",
-      params: { pgn, color: playerColor, auto: "1", from: FROM_GAME },
+      params: {
+        pgn: pgn.value,
+        color: playerColor,
+        auto: "1",
+        from: FROM_GAME,
+      },
     });
   };
 

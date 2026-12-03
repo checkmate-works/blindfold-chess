@@ -109,27 +109,47 @@ export function parsePgnWithFen(pgn: string): Result<
 }
 
 /**
+ * Why a move list could not be written as PGN: the starting FEN does not
+ * describe a position, or the move at `index` is not legal where it is
+ * played. `cause` carries whatever chess.js threw, for logs.
+ */
+export type PgnGenerateError =
+  | { kind: "invalid-starting-fen"; cause: unknown }
+  | { kind: "illegal-move"; index: number; cause: unknown };
+
+/**
  * Serialize SAN `moves` to PGN. With `startingFen`, the `SetUp`/`FEN` headers
  * are written so the game replays from that position.
  *
- * Throws `Error("Invalid moves sequence")` on an invalid FEN or the first
- * illegal move rather than emitting the PGN of a shortened game; the
- * underlying chess.js error is not preserved.
+ * Returns a {@link Result}, as {@link parsePgn} does: the moves are a saved
+ * game or a stored line, so one that no longer replays is an ordinary outcome
+ * and half of the callers recovered from it with a `try`/`catch` around a
+ * bare `Error`. An invalid FEN or the first illegal move is an error rather
+ * than the PGN of a shortened game — a caller asking for "the PGN of this
+ * game" cannot be handed a silently truncated one.
  */
-export function generatePgn(moves: string[], startingFen?: string): string {
+export function generatePgn(
+  moves: readonly string[],
+  startingFen?: string,
+): Result<string, PgnGenerateError> {
+  let chess: Chess;
   try {
-    const chess = boardFrom(startingFen);
-    if (startingFen) {
-      chess.setHeader("SetUp", "1");
-      chess.setHeader("FEN", startingFen);
-    }
-    for (const move of moves) {
-      chess.move(move);
-    }
-    return chess.pgn();
-  } catch {
-    throw new Error("Invalid moves sequence");
+    chess = boardFrom(startingFen);
+  } catch (cause) {
+    return err({ kind: "invalid-starting-fen", cause });
   }
+  if (startingFen) {
+    chess.setHeader("SetUp", "1");
+    chess.setHeader("FEN", startingFen);
+  }
+  for (let index = 0; index < moves.length; index++) {
+    try {
+      chess.move(moves[index]);
+    } catch (cause) {
+      return err({ kind: "illegal-move", index, cause });
+    }
+  }
+  return ok(chess.pgn());
 }
 
 /**

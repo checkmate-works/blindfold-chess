@@ -1,4 +1,4 @@
-import { enumerateLines, generatePgn, parsePgnTree } from '@blindfold-chess/features/chess-core';
+import { enumerateLines, parsePgnTree } from '@blindfold-chess/features/chess-core';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 import type { Side } from '@blindfold-chess/types';
 
@@ -6,6 +6,7 @@ import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import { isEmptyBoardAnnotations } from '@/lib/board-annotations/types';
 
+import { pgnOfLegalMoves } from './pgn-of-legal-moves';
 import type { RepertoireVisibility } from './visibility';
 import { isRepertoireVisibility } from './visibility';
 
@@ -159,7 +160,7 @@ export function validateRepertoireLineEdit(input: RepertoireLineEditInput): Vali
 
   return {
     ok: true,
-    data: { name, pgn: generatePgn(mainLine, input.startingFen ?? undefined) },
+    data: { name, pgn: pgnOfLegalMoves(mainLine, input.startingFen ?? undefined) },
   };
 }
 
@@ -203,7 +204,7 @@ export function validateRepertoireImport(input: RepertoireImportInput): Validate
 
   const startingFen = tree.startingFen === STARTING_FEN ? null : tree.startingFen;
   const lines: ImportedLine[] = enumerateLines(tree).map((moves) => ({
-    pgn: generatePgn(moves, startingFen ?? undefined),
+    pgn: pgnOfLegalMoves(moves, startingFen ?? undefined),
     startingFen,
   }));
 

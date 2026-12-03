@@ -29,6 +29,14 @@ function movesOf(pgn: string) {
   return result.value;
 }
 
+/** Unwrap a move list expected to serialize; fails the test if it does not. */
+function pgnOf(moves: string[], startingFen?: string) {
+  const result = generatePgn(moves, startingFen);
+  if (!result.ok)
+    throw new Error(`expected the moves to serialize: ${result.error.kind}`);
+  return result.value;
+}
+
 /** As {@link movesOf}, for the FEN-aware loader. */
 function loadedWithFen(pgn: string) {
   const result = parsePgnWithFen(pgn);
@@ -131,7 +139,7 @@ describe("parsePgnWithFen", () => {
 // ============================================================
 describe("generatePgn", () => {
   it("generates PGN from a list of moves", () => {
-    const pgn = generatePgn(["e4", "e5", "Nf3"]);
+    const pgn = pgnOf(["e4", "e5", "Nf3"]);
     expect(pgn).toContain("e4");
     expect(pgn).toContain("e5");
     expect(pgn).toContain("Nf3");
@@ -140,22 +148,32 @@ describe("generatePgn", () => {
   it("generates PGN with SetUp and FEN headers for a custom starting position", () => {
     const customFen =
       "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
-    const pgn = generatePgn(["e5"], customFen);
+    const pgn = pgnOf(["e5"], customFen);
     expect(pgn).toContain('[SetUp "1"]');
     expect(pgn).toContain("[FEN");
     expect(pgn).toContain("e5");
   });
 
   it("returns PGN with default headers for an empty move list", () => {
-    const pgn = generatePgn([]);
+    const pgn = pgnOf([]);
     // chess.js generates default PGN headers even with no moves
     expect(pgn).toContain("*");
   });
 
-  it("throws for invalid moves", () => {
-    expect(() => generatePgn(["invalidmove"])).toThrow(
-      "Invalid moves sequence",
-    );
+  it("reports the index of the first illegal move instead of a shortened game", () => {
+    const result = generatePgn(["e4", "invalidmove", "Nf3"]);
+    expect(result).toMatchObject({
+      ok: false,
+      error: { kind: "illegal-move", index: 1 },
+    });
+  });
+
+  it("reports a starting FEN that is not a position", () => {
+    const result = generatePgn(["e4"], "not a fen");
+    expect(result).toMatchObject({
+      ok: false,
+      error: { kind: "invalid-starting-fen" },
+    });
   });
 });
 
@@ -597,14 +615,14 @@ describe("parsePgnWithFen - edge cases", () => {
 describe("generatePgn - edge cases", () => {
   it("generates PGN with castling notation", () => {
     const moves = ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "O-O"];
-    const pgn = generatePgn(moves);
+    const pgn = pgnOf(moves);
     expect(pgn).toContain("O-O");
   });
 
   it("generates PGN from a position where it is black to move", () => {
     const blackFen =
       "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
-    const pgn = generatePgn(["e5"], blackFen);
+    const pgn = pgnOf(["e5"], blackFen);
     expect(pgn).toContain("e5");
   });
 });
@@ -1002,7 +1020,7 @@ describe("Integration: full PGN pipeline", () => {
 
   it("full roundtrip: generate PGN -> parse -> validate", () => {
     const originalMoves = ["e4", "e5", "Nf3", "Nc6", "Bb5"];
-    const generatedPgn = generatePgn(originalMoves);
+    const generatedPgn = pgnOf(originalMoves);
 
     const parsed = movesOf(generatedPgn);
     expect(parsed).toEqual(originalMoves);

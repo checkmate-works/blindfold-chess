@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { formatMovesToPgn, generatePgn, toPositionKey } from '@blindfold-chess/features/chess-core';
+import { formatMovesToPgn, toPositionKey } from '@blindfold-chess/features/chess-core';
 
 import { getOptionalUser } from '@/lib/auth';
 import { getLinkableChunkOptionsForViewer } from '@/lib/chunks/queries';
@@ -22,6 +22,7 @@ import { listRepertoireChunks } from '@/lib/db/repertoire-chunks';
 import type { RepertoireChunkItem } from '@/lib/db/repertoire-chunks';
 import { getAnnotationsForRepertoire } from '@/lib/repertoires/annotation-queries';
 import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
+import { pgnOfLegalMoves } from '@/lib/repertoires/pgn-of-legal-moves';
 import { buildPositionTopicKey } from '@/lib/repertoires/position-topic-key';
 import { getRepertoireLineForViewer } from '@/lib/repertoires/queries';
 import { replayRepertoireLine } from '@/lib/repertoires/replay-line';
@@ -124,7 +125,7 @@ export default async function RepertoireLineDetailPage({ params, searchParams }:
   // in-place variation authoring without retyping the shared moves. Only the
   // owner can add lines, so this is computed for them alone.
   const branchPgns = isOwner
-    ? sans.map((_, idx) => generatePgn(sans.slice(0, idx + 1), line.startingFen ?? undefined))
+    ? sans.map((_, idx) => pgnOfLegalMoves(sans.slice(0, idx + 1), line.startingFen ?? undefined))
     : [];
 
   const moveParam = Number((await searchParams).move);

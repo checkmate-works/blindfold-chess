@@ -56,6 +56,7 @@ export type {
   FormattedPgnMove,
   ParsedPgnMove,
   ParsedMoveSequence,
+  PgnGenerateError,
 } from "./pgn";
 
 export {
