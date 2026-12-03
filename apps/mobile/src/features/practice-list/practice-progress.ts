@@ -52,8 +52,10 @@ export type PracticeProgressLabel =
 
 /**
  * A single challenge shows the done mark once tried and nothing before;
- * several show "n / N" from the start. Read out as "Tried" / "Tried n / N"
- * rather than the bare mark or numbers.
+ * several show "n / N" from the start, and the same done mark once every
+ * one is tried — "Tried 3 / 3" reads as still under way next to cards that
+ * carry the mark, when nothing is left to point the player at. Read out as
+ * "Tried" / "Tried n / N" rather than the bare mark or numbers.
  */
 export function practiceProgressLabel(
   progress: PracticeProgress | undefined,
@@ -61,11 +63,10 @@ export function practiceProgressLabel(
 ): PracticeProgressLabel | undefined {
   if (progress === undefined) return undefined;
   const { done, total } = progress;
-  if (total === 1) {
-    return done >= 1
-      ? { kind: "done", accessibilityLabel: t("practice.tried") }
-      : undefined;
+  if (done >= total) {
+    return { kind: "done", accessibilityLabel: t("practice.tried") };
   }
+  if (total === 1) return undefined;
   return {
     kind: "count",
     value: t("dojo.rankProgress", { done, total }),

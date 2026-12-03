@@ -2,6 +2,10 @@ import type { ElementType, ReactNode } from "react";
 
 import { getPieceData } from "../../data/chess-pieces";
 import { beltData } from "../../data/belt";
+import {
+  antiDiagonalArrowData,
+  diagonalArrowData,
+} from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
 import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
@@ -184,6 +188,14 @@ export function createIconRenderer(primitives: IconPrimitives) {
 
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
+  const DiagonalArrowIcon = createStrokeIcon(
+    diagonalArrowData,
+    "DiagonalArrowIcon",
+  );
+  const AntiDiagonalArrowIcon = createStrokeIcon(
+    antiDiagonalArrowData,
+    "AntiDiagonalArrowIcon",
+  );
 
   // One component per module, built once: `PracticeIcon` only picks among
   // them, so a row of icons does not rebuild a component on every render.
@@ -209,6 +221,8 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    DiagonalArrowIcon,
+    AntiDiagonalArrowIcon,
     BeltIcon,
     createStrokeIcon,
   };

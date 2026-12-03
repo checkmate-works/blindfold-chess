@@ -1,6 +1,7 @@
 export { getPieceData } from "./chess-pieces";
 export type { PieceType } from "./chess-pieces";
 export { beltData } from "./belt";
+export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";
 export { flagData } from "./flag";
 export {
   PRACTICE_ICON_NAMES,

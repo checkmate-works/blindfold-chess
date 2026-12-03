@@ -48,6 +48,12 @@ export const UndoIcon = factory.UndoIcon as (
 export const FlagIcon = factory.FlagIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
+export const DiagonalArrowIcon = factory.DiagonalArrowIcon as (
+  props: WebStrokeIconProps,
+) => ReturnType<typeof factory.DiagonalArrowIcon>;
+export const AntiDiagonalArrowIcon = factory.AntiDiagonalArrowIcon as (
+  props: WebStrokeIconProps,
+) => ReturnType<typeof factory.AntiDiagonalArrowIcon>;
 export const BeltIcon = factory.BeltIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.BeltIcon>;

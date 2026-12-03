@@ -1,5 +1,6 @@
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { ActiveField } from '@blindfold-chess/features/diagonal-quiz';
+import { AntiDiagonalArrowIcon, DiagonalArrowIcon } from '@blindfold-chess/icons';
 
 type Props = {
   label: string;
@@ -37,6 +38,10 @@ export function DiagonalInputField({
 }: Props) {
   const t = useTranslations('practice.diagonalQuiz');
 
+  // Shows the direction at a glance; the label beside it still names it, so
+  // the arrow is hidden from assistive technology.
+  const DirectionIcon = fieldType === 'diagonal' ? DiagonalArrowIcon : AntiDiagonalArrowIcon;
+
   const resultClass =
     result === 'correct'
       ? 'border-success bg-success/10 text-foreground'
@@ -55,7 +60,8 @@ export function DiagonalInputField({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-muted-foreground mb-1 text-left">
+      <label className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground mb-1 text-left">
+        <DirectionIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
         {label}
         {isSingleSquare && (
           <span className="ml-1 text-xs text-muted-foreground/70">({t('singleSquare')})</span>
