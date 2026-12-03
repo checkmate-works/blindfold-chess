@@ -16,7 +16,7 @@ import {
   ProblemFeedback,
   ProblemPanel,
 } from "../../../../features/route-planner/components";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { spacing } from "../../../../theme";

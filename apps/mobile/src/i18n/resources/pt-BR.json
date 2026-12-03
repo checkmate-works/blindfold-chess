@@ -260,6 +260,7 @@
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
+    "haptics": "Vibração",
     "board": {
       "title": "Configuração do Tabuleiro",
       "displayOptions": "Opções de Exibição",

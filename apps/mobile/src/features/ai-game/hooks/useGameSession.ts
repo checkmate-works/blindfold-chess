@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Result } from "@blindfold-chess/features/utils";
 import type { EngineError } from "../engine";
-import * as Haptics from "expo-haptics";
 import type { AlgebraicNotation, Side } from "@blindfold-chess/types";
 import {
   computeGameState,
@@ -16,6 +15,10 @@ import type {
 import { useMoveOperationTracker } from "@blindfold-chess/features/game-record/client";
 
 import type { GameStatus, PlayerResult, SkillLevel } from "../lib/types";
+import {
+  moveRejectedHaptics,
+  opponentMovedHaptics,
+} from "../../../lib/haptics";
 
 /**
  * What went wrong with the last thing the session tried, as a kind the
@@ -158,6 +161,8 @@ export function useGameSession({
           // position.
           setMoves((prev) => (prev === moves ? [...prev, result.value] : prev));
           setAiMoveSignal((signal) => signal + 1);
+          // The same "the other side moved" tap as a puzzle's reply.
+          opponentMovedHaptics();
           setError(null);
           return;
         }
@@ -191,13 +196,15 @@ export function useGameSession({
       }
 
       if (!validateGameMove(moves, move, startingFen)) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        moveRejectedHaptics();
         recordInvalid(move);
         setError({ kind: "invalid-move", input: move });
         return false;
       }
 
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // A legal move makes no vibration: it is what every turn is expected
+      // to end in, and the board shows it. Only a refusal buzzes, so that
+      // the buzz keeps meaning something.
       commitMove(inputMethod);
       setMoves((prev) => [...prev, move]);
       setError(null);
@@ -220,7 +227,7 @@ export function useGameSession({
   // written under the keypad: the piece simply stays where it was.
   const recordIllegalBoardMove = useCallback(
     (attempt: string, squares: MoveSquares) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      moveRejectedHaptics();
       recordInvalid(attempt, squares);
     },
     [recordInvalid],

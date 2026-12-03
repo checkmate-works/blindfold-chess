@@ -5,6 +5,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceType } from "@blindfold-chess/types";
 
 import { Button, CoordinateInput } from "../../../components";
+import { moveRejectedHaptics } from "../../../lib/haptics";
 import { useTheme, fontSize } from "../../../theme";
 
 /** The web's read-only piece row: K Q R B N, with the knight lit. */
@@ -41,10 +42,12 @@ export function BlindMoveInput({
     setFile(null);
     setRank(null);
     if (visitedSquares.has(square)) {
+      moveRejectedHaptics();
       setError(t("knightTour.session.alreadyVisited"));
       return;
     }
     if (!availableMoves.includes(square)) {
+      moveRejectedHaptics();
       setError(t("knightTour.session.invalidMove"));
       return;
     }

@@ -8,7 +8,6 @@ import {
   useWindowDimensions,
   type ViewInstance,
 } from "react-native";
-import * as Haptics from "expo-haptics";
 import {
   fenToBoard,
   type BoardPiece,
@@ -37,6 +36,7 @@ import type { Side, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useGamePreferences } from "../../../lib/game-preferences";
+import { pieceLiftedHaptics } from "../../../lib/haptics";
 import { chessColors, spacing, fontSize } from "../../../theme";
 import { useBoardMoveInput } from "../hooks/useBoardMoveInput";
 import { squareAtPoint } from "../lib/board-geometry";
@@ -315,7 +315,7 @@ export function ChessBoard({
         if (!t.dragging) {
           t.dragging = true;
           latest.current.input.startDrag();
-          void Haptics.selectionAsync();
+          pieceLiftedHaptics();
         }
         const from = t.lifted;
         const currentFen = latest.current.fen;

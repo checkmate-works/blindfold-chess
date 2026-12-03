@@ -21,7 +21,7 @@ import { ChallengeAttemptGate } from "../../../../features/challenge/ChallengeAt
 import { attemptResultParams } from "../../../../features/challenge/attempt-result-params";
 import { ProblemPanel } from "../../../../features/route-planner/components";
 import { buildRoutePlannerResultParams } from "../../../../features/route-planner/lib/result-params";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
 

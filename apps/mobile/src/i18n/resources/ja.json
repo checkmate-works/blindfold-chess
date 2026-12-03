@@ -260,6 +260,7 @@
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
+    "haptics": "振動",
     "board": {
       "title": "ボード設定",
       "displayOptions": "表示オプション",

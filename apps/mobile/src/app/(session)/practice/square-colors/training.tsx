@@ -9,7 +9,7 @@ import { PracticeTrainingScreen } from "../../../../components";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { QuestionPanel } from "../../../../features/square-colors/components";
 import type { SquareColor } from "../../../../features/square-colors/lib/types";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { useGamePreferences } from "../../../../lib/game-preferences";
 import { spacing } from "../../../../theme";
 

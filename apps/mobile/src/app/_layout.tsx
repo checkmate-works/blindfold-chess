@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SpotlightProvider, SpotlightScrim } from "../features/help/spotlight";
 import { initI18n } from "../i18n";
 import { GamePreferencesProvider } from "../lib/game-preferences";
+import { loadHapticsPreference } from "../lib/haptics";
 import { ALL_MODULE_ROUTES } from "../navigation/module-routes";
 import { moduleSetupScreens } from "../navigation/module-stack-screens";
 import {
@@ -31,8 +32,10 @@ function RootLayoutContent() {
   const { colors, isDark } = useTheme();
   const [i18nInitialized, setI18nInitialized] = useState(false);
 
+  // The haptics switch is read with the language, so that it is known before
+  // any screen can vibrate (it never rejects).
   useEffect(() => {
-    initI18n()
+    Promise.all([initI18n(), loadHapticsPreference()])
       .then(() => {
         setI18nInitialized(true);
       })

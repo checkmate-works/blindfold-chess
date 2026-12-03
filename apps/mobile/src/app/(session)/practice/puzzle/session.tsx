@@ -39,7 +39,7 @@ import {
   fitBoard,
   type MeasuredHeights,
 } from "../../../../features/recall/lib/fit-board";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
 import { spacing, useTheme } from "../../../../theme";

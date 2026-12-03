@@ -19,7 +19,7 @@ import type {
   BoardOrientation,
   CoordinateQuestion,
 } from "../../../../features/coordinate-quiz/lib/types";
-import { answerHaptics } from "../../../../lib/answer-haptics";
+import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { spacing } from "../../../../theme";

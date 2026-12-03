@@ -3,11 +3,15 @@ import { err, ok } from "@blindfold-chess/features/utils";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("expo-haptics", () => ({
-  notificationAsync: vi.fn(),
-  NotificationFeedbackType: { Success: "success", Error: "error" },
+vi.mock("../../../lib/haptics", () => ({
+  moveRejectedHaptics: vi.fn(),
+  opponentMovedHaptics: vi.fn(),
 }));
 
+import {
+  moveRejectedHaptics,
+  opponentMovedHaptics,
+} from "../../../lib/haptics";
 import { useGameSession } from "./useGameSession";
 
 const san = (moves: string[]) => moves as AlgebraicNotation[];
@@ -280,5 +284,47 @@ describe("useGameSession's operation totals", () => {
       undos: 0,
       invalidMoves: 0,
     });
+  });
+});
+
+describe("useGameSession's vibrations", () => {
+  it("is silent on a legal move and taps once when the engine replies", async () => {
+    const getAiMove = vi.fn().mockResolvedValue(ok("e5" as AlgebraicNotation));
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove,
+        isAiLoading: false,
+      }),
+    );
+
+    act(() => {
+      result.current.submitMove("e4" as AlgebraicNotation);
+    });
+    expect(moveRejectedHaptics).not.toHaveBeenCalled();
+    expect(opponentMovedHaptics).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.moves).toEqual(["e4", "e5"]));
+    expect(opponentMovedHaptics).toHaveBeenCalledTimes(1);
+  });
+
+  it("buzzes on a refused move, typed or on the board", () => {
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove: vi.fn().mockReturnValue(new Promise(() => {})),
+        isAiLoading: false,
+      }),
+    );
+
+    act(() => {
+      result.current.submitMove("e5" as AlgebraicNotation);
+    });
+    expect(moveRejectedHaptics).toHaveBeenCalledTimes(1);
+    act(() => {
+      result.current.recordIllegalBoardMove("e2e5", { from: "e2", to: "e5" });
+    });
+    expect(moveRejectedHaptics).toHaveBeenCalledTimes(2);
   });
 });
