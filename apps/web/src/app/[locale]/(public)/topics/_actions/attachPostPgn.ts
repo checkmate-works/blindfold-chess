@@ -2,7 +2,7 @@
 
 import { authenticateAndGuard } from '@/lib/auth';
 import { db, postGamePgnAttachments } from '@/lib/db';
-import { extractPgErrorCode } from '@/lib/db/extract-pg-error-code';
+import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import {
   buildPgnAttachmentValues,
   pgnAttachmentConstraintErrorKey,
@@ -90,8 +90,7 @@ export async function attachPostPgn(
       attachment: { id: row.id, createdAt: row.createdAt },
     };
   } catch (err) {
-    const code = extractPgErrorCode(err);
-    if (code === '23505') {
+    if (isUniqueViolation(err)) {
       return { error: 'alreadyAttached' };
     }
     const error = pgnAttachmentConstraintErrorKey(err);

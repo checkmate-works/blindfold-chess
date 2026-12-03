@@ -6,7 +6,7 @@ import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
 
 import type { ActionResult } from '@/lib/action-types';
 import { db } from '@/lib/db';
-import { extractPgErrorCode } from '@/lib/db/extract-pg-error-code';
+import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 
 import { requireAdmin } from './auth';
 
@@ -151,7 +151,7 @@ export function mutationSuccess(id: string, revalidationPath: string): MutationR
  *   }
  */
 export function mapAdminUniqueViolation(err: unknown, conflictMessage: string): { error: string } {
-  if (extractPgErrorCode(err) === '23505') {
+  if (isUniqueViolation(err)) {
     return { error: conflictMessage };
   }
   throw err;
