@@ -87,7 +87,9 @@ export default function SignUpScreen() {
   };
 
   if (sentTo !== null) {
-    return <SignUpCodeForm email={sentTo} onSignIn={toSignIn} />;
+    return (
+      <SignUpCodeForm email={sentTo} password={password} onSignIn={toSignIn} />
+    );
   }
 
   return (
