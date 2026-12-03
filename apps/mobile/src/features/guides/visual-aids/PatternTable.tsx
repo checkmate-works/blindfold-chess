@@ -12,6 +12,16 @@ import {
 import { GUIDE_COLORS } from "./GuideBoard";
 
 /**
+ * How far the arrow between the columns follows the system text size. Its
+ * column is a fixed 32pt so the start and end columns line up with their
+ * headers (the header row's arrow cell is empty and would not grow), and
+ * the arrow only links the two squares, so it is capped where it still
+ * fits the column instead of the column growing. The squares themselves
+ * scale without a cap.
+ */
+const ARROW_MAX_FONT_SCALE = 1.5;
+
+/**
  * The web's diagonal pattern table: a caption over start → end rows. With
  * `highlightFirst` the first row — the long diagonal the others shorten
  * from — is tinted, as the web tints it emerald.
@@ -59,7 +69,10 @@ export function PatternTable({
           ]}
         >
           <Text style={cell}>{pair.start}</Text>
-          <Text style={[styles.arrow, { color: colors.mutedForeground }]}>
+          <Text
+            maxFontSizeMultiplier={ARROW_MAX_FONT_SCALE}
+            style={[styles.arrow, { color: colors.mutedForeground }]}
+          >
             →
           </Text>
           <Text style={cell}>{pair.end}</Text>

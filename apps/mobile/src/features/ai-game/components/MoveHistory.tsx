@@ -1,4 +1,10 @@
-import { Pressable, View, Text, StyleSheet } from "react-native";
+import {
+  Pressable,
+  View,
+  Text,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -15,6 +21,15 @@ import {
   monoFont,
   touchTarget,
 } from "../../../theme";
+
+/**
+ * The move-number column at the default text size, grown by the system
+ * font scale where it is drawn. A fixed 48pt cut or wrapped "100." at the
+ * largest sizes; a `minWidth` would let a row whose number outgrew it push
+ * its moves right of the others'. Scaling the one width keeps every row's
+ * moves on the same edge.
+ */
+const MOVE_NUMBER_WIDTH = 48;
 
 type MoveHistoryProps = {
   moves: AlgebraicNotation[];
@@ -51,6 +66,7 @@ export function MoveHistory({
 }: MoveHistoryProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
 
   if (moves.length === 0) {
     return (
@@ -127,7 +143,15 @@ export function MoveHistory({
             },
           ]}
         >
-          <Text style={[styles.moveNumber, { color: colors.mutedForeground }]}>
+          <Text
+            style={[
+              styles.moveNumber,
+              {
+                width: MOVE_NUMBER_WIDTH * Math.max(fontScale, 1),
+                color: colors.mutedForeground,
+              },
+            ]}
+          >
             {pair.moveNumber}.
           </Text>
           {moveCell(pair.whiteMove, pair.whiteMoveIndex)}
@@ -160,11 +184,8 @@ const styles = StyleSheet.create({
   pressableRow: {
     paddingVertical: 0,
   },
-  // `minWidth`, not `width`: at the largest text sizes "100." outgrows 48pt
-  // and would otherwise wrap or be cut. Tabular digits keep the usual
-  // one- and two-digit numbers the same width, so the columns stay aligned.
+  // Its width is set where it is drawn: MOVE_NUMBER_WIDTH, scaled.
   moveNumber: {
-    minWidth: 48,
     fontSize: fontSize.md,
     fontWeight: fontWeight.medium,
     fontVariant: ["tabular-nums"],

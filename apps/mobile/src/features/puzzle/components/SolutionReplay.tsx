@@ -22,7 +22,10 @@ import {
   spacing,
   useTheme,
 } from "../../../theme";
-import { MoveTableHeader } from "./AttemptHistoryPanel";
+import {
+  MoveTableHeader,
+  useMoveNumberColumnWidth,
+} from "./AttemptHistoryPanel";
 
 /** The web's replay pace: a beat before the first move, then one a second. */
 const PLAY_INITIAL_DELAY_MS = 500;
@@ -123,6 +126,7 @@ function SolutionMoves({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const numberWidth = useMoveNumberColumnWidth();
   const note = (move: PuzzleSolutionMove | null) =>
     move?.note ? (
       <Text style={[styles.note, { color: colors.mutedForeground }]}>
@@ -173,7 +177,7 @@ function SolutionMoves({
               style={[
                 styles.number,
                 styles.mono,
-                { color: colors.mutedForeground },
+                { width: numberWidth, color: colors.mutedForeground },
               ]}
             >
               {pair.moveNumber}.
@@ -214,8 +218,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
   },
+  // Its width is `useMoveNumberColumnWidth`'s, shared with the header.
   number: {
-    width: 40,
     textAlign: "right",
     paddingRight: spacing.sm,
   },
