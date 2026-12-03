@@ -45,8 +45,16 @@ function practiceOfRequirement(
       return requirement.menuType;
     case "exam_problem":
       return requirement.problem;
-    default:
+    case "game_publish_win":
+    case "game_publish_win_hidden_board":
       return undefined;
+    default: {
+      // A new requirement type has to say here whether it names a practice.
+      // Falling through to `undefined` would drop that practice from its
+      // rank's list and from the rank badges without any error.
+      const _exhaustive: never = requirement;
+      return _exhaustive;
+    }
   }
 }
 
