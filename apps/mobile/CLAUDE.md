@@ -120,6 +120,12 @@ header style (page-coloured, no hairline, chevron-only back).
   (`primaryPressed`, `muted`, a belt's `tintPressed`), never its position,
   size or opacity. Colours always come from `useTheme().colors`; a screen
   never writes a hex.
+  The app is light on every device: `userInterfaceStyle: "light"` in
+  `app.json`, which iOS takes from the Info.plist and Android only through
+  `expo-system-ui` (without it Android follows the device and a phone in
+  dark mode draws the unchecked dark palette; `theme/user-interface-style.test.ts`
+  holds the pairing). It is a native module, so adding or upgrading it needs
+  a new native build.
 - **Lists and settings** use `ListSection` / `ListRow` / `ListIcon`
   (`components/List.tsx`, the inset-grouped list), `SelectRow` (shows the
   value; picks a new one in a bottom sheet) and `SwitchRow` (platform switch)
