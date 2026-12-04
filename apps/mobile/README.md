@@ -88,6 +88,14 @@ This boots a simulator and installs the matching Expo Go into it, which works
 for any SDK. The simulator runs on your computer, so the backend is reached on
 `localhost` with nothing else to set up.
 
+### Looking at screens in a browser
+
+Without a simulator, `npx expo export --platform web` (react-native-web is a
+dev dependency) builds the app for the web; open the export in Chromium at a
+phone-sized viewport. It is good for layout and flows only: the native parts
+are web fallbacks there (`NativeTabs` becomes a tab strip at the top, sheets
+and headers differ), so check those on a simulator or device.
+
 ### Running on a physical device
 
 ```bash
@@ -154,7 +162,8 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm testflight`, `pnpm testflight:status`: Build for iOS on EAS and submit to TestFlight (see [Shipping to TestFlight](#shipping-to-testflight))
 - `pnpm copy-stockfish`: Copy the Stockfish engine into `assets/stockfish/` (required before the first run)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: Quality gates (Vitest for tests)
-- `pnpm bundle-learn-content`, `pnpm bundle-glossary`: Regenerate the content copied from the web app. Re-run them after the web's articles or glossary change
+- `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
+- `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
 
 ## Environment Variables
 
@@ -283,8 +292,8 @@ Pass `-- --any-branch` to build from another branch.
 - i18next
 - Vitest (Unit Testing)
 
-The app's structure, navigation and conventions are described in
-[CLAUDE.md](CLAUDE.md).
+The conventions no check enforces, and where each feature's design is
+written down, are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 

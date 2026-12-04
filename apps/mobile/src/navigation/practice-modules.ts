@@ -56,6 +56,37 @@ export type MobilePracticeModule = {
  * and `module-routes.ts` turns it into the stack screens that the root
  * stack (setup) and the `(session)` stack (session, result, training)
  * register, so a module added here gets its card and its screens together.
+ *
+ * ## Adding a module to the app
+ *
+ * The module must already be in the shared registry (the web's checklist is
+ * in `apps/web/src/lib/practice/registry.ts`). The places marked (typed) or
+ * (tested) fail on their own; the others are found only by reading this.
+ * Paths are under `src/`.
+ *
+ *   1. An entry here, in display order (typed: the slug must be registered).
+ *      Its rank and linked articles are read from `@blindfold-chess/features`
+ *      and need nothing here.
+ *   2. The route files: the setup at `app/practice/<route>/index.tsx`
+ *      (usually `PracticeSetupScreen`), and in
+ *      `app/(session)/practice/<route>/` `session.tsx` and `result.tsx`,
+ *      plus `training.tsx` exactly when `hasTraining` (tested:
+ *      `navigation/__tests__/practice-modules.test.ts`). A challenge's
+ *      session wraps itself in `ChallengeAttemptGate` and renders
+ *      `PracticeSessionScreen` (copy square colours'); a training run
+ *      renders `PracticeTrainingScreen` over `useBatchTrainingSession`.
+ *   3. The strings, in all four `i18n/resources/*.json`:
+ *      `practice.<i18nKey>.title` / `.description` and
+ *      `<i18nKey>.setup.title` / `.result.title`. The parity test only checks
+ *      that the four files agree, so a key missing from all four shows as
+ *      the raw key. Add the namespace to the key lists in the comments of
+ *      `module-stack-screens.tsx`.
+ *   4. The card's worked example: a case in `PracticeCardVisual` (typed:
+ *      exhaustive switch).
+ *   5. The how-to-play and tutorial pages: a `MODULES` entry in
+ *      `apps/mobile/scripts/port-help-texts.py` (mobile `i18nKey` to the
+ *      web's namespace), then re-run it; the help sheet reads what it
+ *      writes.
  */
 export const MOBILE_PRACTICE_MODULES: readonly MobilePracticeModule[] = [
   {

@@ -25,6 +25,13 @@ const INFO_PAGES = [
  * what the player sets. The web pages open in the in-app browser, so the
  * player never leaves the app; the licenses are a native screen, since the
  * web's page lists what the web bundles rather than what the app ships.
+ *
+ * The web's FAQ is deliberately not linked here. Each answer the app needs
+ * is given where its question comes up instead — how Exp is earned beside
+ * the Exp and the level bar (`ExpHelpSheet`), which engine the AI is under
+ * the AI-game setup's "?", why `Nd2` was refused once it has been refused
+ * more than once (`AmbiguousMoveHint`) — so the player reads it at the
+ * moment it applies rather than on a page of questions.
  */
 export default function AboutScreen() {
   const { t, i18n } = useTranslation();

@@ -55,6 +55,13 @@ export type AvatarUploadResult =
  *
  * The photo is re-encoded as JPEG on the device whatever it was (HEIC on
  * most iPhones), since the server takes JPEG, PNG and WebP only.
+ *
+ * The upload makes the photo data the app collects, which App Store
+ * Connect's App Privacy must declare: Photos or Videos, linked to the user,
+ * not used for tracking, for app functionality. App Privacy has no public
+ * API, so nothing checks the declaration and it is edited by hand in App
+ * Store Connect's web UI; it was not made when the upload was added, so
+ * confirm it before submitting a build for review.
  */
 export async function pickAndUploadAvatar(): Promise<AvatarUploadResult> {
   const picked = await ImagePicker.launchImageLibraryAsync({

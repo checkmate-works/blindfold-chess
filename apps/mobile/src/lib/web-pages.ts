@@ -33,6 +33,10 @@ export function openWebPage(path: string, locale: string): void {
  * and Done returns to the screen underneath. On iOS the in-app browser does
  * not share Safari's cookies, so a page that needs the player signed in on
  * the web goes through `openWebPage` instead.
+ *
+ * The in-app browser is the platform's own, not a WebView laid out as one
+ * of the app's screens. No web page opens in a WebView:
+ * `react-native-webview` is in the app only to run the Stockfish engine.
  */
 export function openWebPageInApp(
   path: string,

@@ -12,10 +12,16 @@ import { useTheme } from "../../theme";
  * "Sign in to your iPhone" row. The whole row is the target, so it is easy
  * to hit and reads as something to open rather than as a sentence.
  *
- * Every such invitation (a challenge's setup and result, a puzzle's result,
- * a dojo exam) uses this component so it looks the same wherever it
- * appears; only the benefit line and the icon differ. It renders
- * unconditionally: the caller decides that the player is signed out.
+ * Every such invitation (a challenge's setup and result, a puzzle's or a
+ * featured position-memory problem's result, a dojo exam) uses this
+ * component so it looks the same wherever it appears; only the benefit line
+ * and the icon differ. It renders unconditionally: the caller decides that
+ * the player is signed out.
+ *
+ * A result whose run the app never sends to the server (FEN, position memory
+ * on a guide's or a game's position, knight tour, algebraic notation,
+ * recall) has no such row: an account would not keep that run either, so
+ * the row would promise something untrue.
  */
 export function SignInRow({
   benefit,
