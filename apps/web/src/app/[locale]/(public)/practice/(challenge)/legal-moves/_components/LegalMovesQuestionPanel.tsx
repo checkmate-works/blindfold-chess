@@ -1,10 +1,10 @@
 'use client';
 
+import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { ArrowKeyAnswer } from '@/app/[locale]/(public)/practice/_components/ArrowKeyAnswer';
 
-import { pieceDisplayMap } from '../_data/constants';
 import type { MoveQuestion } from '../_lib/types';
 
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
  *
  * @description
  * Everything challenge and training modes render identically: the question
- * sentence tinted by the last answer, the piece glyph, and the two buttons
+ * sentence tinted by the last answer, the piece icon, and the two buttons
  * mirrored onto ← / →. What differs between the modes — the timer and lives
  * header, the pause and countdown overlays, the quit control, the training
  * CTA — stays in the two callers, which is why this takes no mode flag.
@@ -56,7 +56,9 @@ export function LegalMovesQuestionPanel({
             .replace('{from}', currentQuestion.from)
             .replace('{to}', currentQuestion.to)}
         </div>
-        <div className="text-7xl select-none">{pieceDisplayMap[currentQuestion.piece]}</div>
+        <div className="select-none">
+          <ChessPiece type={currentQuestion.piece} color="w" size={72} />
+        </div>
       </div>
 
       <ArrowKeyAnswer

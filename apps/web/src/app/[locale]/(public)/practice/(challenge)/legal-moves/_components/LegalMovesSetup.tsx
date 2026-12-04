@@ -1,5 +1,6 @@
 'use client';
 
+import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import type { PieceSelection } from '@/app/_components/practice/PieceSelector';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
@@ -8,7 +9,6 @@ import { PracticeSetupActions } from '@/app/[locale]/(public)/practice/(challeng
 import { SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { pieceDisplayMap } from '../_data/constants';
 import { PIECE_TYPE_TO_NAME } from '../_lib/query-params';
 import { LegalMovesSettings } from './LegalMovesSettings';
 
@@ -30,7 +30,9 @@ export function LegalMovesSetup({ locale, pieceSelection, onPieceSelect }: Props
         <div className="text-lg font-bold text-foreground mb-3">
           {t('questionFormat', { from: 'e2', to: 'e4' })}
         </div>
-        <div className="text-5xl mb-4">{pieceDisplayMap['n']}</div>
+        <div className="mb-4 flex justify-center">
+          <ChessPiece type="n" color="w" size={48} />
+        </div>
         <div className="grid grid-cols-2 gap-3 max-w-[200px] mx-auto">
           <button
             disabled

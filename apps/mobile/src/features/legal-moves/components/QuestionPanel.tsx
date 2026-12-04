@@ -1,3 +1,4 @@
+import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -8,10 +9,9 @@ import {
   useTheme,
 } from "../../../theme";
 import type { MoveQuestion } from "../lib/types";
-import { pieceDisplayMap } from "../lib/types";
 import { LegalIllegalButtons } from "./LegalIllegalButtons";
 
-/** The web's `text-7xl`: 72px, line height 1. */
+/** The piece icon's size, as the web's: 72px. */
 const PIECE_SIZE = 72;
 
 type QuestionPanelProps = {
@@ -67,9 +67,7 @@ export function QuestionPanel({
                 to: question.to,
               })}
             </Text>
-            <Text style={[styles.piece, { color: colors.foreground }]}>
-              {pieceDisplayMap[question.piece]}
-            </Text>
+            <ChessPieceIcon type={question.piece} color="w" size={PIECE_SIZE} />
           </>
         ) : null}
       </View>
@@ -103,10 +101,6 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     marginBottom: spacing.lg,
     textAlign: "center",
-  },
-  piece: {
-    fontSize: PIECE_SIZE,
-    lineHeight: PIECE_SIZE * 1.1,
   },
   countdown: {
     fontSize: PIECE_SIZE,

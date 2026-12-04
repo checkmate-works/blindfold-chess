@@ -1,9 +1,9 @@
+import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useDemoAnswerLoop } from "../../../lib/use-demo-answer-loop";
 import { fontWeight, useTheme } from "../../../theme";
-import { pieceDisplayMap } from "../lib/types";
 import { LegalIllegalButtons } from "./LegalIllegalButtons";
 
 /** A knight cannot go from e2 to e4: the demo's answer is "cannot". */
@@ -30,9 +30,9 @@ export function HowToPlayDemo() {
       >
         {t("legalMoves.session.question", { from: DEMO.from, to: DEMO.to })}
       </Text>
-      <Text style={[styles.piece, { color: colors.foreground }]}>
-        {pieceDisplayMap[DEMO.piece]}
-      </Text>
+      <View style={styles.piece}>
+        <ChessPieceIcon type={DEMO.piece} color="w" size={48} />
+      </View>
       <LegalIllegalButtons
         compact
         selected={answered ? { isLegal: DEMO.isLegal, correct: true } : null}
@@ -53,10 +53,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     textAlign: "center",
   },
-  // The web's `text-5xl mb-4`.
+  // The web's 48px icon with `mb-4`.
   piece: {
-    fontSize: 48,
-    lineHeight: 52,
     marginBottom: 16,
   },
 });
