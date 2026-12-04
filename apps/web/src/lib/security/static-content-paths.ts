@@ -61,8 +61,8 @@ const STATIC_CONTENT_NAMESPACES = [
   'manual',
   'practice',
   'preferences',
-  'pricing',
   'privacy',
+  'support',
   'terms',
 ] as const;
 

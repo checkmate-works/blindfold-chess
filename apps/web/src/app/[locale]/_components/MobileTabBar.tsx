@@ -20,6 +20,7 @@ const TAB_ITEMS: ReadonlyArray<{
   { labelKey: 'games', path: '/games/shared', iconName: 'games' },
   { labelKey: 'practice', path: '/practice', iconName: 'practice' },
   { labelKey: 'topics', path: '/topics', iconName: 'topics' },
+  { labelKey: 'support', path: '/support', iconName: 'support' },
 ] as const;
 
 const SCROLL_DEAD_ZONE = 10;

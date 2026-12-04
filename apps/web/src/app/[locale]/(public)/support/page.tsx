@@ -1,0 +1,102 @@
+/**
+ * Support (支援する, `/support`)
+ *
+ * @description
+ * Asks visitors to support the site, monthly or once, and starts the Stripe
+ * Checkout for whichever they pick.
+ *
+ * ## Support is optional and buys nothing
+ * Every feature is free for everyone. Support unlocks no feature, lifts no
+ * limit and adds no badge, and no permission check reads whether someone
+ * supports. That is a product decision, not a gap to fill later: once paying
+ * gets you something, the payment stops being support and becomes a
+ * purchase, and the page would have to be written (and policed) as a sales
+ * page. A lichess-style perk, such as a month of AI reviews for a one-time
+ * payment, was considered and rejected for that reason.
+ *
+ * ## Monthly is a fixed set of tiers; one-time is any amount
+ * Monthly support is one of the fixed `MONTHLY_SUPPORT_TIERS`, each its own
+ * recurring Stripe Price found by lookup key. A fixed Price is what lets a
+ * supporter change their amount themselves in the Stripe customer portal, and
+ * Stripe's pay-what-you-want Prices cannot recur. One-time support is a single
+ * pay-what-you-want Price, so the amount is entered on Stripe's Checkout page
+ * and this page has no amount field, validation or currency handling of its
+ * own.
+ *
+ * Both kinds require signing in, so a guest pressing either button goes to
+ * sign-in first and comes back here. A public form that takes small card
+ * payments is a standard target for card testing; the Checkout Server Action
+ * enforces the sign-in, the ban check and a per-user rate limit.
+ *
+ * @flow
+ * - Intro: what the site costs and that support is voluntary
+ * - Monthly: pick a tier ($5 by default) and start Checkout, or, for a
+ *   current monthly supporter, a link to manage their support instead
+ * - One-time: one button; the amount is chosen on Stripe's page
+ * - Notes: payment processor and currency, how to change or stop, refunds
+ * - After a one-time Checkout, Stripe returns here with `?status=thanks`
+ */
+import { Suspense } from 'react';
+
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { Link } from '@/i18n/routing';
+
+import { PageLayout } from '@/app/[locale]/_components';
+import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
+import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
+
+import { SupportOptions } from './_components/SupportOptions';
+import { SupportThanks } from './_components/SupportThanks';
+
+// Safe to prerender: the tiers are code-defined and the copy is i18n-driven.
+// The only per-user state — whether the visitor already supports monthly —
+// is overlaid by the `SupportOptions` client component after hydration, and
+// the `?status=thanks` banner is read on the client inside `<Suspense>` so
+// that reading the query string does not opt the page out of prerendering.
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return createPageMetadata({ params, namespace: 'support', path: 'support' });
+}
+
+export default async function SupportPage({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'support' });
+
+  return (
+    <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <Suspense fallback={null}>
+          <SupportThanks />
+        </Suspense>
+
+        <div className="space-y-2 text-muted-foreground">
+          <p>{t('intro1')}</p>
+          <p>{t('intro2')}</p>
+          <p>{t('intro3')}</p>
+        </div>
+
+        <SupportOptions locale={locale} />
+
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          <li>{t('notes.payment')}</li>
+          <li>{t('notes.monthlyChange')}</li>
+          <li>
+            {t.rich('notes.refund', {
+              contact: (chunks) => (
+                <Link
+                  href="/contact"
+                  locale={locale}
+                  className="text-foreground underline hover:opacity-80 transition-colors"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </li>
+        </ul>
+      </div>
+    </PageLayout>
+  );
+}

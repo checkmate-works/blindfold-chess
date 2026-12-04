@@ -1,7 +1,9 @@
 # Stripe Setup Guide
 
-Steps to configure the Stripe Dashboard so that the Blindfold Chess paid plan
-($1/month Supporter plan) works correctly.
+Steps to configure the Stripe Dashboard for supporting Blindfold Chess: monthly
+support at $1, $5, $10 or $50 a month, and one-time support of any amount, both
+started from the support page (`/support`). Support is optional and unlocks
+nothing; every feature is free for everyone.
 
 ## Prerequisites
 
@@ -22,29 +24,71 @@ Steps to configure the Stripe Dashboard so that the Blindfold Chess paid plan
 1. [Stripe Dashboard](https://dashboard.stripe.com/apikeys) > Developers > API keys
 2. Secret key (`sk_live_...`) → `STRIPE_SECRET_KEY` in Vercel environment variables
 
-## 2. Creating a Product & Price
+## 2. Creating the Product & Prices
+
+Support is optional and buys nothing: every feature is free for everyone.
+Stripe holds one Product with five Prices. The app finds each Price by its
+**lookup key**, not by its Price ID, so no Price ID goes into an environment
+variable. The lookup keys are the same in test and live mode.
+
+| Price                | Type      | Amount                        | Lookup key               |
+| -------------------- | --------- | ----------------------------- | ------------------------ |
+| Monthly $1           | Recurring | $1.00 / month                 | `support_monthly_usd_1`  |
+| Monthly $5           | Recurring | $5.00 / month                 | `support_monthly_usd_5`  |
+| Monthly $10          | Recurring | $10.00 / month                | `support_monthly_usd_10` |
+| Monthly $50          | Recurring | $50.00 / month                | `support_monthly_usd_50` |
+| One-time, any amount | One-off   | Customer chooses ($1 to $500) | `support_one_time_usd`   |
+
+Monthly support is a fixed set of Prices because a supporter changes their
+amount in the Customer Portal by switching between them (section 4); Stripe's
+customer-chooses-price option cannot be used for recurring Prices. One-time
+support uses that option, so the amount is entered on Stripe's Checkout page.
 
 ### Test Environment
 
 1. [Stripe Dashboard](https://dashboard.stripe.com/test/products) > Products > + Add product
-2. Configure the following:
-   - **Name**: `Supporter Plan` (or any name you prefer)
-   - **Description**: `AI review generation for Blindfold Chess` (optional)
-3. Pricing:
+2. Configure the Product:
+   - **Name**: `Blindfold Chess Support`
+   - **Description**: `Optional support for Blindfold Chess` (optional)
+3. Add the four monthly Prices, one at a time:
    - **Pricing model**: Standard pricing
-   - **Price**: `$1.00`
+   - **Price**: `$1.00`, `$5.00`, `$10.00`, `$50.00`
    - **Billing period**: `Monthly`
    - **Currency**: `USD`
-4. Save product
-5. Copy the created Price ID (`price_...`) → `STRIPE_PRICE_ID` in `.env.local`
+   - **Lookup key** (under _Advanced_): `support_monthly_usd_1`, `support_monthly_usd_5`,
+     `support_monthly_usd_10`, `support_monthly_usd_50` respectively
+4. Add the one-time Price:
+   - **Pricing model**: Customer chooses price
+   - **Currency**: `USD`
+   - **Suggested amount**: `$10.00`
+   - **Minimum**: `$1.00`
+   - **Maximum**: `$500.00`
+   - **Lookup key**: `support_one_time_usd`
+5. Save. Check that every Price is **active** and carries exactly the lookup key
+   in the table: a missing or misspelled key makes Checkout for that choice fail.
 
 ### Production Environment
 
-Follow the same steps in live mode. The Price ID will be different,
-so set the production `STRIPE_PRICE_ID` in Vercel environment variables.
+Follow the same steps in live mode, with the same lookup keys. Nothing needs to
+be copied into Vercel environment variables.
 
-> **Note**: The Price ID differs between test and production environments.
-> Make sure to set the correct value for each environment.
+### Migrating an Environment That Has the Old $1 Supporter Plan
+
+Environments set up before support replaced the paid plan already have a $1
+monthly Price, and existing supporters are subscribed to it. **Do not create a
+new $1 Price there.** Instead:
+
+1. Open the existing $1 monthly Price and set its **Lookup key** to
+   `support_monthly_usd_1`.
+2. Optionally rename the Product to `Blindfold Chess Support` and update its
+   description.
+3. Add the `$5`, `$10` and `$50` monthly Prices and the one-time Price to the
+   same Product, as in the test steps above.
+4. Remove `STRIPE_PRICE_ID` from the environment variables; it is no longer read.
+
+> **Deploy order**: finish the lookup keys in both test and live mode
+> **before** deploying the code that reads them. Until a lookup key exists,
+> starting a Checkout for that choice fails.
 
 ## 3. Webhook Configuration
 
@@ -108,11 +152,16 @@ stripe trigger customer.subscription.deleted
 
 - **Cancel subscriptions**: Enabled
 - **Cancellation reason**: Enabled (optional; collects cancellation reasons)
-- **Proration behavior**: `None` (no proration needed for $1/month)
+- **Proration behavior**: `None`
 
 ### Subscriptions > Subscription updates
 
-- **Switching plans**: Disabled (only a single plan at this time)
+- **Switching plans**: Enabled. Add the `Blindfold Chess Support` Product and select
+  the four monthly Prices ($1, $5, $10, $50). This is how a supporter changes their
+  monthly amount; the app has no screen of its own for it. Leave the one-time Price
+  out: it is not recurring.
+- **Proration behavior** (for plan switches): `None`. The new amount applies from
+  the next billing date.
 - **Plan quantities**: Disabled
 
 ### Payment methods
@@ -132,7 +181,6 @@ stripe trigger customer.subscription.deleted
 ```env
 STRIPE_SECRET_KEY=sk_test_XXXXXXXXXXXXXXXXXXXX
 STRIPE_WEBHOOK_SECRET=whsec_XXXXXXXXXXXXXXXXXXXX  # Value from Stripe CLI output
-STRIPE_PRICE_ID=price_XXXXXXXXXXXXXXXXXXXX         # Test environment Price ID
 ```
 
 ### Production (Vercel Environment Variables)
@@ -140,8 +188,10 @@ STRIPE_PRICE_ID=price_XXXXXXXXXXXXXXXXXXXX         # Test environment Price ID
 ```
 STRIPE_SECRET_KEY=sk_live_XXXXXXXXXXXXXXXXXXXX
 STRIPE_WEBHOOK_SECRET=whsec_XXXXXXXXXXXXXXXXXXXX  # Signing secret from Dashboard Webhook
-STRIPE_PRICE_ID=price_XXXXXXXXXXXXXXXXXXXX         # Production environment Price ID
 ```
+
+There is no Price ID variable: Prices are found by lookup key (section 2).
+`STRIPE_PRICE_ID` is no longer read and can be deleted from existing environments.
 
 > **Security**: Never add the `NEXT_PUBLIC_` prefix to `STRIPE_SECRET_KEY`.
 > It must only be used on the server side.
@@ -150,16 +200,22 @@ STRIPE_PRICE_ID=price_XXXXXXXXXXXXXXXXXXXX         # Production environment Pric
 
 ### Test Environment Verification
 
-- [ ] Product & Price have been created in the Stripe Dashboard
+- [ ] The Product has the four monthly Prices and the one-time Price, each with its lookup key
 - [ ] Environment variables are correctly set in `.env.local`
 - [ ] Local webhooks are being forwarded via `stripe listen`
-- [ ] Pricing page (`/pricing`) displays correctly
-- [ ] "Subscribe" button redirects to Stripe Checkout
-- [ ] Payment completes successfully with test card (`4242 4242 4242 4242`)
+- [ ] The support page (`/support`) displays correctly, with $5 preselected
+- [ ] `/pricing` redirects permanently to `/support`
+- [ ] Each monthly tier ($1, $5, $10, $50) opens Stripe Checkout at that amount
+- [ ] Monthly payment completes with test card (`4242 4242 4242 4242`) and returns to
+      `/mypage/subscription?status=success`
 - [ ] Webhook is received and a record is created in the `subscriptions` table
-- [ ] Ads are hidden
-- [ ] Subscription status is displayed on `/mypage/subscription`
-- [ ] "Manage subscription" redirects to the Customer Portal
+- [ ] Monthly support is displayed on `/mypage/subscription`, and `/support` shows
+      "manage your support" instead of the tiers
+- [ ] "Support once" opens Stripe Checkout with an amount field (default $10, $1 to $500)
+- [ ] One-time payment completes and returns to `/support?status=thanks` with the thank-you message
+- [ ] Canceling a Checkout returns to `/support`
+- [ ] "Manage your support" redirects to the Customer Portal
+- [ ] Switching to another monthly amount in the Customer Portal updates the subscription
 - [ ] Canceling via Customer Portal sets `cancel_at` to the period-end timestamp
 - [ ] Scheduled cancellation is displayed correctly
 
@@ -175,13 +231,14 @@ Expiration date: any future date, CVC: any 3 digits
 
 ### Production Migration Checklist
 
-- [ ] Production Product & Price have been created
+- [ ] Production Product and all five Prices exist, each with its lookup key, before deploying
 - [ ] Production Webhook endpoint has been registered
-- [ ] Customer Portal has been configured (terms of service and privacy policy links)
+- [ ] Customer Portal has been configured (terms of service and privacy policy links,
+      switching between the four monthly Prices)
 - [ ] Production environment variables have been set in Vercel
   - [ ] `STRIPE_SECRET_KEY` (sk*live*...)
   - [ ] `STRIPE_WEBHOOK_SECRET` (whsec\_...)
-  - [ ] `STRIPE_PRICE_ID` (price\_...)
+- [ ] `STRIPE_PRICE_ID` has been removed from Vercel
 - [ ] Test payment succeeds (using a real card or Stripe's production test features, not test mode cards)
 - [ ] Webhook events are being delivered successfully in the Dashboard (verify in Webhook logs)
 
@@ -199,8 +256,12 @@ Webhook signature verification failed
 
 ### Checkout Session Creation Error
 
-- Verify that `STRIPE_PRICE_ID` is the correct value for the environment (test/production)
-- Test environment Price IDs start with `price_xxx`, and production IDs are similar but have different values
+- The server log names the lookup key it could not find
+  (`No active Stripe Price has the lookup key "..."`). Check that a Price in the
+  current mode (test or live) carries exactly that key and is active.
+- A lookup key moved to a different Price in Stripe is picked up only after the
+  server restarts (in practice, the next deployment), because resolved Price IDs
+  are kept for the life of the process.
 
 ### Customer Portal Not Displaying
 

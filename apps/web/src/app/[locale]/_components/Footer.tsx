@@ -114,6 +114,15 @@ export async function Footer({ locale, hideLanguageSwitcher }: Props) {
                   </Link>
                 </li>
               )}
+              <li>
+                <Link
+                  href={`/${locale}/support`}
+                  prefetch={false}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {tFooter('supportUs')}
+                </Link>
+              </li>
             </ul>
           </div>
 

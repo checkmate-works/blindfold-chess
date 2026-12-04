@@ -3811,7 +3811,7 @@
       "viewExpLeaderboard": "Exp ランキングを見る",
       "accountTitle": "アカウント",
       "accountSettingsTitle": "アカウント設定",
-      "subscriptionTitle": "サブスクリプション",
+      "subscriptionTitle": "毎月の支援",
       "practiceTitle": "練習",
       "myPositionMemory": "ポジションの記憶",
       "myPuzzles": "パズル"
@@ -5741,42 +5741,47 @@
       "weak": "パスワードが脆弱です。より強力なパスワードを選択してください。"
     }
   },
-  "pricing": {
-    "title": "料金プラン",
-    "description": "あなたに合ったプランをお選びください",
-    "subtitle": "Blindfold Chess を支援して、AIレビューを使えるようにしましょう",
-    "freePlan": {
-      "name": "フリー",
-      "price": "$0",
-      "feature1": "AIレビューを除く全機能"
+  "support": {
+    "title": "Blindfold Chess を支援する",
+    "description": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。毎月、または一度だけ支援できます。",
+    "intro1": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。",
+    "intro2": "サーバーや開発の費用は、支援してくださる方々によって支えられています。",
+    "intro3": "支援は任意です。支援の有無で使える機能は変わりません。",
+    "monthly": {
+      "heading": "毎月支援する",
+      "perMonth": "/ 月",
+      "start": "毎月 {amount} で支援する",
+      "supporting": "毎月の支援をいただいています。ありがとうございます。",
+      "manage": "支援内容を管理する"
     },
-    "supporterPlan": {
-      "name": "サポーター",
-      "price": "$1",
-      "priceUnit": "/ 月",
-      "feature1": "サービス内の全機能",
-      "feature2": "AIレビュー（1 日 {limit} 回まで）"
+    "oneTime": {
+      "heading": "一度だけ支援する",
+      "description": "金額は次の画面で入力できます。",
+      "button": "一度だけ支援する"
     },
-    "currentPlan": "現在のプラン",
-    "subscribe": "登録する",
-    "managePlan": "プランを管理"
+    "thanks": "ご支援ありがとうございます。",
+    "notes": {
+      "payment": "お支払いは Stripe で安全に処理されます。金額は米ドルです。",
+      "monthlyChange": "毎月の支援は、マイページからいつでも金額の変更・停止ができます。",
+      "refund": "支援は寄付金控除の対象ではありません。お支払い後の返金は原則として行っていません。誤ってお支払いの場合は<contact>お問い合わせ</contact>ください。"
+    }
   },
   "MypageSubscription": {
-    "title": "サブスクリプション",
-    "sectionTitle": "現在のプラン",
+    "title": "毎月の支援",
+    "sectionTitle": "支援の状況",
     "breadcrumbMypage": "マイページ",
-    "successMessage": "サブスクリプションが有効になりました！広告が非表示になります。",
-    "noSubscription": "有効なサブスクリプションがありません",
-    "noSubscriptionDescription": "サブスクリプションに登録して、広告を非表示にしましょう。",
-    "viewPlans": "プランを見る",
-    "supporterPlan": "サポータープラン",
+    "successMessage": "毎月の支援を開始しました。ありがとうございます。",
+    "noSubscription": "毎月の支援はしていません",
+    "noSubscriptionDescription": "Blindfold Chess は支援によって運営されています。",
+    "viewSupportOptions": "支援について見る",
+    "supporterPlan": "サポーター",
     "statusActive": "有効",
-    "statusCanceling": "解約予定",
+    "statusCanceling": "停止予定",
     "statusInactive": "無効",
-    "cancelingNote": "サブスクリプションは解約済みです。",
-    "accessUntil": "{date} まで広告なしでご利用いただけます",
+    "cancelingNote": "毎月の支援は停止の手続き済みです。",
+    "endsOn": "{date} に終了します",
     "nextBilling": "次回請求日",
-    "manageSubscription": "サブスクリプションを管理"
+    "manageSupport": "支援内容を管理する"
   },
   "MypageAccount": {
     "title": "アカウント",
@@ -6012,7 +6017,8 @@
   "MobileTabBar": {
     "games": "ゲーム一覧",
     "practice": "練習",
-    "topics": "トピック"
+    "topics": "トピック",
+    "support": "支援"
   },
   "dojo": {
     "pageTitle": "道場",
@@ -6520,6 +6526,7 @@
   "Footer": {
     "resources": "リソース",
     "support": "サポート",
+    "supportUs": "支援する",
     "legal": "法的情報"
   },
   "buttonInput": {
