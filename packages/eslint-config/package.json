@@ -14,7 +14,8 @@
     "./hover-underline-ban": "./hover-underline-ban.js",
     "./client-intl-hooks-ban": "./client-intl-hooks-ban.js",
     "./chess-js-ban": "./chess-js-ban.js",
-    "./direct-haptics-ban": "./direct-haptics-ban.js"
+    "./direct-haptics-ban": "./direct-haptics-ban.js",
+    "./streak-paid-coupling-ban": "./streak-paid-coupling-ban.js"
   },
   "dependencies": {
     "@eslint/js": "^9.39.4",

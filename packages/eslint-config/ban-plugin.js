@@ -49,6 +49,7 @@ export const banPlugin = {
     "client-intl-hooks": tseslint.plugin.rules["no-restricted-imports"],
     "hover-underline": builtinRules.get("no-restricted-syntax"),
     "direct-haptics": builtinRules.get("no-restricted-imports"),
+    "streak-paid-coupling": builtinRules.get("no-restricted-imports"),
   },
 };
 
