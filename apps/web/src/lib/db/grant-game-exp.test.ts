@@ -32,6 +32,7 @@ import {
 
 const mockGetLevel = vi.fn();
 const mockGetLevelProgress = vi.fn();
+const mockRecordActivityDay = vi.fn();
 
 vi.mock('@blindfold-chess/features/exp', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@blindfold-chess/features/exp')>();
@@ -45,6 +46,10 @@ vi.mock('@blindfold-chess/features/exp', async (importOriginal) => {
     ),
   };
 });
+
+vi.mock('@/lib/streak/activity-days', () => ({
+  recordActivityDay: (...args: unknown[]) => mockRecordActivityDay(...args),
+}));
 
 vi.mock('drizzle-orm', () => drizzleOperatorMocks());
 
@@ -63,10 +68,12 @@ const baseParams = {
   engine: { kind: 'maia' as const, rating: 2600 },
   playerMoveCount: 30,
   aidedMoveCount: 0,
+  activityTimeZone: 'Asia/Tokyo',
 };
 
 describe('grantGameExp', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockGetLevel.mockImplementation((exp: number) => Math.floor(exp / 100));
     mockGetLevelProgress.mockImplementation((exp: number) => ({
       level: Math.floor(exp / 100),
@@ -120,6 +127,16 @@ describe('grantGameExp', () => {
     expect(exp.level).toBe(1);
   });
 
+  it('records today as a practice day on a fresh grant', async () => {
+    const tx = createExpMockTx({ earnedToday: 0, totalExpAfterGrant: 180 });
+    const { grantGameExp } = await import('./save-exp');
+
+    await grantGameExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).toHaveBeenCalledTimes(1);
+    expect(mockRecordActivityDay).toHaveBeenCalledWith(tx, 'user-001', 'Asia/Tokyo');
+  });
+
   it('clamps the grant to the remaining daily budget', async () => {
     // earnedToday 480, cap 500 → only 20 of the 180 earned may be granted
     const tx = createExpMockTx({ earnedToday: 480, totalExpAfterGrant: 500 });
@@ -160,6 +177,7 @@ describe('grantGameExp', () => {
 
 describe('grantGameExp idempotent replay', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockGetLevel.mockImplementation((exp: number) => Math.floor(exp / 100));
     mockGetLevelProgress.mockImplementation((exp: number) => ({
       level: Math.floor(exp / 100),
@@ -186,5 +204,20 @@ describe('grantGameExp idempotent replay', () => {
     expect(exp.earnedExp).toBe(180); // stored, not recomputed
     expect(exp.totalExp).toBe(180);
     expect(exp.levelUp).toBe(false); // MUST be false on replay
+  });
+
+  it('does not record a practice day when the grant already existed', async () => {
+    const tx = createExpMockTx({
+      earnedToday: 180,
+      totalExpAfterGrant: 9999,
+      insertedRows: [],
+      existingEventRow: { amount: 180, metadata: { earnedExp: 180 } },
+      existingUserExpRow: { totalExp: 180 },
+    });
+    const { grantGameExp } = await import('./save-exp');
+
+    await grantGameExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).not.toHaveBeenCalled();
   });
 });

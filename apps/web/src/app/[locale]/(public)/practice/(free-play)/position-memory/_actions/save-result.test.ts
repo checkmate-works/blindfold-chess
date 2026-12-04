@@ -105,17 +105,21 @@ describe('savePositionMemoryResult', () => {
   });
 
   it('rounds fractional counts before calling saveFreePlayResult', async () => {
-    await savePositionMemoryResult({
-      correctCount: 10.6,
-      mistakes: 2.4,
-      isCustomFen: false,
-    });
+    await savePositionMemoryResult(
+      {
+        correctCount: 10.6,
+        mistakes: 2.4,
+        isCustomFen: false,
+      },
+      'Asia/Tokyo'
+    );
 
     expect(mockSaveFreePlayResult).toHaveBeenCalledWith({
       userId: TEST_USER_ID,
       menuType: 'position_memory',
       correctCount: 11,
       mistakes: 2,
+      activityTimeZone: 'Asia/Tokyo',
     });
   });
 
@@ -132,6 +136,7 @@ describe('savePositionMemoryResult', () => {
       menuType: 'position_memory',
       correctCount: 10,
       mistakes: 0,
+      activityTimeZone: null,
     });
   });
 

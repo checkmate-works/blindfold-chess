@@ -9,6 +9,7 @@ import {
 } from '@/lib/mobile-api/response';
 import { savePositionMemoryResultForUser } from '@/lib/positions/position-memory-result';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
  * Records a finished run on a featured position-memory problem
@@ -28,10 +29,11 @@ export async function POST(request: Request) {
     const positionId = typeof body?.positionId === 'string' ? body.positionId : '';
     if (!(await isMobileMemoryPosition(positionId))) return mobileError('notFound', 404);
     const num = (key: string) => (typeof body?.[key] === 'number' ? (body[key] as number) : 0);
-    await savePositionMemoryResultForUser(auth.user.id, {
-      correctCount: num('correctCount'),
-      mistakes: num('mistakes'),
-    });
+    await savePositionMemoryResultForUser(
+      auth.user.id,
+      { correctCount: num('correctCount'), mistakes: num('mistakes') },
+      timeZoneFromRequest(request)
+    );
     return mobileJson({ success: true });
   });
 }

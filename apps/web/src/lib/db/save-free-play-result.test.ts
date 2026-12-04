@@ -48,6 +48,7 @@ describe('saveFreePlayResult', () => {
       menuType: 'position_memory',
       correctCount: 10,
       mistakes: 2,
+      activityTimeZone: 'Asia/Tokyo',
     });
 
     expect(mockTransaction).toHaveBeenCalledTimes(1);
@@ -59,6 +60,7 @@ describe('saveFreePlayResult', () => {
         menuType: 'position_memory',
         correctCount: 10,
         mistakes: 2,
+        activityTimeZone: 'Asia/Tokyo',
       }
     );
   });
@@ -71,6 +73,7 @@ describe('saveFreePlayResult', () => {
       menuType: 'position_memory',
       correctCount: 5,
       mistakes: 0,
+      activityTimeZone: null,
     });
 
     expect(out).toEqual({
@@ -95,6 +98,7 @@ describe('saveFreePlayResult', () => {
         menuType: 'position_memory',
         correctCount: 5,
         mistakes: 0,
+        activityTimeZone: null,
       })
     ).rejects.toThrow('grant failed');
     expect(mockTransaction).toHaveBeenCalledTimes(1);

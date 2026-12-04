@@ -9,6 +9,7 @@ import {
   FINISH_MAX_PENDING_RESENDS,
   FINISH_PENDING_RESEND_MARGIN_MS,
 } from '@blindfold-chess/features/challenge-attempt';
+import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import { captureError } from '@/lib/sentry/capture-error';
 import { writeSessionItem } from '@/lib/storage/session-storage';
@@ -90,7 +91,7 @@ async function finishWithResends(attemptId: string): Promise<SaveResultResponse>
   for (;;) {
     let response: Awaited<ReturnType<typeof finishChallengeAttempt>>;
     try {
-      response = await finishChallengeAttempt(attemptId);
+      response = await finishChallengeAttempt(attemptId, currentTimeZone());
     } catch (error) {
       if (failureResends >= FINISH_FAILURE_RESEND_DELAYS_MS.length) throw error;
       await wait(FINISH_FAILURE_RESEND_DELAYS_MS[failureResends++]);

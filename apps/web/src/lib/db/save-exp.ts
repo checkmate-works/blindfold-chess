@@ -22,6 +22,8 @@ import type { ExpInfo, GameExpEngine, GameExpOutcome } from '@blindfold-chess/fe
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 
+import { recordActivityDay } from '@/lib/streak/activity-days';
+
 import { CHALLENGE_RESULT_REVERSAL_SOURCE, CHALLENGE_RESULT_SOURCE } from './exp-sources';
 import { startOfUtcDay } from './period-range';
 import { expEvents, userExp } from './schema';
@@ -60,6 +62,11 @@ type GrantExpResult =
  * is non-null. On conflict, this function returns the existing event's
  * amount/metadata and the user's current totalExp WITHOUT incrementing
  * `user_exp` a second time.
+ *
+ * A fresh grant also records today as a practice day for the streak
+ * ({@link recordActivityDay}), dated in `activityTimeZone`, the time zone
+ * the member's device reported with the request. The idempotent path does
+ * not: a replayed save is not a new practice.
  */
 async function grantExp(
   tx: DbTx,
@@ -70,9 +77,10 @@ async function grantExp(
     menuType: string;
     amount: number;
     metadata: Record<string, unknown>;
+    activityTimeZone: string | null;
   }
 ): Promise<GrantExpResult> {
-  const { userId, source, sourceId, menuType, amount, metadata } = params;
+  const { userId, source, sourceId, menuType, amount, metadata, activityTimeZone } = params;
 
   // 1. Append to exp_events (immutable log) with idempotency guard.
   //    The partial unique index `uq_exp_events_source_pair` matches when
@@ -135,6 +143,8 @@ async function grantExp(
     })
     .returning({ totalExp: userExp.totalExp });
 
+  await recordActivityDay(tx, userId, activityTimeZone);
+
   return { totalExp: row.totalExp, alreadyGranted: false };
 }
 
@@ -158,6 +168,8 @@ export async function grantChallengeExp(
     incorrectAnswers: number;
     timeTaken: number;
     leaderboardKey: string;
+    /** The member's device time zone, for the streak's practice day. */
+    activityTimeZone: string | null;
   }
 ): Promise<ExpInfo> {
   const {
@@ -168,6 +180,7 @@ export async function grantChallengeExp(
     incorrectAnswers,
     timeTaken,
     leaderboardKey,
+    activityTimeZone,
   } = params;
 
   const expResult = calculateExp({
@@ -190,6 +203,7 @@ export async function grantChallengeExp(
       baseExp: expResult.baseExp,
       accuracyMultiplier: expResult.accuracyMultiplier,
     },
+    activityTimeZone,
   });
 
   return buildExpInfo(grantResult, expResult.totalExp);
@@ -309,9 +323,11 @@ export async function grantPracticeExp(
     menuType: string;
     correctCount: number;
     mistakes: number;
+    /** The member's device time zone, for the streak's practice day. */
+    activityTimeZone: string | null;
   }
 ): Promise<{ expEventId: string; grantedExp: number; expInfo: ExpInfo }> {
-  const { userId, menuType, correctCount, mistakes } = params;
+  const { userId, menuType, correctCount, mistakes, activityTimeZone } = params;
 
   const weight = getModuleWeight(menuType);
   const expResult = calculatePracticeExp({ correctCount, mistakes, weight });
@@ -334,6 +350,7 @@ export async function grantPracticeExp(
       baseExp: expResult.baseExp,
       accuracyMultiplier: expResult.accuracyMultiplier,
     },
+    activityTimeZone,
   });
 
   const expInfo = buildExpInfo(grantResult, expResult.totalExp);
@@ -385,9 +402,12 @@ export async function grantGameExp(
     engine: GameExpEngine;
     playerMoveCount: number;
     aidedMoveCount: number;
+    /** The member's device time zone, for the streak's practice day. */
+    activityTimeZone: string | null;
   }
 ): Promise<ExpInfo> {
-  const { userId, gameId, result, engine, playerMoveCount, aidedMoveCount } = params;
+  const { userId, gameId, result, engine, playerMoveCount, aidedMoveCount, activityTimeZone } =
+    params;
 
   const expResult = calculateGameExp({
     result,
@@ -419,6 +439,7 @@ export async function grantGameExp(
       earnedExp: expResult.totalExp,
       dailyCapped: grantedAmount < expResult.totalExp,
     },
+    activityTimeZone,
   });
 
   return buildExpInfo(grantResult, grantedAmount);

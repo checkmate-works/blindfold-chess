@@ -31,11 +31,13 @@ const MAX_MISTAKES = 1000;
  * The caller has authenticated the user, applied the rate limit and checked
  * that the run was on a saved position (custom FENs earn nothing). Shared by
  * the web's `savePositionMemoryResult` and the mobile API's
- * `POST /api/mobile/v1/position-memory/results`.
+ * `POST /api/mobile/v1/position-memory/results`. `activityTimeZone` is the
+ * device's time zone as reported, for the streak's practice day.
  */
 export async function savePositionMemoryResultForUser(
   userId: string,
-  input: PositionMemoryResultInput
+  input: PositionMemoryResultInput,
+  activityTimeZone: string | null
 ): Promise<{ expEventId?: string }> {
   const correctCount = clampCount(input.correctCount, MAX_CORRECT_COUNT);
   const mistakes = clampCount(input.mistakes, MAX_MISTAKES);
@@ -45,6 +47,7 @@ export async function savePositionMemoryResultForUser(
     menuType: 'position_memory',
     correctCount,
     mistakes,
+    activityTimeZone,
   });
   return { expEventId };
 }

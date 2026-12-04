@@ -23,12 +23,16 @@ export type FinishAttemptResponse =
  * leaderboard caches. The caller has authenticated the user and applied the
  * rate limit. Shared by the web's `finishChallengeAttempt` action and the
  * mobile API's `POST /api/mobile/v1/challenges/[id]/finish`.
+ *
+ * `activityTimeZone` is the device's time zone as the client reported it,
+ * unvalidated; a recorded run's practice day is dated in it.
  */
 export async function finishAttemptForUser(
   userId: string,
-  attemptId: string
+  attemptId: string,
+  activityTimeZone: string | null
 ): Promise<FinishAttemptResponse> {
-  const result = await finishAttempt({ userId, attemptId });
+  const result = await finishAttempt({ userId, attemptId, activityTimeZone });
   switch (result.status) {
     case 'pending':
       return { status: 'pending', remainingMs: result.remainingMs };

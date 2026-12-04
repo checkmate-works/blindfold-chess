@@ -41,6 +41,8 @@ export type AiGameResultInput = {
   aidedMoveCount: number;
   /** A won game's evidence for the game requirements; null otherwise. */
   rankEvidence: GameWinEvidence | null;
+  /** The member's device time zone, for the streak's practice day. */
+  activityTimeZone: string | null;
 };
 
 export type AiGameResultOutput = {
@@ -65,7 +67,16 @@ export type AiGameResultOutput = {
  * win, or the same report sent again, changes nothing.
  */
 export async function saveAiGameResult(input: AiGameResultInput): Promise<AiGameResultOutput> {
-  const { userId, gameId, result, engine, playerMoveCount, aidedMoveCount, rankEvidence } = input;
+  const {
+    userId,
+    gameId,
+    result,
+    engine,
+    playerMoveCount,
+    aidedMoveCount,
+    rankEvidence,
+    activityTimeZone,
+  } = input;
   const stepKeys = result === 'win' && rankEvidence ? gameWinStepKeys(rankEvidence) : [];
 
   return db.transaction(async (tx) => {
@@ -76,6 +87,7 @@ export async function saveAiGameResult(input: AiGameResultInput): Promise<AiGame
       engine,
       playerMoveCount,
       aidedMoveCount,
+      activityTimeZone,
     });
 
     if (stepKeys.length > 0) {

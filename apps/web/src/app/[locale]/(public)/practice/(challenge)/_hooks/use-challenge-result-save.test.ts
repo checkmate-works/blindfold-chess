@@ -11,6 +11,11 @@ const mocks = vi.hoisted(() => ({
   stashGrantedRanks: vi.fn(),
 }));
 
+vi.mock('@blindfold-chess/features/streak', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@blindfold-chess/features/streak')>()),
+  currentTimeZone: () => 'Asia/Tokyo',
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.push }),
 }));
@@ -67,7 +72,7 @@ describe('useChallengeResultSave', () => {
     render({});
 
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(`${RESULT_URL}&grant=r1`));
-    expect(mocks.finishChallengeAttempt).toHaveBeenCalledWith('a1');
+    expect(mocks.finishChallengeAttempt).toHaveBeenCalledWith('a1', 'Asia/Tokyo');
     expect(mocks.stashGrantedRanks).toHaveBeenCalledWith([]);
   });
 

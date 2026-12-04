@@ -4,6 +4,8 @@ import { useCallback, useRef } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import { currentTimeZone } from '@blindfold-chess/features/streak';
+
 import { captureError } from '@/lib/sentry/capture-error';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -76,12 +78,15 @@ export function SinglePositionSession({
         stats,
       });
 
-      savePositionMemoryResult({
-        correctCount,
-        mistakes,
-        // DB-backed single-position runs are never custom-FEN.
-        isCustomFen: false,
-      })
+      savePositionMemoryResult(
+        {
+          correctCount,
+          mistakes,
+          // DB-backed single-position runs are never custom-FEN.
+          isCustomFen: false,
+        },
+        currentTimeZone()
+      )
         .then((result) => {
           if (result.success && result.expEventId) {
             router.push(appendGrantParam(baseUrl, result.expEventId));

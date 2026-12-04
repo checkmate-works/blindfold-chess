@@ -36,9 +36,13 @@ export type SavePuzzleResultResponse =
  * — wrong submissions and peeks both signal "less than fully unaided", so
  * they share the accuracy ladder. If we want to weight peeks differently
  * later, split here.
+ *
+ * `timeZone` is the device's time zone (`currentTimeZone()`), which dates the
+ * streak's practice day; the server validates it and falls back without it.
  */
 export async function savePuzzleResult(
-  input: SavePuzzleResultInput
+  input: SavePuzzleResultInput,
+  timeZone: string | null = null
 ): Promise<SavePuzzleResultResponse> {
   try {
     if (Math.round(input.playerMoveCount) <= 0) {
@@ -50,7 +54,7 @@ export async function savePuzzleResult(
       return { success: false, error: guardResult.error };
     }
 
-    const { expEventId } = await savePuzzleResultForUser(guardResult.user.id, input);
+    const { expEventId } = await savePuzzleResultForUser(guardResult.user.id, input, timeZone);
 
     return { success: true, expEventId };
   } catch (error) {

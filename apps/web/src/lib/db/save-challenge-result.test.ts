@@ -118,6 +118,7 @@ const validInput: ChallengeResultInput = {
   score: 25,
   incorrectAnswers: 3,
   timeTaken: 45,
+  activityTimeZone: 'Asia/Tokyo',
 };
 
 /** Writes one result the way a caller does: inside a transaction of its own. */
