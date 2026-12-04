@@ -257,13 +257,16 @@ describe('toSubscriptionFields', () => {
 // ── handleCheckoutCompleted ──────────────────────────────────────────
 
 describe('handleCheckoutCompleted', () => {
-  it('should skip if session mode is not subscription', async () => {
+  it('records nothing for a one-time support payment (payment mode) and completes normally', async () => {
+    // One-time support is not stored anywhere in the app; Stripe is the
+    // ledger. The event must still be acknowledged, not thrown, so Stripe
+    // does not keep redelivering it.
     const session = {
       mode: 'payment',
       subscription: 'sub_123',
     } as unknown as Stripe.Checkout.Session;
 
-    await handleCheckoutCompleted(session);
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
 
     expect(vi.mocked(mockStripe.subscriptions.retrieve)).not.toHaveBeenCalled();
     expect(mockInsertValues).not.toHaveBeenCalled();

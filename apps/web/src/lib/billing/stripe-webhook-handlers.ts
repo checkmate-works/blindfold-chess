@@ -88,11 +88,17 @@ export async function upsertSubscriptionMirror(
 
 /**
  * Mirror the subscription a `checkout.session.completed` event created.
- * Ignores non-subscription sessions. Like `handleSubscriptionUpdated`, it
+ * Like `handleSubscriptionUpdated`, it
  * re-fetches the subscription from Stripe rather than trusting the payload.
  * A session with no customer, or one whose customer is not in
  * `stripe_customers`, is reported to Sentry and acknowledged rather than
  * thrown, because no redelivery could make it succeed.
+ *
+ * Any session that is not a subscription is acknowledged and ignored. That
+ * includes one-time support (`mode: 'payment'`), which is deliberately not
+ * recorded in the database: nothing in the app reads a past one-time payment,
+ * since support unlocks nothing, and Stripe already keeps the ledger. Start
+ * recording them only when a feature that reads the record exists.
  */
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (session.mode !== 'subscription' || !session.subscription) return;
