@@ -175,7 +175,7 @@ See [docs/avatar-storage-setup.md](docs/avatar-storage-setup.md) for setup instr
 
 ## Subscription / Billing
 
-Stripe-based subscription billing ($1/month Supporter plan, which unlocks AI review generation). Covers API keys, Product/Price creation, Webhook setup, Customer Portal, and environment variables.
+Stripe-based subscription billing ($1/month Supporter plan). Covers API keys, Product/Price creation, Webhook setup, Customer Portal, and environment variables.
 
 See [docs/stripe-setup.md](docs/stripe-setup.md) for setup instructions.
 
