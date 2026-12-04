@@ -180,7 +180,7 @@ export function MoveInputPanel({
             <button
               type="button"
               onClick={handleShowLegalMoves}
-              className="text-sm text-primary hover:text-primary/80 underline mt-1 touch-manipulation select-none"
+              className="text-sm text-link-primary hover:text-link-primary/80 underline mt-1 touch-manipulation select-none"
             >
               {t('showLegalMoves')}
             </button>

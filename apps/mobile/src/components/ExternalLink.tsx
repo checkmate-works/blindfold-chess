@@ -32,7 +32,7 @@ export function ExternalTextLink({
   const { colors } = useTheme();
   return (
     <Text
-      style={[{ color: colors.primary }, style]}
+      style={[{ color: colors.linkPrimary }, style]}
       onPress={onPress}
       accessibilityRole="link"
     >
@@ -41,7 +41,7 @@ export function ExternalTextLink({
       <Ionicons
         name={EXTERNAL_LINK_ICON}
         size={fontSize}
-        color={colors.primary}
+        color={colors.linkPrimary}
         accessible={false}
         importantForAccessibility="no"
       />

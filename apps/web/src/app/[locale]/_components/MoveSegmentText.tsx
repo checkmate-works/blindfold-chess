@@ -45,7 +45,7 @@ export function MoveSegmentText<T extends Segment>({ text, segments, locale, onS
             key={i}
             type="button"
             onClick={() => onSelect(segment as Extract<T, { type: 'moveRef' }>)}
-            className="underline decoration-dotted underline-offset-2 hover:text-primary transition-colors"
+            className="underline decoration-dotted underline-offset-2 hover:text-link-primary transition-colors"
           >
             {segment.raw}
           </button>

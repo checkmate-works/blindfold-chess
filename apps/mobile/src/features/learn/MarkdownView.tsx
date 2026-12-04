@@ -128,7 +128,7 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
             return (
               <Text
                 key={i}
-                style={[styles.link, { color: colors.primary }]}
+                style={[styles.link, { color: colors.linkPrimary }]}
                 onPress={() => openLink(node.href)}
                 accessibilityRole="link"
               >

@@ -215,7 +215,7 @@ function SuspendedNotice() {
         variant="secondary"
         size="sm"
         onPress={() =>
-          openWebPageInApp("/contact", i18n.language, colors.primary)
+          openWebPageInApp("/contact", i18n.language, colors.linkPrimary)
         }
         testID="mypage-suspended-contact"
       />

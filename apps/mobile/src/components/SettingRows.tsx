@@ -156,7 +156,9 @@ export function SwitchRow({
           accessible={false}
           value={value}
           onValueChange={onChange}
-          trackColor={{ true: colors.primary, false: colors.muted }}
+          // Blue in both schemes rather than `primary`: the OS draws the
+          // thumb white, which vanishes on the dark `primary` (a warm white).
+          trackColor={{ true: colors.linkPrimary, false: colors.muted }}
         />
       </View>
     </Pressable>

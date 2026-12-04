@@ -137,7 +137,7 @@ function LegendItem({
             style={[
               styles.legendText,
               styles.legendLink,
-              { color: pressed ? colors.primaryPressed : colors.primary },
+              { color: pressed ? colors.linkPressed : colors.linkPrimary },
             ]}
           >
             {label}

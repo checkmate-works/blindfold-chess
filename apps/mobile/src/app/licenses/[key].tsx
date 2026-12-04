@@ -33,7 +33,7 @@ export default function LicenseDetailScreen() {
                   title={t("licenses.sourceCode")}
                   value={pkg.url.replace(/^https:\/\//, "")}
                   accessory="external"
-                  onPress={() => openUrlInApp(pkg.url!, colors.primary)}
+                  onPress={() => openUrlInApp(pkg.url!, colors.linkPrimary)}
                 />
               )}
             </ListSection>

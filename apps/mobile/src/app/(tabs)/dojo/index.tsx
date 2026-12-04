@@ -93,7 +93,7 @@ export default function DojoTab() {
               {t("dojo.signInNote")}{" "}
               <Text
                 accessibilityRole="link"
-                style={{ color: colors.primary }}
+                style={{ color: colors.linkPrimary }}
                 onPress={() => router.push("/sign-in")}
               >
                 {t("dojo.signInLink")}
