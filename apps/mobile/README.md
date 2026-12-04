@@ -168,7 +168,7 @@ only.
 | `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`           |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key |
 | `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`  |
-| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google` (or `google,apple`, below)   |
+| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google,apple` (below)                |
 
 The Supabase URL and publishable key are in the Supabase Dashboard under
 Project Settings > API. Everything in `EXPO_PUBLIC_*` ships inside the app, so
@@ -202,6 +202,12 @@ Google and uses the web's Services ID; list `apple` only once the web's
 Apple sign-in works. The rule is `resolveOAuthProviders` in
 [`src/auth/oauth-providers.ts`](src/auth/oauth-providers.ts).
 
+A build that ships on Android lists both, `google,apple`. An account made
+with Sign in with Apple on an iPhone has no password and no Google identity,
+so on an Android build without the Apple button its owner has no way in at
+all. Listing `apple` changes nothing on iOS, where Apple is always offered,
+so the one production value serves both platforms.
+
 After an Apple sign-in the app sends the server what lets it revoke that
 sign-in when the account is deleted (`POST /api/mobile/v1/apple-token`). That
 needs the web's Apple key variables (`APPLE_TEAM_ID` and the rest, in the
@@ -220,9 +226,9 @@ npx eas-cli env:create --environment production --visibility plaintext \
   --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value sb_publishable_…
 npx eas-cli env:create --environment production --visibility plaintext \
   --name EXPO_PUBLIC_API_ORIGIN --value https://www.blindfold-chess.online
-# Optional: offer Google sign-in (see "Which sign-in methods a build offers")
+# Offer Google, and Apple on Android too (see "Which sign-in methods a build offers")
 npx eas-cli env:create --environment production --visibility plaintext \
-  --name EXPO_PUBLIC_OAUTH_PROVIDERS --value google
+  --name EXPO_PUBLIC_OAUTH_PROVIDERS --value google,apple
 ```
 
 `npx eas-cli env:list --environment production` shows what is set.
