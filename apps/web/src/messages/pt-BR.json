@@ -765,6 +765,15 @@
         "game_chunk_linked": "Chunks vinculados às suas partidas",
         "repertoire_chunk_linked": "Chunks vinculados ao seu Kata"
       }
+    },
+    "streak": {
+      "title": "Sequência de prática",
+      "description": "Quantos dias seguidos você praticou. Seus dias continuam sendo registrados mesmo com a sequência oculta.",
+      "display": "Mostrar minha sequência de prática",
+      "displayHelp": "Desativada, a sequência não aparece em nenhuma tela. Ao reativar, ela é exibida com todo o seu histórico.",
+      "reminder": "Lembrete de prática",
+      "reminderOnInApp": "Configurado no app para as {time} todos os dias. Você pode alterar nas configurações do app.",
+      "reminderOffInApp": "Nas configurações do app, você pode receber um lembrete diário no horário que escolher (desativado por padrão)."
     }
   },
   "openingSearch": {
@@ -6756,5 +6765,8 @@
   },
   "moderation": {
     "blocked": "Você não pode interagir com este usuário."
+  },
+  "Streak": {
+    "note": "sequência de {days} dias"
   }
 }

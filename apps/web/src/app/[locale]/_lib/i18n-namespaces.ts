@@ -97,6 +97,9 @@ export const NAMESPACE_CLASSIFICATION = {
   MypageSubscription: 'client',
   MypageAccount: 'client',
   Preferences: 'client',
+  // Streak: the one-line note beside Exp on result screens (`StreakNote`) is
+  // a Client Component, because "today" depends on the device's time zone.
+  Streak: 'client',
   attachment: 'client',
   authPrompt: 'client',
   bulkDelete: 'client',
