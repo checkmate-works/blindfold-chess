@@ -2,6 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { PerGamePreferences } from "@blindfold-chess/features/game-preferences";
+import {
+  goalConditions,
+  goalFix,
+  type GameRankGoal,
+  type GoalCondition,
+} from "@blindfold-chess/features/dojo-journey";
 
 import { BottomSheet } from "../../../components/BottomSheet";
 import { Button } from "../../../components/Button";
@@ -9,12 +15,7 @@ import { DoneMark } from "../../../components/DoneMark";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { BeltBadge } from "../../dojo/BeltBadge";
 import { requirementLabel } from "../../dojo/requirements";
-import {
-  goalConditions,
-  goalFix,
-  type GameRankGoal,
-  type GoalCondition,
-} from "../lib/rank-goal";
+import { playSettingsOf } from "../lib/rank-evidence";
 
 type Props = {
   readonly visible: boolean;
@@ -40,7 +41,7 @@ type Props = {
  * settings already meet, a cross for one they do not, an info mark for what
  * only the game decides (1dan's peeks, and keeping the board hidden). When
  * a setting can fix a cross, one button applies the smallest such change
- * (`goalFix`) to this game only, as the rows under it would, and closes the
+ * (`goalFix`, shared with the web's game setup) to this game only, as the rows under it would, and closes the
  * sheet so the board preview shows it.
  */
 export function RankGoalSheet({
@@ -55,8 +56,10 @@ export function RankGoalSheet({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { requirement, rank } = goal;
-  const conditions = goalConditions(requirement, preferences, startingFen);
-  const fix = goalFix(requirement, preferences, startingFen);
+  const settings = playSettingsOf(preferences);
+  const start = { startingFen };
+  const conditions = goalConditions(requirement, settings, start);
+  const fix = goalFix(requirement, settings, start);
   const ready = conditions.every(({ met }) => met !== false);
 
   const fixLabel =

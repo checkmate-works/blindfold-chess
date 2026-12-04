@@ -7,6 +7,7 @@ import {
   validateFen,
 } from "@blindfold-chess/features/chess-core";
 import type { Side } from "@blindfold-chess/types";
+import { gameRankGoal } from "@blindfold-chess/features/dojo-journey";
 import {
   type PerGamePreferences,
   pickPerGamePreferences,
@@ -24,7 +25,6 @@ import {
   RankGoalSheet,
   SettingsForm,
 } from "../../../features/ai-game/components";
-import { gameRankGoal } from "../../../features/ai-game/lib/rank-goal";
 import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
 import { useGameSettings } from "../../../features/ai-game/hooks";
 import {

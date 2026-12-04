@@ -3,6 +3,7 @@
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { MaiaRating } from '@blindfold-chess/features/ai-game/maia';
+import type { GameStart } from '@blindfold-chess/features/dojo-journey';
 import type { Side } from '@blindfold-chess/types';
 
 import type { EngineKind } from '@/lib/engines';
@@ -10,6 +11,7 @@ import type { SkillLevel } from '@/lib/games/saved-game-types';
 
 import { ColorSelector } from '@/app/[locale]/(public)/games/new/_components/ColorSelector';
 import { EngineSelector } from '@/app/[locale]/(public)/games/new/_components/EngineSelector';
+import { RankGoalButton } from '@/app/[locale]/(public)/games/new/_components/RankGoalButton';
 import { SkillLevelSelector } from '@/app/[locale]/(public)/games/new/_components/SkillLevelSelector';
 import type { useLocalGameSettings } from '@/app/[locale]/(public)/games/new/_hooks/use-local-game-settings';
 import type { MaiaCardMode } from '@/app/[locale]/(public)/games/new/_lib/maia-launch';
@@ -39,6 +41,8 @@ type Props = {
   isLoading: boolean;
   onStartGame: () => void;
   previewSlot?: React.ReactNode;
+  /** How the game would start: the PGN's position and its moves pre-played. */
+  gameStart: GameStart;
 };
 
 /**
@@ -66,6 +70,7 @@ export function PgnSetupForm({
   isLoading,
   onStartGame,
   previewSlot,
+  gameStart,
 }: Props) {
   const t = useTranslations('newGame');
 
@@ -100,6 +105,11 @@ export function PgnSetupForm({
       />
 
       <SectionTitle>{t('settings')}</SectionTitle>
+      <RankGoalButton
+        settings={localSettings}
+        onSettingsChange={onSettingsChange}
+        start={gameStart}
+      />
       <CollapsibleGameSettings settings={localSettings} onSettingsChange={onSettingsChange} />
 
       <Button

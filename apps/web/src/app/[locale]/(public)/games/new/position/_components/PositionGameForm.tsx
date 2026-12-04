@@ -21,6 +21,7 @@ import { ColorSelector } from '@/app/[locale]/(public)/games/new/_components/Col
 import { EngineSelector } from '@/app/[locale]/(public)/games/new/_components/EngineSelector';
 import { GameLaunchModals } from '@/app/[locale]/(public)/games/new/_components/GameLaunchModals';
 import { PositionSettings } from '@/app/[locale]/(public)/games/new/_components/PositionSettings';
+import { RankGoalButton } from '@/app/[locale]/(public)/games/new/_components/RankGoalButton';
 import { SkillLevelSelector } from '@/app/[locale]/(public)/games/new/_components/SkillLevelSelector';
 import { useEngineSelection } from '@/app/[locale]/(public)/games/new/_hooks/use-engine-selection';
 import { useLocalGameSettings } from '@/app/[locale]/(public)/games/new/_hooks/use-local-game-settings';
@@ -217,6 +218,11 @@ export function PositionGameForm({ locale, maiaAccess }: Props) {
       />
 
       <SectionTitle>{t('settings')}</SectionTitle>
+      <RankGoalButton
+        settings={localSettings}
+        onSettingsChange={handleSettingsChange}
+        start={{ startingFen: fullPositionFen }}
+      />
       <CollapsibleGameSettings settings={localSettings} onSettingsChange={handleSettingsChange} />
 
       <Button
