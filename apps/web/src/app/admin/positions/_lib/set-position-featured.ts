@@ -43,9 +43,10 @@ function poolOf(kind: PositionKind) {
  * Idempotent: repeating a request the pool already satisfies (double-click,
  * stale list) succeeds without writing a duplicate audit row.
  *
- * The base of `setPuzzleFeatured` and `setMemoryPositionFeatured`; per
- * apps/web/CLAUDE.md it lives in a plain module and each `'use server'` file
- * wraps it.
+ * The base of `setPuzzleFeatured` and `setMemoryPositionFeatured`. It lives
+ * in a plain module and each `'use server'` file wraps it, because a
+ * `'use server'` file may export only async function declarations — a
+ * re-export of this function would fail the build.
  */
 export async function setPositionFeatured(
   kind: PositionKind,

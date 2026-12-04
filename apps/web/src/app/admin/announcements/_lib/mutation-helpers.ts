@@ -7,7 +7,9 @@ import {
  * The payload `createAnnouncement` accepts. Defined here (a plain module)
  * rather than in the `"use server"` action files so both actions and the form
  * can share one shape — `export type` re-exports are forbidden inside
- * `"use server"` files (see the Server Actions convention in CLAUDE.md).
+ * `"use server"` files, where the Server Action transform can leave them
+ * behind as value references that throw at runtime
+ * (`src/lib/use-server-type-imports.test.ts`).
  */
 export type AnnouncementMutationData = {
   slug: string;

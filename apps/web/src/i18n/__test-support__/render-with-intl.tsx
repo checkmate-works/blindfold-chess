@@ -28,8 +28,8 @@ export type IntlTestLocale = keyof typeof MESSAGES;
  * key-echoing fallback while it is; the `NextIntlClientProvider` alone never
  * flips it. So a test that wants real copy has to mount the two together,
  * exactly as production does. A test that only needs identity keys should
- * mock `@/i18n/use-safe-translations` instead (see "next-intl's Client Hooks
- * Are Lint-Banned" in `apps/web/CLAUDE.md`).
+ * mock `@/i18n/use-safe-translations` instead (its `__mocks__` file says why
+ * a `next-intl` mock does not reach the wrapper).
  *
  * The real messages are used on purpose: a key missing from the catalog, or
  * a typo in a namespace, fails here instead of passing against a hand-written
