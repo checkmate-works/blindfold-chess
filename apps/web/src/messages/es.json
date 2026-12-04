@@ -2813,11 +2813,6 @@
     "aiReview": {
       "tab": "Revisión IA",
       "disclaimer": "Revisión generada por IA a partir del análisis de Stockfish (modelo: {model}). Puede contener errores.",
-      "notGenerated": "Todavía no se ha generado una revisión IA de esta partida.",
-      "generateButton": "Generar revisión IA",
-      "analyzing": "Analizando con Stockfish… ({done}/{total} posiciones)",
-      "cancel": "Cancelar",
-      "retry": "Intentar de nuevo",
       "bestMoveLabel": "Mejor jugada",
       "sections": {
         "summary": "Resumen de la partida",
@@ -2837,33 +2832,8 @@
         "mistake": "Error",
         "blunder": "Error grave"
       },
-      "errors": {
-        "not_authenticated": "Inicia sesión e inténtalo de nuevo.",
-        "invalid_input": "Los datos del análisis no eran válidos. Inténtalo de nuevo.",
-        "not_found": "Esta partida ya no está disponible.",
-        "not_owner": "Solo quien publicó esta partida puede generar su revisión IA.",
-        "game_not_eligible": "Esta partida es demasiado corta o demasiado larga para una revisión automática.",
-        "rate_limited": "Has alcanzado el límite diario de revisiones IA. Inténtalo mañana.",
-        "llm_error": "El entrenador IA no pudo generar la revisión. Inténtalo más tarde.",
-        "unexpected_error": "Algo salió mal. Inténtalo más tarde.",
-        "analysis_failed": "El análisis del motor falló. Recarga la página e inténtalo de nuevo.",
-        "subscription_required": "Generar una revisión IA requiere una suscripción."
-      },
       "languageNote": "Esta revisión está escrita en {language}.",
-      "confirm": {
-        "title": "¿Generar una revisión IA?",
-        "message": "Nota: la revisión será visible para todos y no se podrá eliminar después.",
-        "languageLabel": "Idioma de la revisión",
-        "languageHelp": "Cada partida tiene una sola revisión. Se mostrará a todos los visitantes en el idioma que elijas aquí.",
-        "submit": "Generar",
-        "cancel": "Cancelar"
-      },
-      "principleLabel": "Principio",
-      "submitting": "Enviando tu solicitud…",
-      "queued": {
-        "title": "Revisión IA solicitada",
-        "body": "El entrenador IA está escribiendo tu revisión. Suele tardar uno o dos minutos; recibirás una notificación cuando esté lista, así que puedes salir de esta página."
-      }
+      "principleLabel": "Principio"
     },
     "discussion": {
       "wholeGame": "Toda la partida",

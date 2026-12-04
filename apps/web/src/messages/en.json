@@ -2813,11 +2813,6 @@
     "aiReview": {
       "tab": "AI Review",
       "disclaimer": "AI-generated review based on Stockfish analysis (model: {model}). It may contain mistakes.",
-      "notGenerated": "No AI review has been generated for this game yet.",
-      "generateButton": "Generate AI review",
-      "analyzing": "Analyzing with Stockfish… ({done}/{total} positions)",
-      "cancel": "Cancel",
-      "retry": "Try again",
       "bestMoveLabel": "Best move",
       "sections": {
         "summary": "Game summary",
@@ -2837,33 +2832,8 @@
         "mistake": "Mistake",
         "blunder": "Blunder"
       },
-      "errors": {
-        "not_authenticated": "Please sign in and try again.",
-        "invalid_input": "The analysis data was invalid. Please try again.",
-        "not_found": "This game is no longer available.",
-        "not_owner": "Only the player who published this game can generate its AI review.",
-        "game_not_eligible": "This game is too short or too long for an automatic review.",
-        "rate_limited": "You've reached today's AI review limit. Please try again tomorrow.",
-        "llm_error": "The AI coach couldn't produce a review. Please try again later.",
-        "unexpected_error": "Something went wrong. Please try again later.",
-        "analysis_failed": "The engine analysis failed. Please reload the page and try again.",
-        "subscription_required": "Generating an AI review requires a subscription."
-      },
       "languageNote": "This review is written in {language}.",
-      "confirm": {
-        "title": "Generate an AI review?",
-        "message": "Note: the review becomes visible to everyone and cannot be deleted afterwards.",
-        "languageLabel": "Review language",
-        "languageHelp": "A game has one review. It is shown to every visitor in the language you pick here.",
-        "submit": "Generate",
-        "cancel": "Cancel"
-      },
-      "principleLabel": "Principle",
-      "submitting": "Submitting your request…",
-      "queued": {
-        "title": "AI review requested",
-        "body": "The AI coach is writing your review. It usually takes a minute or two — you will get a notification when it is ready, so feel free to leave this page."
-      }
+      "principleLabel": "Principle"
     },
     "discussion": {
       "wholeGame": "Whole game",
