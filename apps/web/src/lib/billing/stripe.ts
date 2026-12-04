@@ -42,8 +42,8 @@ const priceIdsByLookupKey = new Map<string, string>();
  * throws an error naming the key when no active Price has it.
  *
  * Support Prices are addressed by lookup key (see `support-options.ts`)
- * rather than by Price IDs held in environment variables. Five tier Prices
- * plus the one-time Price would be six IDs to configure in every environment,
+ * rather than by Price IDs held in environment variables. Four tier Prices
+ * plus the one-time Price would be five IDs to configure in every environment,
  * each differing between Stripe test and live mode, and a missing one would
  * only show up when someone tried to pay. A lookup key is the same string in
  * every environment and is attached to the right Price once, in Stripe.

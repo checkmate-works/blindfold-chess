@@ -174,7 +174,7 @@ export function generateCanonicalMetadata({
  *
  * @param params - The `params` promise from the Next.js page props
  * @param namespace - `next-intl` namespace exposing the title / description keys
- * @param path - Path without locale prefix (e.g. `'topics'`, `'pricing'`)
+ * @param path - Path without locale prefix (e.g. `'topics'`, `'support'`)
  * @param titleKey - Translation key for the title within `namespace` (default `'title'`)
  * @param descriptionKey - Translation key for the description within `namespace` (default `'description'`)
  * @param availableLocales - Pass when the page is translated for a subset of locales
