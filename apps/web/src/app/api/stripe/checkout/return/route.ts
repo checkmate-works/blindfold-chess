@@ -44,6 +44,19 @@ import { captureError } from '@/lib/sentry/capture-error';
  * is shown only when this route has confirmed a completed session with a
  * subscription, so a user who lands without that sees the page's own state
  * rather than a claim the page cannot yet back up.
+ *
+ * ## One-time support
+ *
+ * A one-time support Checkout (`mode: 'payment'`) comes back through the same
+ * route, because the Checkout action uses one `success_url` for both kinds.
+ * Once the ownership check has passed, a completed and paid session goes to
+ * the support page with `status=thanks`; anything else (still processing, or
+ * not completed) goes to the plain support page, so the thank-you is shown
+ * only for a payment Stripe has confirmed. Nothing is mirrored for a one-time
+ * payment: the app keeps no record of it, because no feature reads one --
+ * Stripe is the ledger. Requests that never reach the session (signed out, no
+ * or malformed session id, Stripe unreachable) still go to the subscription
+ * page, as the route cannot tell which kind of Checkout they came from.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -51,6 +64,7 @@ export async function GET(request: Request) {
   const locale = localeParam && isSupportedLocale(localeParam) ? localeParam : DEFAULT_LOCALE;
   const subscriptionPagePath = `/${locale}/mypage/subscription`;
   const subscriptionPage = new URL(subscriptionPagePath, request.url);
+  const supportPagePath = `/${locale}/support`;
 
   const guard = await authenticateAndGuardApi(RATE_LIMITS.checkoutReturn);
   if ('response' in guard) {
@@ -90,6 +104,13 @@ export async function GET(request: Request) {
       'warning'
     );
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
+  if (session.mode === 'payment') {
+    const paid = session.status === 'complete' && session.payment_status === 'paid';
+    return NextResponse.redirect(
+      new URL(paid ? `${supportPagePath}?status=thanks` : supportPagePath, request.url)
+    );
   }
 
   const subscription =
