@@ -1,7 +1,7 @@
 /**
- * How the position is shown while it is being memorised, as on the web's
- * problem page: `board` draws the board, `text` lists the pieces by square
- * ("White Pieces: Kh4 g2 h3") so the position is learnt from notation alone.
+ * How the position is shown while it is being memorised: `board` draws the
+ * board, `text` lists the pieces by square ("White Pieces: Kh4 g2 h3") so the
+ * position is learnt from notation alone.
  */
 export type DisplayMode = "board" | "text";
 

@@ -6,6 +6,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import type { QuadrantId, QuadrantQuestion } from '@blindfold-chess/features/quadrants';
 import { getCorrectQuadrant } from '@blindfold-chess/features/quadrants';
 
+import { OrientationIndicator } from '@/app/[locale]/(public)/practice/(challenge)/_components/OrientationIndicator';
 import { ScoreCounter } from '@/app/[locale]/(public)/practice/(challenge)/_components/ScoreCounter';
 import { ChallengeQuitControl } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeQuitControl';
 import { ChallengeSessionVeil } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeSessionVeil';
@@ -53,7 +54,6 @@ export function QuadrantsPlaying({
   onQuitCancel,
 }: Props) {
   const t = useTranslations('practice.quadrantAnchors');
-  const tQuiz = useTranslations('practice.coordinateQuiz');
   const lastSelectedQuadrantRef = useRef<QuadrantId | null>(null);
 
   const handleAnswer = useCallback(
@@ -94,18 +94,7 @@ export function QuadrantsPlaying({
           {/* Orientation Indicator */}
           <div className="flex justify-center">
             <div className="flex items-center gap-2">
-              <div
-                className={`w-5 h-5 rounded-full border-2 ${
-                  currentQuestion.orientation === 'white'
-                    ? 'bg-white border-gray-800 dark:border-gray-600'
-                    : 'bg-gray-800 dark:bg-gray-700 border-gray-800 dark:border-gray-600'
-                }`}
-              />
-              <span className="text-sm font-medium text-muted-foreground">
-                {currentQuestion.orientation === 'white'
-                  ? tQuiz('whiteToMove')
-                  : tQuiz('blackToMove')}
-              </span>
+              <OrientationIndicator orientation={currentQuestion.orientation} />
             </div>
           </div>
 

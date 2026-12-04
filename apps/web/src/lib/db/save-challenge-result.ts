@@ -1,9 +1,10 @@
 import type { ExpInfo } from '@blindfold-chess/features/exp';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
 
 import { detectScoreImprovement } from './challenge-best-score';
+import { upsertBestScoreIfBetter } from './challenge-best-score-upsert';
 import { getUserAllTimeRank } from './challenge-queries';
 import { decideChallengeRankFeedItem } from './challenge-rank-feed';
 import { evaluateRanksAndRefreshEntitlements } from './rank-grant-flow';
@@ -137,40 +138,15 @@ export async function writeChallengeResult(
   // 3. UPSERT into challenge_best_scores (all-time best per user/menu/key)
   //    Only updates when the new result is strictly better:
   //    (higher score, then fewer incorrect answers, then faster time)
-  await tx
-    .insert(challengeBestScores)
-    .values({
-      userId,
-      menuType,
-      leaderboardKey,
-      score,
-      incorrectAnswers,
-      timeTaken,
-      achievedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: [
-        challengeBestScores.userId,
-        challengeBestScores.menuType,
-        challengeBestScores.leaderboardKey,
-      ],
-      set: {
-        score: sql`EXCLUDED.score`,
-        incorrectAnswers: sql`EXCLUDED.incorrect_answers`,
-        timeTaken: sql`EXCLUDED.time_taken`,
-        achievedAt: sql`EXCLUDED.achieved_at`,
-        updatedAt: sql`now()`,
-      },
-      setWhere: sql`(
-        EXCLUDED.score,
-        -EXCLUDED.incorrect_answers,
-        -EXCLUDED.time_taken
-      ) > (
-        ${challengeBestScores.score},
-        -${challengeBestScores.incorrectAnswers},
-        -${challengeBestScores.timeTaken}
-      )`,
-    });
+  await upsertBestScoreIfBetter(tx, {
+    userId,
+    menuType,
+    leaderboardKey,
+    score,
+    incorrectAnswers,
+    timeTaken,
+    achievedAt: now,
+  });
 
   // 4. Insert a rank-update feed item when the new rank warrants one.
   if (isNewEntry || isImprovement) {

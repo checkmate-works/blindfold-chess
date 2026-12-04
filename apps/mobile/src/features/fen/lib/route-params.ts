@@ -5,7 +5,7 @@ import type {
 } from "@blindfold-chess/features/fen-practice";
 
 import { parseIntParam } from "../../../lib/route-params";
-import type { DisplayMode } from "../../position-memory/display-mode";
+import type { DisplayMode } from "@blindfold-chess/features/position-memory";
 import { FROM_GAME } from "../../../navigation/from-game";
 
 /** Search params a session screen is opened with. */
