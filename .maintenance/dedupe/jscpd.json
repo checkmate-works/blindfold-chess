@@ -1,0 +1,26 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "mode": "weak",
+  "reporters": [
+    "json"
+  ],
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/.expo/**",
+    "**/vendor/**",
+    "**/.venv/**",
+    "**/*.lock",
+    "**/pnpm-lock.yaml",
+    "**/package-lock.json",
+    "**/migrations/**",
+    "**/drizzle/**",
+    "**/*.json",
+    "**/*.md",
+    ".maintenance/**"
+  ]
+}

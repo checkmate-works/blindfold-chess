@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "dedupe",
+  "nextId": 1,
+  "nextFindingId": 1,
+  "scan": {
+    "lastFullScanAt": null,
+    "lastFullScanCommit": null,
+    "lastScanCommit": null
+  },
+  "reconciledPrs": [],
+  "declinedStreak": 0,
+  "items": [],
+  "findings": []
+}
