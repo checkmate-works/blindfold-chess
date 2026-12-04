@@ -61,7 +61,8 @@ export async function POST(request: Request) {
  */
 export async function DELETE(request: Request) {
   return withMobileErrors('push-tokens', async () => {
-    const auth = await authorizeMobileRequest(request);
+    // Banned members must still be able to remove this device and sign out.
+    const auth = await authorizeMobileRequest(request, { allowBanned: true });
     if (!auth.ok) return auth.response;
     const token = field(await readJsonBody(request), 'token');
     if (!isExpoPushToken(token)) return mobileError('invalid_input', 400);

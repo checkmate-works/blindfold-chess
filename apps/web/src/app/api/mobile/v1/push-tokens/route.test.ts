@@ -52,7 +52,9 @@ describe('/api/mobile/v1/push-tokens', () => {
   });
 
   it('DELETE forgets the token for the signed-in member only', async () => {
-    const response = await DELETE(request('DELETE', { token: TOKEN }));
+    const req = request('DELETE', { token: TOKEN });
+    const response = await DELETE(req);
+    expect(authorizeMobileRequest).toHaveBeenCalledWith(req, { allowBanned: true });
 
     expect(response.status).toBe(200);
     expect(unregisterPushToken).toHaveBeenCalledWith('user-1', TOKEN);
