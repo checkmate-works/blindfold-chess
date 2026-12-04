@@ -3115,6 +3115,26 @@
       "range": "Stockfish can only hold itself back to ratings between {min} and {max}. That is why level 1 starts at {min} and each level adds 100. Level 20 is Stockfish at full strength.",
       "guide": "The engine gets little time per move, and your device's speed changes its strength too, so treat the number as a guide. If in doubt, start at a low level.",
       "maia": "For an opponent weaker than {min}, or one that plays like a human, choose Maia. Maia's ELO is based on human Lichess ratings."
+    },
+    "rankGoal": {
+      "open": "Requirement for {rank}",
+      "title": "Requirement for {rank}",
+      "conditions": {
+        "constrained": "At least one blindfold setting is on",
+        "standardStart": "Start from the standard position",
+        "boardHidden": "Blindfold is not “Always visible”",
+        "peeks": "Peek at the board up to {maxPeeks} times"
+      },
+      "details": {
+        "constrained": "Anything but full sight counts: Blindfold on “Peek on demand”, Piece Color on “All White”, and so on.",
+        "standardStart": "This game starts from a set-up position or pre-played moves, so it does not count. Start a standard game instead.",
+        "boardHidden": "Keep it that way for the whole game."
+      },
+      "notMet": "Not met",
+      "ready": "These settings qualify. Win the game to meet the requirement.",
+      "notReady": "A win with these settings would not count yet.",
+      "signInNote": "Sign in to have your win counted towards the rank.",
+      "apply": "Set {setting} to “{value}”"
     }
   },
   "privacy": {
@@ -6051,9 +6071,10 @@
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",
     "examProblem": "Pass the {rankName} exam: {problemName}",
-    "gamePublishWin": "Beat the engine with at least one constraint enabled",
-    "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine with the board hidden throughout",
-    "gamePublishWinHiddenBoardNote": "※ The \"Allow peeking\" option may still be used, up to {maxPeeks} times",
+    "gamePublishWin": "Win with a blindfold setting on",
+    "gamePublishWinNote": "Anything but full sight counts",
+    "gamePublishWinHiddenBoard": "Win with the board hidden",
+    "gamePublishWinHiddenBoardNote": "From the standard start, up to {maxPeeks} peeks",
     "challengeNames": {
       "square_colors": "Square Colors",
       "coordinate_quiz_white": "Coordinate Quiz (White)",

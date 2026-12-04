@@ -582,6 +582,26 @@
         "stalemate": "ステイルメイト"
       },
       "nextAction": "次のアクション"
+    },
+    "rankGoal": {
+      "open": "{{rank}}の昇級条件",
+      "title": "{{rank}}の昇級条件",
+      "conditions": {
+        "constrained": "目隠しの制約が1つ以上オン",
+        "standardStart": "初期配置から始める",
+        "boardHidden": "目隠しの設定が「常に表示」ではない",
+        "peeks": "盤面の確認は{{maxPeeks}}回まで"
+      },
+      "details": {
+        "constrained": "すべて見える設定以外なら何でもOK。例：目隠しの設定を「必要なときにピーク」、駒の色を「すべて白」など。",
+        "standardStart": "この対局は教本の局面から始まるため対象外です。対局タブから新しく始めてください。",
+        "boardHidden": "対局中もずっとこのままにしてください。"
+      },
+      "notMet": "未達成",
+      "ready": "この設定で条件を満たせます。勝てば達成です。",
+      "notReady": "この設定では勝っても条件を満たしません。",
+      "signInNote": "勝利を昇級に記録するにはサインインしてください。",
+      "apply": "{{setting}}を「{{value}}」にする"
     }
   },
   "diagonalQuiz": {
@@ -1311,8 +1331,8 @@
     },
     "requirement": {
       "challengeScore": "{{challengeName}}でスコア{{minScore}}以上",
-      "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
-      "gamePublishWinHiddenBoard": "初期配置から、目隠しの設定を一度も「常に表示」にせずにAIに勝利する（盤面の確認は{{maxPeeks}}回まで）",
+      "gamePublishWin": "目隠しの制約付きでAIに勝つ",
+      "gamePublishWinHiddenBoard": "盤面を隠したままAIに勝つ",
       "examProblem": "{{rank}}の課題「{{problem}}」に合格する",
       "examProblemNames": {
         "position_memory": "ポジション記憶",
@@ -1405,7 +1425,8 @@
     "nextRankSection": "次の段級位",
     "criteriaTitle": "合格基準",
     "challengeHint": "チャレンジモードで挑戦する",
-    "gameHint": "AIと対局する",
+    "gameHint": "すべて見える設定以外ならOK",
+    "gameHintHiddenBoard": "初期配置から・盤面の確認は{{maxPeeks}}回まで",
     "bestOfRequired": "最高 {{best}} / 必要 {{required}}",
     "webOnly": "Web版で取り組めます",
     "webOnlyNote": "この条件はWeb版で満たせます。同じアカウントで取得した段級位はアプリにも反映されます。",

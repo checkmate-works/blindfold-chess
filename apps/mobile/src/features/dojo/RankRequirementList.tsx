@@ -84,6 +84,11 @@ export function RankRequirementList({
       });
     }
     if (requirement.type === "exam_problem") return t("dojo.exam.hint");
+    // The requirement's line is kept short; what a qualifying game needs
+    // beyond it goes here, and in full on the AI-game setup's ribbon.
+    if (requirement.type === "game_publish_win_hidden_board") {
+      return t("dojo.gameHintHiddenBoard", { maxPeeks: requirement.maxPeeks });
+    }
     if (isGameRequirement(requirement)) return t("dojo.gameHint");
     return requirementTarget(requirement).kind === "practice"
       ? t("dojo.challengeHint")

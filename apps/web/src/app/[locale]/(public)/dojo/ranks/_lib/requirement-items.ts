@@ -141,7 +141,9 @@ export function buildRequirementItems(
  * Unlike every other requirement, this one is not earned in `practice/` — it
  * links to the game setup, since the way to satisfy it is to beat the engine
  * with something hidden. The win is graded when the game's result is
- * reported, so there is nothing more to do after it.
+ * reported, so there is nothing more to do after it. The label is kept to
+ * one short line, since the dojo also uses it as a button's text; the
+ * `note` says what counts as a constraint.
  */
 function buildGamePublishWinItem(
   req: GamePublishWinRequirement,
@@ -151,13 +153,15 @@ function buildGamePublishWinItem(
   return {
     label: t('gamePublishWin', { minCount: req.minCount }),
     href: `/${locale}/games/new/standard`,
+    note: t('gamePublishWinNote'),
   };
 }
 
 /**
- * Same shape as {@link buildGamePublishWinItem}, plus a `note` caption
- * spelling out the peek allowance — the label alone ("keep the board hidden
- * and win") doesn't convey that a bounded number of peeks is still tolerated.
+ * Same shape as {@link buildGamePublishWinItem}. The label is one short line
+ * ("Win with the board hidden"), so the `note` caption carries the rest: the
+ * standard start and the peek allowance. The game setup's rank-goal modal
+ * (`RankGoalButton`) checks each condition against the settings chosen.
  */
 function buildGamePublishWinHiddenBoardItem(
   req: GamePublishWinHiddenBoardRequirement,

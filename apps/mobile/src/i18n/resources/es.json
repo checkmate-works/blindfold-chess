@@ -582,6 +582,26 @@
         "stalemate": "Ahogado"
       },
       "nextAction": "Siguiente acción"
+    },
+    "rankGoal": {
+      "open": "Requisito para {{rank}}",
+      "title": "Requisito para {{rank}}",
+      "conditions": {
+        "constrained": "Al menos un ajuste a ciegas activado",
+        "standardStart": "Empezar desde la posición inicial estándar",
+        "boardHidden": "El Modo a ciegas no está en «Siempre visible»",
+        "peeks": "Mirar el tablero como máximo {{maxPeeks}} veces"
+      },
+      "details": {
+        "constrained": "Vale cualquier cosa salvo verlo todo: Modo a ciegas en «Vistazo bajo demanda», Color de las Piezas en «Todas blancas», etc.",
+        "standardStart": "Esta partida empieza desde la posición de una guía, así que no cuenta. Empieza una partida nueva desde la pestaña Jugar.",
+        "boardHidden": "Mantenlo así durante toda la partida."
+      },
+      "notMet": "No cumplido",
+      "ready": "Estos ajustes cumplen. Gana la partida para cumplir el requisito.",
+      "notReady": "Una victoria con estos ajustes aún no contaría.",
+      "signInNote": "Inicia sesión para que tu victoria cuente para el rango.",
+      "apply": "Poner {{setting}} en «{{value}}»"
     }
   },
   "diagonalQuiz": {
@@ -1311,8 +1331,8 @@
     },
     "requirement": {
       "challengeScore": "Puntuación {{minScore}}+ en {{challengeName}}",
-      "gamePublishWin": "Gana al motor con al menos una restricción activada",
-      "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor sin poner nunca el Modo a ciegas en «Siempre visible» (como máximo {{maxPeeks}} vistazos al tablero)",
+      "gamePublishWin": "Gana con un ajuste a ciegas",
+      "gamePublishWinHiddenBoard": "Gana con el tablero oculto",
       "examProblem": "Aprueba el examen de {{rank}}: {{problem}}",
       "examProblemNames": {
         "position_memory": "Memoria de Posiciones",
@@ -1405,7 +1425,8 @@
     "nextRankSection": "Siguiente rango",
     "criteriaTitle": "Qué certifica",
     "challengeHint": "Hazlo en modo desafío",
-    "gameHint": "Juega una partida contra el motor",
+    "gameHint": "Vale cualquier ajuste salvo verlo todo",
+    "gameHintHiddenBoard": "Desde la posición inicial, hasta {{maxPeeks}} vistazos",
     "bestOfRequired": "Mejor {{best}} / necesario {{required}}",
     "webOnly": "Disponible en la web",
     "webOnlyNote": "Este requisito se cumple en la web. Los rangos obtenidos con la misma cuenta también aparecen en la app.",

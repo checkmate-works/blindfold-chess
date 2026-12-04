@@ -14,6 +14,7 @@ import type { MaiaEngineAccess } from '@/lib/users/can-use-maia';
 import { ColorSelector } from '@/app/[locale]/(public)/games/new/_components/ColorSelector';
 import { EngineSelector } from '@/app/[locale]/(public)/games/new/_components/EngineSelector';
 import { GameLaunchModals } from '@/app/[locale]/(public)/games/new/_components/GameLaunchModals';
+import { RankGoalButton } from '@/app/[locale]/(public)/games/new/_components/RankGoalButton';
 import { SkillLevelSelector } from '@/app/[locale]/(public)/games/new/_components/SkillLevelSelector';
 import { useEngineSelection } from '@/app/[locale]/(public)/games/new/_hooks/use-engine-selection';
 import { useLocalGameSettings } from '@/app/[locale]/(public)/games/new/_hooks/use-local-game-settings';
@@ -94,6 +95,7 @@ export function StandardGameForm({ locale, maiaAccess }: Props) {
       />
 
       <SectionTitle>{t('settings')}</SectionTitle>
+      <RankGoalButton settings={localSettings} onSettingsChange={handleSettingsChange} />
       <CollapsibleGameSettings settings={localSettings} onSettingsChange={handleSettingsChange} />
 
       <Button

@@ -3115,6 +3115,26 @@
       "range": "Stockfish solo puede limitar su fuerza entre {min} y {max}. Por eso el nivel 1 empieza en {min} y cada nivel suma 100. El nivel 20 es Stockfish a plena fuerza.",
       "guide": "El motor tiene poco tiempo por jugada y la velocidad de tu dispositivo también influye en su fuerza, así que toma el número como una referencia. Si dudas, empieza por un nivel bajo.",
       "maia": "Si quieres un rival más débil que {min}, o uno que juegue como una persona, elige Maia. El ELO de Maia se basa en puntuaciones humanas de Lichess."
+    },
+    "rankGoal": {
+      "open": "Requisito para {rank}",
+      "title": "Requisito para {rank}",
+      "conditions": {
+        "constrained": "Al menos un ajuste a ciegas activado",
+        "standardStart": "Empezar desde la posición inicial estándar",
+        "boardHidden": "El Modo a ciegas no está en «Siempre visible»",
+        "peeks": "Mirar el tablero como máximo {maxPeeks} veces"
+      },
+      "details": {
+        "constrained": "Vale cualquier cosa salvo verlo todo: Modo a ciegas en «Vistazo bajo demanda», Color de las Piezas en «Todas blancas», etc.",
+        "standardStart": "Esta partida empieza desde una posición preparada o con jugadas previas, así que no cuenta. Empieza una partida estándar.",
+        "boardHidden": "Mantenlo así durante toda la partida."
+      },
+      "notMet": "No cumplido",
+      "ready": "Estos ajustes cumplen. Gana la partida para cumplir el requisito.",
+      "notReady": "Una victoria con estos ajustes aún no contaría.",
+      "signInNote": "Inicia sesión para que tu victoria cuente para el rango.",
+      "apply": "Poner {setting} en «{value}»"
     }
   },
   "privacy": {
@@ -6051,9 +6071,10 @@
     "comingSoon": "Próximamente",
     "challengeScore": "Puntuación {minScore}+ en {challengeName}",
     "examProblem": "Aprueba el examen de {rankName}: {problemName}",
-    "gamePublishWin": "Gana al motor con al menos una restricción activada",
-    "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor manteniendo el tablero oculto todo el tiempo",
-    "gamePublishWinHiddenBoardNote": "※ La opción «Permitir vistazos» puede usarse hasta {maxPeeks} veces",
+    "gamePublishWin": "Gana con un ajuste a ciegas",
+    "gamePublishWinNote": "Vale cualquier ajuste salvo verlo todo",
+    "gamePublishWinHiddenBoard": "Gana con el tablero oculto",
+    "gamePublishWinHiddenBoardNote": "Desde la posición inicial, hasta {maxPeeks} vistazos",
     "challengeNames": {
       "square_colors": "Color de Casillas",
       "coordinate_quiz_white": "Cuestionario de Coordenadas (Blancas)",

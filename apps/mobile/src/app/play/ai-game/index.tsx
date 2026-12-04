@@ -7,6 +7,7 @@ import {
   validateFen,
 } from "@blindfold-chess/features/chess-core";
 import type { Side } from "@blindfold-chess/types";
+import { gameRankGoal } from "@blindfold-chess/features/dojo-journey";
 import {
   type PerGamePreferences,
   pickPerGamePreferences,
@@ -21,8 +22,10 @@ import {
 import { FenBoard } from "../../../features/fen/components";
 import {
   GameSettingsSection,
+  RankGoalSheet,
   SettingsForm,
 } from "../../../features/ai-game/components";
+import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
 import { useGameSettings } from "../../../features/ai-game/hooks";
 import {
   hasRoomForNewGame,
@@ -56,6 +59,10 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
  * the screen opens on a row into the saved games, where one is deleted.
  * Resuming a saved game does not come here and is never stopped.
+ *
+ * The header's ribbon opens the next game rank's conditions
+ * (`RankGoalSheet`): the dojo's rows name the requirement in one line, and
+ * the details are given here, where the settings that meet them are chosen.
  */
 export default function AiGameSetup() {
   const { t } = useTranslation();
@@ -84,6 +91,15 @@ export default function AiGameSetup() {
     ...preferences,
     ...gamePrefsEdits,
   });
+  const changeGamePrefs = (updates: Partial<PerGamePreferences>) =>
+    setGamePrefsEdits((edits) => ({ ...edits, ...updates }));
+
+  // The next rank a won game can earn (1kyu, then 1dan), behind the header's
+  // ribbon: what the game needs, checked against these settings. Left out
+  // until the rank is known, and once both are held.
+  const { highest, signedIn, rankKnown } = useDojoJourney();
+  const rankGoal = rankKnown ? gameRankGoal(highest) : undefined;
+  const [rankGoalOpen, setRankGoalOpen] = useState(false);
 
   const handleStart = () => {
     router.push({
@@ -109,6 +125,18 @@ export default function AiGameSetup() {
         title: t("aiGame.setup.engineHelp.title"),
         body: t("aiGame.setup.engineHelp.body"),
       }}
+      headerAction={
+        rankGoal
+          ? {
+              icon: "ribbon-outline",
+              accessibilityLabel: t("aiGame.rankGoal.open", {
+                rank: t(`ranks.names.${rankGoal.rank}`),
+              }),
+              onPress: () => setRankGoalOpen(true),
+              testID: "ai-game-rank-goal",
+            }
+          : undefined
+      }
     >
       <View style={styles.container}>
         {isFull && (
@@ -150,11 +178,20 @@ export default function AiGameSetup() {
           preferences={gamePrefs}
           playerColor={playerColor}
           startingFen={startingFen}
-          onChange={(updates) =>
-            setGamePrefsEdits((edits) => ({ ...edits, ...updates }))
-          }
+          onChange={changeGamePrefs}
         />
       </View>
+      {rankGoal && (
+        <RankGoalSheet
+          visible={rankGoalOpen}
+          onClose={() => setRankGoalOpen(false)}
+          goal={rankGoal}
+          preferences={gamePrefs}
+          startingFen={startingFen}
+          signedIn={signedIn}
+          onApply={changeGamePrefs}
+        />
+      )}
     </PracticeSetupScreen>
   );
 }

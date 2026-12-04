@@ -107,8 +107,12 @@ export function requirementTarget(
 }
 
 /**
- * A requirement as one line of copy, in the web's wording
- * (`ranks.requirement.*`, copied from the web dictionary).
+ * A requirement as one line of copy (`ranks.requirement.*`), used both as a
+ * requirement row's title and as the next-step button's label, so it has to
+ * fit on one line. The game requirements are therefore shortened from the
+ * web's wording to what is asked ("beat the engine with the board hidden");
+ * the conditions behind it go in the row's subtitle and, in full, in the
+ * AI-game setup's `RankGoalSheet`.
  */
 export function requirementLabel(
   requirement: RankRequirement,

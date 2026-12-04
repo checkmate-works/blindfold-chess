@@ -812,7 +812,14 @@ at startup, whose multipart encoder takes a file part only as something with
     with the player's own per-game settings, whose default board is
     already `'peek'`), and the game's result report carries what the server
     grades (below, under the saved games). The web's publishing is not
-    involved.
+    involved. Their requirement is one short line (`requirementLabel`), as
+    it is also the next-step button's label; the conditions behind it are
+    the row's subtitle and, in full, the AI-game setup's ribbon
+    (`RankGoalSheet`, the lowest game rank not held: `gameRankGoal` from
+    `@blindfold-chess/features/dojo-journey`, shared with the web), which
+    checks each against the chosen settings with the server's predicates
+    and offers the smallest fix (`goalFix`: Piece Color "All White" for
+    1kyu, Blindfold "Peek on demand" for 1dan) for this game only.
   - a rank's stage cells (`RankStageProgress`, a chevron on each line
     between them, since the stages come in order) are links on every rank
     and every screen they appear on; `stageTarget` (`stage-target.ts`)
