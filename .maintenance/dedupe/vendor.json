@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "source": "dotagents",
-  "commit": "4d191008f303ef922a69020e90bc80126f0e6511",
+  "commit": "579809a06b6f53343e03bdb2fce6bcb034dcf6c1",
   "date": "2026-12-04",
   "files": {
-    "ledger.py": "d09f267c4b0331679bca22025cc0226c960c527d7fe8ff29146b49a4a2a15ba2",
-    "procedure.md": "6163eeb413bb5211a2be5671f409b4455c2db741c44154b92d803c5491a617ed",
+    "ledger.py": "fdb0caba680281ec0827112824da35551a7832cb488ba1a6f146504cc3c1dbe2",
+    "procedure.md": "1bb9b9e76ad9bf8a251b3c3116ecda24f3ba1af0f9a4b5e6c07bee731a51a910",
     "runbook.md": "284c0c1db36b1a2da681badf4550892194a92706d751f8dde574d8abeaa40eb1"
   }
 }

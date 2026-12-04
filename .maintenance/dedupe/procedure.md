@@ -7,6 +7,10 @@ If an argument is given, interpret it as the target scope (directory / package).
 Otherwise, the whole current repository. In monorepo or multi-repo setups, **stay within one
 repository**.
 
+When the target repository has `.maintenance/dedupe/ledger.json`, do steps 1–2 of "Running
+manually in a repository that has a ledger" at the end before phase 0, and follow steps 3–6 of
+the same section in the later phases.
+
 ---
 
 ## Phase 0: Machine detection (optional; continue even if it fails)
@@ -209,18 +213,49 @@ a ledger (`ledger.json`) and lets the same procedure run unattended on a schedul
 ### Running manually in a repository that has a ledger
 
 The interactive procedure (stop at the phase 1 table and wait for approval, no push and no PR)
-does not change. Stopping for approval is the intended design for manual runs; the ledger just
-adds a place to record the results.
+does not change. Stopping for approval is the intended design for manual runs. On top of it,
+leave the same reconcile, measurements and run record as unattended runs, because if hand fixes
+drop out of the trend table, the backlog can no longer be tracked with the same yardstick as the
+nightly runs. Below, `ledger.py` is short for `python3 .maintenance/dedupe/ledger.py`.
 
-1. Before phase 1, read `python3 .maintenance/dedupe/ledger.py list --format compact`.
-   Do not re-propose `declined` (rejected by a human) or `done` (adopted) items
-2. After presenting the inventory table, add only items not yet in the ledger with
-   `ledger.py add`
-3. Record approved and implemented items with
-   `ledger.py set <ID> --status pr-open --commit <SHA> --branch <branch>`. Put the ledger
-   update into one commit at the end. Because the ledger line travels with the code, adoption
-   is determined by the `pr-open` line reaching the base branch, regardless of the merge method
-   (merge commit, squash or local merge)
+1. **Reconcile on the work branch**: cut a work branch from the latest base branch
+   (`baseBranch` in `config.json`; use this branch for step 1 of phase 2), and before changing
+   anything run `ledger.py preflight --manual`. The outcomes of earlier PRs and issues flow back
+   into the ledger and the run record starts. If the ledger was rewritten (`ledgerChanged`),
+   include that change in the commit of step 6
+   - It is refused once the ledger has changed on the work branch. Reconcile treats `pr-open`
+     items in this ledger as having reached the base, so unmerged items would be mistaken for
+     adopted ones
+   - `mode` is for information only and does not stop manual work. `blocked` means a nightly PR
+     is open, so tell the user before going on, to avoid implementing the same items as that PR
+   - If it fails (non-zero exit code), skip the records (steps 2, 5 and 6), go through phases
+     0–2 only, and state in the completion report that nothing was recorded and why. Do not stop
+     manual work for the sake of records
+2. **Measure (before)**: `ledger.py measure --label before`. The settings and version are pinned,
+   so the numbers compare with the nightly runs. The jscpd run of phase 0 is for finding
+   candidates and may run separately from this
+3. **Do not re-propose**: before phase 1, read `ledger.py list --format compact` and leave
+   `declined` (rejected by a human) and `done` (adopted) items out of the table
+4. **Add to the ledger**: after presenting the inventory table, add only items not yet in the
+   ledger with `ledger.py add`. Add findings other than duplication (suspected bugs etc.) with
+   `ledger.py add-finding`
+5. **Record the implementation**: record approved and implemented items with
+   `ledger.py set <ID> --status pr-open --commit <SHA> --branch <branch>`.
+   After implementing, run `ledger.py measure --label after`. Only when the whole repository was
+   scanned, run `ledger.py set-scan --mode full --commit <base.sha returned by preflight>` (so the
+   next nightly run does not repeat the full inventory; a run with a narrowed scope did not look
+   at everything and is not recorded)
+6. **Record the run and commit**: `ledger.py record-run --mode manual --gates <value>
+   --agents <number of scan agents> --reverted <number of reverted items> --notes "<note>"`.
+   `--gates` is `pass` when everything passed, `baseline-same` when there are failures but the
+   same as the baseline, and `fail` when new failures remain. Put the updates of `ledger.json`
+   and `runs.jsonl` into one commit at the end, and attach the `ledger.py render trend` table to
+   the completion report. Commit even when no item was approved (the added items and the record
+   remain)
+
+Because the ledger line travels with the code, the next reconcile determines adoption by the
+`pr-open` line reaching the base branch, regardless of the merge method (merge commit, squash or
+local merge). If the work branch is not merged, the record does not reach the base either.
 
 ### Setting up unattended runs
 
