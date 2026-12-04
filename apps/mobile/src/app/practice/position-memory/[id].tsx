@@ -13,7 +13,7 @@ import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
-import { parseDisplayMode } from "../../../features/position-memory/display-mode";
+import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";

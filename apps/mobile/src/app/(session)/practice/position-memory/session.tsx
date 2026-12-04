@@ -37,7 +37,7 @@ import { examProblemOf } from "@blindfold-chess/features/dojo-journey";
 import {
   parseDisplayMode,
   type DisplayMode,
-} from "../../../../features/position-memory/display-mode";
+} from "@blindfold-chess/features/position-memory";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import { parseIntParam } from "../../../../lib/route-params";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";

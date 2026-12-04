@@ -1,12 +1,13 @@
 import {
+  DEFAULT_DISPLAY_MODE,
   DEFAULT_MEMORIZE_SECONDS,
   MAX_MEMORIZE_SECONDS,
   MEMORIZE_SECONDS_STEP,
   MIN_MEMORIZE_SECONDS,
+  type DisplayMode,
 } from "@blindfold-chess/features/position-memory";
 
 import { useAsyncStorageSettings } from "../../lib/persistent-settings/useAsyncStorageSettings";
-import { DEFAULT_DISPLAY_MODE, type DisplayMode } from "./display-mode";
 
 /**
  * Memorising seconds offered on a problem's page: the stops of the web's
