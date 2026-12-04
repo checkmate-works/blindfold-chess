@@ -39,7 +39,7 @@ type BuildRecallPathArgs = {
  * for `pgn`'s regex-based cleaner — `pgn` is kept only as a legacy fallback.
  *
  * Recall now lives at `/practice/recall` (setup) / `/practice/recall/session`
- * (review) as a standalone module (see `apps/web/CLAUDE.md` glossary),
+ * (review) as a standalone module (感想戦 in `docs/ubiquitous-language.md`),
  * reachable both via this deep-link — which goes straight to the session,
  * bypassing setup — and directly by pasting a PGN.
  */

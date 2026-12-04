@@ -10,7 +10,9 @@ import { enqueueAiReviewJob, findLiveAiReviewJob, processAiReviewJob } from '@/l
 import { isLlmConfigured } from '@/lib/ai-review/openai';
 import { dbAiReviewStore } from '@/lib/ai-review/queries';
 // Response and error types live in @/lib/ai-review/types — a "use server"
-// file must not re-export types (see the Server Actions convention).
+// file must not re-export types: the Server Action transform can leave the
+// re-export behind as a value reference that throws at runtime
+// (src/lib/use-server-type-imports.test.ts).
 import type { RequestAiReviewResponse } from '@/lib/ai-review/types';
 import { authenticateAndCheckBan } from '@/lib/auth';
 import { getGameById } from '@/lib/db/games-read';

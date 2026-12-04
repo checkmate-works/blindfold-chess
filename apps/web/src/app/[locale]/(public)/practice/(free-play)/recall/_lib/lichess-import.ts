@@ -1,9 +1,10 @@
 /**
  * Result shape for `_actions/importLichessGame`. Kept in a plain module (no
  * `"use server"`) so the action file can `import type` it internally rather
- * than re-exporting it — see the "Server Actions Convention" note in
- * apps/web/CLAUDE.md on why `export type` re-exports are unsafe in
- * `"use server"` files.
+ * than re-exporting it: Turbopack's Server Action transform can leave an
+ * `export type { … }` re-export behind as a value reference, which throws a
+ * `ReferenceError` on the first POST (`src/lib/use-server-type-imports.test.ts`
+ * guards it).
  */
 import type { ActionResult } from '@/lib/action-types';
 

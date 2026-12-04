@@ -12,5 +12,14 @@
  * `t.has()` deciding which keys exist — pass their own factory instead. This
  * is deliberately NOT installed globally in `vitest.setup.ts`: a test that
  * renders real translations should keep doing so unless it says otherwise.
+ *
+ * Mock this module, not `next-intl`. `IntlAvailableContext` defaults to
+ * `false` and nothing under jsdom mounts the provider that flips it, so the
+ * real wrapper always takes its fallback branch and never reaches next-intl:
+ * a `vi.mock('next-intl')` does not intercept a component that uses it, and
+ * the component renders the fallback's dotted `namespace.key` instead of the
+ * bare key. For the locale, `useSafeLocale` likewise returns whatever the
+ * jsdom URL's first path segment yields. A `next-intl` mock is still needed
+ * for what the wrappers do not cover, such as `useFormatter`.
  */
 export const useSafeTranslations = () => Object.assign((key: string) => key, { has: () => true });

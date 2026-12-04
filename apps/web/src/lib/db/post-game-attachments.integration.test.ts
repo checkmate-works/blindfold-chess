@@ -32,8 +32,9 @@ const connectionString =
   process.env.POSTGRES_URL ??
   process.env.DATABASE_URL ??
   // Default matches `apps/web/src/lib/db/index.ts` and the local
-  // Supabase setup in CLAUDE.md. If the host is unreachable the
-  // beforeAll() probe fails closed and the whole suite is skipped.
+  // Supabase stack (`apps/web/docs/local-development.md`). If the host
+  // is unreachable the beforeAll() probe fails closed and the whole
+  // suite is skipped.
   LOCAL_DATABASE_URL;
 
 type Sql = ReturnType<typeof postgres>;
