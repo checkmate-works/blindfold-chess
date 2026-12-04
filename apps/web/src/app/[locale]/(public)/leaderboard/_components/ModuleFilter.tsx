@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-import { PRACTICE_EMOJIS } from '@/app/[locale]/(public)/practice/_lib/practice-emojis';
+import { PracticeIcon } from '@blindfold-chess/icons';
 
 import type { LeaderboardModuleSlug, LeaderboardPeriod, ModuleFilterValue } from '../_lib/types';
 import { MODULE_TO_SLUG, VALID_MODULE_FILTERS } from '../_lib/types';
@@ -49,7 +49,6 @@ export async function ModuleFilter({ currentSlug, period, locale }: Props) {
     >
       {VALID_MODULE_FILTERS.map((m) => {
         const active = isActive(m);
-        const emoji = m === 'all' ? null : PRACTICE_EMOJIS[m];
         return (
           <Link
             key={m}
@@ -62,12 +61,15 @@ export async function ModuleFilter({ currentSlug, period, locale }: Props) {
               active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            {emoji ? (
-              // Stack emoji over label on md+: the emoji sits on its own line
+            {m !== 'all' ? (
+              // Stack icon over label on md+: the icon sits on its own line
               // and the label wraps beneath it, giving every tab a uniform
-              // two-row shape. Mobile shows the emoji only (label hidden).
+              // two-row shape. Mobile shows the icon only (label hidden), so
+              // the link's name there comes from `title`. The icon is drawn
+              // in the text colour, so it follows the active / inactive
+              // colours the tab sets.
               <>
-                <span>{emoji}</span>
+                <PracticeIcon name={m} size={20} aria-hidden="true" className="mx-auto block" />
                 <span className="hidden md:block">{t(`moduleFilter.${m}`)}</span>
               </>
             ) : (

@@ -7,6 +7,9 @@ vi.mock('@blindfold-chess/icons', () => ({
   ChessPieceIcon: ({ type, color, size }: { type: string; color: string; size: number }) => (
     <svg data-testid="chess-piece-icon" data-type={type} data-color={color} data-size={size} />
   ),
+  PracticeIcon: ({ name, size }: { name: string; size: number }) => (
+    <svg data-testid="practice-icon" data-name={name} data-size={size} />
+  ),
 }));
 
 vi.mock('react-icons/fa', () => ({
@@ -15,17 +18,6 @@ vi.mock('react-icons/fa', () => ({
       ?
     </span>
   ),
-}));
-
-vi.mock('@/app/[locale]/(public)/practice/_lib/practice-emojis', () => ({
-  PRACTICE_EMOJIS: {
-    coordinate_quiz: '\u{1F3AF}',
-    legal_moves: '\u265F\uFE0F',
-    square_colors: '\u{1F3A8}',
-    diagonal_quiz: '\u2197\uFE0F',
-    board_symmetry: '\u{1F98B}',
-    route_planner: '\u{1F4CD}',
-  },
 }));
 
 describe('getLeaderboardIcon', () => {
@@ -78,45 +70,43 @@ describe('getLeaderboardIcon', () => {
   });
 
   describe('default / fallback key', () => {
-    it('should return emoji span for "default" key', () => {
+    it('should return the module\'s practice icon for "default" key', () => {
       render(<>{getLeaderboardIcon('coordinate_quiz', 'default')}</>);
 
-      expect(screen.getByText('\u{1F3AF}')).toBeInTheDocument();
+      expect(screen.getByTestId('practice-icon')).toHaveAttribute('data-name', 'coordinate_quiz');
     });
 
-    it('should return emoji span for unknown (non-piece, non-random) keys', () => {
+    it("should return the module's practice icon for unknown (non-piece, non-random) keys", () => {
       render(<>{getLeaderboardIcon('square_colors', 'something_else')}</>);
 
-      expect(screen.getByText('\u{1F3A8}')).toBeInTheDocument();
+      expect(screen.getByTestId('practice-icon')).toHaveAttribute('data-name', 'square_colors');
     });
 
-    it('should use sm class by default for emoji', () => {
-      const { container } = render(<>{getLeaderboardIcon('coordinate_quiz', 'default')}</>);
+    it('should use sm size (24) by default for the practice icon', () => {
+      render(<>{getLeaderboardIcon('coordinate_quiz', 'default')}</>);
 
-      const span = container.querySelector('span');
-      expect(span).toHaveClass('text-2xl', 'leading-none');
+      expect(screen.getByTestId('practice-icon')).toHaveAttribute('data-size', '24');
     });
 
-    it('should use lg class when size is "lg" for emoji', () => {
-      const { container } = render(<>{getLeaderboardIcon('coordinate_quiz', 'default', 'lg')}</>);
+    it('should use lg size (40) when size is "lg" for the practice icon', () => {
+      render(<>{getLeaderboardIcon('coordinate_quiz', 'default', 'lg')}</>);
 
-      const span = container.querySelector('span');
-      expect(span).toHaveClass('text-3xl', 'leading-none');
+      expect(screen.getByTestId('practice-icon')).toHaveAttribute('data-size', '40');
     });
   });
 
-  describe('module emoji mapping', () => {
+  describe('module icon mapping', () => {
     it.each([
-      ['coordinate_quiz', '\u{1F3AF}'],
-      ['legal_moves', '\u265F\uFE0F'],
-      ['square_colors', '\u{1F3A8}'],
-      ['diagonal_quiz', '\u2197\uFE0F'],
-      ['board_symmetry', '\u{1F98B}'],
-      ['route_planner', '\u{1F4CD}'],
-    ] as const)('should show correct emoji for module "%s"', (module, emoji) => {
+      'coordinate_quiz',
+      'legal_moves',
+      'square_colors',
+      'diagonal_quiz',
+      'board_symmetry',
+      'route_planner',
+    ] as const)('should draw the icon of module "%s"', (module) => {
       render(<>{getLeaderboardIcon(module, 'default')}</>);
 
-      expect(screen.getByText(emoji)).toBeInTheDocument();
+      expect(screen.getByTestId('practice-icon')).toHaveAttribute('data-name', module);
     });
   });
 });
