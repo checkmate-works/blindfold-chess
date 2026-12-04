@@ -173,9 +173,9 @@ Profile avatar image upload using Supabase Storage. Requires a storage bucket wi
 
 See [docs/avatar-storage-setup.md](docs/avatar-storage-setup.md) for setup instructions.
 
-## Subscription / Billing
+## Support / Billing
 
-Stripe-based subscription billing ($1/month Supporter plan). Covers API keys, Product/Price creation, Webhook setup, Customer Portal, and environment variables.
+Stripe-based support payments from the support page (`/support`): monthly support at $1, $5, $10 or $50 a month, and one-time support of any amount. Support is optional and unlocks nothing. The setup guide covers API keys, the Product and its lookup-keyed Prices, Webhook setup, the Customer Portal (including switching between monthly amounts), and environment variables.
 
 See [docs/stripe-setup.md](docs/stripe-setup.md) for setup instructions.
 
