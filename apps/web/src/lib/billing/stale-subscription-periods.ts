@@ -6,7 +6,7 @@ import { BENEFIT_ACTIVE_STATUSES } from '@/lib/billing/subscription-constants';
 import { db, subscriptions } from '@/lib/db';
 
 /**
- * How far past `current_period_end` a benefit-active row may sit before it is
+ * How far past `current_period_end` an active row may sit before it is
  * treated as evidence of a lost webhook rather than ordinary delivery lag.
  *
  * Three days. At renewal the new period arrives in the same
@@ -41,30 +41,31 @@ export type StaleSubscriptionPeriodReport = {
 
 /**
  * Report subscriptions whose mirrored period ended long ago while their status
- * still grants benefits.
+ * still reads as active — the trace a lost Stripe webhook leaves behind.
  *
  * @description
- * Benefit entitlement is decided by status alone — `isSubscriptionActive` and
- * its SQL twin `hasActiveSubscription` both test membership of
- * `BENEFIT_ACTIVE_STATUSES` and neither looks at `current_period_end`. That is
- * deliberate (requiring the period to still cover now would turn webhook
- * delivery lag into a benefit outage for a paying subscriber, and the answer
- * is served from a tag-invalidated cache that cannot honestly carry a
- * time-dependent term). The risk it accepts is the mirror image: if the event
- * that should have moved the status never arrives, the row keeps granting
- * benefits indefinitely and nothing notices.
+ * Whether a subscription is active is decided by status alone —
+ * `isSubscriptionActive` and its SQL twin `hasActiveSubscription` both test
+ * membership of `BENEFIT_ACTIVE_STATUSES` and neither looks at
+ * `current_period_end`. That is deliberate (requiring the period to still
+ * cover now would show a paying supporter as lapsed whenever a renewal
+ * webhook is slow, and the answer is served from a tag-invalidated cache that
+ * cannot honestly carry a time-dependent term). The risk it accepts is the
+ * mirror image: if the event that should have moved the status never
+ * arrives, the row stays active indefinitely and nothing notices. A stuck row
+ * matters because the mirror is what blocks a second monthly Checkout, what
+ * /mypage shows, and what account deletion and bans cancel from.
  *
  * This job measures that risk instead of pre-empting it. A row that is
- * benefit-active with a period end more than {@link STALE_PERIOD_GRACE_MS} in
- * the past cannot be explained by ordinary delivery lag, so it is reported to
- * Sentry and left alone. Nobody's benefits are revoked here: over-granting to
- * a handful of users is a far milder failure than cutting off subscribers
- * whose renewal webhook is merely slow, and an operator who sees the report
- * can reconcile the row against Stripe directly.
+ * active with a period end more than {@link STALE_PERIOD_GRACE_MS} in the
+ * past cannot be explained by ordinary delivery lag, so it is reported to
+ * Sentry and left alone. Nothing is rewritten here: the mirror only follows
+ * Stripe, and an operator who sees the report can reconcile the row against
+ * Stripe directly.
  *
  * A quiet report is itself the finding worth having — it says the status
- * stream is keeping up, which is the assumption the status-only entitlement
- * rule rests on.
+ * stream is keeping up, which is the assumption the status-only rule rests
+ * on.
  *
  * @design Reported as a warning, not an error
  *
@@ -111,11 +112,11 @@ export async function reportStaleSubscriptionPeriods(
   if (sample.length > 0) {
     // The Stripe subscription id is the operator's lookup key for
     // reconciling the row in the Stripe dashboard, and carries nothing about
-    // the person behind it. That is the whole payload on purpose: an
-    // entitlement audit has no reason to put user identifiers in a report
+    // the person behind it. That is the whole payload on purpose: a
+    // mirror audit has no reason to put user identifiers in a report
     // that fans out to an external service.
     console.warn(
-      `[stale-subscription-periods] ${sample.length} benefit-active subscription(s) ended before ${cutoff.toISOString()}`
+      `[stale-subscription-periods] ${sample.length} active subscription(s) ended before ${cutoff.toISOString()}`
     );
     Sentry.captureMessage('subscription-period-stale', {
       level: 'warning',

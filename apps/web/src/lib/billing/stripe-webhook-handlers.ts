@@ -52,7 +52,7 @@ export function toSubscriptionFields(subscription: Stripe.Subscription) {
 /**
  * Write a subscription's current state to the mirror row for `userId`,
  * creating the row if this is the first time the subscription is seen, and
- * expire that user's cached entitlement.
+ * expire that user's cached subscription status.
  *
  * Shared by every path that learns about a subscription from Stripe: the
  * `checkout.session.completed` webhook, the recovery branch of
@@ -149,8 +149,9 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) 
  * may describe a subscription that a `customer.subscription.deleted` event
  * has since terminated -- and if the delivery of that `updated` event was
  * slow or retried, it can arrive after the `deleted` one was processed.
- * Writing the payload would then flip the row back to `active` and the
- * subscriber would keep their benefits with nothing left to revoke them.
+ * Writing the payload would then flip the row back to `active` for good: the
+ * user would be refused a new monthly subscription and shown one that no
+ * longer exists, with no later event left to correct the row.
  * Fetching the subscription from Stripe at processing time makes every write
  * reflect the state Stripe holds now, whatever order the events took.
  */

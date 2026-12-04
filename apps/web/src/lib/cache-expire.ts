@@ -35,7 +35,7 @@ export function expireLeaderboards(): void {
 }
 
 /**
- * How long a stale entitlement answer may still be served after its writer
+ * How long a stale subscription-status answer may still be served after its writer
  * ran, in seconds. It matches the 60-second lifetime `cachedExistenceCheck`
  * gives the subscription read, so an explicit expiry never outlives the cache's own.
  */

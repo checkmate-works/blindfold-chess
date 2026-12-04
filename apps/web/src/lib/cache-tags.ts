@@ -152,8 +152,8 @@ export const profileCacheTag = (username: string): `profile:${string}` => `profi
  * The Stripe subscription mirror read (`hasActiveSubscription`), one tag per
  * user. It is read through `cachedExistenceCheck` behind a 60-second
  * `unstable_cache`; that interval bounds how long a cancelled subscription
- * keeps its benefits, and the explicit invalidation is what makes it usually
- * instant.
+ * can still read as active, and the explicit invalidation is what makes the
+ * change usually instant.
  *
  * ## Why one tag per user
  *

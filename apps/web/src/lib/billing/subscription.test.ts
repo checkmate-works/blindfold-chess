@@ -27,7 +27,7 @@ vi.mock('@/lib/db', async () => ({
 const { hasActiveSubscription, hasActiveSubscriptionUncached } = await import('./subscription');
 
 describe('hasActiveSubscriptionUncached', () => {
-  it('is true when a benefit-active row exists', async () => {
+  it('is true when an active row exists', async () => {
     mockSelectLimit.mockResolvedValue([{ id: 'sub-row' }]);
     await expect(hasActiveSubscriptionUncached('user-1')).resolves.toBe(true);
   });
@@ -95,7 +95,7 @@ describe('DISPLAYABLE_STATUSES', () => {
 });
 
 describe('isSubscriptionActive', () => {
-  it('should accept every status that grants benefits', () => {
+  it('should accept every status in the active list', () => {
     for (const status of BENEFIT_ACTIVE_STATUSES) {
       expect(isSubscriptionActive({ status })).toBe(true);
     }
@@ -124,7 +124,7 @@ describe('isSubscriptionActive', () => {
     }
   });
 
-  it('should ignore the billing period, so webhook lag cannot revoke benefits', () => {
+  it('should ignore the billing period, so webhook lag cannot make a paying supporter read as lapsed', () => {
     const lapsed = { status: 'active', currentPeriodEnd: new Date('2020-01-01T00:00:00Z') };
 
     expect(isSubscriptionActive(lapsed)).toBe(true);
@@ -141,8 +141,8 @@ describe('isCancellationScheduled', () => {
   });
 
   it('should stay independent of whether the subscription is active', () => {
-    // A subscriber who cancelled mid-period keeps their benefits until the
-    // period ends: both predicates are true at once, and the card shows
+    // A subscription cancelled mid-period stays active until the period
+    // ends: both predicates are true at once, and the card shows
     // "canceling" over a plan that is still working.
     const canceling = { status: 'active', cancelAt: new Date('2030-01-01T00:00:00Z') };
 
