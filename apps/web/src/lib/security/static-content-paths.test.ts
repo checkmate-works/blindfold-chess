@@ -19,7 +19,7 @@ describe('isStaticContentPath', () => {
     '/ja/games/new',
     '/en/games/new/pgn',
     '/ja/announcements',
-    '/en/pricing',
+    '/en/support',
     '/ja/preferences',
     '/en/manual/some-page',
     '/ja/licenses',

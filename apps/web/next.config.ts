@@ -234,6 +234,18 @@ const nextConfig: NextConfig = {
         destination: '/:locale/mypage',
         permanent: true,
       },
+      // Pricing page replaced by the support page (added 2026-12-04).
+      // The paid plan that unlocked AI review generation was retired: every
+      // feature is free, and paying is optional support with no perks, so
+      // there are no plans left to price. /pricing is linked from outside
+      // the site and was listed in the sitemap, so it lands on /support,
+      // the page that took over its job of taking payments.
+      // Safe to remove after 6 months if Search Console shows no traffic.
+      {
+        source: '/:locale/pricing',
+        destination: '/:locale/support',
+        permanent: true,
+      },
       // Puzzle / position-memory suggestions URL migration (added 2026-07-20).
       // The sub-page was renamed from /edit-requests to /suggestions: it only
       // ever handled chunk-tag suggestions from other users, and the old name

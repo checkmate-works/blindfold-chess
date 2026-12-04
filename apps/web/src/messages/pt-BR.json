@@ -3811,7 +3811,7 @@
       "viewExpLeaderboard": "Ver Ranking de Exp",
       "accountTitle": "Conta",
       "accountSettingsTitle": "Configurações da Conta",
-      "subscriptionTitle": "Assinatura",
+      "subscriptionTitle": "Apoio mensal",
       "practiceTitle": "Prática",
       "myPositionMemory": "Memória de Posição",
       "myPuzzles": "Puzzles"
@@ -5741,42 +5741,47 @@
       "weak": "A senha é muito fraca. Por favor, escolha uma senha mais segura."
     }
   },
-  "pricing": {
-    "title": "Preços",
-    "description": "Escolha o plano adequado para você",
-    "subtitle": "Apoie o Xadrez às Cegas e desbloqueie a revisão IA",
-    "freePlan": {
-      "name": "Gratuito",
-      "price": "$0",
-      "feature1": "Todos os recursos, exceto a revisão IA"
+  "support": {
+    "title": "Apoie o Xadrez às Cegas",
+    "description": "O Xadrez às Cegas é gratuito para todos, com todos os recursos e sem anúncios. Apoie todo mês ou uma única vez.",
+    "intro1": "O Xadrez às Cegas é gratuito para todos, com todos os recursos e sem anúncios.",
+    "intro2": "Os custos de servidores e desenvolvimento são cobertos por quem escolhe apoiá-lo.",
+    "intro3": "O apoio é voluntário. Ele não muda o que você pode usar.",
+    "monthly": {
+      "heading": "Apoiar todo mês",
+      "perMonth": "/ mês",
+      "start": "Apoiar com {amount} por mês",
+      "supporting": "Você apoia todo mês. Obrigado.",
+      "manage": "Gerenciar seu apoio"
     },
-    "supporterPlan": {
-      "name": "Apoiador",
-      "price": "$1",
-      "priceUnit": "/ mês",
-      "feature1": "Todos os recursos",
-      "feature2": "Revisão IA ({limit, plural, one {# geração} other {# gerações}} por dia)"
+    "oneTime": {
+      "heading": "Apoiar uma vez",
+      "description": "Você escolhe o valor na próxima tela.",
+      "button": "Apoiar uma vez"
     },
-    "currentPlan": "Plano atual",
-    "subscribe": "Assinar",
-    "managePlan": "Gerenciar plano"
+    "thanks": "Obrigado pelo seu apoio.",
+    "notes": {
+      "payment": "Os pagamentos são processados com segurança pela Stripe, em dólares americanos.",
+      "monthlyChange": "Você pode alterar o valor ou parar o apoio mensal a qualquer momento em Minha Página.",
+      "refund": "O apoio não é dedutível de impostos. Em geral, os pagamentos não são reembolsáveis; <contact>fale conosco</contact> se pagou por engano."
+    }
   },
   "MypageSubscription": {
-    "title": "Assinatura",
-    "sectionTitle": "Plano Atual",
+    "title": "Apoio mensal",
+    "sectionTitle": "Seu apoio",
     "breadcrumbMypage": "Minha Página",
-    "successMessage": "Sua assinatura está ativa! Os anúncios foram removidos.",
-    "noSubscription": "Nenhuma assinatura ativa",
-    "noSubscriptionDescription": "Assine para remover anúncios e apoiar o Xadrez às Cegas.",
-    "viewPlans": "Ver planos",
-    "supporterPlan": "Plano Apoiador",
+    "successMessage": "Seu apoio mensal começou. Obrigado.",
+    "noSubscription": "Sem apoio mensal",
+    "noSubscriptionDescription": "O Xadrez às Cegas é mantido pelo apoio dos seus usuários.",
+    "viewSupportOptions": "Ver como apoiar",
+    "supporterPlan": "Apoiador",
     "statusActive": "Ativo",
-    "statusCanceling": "Cancelando",
+    "statusCanceling": "Encerrando",
     "statusInactive": "Inativo",
-    "cancelingNote": "Sua assinatura foi cancelada.",
-    "accessUntil": "Acesso sem anúncios até {date}",
+    "cancelingNote": "Seu apoio mensal está programado para terminar.",
+    "endsOn": "Termina em {date}",
     "nextBilling": "Próxima data de cobrança",
-    "manageSubscription": "Gerenciar assinatura"
+    "manageSupport": "Gerenciar seu apoio"
   },
   "MypageAccount": {
     "title": "Conta",
@@ -6012,7 +6017,8 @@
   "MobileTabBar": {
     "games": "Partidas",
     "practice": "Prática",
-    "topics": "Tópicos"
+    "topics": "Tópicos",
+    "support": "Apoiar"
   },
   "dojo": {
     "pageTitle": "Dojo",
@@ -6520,6 +6526,7 @@
   "Footer": {
     "resources": "Recursos",
     "support": "Suporte",
+    "supportUs": "Apoiar",
     "legal": "Legal"
   },
   "buttonInput": {

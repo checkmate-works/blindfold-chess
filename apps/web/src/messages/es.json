@@ -3811,7 +3811,7 @@
       "viewExpLeaderboard": "Ver Clasificación de Exp",
       "accountTitle": "Cuenta",
       "accountSettingsTitle": "Ajustes de la Cuenta",
-      "subscriptionTitle": "Suscripción",
+      "subscriptionTitle": "Apoyo mensual",
       "practiceTitle": "Práctica",
       "myPositionMemory": "Memoria de Posición",
       "myPuzzles": "Puzzles"
@@ -5741,42 +5741,47 @@
       "weak": "La contraseña es demasiado débil. Por favor, elige una contraseña más segura."
     }
   },
-  "pricing": {
-    "title": "Precios",
-    "description": "Elige el plan adecuado para ti",
-    "subtitle": "Apoya Ajedrez a Ciegas y desbloquea la revisión IA",
-    "freePlan": {
-      "name": "Gratuito",
-      "price": "$0",
-      "feature1": "Todas las funciones excepto la revisión IA"
+  "support": {
+    "title": "Apoya Ajedrez a Ciegas",
+    "description": "Ajedrez a Ciegas es gratuito para todos, con todas las funciones y sin anuncios. Apóyalo cada mes o una sola vez.",
+    "intro1": "Ajedrez a Ciegas es gratuito para todos, con todas las funciones y sin anuncios.",
+    "intro2": "Los costes de servidores y desarrollo los cubren las personas que deciden apoyarlo.",
+    "intro3": "El apoyo es voluntario. No cambia lo que puedes usar.",
+    "monthly": {
+      "heading": "Apoyar cada mes",
+      "perMonth": "/ mes",
+      "start": "Apoyar con {amount} al mes",
+      "supporting": "Nos apoyas cada mes. Gracias.",
+      "manage": "Gestionar tu apoyo"
     },
-    "supporterPlan": {
-      "name": "Colaborador",
-      "price": "$1",
-      "priceUnit": "/ mes",
-      "feature1": "Todas las funciones",
-      "feature2": "Revisión IA ({limit, plural, one {# generación} other {# generaciones}} al día)"
+    "oneTime": {
+      "heading": "Apoyar una vez",
+      "description": "Eliges el importe en la siguiente pantalla.",
+      "button": "Apoyar una vez"
     },
-    "currentPlan": "Plan actual",
-    "subscribe": "Suscribirse",
-    "managePlan": "Gestionar plan"
+    "thanks": "Gracias por tu apoyo.",
+    "notes": {
+      "payment": "Los pagos los procesa Stripe de forma segura, en dólares estadounidenses.",
+      "monthlyChange": "Puedes cambiar el importe o dejar el apoyo mensual en cualquier momento desde Mi Página.",
+      "refund": "El apoyo no es deducible de impuestos. Por lo general, los pagos no son reembolsables; <contact>contáctanos</contact> si pagaste por error."
+    }
   },
   "MypageSubscription": {
-    "title": "Suscripción",
-    "sectionTitle": "Plan actual",
+    "title": "Apoyo mensual",
+    "sectionTitle": "Tu apoyo",
     "breadcrumbMypage": "Mi Página",
-    "successMessage": "¡Tu suscripción está activa! Los anuncios han sido eliminados.",
-    "noSubscription": "Sin suscripción activa",
-    "noSubscriptionDescription": "Suscríbete para eliminar los anuncios y apoyar Ajedrez a Ciegas.",
-    "viewPlans": "Ver planes",
-    "supporterPlan": "Plan Colaborador",
+    "successMessage": "Tu apoyo mensual ha comenzado. Gracias.",
+    "noSubscription": "Sin apoyo mensual",
+    "noSubscriptionDescription": "Ajedrez a Ciegas se mantiene gracias al apoyo de sus usuarios.",
+    "viewSupportOptions": "Ver cómo apoyar",
+    "supporterPlan": "Colaborador",
     "statusActive": "Activo",
-    "statusCanceling": "Cancelando",
+    "statusCanceling": "Finalizando",
     "statusInactive": "Inactivo",
-    "cancelingNote": "Tu suscripción ha sido cancelada.",
-    "accessUntil": "Acceso sin anuncios hasta {date}",
+    "cancelingNote": "Tu apoyo mensual está programado para finalizar.",
+    "endsOn": "Finaliza el {date}",
     "nextBilling": "Próxima fecha de facturación",
-    "manageSubscription": "Gestionar suscripción"
+    "manageSupport": "Gestionar tu apoyo"
   },
   "MypageAccount": {
     "title": "Cuenta",
@@ -6012,7 +6017,8 @@
   "MobileTabBar": {
     "games": "Partidas",
     "practice": "Práctica",
-    "topics": "Temas"
+    "topics": "Temas",
+    "support": "Apoyar"
   },
   "dojo": {
     "pageTitle": "Dojo",
@@ -6520,6 +6526,7 @@
   "Footer": {
     "resources": "Recursos",
     "support": "Soporte",
+    "supportUs": "Apoyar",
     "legal": "Legal"
   },
   "buttonInput": {

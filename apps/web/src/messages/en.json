@@ -3811,7 +3811,7 @@
       "viewExpLeaderboard": "View Exp Leaderboard",
       "accountTitle": "Account",
       "accountSettingsTitle": "Account Settings",
-      "subscriptionTitle": "Subscription",
+      "subscriptionTitle": "Monthly support",
       "practiceTitle": "Practice",
       "myPositionMemory": "Position Memory",
       "myPuzzles": "Puzzles"
@@ -5741,42 +5741,47 @@
       "weak": "Password is too weak. Please choose a stronger password."
     }
   },
-  "pricing": {
-    "title": "Pricing",
-    "description": "Choose the plan that's right for you",
-    "subtitle": "Support Blindfold Chess and unlock AI review",
-    "freePlan": {
-      "name": "Free",
-      "price": "$0",
-      "feature1": "Every feature except AI review"
+  "support": {
+    "title": "Support Blindfold Chess",
+    "description": "Blindfold Chess is free for everyone, with every feature and no ads. Support it monthly or once.",
+    "intro1": "Blindfold Chess is free for everyone, with every feature and no ads.",
+    "intro2": "Server and development costs are covered by people who choose to support it.",
+    "intro3": "Support is voluntary. It does not change what you can use.",
+    "monthly": {
+      "heading": "Support monthly",
+      "perMonth": "/ month",
+      "start": "Support {amount} a month",
+      "supporting": "You are supporting monthly. Thank you.",
+      "manage": "Manage your support"
     },
-    "supporterPlan": {
-      "name": "Supporter",
-      "price": "$1",
-      "priceUnit": "/ month",
-      "feature1": "All features",
-      "feature2": "AI review ({limit, plural, one {# generation} other {# generations}} per day)"
+    "oneTime": {
+      "heading": "Support once",
+      "description": "You choose the amount on the next screen.",
+      "button": "Support once"
     },
-    "currentPlan": "Current plan",
-    "subscribe": "Subscribe",
-    "managePlan": "Manage plan"
+    "thanks": "Thank you for your support.",
+    "notes": {
+      "payment": "Payments are processed securely by Stripe, in US dollars.",
+      "monthlyChange": "You can change the amount or stop monthly support at any time from My Page.",
+      "refund": "Support is not tax-deductible. Payments are generally non-refundable; <contact>contact us</contact> if you paid by mistake."
+    }
   },
   "MypageSubscription": {
-    "title": "Subscription",
-    "sectionTitle": "Current Plan",
+    "title": "Monthly support",
+    "sectionTitle": "Your support",
     "breadcrumbMypage": "My Page",
-    "successMessage": "Your subscription is now active! Ads have been removed.",
-    "noSubscription": "No active subscription",
-    "noSubscriptionDescription": "Subscribe to remove ads and support Blindfold Chess.",
-    "viewPlans": "View plans",
-    "supporterPlan": "Supporter Plan",
+    "successMessage": "Your monthly support has started. Thank you.",
+    "noSubscription": "No monthly support",
+    "noSubscriptionDescription": "Blindfold Chess runs on support from its users.",
+    "viewSupportOptions": "See how to support",
+    "supporterPlan": "Supporter",
     "statusActive": "Active",
-    "statusCanceling": "Canceling",
+    "statusCanceling": "Stopping",
     "statusInactive": "Inactive",
-    "cancelingNote": "Your subscription has been cancelled.",
-    "accessUntil": "Ad-free access until {date}",
+    "cancelingNote": "Your monthly support is set to stop.",
+    "endsOn": "Ends on {date}",
     "nextBilling": "Next billing date",
-    "manageSubscription": "Manage subscription"
+    "manageSupport": "Manage your support"
   },
   "MypageAccount": {
     "title": "Account",
@@ -6012,7 +6017,8 @@
   "MobileTabBar": {
     "games": "Games",
     "practice": "Practice",
-    "topics": "Topics"
+    "topics": "Topics",
+    "support": "Support"
   },
   "dojo": {
     "pageTitle": "Dojo",
@@ -6520,6 +6526,7 @@
   "Footer": {
     "resources": "Resources",
     "support": "Support",
+    "supportUs": "Support",
     "legal": "Legal"
   },
   "buttonInput": {
