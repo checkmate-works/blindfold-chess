@@ -116,14 +116,14 @@ describe("requirementLabel", () => {
     );
   });
 
-  it("asks for a won game without publishing it, with the peek allowance", async () => {
+  it("asks for a won game in one short line, without publishing it", async () => {
     await t.changeLanguage("ja");
     const hiddenBoard = RANK_REQUIREMENTS["1dan"].find(
       (r) => r.type === "game_publish_win_hidden_board",
     )!;
-    const label = requirementLabel(hiddenBoard, t.t);
-    expect(label).toContain("「常に表示」");
-    expect(label).toContain("5回まで");
+    // The label is a button's: the start position and the peek allowance
+    // are the row's subtitle and the AI-game setup's rank-goal sheet.
+    expect(requirementLabel(hiddenBoard, t.t)).toBe("盤面を隠したままAIに勝つ");
     for (const lng of ["ja", "en"]) {
       await t.changeLanguage(lng);
       for (const requirement of ALL_REQUIREMENTS.filter(isGameRequirement)) {

@@ -3115,6 +3115,26 @@
       "range": "Stockfish が強さを抑えられるのは {min}〜{max} の範囲だけです。そのためレベル 1 は {min} から始まり、レベルが 1 上がるごとに 100 ずつ強くなります。レベル 20 は強さを抑えない全力の Stockfish です。",
       "guide": "1 手の思考時間が短く、お使いの端末の性能でも強さが変わるため、数字はあくまで目安です。迷ったら低いレベルから試してください。",
       "maia": "{min} より弱い相手や、人間らしい指し方の相手と対局したいときは Maia を選んでください。Maia の ELO は Lichess の人間のレーティングに基づいています。"
+    },
+    "rankGoal": {
+      "open": "{rank}の昇級条件",
+      "title": "{rank}の昇級条件",
+      "conditions": {
+        "constrained": "目隠しの制約が1つ以上オン",
+        "standardStart": "初期配置から始める",
+        "boardHidden": "目隠しの設定が「常に表示」ではない",
+        "peeks": "盤面の確認は{maxPeeks}回まで"
+      },
+      "details": {
+        "constrained": "すべて見える設定以外なら何でもOK。例：目隠しの設定を「必要なときにピーク」、駒の色を「すべて白」など。",
+        "standardStart": "この対局は指定局面や指し手の入力から始まるため対象外です。標準ゲームで始めてください。",
+        "boardHidden": "対局中もずっとこのままにしてください。"
+      },
+      "notMet": "未達成",
+      "ready": "この設定で条件を満たせます。勝てば達成です。",
+      "notReady": "この設定では勝っても条件を満たしません。",
+      "signInNote": "勝利を昇級に記録するにはサインインしてください。",
+      "apply": "{setting}を「{value}」にする"
     }
   },
   "privacy": {
@@ -6051,9 +6071,10 @@
     "comingSoon": "近日公開",
     "challengeScore": "{challengeName}でスコア{minScore}以上",
     "examProblem": "{rankName}の課題「{problemName}」に合格する",
-    "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
-    "gamePublishWinHiddenBoard": "初期配置から、Hide the board オプションを維持してAIに勝利する",
-    "gamePublishWinHiddenBoardNote": "※〈ピークを許可〉は{maxPeeks}回まで有効",
+    "gamePublishWin": "目隠しの制約付きでAIに勝つ",
+    "gamePublishWinNote": "すべて見える設定以外ならOK",
+    "gamePublishWinHiddenBoard": "盤面を隠したままAIに勝つ",
+    "gamePublishWinHiddenBoardNote": "初期配置から・盤面の確認は{maxPeeks}回まで",
     "challengeNames": {
       "square_colors": "マス色チャレンジ",
       "coordinate_quiz_white": "座標クイズ（白）",

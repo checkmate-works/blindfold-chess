@@ -11,6 +11,13 @@
       "ios": {
         "resourceClass": "m-medium"
       }
+    },
+    "preview": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
     }
   },
   "submit": {

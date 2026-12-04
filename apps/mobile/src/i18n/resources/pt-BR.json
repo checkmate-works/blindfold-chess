@@ -591,6 +591,26 @@
         "stalemate": "Afogamento"
       },
       "nextAction": "Próxima ação"
+    },
+    "rankGoal": {
+      "open": "Requisito para {{rank}}",
+      "title": "Requisito para {{rank}}",
+      "conditions": {
+        "constrained": "Pelo menos um ajuste às cegas ativado",
+        "standardStart": "Começar da posição inicial padrão",
+        "boardHidden": "O Modo às cegas não está em “Sempre visível”",
+        "peeks": "Espiar o tabuleiro no máximo {{maxPeeks}} vezes"
+      },
+      "details": {
+        "constrained": "Vale qualquer coisa, menos ver tudo: Modo às cegas em “Espiar sob demanda”, Cor das Peças em “Todas brancas” etc.",
+        "standardStart": "Esta partida começa da posição de um guia, então não conta. Comece uma nova partida pela aba Jogar.",
+        "boardHidden": "Mantenha assim durante toda a partida."
+      },
+      "notMet": "Não cumprido",
+      "ready": "Estes ajustes valem. Vença a partida para cumprir o requisito.",
+      "notReady": "Uma vitória com estes ajustes ainda não contaria.",
+      "signInNote": "Entre na conta para que sua vitória conte para a faixa.",
+      "apply": "Colocar {{setting}} em “{{value}}”"
     }
   },
   "diagonalQuiz": {
@@ -1320,8 +1340,8 @@
     },
     "requirement": {
       "challengeScore": "Pontuação {{minScore}}+ em {{challengeName}}",
-      "gamePublishWin": "Vença o motor com ao menos uma restrição ativada",
-      "gamePublishWinHiddenBoard": "Partindo da posição inicial padrão, vença o motor sem nunca colocar o Modo às cegas em “Sempre visível” (no máximo {{maxPeeks}} espiadas no tabuleiro)",
+      "gamePublishWin": "Vença com um ajuste às cegas",
+      "gamePublishWinHiddenBoard": "Vença com o tabuleiro oculto",
       "examProblem": "Passe no exame de {{rank}}: {{problem}}",
       "examProblemNames": {
         "position_memory": "Memória de Posições",
@@ -1414,7 +1434,8 @@
     "nextRankSection": "Próxima faixa",
     "criteriaTitle": "O que certifica",
     "challengeHint": "Faça no modo desafio",
-    "gameHint": "Jogue uma partida contra o motor",
+    "gameHint": "Vale qualquer ajuste, menos ver tudo",
+    "gameHintHiddenBoard": "Da posição inicial, até {{maxPeeks}} espiadas",
     "bestOfRequired": "Melhor {{best}} / necessário {{required}}",
     "webOnly": "Disponível na web",
     "webOnlyNote": "Este requisito é cumprido na web. As faixas conquistadas com a mesma conta também aparecem no app.",

@@ -591,6 +591,26 @@
         "stalemate": "Stalemate"
       },
       "nextAction": "Next action"
+    },
+    "rankGoal": {
+      "open": "Requirement for {{rank}}",
+      "title": "Requirement for {{rank}}",
+      "conditions": {
+        "constrained": "At least one blindfold setting is on",
+        "standardStart": "Start from the standard position",
+        "boardHidden": "Blindfold is not “Always visible”",
+        "peeks": "Peek at the board up to {{maxPeeks}} times"
+      },
+      "details": {
+        "constrained": "Anything but full sight counts: Blindfold on “Peek on demand”, Piece Color on “All White”, and so on.",
+        "standardStart": "This game starts from a guide's position, so it does not count. Start a new game from the Play tab.",
+        "boardHidden": "Keep it that way for the whole game."
+      },
+      "notMet": "Not met",
+      "ready": "These settings qualify. Win the game to meet the requirement.",
+      "notReady": "A win with these settings would not count yet.",
+      "signInNote": "Sign in to have your win counted towards the rank.",
+      "apply": "Set {{setting}} to “{{value}}”"
     }
   },
   "diagonalQuiz": {
@@ -1320,8 +1340,8 @@
     },
     "requirement": {
       "challengeScore": "Score {{minScore}}+ in {{challengeName}}",
-      "gamePublishWin": "Beat the engine with at least one constraint enabled",
-      "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine without ever setting Blindfold to “Always visible” (up to {{maxPeeks}} peeks at the board)",
+      "gamePublishWin": "Win with a blindfold setting on",
+      "gamePublishWinHiddenBoard": "Win with the board hidden",
       "examProblem": "Pass the {{rank}} exam: {{problem}}",
       "examProblemNames": {
         "position_memory": "Position Memory",
@@ -1414,7 +1434,8 @@
     "nextRankSection": "Next rank",
     "criteriaTitle": "What it certifies",
     "challengeHint": "Take it in challenge mode",
-    "gameHint": "Play a game against the engine",
+    "gameHint": "Anything but full sight counts",
+    "gameHintHiddenBoard": "From the standard start, up to {{maxPeeks}} peeks",
     "bestOfRequired": "Best {{best}} / needed {{required}}",
     "webOnly": "Available on the web",
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",

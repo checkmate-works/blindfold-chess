@@ -143,6 +143,7 @@ export function PgnGameForm({ locale, maiaAccess }: Props) {
         isLoading={launch.isLoading}
         onStartGame={() => launch.start(engine)}
         previewSlot={<PgnPreview pgnMoves={pgnMoves} startingFen={startingFen} color={color} />}
+        gameStart={{ startingFen, setupPlies: pgnMoves.length }}
       />
       <GameLaunchModals launch={launch} maiaAccess={maiaAccess} locale={locale} />
     </>

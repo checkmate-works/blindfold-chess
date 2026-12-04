@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReactNode } from "react";
 import {
   View,
@@ -54,6 +55,14 @@ import {
 } from "../navigation/practice-modules";
 import { useTheme, spacing, fontSize, fontWeight } from "../theme";
 
+/** A header button of a setup screen's own, beside the help. */
+export type HeaderAction = {
+  readonly icon: keyof typeof Ionicons.glyphMap;
+  readonly accessibilityLabel: string;
+  readonly onPress: () => void;
+  readonly testID?: string;
+};
+
 type PracticeSetupScreenProps = {
   /** From the feature's settings hook; false renders the loading gate. */
   isLoaded: boolean;
@@ -81,6 +90,11 @@ type PracticeSetupScreenProps = {
    * Practice modules leave it out; their help is found from the route.
    */
   helpPage?: { title: string; body: string };
+  /**
+   * One more header button, drawn before the "?" (the AI game's rank goal).
+   * The help stays last, so the button comes and goes without moving it.
+   */
+  headerAction?: HeaderAction;
   /** Pictures for the help sheet's pages (`HelpVisuals`). */
   helpVisuals?: HelpVisuals;
   /**
@@ -245,6 +259,7 @@ export function PracticeSetupScreen({
   startDisabled = false,
   onStartTraining,
   helpPage,
+  headerAction,
   helpVisuals,
   spotlightHelp = false,
   children,
@@ -326,19 +341,39 @@ export function PracticeSetupScreen({
     [navigation],
   );
 
+  // The header is set from primitives only, so a screen passing a new
+  // `headerAction` object on every render does not set it again each time;
+  // the press goes through a ref to the latest handler.
+  const actionPress = useRef(headerAction?.onPress);
+  actionPress.current = headerAction?.onPress;
+  const actionIcon = headerAction?.icon;
+  const actionLabel = headerAction?.accessibilityLabel;
+  const actionTestID = headerAction?.testID;
   useLayoutEffect(() => {
-    if (!hasHelp) return;
+    if (!hasHelp && actionIcon === undefined) return;
     navigation.setOptions({
       headerRight: () => (
-        <HeaderIconButton
-          icon="help-circle-outline"
-          accessibilityLabel={t("common.help")}
-          onPress={() => setHelpIndex(0)}
-          testID="header-help"
-        />
+        <View style={styles.headerButtons}>
+          {actionIcon !== undefined && actionLabel !== undefined ? (
+            <HeaderIconButton
+              icon={actionIcon}
+              accessibilityLabel={actionLabel}
+              onPress={() => actionPress.current?.()}
+              testID={actionTestID}
+            />
+          ) : null}
+          {hasHelp ? (
+            <HeaderIconButton
+              icon="help-circle-outline"
+              accessibilityLabel={t("common.help")}
+              onPress={() => setHelpIndex(0)}
+              testID="header-help"
+            />
+          ) : null}
+        </View>
       ),
     });
-  }, [navigation, hasHelp, t]);
+  }, [navigation, hasHelp, t, actionIcon, actionLabel, actionTestID]);
 
   if (!isLoaded) {
     return (
@@ -434,6 +469,10 @@ export function PracticeSetupScreen({
 }
 
 const styles = StyleSheet.create({
+  headerButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   // The one-page help sheet's title and body, as `PagedSheet` draws them.
   helpTitle: {
     fontSize: fontSize.lg,

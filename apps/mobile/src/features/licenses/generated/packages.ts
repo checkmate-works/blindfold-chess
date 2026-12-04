@@ -102,9 +102,9 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "@react-native/virtualized-lists",
-    version: "0.88.1",
+    version: "0.81.5",
     license: "MIT",
-    url: "https://github.com/react/react-native",
+    url: "https://github.com/facebook/react-native",
     bundledIn: null,
     textIndex: null,
   },

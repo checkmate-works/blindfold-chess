@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "baseBranch": "main",
+  "branchPrefix": "claude/nightly-dedupe-",
+  "gates": [
+    {
+      "name": "lint",
+      "command": "pnpm lint"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck"
+    },
+    {
+      "name": "test",
+      "command": "pnpm test"
+    }
+  ],
+  "scan": {
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/.next/**",
+      "**/.expo/**",
+      "**/vendor/**",
+      "**/.venv/**",
+      "**/*.lock",
+      "**/pnpm-lock.yaml",
+      "**/package-lock.json",
+      "**/migrations/**",
+      "**/drizzle/**",
+      "**/*.json",
+      "**/*.md",
+      ".maintenance/**"
+    ],
+    "fullIntervalDays": 30,
+    "incrementalMaxFiles": 80
+  },
+  "caps": {
+    "itemsPerRun": 8,
+    "minutes": 90,
+    "scanAgents": 5,
+    "issuesPerRun": 3,
+    "maxAttempts": 2,
+    "maxDeclinedStreak": 2
+  },
+  "restricted": [
+    "依存パッケージの追加・更新",
+    "DB スキーマ・マイグレーション",
+    "公開 URL・API"
+  ],
+  "issues": {
+    "mode": "needs-decision",
+    "label": "maintenance:dedupe",
+    "approveLabel": "maintenance:approved"
+  },
+  "measure": {
+    "tool": "jscpd",
+    "version": "5.4.3",
+    "config": "jscpd.json"
+  }
+}

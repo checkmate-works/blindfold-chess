@@ -3115,6 +3115,26 @@
       "range": "O Stockfish só consegue limitar sua força entre {min} e {max}. Por isso o nível 1 começa em {min} e cada nível soma 100. O nível 20 é o Stockfish com força total.",
       "guide": "A engine tem pouco tempo por lance, e a velocidade do seu aparelho também muda a força dela, então use o número como referência. Na dúvida, comece por um nível baixo.",
       "maia": "Para um adversário mais fraco que {min}, ou que jogue como uma pessoa, escolha o Maia. O ELO do Maia se baseia em ratings humanos do Lichess."
+    },
+    "rankGoal": {
+      "open": "Requisito para {rank}",
+      "title": "Requisito para {rank}",
+      "conditions": {
+        "constrained": "Pelo menos um ajuste às cegas ativado",
+        "standardStart": "Começar da posição inicial padrão",
+        "boardHidden": "O Modo às cegas não está em “Sempre visível”",
+        "peeks": "Espiar o tabuleiro no máximo {maxPeeks} vezes"
+      },
+      "details": {
+        "constrained": "Vale qualquer coisa, menos ver tudo: Modo às cegas em “Espiar sob demanda”, Cor das Peças em “Todas brancas” etc.",
+        "standardStart": "Esta partida começa de uma posição preparada ou com lances prévios, então não conta. Comece uma partida padrão.",
+        "boardHidden": "Mantenha assim durante toda a partida."
+      },
+      "notMet": "Não cumprido",
+      "ready": "Estes ajustes valem. Vença a partida para cumprir o requisito.",
+      "notReady": "Uma vitória com estes ajustes ainda não contaria.",
+      "signInNote": "Entre na conta para que sua vitória conte para a faixa.",
+      "apply": "Colocar {setting} em “{value}”"
     }
   },
   "privacy": {
@@ -6051,9 +6071,10 @@
     "comingSoon": "Em breve",
     "challengeScore": "Pontuação {minScore}+ em {challengeName}",
     "examProblem": "Passe na prova de {rankName}: {problemName}",
-    "gamePublishWin": "Vença o motor com ao menos uma restrição ativada",
-    "gamePublishWinHiddenBoard": "Partindo da posição inicial padrão, vença o motor mantendo o tabuleiro oculto o tempo todo",
-    "gamePublishWinHiddenBoardNote": "※ A opção “Permitir espiar” ainda pode ser usada, até {maxPeeks} vezes",
+    "gamePublishWin": "Vença com um ajuste às cegas",
+    "gamePublishWinNote": "Vale qualquer ajuste, menos ver tudo",
+    "gamePublishWinHiddenBoard": "Vença com o tabuleiro oculto",
+    "gamePublishWinHiddenBoardNote": "Da posição inicial, até {maxPeeks} espiadas",
     "challengeNames": {
       "square_colors": "Cor das Casas",
       "coordinate_quiz_white": "Quiz de Coordenadas (Brancas)",

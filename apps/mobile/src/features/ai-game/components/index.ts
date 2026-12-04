@@ -13,3 +13,4 @@ export { SettingsForm } from "./SettingsForm";
 export { GameSettingsSection } from "./GameSettingsSection";
 export { Spinner } from "./Spinner";
 export { HideBoardBadge, InlineBoard } from "./InlineBoard";
+export { RankGoalSheet } from "./RankGoalSheet";
