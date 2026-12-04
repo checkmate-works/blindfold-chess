@@ -11,6 +11,8 @@ This project is a pnpm + Turborepo monorepo.
 | **web**    | `apps/web`    | Next.js web application (App Router, SSR, i18n). See `apps/web/CLAUDE.md` for details. |
 | **mobile** | `apps/mobile` | React Native (Expo) mobile application                                                 |
 
+Japanese feature names map to English identifiers in `docs/ubiquitous-language.md`.
+
 ### Packages
 
 | Package                              | Path                       | Description                                                                                                                                                                                                                                              |
