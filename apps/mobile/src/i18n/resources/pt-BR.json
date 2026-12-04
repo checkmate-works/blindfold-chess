@@ -262,6 +262,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "Vibração",
+    "appearance": {
+      "title": "Aparência",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "systemDescription": "Seguir a configuração do aparelho",
+      "lightDescription": "Sempre claro",
+      "darkDescription": "Sempre escuro"
+    },
     "board": {
       "title": "Configuração do Tabuleiro",
       "displayOptions": "Opções de Exibição",

@@ -262,6 +262,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "振動",
+    "appearance": {
+      "title": "外観",
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク",
+      "systemDescription": "端末の設定に従う",
+      "lightDescription": "常にライト",
+      "darkDescription": "常にダーク"
+    },
     "board": {
       "title": "ボード設定",
       "displayOptions": "表示オプション",

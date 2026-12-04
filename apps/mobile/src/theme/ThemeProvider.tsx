@@ -7,6 +7,7 @@ import {
   feedbackColors,
 } from "@blindfold-chess/ui";
 
+import { resolveIsDark, useAppearancePreference } from "./appearance";
 import { surfaceColors, type AppColors } from "./surface";
 
 type ThemeContextValue = {
@@ -20,7 +21,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const preference = useAppearancePreference();
+  const isDark = resolveIsDark(preference, colorScheme);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -41,15 +43,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Current theme values. Light/dark follows the appearance the OS reports
- * for the app (`useColorScheme`) — mobile has no in-app theme override.
- * Throws when called outside {@link ThemeProvider}.
- *
- * Every build is pinned to light today (`userInterfaceStyle` in `app.json`,
- * applied on iOS by the Info.plist and on Android by `expo-system-ui`), so
- * the dark values are never drawn. They stay because the palette is shared
- * with the web; lifting the pin is what turns them on, on both platforms at
- * once, and they have not been checked on a device.
+ * Current theme values. Light/dark follows the player's appearance setting
+ * (`theme/appearance.ts`: the OS appearance by default, or always light, or
+ * always dark). Throws when called outside {@link ThemeProvider}.
  *
  * `colors` is the shared `@blindfold-chess/ui` palette with the app-only
  * surface tokens (`page`, `panelBorder`, `rowSeparator`, `primaryPressed`)

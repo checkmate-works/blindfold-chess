@@ -120,10 +120,11 @@ header style (page-coloured, no hairline, chevron-only back).
   (`primaryPressed`, `muted`, a belt's `tintPressed`), never its position,
   size or opacity. Colours always come from `useTheme().colors`; a screen
   never writes a hex.
-  The app is light on every device: `userInterfaceStyle: "light"` in
-  `app.json`, which iOS takes from the Info.plist and Android only through
-  `expo-system-ui` (without it Android follows the device and a phone in
-  dark mode draws the unchecked dark palette; `theme/user-interface-style.test.ts`
+  Light or dark is the player's appearance setting (see "Light and dark"
+  below). `userInterfaceStyle: "automatic"` in `app.json` reaches iOS
+  through the Info.plist and Android only through `expo-system-ui`; without
+  the package, prebuild warns and writes nothing, and Android's own sheets,
+  tabs and alerts ignore the override (`theme/user-interface-style.test.ts`
   holds the pairing). It is a native module, so adding or upgrading it needs
   a new native build.
 - **Lists and settings** use `ListSection` / `ListRow` / `ListIcon`
@@ -616,6 +617,18 @@ header style (page-coloured, no hairline, chevron-only back).
 
   A success that was expected (a legal move, a picker's choice) makes no
   vibration, so the error stays the one that stands out.
+
+- **Light and dark** are a player's setting, as on the web: Settings'
+  "Appearance" row (`theme/appearance.ts`, AsyncStorage
+  `"APPEARANCE_PREFERENCE"`: `system` by default, `light`, `dark`, read at
+  startup with the language). The choice goes to the OS with
+  `Appearance.setColorScheme`, so the parts the OS draws (tabs, headers,
+  sheets, alerts, the keyboard) switch with the app's own colours;
+  `ThemeProvider` also resolves it itself, since react-native-web has no
+  override. `app.json`'s `userInterfaceStyle` is `"automatic"`, which on
+  Android needs `expo-system-ui`; a change to either needs a new native
+  build. Every colour therefore needs a dark value: read it from
+  `useTheme().colors`, or pick by `isDark`.
 
 - **Header buttons** are `HeaderIconButton`; the session close button is
   `SessionCloseButton`.
@@ -1289,9 +1302,9 @@ settings through `useAsyncStorageSettings` (`src/lib/persistent-settings/`,
 the AsyncStorage adapter for `usePersistentSettings` from
 `@blindfold-chess/features/common/client`), under its own storage key
 (`"COORDINATE_QUIZ_SETTINGS"` etc.). The language choice, the haptics
-switch and the onboarding flag bypass the hook and use AsyncStorage
+switch, the appearance and the onboarding flag bypass the hook and use AsyncStorage
 directly (`src/i18n/index.ts`, `src/lib/haptics.ts`,
-`src/hooks/useOnboardingStatus.ts`). The web app's counterpart for per-module
+`src/theme/appearance.ts`, `src/hooks/useOnboardingStatus.ts`). The web app's counterpart for per-module
 settings is `useLocalStorageSettings`.
 
 Storage keys differ per platform and nothing syncs, so "shared" means the

@@ -16,7 +16,7 @@ import {
   SHEET_SCREEN_OPTIONS,
   useStackScreenOptions,
 } from "../navigation/stack-options";
-import { ThemeProvider, useTheme } from "../theme";
+import { loadAppearancePreference, ThemeProvider, useTheme } from "../theme";
 
 /**
  * The tabs sit under every other root-stack screen, even when the app is
@@ -32,10 +32,15 @@ function RootLayoutContent() {
   const { colors, isDark } = useTheme();
   const [i18nInitialized, setI18nInitialized] = useState(false);
 
-  // The haptics switch is read with the language, so that it is known before
-  // any screen can vibrate (it never rejects).
+  // The haptics switch and the appearance are read with the language, so
+  // that they are known before any screen can vibrate or is drawn (neither
+  // rejects).
   useEffect(() => {
-    Promise.all([initI18n(), loadHapticsPreference()])
+    Promise.all([
+      initI18n(),
+      loadHapticsPreference(),
+      loadAppearancePreference(),
+    ])
       .then(() => {
         setI18nInitialized(true);
       })
