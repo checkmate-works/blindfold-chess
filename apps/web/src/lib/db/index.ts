@@ -214,6 +214,13 @@ function rebuildPool(reason: string, detail: string): boolean {
   activeClient = createPooledClient();
   globalForDb.postgresClient = activeClient;
   activeWrapped = withQueryDeadline(activeClient);
+  // When the five seconds run out, postgres.js terminates every connection and
+  // rejects whatever is still pending on them with CONNECTION_DESTROYED. Each
+  // such rejection needs a subscriber or it becomes an unhandled rejection:
+  // the app's own queries always have one (./query-deadline subscribes as soon
+  // as a query is awaited), and the array-type query postgres.js issues on
+  // every new connection before running the app's query had none until
+  // patches/postgres@3.4.9.patch — see postgres-connection-setup.test.ts.
   retired.end({ timeout: 5 }).catch(() => {
     // The sockets being torn down are the broken ones; errors here are noise.
   });
