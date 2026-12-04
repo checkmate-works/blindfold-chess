@@ -3,8 +3,9 @@
 import type { ReactNode } from 'react';
 
 import { BoardOverlay } from '@/app/_components';
-import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { Square } from '@blindfold-chess/types';
+
+import { OrientationIndicator } from '@/app/[locale]/(public)/practice/(challenge)/_components/OrientationIndicator';
 
 import type { CoordinateQuestion } from '../_lib/types';
 import { CoordinateQuizBoard } from './CoordinateQuizBoard';
@@ -41,8 +42,6 @@ export function CoordinateQuizGameBoard({
   isObscured = false,
   boardOverlay,
 }: Props) {
-  const t = useTranslations('practice.coordinateQuiz');
-
   const shouldBlur = isObscured || countdown !== null;
 
   return (
@@ -51,16 +50,7 @@ export function CoordinateQuizGameBoard({
       <div
         className={`mb-4 flex items-center justify-center gap-2 transition-all duration-300 ${shouldBlur ? 'blur-md opacity-50' : ''}`}
       >
-        <div
-          className={`w-5 h-5 rounded-full border-2 ${
-            currentQuestion?.orientation === 'white'
-              ? 'bg-white border-gray-800 dark:border-gray-600'
-              : 'bg-gray-800 dark:bg-gray-700 border-gray-800 dark:border-gray-600'
-          }`}
-        />
-        <span className="text-sm font-medium text-muted-foreground">
-          {currentQuestion?.orientation === 'white' ? t('whiteToMove') : t('blackToMove')}
-        </span>
+        <OrientationIndicator orientation={currentQuestion?.orientation} />
       </div>
 
       <div className="relative overflow-hidden rounded-none sm:rounded-lg">
