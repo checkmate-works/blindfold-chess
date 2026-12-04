@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -10,7 +10,7 @@ import { computeGameStats } from '@blindfold-chess/features/game-record';
 import type { AlgebraicNotation, FinalGameOutcome, Side } from '@blindfold-chess/types';
 import { FaArrowRight } from 'react-icons/fa';
 
-import type { AiReview, AiReviewGenerationOffer, PendingAiReviewJob } from '@/lib/ai-review/types';
+import type { AiReview } from '@/lib/ai-review/types';
 import type { EngineConfig } from '@/lib/engines';
 import type { EvaluationMark } from '@/lib/games/evaluation';
 import type {
@@ -40,7 +40,6 @@ import { buildLichessAnalysisUrls } from '@/app/[locale]/_lib/lichess-analysis-u
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { useAiReviewGeneration } from '../_hooks/use-ai-review-generation';
 import { useHashScrollOnce } from '../_hooks/use-hash-scroll-once';
 import { useIllegalAttemptSelection } from '../_hooks/use-illegal-attempt-selection';
 import { useOverviewPositionSync } from '../_hooks/use-overview-position-sync';
@@ -109,18 +108,13 @@ type Props = {
   /** Social layer — live (published) or local (unshared result screen). */
   social: ReplaySocial;
   /**
-   * AI Review tab wiring — live (shared) page only; omitted on the local
-   * result screen, whose game has no server-side identity to cache a review
-   * under. Present only when the viewer has a review to read or an offer to
-   * act on, so the tab never renders as an empty explanation — the caller owns
-   * that policy (see `SharedGameDetailView`).
+   * The game's stored AI review — live (shared) page only; omitted on the
+   * local result screen, whose game has no server-side identity a review could
+   * be stored under. Present only when a review exists, so the tab never
+   * renders as an empty explanation — the caller owns that policy (see
+   * `SharedGameDetailView`).
    */
-  aiReview?: {
-    initial: AiReview | null;
-    generation: AiReviewGenerationOffer | null;
-    /** A generation the server already holds for this game, if any. */
-    pendingJob: PendingAiReviewJob | null;
-  };
+  aiReview?: AiReview;
 };
 
 /**
@@ -221,35 +215,11 @@ export function GameReview({
     notationMovesLength: notationMoves.length,
   });
 
-  // The game's AI review, as the whole page's copy of it: the board marks
-  // graded moves and the per-move panel repeats the review's take on the move
-  // it is discussing, so this cannot live inside the tab that renders it.
-  // Seeded from the server-resolved review so both are right before the tab is
-  // ever opened, and raised by the panel when a fresh review finishes there
-  // (the panel owns that generation, and is unmounted while another tab shows).
-  //
-  // It is also what the panel reads back on re-mount. The tab is conditionally
-  // rendered, so leaving another tab destroys the panel's own state; this state
-  // outlives it and is the only place a review generated this session survives
-  // until the next server render.
-  //
-  // Not lifted for the local (result-screen) layout, which has no AI review at
-  // all — `aiReview` is undefined there and the seed is null.
-  const [review, setReview] = useState<AiReview | null>(aiReview?.initial ?? null);
-  // The generation run lives here too, for the same reason: the tab that
-  // renders it is unmounted while another shows, and a Stockfish sweep in
-  // progress or a job already accepted must not be lost with it. Inert on the
-  // local layout (nothing ever calls `start`).
-  const generation = useAiReviewGeneration({
-    gameId,
-    moves,
-    startingFen,
-    pendingJob: aiReview?.pendingJob ?? null,
-  });
-  const generatedReview = generation.state.phase === 'done' ? generation.state.review : null;
-  useEffect(() => {
-    if (generatedReview) setReview(generatedReview);
-  }, [generatedReview]);
+  // The game's AI review is read by the whole page, not only its tab: the
+  // board marks graded moves and the per-move panel repeats the review's take
+  // on the move it is discussing. Null on the local (result-screen) layout,
+  // which has no AI review at all.
+  const review = aiReview ?? null;
   // Stable identity: `?? []` fresh on every render would defeat the memos below.
   const reviewMoments = useMemo(() => review?.moments ?? [], [review]);
   const judgmentByPly = useMemo(
@@ -699,15 +669,7 @@ export function GameReview({
               {overview.activeOverviewView === 'aiReview' && aiReview && (
                 <AiReviewPanel
                   locale={locale}
-                  // The page's copy, NOT `aiReview.initial` — switching tabs
-                  // unmounts this panel, and the server prop is still null for
-                  // a review generated in this session, so reading it here
-                  // would send the author back to the generate button.
-                  review={review}
-                  generation={aiReview.generation}
-                  generationState={generation.state}
-                  onStart={generation.start}
-                  onCancel={generation.cancel}
+                  review={aiReview}
                   // Preview in the quick-peek modal (like the By Move strip),
                   // so following a review's citation never scrolls the live
                   // replay out from under the paragraph being read. The modal's

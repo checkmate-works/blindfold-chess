@@ -1,12 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { AiReview } from '@/lib/ai-review/types';
 
 import { GlossaryTermModalProvider } from '@/app/[locale]/_components/glossary-term/GlossaryTermModalProvider';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import type { AiReviewGenerationState } from '../_hooks/use-ai-review-generation';
 import { AiReviewPanel } from './AiReviewPanel';
 
 /** The principle the fixture review names, as the page would embed it. */
@@ -34,12 +33,6 @@ vi.mock('@/i18n/routing');
 vi.mock('@/app/[locale]/_hooks/use-current-path-as-next', () => ({
   useCurrentPathAsNext: () => '/en/games/shared/x',
 }));
-
-// The generation run is the page's (see GameReview); the panel only renders
-// whatever state it is handed.
-let mockState: AiReviewGenerationState;
-const mockStart = vi.fn();
-const mockCancel = vi.fn();
 
 const REVIEW: AiReview = {
   locale: 'en',
@@ -82,22 +75,13 @@ const REVIEW: AiReview = {
 
 const baseProps = {
   locale: 'en' as Locale,
-  review: null,
-  // The subscribed author — the viewer every generation-flow case below is
-  // about. The gated variants override this.
-  generation: { kind: 'allowed' } as const,
-  onStart: mockStart,
-  onCancel: mockCancel,
+  review: REVIEW,
   onJumpToPly: vi.fn(),
 };
 
 describe('AiReviewPanel', () => {
-  beforeEach(() => {
-    mockState = { phase: 'idle' };
-  });
-
   it('renders the review when one is cached, with engine facts joined by ply', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} review={REVIEW} />);
+    renderPanel(<AiReviewPanel {...baseProps} review={REVIEW} />);
 
     expect(screen.getByText('A hard-fought game with one decisive slip.')).toBeInTheDocument();
     // The principle is a glossary link in the viewer's language, in the
@@ -112,21 +96,17 @@ describe('AiReviewPanel', () => {
     expect(screen.getByText('+0.3 → -1.7')).toBeInTheDocument();
     expect(screen.getByText('Qd2')).toBeInTheDocument();
     expect(screen.getByText('This dropped the knight.')).toBeInTheDocument();
-    // No generate CTA once a review exists.
-    expect(screen.queryByText('aiReview.generateButton')).not.toBeInTheDocument();
   });
 
   it('labels a review written in another language, and only then', () => {
-    const { unmount } = renderPanel(
-      <AiReviewPanel {...baseProps} generationState={mockState} review={REVIEW} />
-    );
+    const { unmount } = renderPanel(<AiReviewPanel {...baseProps} review={REVIEW} />);
     expect(screen.queryByText('aiReview.languageNote')).not.toBeInTheDocument();
     unmount();
 
     renderPanel(
       <AiReviewPanel
         {...baseProps}
-        generationState={mockState}
+
         review={{ ...REVIEW, locale: 'ja' }}
       />
     );
@@ -138,7 +118,7 @@ describe('AiReviewPanel', () => {
     renderPanel(
       <AiReviewPanel
         {...baseProps}
-        generationState={mockState}
+
         review={REVIEW}
         onJumpToPly={onJumpToPly}
       />
@@ -146,100 +126,6 @@ describe('AiReviewPanel', () => {
 
     fireEvent.click(screen.getByText('3. Nd5'));
     expect(onJumpToPly).toHaveBeenCalledWith(4);
-  });
-
-  it('offers the generate button to a subscriber, and the retry after a failure', () => {
-    const { unmount } = renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-    expect(screen.getByRole('button', { name: 'aiReview.generateButton' })).toBeInTheDocument();
-    unmount();
-
-    mockState = { phase: 'error', error: 'llm_error' };
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-    expect(screen.getByRole('button', { name: 'aiReview.retry' })).toBeInTheDocument();
-  });
-
-  it('shows the accepted notice for a queued job', () => {
-    mockState = { phase: 'queued', job: { id: 'job-1', locale: 'en' } };
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    expect(screen.getByRole('status')).toHaveTextContent('aiReview.queued.title');
-    expect(screen.queryByText('aiReview.generateButton')).not.toBeInTheDocument();
-  });
-
-  // The review is public once published; only spending on a new one is gated.
-  it('shows a cached review to a viewer with no generation offer', () => {
-    render(
-      <AiReviewPanel {...baseProps} generationState={mockState} review={REVIEW} generation={null} />
-    );
-
-    expect(screen.getByText('A hard-fought game with one decisive slip.')).toBeInTheDocument();
-  });
-
-  it('offers nothing at all to a viewer with no generation offer', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} generation={null} />);
-
-    expect(screen.getByText('aiReview.notGenerated')).toBeInTheDocument();
-    expect(screen.queryByText('aiReview.generateButton')).not.toBeInTheDocument();
-  });
-
-  it('confirms before generating, and writes the review in the page language', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    fireEvent.click(screen.getByText('aiReview.generateButton'));
-    // The click opens the confirmation — nothing has started yet.
-    expect(mockStart).not.toHaveBeenCalled();
-    expect(screen.getByText('aiReview.confirm.message')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('aiReview.confirm.submit'));
-    expect(mockStart).toHaveBeenCalledWith('en');
-  });
-
-  it('lets the author pick another language for the review', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    fireEvent.click(screen.getByText('aiReview.generateButton'));
-    fireEvent.change(screen.getByLabelText('aiReview.confirm.languageLabel'), {
-      target: { value: 'ja' },
-    });
-    fireEvent.click(screen.getByText('aiReview.confirm.submit'));
-
-    expect(mockStart).toHaveBeenCalledWith('ja');
-  });
-
-  it('starts nothing when the confirmation is dismissed', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    fireEvent.click(screen.getByText('aiReview.generateButton'));
-    fireEvent.click(screen.getByText('aiReview.confirm.cancel'));
-
-    expect(mockStart).not.toHaveBeenCalled();
-    expect(screen.queryByText('aiReview.confirm.message')).not.toBeInTheDocument();
-  });
-
-  it('shows analysis progress with a cancel control', () => {
-    mockState = { phase: 'analyzing', done: 3, total: 6 };
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
-    fireEvent.click(screen.getByText('aiReview.cancel'));
-    expect(mockCancel).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the submitting state between the sweep and the acceptance', () => {
-    mockState = { phase: 'submitting' };
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    expect(screen.getByText('aiReview.submitting')).toBeInTheDocument();
-  });
-
-  it('surfaces errors with a retry button', () => {
-    mockState = { phase: 'error', error: 'rate_limited' };
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} />);
-
-    expect(screen.getByRole('alert')).toHaveTextContent('aiReview.errors.rate_limited');
-    fireEvent.click(screen.getByText('aiReview.retry'));
-    fireEvent.click(screen.getByText('aiReview.confirm.submit'));
-    expect(mockStart).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -269,12 +155,8 @@ describe('AiReviewPanel — key moment grade filter', () => {
 
   const grade = (name: string) => screen.getByRole('button', { name: new RegExp(name) });
 
-  beforeEach(() => {
-    mockState = { phase: 'idle' };
-  });
-
   it('offers one toggle per grade present, with its count, all on by default', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} review={MULTI_GRADE} />);
+    renderPanel(<AiReviewPanel {...baseProps} review={MULTI_GRADE} />);
 
     const group = screen.getByRole('group');
     expect(
@@ -290,7 +172,7 @@ describe('AiReviewPanel — key moment grade filter', () => {
   });
 
   it('hides the moments of a grade that is toggled off, and brings them back', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} review={MULTI_GRADE} />);
+    renderPanel(<AiReviewPanel {...baseProps} review={MULTI_GRADE} />);
 
     fireEvent.click(grade('aiReview.judgments.inaccuracy'));
     expect(grade('aiReview.judgments.inaccuracy')).toHaveAttribute('aria-pressed', 'false');
@@ -304,7 +186,7 @@ describe('AiReviewPanel — key moment grade filter', () => {
   });
 
   it('explains an empty list rather than showing a bare heading', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} review={MULTI_GRADE} />);
+    renderPanel(<AiReviewPanel {...baseProps} review={MULTI_GRADE} />);
 
     for (const judgment of ['inaccuracy', 'mistake', 'blunder']) {
       fireEvent.click(grade(`aiReview.judgments.${judgment}`));
@@ -314,7 +196,7 @@ describe('AiReviewPanel — key moment grade filter', () => {
   });
 
   it('omits the filter when every moment shares one grade', () => {
-    renderPanel(<AiReviewPanel {...baseProps} generationState={mockState} review={REVIEW} />);
+    renderPanel(<AiReviewPanel {...baseProps} review={REVIEW} />);
     expect(screen.queryByRole('group')).toBeNull();
   });
 });
