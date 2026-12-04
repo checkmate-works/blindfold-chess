@@ -6768,5 +6768,9 @@
   },
   "Streak": {
     "note": "{days}日連続"
+  },
+  "StreakReminder": {
+    "title": "今日の練習",
+    "body": "数分だけでも、盤を思い浮かべてみませんか。"
   }
 }

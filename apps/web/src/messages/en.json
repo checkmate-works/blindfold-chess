@@ -6768,5 +6768,9 @@
   },
   "Streak": {
     "note": "{days}-day streak"
+  },
+  "StreakReminder": {
+    "title": "Today's practice",
+    "body": "A few minutes is plenty. Picture the board for a moment?"
   }
 }

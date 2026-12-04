@@ -73,6 +73,9 @@ export const NAMESPACE_CLASSIFICATION = {
   articles: 'server',
   banned: 'server',
   gamesPage: 'server',
+  // The practice reminder push, written by the reminder job on the server in
+  // each device's language; no screen shows it.
+  StreakReminder: 'server',
 
   // --- Client-allowed (included in client payload) ------------------------
   // learn: the `learn/[category]/[slug]` loading skeleton is a Client

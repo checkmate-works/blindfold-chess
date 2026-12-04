@@ -6768,5 +6768,9 @@
   },
   "Streak": {
     "note": "racha de {days} días"
+  },
+  "StreakReminder": {
+    "title": "La práctica de hoy",
+    "body": "Bastan unos minutos. ¿Imaginas el tablero un momento?"
   }
 }
