@@ -83,20 +83,20 @@ function variantPaint(
       };
     case "outline":
       return {
-        fill: pressed ? withAlpha(colors.primary, 0.08) : colors.card,
-        border: colors.panelBorder,
+        fill: pressed ? withAlpha(colors.primary, 0.08) : colors.control,
+        border: colors.controlBorder,
         label: colors.primary,
       };
     case "secondary":
       return {
-        fill: pressed ? colors.muted : colors.card,
-        border: colors.panelBorder,
+        fill: pressed ? colors.controlPressed : colors.control,
+        border: colors.controlBorder,
         label: colors.foreground,
       };
     case "destructive":
       return {
-        fill: pressed ? colors.destructiveSoft : colors.card,
-        border: colors.panelBorder,
+        fill: pressed ? colors.destructiveSoft : colors.control,
+        border: colors.controlBorder,
         label: colors.destructive,
       };
     case "ghost":

@@ -39,6 +39,9 @@ export const surfaceColors = {
     panelBorder: "#dddddd",
     rowSeparator: "#ececec",
     primaryPressed: "#2c7ac4",
+    control: "#ffffff",
+    controlPressed: lightColors.muted,
+    controlBorder: "#dddddd",
     snackbar: "#1c3550",
     snackbarForeground: "#ffffff",
     snackbarAction: "#8ec5f5",
@@ -53,6 +56,9 @@ export const surfaceColors = {
     panelBorder: "#3a3835",
     rowSeparator: "#2f2d2a",
     primaryPressed: "#2c7ac4",
+    control: darkColors.secondary,
+    controlPressed: "#423f3b",
+    controlBorder: "#4f4c4a",
     snackbar: "#e8e6e3",
     snackbarForeground: "#161512",
     snackbarAction: "#1f6fb8",
@@ -93,6 +99,30 @@ export type SurfaceColors = {
   rowSeparator: string;
   /** The primary button's fill while it is pressed. */
   primaryPressed: string;
+  /**
+   * The fill of a button that is not the primary one (`Button`'s
+   * secondary, outline and destructive variants): a surface raised above
+   * the panel it sits on.
+   *
+   * In light that is white, as the panel is, and the border alone draws the
+   * button. In dark a 1px border on a near-black panel is too faint to carry
+   * that on its own, so the button takes the dark palette's neutral fill,
+   * one step lighter than the panel, the way the web's secondary button
+   * takes `bg-secondary`. Without it, a button in the bottom bar was only
+   * its outline and read as part of the bar.
+   */
+  control: string;
+  /**
+   * `control` while pressed. In dark it must be lighter still: `muted`,
+   * which light uses, is the same colour as the dark `control`.
+   */
+  controlPressed: string;
+  /**
+   * The border of `control`. In light it is `panelBorder`; in dark it is
+   * the web secondary button's border (the foreground at 20% over the
+   * fill), so the two apps draw the button alike.
+   */
+  controlBorder: string;
   /**
    * The snackbar's fill: the inverse of the page in lightness, so the one
    * message that floats over the content stands apart from every panel on

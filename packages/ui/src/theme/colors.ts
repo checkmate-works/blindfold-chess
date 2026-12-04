@@ -62,11 +62,18 @@ export const darkColors = {
   cardForeground: "#bababa",
   primary: "#3893E8",
   primaryForeground: "#ffffff",
-  secondary: "#2b2926",
+  // The neutral fills (secondary, muted, accent) mirror light mode's step
+  // off the card rather than being picked by eye: #34312e stands 1.20:1
+  // from `card` as #e8e8e8 does (1.23:1) from white, and `mutedForeground`
+  // on it keeps light's 3.2:1. The former #2b2926 stood 1.07:1 from `card`,
+  // so a secondary button, a muted chip or a selected segment laid on a card
+  // all but vanished. A lighter fill (#3a3835) separates more but drops
+  // muted text on it to 2.9:1.
+  secondary: "#34312e",
   secondaryForeground: "#bababa",
-  muted: "#2b2926",
+  muted: "#34312e",
   mutedForeground: "#7f7f7f",
-  accent: "#2b2926",
+  accent: "#34312e",
   accentForeground: "#bababa",
   destructive: "#dc524a",
   destructiveForeground: "#ffffff",
