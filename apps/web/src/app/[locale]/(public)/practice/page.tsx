@@ -2,7 +2,8 @@
  * Practice List (練習, `/practice`)
  *
  * @description
- * Lists every practice module as a card carrying the module's emoji, the rank
+ * Lists every practice module as a card carrying the module's line icon
+ * (`PracticeIcon` from `@blindfold-chess/icons`, shared with the mobile app), the rank
  * it contributes toward, and an example band showing the question it asks
  * (`PracticeCardVisual`). One grid, narrowed by difficulty through
  * `PracticeLevelFilter` rather than split under per-level headings — the
@@ -12,8 +13,6 @@
  *
  * Leads with the Daily Puzzle card (the same one the signed-in dashboard
  * shows) so the page offers a concrete thing to do before the module grid.
- *
- * Uses PRACTICE_EMOJIS as the single source of truth for icons.
  *
  * @flow
  * - Daily Puzzle: today's puzzle, seeded on the UTC date

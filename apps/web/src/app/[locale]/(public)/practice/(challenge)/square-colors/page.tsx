@@ -4,8 +4,8 @@
  * @description
  * Top page of the square-colors practice: the setup form, a help tour, the related article and the leaderboard.
  */
+import { ARTICLE_ICONS } from '@/app/[locale]/(public)/learn/_lib/types';
 import { createPracticeTopPage } from '@/app/[locale]/(public)/practice/_lib/createPracticeTopPage';
-import { PRACTICE_EMOJIS } from '@/app/[locale]/(public)/practice/_lib/practice-emojis';
 import { buildPracticeHelpTour } from '@/app/[locale]/(public)/practice/_lib/practice-help-tour';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
 
@@ -22,7 +22,7 @@ const { generateMetadata, Page } = createPracticeTopPage({
       <SectionTitle>{t('practice.squareColors.requiredKnowledge')}</SectionTitle>
       <CardLink
         href="/learn/coordinates/square-colors"
-        icon={PRACTICE_EMOJIS.square_colors}
+        icon={ARTICLE_ICONS['square-colors']}
         title={t('practice.squareColors.viewArticle')}
         description={t('practice.squareColors.articleDescription')}
         locale={locale}

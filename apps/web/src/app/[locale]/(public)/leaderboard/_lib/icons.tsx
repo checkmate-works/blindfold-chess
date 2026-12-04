@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { LEGAL_MOVES_PIECE_OF } from '@blindfold-chess/features/legal-moves';
-import { ChessPieceIcon } from '@blindfold-chess/icons';
+import { ChessPieceIcon, PracticeIcon } from '@blindfold-chess/icons';
 import type { PieceType } from '@blindfold-chess/types';
 import { FaQuestion } from 'react-icons/fa';
-
-import { PRACTICE_EMOJIS } from '@/app/[locale]/(public)/practice/_lib/practice-emojis';
 
 import type { LeaderboardModule } from './types';
 
@@ -21,9 +19,14 @@ const QUESTION_CLASSES: Record<IconSize, string> = {
   lg: 'w-10 h-10',
 };
 
-const EMOJI_CLASSES: Record<IconSize, string> = {
-  sm: 'text-2xl leading-none',
-  lg: 'text-3xl sm:text-4xl leading-none',
+/**
+ * A board without a piece or a random setting shows the module's line icon.
+ * It is drawn in the text colour, like the question mark, so the tile follows
+ * the theme; the piece artwork is the one exception, being a piece's picture.
+ */
+const PRACTICE_ICON_SIZES: Record<IconSize, number> = {
+  sm: 24,
+  lg: 40,
 };
 
 /**
@@ -46,5 +49,5 @@ export function getLeaderboardIcon(
     return <ChessPieceIcon type={pieceType} color="w" size={PIECE_ICON_SIZES[size]} />;
   }
 
-  return <span className={EMOJI_CLASSES[size]}>{PRACTICE_EMOJIS[module]}</span>;
+  return <PracticeIcon name={module} size={PRACTICE_ICON_SIZES[size]} aria-hidden="true" />;
 }

@@ -67,6 +67,9 @@ vi.mock('@blindfold-chess/icons', () => ({
   ChessPieceIcon: ({ type, color, size }: { type: string; color: string; size: number }) => (
     <svg data-testid="chess-piece-icon" data-type={type} data-color={color} data-size={size} />
   ),
+  PracticeIcon: ({ name, size }: { name: string; size: number }) => (
+    <svg data-testid="practice-icon" data-name={name} data-size={size} />
+  ),
 }));
 
 vi.mock('react-icons/fa', () => ({
@@ -235,7 +238,7 @@ describe('ChallengeRankUpdateCard', () => {
       expect(questionIcon).toHaveClass('w-10', 'h-10');
     });
 
-    it('should show emoji for default key', () => {
+    it('should show the module icon for default key', () => {
       render(
         <ChallengeRankUpdateCard
           data={createData({ menuType: 'square_colors', leaderboardKey: 'default' })}
@@ -243,8 +246,9 @@ describe('ChallengeRankUpdateCard', () => {
         />
       );
 
-      // square_colors maps to emoji from PRACTICE_EMOJIS
-      expect(screen.getByText('\u{1F3A8}')).toBeInTheDocument();
+      const practiceIcon = screen.getByTestId('practice-icon');
+      expect(practiceIcon).toHaveAttribute('data-name', 'square_colors');
+      expect(practiceIcon).toHaveAttribute('data-size', '40');
     });
 
     it('should always show trophy overlay in all thumbnail variants', () => {
