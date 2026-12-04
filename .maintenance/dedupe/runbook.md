@@ -31,11 +31,11 @@
 台帳を書き換えることがあるので、`ledgerChanged` が真なら終える前に台帳の変更を Git で取り消し
 （例: `git checkout -- .maintenance/dedupe/ledger.json`）、作業ツリーを `preflight` 前に戻す。
 
-| mode        | 意味                            | 次に人がすること                                                                   |
-| ----------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-| `blocked`   | 未マージの夜間 PR が開いている  | その PR をレビューし、マージするか閉じる                                           |
+| mode | 意味 | 次に人がすること |
+| --- | --- | --- |
+| `blocked` | 未マージの夜間 PR が開いている | その PR をレビューし、マージするか閉じる |
 | `suspended` | 夜間 PR が 2 本続けて却下された | 却下の理由を確かめ、設定を見直してから `resume` を作業ブランチで実行してマージする |
-| `noop`      | 残件も走査の対象も無い          | 何もしなくてよい                                                                   |
+| `noop` | 残件も走査の対象も無い | 何もしなくてよい |
 
 未マージの PR を残したまま次を積むと、台帳が PR に乗っているため同じ項目を二重に実装する。
 却下が続くのは提案の方向がずれている証拠で、人が設定を見直すまで出し続けても採用されない。
@@ -70,12 +70,12 @@
 1. `list --format compact` を読む。既にある項目と同じものは足さない。とくに `declined`
    （人が却下した）・`needs-decision`（人の判断待ち）・`done`（採用済み）を再提案しない。
 2. 新しい項目だけ `add --title ... --lens <1-5> --priority <high|medium|low>
---locations "path:行,path:行" --plan ... --impact ...` で足す。
+   --locations "path:行,path:行" --plan ... --impact ...` で足す。
 3. 次の項目は `--status needs-decision --reason "<理由>"` を付けて足す。自動では実装しない。
    - `config.json` の `restricted` に当たる箇所に触るもの
    - 寄せると振る舞いが変わるもの、依存・スキーマ・公開 API の変更を伴うもの
 4. 重複以外の気付き（疑いバグ・設計上の懸念）は直さず、`add-finding --title ...
---location path:行 --note ...` で足す。
+   --location path:行 --note ...` で足す。
 5. 走査を終えたら（`drain` 以外）、`set-scan --mode <full|incremental> --commit <base.sha>`。
 
 ## 4. 実装
@@ -106,7 +106,7 @@
    無い・失敗したときは飛ばし、最終報告に書く。issue は自動で実装できなかったものを人に渡す
    経路で、人が閉じた結末（not planned / completed / 承認ラベル）は次回の `preflight` が台帳に戻す。
 4. `record-run --mode <mode> --gates <pass|baseline-same|fail> --agents <走査エージェント数>
---reverted <revert した項目数> --issues-created <作った issue 数> --notes "<一言>"`。
+   --reverted <revert した項目数> --issues-created <作った issue 数> --notes "<一言>"`。
    `--gates` は、すべて成功なら `pass`、失敗はあるがベースラインと同じなら `baseline-same`、
    新規の失敗が残っていれば `fail`。
 5. `.maintenance/dedupe/ledger.json` と `.maintenance/dedupe/runs.jsonl` を 1 コミットにする
