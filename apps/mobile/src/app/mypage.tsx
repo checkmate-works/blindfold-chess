@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -27,6 +27,7 @@ import {
   ExpActivitySectionPreview,
   ExpActivitySectionSkeleton,
 } from "../features/activity/ExpActivitySection";
+import { isSupportAvailable } from "../features/support/support-products";
 import { openWebPage, openWebPageInApp } from "../lib/web-pages";
 import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 
@@ -59,6 +60,12 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   section in settings, so settings holds only what the player sets.
  *   Sign-in and sign-up open in the account modal over this page and close
  *   back onto it.
+ * - On iOS, "Support the app" follows them, for everyone: a page of one-off
+ *   in-app purchases for players who want to back the free, ad-free app.
+ *   It is a row here rather than a tab because the tab bar already holds
+ *   five tabs, the most iOS shows, and supporting the app is not something
+ *   a player does every day. Android and the web export leave the row out
+ *   (`isSupportAvailable`): there is no store product behind it there.
  *
  * The heading's avatar is the one profile field the app edits besides the
  * username, the two the web's sign-up asks for (`AvatarPicker`). The player
@@ -76,7 +83,7 @@ const PREVIEW_TOTAL_EXP = 2480;
  * 2. A guest signs up or signs in from the card; a player without a username
  *    goes on to choose one
  * 3. The settings row opens settings; the help row the tutorial replay and
- *    the app's web pages
+ *    the app's web pages; on iOS, the support row the support page
  */
 export default function MypageScreen() {
   const { t } = useTranslation();
@@ -98,6 +105,14 @@ export default function MypageScreen() {
           onPress={() => router.push("/about")}
           testID="mypage-about"
         />
+        {isSupportAvailable(Platform.OS) && (
+          <ListRow
+            leading={<ListIcon ionicon="heart-outline" />}
+            title={t("support.title")}
+            onPress={() => router.push("/support")}
+            testID="mypage-support"
+          />
+        )}
       </ListSection>
     </TabScrollView>
   );

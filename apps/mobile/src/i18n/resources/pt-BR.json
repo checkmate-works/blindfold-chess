@@ -1619,5 +1619,15 @@
       "body": "O resultado colore as casas do tabuleiro que você montou: verde para uma peça certa, vermelho para uma errada, amarelo para uma peça que faltou e violeta para uma peça a mais que a posição não tem."
     },
     "tryTutorial": "Testar esta posição"
+  },
+  "support": {
+    "title": "Apoiar o app",
+    "intro1": "O Blindfold Chess é gratuito, com todos os recursos e sem anúncios.",
+    "intro2": "O apoio é voluntário. Ele não muda o que você pode usar.",
+    "amounts": "Apoiar uma vez",
+    "unavailable": "O apoio não está disponível no momento. Tente novamente mais tarde.",
+    "thanks": "Obrigado pelo seu apoio.",
+    "pending": "Aguardando aprovação. A compra será concluída quando for aprovada.",
+    "failed": "Não foi possível concluir a compra."
   }
 }

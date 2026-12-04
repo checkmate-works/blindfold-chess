@@ -1286,6 +1286,57 @@ same engine and, where the module imports them from
 `@blindfold-chess/features`, the same defaults and validation, not synced
 values.
 
+## Support: consumable in-app purchases
+
+The app is free, with every feature and no ads, and runs on voluntary
+support. Mypage's last row opens `app/support.tsx`, which sells support as
+eight consumable in-app purchases, product IDs
+`online.blindfoldchess.app.support.<n>` for n = 1, 5, 10, 20, 50, 100, 200,
+500 (`features/support/support-products.ts`). Support unlocks nothing, and
+the copy says so. On screen it is "Support" (支援), never a word for giving
+to charity: App Store Review Guidelines 3.2.1(vi) and 3.2.2(iv) allow
+in-app fundraising only for approved nonprofits.
+
+- **Consumables, at fixed amounts.** Guideline 3.1.1 names in-app purchase
+  as the way to take tips. The App Store sells only products registered at
+  a price, so an amount the player types is not possible. A link to a
+  payment page on the web is not allowed in the app outside the United
+  States (3.1.1(a)), and an auto-renewing monthly product must keep giving
+  something of value, which support does not. The screen shows the price
+  string StoreKit returns for the player's storefront; neither code nor
+  copy writes an amount.
+- **No server verification, no account.** Since support grants nothing, a
+  forged purchase gains nothing, so the app finishes each purchase as a
+  consumable the moment it goes through and keeps no record: no server, no
+  database, no sign-in (a guest can support too). The day support grants
+  anything, purchases have to be verified on a server before it is given.
+- **iOS only.** The row and the screen are drawn only where
+  `isSupportAvailable(Platform.OS)` holds: the Android app is not released
+  and has no products in Google Play, and the web export exists only to
+  look at layouts.
+- **`expo-iap`** talks to StoreKit: an Expo module on StoreKit 2 with a
+  config plugin (`"expo-iap"` in `app.json`). RevenueCat was the other
+  candidate and was turned down: it is a service for managing what
+  purchases unlock, which a design that verifies nothing does not need.
+  Only `features/support/use-support-purchase.ts` imports `expo-iap`; it
+  connects while the support screen is open and nowhere else, so launch
+  never touches StoreKit. The state transitions are a pure reducer
+  (`support-purchase-state.ts`) tested without the native module, and the
+  web export keeps `expo-iap` in the support route's lazily loaded chunk,
+  which the web never opens.
+- **No other way to pay is named.** The screen neither mentions nor links
+  the web's support page or any outside payment (3.1.1(a)).
+
+To add an amount, do both: add it to `SUPPORT_AMOUNTS`, and create the
+consumable with the matching product ID in App Store Connect. The screen
+lists only the products the store returns, so one Apple has not approved
+yet stays out of the list rather than showing a broken row.
+
+The simulator returns no products, so the screen shows its "unavailable"
+text there. Try purchases on a device with a sandbox account, or through
+TestFlight. `expo-iap` is a native module: adding or upgrading it needs a
+new native build before the screen can work.
+
 ## TypeScript 7 works only because Expo no longer loads the compiler
 
 `apps/mobile` is on TypeScript 7 like the rest of the workspace, and that
