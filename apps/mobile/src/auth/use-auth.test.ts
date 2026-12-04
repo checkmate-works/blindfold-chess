@@ -9,6 +9,8 @@ type Listener = (
 
 const mocks = vi.hoisted(() => ({
   fetchAccount: vi.fn(),
+  unregisterPushToken: vi.fn(),
+  signOut: vi.fn(),
   listener: undefined as Listener | undefined,
 }));
 
@@ -22,9 +24,13 @@ vi.mock("./supabase-client", () => ({
       onAuthStateChange: (listener: Listener) => {
         mocks.listener = listener;
       },
-      signOut: vi.fn(),
+      signOut: mocks.signOut,
     },
   },
+}));
+
+vi.mock("../features/streak/streak-api", () => ({
+  unregisterPushToken: mocks.unregisterPushToken,
 }));
 
 function account(userId: string): MobileAccount {
@@ -276,5 +282,29 @@ describe("patchAccount", () => {
     mocks.listener?.("SIGNED_OUT", null);
     patchAccount({ hiddenFromLeaderboard: true });
     expect(getAuthState().account).toBeUndefined();
+  });
+});
+
+describe("signOut notification cleanup", () => {
+  it("keeps the session on failed cleanup and permits a successful retry", async () => {
+    const { signOut } = await loadModule();
+    const { writePushRegistration, readPushRegistration } =
+      await import("../features/streak/push-registration-store");
+    await writePushRegistration({
+      userId: "u1",
+      token: "ExponentPushToken[device]",
+      locale: "ja",
+      timeZone: "Asia/Tokyo",
+      registeredOn: "2026-12-05",
+    });
+    mocks.unregisterPushToken
+      .mockResolvedValueOnce("offline")
+      .mockResolvedValueOnce(null);
+    await expect(signOut()).rejects.toThrow();
+    expect(mocks.signOut).not.toHaveBeenCalled();
+    expect(await readPushRegistration()).toBeDefined();
+    await signOut();
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(await readPushRegistration()).toBeUndefined();
   });
 });

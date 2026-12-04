@@ -340,6 +340,7 @@
       "setUsername": "Definir",
       "signOut": "Sair",
       "signOutConfirm": "Sair da conta?",
+      "signOutFailed": "Não foi possível sair porque a remoção das notificações não pôde ser confirmada. Verifique sua conexão e tente novamente.",
       "signedOutNotice": "Você saiu da conta",
       "loading": "Carregando…",
       "retry": "Toque para tentar de novo",

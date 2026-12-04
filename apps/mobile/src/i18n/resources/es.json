@@ -340,6 +340,7 @@
       "setUsername": "Configurar",
       "signOut": "Cerrar sesión",
       "signOutConfirm": "¿Cerrar sesión?",
+      "signOutFailed": "No se pudo cerrar la sesión porque no se pudo confirmar la desactivación de las notificaciones. Comprueba tu conexión e inténtalo de nuevo.",
       "signedOutNotice": "Sesión cerrada",
       "loading": "Cargando…",
       "retry": "Toca para reintentar",

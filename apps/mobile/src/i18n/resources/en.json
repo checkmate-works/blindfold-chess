@@ -340,6 +340,7 @@
       "setUsername": "Set",
       "signOut": "Sign out",
       "signOutConfirm": "Sign out?",
+      "signOutFailed": "Could not sign out because notification removal could not be confirmed. Check your connection and try again.",
       "signedOutNotice": "Signed out",
       "loading": "Loading…",
       "retry": "Tap to retry",
