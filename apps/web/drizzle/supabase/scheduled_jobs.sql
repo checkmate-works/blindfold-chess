@@ -93,3 +93,16 @@ SELECT cron.schedule(
       )
   $$
 );
+
+-- Push token retention.
+--
+-- The app refreshes `last_seen_at` when it registers on launch, at most once
+-- a day, so a token not seen for 90 days belongs to an install that has not
+-- been opened in three months: most likely uninstalled, and Expo reports it
+-- `DeviceNotRegistered` only once something is sent to it. Dropping it keeps
+-- reminders from reaching a device its owner stopped using.
+SELECT cron.schedule(
+  'cleanup-stale-push-tokens',
+  '30 5 * * *',
+  $$DELETE FROM public.push_tokens WHERE last_seen_at < now() - interval '90 days'$$
+);

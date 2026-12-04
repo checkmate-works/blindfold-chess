@@ -39,3 +39,5 @@ export * from './puzzles';
 export * from './featured-memory-positions';
 export * from './games';
 export * from './repertoires';
+export * from './streaks';
+export * from './push';
