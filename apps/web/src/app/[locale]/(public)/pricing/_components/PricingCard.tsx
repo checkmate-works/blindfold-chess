@@ -8,7 +8,7 @@ import { FiCheck } from 'react-icons/fi';
 import { withReturnPath } from '@/lib/auth-return-path';
 import { captureError } from '@/lib/sentry/capture-error';
 
-import { createCheckoutSession } from '@/app/[locale]/(protected)/mypage/(confirmed)/subscription/_actions/createCheckoutSession';
+import { createSupportCheckout } from '@/app/[locale]/(protected)/mypage/(confirmed)/subscription/_actions/createSupportCheckout';
 
 type BaseProps = {
   name: string;
@@ -47,7 +47,7 @@ export function PricingCard(props: Props) {
       router.push(signInUrl);
       return;
     }
-    const result = await createCheckoutSession(props.locale);
+    const result = await createSupportCheckout(props.locale, { kind: 'monthly', tier: 1 });
     if (!result || !('error' in result)) {
       // Success redirects to Stripe from inside the Server Action.
       return;
@@ -71,6 +71,7 @@ export function PricingCard(props: Props) {
         router.push(`/${props.locale}/mypage/subscription`);
         return;
       case 'rateLimited':
+      case 'invalidChoice':
       case 'sessionCreationFailed':
         captureError(new Error(`Checkout session error: ${result.error}`), 'Checkout error');
         return;
