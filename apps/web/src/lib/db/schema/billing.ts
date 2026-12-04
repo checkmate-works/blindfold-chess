@@ -39,7 +39,21 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  *
  * @description
  * Mirrors Stripe subscription state in the local DB. Updated by Webhook
- * events and queried to determine ad visibility per user.
+ * events (and by the Checkout return route and the cancellation helper).
+ *
+ * The rows grant nothing: supporting the site unlocks no feature, so no
+ * permission check reads this table. It is kept for the jobs the billing code
+ * cannot do without it:
+ * - refusing a second monthly Checkout, which Stripe would otherwise let
+ *   through as a double charge;
+ * - showing the user their current support plan on /mypage;
+ * - finding the subscriptions to cancel when an account is deleted or banned,
+ *   so billing never outlives the account;
+ * - auditing for lost webhooks, by comparing each active row's status with
+ *   its billing period.
+ *
+ * One-time support payments are not stored here or anywhere else in the app;
+ * Stripe is their ledger.
  *
  * @design status is varchar, not pgEnum
  *
@@ -57,7 +71,9 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  * @design stripePriceId for future multi-plan identification
  *
  * Stores the Stripe Price ID to identify which plan a subscription belongs to.
- * Enables future expansion (e.g., a $1/month supporter plan + a $5/month premium plan).
+ * Monthly support comes in several fixed tiers, each its own Stripe Price, and
+ * a supporter can move between them in the Stripe customer portal; the
+ * column records which tier the subscription is on now.
  *
  * @design cancelAt timestamp
  *

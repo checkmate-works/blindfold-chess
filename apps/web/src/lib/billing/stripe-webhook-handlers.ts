@@ -52,7 +52,7 @@ export function toSubscriptionFields(subscription: Stripe.Subscription) {
 /**
  * Write a subscription's current state to the mirror row for `userId`,
  * creating the row if this is the first time the subscription is seen, and
- * expire that user's cached entitlement.
+ * expire that user's cached subscription status.
  *
  * Shared by every path that learns about a subscription from Stripe: the
  * `checkout.session.completed` webhook, the recovery branch of
@@ -88,11 +88,17 @@ export async function upsertSubscriptionMirror(
 
 /**
  * Mirror the subscription a `checkout.session.completed` event created.
- * Ignores non-subscription sessions. Like `handleSubscriptionUpdated`, it
+ * Like `handleSubscriptionUpdated`, it
  * re-fetches the subscription from Stripe rather than trusting the payload.
  * A session with no customer, or one whose customer is not in
  * `stripe_customers`, is reported to Sentry and acknowledged rather than
  * thrown, because no redelivery could make it succeed.
+ *
+ * Any session that is not a subscription is acknowledged and ignored. That
+ * includes one-time support (`mode: 'payment'`), which is deliberately not
+ * recorded in the database: nothing in the app reads a past one-time payment,
+ * since support unlocks nothing, and Stripe already keeps the ledger. Start
+ * recording them only when a feature that reads the record exists.
  */
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (session.mode !== 'subscription' || !session.subscription) return;
@@ -143,8 +149,9 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) 
  * may describe a subscription that a `customer.subscription.deleted` event
  * has since terminated -- and if the delivery of that `updated` event was
  * slow or retried, it can arrive after the `deleted` one was processed.
- * Writing the payload would then flip the row back to `active` and the
- * subscriber would keep their benefits with nothing left to revoke them.
+ * Writing the payload would then flip the row back to `active` for good: the
+ * user would be refused a new monthly subscription and shown one that no
+ * longer exists, with no later event left to correct the row.
  * Fetching the subscription from Stripe at processing time makes every write
  * reflect the state Stripe holds now, whatever order the events took.
  */

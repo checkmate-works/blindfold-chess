@@ -10,7 +10,8 @@ import { db, subscriptions } from '@/lib/db';
 import { cachedExistenceCheck } from '@/lib/db/cached-existence-check';
 
 /**
- * True when the user holds a subscription that grants subscriber benefits.
+ * True when the user holds an active subscription, for screens that show
+ * whether someone is a current supporter. It unlocks nothing.
  *
  * This is the SQL half of the rule `isSubscriptionActive` applies to a fetched
  * row: same status list, expressed as a filter so the database can answer
@@ -36,12 +37,12 @@ export const hasActiveSubscription = cachedExistenceCheck(
  *
  * For the one caller that is about to start a payment. `hasActiveSubscription`
  * serves its answer from a 60-second cache and answers `false` when the query
- * fails -- both right for deciding whether to show an ad, both wrong for
- * deciding whether to open a second Checkout: a subscriber who paid a moment
+ * fails -- both fine for deciding what a page shows, both wrong for deciding
+ * whether to open a second monthly Checkout: a subscriber who paid a moment
  * ago would still read as unsubscribed, and a database outage would read as
  * "go ahead". Stripe itself does not stop a customer from holding two
- * subscriptions to the same price, so this check is the only thing between a
- * double-click (or a stale /pricing tab) and a double charge.
+ * subscriptions at once, so this check is the only thing between a
+ * double-click (or a stale tab) and a double charge.
  *
  * A failure is thrown, not coerced: the caller has to refuse the Checkout
  * when it cannot tell.
@@ -67,7 +68,7 @@ function selectActiveSubscription(userId: string) {
 /**
  * The user's subscription row for display on the /mypage screens — one in a
  * {@link DISPLAYABLE_STATUSES} status, so `past_due` is included even though
- * it grants no benefit; check `isSubscriptionActive` on the row for that.
+ * it is not active; check `isSubscriptionActive` on the row for that.
  *
  * Uncached, and fails soft: `null` means "no displayable row" or "the query
  * failed" (logged), so it must not gate a payment — that is what

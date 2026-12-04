@@ -194,6 +194,55 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
 
+  describe('one-time support (payment mode)', () => {
+    function paymentSession(overrides: Record<string, unknown> = {}) {
+      return completedSession({
+        mode: 'payment',
+        subscription: null,
+        payment_status: 'paid',
+        ...overrides,
+      });
+    }
+
+    it('lands a completed, paid one-time payment on the support thank-you page and mirrors nothing', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession());
+
+      const response = await get('?locale=ja&session_id=cs_test_1');
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get('location')).toBe(
+        'https://app.example.com/ja/support?status=thanks'
+      );
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it('shows no thanks for a completed one-time payment Stripe has not confirmed as paid', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ payment_status: 'unpaid' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.headers.get('location')).toBe('https://app.example.com/en/support');
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it('shows no thanks for a one-time payment session that has not completed', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ status: 'open' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.headers.get('location')).toBe('https://app.example.com/en/support');
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it("refuses someone else's one-time payment session with 403 before choosing a page", async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ customer: 'cus_someone_else' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.status).toBe(403);
+    });
+  });
+
   it('falls back to the default locale for an unsupported locale parameter', async () => {
     const response = await get('?locale=..%2Fadmin&session_id=cs_test_1');
 
