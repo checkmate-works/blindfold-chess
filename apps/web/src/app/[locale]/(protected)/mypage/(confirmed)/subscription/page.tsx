@@ -1,8 +1,8 @@
 /**
- * Subscription (サブスクリプション, `/mypage/subscription`)
+ * Monthly support (毎月の支援, `/mypage/subscription`)
  *
  * @description
- * Shows the signed-in user's subscription status and management actions, with a success banner after checkout.
+ * Shows the signed-in user's monthly support (a Stripe subscription) and opens the customer portal to change the amount or stop it, with a thank-you banner after checkout.
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

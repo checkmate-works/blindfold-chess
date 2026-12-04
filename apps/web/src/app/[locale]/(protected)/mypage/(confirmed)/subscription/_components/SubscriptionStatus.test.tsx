@@ -77,12 +77,12 @@ describe('SubscriptionStatus', () => {
       expect(screen.getByText('cancelingNote')).toBeInTheDocument();
     });
 
-    it('should show "access until" date', () => {
+    it('should show the date monthly support ends', () => {
       const subscription = buildSubscription({ cancelAt: new Date('2026-05-01T00:00:00Z') });
       render(<SubscriptionStatus subscription={subscription} locale="en" />);
 
       const formattedDate = new Date('2026-05-01T00:00:00Z').toLocaleDateString('en');
-      const expectedText = `accessUntil`.replace('{date}', formattedDate);
+      const expectedText = `endsOn`.replace('{date}', formattedDate);
       expect(screen.getByText(expectedText)).toBeInTheDocument();
     });
 
@@ -159,12 +159,12 @@ describe('SubscriptionStatus', () => {
       expect(screen.getByText('noSubscriptionDescription')).toBeInTheDocument();
     });
 
-    it('should show a link to the pricing page', () => {
+    it('should link to the support page', () => {
       render(<SubscriptionStatus subscription={null} locale="en" />);
 
-      const link = screen.getByText('viewPlans');
+      const link = screen.getByText('viewSupportOptions');
       expect(link).toBeInTheDocument();
-      expect(link.closest('a')).toHaveAttribute('href', '/en/pricing');
+      expect(link.closest('a')).toHaveAttribute('href', '/en/support');
     });
 
     it('should NOT show billing or canceling info', () => {
@@ -172,7 +172,7 @@ describe('SubscriptionStatus', () => {
 
       expect(screen.queryByText('nextBilling')).not.toBeInTheDocument();
       expect(screen.queryByText('cancelingNote')).not.toBeInTheDocument();
-      expect(screen.queryByText('manageSubscription')).not.toBeInTheDocument();
+      expect(screen.queryByText('manageSupport')).not.toBeInTheDocument();
     });
   });
 });
