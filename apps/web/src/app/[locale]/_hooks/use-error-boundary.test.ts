@@ -48,4 +48,23 @@ describe('useErrorBoundary', () => {
 
     expect(Sentry.captureException).toHaveBeenCalledWith(error);
   });
+
+  it('does not report a network-level fetch failure from the streamed page payload', () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    window.history.replaceState({}, '', '/en/sign-in');
+
+    renderHook(() => useErrorBoundary(new TypeError('Load failed')));
+
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('still reports a TypeError our own code raised', () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const error = new TypeError("Cannot read properties of undefined (reading 'x')");
+    window.history.replaceState({}, '', '/en');
+
+    renderHook(() => useErrorBoundary(error));
+
+    expect(Sentry.captureException).toHaveBeenCalledWith(error);
+  });
 });

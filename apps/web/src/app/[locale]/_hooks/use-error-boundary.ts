@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { localeFromPathname } from '@/i18n/locale-from-pathname';
 import * as Sentry from '@sentry/nextjs';
 
+import { isFetchNetworkFailure } from '@/lib/network/fetch-network-failure';
+
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 /** The four strings every error boundary in this app renders. */
@@ -82,8 +84,26 @@ const ERROR_MESSAGES = {
  * even though it is the same console-plus-Sentry pair: that helper logs
  * unconditionally, which is right for its server-side callers — server actions,
  * route handlers, cron jobs — where the console is our own log, and wrong here,
- * where the console belongs to the visitor's browser. This boundary reports to
- * Sentry always and writes to the console only in development.
+ * where the console belongs to the visitor's browser. This boundary writes to
+ * the console only in development.
+ *
+ * It reports to Sentry every error except a network-level fetch failure
+ * ({@link isFetchNetworkFailure}). The App Router streams a page's Server
+ * Component payload — for a navigation, and for a Server Action that set a
+ * cookie, which refreshes the page alongside the action's result — and when
+ * that stream breaks off, every part of the tree still waiting on it throws
+ * the browser's network error during render, which lands here. A dropped
+ * connection does it; so does a hard navigation started while the payload is
+ * still arriving, because WebKit cancels the leaving document's loads at once:
+ * the sign-in form sets `window.location.href` as soon as the action's result
+ * arrives, while the session cookies it set are still refreshing the page
+ * behind it. Neither is a fault in our code, and the report has nothing to act
+ * on — no stack, and no word of which request failed. What the visitor needs
+ * is a working "Try again", which the boundaries get from Next.js's `retry`
+ * (refetch, then re-render). Errors our code or the server raised are
+ * reported as before. Observed in production on Safari as stackless handled
+ * `TypeError: Load failed` events (Sentry BLINDFOLD-CHESS-17), on the sign-in
+ * page and the practice result pages.
  */
 export function useErrorBoundary(
   error: Error & { digest?: string },
@@ -93,7 +113,7 @@ export function useErrorBoundary(
   const locale = localeFromPathname(pathname);
 
   useEffect(() => {
-    Sentry.captureException(error);
+    if (!isFetchNetworkFailure(error)) Sentry.captureException(error);
     if (process.env.NODE_ENV === 'development') {
       if (logPrefix) console.error(logPrefix, error);
       else console.error(error);
