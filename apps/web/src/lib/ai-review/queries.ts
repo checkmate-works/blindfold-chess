@@ -1,10 +1,28 @@
+/**
+ * AI game review — the read side, which is all that is left of the feature.
+ *
+ * Generating reviews was retired in 2026-12. Nobody was using it, and it was
+ * the only benefit of the paid plan, so it went when the plan gave way to the
+ * support model (paying supports the site; it does not unlock features). The
+ * generation path — the Server Action, the job queue and its cron sweep, the
+ * OpenAI client and the prompt — was deleted outright rather than hidden
+ * behind a gate that is always closed: a closed gate would have left the LLM
+ * calls, the jobs and the cron in the code, unreachable but still to be
+ * maintained and still one flipped condition away from spending money.
+ *
+ * The reviews already written are published content — they are linked from
+ * the list pages' "AI reviewed" badge, from notifications, and from wherever
+ * readers have shared them — so they keep being served: the
+ * `game_ai_reviews` table stays, and this module only reads it. Nothing
+ * inserts into it any more.
+ */
 import { cache } from 'react';
 
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import 'server-only';
 
 import { db, gameAiReviews } from '@/lib/db';
-import type { GameAiReviewRecord, NewGameAiReviewRecord } from '@/lib/db/schema';
+import type { GameAiReviewRecord } from '@/lib/db/schema';
 
 import type { AiReview } from './types';
 
@@ -19,37 +37,31 @@ function toAiReview(row: GameAiReviewRecord): AiReview {
   };
 }
 
-async function fetchAiReview(gameId: string, locale: string): Promise<AiReview | null> {
-  const [row] = await db
-    .select()
-    .from(gameAiReviews)
-    .where(and(eq(gameAiReviews.gameId, gameId), eq(gameAiReviews.locale, locale)))
-    .limit(1);
-  return row ? toAiReview(row) : null;
-}
-
 /**
- * The cached review for (game, locale), or null. RSC-serializable.
- *
- * `React.cache`-wrapped so the generation action's pre-check and
- * `generateReview`'s own `store.find` share one query per request.
- * `dbAiReviewStore.save`'s conflict path deliberately bypasses the memo
- * (via {@link fetchAiReview}): after losing an insert race it must see the
- * winner's row, not the `null` this request memoized before generating.
+ * The stored review for exactly (game, locale), or null. RSC-serializable.
+ * `React.cache`-wrapped so repeated lookups in one request share a query.
  */
-export const getAiReview = cache(fetchAiReview);
+export const getAiReview = cache(
+  async (gameId: string, locale: string): Promise<AiReview | null> => {
+    const [row] = await db
+      .select()
+      .from(gameAiReviews)
+      .where(and(eq(gameAiReviews.gameId, gameId), eq(gameAiReviews.locale, locale)))
+      .limit(1);
+    return row ? toAiReview(row) : null;
+  }
+);
 
 /**
  * The review to SHOW a viewer reading this game in `preferredLocale`: that
  * locale's review when it exists, otherwise the game's oldest review in any
  * language (labelled by the UI).
  *
- * The fallback is what makes one review serve every visitor. Generation is
- * the author's alone, so without it a game reviewed in Japanese would offer
- * nothing at all to its `/en` and `/es` readers — nobody among them is
- * allowed to fill those slots. The per-locale rows stay in the schema for a
- * future "also generate in my language" affordance; today the first
- * generation is the game's review.
+ * The fallback is what makes one review serve every visitor. Each review was
+ * generated once, in the language its author picked, so without it a game
+ * reviewed in Japanese would offer nothing at all to its `/en` and `/es`
+ * readers. The rows are keyed per locale, but in practice a game has one
+ * review, and that is the game's review in every language.
  */
 export const getAiReviewForViewer = cache(
   async (gameId: string, preferredLocale: string): Promise<AiReview | null> => {
@@ -90,32 +102,3 @@ export async function getReviewedGameIdSet(gameIds: string[]): Promise<ReadonlyS
     .where(inArray(gameAiReviews.gameId, gameIds));
   return new Set(rows.map((row) => row.gameId));
 }
-
-/**
- * Persistence port for `generateReview` — injected so its orchestration is
- * testable without a database. {@link dbAiReviewStore} is the production
- * implementation.
- */
-export type AiReviewStore = {
-  find(gameId: string, locale: string): Promise<AiReview | null>;
-  /**
-   * Insert the finished review; on a `(game_id, locale)` conflict (a
-   * concurrent generation won the race) return the existing row instead.
-   */
-  save(row: NewGameAiReviewRecord): Promise<AiReview>;
-};
-
-export const dbAiReviewStore: AiReviewStore = {
-  find: getAiReview,
-  async save(row) {
-    const [inserted] = await db.insert(gameAiReviews).values(row).onConflictDoNothing().returning();
-    if (inserted) return toAiReview(inserted);
-    const existing = await fetchAiReview(row.gameId, row.locale);
-    if (!existing) {
-      // Conflict yet no row: only reachable if the winner was deleted between
-      // the two statements — surface as an error rather than fabricate.
-      throw new Error('ai review insert conflicted but no existing row found');
-    }
-    return existing;
-  },
-};

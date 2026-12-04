@@ -252,7 +252,7 @@ describe('proxy', () => {
  * exclusion is pinned here rather than trusted to the regex by eye.
  */
 describe('proxy matcher', () => {
-  it.each(['/api/health', '/api/csp-report', '/api/cron/ai-review-jobs'])(
+  it.each(['/api/health', '/api/csp-report', '/api/cron/reap-old-feed-items'])(
     'does not run for route handler %s',
     (url) => {
       expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
