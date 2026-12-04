@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "scheme": "blindfold-chess",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "online.blindfoldchess.app",
       "config": {
         "usesNonExemptEncryption": false
