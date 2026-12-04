@@ -32,12 +32,11 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
 
 import {
-  OpeningCard,
   OpeningCategoryFilter,
   OpeningCategorySectionTitle,
   OpeningsListByCategory,
 } from './_components';
-import { getOpeningDisplayName } from './_lib/get-opening-display-name';
+import { OpeningsGrid } from './_components/OpeningsGrid';
 import {
   getOpeningsAsTree,
   getOpeningsAsTreeByFirstMoveSquare,
@@ -162,30 +161,7 @@ async function OpeningsContent({ params, searchParams }: Props) {
               <SectionTitle>
                 {t('openings.firstMoveFilter.title', { square: firstMoveSquare })}
               </SectionTitle>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {openings.map((opening) => (
-                  <div key={opening.id}>
-                    <OpeningCard
-                      opening={opening}
-                      displayName={getOpeningDisplayName(nameT, opening.slug, opening.name)}
-                      locale={locale}
-                    />
-                    {opening.children.length > 0 && (
-                      <div className="border-l-2 border-border ml-4 pl-2 mt-1 space-y-1">
-                        {opening.children.map((child) => (
-                          <OpeningCard
-                            key={child.id}
-                            opening={child}
-                            displayName={getOpeningDisplayName(nameT, child.slug, child.name)}
-                            locale={locale}
-                            compact
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <OpeningsGrid openings={openings} locale={locale} nameT={nameT} />
             </>
           )
         : currentPage === 1 && (
