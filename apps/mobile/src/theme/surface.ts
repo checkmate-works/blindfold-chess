@@ -26,10 +26,8 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  * `useTheme().colors.*` call working unchanged. Overwriting
  * `lightColors.background` with white instead was rejected — see `page`.
  *
- * Dark values are kept even though the app is light-only
- * (`userInterfaceStyle: "light"` in `app.json`): the theme's type requires a
- * light and a dark palette, so both are filled in. Only the light values have
- * been checked on a device.
+ * The dark values are used when the player's appearance setting
+ * (`theme/appearance.ts`) is "dark", or "system" on a device in dark mode.
  */
 export const surfaceColors = {
   light: {

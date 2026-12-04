@@ -12,6 +12,13 @@ export { surfaceColors } from "./surface";
 export type { AppColors, SurfaceColors } from "./surface";
 
 export { ThemeProvider, useTheme } from "./ThemeProvider";
+export {
+  APPEARANCE_PREFERENCES,
+  loadAppearancePreference,
+  setAppearancePreference,
+  useAppearancePreference,
+} from "./appearance";
+export type { AppearancePreference } from "./appearance";
 export { useFeedbackColor } from "./use-feedback-color";
 export { monoFont, withAlpha } from "./type-and-tint";
 

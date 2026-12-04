@@ -262,6 +262,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "Haptics",
+    "appearance": {
+      "title": "Appearance",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "systemDescription": "Follow the device's setting",
+      "lightDescription": "Always light",
+      "darkDescription": "Always dark"
+    },
     "board": {
       "title": "Board Settings",
       "displayOptions": "Display Options",
