@@ -40,6 +40,9 @@ vi.mock('./NotificationSettings', () => ({
 vi.mock('./PrivacySettings', () => ({
   PrivacySettings: () => <div data-testid="privacy-settings" />,
 }));
+vi.mock('./StreakSettings', () => ({
+  StreakSettings: () => <div data-testid="streak-settings" />,
+}));
 
 describe('PreferencesTabs', () => {
   beforeEach(() => {
@@ -81,6 +84,18 @@ describe('PreferencesTabs', () => {
     render(<PreferencesTabs locale="en" />);
 
     expect(screen.getByTestId('notification-settings')).toBeDefined();
+  });
+
+  it('renders the streak settings below the notification types, in the same tab', () => {
+    mockTabParam = 'notifications';
+    mockUseAuth.mockReturnValue({ user: { id: 'user-1' }, isLoading: false });
+    render(<PreferencesTabs locale="en" />);
+
+    const notifications = screen.getByTestId('notification-settings');
+    const streak = screen.getByTestId('streak-settings');
+    expect(
+      notifications.compareDocumentPosition(streak) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it('renders NotificationSettings on ?tab=notifications even while auth is still loading (e.g. a hard reload) — the real gate is server-side', () => {
