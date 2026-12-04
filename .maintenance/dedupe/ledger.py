@@ -22,6 +22,11 @@ kept in `<temp dir>/dedupe-nightly-<first 12 hex digits of the root's sha1>.json
 tree stays clean.
 Created by `preflight`; read by `measure`, `budget`, `record-run` and `render pr`.
 
+Manual runs (using the skill interactively) leave the same records. `preflight --manual` runs on a
+work branch, and `record-run --mode manual` appends one row. Manual runs are recorded too because
+if hand fixes drop out of the trend table, the backlog can no longer be tracked with the same
+yardstick as the nightly runs.
+
 Stdout is JSON unless specified otherwise. Exit codes: 0 = success, 1 = environment or validation
 failure, 2 = usage error or disallowed state transition. Every command accepts `--now ISO` so that
 time-dependent decisions (full-scan due date, elapsed minutes, runId) can be pinned in tests.
@@ -855,6 +860,29 @@ def decide_mode(pending: list, declined_streak: int, full_reasons: list, changed
 # ---------------------------------------------------------------- Commands
 
 
+def manual_base_sha(ctx: Context, base_branch: str, current: str) -> str:
+    """Check the starting point of a manual run and return the SHA at the tip of the base branch.
+
+    Manual work happens on a work branch (in a worktree), so being on the base branch is not
+    required. Instead, the work branch must be cut from the latest base and its ledger must still
+    match the base. Reconcile step R1 treats `pr-open` items in this ledger as having reached the
+    base and marks them `done`, so if the work branch already set items to `pr-open`, unmerged
+    items would be mistaken for adopted ones.
+    """
+    proc = ctx.git("rev-parse", "--verify", "--quiet", f"refs/heads/{base_branch}^{{commit}}",
+                   check=False)
+    base_sha = proc.stdout.strip()
+    if proc.returncode != 0 or not base_sha:
+        raise EnvError(f"the base branch {base_branch} does not exist")
+    if not ctx.is_ancestor(base_sha):
+        raise EnvError(f"the work branch {current} is not cut from the latest {base_branch}")
+    if ctx.git("diff", "--quiet", base_sha, "HEAD", "--", ctx.rel("ledger.json"),
+               check=False).returncode != 0:
+        raise EnvError("the work branch's ledger differs from the base branch "
+                       "(run preflight --manual at the start of the work)")
+    return base_sha
+
+
 def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
     config = ctx.config  # loading it also sets _config_raw
     errors = validate_config(ctx._config_raw, config) + validate_ledger(ctx.ledger)
@@ -862,11 +890,14 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
         raise EnvError("validation failed: " + "; ".join(errors))
     base_branch = ctx.config["baseBranch"]
     current = ctx.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    if current != base_branch:
+    if not args.manual and current != base_branch:
         raise EnvError(f"not on the base branch {base_branch} (currently {current})")
     if ctx.git("status", "--porcelain").stdout.strip():
         raise EnvError("the working tree has uncommitted changes")
-    base_sha = ctx.git("rev-parse", "HEAD").stdout.strip()
+    if args.manual:
+        base_sha = manual_base_sha(ctx, base_branch, current)
+    else:
+        base_sha = ctx.git("rev-parse", "HEAD").stdout.strip()
     run_id = ctx.now.strftime("%Y-%m-%d")
     # preflight starts a new run, so it does not carry over an old run state's runId
     ctx._state = {"startedAt": iso(ctx.now), "runId": run_id}
@@ -889,11 +920,15 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
     ctx.changed_path.parent.mkdir(parents=True, exist_ok=True)
     ctx.changed_path.write_text("".join(f"{p}\n" for p in changed_list), encoding="utf-8")
 
+    # In a manual run the mode is for information only: a person decides whether to stop, and
+    # the branch is the one the person cut
+    branch = current if args.manual else f"{ctx.config['branchPrefix']}{ctx.now.strftime('%Y%m%d')}"
     output = {
         "mode": mode,
         "reasons": reasons,
+        "manual": bool(args.manual),
         "runId": run_id,
-        "branch": f"{ctx.config['branchPrefix']}{ctx.now.strftime('%Y%m%d')}",
+        "branch": branch,
         "base": {"branch": base_branch, "sha": base_sha},
         "backlog": backlog_counts(ledger),
         "scan": {
@@ -914,6 +949,7 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
         "baseBranch": base_branch,
         "baseSha": base_sha,
         "mode": mode,
+        "manual": bool(args.manual),
         "reasons": reasons,
         "scan": output["scan"],
         "reconcile": rec,
@@ -1412,11 +1448,15 @@ def cmd_record_run(ctx: Context, args: argparse.Namespace) -> int:
     scan_state = state.get("scan") or {}
     rec = state.get("reconcile") or {}
     jscpd = state.get("jscpd") or {}
+    # A manual run's elapsed time includes waiting for approval and is not comparable with
+    # unattended runs, so it is not recorded
+    manual = bool(state.get("manual")) or args.mode == "manual"
+    timed = bool(state.get("startedAt")) and not manual
     row = {
         "runId": run_id,
         "mode": args.mode,
         "baseSha": base_sha,
-        "durationMin": elapsed_minutes(ctx, state) if state.get("startedAt") else None,
+        "durationMin": elapsed_minutes(ctx, state) if timed else None,
         "scan": {
             "mode": args.mode if args.mode in ("full", "incremental") else None,
             "changedFiles": scan_state.get("changedFiles", 0),
@@ -1473,6 +1513,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("preflight", parents=[common], help="reconcile and decide the run mode")
     p.add_argument("--no-gh", action="store_true")
+    p.add_argument("--manual", action="store_true",
+                   help="manual run: run at the start of the work, on a work branch cut from the latest base")
     p.set_defaults(func=cmd_preflight)
 
     p = sub.add_parser("list", parents=[common], help="list items")
