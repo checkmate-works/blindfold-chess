@@ -113,6 +113,10 @@ type PracticeSetupScreenProps = {
    * piece selector is one more thing changing at once), and recall (its
    * targets would be the play screen and a keyboard-backed input).
    *
+   * The mode pages are the walk's, and only a setup opened with
+   * `SETUP_TOUR_PARAM` starts its sheet with the walk. No screen links with
+   * that at present, so no player reaches the spotlight today.
+   *
    * A module that leaves it out registers no target, so its pages ask for
    * a target nobody has and open as plain pages: every other module's
    * setup, and the AI game's, look as they did. Bringing the spotlight to
@@ -211,6 +215,17 @@ function useStartOnce() {
  * buttons pinned to a bordered footer, so a run can start however far the
  * form is scrolled.
  *
+ * The form keeps one order on every setup, each part a grouped panel
+ * rather than the web's underlined heading: how to play (`HowToPlaySection`,
+ * the module's description over a demo that plays the answer on a loop),
+ * the module's settings, its articles (`PracticeArticlesSection`), then the
+ * sign-in row (`ChallengeRulesNote`; a challenge that is never recorded
+ * says so in its place). A free-play module has no sign-in row and, unless
+ * its description alone would not show what a question looks like
+ * (algebraic notation), no demo. The form is meant to fit on one screen
+ * above the footer, which is why a setting that picks the subject also
+ * narrows the articles to that subject's.
+ *
  * A module with a training mode shows its two modes as one
  * `ModeButtonRow` under a one-line hint with the challenge rules: Training
  * on the left (outlined), Challenge on the right (filled — the primary
@@ -229,8 +244,9 @@ function useStartOnce() {
  *
  * The header's trailing "?" opens the help sheet (`PagedSheet`) on the
  * module's own pages (the tutorial's explanations, and how to play where
- * the screen does not show it). Only the setup the introduction hands a new
- * player (`SETUP_TOUR_PARAM`) starts with a walk through the screen
+ * the screen does not show it). Only a setup opened with `SETUP_TOUR_PARAM`
+ * (the introduction's way in for a new player once; no screen links with
+ * it at present) starts with a walk through the screen
  * (`SCREEN_TOURS.practiceSetup`: what the screen holds, then training, then
  * the challenge), opened on it, and keeps it behind its "?" while it stays
  * mounted. Every challenge setup used to start its sheet with the walk,
@@ -270,8 +286,8 @@ export function PracticeSetupScreen({
   const module = moduleForPath(usePathname());
   const { help } = useLocalSearchParams<{ help?: string }>();
   // The sheet's pages: the walk through the setup screen and its two modes
-  // (a module with a training mode, opened by the introduction), then the
-  // module's own help.
+  // (a module with a training mode, opened with `SETUP_TOUR_PARAM`), then
+  // the module's own help.
   const tourPages =
     module && onStartTraining && help === SETUP_TOUR_PARAM.help
       ? screenTourPages(t, "practiceSetup")
@@ -319,8 +335,8 @@ export function PracticeSetupScreen({
   // `?help=` opens the help sheet once the push that brought the screen in
   // has finished. `1` (`SETUP_HELP_PARAM`) is a link that means the module's
   // tutorial (a guide's link card), so the sheet opens on the module's own
-  // pages, past the walk through the screen; `tour` (`SETUP_TOUR_PARAM`) is
-  // the introduction handing over a first practice, which opens on that
+  // pages, past the walk through the screen; `tour` (`SETUP_TOUR_PARAM`),
+  // once the introduction handing over a first practice, opens on that
   // walk. A sheet presented mid-push would have to attach to a screen still
   // sliding in, so it waits for the transition. Once only: coming back to
   // the screen later leaves the sheet closed.

@@ -15,6 +15,10 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  * - A panel laid on the page casts no shadow.
  * - While pressed, a control changes only its fill (`primaryPressed` for the
  *   primary button) — never its position or its opacity.
+ * - The accent blue (`primary`) is kept for the main action (the primary
+ *   button, text actions) and for the fill of every progress bar; headers
+ *   and tabs are ink, so the screen's main action is the one blue control
+ *   on it.
  *
  * What makes the look is the rule, not a palette: the brand colors stay the
  * ones shared with the web app, so the two apps do not drift apart in hue.

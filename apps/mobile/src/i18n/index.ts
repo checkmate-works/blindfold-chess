@@ -16,6 +16,14 @@ import ptBR from "./resources/pt-BR.json";
 
 const LANGUAGE_STORAGE_KEY = "user-language";
 
+/**
+ * The app's own dictionaries. They share nothing with the web app's
+ * (`apps/web/src/messages`) but the locale helpers of
+ * `@blindfold-chess/features/locale`: the key schemas differ, a string the
+ * two apps both show is edited in each, and a feature only the web has has
+ * no key here. `__tests__/parity.test.ts` keeps the four files' key sets
+ * equal.
+ */
 const resources = {
   ja: { translation: ja },
   en: { translation: en },

@@ -27,7 +27,9 @@ import { Platform } from "react-native";
  * patterns that are hard to tell apart under a thumb. A legal move of the
  * player's own in an AI game makes no vibration at all: it is the expected
  * outcome of every turn, the board already shows it, and a buzz on each of
- * forty moves would wear the signal out before a refusal needs it.
+ * forty moves would wear the signal out before a refusal needs it. A
+ * choice made in a picker stays silent for the same reason, so the error
+ * remains the buzz that stands out.
  *
  * Android plays only the system's own feedback constants
  * (`performAndroidHapticsAsync`, which is `View.performHapticFeedback`).

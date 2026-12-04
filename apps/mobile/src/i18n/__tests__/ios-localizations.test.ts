@@ -9,6 +9,11 @@ import { describe, expect, it } from "vitest";
  * `.lproj` folders, so without the list iOS takes the app for English-only
  * and draws the system's own parts in English on a Japanese device — Apple's
  * "Sign in with Apple" button above all, whose text the app cannot set.
+ *
+ * Even declared, those parts follow the language iOS picks for the app, not
+ * the one chosen in the app's settings: a player who picks another language
+ * there still sees them in the device's. The list is read at build time, so
+ * a change to it needs a new native build.
  */
 describe("iOS localizations", () => {
   it("declares every supported locale in CFBundleLocalizations", () => {

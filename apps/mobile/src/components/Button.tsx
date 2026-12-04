@@ -29,6 +29,9 @@ import type { AppColors } from "../theme";
  * `destructive` is for an action that cannot be undone (deleting the
  * account): the outline's shape with the label in red, and a soft red fill
  * while pressed, rather than a solid red slab that would outshout the page.
+ * An action that only ends or leaves something without destroying data
+ * (signing out, ending a knight tour, which shows its result) is not
+ * destructive, nor is its confirmation's button.
  */
 type ButtonVariant =
   "primary" | "secondary" | "outline" | "ghost" | "destructive";
