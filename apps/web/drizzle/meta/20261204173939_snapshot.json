@@ -1,5 +1,5 @@
 {
-  "id": "be3612e3-269f-4ea4-92eb-9350f768b7bb",
+  "id": "e67a3f2d-3c3d-4244-83f3-dcdd59b38843",
   "prevId": "94c08fae-e23e-4e16-ab64-edaa55836fe4",
   "version": "7",
   "dialect": "postgresql",
@@ -7819,6 +7819,12 @@
         "expo_push_token": {
           "name": "expo_push_token",
           "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "varchar(10)",
           "primaryKey": false,
           "notNull": true
         },

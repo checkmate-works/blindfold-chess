@@ -4,7 +4,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
-import { createdAtOnly } from './columns';
+import { createdAtOnly, localeColumn } from './columns';
 
 /**
  * Push Tokens — one row per app install that can receive push notifications.
@@ -36,6 +36,15 @@ import { createdAtOnly } from './columns';
  * refreshed when the app registers on launch, at most once a day, and a
  * pg_cron job removes rows not seen for 90 days (`scheduled_jobs.sql`).
  *
+ * @design The device's language travels with the token
+ *
+ * The server keeps no language per member: the web reads it from the URL and
+ * the app from the device. A push is written before anyone opens anything, so
+ * the app sends its current language (`SUPPORTED_LOCALES`) with every
+ * registration, and the sender writes each push in the language of the
+ * device it goes to. A language changed in the app arrives with the next
+ * registration on launch.
+ *
  * @design Native only, for now
  *
  * The web app has no service worker and sends no Web Push. A Web Push
@@ -58,6 +67,7 @@ export const pushTokens = pgTable(
     userId: uuid('user_id').notNull(), // references auth.users — FK defined in custom SQL
     platform: varchar('platform', { length: 10 }).$type<'ios' | 'android'>().notNull(),
     expoPushToken: varchar('expo_push_token', { length: 255 }).notNull().unique(),
+    locale: localeColumn(), // BCP 47, the app's language when it registered
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).defaultNow().notNull(),
     ...createdAtOnly,
   },

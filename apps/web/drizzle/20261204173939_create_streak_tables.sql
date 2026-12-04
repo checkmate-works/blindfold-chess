@@ -24,6 +24,7 @@ CREATE TABLE "push_tokens" (
 	"user_id" uuid NOT NULL,
 	"platform" varchar(10) NOT NULL,
 	"expo_push_token" varchar(255) NOT NULL,
+	"locale" varchar(10) NOT NULL,
 	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "push_tokens_expo_push_token_unique" UNIQUE("expo_push_token"),
