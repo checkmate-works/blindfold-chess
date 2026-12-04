@@ -1651,6 +1651,22 @@
     "tryTutorial": "Try this position"
   },
   "streak": {
-    "note": "{{days}}-day streak"
+    "note": "{{days}}-day streak",
+    "reminderChannel": "Practice reminder",
+    "settings": {
+      "title": "Practice streak",
+      "footer": "Your practice days are recorded even while the streak is hidden. The reminder comes only on days you have not practised yet.",
+      "display": "Show my practice streak",
+      "displayHelp": "Shows on result screens how many days in a row you have practised.",
+      "reminder": "Practice reminder",
+      "reminderHelp": "A notification on this device at the same time every day.",
+      "reminderTime": "Time",
+      "openSystemSettings": "Open notification settings",
+      "problem": {
+        "failed": "Couldn't save. Check your connection and try again.",
+        "permissionDenied": "Notifications are off for this app. Allow them in your device settings, then turn the reminder on again.",
+        "unavailable": "This device can't receive notifications."
+      }
+    }
   }
 }

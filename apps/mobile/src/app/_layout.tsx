@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { SpotlightProvider, SpotlightScrim } from "../features/help/spotlight";
+import { usePushRegistrationRefresh } from "../features/streak/use-push-registration-refresh";
 import { initI18n } from "../i18n";
 import { GamePreferencesProvider } from "../lib/game-preferences";
 import { loadHapticsPreference } from "../lib/haptics";
@@ -31,6 +32,7 @@ export const unstable_settings = {
 function RootLayoutContent() {
   const { colors, isDark } = useTheme();
   const [i18nInitialized, setI18nInitialized] = useState(false);
+  usePushRegistrationRefresh(i18nInitialized);
 
   // The haptics switch and the appearance are read with the language, so
   // that they are known before any screen can vibrate or is drawn (neither

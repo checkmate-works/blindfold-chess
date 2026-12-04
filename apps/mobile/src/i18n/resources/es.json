@@ -1651,6 +1651,22 @@
     "tryTutorial": "Probar esta posición"
   },
   "streak": {
-    "note": "racha de {{days}} días"
+    "note": "racha de {{days}} días",
+    "reminderChannel": "Recordatorio de práctica",
+    "settings": {
+      "title": "Racha de práctica",
+      "footer": "Tus días de práctica se registran aunque ocultes la racha. El recordatorio solo llega los días en que aún no has practicado.",
+      "display": "Mostrar mi racha de práctica",
+      "displayHelp": "Muestra en los resultados cuántos días seguidos has practicado.",
+      "reminder": "Recordatorio de práctica",
+      "reminderHelp": "Una notificación en este dispositivo a la misma hora cada día.",
+      "reminderTime": "Hora",
+      "openSystemSettings": "Abrir ajustes de notificaciones",
+      "problem": {
+        "failed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
+        "permissionDenied": "Las notificaciones de esta app están desactivadas. Permítelas en los ajustes del dispositivo y vuelve a activar el recordatorio.",
+        "unavailable": "Este dispositivo no puede recibir notificaciones."
+      }
+    }
   }
 }
