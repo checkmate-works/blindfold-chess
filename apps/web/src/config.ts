@@ -1,3 +1,5 @@
+import type { Locale } from '@blindfold-chess/types';
+
 import { isLoopbackUrl } from '@/lib/loopback-host';
 
 export const SITE_URL = (
@@ -23,6 +25,26 @@ export const AUTHOR_NAME = 'CheckmateWorks';
  * would take a banner of our own.
  */
 export const IOS_APP_STORE_ID = '6837850874';
+
+/**
+ * The App Store page of the iOS app, for a page in this language.
+ *
+ * Where the badge and the QR code go. The URL carries the numeric ID only:
+ * the name slug App Store URLs also accept follows the app's name whenever it
+ * changes, and nothing here would notice.
+ *
+ * A Japanese page points at the Japanese storefront (`/jp/`). Every other
+ * language gets the country-less URL, which the App Store resolves to the
+ * storefront of whoever opens it — so a reader of the English, Spanish or
+ * Brazilian Portuguese page lands on their own country's listing wherever
+ * they are. Pinning one country instead (`/us/`) would send everyone else to
+ * a storefront they cannot install from.
+ */
+export function iosAppStoreUrl(locale: Locale): string {
+  return locale === 'ja'
+    ? `https://apps.apple.com/jp/app/id${IOS_APP_STORE_ID}`
+    : `https://apps.apple.com/app/id${IOS_APP_STORE_ID}`;
+}
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 /**
  * True under `next dev`, and for a production build served from this machine

@@ -58,7 +58,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "extra": {
       "eas": {

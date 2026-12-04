@@ -3278,6 +3278,11 @@
       "message": "Lo sentimos, ocurrió un error durante el envío. Por favor, inténtalo más tarde."
     }
   },
+  "appDownload": {
+    "badgeAlt": "Descárgalo en el App Store",
+    "qrLabel": "Código QR que abre la página de la aplicación en el App Store",
+    "androidComingSoon": "La versión para Android está en preparación"
+  },
   "landing": {
     "tagline": "Comunidad de Ajedrez a Ciegas",
     "getStarted": "Empezar",
@@ -3329,6 +3334,10 @@
       "announcements": "Anuncios",
       "articles": "Artículos y Guías",
       "viewAll": "Ver todo"
+    },
+    "app": {
+      "title": "Aplicación para iPhone",
+      "description": "Juega al ajedrez a ciegas y entrena también desde tu iPhone. Inicia sesión con la misma cuenta que usas en la web y tus partidas, tus registros y tu rango se mantienen tal como están."
     }
   },
   "AuthStatusDisplay": {
@@ -6527,7 +6536,8 @@
     "resources": "Recursos",
     "support": "Soporte",
     "supportUs": "Apoyar",
-    "legal": "Legal"
+    "legal": "Legal",
+    "app": "Aplicación"
   },
   "buttonInput": {
     "piece": {

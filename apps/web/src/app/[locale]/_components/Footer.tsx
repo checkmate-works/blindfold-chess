@@ -4,10 +4,12 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { ConsentSettingsButton } from '@/app/_components/ConsentSettingsButton';
-import { SITE_DOMAIN } from '@/config';
+import { DEFAULT_LOCALE, SITE_DOMAIN } from '@/config';
+import { isSupportedLocale } from '@/i18n/supported-locale';
 import { FaGithub } from 'react-icons/fa';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { AppDownloadPanel } from './app-download/AppDownloadPanel';
 
 type Props = {
   locale: string;
@@ -44,6 +46,14 @@ export async function Footer({ locale, hideLanguageSwitcher }: Props) {
   ]);
 
   const isContactFormEnabled = !!process.env.RESEND_API_KEY;
+  /*
+    `locale` arrives as a plain string here (callers pass a URL segment or a
+    landing-page-resolved language), while the App Store badge is chosen from
+    an exhaustive map over `Locale`. A segment outside `SUPPORTED_LOCALES`
+    already 404s in the layout, so this only decides what the badge would be
+    in a case that never renders.
+  */
+  const appLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
 
   return (
     <footer className="bg-card border-t border-border mt-auto">
@@ -55,7 +65,7 @@ export async function Footer({ locale, hideLanguageSwitcher }: Props) {
           Edge auth round trip plus a partial dynamic render for a link that is
           rarely clicked.
         */}
-        <nav className="grid grid-cols-2 gap-8 md:grid-cols-3">
+        <nav className="grid grid-cols-2 gap-8 md:grid-cols-4">
           {/* Resources */}
           <div>
             <h3 className="text-sm font-semibold text-foreground">{tFooter('resources')}</h3>
@@ -187,6 +197,19 @@ export async function Footer({ locale, hideLanguageSwitcher }: Props) {
                 />
               </li>
             </ul>
+          </div>
+
+          {/*
+            App. Takes a whole row below `md` rather than sharing one with the
+            Legal column: the badge plus the QR code is wider than a link
+            column, and squeezing it into half the width shrinks the badge
+            below the 40px floor Apple sets for it.
+          */}
+          <div className="col-span-2 md:col-span-1">
+            <h3 className="text-sm font-semibold text-foreground">{tFooter('app')}</h3>
+            <div className="mt-3">
+              <AppDownloadPanel locale={appLocale} size="sm" align="start" />
+            </div>
           </div>
         </nav>
 
