@@ -31,8 +31,10 @@ end).
   confirmation that stays says what it costs (a take-back is logged).
 - **The look is flat.** Screens sit on `colors.page`; a panel is white, 1px
   `panelBorder`, no shadow (`colors.background` is the sunken fill inside
-  it). Blue (`primary`) is only the main action and progress fills; a pressed
-  control changes only its fill. Reasons: TSDoc of `theme/surface.ts`.
+  it). `primary` (blue in light, warm white in dark) is only the main action
+  and progress fills; text the player taps is `linkPrimary`, blue in both; a
+  pressed control changes only its fill. Reasons: TSDoc of
+  `theme/surface.ts`.
 - **One component per recurring part, its rules in its TSDoc:** `DoneMark`,
   `FilterChips`, `BottomSheet`, `BottomBar`, `Snackbar`, `AnswerPair`,
   `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`,

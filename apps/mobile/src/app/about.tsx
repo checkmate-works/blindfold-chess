@@ -54,7 +54,7 @@ export default function AboutScreen() {
             title={t(`about.info.${key}`)}
             accessory="external"
             onPress={() =>
-              openWebPageInApp(path, i18n.language, colors.primary)
+              openWebPageInApp(path, i18n.language, colors.linkPrimary)
             }
             testID={`about-${key}`}
           />

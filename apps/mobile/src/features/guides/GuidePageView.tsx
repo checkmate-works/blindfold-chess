@@ -107,7 +107,7 @@ function Prose({ text, style }: { text: string; style: StyleProp<TextStyle> }) {
             key={i}
             accessibilityRole="link"
             onPress={() => router.push(`/glossary/${segment.slug}` as Href)}
-            style={[styles.term, { color: colors.primary }]}
+            style={[styles.term, { color: colors.linkPrimary }]}
           >
             {segment.label}
           </Text>

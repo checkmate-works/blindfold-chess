@@ -83,9 +83,9 @@ function variantPaint(
       };
     case "outline":
       return {
-        fill: pressed ? withAlpha(colors.primary, 0.08) : colors.control,
+        fill: pressed ? withAlpha(colors.linkPrimary, 0.08) : colors.control,
         border: colors.controlBorder,
-        label: colors.primary,
+        label: colors.linkPrimary,
       };
     case "secondary":
       return {
@@ -103,7 +103,7 @@ function variantPaint(
       return {
         fill: pressed ? colors.muted : "transparent",
         border: "transparent",
-        label: colors.primary,
+        label: colors.linkPrimary,
       };
   }
 }

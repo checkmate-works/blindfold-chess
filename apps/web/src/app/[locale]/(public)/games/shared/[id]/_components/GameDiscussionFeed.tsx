@@ -80,7 +80,7 @@ export function GameDiscussionFeed({
           <button
             type="button"
             onClick={() => onJumpToPly(group.ply as number)}
-            className="inline-flex items-center gap-0.5 text-sm font-semibold text-foreground hover:text-primary transition-colors cursor-pointer"
+            className="inline-flex items-center gap-0.5 text-sm font-semibold text-foreground hover:text-link-primary transition-colors cursor-pointer"
           >
             {moveLabel(group.ply as number)}
             <FiChevronRight className="h-4 w-4" aria-hidden />

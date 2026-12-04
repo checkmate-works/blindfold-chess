@@ -126,10 +126,14 @@ export function PracticeCard({
           </View>
         )}
         <View style={styles.detail}>
-          <Text style={[styles.detailLabel, { color: colors.primary }]}>
+          <Text style={[styles.detailLabel, { color: colors.linkPrimary }]}>
             {t("practice.details")}
           </Text>
-          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+          <Ionicons
+            name="chevron-forward"
+            size={16}
+            color={colors.linkPrimary}
+          />
         </View>
       </View>
     </Pressable>

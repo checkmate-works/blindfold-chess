@@ -106,13 +106,13 @@ export function OperaGameDiagram() {
         style={styles.scoreToggle}
         testID="opera-game-score-toggle"
       >
-        <Text style={[styles.scoreToggleText, { color: colors.primary }]}>
+        <Text style={[styles.scoreToggleText, { color: colors.linkPrimary }]}>
           {scoreOpen ? t("learn.hideScore") : t("learn.showScore")}
         </Text>
         <Ionicons
           name={scoreOpen ? "chevron-up" : "chevron-down"}
           size={16}
-          color={colors.primary}
+          color={colors.linkPrimary}
         />
       </Pressable>
       {scoreOpen && (

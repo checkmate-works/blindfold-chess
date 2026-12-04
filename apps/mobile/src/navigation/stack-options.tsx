@@ -21,9 +21,10 @@ import { useTheme } from "../theme";
  * the grey `background` color, which is the recessed fill used on panels.
  *
  * The back chevron and header icons are ink (`colors.foreground`) and the
- * title is bold (700). The accent blue is kept for what starts something —
- * the primary button — and for text actions ("Close", ghost buttons), so the
- * screen's main action is the one thing that is blue. A blue header and tab
+ * title is bold (700). Colour is kept for what starts something — the
+ * primary button, blue in light and a warm white in dark — and for text
+ * actions ("Close", ghost buttons, in `linkPrimary` blue), so the screen's
+ * main action is the one coloured control on it. A coloured header and tab
  * bar would compete with it.
  *
  * `headerUserInterfaceStyle` tells the native header which appearance to
