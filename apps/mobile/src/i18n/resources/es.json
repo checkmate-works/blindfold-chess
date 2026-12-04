@@ -1649,5 +1649,8 @@
       "body": "El resultado colorea las casillas del tablero que colocaste: verde para una pieza correcta, rojo para una incorrecta, amarillo para una pieza que faltó y violeta para una pieza de más que la posición no tiene."
     },
     "tryTutorial": "Probar esta posición"
+  },
+  "streak": {
+    "note": "racha de {{days}} días"
   }
 }

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Card, CardCaption, InfoButton } from "../../components";
 import { ExpHelpSheet } from "../account/ExpHelpSheet";
+import { useStreakNote } from "../streak/use-streak-note";
 import {
   borderRadius,
   fontSize,
@@ -30,12 +31,19 @@ type Exp = NonNullable<ChallengeResultSummary["exp"]>;
  *
  * The "?" beside the caption opens `ExpHelpSheet`, how a run's Exp is
  * counted: the web keeps that in its FAQ, which the app has no page for.
+ *
+ * The streak (連続練習日数) note sits at the caption row's end, quiet grey
+ * like the run's Exp, from two days up. The row's height is the "?" button's
+ * touch target, so the note arriving after the card moves nothing. The card
+ * is drawn only for a recorded run, after the save that granted its Exp,
+ * which is what counted today.
  */
 export function ExpGainCard({ exp }: { exp: Exp }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const percent = Math.min(Math.max(exp.progressPercent, 0), 100);
   const [helpOpen, setHelpOpen] = useState(false);
+  const streak = useStreakNote(true);
 
   return (
     <Card padding="md" style={styles.card}>
@@ -46,6 +54,14 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
           onPress={() => setHelpOpen(true)}
           testID="exp-help"
         />
+        {streak.days !== null ? (
+          <Text
+            style={[styles.streak, { color: colors.mutedForeground }]}
+            testID="streak-note"
+          >
+            {t("streak.note", { days: streak.days })}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.row}>
         <Text style={[styles.level, { color: colors.foreground }]}>
@@ -100,6 +116,12 @@ const styles = StyleSheet.create({
   captionRow: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  streak: {
+    flexShrink: 1,
+    marginLeft: "auto",
+    fontSize: fontSize.sm,
+    textAlign: "right",
   },
   row: {
     flexDirection: "row",

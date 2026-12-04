@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callMobileApi } from "./api-client";
 
 vi.mock("react-native", () => ({ Platform: { OS: "android" } }));
+vi.mock("@blindfold-chess/features/streak", async (importActual) => ({
+  ...(await importActual<typeof import("@blindfold-chess/features/streak")>()),
+  currentTimeZone: () => "Asia/Tokyo",
+}));
 vi.mock("./supabase-client", () => ({
   backendConfig: { apiOrigin: "https://example.test" },
   supabase: {
@@ -37,4 +41,10 @@ describe("callMobileApi", () => {
       expect(request.headers).toMatchObject({ "X-App-Platform": "android" });
     },
   );
+
+  it("names the device's time zone, which dates a practice day on the server", async () => {
+    await callMobileApi("/puzzles/results", { method: "POST", body: {} });
+    const [, request] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(request.headers).toMatchObject({ "X-Time-Zone": "Asia/Tokyo" });
+  });
 });

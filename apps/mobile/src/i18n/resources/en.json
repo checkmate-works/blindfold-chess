@@ -1649,5 +1649,8 @@
       "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
     },
     "tryTutorial": "Try this position"
+  },
+  "streak": {
+    "note": "{{days}}-day streak"
   }
 }
