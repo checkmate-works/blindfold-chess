@@ -1,23 +1,25 @@
-# 重複解消リファクタリング
+# Dedupe refactoring
 
-**フェーズ 0（機械検出・任意）→ フェーズ 1（棚卸し）→ フェーズ 2（実装）。
-フェーズ 1 の承認なしにフェーズ 2 へ進んではいけない。**
+**Phase 0 (machine detection, optional) → Phase 1 (inventory) → Phase 2 (implementation).
+Do not proceed to phase 2 without approval of phase 1.**
 
-引数があればそれを対象スコープ（ディレクトリ / パッケージ）として解釈する。
-なければ現在のリポジトリ全体。モノレポ・複数リポ構成では **1 リポジトリに閉じる**。
+If an argument is given, interpret it as the target scope (directory / package).
+Otherwise, the whole current repository. In monorepo or multi-repo setups, **stay within one
+repository**.
 
 ---
 
-## フェーズ 0: 機械検出（任意・失敗しても続行）
+## Phase 0: Machine detection (optional; continue even if it fails)
 
-jscpd でトークン一致ベースのクローン候補を先に洗い出し、フェーズ 1 の seed にする。
-**jscpd の出力は「候補」であって「所見」ではない** — 採否は必ずフェーズ 1 の
-除外基準を通す。
+First list token-match-based clone candidates with jscpd and use them as seeds for phase 1.
+**jscpd output is "candidates", not "findings"** — whether to adopt each one always goes
+through the exclusion criteria of phase 1.
 
-1. コマンド実行ツール側の timeout（Claude Code なら Bash ツールの `timeout` パラメータ）を
-   120 秒程度に設定して実行する。シェルの `timeout` コマンドは macOS 標準に無く
-   exit 127 で起動すらしないため使わない。**対象リポには何も書き込まない**
-   （設定ファイルのコミット・生成もしない。出力先は scratchpad）:
+1. Set the timeout on the command-execution tool side (for Claude Code, the Bash tool's
+   `timeout` parameter) to about 120 seconds and run it. Do not use the shell `timeout` command:
+   it is not standard on macOS and fails to even start with exit 127. **Write nothing to the
+   target repository** (do not commit or generate a config file either; output goes to the
+   scratchpad):
 
    ```sh
    npx --yes jscpd@5 --silent --reporters json --mode weak \
@@ -26,189 +28,223 @@ jscpd でトークン一致ベースのクローン候補を先に洗い出し�
      <scope>
    ```
 
-   ignore にはフェーズ 1 の対象外（生成コード・ベンダリング・依存・ロックファイル・
-   マイグレーション）をリポに合わせて反映する
-2. 生成される `jscpd-report.json` は重複ペアごとにコード断片を含み大きくなり得るので、
-   **丸読みしない**。jq でトークン数降順・上位 20 件程度の位置情報だけに整形して使う:
+   Reflect phase 1's exclusions (generated code, vendored code, dependencies, lock files,
+   migrations) in ignore to match the repository
+2. The generated `jscpd-report.json` contains code fragments for each duplicate pair and can
+   get large, so **do not read it whole**. Use jq to reduce it to the location info of roughly
+   the top 20 by token count:
 
    ```sh
    jq -r '.duplicates | sort_by(-.tokens) | .[:20][] |
      "\(.firstFile.name):\(.firstFile.start) <=> \(.secondFile.name):\(.secondFile.start) (\(.lines)L/\(.tokens)tok)"' \
      <scratchpad>/jscpd-report.json
    ```
-3. `npx` が PATH に無い場合（volta / nvm 等は非対話シェルの PATH に乗らないことがある）は、
-   ユーザーのシェル初期化（`~/.zshrc` 相当）を通して**一度だけ**再試行する
-   （例: `$SHELL -lic '<上のコマンド>'`）。それでも使えない・DL やスキャンが失敗した場合は、
-   **エラー報告に時間を使わず黙ってスキップ**してフェーズ 1 の従来走査に進む
-   （node 系ツールが無いリポでもこのスキルは機能する）
-4. `--threshold` は使わない。**重複率を合格基準・作業目標にしない**。
-   トークン一致率は「知識の重複」を測れず（レンズ 2〜4 は原理的に映らない）、
-   数値目標化すると誤った共通化・ignore 追加という安い手段へ圧力がかかる
+3. If `npx` is not on PATH (volta / nvm etc. may not be on a non-interactive shell's PATH),
+   retry **once** through the user's shell initialization (equivalent of `~/.zshrc`)
+   (e.g. `$SHELL -lic '<the command above>'`). If it is still unavailable, or the download or
+   scan fails, **skip it silently without spending time on error reports** and proceed to the
+   regular phase 1 scan (this procedure works in repositories without node tooling)
+4. Do not use `--threshold`. **Do not make the duplication rate a pass criterion or a work
+   target.** Token-match rate cannot measure "duplication of knowledge" (lenses 2–4 are
+   invisible to it by nature), and turning it into a numeric target puts pressure on cheap
+   moves such as wrong abstractions and extra ignores
 
 ---
 
-## フェーズ 1: 棚卸し
+## Phase 1: Inventory
 
-### 検出
+### Detection
 
-対象スコープを読み、次の順で重複を探す。grep / 構造検索を使い、思い込みで挙げない。
-生成コード・ベンダリング済みコード・依存ディレクトリ（`node_modules` / `.venv` 等）・
-ロックファイル・マイグレーションは対象外。
+Read the target scope and look for duplication in the following order. Use grep / structural
+search; do not list things from assumptions. Generated code, vendored code, dependency
+directories (`node_modules` / `.venv` etc.), lock files and migrations are out of scope.
 
-並列にサブエージェントを使える環境では、**下記レンズごとに1エージェント**を割り当て、
-各自にスコープ全体を走査させる。**ディレクトリ分割で並列化してはいけない** —
-ファイル横断の重複（最も価値が高い検出対象）がどのエージェントからも見えなくなる。
+In environments that can run subagents in parallel, assign **one agent per lens below** and
+have each scan the whole scope. **Do not parallelize by splitting directories** —
+cross-file duplication (the most valuable thing to detect) would become invisible to every
+agent.
 
-走査エージェントを起動するかどうかは対象の規模で決める。1 体ごとに指示とスコープの
-読み込みという固定費がかかり、レンズの担当範囲は重なるので同じ箇所が複数体から報告され、
-本体はそれを grep で再確認することになる。対象スコープの本体コード（テスト・生成物を除く
-おおよその行数でよい）が **1 万行未満なら起動せず、本体が直接走査する**。それを超える
-場合だけ、次の上限の範囲でレンズ担当を起動する（2026-11 に本体約 6,800 行の TS リポジトリで
-レンズ 4 体を起動し、走査だけでセッション全体のトークンの約 3 割を消費したうえ、
-同じ候補を 2〜3 体が重ねて報告した）。
+Decide whether to launch scan agents by the size of the target. Each one carries a fixed cost
+of reading the instructions and the scope, and since the lenses overlap, the same location gets
+reported by several agents, which the main agent then has to re-check with grep. If the target
+scope's main code (a rough line count excluding tests and generated files is enough) is
+**under 10,000 lines, do not launch any; the main agent scans directly**. Only above that,
+launch lens agents within the cap below (in 2026-11, launching 4 lens agents on a TS repository
+with about 6,800 lines of main code consumed about 30% of the whole session's tokens on
+scanning alone, and 2–3 agents reported the same candidates).
 
-サブエージェントの総数は**レンズ数を上限**とする。領域別・ディレクトリ別・
-「補助走査」等、いかなる名目でもレンズ担当以外のエージェントを追加起動しない
-（前段の分割禁止と同じ理由に加え、走査コストはエージェント数に比例して膨らむ。
-2026-08-23 に本上限のない運用でレンズ 5 + 領域別 12 の計 17 体が走り、
-当該ブロックのトークンコストの約 8 割を走査だけで消費した）。
-走査エージェントは読み取り専用のエージェントタイプ（Explore 等）で起動し、
-起動手段がモデル・effort 指定をサポートする場合は安価なモデル・低 effort を
-指定する — 走査の仕事は候補の列挙であり、真偽判定と実装は本体が行うため
-能力低下の実害が小さい。各エージェントへの指示には「grep・検索はバッチ化し、
-ツールコール 40 回以内を目安に報告する」旨を含める。
+The total number of subagents is **capped at the number of lenses**. Do not launch any agents
+other than lens agents under any label, such as per-area, per-directory or "supplementary
+scan" (for the same reason as the splitting ban above, and because scanning cost grows in
+proportion to the number of agents. On 2026-08-23, running without this cap launched 17 agents,
+5 lens plus 12 per-area, and scanning alone consumed about 80% of that block's token cost).
+Launch scan agents with a read-only agent type (Explore etc.), and if the launch mechanism
+supports specifying the model and effort, specify a cheap model and low effort — the scan's job
+is listing candidates, and the main agent does verification and implementation, so the harm of
+lower capability is small. Include in each agent's instructions that it should "batch grep and
+searches, and report within about 40 tool calls".
 
-40 回は上限の目安であって、そこまで使い切る義務ではない。そのため安価なモデルは、
-上限よりずっと早く「未確認」「未走査」を自己申告したまま報告を閉じることがある
-（2026-11-12 に本体約 19 万行のリポジトリで、seed 33 対を渡したレンズ 1 が 10 回、
-レンズ 4 が 9 回で終え、seed の半分と独自走査を丸ごと未実施と書いて返した）。
-報告に未確認・未走査の範囲が残っていたら、表を出す前に**同じエージェントに続きを依頼する**
-（会話を引き継いで再開できる環境に限る。新しいエージェントは起動しない — 上限を守るため）。
-再開は 1 体につき 1 回までとし、それでも残った範囲は表の後に「未走査」として明記する。
-再開せずに注記だけで済ませると、未走査は承認のときに読み飛ばされ、網羅されたものとして
-扱われやすい。
+40 is a guideline for the upper limit, not an obligation to use it all. Because of that, cheap
+models sometimes close their report well before the limit while self-reporting "unverified" or
+"unscanned" parts (on 2026-11-12, in a repository with about 190,000 lines of main code, the
+lens 1 agent given 33 seed pairs finished in 10 calls and the lens 4 agent in 9, returning
+reports saying half the seeds and their own scan were entirely not done). If a report leaves
+unverified or unscanned ranges, **ask the same agent to continue** before presenting the table
+(only in environments that can resume an agent with its conversation intact. Do not launch a
+new agent — to respect the cap). Resume each agent at most once; state any range still left
+after that as "unscanned" after the table. If you only add a note without resuming, the
+unscanned part tends to be skimmed over at approval time and treated as covered.
 
-フェーズ 0 の候補リストがある場合はレンズ 1 の担当に seed として渡す。
-**seed は追加入力であり、独自走査を置き換えない**。このときレンズ 1 の仕事は
-「seed への除外基準の適用」と「jscpd が拾えない準同一の近傍（文の並び替え・
-軽微な改変）の走査」になる。他レンズ（2〜5）は jscpd に映らない重複が対象なので、
-seed の有無にかかわらず従来どおり走査する。
+If phase 0 produced a candidate list, pass it to the lens 1 agent as seeds.
+**Seeds are additional input and do not replace its own scan.** In that case lens 1's job
+becomes "applying the exclusion criteria to the seeds" and "scanning near-identical neighbors
+that jscpd cannot catch (reordered statements, minor modifications)". The other lenses (2–5)
+target duplication invisible to jscpd, so they scan as usual whether or not there are seeds.
 
-1. **完全〜準同一のコードブロック**（コピペ由来。変数名だけ違う類も含む）
-2. **同じドメインルールの再実装**（バリデーション・変換・判定ロジックが複数箇所に）
-3. **同じ外部 I/F の呼び出し規約**（リトライ・エラーハンドリング・整形が各所で再実装）
-4. **並行して育った型 / スキーマ**（同じ概念を表す別々の型定義）
-5. **テストのセットアップ重複**（fixture / factory 化されていないもの）
+1. **Identical to near-identical code blocks** (from copy-paste, including ones differing only
+   in variable names)
+2. **Reimplementations of the same domain rule** (validation, conversion or decision logic in
+   several places)
+3. **The same calling convention for an external interface** (retries, error handling,
+   formatting reimplemented in each place)
+4. **Types / schemas that grew in parallel** (separate type definitions for the same concept)
+5. **Duplicated test setup** (not turned into fixtures / factories)
 
-### 除外（重要）
+### Exclusions (important)
 
-次は**重複として挙げない**。共通化すると結合度が上がって却って悪化する。
+Do **not list the following as duplication**. Consolidating them raises coupling and makes
+things worse.
 
-- **偶発的重複（coincidental duplication）**: 現時点でたまたま似ているだけで、
-  変更理由（アクター・ライフサイクル）が異なるもの。DRY は「知識の重複」の話であって
-  「文字列の一致」の話ではない
-- **2 箇所のみ かつ 抽象が自明でないもの**: rule of three。3 箇所目が出るまで待つ方が安い
-- **共通化するとフラグ引数や条件分岐が生えるもの**: それは別物が 2 つある証拠
+- **Coincidental duplication**: things that merely look alike right now but have different
+  reasons to change (actors, lifecycles). DRY is about "duplication of knowledge", not
+  "matching strings"
+- **Only 2 places and the abstraction is not obvious**: rule of three. Waiting for a third
+  place is cheaper
+- **Consolidation would sprout flag arguments or conditionals**: that is evidence of two
+  different things
 
-除外したもののうち紛らわしいものは、リストの末尾に「**共通化しない判断をしたもの**」として
-理由付きで数行載せる。次に同じ問いが出たときの再検討コストを消すため。
+Among the exclusions, list the confusing ones in a few lines at the end of the list as
+"**Decided not to consolidate**" with reasons. This removes the cost of reconsidering the next
+time the same question comes up.
 
-### 出力
+### Output
 
-以下の表を提示して**停止する**。ここでコードを変更してはいけない。
+Present the following table and **stop**. Do not change code at this point.
 
-| # | 優先度 | 箇所 | 重複の内容 | 解消方針 | 影響範囲 |
+| # | Priority | Location | Duplication | Plan | Impact |
 |---|---|---|---|---|---|
 
-- **箇所**は `path/to/file.py:123` 形式（クリック可能にする）
-- **解消方針**は 1 行（「`X` に共通関数を抽出」「`Y` の型に寄せる」等）
-- **影響範囲**は触るファイル数の目安と、テストが守っているか否か
+- **Location** in `path/to/file.py:123` form (make it clickable)
+- **Plan** in one line ("extract a shared function into `X`", "converge on the type in `Y`",
+  etc.)
+- **Impact**: a rough count of files touched, and whether tests cover them
 
-優先度の基準:
+Priority criteria:
 
-- **高** — 3 箇所以上に散った実装 / ドメインルールの重複（片方だけ直してバグる典型）/
-  修正が既に片側だけ入っていて **今まさに乖離している**もの
-- **中** — 2〜3 箇所だが抽象が自明で、抽出先が既存モジュールに素直に収まるもの
-- **低** — テストのボイラープレート、局所的な整形、あれば嬉しい程度のもの
+- **High** — implementations scattered across 3 or more places / duplicated domain rules (the
+  classic case where fixing only one side causes bugs) / cases where a fix has already landed
+  on only one side and they are **diverging right now**
+- **Medium** — 2–3 places, but the abstraction is obvious and the extraction target fits
+  naturally into an existing module
+- **Low** — test boilerplate, local formatting, nice-to-haves
 
-表の後に一言添える: 高・中を実装してよいか、対象を絞るか。
-
----
-
-## フェーズ 2: 実装
-
-承認された項目のみ着手する。**この工程は意図的に直列**で行う。重複解消は複数箇所を
-1つの抽出先へ集約する作業であり、並列化するとエージェント同士が抽出先で衝突する。
-
-1. **ブランチを切る**（`refactor/dedupe-<スコープ>` 等）。デフォルトブランチ上で直接作業しない
-2. **テスト戦略を決める**: 着手前にテストスイートを1回実行し、所要時間と結果を記録する
-   - **ベースライン**: 失敗したテストファイルの一覧と失敗数を記録する。
-     既存失敗はリファクタリングと無関係なので**以後は再調査しない**（完了報告で列挙するのみ）
-   - スイートが遅い場合（目安: 30秒超）、項目ごとの確認は**変更したモジュールと
-     その依存側に絞った実行**に切り替え、フルスイートは最後に1回だけ回す
-3. **1 項目 = 1 コミット**。表の # 順（高 → 中）に進める。
-   **1回の実行で最大8項目**（ユーザー指定があればそれに従う）。超過分は実装せず報告して次回へ回す
-   - 各コミットの前に上記戦略のスコープでテストを実行する。合格条件は「緑であること」ではなく
-     **「ベースライン比で新規の失敗がないこと」**。既存失敗ファイルに触れた変更のときだけ、
-     そのファイルの失敗内容が変わっていないか精査する
-   - 新規失敗が出たら次へ進まずに解決する。ただし**2回試して解決できなければ、
-     その項目の変更を revert して「見送り」に回す**（解決に粘り続けない）
-   - 1項目終えるごとに進捗を1行報告する（例: `3/8 完了: extract formatOdds`）
-   - コミットメッセージは「何を共通化したか」を書く（`refactor: extract X shared by A and B`）
-4. **振る舞いを変えない**。リファクタリング中に見つけたバグは修正せず、報告に回す
-   （直したくなったら、リファクタリングとは別コミット・別 PR に分ける）
-5. **push もマージもしない。PR も作らない。** 明示的に頼まれるまでローカルに留める
-
-### 完了報告
-
-- 実装した項目 / 見送った項目（revert・上限超過を含む）とその理由
-- 各コミットのハッシュと一行要約
-- テスト結果（ベースラインとの差分。**新規の失敗があるなら出力とともに正直に書く**）
-- フェーズ 0 を実行した場合のみ: **同一フラグで再計測**した jscpd 検出クローン数の増減。
-  レンズ 2〜5 由来の解消は数値に映らない旨を添える。重複率（%）は載せない
-- ベースライン時点で既に失敗していたテストの一覧（手を付けていないことを明記）
-- 途中で見つけたがスコープ外にしたもの（バグ・設計上の懸念）
+Add a line after the table: whether high and medium may be implemented, or whether to narrow
+the scope.
 
 ---
 
-## 継続運用（台帳と無人実行）
+## Phase 2: Implementation
 
-対象リポジトリに `.maintenance/dedupe/` を置くと、棚卸しの結果を実行をまたいで台帳
-（`ledger.json`）に残し、同じ手順を定期実行で無人で回せる。台帳を読み書きするのは同じ
-ディレクトリの `ledger.py` だけで、手で編集しない。
+Work only on approved items. **This step is intentionally serial.** Deduplication gathers
+several places into one extraction target, and parallelizing makes agents collide at that
+target.
 
-### 台帳があるリポジトリで手動実行するとき
+1. **Create a branch** (`refactor/dedupe-<scope>` etc.). Do not work directly on the default
+   branch
+2. **Decide the test strategy**: before starting, run the test suite once and record its
+   duration and results
+   - **Baseline**: record the list of failing test files and the failure count.
+     Existing failures are unrelated to the refactoring, so **do not re-investigate them
+     afterwards** (only list them in the completion report)
+   - If the suite is slow (guideline: over 30 seconds), switch per-item checks to **runs
+     limited to the changed modules and their dependents**, and run the full suite only once
+     at the end
+3. **1 item = 1 commit.** Proceed in the table's # order (high → medium).
+   **At most 8 items per run** (or as the user specifies). Do not implement the excess; report
+   it and leave it for the next run
+   - Before each commit, run tests in the scope of the strategy above. The pass condition is
+     not "green" but **"no new failures compared with the baseline"**. Only when a change
+     touches an already-failing file, check closely that the failures in that file have not
+     changed
+   - If a new failure appears, resolve it before moving on. However, **if two attempts do not
+     resolve it, revert that item's changes and mark it "skipped"** (do not keep at it)
+   - Report progress in one line after each item (e.g. `3/8 done: extract formatOdds`)
+   - The commit message states what was consolidated
+     (`refactor: extract X shared by A and B`)
+4. **Do not change behavior.** Do not fix bugs found during refactoring; report them instead
+   (if you want to fix them, use a separate commit and PR from the refactoring)
+5. **Do not push or merge. Do not create a PR either.** Keep everything local until explicitly
+   asked
 
-対話での手順（フェーズ 1 の表で止まって承認を待つ、push も PR もしない）は変えない。
-承認で止まるのは手動では意図どおりの設計で、台帳は結果を書き残す先が増えるだけである。
+### Completion report
 
-1. フェーズ 1 の前に `python3 .maintenance/dedupe/ledger.py list --format compact` を読む。
-   `declined`（人が却下した）と `done`（採用済み）の項目を再提案しない
-2. 棚卸しの表を出したら、台帳にまだ無い項目だけを `ledger.py add` で足す
-3. 承認されて実装した項目は `ledger.py set <ID> --status pr-open --commit <SHA> --branch <ブランチ>`
-   で記録する。台帳の更新は最後に 1 コミットにまとめる。台帳の行がコードと一緒に運ばれるので、
-   マージの方法（マージコミット・squash・ローカルでのマージ）によらず、ベースブランチに
-   `pr-open` の行が届いたことで採用と判定される
+- Implemented items / skipped items (including reverts and items over the cap) and why
+- Each commit's hash and a one-line summary
+- Test results (difference from the baseline. **If there are new failures, write them honestly
+  together with the output**)
+- Only if phase 0 was run: the change in the number of clones detected by jscpd, **re-measured
+  with the same flags**. Note that resolutions from lenses 2–5 do not show up in the number.
+  Do not include the duplication rate (%)
+- The list of tests that were already failing at baseline (state that they were not touched)
+- Things found along the way but left out of scope (bugs, design concerns)
 
-### 無人実行の導入
+---
 
-クラウドの実行環境には手元のスキルが無いので、手順と判断基準とスクリプトを対象リポジトリへ
-写して配る（`procedure.md` = この文書の本文、`runbook.md` = `nightly.md`、`ledger.py`）。
-スケジュール側のプロンプトは「runbook を読んで従え」の数行にし、本文を埋めない。埋めると
-スキルを直すたびにスケジュールを作り直すことになる。
+## Ongoing operation (ledger and unattended runs)
 
-1. `python3 <このスキルのディレクトリ>/scripts/nightly_setup.py --repo <対象> --check-only` で
-   配備できる状態かを確かめる（何も書き込まない）
-2. 同じコマンドを `--check-only` なしで実行して配備する（ゲートを指定するなら
-   `--gates "a,b"`。写しを新しくするときは `--update`）。表示される「残りの手順」に従う
-3. `.maintenance/dedupe/config.json` のゲート・除外・`restricted` を確かめる。何を自動で
-   直してよいかを決める判断なので、ユーザーに確認して決める
-4. 作業ブランチにコミットし、人のレビューに回す。ベースブランチへ直接入れない
-5. ベースへ入った後に、スケジュール実行を登録する。プロンプトは `nightly_setup.py --print-prompt`
-   の出力をそのまま使う。登録は外部への設定変更なので、ユーザーの明示的な許可を得てから行う
-6. 初回の実行ログを読み、`preflight` が通ったこと（終了コード 0 と `mode`）を確かめる
+Placing `.maintenance/dedupe/` in the target repository keeps inventory results across runs in
+a ledger (`ledger.json`) and lets the same procedure run unattended on a schedule. Only
+`ledger.py` in the same directory reads and writes the ledger; do not edit it by hand.
 
-### 無人実行の手順
+### Running manually in a repository that has a ledger
 
-無人で走るエージェントが従う手順は [nightly.md](nightly.md) にある（対象リポジトリでは
-`runbook.md`）。優先度「高」「中」を承認済みとみなして実装し、「低」は台帳に残すだけにする。
+The interactive procedure (stop at the phase 1 table and wait for approval, no push and no PR)
+does not change. Stopping for approval is the intended design for manual runs; the ledger just
+adds a place to record the results.
+
+1. Before phase 1, read `python3 .maintenance/dedupe/ledger.py list --format compact`.
+   Do not re-propose `declined` (rejected by a human) or `done` (adopted) items
+2. After presenting the inventory table, add only items not yet in the ledger with
+   `ledger.py add`
+3. Record approved and implemented items with
+   `ledger.py set <ID> --status pr-open --commit <SHA> --branch <branch>`. Put the ledger
+   update into one commit at the end. Because the ledger line travels with the code, adoption
+   is determined by the `pr-open` line reaching the base branch, regardless of the merge method
+   (merge commit, squash or local merge)
+
+### Setting up unattended runs
+
+The cloud runtime does not have the local skills, so the procedure, criteria and script are
+copied into the target repository (`procedure.md` = the body of this document,
+`runbook.md` = `nightly.md`, `ledger.py`). Keep the scheduled prompt to a few lines saying
+"read the runbook and follow it" without embedding the body. Embedding it would mean recreating
+the schedule every time the skill changes.
+
+1. Check with `python3 <this skill's directory>/scripts/nightly_setup.py --repo <target>
+   --check-only` that it can be deployed (writes nothing)
+2. Run the same command without `--check-only` to deploy (to specify gates, use
+   `--gates "a,b"`; to refresh the copies, `--update`). Follow the "remaining steps" it prints
+3. Check the gates, exclusions and `restricted` in `.maintenance/dedupe/config.json`. They
+   decide what may be fixed automatically, so confirm them with the user
+4. Commit to a working branch and send it for human review. Do not put it directly into the
+   base branch
+5. After it lands in the base, register the scheduled run. Use the output of
+   `nightly_setup.py --print-prompt` as the prompt verbatim. Registration is a change to an
+   external setting, so do it only with the user's explicit permission
+6. Read the first run's log and confirm that `preflight` passed (exit code 0 and `mode`)
+
+### Unattended run procedure
+
+The procedure an unattended agent follows is in [nightly.md](nightly.md) (`runbook.md` in the
+target repository). It treats "high" and "medium" priority as approved and implements them, and
+only keeps "low" in the ledger.

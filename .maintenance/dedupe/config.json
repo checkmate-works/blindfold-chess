@@ -46,9 +46,9 @@
     "maxDeclinedStreak": 2
   },
   "restricted": [
-    "依存パッケージの追加・更新",
-    "DB スキーマ・マイグレーション",
-    "公開 URL・API"
+    "Adding or upgrading dependencies",
+    "DB schema or migrations",
+    "Public URLs or APIs"
   ],
   "issues": {
     "mode": "needs-decision",

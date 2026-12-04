@@ -1,32 +1,34 @@
 #!/usr/bin/env python3
-"""夜間の重複解消ループの台帳を、エージェントの判断を挟まずに読み書きする。
+"""Read and write the nightly dedupe loop's ledger without involving agent judgment.
 
-使い方:
+Usage:
     python3 .maintenance/dedupe/ledger.py <command> [options]
 
-対象リポジトリには `.maintenance/dedupe/ledger.py` として写され、同じディレクトリの
-`config.json`（方針）・`ledger.json`（項目と走査の記録）・`runs.jsonl`（実行ごとの数値）を
-読み書きする。台帳ディレクトリはこのスクリプトのある場所で、`--dir` で上書きできる。
-写した先で単体で動くよう、標準ライブラリ以外も、隣のファイルも import しない
-（Python 3.9 で動かす）。
+Copied into the target repository as `.maintenance/dedupe/ledger.py`. It reads and writes
+`config.json` (policy), `ledger.json` (items and scan records) and `runs.jsonl` (per-run figures)
+in the same directory. The ledger directory is where this script lives; `--dir` overrides it.
+So that it runs standalone wherever it is copied, it imports nothing outside the standard library
+and no sibling files (runs on Python 3.9).
 
-台帳を対象リポジトリの中に置き、Git で管理する理由:
-    クラウドの VM は毎回新規 clone で、状態はリポジトリか GitHub にしか残せない。
-    ファイルなら GitHub 以外でも同じに動き、台帳の差分が実装と同じ PR でレビューできる。
-    issue を台帳にする案は、公開イベントが増え、決定的に読み書きしにくいので採らない。
-    リポジトリの外に置く案は、クラウドの実行から届かないので採らない。
+Why the ledger lives inside the target repository under Git:
+    Cloud VMs start from a fresh clone every time, so state can only persist in the repo or on GitHub.
+    A file works the same outside GitHub, and ledger diffs are reviewed in the same PR as the code.
+    Using issues as the ledger is rejected: it adds public events and is hard to read and write
+    deterministically.
+    Keeping it outside the repository is rejected: cloud runs cannot reach it.
 
-実行中だけ要る状態（開始時刻・ベース SHA・mode・突き合わせ結果・計測値）は、作業ツリーを
-汚さないよう `<一時ディレクトリ>/dedupe-nightly-<ルートの sha1 先頭 12 桁>.json` に置く。
-`preflight` が作り、`measure`・`budget`・`record-run`・`render pr` が読む。
+State needed only during a run (start time, base SHA, mode, reconcile results, measurements) is
+kept in `<temp dir>/dedupe-nightly-<first 12 hex digits of the root's sha1>.json` so the working
+tree stays clean.
+Created by `preflight`; read by `measure`, `budget`, `record-run` and `render pr`.
 
-標準出力は指定が無ければ JSON。終了コードは 0 = 成功、1 = 環境・検証の失敗、
-2 = 使い方の誤り・許されない状態遷移。`--now ISO` は全コマンドで受け、時刻に依存する
-判定（全体走査の期日・経過分・runId）をテストで固定できるようにしている。
+Stdout is JSON unless specified otherwise. Exit codes: 0 = success, 1 = environment or validation
+failure, 2 = usage error or disallowed state transition. Every command accepts `--now ISO` so that
+time-dependent decisions (full-scan due date, elapsed minutes, runId) can be pinned in tests.
 
-外部コマンド: git は PATH のもの。gh は環境変数 `DEDUPE_GH`（既定 `gh`）、npx は
-`DEDUPE_NPX`（既定 `npx`）で差し替えられる。gh が無い・失敗する・`--no-gh` のときは
-`ghAvailable: false` として、Git だけで判定できる範囲で続ける。
+External commands: git comes from PATH. gh can be replaced with the env var `DEDUPE_GH` (default
+`gh`), npx with `DEDUPE_NPX` (default `npx`). When gh is missing, fails, or `--no-gh` is given, it
+reports `ghAvailable: false` and continues with whatever Git alone can determine.
 """
 
 from __future__ import annotations
@@ -56,8 +58,8 @@ ITEM_ID_RE = re.compile(r"^D-(\d{4,})$")
 FINDING_ID_RE = re.compile(r"^F-(\d{4,})$")
 LINE_SUFFIX_RE = re.compile(r":\d+(?:-\d+)?$")
 
-# 許される状態遷移。done は採用済みで終端。declined は人の却下なので、人が明示的に
-# open へ戻す以外では動かさない（再提案しないための防波堤）
+# Allowed state transitions. done means adopted and is terminal. declined is a human rejection, so it
+# never moves unless a human explicitly sets it back to open (a guard against re-proposing it).
 TRANSITIONS = {
     "open": ("pr-open", "needs-decision", "stale", "declined"),
     "pr-open": ("open", "done", "declined"),
@@ -67,10 +69,11 @@ TRANSITIONS = {
     "done": (),
 }
 
-# config.json の既定値。欠けたキーはここから補う（辞書は 1 段ずつ merge、リストは置き換え）。
-# caps は実行中のトークン消費の代理指標。トークン消費はエージェントからもスクリプトからも
-# 読めないので、数えられるもの（項目数・経過分・走査エージェント数・issue 数・試行回数・
-# 却下の連続数）で止める
+# Defaults for config.json. Missing keys are filled from here (dicts merge one level at a time,
+# lists are replaced).
+# caps are proxies for token consumption during a run. Neither the agent nor the script can read
+# token usage, so the run stops on countable things (items, elapsed minutes, scan agents, issues,
+# attempts, consecutive declines)
 DEFAULT_CONFIG: dict = {
     "schema": SCHEMA,
     "baseBranch": "main",
@@ -96,30 +99,30 @@ DEFAULT_CONFIG: dict = {
 
 MEASURE_TIMEOUT_SEC = 180
 SEED_LIMIT = 20
-# 実行状態の runId を引き継ぐのは、preflight からこの時間以内に限る（日付をまたいで
-# 実行が続いても項目の createdRun が同じ実行に揃うように。古い状態ファイルは使わない）
+# Carry over the run state's runId only within this window after preflight (so items' createdRun stays
+# on the same run even if the run crosses midnight; stale state files are not used)
 RUN_STATE_MAX_AGE = dt.timedelta(hours=24)
 
 
 class UsageError(Exception):
-    """使い方の誤り・許されない状態遷移（終了コード 2）。"""
+    """Usage error or disallowed state transition (exit code 2)."""
 
 
 class EnvError(Exception):
-    """環境・検証の失敗（終了コード 1）。"""
+    """Environment or validation failure (exit code 1)."""
 
 
-# ---------------------------------------------------------------- 入出力の下回り
+# ---------------------------------------------------------------- I/O primitives
 
 
 def parse_time(text: str | None) -> dt.datetime:
-    """ISO 8601 を tz 付きの datetime にする。tz が無ければローカル時刻とみなす。"""
+    """Turn ISO 8601 into a tz-aware datetime. Without a tz, assume local time."""
     if text is None:
         return dt.datetime.now().astimezone()
     try:
         value = dt.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
     except ValueError as exc:
-        raise UsageError(f"時刻を解釈できない: {text}") from exc
+        raise UsageError(f"cannot parse time: {text}") from exc
     if value.tzinfo is None:
         value = value.astimezone()
     return value
@@ -134,7 +137,7 @@ def dump_json(obj: Any) -> str:
 
 
 def write_if_changed(path: Path, text: str) -> bool:
-    """内容が変わるときだけ書く（変更の無い実行で mtime と差分を動かさない）。"""
+    """Write only when the content changes (a run without changes leaves mtime and diffs alone)."""
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -153,7 +156,7 @@ def run(cmd: list, cwd: Path | None = None, timeout: float | None = 60) -> subpr
 
 
 def state_dir() -> str:
-    """実行状態ファイルの置き場。リポジトリの中に置かず作業ツリーを汚さない。"""
+    """Location of the run state file. Kept outside the repository so the working tree stays clean."""
     return tempfile.gettempdir()
 
 
@@ -177,10 +180,10 @@ def id_number(item_id: str) -> int:
 
 
 def expand_globstar(pattern: str) -> list:
-    """`**/` を「0 段以上のディレクトリ」として fnmatch で扱える形に展開する。
+    """Expand `**/` into forms fnmatch can treat as "zero or more directories".
 
-    fnmatch の `*` は `/` もまたぐので、`**/` は「消す」か「`*/` にする」の 2 通りで足りる
-    （`**/node_modules/**` を先頭の `node_modules/x` にも深い `a/node_modules/x` にも当てる）。
+    fnmatch's `*` also crosses `/`, so two variants of `**/` suffice: "drop it" or "make it `*/`"
+    (so `**/node_modules/**` matches both a top-level `node_modules/x` and a deep `a/node_modules/x`).
     """
     parts = pattern.split("**/")
     variants = [parts[0]]
@@ -197,18 +200,18 @@ def is_excluded(path: str, patterns: list) -> bool:
     return False
 
 
-# ---------------------------------------------------------------- 文脈
+# ---------------------------------------------------------------- Context
 
 
 class Context:
-    """台帳ディレクトリ・リポジトリルート・現在時刻・設定と台帳を束ねる。"""
+    """Bundles the ledger directory, repository root, current time, config and ledger."""
 
     def __init__(self, directory: str | None, now: str | None):
         self.dir = Path(directory or Path(__file__).resolve().parent).resolve()
         self.now = parse_time(now)
         self.root = self._find_root()
         rel = os.path.relpath(self.dir, self.root).replace(os.sep, "/")
-        # 台帳ディレクトリの位置は決め打ちせず、ルートからの相対で求める
+        # Do not hard-code the ledger directory's location; derive it relative to the root
         self.rel_dir = "" if rel == "." else rel
         self.ledger_path = self.dir / "ledger.json"
         self.config_path = self.dir / "config.json"
@@ -237,16 +240,16 @@ class Context:
             proc = run(["git", *args], cwd=self.root, timeout=timeout)
         except (OSError, subprocess.SubprocessError) as exc:
             if check:
-                raise EnvError(f"git {' '.join(args)} を実行できない: {exc}") from exc
+                raise EnvError(f"cannot run git {' '.join(args)}: {exc}") from exc
             return subprocess.CompletedProcess(args, 1, "", str(exc))
         if check and proc.returncode != 0:
-            raise EnvError(f"git {' '.join(args)} が失敗した: {proc.stderr.strip()}")
+            raise EnvError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
         return proc
 
     def is_ancestor(self, sha: str, of: str = "HEAD") -> bool:
         return self.git("merge-base", "--is-ancestor", sha, of, check=False).returncode == 0
 
-    # --- 設定と台帳
+    # --- Config and ledger
 
     @property
     def config(self) -> dict:
@@ -256,7 +259,7 @@ class Context:
                 try:
                     raw = json.loads(self.config_path.read_text(encoding="utf-8"))
                 except json.JSONDecodeError as exc:
-                    raise EnvError(f"config.json を読めない: {exc}") from exc
+                    raise EnvError(f"cannot read config.json: {exc}") from exc
             self._config_raw = raw if self.config_path.exists() else None
             self._config = deep_merge(DEFAULT_CONFIG, raw) if isinstance(raw, dict) else copy.deepcopy(DEFAULT_CONFIG)
         return self._config
@@ -277,15 +280,15 @@ class Context:
         try:
             data = json.loads(self.ledger_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
-            raise EnvError(f"ledger.json を読めない: {exc}") from exc
+            raise EnvError(f"cannot read ledger.json: {exc}") from exc
         if not isinstance(data, dict):
-            raise EnvError("ledger.json の最上位がオブジェクトでない")
+            raise EnvError("ledger.json top level is not an object")
         return normalize_ledger(data)
 
     def save_ledger(self) -> bool:
         return write_if_changed(self.ledger_path, dump_json(self.ledger))
 
-    # --- 実行状態
+    # --- Run state
 
     @property
     def state_path(self) -> Path:
@@ -310,7 +313,7 @@ class Context:
         write_if_changed(self.state_path, dump_json(state))
 
     def fresh_state(self) -> dict | None:
-        """preflight から RUN_STATE_MAX_AGE 以内の実行状態だけを返す。"""
+        """Return the run state only if it is within RUN_STATE_MAX_AGE of preflight."""
         state = self.state
         if not state or not state.get("startedAt"):
             return None
@@ -345,7 +348,7 @@ def empty_ledger() -> dict:
 
 
 def normalize_ledger(data: dict) -> dict:
-    """欠けた最上位キーを既定値で補う（形の検査は validate が行う）。"""
+    """Fill missing top-level keys with defaults (validate checks the shape)."""
     ledger = empty_ledger()
     ledger.update(data)
     scan = empty_ledger()["scan"]
@@ -355,7 +358,7 @@ def normalize_ledger(data: dict) -> dict:
     return ledger
 
 
-# ---------------------------------------------------------------- 検査
+# ---------------------------------------------------------------- Validation
 
 
 def _is_int(value: Any, minimum: int = 0) -> bool:
@@ -365,137 +368,137 @@ def _is_int(value: Any, minimum: int = 0) -> bool:
 def validate_config(raw: Any, config: dict) -> list:
     errors = []
     if raw is None:
-        return ["config.json が無い"]
+        return ["config.json is missing"]
     if not isinstance(raw, dict):
-        return ["config.json の最上位がオブジェクトでない"]
+        return ["config.json top level is not an object"]
     if config.get("schema") != SCHEMA:
-        errors.append(f"config.schema は {SCHEMA}")
+        errors.append(f"config.schema must be {SCHEMA}")
     for key in ("baseBranch", "branchPrefix"):
         if not isinstance(config.get(key), str) or not config[key]:
-            errors.append(f"config.{key} は空でない文字列")
+            errors.append(f"config.{key} must be a non-empty string")
     gates = config.get("gates")
     if not isinstance(gates, list):
-        errors.append("config.gates は配列")
+        errors.append("config.gates must be an array")
     else:
         for i, gate in enumerate(gates):
             if not (isinstance(gate, dict) and isinstance(gate.get("name"), str)
                     and isinstance(gate.get("command"), str)):
-                errors.append(f"config.gates[{i}] は name と command（文字列）を持つ")
+                errors.append(f"config.gates[{i}] must have name and command (strings)")
     scan = config.get("scan")
     if not isinstance(scan, dict):
-        errors.append("config.scan はオブジェクト")
+        errors.append("config.scan must be an object")
     else:
         if not (isinstance(scan.get("exclude"), list) and all(isinstance(p, str) for p in scan["exclude"])):
-            errors.append("config.scan.exclude は文字列の配列")
+            errors.append("config.scan.exclude must be an array of strings")
         if not _is_int(scan.get("fullIntervalDays"), 1):
-            errors.append("config.scan.fullIntervalDays は 1 以上の整数")
+            errors.append("config.scan.fullIntervalDays must be an integer >= 1")
         if not _is_int(scan.get("incrementalMaxFiles"), 0):
-            errors.append("config.scan.incrementalMaxFiles は 0 以上の整数")
+            errors.append("config.scan.incrementalMaxFiles must be an integer >= 0")
     caps = config.get("caps")
     if not isinstance(caps, dict):
-        errors.append("config.caps はオブジェクト")
+        errors.append("config.caps must be an object")
     else:
         for key in DEFAULT_CONFIG["caps"]:
             minimum = 0 if key == "issuesPerRun" else 1
             if not _is_int(caps.get(key), minimum):
-                errors.append(f"config.caps.{key} は {minimum} 以上の整数")
+                errors.append(f"config.caps.{key} must be an integer >= {minimum}")
     restricted = config.get("restricted")
     if not (isinstance(restricted, list) and all(isinstance(r, str) for r in restricted)):
-        errors.append("config.restricted は文字列の配列")
+        errors.append("config.restricted must be an array of strings")
     issues = config.get("issues")
     if not isinstance(issues, dict):
-        errors.append("config.issues はオブジェクト")
+        errors.append("config.issues must be an object")
     else:
         if issues.get("mode") not in ISSUE_MODES:
-            errors.append(f"config.issues.mode は {' / '.join(ISSUE_MODES)} のどれか")
+            errors.append(f"config.issues.mode must be one of {' / '.join(ISSUE_MODES)}")
         for key in ("label", "approveLabel"):
             if not isinstance(issues.get(key), str) or not issues[key]:
-                errors.append(f"config.issues.{key} は空でない文字列")
+                errors.append(f"config.issues.{key} must be a non-empty string")
     measure = config.get("measure")
     if not isinstance(measure, dict):
-        errors.append("config.measure はオブジェクト")
+        errors.append("config.measure must be an object")
     else:
         for key in ("tool", "version", "config"):
             if not isinstance(measure.get(key), str) or not measure[key]:
-                errors.append(f"config.measure.{key} は空でない文字列")
+                errors.append(f"config.measure.{key} must be a non-empty string")
     return errors
 
 
 def validate_ledger(ledger: dict) -> list:
     errors = []
     if ledger.get("schema") != SCHEMA:
-        errors.append(f"ledger.schema は {SCHEMA}")
+        errors.append(f"ledger.schema must be {SCHEMA}")
     if ledger.get("kind") != "dedupe":
-        errors.append('ledger.kind は "dedupe"')
+        errors.append('ledger.kind must be "dedupe"')
     for key in ("nextId", "nextFindingId"):
         if not _is_int(ledger.get(key), 1):
-            errors.append(f"ledger.{key} は 1 以上の整数")
+            errors.append(f"ledger.{key} must be an integer >= 1")
     if not _is_int(ledger.get("declinedStreak"), 0):
-        errors.append("ledger.declinedStreak は 0 以上の整数")
+        errors.append("ledger.declinedStreak must be an integer >= 0")
     prs = ledger.get("reconciledPrs")
     if not (isinstance(prs, list) and all(_is_int(n, 1) for n in prs)):
-        errors.append("ledger.reconciledPrs は PR 番号の配列")
+        errors.append("ledger.reconciledPrs must be an array of PR numbers")
     scan = ledger.get("scan")
     for key in ("lastFullScanAt", "lastFullScanCommit", "lastScanCommit"):
         if scan.get(key) is not None and not isinstance(scan.get(key), str):
-            errors.append(f"ledger.scan.{key} は文字列か null")
+            errors.append(f"ledger.scan.{key} must be a string or null")
     items = ledger.get("items")
     if not isinstance(items, list):
-        errors.append("ledger.items は配列")
+        errors.append("ledger.items must be an array")
         items = []
     seen = set()
     for i, item in enumerate(items):
         where = f"ledger.items[{i}]"
         if not isinstance(item, dict):
-            errors.append(f"{where} はオブジェクト")
+            errors.append(f"{where} must be an object")
             continue
         item_id = item.get("id")
         if not (isinstance(item_id, str) and ITEM_ID_RE.match(item_id)):
-            errors.append(f"{where}.id は D-0001 形式")
+            errors.append(f"{where}.id must look like D-0001")
         elif item_id in seen:
-            errors.append(f"{where}.id {item_id} が重複している")
+            errors.append(f"{where}.id {item_id} is duplicated")
         else:
             seen.add(item_id)
             next_id = ledger.get("nextId")
             if _is_int(next_id, 1) and id_number(item_id) >= next_id:
-                errors.append(f"{where}.id {item_id} が nextId 以上")
+                errors.append(f"{where}.id {item_id} is not below nextId")
         if item.get("status") not in ITEM_STATUSES:
-            errors.append(f"{where}.status は {' / '.join(ITEM_STATUSES)} のどれか")
+            errors.append(f"{where}.status must be one of {' / '.join(ITEM_STATUSES)}")
         if item.get("priority") not in PRIORITIES:
-            errors.append(f"{where}.priority は {' / '.join(PRIORITIES)} のどれか")
+            errors.append(f"{where}.priority must be one of {' / '.join(PRIORITIES)}")
         if not (isinstance(item.get("locations"), list) and all(isinstance(x, str) for x in item["locations"])):
-            errors.append(f"{where}.locations は文字列の配列")
+            errors.append(f"{where}.locations must be an array of strings")
         if not isinstance(item.get("title"), str):
-            errors.append(f"{where}.title は文字列")
+            errors.append(f"{where}.title must be a string")
         if not _is_int(item.get("lens"), 1):
-            errors.append(f"{where}.lens は 1 以上の整数")
+            errors.append(f"{where}.lens must be an integer >= 1")
         if not _is_int(item.get("attempts"), 0):
-            errors.append(f"{where}.attempts は 0 以上の整数")
+            errors.append(f"{where}.attempts must be an integer >= 0")
         if item.get("issue") is not None and not _is_int(item.get("issue"), 1):
-            errors.append(f"{where}.issue は issue 番号か null")
+            errors.append(f"{where}.issue must be an issue number or null")
         if item.get("pr") is not None and not _is_int(item.get("pr"), 1):
-            errors.append(f"{where}.pr は PR 番号か null")
+            errors.append(f"{where}.pr must be a PR number or null")
     findings = ledger.get("findings")
     if not isinstance(findings, list):
-        errors.append("ledger.findings は配列")
+        errors.append("ledger.findings must be an array")
         findings = []
     seen = set()
     for i, finding in enumerate(findings):
         where = f"ledger.findings[{i}]"
         if not isinstance(finding, dict):
-            errors.append(f"{where} はオブジェクト")
+            errors.append(f"{where} must be an object")
             continue
         finding_id = finding.get("id")
         if not (isinstance(finding_id, str) and FINDING_ID_RE.match(finding_id)):
-            errors.append(f"{where}.id は F-0001 形式")
+            errors.append(f"{where}.id must look like F-0001")
         elif finding_id in seen:
-            errors.append(f"{where}.id {finding_id} が重複している")
+            errors.append(f"{where}.id {finding_id} is duplicated")
         else:
             seen.add(finding_id)
         if finding.get("status") not in FINDING_STATUSES:
-            errors.append(f"{where}.status は {' / '.join(FINDING_STATUSES)} のどれか")
+            errors.append(f"{where}.status must be one of {' / '.join(FINDING_STATUSES)}")
         if finding.get("issue") is not None and not _is_int(finding.get("issue"), 1):
-            errors.append(f"{where}.issue は issue 番号か null")
+            errors.append(f"{where}.issue must be an issue number or null")
     return errors
 
 
@@ -503,7 +506,7 @@ def validate_ledger(ledger: dict) -> list:
 
 
 def gh_json(ctx: Context, args: list) -> Any:
-    """gh を実行して JSON を返す。gh が無い・失敗する・JSON でないときは None。"""
+    """Run gh and return its JSON. Returns None if gh is missing, fails, or does not print JSON."""
     gh = os.environ.get("DEDUPE_GH", "gh")
     try:
         proc = run([gh, *args], cwd=ctx.root, timeout=60)
@@ -517,34 +520,38 @@ def gh_json(ctx: Context, args: list) -> Any:
         return None
 
 
-# ---------------------------------------------------------------- 突き合わせ
+# ---------------------------------------------------------------- Reconciliation
 
 
 def reconcile(ctx: Context, ledger: dict, use_gh: bool = True) -> dict:
-    """前回までの実行の結末を台帳に戻す。順序に意味があるので R1 → R4 の順で行う。
+    """Feed the outcomes of earlier runs back into the ledger. Order matters, so run R1 through R4.
 
-    R1 採用の判定: ベースブランチの台帳で `pr-open` の項目は `done` にする。台帳の更新は
-       実装と同じ PR に乗るので、台帳の行がコードと一緒にベースへ運ばれていれば採用された
-       ことになる。マージコミット・squash・ローカルマージのどれでも同じ判定になり、gh が
-       無くても動く。PR の状態で判定すると、ローカルでマージしてクローズ扱いになった PR を
-       却下と誤る。コミットの祖先判定は squash で外れる。1 件でもあれば却下の連続数を 0 に戻す。
-    R2 却下の判定（gh あり）: `branchPrefix` で始まる PR のうち、`OPEN` は保留（blocked の根拠）。
-       `CLOSED` で未処理のものは `refs/pull/N/head` から PR 側の台帳を読み（ブランチ削除後も
-       読める）、PR 側で `pr-open` かつその head の項目を、ベースで `done` でなければ
-       `declined` にする。人の却下を次回に伝える唯一の経路で、以後は再提案しない。
-       R1 の後に行うので、ローカルマージで `done` になった項目を `declined` に戻さない。
-       PR 側にだけある残件・気付きは取り込む（同じ ID・同じ題名なら二重に足さない）。
-    R2' 保留の判定（gh なし）: リモートの夜間ブランチのうち、ベースの祖先でもなく台帳の
-       どの項目の `branch` にも現れないものは、状態を確かめられないので保留にする。
-    R3 issue の結末（gh あり）: 自動で実装できず人に渡した `needs-decision` の項目は、issue を
-       閉じる操作がそのまま判定になる。not planned で閉じた → `declined`、completed で
-       閉じた → `done`、開いたまま承認ラベルが付いた → `open`（試行回数を 0 に戻す）。
-       気付きは issue が閉じていれば `closed`。
-    R4 消えた箇所: `open` / `needs-decision` の項目で、箇所のファイルが 1 つも無いものは
-       `stale`。
+    R1 adoption: items that are `pr-open` in the base branch's ledger become `done`. Ledger updates
+       ride in the same PR as the implementation, so if the ledger line reached the base together with
+       the code, it was adopted. Merge commits, squash and local merges all give the same verdict, and it
+       works without gh. Judging by PR state would mistake a PR closed after a local merge for a
+       rejection, and ancestry checks fail after a squash. Any adoption resets the decline streak to 0.
+    R2 rejection (with gh): of PRs whose branch starts with `branchPrefix`, `OPEN` ones are pending
+       (grounds for blocked).
+       For unprocessed `CLOSED` ones, read the PR-side ledger from `refs/pull/N/head` (readable even
+       after the branch is deleted) and set items that are `pr-open` with that head on the PR side to
+       `declined` unless they are `done` on the base. This is the only path that carries a human
+       rejection to the next run; such items are never proposed again.
+       Runs after R1 so that items made `done` by a local merge are not turned back into `declined`.
+       Remaining items and findings that exist only on the PR side are imported (an item with the same
+       ID and title is not added twice).
+    R2' pending (without gh): remote nightly branches that are neither ancestors of the base nor
+       named in any item's `branch` cannot be checked, so they are treated as pending.
+    R3 issue outcomes (with gh): for `needs-decision` items, handed to a human because they could not
+       be implemented automatically, closing the issue is the verdict. Closed as not planned →
+       `declined`, closed as completed → `done`, still open with the approve label → `open`
+       (attempts reset to 0).
+       A finding becomes `closed` once its issue is closed.
+    R4 vanished locations: `open` / `needs-decision` items none of whose location files exist become
+       `stale`.
 
-    同じ入力に対して同じ結果になり、処理済みの PR は `reconciledPrs` で読み飛ばすので、
-    何度走っても項目も却下の連続数も増えない。
+    The same input gives the same result, and processed PRs are skipped via `reconciledPrs`, so
+    repeated runs grow neither the items nor the decline streak.
     """
     config = ctx.config
     run_id = ctx.run_id
@@ -603,7 +610,7 @@ def reconcile(ctx: Context, ledger: dict, use_gh: bool = True) -> dict:
         paths = [strip_line(loc) for loc in item.get("locations") or []]
         if paths and not any((ctx.root / p).exists() for p in paths):
             item["status"] = "stale"
-            item["reason"] = "箇所のファイルがすべて無くなった"
+            item["reason"] = "all location files are gone"
             item["updatedRun"] = run_id
             result["stale"].append(item["id"])
     return result
@@ -624,7 +631,7 @@ def read_pr_ledger(ctx: Context, number: int) -> dict | None:
 
 
 def _same_item(base_items: list, item: dict) -> dict | None:
-    """PR 側の項目に当たるベースの項目。同じ ID・同じ題名、次に同じ題名・同じ箇所。"""
+    """The base item matching a PR-side item: same ID and title first, then same title and locations."""
     for base in base_items:
         if base.get("id") == item.get("id") and base.get("title") == item.get("title"):
             return base
@@ -646,7 +653,7 @@ def _same_finding(base_findings: list, finding: dict) -> dict | None:
 
 
 def _allocate(records: list, wanted: str, prefix: str, next_key: str, ledger: dict) -> str:
-    """wanted が空いていればそれを、衝突すれば新しい ID を返し、次の番号を進める。"""
+    """Return wanted if it is free, else a new ID on collision, and advance the next number."""
     used = {r.get("id") for r in records}
     if wanted in used or id_number(wanted) == 0:
         number = ledger[next_key]
@@ -658,7 +665,7 @@ def _allocate(records: list, wanted: str, prefix: str, next_key: str, ledger: di
 
 
 def merge_closed_pr(ledger: dict, pr_ledger: dict, number: int, head: str, run_id: str, result: dict) -> bool:
-    """マージされずに閉じた PR の台帳をベースに取り込み、却下が出たかを返す。"""
+    """Merge the ledger of a PR closed without merging into the base; return whether anything was declined."""
     declined_any = False
     ledger["nextId"] = max(ledger["nextId"], pr_ledger.get("nextId") or 1)
     ledger["nextFindingId"] = max(ledger["nextFindingId"], pr_ledger.get("nextFindingId") or 1)
@@ -668,14 +675,14 @@ def merge_closed_pr(ledger: dict, pr_ledger: dict, number: int, head: str, run_i
         implemented = item.get("status") == "pr-open" and item.get("branch") == head
         if implemented:
             if same is not None and same.get("status") in ("done", "declined"):
-                continue  # ローカルマージで採用済み、または却下を記録済み
+                continue  # adopted via a local merge, or the decline is already recorded
             target = same
             if target is None:
                 target = copy.deepcopy(item)
                 target["id"] = _allocate(ledger["items"], str(item.get("id")), "D", "nextId", ledger)
                 ledger["items"].append(target)
             target["status"] = "declined"
-            target["reason"] = f"PR #{number} がマージされずに閉じられた"
+            target["reason"] = f"PR #{number} was closed without merging"
             target["pr"] = number
             target["updatedRun"] = run_id
             result["declined"].append(target["id"])
@@ -710,7 +717,7 @@ def reconcile_issues(ctx: Context, ledger: dict, run_id: str, result: dict) -> N
         labels = {lbl.get("name") for lbl in issue.get("labels") or [] if isinstance(lbl, dict)}
         if state == "CLOSED" and reason == "NOT_PLANNED":
             item["status"] = "declined"
-            item["reason"] = f"issue #{item['issue']} が not planned で閉じられた"
+            item["reason"] = f"issue #{item['issue']} was closed as not planned"
             result["declined"].append(item["id"])
         elif state == "CLOSED" and reason == "COMPLETED":
             item["status"] = "done"
@@ -749,11 +756,11 @@ def pending_remote_branches(ctx: Context, ledger: dict) -> list:
     return sorted(pending)
 
 
-# ---------------------------------------------------------------- 実行の種類
+# ---------------------------------------------------------------- Run mode
 
 
 def changed_files(ctx: Context, since: str) -> list:
-    """since..HEAD の変更ファイルから、除外 glob と台帳ディレクトリを除いたもの。"""
+    """Files changed in since..HEAD, excluding the exclude globs and the ledger directory."""
     proc = ctx.git("diff", "--name-only", f"{since}..HEAD")
     excludes = list(ctx.config["scan"]["exclude"])
     ledger_prefix = f"{ctx.rel_dir}/" if ctx.rel_dir else None
@@ -767,7 +774,7 @@ def changed_files(ctx: Context, since: str) -> list:
 
 
 def eligible_backlog(ctx: Context, ledger: dict) -> list:
-    """自動で実装する対象の残件: open・高か中・試行回数が上限未満。"""
+    """Backlog for automatic implementation: open, high or medium, attempts below the limit."""
     limit = ctx.caps["maxAttempts"]
     return [i for i in ledger["items"]
             if i.get("status") == "open" and i.get("priority") in ("high", "medium")
@@ -785,12 +792,12 @@ def backlog_counts(ledger: dict) -> dict:
 
 
 def full_scan_reasons(ctx: Context, ledger: dict, changed: int | None) -> list:
-    """全体走査にすべき根拠。changed が None なのは前回の走査コミットから差分を取れないとき。"""
+    """Reasons for a full scan. changed is None when no diff can be taken from the last scan commit."""
     scan = ledger["scan"]
     reasons = []
     last_full = scan.get("lastFullScanAt")
     if not last_full:
-        reasons.append("全体走査の記録が無い")
+        reasons.append("no full scan on record")
     else:
         try:
             age = ctx.now - parse_time(last_full)
@@ -798,70 +805,70 @@ def full_scan_reasons(ctx: Context, ledger: dict, changed: int | None) -> list:
             age = None
         days = ctx.config["scan"]["fullIntervalDays"]
         if age is None:
-            reasons.append("全体走査の時刻を読めない")
+            reasons.append("cannot parse the time of the last full scan")
         elif age >= dt.timedelta(days=days):
-            reasons.append(f"前回の全体走査から {days} 日以上たった")
+            reasons.append(f"{days} or more days since the last full scan")
     if changed is None:
         if scan.get("lastScanCommit"):
-            reasons.append("前回の走査コミットが履歴に無い")
+            reasons.append("the last scan commit is not in history")
         elif last_full:
-            reasons.append("走査コミットの記録が無い")
+            reasons.append("no scan commit on record")
     elif changed > ctx.config["scan"]["incrementalMaxFiles"]:
-        reasons.append(f"変更ファイルが {changed} 件で増分走査の上限"
-                       f" {ctx.config['scan']['incrementalMaxFiles']} を超える")
+        reasons.append(f"{changed} changed files exceed the incremental scan limit"
+                       f" of {ctx.config['scan']['incrementalMaxFiles']}")
     return reasons
 
 
 def decide_mode(pending: list, declined_streak: int, full_reasons: list, changed: int,
                 backlog: int, caps: dict) -> tuple:
-    """実行の種類と根拠を、上から最初に当たったもので決める。
+    """Decide the run mode and its reasons from the first rule below that matches.
 
-    1. blocked: 未マージの夜間 PR がある。台帳が PR に乗る以上、積み増すと同じ項目を
-       二重に実装し、レビュー待ちも増える（PR を積み重ねる案は採らない）
-    2. suspended: 却下が `maxDeclinedStreak` 本続いた。採用されない提案を出し続けるのが
-       最も無駄なので、人が設定を見直して `resume` するまで止まる
-    3. full: 全体走査が初回・`fullIntervalDays` 以上前・前回の走査コミットが履歴に無い・
-       変更ファイルが `incrementalMaxFiles` を超える
-    4. drain: 実装対象の残件が 1 回の上限 `itemsPerRun` 以上（走査せずに消化する）
-    5. incremental: 変更ファイルがある
-    6. drain: 残件がある
+    1. blocked: an unmerged nightly PR exists. Since the ledger rides in the PR, stacking more would
+       implement the same items twice and lengthen the review queue (stacking PRs is rejected)
+    2. suspended: `maxDeclinedStreak` declines in a row. Proposals that keep getting declined are
+       the biggest waste, so stop until a human reviews the config and runs `resume`
+    3. full: first full scan, last one `fullIntervalDays` or more ago, last scan commit not in
+       history, or changed files exceed `incrementalMaxFiles`
+    4. drain: backlog to implement is at least the per-run cap `itemsPerRun` (work it off unscanned)
+    5. incremental: there are changed files
+    6. drain: there is backlog
     7. noop
 
-    費用の大半は全体の棚卸しで、残件があるのに毎晩全体を走査する理由が無い。
-    エージェントの判断に任せると実行ごとに再現しないので、ここで決定的に決める。
+    Most of the cost is the full inventory; there is no reason to scan everything every night while
+    backlog remains. Left to agent judgment it would not reproduce across runs, so decide it here.
     """
     if pending:
-        return "blocked", [f"未マージの夜間 PR がある: {', '.join(map(str, pending))}"]
+        return "blocked", [f"unmerged nightly PRs exist: {', '.join(map(str, pending))}"]
     if declined_streak >= caps["maxDeclinedStreak"]:
-        return "suspended", [f"夜間 PR の却下が {declined_streak} 回続いた（resume で再開）"]
+        return "suspended", [f"{declined_streak} nightly PRs declined in a row (run resume to continue)"]
     if full_reasons:
         return "full", list(full_reasons)
     if backlog >= caps["itemsPerRun"]:
-        return "drain", [f"残件 {backlog} 件が 1 回の上限 {caps['itemsPerRun']} 件以上"]
+        return "drain", [f"backlog of {backlog} is at least the per-run cap of {caps['itemsPerRun']}"]
     if changed > 0:
-        return "incremental", [f"前回の走査から {changed} 件のファイルが変わった"]
+        return "incremental", [f"{changed} files changed since the last scan"]
     if backlog > 0:
-        return "drain", [f"残件が {backlog} 件ある"]
-    return "noop", ["残件も変更も無い"]
+        return "drain", [f"{backlog} backlog items remain"]
+    return "noop", ["no backlog and no changes"]
 
 
-# ---------------------------------------------------------------- コマンド
+# ---------------------------------------------------------------- Commands
 
 
 def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
-    config = ctx.config  # 読み込むと _config_raw も決まる
+    config = ctx.config  # loading it also sets _config_raw
     errors = validate_config(ctx._config_raw, config) + validate_ledger(ctx.ledger)
     if errors:
-        raise EnvError("検証に失敗した: " + "; ".join(errors))
+        raise EnvError("validation failed: " + "; ".join(errors))
     base_branch = ctx.config["baseBranch"]
     current = ctx.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if current != base_branch:
-        raise EnvError(f"ベースブランチ {base_branch} にいない（現在 {current}）")
+        raise EnvError(f"not on the base branch {base_branch} (currently {current})")
     if ctx.git("status", "--porcelain").stdout.strip():
-        raise EnvError("作業ツリーに未コミットの変更がある")
+        raise EnvError("the working tree has uncommitted changes")
     base_sha = ctx.git("rev-parse", "HEAD").stdout.strip()
     run_id = ctx.now.strftime("%Y-%m-%d")
-    # preflight は新しい実行の始まりなので、古い実行状態の runId を引き継がない
+    # preflight starts a new run, so it does not carry over an old run state's runId
     ctx._state = {"startedAt": iso(ctx.now), "runId": run_id}
 
     ledger = ctx.ledger
@@ -922,14 +929,14 @@ def item_by_id(ctx: Context, item_id: str) -> dict:
     for item in ctx.ledger["items"]:
         if item.get("id") == item_id:
             return item
-    raise UsageError(f"項目 {item_id} が無い")
+    raise UsageError(f"no item {item_id}")
 
 
 def finding_by_id(ctx: Context, finding_id: str) -> dict:
     for finding in ctx.ledger["findings"]:
         if finding.get("id") == finding_id:
             return finding
-    raise UsageError(f"気付き {finding_id} が無い")
+    raise UsageError(f"no finding {finding_id}")
 
 
 def split_csv(text: str | None) -> list:
@@ -940,10 +947,10 @@ def cmd_list(ctx: Context, args: argparse.Namespace) -> int:
     statuses, priorities = split_csv(args.status), split_csv(args.priority)
     for status in statuses:
         if status not in ITEM_STATUSES:
-            raise UsageError(f"状態 {status} は無い")
+            raise UsageError(f"unknown status {status}")
     for priority in priorities:
         if priority not in PRIORITIES:
-            raise UsageError(f"優先度 {priority} は無い")
+            raise UsageError(f"unknown priority {priority}")
     items = [i for i in ctx.ledger["items"]
              if (not statuses or i.get("status") in statuses)
              and (not priorities or i.get("priority") in priorities)]
@@ -955,7 +962,7 @@ def cmd_list(ctx: Context, args: argparse.Namespace) -> int:
             sys.stdout.write("\t".join([item["id"], item.get("status", ""), item.get("priority", ""),
                                         item.get("title", ""), first]) + "\n")
     else:
-        sys.stdout.write("| ID | 状態 | 優先度 | 題名 | 箇所 |\n| --- | --- | --- | --- | --- |\n")
+        sys.stdout.write("| ID | Status | Priority | Title | Locations |\n| --- | --- | --- | --- | --- |\n")
         for item in items:
             locs = ", ".join(f"`{loc}`" for loc in item.get("locations") or [])
             sys.stdout.write(f"| {item['id']} | {item.get('status')} | {item.get('priority')} | "
@@ -969,18 +976,18 @@ def md_cell(text: str) -> str:
 
 def check_priority(priority: str) -> None:
     if priority not in PRIORITIES:
-        raise UsageError(f"優先度は {' / '.join(PRIORITIES)} のどれか")
+        raise UsageError(f"priority must be one of {' / '.join(PRIORITIES)}")
 
 
 def cmd_add(ctx: Context, args: argparse.Namespace) -> int:
     check_priority(args.priority)
     if args.lens < 1:
-        raise UsageError("--lens は 1 以上")
+        raise UsageError("--lens must be >= 1")
     locations = split_csv(args.locations)
     if not locations:
-        raise UsageError("--locations に 1 つ以上の箇所が要る")
+        raise UsageError("--locations needs at least one location")
     if args.status == "needs-decision" and not args.reason:
-        raise UsageError("needs-decision で足すには --reason が要る")
+        raise UsageError("adding with needs-decision requires --reason")
     ledger = ctx.ledger
     item_id = _allocate(ledger["items"], "", "D", "nextId", ledger)
     run_id = ctx.run_id
@@ -1015,16 +1022,16 @@ def note_issue_set(ctx: Context) -> None:
 
 
 def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
-    """項目を更新する。気付き（F-）は --issue と --status open|issue|closed だけ受ける。
+    """Update an item. Findings (F-) accept only --issue and --status open|issue|closed.
 
-    同じ状態への --status は遷移として扱わず、他の欄の更新だけを行う。pr-open から open へ
-    戻すとき（実装を取り消したとき）は branch / commit を消す。残すと、gh の無い突き合わせが
-    そのブランチを処理済みとみなしてしまう。
+    A --status equal to the current one is not a transition; only the other fields are updated.
+    When going from pr-open back to open (the implementation was withdrawn), branch / commit are
+    cleared. If kept, reconciliation without gh would treat that branch as processed.
     """
     if FINDING_ID_RE.match(args.id):
         finding = finding_by_id(ctx, args.id)
         if args.status and args.status not in FINDING_STATUSES:
-            raise UsageError(f"気付きの状態は {' / '.join(FINDING_STATUSES)} のどれか")
+            raise UsageError(f"finding status must be one of {' / '.join(FINDING_STATUSES)}")
         if args.issue is not None:
             finding["issue"] = args.issue
             finding["status"] = "issue"
@@ -1040,11 +1047,11 @@ def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
     target = args.status
     if target is not None and target != current:
         if target not in TRANSITIONS.get(current, ()):
-            raise UsageError(f"{args.id}: {current} から {target} へは変えられない")
+            raise UsageError(f"{args.id}: cannot change from {current} to {target}")
         if target == "pr-open" and not (args.commit and args.branch):
-            raise UsageError("pr-open にするには --commit と --branch が要る")
+            raise UsageError("pr-open requires --commit and --branch")
         if target in ("needs-decision", "declined") and not args.reason:
-            raise UsageError(f"{target} にするには --reason が要る")
+            raise UsageError(f"{target} requires --reason")
         if current == "pr-open" and target == "open":
             item["branch"] = None
             item["commit"] = None
@@ -1069,7 +1076,7 @@ def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
         if item["attempts"] >= limit and item["status"] == "open":
             item["status"] = "needs-decision"
             if not args.reason:
-                item["reason"] = f"自動実装を {limit} 回試して失敗した"
+                item["reason"] = f"automatic implementation failed after {limit} attempts"
     item["updatedRun"] = ctx.run_id
     ctx.save_ledger()
     emit(item)
@@ -1088,7 +1095,7 @@ def cmd_set_scan(ctx: Context, args: argparse.Namespace) -> int:
 
 
 def pr_open_items(ctx: Context) -> list:
-    """今回 pr-open にした項目。preflight の突き合わせで前回までの pr-open は done になる。"""
+    """Items set to pr-open in this run. Preflight reconciliation turns earlier pr-open items into done."""
     return [i for i in ctx.ledger["items"] if i.get("status") == "pr-open"]
 
 
@@ -1104,7 +1111,7 @@ def cmd_pick(ctx: Context, args: argparse.Namespace) -> int:
 def require_state(ctx: Context) -> dict:
     state = ctx.state
     if not state or not state.get("startedAt"):
-        raise EnvError(f"実行状態が無い（先に preflight を実行する）: {ctx.state_path}")
+        raise EnvError(f"no run state (run preflight first): {ctx.state_path}")
     return state
 
 
@@ -1113,11 +1120,11 @@ def elapsed_minutes(ctx: Context, state: dict) -> float:
 
 
 def cmd_budget(ctx: Context, args: argparse.Namespace) -> int:
-    """新しい項目を始めてよいかを、数えられる代理指標で判定する。
+    """Decide whether a new item may be started, using countable proxies.
 
-    実行中のトークン消費はエージェントからもスクリプトからも読めないので、経過分
-    （`caps.minutes`）と今回 PR に入れた項目数（`caps.itemsPerRun`）で止める。
-    `stop` が真なら新しい項目を始めない（途中の項目は仕上げてよい）。
+    Neither the agent nor the script can read token consumption during a run, so stop on elapsed
+    minutes (`caps.minutes`) and the number of items put into this run's PR (`caps.itemsPerRun`).
+    If `stop` is true, do not start a new item (an item in progress may be finished).
     """
     state = require_state(ctx)
     caps = ctx.caps
@@ -1125,9 +1132,9 @@ def cmd_budget(ctx: Context, args: argparse.Namespace) -> int:
     implemented = len(pr_open_items(ctx))
     reasons = []
     if elapsed >= caps["minutes"]:
-        reasons.append(f"経過 {elapsed} 分が上限 {caps['minutes']} 分に達した")
+        reasons.append(f"elapsed {elapsed} min reached the cap of {caps['minutes']} min")
     if implemented >= caps["itemsPerRun"]:
-        reasons.append(f"実装済み {implemented} 件が上限 {caps['itemsPerRun']} 件に達した")
+        reasons.append(f"{implemented} implemented items reached the cap of {caps['itemsPerRun']}")
     emit({"elapsedMin": elapsed, "implemented": implemented, "stop": bool(reasons),
           "reasons": reasons, "caps": {"minutes": caps["minutes"], "itemsPerRun": caps["itemsPerRun"]}})
     return 0
@@ -1144,13 +1151,14 @@ def _report_name(ctx: Context, name: str) -> str:
 
 
 def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
-    """jscpd を固定設定で回し、クローン数と重複行数の絶対数だけを返して記録する。
+    """Run jscpd with a fixed config; return and record only absolute clone and duplicated-line counts.
 
-    主指標は台帳の残件数（高 + 中）と採用・却下の累計で、jscpd は副指標。jscpd は
-    トークン一致（レンズ 1）しか映さないので、重複率と閾値は出力にも記録にも入れない
-    （重複率を目標にすると、誤った共通化や除外の追加という安い手段に圧力がかかる）。
-    設定（jscpd.json）とバージョンをリポジトリに固定するのは、別の晩の数と比べるため。
-    計測できなくても実行は続けるので、失敗は null と error を返して終了コード 0 にする。
+    The primary metrics are the ledger backlog (high + medium) and the cumulative adoptions and
+    declines; jscpd is secondary. jscpd only sees token matches (lens 1), so neither the duplication
+    rate nor thresholds go into the output or the records
+    (targeting the rate pressures cheap moves such as wrong abstractions or extra excludes).
+    The config (jscpd.json) and version are pinned in the repository so counts compare across nights.
+    The run goes on even if measurement fails, so a failure returns null and error with exit code 0.
     """
     measure = ctx.config["measure"]
     result: dict = {"label": args.label, "clones": None, "duplicatedLines": None}
@@ -1159,9 +1167,9 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
         report = None
         config_path = ctx.dir / measure["config"]
         if measure.get("tool") != "jscpd":
-            result["error"] = f"計測ツール {measure.get('tool')} には対応していない"
+            result["error"] = f"unsupported measure tool {measure.get('tool')}"
         elif not config_path.exists():
-            result["error"] = f"jscpd の設定が無い: {config_path}"
+            result["error"] = f"jscpd config not found: {config_path}"
         else:
             npx = os.environ.get("DEDUPE_NPX", "npx")
             cmd = [npx, "--yes", f"jscpd@{measure['version']}", "--silent", "--reporters", "json",
@@ -1170,25 +1178,25 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
                 proc = run(cmd, cwd=ctx.root, timeout=MEASURE_TIMEOUT_SEC)
             except FileNotFoundError:
                 proc = None
-                result["error"] = f"{npx} が見つからない"
+                result["error"] = f"{npx} not found"
             except subprocess.TimeoutExpired:
                 proc = None
-                result["error"] = f"{MEASURE_TIMEOUT_SEC} 秒で終わらなかった"
+                result["error"] = f"did not finish within {MEASURE_TIMEOUT_SEC} seconds"
             except OSError as exc:
                 proc = None
-                result["error"] = f"{npx} を実行できない: {exc}"
+                result["error"] = f"cannot run {npx}: {exc}"
             if proc is not None:
                 report_path = Path(out_dir) / "jscpd-report.json"
                 if proc.returncode != 0:
                     tail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or [""]
-                    result["error"] = f"jscpd が終了コード {proc.returncode} で失敗した: {tail[0]}"
+                    result["error"] = f"jscpd failed with exit code {proc.returncode}: {tail[0]}"
                 elif not report_path.exists():
-                    result["error"] = "jscpd-report.json が出力されなかった"
+                    result["error"] = "jscpd-report.json was not produced"
                 else:
                     try:
                         report = json.loads(report_path.read_text(encoding="utf-8"))
                     except (json.JSONDecodeError, OSError) as exc:
-                        result["error"] = f"jscpd-report.json を読めない: {exc}"
+                        result["error"] = f"cannot read jscpd-report.json: {exc}"
         if isinstance(report, dict):
             duplicates = [d for d in report.get("duplicates") or [] if isinstance(d, dict)]
             total = ((report.get("statistics") or {}).get("total") or {})
@@ -1213,7 +1221,7 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
 
 
 def clone_seeds(ctx: Context, duplicates: list, since: str) -> list:
-    """変更ファイルに掛かるクローンを、トークン数の多い順に SEED_LIMIT 件まで整形する。"""
+    """Format clones touching changed files, most tokens first, up to SEED_LIMIT of them."""
     proc = ctx.git("diff", "--name-only", since, check=False)
     changed = set(proc.stdout.split()) if proc.returncode == 0 else set()
     rows = []
@@ -1255,16 +1263,16 @@ def render_issue(ctx: Context, record_id: str) -> str:
     if FINDING_ID_RE.match(record_id):
         finding = finding_by_id(ctx, record_id)
         return "\n".join([
-            "夜間の重複解消の走査で見つけた、重複以外の気付きです。自動では対応していません。",
+            "A non-duplication finding from the nightly dedupe scan. It has not been handled automatically.",
             "",
-            "## 箇所",
+            "## Location",
             f"- `{finding.get('location')}`",
             "",
-            "## 内容",
+            "## Details",
             str(finding.get("note") or ""),
             "",
-            "## 閉じ方",
-            "対応した・不要と判断したら閉じてください。次回の実行で台帳の記録も閉じます。",
+            "## How to close",
+            "Close this once it is handled or judged unnecessary. The next run closes the ledger record too.",
             "",
             f"<!-- dedupe-ledger: {record_id} -->",
             "",
@@ -1272,30 +1280,30 @@ def render_issue(ctx: Context, record_id: str) -> str:
     item = item_by_id(ctx, record_id)
     locations = [f"- `{loc}`" for loc in item.get("locations") or []]
     return "\n".join([
-        f"夜間の重複解消で見つけた重複のうち、自動では実装しなかった項目です（{record_id}、"
-        f"優先度 {item.get('priority')}、レンズ {item.get('lens')}）。",
+        f"A duplication found by the nightly dedupe run that was not implemented automatically ({record_id}, "
+        f"priority {item.get('priority')}, lens {item.get('lens')}).",
         "",
-        "## 重複の内容",
+        "## Duplication",
         str(item.get("title") or ""),
         "",
-        "## 箇所",
+        "## Locations",
         *locations,
         "",
-        "## 解消方針",
+        "## Plan",
         str(item.get("plan") or ""),
         "",
-        "## 影響",
+        "## Impact",
         str(item.get("impact") or ""),
         "",
-        "## 自動で実装しなかった理由",
+        "## Why it was not implemented automatically",
         str(item.get("reason") or ""),
         "",
-        "## 判定の伝え方",
-        "この issue の閉じ方がそのまま台帳に戻り、次回の実行が従います。",
+        "## How to give a verdict",
+        "How this issue is closed goes straight back into the ledger, and the next run follows it.",
         "",
-        "- **not planned で閉じる** → 却下。以後この重複は提案しません",
-        f"- **`{approve}` ラベルを付ける** → 次回の実行で自動で実装します",
-        "- **completed で閉じる** → 対応済みとして台帳を閉じます",
+        "- **Close as not planned** → declined. This duplication will not be proposed again",
+        f"- **Add the `{approve}` label** → the next run implements it automatically",
+        "- **Close as completed** → the ledger records it as done",
         "",
         f"<!-- dedupe-ledger: {record_id} -->",
         "",
@@ -1322,7 +1330,7 @@ def _num(value: Any) -> str:
 
 def render_trend(ctx: Context, last: int) -> str:
     rows = read_runs(ctx)[-last:] if last > 0 else []
-    lines = ["| 日付 | mode | 残件 高 | 残件 中 | 採用累計 | 却下累計 | クローン数 | 重複行数 |",
+    lines = ["| Date | mode | Backlog high | Backlog medium | Adopted total | Declined total | Clones | Duplicated lines |",
              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for row in rows:
         backlog = row.get("backlog") or {}
@@ -1334,7 +1342,7 @@ def render_trend(ctx: Context, last: int) -> str:
                      f"{_num(totals.get('declined'))} | {_num(measured.get('clones'))} | "
                      f"{_num(measured.get('duplicatedLines'))} |")
     if not rows:
-        lines.append("| （記録なし） | | | | | | | |")
+        lines.append("| (no records) | | | | | | | |")
     return "\n".join(lines) + "\n"
 
 
@@ -1342,45 +1350,45 @@ def render_pr(ctx: Context) -> str:
     state = ctx.fresh_state() or {}
     run_id = ctx.run_id
     ledger = ctx.ledger
-    out = ["## 実装した項目", "", "| ID | 優先度 | 題名 | 箇所 | コミット |", "| --- | --- | --- | --- | --- |"]
+    out = ["## Implemented items", "", "| ID | Priority | Title | Locations | Commit |", "| --- | --- | --- | --- | --- |"]
     implemented = pr_open_items(ctx)
     for item in implemented:
         locs = ", ".join(f"`{loc}`" for loc in item.get("locations") or [])
         out.append(f"| {item['id']} | {item.get('priority')} | {md_cell(item.get('title', ''))} | "
                    f"{locs} | {item.get('commit') or ''} |")
     if not implemented:
-        out.append("| （なし） | | | | |")
+        out.append("| (none) | | | | |")
     added = [i for i in ledger["items"] if i.get("createdRun") == run_id]
-    out += ["", "## 今回足した項目", ""]
+    out += ["", "## Items added in this run", ""]
     if added:
-        out += ["| ID | 状態 | 優先度 | 題名 |", "| --- | --- | --- | --- |"]
+        out += ["| ID | Status | Priority | Title |", "| --- | --- | --- | --- |"]
         out += [f"| {i['id']} | {i.get('status')} | {i.get('priority')} | {md_cell(i.get('title', ''))} |"
                 for i in added]
     else:
-        out.append("なし")
+        out.append("None")
     rec = state.get("reconcile") or {}
     if rec.get("done") or rec.get("declined"):
-        out += ["", "## 前回までの結末", "",
-                f"- 採用: {', '.join(rec.get('done') or []) or 'なし'}",
-                f"- 却下: {', '.join(rec.get('declined') or []) or 'なし'}"]
+        out += ["", "## Outcomes of earlier runs", "",
+                f"- Adopted: {', '.join(rec.get('done') or []) or 'none'}",
+                f"- Declined: {', '.join(rec.get('declined') or []) or 'none'}"]
     counts = backlog_counts(ledger)
-    out += ["", "## 残件", "",
-            f"高 {counts['high']} / 中 {counts['medium']} / 低 {counts['low']} / "
-            f"判断待ち {counts['needsDecision']}"]
+    out += ["", "## Backlog", "",
+            f"High {counts['high']} / Medium {counts['medium']} / Low {counts['low']} / "
+            f"Needs decision {counts['needsDecision']}"]
     jscpd = state.get("jscpd") or {}
     before, after = jscpd.get("before") or {}, jscpd.get("after") or {}
-    out += ["", "## 計測（jscpd、副指標）", "",
-            "| | クローン数 | 重複行数 |", "| --- | --- | --- |",
+    out += ["", "## Measurement (jscpd, secondary metric)", "",
+            "| | Clones | Duplicated lines |", "| --- | --- | --- |",
             f"| before | {_num(before.get('clones'))} | {_num(before.get('duplicatedLines'))} |",
             f"| after | {_num(after.get('clones'))} | {_num(after.get('duplicatedLines'))} |",
-            "", "## 推移（直近 7 回）", ""]
+            "", "## Trend (last 7 runs)", ""]
     return "\n".join(out) + "\n" + render_trend(ctx, 7)
 
 
 def cmd_render(ctx: Context, args: argparse.Namespace) -> int:
     if args.what == "issue":
         if not args.id:
-            raise UsageError("render issue には ID が要る")
+            raise UsageError("render issue requires an ID")
         sys.stdout.write(render_issue(ctx, args.id))
     elif args.what == "pr":
         sys.stdout.write(render_pr(ctx))
@@ -1456,24 +1464,24 @@ def cmd_validate(ctx: Context, args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("--dir", help="台帳ディレクトリ（既定: このスクリプトの場所）")
-    parser.add_argument("--now", help="現在時刻（ISO 8601。テスト用）")
+    parser.add_argument("--dir", help="ledger directory (default: this script's location)")
+    parser.add_argument("--now", help="current time (ISO 8601; for tests)")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--dir", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     common.add_argument("--now", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("preflight", parents=[common], help="突き合わせと実行の種類の決定")
+    p = sub.add_parser("preflight", parents=[common], help="reconcile and decide the run mode")
     p.add_argument("--no-gh", action="store_true")
     p.set_defaults(func=cmd_preflight)
 
-    p = sub.add_parser("list", parents=[common], help="項目の一覧")
+    p = sub.add_parser("list", parents=[common], help="list items")
     p.add_argument("--status")
     p.add_argument("--priority")
     p.add_argument("--format", choices=("json", "table", "compact"), default="json")
     p.set_defaults(func=cmd_list)
 
-    p = sub.add_parser("add", parents=[common], help="項目を足す")
+    p = sub.add_parser("add", parents=[common], help="add an item")
     p.add_argument("--title", required=True)
     p.add_argument("--lens", type=int, required=True)
     p.add_argument("--priority", required=True)
@@ -1484,13 +1492,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason")
     p.set_defaults(func=cmd_add)
 
-    p = sub.add_parser("add-finding", parents=[common], help="重複以外の気付きを足す")
+    p = sub.add_parser("add-finding", parents=[common], help="add a non-duplication finding")
     p.add_argument("--title", required=True)
     p.add_argument("--location", required=True)
     p.add_argument("--note", required=True)
     p.set_defaults(func=cmd_add_finding)
 
-    p = sub.add_parser("set", parents=[common], help="項目を更新する")
+    p = sub.add_parser("set", parents=[common], help="update an item")
     p.add_argument("id")
     p.add_argument("--status")
     p.add_argument("--priority")
@@ -1501,33 +1509,33 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--attempt", action="store_true")
     p.set_defaults(func=cmd_set)
 
-    p = sub.add_parser("set-scan", parents=[common], help="走査の記録を更新する")
+    p = sub.add_parser("set-scan", parents=[common], help="update the scan record")
     p.add_argument("--mode", choices=("full", "incremental"), required=True)
     p.add_argument("--commit", required=True)
     p.set_defaults(func=cmd_set_scan)
 
-    p = sub.add_parser("pick", parents=[common], help="今回実装する項目")
+    p = sub.add_parser("pick", parents=[common], help="items to implement in this run")
     p.add_argument("--limit", type=int)
     p.set_defaults(func=cmd_pick)
 
-    p = sub.add_parser("budget", parents=[common], help="上限に達したか")
+    p = sub.add_parser("budget", parents=[common], help="whether a cap has been reached")
     p.set_defaults(func=cmd_budget)
 
-    p = sub.add_parser("measure", parents=[common], help="jscpd で計測する")
+    p = sub.add_parser("measure", parents=[common], help="measure with jscpd")
     p.add_argument("--label", choices=("before", "after"), required=True)
     p.add_argument("--changed-since")
     p.set_defaults(func=cmd_measure)
 
-    p = sub.add_parser("issue-candidates", parents=[common], help="issue にすべき項目・気付き")
+    p = sub.add_parser("issue-candidates", parents=[common], help="items and findings that should become issues")
     p.set_defaults(func=cmd_issue_candidates)
 
-    p = sub.add_parser("render", parents=[common], help="issue / PR 本文・推移表")
+    p = sub.add_parser("render", parents=[common], help="issue / PR body or trend table")
     p.add_argument("what", choices=("issue", "pr", "trend"))
     p.add_argument("id", nargs="?")
     p.add_argument("--last", type=int, default=7)
     p.set_defaults(func=cmd_render)
 
-    p = sub.add_parser("record-run", parents=[common], help="runs.jsonl に 1 行追記する")
+    p = sub.add_parser("record-run", parents=[common], help="append one line to runs.jsonl")
     p.add_argument("--mode", required=True)
     p.add_argument("--gates", choices=("pass", "baseline-same", "fail"), required=True)
     p.add_argument("--agents", type=int, default=0)
@@ -1536,10 +1544,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--notes")
     p.set_defaults(func=cmd_record_run)
 
-    p = sub.add_parser("resume", parents=[common], help="suspended を解く")
+    p = sub.add_parser("resume", parents=[common], help="lift suspended")
     p.set_defaults(func=cmd_resume)
 
-    p = sub.add_parser("validate", parents=[common], help="config.json と ledger.json を検査する")
+    p = sub.add_parser("validate", parents=[common], help="validate config.json and ledger.json")
     p.set_defaults(func=cmd_validate)
     return parser
 
