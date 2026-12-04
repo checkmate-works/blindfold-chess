@@ -172,12 +172,14 @@ All are optional in development and baked into the bundle at build time
 **the first three**: if any is missing it has no accounts and runs signed out
 only.
 
-| Variable                               | Development default         | Release builds                        |
-| -------------------------------------- | --------------------------- | ------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`           |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key |
-| `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`  |
-| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google,apple` (below)                |
+| Variable                               | Development default         | Release builds                          |
+| -------------------------------------- | --------------------------- | --------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`             |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key   |
+| `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`    |
+| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google,apple` (below)                  |
+| `EXPO_PUBLIC_SENTRY_DSN`               | Unset (nothing is sent)     | DSN of `blindfold-chess-mobile` (below) |
+| `EXPO_PUBLIC_SENTRY_ENABLE_DEV`        | Unset (`1` sends from dev)  | Unset                                   |
 
 The Supabase URL and publishable key are in the Supabase Dashboard under
 Project Settings > API. Everything in `EXPO_PUBLIC_*` ships inside the app, so
@@ -241,6 +243,38 @@ npx eas-cli env:create --environment production --visibility plaintext \
 ```
 
 `npx eas-cli env:list --environment production` shows what is set.
+
+### Error reporting (Sentry)
+
+The app reports errors, traces and `console.warn` / `console.error` logs to
+the Sentry project `checkmate-works/blindfold-chess-mobile`, apart from the
+web's `blindfold-chess`. What is sent and what is left out is in the TSDoc of
+`initSentry` ([`src/lib/sentry/index.ts`](src/lib/sentry/index.ts)). A build
+without `EXPO_PUBLIC_SENTRY_DSN` sends nothing, and a development build sends
+only with `EXPO_PUBLIC_SENTRY_ENABLE_DEV=1`.
+
+A release build also uploads its source maps and iOS debug symbols to that
+project, so stack traces read as source. The upload runs inside the native
+build and authenticates with `SENTRY_AUTH_TOKEN`, an organization auth token
+(Sentry > Settings > Auth Tokens). It is a secret: it goes in EAS with
+`sensitive` visibility and never in an `EXPO_PUBLIC_*` variable.
+
+```bash
+# The DSN: Sentry > Project Settings > Client Keys (DSN) of blindfold-chess-mobile
+npx eas-cli env:create --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_SENTRY_DSN --value https://…@….ingest.sentry.io/…
+npx eas-cli env:create --environment production --visibility sensitive \
+  --name SENTRY_AUTH_TOKEN --value sntrys_…
+```
+
+A local release build (`eas build --local`, `expo run:ios --configuration
+Release`) reads `SENTRY_AUTH_TOKEN` from the shell instead; without it, set
+`SENTRY_DISABLE_AUTO_UPLOAD=true` to build without uploading.
+
+The data the SDK collects is declared in `ios.privacyManifests` in
+`app.json` (crash, performance and other diagnostic data, not linked to the
+user, not used for tracking). The App Store Connect privacy label must list
+the same three under Diagnostics; it is edited by hand in App Store Connect.
 
 ## Shipping to TestFlight
 
