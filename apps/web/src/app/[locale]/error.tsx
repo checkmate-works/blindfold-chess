@@ -9,10 +9,15 @@ import { useErrorBoundary } from '@/app/[locale]/_hooks/use-error-boundary';
 /** Root error boundary for the `[locale]` layout. */
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  /**
+   * Refetches the segment's Server Component payload, then re-renders it.
+   * Used instead of `reset`, which only re-renders: after the payload stream
+   * broke off, `reset` would render the same failed payload again.
+   */
+  retry: () => void;
 }) {
   const { locale, t } = useErrorBoundary(error);
 
@@ -22,7 +27,7 @@ export default function Error({
         <h1 className="text-3xl font-bold text-foreground mb-4">{t.title}</h1>
         <p className="text-muted-foreground mb-8">{t.description}</p>
         <div className="flex gap-4 justify-center">
-          <Button variant="primary" onClick={reset}>
+          <Button variant="primary" onClick={retry}>
             {t.tryAgain}
           </Button>
           <Link href={`/${locale}`}>
