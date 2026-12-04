@@ -93,8 +93,9 @@ export function diagnosePgn(pgn: string): PgnDiagnosis | null {
  * chess.js states the offending move but never its position, so the best this
  * can return is `illegalMoveUnlocated`. It lives here — not in the app —
  * because recognising chess.js' error wording is chess.js knowledge, and this
- * package is where that dependency is isolated (see the chess.js isolation
- * rule in CLAUDE.md). If chess.js changes its messages, this file changes.
+ * directory is where that dependency is isolated (the `ban/chess-js` lint
+ * rule keeps every other import of chess.js out). If chess.js changes its
+ * messages, this file changes.
  */
 export function diagnoseChessJsPgnError(message: string): PgnDiagnosis {
   // "Invalid move in PGN: xyz" (chess.js's own validation)
