@@ -164,21 +164,24 @@ export async function refreshPushRegistration(userId: string): Promise<void> {
     timeZone,
     today: today(),
   });
-  if (!stored || (!plan.registerToken && !plan.resendReminder)) return;
+  const restoring = !stored || stored.userId !== userId;
+  if (!restoring && !plan.registerToken && !plan.resendReminder) return;
 
-  if (plan.resendReminder) {
+  if (restoring || plan.resendReminder) {
     // The reminder is the account's, so another device may have turned it
     // off or changed its time since: read it before saving it again.
     const settings = await fetchStreakSettings();
     if ("error" in settings) return;
-    if (!settings.reminderEnabled || !settings.reminderTime || !timeZone) {
+    if (!settings.reminderEnabled || !settings.reminderTime) {
       await clearPushRegistration();
       return;
     }
-    const saved = await saveStreakSettings({
-      reminder: { enabled: true, time: settings.reminderTime, timeZone },
-    });
-    if ("error" in saved) return;
+    if (timeZone) {
+      const saved = await saveStreakSettings({
+        reminder: { enabled: true, time: settings.reminderTime, timeZone },
+      });
+      if ("error" in saved) return;
+    }
   }
   const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return;
