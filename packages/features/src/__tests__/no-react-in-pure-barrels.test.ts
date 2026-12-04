@@ -40,6 +40,7 @@ const PURE_BARRELS = [
   "openings/index.ts",
   "puzzle/index.ts",
   "recall/index.ts",
+  "streak/index.ts",
 ];
 
 const REACT_IMPORT_RE = /\bfrom\s+["']react["']/;
