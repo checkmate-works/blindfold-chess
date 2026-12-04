@@ -5,12 +5,19 @@
 // / the glossary components. Routing uses `localePrefix: 'always'` with no
 // localized `pathnames`, so `/${locale}${href}` is equivalent to what the
 // next-intl Link would emit.
+import type { ReactNode } from 'react';
+
 import Link from 'next/link';
 
 type Props = {
   /** Locale-less path (e.g. `/learn/...`); the locale prefix is added here. */
   href: string;
-  icon: string;
+  /**
+   * An emoji, or an icon element about 24px square (a link to a practice
+   * module passes the module's `PracticeIcon`). It sits in a `text-2xl` box,
+   * so an emoji and a 24px icon take the same room.
+   */
+  icon: ReactNode;
   title: string;
   description: string;
   /**

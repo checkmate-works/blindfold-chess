@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import { PracticeIcon } from '@blindfold-chess/icons';
 import { HiChevronRight } from 'react-icons/hi2';
 
 import type { RankSlug } from '@/lib/db/data/ranks';
@@ -10,11 +11,10 @@ import { PracticeLevelDots } from '@/app/[locale]/(public)/practice/_components/
 import type { PracticeLevel } from '@/app/[locale]/(public)/practice/_lib/practice-levels';
 
 type Props = {
-  /** Emoji for the module, from `PRACTICE_EMOJIS`. Prefixes the title. */
-  icon: string;
   title: string;
   /**
-   * Which module this is — the card draws its example band from it.
+   * Which module this is — the card draws the line icon before the title and
+   * its example band from it.
    *
    * The card carries no description. The band shows the question and the
    * shape of its answer, and once it is next to the title a sentence like
@@ -60,7 +60,6 @@ type Props = {
  * already lifted on hover, promising a click it then did not honour.
  */
 export function PracticeMenuCard({
-  icon,
   title,
   menuType,
   href,
@@ -88,11 +87,17 @@ export function PracticeMenuCard({
           </div>
         )}
       </div>
-      <h3 id={titleId} className="mt-1 text-base font-bold text-foreground">
-        <span aria-hidden="true" className="mr-1.5">
-          {icon}
-        </span>
-        {title}
+      <h3
+        id={titleId}
+        className="mt-1 flex items-center gap-1.5 text-base font-bold text-foreground"
+      >
+        <PracticeIcon
+          name={menuType}
+          size={20}
+          aria-hidden="true"
+          className="shrink-0 text-primary"
+        />
+        <span>{title}</span>
       </h3>
       <PracticeCardVisual menuType={menuType} />
       <Link

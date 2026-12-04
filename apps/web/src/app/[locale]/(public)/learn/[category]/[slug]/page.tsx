@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
 import { SUPPORTED_LOCALES } from '@/config';
+import { PracticeIcon } from '@blindfold-chess/icons';
 
 import { getNativeAdCreatives } from '@/lib/ads/ad';
 import { LEARN_NATIVE_AD_SLOT } from '@/lib/ads/registry';
@@ -21,7 +22,7 @@ import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { ProseArticle } from '@/app/[locale]/_components/ProseArticle';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import {
-  getPracticeModuleIcon,
+  getPracticeModuleIconName,
   getPracticeModuleTranslationKey,
 } from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -156,13 +157,18 @@ export default async function LearnArticlePage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {relatedPracticeModules.map((moduleId) => {
                 const translationKey = getPracticeModuleTranslationKey(moduleId);
-                const icon = getPracticeModuleIcon(moduleId);
-
                 return (
                   <CardLink
                     key={moduleId}
                     href={`/practice/${moduleId}`}
-                    icon={icon}
+                    icon={
+                      <PracticeIcon
+                        name={getPracticeModuleIconName(moduleId)}
+                        size={24}
+                        aria-hidden="true"
+                        className="text-primary"
+                      />
+                    }
                     // practice.<PRACTICE_MODULE_TRANSLATION_KEYS[moduleId]>.title / .description: practice.algebraicNotation.title, practice.boardSymmetry.title, practice.coordinateQuiz.title, practice.knightTour.title, practice.legalMoves.title, practice.positionMemory.title, practice.squareColors.title and the same seven with .description (the modules ARTICLE_PRACTICE_MAPPING names; the full map also has diagonalQuiz and fen)
                     title={t(`practice.${translationKey}.title`)}
                     description={t(`practice.${translationKey}.description`)}
