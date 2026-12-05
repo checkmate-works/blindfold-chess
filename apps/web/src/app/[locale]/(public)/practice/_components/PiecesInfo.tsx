@@ -11,6 +11,11 @@ type Props = {
    * task is only to recall the position. Defaults to `true`.
    */
   showSideToMove?: boolean;
+  /**
+   * Drop the card's own border, background and padding, for a surface that
+   * is already the frame: a detail page's board cover (`PositionCoverBoard`).
+   */
+  frameless?: boolean;
 };
 
 /**
@@ -21,14 +26,16 @@ type Props = {
  * Translation keys live under `practice.puzzle.detail` for historical
  * reasons — they are semantically piece-label strings, not puzzle-specific.
  */
-export function PiecesInfo({ fen, showSideToMove = true }: Props) {
+export function PiecesInfo({ fen, showSideToMove = true, frameless = false }: Props) {
   const t = useTranslations('practice.puzzle.detail');
 
   const isBlackToMove = isBlackToMoveFromFen(fen);
   const pieceList = fenToPieceList(fen);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+    <div
+      className={frameless ? 'space-y-2' : 'rounded-lg border border-border bg-card p-4 space-y-2'}
+    >
       {showSideToMove && (
         <p className="text-sm font-medium text-foreground">
           {isBlackToMove ? t('blackToMove') : t('whiteToMove')}

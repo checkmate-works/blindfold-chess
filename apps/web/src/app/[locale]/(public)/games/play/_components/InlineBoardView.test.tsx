@@ -1,5 +1,5 @@
 /**
- * Tests for `InlineBoardView`'s own visibility state machine — the two mutually
+ * Tests for `InlineBoardView`'s own visibility state machine — the mutually
  * exclusive shapes of its `visibility` prop:
  *
  *   1. `{ kind: 'accordion' }` — collapsed on mount behind a "Show board"
@@ -9,6 +9,9 @@
  *      optionally under a blindfold `mask`. A dismissable mask is the 'peek'
  *      board (tap to reveal); a non-dismissable one is pure blindfold
  *      ('never'), which renders a compact bar instead of a covered board.
+ *
+ *   3. `{ kind: 'cover' }` — board block always mounted, its square holding
+ *      the parent's `face` instead of the board while `covered`.
  *
  * The `ChessBoard` and navigation/flip controls are stubbed so the tests focus
  * purely on `InlineBoardView`'s own branching without coupling to the rendering
@@ -171,6 +174,41 @@ describe("InlineBoardView — visibility { kind: 'always' }", () => {
     // board content stays mounted.
     expect(screen.getByText('showBoard')).toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toBeInTheDocument();
+  });
+});
+
+describe("InlineBoardView — visibility { kind: 'cover' }", () => {
+  const face = <button type="button">open</button>;
+
+  it("draws the face in the board's place while covered, with no header or mask", () => {
+    renderView({ kind: 'cover', covered: true, face });
+
+    expect(screen.getByTestId('board-cover')).toContainElement(
+      screen.getByRole('button', { name: 'open' })
+    );
+    expect(screen.queryByTestId('chess-board')).not.toBeInTheDocument();
+    expect(screen.queryByText('showBoard')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'revealBoard' })).not.toBeInTheDocument();
+  });
+
+  it('draws the board and drops the face once uncovered', () => {
+    renderView({ kind: 'cover', covered: false, face });
+
+    expect(screen.getByTestId('chess-board')).toBeInTheDocument();
+    expect(screen.queryByTestId('board-cover')).not.toBeInTheDocument();
+  });
+
+  it('keeps the flip control under the cover, so the row below the board does not move', () => {
+    render(
+      <InlineBoardView
+        {...BASE_PROPS}
+        navigation={{ onFlipBoard: () => {} }}
+        visibility={{ kind: 'cover', covered: true, face }}
+      />
+    );
+
+    expect(screen.getByTestId('board-cover')).toBeInTheDocument();
+    expect(screen.getByTitle('flipBoard')).toBeInTheDocument();
   });
 });
 
