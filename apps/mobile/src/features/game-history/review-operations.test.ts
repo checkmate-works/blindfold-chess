@@ -1,0 +1,152 @@
+import type { MoveOperationLog } from "@blindfold-chess/features/game-record";
+import { describe, expect, it } from "vitest";
+
+import {
+  aidMarkerOf,
+  aidMarkersIn,
+  operationBreakdown,
+  operationLogsByMoveIndex,
+  summarizeOperations,
+} from "./review-operations";
+
+function log(overrides: Partial<MoveOperationLog> = {}): MoveOperationLog {
+  return {
+    inputMethod: "button",
+    peekCount: 0,
+    undoCount: 0,
+    movePeekCount: 0,
+    ...overrides,
+  };
+}
+
+describe("summarizeOperations", () => {
+  it("is null for a game saved before anything was recorded", () => {
+    expect(summarizeOperations({})).toBeNull();
+  });
+
+  it("splits the moves by aid and takes the lifetime totals", () => {
+    const summary = summarizeOperations({
+      operationLogs: [
+        log(),
+        log({ peekCount: 2 }),
+        log({ invalidCount: 1 }),
+        log({ movePeekCount: 1 }),
+      ],
+      // A take-back deleted the record of the move it took back, peek and
+      // all: the totals still count both.
+      operationTotals: { peeks: 3, movePeeks: 1, undos: 1, invalidMoves: 1 },
+    });
+    expect(summary).toEqual({
+      moves: { played: 4, unaided: 2, aided: 2 },
+      totals: { peeks: 3, movePeeks: 1, undos: 1, invalidMoves: 1 },
+    });
+  });
+
+  it("sums the per-move records when no totals were kept", () => {
+    const summary = summarizeOperations({
+      operationLogs: [log({ peekCount: 1, undoCount: 1 }), log()],
+    });
+    expect(summary?.totals).toEqual({
+      peeks: 1,
+      movePeeks: 0,
+      undos: 1,
+      invalidMoves: 0,
+    });
+  });
+
+  it("has totals without a move split when only totals were kept", () => {
+    const summary = summarizeOperations({
+      operationTotals: { peeks: 1, movePeeks: 0, undos: 0, invalidMoves: 0 },
+    });
+    expect(summary?.moves).toBeNull();
+    expect(summary?.totals.peeks).toBe(1);
+  });
+});
+
+describe("operationLogsByMoveIndex", () => {
+  const first = log({ peekCount: 1 });
+  const second = log({ undoCount: 1 });
+
+  it("puts White's records on the even moves", () => {
+    const byIndex = operationLogsByMoveIndex({
+      moves: ["e4", "e5", "Nf3", "Nc6"],
+      playerColor: "white",
+      operationLogs: [first, second],
+    });
+    expect([...byIndex.entries()]).toEqual([
+      [0, first],
+      [2, second],
+    ]);
+  });
+
+  it("puts Black's records on the odd moves", () => {
+    const byIndex = operationLogsByMoveIndex({
+      moves: ["e4", "e5", "Nf3"],
+      playerColor: "black",
+      operationLogs: [first, second],
+    });
+    expect([...byIndex.entries()]).toEqual([[1, first]]);
+  });
+
+  it("follows the side to move of a custom start", () => {
+    const byIndex = operationLogsByMoveIndex({
+      moves: ["Kd8", "e4"],
+      startingFen: "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1",
+      playerColor: "black",
+      operationLogs: [first],
+    });
+    expect([...byIndex.keys()]).toEqual([0]);
+  });
+
+  it("is empty for a game with no per-move records", () => {
+    expect(
+      operationLogsByMoveIndex({ moves: ["e4"], playerColor: "white" }).size,
+    ).toBe(0);
+  });
+});
+
+describe("aid markers", () => {
+  it("marks a move by its most severe counter", () => {
+    expect(aidMarkerOf(log({ peekCount: 1, invalidCount: 1 }))).toBe("illegal");
+    expect(aidMarkerOf(log({ peekCount: 1, undoCount: 1 }))).toBe("takeback");
+    expect(aidMarkerOf(log({ movePeekCount: 1 }))).toBe("hint");
+  });
+
+  it("leaves a clean move and a move with no record unmarked", () => {
+    expect(aidMarkerOf(log())).toBeNull();
+    expect(aidMarkerOf(undefined)).toBeNull();
+  });
+
+  it("lists the markers present, most severe first", () => {
+    expect(
+      aidMarkersIn([
+        log({ movePeekCount: 1 }),
+        log(),
+        log({ invalidCount: 2 }),
+      ]),
+    ).toEqual(["illegal", "hint"]);
+  });
+});
+
+describe("operationBreakdown", () => {
+  it("lists the non-zero counters with the moves tried", () => {
+    expect(
+      operationBreakdown(
+        log({
+          peekCount: 2,
+          movePeekCount: 1,
+          invalidCount: 2,
+          invalidAttempts: ["Nf5", "Bb4"],
+        }),
+      ),
+    ).toEqual([
+      { kind: "peek", count: 2 },
+      { kind: "hint", count: 1 },
+      { kind: "invalid", count: 2, attempts: ["Nf5", "Bb4"] },
+    ]);
+  });
+
+  it("is empty for a clean move", () => {
+    expect(operationBreakdown(log())).toEqual([]);
+  });
+});
