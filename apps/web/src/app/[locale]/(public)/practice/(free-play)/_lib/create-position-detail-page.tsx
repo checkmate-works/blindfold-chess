@@ -248,6 +248,69 @@ export function createPositionDetailPage(
           { label: t('list.title'), href: `/practice/${slug}` },
           { label: position.title },
         ]}
+        aside={
+          <>
+            {renderPlay(slotArgs)}
+
+            <PositionAuthorHeader
+              profile={profile}
+              displayName={displayName}
+              createdByLabel={t('detail.createdBy')}
+              locale={locale}
+              createdAt={position.createdAt}
+              edited={edited}
+              editedLabel={t('detail.edited')}
+              editedHref={
+                hasTrackedHistory ? `/${locale}/practice/${slug}/${position.id}/history` : undefined
+              }
+              menu={
+                isOwner || menuItems.length > 0 ? (
+                  <ActionsMenu ariaLabel={t('detail.moreActions')} items={menuItems}>
+                    {isOwner && renderDeleteButton({ positionId: position.id, locale })}
+                  </ActionsMenu>
+                ) : undefined
+              }
+            />
+
+            <PositionEngagementRow
+              positionId={position.id}
+              kind={positionType}
+              locale={locale}
+              likeMeta={likeMeta}
+            />
+
+            {/* Above the comments, not below them: a reader who has scrolled past
+                the whole thread has already decided this is not the position
+                they want, and the grid is how they leave for one that is. On a
+                desktop it is beside them, under the actions. */}
+            <NextPositionsSection
+              positions={otherPositions}
+              nativeAdCreatives={nativeAdCreatives}
+              locale={locale}
+              basePath={`/practice/${slug}`}
+              labels={nextPositionsLabels(t)}
+              inSideColumn
+              authorLink={
+                profile?.username
+                  ? {
+                      href: `/u/${profile.username}/problems/${authorList.pathSegment}`,
+                      label: authorList.label(t),
+                    }
+                  : undefined
+              }
+            />
+          </>
+        }
+        discussion={
+          <PositionCommentSection
+            locale={locale}
+            currentUserId={currentUser?.id}
+            detail={{ commentCount, comments: loadedComments, hasMoreComments, attachments }}
+            sortBy={sortBy}
+            basePath={`/practice/${slug}/${position.id}`}
+            {...comments({ positionId: position.id, locale, sortBy })}
+          />
+        }
       >
         {/* The position first: it is what the page is about. The board is
             masked, and the piece list on its glass is the position as text. */}
@@ -281,62 +344,6 @@ export function createPositionDetailPage(
           }
         />
 
-        {renderPlay(slotArgs)}
-
-        <PositionAuthorHeader
-          profile={profile}
-          displayName={displayName}
-          createdByLabel={t('detail.createdBy')}
-          locale={locale}
-          createdAt={position.createdAt}
-          edited={edited}
-          editedLabel={t('detail.edited')}
-          editedHref={
-            hasTrackedHistory ? `/${locale}/practice/${slug}/${position.id}/history` : undefined
-          }
-          menu={
-            isOwner || menuItems.length > 0 ? (
-              <ActionsMenu ariaLabel={t('detail.moreActions')} items={menuItems}>
-                {isOwner && renderDeleteButton({ positionId: position.id, locale })}
-              </ActionsMenu>
-            ) : undefined
-          }
-        />
-
-        <PositionEngagementRow
-          positionId={position.id}
-          kind={positionType}
-          locale={locale}
-          likeMeta={likeMeta}
-        />
-
-        {/* Above the comments, not below them: a reader who has scrolled past
-            the whole thread has already decided this is not the position
-            they want, and the grid is how they leave for one that is. */}
-        <NextPositionsSection
-          positions={otherPositions}
-          nativeAdCreatives={nativeAdCreatives}
-          locale={locale}
-          basePath={`/practice/${slug}`}
-          labels={nextPositionsLabels(t)}
-          authorLink={
-            profile?.username
-              ? {
-                  href: `/u/${profile.username}/problems/${authorList.pathSegment}`,
-                  label: authorList.label(t),
-                }
-              : undefined
-          }
-        />
-
-        <PositionCommentSection
-          locale={locale}
-          currentUserId={currentUser?.id}
-          detail={{ commentCount, comments: loadedComments, hasMoreComments, attachments }}
-          sortBy={sortBy}
-          basePath={`/practice/${slug}/${position.id}`}
-          {...comments({ positionId: position.id, locale, sortBy })}
-        />
         <RankAchievementModal locale={locale} />
       </PositionDetailLayout>
     );
