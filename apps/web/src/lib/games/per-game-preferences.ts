@@ -103,3 +103,22 @@ export function normalisePerGamePreferences(
       : defaults.aiReplyDuration,
   };
 }
+
+/**
+ * Read the `gamePrefs` URL param (a JSON {@link PerGamePreferences}) that the
+ * new-game forms hand to the play route, and that "Play again" hands back to
+ * the forms. Goes through {@link normalisePerGamePreferences}, so a link with
+ * a legacy field or a value this version does not know reads like the
+ * equivalent current one. Undefined when the param is absent or not JSON.
+ */
+export function parseGamePrefsUrlParam(
+  raw: string | null,
+  defaults?: PerGamePreferences
+): PerGamePreferences | undefined {
+  if (!raw) return undefined;
+  try {
+    return normalisePerGamePreferences(JSON.parse(raw), defaults);
+  } catch {
+    return undefined;
+  }
+}

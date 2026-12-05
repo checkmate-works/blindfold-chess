@@ -570,6 +570,12 @@
         "title": "Say which piece moves",
         "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
         "candidates": "Here, {{move}} could be {{candidates}}."
+      },
+      "revealPieces": "Reveal the position",
+      "showAsPlayed": "Show as you played it",
+      "legalMoves": {
+        "show": "Show legal moves",
+        "title": "Legal moves"
       }
     },
     "result": {
@@ -590,7 +596,19 @@
         "resignation": "Resignation",
         "stalemate": "Stalemate"
       },
-      "nextAction": "Next action"
+      "nextAction": "Next action",
+      "recall": "Recall",
+      "recallDescription": "Replay the whole game from memory, move by move",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "You met the conditions for 1st Kyū",
+          "1dan": "You met the conditions for the black belt (1st Dan)"
+        },
+        "body": {
+          "1kyu": "Sign up, and a win like this one played while signed in promotes you to 1st Kyū.",
+          "1dan": "Sign up, and a win like this one played while signed in promotes you to the black belt."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requirement for {{rank}}",
@@ -1081,7 +1099,50 @@
     "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
     "manageGames": "Open saved games",
     "undo": "Undo",
-    "restoreFailedNotice": "Couldn't restore the game"
+    "restoreFailedNotice": "Couldn't restore the game",
+    "review": {
+      "movesTitle": "Moves",
+      "gameTitle": "Game",
+      "pgnLabel": "PGN",
+      "showPgn": "Show PGN",
+      "hidePgn": "Hide PGN",
+      "flipBoard": "Flip board",
+      "startPosition": "Starting position",
+      "statsTitle": "How you played",
+      "notRecorded": "Not recorded for this game",
+      "yourMoves": "Your moves",
+      "unaidedMoves": "Without aid",
+      "aidedMoves": "With aid (peek, hint or undo)",
+      "peeks": "Board peeks",
+      "undos": "Undos",
+      "hints": "Move hints",
+      "illegalAttempts": "Illegal attempts",
+      "totalsNote": "Counted over the whole game, including moves you took back.",
+      "moveOps": {
+        "peek": "Peeks: {{count}}",
+        "undo": "Undos: {{count}}",
+        "hint": "Hints: {{count}}",
+        "invalid": "Illegal: {{count}}",
+        "invalidTried": "Illegal: {{count}} (tried {{moves}})",
+        "none": "No aid"
+      },
+      "marker": {
+        "illegal": "Illegal attempt",
+        "takeback": "Undo",
+        "peek": "Peek",
+        "hint": "Hint"
+      },
+      "settingsTitle": "Settings at the start",
+      "noChanges": "Not changed during the game.",
+      "changesTitle": "Changed during the game",
+      "changesHint": "Tap a change to see the board where it was made.",
+      "changeAfter": "After {{move}}",
+      "changeAtStart": "Before the first move",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Neither"
+      }
+    }
   },
   "glossary": {
     "title": "Chess Glossary",

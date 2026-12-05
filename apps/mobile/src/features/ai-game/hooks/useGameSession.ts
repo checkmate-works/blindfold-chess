@@ -94,10 +94,14 @@ export function useGameSession({
   // peeks, takebacks, invalid attempts). The same record the web keeps; the
   // Exp grant reads its aided-move count. Beside it, the lifetime totals,
   // which undo never shrinks: the 1dan requirement counts peeks from them.
+  // A look at the legal-move list (`recordMovePeek`) is a hint of its own
+  // kind, as on the web: it aids the move it helped, but is not a board
+  // peek, so the 1dan peek allowance does not count it.
   const {
     logs: operationLogs,
     totals: operationTotals,
     recordPeek,
+    recordMovePeek,
     recordInvalid,
     recordUndo,
     commitMove,
@@ -286,6 +290,7 @@ export function useGameSession({
     operationLogs,
     operationTotals,
     recordPeek,
+    recordMovePeek,
     currentFen,
     submitMove,
     recordIllegalBoardMove,

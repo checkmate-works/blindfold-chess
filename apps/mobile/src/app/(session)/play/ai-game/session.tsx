@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View, Text, StyleSheet, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
+import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
   findDisambiguations,
   generatePgn,
@@ -21,6 +22,7 @@ import {
   type MoveOperationLog,
   type OperationTotals,
   type PlaySettingsChangeEntry,
+  hidesAnyPiece,
   sumOperationLogs,
 } from "@blindfold-chess/features/game-record";
 import {
@@ -35,6 +37,7 @@ import {
   type Side,
 } from "@blindfold-chess/types";
 
+import { useAuth } from "../../../../auth/use-auth";
 import { useArmSignUpOffer } from "../../../../features/account/use-arm-sign-up-offer";
 import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
@@ -46,6 +49,7 @@ import {
   GameFinishSheet,
   GameInfo,
   GameMenuSheet,
+  LegalMovesHint,
   ResultHeadline,
 } from "../../../../features/ai-game/components";
 import {
@@ -351,6 +355,27 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     candidates: string[];
     ply: number;
   } | null>(null);
+  // Typed moves refused in a row in this position, for the web's "Show
+  // legal moves": from the `LEGAL_MOVES_AFTER`th the offer stays under the
+  // keypad until a move goes through. Only typed moves count, as on the
+  // web, where a board attempt the board finds no move for is logged but
+  // never brings the offer: on the board the player is already looking at
+  // the pieces. Kept with the position (`ply`), so an undo starts it over.
+  const [refused, setRefused] = useState<{
+    ply: number;
+    count: number;
+  } | null>(null);
+  // The position whose legal moves the player has paid to see. The first
+  // look in a position counts a hint (`recordMovePeek`), as the web's does;
+  // the sheet then opens again freely until the position changes, as the
+  // web's list stays open beside the input.
+  const [legalMovesPly, setLegalMovesPly] = useState<number | null>(null);
+  const { recordMovePeek } = game;
+  const openLegalMoves = useCallback(() => {
+    if (legalMovesPly === ply) return;
+    recordMovePeek();
+    setLegalMovesPly(ply);
+  }, [legalMovesPly, ply, recordMovePeek]);
   const { currentFen } = game;
   const submitMove = useCallback(
     (move: AlgebraicNotation) => {
@@ -358,6 +383,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         setRevealed(false);
         setRejected(null);
         setAmbiguous(null);
+        setRefused(null);
         return;
       }
       setRejected((prev) => ({
@@ -365,6 +391,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         count: (prev?.count ?? 0) + 1,
         ply,
         typed: true,
+      }));
+      setRefused((prev) => ({
+        ply,
+        count: (prev?.ply === ply ? prev.count : 0) + 1,
       }));
       const candidates = findDisambiguations(currentFen, move);
       if (candidates.length === 0) return;
@@ -383,6 +413,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     (san: string) => {
       if (submitGameMove(san as AlgebraicNotation, "board")) {
         setRevealed(false);
+        setRefused(null);
       }
     },
     [submitGameMove],
@@ -403,6 +434,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     },
     [recordIllegalBoardMove, ply],
   );
+  const inProgress = game.gameStatus === "in_progress";
+  const shownAmbiguous =
+    ambiguous?.ply === ply && inProgress ? ambiguous : null;
+  const legalMovesOffered =
+    inProgress &&
+    (legalMovesPly === ply ||
+      (refused?.ply === ply && refused.count >= LEGAL_MOVES_AFTER));
   const canBoardMove =
     !ai.isLoading &&
     game.isPlayerTurn &&
@@ -563,6 +601,15 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     return () => clearTimeout(timer);
   }, [finished]);
 
+  // A finished board shows every piece, whatever the game hid: the end is
+  // when the player wants to check the position they were holding in their
+  // head. The top row then offers the game's own view back ("as played"),
+  // with the pieces the player could not see drawn as ghosts, but only for
+  // a game that hid something: on a sighted game both views are the same,
+  // and a toggle that changes nothing is worse than none.
+  const [finishedAsPlayed, setFinishedAsPlayed] = useState(false);
+  const canShowAsPlayed = finished && hidesAnyPiece(preferences);
+
   const terminationMark = useMemo(
     () =>
       finished
@@ -604,10 +651,44 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     ],
   );
 
+  // A signed-out player's win is never reported, so whether it met the
+  // 1kyu or 1dan game requirement is graded here, over the evidence that
+  // would have been sent (`gameWinQualification`, the server's predicates),
+  // and the finish sheet names the rank with a way to sign up, as the web's
+  // finish dialog does.
+  const { status: authStatus } = useAuth();
+  const guestPromotionRank =
+    authStatus === "signedOut" && rankEvidence
+      ? gameWinQualification({ ...rankEvidence, operationLogs: null })
+      : null;
+  // Whether the player has taken the finish sheet's sign-up. Sign-up opens
+  // over the game, which stays underneath, so it waits for the sheet to
+  // finish going down: the OS refuses to present the account modal while a
+  // sheet is still being dismissed.
+  const [signUpTaken, setSignUpTaken] = useState(false);
+  const signUpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (signUpTimer.current) clearTimeout(signUpTimer.current);
+    },
+    [],
+  );
+  const openSignUp = () => {
+    setFinishSheetOpen(false);
+    setSignUpTaken(true);
+    if (signUpTimer.current) clearTimeout(signUpTimer.current);
+    signUpTimer.current = setTimeout(
+      () => router.push("/sign-up"),
+      SHEET_SWAP_MS,
+    );
+  };
+
   // A signed-out player leaving a finished game is offered an account
   // (`useArmSignUpOffer`): the game is over, and an account would have
   // counted it for Exp. A game ended before any move has nothing to count.
-  useArmSignUpOffer("game", finished && game.moves.length > 0);
+  // A player who already went to sign-up from the finish sheet's rank pitch
+  // has been asked about this game, so leaving it asks nothing more.
+  useArmSignUpOffer("game", finished && game.moves.length > 0 && !signUpTaken);
 
   const grant = useAiGameExpGrant({
     gameId,
@@ -627,8 +708,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [rankUpSeen, setRankUpSeen] = useState(false);
   const rankUpWanted =
     rankUpHeadline(grantedRanks) !== undefined && !rankUpSeen;
+  // Neither comes up while another screen is in front of the game (a recall
+  // opened from the finish sheet, the account modal): a sheet presented
+  // from a screen out of sight would cover the one the player is on. A
+  // rank-up that arrives meanwhile waits for the player to come back.
+  const focused = useIsFocused();
   const sheet = useOneSheetAtATime(
-    rankUpWanted ? "rankUp" : finishSheetOpen ? "finish" : null,
+    !focused
+      ? null
+      : rankUpWanted
+        ? "rankUp"
+        : finishSheetOpen
+          ? "finish"
+          : null,
   );
 
   // The two practices the web offers mid-game, opened over the game in the
@@ -670,15 +762,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       />
     ) : undefined;
 
-  // "Recall": replay the game so far from memory, from the moves sheet — the
-  // moment the player reaches for the moves is the moment they can no longer
-  // recall them. The opponent's moves fill in by themselves, as for a saved
-  // game. The sheet closes first: a native sheet left open would sit over
-  // the pushed screen.
-  const openRecall = () => {
+  // "Recall": replay the game so far from memory. Offered from the moves
+  // sheet — the moment the player reaches for the moves is the moment they
+  // can no longer recall them — and, once the game is over, from the finish
+  // sheet, as the web's finish dialog offers it beside the review. The
+  // opponent's moves fill in by themselves, as for a saved game. The sheet
+  // it was opened from (`closeSheet`) closes first: a native sheet left
+  // open would sit over the pushed screen. Leaving the recall comes back
+  // here (`FROM_GAME`), to the finished board, whose "next" button opens
+  // the finish sheet again.
+  const openRecall = (closeSheet: () => void) => {
     const pgn = generatePgn(game.moves, start.startingFen);
     if (!pgn.ok) return;
-    setMovesOpen(false);
+    closeSheet();
     router.push({
       pathname: "/practice/recall/session",
       params: {
@@ -738,11 +834,32 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               }
             />
           )}
-          <HeaderIconButton
-            icon="settings-outline"
-            accessibilityLabel={t("common.gameSettings")}
-            onPress={() => setSettingsOpen(true)}
-          />
+          {/* On a finished game the gear's place holds the reveal toggle, as
+              on the web: the settings are the ones the game was played
+              under, and changing them now would rewrite that record rather
+              than help the player look at the end. The icon shows what a
+              tap does: an open eye reveals, a struck one goes back to the
+              game's own view. */}
+          {finished ? (
+            canShowAsPlayed ? (
+              <HeaderIconButton
+                icon={finishedAsPlayed ? "eye-outline" : "eye-off-outline"}
+                accessibilityLabel={
+                  finishedAsPlayed
+                    ? t("aiGame.session.revealPieces")
+                    : t("aiGame.session.showAsPlayed")
+                }
+                onPress={() => setFinishedAsPlayed((current) => !current)}
+                testID="finished-board-view"
+              />
+            ) : null
+          ) : (
+            <HeaderIconButton
+              icon="settings-outline"
+              accessibilityLabel={t("common.gameSettings")}
+              onPress={() => setSettingsOpen(true)}
+            />
+          )}
           {/* Take back and resign: once a game at most, so they are kept
               away from the keypad, where a slip off the submit key could
               reach them. */}
@@ -774,6 +891,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             announcedAiMove={announcedAiMove}
             onMove={canBoardMove ? submitBoardMove : undefined}
             finished={finished}
+            asPlayed={canShowAsPlayed && finishedAsPlayed}
             terminationMark={terminationMark}
             terminationMarkLabel={
               terminationMark
@@ -810,13 +928,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             }
           />
 
-          {ambiguous?.ply === ply && game.gameStatus === "in_progress" && (
+          {/* One hint row under the keypad at most, so the board and the
+              keypad still fit the screen: the light bulb first, since it
+              explains the very move just refused and costs nothing; once it
+              is read, the legal moves, which cost a hint. */}
+          {shownAmbiguous ? (
             <AmbiguousMoveHint
-              move={ambiguous.move}
-              candidates={ambiguous.candidates}
+              move={shownAmbiguous.move}
+              candidates={shownAmbiguous.candidates}
               onRead={() => setAmbiguous(null)}
             />
-          )}
+          ) : legalMovesOffered ? (
+            <LegalMovesHint fen={game.currentFen} onOpen={openLegalMoves} />
+          ) : null}
 
           {/* Said beside its button rather than in a snackbar: the game
               stays stopped until Retry is pressed, so the message must not
@@ -877,7 +1001,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           icon="bulb-outline"
           variant="outline"
           fullWidth
-          onPress={openRecall}
+          onPress={() => openRecall(() => setMovesOpen(false))}
           disabled={practiceLocked}
           style={styles.recall}
           testID="start-recall"
@@ -901,6 +1025,16 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           // A game with no move is never saved (`differsFromStart`), so
           // there is no page to review.
           onReview={game.moves.length > 0 ? reviewGame : undefined}
+          onRecall={
+            game.moves.length > 0
+              ? () => openRecall(() => setFinishSheetOpen(false))
+              : undefined
+          }
+          guestPromotion={
+            guestPromotionRank
+              ? { rank: guestPromotionRank, onSignUp: openSignUp }
+              : undefined
+          }
           onPlayAgain={() => {
             setFinishSheetOpen(false);
             closeToSetup();
@@ -1015,6 +1149,13 @@ function useOneSheetAtATime<T extends string>(wanted: T | null): T | null {
  * snackbar: one is as likely a slip as not knowing the rule.
  */
 const AMBIGUOUS_HINT_AFTER = 2;
+
+/**
+ * How many typed moves refused in a row bring the offer of the legal-move
+ * list: the web's threshold, so the hint is offered at the same moment on
+ * both. Fewer would offer a counted hint for what is still likely a slip.
+ */
+const LEGAL_MOVES_AFTER = 3;
 
 const styles = StyleSheet.create({
   scrollView: {

@@ -570,6 +570,12 @@
         "title": "Indica qué pieza se mueve",
         "body": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas indicar cuál se mueve poniendo su columna o fila justo después de la letra de la pieza, como Ngf3 o Rad8.",
         "candidates": "Aquí, {{move}} puede ser {{candidates}}."
+      },
+      "revealPieces": "Mostrar toda la posición",
+      "showAsPlayed": "Ver como lo jugaste",
+      "legalMoves": {
+        "show": "Mostrar jugadas legales",
+        "title": "Jugadas legales"
       }
     },
     "result": {
@@ -590,7 +596,19 @@
         "resignation": "Abandono",
         "stalemate": "Ahogado"
       },
-      "nextAction": "Siguiente acción"
+      "nextAction": "Siguiente acción",
+      "recall": "De memoria",
+      "recallDescription": "Reproduce la partida entera de memoria, jugada a jugada",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "Cumpliste las condiciones del 1.er Kyū",
+          "1dan": "Cumpliste las condiciones del cinturón negro (1.er Dan)"
+        },
+        "body": {
+          "1kyu": "Regístrate, y una victoria como esta con la sesión iniciada te asciende al 1.er Kyū.",
+          "1dan": "Regístrate, y una victoria como esta con la sesión iniciada te asciende al cinturón negro."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",
@@ -1081,7 +1099,50 @@
     "limitMessage": "Este dispositivo guarda hasta {{max}} partidas. Elimina una partida guardada para empezar otra.",
     "manageGames": "Abrir partidas guardadas",
     "undo": "Deshacer",
-    "restoreFailedNotice": "No se pudo restaurar la partida"
+    "restoreFailedNotice": "No se pudo restaurar la partida",
+    "review": {
+      "movesTitle": "Jugadas",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar el tablero",
+      "startPosition": "Posición inicial",
+      "statsTitle": "Cómo jugaste",
+      "notRecorded": "No se registró en esta partida",
+      "yourMoves": "Tus jugadas",
+      "unaidedMoves": "Sin ayuda",
+      "aidedMoves": "Con ayuda (vistazo, pista o deshacer)",
+      "peeks": "Vistazos al tablero",
+      "undos": "Deshacer",
+      "hints": "Pistas de movimiento",
+      "illegalAttempts": "Intentos ilegales",
+      "totalsNote": "Contado en toda la partida, incluidas las jugadas que deshiciste.",
+      "moveOps": {
+        "peek": "Vistazos: {{count}}",
+        "undo": "Deshacer: {{count}}",
+        "hint": "Pistas: {{count}}",
+        "invalid": "Ilegales: {{count}}",
+        "invalidTried": "Ilegales: {{count}} (intentó {{moves}})",
+        "none": "Sin ayuda"
+      },
+      "marker": {
+        "illegal": "Intento ilegal",
+        "takeback": "Deshacer",
+        "peek": "Vistazo",
+        "hint": "Pista"
+      },
+      "settingsTitle": "Ajustes al empezar",
+      "noChanges": "Sin cambios durante la partida.",
+      "changesTitle": "Cambios durante la partida",
+      "changesHint": "Toca un cambio para ver el tablero donde se hizo.",
+      "changeAfter": "Tras {{move}}",
+      "changeAtStart": "Antes de la primera jugada",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Ninguno"
+      }
+    }
   },
   "glossary": {
     "title": "Glosario de Ajedrez",

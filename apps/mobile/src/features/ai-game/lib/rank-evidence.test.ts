@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GAME_PREFERENCES } from "@blindfold-chess/features/game-preferences";
 import {
+  gameWinQualification,
   gameWinStepKeys,
   parseGameWinEvidence,
 } from "@blindfold-chess/features/dojo-journey";
@@ -141,5 +142,64 @@ describe("buildRankEvidence", () => {
         buildRankEvidence({ ...win, operationTotals: { ...TOTALS, peeks: 6 } }),
       ),
     ).toEqual(["game:win"]);
+  });
+});
+
+describe("the signed-out pitch over the same evidence", () => {
+  const win = {
+    result: "win" as const,
+    moveCount: 40,
+    playSettings: HIDDEN,
+    playSettingsLog: [],
+    operationTotals: TOTALS,
+    startingFen: undefined,
+  };
+  const pitched = (evidence: ReturnType<typeof buildRankEvidence>) =>
+    gameWinQualification({ ...evidence!, operationLogs: null });
+
+  // The finish sheet names the rank a guest's win would have earned; it
+  // must be the one the server would grant for the same report.
+  it.each([
+    {
+      label: "a hidden-board win",
+      input: win,
+      rank: "1dan",
+      keys: ["game:hidden_board_win:5", "game:win"],
+    },
+    {
+      label: "a reveal an undo carried past the end",
+      input: {
+        ...win,
+        moveCount: 20,
+        playSettingsLog: [
+          {
+            atMoveIndex: 30,
+            key: "boardVisibility" as const,
+            to: "always" as const,
+          },
+        ],
+      },
+      rank: "1kyu",
+      keys: ["game:win"],
+    },
+    {
+      label: "too many peeks",
+      input: { ...win, operationTotals: { ...TOTALS, peeks: 6 } },
+      rank: "1kyu",
+      keys: ["game:win"],
+    },
+    {
+      label: "a sighted win",
+      input: {
+        ...win,
+        playSettings: { ...HIDDEN, boardVisibility: "always" as const },
+      },
+      rank: null,
+      keys: [],
+    },
+  ])("agrees with the server for $label", ({ input, rank, keys }) => {
+    const evidence = buildRankEvidence(input);
+    expect(pitched(evidence)).toBe(rank);
+    expect(graded(evidence)?.sort()).toEqual([...keys].sort());
   });
 });

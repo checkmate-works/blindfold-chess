@@ -2462,6 +2462,12 @@
     },
     "showLegalMoves": "Show legal moves",
     "legalMovesList": "Legal moves:",
+    "ambiguousHint": {
+      "prompt": "When two pieces can reach the same square",
+      "title": "Say which piece moves",
+      "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
+      "candidates": "Here, {move} could be {candidates}."
+    },
     "result": {
       "gameNotFound": "Game not found",
       "gameIdMissing": "No game ID provided",
@@ -2549,6 +2555,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Check whether your opening followed your registered kata."
+      },
+      "playAgain": {
+        "title": "Play Again",
+        "description": "Open a new game's setup with this game's side, opponent and settings already filled in."
       },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",

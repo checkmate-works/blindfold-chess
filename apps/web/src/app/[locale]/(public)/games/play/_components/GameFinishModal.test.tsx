@@ -164,3 +164,41 @@ describe('GameFinishModal — guest promotion view', () => {
     expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
   });
 });
+
+describe('GameFinishModal — earned Exp', () => {
+  const EXP = { earnedExp: 42, totalExp: 1042, level: 6, levelUp: false, progressPercent: 10 };
+
+  it('shows what the game earned once the report lands', () => {
+    renderModal({ expInfo: EXP });
+
+    expect(screen.getByText('+42 EXP')).toBeInTheDocument();
+    expect(screen.getByText('Lv.6')).toBeInTheDocument();
+    // The next steps stay.
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+  });
+
+  it('shows no Exp before the report lands, or for a guest', () => {
+    renderModal({ expInfo: null });
+
+    expect(screen.queryByText(/EXP$/)).not.toBeInTheDocument();
+  });
+});
+
+describe('GameFinishModal — play again', () => {
+  const PLAY_AGAIN = jaMessages.play.finishModal.playAgain.title;
+
+  it('offers another game alongside the next steps', () => {
+    const onPlayAgain = vi.fn();
+    renderModal({ onPlayAgain });
+
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+    screen.getByRole('button', { name: PLAY_AGAIN }).click();
+    expect(onPlayAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not offered without a way to start one', () => {
+    renderModal({ onPlayAgain: undefined });
+
+    expect(screen.queryByRole('button', { name: PLAY_AGAIN })).not.toBeInTheDocument();
+  });
+});

@@ -71,6 +71,12 @@ type Props = {
    * the global `updatePreferences` path.
    */
   setMoveInputMode?: (mode: GamePreferences['moveInputMode']) => void;
+  /**
+   * Rendered directly under the input, after the legal-moves hint — where a
+   * surface explains a refusal of its own (the AI game's ambiguous-move
+   * explanation).
+   */
+  inputHint?: ReactNode;
 };
 
 const modeIcons: Record<GamePreferences['moveInputMode'], ReactNode> = {
@@ -99,6 +105,7 @@ export function MoveInputPanel({
   success = false,
   showLegalMovesHint = true,
   setMoveInputMode,
+  inputHint,
 }: Props) {
   const t = useTranslations('play');
   const enabledModes = preferences.enabledMoveInputModes;
@@ -200,6 +207,7 @@ export function MoveInputPanel({
             </div>
           </div>
         )}
+        {inputHint}
       </div>
       {enabledModes.length >= 2 && (
         <div className="flex items-center justify-end">

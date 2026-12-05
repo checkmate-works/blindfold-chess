@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { GuestPromotionQualification } from "@blindfold-chess/features/dojo-journey";
 import type { Side } from "@blindfold-chess/types";
 
 import {
@@ -11,6 +12,7 @@ import {
 import { spacing } from "../../../theme";
 import type { GameTermination } from "../hooks/useGameSession";
 import type { PlayerResult, SkillLevel } from "../lib/types";
+import { GuestPromotionPitch } from "./GuestPromotionPitch";
 import { ResultCard } from "./ResultCard";
 
 type GameFinishSheetProps = {
@@ -29,6 +31,18 @@ type GameFinishSheetProps = {
    * with no move, which is never saved, so it has no page to open.
    */
   onReview?: () => void;
+  /**
+   * Replay the game from memory, straight from here as on the web's finish
+   * dialog, rather than one level down on the saved game's page. Left out
+   * for a game with no move, which has nothing to recall.
+   */
+  onRecall?: () => void;
+  /**
+   * For a signed-out player whose game met the 1kyu or 1dan game
+   * requirement: that rank, named with a way to sign up
+   * (`GuestPromotionPitch`). Left out otherwise.
+   */
+  guestPromotion?: { rank: GuestPromotionQualification; onSignUp: () => void };
   /** Back to the setup screen, which still holds this game's settings. */
   onPlayAgain: () => void;
   onBackToMenu: () => void;
@@ -55,6 +69,8 @@ export function GameFinishSheet({
   moveCount,
   earnedExp,
   onReview,
+  onRecall,
+  guestPromotion,
   onPlayAgain,
   onBackToMenu,
 }: GameFinishSheetProps) {
@@ -86,13 +102,29 @@ export function GameFinishSheet({
           moveCount={moveCount}
           earnedExp={earnedExp}
         />
-        {onReview ? (
+        {guestPromotion ? (
+          <GuestPromotionPitch
+            rank={guestPromotion.rank}
+            onSignUp={guestPromotion.onSignUp}
+          />
+        ) : null}
+        {onReview || onRecall ? (
           <ListSection>
-            <ListRow
-              title={t("aiGame.result.review")}
-              subtitle={t("aiGame.result.reviewDescription")}
-              onPress={onReview}
-            />
+            {onReview ? (
+              <ListRow
+                title={t("aiGame.result.review")}
+                subtitle={t("aiGame.result.reviewDescription")}
+                onPress={onReview}
+              />
+            ) : null}
+            {onRecall ? (
+              <ListRow
+                title={t("aiGame.result.recall")}
+                subtitle={t("aiGame.result.recallDescription")}
+                onPress={onRecall}
+                testID="finish-recall"
+              />
+            ) : null}
           </ListSection>
         ) : null}
       </View>
