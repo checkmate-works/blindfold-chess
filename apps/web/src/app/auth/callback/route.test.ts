@@ -62,17 +62,29 @@ vi.mock('@/lib/supabase/admin', () => ({
   }),
 }));
 
-// Value of the sign-up registration cookie on the incoming request.
+// Values of the sign-up registration cookie and the parked email link on the
+// incoming request.
 let mockRegistrationCookie: string | undefined;
+let mockEmailLinkCookie: string | undefined;
 vi.mock('next/headers', async (importActual) => ({
   ...(await importActual<typeof import('next/headers')>()),
   cookies: () =>
     Promise.resolve({
-      get: (name: string) =>
-        name === 'bfc_signup_registration' && mockRegistrationCookie !== undefined
-          ? { name, value: mockRegistrationCookie }
-          : undefined,
+      get: (name: string) => {
+        const value =
+          name === 'bfc_signup_registration'
+            ? mockRegistrationCookie
+            : name === 'bfc_email_link'
+              ? mockEmailLinkCookie
+              : undefined;
+        return value === undefined ? undefined : { name, value };
+      },
     }),
+}));
+
+const mockIsValidOrigin = vi.fn();
+vi.mock('@/lib/csrf', () => ({
+  isValidOrigin: (request: Request) => mockIsValidOrigin(request),
 }));
 
 const mockGetLocaleFromRequest = vi.fn();
@@ -98,7 +110,7 @@ vi.mock('@/lib/db', async () => ({
 
 // Dynamic import so the `vi.mock` calls above are applied before the
 // route module evaluates its `server-only` and config imports.
-const { GET } = await import('./route');
+const { GET, POST } = await import('./route');
 
 const mockRedirect = vi.spyOn(NextResponse, 'redirect');
 
@@ -107,6 +119,46 @@ function registrationCookieDeletion(response: Response): string | undefined {
   return response.headers
     .getSetCookie()
     .find((cookie) => cookie.startsWith('bfc_signup_registration='));
+}
+
+/** The `Set-Cookie` for the parked email link, if the response has one. */
+function emailLinkSetCookie(response: Response): string | undefined {
+  return response.headers.getSetCookie().find((cookie) => cookie.startsWith('bfc_email_link='));
+}
+
+/** The value a browser would send back for the parked email link. */
+function parkedEmailLink(response: Response): string | undefined {
+  const cookie = emailLinkSetCookie(response);
+  const value = cookie?.slice('bfc_email_link='.length).split(';')[0];
+  return value ? decodeURIComponent(value) : undefined;
+}
+
+/** The landing page's button: a same-origin form POST with the email type. */
+function pressButton(type = 'recovery'): Promise<Response> {
+  const body = new FormData();
+  body.set('type', type);
+  return POST(
+    new Request('http://localhost:3000/auth/callback', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000' },
+      body,
+    })
+  );
+}
+
+/**
+ * Open an email link the way a browser does: the `GET` parks it and lands on
+ * the page, the button posts it back. Returns the `POST` response, with
+ * `mockRedirect` holding only the redirects the `POST` made.
+ */
+async function openEmailLink(request: Request | string): Promise<Response> {
+  const parked = await GET(typeof request === 'string' ? new Request(request) : request);
+  mockEmailLinkCookie = parkedEmailLink(parked);
+  mockRedirect.mockClear();
+  const type = new URL(typeof request === 'string' ? request : request.url).searchParams.get(
+    'type'
+  );
+  return pressButton(type ?? undefined);
 }
 
 function mockSuccessfulExchange(userId = mockUserId) {
@@ -128,8 +180,10 @@ describe('Auth callback route', () => {
     mockDbSelect.mockResolvedValue([{ username: 'alice' }]);
     // Default: no session on this device
     mockGetUser.mockResolvedValue({ data: { user: null } });
-    // Default: no sign-up registration cookie
+    // Default: no sign-up registration cookie, no parked email link
     mockRegistrationCookie = undefined;
+    mockEmailLinkCookie = undefined;
+    mockIsValidOrigin.mockReturnValue(true);
     mockUpdateUser.mockResolvedValue({ data: { user: { id: mockUserId } }, error: null });
     mockSignOut.mockResolvedValue({ error: null });
     mockAdminUpdateUserById.mockResolvedValue({ data: { user: null }, error: null });
@@ -398,7 +452,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=abc123&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockVerifyOtp).toHaveBeenCalledWith({
         token_hash: 'abc123',
@@ -416,7 +470,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=abc123&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
       expect(redirectUrl.pathname).toBe('/en/mypage/setup-username');
@@ -428,7 +482,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=abc123&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(logActivityEvent).toHaveBeenCalledWith({
         userId: mockUserId,
@@ -436,16 +490,16 @@ describe('Auth callback route', () => {
       });
     });
 
-    it('should redirect to sign-in with error when signup verification fails', async () => {
+    it('lands on the invalid state of the email-link page when signup verification fails', async () => {
       mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid OTP') });
 
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=invalid&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/en/sign-in?error=auth_callback_error'
+        'http://localhost:3000/en/email-link?type=signup&error=invalid'
       );
     });
 
@@ -456,7 +510,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=abc123&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
       expect(redirectUrl.pathname).toBe('/ja/mypage');
@@ -468,7 +522,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=abc123&type=signup'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
     });
@@ -476,7 +530,7 @@ describe('Auth callback route', () => {
     it('keeps the registration password and honours next when the cookie names the confirmed user', async () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      await GET(
+      await openEmailLink(
         new Request(
           'http://localhost:3000/auth/callback?token_hash=abc123&type=signup&next=/en/games/play'
         )
@@ -491,7 +545,7 @@ describe('Auth callback route', () => {
     it('clears the registration cookie on the callback path after a matching confirmation', async () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      const response = await GET(
+      const response = await openEmailLink(
         new Request('http://localhost:3000/auth/callback?token_hash=abc123&type=signup')
       );
 
@@ -501,7 +555,7 @@ describe('Auth callback route', () => {
     it('leaves the registration cookie in place when the link is invalid', async () => {
       mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid OTP') });
 
-      const response = await GET(
+      const response = await openEmailLink(
         new Request('http://localhost:3000/auth/callback?token_hash=invalid&type=signup')
       );
 
@@ -527,7 +581,7 @@ describe('Auth callback route', () => {
         mockRegistrationCookie = cookie;
         mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-        await GET(new Request(SIGNUP_URL));
+        await openEmailLink(new Request(SIGNUP_URL));
 
         expect(mockUpdateUser).toHaveBeenCalledTimes(1);
         const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
@@ -539,10 +593,10 @@ describe('Auth callback route', () => {
     it('replaces the password with a long random one that has a letter and a digit', async () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      await GET(new Request(SIGNUP_URL));
+      await openEmailLink(new Request(SIGNUP_URL));
       const first = replacedPassword();
       mockUpdateUser.mockClear();
-      await GET(new Request(SIGNUP_URL));
+      await openEmailLink(new Request(SIGNUP_URL));
       const second = replacedPassword();
 
       expect(first.length).toBeGreaterThanOrEqual(40);
@@ -555,7 +609,7 @@ describe('Auth callback route', () => {
       mockGetLocaleFromRequest.mockResolvedValue('ja');
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      await GET(new Request(`${SIGNUP_URL}&next=/ja/games/play`));
+      await openEmailLink(new Request(`${SIGNUP_URL}&next=/ja/games/play`));
 
       const redirectUrl = mockRedirect.mock.calls[0][0] as URL;
       expect(redirectUrl.pathname).toBe('/ja/reset-password');
@@ -566,7 +620,7 @@ describe('Auth callback route', () => {
       mockRegistrationCookie = 'someone-else-id';
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      const response = await GET(new Request(SIGNUP_URL));
+      const response = await openEmailLink(new Request(SIGNUP_URL));
 
       expect(logActivityEvent).toHaveBeenCalledWith({ userId: mockUserId, action: 'login' });
       expect(registrationCookieDeletion(response)).toMatch(/Path=\/auth\/callback/);
@@ -575,7 +629,7 @@ describe('Auth callback route', () => {
     it('does not touch the password through the Admin API when updateUser succeeds', async () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
 
-      await GET(new Request(SIGNUP_URL));
+      await openEmailLink(new Request(SIGNUP_URL));
 
       expect(mockAdminUpdateUserById).not.toHaveBeenCalled();
       expect(mockSignOut).not.toHaveBeenCalled();
@@ -585,7 +639,7 @@ describe('Auth callback route', () => {
       mockVerifyOtp.mockResolvedValue(mockSuccessfulExchange());
       mockUpdateUser.mockResolvedValue({ data: { user: null }, error: new Error('boom') });
 
-      await GET(new Request(SIGNUP_URL));
+      await openEmailLink(new Request(SIGNUP_URL));
 
       expect(captureError).toHaveBeenCalled();
       expect(mockAdminUpdateUserById).toHaveBeenCalledWith(mockUserId, {
@@ -603,7 +657,7 @@ describe('Auth callback route', () => {
       mockUpdateUser.mockResolvedValue({ data: { user: null }, error: new Error('boom') });
       mockAdminUpdateUserById.mockRejectedValue(new Error('timeout'));
 
-      await GET(new Request(SIGNUP_URL));
+      await openEmailLink(new Request(SIGNUP_URL));
 
       expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
       expect(mockRedirect).toHaveBeenCalledWith(
@@ -619,7 +673,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?code=pkce-recovery-code&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockExchangeCodeForSession).toHaveBeenCalledWith('pkce-recovery-code');
       expect(mockRedirect).toHaveBeenCalledWith('http://localhost:3000/en/reset-password');
@@ -632,7 +686,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?code=pkce-recovery-code&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockRedirect).toHaveBeenCalledWith('http://localhost:3000/ja/reset-password');
     });
@@ -643,7 +697,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?code=pkce-recovery-code&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(logActivityEvent).not.toHaveBeenCalled();
     });
@@ -654,21 +708,21 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?code=pkce-recovery-code&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockDbSelect).not.toHaveBeenCalled();
     });
 
-    it('should redirect to sign-in with error when PKCE recovery code exchange fails', async () => {
+    it('lands on the invalid state of the email-link page when the PKCE recovery code exchange fails', async () => {
       mockExchangeCodeForSession.mockResolvedValue({ error: new Error('Invalid code') });
 
       const request = new Request(
         'http://localhost:3000/auth/callback?code=bad-recovery-code&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/en/sign-in?error=auth_callback_error'
+        'http://localhost:3000/en/email-link?type=recovery&error=invalid'
       );
     });
   });
@@ -755,7 +809,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=recovery123&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockVerifyOtp).toHaveBeenCalledWith({
         token_hash: 'recovery123',
@@ -771,21 +825,22 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=recovery123&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockRedirect).toHaveBeenCalledWith('http://localhost:3000/ja/reset-password');
     });
 
-    it('should redirect to sign-in with error when recovery verification fails', async () => {
+    it('lands on the invalid state of the email-link page when recovery verification fails, even signed in', async () => {
       mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid token') });
+      mockGetUser.mockResolvedValue({ data: { user: { id: mockUserId } } });
 
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=invalid&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/en/sign-in?error=auth_callback_error'
+        'http://localhost:3000/en/email-link?type=recovery&error=invalid'
       );
     });
 
@@ -795,7 +850,7 @@ describe('Auth callback route', () => {
       const request = new Request(
         'http://localhost:3000/auth/callback?token_hash=recovery123&type=recovery'
       );
-      await GET(request);
+      await openEmailLink(request);
 
       expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
     });
@@ -808,7 +863,7 @@ describe('Auth callback route', () => {
       mockVerifyOtp.mockResolvedValue({ error: null, data: { session: null } });
       mockGetUser.mockResolvedValue({ data: { user: { id: mockUserId } } });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       expect(mockVerifyOtp).toHaveBeenCalledWith({ token_hash: 'change123', type: 'email_change' });
       expect(mockRedirect).toHaveBeenCalledWith(
@@ -820,7 +875,7 @@ describe('Auth callback route', () => {
     it('sends the first link through sign-in with the account page as return path when signed out', async () => {
       mockVerifyOtp.mockResolvedValue({ error: null, data: { session: null } });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       const target = mockRedirect.mock.calls[0][0] as string;
       const redirectUrl = new URL(target);
@@ -837,7 +892,7 @@ describe('Auth callback route', () => {
         data: { session: { user: { id: mockUserId } } },
       });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       expect(mockRedirect).toHaveBeenCalledWith(
         'http://localhost:3000/ja/mypage/account?notice=emailChangeDone'
@@ -849,7 +904,7 @@ describe('Auth callback route', () => {
       mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid token'), data: {} });
       mockGetUser.mockResolvedValue({ data: { user: { id: mockUserId } } });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       expect(mockRedirect).toHaveBeenCalledWith(
         'http://localhost:3000/en/mypage/account?notice=emailChangeLinkInvalid'
@@ -859,7 +914,7 @@ describe('Auth callback route', () => {
     it('falls back to the sign-in error when the link is invalid and nobody is signed in', async () => {
       mockVerifyOtp.mockResolvedValue({ error: new Error('Invalid token'), data: {} });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       expect(mockRedirect).toHaveBeenCalledWith(
         'http://localhost:3000/en/sign-in?error=auth_callback_error'
@@ -869,9 +924,115 @@ describe('Auth callback route', () => {
     it('does not exchange a code for the email change flow', async () => {
       mockVerifyOtp.mockResolvedValue({ error: null, data: { session: null } });
 
-      await GET(new Request(url));
+      await openEmailLink(new Request(url));
 
       expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('email links are used on the button press, not on opening', () => {
+    const RECOVERY_URL = 'http://localhost:3000/auth/callback?token_hash=recovery123&type=recovery';
+
+    it.each([
+      ['a token_hash link', RECOVERY_URL, 'recovery'],
+      [
+        'a sign-up confirmation',
+        'http://localhost:3000/auth/callback?token_hash=abc123&type=signup',
+        'signup',
+      ],
+      [
+        'an email-change link',
+        'http://localhost:3000/auth/callback?token_hash=change123&type=email_change',
+        'email_change',
+      ],
+      [
+        'the PKCE return of a ConfirmationURL recovery email',
+        'http://localhost:3000/auth/callback?code=pkce-recovery-code&type=recovery',
+        'recovery',
+      ],
+    ])('opening %s calls nothing and lands on the page', async (_case, url, type) => {
+      mockGetLocaleFromRequest.mockResolvedValue('ja');
+
+      const response = await GET(new Request(url));
+
+      expect(mockVerifyOtp).not.toHaveBeenCalled();
+      expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
+      expect(response.status).toBe(303);
+      expect(response.headers.get('location')).toBe(
+        `http://localhost:3000/ja/email-link?type=${type}`
+      );
+    });
+
+    it('keeps the token out of the page URL, in an httpOnly cookie for the callback only', async () => {
+      const response = await GET(new Request(RECOVERY_URL));
+
+      expect(response.headers.get('location')).not.toContain('recovery123');
+      const cookie = emailLinkSetCookie(response);
+      expect(cookie).toMatch(/HttpOnly/i);
+      expect(cookie).toMatch(/Path=\/auth\/callback/);
+      expect(parkedEmailLink(response)).toContain('recovery123');
+    });
+
+    it('gives the same answer to the same link requested twice, as a mail app may do', async () => {
+      const first = await GET(new Request(RECOVERY_URL));
+      const second = await GET(new Request(RECOVERY_URL));
+
+      expect(second.headers.get('location')).toBe(first.headers.get('location'));
+      expect(parkedEmailLink(second)).toBe(parkedEmailLink(first));
+      expect(mockVerifyOtp).not.toHaveBeenCalled();
+    });
+
+    it('uses the parked link on the press, clears it, and redirects with a 303', async () => {
+      mockVerifyOtp.mockResolvedValue({ error: null });
+
+      const response = await openEmailLink(RECOVERY_URL);
+
+      expect(mockVerifyOtp).toHaveBeenCalledWith({ token_hash: 'recovery123', type: 'recovery' });
+      expect(response.status).toBe(303);
+      expect(response.headers.get('location')).toBe('http://localhost:3000/en/reset-password');
+      expect(emailLinkSetCookie(response)).toMatch(/Path=\/auth\/callback/);
+      expect(emailLinkSetCookie(response)).toMatch(/Expires=Thu, 01 Jan 1970|Max-Age=0/);
+    });
+
+    it.each([
+      ['signed out', null],
+      ['signed in', { id: mockUserId }],
+    ])(
+      'shows the invalid state when nothing is parked (%s), such as a second press',
+      async (_case, user) => {
+        mockGetUser.mockResolvedValue({ data: { user } });
+
+        const response = await pressButton('recovery');
+
+        expect(mockVerifyOtp).not.toHaveBeenCalled();
+        expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
+        expect(response.status).toBe(303);
+        expect(response.headers.get('location')).toBe(
+          'http://localhost:3000/en/email-link?type=recovery&error=invalid'
+        );
+      }
+    );
+
+    it('refuses a press from another origin without touching the parked link', async () => {
+      mockEmailLinkCookie = JSON.stringify({ type: 'recovery', next: null, tokenHash: 'abc' });
+      mockIsValidOrigin.mockReturnValue(false);
+
+      const response = await pressButton('recovery');
+
+      expect(response.status).toBe(403);
+      expect(mockVerifyOtp).not.toHaveBeenCalled();
+      expect(emailLinkSetCookie(response)).toBeUndefined();
+    });
+
+    it('ignores a parked value that is not a link of ours', async () => {
+      mockEmailLinkCookie = JSON.stringify({ type: 'magiclink', next: null, tokenHash: 'abc' });
+
+      const response = await pressButton('signup');
+
+      expect(mockVerifyOtp).not.toHaveBeenCalled();
+      expect(response.headers.get('location')).toBe(
+        'http://localhost:3000/en/email-link?type=signup&error=invalid'
+      );
     });
   });
 
