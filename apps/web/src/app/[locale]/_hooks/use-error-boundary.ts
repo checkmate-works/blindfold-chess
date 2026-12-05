@@ -102,7 +102,7 @@ const ERROR_MESSAGES = {
  * is a working "Try again", which the boundaries get from Next.js's `retry`
  * (refetch, then re-render). Errors our code or the server raised are
  * reported as before. Observed in production on Safari as stackless handled
- * `TypeError: Load failed` events (Sentry BLINDFOLD-CHESS-17), on the sign-in
+ * `TypeError: Load failed` events (Sentry BLINDFOLD-CHESS-WEB-17), on the sign-in
  * page and the practice result pages.
  */
 export function useErrorBoundary(

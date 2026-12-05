@@ -102,7 +102,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
  * `/u/[username]` archives are the pages a crawler hits hardest, and the
  * session pooler's connection budget is shared across every warm instance — a
  * sweep in four locales is what had these reads refused with
- * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-5H, 2026-08-22).
+ * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-WEB-5H, 2026-08-22).
  *
  * Unlike the pagination COUNTs, these are not tag-invalidated. Their writers
  * are most of the app — publishing a puzzle or a game, posting a topic, being

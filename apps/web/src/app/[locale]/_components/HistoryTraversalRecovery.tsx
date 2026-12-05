@@ -54,7 +54,7 @@ function hasNextInternalState(state: unknown): boolean {
  *
  * A second, rarer WebKit variant fires the popstate but with
  * `event.state === null` (observed in production as Sentry
- * BLINDFOLD-CHESS-2J, all Mobile Safari); Next.js's own popstate handler
+ * BLINDFOLD-CHESS-WEB-2J, all Mobile Safari); Next.js's own popstate handler
  * early-returns on a null state, with the same frozen-screen result.
  *
  * This component watches for every "the browser moved but the router did
@@ -139,7 +139,7 @@ export function HistoryTraversalRecovery() {
      * Not hypothetical: this reached production on `/games/new/position` in
      * every locale, on plain page loads reporting `historyLength: 1` — there
      * was no second history entry to traverse to at all (observed as Sentry
-     * BLINDFOLD-CHESS-5N).
+     * BLINDFOLD-CHESS-WEB-5N).
      *
      * Only the comparison is canonicalised — a genuine recovery still replaces
      * to the browser's own URL, so a real traversal is not silently re-spelled.

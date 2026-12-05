@@ -87,7 +87,7 @@ function isAdminPath(pathname: string): boolean {
  * effect, and if the player has already pressed "New game" the router queues
  * the action behind that navigation and posts it to `/games/new/standard`,
  * whose bundle does not include it. Sentry recorded this as
- * BLINDFOLD-CHESS-6X: the POST to `/en/games/new/standard` answered 200 and
+ * BLINDFOLD-CHESS-WEB-6X: the POST to `/en/games/new/standard` answered 200 and
  * the Exp grant was lost.
  *
  * Next.js routes a forwarded action to the pattern on purpose and skips the
