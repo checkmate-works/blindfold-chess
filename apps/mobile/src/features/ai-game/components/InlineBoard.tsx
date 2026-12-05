@@ -385,11 +385,13 @@ function PeekMask({
 }
 
 /**
- * How hard the peek mask blurs (`expo-blur`'s 1–100). With the tint over it,
- * enough that a piece reads as a smudge, not a shape; the squares' light and
- * dark still show as a faint chequer, so the board is plainly there.
+ * How hard the peek mask blurs (`expo-blur`'s 1–100): the most it offers.
+ * At 60 the back ranks of the starting position still showed as one dark
+ * smudge per square, which tells occupied squares from empty ones; at 100
+ * only the board's warm square and a soft glow where the last move is
+ * highlighted remain.
  */
-const PEEK_MASK_BLUR_INTENSITY = 60;
+const PEEK_MASK_BLUR_INTENSITY = 100;
 /** The page-colour tint over the blur, as the web's `bg-background/60`. */
 const PEEK_MASK_TINT_OPACITY = 0.6;
 const PEEK_MASK_PRESSED_TINT_OPACITY = 0.75;
