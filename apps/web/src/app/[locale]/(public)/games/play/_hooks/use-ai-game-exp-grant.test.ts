@@ -101,7 +101,26 @@ describe('useAiGameExpGrant', () => {
 
     const { result } = renderGrant();
 
-    await waitFor(() => expect(result.current).toEqual(granted));
+    await waitFor(() => expect(result.current.grantedRanks).toEqual(granted));
+  });
+
+  it('returns the Exp the report granted', async () => {
+    const exp = { earnedExp: 42, totalExp: 1042, level: 6, levelUp: true, progressPercent: 10 };
+    mockSaveGameResult.mockResolvedValue({ success: true, exp, grantedRanks: [] });
+
+    const { result } = renderGrant();
+
+    await waitFor(() => expect(result.current.expInfo).toEqual(exp));
+    expect(result.current.grantedRanks).toEqual([]);
+  });
+
+  it('shows no Exp when the report is refused', async () => {
+    mockSaveGameResult.mockResolvedValue({ success: false, error: 'signInRequired' });
+
+    const { result } = renderGrant();
+
+    await waitFor(() => expect(mockSaveGameResult).toHaveBeenCalledTimes(1));
+    expect(result.current.expInfo).toBeNull();
   });
 
   it('does not report for a signed-out player', () => {
@@ -131,6 +150,6 @@ describe('useAiGameExpGrant', () => {
         '[useAiGameExpGrant] saveGameResult'
       )
     );
-    expect(result.current).toEqual([]);
+    expect(result.current).toEqual({ grantedRanks: [], expInfo: null });
   });
 });

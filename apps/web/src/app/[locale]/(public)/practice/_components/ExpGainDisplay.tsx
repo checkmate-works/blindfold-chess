@@ -2,6 +2,8 @@ import type { ExpInfo } from '@blindfold-chess/features/exp';
 
 type Props = {
   expInfo: ExpInfo | null;
+  /** Spacing around the card; defaults to the gap it takes on a result screen. */
+  className?: string;
 };
 
 /**
@@ -13,13 +15,13 @@ type Props = {
  * Renders `null` when `expInfo` is null (e.g., unauthenticated users, direct
  * access without a `grant` param, or when the event is not found).
  */
-export function ExpGainDisplay({ expInfo }: Props) {
+export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
   if (!expInfo) return null;
 
   const { earnedExp, level, levelUp, progressPercent } = expInfo;
 
   return (
-    <div className="mt-4 rounded-lg border border-border bg-card p-4">
+    <div className={`${className} rounded-lg border border-border bg-card p-4`}>
       {/* Earned EXP */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-muted-foreground">EXP</span>

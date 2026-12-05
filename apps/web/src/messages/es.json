@@ -2462,6 +2462,12 @@
     },
     "showLegalMoves": "Mostrar movimientos legales",
     "legalMovesList": "Movimientos legales:",
+    "ambiguousHint": {
+      "prompt": "Cuando dos piezas pueden ir a la misma casilla",
+      "title": "Indica qué pieza se mueve",
+      "body": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas indicar cuál se mueve poniendo su columna o fila justo después de la letra de la pieza, como Ngf3 o Rad8.",
+      "candidates": "Aquí, {move} puede ser {candidates}."
+    },
     "result": {
       "gameNotFound": "Partida no encontrada",
       "gameIdMissing": "No se ha proporcionado ID de partida",
@@ -2549,6 +2555,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Comprueba si tu apertura siguió tu kata registrado."
+      },
+      "playAgain": {
+        "title": "Jugar de nuevo",
+        "description": "Abre la configuración de una partida nueva con el color, el rival y los ajustes de esta partida ya elegidos."
       },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
