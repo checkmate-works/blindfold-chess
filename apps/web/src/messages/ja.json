@@ -3504,6 +3504,35 @@
     "checkInbox": "受信トレイを確認し、リンクをクリックしてパスワードをリセットしてください。",
     "backToSignIn": "サインインに戻る"
   },
+  "emailLink": {
+    "title": {
+      "signup": "メールアドレスの確認",
+      "recovery": "パスワードの設定",
+      "email_change": "メールアドレスの変更"
+    },
+    "description": {
+      "signup": "ボタンを押すと、登録を確定します。",
+      "recovery": "ボタンを押すと、新しいパスワードを決める画面に進みます。",
+      "email_change": "ボタンを押すと、メールアドレスの変更を確定します。"
+    },
+    "button": {
+      "signup": "登録を確定する",
+      "recovery": "パスワードの設定に進む",
+      "email_change": "変更を確定する"
+    },
+    "processing": "処理中...",
+    "invalid": {
+      "title": "このリンクは使えません",
+      "description": "リンクがすでに使われたか、有効期限が切れています。",
+      "signup": "確認がすでに済んでいれば、そのままサインインできます。",
+      "recovery": "パスワード設定のメールを、もう一度送ってください。",
+      "email_change": "メールアドレスの変更を、もう一度やり直してください。",
+      "toAccount": "アカウント画面へ",
+      "toForgotPassword": "パスワード再設定のメールを送る",
+      "toSignIn": "サインイン",
+      "toMypage": "マイページへ"
+    }
+  },
   "resetPassword": {
     "title": "パスワードのリセット",
     "description": "新しいパスワードを入力してください。",
