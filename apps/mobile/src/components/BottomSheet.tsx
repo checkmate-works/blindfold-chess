@@ -76,6 +76,15 @@ type BottomSheetProps = {
  * so the tall sheet also sizes from its content, which fixes its own height.
  * On Android the tall sheet is full screen and the content fills it.
  *
+ * A sheet may be closed in the same step as its screen is left (a button
+ * in it that sets `visible` to false and navigates away). On Android,
+ * closing asks the native sheet to hide, and that call reaches it after
+ * the screen's views are gone and fails; `@expo/ui` left the failure
+ * unhandled, so it reached Sentry as an unhandled rejection.
+ * `patches/@expo__ui@58.0.30.patch` handles it by unmounting the sheet as
+ * a finished hide does. Carry it to the next `@expo/ui` version until
+ * upstream catches the failure itself.
+ *
  * The sheet leaves room for the home indicator and the navigation bar
  * itself, so adding `useSafeAreaInsets().bottom` would double it. It also
  * moves out of the keyboard's way itself.
