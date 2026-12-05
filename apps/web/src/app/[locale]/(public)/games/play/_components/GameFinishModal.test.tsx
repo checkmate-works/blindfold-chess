@@ -164,3 +164,22 @@ describe('GameFinishModal — guest promotion view', () => {
     expect(screen.queryByText(DAN_TITLE)).not.toBeInTheDocument();
   });
 });
+
+describe('GameFinishModal — earned Exp', () => {
+  const EXP = { earnedExp: 42, totalExp: 1042, level: 6, levelUp: false, progressPercent: 10 };
+
+  it('shows what the game earned once the report lands', () => {
+    renderModal({ expInfo: EXP });
+
+    expect(screen.getByText('+42 EXP')).toBeInTheDocument();
+    expect(screen.getByText('Lv.6')).toBeInTheDocument();
+    // The next steps stay.
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+  });
+
+  it('shows no Exp before the report lands, or for a guest', () => {
+    renderModal({ expInfo: null });
+
+    expect(screen.queryByText(/EXP$/)).not.toBeInTheDocument();
+  });
+});

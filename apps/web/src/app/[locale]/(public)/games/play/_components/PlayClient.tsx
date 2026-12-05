@@ -384,7 +384,7 @@ export function PlayClient({
   // page resolves that prop only for the finished review (`?finished=1`), so
   // in live play it is always false.
   const { user, isProvisional } = useAuth();
-  const grantedRanks = useAiGameExpGrant({
+  const { grantedRanks, expInfo: grantedExpInfo } = useAiGameExpGrant({
     isFinishedView,
     isFinished,
     gameId,
@@ -392,6 +392,11 @@ export function PlayClient({
     evidence: finishedGameEvidence,
     engineConfig,
   });
+
+  // The Exp this game earned, signed-in only: the server-resolved value when
+  // reviewing a finished game (`?finished=1`), else what the report above
+  // granted the moment the game ended (null until it lands).
+  const finishedExpInfo = (isAuthenticated ? expInfo : null) ?? grantedExpInfo;
 
   // AI-reply chip visibility (thinking + transient post-move window). Lifted
   // here so `badgeActive` can also tell the board to drop the mask's own label.
@@ -575,10 +580,12 @@ export function PlayClient({
                 // read-only board (no blindfold mask / peek) instead of the
                 // in-progress board with its move-input wiring.
                 inlineBoardView={isFinished ? finishedBoardView : inProgressBoardView}
-                // Earned Exp, shown under the result overlay in finished review.
-                // Signed-in only; ExpGainDisplay itself renders nothing when the
-                // Exp is null (guest / in-progress / not-yet-granted game).
-                finishedFooter={isAuthenticated ? <ExpGainDisplay expInfo={expInfo} /> : undefined}
+                // Earned Exp, shown under the result overlay once the game is
+                // over. Null (nothing rendered) for a guest, an in-progress
+                // game, or a report that has not landed or granted nothing.
+                finishedFooter={
+                  finishedExpInfo ? <ExpGainDisplay expInfo={finishedExpInfo} /> : undefined
+                }
                 // "Next action" button in the finished overlay reopens the modal.
                 onNextAction={isFinished ? () => setFinishModalOpen(true) : undefined}
               />
@@ -670,6 +677,7 @@ export function PlayClient({
         onRepertoireCheck={openRepertoireCheck}
         published={isShared}
         grantedRanks={grantedRanks}
+        expInfo={finishedExpInfo}
         ranksHref={`/${locale}/dojo/ranks`}
         guestPromotionRankSlug={guestPromotionRankSlug}
         guestSignUpHref={`/${locale}/sign-up`}

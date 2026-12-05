@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { ExpInfo } from '@blindfold-chess/features/exp';
 import type { FinalGameOutcome } from '@blindfold-chess/types';
 import { FaBook, FaBrain, FaClipboardList, FaCloudUploadAlt } from 'react-icons/fa';
 
@@ -14,6 +15,7 @@ import type { GrantedRank } from '@/lib/db/data/ranks';
 import type { GuestPromotionQualification } from '@/lib/games/guest-promotion';
 
 import { CompactResultHeader } from '@/app/[locale]/(public)/games/play/result/_components/CompactResultHeader';
+import { ExpGainDisplay } from '@/app/[locale]/(public)/practice/_components/ExpGainDisplay';
 import { CloseButton } from '@/app/[locale]/_components/CloseButton';
 import { type HelpStep, HelpTourButton } from '@/app/[locale]/_components/HelpTourButton';
 import { Modal } from '@/app/[locale]/_components/Modal';
@@ -97,6 +99,12 @@ type Props = {
    */
   grantedRanks?: GrantedRank[];
   /**
+   * The Exp this game earned (signed-in players only), shown under the
+   * result. Like the ranks, it arrives a moment after the modal opens, when
+   * the report lands; nothing is shown until then.
+   */
+  expInfo?: ExpInfo | null;
+  /**
    * The locale-prefixed /dojo/ranks URL the announcement links to (built by
    * the caller). The announcement is not shown without it.
    */
@@ -137,7 +145,9 @@ type Props = {
  * A signed-in player's win is graded when its result report lands, and a rank
  * that report grants (`grantedRanks`) takes the place of the "What's next?"
  * line. The cards stay: the rank is already earned, so there is nothing left
- * for the player to do about it.
+ * for the player to do about it. The Exp the same report granted (`expInfo`)
+ * sits under the header, so the player sees what the game earned without
+ * opening the review.
  *
  * A signed-out player's game is never reported, so when it satisfies the
  * 1kyu / 1dan game requirement (`guestPromotionRankSlug`) the header says so
@@ -161,6 +171,7 @@ export function GameFinishModal({
   onRepertoireCheck,
   published = false,
   grantedRanks = [],
+  expInfo = null,
   ranksHref,
   guestPromotionRankSlug = null,
   guestSignUpHref,
@@ -230,6 +241,8 @@ export function GameFinishModal({
             </div>
           )}
         </div>
+
+        <ExpGainDisplay expInfo={expInfo} className="" />
 
         {showGuestPromotion && (
           <Link href={guestSignUpHref!} className="block w-full">
