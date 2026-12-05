@@ -598,7 +598,17 @@
       },
       "nextAction": "Next action",
       "recall": "Recall",
-      "recallDescription": "Replay the whole game from memory, move by move"
+      "recallDescription": "Replay the whole game from memory, move by move",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "You met the conditions for 1st Kyū",
+          "1dan": "You met the conditions for the black belt (1st Dan)"
+        },
+        "body": {
+          "1kyu": "Sign up, and a win like this one played while signed in promotes you to 1st Kyū.",
+          "1dan": "Sign up, and a win like this one played while signed in promotes you to the black belt."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requirement for {{rank}}",

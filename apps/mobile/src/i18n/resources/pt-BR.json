@@ -598,7 +598,17 @@
       },
       "nextAction": "Próxima ação",
       "recall": "De memória",
-      "recallDescription": "Reproduza a partida inteira de memória, lance a lance"
+      "recallDescription": "Reproduza a partida inteira de memória, lance a lance",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "Você cumpriu as condições do 1.º Kyū",
+          "1dan": "Você cumpriu as condições da faixa preta (1.º Dan)"
+        },
+        "body": {
+          "1kyu": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você ao 1.º Kyū.",
+          "1dan": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você à faixa preta."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",

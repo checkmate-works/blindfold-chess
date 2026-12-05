@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { GuestPromotionQualification } from "@blindfold-chess/features/dojo-journey";
 import type { Side } from "@blindfold-chess/types";
 
 import {
@@ -11,6 +12,7 @@ import {
 import { spacing } from "../../../theme";
 import type { GameTermination } from "../hooks/useGameSession";
 import type { PlayerResult, SkillLevel } from "../lib/types";
+import { GuestPromotionPitch } from "./GuestPromotionPitch";
 import { ResultCard } from "./ResultCard";
 
 type GameFinishSheetProps = {
@@ -35,6 +37,12 @@ type GameFinishSheetProps = {
    * for a game with no move, which has nothing to recall.
    */
   onRecall?: () => void;
+  /**
+   * For a signed-out player whose game met the 1kyu or 1dan game
+   * requirement: that rank, named with a way to sign up
+   * (`GuestPromotionPitch`). Left out otherwise.
+   */
+  guestPromotion?: { rank: GuestPromotionQualification; onSignUp: () => void };
   /** Back to the setup screen, which still holds this game's settings. */
   onPlayAgain: () => void;
   onBackToMenu: () => void;
@@ -62,6 +70,7 @@ export function GameFinishSheet({
   earnedExp,
   onReview,
   onRecall,
+  guestPromotion,
   onPlayAgain,
   onBackToMenu,
 }: GameFinishSheetProps) {
@@ -93,6 +102,12 @@ export function GameFinishSheet({
           moveCount={moveCount}
           earnedExp={earnedExp}
         />
+        {guestPromotion ? (
+          <GuestPromotionPitch
+            rank={guestPromotion.rank}
+            onSignUp={guestPromotion.onSignUp}
+          />
+        ) : null}
         {onReview || onRecall ? (
           <ListSection>
             {onReview ? (

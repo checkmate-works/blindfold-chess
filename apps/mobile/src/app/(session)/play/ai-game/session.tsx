@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
+import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
   findDisambiguations,
   generatePgn,
@@ -36,6 +37,7 @@ import {
   type Side,
 } from "@blindfold-chess/types";
 
+import { useAuth } from "../../../../auth/use-auth";
 import { useArmSignUpOffer } from "../../../../features/account/use-arm-sign-up-offer";
 import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
@@ -649,10 +651,44 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     ],
   );
 
+  // A signed-out player's win is never reported, so whether it met the
+  // 1kyu or 1dan game requirement is graded here, over the evidence that
+  // would have been sent (`gameWinQualification`, the server's predicates),
+  // and the finish sheet names the rank with a way to sign up, as the web's
+  // finish dialog does.
+  const { status: authStatus } = useAuth();
+  const guestPromotionRank =
+    authStatus === "signedOut" && rankEvidence
+      ? gameWinQualification({ ...rankEvidence, operationLogs: null })
+      : null;
+  // Whether the player has taken the finish sheet's sign-up. Sign-up opens
+  // over the game, which stays underneath, so it waits for the sheet to
+  // finish going down: the OS refuses to present the account modal while a
+  // sheet is still being dismissed.
+  const [signUpTaken, setSignUpTaken] = useState(false);
+  const signUpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (signUpTimer.current) clearTimeout(signUpTimer.current);
+    },
+    [],
+  );
+  const openSignUp = () => {
+    setFinishSheetOpen(false);
+    setSignUpTaken(true);
+    if (signUpTimer.current) clearTimeout(signUpTimer.current);
+    signUpTimer.current = setTimeout(
+      () => router.push("/sign-up"),
+      SHEET_SWAP_MS,
+    );
+  };
+
   // A signed-out player leaving a finished game is offered an account
   // (`useArmSignUpOffer`): the game is over, and an account would have
   // counted it for Exp. A game ended before any move has nothing to count.
-  useArmSignUpOffer("game", finished && game.moves.length > 0);
+  // A player who already went to sign-up from the finish sheet's rank pitch
+  // has been asked about this game, so leaving it asks nothing more.
+  useArmSignUpOffer("game", finished && game.moves.length > 0 && !signUpTaken);
 
   const grant = useAiGameExpGrant({
     gameId,
@@ -992,6 +1028,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           onRecall={
             game.moves.length > 0
               ? () => openRecall(() => setFinishSheetOpen(false))
+              : undefined
+          }
+          guestPromotion={
+            guestPromotionRank
+              ? { rank: guestPromotionRank, onSignUp: openSignUp }
               : undefined
           }
           onPlayAgain={() => {
