@@ -157,6 +157,7 @@ export function PlayClient({
     recordPeek,
     recordMovePeek,
     recordInvalid,
+    rejectBoardMove,
     setPerGamePref,
   } = actions;
 
@@ -450,7 +451,8 @@ export function PlayClient({
     isPlayerTurn,
     isLoading,
     onBoardMove: handleBoardMove,
-    onIllegalMove: recordInvalid,
+    // Counts the refused tap / drop and names it in the page's status slot.
+    onIllegalMove: rejectBoardMove,
     aiReply,
     aiMoveNotation,
     isAiThinking,
