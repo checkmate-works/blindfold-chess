@@ -1,11 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { Button } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
 import { useChessBoardSize } from "../../ai-game/components/ChessBoard";
-import { HideBoardBadge } from "../../ai-game/components/InlineBoard";
 import {
   borderRadius,
   fontSize,
@@ -18,8 +16,7 @@ import { PiecesInfo } from "./PiecesInfo";
 /**
  * A puzzle session's board, always in its place above the keypad as an AI
  * game's and recall's are, so the keypad stays where it is whether or not
- * the player looks. A puzzle's and a featured position's detail page show
- * their position under the same cover (`DetailBoard`), unplayed.
+ * the player looks.
  *
  * Covered, the board's square holds the puzzle as text instead: the side
  * to move and both sides' pieces (`PiecesInfo`), which is all a player
@@ -33,8 +30,6 @@ import { PiecesInfo } from "./PiecesInfo";
  * Opened, the board draws every piece plainly whatever the blindfold piece
  * preferences say (`movableColor` and no `playerColor`; see `ChessBoard`),
  * and with `onMove` it is played on, graded like a move from the keypad.
- * The side that may move is the side to move in `fen`, not the side the
- * board faces, so a board the player has flipped still answers for them.
  * It stays open until the session covers it again: a right move does not
  * close it, as it does not on the web, so solving on the board costs one
  * peek however many moves the line has.
@@ -42,9 +37,6 @@ import { PiecesInfo } from "./PiecesInfo";
  * The cover is as large as the board and no smaller. At a large system
  * text size a long piece list can need more than the square, and then the
  * cover grows downwards rather than cut the list off.
- *
- * With `onHide`, the opened board carries an AI game's eye badge on its
- * bottom-right corner, which covers it again where the player is looking.
  *
  * `solved` lays "Correct!" over whichever of the two is showing, where the
  * player is looking when the last move goes in.
@@ -56,11 +48,9 @@ export function PuzzleBoard({
   lastMove = null,
   revealed,
   onReveal,
-  onHide,
   onMove,
   onDragActiveChange,
   solved = false,
-  showSideToMove = true,
   maxSize,
 }: {
   /** The position now, for the opened board. */
@@ -71,15 +61,11 @@ export function PuzzleBoard({
   lastMove?: { from: string; to: string } | null;
   revealed: boolean;
   onReveal: () => void;
-  /** Covers the opened board again, from the eye badge on its corner. */
-  onHide?: () => void;
   /** Makes the opened board playable; leave it unset once nothing is to be answered. */
   onMove?: (san: string) => void;
   /** See `ChessBoard`'s `onDragActiveChange`. */
   onDragActiveChange?: (active: boolean) => void;
   solved?: boolean;
-  /** Whether the cover names the side to move (`PiecesInfo`'s). */
-  showSideToMove?: boolean;
   /** Caps the board's side (see `ChessBoard`'s `maxSize`). */
   maxSize?: number;
 }) {
@@ -97,7 +83,7 @@ export function PuzzleBoard({
             lastMove={lastMove}
             maxSize={maxSize}
             onMove={onMove}
-            movableColor={isBlackToMoveFromFen(fen) ? "black" : "white"}
+            movableColor={flipped ? "black" : "white"}
             onDragActiveChange={onDragActiveChange}
           />
         ) : (
@@ -114,11 +100,7 @@ export function PuzzleBoard({
             ]}
           >
             <View style={styles.pieces}>
-              <PiecesInfo
-                fen={piecesFen}
-                showSideToMove={showSideToMove}
-                frameless
-              />
+              <PiecesInfo fen={piecesFen} frameless />
             </View>
             <Button
               title={t("puzzle.session.showBoard")}
@@ -131,8 +113,6 @@ export function PuzzleBoard({
             />
           </View>
         )}
-        {/* After the board, so the badge stays on top of its corner. */}
-        {revealed && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {solved ? (
           <View pointerEvents="none" style={styles.solved}>
             <Text

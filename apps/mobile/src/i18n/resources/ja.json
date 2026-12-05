@@ -1470,6 +1470,8 @@
       "whitePiecesLabel": "白の駒",
       "blackPiecesLabel": "黒の駒",
       "noPieces": "なし",
+      "piecesTitle": "駒の配置",
+      "showAllPieces": "すべて表示",
       "memorize": "記憶のみ"
     },
     "white": "白",

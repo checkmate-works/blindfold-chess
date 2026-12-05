@@ -1470,6 +1470,8 @@
       "whitePiecesLabel": "Peças Brancas",
       "blackPiecesLabel": "Peças Pretas",
       "noPieces": "Nenhuma",
+      "piecesTitle": "Peças",
+      "showAllPieces": "Mostrar tudo",
       "memorize": "Só memorizar"
     },
     "white": "Brancas",

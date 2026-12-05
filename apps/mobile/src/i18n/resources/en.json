@@ -1470,6 +1470,8 @@
       "whitePiecesLabel": "White Pieces",
       "blackPiecesLabel": "Black Pieces",
       "noPieces": "None",
+      "piecesTitle": "Pieces",
+      "showAllPieces": "Show all",
       "memorize": "Memorize only"
     },
     "white": "White",
