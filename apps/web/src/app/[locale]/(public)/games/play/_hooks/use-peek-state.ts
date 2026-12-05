@@ -15,7 +15,12 @@ type Result = {
   boardMasked: boolean;
   /** Reveal the masked board for a peek (counts it). */
   handleRevealBoard: () => void;
-  /** Re-mask the board — call after each committed move (no-op in 'always'). */
+  /**
+   * Re-mask the board — call after each committed move, and when the player
+   * hides an opened peek themselves (no-op in 'always'). Records nothing: only
+   * the next reveal counts, so an early hide costs the same as the automatic
+   * one.
+   */
   remask: () => void;
 };
 
@@ -25,7 +30,8 @@ type Result = {
  *
  * The board frame is always on screen (same position/size). In `'peek'` mode it
  * is masked until the player taps to reveal, then re-masked on their next move
- * so each look is a discrete, counted peek. `'always'` is never masked;
+ * (or sooner, when they hide it themselves) so each look is a discrete, counted
+ * peek. `'always'` is never masked;
  * `'never'` is always masked (reveal has no effect there).
  */
 export function usePeekState({ boardVisibility, recordPeek }: Params): Result {
