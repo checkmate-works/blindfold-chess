@@ -3,6 +3,8 @@
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { fenToPieceList, isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 
+import { CircleMarker } from '@/app/[locale]/(public)/practice/(free-play)/puzzle/_components/CircleMarker';
+
 type Props = {
   fen: string;
   /**
@@ -19,7 +21,9 @@ type Props = {
 };
 
 /**
- * Character-based piece list display ("White Pieces: Kh4 g2 h3").
+ * Character-based piece list display ("White Pieces: Kh4 g2 h3"). The side
+ * to move leads with the same disc as a puzzle's move tables
+ * (`CircleMarker`: ○ White, ● Black), so the side reads at a glance.
  * Shared between the puzzle and position-memory features so both render
  * identically.
  *
@@ -37,7 +41,8 @@ export function PiecesInfo({ fen, showSideToMove = true, frameless = false }: Pr
       className={frameless ? 'space-y-2' : 'rounded-lg border border-border bg-card p-4 space-y-2'}
     >
       {showSideToMove && (
-        <p className="text-sm font-medium text-foreground">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <CircleMarker color={isBlackToMove ? 'b' : 'w'} />
           {isBlackToMove ? t('blackToMove') : t('whiteToMove')}
         </p>
       )}
