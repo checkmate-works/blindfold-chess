@@ -1,6 +1,6 @@
-import { getMovingSide } from "@blindfold-chess/features/game-play";
 import {
   computeGameStats,
+  getPlayerMoveIndices,
   markerForLog,
   sumOperationLogs,
   type MoveMarker,
@@ -61,23 +61,22 @@ export function summarizeOperations(
 
 /**
  * The per-move records keyed by the index of the move in `moves` they
- * belong to. One record is kept per player move, in order, so the i-th
- * record is the player's i-th move; a game on the device always starts
- * from its first move (no moves are played in for it at setup), so the
- * count starts at the first move the player's side makes.
+ * belong to, by the alignment every surface shares (`getPlayerMoveIndices`).
+ * A game on the device always starts from its first move (no moves are
+ * played in for it at setup), so there is no seeded prefix to skip.
  */
 export function operationLogsByMoveIndex(
   game: OperationRecord,
 ): Map<number, MoveOperationLog> {
   const logs = game.operationLogs ?? [];
-  const byIndex = new Map<number, MoveOperationLog>();
-  let next = 0;
-  for (let i = 0; i < game.moves.length && next < logs.length; i++) {
-    if (getMovingSide(i, game.startingFen) !== game.playerColor) continue;
-    byIndex.set(i, logs[next]);
-    next += 1;
-  }
-  return byIndex;
+  const indices = getPlayerMoveIndices(
+    game.moves.length,
+    game.startingFen,
+    game.playerColor,
+  );
+  return new Map(
+    indices.slice(0, logs.length).map((moveIndex, i) => [moveIndex, logs[i]]),
+  );
 }
 
 /** What stood out on a move that took aid or an illegal attempt. */
@@ -112,32 +111,4 @@ export function aidMarkersIn(logs: Iterable<MoveOperationLog>): AidMarker[] {
     if (marker) present.add(marker);
   }
   return AID_MARKERS.filter((m) => present.has(m));
-}
-
-/** One counter of a move's breakdown. */
-export type OperationCount =
-  | { kind: "peek" | "undo" | "hint"; count: number }
-  | { kind: "invalid"; count: number; attempts: string[] };
-
-/**
- * A move's non-zero counters, peeks first and illegal attempts last, the
- * latter with the moves that were tried when they were recorded.
- */
-export function operationBreakdown(log: MoveOperationLog): OperationCount[] {
-  const rows: OperationCount[] = [];
-  if (log.peekCount > 0) rows.push({ kind: "peek", count: log.peekCount });
-  if (log.undoCount > 0) rows.push({ kind: "undo", count: log.undoCount });
-  if ((log.movePeekCount ?? 0) > 0) {
-    rows.push({ kind: "hint", count: log.movePeekCount });
-  }
-  if ((log.invalidCount ?? 0) > 0) {
-    rows.push({
-      kind: "invalid",
-      count: log.invalidCount ?? 0,
-      attempts: (log.invalidAttempts ?? []).filter(
-        (s): s is string => typeof s === "string",
-      ),
-    });
-  }
-  return rows;
 }

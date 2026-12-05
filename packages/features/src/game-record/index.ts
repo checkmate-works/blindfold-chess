@@ -49,6 +49,13 @@ export {
   maintainedHiddenBoard,
 } from "./play-settings-constraint";
 export { startedFromStandardPosition } from "./standard-start";
+export type { OperationCount } from "./move-ops-alignment";
+export {
+  getPlayerMoveIndices,
+  hasOps,
+  logForMovesIndex,
+  operationCounts,
+} from "./move-ops-alignment";
 export type { RevealableAxes } from "./reveal-pieces";
 export { hidesAnyPiece, revealPieces } from "./reveal-pieces";
 export type { HiddenBoardWinEvidence } from "./hidden-board-win";

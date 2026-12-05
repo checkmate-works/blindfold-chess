@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   aidMarkerOf,
   aidMarkersIn,
-  operationBreakdown,
   operationLogsByMoveIndex,
   summarizeOperations,
 } from "./review-operations";
@@ -125,28 +124,5 @@ describe("aid markers", () => {
         log({ invalidCount: 2 }),
       ]),
     ).toEqual(["illegal", "hint"]);
-  });
-});
-
-describe("operationBreakdown", () => {
-  it("lists the non-zero counters with the moves tried", () => {
-    expect(
-      operationBreakdown(
-        log({
-          peekCount: 2,
-          movePeekCount: 1,
-          invalidCount: 2,
-          invalidAttempts: ["Nf5", "Bb4"],
-        }),
-      ),
-    ).toEqual([
-      { kind: "peek", count: 2 },
-      { kind: "hint", count: 1 },
-      { kind: "invalid", count: 2, attempts: ["Nf5", "Bb4"] },
-    ]);
-  });
-
-  it("is empty for a clean move", () => {
-    expect(operationBreakdown(log())).toEqual([]);
   });
 });

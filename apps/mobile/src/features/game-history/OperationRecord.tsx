@@ -2,16 +2,15 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
-import type { MoveOperationLog } from "@blindfold-chess/features/game-record";
+import {
+  operationCounts,
+  type MoveOperationLog,
+  type OperationCount,
+} from "@blindfold-chess/features/game-record";
 
 import { ListRow, ListSection } from "../../components";
 import { fontSize, spacing, useTheme, type AppColors } from "../../theme";
-import {
-  operationBreakdown,
-  type AidMarker,
-  type OperationCount,
-  type OperationSummary,
-} from "./review-operations";
+import type { AidMarker, OperationSummary } from "./review-operations";
 
 /**
  * Each marker's colour, as the web's per-move strip colours it: red for an
@@ -167,7 +166,7 @@ export function PositionCaption({
   }
 
   const move = `${formatChangeLogMoveLabel(ply, startingFen) ?? ""} ${san}`;
-  const counts = log ? operationBreakdown(log) : [];
+  const counts = log ? operationCounts(log) : [];
   const detail = !log
     ? null
     : counts.length > 0
