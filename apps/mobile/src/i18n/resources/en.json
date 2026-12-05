@@ -1081,7 +1081,50 @@
     "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
     "manageGames": "Open saved games",
     "undo": "Undo",
-    "restoreFailedNotice": "Couldn't restore the game"
+    "restoreFailedNotice": "Couldn't restore the game",
+    "review": {
+      "movesTitle": "Moves",
+      "gameTitle": "Game",
+      "pgnLabel": "PGN",
+      "showPgn": "Show PGN",
+      "hidePgn": "Hide PGN",
+      "flipBoard": "Flip board",
+      "startPosition": "Starting position",
+      "statsTitle": "How you played",
+      "notRecorded": "Not recorded for this game",
+      "yourMoves": "Your moves",
+      "unaidedMoves": "Without aid",
+      "aidedMoves": "With aid (peek, hint or undo)",
+      "peeks": "Board peeks",
+      "undos": "Undos",
+      "hints": "Move hints",
+      "illegalAttempts": "Illegal attempts",
+      "totalsNote": "Counted over the whole game, including moves you took back.",
+      "moveOps": {
+        "peek": "Peeks: {{count}}",
+        "undo": "Undos: {{count}}",
+        "hint": "Hints: {{count}}",
+        "invalid": "Illegal: {{count}}",
+        "invalidTried": "Illegal: {{count}} (tried {{moves}})",
+        "none": "No aid"
+      },
+      "marker": {
+        "illegal": "Illegal attempt",
+        "takeback": "Undo",
+        "peek": "Peek",
+        "hint": "Hint"
+      },
+      "settingsTitle": "Settings at the start",
+      "noChanges": "Not changed during the game.",
+      "changesTitle": "Changed during the game",
+      "changesHint": "Tap a change to see the board where it was made.",
+      "changeAfter": "After {{move}}",
+      "changeAtStart": "Before the first move",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Neither"
+      }
+    }
   },
   "glossary": {
     "title": "Chess Glossary",

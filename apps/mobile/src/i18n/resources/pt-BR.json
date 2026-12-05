@@ -1081,7 +1081,50 @@
     "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
     "manageGames": "Abrir partidas salvas",
     "undo": "Desfazer",
-    "restoreFailedNotice": "Não foi possível restaurar a partida"
+    "restoreFailedNotice": "Não foi possível restaurar a partida",
+    "review": {
+      "movesTitle": "Lances",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar o tabuleiro",
+      "startPosition": "Posição inicial",
+      "statsTitle": "Como você jogou",
+      "notRecorded": "Não registrado nesta partida",
+      "yourMoves": "Seus lances",
+      "unaidedMoves": "Sem ajuda",
+      "aidedMoves": "Com ajuda (espiada, dica ou desfazer)",
+      "peeks": "Espiadas no tabuleiro",
+      "undos": "Desfazer",
+      "hints": "Dicas de movimento",
+      "illegalAttempts": "Tentativas ilegais",
+      "totalsNote": "Contado na partida inteira, incluindo os lances que você desfez.",
+      "moveOps": {
+        "peek": "Espiadas: {{count}}",
+        "undo": "Desfazer: {{count}}",
+        "hint": "Dicas: {{count}}",
+        "invalid": "Ilegais: {{count}}",
+        "invalidTried": "Ilegais: {{count}} (tentou {{moves}})",
+        "none": "Sem ajuda"
+      },
+      "marker": {
+        "illegal": "Tentativa ilegal",
+        "takeback": "Desfazer",
+        "peek": "Espiada",
+        "hint": "Dica"
+      },
+      "settingsTitle": "Configurações no início",
+      "noChanges": "Sem alterações durante a partida.",
+      "changesTitle": "Alterações durante a partida",
+      "changesHint": "Toque em uma alteração para ver o tabuleiro onde ela foi feita.",
+      "changeAfter": "Após {{move}}",
+      "changeAtStart": "Antes do primeiro lance",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Nenhum"
+      }
+    }
   },
   "glossary": {
     "title": "Glossário de Xadrez",

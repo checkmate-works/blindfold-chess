@@ -1081,7 +1081,50 @@
     "limitMessage": "この端末に保存できる対局は最大{{max}}局です。新しい対局を始めるには、保存した対局を削除してください。",
     "manageGames": "保存した対局を開く",
     "undo": "元に戻す",
-    "restoreFailedNotice": "対局を元に戻せませんでした"
+    "restoreFailedNotice": "対局を元に戻せませんでした",
+    "review": {
+      "movesTitle": "棋譜",
+      "gameTitle": "対局",
+      "pgnLabel": "PGN",
+      "showPgn": "PGNを表示",
+      "hidePgn": "PGNを隠す",
+      "flipBoard": "盤を反転",
+      "startPosition": "開始局面",
+      "statsTitle": "対局の内容",
+      "notRecorded": "この対局では記録されていません",
+      "yourMoves": "あなたの手数",
+      "unaidedMoves": "補助なしで指した手",
+      "aidedMoves": "補助を使った手（盤面確認・ヒント・待った）",
+      "peeks": "盤面確認",
+      "undos": "待った",
+      "hints": "合法手ヒント",
+      "illegalAttempts": "イリーガル試行",
+      "totalsNote": "待ったで取り消した手の分も含めた、対局全体の回数です。",
+      "moveOps": {
+        "peek": "盤面確認 {{count}}回",
+        "undo": "待った {{count}}回",
+        "hint": "ヒント {{count}}回",
+        "invalid": "イリーガル {{count}}回",
+        "invalidTried": "イリーガル {{count}}回（{{moves}}）",
+        "none": "補助なし"
+      },
+      "marker": {
+        "illegal": "イリーガル",
+        "takeback": "待った",
+        "peek": "盤面確認",
+        "hint": "ヒント"
+      },
+      "settingsTitle": "開始時の設定",
+      "noChanges": "対局中の変更はありません。",
+      "changesTitle": "対局中の変更",
+      "changesHint": "タップすると変更した局面を表示します。",
+      "changeAfter": "{{move}}の後",
+      "changeAtStart": "初手の前",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "なし"
+      }
+    }
   },
   "glossary": {
     "title": "チェス用語集",
