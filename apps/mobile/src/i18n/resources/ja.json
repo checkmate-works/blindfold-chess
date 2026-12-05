@@ -572,7 +572,11 @@
         "candidates": "この局面の {{move}} は {{candidates}} のどれかになります。"
       },
       "revealPieces": "盤面をすべて表示",
-      "showAsPlayed": "対局中の見え方に戻す"
+      "showAsPlayed": "対局中の見え方に戻す",
+      "legalMoves": {
+        "show": "合法手を表示",
+        "title": "合法手一覧"
+      }
     },
     "result": {
       "title": "ゲーム終了",

@@ -572,7 +572,11 @@
         "candidates": "Aquí, {{move}} puede ser {{candidates}}."
       },
       "revealPieces": "Mostrar toda la posición",
-      "showAsPlayed": "Ver como lo jugaste"
+      "showAsPlayed": "Ver como lo jugaste",
+      "legalMoves": {
+        "show": "Mostrar jugadas legales",
+        "title": "Jugadas legales"
+      }
     },
     "result": {
       "title": "Fin de la partida",

@@ -572,7 +572,11 @@
         "candidates": "Here, {{move}} could be {{candidates}}."
       },
       "revealPieces": "Reveal the position",
-      "showAsPlayed": "Show as you played it"
+      "showAsPlayed": "Show as you played it",
+      "legalMoves": {
+        "show": "Show legal moves",
+        "title": "Legal moves"
+      }
     },
     "result": {
       "title": "Game Over",

@@ -47,6 +47,7 @@ import {
   GameFinishSheet,
   GameInfo,
   GameMenuSheet,
+  LegalMovesHint,
   ResultHeadline,
 } from "../../../../features/ai-game/components";
 import {
@@ -352,6 +353,27 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     candidates: string[];
     ply: number;
   } | null>(null);
+  // Typed moves refused in a row in this position, for the web's "Show
+  // legal moves": from the `LEGAL_MOVES_AFTER`th the offer stays under the
+  // keypad until a move goes through. Only typed moves count, as on the
+  // web, where a board attempt the board finds no move for is logged but
+  // never brings the offer: on the board the player is already looking at
+  // the pieces. Kept with the position (`ply`), so an undo starts it over.
+  const [refused, setRefused] = useState<{
+    ply: number;
+    count: number;
+  } | null>(null);
+  // The position whose legal moves the player has paid to see. The first
+  // look in a position counts a hint (`recordMovePeek`), as the web's does;
+  // the sheet then opens again freely until the position changes, as the
+  // web's list stays open beside the input.
+  const [legalMovesPly, setLegalMovesPly] = useState<number | null>(null);
+  const { recordMovePeek } = game;
+  const openLegalMoves = useCallback(() => {
+    if (legalMovesPly === ply) return;
+    recordMovePeek();
+    setLegalMovesPly(ply);
+  }, [legalMovesPly, ply, recordMovePeek]);
   const { currentFen } = game;
   const submitMove = useCallback(
     (move: AlgebraicNotation) => {
@@ -359,6 +381,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         setRevealed(false);
         setRejected(null);
         setAmbiguous(null);
+        setRefused(null);
         return;
       }
       setRejected((prev) => ({
@@ -366,6 +389,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         count: (prev?.count ?? 0) + 1,
         ply,
         typed: true,
+      }));
+      setRefused((prev) => ({
+        ply,
+        count: (prev?.ply === ply ? prev.count : 0) + 1,
       }));
       const candidates = findDisambiguations(currentFen, move);
       if (candidates.length === 0) return;
@@ -384,6 +411,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     (san: string) => {
       if (submitGameMove(san as AlgebraicNotation, "board")) {
         setRevealed(false);
+        setRefused(null);
       }
     },
     [submitGameMove],
@@ -404,6 +432,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     },
     [recordIllegalBoardMove, ply],
   );
+  const inProgress = game.gameStatus === "in_progress";
+  const shownAmbiguous =
+    ambiguous?.ply === ply && inProgress ? ambiguous : null;
+  const legalMovesOffered =
+    inProgress &&
+    (legalMovesPly === ply ||
+      (refused?.ply === ply && refused.count >= LEGAL_MOVES_AFTER));
   const canBoardMove =
     !ai.isLoading &&
     game.isPlayerTurn &&
@@ -842,13 +877,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             }
           />
 
-          {ambiguous?.ply === ply && game.gameStatus === "in_progress" && (
+          {/* One hint row under the keypad at most, so the board and the
+              keypad still fit the screen: the light bulb first, since it
+              explains the very move just refused and costs nothing; once it
+              is read, the legal moves, which cost a hint. */}
+          {shownAmbiguous ? (
             <AmbiguousMoveHint
-              move={ambiguous.move}
-              candidates={ambiguous.candidates}
+              move={shownAmbiguous.move}
+              candidates={shownAmbiguous.candidates}
               onRead={() => setAmbiguous(null)}
             />
-          )}
+          ) : legalMovesOffered ? (
+            <LegalMovesHint fen={game.currentFen} onOpen={openLegalMoves} />
+          ) : null}
 
           {/* Said beside its button rather than in a snackbar: the game
               stays stopped until Retry is pressed, so the message must not
@@ -1047,6 +1088,13 @@ function useOneSheetAtATime<T extends string>(wanted: T | null): T | null {
  * snackbar: one is as likely a slip as not knowing the rule.
  */
 const AMBIGUOUS_HINT_AFTER = 2;
+
+/**
+ * How many typed moves refused in a row bring the offer of the legal-move
+ * list: the web's threshold, so the hint is offered at the same moment on
+ * both. Fewer would offer a counted hint for what is still likely a slip.
+ */
+const LEGAL_MOVES_AFTER = 3;
 
 const styles = StyleSheet.create({
   scrollView: {
