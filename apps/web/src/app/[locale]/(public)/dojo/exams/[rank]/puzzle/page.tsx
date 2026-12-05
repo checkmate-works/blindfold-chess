@@ -63,7 +63,6 @@ export default async function DojoExamPuzzlePage({ params }: Props) {
       rank={exam}
       problem={problem}
       title={problemName}
-      piecesInfo={<PiecesInfo fen={problem.fen} />}
       breadcrumb={breadcrumb}
       breadcrumbItems={breadcrumbItems}
       locale={locale}

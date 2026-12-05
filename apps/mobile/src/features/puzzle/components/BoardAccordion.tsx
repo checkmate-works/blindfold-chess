@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
+import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { ChessBoard } from "../../ai-game/components";
 import {
   borderRadius,
+  touchTarget,
   fontSize,
   fontWeight,
   spacing,
@@ -15,8 +17,9 @@ import {
 /**
  * The web's "Show Board" accordion for a puzzle: closed by default, and
  * opening it draws the whole position — every piece, whatever the
- * blindfold board preferences say — facing the side to move. `onOpen` runs
- * on each opening, which the session counts as a peek.
+ * blindfold board preferences say — facing `initialFlipped`'s side, and
+ * turned round by the flip button its header gains while open. `onOpen`
+ * runs on each opening, which the session counts as a peek.
  *
  * With `onMove`, the opened board is played on as the web's is: a tap on one
  * of the side to move's pieces and then its destination, or a drag, hands
@@ -24,7 +27,7 @@ import {
  */
 export function BoardAccordion({
   fen,
-  flipped,
+  initialFlipped,
   lastMove = null,
   onOpen,
   onMove,
@@ -33,7 +36,8 @@ export function BoardAccordion({
   testID,
 }: {
   fen: string;
-  flipped: boolean;
+  /** Whether the board starts seen from black's side. */
+  initialFlipped: boolean;
   lastMove?: { from: string; to: string } | null;
   onOpen?: () => void;
   /** Makes the opened board playable; leave it unset once nothing is to be answered. */
@@ -47,32 +51,52 @@ export function BoardAccordion({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  const [flipped, setFlipped] = useState(initialFlipped);
 
   return (
     <View style={[styles.frame, { borderColor: colors.border }]}>
-      <Pressable
-        onPress={() => {
-          if (!open) onOpen?.();
-          setOpen(!open);
-        }}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        testID={testID}
-        style={({ pressed }) => [
-          styles.header,
-          { backgroundColor: colors.card },
-          pressed && { opacity: 0.7 },
-        ]}
-      >
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          {t("puzzle.session.showBoard")}
-        </Text>
-        <Ionicons
-          name={open ? "chevron-up" : "chevron-down"}
-          size={18}
-          color={colors.mutedForeground}
-        />
-      </Pressable>
+      <View style={[styles.headerRow, { backgroundColor: colors.card }]}>
+        <Pressable
+          onPress={() => {
+            if (!open) onOpen?.();
+            setOpen(!open);
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          testID={testID}
+          style={({ pressed }) => [styles.header, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={[styles.title, { color: colors.foreground }]}>
+            {t("puzzle.session.showBoard")}
+          </Text>
+          <Ionicons
+            name={open ? "chevron-up" : "chevron-down"}
+            size={18}
+            color={colors.mutedForeground}
+          />
+        </Pressable>
+        {/* Beside the toggle, not inside it, so a flip never folds the
+            board away; only while open, since a closed board has no side
+            to face. */}
+        {open && (
+          <Pressable
+            onPress={() => setFlipped((f) => !f)}
+            accessibilityRole="button"
+            accessibilityLabel={t("puzzle.session.flipBoard")}
+            testID={testID ? `${testID}-flip` : undefined}
+            style={({ pressed }) => [
+              styles.flip,
+              pressed && { backgroundColor: colors.muted },
+            ]}
+          >
+            <Ionicons
+              name="swap-vertical"
+              size={20}
+              color={colors.foreground}
+            />
+          </Pressable>
+        )}
+      </View>
       {open && (
         <View style={styles.body}>
           <ChessBoard
@@ -81,7 +105,9 @@ export function BoardAccordion({
             lastMove={lastMove}
             maxSize={maxSize}
             onMove={onMove}
-            movableColor={flipped ? "black" : "white"}
+            // The side to move, not the side the board faces: a flipped
+            // board still answers for the player.
+            movableColor={isBlackToMoveFromFen(fen) ? "black" : "white"}
             onDragActiveChange={onDragActiveChange}
           />
         </View>
@@ -96,12 +122,23 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     overflow: "hidden",
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   header: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
+  },
+  flip: {
+    width: touchTarget.actionSize,
+    height: touchTarget.actionSize,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: fontSize.md,

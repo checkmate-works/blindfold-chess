@@ -80,7 +80,7 @@ export default function MemoryPositionDetail() {
             <PiecesInfo fen={loaded.fen} showSideToMove={false} />
             <BoardAccordion
               fen={loaded.fen}
-              flipped={isBlackToMoveFromFen(loaded.fen)}
+              initialFlipped={isBlackToMoveFromFen(loaded.fen)}
               maxSize={width - BOARD_INSET}
               testID="memory-position-detail-board"
             />

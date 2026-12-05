@@ -8,7 +8,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
 import { Breadcrumb } from '@/app/[locale]/_components/Breadcrumb';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -71,15 +70,12 @@ export default async function PuzzleSessionPage({ params }: Props) {
     />
   );
 
-  const piecesInfo = <PiecesInfo fen={position.fen} />;
-
   return (
     <PuzzleSessionClient
       solutions={solutions.map((s) => s.solutionMoves)}
       positionId={position.id}
       fen={position.fen}
       positionTitle={position.title}
-      piecesInfo={piecesInfo}
       breadcrumb={breadcrumb}
     />
   );

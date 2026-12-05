@@ -25,8 +25,6 @@ type Props = {
   rank: EarnedRankSlug;
   problem: PuzzleExamProblem;
   title: string;
-  /** Pre-rendered pieces list, as the stored-puzzle session takes it. */
-  piecesInfo: ReactNode;
   /** Pre-rendered breadcrumb, as the stored-puzzle session takes it. */
   breadcrumb: ReactNode;
   /** The same trail, as the detail-page layout before the attempt takes it. */
@@ -55,7 +53,6 @@ export function ExamPuzzleSession({
   rank,
   problem,
   title,
-  piecesInfo,
   breadcrumb,
   breadcrumbItems,
   locale,
@@ -111,7 +108,6 @@ export function ExamPuzzleSession({
         positionId={`exam-${rank}-puzzle`}
         fen={problem.fen}
         positionTitle={title}
-        piecesInfo={piecesInfo}
         breadcrumb={breadcrumb}
         onSolve={handleSolve}
         hideShowAnswer

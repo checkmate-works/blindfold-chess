@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { Button } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
@@ -83,7 +84,9 @@ export function PuzzleBoard({
             lastMove={lastMove}
             maxSize={maxSize}
             onMove={onMove}
-            movableColor={flipped ? "black" : "white"}
+            // The side to move, not the side the board faces: a flipped
+            // board still answers for the player.
+            movableColor={isBlackToMoveFromFen(fen) ? "black" : "white"}
             onDragActiveChange={onDragActiveChange}
           />
         ) : (

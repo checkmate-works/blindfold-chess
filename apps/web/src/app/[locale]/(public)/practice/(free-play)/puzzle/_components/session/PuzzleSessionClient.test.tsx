@@ -49,37 +49,45 @@ vi.mock('next-intl');
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 vi.mock('@/app/[locale]/(public)/games/play/_components/InlineBoardView', () => ({
-  // The puzzle's single peek style is the inline accordion. Expose its `onPeek`
-  // as a clickable "showBoard" button so the peek-count tests can trigger a peek.
-  // `fen` / `lastMove` are surfaced as data attributes so the opponent-reply
-  // reveal tests can assert what the board is painting at each phase.
+  // Renders what the session hands the board: the cover's face (with its real
+  // "showBoard" button) while covered, the flip control and the trailing
+  // "hideBoard" control. `fen` / `lastMove` / `flipped` are surfaced as data
+  // attributes so tests can assert what the board is painting at each phase.
   InlineBoardView: ({
     board,
+    navigation,
     visibility,
     slots,
   }: {
     board: {
       fen?: string;
+      flipped?: boolean;
       lastMove?: MoveSquares | null;
       onMove?: (san: string) => void;
     };
-    visibility: { kind: string; onPeek?: () => void };
-    slots?: { boardBadge?: React.ReactNode };
+    navigation?: { onFlipBoard?: () => void };
+    visibility: { kind: string; covered?: boolean; face?: React.ReactNode };
+    slots?: { boardBadge?: React.ReactNode; trailingAction?: React.ReactNode };
   }) => {
-    const { fen, lastMove, onMove } = board;
-    const boardBadge = slots?.boardBadge;
+    const { fen, flipped, lastMove, onMove } = board;
+    const covered = visibility.kind === 'cover' && visibility.covered === true;
     return (
       <div data-testid="inline-board-view-wrapper">
-        <button
-          type="button"
-          aria-label="showBoard"
+        <div
           data-testid="inline-board-view"
           data-fen={fen}
+          data-flipped={String(flipped)}
+          data-covered={String(covered)}
           data-last-move={lastMove ? `${lastMove.from}-${lastMove.to}` : ''}
-          onClick={visibility.onPeek}
         >
-          showBoard
-        </button>
+          {covered && visibility.face}
+        </div>
+        {navigation?.onFlipBoard && (
+          <button type="button" data-testid="stub-flip" onClick={navigation.onFlipBoard}>
+            flip
+          </button>
+        )}
+        {slots?.trailingAction}
         {/* Stand-in for a drag/click move on the real board — submits 'e4' so the
             board-sourced feedback path can be exercised. Present only while the
             real board is interactive (`onMove` defined). */}
@@ -88,7 +96,7 @@ vi.mock('@/app/[locale]/(public)/games/play/_components/InlineBoardView', () => 
             board move
           </button>
         )}
-        {boardBadge}
+        {slots?.boardBadge}
       </div>
     );
   },
@@ -190,11 +198,17 @@ function renderSession(
       positionId={POSITION_ID}
       fen={fen}
       positionTitle={POSITION_TITLE}
-      piecesInfo={<div data-testid="stub-pieces-info" />}
       breadcrumb={<nav data-testid="stub-breadcrumb" />}
       {...extraProps}
     />
   );
+}
+
+/** Opens the board, covers it again, and opens it once more: two peeks. */
+function peekTwice() {
+  fireEvent.click(screen.getByRole('button', { name: 'showBoard' }));
+  fireEvent.click(screen.getByRole('button', { name: 'hideBoard' }));
+  fireEvent.click(screen.getByRole('button', { name: 'showBoard' }));
 }
 
 beforeEach(() => {
@@ -409,12 +423,41 @@ describe('PuzzleSessionClient', () => {
   });
 
   describe('board peek', () => {
+    it('starts with the board covered by the piece list and its "showBoard" button', () => {
+      renderSession(['Nf3']);
+
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-covered', 'true');
+      expect(screen.getByText('whitePiecesLabel:')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'hideBoard' })).not.toBeInTheDocument();
+    });
+
+    it('opens the board on "showBoard" and covers it again on "hideBoard" without charging a peek', () => {
+      renderSession(['e4']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'showBoard' }));
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-covered', 'false');
+
+      fireEvent.click(screen.getByRole('button', { name: 'hideBoard' }));
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-covered', 'true');
+
+      fireEvent.click(screen.getByTestId('view-result-link'));
+      const parsed = JSON.parse(sessionStorage.getItem(`puzzle_result_${POSITION_ID}`)!);
+      expect(parsed.peekCount).toBe(1);
+    });
+
+    it('keeps the board open after a right move, so a line solved on the board costs one peek', () => {
+      renderSession(['e4 e5 Nf3']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'showBoard' }));
+      fireEvent.click(screen.getByTestId('stub-board-move'));
+
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-covered', 'false');
+    });
+
     it('increments peekCount and persists it to sessionStorage on a subsequent correct submit', () => {
       renderSession(['Nf3']);
 
-      const peekButton = screen.getByRole('button', { name: 'showBoard' });
-      fireEvent.click(peekButton);
-      fireEvent.click(peekButton);
+      peekTwice();
 
       fireEvent.click(screen.getByTestId('stub-submit'));
 
@@ -425,8 +468,7 @@ describe('PuzzleSessionClient', () => {
     it('persists peekCount to sessionStorage when the user bails out via the "view result" link after incorrect attempts', () => {
       renderSession(['e4']);
 
-      const peekButton = screen.getByRole('button', { name: 'showBoard' });
-      fireEvent.click(peekButton);
+      fireEvent.click(screen.getByRole('button', { name: 'showBoard' }));
 
       fireEvent.click(screen.getByTestId('stub-submit'));
       fireEvent.click(screen.getByTestId('view-result-link'));
@@ -570,6 +612,14 @@ describe('PuzzleSessionClient', () => {
     // Real puzzle surfaced by a user: 276e36fb-9d43-4e6c-80f1-98ec47d1ac17
     const BLACK_TO_MOVE_FEN =
       'r2q1rk1/2pb1ppn/pp1p3p/6b1/2P1P1N1/1P1P3P/PB1N1RP1/R2Q2K1 b - - 4 16';
+
+    it('faces the board toward black, and the flip control turns it round', () => {
+      renderSession(['h5 Nh2 Bg3'], BLACK_TO_MOVE_FEN);
+
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-flipped', 'true');
+      fireEvent.click(screen.getByTestId('stub-flip'));
+      expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-flipped', 'false');
+    });
 
     it("accepts the black player's first move `h5` as correct", () => {
       renderSession(['h5 Nh2 Bg3'], BLACK_TO_MOVE_FEN);
@@ -1041,9 +1091,7 @@ describe('PuzzleSessionClient', () => {
       try {
         renderSession(['Nf3']);
 
-        const peekButton = screen.getByRole('button', { name: 'showBoard' });
-        fireEvent.click(peekButton);
-        fireEvent.click(peekButton);
+        peekTwice();
 
         // One wrong submit, then the correct one.
         (screen.getByTestId('stub-custom-move-value') as HTMLInputElement).value = 'e4';

@@ -1,8 +1,9 @@
 /**
  * Pieces-reveal coverage for `PuzzleSessionClient`'s peek board.
  *
- * The puzzle uses a single peek style — the inline "show board" accordion —
- * and that peek always reveals the FULL position, independent of the user's
+ * The puzzle uses a single peek style — the board kept in place under a
+ * cover that its "show board" button lifts — and that peek always reveals the
+ * FULL position, independent of the user's
  * general blindfold preferences (`showOwnPieces` / `showOpponentPieces`). This
  * file verifies the spread-override `{ ...preferences, showOwnPieces: true,
  * showOpponentPieces: true }` the component applies to the board.
@@ -116,7 +117,6 @@ function renderSession() {
       positionId="puzzle-456"
       fen={STARTING_FEN}
       positionTitle="Sample Puzzle"
-      piecesInfo={<div data-testid="stub-pieces-info" />}
       breadcrumb={<nav data-testid="stub-breadcrumb" />}
     />
   );
@@ -151,7 +151,7 @@ describe('PuzzleSessionClient peek board — pieces reveal', () => {
     expect(lastInlinePrefs().showOpponentPieces).toBe(true);
   });
 
-  it('always renders the inline peek board (single peek style — no modal/never branch)', () => {
+  it('always renders the covered inline board (single peek style — no modal/never branch)', () => {
     currentPreferences.boardVisibility = 'always';
     renderSession();
     expect(capturedInline.length).toBeGreaterThan(0);

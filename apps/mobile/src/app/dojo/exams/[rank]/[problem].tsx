@@ -82,7 +82,7 @@ export default function DojoExamProblemScreen() {
         <PiecesInfo fen={problem.fen} showSideToMove={!isMemory} />
         <BoardAccordion
           fen={problem.fen}
-          flipped={!isMemory && isBlackToMoveFromFen(problem.fen)}
+          initialFlipped={!isMemory && isBlackToMoveFromFen(problem.fen)}
           maxSize={width - BOARD_INSET}
           testID="exam-problem-board"
         />

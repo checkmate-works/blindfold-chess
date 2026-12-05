@@ -41,7 +41,7 @@ export default function PuzzleMemorizeSetup() {
         <PiecesInfo fen={position} showSideToMove={false} />
         <BoardAccordion
           fen={position}
-          flipped={isBlackToMoveFromFen(position)}
+          initialFlipped={isBlackToMoveFromFen(position)}
           maxSize={width - BOARD_INSET}
           testID="puzzle-memorize-board"
         />

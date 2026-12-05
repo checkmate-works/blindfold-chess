@@ -10,10 +10,13 @@ import type { SessionState } from '@blindfold-chess/features/puzzle';
 import { evaluatePuzzleSubmit, parseSolutionLines } from '@blindfold-chess/features/puzzle';
 import { pieceColorToSide } from '@blindfold-chess/types';
 import type { AlgebraicNotation, PieceColor } from '@blindfold-chess/types';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 
 import { InlineBoardView } from '@/app/[locale]/(public)/games/play/_components/InlineBoardView';
+import { MOVE_NAV_SIDE_BUTTON_CLASS } from '@/app/[locale]/(public)/games/play/_components/MoveNavigationRow';
+import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
 import { Divider } from '@/app/[locale]/_components/Divider';
 import { MoveInputPanel } from '@/app/[locale]/_components/MoveInputPanel';
 import { PagePanel } from '@/app/[locale]/_components/PagePanel';
@@ -34,12 +37,6 @@ type Props = {
   positionId: string;
   fen: string;
   positionTitle: string;
-  /**
-   * Pieces-info card (white/black to move + piece lists). Passed in as a
-   * pre-rendered node from the server page so the shared `PiecesInfo`
-   * component is reused as-is here.
-   */
-  piecesInfo: ReactNode;
   /**
    * Breadcrumb rendered at the bottom of the page panel. Passed as a prop
    * from the server page so locale-aware `<Breadcrumb>` (a server component)
@@ -68,7 +65,6 @@ export function PuzzleSessionClient({
   positionId,
   fen,
   positionTitle,
-  piecesInfo,
   breadcrumb,
   onSolve,
   hideShowAnswer = false,
@@ -93,6 +89,16 @@ export function PuzzleSessionClient({
   });
   const [moveInput, setMoveInput] = useState('');
   const [peekCount, setPeekCount] = useState(0);
+  // Whether the board is out from under its cover. Opening it is a peek;
+  // covering it again is free, and it stays open across right moves, so a
+  // player solving on the board pays one peek for the whole line.
+  const [revealed, setRevealed] = useState(false);
+  const [flipped, setFlipped] = useState(playerColor === 'b');
+
+  function revealBoard() {
+    setPeekCount((c) => c + 1);
+    setRevealed(true);
+  }
 
   /**
    * The transient presentation state machine: the submit-feedback chip
@@ -272,31 +278,31 @@ export function PuzzleSessionClient({
       </div>
 
       <PagePanel>
-        <div className="space-y-4">
-          {piecesInfo}
-
-          {/* Puzzle board uses a single peek style: a collapsible "show board"
-              accordion that always reveals all pieces (it overrides the
-              blindfold piece prefs from games/play). Each expand counts as one
-              peek. There is no modal / always / never variant here.
-
-              The board is constrained to the same width as `games/play`'s
-              `lg:col-span-2` of `lg:grid-cols-3 lg:gap-8`, i.e. `(2W - 32px)/3`
-              where W is the PagePanel's inner width — so the ChessBoard renders
-              at the same size on both pages on desktop. Only the board itself
-              is constrained; the surrounding pieces info, move input, and status
-              keep the full-width layout. `mx-auto` centers it within the panel. */}
-          <div className="lg:mx-auto lg:max-w-[calc((200%_-_2rem)/3)]">
+        {/* The board and the controls are laid out as in `games/play`: on
+            desktop the board takes two columns of three and the move input
+            stands beside it, below `lg` they stack. `-mt-4 sm:mt-0` cancels
+            PagePanel's mobile top padding so the full-bleed board card also
+            reaches the panel's top edge, as on the play surface. */}
+        <div className="-mt-4 grid grid-cols-1 gap-4 sm:mt-0 lg:grid-cols-3 lg:gap-8">
+          <div className="lg:col-span-2">
+            {/* The board stays in its place for the whole session, covered
+                until the player asks to see it, as in an AI game: the move
+                input below it then never moves whether or not they look.
+                The cover shows the puzzle as text — the side to move and both
+                sides' pieces — which is all a player solving blind reads, and
+                only its button opens the board (a peek; see `revealBoard`).
+                The opened board draws every piece whatever the blindfold
+                piece preferences say. */}
             <InlineBoardView
               board={{
                 fen: boardView.fen,
                 playerSide: pieceColorToSide(playerColor),
-                flipped: playerColor === 'b',
+                flipped,
                 lastMove: boardView.lastMove,
                 preferences: { ...preferences, showOwnPieces: true, showOpponentPieces: true },
-                // Once the board is peeked open, let the player answer directly
-                // on it: a click/drag of an own piece submits that move just
-                // like the text/select/button input. ChessBoard only emits legal
+                // Once the board is open, let the player answer directly on
+                // it: a click/drag of an own piece submits that move just like
+                // the text/select/button input. ChessBoard only emits legal
                 // moves, so this runs the same correct/incorrect evaluation as
                 // handleSubmit. Disabled while the opponent's reply is revealing
                 // so a move can't be dropped onto a mid-transition position.
@@ -308,14 +314,31 @@ export function PuzzleSessionClient({
                     : (san) => handleSubmit(san as AlgebraicNotation, 'board'),
               }}
               moveList={{ movesLength: 0, currentPosition: -1, formattedPgn: [] }}
-              // Revealing the board IS the tracked action here, so each expand
-              // counts as a peek.
-              visibility={{ kind: 'accordion', onPeek: () => setPeekCount((c) => c + 1) }}
+              navigation={{ onFlipBoard: () => setFlipped((f) => !f) }}
+              visibility={{
+                kind: 'cover',
+                covered: !revealed,
+                face: (
+                  <div className="flex flex-1 flex-col items-center gap-4 p-4 sm:p-6">
+                    <div className="flex w-full flex-1 items-center">
+                      <PiecesInfo fen={fen} frameless />
+                    </div>
+                    <Button
+                      variant="outline"
+                      icon={<FaEye aria-hidden />}
+                      onClick={revealBoard}
+                      disabled={isSolved}
+                    >
+                      {tPlay('showBoard')}
+                    </Button>
+                  </div>
+                ),
+              }}
               slots={{
-                // A drag/click move flashes its feedback centered over the board
-                // — where the player's attention is — rather than at the input
-                // panel below: red "Incorrect" on a miss, the celebratory
-                // "Correct! 🎉" on the solving move.
+                // Feedback centered over the board — where the player's
+                // attention is — rather than at the input panel: red
+                // "Incorrect" on a missed board move, the celebratory
+                // "Correct! 🎉" on the solving move made on the board.
                 boardBadge:
                   feedback?.source === 'board' ? (
                     <FeedbackChip
@@ -332,84 +355,99 @@ export function PuzzleSessionClient({
                     />
                   ) : undefined,
                 badgeActive: feedback?.source === 'board',
+                // Covers the board again, for a player who looked once and
+                // wants to go on blind. Free: only opening it is a peek.
+                trailingAction: revealed ? (
+                  <button
+                    type="button"
+                    onClick={() => setRevealed(false)}
+                    title={tPlay('hideBoard')}
+                    aria-label={tPlay('hideBoard')}
+                    className={MOVE_NAV_SIDE_BUTTON_CLASS}
+                  >
+                    <FaEyeSlash className="h-4 w-4" aria-hidden />
+                  </button>
+                ) : undefined,
               }}
             />
           </div>
 
-          {/*
-            Wrap the panel in a `relative` container so the transient
-            feedback chip can absolutely-position itself over the panel's
-            top-right corner without affecting layout. `flex flex-col gap-3`
-            spaces the panel's input area from its input-mode toggle button
-            (which `MoveInputPanel` returns as a sibling), mirroring the
-            `flex flex-col gap-6` wrapper the play surface uses.
-            The input-source feedback chip carries both outcomes: a red
-            "Incorrect" on a miss and the celebratory "Correct! 🎉" on the
-            solving move (a wrong/right board move flashes over the board
-            instead — see `boardBadge`). `error={null}` + `showInlineError=
-            {false}` keep the panel from surfacing its own error string, so
-            the chip is the sole in-panel feedback channel. `aria-live` on
-            the chip wrapper announces the outcome to screen-reader users.
-          */}
-          <div className="relative flex flex-col gap-3">
-            <MoveInputPanel
-              preferences={preferences}
-              updatePreferences={updatePreferences}
-              currentFen={session.currentFen}
-              moveInput={moveInput}
-              onMoveInputChange={setMoveInput}
-              error={panelError}
-              // Editing the move clears the feedback (recall behaviour) so the
-              // red ring / message doesn't linger over a fresh attempt.
-              onErrorClear={clearFeedback}
-              onSubmit={handleSubmit}
-              disabled={isSolved || isOpponentReplying}
-              inputPlaceholder={tPlay('inputMove')}
-              selectPlaceholder={tPlay('selectMove')}
-              toggleTitle={tPlay('switchInputMode')}
-              playerColor={playerColor}
-              showLegalMovesHint={false}
-              success={panelSuccess}
-            />
-            <div aria-live="polite" className="pointer-events-none absolute -top-2 right-2 z-10">
-              {/* Panel input feedback rides the input's own ring/inline message;
-                  only the celebratory solved chip is surfaced here on top. */}
-              {feedback?.source === 'input' && feedback.kind === 'solved' && (
-                <FeedbackChip
-                  key={`fb-input-${feedback.count}`}
-                  kind="solved"
-                  variant="input"
-                  label={t('correct')}
-                />
-              )}
+          <div className="space-y-4 lg:col-span-1">
+            {/*
+              Wrap the panel in a `relative` container so the transient
+              feedback chip can absolutely-position itself over the panel's
+              top-right corner without affecting layout. `flex flex-col gap-3`
+              spaces the panel's input area from its input-mode toggle button
+              (which `MoveInputPanel` returns as a sibling), mirroring the
+              `flex flex-col gap-6` wrapper the play surface uses.
+              The input-source feedback chip carries both outcomes: a red
+              "Incorrect" on a miss and the celebratory "Correct! 🎉" on the
+              solving move (a wrong/right board move flashes over the board
+              instead — see `boardBadge`). `error={null}` + `showInlineError=
+              {false}` keep the panel from surfacing its own error string, so
+              the chip is the sole in-panel feedback channel. `aria-live` on
+              the chip wrapper announces the outcome to screen-reader users.
+            */}
+            <div className="relative flex flex-col gap-3">
+              <MoveInputPanel
+                preferences={preferences}
+                updatePreferences={updatePreferences}
+                currentFen={session.currentFen}
+                moveInput={moveInput}
+                onMoveInputChange={setMoveInput}
+                error={panelError}
+                // Editing the move clears the feedback (recall behaviour) so the
+                // red ring / message doesn't linger over a fresh attempt.
+                onErrorClear={clearFeedback}
+                onSubmit={handleSubmit}
+                disabled={isSolved || isOpponentReplying}
+                inputPlaceholder={tPlay('inputMove')}
+                selectPlaceholder={tPlay('selectMove')}
+                toggleTitle={tPlay('switchInputMode')}
+                playerColor={playerColor}
+                showLegalMovesHint={false}
+                success={panelSuccess}
+              />
+              <div aria-live="polite" className="pointer-events-none absolute -top-2 right-2 z-10">
+                {/* Panel input feedback rides the input's own ring/inline message;
+                    only the celebratory solved chip is surfaced here on top. */}
+                {feedback?.source === 'input' && feedback.kind === 'solved' && (
+                  <FeedbackChip
+                    key={`fb-input-${feedback.count}`}
+                    kind="solved"
+                    variant="input"
+                    label={t('correct')}
+                  />
+                )}
+              </div>
             </div>
-          </div>
 
-          {!isSolved && !hideShowAnswer && (
-            // A give-up: bail out to the result page (which reveals the
-            // solution) at any point, even before a first attempt. `size="lg"`
-            // matches the other full-width action buttons in the flow so its
-            // height lines up with them.
-            <Link
-              href={`/practice/puzzle/${positionId}/result`}
-              onClick={() => {
-                // Save whatever attempts exist (possibly none) to sessionStorage
-                // so the result page can render. First solution line is a safe
-                // default here because the user has not locked onto any specific
-                // line yet (or has only guessed wrong).
-                writePuzzleResult(positionId, {
-                  attempts: session.attempts,
-                  solutionLine: (solutions[0] ?? []).map((m) => m.san).join(' '),
-                  fen,
-                  peekCount,
-                });
-              }}
-            >
-              <Button asChild variant="secondary" size="lg" fullWidth>
-                {t('showAnswer')}
-              </Button>
-            </Link>
-          )}
+            {!isSolved && !hideShowAnswer && (
+              // A give-up: bail out to the result page (which reveals the
+              // solution) at any point, even before a first attempt. `size="lg"`
+              // matches the other full-width action buttons in the flow so its
+              // height lines up with them.
+              <Link
+                href={`/practice/puzzle/${positionId}/result`}
+                onClick={() => {
+                  // Save whatever attempts exist (possibly none) to sessionStorage
+                  // so the result page can render. First solution line is a safe
+                  // default here because the user has not locked onto any specific
+                  // line yet (or has only guessed wrong).
+                  writePuzzleResult(positionId, {
+                    attempts: session.attempts,
+                    solutionLine: (solutions[0] ?? []).map((m) => m.san).join(' '),
+                    fen,
+                    peekCount,
+                  });
+                }}
+              >
+                <Button asChild variant="secondary" size="lg" fullWidth>
+                  {t('showAnswer')}
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Mirror `PageLayout`'s trailing block — see PageLayout.tsx. */}
