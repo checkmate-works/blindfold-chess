@@ -65,7 +65,7 @@ describe('DashboardFilters', () => {
     expect(screen.queryByTestId('records-menu-icon')).toBeNull();
   });
 
-  it('lays the periods out as one group of buttons with this week on', () => {
+  it('lays the periods out as one row of chips with this week on', () => {
     renderFilters('route_planner');
     const group = screen.getByRole('radiogroup', { name: 'filters.period' });
     const periods = Array.from(group.querySelectorAll('[role="radio"]'));
@@ -81,7 +81,7 @@ describe('DashboardFilters', () => {
     );
   });
 
-  it('selects a period in one click on its button', () => {
+  it('selects a period in one click on its chip', () => {
     const setSelectedPeriod = vi.fn();
     renderFilters('route_planner', setSelectedPeriod);
     fireEvent.click(screen.getByRole('radio', { name: 'periods.lastMonth' }));

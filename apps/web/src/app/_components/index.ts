@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { FilterChips } from './FilterChips';
 export { FieldError, fieldBorderClass, fieldErrorProps } from './FieldError';
 export { FormActionFooter } from './FormActionFooter';
 export { FormErrorBanner } from './FormErrorBanner';
@@ -17,7 +18,6 @@ export { ChessPiece } from './chess/ChessPiece';
 export { PieceSelector } from './practice/PieceSelector';
 export type { PieceSelection } from './practice/PieceSelector';
 export { ProgressBar } from './ProgressBar';
-export { SegmentedControl } from './SegmentedControl';
 export { UnsavedChangesDialog } from './UnsavedChangesDialog';
 export { LocalizedUnsavedChangesDialog } from './LocalizedUnsavedChangesDialog';
 export { Square } from './chess/Square';

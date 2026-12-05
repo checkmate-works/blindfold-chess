@@ -65,16 +65,19 @@ function SectionTitleSkeleton() {
 }
 
 /**
- * The period buttons and the menu select stack at every breakpoint, period
- * first. The period row is 42px while its labels fit on one line (a long
- * translation wraps on a phone and grows it). The orientation / piece filter
- * row is left out: whether it renders depends on the menu, which is not
- * known until the data arrives.
+ * The period chips and the menu select stack at every breakpoint, period
+ * first; the chips are 36px tall and stay on one line. The orientation /
+ * piece filter row is left out: whether it renders depends on the menu,
+ * which is not known until the data arrives.
  */
 function PeriodSelectorSkeleton() {
   return (
     <div className="space-y-6">
-      <Skeleton className="w-full sm:w-96 h-[42px] rounded-lg" />
+      <div className="flex gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-9 w-16 rounded-full" />
+        ))}
+      </div>
       <Skeleton className="w-full sm:w-64 h-[38px] rounded-lg" />
     </div>
   );
