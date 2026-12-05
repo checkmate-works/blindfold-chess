@@ -1,6 +1,13 @@
-import { useMemo, type ReactNode } from "react";
+import {
+  useMemo,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { BlurTargetView, BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { getLastMoveDetails } from "@blindfold-chess/features/chess-core";
 import type {
@@ -111,7 +118,8 @@ type InlineBoardProps = {
  * with a "thinking" chip, so the turn shows where the player is looking.
  *
  * The mask is laid over a board that is still drawn, so the two are the same
- * size without measuring; the mask is opaque, so nothing shows through.
+ * size without measuring. It is frosted glass, as on the web: the board's
+ * place and outline show through, its pieces do not (see {@link PeekMask}).
  */
 export function InlineBoard({
   fen,
@@ -138,6 +146,7 @@ export function InlineBoard({
   const { colors } = useTheme();
   const { preferences } = useGamePreferences();
   const boardSize = useChessBoardSize(maxSize);
+  const boardRef = useRef<ComponentRef<typeof View>>(null);
 
   const lastMove = useMemo(() => {
     try {
@@ -205,45 +214,25 @@ export function InlineBoard({
   return (
     <View style={styles.container}>
       <View>
-        <ChessBoard
-          fen={fen}
-          flipped={flipped}
-          playerColor={playerColor}
-          lastMove={lastMove}
-          maxSize={maxSize}
-          terminationMark={terminationMark}
-          terminationMarkLabel={terminationMarkLabel}
-          onMove={masked ? undefined : onMove}
-          movableColor={movableColor}
-          onIllegalMove={masked ? undefined : onIllegalMove}
-          onDragActiveChange={onDragActiveChange}
-        />
+        {/* Always wrapped, masked or not, so covering the board never
+            remounts it (a remount would drop a piece the player holds). */}
+        <BlurTargetView ref={boardRef}>
+          <ChessBoard
+            fen={fen}
+            flipped={flipped}
+            playerColor={playerColor}
+            lastMove={lastMove}
+            maxSize={maxSize}
+            terminationMark={terminationMark}
+            terminationMarkLabel={terminationMarkLabel}
+            onMove={masked ? undefined : onMove}
+            movableColor={movableColor}
+            onIllegalMove={masked ? undefined : onIllegalMove}
+            onDragActiveChange={onDragActiveChange}
+          />
+        </BlurTargetView>
         {masked ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("aiGame.session.showBoard")}
-            onPress={onReveal}
-            style={({ pressed }) => [
-              styles.mask,
-              {
-                backgroundColor: pressed ? colors.muted : colors.card,
-                borderColor: colors.panelBorder,
-              },
-            ]}
-          >
-            {reply ?? (
-              <Ionicons
-                name="eye-off-outline"
-                size={32}
-                color={colors.mutedForeground}
-              />
-            )}
-            <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-              {reply
-                ? t("aiGame.session.revealBoard")
-                : `${t("aiGame.session.boardHidden")} · ${t("aiGame.session.revealBoard")}`}
-            </Text>
-          </Pressable>
+          <PeekMask boardRef={boardRef} onReveal={onReveal} reply={reply} />
         ) : null}
         {/* A sibling over the mask rather than its child: the mask is one
             button ("Show Board"), and a button inside it would be merged
@@ -301,6 +290,109 @@ export function InlineBoard({
     </View>
   );
 }
+
+/**
+ * The peek mask: frosted glass over the board, the web's mask on a phone.
+ * The board shows through as a blurred, tinted square, so the player still
+ * sees where it is and how big; the blur and the page-coloured tint
+ * together wash the pieces out to smudges that tell neither their type nor
+ * their colour. The whole mask is one button that opens the board, and its
+ * centre carries a pill saying so ("Tap to reveal") — or, while the AI's
+ * reply is announced, a pill with the reply in its place, as the web's
+ * reply chip steps in for the mask's label.
+ *
+ * The blur alone is not trusted to hide the pieces: the tint over it is
+ * `colors.background` at {@link PEEK_MASK_TINT_OPACITY}, as the web's
+ * `bg-background/60`, so the light and dark themes each frost in their own
+ * page colour. A pressed mask deepens the tint, the pressed fill of the
+ * app's other controls.
+ *
+ * On Android a `BlurView` blurs only the `BlurTargetView` it is pointed at
+ * (`boardRef`, which wraps the board), with `blurMethod` set: without both
+ * it falls back to a plain translucent view, which would leave the pieces
+ * legible through the tint. `'dimezisBlurView'` rather than the SDK 31+
+ * variant, whose older-Android fallback is that same translucent view; the
+ * cost the docs warn of on older Androids is per frame, and a covered board
+ * does not move.
+ */
+function PeekMask({
+  boardRef,
+  onReveal,
+  reply,
+}: {
+  boardRef: RefObject<ComponentRef<typeof View> | null>;
+  onReveal: () => void;
+  /** The AI's reply (or "thinking"), shown in place of the reveal label. */
+  reply: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("aiGame.session.showBoard")}
+      onPress={onReveal}
+      style={styles.mask}
+    >
+      {({ pressed }) => (
+        <>
+          <BlurView
+            blurTarget={boardRef}
+            blurMethod="dimezisBlurView"
+            intensity={PEEK_MASK_BLUR_INTENSITY}
+            tint={isDark ? "dark" : "light"}
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: colors.background,
+                opacity: pressed
+                  ? PEEK_MASK_PRESSED_TINT_OPACITY
+                  : PEEK_MASK_TINT_OPACITY,
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.maskPill,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.panelBorder,
+              },
+            ]}
+          >
+            {reply ?? (
+              <>
+                <Ionicons
+                  name="eye-outline"
+                  size={18}
+                  color={colors.foreground}
+                />
+                <Text
+                  style={[styles.maskPillText, { color: colors.foreground }]}
+                >
+                  {t("aiGame.session.revealBoard")}
+                </Text>
+              </>
+            )}
+          </View>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+/**
+ * How hard the peek mask blurs (`expo-blur`'s 1–100). With the tint over it,
+ * enough that a piece reads as a smudge, not a shape; the squares' light and
+ * dark still show as a faint chequer, so the board is plainly there.
+ */
+const PEEK_MASK_BLUR_INTENSITY = 60;
+/** The page-colour tint over the blur, as the web's `bg-background/60`. */
+const PEEK_MASK_TINT_OPACITY = 0.6;
+const PEEK_MASK_PRESSED_TINT_OPACITY = 0.75;
 
 /**
  * The eye badge that covers an open peek again, hung off the bottom-right
@@ -413,9 +505,25 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
+    // The board's own corner, so the glass ends where the board does.
     borderRadius: borderRadius.sm,
+    overflow: "hidden",
+  },
+  maskPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    maxWidth: "90%",
+    minHeight: 40,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderWidth: 1,
+    borderRadius: borderRadius.full,
+  },
+  maskPillText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
   },
   thinkingOverlay: {
     position: "absolute",
