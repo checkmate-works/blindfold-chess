@@ -2556,6 +2556,10 @@
         "title": "Kata",
         "description": "Comprueba si tu apertura siguió tu kata registrado."
       },
+      "playAgain": {
+        "title": "Jugar de nuevo",
+        "description": "Abre la configuración de una partida nueva con el color, el rival y los ajustes de esta partida ya elegidos."
+      },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
         "perk": "Los poseedores del cinturón negro están exentos de anuncios.",

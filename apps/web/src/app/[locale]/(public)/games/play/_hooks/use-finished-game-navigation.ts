@@ -4,9 +4,12 @@ import { useCallback, useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import type { Side } from '@blindfold-chess/types';
+
+import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { buildRecallPath, buildRepertoireCheckPath } from '../_lib';
+import { buildPlayAgainPath, buildRecallPath, buildRepertoireCheckPath } from '../_lib';
 import { useSharedGameLink } from './use-shared-game-link';
 
 type RecallArgs = Parameters<typeof buildRecallPath>[0];
@@ -18,10 +21,14 @@ type Params = {
   gameId: string | undefined;
   // Recall path inputs (types derived from buildRecallPath).
   formattedPgn: RecallArgs['formattedPgn'];
-  playerSide: RecallArgs['playerColor'];
+  playerSide: Side;
   moves: RecallArgs['moves'];
   engineConfig: RecallArgs['engineConfig'];
   startingFen: RecallArgs['startingFen'];
+  /** How many leading moves were pre-played at setup (see `Game.setupPlies`). */
+  setupPlies: number | undefined;
+  /** The per-game settings the game started with, for "Play again". */
+  initialPerGamePrefs: PerGamePreferences | undefined;
 };
 
 type Result = {
@@ -38,6 +45,8 @@ type Result = {
   openRecall: (returnTo?: string) => void;
   /** Navigate to the Kata check — compare the opening against registered 型. */
   openRepertoireCheck: () => void;
+  /** Open the new-game setup prefilled with this game's setup (see `buildPlayAgainPath`). */
+  playAgain: () => void;
   /** Publish this game (or open it if already published from this browser). */
   handleShare: () => void;
   /** Whether this game was already published from this browser. */
@@ -47,7 +56,7 @@ type Result = {
 /**
  * The finished-game navigation hub for the play screen: it prefetches the
  * result route and exposes the actions the game-finished modal wires to —
- * "view result", Recall, Kata, and Share.
+ * "view result", Recall, Kata, Share, and Play again.
  */
 export function useFinishedGameNavigation({
   locale,
@@ -58,6 +67,8 @@ export function useFinishedGameNavigation({
   moves,
   engineConfig,
   startingFen,
+  setupPlies,
+  initialPerGamePrefs,
 }: Params): Result {
   const router = useRouter();
 
@@ -128,10 +139,33 @@ export function useFinishedGameNavigation({
     );
   }, [router, locale, moves, playerSide, gameId, startingFen]);
 
+  const playAgain = useCallback(() => {
+    router.push(
+      buildPlayAgainPath({
+        locale,
+        playerSide,
+        engineConfig,
+        playSettings: initialPerGamePrefs,
+        startingFen,
+        setupMoves: moves.slice(0, setupPlies ?? 0),
+      })
+    );
+  }, [
+    router,
+    locale,
+    playerSide,
+    engineConfig,
+    initialPerGamePrefs,
+    startingFen,
+    moves,
+    setupPlies,
+  ]);
+
   return {
     handleViewResult,
     openRecall,
     openRepertoireCheck,
+    playAgain,
     handleShare,
     isShared,
   };

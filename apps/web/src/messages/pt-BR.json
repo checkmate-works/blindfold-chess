@@ -2556,6 +2556,10 @@
         "title": "Kata",
         "description": "Verifique se sua abertura seguiu seu kata registrado."
       },
+      "playAgain": {
+        "title": "Jogar novamente",
+        "description": "Abre a configuração de uma nova partida com a cor, o adversário e as configurações desta partida já escolhidos."
+      },
       "dan": {
         "title": "Você cumpriu as condições para a faixa preta (1.º Dan)",
         "perk": "Detentores da faixa preta são isentos de anúncios.",

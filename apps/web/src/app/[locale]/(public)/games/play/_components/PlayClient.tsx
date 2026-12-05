@@ -322,7 +322,7 @@ export function PlayClient({
 
   // Finished-game navigation hub: prefetches the result route and exposes the
   // game-finished modal's actions.
-  const { handleViewResult, handleShare, openRecall, openRepertoireCheck, isShared } =
+  const { handleViewResult, handleShare, openRecall, openRepertoireCheck, playAgain, isShared } =
     useFinishedGameNavigation({
       locale,
       isFinishedView,
@@ -332,6 +332,8 @@ export function PlayClient({
       moves,
       engineConfig,
       startingFen,
+      setupPlies,
+      initialPerGamePrefs,
     });
 
   // Game-finished modal (Result / Game Review / Kata) — auto-open-once state
@@ -675,6 +677,7 @@ export function PlayClient({
         // raw event-handler reference would pass the MouseEvent as that arg.
         onRecall={() => openRecall()}
         onRepertoireCheck={openRepertoireCheck}
+        onPlayAgain={playAgain}
         published={isShared}
         grantedRanks={grantedRanks}
         expInfo={finishedExpInfo}

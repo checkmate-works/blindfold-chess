@@ -2556,6 +2556,10 @@
         "title": "Kata",
         "description": "Check whether your opening followed your registered kata."
       },
+      "playAgain": {
+        "title": "Play Again",
+        "description": "Open a new game's setup with this game's side, opponent and settings already filled in."
+      },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",
         "perk": "Black belt holders are exempt from ads.",

@@ -8,7 +8,7 @@ import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import type { FinalGameOutcome } from '@blindfold-chess/types';
-import { FaBook, FaBrain, FaClipboardList, FaCloudUploadAlt } from 'react-icons/fa';
+import { FaBook, FaBrain, FaClipboardList, FaCloudUploadAlt, FaRedo } from 'react-icons/fa';
 
 import { BELT_COLOR_HEX } from '@/lib/db/data/ranks';
 import type { GrantedRank } from '@/lib/db/data/ranks';
@@ -87,6 +87,12 @@ type Props = {
    */
   onRepertoireCheck: () => void;
   /**
+   * Open the new-game setup prefilled with this game's side, engine + level
+   * and settings, to play another game. Labelled "Play Again"; not offered
+   * without it.
+   */
+  onPlayAgain?: () => void;
+  /**
    * Whether this game has already been published/shared (from this browser).
    * When true, a small "published" mark rides in the Game Review card's
    * top-right corner so the player can see at a glance it is already shared.
@@ -138,8 +144,9 @@ type Props = {
  * Shown when a game ends in live play, in place of the old auto-redirect to the
  * result screen. Leads with the win/loss/draw result, then offers three next
  * steps as cards — Game Review (result screen: stats + reflections), Recall
- * (memory reconstruction), and Kata (repertoire opening check) — each with a
- * help-tour explanation. Dismissing it leaves the
+ * (memory reconstruction), and Kata (repertoire opening check) — and below
+ * them a "Play Again" button back to the setup with this game's choices, each
+ * with a help-tour explanation. Dismissing it leaves the
  * player on the finished board (reopen via the board's "Next action" button).
  *
  * A signed-in player's win is graded when its result report lands, and a rank
@@ -169,6 +176,7 @@ export function GameFinishModal({
   onReview,
   onRecall,
   onRepertoireCheck,
+  onPlayAgain,
   published = false,
   grantedRanks = [],
   expInfo = null,
@@ -217,6 +225,15 @@ export function GameFinishModal({
       title: t('finishModal.repertoireCheck.title'),
       description: t('finishModal.repertoireCheck.description'),
     },
+    ...(onPlayAgain
+      ? [
+          {
+            targetId: 'finish-play-again',
+            title: t('finishModal.playAgain.title'),
+            description: t('finishModal.playAgain.description'),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -286,6 +303,20 @@ export function GameFinishModal({
             onClick={onRepertoireCheck}
           />
         </div>
+
+        {onPlayAgain && (
+          <Button
+            type="button"
+            onClick={onPlayAgain}
+            variant="outline"
+            size="md"
+            fullWidth
+            icon={<FaRedo aria-hidden />}
+            data-tour-id="finish-play-again"
+          >
+            {t('finishModal.playAgain.title')}
+          </Button>
+        )}
 
         {onShare && !published && (
           <div className="flex flex-col items-center gap-2 border-t border-border pt-4">

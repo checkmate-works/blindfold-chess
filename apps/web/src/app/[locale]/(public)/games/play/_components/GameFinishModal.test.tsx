@@ -183,3 +183,22 @@ describe('GameFinishModal — earned Exp', () => {
     expect(screen.queryByText(/EXP$/)).not.toBeInTheDocument();
   });
 });
+
+describe('GameFinishModal — play again', () => {
+  const PLAY_AGAIN = jaMessages.play.finishModal.playAgain.title;
+
+  it('offers another game alongside the next steps', () => {
+    const onPlayAgain = vi.fn();
+    renderModal({ onPlayAgain });
+
+    expect(screen.getByText(jaMessages.play.finishModal.recall.title)).toBeInTheDocument();
+    screen.getByRole('button', { name: PLAY_AGAIN }).click();
+    expect(onPlayAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not offered without a way to start one', () => {
+    renderModal({ onPlayAgain: undefined });
+
+    expect(screen.queryByRole('button', { name: PLAY_AGAIN })).not.toBeInTheDocument();
+  });
+});
