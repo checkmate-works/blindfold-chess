@@ -13,6 +13,7 @@ import { loadNextPositions } from '@/lib/positions/next-positions';
 import type { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
+import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
 import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import { MoveNotationText } from '@/app/[locale]/(public)/topics/_components/MoveNotationText';
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
@@ -95,8 +96,8 @@ export interface PositionDetailPageOptions {
  * (`/practice/<slug>/[id]`), shared by the puzzle and position-memory routes.
  *
  * The page shape is the same for both: canonical metadata from the row's
- * title, the fork provenance note, the board leading the page under its cover
- * of the piece summary, the description,
+ * title, the fork provenance note, the masked board leading the page with the
+ * piece summary under it, the description,
  * related tags with the edit-request link, the author header with its
  * edit/fork/delete menu, engagement, the "other positions" grid and the
  * comment thread. What differs — how the reader starts (a memorize form, or a
@@ -249,9 +250,11 @@ export function createPositionDetailPage(
           { label: position.title },
         ]}
       >
-        {/* The position first: it is what the page is about, and the cover
-            holds the piece summary until the reader opens the board. */}
-        <PositionCoverBoard fen={position.fen} showSideToMove={showSideToMove} />
+        {/* The position first: it is what the page is about. The board is
+            masked, so the piece summary under it is the position as text. */}
+        <PositionCoverBoard fen={position.fen} />
+
+        <PiecesInfo fen={position.fen} showSideToMove={showSideToMove} />
 
         <SectionTitle>{t('detail.descriptionSection')}</SectionTitle>
 

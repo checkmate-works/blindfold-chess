@@ -125,7 +125,7 @@ export type InlineBoardMask = {
 };
 
 /**
- * How the board is surfaced — the shapes are mutually exclusive, which is
+ * How the board is surfaced — the two shapes are mutually exclusive, which is
  * why they are a union rather than independent flags. Previously this was six
  * separate booleans/callbacks that the component recombined internally, so
  * "always-open but with a collapse signal" was expressible and meaningless.
@@ -148,25 +148,6 @@ export type InlineBoardVisibility =
        */
       kind: 'always';
       mask?: InlineBoardMask;
-    }
-  | {
-      /**
-       * Board kept in its place, but while `covered` its square holds `face`
-       * instead of the pieces. Used by the puzzle and position-memory detail
-       * pages, which open on the position as text.
-       *
-       * Unlike the 'peek' {@link InlineBoardMask}, the cover is opaque and is
-       * not itself a button: `face` carries the text a blindfold player reads
-       * (the piece list) and its own reveal control, so a click while reading
-       * the list never opens the board. The parent owns the covered state, so
-       * it also decides what covers the board again. The square grows rather
-       * than clip a `face` taller than the board is wide, and the control row
-       * under it stays put either way, so whatever sits below the board does
-       * not move when it opens.
-       */
-      kind: 'cover';
-      covered: boolean;
-      face: ReactNode;
     };
 
 /** Optional chrome layered over / around the board. */
@@ -266,14 +247,13 @@ export function InlineBoardView({
   const { boardBadge, badgeActive, topRightControl, trailingAction, aiThinking, maskAction } =
     slots;
 
-  const hasHeader = visibility.kind === 'accordion';
+  const alwaysOpen = visibility.kind === 'always';
   const mask = visibility.kind === 'always' ? visibility.mask : undefined;
   const masked = mask?.active ?? false;
-  const covered = visibility.kind === 'cover' && visibility.covered;
 
-  // Outside the accordion the board block is unconditionally on screen. The
-  // accordion's own `isOpen` is left untouched, so the modes never interfere.
-  const effectivelyOpen = hasHeader ? isOpen : true;
+  // In always-open mode the board is unconditionally visible. The accordion's
+  // own `isOpen` is left untouched, so the two modes never interfere.
+  const effectivelyOpen = alwaysOpen ? true : isOpen;
 
   // Pure blindfold ('never'): the board is never revealed. Rather than render a
   // full-size board under a permanent frosted cover — which wastes the board's
@@ -345,7 +325,7 @@ export function InlineBoardView({
                 control (settings gear) so the latest moves don't slide under it. */}
             {onNavigateToPosition && formattedPgn.length > 0 ? (
               <HorizontalMoveList
-                className={`${topRightControl ? 'pr-10' : ''} ${hasHeader ? 'border-t border-border' : ''}`}
+                className={`${topRightControl ? 'pr-10' : ''} ${alwaysOpen ? '' : 'border-t border-border'}`}
                 formattedPgn={formattedPgn}
                 currentPosition={currentPosition}
                 onNavigateToPosition={onNavigateToPosition}
@@ -362,45 +342,36 @@ export function InlineBoardView({
               topRightControl && (
                 <div
                   data-testid="board-control-strip"
-                  className={`h-9 ${hasHeader ? 'border-t border-border' : ''}`}
+                  className={`h-9 ${alwaysOpen ? '' : 'border-t border-border'}`}
                 />
               )
             )}
-            {covered ? (
-              // `aspect-square` with content-sized minimum height: the square
-              // matches the board it stands in for, and grows instead of
-              // clipping a face taller than the board is wide.
-              <div data-testid="board-cover" className="flex aspect-square w-full flex-col">
-                {visibility.kind === 'cover' && visibility.face}
-              </div>
-            ) : (
-              <ChessBoard
-                fen={fen}
-                flipped={flipped ?? playerSide === 'black'}
-                playerSide={playerSide}
-                showOwnPieces={preferences.showOwnPieces}
-                showOpponentPieces={preferences.showOpponentPieces}
-                showPieceDestinations={preferences.showPieceDestinations}
-                pieceShapeMode={preferences.pieceShapeMode}
-                pieceColors={preferences.pieceColors}
-                pawnHideMode={preferences.pawnHideMode}
-                hiddenPieceStyle={hiddenPieceStyle}
-                {...resolveBoardDisplay(preferences, lastMove)}
-                rounded={false}
-                // A masked board is non-interactive: the overlay sits on top and
-                // intercepts pointer events, but null these defensively too so a
-                // covered board never commits a move.
-                onMove={masked ? undefined : onMove}
-                onIllegalMove={masked ? undefined : onIllegalMove}
-                illegalAttempt={illegalAttempt}
-                movablePieces={movablePieces}
-                terminationMark={terminationMark}
-                terminationMarkLabel={terminationMarkLabel}
-                evaluationMark={evaluationMark}
-                evaluationMarkLabel={evaluationMarkLabel}
-                annotations={annotations}
-              />
-            )}
+            <ChessBoard
+              fen={fen}
+              flipped={flipped ?? playerSide === 'black'}
+              playerSide={playerSide}
+              showOwnPieces={preferences.showOwnPieces}
+              showOpponentPieces={preferences.showOpponentPieces}
+              showPieceDestinations={preferences.showPieceDestinations}
+              pieceShapeMode={preferences.pieceShapeMode}
+              pieceColors={preferences.pieceColors}
+              pawnHideMode={preferences.pawnHideMode}
+              hiddenPieceStyle={hiddenPieceStyle}
+              {...resolveBoardDisplay(preferences, lastMove)}
+              rounded={false}
+              // A masked board is non-interactive: the overlay sits on top and
+              // intercepts pointer events, but null these defensively too so a
+              // covered board never commits a move.
+              onMove={masked ? undefined : onMove}
+              onIllegalMove={masked ? undefined : onIllegalMove}
+              illegalAttempt={illegalAttempt}
+              movablePieces={movablePieces}
+              terminationMark={terminationMark}
+              terminationMarkLabel={terminationMarkLabel}
+              evaluationMark={evaluationMark}
+              evaluationMarkLabel={evaluationMarkLabel}
+              annotations={annotations}
+            />
             {/* Navigation Controls & Flip Button */}
             {(movesLength > 0 || onFlipBoard || trailingAction) && (
               <MoveNavigationRow
