@@ -446,6 +446,7 @@ export function PlayClient({
     onFlipBoard: handleFlipBoard,
     boardMasked,
     onReveal: handleReveal,
+    onHide: remask,
     isPlayerTurn,
     isLoading,
     onBoardMove: handleBoardMove,
