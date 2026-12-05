@@ -13,21 +13,18 @@ import type { Square } from "@blindfold-chess/types";
 import type { SavedGame } from "./game-history";
 
 /**
- * The preferences a saved game's review board is drawn under, laid over the
- * player's own: every blindfold axis off, so each piece shows as it stands,
- * and the last move tinted, so stepping through the game shows what moved.
+ * What a saved game's review board changes of the player's own preferences:
+ * the last move is always tinted, so stepping through the game shows what
+ * moved. Every piece is shown as well, but that is the board's own
+ * `finishedView: 'revealed'` (the finished AI game's reveal), not a value
+ * laid over here, so the two reviews cannot disagree on what "revealed"
+ * covers.
  *
  * A review is read after the game, not played blind: the start-of-game
  * settings and their changes are listed beside it instead. The board's
  * other looks (theme, coordinates) stay the player's.
  */
 export const REVIEW_BOARD_PREFERENCES: Partial<GamePreferences> = {
-  boardVisibility: "always",
-  showOwnPieces: true,
-  showOpponentPieces: true,
-  pieceShapeMode: "normal",
-  pieceColors: "normal",
-  pawnHideMode: "none",
   highlightLastMove: true,
 };
 

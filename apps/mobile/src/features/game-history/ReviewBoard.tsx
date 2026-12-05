@@ -43,11 +43,11 @@ type ReviewBoardProps = {
  * A saved game's board, stepped through with the recall result's controls
  * (to the start, back, play, on, to the end) and a flip button beside them.
  *
- * Every piece is drawn, whatever the game was played under
- * (`REVIEW_BOARD_PREFERENCES`): the board is the player's own game board
- * (`playerColor` given), with the blindfold preferences laid over by
- * `GamePreferencesOverride` rather than skipped, so a review reads the same
- * position the game did and only the hiding is undone.
+ * Every piece is drawn, whatever the game was played under: the board is
+ * the player's own game board (`playerColor` given) in the finished game's
+ * `'revealed'` view, the same reveal the AI game's finished board starts
+ * in, so a review reads the same position the game did and only the hiding
+ * is undone. `REVIEW_BOARD_PREFERENCES` adds the last-move tint.
  */
 export function ReviewBoard({
   position,
@@ -74,6 +74,7 @@ export function ReviewBoard({
           fen={position.fen}
           flipped={flipped}
           playerColor={playerColor}
+          finishedView="revealed"
           lastMove={position.lastMove ?? null}
           terminationMark={terminationMark}
           terminationMarkLabel={
