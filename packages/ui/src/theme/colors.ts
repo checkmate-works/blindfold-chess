@@ -69,10 +69,10 @@ export const darkColors = {
   // and a white switch thumb vanishes on a warm white track.
   //
   // Considered and kept to return to: a soft blue fill #8ec5f5 with the same
-  // #161512 label (10:1), links staying #3893E8. It was the first
-  // recommendation, keeping the brand's hue in dark mode. Going back is these
-  // two values plus the dark `primaryPressed` in the mobile app's
-  // `theme/surface.ts` (#6fb0eb, under which the label keeps 7.9:1).
+  // #161512 label (10:1). It was the first recommendation, keeping the
+  // brand's hue in dark mode. Going back is these two values plus the dark
+  // `primaryPressed` in the mobile app's `theme/surface.ts` (#6fb0eb, under
+  // which the label keeps 7.9:1).
   primary: "#e3e0db",
   primaryForeground: "#161512",
   // The neutral fills (secondary, muted, accent) mirror light mode's step
@@ -123,7 +123,12 @@ export const darkColors = {
   border: "#7f7f7f",
   input: "#2b2926",
   ring: "#3893E8",
-  linkPrimary: "#3893E8",
+  // A soft blue (#8ec5f5, 10:1 on the page, 8.4:1 on a card) rather than
+  // light mode's #3893E8: the saturated blue stood out as a cold patch
+  // among the warm greys of every dark screen, where links are the one
+  // coloured text. Lifting it keeps the brand's hue and reads as tappable
+  // without pulling the eye ahead of the main action.
+  linkPrimary: "#8ec5f5",
   linkSecondary: "#7f7f7f",
 } as const;
 
