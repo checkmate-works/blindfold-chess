@@ -21,6 +21,7 @@ import {
   type MoveOperationLog,
   type OperationTotals,
   type PlaySettingsChangeEntry,
+  hidesAnyPiece,
   sumOperationLogs,
 } from "@blindfold-chess/features/game-record";
 import {
@@ -563,6 +564,15 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     return () => clearTimeout(timer);
   }, [finished]);
 
+  // A finished board shows every piece, whatever the game hid: the end is
+  // when the player wants to check the position they were holding in their
+  // head. The top row then offers the game's own view back ("as played"),
+  // with the pieces the player could not see drawn as ghosts, but only for
+  // a game that hid something: on a sighted game both views are the same,
+  // and a toggle that changes nothing is worse than none.
+  const [finishedAsPlayed, setFinishedAsPlayed] = useState(false);
+  const canShowAsPlayed = finished && hidesAnyPiece(preferences);
+
   const terminationMark = useMemo(
     () =>
       finished
@@ -738,11 +748,32 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               }
             />
           )}
-          <HeaderIconButton
-            icon="settings-outline"
-            accessibilityLabel={t("common.gameSettings")}
-            onPress={() => setSettingsOpen(true)}
-          />
+          {/* On a finished game the gear's place holds the reveal toggle, as
+              on the web: the settings are the ones the game was played
+              under, and changing them now would rewrite that record rather
+              than help the player look at the end. The icon shows what a
+              tap does: an open eye reveals, a struck one goes back to the
+              game's own view. */}
+          {finished ? (
+            canShowAsPlayed ? (
+              <HeaderIconButton
+                icon={finishedAsPlayed ? "eye-outline" : "eye-off-outline"}
+                accessibilityLabel={
+                  finishedAsPlayed
+                    ? t("aiGame.session.revealPieces")
+                    : t("aiGame.session.showAsPlayed")
+                }
+                onPress={() => setFinishedAsPlayed((current) => !current)}
+                testID="finished-board-view"
+              />
+            ) : null
+          ) : (
+            <HeaderIconButton
+              icon="settings-outline"
+              accessibilityLabel={t("common.gameSettings")}
+              onPress={() => setSettingsOpen(true)}
+            />
+          )}
           {/* Take back and resign: once a game at most, so they are kept
               away from the keypad, where a slip off the submit key could
               reach them. */}
@@ -774,6 +805,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             announcedAiMove={announcedAiMove}
             onMove={canBoardMove ? submitBoardMove : undefined}
             finished={finished}
+            asPlayed={canShowAsPlayed && finishedAsPlayed}
             terminationMark={terminationMark}
             terminationMarkLabel={
               terminationMark

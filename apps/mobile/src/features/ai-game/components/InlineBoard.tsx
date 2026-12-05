@@ -72,6 +72,12 @@ type InlineBoardProps = {
    * blind, the answer to what they were holding in their head.
    */
   finished?: boolean;
+  /**
+   * On a finished board: draw the pieces as the game showed them, the ones
+   * the player could not see as faint ghosts, instead of every piece
+   * revealed. See `ChessBoard`'s `finishedView`.
+   */
+  asPlayed?: boolean;
   /** The end-of-game mark on the losing king, for a finished game. */
   terminationMark?: TerminationMark | null;
   terminationMarkLabel?: string;
@@ -111,8 +117,9 @@ type InlineBoardProps = {
  *   not move the error line and the keypad under the player's finger.
  *
  * Once the game is over (`finished`) every mode draws the board uncovered,
- * with the end-of-game mark on the losing king, as the web's finished board
- * does.
+ * with the end-of-game mark on the losing king, and with every piece shown
+ * whatever the game hid (`asPlayed` brings back the game's own view), as
+ * the web's finished board does.
  *
  * While the AI thinks, an open `'always'` board is covered by a light scrim
  * with a "thinking" chip, so the turn shows where the player is looking.
@@ -135,6 +142,7 @@ export function InlineBoard({
   onMove,
   movableColor,
   finished = false,
+  asPlayed = false,
   terminationMark = null,
   terminationMarkLabel,
   onIllegalMove,
@@ -221,6 +229,9 @@ export function InlineBoard({
             fen={fen}
             flipped={flipped}
             playerColor={playerColor}
+            finishedView={
+              finished ? (asPlayed ? "asPlayed" : "revealed") : undefined
+            }
             lastMove={lastMove}
             maxSize={maxSize}
             terminationMark={terminationMark}

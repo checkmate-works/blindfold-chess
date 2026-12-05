@@ -570,7 +570,9 @@
         "title": "Indica qué pieza se mueve",
         "body": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas indicar cuál se mueve poniendo su columna o fila justo después de la letra de la pieza, como Ngf3 o Rad8.",
         "candidates": "Aquí, {{move}} puede ser {{candidates}}."
-      }
+      },
+      "revealPieces": "Mostrar toda la posición",
+      "showAsPlayed": "Ver como lo jugaste"
     },
     "result": {
       "title": "Fin de la partida",
