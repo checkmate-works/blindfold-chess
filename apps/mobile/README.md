@@ -319,6 +319,46 @@ Pass `-- --any-branch` to build from another branch.
   (`npx eas-cli account:usage`). Check changes in the simulator before
   spending a build on them.
 
+## Versions and tags
+
+Every version sent to App Store review gets an annotated tag
+`mobile@<version>` (`version` in `app.json`) on the commit its build was made
+from. A bug report carries only the version, so the tag is how that
+version's code is found again; the web deploys continuously and is not
+tagged.
+
+- **One version, one commit.** A build with different contents that goes to
+  review again, after a rejection too, raises `version` first (usually the
+  patch). Builds for TestFlight alone may share a version and get no tag.
+- **Tag the build's commit, not HEAD.** main may have moved on since the
+  build. Once the submission is `FINISHED`, `testflight:status` prints
+  `tag:` lines comparing the build's commit (`gitCommitHash` on EAS) with
+  the tag: the `git tag` command to run when there is none, and a warning
+  when the tag points at another commit (this build must not go to review).
+- **The message has a fixed shape**, so `git tag -n20 -l 'mobile@*'` reads
+  as a release list:
+
+  ```
+  mobile@1.1.0
+
+  Platform: iOS
+  Build: iOS 39 (EAS 8df91f5e-0e36-4c21-a1bc-2e8deb4fd0d9)
+  Changes:
+  - one line per main change
+  - other builds of the same version that were not released, if any
+  ```
+
+- **Tagging late** (a version released without a tag): the store, not git or
+  EAS, says which build was released. Take the build number attached to the
+  released version from App Store Connect
+  (`/v1/apps/<ascAppId>/appStoreVersions?include=build`), then find that
+  `appBuildVersion` in `npx eas-cli build:list --platform ios
+  --app-version <version> --json` (run in `apps/mobile`) for its
+  `gitCommitHash`. The highest build number is not necessarily the released
+  one.
+- What changed between two releases:
+  `git log mobile@1.0.0..mobile@1.1.0 -- apps/mobile packages`
+
 ## Tech Stack
 
 - Expo / React Native, Expo Router
