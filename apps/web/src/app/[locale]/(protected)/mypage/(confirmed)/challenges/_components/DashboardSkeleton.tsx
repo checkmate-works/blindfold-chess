@@ -65,14 +65,16 @@ function SectionTitleSkeleton() {
 }
 
 /**
- * The period and menu selects stack at every breakpoint, period first. The
- * orientation / piece filter row is left out: whether it renders depends on
- * the menu, which is not known until the data arrives.
+ * The period buttons and the menu select stack at every breakpoint, period
+ * first. The period row is 42px while its labels fit on one line (a long
+ * translation wraps on a phone and grows it). The orientation / piece filter
+ * row is left out: whether it renders depends on the menu, which is not
+ * known until the data arrives.
  */
 function PeriodSelectorSkeleton() {
   return (
     <div className="space-y-6">
-      <Skeleton className="w-full sm:w-48 h-[38px] rounded-lg" />
+      <Skeleton className="w-full sm:w-96 h-[42px] rounded-lg" />
       <Skeleton className="w-full sm:w-64 h-[38px] rounded-lg" />
     </div>
   );

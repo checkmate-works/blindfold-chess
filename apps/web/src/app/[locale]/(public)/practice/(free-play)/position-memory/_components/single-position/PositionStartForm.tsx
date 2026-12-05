@@ -1,12 +1,11 @@
 'use client';
 
-import { Button } from '@/app/_components';
+import { Button, SegmentedControl } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FaPlay } from 'react-icons/fa';
 
-import { SegmentedControl } from '@/app/[locale]/(public)/practice/_components/SegmentedControl';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { usePositionMemorySettings } from '../../_hooks/use-position-memory-settings';
