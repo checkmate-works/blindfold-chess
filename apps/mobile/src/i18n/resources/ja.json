@@ -1366,6 +1366,7 @@
       "showAnswer": "答えを見る",
       "showBoard": "ボードを表示",
       "hideBoard": "ボードを隠す",
+      "flipBoard": "ボードを反転",
       "whitePlayed": "白が {{move}} を指しました",
       "blackPlayed": "黒が {{move}} を指しました",
       "replyLabel": "相手の応手",

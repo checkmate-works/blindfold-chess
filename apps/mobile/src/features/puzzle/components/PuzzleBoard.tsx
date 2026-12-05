@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { Button } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
@@ -16,7 +17,8 @@ import { PiecesInfo } from "./PiecesInfo";
 /**
  * A puzzle session's board, always in its place above the keypad as an AI
  * game's and recall's are, so the keypad stays where it is whether or not
- * the player looks.
+ * the player looks. A puzzle's and a featured position's detail page show
+ * their position under the same cover (`DetailBoard`), unplayed.
  *
  * Covered, the board's square holds the puzzle as text instead: the side
  * to move and both sides' pieces (`PiecesInfo`), which is all a player
@@ -30,6 +32,8 @@ import { PiecesInfo } from "./PiecesInfo";
  * Opened, the board draws every piece plainly whatever the blindfold piece
  * preferences say (`movableColor` and no `playerColor`; see `ChessBoard`),
  * and with `onMove` it is played on, graded like a move from the keypad.
+ * The side that may move is the side to move in `fen`, not the side the
+ * board faces, so a board the player has flipped still answers for them.
  * It stays open until the session covers it again: a right move does not
  * close it, as it does not on the web, so solving on the board costs one
  * peek however many moves the line has.
@@ -51,6 +55,7 @@ export function PuzzleBoard({
   onMove,
   onDragActiveChange,
   solved = false,
+  showSideToMove = true,
   maxSize,
 }: {
   /** The position now, for the opened board. */
@@ -66,6 +71,8 @@ export function PuzzleBoard({
   /** See `ChessBoard`'s `onDragActiveChange`. */
   onDragActiveChange?: (active: boolean) => void;
   solved?: boolean;
+  /** Whether the cover names the side to move (`PiecesInfo`'s). */
+  showSideToMove?: boolean;
   /** Caps the board's side (see `ChessBoard`'s `maxSize`). */
   maxSize?: number;
 }) {
@@ -83,7 +90,7 @@ export function PuzzleBoard({
             lastMove={lastMove}
             maxSize={maxSize}
             onMove={onMove}
-            movableColor={flipped ? "black" : "white"}
+            movableColor={isBlackToMoveFromFen(fen) ? "black" : "white"}
             onDragActiveChange={onDragActiveChange}
           />
         ) : (
@@ -100,7 +107,11 @@ export function PuzzleBoard({
             ]}
           >
             <View style={styles.pieces}>
-              <PiecesInfo fen={piecesFen} frameless />
+              <PiecesInfo
+                fen={piecesFen}
+                showSideToMove={showSideToMove}
+                frameless
+              />
             </View>
             <Button
               title={t("puzzle.session.showBoard")}
