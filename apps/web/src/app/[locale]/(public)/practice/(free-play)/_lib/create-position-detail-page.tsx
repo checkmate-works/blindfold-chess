@@ -13,7 +13,6 @@ import { loadNextPositions } from '@/lib/positions/next-positions';
 import type { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
-import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
 import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import { MoveNotationText } from '@/app/[locale]/(public)/topics/_components/MoveNotationText';
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
@@ -251,10 +250,8 @@ export function createPositionDetailPage(
         ]}
       >
         {/* The position first: it is what the page is about. The board is
-            masked, so the piece summary under it is the position as text. */}
-        <PositionCoverBoard fen={position.fen} />
-
-        <PiecesInfo fen={position.fen} showSideToMove={showSideToMove} />
+            masked, and the piece list on its glass is the position as text. */}
+        <PositionCoverBoard fen={position.fen} showSideToMove={showSideToMove} />
 
         <SectionTitle>{t('detail.descriptionSection')}</SectionTitle>
 

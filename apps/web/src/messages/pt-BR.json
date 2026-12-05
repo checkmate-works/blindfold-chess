@@ -1653,6 +1653,8 @@
         "viewOtherPuzzles": "Ver outros problemas deste autor",
         "otherPuzzles": "Outros puzzles",
         "noPieces": "Nenhuma",
+        "piecesTitle": "Peças",
+        "showAllPieces": "Mostrar tudo",
         "edited": "(editado)",
         "editAction": "Editar",
         "forkAction": "Bifurcar",

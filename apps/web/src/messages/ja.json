@@ -1653,6 +1653,8 @@
         "viewOtherPuzzles": "この作者の他の問題を見る",
         "otherPuzzles": "他のパズル",
         "noPieces": "なし",
+        "piecesTitle": "駒の配置",
+        "showAllPieces": "すべて表示",
         "edited": "（編集済み）",
         "editAction": "編集",
         "forkAction": "フォーク",
