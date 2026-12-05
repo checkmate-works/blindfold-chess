@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Linking,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import { analyzablePosition } from "@blindfold-chess/features/chess-core";
 import { fenToLichessUrl } from "@blindfold-chess/features/chess-core/fen";
 
 import { Button, EXTERNAL_LINK_ICON } from "../../../components";
+import { openExternalUrl } from "../../../lib/web-pages";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /** How long "Copied" stands in for "Copy FEN" after a copy. */
@@ -65,7 +60,7 @@ export function FenActions({
       <Button
         title={t("fen.problemResult.analyzeOnLichess")}
         icon={EXTERNAL_LINK_ICON}
-        onPress={() => void Linking.openURL(fenToLichessUrl(fen))}
+        onPress={() => openExternalUrl(fenToLichessUrl(fen))}
         variant="secondary"
         style={styles.button}
         testID={`${testIDPrefix}-analyze-on-lichess`}

@@ -1659,5 +1659,11 @@
       "body": "El resultado colorea las casillas del tablero que colocaste: verde para una pieza correcta, rojo para una incorrecta, amarillo para una pieza que faltó y violeta para una pieza de más que la posición no tiene."
     },
     "tryTutorial": "Probar esta posición"
+  },
+  "externalLink": {
+    "openFailedTitle": "No se pudo abrir el navegador",
+    "openFailedMessage": "Abre esta dirección en tu navegador:\n{{url}}",
+    "copyLink": "Copiar enlace",
+    "close": "Cerrar"
   }
 }

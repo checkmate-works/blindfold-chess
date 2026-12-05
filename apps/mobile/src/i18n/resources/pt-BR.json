@@ -1659,5 +1659,11 @@
       "body": "O resultado colore as casas do tabuleiro que você montou: verde para uma peça certa, vermelho para uma errada, amarelo para uma peça que faltou e violeta para uma peça a mais que a posição não tem."
     },
     "tryTutorial": "Testar esta posição"
+  },
+  "externalLink": {
+    "openFailedTitle": "Não foi possível abrir o navegador",
+    "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
+    "copyLink": "Copiar link",
+    "close": "Fechar"
   }
 }
