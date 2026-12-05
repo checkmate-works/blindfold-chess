@@ -30,9 +30,13 @@ type Props = {
  * position before starting, not a scored session, so there is no move
  * input, no peek counting and no blindfold masking. The opened board draws
  * every piece, starts facing the side to move so the position reads the way
- * the solver will face it, and can be flipped; the eye beside the flip
- * covers it again. The flip stays in its row under the cover too, so
- * nothing below the board moves when it opens.
+ * the solver will face it, and gains a row under it with the flip and the
+ * eye that covers it again. A covered board has no side to face, so the row
+ * comes only with the opened board.
+ *
+ * It leads the page, and on a phone it meets the panel's top edge as an AI
+ * game's board does (`PlayClient`): the panel's top padding is cancelled
+ * below `sm`, where the board card is full-bleed.
  *
  * The exam pages and a custom position keep the "Show board" accordion
  * (`PositionPeekBoard`), where the board sits under the task rather than
@@ -46,7 +50,7 @@ export function PositionCoverBoard({ fen, showSideToMove }: Props) {
   const [flipped, setFlipped] = useState(blackToMove);
 
   return (
-    <BoardFrame>
+    <BoardFrame className="-mt-4 sm:mt-0">
       <InlineBoardView
         board={{
           fen,
@@ -56,7 +60,7 @@ export function PositionCoverBoard({ fen, showSideToMove }: Props) {
           preferences: { ...preferences, showOwnPieces: true, showOpponentPieces: true },
         }}
         moveList={{ movesLength: 0, currentPosition: -1, formattedPgn: [] }}
-        navigation={{ onFlipBoard: () => setFlipped((f) => !f) }}
+        navigation={revealed ? { onFlipBoard: () => setFlipped((f) => !f) } : {}}
         visibility={{
           kind: 'cover',
           covered: !revealed,
