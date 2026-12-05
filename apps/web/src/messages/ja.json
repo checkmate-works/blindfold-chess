@@ -3913,6 +3913,7 @@
     "vsLastMonth": "先月比",
     "vs2MonthsAgo": "2ヶ月前比",
     "filters": {
+      "period": "期間",
       "boardOrientation": "ボード方向",
       "white": "白",
       "black": "黒",

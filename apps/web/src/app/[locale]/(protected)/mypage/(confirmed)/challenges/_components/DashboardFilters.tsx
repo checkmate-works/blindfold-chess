@@ -1,6 +1,6 @@
 'use client';
 
-import { PieceSelector } from '@/app/_components';
+import { FilterChips, PieceSelector } from '@/app/_components';
 import type { PieceSelection } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { PracticeIcon } from '@blindfold-chess/icons';
@@ -54,18 +54,20 @@ export function DashboardFilters({
 
   return (
     <>
-      <select
-        value={selectedPeriod}
-        onChange={(e) => setSelectedPeriod(e.target.value as DatePeriod)}
-        className={`block w-full sm:w-48 ${selectClassName}`}
-      >
-        {DATE_PERIODS.map((period) => (
-          <option key={period} value={period}>
-            {/* Mypage.periods.<DatePeriod>: Mypage.periods.thisWeek, Mypage.periods.lastWeek, Mypage.periods.thisMonth, Mypage.periods.lastMonth (DATE_PERIODS) */}
-            {t(`periods.${period}`)}
-          </option>
-        ))}
-      </select>
+      {/* The four periods are short and fixed, so they stay in view as one
+          row of chips; the challenges, which vary with the period and can
+          be many, keep a select. The app's records screen splits them, and
+          draws the chips, the same way. */}
+      <FilterChips<DatePeriod>
+        options={DATE_PERIODS.map((period) => ({
+          value: period,
+          // Mypage.periods.<DatePeriod>: Mypage.periods.thisWeek, Mypage.periods.lastWeek, Mypage.periods.thisMonth, Mypage.periods.lastMonth (DATE_PERIODS)
+          label: t(`periods.${period}`),
+        }))}
+        selected={selectedPeriod}
+        onSelect={setSelectedPeriod}
+        ariaLabel={t('filters.period')}
+      />
 
       {menuOptions.length > 0 && (
         // The selected challenge's icon leads its select, so which challenge

@@ -3913,6 +3913,7 @@
     "vsLastMonth": "vs last month",
     "vs2MonthsAgo": "vs 2 months ago",
     "filters": {
+      "period": "Period",
       "boardOrientation": "Board Orientation",
       "white": "White",
       "black": "Black",
