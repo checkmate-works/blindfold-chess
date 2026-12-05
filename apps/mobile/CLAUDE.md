@@ -62,7 +62,7 @@ end).
   must stay inside a fixed grid or badge caps with `maxFontSizeMultiplier`
   (about 1.3–1.5).
 - **Leaving the app is one mark:** every control that opens a browser
-  (`lib/web-pages.ts`, or `Linking` to another site) carries
+  (`lib/web-pages.ts`, which also opens other sites) carries
   `EXTERNAL_LINK_ICON` — `ListRow`'s `accessory="external"`, a button's
   `icon`, `ExternalTextLink` in running text — and a control that opens an
   app screen never does.

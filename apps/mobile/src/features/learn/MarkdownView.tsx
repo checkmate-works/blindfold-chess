@@ -6,7 +6,6 @@ import { Fragment, useMemo } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Image,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,6 +19,7 @@ import { SvgXml } from "react-native-svg";
 
 import { ExternalTextLink } from "../../components/ExternalLink";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
+import { openExternalUrl } from "../../lib/web-pages";
 import { openTab } from "../dojo/stage-target";
 
 import {
@@ -74,7 +74,7 @@ function useOpenLink() {
     } else if (/^\/(learn|practice|play|announcements)(\/|$)/.test(href)) {
       router.push(href as Href);
     } else if (/^https?:\/\//.test(href)) {
-      void Linking.openURL(href);
+      openExternalUrl(href);
     }
   };
 }

@@ -6,6 +6,7 @@ import { revalidatePathBan } from "@blindfold-chess/eslint-config/revalidate-pat
 import { clientIntlHooksBan } from "@blindfold-chess/eslint-config/client-intl-hooks-ban";
 import { chessJsBan } from "@blindfold-chess/eslint-config/chess-js-ban";
 import { directHapticsBan } from "@blindfold-chess/eslint-config/direct-haptics-ban";
+import { directLinkingBan } from "@blindfold-chess/eslint-config/direct-linking-ban";
 
 /** @type {import("eslint").Linter.Config} */
 export default [
@@ -32,6 +33,7 @@ export default [
     ...chessJsBan("apps/mobile/"),
     ...chessJsBan("packages/features/"),
     ...directHapticsBan("apps/mobile/"),
+    ...directLinkingBan("apps/mobile/"),
     {
         ignores: [
             "apps/web/.next/**",
