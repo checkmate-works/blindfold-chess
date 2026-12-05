@@ -29,6 +29,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { useBoardFlip, useConfirmationDialogs, useMoveNavigation } from '../_hooks';
 import { useAiGameExpGrant } from '../_hooks/use-ai-game-exp-grant';
+import { useAmbiguousMoveHint } from '../_hooks/use-ambiguous-move-hint';
 import { useFinishModal } from '../_hooks/use-finish-modal';
 import { useFinishedGameNavigation } from '../_hooks/use-finished-game-navigation';
 import type { GameSession } from '../_hooks/use-game-session';
@@ -38,6 +39,7 @@ import { usePlayBoardViews } from '../_hooks/use-play-board-views';
 import { usePlayClientPreferences } from '../_hooks/use-play-client-preferences';
 import { buildPositionCheckPath } from '../_lib';
 import { useAiReplyChip } from './AiReplyChip';
+import { AmbiguousMoveHint } from './AmbiguousMoveHint';
 import { GameFinishModal } from './GameFinishModal';
 import { GameInProgressPanel } from './GameInProgressPanel';
 import { MoveInputSkeleton } from './MoveInputSkeleton';
@@ -161,6 +163,15 @@ export function PlayClient({
     setPerGamePref,
   } = actions;
 
+  // A typed move refused because two pieces of its kind reach the square it
+  // names (`Nd2` with knights on b1 and f3): explained under the input from
+  // the second such refusal in the game. Not an aid — nothing is counted.
+  const {
+    hint: ambiguousHint,
+    noteRefusedMove,
+    dismiss: dismissAmbiguousHint,
+  } = useAmbiguousMoveHint({ currentFen, ply: moves.length });
+
   // Wraps handleSubmitMove for the MoveInputPanel path: when a text /
   // select / button submission is rejected (`=== false` return), bump the
   // invalid-attempt counter so the operation-log entry for the eventual
@@ -175,10 +186,13 @@ export function PlayClient({
         // Capture the rejected move text (in scope here) so the operation log
         // shows what was tried, not just how many times.
         recordInvalid(move);
+        noteRefusedMove(move);
+      } else {
+        dismissAmbiguousHint();
       }
       return result;
     },
-    [handleSubmitMove, recordInvalid]
+    [handleSubmitMove, recordInvalid, noteRefusedMove, dismissAmbiguousHint]
   );
 
   const { preferences, updatePreferences, skeletonMode, skeletonHasModeSwitch } =
@@ -542,6 +556,15 @@ export function PlayClient({
                 // peekMode — mid-game switches are session-scoped, not a
                 // global preference change.
                 setMoveInputMode={(mode) => setPerGamePref('moveInputMode', mode)}
+                inputHint={
+                  ambiguousHint ? (
+                    <AmbiguousMoveHint
+                      move={ambiguousHint.move}
+                      candidates={ambiguousHint.candidates}
+                      onRead={dismissAmbiguousHint}
+                    />
+                  ) : undefined
+                }
                 onShowOperationLog={() => setShowOperationLogModal(true)}
                 aiMoveError={
                   aiMoveError.message
