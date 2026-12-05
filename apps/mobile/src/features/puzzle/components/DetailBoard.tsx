@@ -16,10 +16,10 @@ import { PuzzleBoard } from "./PuzzleBoard";
  * run, so opening it is free, and the board is not played on.
  *
  * The opened board starts facing the side to move, the way the solver will
- * face it, and the header gains a flip and an eye that covers it again, as
- * the session's header does; a covered board has no side to face, so both
- * come only with the opened one, before the help, which stays last so they
- * come and go without moving it.
+ * face it. As in an AI game, the eye badge on its bottom-right corner
+ * covers it again and the header holds the flip; a covered board has no
+ * side to face, so the flip comes only with the opened one, before the
+ * help, which stays last so it does not move.
  *
  * Returns the board and the header's trailing buttons, which the page puts
  * in its `Stack.Screen` options.
@@ -35,7 +35,7 @@ export function useDetailBoard({
   showSideToMove: boolean;
   maxSize: number;
   onHelp: () => void;
-  /** Prefixes the flip and hide buttons' ids. */
+  /** Prefixes the flip button's id. */
   testID: string;
 }): { board: ReactNode; headerRight: () => ReactNode } {
   const { t } = useTranslation();
@@ -54,6 +54,7 @@ export function useDetailBoard({
         flipped={flipped}
         revealed={revealed}
         onReveal={() => setRevealed(true)}
+        onHide={() => setRevealed(false)}
         showSideToMove={showSideToMove}
         maxSize={maxSize}
       />
@@ -62,20 +63,12 @@ export function useDetailBoard({
   const headerRight = () => (
     <View style={styles.headerButtons}>
       {revealed ? (
-        <>
-          <HeaderIconButton
-            icon="swap-vertical"
-            accessibilityLabel={t("puzzle.session.flipBoard")}
-            onPress={() => setFlippedByPlayer(!flipped)}
-            testID={`${testID}-flip`}
-          />
-          <HeaderIconButton
-            icon="eye-off-outline"
-            accessibilityLabel={t("puzzle.session.hideBoard")}
-            onPress={() => setRevealed(false)}
-            testID={`${testID}-hide`}
-          />
-        </>
+        <HeaderIconButton
+          icon="swap-vertical"
+          accessibilityLabel={t("puzzle.session.flipBoard")}
+          onPress={() => setFlippedByPlayer(!flipped)}
+          testID={`${testID}-flip`}
+        />
       ) : null}
       <HelpHeaderButton onPress={onHelp} />
     </View>

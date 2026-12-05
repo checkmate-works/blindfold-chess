@@ -5,6 +5,7 @@ import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import { Button } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
 import { useChessBoardSize } from "../../ai-game/components/ChessBoard";
+import { HideBoardBadge } from "../../ai-game/components/InlineBoard";
 import {
   borderRadius,
   fontSize,
@@ -42,6 +43,9 @@ import { PiecesInfo } from "./PiecesInfo";
  * text size a long piece list can need more than the square, and then the
  * cover grows downwards rather than cut the list off.
  *
+ * With `onHide`, the opened board carries an AI game's eye badge on its
+ * bottom-right corner, which covers it again where the player is looking.
+ *
  * `solved` lays "Correct!" over whichever of the two is showing, where the
  * player is looking when the last move goes in.
  */
@@ -52,6 +56,7 @@ export function PuzzleBoard({
   lastMove = null,
   revealed,
   onReveal,
+  onHide,
   onMove,
   onDragActiveChange,
   solved = false,
@@ -66,6 +71,8 @@ export function PuzzleBoard({
   lastMove?: { from: string; to: string } | null;
   revealed: boolean;
   onReveal: () => void;
+  /** Covers the opened board again, from the eye badge on its corner. */
+  onHide?: () => void;
   /** Makes the opened board playable; leave it unset once nothing is to be answered. */
   onMove?: (san: string) => void;
   /** See `ChessBoard`'s `onDragActiveChange`. */
@@ -124,6 +131,8 @@ export function PuzzleBoard({
             />
           </View>
         )}
+        {/* After the board, so the badge stays on top of its corner. */}
+        {revealed && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {solved ? (
           <View pointerEvents="none" style={styles.solved}>
             <Text
