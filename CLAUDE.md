@@ -24,7 +24,7 @@ says what to do; this list is what is left.
   often; the model is the TSDoc of `isReasonlessTeardownRejection` in
   `apps/web/src/lib/sentry/client-event-filters.ts`), or stand alone as a
   forward pointer (`Tracking: GitHub issue #89`). It never replaces the
-  explanation ("see BLINDFOLD-CHESS-5N for why"): move the reasoning into the
+  explanation ("see BLINDFOLD-CHESS-WEB-5N for why"): move the reasoning into the
   comment, or into TSDoc on the declaration it constrains. Name tests and
   constants for the behaviour, not the ticket.
 - **`specs/` is scaffolding.** Delete a feature's spec directory in the

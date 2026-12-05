@@ -17,7 +17,7 @@ import { AUTHOR_PROFILE_COLUMNS, db, profiles } from '@/lib/db';
  * shell's aggregates in parallel. The session pooler's connection budget is shared
  * across every warm instance, so that fan-out is what put a sweep (and, once,
  * a single human on two profiles) at the pool ceiling with
- * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-5H, 2026-08-18 / -08-22).
+ * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-WEB-5H, 2026-08-18 / -08-22).
  *
  * A profile row changes only when its owner edits it, so an hour of staleness
  * is not the freshness bound that matters: every writer of `profiles` expires

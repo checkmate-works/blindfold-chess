@@ -29,7 +29,7 @@ import { resolveAchievedSlugs } from './rank-progression';
  * The rows are JSON round-tripped, so `createdAt` arrives as a string — no
  * dojo consumer reads it.
  *
- * Refused under the 2026-08-22 crawler sweep as Sentry BLINDFOLD-CHESS-60.
+ * Refused under the 2026-08-22 crawler sweep as Sentry BLINDFOLD-CHESS-WEB-60.
  */
 export const getAllRanks = unstable_cache(
   async () => db.select().from(ranks).orderBy(asc(ranks.level)),

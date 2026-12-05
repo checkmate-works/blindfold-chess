@@ -55,7 +55,7 @@ function toPostsWithAuthor(rows: PostAuthorJoinRow[]): TopicPostWithAuthor[] {
  * every index render paid a pooled connection for it. The session pooler's
  * budget is shared across all warm instances, so a crawler sweeping the
  * indexes in four locales had the COUNT refused with `EMAXCONNSESSION` and
- * the pages failed (Sentry BLINDFOLD-CHESS-59, 2026-08-22). Unlike the
+ * the pages failed (Sentry BLINDFOLD-CHESS-WEB-59, 2026-08-22). Unlike the
  * master tables this changes at runtime, so correctness rests on the
  * writers: `insertPost` and `deleteTopicPostCore` expire
  * {@link TOPIC_POST_COUNTS_CACHE_TAG} immediately, which is what keeps the
