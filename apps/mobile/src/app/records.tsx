@@ -21,7 +21,6 @@ import {
   LEGAL_MOVES_PIECE_SELECTIONS,
 } from "@blindfold-chess/features/legal-moves";
 import { CHALLENGE_MENU_TYPES } from "@blindfold-chess/features/practice-registry";
-import { PracticeIcon, isPracticeIconName } from "@blindfold-chess/icons";
 import type { BoardOrientation, PieceType } from "@blindfold-chess/types";
 
 import {
@@ -29,10 +28,10 @@ import {
   BottomBar,
   Button,
   FilterChips,
-  ListIcon,
   ListRow,
   ListSection,
   PieceSelector,
+  PracticeListIcon,
   Screen,
   SelectRow,
   SkeletonBlock,
@@ -47,7 +46,7 @@ import { RecordStats } from "../features/records/RecordStats";
 import { SCORE_CHART_HEIGHT, ScoreChart } from "../features/records/ScoreChart";
 import { menuNameOf, practiceModuleOf } from "../features/records/menu-name";
 import { useRecordsDashboard } from "../features/records/use-records-dashboard";
-import { fontSize, spacing, useTheme, withAlpha } from "../theme";
+import { fontSize, spacing, useTheme } from "../theme";
 
 /**
  * The shared selection-to-piece table, looked up by the key filter, which is
@@ -176,17 +175,8 @@ export default function RecordsScreen() {
             formatOption={(menu) => menuNameOf(menu, t)}
             // Each challenge's own icon, on the row and in the sheet, so the
             // challenge the numbers below belong to is told by a picture as
-            // well as by its name. A pale primary tile with a primary glyph,
-            // as the web's My Records draws it, not a solid primary one: a
-            // solid tile reads as a filled primary button, and this row is a
-            // picker, not the screen's main action.
-            renderLeading={(menu) =>
-              isPracticeIconName(menu) ? (
-                <ListIcon tint={withAlpha(colors.primary, 0.1)}>
-                  <PracticeIcon name={menu} size={20} color={colors.primary} />
-                </ListIcon>
-              ) : undefined
-            }
+            // well as by its name.
+            renderLeading={(menu) => <PracticeListIcon module={menu} />}
             optionTestID="records-menu"
             testID="records-menu"
           />
