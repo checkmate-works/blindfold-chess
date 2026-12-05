@@ -1366,7 +1366,6 @@
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
       "hideBoard": "Ocultar Tabuleiro",
-      "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",

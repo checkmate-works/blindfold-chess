@@ -196,7 +196,6 @@ function PuzzleSolver({
   const inputRef = useRef<ButtonInputHandle>(null);
   const [peekCount, setPeekCount] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [flipped, setFlipped] = useState(playerIsBlack);
   // While a piece is held on the board, the screen must not scroll under
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
@@ -218,27 +217,17 @@ function PuzzleSolver({
           confirm={puzzleCloseNeedsConfirm(session.playerMoves)}
         />
       ),
-      // Covering the board again is free; only opening it counts. Flip
-      // and the eye come with the opened board (a covered one has no side
-      // to face), and the help stays last, so they come and go without
-      // moving it.
+      // Covering the board again is free; only opening it counts. The
+      // help stays last, so the eye comes and goes without moving it.
       headerRight: () => (
         <View style={styles.headerButtons}>
           {revealed ? (
-            <>
-              <HeaderIconButton
-                icon="swap-vertical"
-                accessibilityLabel={t("puzzle.session.flipBoard")}
-                onPress={() => setFlipped((f) => !f)}
-                testID="puzzle-flip-board"
-              />
-              <HeaderIconButton
-                icon="eye-off-outline"
-                accessibilityLabel={t("puzzle.session.hideBoard")}
-                onPress={() => setRevealed(false)}
-                testID="puzzle-hide-board"
-              />
-            </>
+            <HeaderIconButton
+              icon="eye-off-outline"
+              accessibilityLabel={t("puzzle.session.hideBoard")}
+              onPress={() => setRevealed(false)}
+              testID="puzzle-hide-board"
+            />
           ) : null}
           <HelpHeaderButton onPress={openHelp} />
         </View>
@@ -381,7 +370,7 @@ function PuzzleSolver({
               <PuzzleBoard
                 fen={session.currentFen}
                 piecesFen={puzzle.fen}
-                flipped={flipped}
+                flipped={playerIsBlack}
                 lastMove={lastMove}
                 revealed={revealed}
                 onReveal={() => {

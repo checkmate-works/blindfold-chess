@@ -82,7 +82,7 @@ export default function PuzzleDetail() {
             <PiecesInfo fen={loaded.fen} />
             <BoardAccordion
               fen={loaded.fen}
-              initialFlipped={isBlackToMoveFromFen(loaded.fen)}
+              flipped={isBlackToMoveFromFen(loaded.fen)}
               maxSize={width - BOARD_INSET}
               testID="puzzle-detail-board"
             />

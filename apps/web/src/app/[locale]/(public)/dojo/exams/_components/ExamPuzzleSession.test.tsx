@@ -48,6 +48,7 @@ function renderPage() {
       rank="2kyu"
       problem={PROBLEM}
       title="Puzzle"
+      piecesInfo={null}
       breadcrumb={null}
       breadcrumbItems={[]}
       locale="en"
