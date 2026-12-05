@@ -570,6 +570,12 @@
         "title": "Indique qual peça se move",
         "body": "Quando duas peças do mesmo tipo (como cavalos ou torres) podem se mover para a mesma casa, você precisa indicar qual delas se move colocando a coluna ou a fileira logo depois da letra da peça, como Ngf3 ou Rad8.",
         "candidates": "Aqui, {{move}} pode ser {{candidates}}."
+      },
+      "revealPieces": "Mostrar toda a posição",
+      "showAsPlayed": "Ver como você jogou",
+      "legalMoves": {
+        "show": "Mostrar lances legais",
+        "title": "Lances legais"
       }
     },
     "result": {
@@ -590,7 +596,19 @@
         "resignation": "Desistência",
         "stalemate": "Afogamento"
       },
-      "nextAction": "Próxima ação"
+      "nextAction": "Próxima ação",
+      "recall": "De memória",
+      "recallDescription": "Reproduza a partida inteira de memória, lance a lance",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "Você cumpriu as condições do 1.º Kyū",
+          "1dan": "Você cumpriu as condições da faixa preta (1.º Dan)"
+        },
+        "body": {
+          "1kyu": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você ao 1.º Kyū.",
+          "1dan": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você à faixa preta."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",
