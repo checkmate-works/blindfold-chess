@@ -3504,6 +3504,35 @@
     "checkInbox": "Please check your inbox and click the link to reset your password.",
     "backToSignIn": "Back to Sign In"
   },
+  "emailLink": {
+    "title": {
+      "signup": "Confirm your email address",
+      "recovery": "Set your password",
+      "email_change": "Change your email address"
+    },
+    "description": {
+      "signup": "Press the button to complete your registration.",
+      "recovery": "Press the button to go on to choosing a new password.",
+      "email_change": "Press the button to confirm your new email address."
+    },
+    "button": {
+      "signup": "Complete registration",
+      "recovery": "Continue to set a password",
+      "email_change": "Confirm the change"
+    },
+    "processing": "Processing...",
+    "invalid": {
+      "title": "This link can't be used",
+      "description": "It has already been used or has expired.",
+      "signup": "If your email address is already confirmed, you can sign in.",
+      "recovery": "Please send the password email again.",
+      "email_change": "Please start the email change again.",
+      "toAccount": "Go to your account",
+      "toForgotPassword": "Send a password reset email",
+      "toSignIn": "Sign in",
+      "toMypage": "Go to My Page"
+    }
+  },
   "resetPassword": {
     "title": "Reset Password",
     "description": "Enter your new password below.",

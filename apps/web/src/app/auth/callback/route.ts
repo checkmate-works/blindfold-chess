@@ -9,6 +9,7 @@ import { computeAdsHiddenValueForUser } from '@/lib/ads/ads-hidden-cookie-comput
 import { rememberAppleRefreshToken } from '@/lib/apple/refresh-tokens';
 import { getOptionalUser } from '@/lib/auth';
 import { postSignInPath, withReturnPath } from '@/lib/auth-return-path';
+import { isValidOrigin } from '@/lib/csrf';
 import { getLocaleFromRequest } from '@/lib/locale';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -23,6 +24,18 @@ import {
 } from '@/lib/users/account-page-notice';
 import { logActivityEvent } from '@/lib/users/activity-log';
 import {
+  EMAIL_LINK_COOKIE,
+  EMAIL_LINK_COOKIE_OPTIONS,
+  EMAIL_LINK_TYPE_PARAM,
+  type EmailLinkType,
+  type ParkedEmailLink,
+  emailLinkHref,
+  parseEmailLink,
+  readEmailLink,
+  readEmailLinkType,
+  serializeEmailLink,
+} from '@/lib/users/email-link';
+import {
   AFTER_SIGN_UP_MODE,
   RESET_PASSWORD_MODE_PARAM,
   SIGN_UP_REGISTRATION_COOKIE,
@@ -33,20 +46,28 @@ import { getViewerProfile } from '@/lib/users/viewer-profile';
 /**
  * Auth callback handler.
  *
- * Handles six types of callbacks:
+ * `GET` handles:
  * 1. OAuth `code` — exchanges authorization code for session (existing flow)
- * 2. `code` + `type=recovery` — PKCE recovery flow, exchanges code and redirects to password reset
- * 3. `token_hash` + `type=signup` — verifies the sign-up confirmation. Signs in directly only
- *    when the registration cookie names the confirmed user (the browser that registered);
- *    otherwise the registration's password is replaced and the visitor chooses a new one on
- *    `/reset-password` ({@link handleSignUpConfirmation}).
- * 4. `token_hash` + `type=recovery` — verifies recovery OTP, redirects to password reset page
- * 5. `token_hash` + `type=email_change` — verifies email change OTP. Both the old and the new
- *    address get a link; the first one opened is accepted without a session, the second
- *    completes the change and issues one. Each lands on the account page with a notice.
- * 6. `link=google|apple` + `code` / `error_code` — the return leg of "Add a Google account" /
+ * 2. `link=google|apple` + `code` / `error_code` — the return leg of "Add a Google account" /
  *    "Add an Apple account" (`linkIdentity`) on the account page. Not a sign-in: both outcomes
  *    go back to the account page with a notice (`accountPageHref`).
+ * 3. An email link (`token_hash` + `type=signup|recovery|email_change`, or `code` +
+ *    `type=recovery`) — not used here. It is parked in a cookie and the visitor is sent to
+ *    the landing page, whose button posts it back ({@link parkEmailLink}; why, in
+ *    `@/lib/users/email-link`).
+ *
+ * `POST` (the landing page's button) uses the parked email link:
+ * - `type=signup` — verifies the sign-up confirmation. Signs in directly only
+ *   when the registration cookie names the confirmed user (the browser that registered);
+ *   otherwise the registration's password is replaced and the visitor chooses a new one on
+ *   `/reset-password` ({@link handleSignUpConfirmation}).
+ * - `type=recovery` — verifies the recovery OTP (or exchanges the PKCE code) and goes to
+ *   `/reset-password`
+ * - `type=email_change` — verifies email change OTP. Both the old and the new
+ *   address get a link; the first one opened is accepted without a session, the second
+ *   completes the change and issues one. Each lands on the account page with a notice.
+ *
+ * A link that cannot be used goes to {@link emailLinkFailure}.
  *
  * After an Apple sign-in (`provider=apple`, set by the Apple button) or an Apple link, the
  * Apple refresh token Supabase hands back is kept so that account deletion can revoke it
@@ -151,10 +172,7 @@ async function handleEmailChangeOtp(
     type: 'email_change',
   });
   if (error) {
-    if (await getOptionalUser()) {
-      return NextResponse.redirect(`${origin}${accountPageHref(locale, 'emailChangeLinkInvalid')}`);
-    }
-    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+    return emailLinkFailure('email_change', locale, origin);
   }
   if (data.session) {
     logActivityEvent({ userId: data.session.user.id, action: 'change_email' });
@@ -242,7 +260,7 @@ async function handleSignUpConfirmation(
     type: 'signup',
   });
   if (error || !data.session) {
-    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+    return emailLinkFailure('signup', locale, origin);
   }
 
   const userId = data.session.user.id;
@@ -330,13 +348,104 @@ async function handleLinkReturn(
   );
 }
 
+/**
+ * Where an email link that could not be used goes.
+ *
+ * Sign-up and recovery links end on the landing page's invalid state, which
+ * shows the failure to signed-in and signed-out visitors alike and points at
+ * sending a new email. The sign-in page is not a fit: it sends a signed-in
+ * visitor on with an "already signed in" toast and drops the error.
+ * Email-change links already report to the account page when signed in, and
+ * a signed-out visitor stays on the sign-in error, where it is shown.
+ */
+async function emailLinkFailure(
+  type: EmailLinkType,
+  locale: string,
+  origin: string
+): Promise<NextResponse> {
+  if (type === 'email_change') {
+    if (await getOptionalUser()) {
+      return NextResponse.redirect(`${origin}${accountPageHref(locale, 'emailChangeLinkInvalid')}`);
+    }
+    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+  }
+  return NextResponse.redirect(`${origin}${emailLinkHref(locale, type, { invalid: true })}`);
+}
+
+/**
+ * The `GET` of an email link: keep the credential for the button press and
+ * show the landing page. Does not call the auth server, so the same link can
+ * be requested any number of times; a newer link replaces an older one.
+ *
+ * The redirect is relative, so the browser stays on the host it opened the
+ * link on: the parked cookie belongs to that host, and the button's POST must
+ * come from it. `request.url` does not always name that host (`next dev`
+ * reports `localhost` for a request to `chess.localhost`).
+ */
+function parkEmailLink(link: ParkedEmailLink, locale: string): NextResponse {
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { location: emailLinkHref(locale, link.type) },
+  });
+  response.cookies.set(EMAIL_LINK_COOKIE, serializeEmailLink(link), EMAIL_LINK_COOKIE_OPTIONS);
+  return response;
+}
+
+/** The landing page's button press: use the parked credential. */
+async function consumeEmailLink(
+  supabase: ServerSupabase,
+  link: ParkedEmailLink,
+  locale: string,
+  origin: string
+): Promise<NextResponse> {
+  if (link.code !== undefined) {
+    const { error } = await supabase.auth.exchangeCodeForSession(link.code);
+    if (error) return emailLinkFailure(link.type, locale, origin);
+    return NextResponse.redirect(`${origin}/${locale}/reset-password`);
+  }
+  switch (link.type) {
+    case 'signup':
+      return handleSignUpConfirmation(supabase, link.tokenHash, locale, origin, link.next);
+    case 'email_change':
+      return handleEmailChangeOtp(supabase, link.tokenHash, locale, origin);
+    case 'recovery': {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: link.tokenHash,
+        type: 'recovery',
+      });
+      if (error) return emailLinkFailure('recovery', locale, origin);
+      return NextResponse.redirect(`${origin}/${locale}/reset-password`);
+    }
+  }
+}
+
+/**
+ * The same redirect as a 303. A 307 from a POST makes the browser POST to
+ * the destination too. Headers are copied whole, so cookies set on the
+ * original response (the registration cookie's deletion, the ads-hidden
+ * cookie) carry over. A destination on this site is made relative, for the
+ * reason {@link parkEmailLink} gives: the session the POST just issued
+ * belongs to the host the browser is on.
+ */
+function seeOther(response: NextResponse, origin: string): NextResponse {
+  const headers = new Headers(response.headers);
+  const location = headers.get('location');
+  if (location?.startsWith(`${origin}/`)) {
+    headers.set('location', location.slice(origin.length));
+  }
+  return new NextResponse(null, { status: 303, headers });
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const tokenHash = searchParams.get('token_hash');
-  const type = searchParams.get('type');
   const locale = await getLocaleFromRequest();
   const next = searchParams.get('next');
+
+  const emailLink = readEmailLink(searchParams);
+  if (emailLink) {
+    return parkEmailLink(emailLink, locale);
+  }
 
   const supabase = await createClient();
 
@@ -345,38 +454,11 @@ export async function GET(request: Request) {
     return handleLinkReturn(supabase, linkProvider, searchParams, locale, origin);
   }
 
-  if (tokenHash && type === 'signup') {
-    return handleSignUpConfirmation(supabase, tokenHash, locale, origin, next);
-  }
-
-  // Handle password recovery
-  if (tokenHash && type === 'recovery') {
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash: tokenHash,
-      type: 'recovery',
-    });
-
-    if (!error) {
-      return NextResponse.redirect(`${origin}/${locale}/reset-password`);
-    }
-
-    return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
-  }
-
-  if (tokenHash && type === 'email_change') {
-    return handleEmailChangeOtp(supabase, tokenHash, locale, origin);
-  }
-
   // Handle OAuth / PKCE code exchange
   if (code) {
     const { error, data } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      // PKCE recovery flow: redirectTo included ?type=recovery
-      if (type === 'recovery') {
-        return NextResponse.redirect(`${origin}/${locale}/reset-password`);
-      }
-
       if (searchParams.get(SIGN_IN_PROVIDER_PARAM) === SIGN_IN_PROVIDER_APPLE) {
         keepAppleRefreshToken(data.session);
       }
@@ -387,4 +469,34 @@ export async function GET(request: Request) {
 
   // Redirect to sign-in page with error indicator
   return NextResponse.redirect(`${origin}/${locale}/sign-in?error=auth_callback_error`);
+}
+
+/**
+ * The landing page's button: use the email link parked by `GET`.
+ *
+ * The parked cookie is cleared whatever the outcome, so a second press (or a
+ * replayed request) finds nothing and lands on the invalid state instead of
+ * spending anything. Without the cookie, the form's `type` field picks which
+ * invalid state to show. A cross-site POST is refused like `/auth/logout`'s:
+ * it would let another site sign the visitor in with a token of its choosing.
+ */
+export async function POST(request: Request) {
+  if (!isValidOrigin(request)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
+  const { origin } = new URL(request.url);
+  const locale = await getLocaleFromRequest();
+  const link = parseEmailLink((await cookies()).get(EMAIL_LINK_COOKIE)?.value);
+
+  let response: NextResponse;
+  if (link) {
+    response = await consumeEmailLink(await createClient(), link, locale, origin);
+  } else {
+    const form = await request.formData().catch(() => null);
+    const type = readEmailLinkType(form?.get(EMAIL_LINK_TYPE_PARAM)) ?? 'recovery';
+    response = await emailLinkFailure(type, locale, origin);
+  }
+  response.cookies.delete({ name: EMAIL_LINK_COOKIE, path: EMAIL_LINK_COOKIE_OPTIONS.path });
+  return seeOther(response, origin);
 }

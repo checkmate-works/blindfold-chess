@@ -21,6 +21,7 @@ const NON_RETURNABLE_PATHS: readonly string[] = [
   '/sign-up',
   '/forgot-password',
   '/reset-password',
+  '/email-link',
   '/banned',
 ];
 

@@ -3504,6 +3504,35 @@
     "checkInbox": "Verifique sua caixa de entrada e clique no link para redefinir sua senha.",
     "backToSignIn": "Voltar ao Login"
   },
+  "emailLink": {
+    "title": {
+      "signup": "Confirme seu e-mail",
+      "recovery": "Defina sua senha",
+      "email_change": "Altere seu e-mail"
+    },
+    "description": {
+      "signup": "Toque no botão para concluir seu cadastro.",
+      "recovery": "Toque no botão para continuar e escolher uma nova senha.",
+      "email_change": "Toque no botão para confirmar seu novo e-mail."
+    },
+    "button": {
+      "signup": "Concluir cadastro",
+      "recovery": "Continuar para definir a senha",
+      "email_change": "Confirmar a alteração"
+    },
+    "processing": "Processando...",
+    "invalid": {
+      "title": "Este link não pode ser usado",
+      "description": "Ele já foi usado ou expirou.",
+      "signup": "Se o seu e-mail já foi confirmado, você pode entrar.",
+      "recovery": "Envie o e-mail da senha novamente.",
+      "email_change": "Comece a alteração de e-mail novamente.",
+      "toAccount": "Ir para sua conta",
+      "toForgotPassword": "Enviar um e-mail de redefinição de senha",
+      "toSignIn": "Entrar",
+      "toMypage": "Ir para Minha Página"
+    }
+  },
   "resetPassword": {
     "title": "Redefinir Senha",
     "description": "Insira sua nova senha abaixo.",

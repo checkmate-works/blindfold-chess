@@ -3504,6 +3504,35 @@
     "checkInbox": "Revisa tu bandeja de entrada y haz clic en el enlace para restablecer tu contraseña.",
     "backToSignIn": "Volver a Iniciar Sesión"
   },
+  "emailLink": {
+    "title": {
+      "signup": "Confirma tu correo electrónico",
+      "recovery": "Establece tu contraseña",
+      "email_change": "Cambia tu correo electrónico"
+    },
+    "description": {
+      "signup": "Pulsa el botón para completar tu registro.",
+      "recovery": "Pulsa el botón para continuar y elegir una nueva contraseña.",
+      "email_change": "Pulsa el botón para confirmar tu nuevo correo electrónico."
+    },
+    "button": {
+      "signup": "Completar registro",
+      "recovery": "Continuar para establecer la contraseña",
+      "email_change": "Confirmar el cambio"
+    },
+    "processing": "Procesando...",
+    "invalid": {
+      "title": "Este enlace no se puede usar",
+      "description": "Ya se ha usado o ha caducado.",
+      "signup": "Si tu correo electrónico ya está confirmado, puedes iniciar sesión.",
+      "recovery": "Vuelve a enviar el correo de la contraseña.",
+      "email_change": "Vuelve a empezar el cambio de correo electrónico.",
+      "toAccount": "Ir a tu cuenta",
+      "toForgotPassword": "Enviar un correo para restablecer la contraseña",
+      "toSignIn": "Iniciar sesión",
+      "toMypage": "Ir a Mi Página"
+    }
+  },
   "resetPassword": {
     "title": "Restablecer Contraseña",
     "description": "Introduce tu nueva contraseña a continuación.",

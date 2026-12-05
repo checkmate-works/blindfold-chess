@@ -54,6 +54,8 @@ To use the same branded templates in production:
 
 All three links have the form `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=...` rather than `{{ .ConfirmationURL }}`. `ConfirmationURL` comes back as a PKCE `?code=`, which only the browser that started the flow can exchange, so a link opened on another device (a phone's mail app) would fail. `token_hash` is verified by `/auth/callback` on any device.
 
+Opening a link does not use it: `/auth/callback` keeps the token in a cookie and shows `/email-link`, and the token is verified when the visitor presses that page's button (why: `src/lib/users/email-link.ts`). A recovery email still built from `{{ .ConfirmationURL }}` works through the same page, but only in the browser that asked for it. To check which template production sends, look at the Auth logs after a reset: a `GET /verify` followed by a `/token` call with `grant_type=pkce` means the dashboard template is still the default.
+
 The confirmation email for a sign-up started in the mobile app also shows the 6-digit `{{ .Token }}`, which the app verifies itself to finish sign-up without leaving it. The mobile sign-up API sets `signup_client` in the user metadata, and the template shows the code only under `{{ if .Data.signup_client }}`, so web sign-ups get the link alone. Until the dashboard template has that block, app users get no code and have to confirm with the link.
 
 > **Important:** If you update the local template files in the future, remember to manually copy the changes to the Supabase Dashboard as well. There is no automatic synchronization.
