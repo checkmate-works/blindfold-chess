@@ -1088,7 +1088,42 @@
       "pgnLabel": "PGN",
       "showPgn": "Mostrar PGN",
       "hidePgn": "Ocultar PGN",
-      "flipBoard": "Girar el tablero"
+      "flipBoard": "Girar el tablero",
+      "startPosition": "Posición inicial",
+      "statsTitle": "Cómo jugaste",
+      "notRecorded": "No se registró en esta partida",
+      "yourMoves": "Tus jugadas",
+      "unaidedMoves": "Sin ayuda",
+      "aidedMoves": "Con ayuda (vistazo, pista o deshacer)",
+      "peeks": "Vistazos al tablero",
+      "undos": "Deshacer",
+      "hints": "Pistas de movimiento",
+      "illegalAttempts": "Intentos ilegales",
+      "totalsNote": "Contado en toda la partida, incluidas las jugadas que deshiciste.",
+      "moveOps": {
+        "peek": "Vistazos: {{count}}",
+        "undo": "Deshacer: {{count}}",
+        "hint": "Pistas: {{count}}",
+        "invalid": "Ilegales: {{count}}",
+        "invalidTried": "Ilegales: {{count}} (intentó {{moves}})",
+        "none": "Sin ayuda"
+      },
+      "marker": {
+        "illegal": "Intento ilegal",
+        "takeback": "Deshacer",
+        "peek": "Vistazo",
+        "hint": "Pista"
+      },
+      "settingsTitle": "Ajustes al empezar",
+      "noChanges": "Sin cambios durante la partida.",
+      "changesTitle": "Cambios durante la partida",
+      "changesHint": "Toca un cambio para ver el tablero donde se hizo.",
+      "changeAfter": "Tras {{move}}",
+      "changeAtStart": "Antes de la primera jugada",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Ninguno"
+      }
     }
   },
   "glossary": {

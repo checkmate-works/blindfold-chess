@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Share,
   ScrollView,
@@ -6,6 +6,7 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type ScrollViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -30,7 +31,20 @@ import {
   deleteSavedGame,
   type SavedGame,
 } from "../../../features/game-history/game-history";
+import {
+  AidMarkerLegend,
+  OperationSummarySection,
+  PositionCaption,
+  aidMarkerColor,
+} from "../../../features/game-history/OperationRecord";
+import { PlaySettingsRecord } from "../../../features/game-history/PlaySettingsRecord";
 import { ReviewBoard } from "../../../features/game-history/ReviewBoard";
+import {
+  aidMarkerOf,
+  aidMarkersIn,
+  operationLogsByMoveIndex,
+  summarizeOperations,
+} from "../../../features/game-history/review-operations";
 import {
   lastPlyOf,
   moveIndexOfPly,
@@ -87,14 +101,17 @@ function pgnOf(game: SavedGame, you: string, engine: string): string {
 /**
  * One saved game, reviewed: its board stepped through from the start to the
  * end with every piece shown, the moves (a tap shows that position), the
- * game's facts, and the ways to use it — resume a game in progress, replay
- * it from memory in recall, share the PGN, or delete it.
+ * game's facts, how it was played (the aid and mistakes the device
+ * recorded, the display settings it started under and their changes), and
+ * the ways to use it — resume a game in progress, replay it from memory in
+ * recall, share the PGN, or delete it.
  *
  * The board comes first and the moves straight under it, so a move tapped
- * in the list and the board it moves stay close together. Resume (or
- * recall, for a finished game) is pinned under the page, since the review
- * pushes everything after the board below the fold; the rarer Share and
- * Delete end the page.
+ * in the list and the board it moves stay close together; a move that took
+ * aid carries a coloured dot, and the line under the board breaks down the
+ * move shown. Resume (or recall, for a finished game) is pinned under the
+ * page, since the review pushes everything after the board below the fold;
+ * the rarer Share and Delete end the page.
  */
 export default function SavedGameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -127,6 +144,28 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   const [flipped, setFlipped] = useState(game.playerColor === "black");
   const [pgnShown, setPgnShown] = useState(false);
   const inProgress = game.result === undefined;
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  const logsByMoveIndex = useMemo(
+    () =>
+      operationLogsByMoveIndex({
+        moves,
+        startingFen,
+        playerColor: game.playerColor,
+        operationLogs: game.operationLogs,
+      }),
+    [moves, startingFen, game.playerColor, game.operationLogs],
+  );
+  const markers = aidMarkersIn(logsByMoveIndex.values());
+  const summary = summarizeOperations(game);
+  const shownMoveIndex = moveIndexOfPly(ply);
+
+  // A change in the settings record is far below the board: showing its
+  // position brings the board back into view.
+  const showPly = (target: number) => {
+    goTo(target);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
 
   const pgn = pgnOf(
     game,
@@ -163,7 +202,7 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   return (
     <Screen edges={[]}>
       <View style={styles.body}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
           <ReviewBoard
             position={positions[ply] ?? positions[0]}
             playerColor={game.playerColor}
@@ -175,6 +214,16 @@ function SavedGameReview({ game }: { game: SavedGame }) {
             onFlip={() => setFlipped((f) => !f)}
             terminationMark={reviewTerminationMark(game, positions, ply)}
             size={boardSize}
+            caption={
+              moves.length > 0 ? (
+                <PositionCaption
+                  ply={ply}
+                  san={moves[shownMoveIndex]}
+                  startingFen={startingFen}
+                  log={logsByMoveIndex.get(shownMoveIndex)}
+                />
+              ) : undefined
+            }
           />
 
           {moves.length > 0 && (
@@ -186,10 +235,25 @@ function SavedGameReview({ game }: { game: SavedGame }) {
                 <MoveHistory
                   moves={moves as AlgebraicNotation[]}
                   startingFen={startingFen}
-                  selectedIndex={moveIndexOfPly(ply)}
+                  selectedIndex={shownMoveIndex}
                   onMovePress={(index) => goTo(plyOfMoveIndex(index))}
+                  markColor={
+                    // A list with nothing to mark keeps its moves flush,
+                    // without the dots' empty column.
+                    markers.length > 0
+                      ? (index) => {
+                          const marker = aidMarkerOf(
+                            logsByMoveIndex.get(index),
+                          );
+                          return marker
+                            ? aidMarkerColor(colors, marker)
+                            : undefined;
+                        }
+                      : undefined
+                  }
                 />
               </Card>
+              <AidMarkerLegend markers={markers} />
             </View>
           )}
 
@@ -216,6 +280,18 @@ function SavedGameReview({ game }: { game: SavedGame }) {
               value={new Date(game.finishedAt).toLocaleString(i18n.language)}
             />
           </ListSection>
+
+          <OperationSummarySection
+            summary={summary}
+            hasLifetimeTotals={game.operationTotals !== undefined}
+          />
+
+          <PlaySettingsRecord
+            playSettings={game.playSettings}
+            playSettingsLog={game.playSettingsLog}
+            startingFen={startingFen}
+            onShowPly={showPly}
+          />
 
           <View style={styles.pgnSection}>
             <ListSection>
