@@ -19,7 +19,8 @@
     "bundle-learn-content": "tsx scripts/bundle-learn-content.ts",
     "bundle-glossary": "tsx scripts/bundle-glossary.ts",
     "bundle-guides": "tsx scripts/bundle-guides.ts",
-    "bundle-licenses": "tsx scripts/bundle-licenses.ts"
+    "bundle-licenses": "tsx scripts/bundle-licenses.ts",
+    "bundle-country-names": "tsx scripts/bundle-country-names.ts"
   },
   "dependencies": {
     "@blindfold-chess/features": "workspace:^",

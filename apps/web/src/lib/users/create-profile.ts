@@ -7,12 +7,18 @@ import { expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles, signupPlatforms } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
-import { checkDisplayName } from '@/lib/users/profile-text-rules';
+import { checkDisplayName, readCountry } from '@/lib/users/profile-text-rules';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 export type CreateProfileInput = {
   username?: string;
   displayName?: string;
+  /**
+   * ISO 3166-1 alpha-2, optional. Only the app asks for it here; the web
+   * asks on the onboarding step after registration (`saveOnboardingProfile`),
+   * which the app does not have.
+   */
+  country?: string;
 };
 
 /**
@@ -57,6 +63,11 @@ export async function createProfileForUser(
     return { error: displayNameError };
   }
 
+  const country = readCountry(input.country);
+  if (!country.ok) {
+    return { error: 'invalid_country' };
+  }
+
   // Check if profile already exists (prevent double creation)
   if (await userHasProfile(userId)) {
     return { error: 'username_already_set' };
@@ -72,6 +83,7 @@ export async function createProfileForUser(
         id: userId,
         username,
         displayName,
+        ...(country.country ? { country: country.country } : {}),
       });
       if (platform) {
         await tx.insert(signupPlatforms).values({ userId, platform });

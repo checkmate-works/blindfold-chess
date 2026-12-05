@@ -1169,14 +1169,18 @@
         "usernameInappropriate": "This username is not allowed.",
         "displayNameInappropriate": "This display name is not allowed.",
         "displayNameImpersonation": "This display name looks like a reserved or official name. Please choose a different one.",
-        "reserved": "This username is not available."
+        "reserved": "This username is not available.",
+        "invalidCountry": "This country can't be chosen. Please pick it again."
       },
       "generateUsername": "Generate a random username",
       "usernameDescription": "A unique ID used in your profile URL and mentions.",
       "displayNameLabel": "Display name",
       "displayNameDescription": "Shown on rankings and your profile.",
       "displayNameCanChange": "You can change this later.",
-      "displayNamePlaceholder": "e.g., John Chess"
+      "displayNamePlaceholder": "e.g., John Chess",
+      "countryLabel": "Country",
+      "countryDescription": "Shown as a flag on your profile.",
+      "countryCanChange": "You can change it later."
     },
     "validation": {
       "password": {
@@ -1199,6 +1203,12 @@
       "heading": "Your account is ready!",
       "body": "From now on your challenge results are recorded, and your rank and level go up as you play.",
       "done": "Get started"
+    },
+    "country": {
+      "placeholder": "Not specified",
+      "search": "Search countries",
+      "none": "Not specified",
+      "noResults": "No countries found"
     }
   },
   "records": {

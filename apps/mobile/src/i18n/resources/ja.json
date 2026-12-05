@@ -1169,14 +1169,18 @@
         "usernameInappropriate": "このユーザー名は使用できません。",
         "displayNameInappropriate": "この表示名は使用できません。",
         "displayNameImpersonation": "この表示名は予約済みの名前や公式の名前と紛らわしいため使用できません。別の名前を選んでください。",
-        "reserved": "このユーザー名は使用できません。"
+        "reserved": "このユーザー名は使用できません。",
+        "invalidCountry": "この国は選択できません。別の国を選び直してください。"
       },
       "generateUsername": "ランダムなユーザー名を生成する",
       "usernameDescription": "プロフィールURL やメンションに使われる固有の ID です。",
       "displayNameLabel": "表示名",
       "displayNameDescription": "ランキングやプロフィール画面に表示される名前です。",
       "displayNameCanChange": "あとから変更できます。",
-      "displayNamePlaceholder": "例: チェス太郎"
+      "displayNamePlaceholder": "例: チェス太郎",
+      "countryLabel": "国籍",
+      "countryDescription": "プロフィールに国旗として表示されます。",
+      "countryCanChange": "あとから変更できます。"
     },
     "validation": {
       "password": {
@@ -1199,6 +1203,12 @@
       "heading": "登録が完了しました！",
       "body": "これからはチャレンジの成績が記録され、段位やレベルが上がっていきます。",
       "done": "はじめる"
+    },
+    "country": {
+      "placeholder": "選択しない",
+      "search": "国名で検索",
+      "none": "選択しない",
+      "noResults": "該当する国がありません"
     }
   },
   "records": {

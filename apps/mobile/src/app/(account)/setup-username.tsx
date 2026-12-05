@@ -4,6 +4,7 @@ import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { useTranslation } from "react-i18next";
+import type { CountryCode } from "@blindfold-chess/types";
 import {
   DISPLAY_NAME_MAX_LENGTH,
   USERNAME_MAX_LENGTH,
@@ -14,6 +15,7 @@ import {
 import { Button, TextField } from "../../components";
 import { submitUsername } from "../../auth/account";
 import { refreshAccount } from "../../auth/use-auth";
+import { CountryField } from "../../features/account/CountryField";
 import { spacing } from "../../theme";
 
 /** The server's error codes → `account.setupUsername.validation.*`. */
@@ -27,9 +29,20 @@ const ERROR_KEYS: Record<string, string> = {
   username_inappropriate: "usernameInappropriate",
   display_name_inappropriate: "displayNameInappropriate",
   display_name_impersonation: "displayNameImpersonation",
+  invalid_country: "invalidCountry",
 };
 
-type FormError = { field: "username" | "displayName"; message: string };
+type FormError = {
+  field: "username" | "displayName" | "country";
+  message: string;
+};
+
+/** The field a server error code is about. */
+function fieldOf(code: string): FormError["field"] {
+  if (code.startsWith("display_name_")) return "displayName";
+  if (code === "invalid_country") return "country";
+  return "username";
+}
 
 /**
  * Choosing the username and the display name (the web's
@@ -50,6 +63,11 @@ type FormError = { field: "username" | "displayName"; message: string };
  * nearly the label's size and the display name's sat in the hint under the
  * field, so the two read as unrelated and the warning as a stray heading.
  *
+ * The country (国籍) is asked here too, optional, with the display name's
+ * pencil note. The web asks for it on the onboarding step that follows its
+ * username setup; the app has no such step, and this is the one form a
+ * new member fills in.
+ *
  * As on the web, a button under the username fills in a random `player_…`
  * name to start from (`expo-crypto` supplies the bytes: React Native has no
  * Web Crypto). A rejection is shown under the field it is about.
@@ -60,11 +78,13 @@ export default function SetupUsernameScreen() {
   const displayNameRef = useRef<TextInputInstance>(null);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [country, setCountry] = useState<CountryCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const usernameError = error?.field === "username" ? error.message : null;
   const displayNameError =
     error?.field === "displayName" ? error.message : null;
+  const countryError = error?.field === "country" ? error.message : null;
 
   const handleGenerate = () => {
     setUsername(generateUsername(Crypto.getRandomBytes));
@@ -75,7 +95,11 @@ export default function SetupUsernameScreen() {
     if (busy || username.trim().length < USERNAME_MIN_LENGTH) return;
     setBusy(true);
     setError(null);
-    const code = await submitUsername(username.trim(), displayName.trim());
+    const code = await submitUsername(
+      username.trim(),
+      displayName.trim(),
+      country,
+    );
     if (code === null) {
       await refreshAccount();
       setBusy(false);
@@ -86,9 +110,9 @@ export default function SetupUsernameScreen() {
       return;
     }
     setBusy(false);
-    // account.setupUsername.validation.{tooShort,tooLong,invalidFormat,reserved,taken,alreadySet,usernameInappropriate,displayNameInappropriate,displayNameImpersonation,error}
+    // account.setupUsername.validation.{tooShort,tooLong,invalidFormat,reserved,taken,alreadySet,usernameInappropriate,displayNameInappropriate,displayNameImpersonation,invalidCountry,error}
     setError({
-      field: code.startsWith("display_name_") ? "displayName" : "username",
+      field: fieldOf(code),
       message: t(
         `account.setupUsername.validation.${ERROR_KEYS[code] ?? "error"}`,
       ),
@@ -167,6 +191,26 @@ export default function SetupUsernameScreen() {
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
         testID="display-name-input"
+      />
+      <CountryField
+        label={t("account.setupUsername.countryLabel")}
+        requirement={{
+          kind: "optional",
+          text: t("account.setupUsername.optional"),
+        }}
+        description={t("account.setupUsername.countryDescription")}
+        note={{
+          text: t("account.setupUsername.countryCanChange"),
+          icon: "create-outline",
+        }}
+        value={country}
+        onChange={(code) => {
+          setCountry(code);
+          if (countryError !== null) setError(null);
+        }}
+        error={countryError ?? undefined}
+        disabled={busy}
+        testID="country-field"
       />
       <Button
         title={t("account.setupUsername.submit")}

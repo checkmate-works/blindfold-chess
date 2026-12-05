@@ -18,13 +18,16 @@ function stringField(body: unknown, key: string): string | undefined {
 }
 
 /**
- * Sets the signed-in user's username, once (`{ username, displayName? }`) —
+ * Sets the signed-in user's username, once
+ * (`{ username, displayName?, country? }`) —
  * the app's counterpart of the web's `/mypage/setup-username`. Same
  * validation, name filters and rate limit (`createProfileForUser`); the error
  * codes are the web form's (`username_taken`, `display_name_inappropriate`,
  * …) with status 422. As on the web, a display name left out or blank
  * becomes the username, so an app version that sends only `username` keeps
- * working. The platform the app names in `X-App-Platform` is recorded as
+ * working. `country` is the optional ISO 3166-1 alpha-2 code the web asks
+ * for on its onboarding step instead; an unknown code is `invalid_country`.
+ * The platform the app names in `X-App-Platform` is recorded as
  * where the member registered (`appPlatformOf`).
  */
 export async function POST(request: Request) {
@@ -37,6 +40,7 @@ export async function POST(request: Request) {
       {
         username: stringField(body, 'username'),
         displayName: stringField(body, 'displayName'),
+        country: stringField(body, 'country'),
       },
       appPlatformOf(request)
     );
