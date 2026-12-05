@@ -35,6 +35,18 @@ type Props = {
 };
 
 /**
+ * For the secondary buttons of the narrow column's play section ("Just
+ * memorize this position", "New game from here"). The column is a third of
+ * the panel, about 234px, because the board beside it is sized as an AI
+ * game's; at the large button's 16px and 24px side padding the longer
+ * labels wrapped onto two lines. From `lg`, where the column is narrow, they
+ * take 14px text and 12px padding, which keeps the Japanese and English
+ * labels on one line; the Spanish and Portuguese ones are longer still and
+ * may wrap. The primary button keeps its size, as the one to press.
+ */
+export const ASIDE_SECONDARY_BUTTON_CLASS = 'lg:px-3 lg:text-sm';
+
+/**
  * Shared page-shell for free-play position detail screens
  * (`position-memory/[id]` and `puzzle/[id]`).
  *

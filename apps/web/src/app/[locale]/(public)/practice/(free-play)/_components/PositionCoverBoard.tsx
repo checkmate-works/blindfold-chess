@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { BoardFrame } from '@/app/_components';
 import { InfoModal } from '@/app/_components/InfoModal';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
@@ -33,9 +32,11 @@ type Props = {
  * mask's own `onHide`, as in an AI game). A masked board has no side to face,
  * so the row comes only with the opened board.
  *
- * It leads the page, and on a phone it meets the panel's top edge as an AI
- * game's board does (`PlayClient`): the panel's top padding is cancelled
- * below `sm`, where the board card is full-bleed.
+ * It leads the page and is sized as an AI game's board is (`PlayClient`):
+ * no `BoardFrame`, whose `max-w-md` would hold it at 448px, so it fills its
+ * column (the wide one of `PositionDetailLayout` on a desktop, the panel on
+ * a phone), and on a phone it meets the panel's top edge, the panel's top
+ * padding cancelled below `sm`, where the board card is full-bleed.
  *
  * The exam pages and a custom position keep the "Show board" accordion
  * (`PositionPeekBoard`), where the board sits under the task rather than
@@ -48,7 +49,7 @@ export function PositionCoverBoard({ fen, showSideToMove }: Props) {
   const [flipped, setFlipped] = useState(blackToMove);
 
   return (
-    <BoardFrame className="-mt-4 sm:mt-0">
+    <div className="-mt-4 sm:mt-0">
       <InlineBoardView
         board={{
           fen,
@@ -70,7 +71,7 @@ export function PositionCoverBoard({ fen, showSideToMove }: Props) {
           },
         }}
       />
-    </BoardFrame>
+    </div>
   );
 }
 

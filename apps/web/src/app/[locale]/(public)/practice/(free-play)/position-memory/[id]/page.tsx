@@ -18,6 +18,7 @@ import { POSITION_MEMORY_ROUTE } from '@/app/[locale]/(public)/practice/(free-pl
 import { Divider, SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { ASIDE_SECONDARY_BUTTON_CLASS } from '../../_components/PositionDetailLayout';
 import { DeletePositionButton } from '../_components/DeletePositionButton';
 import { PositionStartForm } from '../_components/single-position/PositionStartForm';
 import { loadMorePositionMemoryComments } from './_actions/loadMorePositionMemoryComments';
@@ -62,7 +63,14 @@ async function PositionMemoryPlaySection({
 
       <div className="flex flex-col gap-3">
         <Link href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
-          <Button asChild variant="secondary" size="lg" icon={<FaPlusCircle />} fullWidth>
+          <Button
+            asChild
+            variant="secondary"
+            size="lg"
+            className={ASIDE_SECONDARY_BUTTON_CLASS}
+            icon={<FaPlusCircle />}
+            fullWidth
+          >
             {tPlay('newGameFromHere')}
           </Button>
         </Link>
