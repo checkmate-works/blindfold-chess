@@ -1081,7 +1081,15 @@
     "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
     "manageGames": "Open saved games",
     "undo": "Undo",
-    "restoreFailedNotice": "Couldn't restore the game"
+    "restoreFailedNotice": "Couldn't restore the game",
+    "review": {
+      "movesTitle": "Moves",
+      "gameTitle": "Game",
+      "pgnLabel": "PGN",
+      "showPgn": "Show PGN",
+      "hidePgn": "Hide PGN",
+      "flipBoard": "Flip board"
+    }
   },
   "glossary": {
     "title": "Chess Glossary",

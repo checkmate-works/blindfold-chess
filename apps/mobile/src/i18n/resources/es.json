@@ -1081,7 +1081,15 @@
     "limitMessage": "Este dispositivo guarda hasta {{max}} partidas. Elimina una partida guardada para empezar otra.",
     "manageGames": "Abrir partidas guardadas",
     "undo": "Deshacer",
-    "restoreFailedNotice": "No se pudo restaurar la partida"
+    "restoreFailedNotice": "No se pudo restaurar la partida",
+    "review": {
+      "movesTitle": "Jugadas",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar el tablero"
+    }
   },
   "glossary": {
     "title": "Glosario de Ajedrez",

@@ -1081,7 +1081,15 @@
     "limitMessage": "この端末に保存できる対局は最大{{max}}局です。新しい対局を始めるには、保存した対局を削除してください。",
     "manageGames": "保存した対局を開く",
     "undo": "元に戻す",
-    "restoreFailedNotice": "対局を元に戻せませんでした"
+    "restoreFailedNotice": "対局を元に戻せませんでした",
+    "review": {
+      "movesTitle": "棋譜",
+      "gameTitle": "対局",
+      "pgnLabel": "PGN",
+      "showPgn": "PGNを表示",
+      "hidePgn": "PGNを隠す",
+      "flipBoard": "盤を反転"
+    }
   },
   "glossary": {
     "title": "チェス用語集",

@@ -1081,7 +1081,15 @@
     "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
     "manageGames": "Abrir partidas salvas",
     "undo": "Desfazer",
-    "restoreFailedNotice": "Não foi possível restaurar a partida"
+    "restoreFailedNotice": "Não foi possível restaurar a partida",
+    "review": {
+      "movesTitle": "Lances",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar o tabuleiro"
+    }
   },
   "glossary": {
     "title": "Glossário de Xadrez",
