@@ -958,9 +958,8 @@ describe('Auth callback route', () => {
       expect(mockVerifyOtp).not.toHaveBeenCalled();
       expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
       expect(response.status).toBe(303);
-      expect(response.headers.get('location')).toBe(
-        `http://localhost:3000/ja/email-link?type=${type}`
-      );
+      // Relative, so the browser stays on the host that holds the parked cookie.
+      expect(response.headers.get('location')).toBe(`/ja/email-link?type=${type}`);
     });
 
     it('keeps the token out of the page URL, in an httpOnly cookie for the callback only', async () => {
@@ -989,7 +988,7 @@ describe('Auth callback route', () => {
 
       expect(mockVerifyOtp).toHaveBeenCalledWith({ token_hash: 'recovery123', type: 'recovery' });
       expect(response.status).toBe(303);
-      expect(response.headers.get('location')).toBe('http://localhost:3000/en/reset-password');
+      expect(response.headers.get('location')).toBe('/en/reset-password');
       expect(emailLinkSetCookie(response)).toMatch(/Path=\/auth\/callback/);
       expect(emailLinkSetCookie(response)).toMatch(/Expires=Thu, 01 Jan 1970|Max-Age=0/);
     });
@@ -1007,9 +1006,7 @@ describe('Auth callback route', () => {
         expect(mockVerifyOtp).not.toHaveBeenCalled();
         expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
         expect(response.status).toBe(303);
-        expect(response.headers.get('location')).toBe(
-          'http://localhost:3000/en/email-link?type=recovery&error=invalid'
-        );
+        expect(response.headers.get('location')).toBe('/en/email-link?type=recovery&error=invalid');
       }
     );
 
@@ -1030,9 +1027,7 @@ describe('Auth callback route', () => {
       const response = await pressButton('signup');
 
       expect(mockVerifyOtp).not.toHaveBeenCalled();
-      expect(response.headers.get('location')).toBe(
-        'http://localhost:3000/en/email-link?type=signup&error=invalid'
-      );
+      expect(response.headers.get('location')).toBe('/en/email-link?type=signup&error=invalid');
     });
   });
 

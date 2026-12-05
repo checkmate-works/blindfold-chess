@@ -376,9 +376,17 @@ async function emailLinkFailure(
  * The `GET` of an email link: keep the credential for the button press and
  * show the landing page. Does not call the auth server, so the same link can
  * be requested any number of times; a newer link replaces an older one.
+ *
+ * The redirect is relative, so the browser stays on the host it opened the
+ * link on: the parked cookie belongs to that host, and the button's POST must
+ * come from it. `request.url` does not always name that host (`next dev`
+ * reports `localhost` for a request to `chess.localhost`).
  */
-function parkEmailLink(link: ParkedEmailLink, locale: string, origin: string): NextResponse {
-  const response = NextResponse.redirect(`${origin}${emailLinkHref(locale, link.type)}`, 303);
+function parkEmailLink(link: ParkedEmailLink, locale: string): NextResponse {
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { location: emailLinkHref(locale, link.type) },
+  });
   response.cookies.set(EMAIL_LINK_COOKIE, serializeEmailLink(link), EMAIL_LINK_COOKIE_OPTIONS);
   return response;
 }
@@ -415,10 +423,17 @@ async function consumeEmailLink(
  * The same redirect as a 303. A 307 from a POST makes the browser POST to
  * the destination too. Headers are copied whole, so cookies set on the
  * original response (the registration cookie's deletion, the ads-hidden
- * cookie) carry over.
+ * cookie) carry over. A destination on this site is made relative, for the
+ * reason {@link parkEmailLink} gives: the session the POST just issued
+ * belongs to the host the browser is on.
  */
-function seeOther(response: NextResponse): NextResponse {
-  return new NextResponse(null, { status: 303, headers: response.headers });
+function seeOther(response: NextResponse, origin: string): NextResponse {
+  const headers = new Headers(response.headers);
+  const location = headers.get('location');
+  if (location?.startsWith(`${origin}/`)) {
+    headers.set('location', location.slice(origin.length));
+  }
+  return new NextResponse(null, { status: 303, headers });
 }
 
 export async function GET(request: Request) {
@@ -429,7 +444,7 @@ export async function GET(request: Request) {
 
   const emailLink = readEmailLink(searchParams);
   if (emailLink) {
-    return parkEmailLink(emailLink, locale, origin);
+    return parkEmailLink(emailLink, locale);
   }
 
   const supabase = await createClient();
@@ -483,5 +498,5 @@ export async function POST(request: Request) {
     response = await emailLinkFailure(type, locale, origin);
   }
   response.cookies.delete({ name: EMAIL_LINK_COOKIE, path: EMAIL_LINK_COOKIE_OPTIONS.path });
-  return seeOther(response);
+  return seeOther(response, origin);
 }
