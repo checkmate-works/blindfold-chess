@@ -8,6 +8,7 @@ import { BottomSheet } from "../../../components";
 import { HelpHeaderButton } from "../../help/ScreenHelp";
 import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 import {
+  boardSideInset,
   borderRadius,
   fontSize,
   fontWeight,
@@ -50,19 +51,24 @@ import { PiecesInfo } from "./PiecesInfo";
  * side to face, so the flip comes only with the opened one, before the
  * help, which stays last so it does not move.
  *
+ * The board is an AI game's size, `ChessBoard`'s own (the screen less
+ * `boardSideInset` a side, at most 400pt): it reaches out of the page's
+ * `spacing.md` padding to 8pt from the screen's edge, as an AI game's
+ * reaches out of its session column (`boardBleed`), so the two pages'
+ * boards are the same size. A page that pads other than `spacing.md`
+ * would need its own bleed.
+ *
  * Returns the board and the header's trailing buttons, which the page puts
  * in its `Stack.Screen` options.
  */
 export function useDetailBoard({
   fen,
   showSideToMove,
-  maxSize,
   onHelp,
   testID,
 }: {
   fen: string | undefined;
   showSideToMove: boolean;
-  maxSize: number;
   onHelp: () => void;
   /** Prefixes the board's and the flip button's ids. */
   testID: string;
@@ -84,7 +90,6 @@ export function useDetailBoard({
         onReveal={() => setRevealed(true)}
         onHide={() => setRevealed(false)}
         showSideToMove={showSideToMove}
-        maxSize={maxSize}
         testID={testID}
       />
     );
@@ -113,7 +118,6 @@ function CoveredPositionBoard({
   onReveal,
   onHide,
   showSideToMove,
-  maxSize,
   testID,
 }: {
   fen: string;
@@ -122,7 +126,6 @@ function CoveredPositionBoard({
   onReveal: () => void;
   onHide: () => void;
   showSideToMove: boolean;
-  maxSize: number;
   testID: string;
 }) {
   const boardRef = useRef<ComponentRef<typeof View>>(null);
@@ -138,7 +141,6 @@ function CoveredPositionBoard({
             fen={fen}
             flipped={flipped}
             lastMove={null}
-            maxSize={maxSize}
             movableColor={isBlackToMoveFromFen(fen) ? "black" : "white"}
           />
         </BlurTargetView>
@@ -232,8 +234,11 @@ const styles = StyleSheet.create({
   headerButtons: {
     flexDirection: "row",
   },
+  // Out of the page's `spacing.md` padding to `boardSideInset` from the
+  // screen's edge, where an AI game's board reaches (see `useDetailBoard`).
   container: {
     alignItems: "center",
+    marginHorizontal: boardSideInset - spacing.md,
   },
   // The glass above the pill.
   listArea: {

@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -41,7 +40,6 @@ export default function PuzzleDetail() {
   const help = usePuzzleHelp();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { state: puzzle, loaded } = useFetchedRecord(id ?? "", () =>
     fetchPuzzle(id ?? ""),
@@ -49,7 +47,6 @@ export default function PuzzleDetail() {
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,
     showSideToMove: true,
-    maxSize: width - BOARD_INSET,
     onHelp: help.open,
     testID: "puzzle-detail-board",
   });
@@ -116,9 +113,6 @@ export default function PuzzleDetail() {
     </Screen>
   );
 }
-
-/** The page's padding on both sides. */
-const BOARD_INSET = spacing.md * 2;
 
 const styles = StyleSheet.create({
   center: {

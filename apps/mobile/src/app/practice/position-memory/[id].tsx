@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -35,7 +34,6 @@ export default function MemoryPositionDetail() {
   const help = usePositionMemoryHelp();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
   const { state: position, loaded } = useFetchedRecord(id ?? "", () =>
@@ -44,7 +42,6 @@ export default function MemoryPositionDetail() {
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,
     showSideToMove: false,
-    maxSize: width - BOARD_INSET,
     onHelp: help.open,
     testID: "memory-position-detail-board",
   });
@@ -113,9 +110,6 @@ export default function MemoryPositionDetail() {
     </Screen>
   );
 }
-
-/** The page's padding on both sides. */
-const BOARD_INSET = spacing.md * 2;
 
 const styles = StyleSheet.create({
   center: {
