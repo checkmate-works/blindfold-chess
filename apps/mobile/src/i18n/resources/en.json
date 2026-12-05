@@ -596,7 +596,9 @@
         "resignation": "Resignation",
         "stalemate": "Stalemate"
       },
-      "nextAction": "Next action"
+      "nextAction": "Next action",
+      "recall": "Recall",
+      "recallDescription": "Replay the whole game from memory, move by move"
     },
     "rankGoal": {
       "open": "Requirement for {{rank}}",

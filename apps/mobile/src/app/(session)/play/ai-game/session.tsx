@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View, Text, StyleSheet, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import {
@@ -672,8 +672,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [rankUpSeen, setRankUpSeen] = useState(false);
   const rankUpWanted =
     rankUpHeadline(grantedRanks) !== undefined && !rankUpSeen;
+  // Neither comes up while another screen is in front of the game (a recall
+  // opened from the finish sheet, the account modal): a sheet presented
+  // from a screen out of sight would cover the one the player is on. A
+  // rank-up that arrives meanwhile waits for the player to come back.
+  const focused = useIsFocused();
   const sheet = useOneSheetAtATime(
-    rankUpWanted ? "rankUp" : finishSheetOpen ? "finish" : null,
+    !focused
+      ? null
+      : rankUpWanted
+        ? "rankUp"
+        : finishSheetOpen
+          ? "finish"
+          : null,
   );
 
   // The two practices the web offers mid-game, opened over the game in the
@@ -715,15 +726,19 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       />
     ) : undefined;
 
-  // "Recall": replay the game so far from memory, from the moves sheet — the
-  // moment the player reaches for the moves is the moment they can no longer
-  // recall them. The opponent's moves fill in by themselves, as for a saved
-  // game. The sheet closes first: a native sheet left open would sit over
-  // the pushed screen.
-  const openRecall = () => {
+  // "Recall": replay the game so far from memory. Offered from the moves
+  // sheet — the moment the player reaches for the moves is the moment they
+  // can no longer recall them — and, once the game is over, from the finish
+  // sheet, as the web's finish dialog offers it beside the review. The
+  // opponent's moves fill in by themselves, as for a saved game. The sheet
+  // it was opened from (`closeSheet`) closes first: a native sheet left
+  // open would sit over the pushed screen. Leaving the recall comes back
+  // here (`FROM_GAME`), to the finished board, whose "next" button opens
+  // the finish sheet again.
+  const openRecall = (closeSheet: () => void) => {
     const pgn = generatePgn(game.moves, start.startingFen);
     if (!pgn.ok) return;
-    setMovesOpen(false);
+    closeSheet();
     router.push({
       pathname: "/practice/recall/session",
       params: {
@@ -950,7 +965,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           icon="bulb-outline"
           variant="outline"
           fullWidth
-          onPress={openRecall}
+          onPress={() => openRecall(() => setMovesOpen(false))}
           disabled={practiceLocked}
           style={styles.recall}
           testID="start-recall"
@@ -974,6 +989,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           // A game with no move is never saved (`differsFromStart`), so
           // there is no page to review.
           onReview={game.moves.length > 0 ? reviewGame : undefined}
+          onRecall={
+            game.moves.length > 0
+              ? () => openRecall(() => setFinishSheetOpen(false))
+              : undefined
+          }
           onPlayAgain={() => {
             setFinishSheetOpen(false);
             closeToSetup();

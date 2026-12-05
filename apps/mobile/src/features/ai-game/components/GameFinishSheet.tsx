@@ -29,6 +29,12 @@ type GameFinishSheetProps = {
    * with no move, which is never saved, so it has no page to open.
    */
   onReview?: () => void;
+  /**
+   * Replay the game from memory, straight from here as on the web's finish
+   * dialog, rather than one level down on the saved game's page. Left out
+   * for a game with no move, which has nothing to recall.
+   */
+  onRecall?: () => void;
   /** Back to the setup screen, which still holds this game's settings. */
   onPlayAgain: () => void;
   onBackToMenu: () => void;
@@ -55,6 +61,7 @@ export function GameFinishSheet({
   moveCount,
   earnedExp,
   onReview,
+  onRecall,
   onPlayAgain,
   onBackToMenu,
 }: GameFinishSheetProps) {
@@ -86,13 +93,23 @@ export function GameFinishSheet({
           moveCount={moveCount}
           earnedExp={earnedExp}
         />
-        {onReview ? (
+        {onReview || onRecall ? (
           <ListSection>
-            <ListRow
-              title={t("aiGame.result.review")}
-              subtitle={t("aiGame.result.reviewDescription")}
-              onPress={onReview}
-            />
+            {onReview ? (
+              <ListRow
+                title={t("aiGame.result.review")}
+                subtitle={t("aiGame.result.reviewDescription")}
+                onPress={onReview}
+              />
+            ) : null}
+            {onRecall ? (
+              <ListRow
+                title={t("aiGame.result.recall")}
+                subtitle={t("aiGame.result.recallDescription")}
+                onPress={onRecall}
+                testID="finish-recall"
+              />
+            ) : null}
           </ListSection>
         ) : null}
       </View>

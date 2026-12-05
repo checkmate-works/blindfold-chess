@@ -596,7 +596,9 @@
         "resignation": "投了",
         "stalemate": "ステイルメイト"
       },
-      "nextAction": "次のアクション"
+      "nextAction": "次のアクション",
+      "recall": "棋譜再現",
+      "recallDescription": "記憶だけを頼りに、棋譜を最初から再現します"
     },
     "rankGoal": {
       "open": "{{rank}}の昇級条件",

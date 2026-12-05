@@ -596,7 +596,9 @@
         "resignation": "Abandono",
         "stalemate": "Ahogado"
       },
-      "nextAction": "Siguiente acción"
+      "nextAction": "Siguiente acción",
+      "recall": "De memoria",
+      "recallDescription": "Reproduce la partida entera de memoria, jugada a jugada"
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",

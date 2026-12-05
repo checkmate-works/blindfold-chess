@@ -596,7 +596,9 @@
         "resignation": "Desistência",
         "stalemate": "Afogamento"
       },
-      "nextAction": "Próxima ação"
+      "nextAction": "Próxima ação",
+      "recall": "De memória",
+      "recallDescription": "Reproduza a partida inteira de memória, lance a lance"
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",
