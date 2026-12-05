@@ -33,6 +33,34 @@ describe("parseMarkdown", () => {
     ]);
   });
 
+  it("turns a linked image on its own line into an image block with the link", () => {
+    expect(
+      parseMarkdown(
+        "Out now.\n\n[![Download on the App Store](/badges/app-store-download-en.svg)](https://apps.apple.com/app/id1)",
+      ),
+    ).toEqual([
+      { type: "paragraph", inline: [{ type: "text", text: "Out now." }] },
+      {
+        type: "image",
+        alt: "Download on the App Store",
+        src: "/badges/app-store-download-en.svg",
+        href: "https://apps.apple.com/app/id1",
+      },
+    ]);
+  });
+
+  it("keeps a line that only starts with an image as a paragraph", () => {
+    expect(parseMarkdown("![Badge](/b.svg) and text")).toEqual([
+      {
+        type: "paragraph",
+        inline: [
+          { type: "image", alt: "Badge", src: "/b.svg" },
+          { type: "text", text: " and text" },
+        ],
+      },
+    ]);
+  });
+
   it("parses every bundled article without losing text", () => {
     for (const article of LEARN_ARTICLES) {
       for (const body of Object.values(article.body)) {
@@ -53,6 +81,17 @@ describe("parseInline", () => {
       { type: "math", text: "x₁" },
       { type: "text", text: " " },
       { type: "link", href: "/e", children: [{ type: "text", text: "d" }] },
+    ]);
+  });
+
+  it("reads an image inside a link's text whole", () => {
+    expect(parseInline("[![Get it](/b.svg)](https://x.test/app) now")).toEqual([
+      {
+        type: "link",
+        href: "https://x.test/app",
+        children: [{ type: "image", alt: "Get it", src: "/b.svg" }],
+      },
+      { type: "text", text: " now" },
     ]);
   });
 });

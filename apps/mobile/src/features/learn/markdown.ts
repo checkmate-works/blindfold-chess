@@ -2,8 +2,9 @@
  * A small markdown parser for the learn articles — the subset they use:
  * headings, paragraphs, nested bullet and numbered lists, tables, block
  * quotes, rules, fenced code, `$$` math blocks and images on a line of their
- * own. Inline markup (bold, italic, code, links, `$` math) is split by
- * {@link parseInline}.
+ * own, linked or not (an announcement's store badge is
+ * `[![alt](badge.svg)](store-url)`). Inline markup (bold, italic, code,
+ * links, images, `$` math) is split by {@link parseInline}.
  *
  * The web renders the same markdown with remark and KaTeX; neither runs in
  * React Native, and the articles' math is simple enough (absolute values,
@@ -17,6 +18,7 @@ export type MdInline =
   | { type: "italic"; children: MdInline[] }
   | { type: "code"; text: string }
   | { type: "math"; text: string }
+  | { type: "image"; alt: string; src: string }
   | { type: "link"; href: string; children: MdInline[] };
 
 export type MdListItem = { inline: MdInline[]; children: MdBlock[] };
@@ -30,7 +32,18 @@ export type MdBlock =
   | { type: "rule" }
   | { type: "code"; text: string }
   | { type: "math"; text: string }
-  | { type: "image"; alt: string; src: string };
+  | { type: "image"; alt: string; src: string; href?: string };
+
+const IMAGE_SOURCE = String.raw`!\[([^\]]*)\]\(([^)\s]*)\)`;
+/** `![alt](src)`: groups 1 alt, 2 src. */
+const IMAGE = new RegExp(`^${IMAGE_SOURCE}`);
+/**
+ * `[![alt](src)](href)`: groups 1 the image, 2 alt, 3 src, 4 href. Matched
+ * before plain links, whose text ends at the first `]` (the image's own).
+ */
+const LINKED_IMAGE = new RegExp(
+  String.raw`^\[(${IMAGE_SOURCE})\]\(([^)\s]*)\)`,
+);
 
 const LATEX_REPLACEMENTS: [RegExp, string][] = [
   [/\\vert\b ?/g, "|"],
@@ -86,6 +99,12 @@ export function parseInline(source: string): MdInline[] {
     } else if ((m = rest.match(/^\$([^$]+)\$/))) {
       flush();
       out.push({ type: "math", text: latexToText(m[1]) });
+    } else if ((m = rest.match(IMAGE))) {
+      flush();
+      out.push({ type: "image", alt: m[1], src: m[2] });
+    } else if ((m = rest.match(LINKED_IMAGE))) {
+      flush();
+      out.push({ type: "link", href: m[4], children: parseInline(m[1]) });
     } else if ((m = rest.match(/^\[([^\]]+)\]\(([^)\s]*)\)/))) {
       flush();
       out.push({ type: "link", href: m[2], children: parseInline(m[1]) });
@@ -113,6 +132,22 @@ function splitRow(line: string): string[] {
     .replace(/\|$/, "")
     .split("|")
     .map((cell) => cell.trim());
+}
+
+/** A line that is one image, or one image as a link's text, else null. */
+function imageBlock(line: string): MdBlock | null {
+  const nodes = parseInline(line);
+  if (nodes.length !== 1) return null;
+  const [node] = nodes;
+  if (node.type === "image") return node;
+  if (
+    node.type === "link" &&
+    node.children.length === 1 &&
+    node.children[0].type === "image"
+  ) {
+    return { ...node.children[0], href: node.href };
+  }
+  return null;
 }
 
 /** Parses markdown into blocks. */
@@ -175,9 +210,9 @@ function parseLines(lines: string[]): MdBlock[] {
       continue;
     }
 
-    const image = trimmed.match(/^!\[([^\]]*)\]\(([^)]*)\)$/);
+    const image = imageBlock(trimmed);
     if (image) {
-      blocks.push({ type: "image", alt: image[1], src: image[2] });
+      blocks.push(image);
       i += 1;
       continue;
     }
@@ -260,11 +295,14 @@ function parseLines(lines: string[]): MdBlock[] {
       continue;
     }
 
-    const paragraph: string[] = [];
+    // The first line is the paragraph's even when it opens like a block
+    // (`![alt](src) and text`), so the loop always moves on.
+    const paragraph: string[] = [lines[i].trim()];
+    i += 1;
     while (
       i < lines.length &&
       lines[i].trim() !== "" &&
-      !/^(#{1,6}\s|```|\$\$|>|\||!\[)/.test(lines[i].trim()) &&
+      !/^(#{1,6}\s|```|\$\$|>|\||\[?!\[)/.test(lines[i].trim()) &&
       !LIST_ITEM.test(lines[i])
     ) {
       paragraph.push(lines[i].trim());
