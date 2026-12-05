@@ -41,6 +41,12 @@ type BottomSheetProps = {
    * margins. The help spotlight reads it to lift a target above the sheet.
    */
   onContentHeight?: (height: number) => void;
+  /**
+   * The body reaches the sheet's sides instead of sitting inside its side
+   * margin, for content that brings its own: a pager whose pages slide in
+   * from the sheet's edges rather than appearing at the margin.
+   */
+  edgeToEdge?: boolean;
   children: ReactNode;
 };
 
@@ -104,6 +110,7 @@ export function BottomSheet({
   size = "content",
   footer,
   onContentHeight,
+  edgeToEdge = false,
   children,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -148,7 +155,7 @@ export function BottomSheet({
           ) : null}
           <ScrollView
             style={size === "content" ? styles.bodyContent : styles.fill}
-            contentContainerStyle={styles.body}
+            contentContainerStyle={edgeToEdge ? undefined : styles.body}
           >
             {children}
           </ScrollView>

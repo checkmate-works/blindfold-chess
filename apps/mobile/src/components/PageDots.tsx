@@ -25,6 +25,12 @@ type PageDotsProps = {
  * Dots rather than "2 / 4" in text: the count is small and fixed, the dots
  * show it at a glance without being read, and the row takes the same
  * height on every page in every language.
+ *
+ * Dots go only under pages a sideways swipe turns. Every app's pager draws
+ * them, so players read them as "swipe me", and the introduction teaches
+ * that first; dots over pages that only buttons turn promise a gesture that
+ * does nothing. Pages that cannot be swiped count in text instead (the rank
+ * guides' "3 / 8").
  */
 export function PageDots({
   count,
