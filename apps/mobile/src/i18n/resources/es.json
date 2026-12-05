@@ -1169,14 +1169,18 @@
         "usernameInappropriate": "Este nombre de usuario no está permitido.",
         "displayNameInappropriate": "Este nombre para mostrar no está permitido.",
         "displayNameImpersonation": "Este nombre para mostrar se parece a un nombre reservado u oficial. Elige otro.",
-        "reserved": "Este nombre de usuario no está disponible."
+        "reserved": "Este nombre de usuario no está disponible.",
+        "invalidCountry": "No se puede elegir este país. Vuelve a seleccionarlo."
       },
       "generateUsername": "Generar un nombre de usuario aleatorio",
       "usernameDescription": "Un ID único usado en la URL de tu perfil y menciones.",
       "displayNameLabel": "Nombre para mostrar",
       "displayNameDescription": "Se muestra en las clasificaciones y tu perfil.",
       "displayNameCanChange": "Puedes cambiarlo más tarde.",
-      "displayNamePlaceholder": "ej., Juan Ajedrez"
+      "displayNamePlaceholder": "ej., Juan Ajedrez",
+      "countryLabel": "País",
+      "countryDescription": "Se muestra como bandera en tu perfil.",
+      "countryCanChange": "Puedes cambiarlo más tarde."
     },
     "validation": {
       "password": {
@@ -1199,6 +1203,12 @@
       "heading": "¡Tu cuenta está lista!",
       "body": "A partir de ahora se registran tus resultados en los desafíos, y subes de rango y de nivel a medida que juegas.",
       "done": "Empezar"
+    },
+    "country": {
+      "placeholder": "Sin especificar",
+      "search": "Buscar países",
+      "none": "Sin especificar",
+      "noResults": "No se encontraron países"
     }
   },
   "records": {

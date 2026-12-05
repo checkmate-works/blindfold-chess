@@ -45,6 +45,15 @@ describe('POST /api/mobile/v1/username', () => {
     );
   });
 
+  it('passes the optional country on with the names', async () => {
+    await POST(request({ username: 'chess_player1', country: 'JP' }));
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      { username: 'chess_player1', displayName: undefined, country: 'JP' },
+      null
+    );
+  });
+
   it('leaves the display name to the core when the app sends only a username', async () => {
     await POST(request({ username: 'chess_player1' }));
     expect(createProfileForUser).toHaveBeenCalledWith(

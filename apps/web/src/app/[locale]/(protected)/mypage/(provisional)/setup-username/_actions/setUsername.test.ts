@@ -69,6 +69,25 @@ describe('setUsername', () => {
     });
   });
 
+  it('should store an optional country as its uppercase code', async () => {
+    const result = await setUsername({ username: 'tester', displayName: 'Tester', country: 'jp' });
+
+    expect(result).toEqual({ success: true });
+    expect(mockInsertValues).toHaveBeenCalledWith({
+      id: TEST_USER_ID,
+      username: 'tester',
+      displayName: 'Tester',
+      country: 'JP',
+    });
+  });
+
+  it('should reject a code that is not a real country', async () => {
+    const result = await setUsername({ username: 'tester', country: 'ZZ' });
+
+    expect(result).toEqual({ error: 'invalid_country' });
+    expect(mockInsertValues).not.toHaveBeenCalled();
+  });
+
   describe('display name homoglyphs', () => {
     it('should reject a display name that disguises a reserved name', async () => {
       // "support" with a Cyrillic ѕ (U+0455) and о (U+043E).

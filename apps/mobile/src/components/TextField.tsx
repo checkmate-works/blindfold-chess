@@ -94,61 +94,14 @@ export const TextField = forwardRef<TextInputInstance, Props>(
       : focused
         ? colors.primary
         : colors.border;
-    const noteColor =
-      note?.tone === "warning" ? colors.destructive : colors.mutedForeground;
     return (
       <View style={styles.field}>
-        <View style={styles.labelRow}>
-          <Text style={[styles.label, { color: colors.foreground }]}>
-            {label}
-          </Text>
-          {requirement ? (
-            <View
-              testID={`requirement-${requirement.kind}`}
-              style={[
-                styles.pill,
-                {
-                  backgroundColor:
-                    requirement.kind === "required"
-                      ? colors.destructiveSoft
-                      : colors.muted,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.pillText,
-                  {
-                    color:
-                      requirement.kind === "required"
-                        ? colors.destructiveSoftForeground
-                        : colors.mutedForeground,
-                  },
-                ]}
-              >
-                {requirement.text}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        {description ? (
-          <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-            {description}
-          </Text>
-        ) : null}
-        {note ? (
-          <View style={styles.note}>
-            <Ionicons
-              name={note.icon}
-              size={14}
-              color={noteColor}
-              style={styles.noteIcon}
-            />
-            <Text style={[styles.hint, styles.noteText, { color: noteColor }]}>
-              {note.text}
-            </Text>
-          </View>
-        ) : null}
+        <FieldHeader
+          label={label}
+          requirement={requirement}
+          description={description}
+          note={note}
+        />
         <TextInput
           ref={ref}
           accessibilityLabel={
@@ -194,6 +147,85 @@ export const TextField = forwardRef<TextInputInstance, Props>(
     );
   },
 );
+
+type FieldHeaderProps = {
+  label: string;
+  requirement?: TextFieldRequirement;
+  description?: string;
+  note?: TextFieldNote;
+};
+
+/**
+ * What a form field shows above its control: the label with its
+ * requirement pill, the description and the note, as `TextField` draws
+ * them. Exported for a field whose control is not a text input (a picker
+ * that opens a sheet), so it reads as one more field of the same form.
+ */
+export function FieldHeader({
+  label,
+  requirement,
+  description,
+  note,
+}: FieldHeaderProps) {
+  const { colors } = useTheme();
+  const noteColor =
+    note?.tone === "warning" ? colors.destructive : colors.mutedForeground;
+  return (
+    <>
+      <View style={styles.labelRow}>
+        <Text style={[styles.label, { color: colors.foreground }]}>
+          {label}
+        </Text>
+        {requirement ? (
+          <View
+            testID={`requirement-${requirement.kind}`}
+            style={[
+              styles.pill,
+              {
+                backgroundColor:
+                  requirement.kind === "required"
+                    ? colors.destructiveSoft
+                    : colors.muted,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.pillText,
+                {
+                  color:
+                    requirement.kind === "required"
+                      ? colors.destructiveSoftForeground
+                      : colors.mutedForeground,
+                },
+              ]}
+            >
+              {requirement.text}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {description ? (
+        <Text style={[styles.hint, { color: colors.mutedForeground }]}>
+          {description}
+        </Text>
+      ) : null}
+      {note ? (
+        <View style={styles.note}>
+          <Ionicons
+            name={note.icon}
+            size={14}
+            color={noteColor}
+            style={styles.noteIcon}
+          />
+          <Text style={[styles.hint, styles.noteText, { color: noteColor }]}>
+            {note.text}
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+}
 
 const styles = StyleSheet.create({
   field: {
@@ -244,3 +276,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 });
+
+/**
+ * The box `TextField` draws around its input (border width, corner, padding,
+ * minimum height), for a field whose control is a button rather than an
+ * input; the caller adds the colours.
+ */
+export const fieldControlStyle = styles.input;

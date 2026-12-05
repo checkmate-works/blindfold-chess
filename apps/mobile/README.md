@@ -163,6 +163,7 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm copy-stockfish`: Copy the Stockfish engine into `assets/stockfish/` (required before the first run)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: Quality gates (Vitest for tests)
 - `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
+- `pnpm bundle-country-names`: Regenerate the country names the sign-up form lists (Hermes has no `Intl.DisplayNames`). Re-run it after `COUNTRY_CODES` or the supported locales change
 - `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
 
 ## Environment Variables

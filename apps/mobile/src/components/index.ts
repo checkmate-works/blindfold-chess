@@ -56,7 +56,7 @@ export { TabScrollView } from "./TabScrollView";
 export { BottomSheet } from "./BottomSheet";
 export { InfoButton } from "./InfoButton";
 export { SelectRow, SwitchRow } from "./SettingRows";
-export { TextField } from "./TextField";
+export { FieldHeader, TextField, fieldControlStyle } from "./TextField";
 export { Snackbar } from "./Snackbar";
 export {
   SkeletonBlock,
