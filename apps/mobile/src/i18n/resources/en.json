@@ -1660,5 +1660,11 @@
       "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
     },
     "tryTutorial": "Try this position"
+  },
+  "externalLink": {
+    "openFailedTitle": "Couldn't open your browser",
+    "openFailedMessage": "Open this address in your browser:\n{{url}}",
+    "copyLink": "Copy Link",
+    "close": "Close"
   }
 }
