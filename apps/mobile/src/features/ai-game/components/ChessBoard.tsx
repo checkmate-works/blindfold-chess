@@ -21,6 +21,10 @@ import {
   squareToRankIndex,
 } from "@blindfold-chess/features/common";
 import {
+  foldBoardVisibility,
+  revealPieces,
+} from "@blindfold-chess/features/game-record";
+import {
   areDestinationsObscured,
   resolvePieceDisplay,
   resolveSquareHighlight,
@@ -67,6 +71,19 @@ type ChessBoardProps = {
    * practice or teaching board — every piece is drawn normally.
    */
   playerColor?: Side;
+  /**
+   * How a finished game's board draws its pieces, on a game board
+   * (`playerColor` set); unset on a board still played on.
+   *
+   * - `'revealed'`: every piece as it is, whatever the game hid — the answer
+   *   to the position the player was holding in their head.
+   * - `'asPlayed'`: as the game showed them, with a peek or hidden board
+   *   counted as both sides hidden (`foldBoardVisibility`, as every "as
+   *   played" view folds it), and each piece the player could not see
+   *   drawn as a faint ghost rather than left out, which reads as "you were
+   *   blind to this" rather than as an empty square.
+   */
+  finishedView?: "revealed" | "asPlayed";
   /**
    * Caps the board's width below the default (the screen less 24pt a side),
    * for a board drawn inside a padded panel.
@@ -156,6 +173,7 @@ export function ChessBoard({
   terminationMark = null,
   terminationMarkLabel,
   playerColor,
+  finishedView,
   maxSize,
   onMove,
   movableColor = playerColor,
@@ -170,28 +188,24 @@ export function ChessBoard({
   const highlightedMove = preferences.highlightLastMove ? lastMove : null;
   const interactive = onMove !== undefined && movableColor !== undefined;
 
-  const displaySettings = useMemo<BlindfoldDisplaySettings | null>(
-    () =>
-      playerColor
-        ? {
-            ownColor: playerColor === "white" ? "w" : "b",
-            showOwnPieces: preferences.showOwnPieces,
-            showOpponentPieces: preferences.showOpponentPieces,
-            pieceShapeMode: preferences.pieceShapeMode,
-            pieceColors: preferences.pieceColors,
-            pawnHideMode: preferences.pawnHideMode,
-            hiddenPieceStyle: "absent",
-          }
-        : null,
-    [
-      playerColor,
-      preferences.showOwnPieces,
-      preferences.showOpponentPieces,
-      preferences.pieceShapeMode,
-      preferences.pieceColors,
-      preferences.pawnHideMode,
-    ],
-  );
+  const displaySettings = useMemo<BlindfoldDisplaySettings | null>(() => {
+    if (!playerColor) return null;
+    const axes =
+      finishedView === "revealed"
+        ? revealPieces(preferences)
+        : finishedView === "asPlayed"
+          ? { ...preferences, ...foldBoardVisibility(preferences) }
+          : preferences;
+    return {
+      ownColor: playerColor === "white" ? "w" : "b",
+      showOwnPieces: axes.showOwnPieces,
+      showOpponentPieces: axes.showOpponentPieces,
+      pieceShapeMode: axes.pieceShapeMode,
+      pieceColors: axes.pieceColors,
+      pawnHideMode: axes.pawnHideMode,
+      hiddenPieceStyle: finishedView === "asPlayed" ? "ghost" : "absent",
+    };
+  }, [playerColor, finishedView, preferences]);
 
   const input = useBoardMoveInput({
     fen,
@@ -615,9 +629,10 @@ function SquareHighlight({
 }
 
 /**
- * Draws one resolved piece. `ghost` and faint stones only arise with the
- * review's `hiddenPieceStyle: 'ghost'`, which this live board never asks
- * for; they are drawn translucent anyway so the mapping is total.
+ * Draws one resolved piece. `ghost` and faint stones arise only on a
+ * finished board drawn as played (`finishedView: 'asPlayed'`, which asks
+ * for `hiddenPieceStyle: 'ghost'`): the pieces the player could not see,
+ * drawn translucent.
  */
 function PieceGlyph({
   display,

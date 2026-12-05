@@ -23,7 +23,7 @@ import {
   STATUS_PILL_CLASSES,
 } from '../_lib/skeleton-layout-classes';
 import { HorizontalMoveList } from './HorizontalMoveList';
-import { MoveNavigationRow } from './MoveNavigationRow';
+import { MOVE_NAV_SIDE_BUTTON_CLASS, MoveNavigationRow } from './MoveNavigationRow';
 
 /**
  * Everything relayed straight through to the inner {@link ChessBoard}. Grouped
@@ -122,6 +122,17 @@ export type InlineBoardMask = {
    * reveal / re-mask lifecycle and the peek-count accounting.
    */
   onReveal?: () => void;
+  /**
+   * Puts a revealed peek back under the cover without waiting for the next
+   * move. When given, a dismissable mask that is currently down shows an
+   * eye-slash button in the control strip under the board, beside flip — the
+   * strip already holds the board's own controls, and it keeps the board's
+   * squares and corners free for drag input. Hiding is free: the parent counts
+   * only the next reveal, exactly as after the automatic re-cover on a move. It
+   * lets a player who has looked cover the board again, e.g. to try the
+   * position check (`slots.maskAction`) on what they just saw.
+   */
+  onHide?: () => void;
 };
 
 /**
@@ -261,6 +272,28 @@ export function InlineBoardView({
   // position and the move input — collapse it to a compact bar (see below).
   const isBlindfoldNever = masked && !mask?.dismissable;
 
+  // An opened peek ('peek' mode, cover down). Never true for 'always' (not
+  // dismissable), 'never' (always masked) or a finished review (no mask).
+  const hideAction =
+    mask?.dismissable && !masked && mask.onHide ? (
+      <button
+        type="button"
+        onClick={mask.onHide}
+        title={t('hideBoard')}
+        aria-label={t('hideBoard')}
+        className={MOVE_NAV_SIDE_BUTTON_CLASS}
+      >
+        <FaEyeSlash className="h-4 w-4" aria-hidden />
+      </button>
+    ) : undefined;
+  const rowTrailingAction =
+    hideAction || trailingAction ? (
+      <>
+        {hideAction}
+        {trailingAction}
+      </>
+    ) : undefined;
+
   return (
     <div className={INLINE_BOARD_CARD_CHROME}>
       {visibility.kind === 'accordion' && (
@@ -373,7 +406,7 @@ export function InlineBoardView({
               annotations={annotations}
             />
             {/* Navigation Controls & Flip Button */}
-            {(movesLength > 0 || onFlipBoard || trailingAction) && (
+            {(movesLength > 0 || onFlipBoard || rowTrailingAction) && (
               <MoveNavigationRow
                 onNavigateToStart={movesLength > 0 ? onNavigateToStart : undefined}
                 onNavigatePrevious={movesLength > 0 ? onNavigatePrevious : undefined}
@@ -381,7 +414,7 @@ export function InlineBoardView({
                 onNavigateToEnd={movesLength > 0 ? onNavigateToEnd : undefined}
                 {...moveNavDisabledState(currentPosition, movesLength)}
                 flip={onFlipBoard ? { onClick: onFlipBoard, label: t('flipBoard') } : undefined}
-                trailingAction={trailingAction}
+                trailingAction={rowTrailingAction}
               />
             )}
 

@@ -2462,6 +2462,12 @@
     },
     "showLegalMoves": "Mostrar movimentos legais",
     "legalMovesList": "Movimentos legais:",
+    "ambiguousHint": {
+      "prompt": "Quando duas peças podem ir para a mesma casa",
+      "title": "Indique qual peça se move",
+      "body": "Quando duas peças do mesmo tipo (como cavalos ou torres) podem se mover para a mesma casa, você precisa indicar qual delas se move colocando a coluna ou a fileira logo depois da letra da peça, como Ngf3 ou Rad8.",
+      "candidates": "Aqui, {move} pode ser {candidates}."
+    },
     "result": {
       "gameNotFound": "Jogo não encontrado",
       "gameIdMissing": "Nenhum ID de jogo fornecido",
@@ -2549,6 +2555,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Verifique se sua abertura seguiu seu kata registrado."
+      },
+      "playAgain": {
+        "title": "Jogar novamente",
+        "description": "Abre a configuração de uma nova partida com a cor, o adversário e as configurações desta partida já escolhidos."
       },
       "dan": {
         "title": "Você cumpriu as condições para a faixa preta (1.º Dan)",

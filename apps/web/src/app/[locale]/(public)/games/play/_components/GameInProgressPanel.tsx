@@ -42,6 +42,8 @@ type Props = {
    * (puzzle, practice) can keep the original global-write behavior.
    */
   setMoveInputMode?: (mode: GamePreferences['moveInputMode']) => void;
+  /** Shown right under the move input (the ambiguous-move explanation). */
+  inputHint?: ReactNode;
   onShowOperationLog?: () => void;
   /**
    * When the last AI move failed, carries the i18n'd error message and a
@@ -96,6 +98,7 @@ export function GameInProgressPanel({
   onMoveCommitted,
   onMovePeek,
   setMoveInputMode,
+  inputHint,
   onShowOperationLog,
   aiMoveError,
   finished = false,
@@ -135,6 +138,7 @@ export function GameInProgressPanel({
           setMoveInputMode={setMoveInputMode}
           onMovePeek={onMovePeek}
           showInlineError={false}
+          inputHint={finished ? undefined : inputHint}
         />
 
         {/* AI move failed → offer an inline Retry that tears down the dead

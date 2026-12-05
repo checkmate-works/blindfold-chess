@@ -27,7 +27,10 @@ import { useEngineSelection } from '@/app/[locale]/(public)/games/new/_hooks/use
 import { useLocalGameSettings } from '@/app/[locale]/(public)/games/new/_hooks/use-local-game-settings';
 import { useMaiaGameLaunch } from '@/app/[locale]/(public)/games/new/_hooks/use-maia-game-launch';
 import { usePositionState } from '@/app/[locale]/(public)/games/new/_hooks/use-position-state';
-import { deriveMaiaCardMode } from '@/app/[locale]/(public)/games/new/_lib/maia-launch';
+import {
+  deriveMaiaCardMode,
+  initialEngineSelection,
+} from '@/app/[locale]/(public)/games/new/_lib/maia-launch';
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
 import { EditableChessBoard } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard';
 import { useEditableBoardLabels } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-editable-board-labels';
@@ -46,10 +49,17 @@ export function PositionGameForm({ locale, maiaAccess }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { preferences, isLoaded } = useGamePreferences();
-  const { localSettings, handleSettingsChange } = useLocalGameSettings();
+  // "Play again" on a finished game that began from this kind of position
+  // links here with its `fen` (read below), engine + level and `gamePrefs`.
+  // Read once as initial values; the colour follows the FEN's side to move.
+  const { localSettings, handleSettingsChange } = useLocalGameSettings(
+    searchParams.get('gamePrefs')
+  );
   const [color, setColor] = useState<Side>('white');
+  const maiaCardMode = deriveMaiaCardMode(maiaAccess);
+  const [engineDefaults] = useState(() => initialEngineSelection(searchParams, maiaCardMode));
   const { engine, setEngine, skillLevel, setSkillLevel, maiaRating, setMaiaRating, engineConfig } =
-    useEngineSelection();
+    useEngineSelection(engineDefaults);
   const [flipped, setFlipped] = useState(false);
 
   const {
@@ -123,7 +133,6 @@ export function PositionGameForm({ locale, maiaAccess }: Props) {
     router.push(`/${locale}/games/play?${params.toString()}`);
   };
 
-  const maiaCardMode = deriveMaiaCardMode(maiaAccess);
   const launch = useMaiaGameLaunch({ navigateToGame });
 
   const editableBoardLabels = useEditableBoardLabels('newGame.positionSettings');

@@ -1,4 +1,7 @@
-import { DEFAULT_ENGINE, type EngineKind } from '@/lib/engines';
+import type { MaiaRating } from '@blindfold-chess/features/ai-game/maia';
+
+import { DEFAULT_ENGINE, type EngineKind, engineConfigFromUrlParams } from '@/lib/engines';
+import type { SkillLevel } from '@/lib/games/saved-game-types';
 import type { MaiaEngineAccess } from '@/lib/users/can-use-maia';
 import { isMaiaUnlockedAtLevel } from '@/lib/users/maia-unlock-level';
 
@@ -36,4 +39,25 @@ export function initialEngineKind(
   maiaCardMode: MaiaCardMode
 ): EngineKind {
   return engineParam === 'maia' && maiaCardMode !== 'locked' ? 'maia' : DEFAULT_ENGINE;
+}
+
+/**
+ * The engine and difficulty a game-creation form starts with, from the same
+ * URL params the play route reads (`engineConfigFromUrlParams`): "Play again"
+ * on a finished game links here with that game's engine and level. The
+ * engine follows {@link initialEngineKind}, so a locked Maia card still wins;
+ * the named difficulty is kept in its engine's slot either way, as switching
+ * engines in the form keeps both. Pass the result to `useEngineSelection`.
+ */
+export function initialEngineSelection(
+  searchParams: URLSearchParams,
+  maiaCardMode: MaiaCardMode
+): { initialEngine: EngineKind; initialSkillLevel?: SkillLevel; initialMaiaRating?: MaiaRating } {
+  const config = engineConfigFromUrlParams(searchParams);
+  return {
+    initialEngine: initialEngineKind(searchParams.get('engine'), maiaCardMode),
+    ...(config.kind === 'maia'
+      ? { initialMaiaRating: config.rating }
+      : { initialSkillLevel: config.skillLevel }),
+  };
 }

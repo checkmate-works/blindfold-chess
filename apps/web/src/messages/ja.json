@@ -2462,6 +2462,12 @@
     },
     "showLegalMoves": "合法手を表示",
     "legalMovesList": "合法手一覧：",
+    "ambiguousHint": {
+      "prompt": "同じマスに動ける駒が2つあるときは？",
+      "title": "どちらの駒かを指定する",
+      "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
+      "candidates": "この局面の {move} は {candidates} のどれかになります。"
+    },
     "result": {
       "gameNotFound": "対局が見つかりません",
       "gameIdMissing": "対局IDが指定されていません",
@@ -2549,6 +2555,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "登録した型どおりにオープニングを指せたかを確認します。"
+      },
+      "playAgain": {
+        "title": "もう一度",
+        "description": "この対局の手番・相手・設定を入れた状態で、新しい対局の設定画面を開きます。"
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
