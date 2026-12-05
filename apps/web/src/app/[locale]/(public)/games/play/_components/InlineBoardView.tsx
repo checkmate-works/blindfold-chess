@@ -133,6 +133,15 @@ export type InlineBoardMask = {
    * position check (`slots.maskAction`) on what they just saw.
    */
   onHide?: () => void;
+  /**
+   * Text laid over the glass while the mask is up (a puzzle detail page's
+   * piece list). The reveal pill moves to the mask's foot to leave it the rest,
+   * and it is drawn as a sibling over the mask button, never inside it (nested
+   * interactive content is invalid HTML). It takes no pointer events, so a tap
+   * on it still reveals; a part of it that is a control of its own opts back in
+   * with `pointer-events-auto`.
+   */
+  content?: ReactNode;
 };
 
 /**
@@ -430,7 +439,7 @@ export function InlineBoardView({
                 type="button"
                 onClick={mask?.onReveal}
                 aria-label={t('revealBoard')}
-                className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-2xl transition-colors"
+                className={`absolute inset-0 flex justify-center bg-background/60 backdrop-blur-2xl transition-colors ${mask?.content ? 'items-end pb-4' : 'items-center'}`}
               >
                 {!badgeActive && (
                   <span
@@ -441,6 +450,14 @@ export function InlineBoardView({
                   </span>
                 )}
               </button>
+            )}
+
+            {/* Text on the glass, above the pill at the mask's foot (`bottom-14`
+                is the pill's h-10 and the mask's pb-4). */}
+            {masked && mask?.content && (
+              <div className="pointer-events-none absolute inset-x-0 top-0 bottom-14 z-10 p-2">
+                {mask.content}
+              </div>
             )}
 
             {/* Position-check entry over the peek mask: a sibling of the mask

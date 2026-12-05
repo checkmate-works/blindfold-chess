@@ -325,16 +325,24 @@ export function InlineBoard({
  * variant, whose older-Android fallback is that same translucent view; the
  * cost the docs warn of on older Androids is per frame, and a covered board
  * does not move.
+ *
+ * Exported for the boards that cover a position the same way outside a
+ * game (a puzzle's detail page, `DetailBoard`), which lay text of their own
+ * over the glass: `pillAtBottom` moves the pill to the foot of the mask to
+ * leave them its middle.
  */
-function PeekMask({
+export function PeekMask({
   boardRef,
   onReveal,
-  reply,
+  reply = null,
+  pillAtBottom = false,
 }: {
   boardRef: RefObject<ComponentRef<typeof View> | null>;
   onReveal: () => void;
   /** The AI's reply (or "thinking"), shown in place of the reveal label. */
-  reply: ReactNode;
+  reply?: ReactNode;
+  /** Puts the pill at the mask's foot instead of its centre. */
+  pillAtBottom?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
@@ -343,7 +351,7 @@ function PeekMask({
       accessibilityRole="button"
       accessibilityLabel={t("aiGame.session.showBoard")}
       onPress={onReveal}
-      style={styles.mask}
+      style={[styles.mask, pillAtBottom && styles.maskPillAtBottom]}
     >
       {({ pressed }) => (
         <>
@@ -382,6 +390,7 @@ function PeekMask({
                   color={colors.foreground}
                 />
                 <Text
+                  maxFontSizeMultiplier={PEEK_MASK_PILL_MAX_FONT_SCALE}
                   style={[styles.maskPillText, { color: colors.foreground }]}
                 >
                   {t("aiGame.session.revealBoard")}
@@ -406,6 +415,24 @@ const PEEK_MASK_BLUR_INTENSITY = 100;
 /** The page-colour tint over the blur, as the web's `bg-background/60`. */
 const PEEK_MASK_TINT_OPACITY = 0.6;
 const PEEK_MASK_PRESSED_TINT_OPACITY = 0.75;
+const PEEK_MASK_PILL_MIN_HEIGHT = 40;
+/**
+ * The cap on the pill's label at a large system text size. The mask is the
+ * board's size and never grows, so an unbounded label would swell over what
+ * else is on the glass (the detail page's piece list); at 1.5 the label
+ * still fits {@link PEEK_MASK_PILL_MIN_HEIGHT}, which is what
+ * {@link PEEK_MASK_BOTTOM_PILL_AREA} counts on.
+ */
+export const PEEK_MASK_PILL_MAX_FONT_SCALE = 1.5;
+/** How far a pill put at the mask's foot (`pillAtBottom`) stands off its bottom edge. */
+const PEEK_MASK_BOTTOM_PILL_INSET = spacing.md;
+/**
+ * The height a pill at the mask's foot takes from the bottom edge (its
+ * `minHeight` and {@link PEEK_MASK_BOTTOM_PILL_INSET} under it), for text
+ * laid over the rest of the glass to end above it.
+ */
+export const PEEK_MASK_BOTTOM_PILL_AREA =
+  PEEK_MASK_PILL_MIN_HEIGHT + PEEK_MASK_BOTTOM_PILL_INSET;
 
 /**
  * The eye badge that covers an open peek again, hung off the bottom-right
@@ -522,13 +549,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
     overflow: "hidden",
   },
+  maskPillAtBottom: {
+    justifyContent: "flex-end",
+    paddingBottom: PEEK_MASK_BOTTOM_PILL_INSET,
+  },
   maskPill: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
     maxWidth: "90%",
-    minHeight: 40,
+    minHeight: PEEK_MASK_PILL_MIN_HEIGHT,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderWidth: 1,

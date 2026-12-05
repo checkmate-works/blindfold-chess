@@ -1427,6 +1427,7 @@
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
       "hideBoard": "Ocultar Tablero",
+      "flipBoard": "Voltear Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
       "blackPlayed": "Negras juegan {{move}}",
       "replyLabel": "Respuesta del rival",
@@ -1469,6 +1470,8 @@
       "whitePiecesLabel": "Piezas Blancas",
       "blackPiecesLabel": "Piezas Negras",
       "noPieces": "Ninguna",
+      "piecesTitle": "Piezas",
+      "showAllPieces": "Mostrar todo",
       "memorize": "Solo memorizar"
     },
     "white": "Blancas",

@@ -1427,6 +1427,7 @@
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
       "hideBoard": "Hide Board",
+      "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
@@ -1469,6 +1470,8 @@
       "whitePiecesLabel": "White Pieces",
       "blackPiecesLabel": "Black Pieces",
       "noPieces": "None",
+      "piecesTitle": "Pieces",
+      "showAllPieces": "Show all",
       "memorize": "Memorize only"
     },
     "white": "White",
