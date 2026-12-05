@@ -20,8 +20,9 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  *   main action is the one coloured control on it. It is blue in light and
  *   a warm white in dark (why: `darkColors` in `@blindfold-chess/ui`).
  * - Text the player taps (a text action, an inline link, an outline or
- *   ghost button's label) is `linkPrimary`, blue in both schemes, so it
- *   still reads as tappable where the dark `primary` is white.
+ *   ghost button's label) is `linkPrimary`, blue in both schemes (a softer
+ *   blue in dark), so it still reads as tappable where the dark `primary`
+ *   is white.
  *
  * What makes the look is the rule, not a palette: the brand colors stay the
  * ones shared with the web app, so the two apps do not drift apart in hue.
@@ -60,7 +61,7 @@ export const surfaceColors = {
     panelBorder: "#3a3835",
     rowSeparator: "#2f2d2a",
     primaryPressed: "#c9c5bf",
-    linkPressed: "#2c7ac4",
+    linkPressed: "#6fb0eb",
     control: darkColors.secondary,
     controlPressed: "#423f3b",
     controlBorder: "#4f4c4a",
@@ -109,9 +110,9 @@ export type SurfaceColors = {
    */
   primaryPressed: string;
   /**
-   * `linkPrimary` text while it is pressed. The same darker blue in both
-   * schemes: the link stays blue in dark, where `primaryPressed` turned
-   * into a warm grey along with `primary`.
+   * `linkPrimary` text while it is pressed: one step darker than the link,
+   * so still blue in dark, where `primaryPressed` turned into a warm grey
+   * along with `primary`.
    */
   linkPressed: string;
   /**
