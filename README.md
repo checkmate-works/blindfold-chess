@@ -75,7 +75,7 @@ From the root directory:
 
 - `pnpm dev`: Start all apps in development mode
 - `pnpm build`: Build all apps for production
-- `pnpm lint`:/ Lint all apps
+- `pnpm lint`: Lint all apps
 - `pnpm test`: Run tests across the workspace
 
 ### Web App Specific Commands
