@@ -23,6 +23,7 @@ import {
   ButtonInput,
   type ButtonInputHandle,
 } from "../../../../features/ai-game/components";
+import { useChessBoardSize } from "../../../../features/ai-game/components/ChessBoard";
 import {
   examProblemOf,
   examRankOf,
@@ -67,13 +68,13 @@ const SOLVED_PAUSE_MS = 900;
  * the web charges one. The eye in the header covers it again for a player
  * who looked once and wants to go on blind.
  *
- * Everything fits one screen without scrolling: the board gives up the
- * height the footer takes (`fitBoard`, recall's), and on a phone too short
- * even for that "Show answer" moves under the keypad, so that the keypad's
- * submit row is what stays in view. There is no result line between the
- * board and the keypad as recall has: the board takes that height instead,
- * since it is played on and so wants every point it can get. A wrong move
- * is named in a snackbar ("Rxb2+ is incorrect. Try again."), which tells a
+ * The board is an AI game's size (`useChessBoardSize`), so the three
+ * screens' boards match. "Show answer" stays pinned in the footer while
+ * that board, the keypad and the footer fit the screen together
+ * (`fitBoard`, recall's, measures it); on a phone too short for that it
+ * moves under the keypad and the column scrolls, as an AI game's does.
+ * There is no result line between the board and the keypad as recall has.
+ * A wrong move is named in a snackbar ("Rxb2+ is incorrect. Try again."), which tells a
  * misread line from a slipped drag; a typed move stays in the keypad, and
  * the snackbar's "Edit" empties it for the next try; the first key typed
  * takes the snackbar away, since "Edit" would then wipe that key. The
@@ -253,7 +254,14 @@ function PuzzleSolver({
     FIXED_HEIGHT + (hasFooter ? 0 : unpinnedExtra),
     hasFooter ? unpinnedExtra : 0,
   );
-  const pinFooter = hasFooter && fit.pinFooter;
+  // The board is an AI game's size, never shrunk to the height: the footer
+  // stays pinned only while the board, the keypad and the footer all fit,
+  // and otherwise follows the keypad in the scrolling column.
+  const boardSize = useChessBoardSize();
+  const pinFooter =
+    hasFooter &&
+    (fit.boardMaxSize === undefined ||
+      (fit.pinFooter && fit.boardMaxSize >= boardSize));
 
   const goToResult = (
     status: "solved" | "revealed",
@@ -380,7 +388,6 @@ function PuzzleSolver({
                 onMove={solved ? undefined : (san) => handleSubmit(san, false)}
                 onDragActiveChange={setPieceHeld}
                 solved={solved}
-                maxSize={fit.boardMaxSize}
               />
             </View>
 
@@ -461,7 +468,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   // Out of the column's margins to `boardSideInset`, as the AI game's
-  // board, where the fitted height leaves it the width.
+  // board.
   board: {
     marginHorizontal: boardBleed,
   },
