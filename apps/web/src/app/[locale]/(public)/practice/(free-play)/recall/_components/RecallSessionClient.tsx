@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { WarningMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
@@ -120,6 +121,11 @@ export function RecallSessionClient({
     <PageLayout
       title={
         <span className={`truncate block ${titleToneClass}`}>
+          {/* A wrong move leads with a warning mark, as the play screen's
+              invalid-move title does. */}
+          {feedback?.tone === 'incorrect' && (
+            <WarningMark size={22} className="mr-2 inline align-[-3px]" />
+          )}
           {feedback ? feedback.text : t('title')}
         </span>
       }

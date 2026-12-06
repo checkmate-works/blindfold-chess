@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { WarningMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
@@ -92,14 +93,15 @@ export function PlayPageClient({
         hasError ? 'text-destructive' : isInitializing ? 'text-muted-foreground' : ''
       }`}
     >
+      {hasError && <WarningMark size={22} className="mr-2 inline align-[-3px]" />}
       {moveError
         ? lastAttemptedInput
-          ? `\u26A0 ${t('invalidMove')}: ${lastAttemptedInput}`
-          : `\u26A0 ${moveError}`
+          ? `${t('invalidMove')}: ${lastAttemptedInput}`
+          : moveError
         : boardRejectedAttempt !== null
           ? boardRejectedAttempt
-            ? `\u26A0 ${t('invalidMove')}: ${boardRejectedAttempt}`
-            : `\u26A0 ${t('invalidMove')}`
+            ? `${t('invalidMove')}: ${boardRejectedAttempt}`
+            : t('invalidMove')
           : isInitializing
             ? t('loading')
             : t('title')}
