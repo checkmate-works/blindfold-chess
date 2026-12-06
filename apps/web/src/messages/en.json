@@ -4471,7 +4471,21 @@
         "modReason": "Reason",
         "modActor": "Actor",
         "modDate": "Date",
-        "adminActions": "Admin Actions"
+        "adminActions": "Admin Actions",
+        "streakSection": "Streak & Reminder",
+        "currentStreak": "Current streak",
+        "longestStreak": "Longest streak",
+        "lastPracticeDate": "Last practice day",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# day} other {# days}} on record)",
+        "neverPractised": "Never practised",
+        "streakToday": "Counted as of",
+        "streakDisplay": "Streak display",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "reminder": "Reminder",
+        "off": "Off",
+        "lastRemindedOn": "Last reminder sent for",
+        "pushDevices": "Push devices"
       }
     },
     "stats": {
@@ -4501,6 +4515,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Users by Current Streak",
+      "usersByStreakHelp": "Each member's streak is counted against today in the time zone saved with their reminder, else the zone of their latest practice day. Members who never practised are in the None band.",
+      "streakSummary": {
+        "activeStreaks": "Active streaks",
+        "practisedToday": "Practised today",
+        "reminderEnabled": "Reminder on",
+        "reminderWithoutDevice": "Reminder on, no device",
+        "displayDisabled": "Streak hidden"
+      },
+      "streakBuckets": {
+        "0": "None",
+        "1": "1 day",
+        "2": "2 days",
+        "3-6": "3–6 days",
+        "7-13": "7–13 days",
+        "14-29": "14–29 days",
+        "30plus": "30+ days"
       }
     },
     "filters": {

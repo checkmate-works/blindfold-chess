@@ -4499,7 +4499,21 @@
         "modReason": "Motivo",
         "modActor": "Autor",
         "modDate": "Data",
-        "adminActions": "Ações de administrador"
+        "adminActions": "Ações de administrador",
+        "streakSection": "Sequência e lembrete",
+        "currentStreak": "Sequência atual",
+        "longestStreak": "Maior sequência",
+        "lastPracticeDate": "Último dia de prática",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# dia} other {# dias}} registrados)",
+        "neverPractised": "Nunca praticou",
+        "streakToday": "Contada em",
+        "streakDisplay": "Exibir sequência",
+        "shown": "Visível",
+        "hidden": "Oculta",
+        "reminder": "Lembrete",
+        "off": "Desligado",
+        "lastRemindedOn": "Último lembrete para",
+        "pushDevices": "Dispositivos push"
       }
     },
     "stats": {
@@ -4529,6 +4543,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Usuários por Sequência Atual",
+      "usersByStreakHelp": "A sequência de cada membro é contada em relação a hoje no fuso horário salvo com o lembrete ou, se não houver, no do último dia de prática. Quem nunca praticou fica no grupo Nenhuma.",
+      "streakSummary": {
+        "activeStreaks": "Sequências ativas",
+        "practisedToday": "Praticaram hoje",
+        "reminderEnabled": "Lembrete ativo",
+        "reminderWithoutDevice": "Lembrete sem dispositivo",
+        "displayDisabled": "Sequência oculta"
+      },
+      "streakBuckets": {
+        "0": "Nenhuma",
+        "1": "1 dia",
+        "2": "2 dias",
+        "3-6": "3–6 dias",
+        "7-13": "7–13 dias",
+        "14-29": "14–29 dias",
+        "30plus": "30+ dias"
       }
     },
     "filters": {

@@ -3,7 +3,8 @@
  *
  * @description
  * Distribution charts over the user population: by country, by belt rank, by
- * Exp level band, and by signup method. Split out of `/admin/users` so the
+ * Exp level band, by current streak (with reminder and display settings
+ * counted), and by signup method. Split out of `/admin/users` so the
  * list page is a list and this page is a report; the two stay linked in both
  * directions (header action on the list, bar clicks here open the filtered
  * list).
