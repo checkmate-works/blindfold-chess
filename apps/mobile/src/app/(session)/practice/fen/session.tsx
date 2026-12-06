@@ -19,7 +19,7 @@ import {
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
 
-import { ModeButtonRow, Screen } from "../../../../components";
+import { BottomBar, ModeButtonRow, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoardEditor,
@@ -39,7 +39,8 @@ import { useTheme, spacing, fontSize } from "../../../../theme";
 /**
  * The FEN drill's run, stacked top-down as the web's `FenRecreate`: the FEN
  * to read, the board tools and the editable board, then Skip and Submit
- * side by side. The FEN stays pinned under the header while the rest
+ * side by side in the footer, pinned as the other sessions' actions are so
+ * Submit stays in reach while the board scrolls. The FEN stays pinned under the header while the rest
  * scrolls: the board with a palette above and below it is taller than a
  * phone's screen, and the player reads the FEN for every piece they place,
  * including the ones from the lower palette, which is only in reach once the
@@ -135,7 +136,8 @@ export default function FenSession() {
   }
 
   return (
-    <Screen edges={["bottom", "left", "right"]}>
+    // The footer pads the home indicator itself (`BottomBar`).
+    <Screen edges={["left", "right"]}>
       <View
         testID="fen-pinned"
         style={[
@@ -167,7 +169,8 @@ export default function FenSession() {
             flipped={flipped}
           />
         </View>
-
+      </ScrollView>
+      <BottomBar>
         <ModeButtonRow
           secondary={{
             title: t("common.skip"),
@@ -181,7 +184,7 @@ export default function FenSession() {
             testID: "submit",
           }}
         />
-      </ScrollView>
+      </BottomBar>
     </Screen>
   );
 }
