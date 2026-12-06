@@ -1,5 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
+
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import type { ProfileViewer } from '../_lib/load-archive-context';
@@ -24,7 +26,10 @@ type Props = {
  * a missed one is invisible — the page simply loses a string.
  */
 export async function ProfileIdentityHeader({ viewer, shell, locale, restricted }: Props) {
-  const t = await getTranslations({ locale, namespace: 'publicProfile' });
+  const [t, tReport] = await Promise.all([
+    getTranslations({ locale, namespace: 'publicProfile' }),
+    getTranslations({ locale, namespace: 'report' }),
+  ]);
 
   return (
     <ProfileIdentitySection
@@ -38,6 +43,15 @@ export async function ProfileIdentityHeader({ viewer, shell, locale, restricted 
       restricted={restricted}
       followerCount={shell.followerCount}
       followingCount={shell.followingCount}
+      report={{
+        label: tReport('entryLabel'),
+        href: buildReportHref(
+          locale,
+          'user',
+          viewer.profile.id,
+          `/${locale}/u/${viewer.profile.username}`
+        ),
+      }}
       labels={{
         editProfile: t('editProfile'),
         followsYou: t('followsYou'),
