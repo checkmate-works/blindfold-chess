@@ -190,10 +190,9 @@ export function TimePickerRow({
         value: timeOfDayToDate(value),
         is24Hour: uses24HourClock,
         minuteInterval,
-        onChange: (event, date) => {
-          if (event.type === "set" && date) {
-            commit(dateToTimeOfDay(date, minuteInterval));
-          }
+        // Called on OK only; Cancel and a tap outside call onDismiss.
+        onValueChange: (_event, date) => {
+          commit(dateToTimeOfDay(date, minuteInterval));
         },
       });
     } else {
@@ -224,8 +223,8 @@ export function TimePickerRow({
               minuteInterval={minuteInterval}
               themeVariant={isDark ? "dark" : "light"}
               textColor={colors.foreground}
-              onChange={(_event, date) => {
-                if (date) setDraft(dateToTimeOfDay(date, minuteInterval));
+              onValueChange={(_event, date) => {
+                setDraft(dateToTimeOfDay(date, minuteInterval));
               }}
               testID={testID ? `${testID}-picker` : undefined}
             />
