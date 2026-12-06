@@ -1,6 +1,7 @@
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import * as Linking from "expo-linking";
 import {
   reminderTimeOptions,
   type StreakSettings,
