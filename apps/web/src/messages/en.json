@@ -3221,7 +3221,7 @@
     "dataRetentionDescription": "Data retention periods vary by type:",
     "dataRetentionItem1": "Google Analytics data is retained for 14 months",
     "dataRetentionItem2": "Game data stored in your browser's localStorage is retained on your device until you clear your browser data",
-    "dataRetentionItem3": "Account information and associated game data are retained on our servers until you delete your account",
+    "dataRetentionItem3": "Account data is retained until account deletion under our deletion process. Content you explicitly publish is stored on our servers. Report evidence and moderation records may remain after content or account deletion where necessary to investigate abuse. We review the need to retain this evidence; contact us to request erasure.",
     "changesTitle": "Changes to Privacy Policy",
     "changesDescription": "The Site may update this Privacy Policy as needed. Updated Privacy Policy will take effect from the time it is posted on this page. Please check this page regularly."
   },
@@ -3252,7 +3252,7 @@
     "accountRegistrationItem2": "The operator is not responsible for any damage caused by unauthorized use of your account by third parties.",
     "dataHandlingTitle": "Data Handling (Important)",
     "dataHandlingWarning": "Data storage depends on your account status.",
-    "dataHandlingDescription": "For guest users (without an account), the Service stores game data and settings in your browser's local storage. This data is not persisted on a server-side database, but exists only in your device's browser. Therefore, guest data may be lost in the following situations:",
+    "dataHandlingDescription": "For guest users (without an account), game records and settings are stored in the browser on your device. If you explicitly publish a shared game, its content is saved on our servers. The following situations may cause the data stored only in your browser to be lost:",
     "dataHandlingItem1": "When you clear your browser's browsing history or site data",
     "dataHandlingItem2": "When you uninstall or reinstall your browser",
     "dataHandlingItem3": "When storage capacity limits are exceeded",

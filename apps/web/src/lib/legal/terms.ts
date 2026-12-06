@@ -21,7 +21,7 @@
  * and not for typo fixes, rewording that keeps the meaning, or translation
  * touch-ups.
  */
-export const CURRENT_TERMS_VERSION = '2026-12-06';
+export const CURRENT_TERMS_VERSION = '2026-12-07';
 
 /**
  * Returned by a write path when the member has not accepted the current

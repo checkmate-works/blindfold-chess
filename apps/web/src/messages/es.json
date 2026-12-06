@@ -3221,7 +3221,7 @@
     "dataRetentionDescription": "Los períodos de retención de datos varían según el tipo:",
     "dataRetentionItem1": "Los datos de Google Analytics se conservan durante 14 meses",
     "dataRetentionItem2": "Los datos del juego almacenados en el localStorage de tu navegador se conservan en tu dispositivo hasta que borres los datos del navegador",
-    "dataRetentionItem3": "La información de la cuenta y los datos del juego asociados se conservan en nuestros servidores hasta que elimines tu cuenta",
+    "dataRetentionItem3": "Los datos de la cuenta se conservan hasta su eliminación conforme a nuestro proceso de baja. El contenido que publica explícitamente se almacena en nuestros servidores. Las pruebas de denuncias y los registros de moderación pueden conservarse tras eliminar el contenido o la cuenta cuando sean necesarios para investigar abusos. Revisamos la necesidad de conservar esas pruebas; contáctenos para solicitar su eliminación.",
     "changesTitle": "Cambios en la Política de Privacidad",
     "changesDescription": "El Sitio puede actualizar esta Política de Privacidad según sea necesario. La Política de Privacidad actualizada entrará en vigor desde el momento en que se publique en esta página. Por favor, revisa esta página periódicamente."
   },
@@ -3252,7 +3252,7 @@
     "accountRegistrationItem2": "El operador no es responsable de ningún daño causado por el uso no autorizado de tu cuenta por terceros.",
     "dataHandlingTitle": "Manejo de Datos (Importante)",
     "dataHandlingWarning": "El almacenamiento de datos depende del estado de tu cuenta.",
-    "dataHandlingDescription": "Para usuarios invitados (sin cuenta), el Servicio almacena datos del juego y configuración en el almacenamiento local de tu navegador. Estos datos no se persisten en una base de datos del servidor, sino que existen solo en el navegador de tu dispositivo. Por lo tanto, los datos de invitado pueden perderse en las siguientes situaciones:",
+    "dataHandlingDescription": "Para los usuarios invitados (sin cuenta), las partidas y los ajustes se guardan en el navegador de su dispositivo. Si publica explícitamente una partida compartida, su contenido se guarda en nuestros servidores. Los datos guardados solo en el navegador pueden perderse en las siguientes situaciones:",
     "dataHandlingItem1": "Cuando borras el historial de navegación o los datos del sitio de tu navegador",
     "dataHandlingItem2": "Cuando desinstalas o reinstalas tu navegador",
     "dataHandlingItem3": "Cuando se exceden los límites de capacidad de almacenamiento",
