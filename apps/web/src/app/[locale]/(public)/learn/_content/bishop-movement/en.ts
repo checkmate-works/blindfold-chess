@@ -22,7 +22,7 @@ This means that a move is legal only if the **absolute difference in file and ra
 | Target Position | f1 = $(6, 1)$ |
 | File difference | $\\vert 1 - 6\\vert  = 5$ |
 | Rank difference | $\\vert 6 - 1\\vert  = 5$ |
-| Result | ✅ Legal Move ( both differences are 5 and equal) |
+| Result | ![icon:correct]() Legal Move ( both differences are 5 and equal) |
 
 ### c3 → e5
 
@@ -32,7 +32,7 @@ This means that a move is legal only if the **absolute difference in file and ra
 | Target Position | e5 = $(5, 5)$ |
 | File difference | $\\vert 3 - 5\\vert  = 2$ |
 | Rank difference | $\\vert 3 - 5\\vert  = 2$ |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### b2 → e4 (Invalid)
 
@@ -42,7 +42,7 @@ This means that a move is legal only if the **absolute difference in file and ra
 | Target Position | e4 = $(5, 4)$ |
 | File difference | $\\vert 2 - 5\\vert  = 3$ |
 | Rank difference | $\\vert 2 - 4\\vert  = 2$ |
-| Result | ❌ Illegal Move |
+| Result | ![icon:incorrect]() Illegal Move |
 
 ## Other Special Notes
 

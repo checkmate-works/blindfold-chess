@@ -22,7 +22,7 @@ Esto significa que una jugada es legal solo si la **diferencia absoluta en colum
 | Posición objetivo | f1 = $(6, 1)$ |
 | Diferencia de columna | $\\vert 1 - 6\\vert  = 5$ |
 | Diferencia de fila | $\\vert 6 - 1\\vert  = 5$ |
-| Resultado | ✅ Jugada legal (ambas diferencias son 5 e iguales) |
+| Resultado | ![icon:correct]() Jugada legal (ambas diferencias son 5 e iguales) |
 
 ### c3 → e5
 
@@ -32,7 +32,7 @@ Esto significa que una jugada es legal solo si la **diferencia absoluta en colum
 | Posición objetivo | e5 = $(5, 5)$ |
 | Diferencia de columna | $\\vert 3 - 5\\vert  = 2$ |
 | Diferencia de fila | $\\vert 3 - 5\\vert  = 2$ |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### b2 → e4 (Inválido)
 
@@ -42,7 +42,7 @@ Esto significa que una jugada es legal solo si la **diferencia absoluta en colum
 | Posición objetivo | e4 = $(5, 4)$ |
 | Diferencia de columna | $\\vert 2 - 5\\vert  = 3$ |
 | Diferencia de fila | $\\vert 2 - 4\\vert  = 2$ |
-| Resultado | ❌ Jugada ilegal |
+| Resultado | ![icon:incorrect]() Jugada ilegal |
 
 ## Otras notas importantes
 
