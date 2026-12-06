@@ -4215,7 +4215,13 @@
     "editRequestAccepted": "Sugerencia de edición aceptada",
     "editRequestRejected": "Sugerencia de edición rechazada",
     "editRequestWithdrawn": "Sugerencia de edición retirada",
-    "chunkCreated": "Chunk creado"
+    "chunkCreated": "Chunk creado",
+    "status": {
+      "success": "Éxito",
+      "error": "Error",
+      "warning": "Advertencia",
+      "info": "Información"
+    }
   },
   "setupUsername": {
     "title": "Crea tu Cuenta",

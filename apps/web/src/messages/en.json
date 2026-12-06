@@ -4215,7 +4215,13 @@
     "editRequestAccepted": "Edit suggestion accepted",
     "editRequestRejected": "Edit suggestion rejected",
     "editRequestWithdrawn": "Edit suggestion withdrawn",
-    "chunkCreated": "Chunk created"
+    "chunkCreated": "Chunk created",
+    "status": {
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information"
+    }
   },
   "setupUsername": {
     "title": "Create Your Account",

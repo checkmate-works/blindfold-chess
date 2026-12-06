@@ -4215,7 +4215,13 @@
     "editRequestAccepted": "編集リクエストを承認しました",
     "editRequestRejected": "編集リクエストを却下しました",
     "editRequestWithdrawn": "編集リクエストを取り下げました",
-    "chunkCreated": "チャンクを作成しました"
+    "chunkCreated": "チャンクを作成しました",
+    "status": {
+      "success": "成功",
+      "error": "エラー",
+      "warning": "警告",
+      "info": "お知らせ"
+    }
   },
   "setupUsername": {
     "title": "アカウント登録",
