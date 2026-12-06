@@ -1005,7 +1005,8 @@
       "nextMove": "Próximo movimento",
       "goToEnd": "Ir para o fim",
       "play": "Reproduzir",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "replayTitle": "Replay da partida"
     },
     "help": {
       "input": {

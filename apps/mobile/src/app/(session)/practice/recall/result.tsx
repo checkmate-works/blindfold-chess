@@ -52,7 +52,8 @@ import {
  * headed like its accuracy, over the same bar split first-try / stumbled /
  * couldn't-recall, the wrong-try count where it notes extra pieces, and the
  * exact figures in its small stat line (the web leads with a large centred
- * "Recall rate: x% (a/b)" instead). Then the game's board with
+ * "Recall rate: x% (a/b)" instead). Then the game's board, headed as
+ * position memory's boards are (the web's has no heading), with
  * the web's step buttons under it, "By Move" — one marker per move and per
  * wrong try — and the moves, headed as position memory's boards are, with
  * an icon for each list; each move is dotted in the bar's colour for how it
@@ -187,20 +188,25 @@ export default function RecallResult() {
         </View>
 
         {shown && (
-          <View style={styles.board}>
-            <ChessBoard
-              fen={shown.fen}
-              flipped={playerColor === "black"}
-              lastMove={shown.lastMove ?? null}
-              maxSize={boardSize}
-            />
-            <View style={{ width: boardSize }}>
-              <MoveNavigation
-                ply={ply}
-                lastPly={lastPly}
-                onChange={setPly}
-                playback={{ playing, onToggle: togglePlay }}
+          <View>
+            <ResultSectionCaption>
+              {t("recall.summary.replayTitle")}
+            </ResultSectionCaption>
+            <View style={styles.board}>
+              <ChessBoard
+                fen={shown.fen}
+                flipped={playerColor === "black"}
+                lastMove={shown.lastMove ?? null}
+                maxSize={boardSize}
               />
+              <View style={{ width: boardSize }}>
+                <MoveNavigation
+                  ply={ply}
+                  lastPly={lastPly}
+                  onChange={setPly}
+                  playback={{ playing, onToggle: togglePlay }}
+                />
+              </View>
             </View>
           </View>
         )}
