@@ -1049,7 +1049,7 @@
       "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
       "clearConfirmButton": "クリア"
     },
-    "completed": "感想戦完了！"
+    "completed": "棋譜再現完了！"
   },
   "learn": {
     "sampleGame": "サンプル対局を再生",
@@ -1085,7 +1085,7 @@
     "sideLabel": "あなたの手番",
     "levelLabel": "AIの強さ",
     "dateLabel": "対局日時",
-    "recall": "感想戦をする（棋譜再現）",
+    "recall": "棋譜再現をする",
     "share": "PGNを共有",
     "delete": "削除",
     "deleteHint": "対局を左にスワイプするか長押しすると削除できます。",
