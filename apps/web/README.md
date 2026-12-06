@@ -167,6 +167,15 @@ Internal admin dashboard at `/admin` with Role-Based Access Control (RBAC). Requ
 
 See [docs/admin-panel-setup.md](docs/admin-panel-setup.md) for setup instructions.
 
+## Moderation
+
+Members report posts, comments, profiles, Kata and positions; the moderators
+are emailed hourly and review the queue at `/admin/reports` within 24 hours.
+Account-deletion and erasure requests have their own runbook.
+
+See [docs/moderation-runbook.md](docs/moderation-runbook.md) and
+[docs/account-erasure-runbook.md](docs/account-erasure-runbook.md).
+
 ## Avatar Storage
 
 Profile avatar image upload using Supabase Storage. Requires a storage bucket with RLS policies.
@@ -190,12 +199,16 @@ under `src/app/[locale]/_components/` (rendering).
 ## Cron Jobs
 
 Scheduled jobs run as Vercel Cron Jobs, configured in `vercel.json` (`crons`
-field) and implemented as route handlers under `src/app/api/cron/`. One has
-setup of its own:
+field) and implemented as route handlers under `src/app/api/cron/`. Two need
+more than the deployment itself:
 
 - **Monthly leaderboard badges** — every 1st of the month at UTC 01:00 (JST
   10:00), `/api/cron/grant-monthly-leaderboard-badges`. Needs only
   `CRON_SECRET` below.
+- **Content-report digest** — hourly, `/api/cron/notify-content-reports`.
+  Emails the moderators when members have reported content; needs Resend and
+  optionally `MODERATION_NOTIFY_EMAIL` ([docs/environment-variables.md](docs/environment-variables.md)),
+  and is described in [docs/moderation-runbook.md](docs/moderation-runbook.md).
 
 Every route handler authenticates incoming requests by comparing the `Authorization: Bearer <token>` header against `process.env.CRON_SECRET`. Vercel Cron Jobs automatically attach this header when a `CRON_SECRET` environment variable exists on the project, but **the value itself is not auto-generated — you must create and set it yourself**.
 

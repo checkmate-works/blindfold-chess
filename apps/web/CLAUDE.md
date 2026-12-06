@@ -68,6 +68,10 @@ task loads only its own:
   `src/lib/db/rank-evaluation.ts`; definitions in `src/lib/db/data/ranks.ts`
 - Moderation and audit log: `@design` TSDoc on `moderationActions` in
   `src/lib/db/schema/moderation.ts`
+- Content reports (通報) and terms acceptance (規約同意): design in the TSDoc
+  of `contentReports` (`src/lib/db/schema/moderation.ts`) and
+  `termsAcceptances` (`src/lib/db/schema/auth.ts`); operations in
+  `docs/moderation-runbook.md`
 - User grants (権限付与), ad-free sources: TSDoc of
   `src/lib/users/user-grants.ts` and on `userGrants` in
   `src/lib/db/schema/grants.ts`; `src/lib/ads/ad-free-entitlement.ts` is the
