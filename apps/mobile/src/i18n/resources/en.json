@@ -948,7 +948,6 @@
     "session": {
       "memorize": "Memorize the Position",
       "memorized": "I've Memorized",
-      "recreate": "Recreate",
       "viewAgain": "View Again",
       "showAnswer": "Show Answer"
     },

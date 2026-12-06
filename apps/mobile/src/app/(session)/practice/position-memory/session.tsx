@@ -58,7 +58,7 @@ import {
  *
  * - memorize: "Memorize the Position" with the clock, the board (under the
  *   "3, 2, 1, START!" countdown) and "I've Memorized", nothing else;
- * - recreate: "Recreate" with the board tools and the empty board, then
+ * - recreate: the board tools and the empty board, with no title, then
  *   "View Again" and "Show Answer" side by side over Submit.
  *
  * Each step's actions are pinned in the footer, as the other sessions' and
@@ -375,15 +375,7 @@ export default function PositionMemorySession() {
 
         {!memorizing && (
           <>
-            <View style={styles.recreateHeader}>
-              <Text
-                style={[
-                  styles.recreateTitle,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {t("positionMemory.session.recreate")}
-              </Text>
+            <View style={styles.tools}>
               <BoardTools
                 boardEmpty={isBoardEmpty(recreatedPosition)}
                 onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
@@ -482,11 +474,13 @@ const styles = StyleSheet.create({
     fontSize: 96,
     fontWeight: "900",
   },
-  recreateHeader: {
+  // The board's tools at its trailing edge, as on the FEN drill. No title
+  // sits beside them: the empty board over the palettes already says what
+  // to do, and a title in this row left the tools of a run opened from an
+  // AI game too little width, so it wrapped.
+  tools: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
+    justifyContent: "flex-end",
   },
   footer: {
     gap: spacing.sm,
@@ -500,9 +494,5 @@ const styles = StyleSheet.create({
     flex: 1,
     flexBasis: 0,
     paddingHorizontal: spacing.sm,
-  },
-  recreateTitle: {
-    flexShrink: 1,
-    fontSize: fontSize.lg,
   },
 });

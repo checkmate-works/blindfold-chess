@@ -948,7 +948,6 @@
     "session": {
       "memorize": "局面を覚えてください",
       "memorized": "覚えた",
-      "recreate": "盤面を再現",
       "viewAgain": "もう一度見る",
       "showAnswer": "答えを見る"
     },
