@@ -4,6 +4,8 @@ import { resolveReportedTarget } from './resolveReportedTarget';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
+  loadReportTargetForAdmin: vi.fn(),
+  withReportResolutionClaim: vi.fn(),
   getOpenReportSummary: vi.fn(),
   recordReportResolution: vi.fn(),
   getLivePositionType: vi.fn(),
@@ -16,6 +18,12 @@ const mocks = vi.hoisted(() => ({
   resetProfileContentAdmin: vi.fn(),
 }));
 
+vi.mock('@/lib/moderation/reports/targets', () => ({
+  loadReportTargetForAdmin: mocks.loadReportTargetForAdmin,
+}));
+vi.mock('@/lib/moderation/reports/resolution-claim', () => ({
+  withReportResolutionClaim: mocks.withReportResolutionClaim,
+}));
 vi.mock('../../_lib/auth', () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock('@/lib/moderation/reports/resolve', () => ({
   getOpenReportSummary: mocks.getOpenReportSummary,
@@ -47,14 +55,22 @@ vi.mock('@/lib/server-action-error', () => ({
 const ADMIN_ID = '00000000-0000-4000-8000-0000000000a1';
 const AUTHOR_ID = '00000000-0000-4000-8000-0000000000b1';
 const TARGET_ID = '00000000-0000-4000-8000-0000000000c1';
+const REPORT_IDS = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'];
+const HASH = 'a'.repeat(64);
 const REASON = 'Harassment of another member';
 
 const ok = { success: true } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.withReportResolutionClaim.mockImplementation((_key, work) => work());
+  mocks.loadReportTargetForAdmin.mockResolvedValue({ contentHash: HASH });
   mocks.requireAdmin.mockResolvedValue({ userId: ADMIN_ID });
-  mocks.getOpenReportSummary.mockResolvedValue({ hasOpenReports: true, authorId: AUTHOR_ID });
+  mocks.getOpenReportSummary.mockResolvedValue({
+    reportIds: REPORT_IDS,
+    hasOpenReports: true,
+    authorId: AUTHOR_ID,
+  });
   mocks.recordReportResolution.mockResolvedValue(['report-1', 'report-2']);
   for (const action of [
     mocks.deletePostAdmin,
@@ -75,6 +91,8 @@ function resolve(
   extra: { alsoBanAuthor?: boolean; targetId?: string } = {}
 ) {
   return resolveReportedTarget({
+    reportIds: REPORT_IDS,
+    expectedContentHash: HASH,
     targetType,
     targetId: extra.targetId ?? TARGET_ID,
     resolution,
@@ -180,6 +198,26 @@ describe('resolveReportedTarget: removal by content type', () => {
 });
 
 describe('resolveReportedTarget: rejected before anything changes', () => {
+  it('does not apply a remedy when a different moderator owns the target', async () => {
+    mocks.withReportResolutionClaim.mockResolvedValue({ error: 'reportResolutionBusy' });
+    expect(await resolve('topic_post', 'remove')).toEqual({ error: 'reportResolutionBusy' });
+    expect(mocks.deletePostAdmin).not.toHaveBeenCalled();
+  });
+  it('requires a fresh review when the open report set changes', async () => {
+    mocks.getOpenReportSummary.mockResolvedValue({
+      hasOpenReports: true,
+      authorId: AUTHOR_ID,
+      reportIds: [REPORT_IDS[0]],
+    });
+    expect(await resolve('topic_post', 'remove')).toEqual({ error: 'reportReviewChanged' });
+    expect(mocks.deletePostAdmin).not.toHaveBeenCalled();
+  });
+  it('requires a fresh review when the content changes', async () => {
+    mocks.loadReportTargetForAdmin.mockResolvedValue({ contentHash: 'b'.repeat(64) });
+    expect(await resolve('topic_post', 'remove')).toEqual({ error: 'reportReviewChanged' });
+    expect(mocks.deletePostAdmin).not.toHaveBeenCalled();
+  });
+
   it('rejects remove on a user report', async () => {
     expect(await resolve('user', 'remove')).toEqual({ error: 'invalidResolution' });
     expect(mocks.recordReportResolution).not.toHaveBeenCalled();
@@ -193,7 +231,11 @@ describe('resolveReportedTarget: rejected before anything changes', () => {
   });
 
   it('rejects ban when the reports recorded no author', async () => {
-    mocks.getOpenReportSummary.mockResolvedValue({ hasOpenReports: true, authorId: null });
+    mocks.getOpenReportSummary.mockResolvedValue({
+      reportIds: REPORT_IDS,
+      hasOpenReports: true,
+      authorId: null,
+    });
 
     expect(await resolve('topic_post', 'ban')).toEqual({ error: 'invalidResolution' });
     expect(mocks.banUser).not.toHaveBeenCalled();
@@ -222,6 +264,8 @@ describe('resolveReportedTarget: rejected before anything changes', () => {
 
   it('requires a reason', async () => {
     const result = await resolveReportedTarget({
+      reportIds: REPORT_IDS,
+      expectedContentHash: HASH,
       targetType: 'topic_post',
       targetId: TARGET_ID,
       resolution: 'dismiss',

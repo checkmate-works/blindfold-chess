@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import { contentReports, db, positions } from '@/lib/db';
@@ -14,8 +14,8 @@ import type { ReportTargetType } from './types';
  *
  * A moderator decides what to do with a piece of content, not with each
  * report about it. Every function here therefore takes a target
- * (`targetType` + `targetId`), and closing it closes every report on it that
- * is still open, however many members filed one. The queue (`./queue.ts`)
+ * (`targetType` + `targetId`), and closing it closes only the reviewed report IDs that
+ * are still open. New reports remain available for the next review. The queue (`./queue.ts`)
  * shows one row per target for the same reason.
  *
  * @design State table plus audit row
@@ -29,6 +29,7 @@ import type { ReportTargetType } from './types';
 
 /** How the open reports on a target are being closed. */
 export type ReportClosure = {
+  reportIds: string[];
   targetType: ReportTargetType;
   targetId: string;
   status: 'actioned' | 'dismissed';
@@ -37,12 +38,13 @@ export type ReportClosure = {
 };
 
 /**
- * Mark every open report on the target as `status`, inside the caller's
+ * Mark the reviewed open reports on the target as `status`, inside the caller's
  * transaction, and return the ids it closed. Reports already resolved are
  * left as they are, so an empty array means another moderator got there
  * first (or nothing was open).
  */
 export async function closeOpenReports(tx: DbTx, closure: ReportClosure): Promise<string[]> {
+  if (closure.reportIds.length === 0) return [];
   const rows = await tx
     .update(contentReports)
     .set({
@@ -54,7 +56,8 @@ export async function closeOpenReports(tx: DbTx, closure: ReportClosure): Promis
       and(
         eq(contentReports.targetType, closure.targetType),
         eq(contentReports.targetId, closure.targetId),
-        eq(contentReports.status, 'open')
+        eq(contentReports.status, 'open'),
+        inArray(contentReports.id, closure.reportIds)
       )
     )
     .returning({ id: contentReports.id });
@@ -74,6 +77,7 @@ export type ReportResolution = 'remove' | 'reset_profile' | 'ban' | 'handled' | 
  * resolution), no audit row is written: there is no decision to record.
  */
 export async function recordReportResolution(input: {
+  reportIds: string[];
   targetType: ReportTargetType;
   targetId: string;
   resolution: ReportResolution;
@@ -85,6 +89,7 @@ export async function recordReportResolution(input: {
   const dismissed = input.resolution === 'dismiss';
   return db.transaction(async (tx) => {
     const reportIds = await closeOpenReports(tx, {
+      reportIds: input.reportIds,
       targetType: input.targetType,
       targetId: input.targetId,
       status: dismissed ? 'dismissed' : 'actioned',
@@ -115,18 +120,14 @@ export async function recordReportResolution(input: {
 export async function getOpenReportSummary(
   targetType: ReportTargetType,
   targetId: string
-): Promise<{ hasOpenReports: boolean; authorId: string | null }> {
+): Promise<{ hasOpenReports: boolean; authorId: string | null; reportIds: string[] }> {
   const where = and(
     eq(contentReports.targetType, targetType),
     eq(contentReports.targetId, targetId),
     eq(contentReports.status, 'open')
   );
-  const [open] = await db
-    .select({ id: contentReports.id })
-    .from(contentReports)
-    .where(where)
-    .limit(1);
-  if (!open) return { hasOpenReports: false, authorId: null };
+  const open = await db.select({ id: contentReports.id }).from(contentReports).where(where);
+  if (open.length === 0) return { hasOpenReports: false, authorId: null, reportIds: [] };
 
   const [authored] = await db
     .select({ authorId: contentReports.targetAuthorId })
@@ -134,7 +135,11 @@ export async function getOpenReportSummary(
     .where(and(where, isNotNull(contentReports.targetAuthorId)))
     .orderBy(desc(contentReports.createdAt))
     .limit(1);
-  return { hasOpenReports: true, authorId: authored?.authorId ?? null };
+  return {
+    hasOpenReports: true,
+    authorId: authored?.authorId ?? null,
+    reportIds: open.map((row) => row.id),
+  };
 }
 
 /**

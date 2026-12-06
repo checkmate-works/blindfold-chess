@@ -1,11 +1,13 @@
 'use server';
 
+import { withReportResolutionClaim } from '@/lib/moderation/reports/resolution-claim';
 import type { ReportResolution } from '@/lib/moderation/reports/resolve';
 import {
   getLivePositionType,
   getOpenReportSummary,
   recordReportResolution,
 } from '@/lib/moderation/reports/resolve';
+import { loadReportTargetForAdmin } from '@/lib/moderation/reports/targets';
 import type { ReportTargetType } from '@/lib/moderation/reports/types';
 import { isReportTargetType } from '@/lib/moderation/reports/types';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
@@ -24,7 +26,7 @@ import { deleteGameCommentAdmin } from './deleteGameCommentAdmin';
 import { resetProfileContentAdmin } from './resetProfileContentAdmin';
 
 /**
- * Resolve every open report on one target (通報の解決), applying the remedy
+ * Resolve the reviewed open reports on one target (通報の解決), applying the remedy
  * the moderator chose:
  *
  * - `remove`: soft-delete the content through the admin removal that already
@@ -58,6 +60,8 @@ import { resetProfileContentAdmin } from './resetProfileContentAdmin';
  * user page finishes it.
  */
 export async function resolveReportedTarget(input: {
+  reportIds: string[];
+  expectedContentHash: string | null;
   targetType: string;
   targetId: string;
   resolution: ReportResolution;
@@ -70,6 +74,8 @@ export async function resolveReportedTarget(input: {
     | 'reasonTooLong'
     | 'invalidReportTarget'
     | 'invalidResolution'
+    | 'reportResolutionBusy'
+    | 'reportReviewChanged'
     | 'noOpenReports'
     | 'removalFailed'
     | 'avatarNotCleared'
@@ -94,99 +100,127 @@ export async function resolveReportedTarget(input: {
 
   const { targetType, targetId, resolution } = input;
   if (!isReportTargetType(targetType) || !isValidUUID(targetId)) {
-    return { error: 'invalidReportTarget' };
+    return { error: 'invalidReportTarget' } as const;
   }
 
-  const { hasOpenReports, authorId } = await getOpenReportSummary(targetType, targetId);
-  if (!hasOpenReports) {
-    return { error: 'noOpenReports' };
-  }
-
-  // A `user` report's target is the user. For content it is the author the
-  // reports recorded, since the content itself may already be gone.
-  const banTargetId = targetType === 'user' ? targetId : authorId;
-
-  // Checked before anything changes, so a wrong button changes nothing.
   if (
-    (resolution === 'remove' && targetType === 'user') ||
-    (resolution === 'reset_profile' && targetType !== 'user') ||
-    (resolution === 'ban' && !banTargetId)
+    !['remove', 'reset_profile', 'ban', 'handled', 'dismiss'].includes(resolution) ||
+    !Array.isArray(input.reportIds) ||
+    input.reportIds.length === 0 ||
+    !input.reportIds.every((id) => typeof id === 'string' && isValidUUID(id)) ||
+    !(
+      input.expectedContentHash === null ||
+      (typeof input.expectedContentHash === 'string' &&
+        /^[a-f0-9]{64}$/.test(input.expectedContentHash))
+    )
   ) {
-    return { error: 'invalidResolution' };
+    return { error: 'invalidResolution' } as const;
   }
-
-  let subscriptionWarning = false;
-  if (resolution === 'remove' && targetType !== 'user') {
-    const removed = await removeContent(targetType, targetId, reason);
-    if (removed !== 'removed') return { error: removed };
-  } else if (resolution === 'reset_profile') {
-    const reset = await resetProfileContentAdmin(targetId, reason);
-    if ('error' in reset) {
-      // `avatarNotCleared` passes through with the reports still open: the
-      // fields are reset, and running the reset again retries the avatar.
-      if (reset.error === 'profileNotFound') return { error: 'removalFailed' };
-      return { error: reset.error };
-    }
-  } else if (resolution === 'ban' && banTargetId) {
-    const banned = await banUser(banTargetId, reason);
-    if ('error' in banned) {
-      // The ban itself stands when only the subscription cancellation failed,
-      // so the reports are closed and the warning returned afterwards.
-      if (banned.error !== 'bannedButSubscriptionNotCanceled') return banned;
-      subscriptionWarning = true;
-    }
-  }
-
-  const remedyApplied =
-    resolution === 'remove' || resolution === 'reset_profile' || resolution === 'ban';
-
-  const ipAddress = await getClientIp();
-  try {
-    const closedIds = await recordReportResolution({
+  return withReportResolutionClaim(`${targetType}:${targetId.toLowerCase()}`, async () => {
+    const { hasOpenReports, authorId, reportIds } = await getOpenReportSummary(
       targetType,
-      targetId,
-      resolution,
-      actorId: auth.userId,
-      reason,
-      ipAddress,
-    });
-    // Another moderator closed them meanwhile. After a remedy that is fine:
-    // the content is dealt with and nothing is left open. Without one, this
-    // call resolved nothing and should not claim to have.
-    if (closedIds.length === 0 && !remedyApplied) {
-      return { error: 'noOpenReports' };
-    }
-  } catch (error) {
-    return handleAdminActionError(
-      error,
-      `[resolveReportedTarget] close reports after ${resolution} of ${targetType} ${targetId}`,
-      remedyApplied ? 'removedButReportsNotClosed' : 'failedToCloseReports'
+      targetId
     );
-  }
+    if (!hasOpenReports) {
+      return { error: 'noOpenReports' } as const;
+    }
 
-  if (subscriptionWarning) {
-    return { error: 'bannedButSubscriptionNotCanceled' };
-  }
+    const reviewed = new Set(input.reportIds);
+    if (reviewed.size !== reportIds.length || reportIds.some((id) => !reviewed.has(id))) {
+      return { error: 'reportReviewChanged' } as const;
+    }
+    const current = await loadReportTargetForAdmin(targetType, targetId);
+    if ((current?.contentHash ?? null) !== input.expectedContentHash) {
+      return { error: 'reportReviewChanged' } as const;
+    }
 
-  if (
-    (resolution === 'remove' || resolution === 'reset_profile') &&
-    input.alsoBanAuthor === true &&
-    banTargetId
-  ) {
-    const banned = await banUser(banTargetId, reason);
-    if ('error' in banned) {
-      if (banned.error === 'bannedButSubscriptionNotCanceled') return banned;
-      // `banUser` reports its own unexpected failures; this records that a
-      // resolution was left half done, and which.
+    // A `user` report's target is the user. For content it is the author the
+    // reports recorded, since the content itself may already be gone.
+    const banTargetId = targetType === 'user' ? targetId : authorId;
+
+    // Checked before anything changes, so a wrong button changes nothing.
+    if (
+      (resolution === 'remove' && targetType === 'user') ||
+      (resolution === 'reset_profile' && targetType !== 'user') ||
+      (resolution === 'ban' && !banTargetId)
+    ) {
+      return { error: 'invalidResolution' } as const;
+    }
+
+    let subscriptionWarning = false;
+    if (resolution === 'remove' && targetType !== 'user') {
+      const removed = await removeContent(targetType, targetId, reason);
+      if (removed !== 'removed') return { error: removed };
+    } else if (resolution === 'reset_profile') {
+      const reset = await resetProfileContentAdmin(targetId, reason);
+      if ('error' in reset) {
+        // `avatarNotCleared` passes through with the reports still open: the
+        // fields are reset, and running the reset again retries the avatar.
+        if (reset.error === 'profileNotFound') return { error: 'removalFailed' } as const;
+        return { error: reset.error };
+      }
+    } else if (resolution === 'ban' && banTargetId) {
+      const banned = await banUser(banTargetId, reason);
+      if ('error' in banned) {
+        // The ban itself stands when only the subscription cancellation failed,
+        // so the reports are closed and the warning returned afterwards.
+        if (banned.error !== 'bannedButSubscriptionNotCanceled') return banned;
+        subscriptionWarning = true;
+      }
+    }
+
+    const remedyApplied =
+      resolution === 'remove' || resolution === 'reset_profile' || resolution === 'ban';
+
+    const ipAddress = await getClientIp();
+    try {
+      const closedIds = await recordReportResolution({
+        reportIds: input.reportIds,
+        targetType,
+        targetId,
+        resolution,
+        actorId: auth.userId,
+        reason,
+        ipAddress,
+      });
+      // Another moderator closed them meanwhile. After a remedy that is fine:
+      // the content is dealt with and nothing is left open. Without one, this
+      // call resolved nothing and should not claim to have.
+      if (closedIds.length === 0 && !remedyApplied) {
+        return { error: 'noOpenReports' } as const;
+      }
+    } catch (error) {
       return handleAdminActionError(
-        new Error(`banUser returned ${banned.error}`),
-        `[resolveReportedTarget] ban after ${resolution} of ${targetType} ${targetId}`,
-        'resolvedButBanFailed'
+        error,
+        `[resolveReportedTarget] close reports after ${resolution} of ${targetType} ${targetId}`,
+        remedyApplied ? 'removedButReportsNotClosed' : 'failedToCloseReports'
       );
     }
-  }
 
-  return { success: true };
+    if (subscriptionWarning) {
+      return { error: 'bannedButSubscriptionNotCanceled' } as const;
+    }
+
+    if (
+      (resolution === 'remove' || resolution === 'reset_profile') &&
+      input.alsoBanAuthor === true &&
+      banTargetId
+    ) {
+      const banned = await banUser(banTargetId, reason);
+      if ('error' in banned) {
+        if (banned.error === 'bannedButSubscriptionNotCanceled') return banned;
+        // `banUser` reports its own unexpected failures; this records that a
+        // resolution was left half done, and which.
+        return handleAdminActionError(
+          new Error(`banUser returned ${banned.error}`),
+          `[resolveReportedTarget] ban after ${resolution} of ${targetType} ${targetId}`,
+          'resolvedButBanFailed'
+        );
+      }
+    }
+
+    return { success: true } as const;
+  });
 }
 
 /**

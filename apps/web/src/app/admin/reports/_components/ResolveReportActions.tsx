@@ -12,6 +12,8 @@ import { resolveReportedTarget } from '../_actions/resolveReportedTarget';
 type Resolution = Parameters<typeof resolveReportedTarget>[0]['resolution'];
 
 type Props = {
+  reportIds: string[];
+  expectedContentHash: string | null;
   targetType: string;
   targetId: string;
   /** The content still exists and has an admin removal (never for a profile). */
@@ -30,14 +32,16 @@ const COMMON_LABELS = {
 };
 
 /**
- * The resolutions offered for one reported target. Each closes every open
- * report on the target; which ones are offered depends on what the target is
+ * The resolutions offered for one reported target. Each closes the reviewed open
+ * reports on the target; which ones are offered depends on what the target is
  * (a profile can be reset but not removed) and whether it still exists.
  *
  * The page refreshes after a resolution so the reports' new state and the
  * sidebar's open count (rendered by the admin layout) both update.
  */
 export function ResolveReportActions({
+  reportIds,
+  expectedContentHash,
   targetType,
   targetId,
   canRemove,
@@ -50,13 +54,16 @@ export function ResolveReportActions({
   function act(resolution: Resolution, withBanOption = false) {
     return async (reason: string) => {
       const result = await resolveReportedTarget({
+        reportIds,
+        expectedContentHash,
         targetType,
         targetId,
         resolution,
         reason,
         alsoBanAuthor: withBanOption ? alsoBanRef.current?.checked === true : undefined,
       });
-      if ('success' in result) router.refresh();
+      if ('success' in result || ('error' in result && result.error === 'reportReviewChanged'))
+        router.refresh();
       return result;
     };
   }
@@ -84,8 +91,8 @@ export function ResolveReportActions({
           action={act('remove', true)}
         >
           <p className="text-sm text-muted-foreground mb-4">
-            The content is deleted for everyone and every open report on it is closed as actioned.
-            The author is not notified.
+            The content is deleted for everyone and the reviewed open reports on it is closed as
+            actioned. The author is not notified.
           </p>
           {alsoBan('Also ban the author')}
         </ReasonConfirmButton>

@@ -1,9 +1,12 @@
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { closeOpenReports, recordReportResolution } from './resolve';
 
 const mocks = vi.hoisted(() => ({
   updateSet: vi.fn(),
+  where: vi.fn(),
   returning: vi.fn(),
   transaction: vi.fn(),
   logModerationAction: vi.fn(),
@@ -14,7 +17,12 @@ function makeTx() {
     update: () => ({
       set: (values: unknown) => {
         mocks.updateSet(values);
-        return { where: () => ({ returning: mocks.returning }) };
+        return {
+          where: (condition: SQL) => {
+            mocks.where(condition);
+            return { returning: mocks.returning };
+          },
+        };
       },
     }),
   };
@@ -44,6 +52,7 @@ beforeEach(() => {
 
 function record(resolution: Parameters<typeof recordReportResolution>[0]['resolution']) {
   return recordReportResolution({
+    reportIds: ['r1', 'r2'],
     targetType: 'topic_post',
     targetId: TARGET_ID,
     resolution,
@@ -57,6 +66,7 @@ describe('closeOpenReports', () => {
   it('sets the status and resolver on the open reports and returns their ids', async () => {
     const resolvedAt = new Date('2026-12-06T00:00:00Z');
     const ids = await closeOpenReports(makeTx() as never, {
+      reportIds: ['r1', 'r2'],
       targetType: 'chunk',
       targetId: TARGET_ID,
       status: 'dismissed',
@@ -65,6 +75,9 @@ describe('closeOpenReports', () => {
     });
 
     expect(ids).toEqual(['r1', 'r2']);
+    const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[0][0]);
+    expect(query.sql).toContain(' in (');
+    expect(query.params).toEqual(expect.arrayContaining(['r1', 'r2']));
     expect(mocks.updateSet).toHaveBeenCalledWith({
       status: 'dismissed',
       resolvedAt,

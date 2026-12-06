@@ -147,6 +147,10 @@ export default async function AdminReportDetailPage({
         <h2 className="text-lg font-semibold">Resolve</h2>
         {hasOpenReports ? (
           <ResolveReportActions
+            reportIds={detail.reports
+              .filter((report) => report.status === 'open')
+              .map((report) => report.id)}
+            expectedContentHash={current?.contentHash ?? null}
             targetType={targetType}
             targetId={targetId}
             canRemove={current !== null && targetType !== 'user'}

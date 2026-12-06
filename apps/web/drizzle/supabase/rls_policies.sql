@@ -1112,3 +1112,6 @@ ALTER TABLE "position_tags" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "position_tags_select" ON "position_tags";
 CREATE POLICY "position_tags_select" ON "position_tags"
   FOR SELECT USING (true);
+
+ALTER TABLE "report_resolution_claims" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "report_resolution_claims" FORCE ROW LEVEL SECURITY;

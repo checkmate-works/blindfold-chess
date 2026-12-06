@@ -1044,3 +1044,5 @@ REVOKE ALL ON TABLE public.game_ai_review_jobs FROM authenticated, anon;
 -- before Supabase stopped granting table privileges by default still holds —
 -- including on tables created later by migrations. Keep it last.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+
+REVOKE ALL ON TABLE public.report_resolution_claims FROM authenticated, anon;

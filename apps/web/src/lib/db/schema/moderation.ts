@@ -357,3 +357,10 @@ export const userActivityLog = pgTable(
 
 export type UserActivityLog = typeof userActivityLog.$inferSelect;
 export type NewUserActivityLog = typeof userActivityLog.$inferInsert;
+
+/** Exclusive ownership of a target while a moderator applies a resolution. */
+export const reportResolutionClaims = pgTable('report_resolution_claims', {
+  targetKey: text('target_key').primaryKey(),
+  token: uuid('token').defaultRandom().notNull(),
+  ...createdAtOnly,
+});
