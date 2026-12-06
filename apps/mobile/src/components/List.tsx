@@ -305,7 +305,7 @@ function toneColors(tone: ListIconTone, colors: ThemeColors) {
     case "blue":
       return { fill: colors.accentBlueSoft, glyph: colors.accentBlue };
     case "purple":
-      return { fill: colors.accentPurpleSoft, glyph: colors.accentPurple };
+      return { fill: colors.listIconPurpleSoft, glyph: colors.listIconPurple };
     case "neutral":
       return { fill: colors.secondary, glyph: colors.foreground };
   }
