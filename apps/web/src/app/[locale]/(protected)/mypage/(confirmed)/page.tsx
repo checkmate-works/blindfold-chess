@@ -2,13 +2,12 @@
  * My Page (マイページ, `/mypage`)
  *
  * @description
- * The authenticated user's personal hub. Shows profile card, interview banner,
- * and dashboard sections (Challenge: belt system & records, Social: posts & likes).
+ * The authenticated user's personal hub. Shows profile card and dashboard
+ * sections (Challenge: belt system & records, Social: posts & likes).
  * Distinct from the root dashboard (`/`) which provides quick-access shortcuts.
  *
  * @flow
  * - Profile card with avatar, display name, edit/view links
- * - Interview banner (hidden when all questions answered)
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
  * - Account section: Account settings (email, login methods), Subscription, Benefits
@@ -142,25 +141,6 @@ export default async function MypagePage({ params }: Props) {
       </div>
 
       <Divider />
-
-      {/* Interview banner — hidden when all questions are answered */}
-      {data.unansweredInterviewCount > 0 && (
-        <Link
-          href="/interview"
-          locale={locale}
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-all hover:border-primary/30"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-lg">🎙️</span>
-            <span className="text-sm font-semibold text-foreground">
-              {t('dashboard.interviewBanner')}
-            </span>
-          </div>
-          <span className="bg-primary text-primary-foreground rounded-full text-xs px-1.5 py-0.5 min-w-[1.25rem] text-center">
-            {data.unansweredInterviewCount}
-          </span>
-        </Link>
-      )}
 
       {/* Exp activity heatmap */}
       <section className="rounded-lg border border-border bg-card p-4">
