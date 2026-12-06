@@ -7,7 +7,10 @@ import {
   validateFen,
 } from "@blindfold-chess/features/chess-core";
 import type { Side } from "@blindfold-chess/types";
-import { gameRankGoal } from "@blindfold-chess/features/dojo-journey";
+import {
+  gameRankGoal,
+  goalSettingsMet,
+} from "@blindfold-chess/features/dojo-journey";
 import {
   type PerGamePreferences,
   pickPerGamePreferences,
@@ -33,6 +36,7 @@ import {
 } from "../../../features/game-history/game-history";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { encodeGamePrefsParam } from "../../../features/ai-game/lib/game-prefs-param";
+import { playSettingsOf } from "../../../features/ai-game/lib/rank-evidence";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing } from "../../../theme";
 
@@ -63,6 +67,11 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * The header's ribbon opens the next game rank's conditions
  * (`RankGoalSheet`): the dojo's rows name the requirement in one line, and
  * the details are given here, where the settings that meet them are chosen.
+ * The ribbon itself says whether a win would count: filled and green once
+ * the player is signed in and the settings meet every condition the setup
+ * can decide (`goalSettingsMet`), an outline otherwise. Signed out it stays
+ * an outline whatever the settings, since no win is counted then; what only
+ * the game decides (1dan's peeks) does not hold it back.
  */
 export default function AiGameSetup() {
   const { t } = useTranslation();
@@ -100,6 +109,12 @@ export default function AiGameSetup() {
   const { highest, signedIn, rankKnown } = useDojoJourney();
   const rankGoal = rankKnown ? gameRankGoal(highest) : undefined;
   const [rankGoalOpen, setRankGoalOpen] = useState(false);
+  const rankGoalMet =
+    rankGoal !== undefined &&
+    signedIn &&
+    goalSettingsMet(rankGoal.requirement, playSettingsOf(gamePrefs), {
+      startingFen,
+    });
 
   const handleStart = () => {
     router.push({
@@ -128,12 +143,16 @@ export default function AiGameSetup() {
       headerAction={
         rankGoal
           ? {
-              icon: "ribbon-outline",
-              accessibilityLabel: t("aiGame.rankGoal.open", {
-                rank: t(`ranks.names.${rankGoal.rank}`),
-              }),
+              icon: rankGoalMet ? "ribbon" : "ribbon-outline",
+              accessibilityLabel: t(
+                rankGoalMet
+                  ? "aiGame.rankGoal.openMet"
+                  : "aiGame.rankGoal.open",
+                { rank: t(`ranks.names.${rankGoal.rank}`) },
+              ),
               onPress: () => setRankGoalOpen(true),
               testID: "ai-game-rank-goal",
+              active: rankGoalMet,
             }
           : undefined
       }
