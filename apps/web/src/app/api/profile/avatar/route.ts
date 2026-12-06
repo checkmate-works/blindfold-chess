@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { parseImageUpload } from '@/lib/images/parse-upload';
 import { ALLOWED_IMAGE_MIME_TYPES, AVATAR_MAX_FILE_SIZE } from '@/lib/images/policy';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
 
@@ -16,6 +17,13 @@ export async function POST(request: Request) {
     return guardResult.response;
   }
   const { user } = guardResult;
+
+  // The avatar is shown to other members, so setting it needs the current
+  // terms. Clearing it (DELETE) publishes nothing and stays ungated.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) {
+    return NextResponse.json(termsError, { status: 403 });
+  }
 
   // Parse + allow-list + size cap + magic-byte check, in that order. Shared
   // with the admin image endpoints so the avatar path cannot quietly lose a

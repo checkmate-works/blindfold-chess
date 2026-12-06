@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { profileCacheTag } from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 
@@ -16,6 +18,8 @@ const mockWhere = vi.fn<() => unknown[]>().mockReturnValue([{ username: 'tester'
 vi.mock('@/lib/supabase/server');
 
 vi.mock('@/lib/moderation/ban');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -54,6 +58,18 @@ describe('saveOnboardingProfile', () => {
 
       expect(result).toEqual({ error: 'banned' });
       expect(mockWhere).not.toHaveBeenCalled();
+    });
+
+    it('refuses a member who has not accepted the current terms and writes nothing', async () => {
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await saveOnboardingProfile({ country: 'JP', bio: 'Hello' });
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+      expect(mockSet).not.toHaveBeenCalled();
     });
   });
 
