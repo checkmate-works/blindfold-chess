@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as schema from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { recordActivityDay } from './activity-days';
@@ -22,7 +23,7 @@ const client = postgres(LOCAL_DATABASE_URL, {
   connection: { search_path: schemaName },
   connect_timeout: 3,
 });
-const database = drizzle(client);
+const database = drizzle(client, { schema });
 const userId = randomUUID();
 const claim = (instant: string) => claimDueReminders(database, sql`${instant}::timestamptz`);
 
