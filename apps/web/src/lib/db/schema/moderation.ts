@@ -167,10 +167,16 @@ export const contentReports = pgTable(
     targetAuthorId: uuid('target_author_id'), // references auth.users ON DELETE SET NULL
     reason: varchar('reason', { length: 30 }).$type<ReportReason>().notNull(),
     details: text('details'),
+    // The default is a plain value, as on the other jsonb columns, not a
+    // `sql` template: column definitions run when the module is imported, and
+    // tests that mock `drizzle-orm` without `sql` still import this schema.
+    // drizzle-kit renders it as the same `'{}'::jsonb`. The cast is because
+    // `{}` is not a complete `ReportSnapshot`; the application never relies on
+    // the default, since every insert supplies the snapshot it hashes.
     contentSnapshot: jsonb('content_snapshot')
       .$type<ReportSnapshot>()
       .notNull()
-      .default(sql`'{}'::jsonb`),
+      .default({} as ReportSnapshot),
     /** SHA-256 (hex) of the snapshot with its keys in a fixed order; part of the unique constraint. */
     contentHash: varchar('content_hash', { length: 64 }).notNull(),
     status: varchar('status', { length: 20 }).$type<ReportStatus>().notNull().default('open'),
