@@ -30,7 +30,12 @@ const claim = (instant: string) => claimDueReminders(database, sql`${instant}::t
 describe.skipIf(process.env.RUN_STREAK_DB_TESTS !== '1')('streak persistence in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
-    await client.unsafe(readFileSync('drizzle/20261204173939_create_streak_tables.sql', 'utf8'));
+    // Simulate permissive Supabase defaults before applying the actual migration.
+    await client`ALTER DEFAULT PRIVILEGES IN SCHEMA ${client(schemaName)}
+      GRANT ALL ON TABLES TO anon, authenticated`;
+    await client.begin(async (tx) => {
+      await tx.unsafe(readFileSync('drizzle/20261204173939_create_streak_tables.sql', 'utf8'));
+    });
     await client`CREATE TABLE profiles (id uuid PRIMARY KEY, deleted_at timestamptz, banned_at timestamptz)`;
   });
 
@@ -47,6 +52,21 @@ describe.skipIf(process.env.RUN_STREAK_DB_TESTS !== '1')('streak persistence in 
   afterAll(async () => {
     await client`DROP SCHEMA IF EXISTS ${client(schemaName)} CASCADE`;
     await client.end();
+  });
+
+  it('creates private tables before any later Supabase setup runs', async () => {
+    const tables = ['user_activity_days', 'user_streak_preferences', 'push_tokens'];
+    for (const table of tables) {
+      const name = `${schemaName}.${table}`;
+      const [row] = await client`SELECT relrowsecurity FROM pg_class WHERE oid = ${name}::regclass`;
+      expect(row.relrowsecurity).toBe(true);
+      for (const role of ['anon', 'authenticated']) {
+        const [privileges] = await client`SELECT has_table_privilege(
+          ${role}, ${name}, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER'
+        ) AS allowed`;
+        expect(privileges.allowed).toBe(false);
+      }
+    }
   });
 
   it('records the scheduled date after midnight and does not send it twice', async () => {
