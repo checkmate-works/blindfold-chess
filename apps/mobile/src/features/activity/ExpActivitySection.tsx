@@ -23,6 +23,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { useStreakSummary } from "../streak/use-streak-summary";
 import type { ExpActivity } from "./activity-api";
 import {
   activityChallengeOf,
@@ -55,6 +56,9 @@ const CHEVRON_SIZE = 16;
  * so the panel never opens empty, and the breakdown is always there, for
  * the week or for the day. A second tap on the same bar goes back to the
  * week. Each bar is a button a screen reader names with its date and Exp.
+ *
+ * The streak (連続練習日数) sits at the end of the title's line, as on the
+ * web: smaller than the title, so arriving late moves nothing below it.
  */
 export function ExpActivitySection() {
   const { t } = useTranslation();
@@ -62,7 +66,10 @@ export function ExpActivitySection() {
 
   return (
     <View style={styles.section} testID="mypage-activity">
-      <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+      <View style={styles.titleRow}>
+        <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+        <StreakSummaryText />
+      </View>
       <Card>
         {state.status === "loading" ? (
           <ActivitySkeleton />
@@ -111,6 +118,33 @@ export function ExpActivitySectionSkeleton() {
         <ActivitySkeleton />
       </Card>
     </View>
+  );
+}
+
+/**
+ * "3-day streak · best 10 days", or nothing when `streakSummary` has no
+ * figure worth showing.
+ */
+function StreakSummaryText() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const summary = useStreakSummary();
+  if (!summary) return null;
+  const parts = [
+    summary.current !== null
+      ? t("streak.note", { days: summary.current })
+      : null,
+    summary.longest !== null
+      ? t("streak.longest", { days: summary.longest })
+      : null,
+  ].filter((part) => part !== null);
+  return (
+    <Text
+      style={[styles.streak, { color: colors.mutedForeground }]}
+      testID="mypage-streak"
+    >
+      {parts.join(" · ")}
+    </Text>
   );
 }
 
@@ -451,6 +485,17 @@ function moduleName(module: string, t: TFunction): string {
 const styles = StyleSheet.create({
   section: {
     gap: spacing.sm + 4,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+  streak: {
+    flexShrink: 1,
+    textAlign: "right",
+    fontSize: fontSize.sm,
   },
   placeholder: {
     alignItems: "center",

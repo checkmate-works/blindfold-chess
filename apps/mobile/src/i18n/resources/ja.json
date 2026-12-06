@@ -1727,6 +1727,7 @@
   },
   "streak": {
     "note": "{{days}}日連続",
+    "longest": "最長 {{days}}日",
     "reminderChannel": "練習のリマインダー",
     "settings": {
       "title": "連続練習日数",

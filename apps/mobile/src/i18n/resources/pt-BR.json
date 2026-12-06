@@ -1727,6 +1727,7 @@
   },
   "streak": {
     "note": "sequência de {{days}} dias",
+    "longest": "melhor: {{days}} dias",
     "reminderChannel": "Lembrete de prática",
     "settings": {
       "title": "Sequência de prática",
