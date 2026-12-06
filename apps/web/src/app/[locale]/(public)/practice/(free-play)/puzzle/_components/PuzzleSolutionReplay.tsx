@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { BoardFrame, ChessBoard } from '@/app/_components';
+import { SideMark } from '@/app/_components/ToneIcons';
 import type { ClientTranslator } from '@/i18n/translator';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
@@ -16,8 +17,6 @@ import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 import { useMovePlayback } from '@/app/[locale]/(public)/practice/_hooks/use-move-playback';
 import { SectionTitle } from '@/app/[locale]/_components';
 import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
-
-import { CircleMarker } from './CircleMarker';
 
 /**
  * Interval between auto-advanced moves in the replay. Matches the value used
@@ -142,11 +141,11 @@ export function PuzzleSolutionReplay({
               <div className="flex items-center text-xs font-medium text-muted-foreground">
                 <span className="w-10 shrink-0" />
                 <span className="flex-1 px-2 flex items-center gap-1.5">
-                  <CircleMarker color="w" />
+                  <SideMark side="w" />
                   {tCommon('white')}
                 </span>
                 <span className="flex-1 px-2 flex items-center gap-1.5">
-                  <CircleMarker color="b" />
+                  <SideMark side="b" />
                   {tCommon('black')}
                 </span>
               </div>

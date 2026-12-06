@@ -2,14 +2,13 @@
 
 import { useMemo } from 'react';
 
+import { SideMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 import { fullmoveNumberFromFen } from '@blindfold-chess/features/chess-core/fen';
 import { buildCells, buildRows, groupAttemptsByPlayerStep } from '@blindfold-chess/features/puzzle';
 import type { Attempt, AttemptCell, AttemptStatus } from '@blindfold-chess/features/puzzle';
 import type { PieceColor } from '@blindfold-chess/types';
-
-import { CircleMarker } from './CircleMarker';
 
 type Props = {
   fen: string;
@@ -136,11 +135,11 @@ export function AttemptHistoryPanel({ fen, solutionSans, attempts, notes = [] }:
       <div className="flex items-center px-4 pt-3 text-xs font-medium text-muted-foreground">
         <span className="w-10 shrink-0" />
         <span className="flex-1 px-2 flex items-center gap-1.5">
-          <CircleMarker color="w" />
+          <SideMark side="w" />
           {tCommon('white')}
         </span>
         <span className="flex-1 px-2 flex items-center gap-1.5">
-          <CircleMarker color="b" />
+          <SideMark side="b" />
           {tCommon('black')}
         </span>
       </div>
