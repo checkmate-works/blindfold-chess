@@ -9,6 +9,7 @@ import {
   ACHIEVEMENT_ICON_EMOJI,
   getAchievementDisplayName,
   getAchievementIconEmoji,
+  getAchievementMedalRank,
   slugToDisplayName,
 } from './display';
 
@@ -74,6 +75,25 @@ describe('getAchievementIconEmoji', () => {
       'trophy-silver': '🥈',
       'trophy-bronze': '🥉',
     });
+  });
+});
+
+describe('getAchievementMedalRank', () => {
+  it('draws each emoji-mapped key as the matching medal', () => {
+    expect(getAchievementMedalRank('trophy-gold')).toBe(1);
+    expect(getAchievementMedalRank('trophy-silver')).toBe(2);
+    expect(getAchievementMedalRank('trophy-bronze')).toBe(3);
+  });
+
+  it('has a medal for every key the admin emoji map knows', () => {
+    for (const key of Object.keys(ACHIEVEMENT_ICON_EMOJI)) {
+      expect(getAchievementMedalRank(key)).not.toBeNull();
+    }
+  });
+
+  it('returns null (a trophy) for unknown icon keys', () => {
+    expect(getAchievementMedalRank('unknown-icon')).toBeNull();
+    expect(getAchievementMedalRank('')).toBeNull();
   });
 });
 

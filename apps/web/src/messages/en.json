@@ -4142,8 +4142,8 @@
     "puzzleForkedMessage": "{actor} forked your puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} created a puzzle from your position",
     "memoryForkedMessage": "{actor} forked your position memory",
-    "achievementSingleMessage": "🏆 You earned {name}",
-    "achievementMultipleMessage": "🏆 You earned {count} achievements",
+    "achievementSingleMessage": "You earned {name}",
+    "achievementMultipleMessage": "You earned {count} achievements",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Thank you for your topic post — you've received {days} days of ad-free benefit",

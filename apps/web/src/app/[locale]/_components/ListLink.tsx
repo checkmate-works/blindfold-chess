@@ -14,7 +14,7 @@ export function ListLinkContainer({ children }: ListLinkContainerProps) {
 
 type ListLinkProps = {
   href: string;
-  icon: string;
+  icon: ReactNode;
   title: string;
   meta?: string;
   locale?: string;
