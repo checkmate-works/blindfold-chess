@@ -18,11 +18,10 @@ type Props = {
    * actions, the author and likes, the other positions. The narrow right
    * column on a desktop; on a phone it follows `children`.
    *
-   * Omitted, the page is one column as wide as the panel: the exam problems'
-   * and the custom position's start pages have no author, likes, other
-   * positions or comments to fill a side column, and the exam's memory page
-   * keeps the running session in the same shell, where a third of the panel
-   * would stay empty beside it.
+   * Omitted, the page is one column as wide as the panel: the exam's memory
+   * problem keeps its running session and verdict in this shell, and a
+   * session needs the whole width, where a third of the panel would stay
+   * empty beside it.
    */
   aside?: ReactNode;
   /**
