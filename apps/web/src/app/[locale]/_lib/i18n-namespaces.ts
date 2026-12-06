@@ -89,6 +89,13 @@ export const NAMESPACE_CLASSIFICATION = {
   // route dynamic — see `@/i18n/get-locale-from-pathname-header`), and it
   // renders three section titles from this namespace. ~0.7 KB.
   learn: 'client',
+  // appDownload / emailLink shipped without a classification, which meant
+  // they reached the client dictionary. They are listed as 'client' to keep
+  // that behaviour; at the time of listing their only readers were
+  // `getTranslations` calls (AppDownloadPanel, the email-link page), so
+  // either can move to 'server' once that is re-checked.
+  appDownload: 'client',
+  emailLink: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
   // Common: deletedUser (feed/comment cards) and pagination
