@@ -6,6 +6,8 @@ import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndCheckBan } from '@/lib/auth';
 import { expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
+import type { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { readBio, readCountry } from '@/lib/users/profile-text-rules';
 
 export type SaveOnboardingProfileInput = {
@@ -15,7 +17,11 @@ export type SaveOnboardingProfileInput = {
 
 export type SaveOnboardingProfileResult = ActionResult<
   Record<never, never>,
-  'signInRequired' | 'banned' | 'invalidCountry' | 'bioTooLong'
+  | 'signInRequired'
+  | 'banned'
+  | typeof TERMS_ACCEPTANCE_REQUIRED_ERROR
+  | 'invalidCountry'
+  | 'bioTooLong'
 >;
 
 /**
@@ -37,6 +43,10 @@ export async function saveOnboardingProfile(
   if ('error' in auth) {
     return { error: auth.error === 'banned' ? 'banned' : 'signInRequired' };
   }
+
+  // The bio is shown on the public profile, so it needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(auth.user.id);
+  if (termsError) return termsError;
 
   // Country before bio: when both are invalid, the country error is the one
   // reported.

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -15,6 +17,8 @@ vi.mock('@/lib/users/activity-log');
 vi.mock('@/lib/supabase/server');
 
 vi.mock('@/lib/moderation/ban');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/security/rate-limit');
 
@@ -76,6 +80,28 @@ describe('saveAnswerAction', () => {
       );
       expect(result).toEqual({ error: 'signInRequired' });
       expect(logActivityEvent).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('terms acceptance', () => {
+    it('refuses a member who has not accepted the current terms and writes nothing', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+      mockIsUserBanned.mockResolvedValue(false);
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await saveAnswerAction(
+        testQuestionKey,
+        testLocale,
+        null,
+        createFormData(testAnswerValue)
+      );
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+      expect(mockGetOpenings).not.toHaveBeenCalled();
+      expect(mockInsertValues).not.toHaveBeenCalled();
     });
   });
 

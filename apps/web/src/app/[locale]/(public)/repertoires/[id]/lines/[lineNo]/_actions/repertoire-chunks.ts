@@ -10,6 +10,7 @@ import {
   insertRepertoireChunk,
   isLinkableChunkForViewer,
 } from '@/lib/db/repertoire-chunks';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { notifyRepertoireOwnerOfChunkLink } from '@/lib/notifications/repertoire-chunk-link-notification';
 import { getRepertoireLineForViewer } from '@/lib/repertoires/queries';
 import { replayRepertoireLine } from '@/lib/repertoires/replay-line';
@@ -73,6 +74,10 @@ export async function addRepertoireChunkAction(
     const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.linkRepertoireChunk);
     if ('error' in guardResult) return { success: false, error: guardResult.error };
     const { user } = guardResult;
+
+    // The link is shown to everyone who reads the line, so it needs the current terms.
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return { success: false, error: termsError.error };
 
     const data = await getRepertoireLineForViewer(input.repertoireId, input.lineNo, user.id);
     if (!data) return { success: false, error: 'not_found' };

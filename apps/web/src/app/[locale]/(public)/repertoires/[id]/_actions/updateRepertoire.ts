@@ -4,6 +4,7 @@ import type { Side } from '@blindfold-chess/types';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { updateRepertoireDetails } from '@/lib/repertoires/mutations';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -25,6 +26,9 @@ export async function updateRepertoire(input: {
 }): Promise<ActionResult<{ name: string }>> {
   const guard = await authenticateAndGuard(RATE_LIMITS.updateRepertoire);
   if ('error' in guard) return { error: guard.error };
+  // The course's title and description are shown to other members, so they need the current terms.
+  const termsError = await requireCurrentTermsAcceptance(guard.user.id);
+  if (termsError) return termsError;
 
   const result = await updateRepertoireDetails({
     repertoireId: input.repertoireId,

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -68,6 +70,8 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 vi.mock('@/lib/moderation/ban');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/users/activity-log');
 
@@ -226,6 +230,25 @@ describe('POST /api/profile/avatar', () => {
       expect(response.status).toBe(403);
       const body = await response.json();
       expect(body).toEqual({ error: 'banned' });
+      expect(mockUpload).not.toHaveBeenCalled();
+      expect(mockWhere).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('terms acceptance', () => {
+    it('refuses with 403 when the member has not accepted the current terms and stores nothing', async () => {
+      setupAuthenticatedUser();
+      setupSuccessfulUpload();
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const file = createMockFile(JPEG_MAGIC, 'photo.jpg', 'image/jpeg');
+      const response = await POST(createMockRequestWithFile(file));
+
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
       expect(mockUpload).not.toHaveBeenCalled();
       expect(mockWhere).not.toHaveBeenCalled();
     });
@@ -726,6 +749,13 @@ describe('DELETE /api/profile/avatar', () => {
   describe('successful removal', () => {
     beforeEach(() => {
       setupAuthenticatedUser();
+    });
+
+    it('does not ask for the current terms, since clearing the avatar publishes nothing', async () => {
+      const response = await DELETE(createDeleteRequest());
+
+      expect(response.status).toBe(200);
+      expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
     });
 
     it('should clear the stored avatar and remove every file in the folder', async () => {
