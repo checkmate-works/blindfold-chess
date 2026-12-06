@@ -31,9 +31,28 @@ export const ACHIEVEMENT_ICON_EMOJI: Record<string, string> = {
   'trophy-bronze': '🥉',
 };
 
-/** Resolve an emoji for an achievement `iconKey`, falling back to 🏆. */
+/**
+ * Resolve an emoji for an achievement `iconKey`, falling back to 🏆. Only the
+ * admin screens still show it; player-facing pages draw the medal with
+ * {@link getAchievementMedalRank}.
+ */
 export function getAchievementIconEmoji(iconKey: string): string {
   return ACHIEVEMENT_ICON_EMOJI[iconKey] ?? '🏆';
+}
+
+const ACHIEVEMENT_MEDAL_RANK: Record<string, 1 | 2 | 3> = {
+  'trophy-gold': 1,
+  'trophy-silver': 2,
+  'trophy-bronze': 3,
+};
+
+/**
+ * The medal an achievement `iconKey` is drawn as (1 gold, 2 silver,
+ * 3 bronze), or `null` for a key with no medal, which is drawn as a trophy.
+ * The same keys as {@link ACHIEVEMENT_ICON_EMOJI}.
+ */
+export function getAchievementMedalRank(iconKey: string): 1 | 2 | 3 | null {
+  return ACHIEVEMENT_MEDAL_RANK[iconKey] ?? null;
 }
 
 // ---------------------------------------------------------------------------

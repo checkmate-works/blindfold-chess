@@ -47,6 +47,35 @@ export const lightColors = {
   podiumSilverForeground: "#4b5563",
   podiumBronze: "#c17f3f",
   podiumBronzeForeground: "#c2410c",
+  // The deeper tone of each medal's metal: the numeral on `MedalIcon`'s
+  // disc and the trophy's foot. The same in both themes, since it is read
+  // against the metal, not the page.
+  podiumGoldDeep: "#8a6100",
+  podiumSilverDeep: "#5b6068",
+  podiumBronzeDeep: "#7a4a1c",
+  // The medal's ribbon: the brand blue, so the metal is the only colour
+  // that differs between the three medals.
+  medalRibbon: "#3893E8",
+  // The streak's flame (`StreakIcon`, 連続練習日数): a warm orange with a
+  // lighter yellow core, so the drawing reads as fire as the 🔥 emoji did.
+  // The icon is decorative (the words beside it say "streak"), so it is not
+  // held to a contrast ratio; the orange is a step lighter than
+  // `accentOrange` because the darker one read as red-brown at 14px.
+  streakFlame: "#f97316",
+  streakFlameCore: "#fcd34d",
+  // The party popper (`CelebrationIcon`, the 🎉 it replaces): an amber
+  // cone, pink confetti and blue streamers. Decorative like the flame.
+  celebrationCone: "#f59e0b",
+  celebrationConfetti: "#ec4899",
+  celebrationStreamer: "#3893E8",
+  // The sides of a chess game (`SideMarkerIcon`, outlined in `foreground`):
+  // White is light and Black dark in both themes. The text colour would
+  // not do for Black, as dark mode's is a light grey.
+  sideWhite: "#ffffff",
+  sideBlack: "#3d3d3d",
+  // The exclamation mark in `WarningIcon`'s `warning` triangle: white on
+  // light mode's deeper amber, near-black on dark mode's brighter one.
+  warningMark: "#ffffff",
   border: "#cccccc",
   input: "#ffffff",
   ring: "#3893E8",
@@ -120,6 +149,20 @@ export const darkColors = {
   podiumSilverForeground: "#d1d5db",
   podiumBronze: "#d18f52",
   podiumBronzeForeground: "#fb923c",
+  podiumGoldDeep: "#8a6100",
+  podiumSilverDeep: "#5b6068",
+  podiumBronzeDeep: "#7a4a1c",
+  medalRibbon: "#8ec5f5",
+  // A step lighter than light mode's flame, as the other accents are, so
+  // it glows rather than sits dark on the warm near-black page.
+  streakFlame: "#fb923c",
+  streakFlameCore: "#fde68a",
+  celebrationCone: "#fbbf24",
+  celebrationConfetti: "#f472b6",
+  celebrationStreamer: "#8ec5f5",
+  sideWhite: "#e3e0db",
+  sideBlack: "#161512",
+  warningMark: "#161512",
   border: "#7f7f7f",
   input: "#2b2926",
   ring: "#3893E8",

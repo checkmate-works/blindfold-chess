@@ -19,6 +19,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { CelebrationMark } from '@/app/_components/ToneIcons';
+
 import { getNativeAdCreatives } from '@/lib/ads/ad';
 import { DOJO_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
@@ -205,7 +207,10 @@ export default async function DojoPage({ params }: LocalePageProps) {
         ) : (
           <div className="space-y-3">
             <div className="rounded-lg border border-border bg-card p-4 sm:p-6">
-              <p className="text-foreground">{t('allAchieved')}</p>
+              <p className="text-foreground">
+                {t('allAchieved')}
+                <CelebrationMark size={20} className="ml-1.5 inline align-[-4px]" />
+              </p>
             </div>
             <div className="flex justify-center">
               <Link href={`/${locale}/dojo/ranks`} className={`text-sm ${TEXT_LINK_CLASSES}`}>

@@ -738,7 +738,7 @@ describe('PuzzleSessionClient', () => {
   //
   // Typed/selected input rides the panel's own recall-style feedback (red ring
   // + inline `panel-error` message on a miss). The final correct move pops a
-  // celebratory "Correct! 🎉" chip; board drag/clicks flash their chip over the
+  // celebratory "Correct!" + party popper chip; board drag/clicks flash their chip over the
   // board. All of it auto-dismisses after ~1.2s.
   // ---------------------------------------------------------------------------
   describe('submit feedback', () => {
@@ -752,7 +752,7 @@ describe('PuzzleSessionClient', () => {
       // Intermediate correct moves still show no chip (the PageTitle's
       // opponent-status highlight is the signal there), but the FINAL move —
       // which otherwise leaves the screen looking frozen during the ~1s before
-      // the result page loads — gets a "Correct! 🎉" chip.
+      // the result page loads — gets a "Correct!" + party popper chip.
       renderSession(['Nf3']);
 
       fireEvent.click(screen.getByTestId('stub-submit'));

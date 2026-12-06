@@ -53,7 +53,11 @@ export function StreakSummaryLine() {
 
   return (
     <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-      <StreakIcon size={14} aria-hidden="true" className="shrink-0" />
+      <StreakIcon
+        size={14}
+        aria-hidden="true"
+        className="shrink-0 text-streak-flame fill-streak-flame-core"
+      />
       {parts.join(' · ')}
     </span>
   );

@@ -871,9 +871,9 @@
   },
   "pgnInput": {
     "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ \"{suggestion}\" を補完",
-    "tabToComplete": "💡 Tab キーで \"{suggestion}\" を補完",
-    "validWithMoves": "{count, plural, other {✓ 有効なPGN（#手）}}",
+    "completeSuggestion": "\"{suggestion}\" を補完",
+    "tabToComplete": "Tab キーで \"{suggestion}\" を補完",
+    "validWithMoves": "{count, plural, other {有効なPGN（#手）}}",
     "clear": "PGNをクリア",
     "clearConfirmTitle": "PGNをクリアしますか?",
     "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
@@ -1691,7 +1691,7 @@
       },
       "session": {
         "title": "挑戦",
-        "correct": "正解！🎉",
+        "correct": "正解！",
         "correctMove": "正解",
         "incorrect": "不正解です。もう一度挑戦してください。",
         "showAnswer": "答えを見る",
@@ -2205,7 +2205,7 @@
       "draw": "引き分け",
       "inProgress": "進行中",
       "bulkDelete": "一括削除",
-      "ranksLink": "🥋 AIに勝つためのカリキュラム",
+      "ranksLink": "AIに勝つためのカリキュラム",
       "publishNudge": {
         "body1dan": "黒帯（初段）の取得条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇格できます。",
         "body1kyu": "1級への昇級条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇級できます。",
@@ -3398,16 +3398,16 @@
     "dashboard": {
       "title": "ダッシュボード",
       "comingSoon": "準備中...",
-      "vsAi": "🤖 AI と対局",
+      "vsAi": "AI と対局",
       "newGame": "新規ゲーム",
-      "challenge": "🏆 チャレンジ",
+      "challenge": "チャレンジ",
       "squareColors": "マスの色",
       "coordinateQuiz": "座標クイズ",
       "legalMoves": "合法手",
       "diagonalQuiz": "ダイアゴナルクイズ",
       "boardSymmetry": "ボードの対称性",
       "viewLeaderboard": "リーダーボードを見る →",
-      "topics": "💬 トピック",
+      "topics": "トピック",
       "welcomeGreeting": "こんにちは、{name} さん",
       "welcomeDefaultName": "プレイヤー",
       "viewMypage": "マイページ",
@@ -4142,8 +4142,8 @@
     "puzzleForkedMessage": "{actor} があなたのパズルをフォークしました",
     "puzzleCreatedFromPositionMessage": "{actor} があなたのポジションからパズルを作成しました",
     "memoryForkedMessage": "{actor} があなたのポジション記憶をフォークしました",
-    "achievementSingleMessage": "🏆 {name} を獲得しました",
-    "achievementMultipleMessage": "🏆 {count}件のアチーブメントを獲得しました",
+    "achievementSingleMessage": "{name} を獲得しました",
+    "achievementMultipleMessage": "{count}件のアチーブメントを獲得しました",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "トピックの投稿のお礼として、{days}日間の広告非表示特典が付与されました",
@@ -4215,7 +4215,13 @@
     "editRequestAccepted": "編集リクエストを承認しました",
     "editRequestRejected": "編集リクエストを却下しました",
     "editRequestWithdrawn": "編集リクエストを取り下げました",
-    "chunkCreated": "チャンクを作成しました"
+    "chunkCreated": "チャンクを作成しました",
+    "status": {
+      "success": "成功",
+      "error": "エラー",
+      "warning": "警告",
+      "info": "お知らせ"
+    }
   },
   "setupUsername": {
     "title": "アカウント登録",
@@ -5079,8 +5085,8 @@
       "saving": "保存中...",
       "deleting": "削除中...",
       "cancel": "キャンセル",
-      "sharePrompt": "💬 {name} についてあなたの考えを共有しませんか？",
-      "shareLink": "✏️ 投稿する",
+      "sharePrompt": "{name} についてあなたの考えを共有しませんか？",
+      "shareLink": "投稿する",
       "deleteAnswer": {
         "button": "削除",
         "confirmTitle": "回答を削除",
@@ -6116,7 +6122,7 @@
   },
   "ranks": {
     "pageTitle": "段級位",
-    "pageSubtitle": "🥋 目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
+    "pageSubtitle": "目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
     "requirements": "合格条件",
     "comingSoon": "近日公開",
     "challengeScore": "{challengeName}でスコア{minScore}以上",
@@ -6276,7 +6282,7 @@
     "currentRankTitle": "現在のランク",
     "nextRankTitle": "次のランク",
     "nextRankRequirementsComingSoon": "条件は近日公開",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "viewAllRanks": "段級位一覧を見る",
     "viewAllPractices": "練習一覧を見る",
     "startAiGame": "AI対局を始める",

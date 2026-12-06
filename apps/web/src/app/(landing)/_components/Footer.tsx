@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { Button } from '@/app/_components';
 import { SITE_DOMAIN } from '@/config';
+import { FaRocket } from 'react-icons/fa';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -31,7 +32,10 @@ export function Footer({ locale, t }: Props) {
             asChild
             className="rounded-lg hover:scale-105 font-semibold"
           >
-            <span className="flex items-center gap-2">🚀 {t('getStarted')}</span>
+            <span className="flex items-center gap-2">
+              <FaRocket className="h-4 w-4" aria-hidden="true" />
+              {t('getStarted')}
+            </span>
           </Button>
         </Link>
       </div>

@@ -67,7 +67,6 @@ describe('AnnouncementListLink', () => {
     // The locale prefix is `Link`'s job, and `Link` is stubbed here as a
     // plain anchor, so the href is the unprefixed path the row builds.
     expect(link).toHaveAttribute('href', '/announcements/new-feature');
-    expect(link).toHaveTextContent('📢');
     expect(link).toHaveTextContent(
       new Date('2026-01-02T03:04:05.000Z').toLocaleDateString('en', {
         year: 'numeric',

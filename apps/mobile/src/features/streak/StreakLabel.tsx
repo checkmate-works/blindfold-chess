@@ -8,9 +8,9 @@ import { spacing, useTheme } from "../../theme";
 export const STREAK_ICON_SIZE = 14;
 
 /**
- * The flame `StreakIcon` in the streak's quiet grey, for a line that names
- * the streak (連続練習日数). A screen reader skips it: the words beside it
- * already say "streak".
+ * The flame `StreakIcon` in the theme's flame colours, for a line that
+ * names the streak (連続練習日数); the words beside it stay the streak's
+ * quiet grey. A screen reader skips it: the words already say "streak".
  */
 export function StreakFlame() {
   const { colors } = useTheme();
@@ -19,7 +19,11 @@ export function StreakFlame() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <StreakIcon size={STREAK_ICON_SIZE} color={colors.mutedForeground} />
+      <StreakIcon
+        size={STREAK_ICON_SIZE}
+        color={colors.streakFlame}
+        coreColor={colors.streakFlameCore}
+      />
     </View>
   );
 }

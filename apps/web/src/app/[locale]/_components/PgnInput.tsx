@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { FaLightbulb } from 'react-icons/fa';
+import { HiSparkles } from 'react-icons/hi2';
 
 import { getPgnSuggestion } from '@/app/[locale]/(public)/games/play/_lib/pgn-parser';
 import { TEXT_LINK_DESTRUCTIVE_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -164,13 +166,17 @@ export function PgnInput({
       {/* Mobile suggestion button */}
       {suggestion && isMobile && !showError && (
         <Button variant="outline" size="sm" fullWidth onClick={applySuggestion}>
+          <HiSparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
           {t('completeSuggestion', { suggestion })}
         </Button>
       )}
 
       {/* Desktop hint */}
       {suggestion && !isMobile && !showError && (
-        <p className="text-xs text-muted-foreground">{t('tabToComplete', { suggestion })}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <FaLightbulb className="h-3 w-3 shrink-0" aria-hidden="true" />
+          {t('tabToComplete', { suggestion })}
+        </p>
       )}
 
       {showError &&

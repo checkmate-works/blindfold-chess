@@ -9,6 +9,7 @@ import { validateFenFormat as validateFEN } from '@blindfold-chess/features/ches
 import { PRESET_POSITIONS } from '@blindfold-chess/features/fen-practice';
 import { FaPlay } from 'react-icons/fa';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -163,7 +164,7 @@ export function FenSetup({ locale }: Props) {
         <SectionTitle>{t('requiredKnowledge')}</SectionTitle>
         <CardLink
           href="/learn/notation/fen-notation"
-          icon="📝"
+          icon={<ArticleIcon slug="fen-notation" />}
           title={t('viewArticle')}
           description={t('articleDescription')}
           locale={locale}

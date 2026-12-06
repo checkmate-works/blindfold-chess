@@ -9,6 +9,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { Link } from '@/i18n/routing';
+import { FaPen, FaRegComment } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
 import { withReturnPath } from '@/lib/auth-return-path';
@@ -182,14 +183,19 @@ export default async function InterviewQuestionDetailPage({ params }: Props) {
             answerDisplayName &&
             !alreadyPosted && (
               <div className="mt-4 space-y-3">
-                <p className="text-sm text-foreground">
+                <p className="flex items-center gap-2 text-sm text-foreground">
+                  <FaRegComment
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   {tDetail('sharePrompt', { name: answerDisplayName })}
                 </p>
                 <Link
                   href={`/topics/openings/${answer.answerValue}`}
                   locale={locale}
-                  className="flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
+                  <FaPen className="h-3.5 w-3.5" aria-hidden="true" />
                   {tDetail('shareLink')}
                 </Link>
               </div>

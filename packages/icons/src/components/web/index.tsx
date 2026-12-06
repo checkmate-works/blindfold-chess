@@ -3,10 +3,14 @@ import type { SVGProps } from "react";
 import { createIconRenderer } from "../_shared/create-icon-renderer";
 import type {
   ChessPieceIconProps,
+  MedalIconProps,
   PracticeIconProps,
   RatingFaceIconProps,
+  SideMarkerIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
+  TonedIconProps,
 } from "../types";
 
 const factory = createIconRenderer({
@@ -29,6 +33,14 @@ type WebStrokeIconProps = StrokeIconProps & {
   className?: string;
 } & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children">;
 
+type WebStreakIconProps = StreakIconProps & {
+  className?: string;
+} & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children" | "color">;
+
+type WebTonedIconProps = TonedIconProps & {
+  className?: string;
+} & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children" | "color">;
+
 type WebRatingFaceIconProps = RatingFaceIconProps & {
   className?: string;
 } & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children">;
@@ -49,7 +61,7 @@ export const FlagIcon = factory.FlagIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
 export const StreakIcon = factory.StreakIcon as (
-  props: WebStrokeIconProps,
+  props: WebStreakIconProps,
 ) => ReturnType<typeof factory.StreakIcon>;
 export const DiagonalArrowIcon = factory.DiagonalArrowIcon as (
   props: WebStrokeIconProps,
@@ -63,16 +75,44 @@ export const BeltIcon = factory.BeltIcon as (
 export const PracticeIcon = factory.PracticeIcon as (
   props: PracticeIconProps & Omit<WebStrokeIconProps, keyof PracticeIconProps>,
 ) => ReturnType<typeof factory.PracticeIcon>;
+export const MedalIcon = factory.MedalIcon as (
+  props: MedalIconProps & Omit<WebTonedIconProps, keyof MedalIconProps>,
+) => ReturnType<typeof factory.MedalIcon>;
+export const SideMarkerIcon = factory.SideMarkerIcon as (
+  props: SideMarkerIconProps &
+    Omit<WebTonedIconProps, keyof SideMarkerIconProps>,
+) => ReturnType<typeof factory.SideMarkerIcon>;
+export const TrophyIcon = factory.TrophyIcon as (
+  props: WebTonedIconProps,
+) => ReturnType<typeof factory.TrophyIcon>;
+export const CelebrationIcon = factory.CelebrationIcon as (
+  props: WebTonedIconProps,
+) => ReturnType<typeof factory.CelebrationIcon>;
+export const CorrectIcon = factory.CorrectIcon as (
+  props: WebTonedIconProps,
+) => ReturnType<typeof factory.CorrectIcon>;
+export const IncorrectIcon = factory.IncorrectIcon as (
+  props: WebTonedIconProps,
+) => ReturnType<typeof factory.IncorrectIcon>;
+export const WarningIcon = factory.WarningIcon as (
+  props: WebTonedIconProps,
+) => ReturnType<typeof factory.WarningIcon>;
 export { PRACTICE_ICON_NAMES, isPracticeIconName } from "../../data/practice";
 export type { PracticeIconName } from "../../data/practice";
 
 export type {
   BeltIconProps,
   ChessPieceIconProps,
+  MedalIconProps,
   PracticeIconProps,
   RatingFaceIconProps,
+  SideMarkerIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
+  TonedIconProps,
 } from "../types";
+export type { MedalRank } from "../../data/awards";
+export type { SideMarkerSide } from "../../data/marks";
 export type { PieceType } from "../../data/chess-pieces";
 export type { PieceColor, RatingFaceLevel } from "../../data/types";
