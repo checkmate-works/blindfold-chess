@@ -1426,7 +1426,6 @@
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
-      "hideBoard": "Ocultar Tabuleiro",
       "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
