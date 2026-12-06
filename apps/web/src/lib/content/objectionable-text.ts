@@ -25,11 +25,18 @@
  * ordinary words that merely contain a blocked word (`Scunthorpe`, `Slutsk`,
  * `flame retardant`, `Pedro`) are not refused.
  *
+ * Words left out because they are ordinary words in a language members
+ * write in: `pedo` (everyday Spanish slang, as in "ni pedo" or "qué pedo")
+ * and `kunt` (a Dutch verb form, "je kunt" = "you can"). The racial slur is
+ * listed as its whole forms rather than as the prefix `nigg`, which would
+ * also refuse the English `niggle` / `niggling`.
+ *
  * Adding a word: it must not collide with a word members use in normal
- * conversation, a place name or a personal name — remember the substitutions
- * below and that a prefix entry matches every longer word. Add the sentence
- * that must keep passing to the "lets ordinary conversation through" test
- * alongside the new blocked example.
+ * conversation in any language, a place name or a personal name — remember
+ * the substitutions below and that a prefix entry matches every longer word,
+ * so prefer exact forms. Add the sentence that must keep passing to the
+ * "lets ordinary conversation through" test alongside the new blocked
+ * example.
  */
 
 /** Tokens refused when they match exactly. */
@@ -40,8 +47,10 @@ const BLOCKED_TOKENS: ReadonlySet<string> = new Set([
   'fags',
   'faggot',
   'faggots',
-  'pedo',
-  'pedos',
+  'nigger',
+  'niggers',
+  'nigga',
+  'niggas',
   'slut',
   'sluts',
   'slutty',
@@ -52,7 +61,6 @@ const BLOCKED_TOKENS: ReadonlySet<string> = new Set([
   'retarded',
   'cunt',
   'cunts',
-  'kunt',
   'cyka',
   'pidar',
   'pidr',
@@ -61,9 +69,10 @@ const BLOCKED_TOKENS: ReadonlySet<string> = new Set([
 
 /**
  * Tokens refused when they start with one of these. Kept to stems whose
- * every continuation is the slur itself.
+ * every continuation is the term itself; a stem that also begins an ordinary
+ * word belongs in `BLOCKED_TOKENS` as its exact forms instead.
  */
-const BLOCKED_PREFIXES: readonly string[] = ['nigg', 'cunniling'];
+const BLOCKED_PREFIXES: readonly string[] = ['cunniling'];
 
 /**
  * Look-alike characters folded back to letters, so `sl0t`-style spellings

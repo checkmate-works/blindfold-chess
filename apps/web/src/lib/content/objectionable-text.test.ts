@@ -9,19 +9,18 @@ describe('containsObjectionableText', () => {
     'shut up, retard',
     'RETARDED move',
     'cunt',
-    'pedos everywhere',
     'buttsex',
     'cyka blyat',
+    'nigger',
+    'NIGGAS',
+    'nigga please',
   ])('refuses a blocked word as a whole token: %s', (text) => {
     expect(containsObjectionableText(text)).toBe(true);
   });
 
-  it.each(['nigger', 'NIGGAS', 'cunnilingus'])(
-    'refuses any word starting with a blocked stem: %s',
-    (text) => {
-      expect(containsObjectionableText(text)).toBe(true);
-    }
-  );
+  it.each(['cunnilingus'])('refuses any word starting with a blocked stem: %s', (text) => {
+    expect(containsObjectionableText(text)).toBe(true);
+  });
 
   it.each(['5lut', 'wh0re', 'r3tard', '$lut', 'f@g', 'n1gger', 'pid@r'])(
     'refuses look-alike spellings once digits and symbols are folded back: %s',
@@ -58,6 +57,9 @@ describe('containsObjectionableText', () => {
     '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6',
     'this blunder was terrible, damn',
     'torpedo attack on the kingside',
+    'ni pedo',
+    'je kunt dit doen',
+    'a niggling doubt',
     'ナイトを先に展開した方が良いと思います。',
     'この手は悪手でした',
     '',
