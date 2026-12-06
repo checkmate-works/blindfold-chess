@@ -146,8 +146,10 @@ export const darkColors = {
   cautionSoft: "rgba(249, 115, 22, 0.15)",
   cautionSoftForeground: "#fdba74",
   // `linkPrimary`'s soft blue, the brand's hue at dark mode's brightness.
+  // The tile is a deep blue laid thin, as `accentPurpleSoft` is: the soft
+  // blue itself laid thin turned grey on the warm dark card.
   accentBlue: "#8ec5f5",
-  accentBlueSoft: "rgba(142, 197, 245, 0.14)",
+  accentBlueSoft: "rgba(37, 99, 235, 0.28)",
   accentPurple: "#c084fc",
   accentPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentOrange: "#fb923c",
