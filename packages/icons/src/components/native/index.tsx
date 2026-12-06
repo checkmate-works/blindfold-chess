@@ -48,6 +48,9 @@ export const UndoIcon = factory.UndoIcon as (
 export const FlagIcon = factory.FlagIcon as (
   props: NativeStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
+export const StreakIcon = factory.StreakIcon as (
+  props: NativeStrokeIconProps,
+) => ReturnType<typeof factory.StreakIcon>;
 export const DiagonalArrowIcon = factory.DiagonalArrowIcon as (
   props: NativeStrokeIconProps,
 ) => ReturnType<typeof factory.DiagonalArrowIcon>;

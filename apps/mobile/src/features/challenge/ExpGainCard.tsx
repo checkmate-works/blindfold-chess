@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Card, CardCaption, InfoButton } from "../../components";
 import { ExpHelpSheet } from "../account/ExpHelpSheet";
+import { StreakLabel } from "../streak/StreakLabel";
 import { useStreakNote } from "../streak/use-streak-note";
 import {
   borderRadius,
@@ -55,12 +56,12 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
           testID="exp-help"
         />
         {streak.days !== null ? (
-          <Text
-            style={[styles.streak, { color: colors.mutedForeground }]}
+          <StreakLabel
+            text={t("streak.note", { days: streak.days })}
+            style={styles.streak}
+            textStyle={styles.streakText}
             testID="streak-note"
-          >
-            {t("streak.note", { days: streak.days })}
-          </Text>
+          />
         ) : null}
       </View>
       <View style={styles.row}>
@@ -120,6 +121,8 @@ const styles = StyleSheet.create({
   streak: {
     flexShrink: 1,
     marginLeft: "auto",
+  },
+  streakText: {
     fontSize: fontSize.sm,
     textAlign: "right",
   },

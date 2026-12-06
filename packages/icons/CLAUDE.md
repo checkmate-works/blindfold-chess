@@ -24,7 +24,7 @@ src/
 ### Data / Renderer Separation
 
 - **`src/data/`**: Contains only plain JavaScript objects describing SVG shapes. No React imports, no platform-specific code. This layer is shared as-is across all platforms.
-- **`src/components/_shared/create-icon-renderer.tsx`**: A platform-neutral factory that takes the set of SVG primitives (`Svg`, `Circle`, `Path`, `G`) and returns the icon components (`SpinnerIcon`, `ChessPieceIcon`, `RatingFaceIcon`, `UndoIcon`, `FlagIcon`, `PracticeIcon`, plus the `createStrokeIcon` HOF). All rendering logic — including the recursive `<g>` element walker and the stroke-icon builder — lives here exactly once.
+- **`src/components/_shared/create-icon-renderer.tsx`**: A platform-neutral factory that takes the set of SVG primitives (`Svg`, `Circle`, `Path`, `G`) and returns the icon components (`SpinnerIcon`, `ChessPieceIcon`, `RatingFaceIcon`, `UndoIcon`, `FlagIcon`, `StreakIcon`, `PracticeIcon`, plus the `createStrokeIcon` HOF). All rendering logic — including the recursive `<g>` element walker and the stroke-icon builder — lives here exactly once.
 - **`src/components/web/`**: Calls the factory with the standard HTML SVG element names (`"svg"`, `"path"`, `"circle"`, `"g"`) and re-exports the returned components with web-flavored prop types (`className`, `SVGProps<SVGSVGElement>`). Used by the Next.js web app.
 - **`src/components/native/`**: Calls the factory with the `Svg`, `Path`, `Circle`, `G` components from `react-native-svg` and re-exports them with React Native-flavored prop types (`StyleProp<ViewStyle>`). Used by the Expo mobile app.
 

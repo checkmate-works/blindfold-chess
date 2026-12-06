@@ -11,6 +11,7 @@ export {
 export type { PracticeIconName } from "./practice";
 export { getRatingFaceData } from "./rating-faces";
 export { spinnerData } from "./spinner";
+export { streakData } from "./streak";
 export type {
   SvgPathData,
   SvgCircleData,

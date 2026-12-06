@@ -148,7 +148,7 @@ export default async function MypagePage({ params }: Props) {
       <section className="rounded-lg border border-border bg-card p-4">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="text-sm font-semibold text-foreground">
-            <span className="mr-1">🔥</span>
+            <span className="mr-1">📅</span>
             {t('dashboard.activityTitle')}
           </h3>
           <StreakSummaryLine />

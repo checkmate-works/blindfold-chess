@@ -8,6 +8,7 @@ import {
   type StreakDisplay,
   currentTimeZone,
 } from '@blindfold-chess/features/streak';
+import { StreakIcon } from '@blindfold-chess/icons';
 
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -15,7 +16,7 @@ import { getStreakNote } from '@/app/[locale]/_actions/getStreakNote';
 
 /**
  * The streak (連続練習日数) as a few quiet words beside the Exp label on a
- * result screen: "· 5-day streak".
+ * result screen: "· 5-day streak", led by a flame (`StreakIcon`).
  *
  * @design Says something only when there is something good to say
  *
@@ -49,8 +50,10 @@ export function StreakNote() {
 
   if (!streak || streak.current < STREAK_NOTE_MIN_DAYS) return null;
   return (
-    <span className="ml-2 text-xs font-normal text-muted-foreground">
-      · {t('note', { days: streak.current })}
+    <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted-foreground">
+      ·
+      <StreakIcon size={14} aria-hidden="true" className="shrink-0" />
+      {t('note', { days: streak.current })}
     </span>
   );
 }

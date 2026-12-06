@@ -4,6 +4,7 @@ import type { Side } from "@blindfold-chess/types";
 import { formatSkillLevelElo } from "@blindfold-chess/features/ai-game";
 
 import { ListRow, ListSection } from "../../../components";
+import { StreakFlame } from "../../streak/StreakLabel";
 import { useStreakNote } from "../../streak/use-streak-note";
 import { spacing } from "../../../theme";
 import type { GameTermination } from "../hooks/useGameSession";
@@ -72,6 +73,7 @@ export function ResultCard({
                 ? t("streak.note", { days: streak.days })
                 : undefined
             }
+            subtitleLeading={<StreakFlame />}
             value={`+${earnedExp}`}
             accessory="none"
           />
