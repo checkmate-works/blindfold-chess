@@ -800,9 +800,15 @@ export async function changeRepertoireVisibility(params: {
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
 
-  // Courses are shown to other members, so writing or publishing one needs the current terms.
-  const termsError = await requireCurrentTermsAcceptance(user.id);
-  if (termsError) return termsError;
+  // Showing a course to other members needs the current terms, so moving it
+  // to `public` or `followers_only` is gated. Moving it to `private` is not:
+  // it takes the course out of other members' sight and publishes nothing,
+  // and a member who has not accepted new terms must still be able to
+  // withdraw what they published under the old ones.
+  if (params.target !== 'private') {
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return termsError;
+  }
 
   const ownerError = await assertRepertoireOwner(params.repertoireId, user.id);
   if (ownerError) return { error: ownerError };
