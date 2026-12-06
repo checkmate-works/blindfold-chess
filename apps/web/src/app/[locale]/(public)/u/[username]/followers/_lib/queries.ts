@@ -1,16 +1,17 @@
 import { type SQL, and, count, desc, eq } from 'drizzle-orm';
 
 import { AUTHOR_PROFILE_COLUMNS, db, profiles, userFollows } from '@/lib/db';
-import { profileNotDeleted } from '@/lib/db/profile-not-deleted';
+import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 
 /**
- * Who a profile's follower list shows to this viewer: live followers, minus
- * anyone the viewer is in a block with.
+ * Who a profile's follower list shows to this viewer: followers who may be
+ * shown (neither deleted nor private), minus anyone the viewer is in a block
+ * with.
  *
  * The count and the list take this one predicate so the pager never promises
  * a page the list cannot fill — the same reason both use
- * {@link profileNotDeleted} rather than the join's `deletedAt` check.
+ * {@link profilePresentable} rather than a condition on the joined row.
  *
  * Narrowing the count per viewer is safe here, unlike the catalog counts
  * `excludeBlockedAuthors` warns about: this page renders dynamically and the
@@ -31,7 +32,7 @@ async function followersOf(
 ): Promise<SQL | undefined> {
   return and(
     eq(userFollows.followingId, profileId),
-    profileNotDeleted(userFollows.followerId),
+    profilePresentable(userFollows.followerId),
     await excludeBlockedAuthors(userFollows.followerId, viewerId)
   );
 }
@@ -60,11 +61,11 @@ export async function listVisibleFollowers(
       })
       .from(userFollows)
       // The join is only here to project the profile columns; the filter is
-      // `profileNotDeleted` inside `followersOf`, shared with the count. That
+      // `profilePresentable` inside `followersOf`, shared with the count. That
       // the join does not narrow the result any further — the two questions
-      // differ on a follow whose profile row is absent rather than
-      // soft-deleted — is argued on the helper's `@design` note, from the
-      // cascade pair on `auth.users`.
+      // differ on a follow whose profile row is absent rather than hidden —
+      // is argued on `profileNotDeleted`'s `@design` note, from the cascade
+      // pair on `auth.users`.
       .innerJoin(profiles, eq(userFollows.followerId, profiles.id))
       .where(await followersOf(profileId, viewerId))
       .orderBy(desc(userFollows.createdAt))

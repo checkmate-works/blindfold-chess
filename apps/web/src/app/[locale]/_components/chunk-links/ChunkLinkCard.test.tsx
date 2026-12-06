@@ -50,7 +50,7 @@ const LABELS = {
   confirmUnlinkTitle: 'Unlink this chunk?',
   confirmUnlinkBody: 'It will be removed.',
   confirmCancel: 'Cancel',
-  deletedUser: 'Deleted user',
+  anonymousUser: 'Deleted user',
 };
 
 function link(id: string, title: string): ChunkLinkCardItem {

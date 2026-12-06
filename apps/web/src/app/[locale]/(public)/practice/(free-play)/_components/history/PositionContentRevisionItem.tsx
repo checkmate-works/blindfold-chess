@@ -28,7 +28,7 @@ type Props = {
 export async function PositionContentRevisionItem({ changes, createdAt, editor, locale }: Props) {
   const t = await getTranslations({ locale, namespace: 'practice.positionHistory' });
 
-  const editorName = resolveAuthorName(editor, { fallback: t('deletedEditor') });
+  const editorName = resolveAuthorName(editor, { fallback: t('anonymousEditor') });
   const profileHref = buildProfileHref(editor);
 
   return (

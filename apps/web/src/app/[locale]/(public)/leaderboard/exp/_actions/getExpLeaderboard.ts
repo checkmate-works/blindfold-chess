@@ -6,7 +6,7 @@ import { getLevel } from '@blindfold-chess/features/exp';
 import { and, asc, desc, eq, gte, sql, sum } from 'drizzle-orm';
 
 import { EXP_LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
-import { AUTHOR_PROFILE_COLUMNS, db, expEvents, profiles, userExp } from '@/lib/db';
+import { db, expEvents, maskedSocialAuthorColumns, profiles, userExp } from '@/lib/db';
 import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 import { startOfCurrentMonth, startOfCurrentWeek } from '@/lib/db/period-range';
 import { handleServerActionError } from '@/lib/server-action-error';
@@ -15,7 +15,8 @@ import type { LeaderboardPeriod } from '../../_lib/types';
 
 export type ExpLeaderboardRow = {
   userId: string;
-  username: string;
+  /** `null` with the other identity fields when the player is private. */
+  username: string | null;
   displayName: string | null;
   avatarUrl: string | null;
   totalExp: number;
@@ -73,7 +74,9 @@ const getCachedAllTimeRanking = unstable_cache(
       .select({
         userId: userExp.userId,
         totalExp: userExp.totalExp,
-        ...AUTHOR_PROFILE_COLUMNS,
+        username: maskedSocialAuthorColumns().username,
+        displayName: maskedSocialAuthorColumns().displayName,
+        avatarUrl: maskedSocialAuthorColumns().avatarUrl,
       })
       .from(userExp)
       .innerJoin(profiles, eq(profiles.id, userExp.userId))
@@ -115,19 +118,18 @@ function getCachedPeriodRanking(period: Exclude<LeaderboardPeriod, 'all-time'>) 
           userId: expEvents.userId,
           totalExp: totalExpAlias,
           cumulativeTotalExp: userExp.totalExp,
-          ...AUTHOR_PROFILE_COLUMNS,
+          username: maskedSocialAuthorColumns().username,
+          displayName: maskedSocialAuthorColumns().displayName,
+          avatarUrl: maskedSocialAuthorColumns().avatarUrl,
         })
         .from(expEvents)
         .innerJoin(profiles, eq(profiles.id, expEvents.userId))
         .leftJoin(userExp, eq(userExp.userId, expEvents.userId))
         .where(and(gte(expEvents.createdAt, startDate), listedOnLeaderboard()))
-        .groupBy(
-          expEvents.userId,
-          userExp.totalExp,
-          profiles.username,
-          profiles.displayName,
-          profiles.avatarUrl
-        )
+        // `profiles.id` makes every `profiles` column functionally dependent,
+        // which the masked identity columns need: they read `deleted_at` and
+        // `profile_visibility` too.
+        .groupBy(expEvents.userId, userExp.totalExp, profiles.id)
         .orderBy(desc(totalExpAlias), asc(profiles.username))
         .limit(LIMIT);
 

@@ -139,7 +139,7 @@ async function ChunksListContent({ params, searchParams }: Props) {
     ]);
 
   const justNowLabel = tTopicChunks('justNow');
-  const authorFallbackLabel = tCommon('deletedUser');
+  const authorFallbackLabel = tCommon('anonymousUser');
 
   const filterChipClass = (active: boolean) =>
     `inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${

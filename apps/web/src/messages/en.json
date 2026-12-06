@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(deleted user)",
     "anonymousUser": "Anonymous",
     "lastUpdated": "Last Updated: {date}",
     "pagination": {
@@ -601,7 +600,9 @@
     "privacy": {
       "description": "Control what other people can see about your activity.",
       "hideFromLeaderboard": "Hide me from leaderboards",
-      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately."
+      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately.",
+      "privateProfile": "Make my profile private",
+      "privateProfileHelp": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change."
     },
     "game": {
       "title": "Board Settings",
@@ -2105,7 +2106,7 @@
       "help": {
         "label": "Help"
       },
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "deletedChunk": "(removed chunk)",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
@@ -2170,7 +2171,7 @@
       "breadcrumb": "Edit history",
       "empty": "No edits recorded yet.",
       "legacyEditNotice": "This was edited before detailed history tracking began.",
-      "deletedEditor": "(deleted user)",
+      "anonymousEditor": "Anonymous",
       "justNow": "just now",
       "emptyValue": "(empty)",
       "fields": {
@@ -3244,7 +3245,7 @@
     "accountDeletionTitle": "Account Deletion and Content Handling",
     "accountDeletionDescription": "When you delete your account, your data is handled as described below. Please review this before using account features.",
     "accountDeletionItem1": "Personal information associated with your account (such as your display name, profile details, and avatar image) is deleted or anonymised when you delete your account.",
-    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as a deleted user).",
+    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as \"Anonymous\").",
     "accountDeletionItem3": "If you would like specific content you created to be removed, please contact us and we will address it individually.",
     "userResponsibilitiesTitle": "User Responsibilities",
     "userResponsibilitiesDescription": "When using the Service, please understand the following:",
@@ -3799,7 +3800,7 @@
       "suggestCta": "Suggest an edit",
       "signInToSuggest": "Sign in to suggest an edit.",
       "formHint": "Edit only what you'd like to change. Identical-to-current submissions are rejected automatically.",
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
       "status": {
@@ -4995,6 +4996,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "This profile is private. Only you can see it, and your posts show their author as \"Anonymous\".",
+    "privateNoticeSettingsLink": "Change visibility",
     "title": "{displayName}'s Profile",
     "pageTitle": "Profile",
     "defaultDescription": "{displayName}'s profile on Blindfold Chess",

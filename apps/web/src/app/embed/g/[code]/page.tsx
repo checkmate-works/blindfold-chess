@@ -158,7 +158,7 @@ export default async function EmbedGamePage({ params, searchParams }: Props) {
         terminationMarkLabel={terminationMark ? tCommon(`termination.${terminationMark.kind}`) : ''}
         attribution={{
           title: game.title,
-          author: author ? resolveAuthorName(author, { fallback: tCommon('deletedUser') }) : null,
+          author: author ? resolveAuthorName(author, { fallback: tCommon('anonymousUser') }) : null,
           // Campaign-tagged so embed referrals are countable, and pointed at
           // the canonical page rather than `/g/<code>`: the reader is one
           // click from the game itself, with no redirect hop.

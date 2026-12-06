@@ -69,7 +69,7 @@ import { profiles } from './schema';
  *
  * A future caller over some other table has to redo that argument for its own
  * table rather than inherit this one. Where it does not hold, put the
- * existence requirement on both sides — `liveProfileJoinOn` in
+ * existence requirement on both sides — `presentableProfileJoinOn` in
  * `./profile-select` is the join-side spelling — instead of mixing the two.
  */
 /*
@@ -79,4 +79,18 @@ import { profiles } from './schema';
  */
 export function profileNotDeleted(userIdColumn: AnyPgColumn): SQL {
   return sql`not exists (select 1 from ${profiles} where ${profiles.id} = ${userIdColumn} and ${profiles.deletedAt} is not null)`;
+}
+
+/**
+ * Condition: the profile `userIdColumn` points at may be shown to others — it
+ * is neither soft-deleted nor private (`isPresentableProfile` in
+ * `./profile-select` is the same test for a query that has the row joined).
+ *
+ * Same `NOT EXISTS` shape as {@link profileNotDeleted}, for the same reason:
+ * it probes the partial `idx_profiles_unpresentable` index, which holds only
+ * the rare side. Everything said there about a list and its count applies
+ * here: filter both with this.
+ */
+export function profilePresentable(userIdColumn: AnyPgColumn): SQL {
+  return sql`not exists (select 1 from ${profiles} where ${profiles.id} = ${userIdColumn} and (${profiles.deletedAt} is not null or ${profiles.profileVisibility} <> 'public'))`;
 }

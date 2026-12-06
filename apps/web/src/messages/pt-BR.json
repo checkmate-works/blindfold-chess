@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(usuário excluído)",
     "anonymousUser": "Anônimo",
     "lastUpdated": "Última atualização: {date}",
     "pagination": {
@@ -601,7 +600,9 @@
     "privacy": {
       "description": "Controle o que as outras pessoas podem ver sobre sua atividade.",
       "hideFromLeaderboard": "Ocultar-me do ranking",
-      "hideFromLeaderboardHelp": "Você deixará de aparecer em todos os rankings (desafios e Exp, todos os períodos) e sua própria posição também ficará oculta. Você também será excluído das futuras insígnias mensais de ranking. As insígnias já conquistadas e as publicações anteriores do feed permanecem. A alteração é imediata."
+      "hideFromLeaderboardHelp": "Você deixará de aparecer em todos os rankings (desafios e Exp, todos os períodos) e sua própria posição também ficará oculta. Você também será excluído das futuras insígnias mensais de ranking. As insígnias já conquistadas e as publicações anteriores do feed permanecem. A alteração é imediata.",
+      "privateProfile": "Tornar meu perfil privado",
+      "privateProfileHelp": "Ninguém além de você poderá abrir sua página de perfil, e seu nome aparecerá como “Anônimo” em tudo o que você publicou — publicações, partidas, problemas, katas — e nos rankings (inclusive quando você mesmo vê). Sua atividade deixa de aparecer na linha do tempo inicial, seus seguidores não são avisados de novas publicações e ninguém pode começar a seguir você. O conteúdo que você publicou continua público. Em algumas páginas, o nome do autor pode levar um tempo para mudar."
     },
     "game": {
       "title": "Configuração do Tabuleiro",
@@ -2105,7 +2106,7 @@
       "help": {
         "label": "Ajuda"
       },
-      "deletedProposer": "(usuário excluído)",
+      "anonymousProposer": "Anônimo",
       "deletedChunk": "(chunk removido)",
       "proposerComment": "Motivo do proponente",
       "justNow": "agora mesmo",
@@ -2170,7 +2171,7 @@
       "breadcrumb": "Histórico de edições",
       "empty": "Ainda não há edições registradas.",
       "legacyEditNotice": "Isso foi editado antes de o registro detalhado do histórico começar.",
-      "deletedEditor": "(usuário excluído)",
+      "anonymousEditor": "Anônimo",
       "justNow": "agora mesmo",
       "emptyValue": "(vazio)",
       "fields": {
@@ -3244,7 +3245,7 @@
     "accountDeletionTitle": "Exclusão de conta e tratamento do conteúdo",
     "accountDeletionDescription": "Quando você exclui sua conta, seus dados são tratados conforme descrito abaixo. Revise isto antes de usar os recursos de conta.",
     "accountDeletionItem1": "As informações pessoais associadas à sua conta (como nome de exibição, dados do perfil e imagem de avatar) são excluídas ou anonimizadas ao excluir a conta.",
-    "accountDeletionItem2": "O conteúdo que você compartilhou publicamente — como publicações no fórum, comentários, posições e quebra-cabeças enviados, chunks e katas (repertórios de abertura) — pode permanecer disponível no Serviço após a exclusão da conta, com a autoria anonimizada (exibida como usuário excluído).",
+    "accountDeletionItem2": "O conteúdo que você compartilhou publicamente — como publicações no fórum, comentários, posições e quebra-cabeças enviados, chunks e katas (repertórios de abertura) — pode permanecer disponível no Serviço após a exclusão da conta, com a autoria anonimizada (exibida como “Anônimo”).",
     "accountDeletionItem3": "Se desejar que algum conteúdo específico criado por você seja removido, entre em contato conosco e trataremos individualmente.",
     "userResponsibilitiesTitle": "Responsabilidades do Usuário",
     "userResponsibilitiesDescription": "Ao usar o Serviço, por favor tenha em conta o seguinte:",
@@ -3799,7 +3800,7 @@
       "suggestCta": "Sugerir uma edição",
       "signInToSuggest": "Faça login para sugerir uma edição.",
       "formHint": "Edite apenas o que quiser alterar. Envios idênticos aos valores atuais são rejeitados automaticamente.",
-      "deletedProposer": "(usuário excluído)",
+      "anonymousProposer": "Anônimo",
       "proposerComment": "Motivo de quem propôs",
       "justNow": "agora mesmo",
       "status": {
@@ -4995,6 +4996,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "Este perfil é privado. Só você pode vê-lo, e suas publicações mostram o autor como “Anônimo”.",
+    "privateNoticeSettingsLink": "Alterar a visibilidade",
     "title": "Perfil de {displayName}",
     "pageTitle": "Perfil",
     "defaultDescription": "Perfil de {displayName} no Xadrez às Cegas",

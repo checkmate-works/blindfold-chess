@@ -68,7 +68,7 @@ export async function RepertoireListCard({
       i18nNamespace="Repertoires"
       toggleLikeAction={toggleLike}
       justNowLabel={t('justNow')}
-      authorFallbackLabel={tCommon('deletedUser')}
+      authorFallbackLabel={tCommon('anonymousUser')}
       locale={locale}
       topicKey={repertoire.id}
       meta={metaRow}

@@ -83,7 +83,7 @@ export default async function PositionResultPage({ params, searchParams }: Props
   const row = await getPositionWithProfileById({ id, type: 'memory' });
   const position = row?.position;
   const displayName = row
-    ? resolveAuthorName(row.profile, { fallback: tCommon('deletedUser') })
+    ? resolveAuthorName(row.profile, { fallback: tCommon('anonymousUser') })
     : undefined;
 
   const currentUser = await getOptionalUser();

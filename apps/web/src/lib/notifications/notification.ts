@@ -3,6 +3,7 @@ import { and, eq, gte, inArray } from 'drizzle-orm';
 import 'server-only';
 
 import { db, notifications, userFollows } from '../db';
+import { profilePresentable } from '../db/profile-not-deleted';
 import { isBlockedBetween } from '../moderation/block';
 import type { PositionKind } from '../positions/kind';
 import { captureError } from '../sentry/capture-error';
@@ -252,7 +253,11 @@ function broadcastToFollowers(
     const followers = await db
       .select({ followerId: userFollows.followerId })
       .from(userFollows)
-      .where(eq(userFollows.followingId, actorId));
+      // A private actor broadcasts nothing: the notification would name them
+      // to every follower (`ProfileVisibility`).
+      .where(
+        and(eq(userFollows.followingId, actorId), profilePresentable(userFollows.followingId))
+      );
 
     for (const follower of followers) {
       createNotification(buildEvent(follower.followerId));

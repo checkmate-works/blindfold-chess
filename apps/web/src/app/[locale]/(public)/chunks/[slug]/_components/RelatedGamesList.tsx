@@ -18,7 +18,8 @@ type Props = {
   reviewedGameIds: ReadonlySet<string>;
   locale: Locale;
   justNowLabel: string;
-  authorLabels: { anonymous: string; deleted: string };
+  /** `Common.anonymousUser`, for a game with no author to show. */
+  anonymousLabel: string;
   colorLabels: { white: string; black: string };
   /** Resolves an opening's localized display name from its slug + English fallback. */
   resolveOpeningName: (slug: string, fallbackName: string) => string;
@@ -49,7 +50,7 @@ export function RelatedGamesList({
   reviewedGameIds,
   locale,
   justNowLabel,
-  authorLabels,
+  anonymousLabel,
   colorLabels,
   resolveOpeningName,
   emptyLabel,
@@ -85,7 +86,7 @@ export function RelatedGamesList({
           colorLabels={colorLabels}
           resolveOpeningName={resolveOpeningName}
           justNowLabel={justNowLabel}
-          authorLabels={authorLabels}
+          anonymousLabel={anonymousLabel}
           locale={locale}
           extraMeta={
             g.plies.length > 0 && (

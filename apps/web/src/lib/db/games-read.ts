@@ -21,16 +21,17 @@ import { publiclyVisible } from './games-visibility';
 import { groupChunkLinkRowsByGame } from './group-chunk-link-rows';
 import { db } from './index';
 import { countRows } from './list-query';
-import { liveProfileJoinOn } from './profile-select';
+import { presentableProfileJoinOn } from './profile-select';
 import type { GameRecord } from './schema';
 import { gameChunks, games, profiles } from './schema';
 
 export type SharedGameDetail = {
   game: GameRecord;
   /**
-   * Author profile, or null both for an account-less game and for one whose
-   * author has since deleted their account. `game.authorId` separates the two
-   * — see {@link resolveNullableAuthorName}, which is what renders them.
+   * Author profile, or null when there is no author to show: a game published
+   * without an account, or one whose author has deleted their account or made
+   * their profile private. All three render as `Common.anonymousUser`
+   * (`ProfileVisibility` in `@/lib/users/profile-visibility` says why).
    */
   author: AuthorProfile | null;
 };
@@ -51,7 +52,7 @@ export const getGameById = cache(async (id: string): Promise<SharedGameDetail | 
       authorAvatarUrl: profiles.avatarUrl,
     })
     .from(games)
-    .leftJoin(profiles, liveProfileJoinOn(games.authorId))
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(and(eq(games.id, id), publiclyVisible()))
     .limit(1);
 
@@ -97,10 +98,9 @@ export type SharedGameListItem = {
   moveCount: number;
   cleanRate: number | null;
   /**
-   * Owner of the game, or null when nobody signed in to publish it. Carried
-   * alongside `author` because the two nulls do not mean the same thing: a
-   * null `author` with an `authorId` is a deleted account, and the card owes
-   * those two cases different words. See {@link resolveNullableAuthorName}.
+   * Owner of the game, or null when nobody signed in to publish it. Not the
+   * same as a null `author`, which also covers an owner who is deleted or
+   * private.
    */
   authorId: string | null;
   /** Author profile for the card avatar; null for an account-less author. */
@@ -145,7 +145,7 @@ function gameListQuery() {
       authorAvatarUrl: profiles.avatarUrl,
     })
     .from(games)
-    .leftJoin(profiles, liveProfileJoinOn(games.authorId));
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId));
 }
 
 type GameListRow = Awaited<ReturnType<typeof gameListQuery>>[number];

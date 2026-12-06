@@ -99,7 +99,7 @@ export function PostFooter({
               // The query layer leaves an unnamed commenter as `null` so the
               // word is chosen here, in the viewer's language, rather than
               // baked into the SELECT.
-              const replierName = replier.displayName ?? tCommon('deletedUser');
+              const replierName = replier.displayName ?? tCommon('anonymousUser');
               return replier.avatarUrl ? (
                 <Image
                   key={i}

@@ -12,7 +12,7 @@ import type { ChunkLinkCardLabels } from './ChunkLinkCard';
  * namespace are the card's, though, not the feature's — so all three call
  * sites listed the same seven of them, and a label added to the card would
  * have had to be added again in each. `tCard` is a translator already scoped
- * to the feature's `chunks` namespace; only `deletedUser` comes from `Common`.
+ * to the feature's `chunks` namespace; only `anonymousUser` comes from `Common`.
  */
 export function buildChunkLinkCardLabels(
   tCard: InterpolatingTranslator,
@@ -25,6 +25,6 @@ export function buildChunkLinkCardLabels(
     confirmUnlinkTitle: tCard('confirmUnlinkTitle'),
     confirmUnlinkBody: tCard('confirmUnlinkBody'),
     confirmCancel: tCard('confirmCancel'),
-    deletedUser: tCommon('deletedUser'),
+    anonymousUser: tCommon('anonymousUser'),
   };
 }

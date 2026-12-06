@@ -55,7 +55,7 @@ export const TopicPostCard = memo(function TopicPostCard({
 }: Props) {
   const tTopics = useTranslations('topics');
   const tCommon = useTranslations('Common');
-  const displayName = resolveAuthorName(post.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(post.author, { fallback: tCommon('anonymousUser') });
   const contentPreview = truncateContent(post.content);
   const isTruncated = contentPreview !== post.content;
   const isOpening = post.topicType === 'opening';

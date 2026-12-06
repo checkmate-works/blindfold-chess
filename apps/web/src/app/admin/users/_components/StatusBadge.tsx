@@ -30,7 +30,7 @@ type StatusBadgeProps = {
  * status filter value are stored identifiers and stay as they are, but the
  * copy they carry says registration is incomplete. "Anonymous" is taken:
  * published games may be posted with no account at all, and that is what the
- * word means on the public side (`resolveNullableAuthorName`). One word for
+ * word means on the public side (`Common.anonymousUser`). One word for
  * both states is how these accounts came to read as deleted elsewhere in
  * admin — see `AdminUserLink`.
  */

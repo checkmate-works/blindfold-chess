@@ -81,7 +81,7 @@ export default async function PuzzleResultPage({ params, searchParams }: Props) 
   }
 
   const { position, profile } = row;
-  const displayName = resolveAuthorName(profile, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(profile, { fallback: tCommon('anonymousUser') });
 
   const currentUser = await getOptionalUser();
 

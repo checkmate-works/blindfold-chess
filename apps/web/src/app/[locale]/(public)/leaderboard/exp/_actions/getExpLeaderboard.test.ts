@@ -116,7 +116,10 @@ vi.mock('@/lib/db', async () => {
     userExp: userExpTable,
     expEvents: expEventsTable,
     profiles: profilesTable,
-    liveProfileJoinOn: vi.fn((ownerColumn: unknown) => ['liveProfileJoinOn', ownerColumn]),
+    presentableProfileJoinOn: vi.fn((ownerColumn: unknown) => [
+      'presentableProfileJoinOn',
+      ownerColumn,
+    ]),
   };
 });
 

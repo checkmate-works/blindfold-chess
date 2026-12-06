@@ -1,6 +1,12 @@
 import { and, count, desc, inArray, isNull, max } from 'drizzle-orm';
 
-import { AUTHOR_PROFILE_COLUMNS, db, liveProfileJoinOn, profiles, topicPosts } from '@/lib/db';
+import {
+  AUTHOR_PROFILE_COLUMNS,
+  db,
+  presentableProfileJoinOn,
+  profiles,
+  topicPosts,
+} from '@/lib/db';
 import type { Profile, TopicPost, TopicPostRating } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
 
@@ -45,7 +51,7 @@ export async function attachPostMeta(
         createdAt: topicPosts.createdAt,
       })
       .from(topicPosts)
-      .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
       .where(and(inArray(topicPosts.rootPostId, postIds), isNull(topicPosts.deletedAt)))
       .orderBy(desc(topicPosts.createdAt)),
     // Batch queries 3 and 4: like counts and liked-by-me per post.

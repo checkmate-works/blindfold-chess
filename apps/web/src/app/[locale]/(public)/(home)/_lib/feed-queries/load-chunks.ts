@@ -2,7 +2,7 @@ import { and, inArray, isNull } from 'drizzle-orm';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
 import { getChunkLikeMetaMap } from '@/lib/chunks/like-queries';
-import { SOCIAL_AUTHOR_COLUMNS, chunks, db, liveProfileJoinOn, profiles } from '@/lib/db';
+import { SOCIAL_AUTHOR_COLUMNS, chunks, db, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { toSocialAuthorProfile } from '@/lib/users/author-profile';
@@ -41,7 +41,7 @@ export async function loadChunksForFeed(
       author: SOCIAL_AUTHOR_COLUMNS,
     })
     .from(chunks)
-    .leftJoin(profiles, liveProfileJoinOn(chunks.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
     .where(and(inArray(chunks.id, chunkIds), isNull(chunks.deletedAt)));
 
   const foundIds = chunkRows.map((r) => r.id);

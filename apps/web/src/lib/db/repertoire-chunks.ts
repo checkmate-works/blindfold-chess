@@ -13,7 +13,7 @@ import 'server-only';
 import { CHUNK_LINK_COLUMNS, type ChunkLink, mapChunkLinkRow } from './chunk-link-row';
 import { isLinkableChunkForViewer } from './game-chunks';
 import { db } from './index';
-import { liveProfileJoinOn } from './profile-select';
+import { presentableProfileJoinOn } from './profile-select';
 import { chunks, profiles, repertoireChunks, repertoires } from './schema';
 
 // Chunk-side link eligibility has no dependency on the parent (game vs.
@@ -42,7 +42,7 @@ export async function listRepertoireChunks(repertoireId: string): Promise<Repert
     })
     .from(repertoireChunks)
     .innerJoin(chunks, eq(chunks.id, repertoireChunks.chunkId))
-    .leftJoin(profiles, liveProfileJoinOn(repertoireChunks.suggestedById))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoireChunks.suggestedById))
     .where(and(eq(repertoireChunks.repertoireId, repertoireId), isNull(chunks.deletedAt)))
     .orderBy(asc(repertoireChunks.positionKey), asc(repertoireChunks.createdAt));
 

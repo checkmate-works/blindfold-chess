@@ -51,7 +51,7 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const isDeleted = node.deletedAt !== null;
-  const displayName = resolveAuthorName(node.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(node.author, { fallback: tCommon('anonymousUser') });
   const profileHref = buildProfileHref(node.author);
   const isOwnComment = !isDeleted && currentUserId !== undefined && currentUserId === node.authorId;
   const wasEdited = node.updatedAt.getTime() > node.createdAt.getTime();

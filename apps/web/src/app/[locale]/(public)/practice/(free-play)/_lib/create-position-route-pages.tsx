@@ -251,7 +251,7 @@ export function createPositionForksPage(route: PositionRouteKind) {
       });
 
     const justNowLabel = t('justNow');
-    const authorFallbackLabel = tCommon('deletedUser');
+    const authorFallbackLabel = tCommon('anonymousUser');
     const buildHref = buildPageHref(`/${locale}/practice/${slug}/${id}/forks`);
 
     return (

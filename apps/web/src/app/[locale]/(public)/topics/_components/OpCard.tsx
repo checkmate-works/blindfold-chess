@@ -126,7 +126,7 @@ export function OpCard({
   const canEdit = isOwnPost && editPostAction !== undefined;
   const wasEdited = localUpdatedAt.getTime() > createdAt.getTime();
 
-  const authorName = resolveAuthorName(author, { fallback: tCommon('deletedUser') });
+  const authorName = resolveAuthorName(author, { fallback: tCommon('anonymousUser') });
   const profileHref = buildProfileHref(author);
 
   return (

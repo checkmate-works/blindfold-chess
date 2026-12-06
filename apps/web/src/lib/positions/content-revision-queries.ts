@@ -5,8 +5,8 @@ import { desc, eq } from 'drizzle-orm';
 import {
   AUTHOR_PROFILE_COLUMNS,
   db,
-  liveProfileJoinOn,
   positionContentRevisions,
+  presentableProfileJoinOn,
   profiles,
 } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
@@ -38,7 +38,7 @@ export const listContentRevisionsForPosition = cache(
         profile: AUTHOR_PROFILE_COLUMNS,
       })
       .from(positionContentRevisions)
-      .leftJoin(profiles, liveProfileJoinOn(positionContentRevisions.editorId))
+      .leftJoin(profiles, presentableProfileJoinOn(positionContentRevisions.editorId))
       .where(eq(positionContentRevisions.positionId, positionId))
       .orderBy(desc(positionContentRevisions.createdAt));
 

@@ -23,7 +23,7 @@ import { chunks, profiles } from './schema';
  * own `id` / `chunkId` / `createdAt` / `suggestedById` and its anchor.
  *
  * Pair with `.innerJoin(chunks, …)` and
- * `.leftJoin(profiles, liveProfileJoinOn(<table>.suggestedById))` — left, so a
+ * `.leftJoin(profiles, presentableProfileJoinOn(<table>.suggestedById))` — left, so a
  * link whose suggester deleted their account still surfaces.
  */
 export const CHUNK_LINK_COLUMNS = {

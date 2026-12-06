@@ -5,7 +5,7 @@ import {
   chessOpenings,
   db,
   likes,
-  liveProfileJoinOn,
+  presentableProfileJoinOn,
   profiles,
   topicPostRatings,
   topicPosts,
@@ -55,7 +55,7 @@ export async function getLikedPostsByUser(
     })
     .from(likes)
     .innerJoin(topicPosts, eq(likes.targetId, topicPosts.id))
-    .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
     .leftJoin(topicPostRatings, eq(topicPosts.id, topicPostRatings.postId))
     .leftJoin(chessOpenings, eq(topicPosts.topicKey, chessOpenings.slug))
     .where(

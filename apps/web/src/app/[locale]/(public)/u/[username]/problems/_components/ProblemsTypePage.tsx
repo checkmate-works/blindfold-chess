@@ -104,7 +104,7 @@ export async function ProblemsTypePage({
         locale={locale}
         buildHref={buildHref}
         justNowLabel={tType('justNow')}
-        authorFallbackLabel={tCommon('deletedUser')}
+        authorFallbackLabel={tCommon('anonymousUser')}
         labels={{ noProblems: t('noProblems') }}
       />
     </ProfileShell>
