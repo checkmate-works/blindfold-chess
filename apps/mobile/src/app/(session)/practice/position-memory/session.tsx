@@ -58,16 +58,17 @@ import {
  *
  * - memorize: "Memorize the Position" with the clock, the board (under the
  *   "3, 2, 1, START!" countdown) and "I've Memorized", nothing else;
- * - recreate: "Recreate" with the board tools, the empty board, Submit,
- *   then "View Again" and "Show Answer" side by side under it.
+ * - recreate: "Recreate" with the board tools and the empty board, then
+ *   "View Again" and "Show Answer" side by side over Submit.
  *
- * The step's main action ("I've Memorized", then Submit) is pinned in the
- * footer, as the other sessions' and a problem's Start are: the board
- * editor with its palettes is taller than a phone's screen, so a Submit
- * under it scrolled out of reach while the player placed pieces, and the
- * two steps' actions now sit in the same place. "View Again" and "Show
- * Answer" stay under the board: they are the occasional ways off the step,
- * and a footer holding them too would take two rows from the board.
+ * Each step's actions are pinned in the footer, as the other sessions' and
+ * a problem's Start are: the board editor with its palettes is taller than
+ * a phone's screen, so buttons under it scrolled out of reach while the
+ * player placed pieces, and the two steps' main actions sit in the same
+ * place. "View Again" and "Show Answer" are in the footer too, as the
+ * puzzle's "Show answer" is, in a row above Submit so the filled main
+ * action is the one nearest the thumb; the footer then takes two rows from
+ * the board, which scrolls under it.
  *
  * Submit and "Show Answer" both end the run, and the result screen shows
  * the problem: the web's per-problem result in between would only show the
@@ -402,25 +403,24 @@ export default function PositionMemorySession() {
               onFenChange={session.setRecreatedPosition}
               flipped={flipped}
             />
-
-            {secondaryActions.length > 0 && (
-              <View style={styles.secondaryActions}>
-                {secondaryActions.map((action) => (
-                  <Button
-                    key={action.testID}
-                    title={action.title}
-                    onPress={action.onPress}
-                    variant="secondary"
-                    style={styles.secondaryAction}
-                    testID={action.testID}
-                  />
-                ))}
-              </View>
-            )}
           </>
         )}
       </ScrollView>
-      <BottomBar>
+      <BottomBar style={styles.footer}>
+        {!memorizing && secondaryActions.length > 0 && (
+          <View style={styles.secondaryActions}>
+            {secondaryActions.map((action) => (
+              <Button
+                key={action.testID}
+                title={action.title}
+                onPress={action.onPress}
+                variant="secondary"
+                style={styles.secondaryAction}
+                testID={action.testID}
+              />
+            ))}
+          </View>
+        )}
         {memorizing ? (
           <Button
             title={t("positionMemory.session.memorized")}
@@ -488,7 +488,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.sm,
   },
-  // Equal widths, as `ModeButtonRow`'s: only Submit, in the footer, is filled.
+  footer: {
+    gap: spacing.sm,
+  },
+  // Equal widths, as `ModeButtonRow`'s: only Submit under them is filled.
   secondaryActions: {
     flexDirection: "row",
     gap: spacing.sm,
