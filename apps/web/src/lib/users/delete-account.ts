@@ -54,6 +54,18 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * | Revoke           | kept Sign in with Apple tokens (`apple_refresh_tokens`) | Revoked at Apple immediately (this fn)   |
  * | Keep (anonymise) | likes the user *gave* to others' content                | Kept; `user_id → NULL` on purge (FK)     |
  * | Keep public UGC  | games, comments, *published* chunks, posts, positions…  | Retained; author anonymised on purge     |
+ * | Keep (anonymise) | content reports (`content_reports`)                     | Kept; people → NULL on purge (FK)        |
+ * | Physical delete  | terms acceptances (`terms_acceptances`)                 | Deleted on purge (FK `CASCADE`)          |
+ *
+ * ### Content reports outlive the people in them; terms acceptances do not
+ * A report is a moderation record, like `moderation_actions`, so it stays
+ * after either side deletes their account: `reporter_id`,
+ * `target_author_id` and `resolved_by` are `ON DELETE SET NULL`, removing only
+ * the link to the person. Its snapshot never contains the author's username
+ * (except for a reported profile, where the name is what was reported), so
+ * the anonymisation above still reaches it. A terms acceptance means nothing
+ * once the member is gone, so `terms_acceptances.user_id` is `ON DELETE
+ * CASCADE`. Nothing here deletes either immediately; both follow the purge.
  *
  * ### Likes — given vs. received (the two halves are split by mechanism)
  * The product rule is: a like the user *gave* survives (anonymised), and a like
