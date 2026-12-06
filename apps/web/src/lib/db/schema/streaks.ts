@@ -104,7 +104,8 @@ export type UserActivityDay = typeof userActivityDays.$inferSelect;
  *
  * @design `last_reminded_on` belongs to the sending job
  *
- * The member's local date of the last reminder sent. The job claims a day by
+ * The scheduled local date of the last reminder claimed (possibly yesterday
+ * when a late reminder crosses midnight). The job claims a day by
  * setting it before sending, so two overlapping runs, or a time that occurs
  * twice when the clocks go back, send one reminder at most. Settings writes
  * never touch it.

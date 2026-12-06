@@ -24,7 +24,6 @@ function createTx() {
         },
       };
     }),
-
   };
   return { tx, inserted, onConflictDoNothing };
 }
