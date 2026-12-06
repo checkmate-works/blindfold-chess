@@ -17,13 +17,19 @@ type Props = {
    * What a reader does with the position and where they go next: the play
    * actions, the author and likes, the other positions. The narrow right
    * column on a desktop; on a phone it follows `children`.
+   *
+   * Omitted, the page is one column as wide as the panel: the exam problems'
+   * and the custom position's start pages have no author, likes, other
+   * positions or comments to fill a side column, and the exam's memory page
+   * keeps the running session in the same shell, where a third of the panel
+   * would stay empty beside it.
    */
-  aside: ReactNode;
+  aside?: ReactNode;
   /**
    * The comments, under `children` in the left column on a desktop and
-   * after `aside` on a phone.
+   * after `aside` on a phone. Without `aside`, under `children`.
    */
-  discussion: ReactNode;
+  discussion?: ReactNode;
   /** Breadcrumb items rendered at the bottom of the panel. */
   breadcrumbItems: BreadcrumbItem[];
   /**
@@ -83,11 +89,20 @@ export function PositionDetailLayout({
   return (
     <PageLayout title={title} locale={locale} breadcrumb={breadcrumbItems} headerNote={headerNote}>
       <ScrollToHashOnMount />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:gap-x-8">
-        <div className="min-w-0 space-y-6 lg:col-span-2">{children}</div>
-        <div className="min-w-0 space-y-6 lg:col-start-3 lg:row-span-2 lg:row-start-1">{aside}</div>
-        <div className="min-w-0 lg:col-span-2 lg:col-start-1 lg:row-start-2">{discussion}</div>
-      </div>
+      {aside === undefined ? (
+        <div className="space-y-6">
+          {children}
+          {discussion}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:gap-x-8">
+          <div className="min-w-0 space-y-6 lg:col-span-2">{children}</div>
+          <div className="min-w-0 space-y-6 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+            {aside}
+          </div>
+          <div className="min-w-0 lg:col-span-2 lg:col-start-1 lg:row-start-2">{discussion}</div>
+        </div>
+      )}
     </PageLayout>
   );
 }
