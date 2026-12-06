@@ -75,10 +75,13 @@ export async function recordTermsAcceptance(
  *  - topic posts and replies: create, edit, and attachments (image, PGN, FEN,
  *    video, game embed)
  *  - shared-game comments: create and edit
- *  - shared games: title and description
+ *  - shared games: publishing a signed-in member's game (account-less
+ *    authors have no account to accept with), and its title and description
  *  - linking a chunk to a game or to a repertoire line
  *  - chunks, positions and repertoires: create, edit, publish (including a
- *    repertoire's lines and annotations)
+ *    repertoire's lines and annotations, and an arrangement that creates or
+ *    renames a chapter; one that only moves lines or deletes chapters is not
+ *    gated)
  *  - edit requests on a chunk or a position
  *  - the profile and its avatar (including the onboarding profile step)
  *  - interview answers

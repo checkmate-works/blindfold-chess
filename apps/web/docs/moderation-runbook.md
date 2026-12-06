@@ -163,7 +163,8 @@ over 12 hours, so a quiet mailbox can be correct. To tell the difference:
 3. After the deploy, every member who has not accepted the new version sees a
    consent prompt on page load (accept or sign out), and every server path
    that publishes text or images refuses them until they accept. Deleting,
-   reporting, blocking, making a Kata private and account operations keep
+   reporting, blocking, making a Kata private, rearranging a Kata's lines
+   without creating or renaming a chapter, and account operations keep
    working, so a member can still withdraw what they published. Making a Kata
    public or followers-only is refused until they accept. The list of
    gated and exempt paths is on `requireCurrentTermsAcceptance` in
