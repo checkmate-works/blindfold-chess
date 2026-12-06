@@ -1,6 +1,8 @@
 import type { ElementType, ReactNode } from "react";
 
 import { getPieceData } from "../../data/chess-pieces";
+import { getMedalData, trophyData } from "../../data/awards";
+import type { MedalRank } from "../../data/awards";
 import { beltData } from "../../data/belt";
 import {
   antiDiagonalArrowData,
@@ -9,19 +11,34 @@ import {
 import { flagData } from "../../data/flag";
 import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
+import {
+  celebrationData,
+  correctData,
+  getSideMarkerData,
+  incorrectData,
+  warningData,
+} from "../../data/marks";
+import type { SideMarkerSide } from "../../data/marks";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
 import { streakData } from "../../data/streak";
-import type { SvgElement, StrokeIconSvgData } from "../../data/types";
+import type {
+  StrokeIconSvgData,
+  SvgElement,
+  TonedIconSvgData,
+} from "../../data/types";
 import { undoData } from "../../data/undo";
 import type {
   BeltIconProps,
   ChessPieceIconProps,
+  MedalIconProps,
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  SideMarkerIconProps,
   StreakIconProps,
   StrokeIconProps,
+  TonedIconProps,
 } from "../types";
 
 /**
@@ -219,6 +236,105 @@ export function createIconRenderer(primitives: IconPrimitives) {
     );
   }
 
+  /**
+   * An icon in up to three colours (`TonedIconSvgData`): `color` paints the
+   * `main` layers directly; `secondaryColor` and `tertiaryColor` are the
+   * `<svg>`'s fill and stroke, which the `second` (fill-only) and `third`
+   * (stroke-only) layers inherit, so a web `fill-*` / `stroke-*` class can
+   * set them from the theme instead. Given, they are also set on the layers
+   * themselves rather than relying on react-native-svg passing the root's
+   * paint down, as `StreakIcon` does.
+   */
+  function renderToned(
+    data: TonedIconSvgData,
+    {
+      size = 24,
+      color = "currentColor",
+      secondaryColor,
+      tertiaryColor,
+      ...extras
+    }: TonedIconProps & ContainerExtras,
+  ) {
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={data.viewBox}
+        width={size}
+        height={size}
+        fill={secondaryColor ?? data.defaults?.second ?? color}
+        stroke={tertiaryColor ?? data.defaults?.third ?? color}
+        strokeWidth={data.strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...extras}
+      >
+        {data.layers.map((layer, i) => {
+          if (layer.tone === "main") {
+            return (
+              <Path
+                key={i}
+                d={layer.d}
+                fill={layer.paint === "stroke" ? "none" : color}
+                stroke={layer.paint === "fill" ? "none" : color}
+                strokeWidth={layer.strokeWidth}
+              />
+            );
+          }
+          if (layer.tone === "second") {
+            return (
+              <Path key={i} d={layer.d} fill={secondaryColor} stroke="none" />
+            );
+          }
+          return (
+            <Path
+              key={i}
+              d={layer.d}
+              fill="none"
+              stroke={tertiaryColor}
+              strokeWidth={layer.strokeWidth}
+            />
+          );
+        })}
+      </Svg>
+    );
+  }
+
+  function createTonedIcon(data: TonedIconSvgData, displayName: string) {
+    function Icon(props: TonedIconProps & ContainerExtras) {
+      return renderToned(data, props);
+    }
+    Icon.displayName = displayName;
+    return Icon;
+  }
+
+  const TrophyIcon = createTonedIcon(trophyData, "TrophyIcon");
+  const CelebrationIcon = createTonedIcon(celebrationData, "CelebrationIcon");
+  const CorrectIcon = createTonedIcon(correctData, "CorrectIcon");
+  const IncorrectIcon = createTonedIcon(incorrectData, "IncorrectIcon");
+  const WarningIcon = createTonedIcon(warningData, "WarningIcon");
+
+  const medalData: Record<MedalRank, TonedIconSvgData> = {
+    1: getMedalData(1),
+    2: getMedalData(2),
+    3: getMedalData(3),
+  };
+
+  function MedalIcon({ rank, ...rest }: MedalIconProps & ContainerExtras) {
+    return renderToned(medalData[rank], rest);
+  }
+
+  const sideMarkerData: Record<SideMarkerSide, TonedIconSvgData> = {
+    w: getSideMarkerData("w"),
+    b: getSideMarkerData("b"),
+  };
+
+  function SideMarkerIcon({
+    side,
+    ...rest
+  }: SideMarkerIconProps & ContainerExtras) {
+    return renderToned(sideMarkerData[side], rest);
+  }
+
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
   const DiagonalArrowIcon = createStrokeIcon(
@@ -258,6 +374,13 @@ export function createIconRenderer(primitives: IconPrimitives) {
     DiagonalArrowIcon,
     AntiDiagonalArrowIcon,
     BeltIcon,
+    MedalIcon,
+    TrophyIcon,
+    CelebrationIcon,
+    SideMarkerIcon,
+    CorrectIcon,
+    IncorrectIcon,
+    WarningIcon,
     createStrokeIcon,
   };
 }

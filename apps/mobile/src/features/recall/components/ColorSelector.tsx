@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { SIDES, type Side } from "@blindfold-chess/types";
 
-import { SegmentedControl } from "../../../components";
+import { SegmentedControl, SideMark } from "../../../components";
 
 /**
  * The web's `ColorSelector` (from its new-game form): one segmented control,
- * "○ Play as White" | "● Play as Black", on the secondary surface with the
- * chosen side raised on the card colour.
+ * "Play as White" | "Play as Black", each led by its side's disc
+ * (`SideMark`), on the secondary surface with the chosen side raised on the
+ * card colour.
  */
 export function ColorSelector({
   value,
@@ -23,7 +24,8 @@ export function ColorSelector({
       options={SIDES.map((side) => ({
         value: side,
         // recall.setup.color.white, recall.setup.color.black
-        label: `${side === "white" ? "○ " : "● "}${t(`recall.setup.color.${side}`)}`,
+        label: t(`recall.setup.color.${side}`),
+        icon: <SideMark side={side === "white" ? "w" : "b"} />,
       }))}
       value={value}
       onChange={onChange}

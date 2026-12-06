@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -16,6 +18,19 @@ import { SubsectionTitle } from '@/app/[locale]/_components/SubsectionTitle';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { MarkdownDemoImage } from './MarkdownDemoImage';
+import { CorrectMark, IncorrectMark } from './ToneIcons';
+
+/**
+ * Marks written into running text as an image with no source,
+ * `![icon:correct]()`, the way `![demo:…]()` places a figure: the learn
+ * articles' "Legal / Illegal Move" verdicts. They replace ✅ / ❌ emoji,
+ * which the system drew in its own colours. Hidden from screen readers: the
+ * words after them say the verdict.
+ */
+const INLINE_MARKS: Record<string, ReactNode> = {
+  'icon:correct': <CorrectMark size={16} className="mr-1 inline align-[-3px]" />,
+  'icon:incorrect': <IncorrectMark size={16} className="mr-1 inline align-[-3px]" />,
+};
 
 type Props = {
   content: string;
@@ -94,6 +109,9 @@ export function MarkdownRenderer({ content, skipFirstH1 = false }: Props) {
           </blockquote>
         ),
         img: ({ src, alt }) => {
+          const mark = alt ? INLINE_MARKS[alt] : undefined;
+          if (mark) return mark;
+
           // Handle demo: prefix for interactive ChessBoard demos
           // In markdown ![demo:type](), the demo type is in the alt text
           if (alt?.startsWith('demo:')) {

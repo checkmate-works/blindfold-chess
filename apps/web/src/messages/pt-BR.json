@@ -1710,7 +1710,7 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "Correto! 🎉",
+        "correct": "Correto!",
         "correctMove": "Correto",
         "incorrect": "Incorreto. Tente novamente.",
         "showAnswer": "Ver resposta",
@@ -4142,8 +4142,8 @@
     "puzzleForkedMessage": "{actor} bifurcou seu puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} criou um puzzle a partir da sua posição",
     "memoryForkedMessage": "{actor} bifurcou sua memória de posição",
-    "achievementSingleMessage": "🏆 Você conquistou {name}",
-    "achievementMultipleMessage": "🏆 Você conquistou {count} conquistas",
+    "achievementSingleMessage": "Você conquistou {name}",
+    "achievementMultipleMessage": "Você conquistou {count} conquistas",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Obrigado pela sua postagem no tópico — você recebeu {days} dias de benefício sem anúncios",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "Graduação Atual",
     "nextRankTitle": "Próxima Graduação",
     "nextRankRequirementsComingSoon": "Requisitos em breve",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "viewAllRanks": "Ver todas as graduações",
     "viewAllPractices": "Ver todas as práticas",
     "startAiGame": "Começar uma partida contra a IA",

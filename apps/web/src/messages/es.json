@@ -1710,7 +1710,7 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "¡Correcto! 🎉",
+        "correct": "¡Correcto!",
         "correctMove": "Correcto",
         "incorrect": "Incorrecto. Inténtalo de nuevo.",
         "showAnswer": "Ver respuesta",
@@ -4142,8 +4142,8 @@
     "puzzleForkedMessage": "{actor} bifurcó tu puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} creó un puzzle a partir de tu posición",
     "memoryForkedMessage": "{actor} bifurcó tu memoria de posición",
-    "achievementSingleMessage": "🏆 Obtuviste {name}",
-    "achievementMultipleMessage": "🏆 Obtuviste {count} logros",
+    "achievementSingleMessage": "Obtuviste {name}",
+    "achievementMultipleMessage": "Obtuviste {count} logros",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Gracias por tu publicación de tema — recibiste {days} días de beneficio sin anuncios",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "Rango actual",
     "nextRankTitle": "Siguiente rango",
     "nextRankRequirementsComingSoon": "Requisitos próximamente",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "viewAllRanks": "Ver todos los rangos",
     "viewAllPractices": "Ver todas las prácticas",
     "startAiGame": "Empezar una partida contra la IA",

@@ -1424,7 +1424,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "¡Correcto! 🎉",
+      "correct": "¡Correcto!",
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
@@ -1516,7 +1516,7 @@
     "webOnlyNote": "Este requisito se cumple en la web. Los rangos obtenidos con la misma cuenta también aparecen en la app.",
     "guide": "Leer la guía de este rango",
     "rankDetailTitle": "Rango",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "met": "Cumplido",
     "exam": {
       "hint": "Haz el examen de la app",

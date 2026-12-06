@@ -34,6 +34,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
+import { TrophyMark } from '@/app/_components/ToneIcons';
 import { SITE_URL } from '@/config';
 
 import { getNativeTileCreatives } from '@/lib/ads/ad';
@@ -117,7 +118,7 @@ export default async function PracticePage({ params }: Props) {
             <ListLink href="/dojo" icon="🥋" title={t('practice.viewDojo')} locale={locale} />
             <ListLink
               href="/leaderboard/score/all-time"
-              icon="🏆"
+              icon={<TrophyMark size={20} />}
               title={t('practice.viewLeaderboard')}
               locale={locale}
             />

@@ -36,17 +36,3 @@ export function formatRecallFeedbackMessage(feedback: RecallMoveFeedback, t: Tra
     move: feedback.move,
   });
 }
-
-/**
- * The page-title form of a move result: the message from
- * {@link formatRecallFeedbackMessage}, prefixed with a warning glyph when the
- * move was wrong — matching how the play screen surfaces its "invalid move"
- * title. Takes the already-formatted message so a caller that shows both the
- * inline sentence and the title formats it once.
- */
-export function toRecallFeedbackTitleText(
-  type: RecallMoveFeedback['type'],
-  message: string
-): string {
-  return type === 'incorrect' ? `⚠ ${message}` : message;
-}

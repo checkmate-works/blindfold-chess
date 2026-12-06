@@ -1,5 +1,7 @@
 export { getPieceData } from "./chess-pieces";
 export type { PieceType } from "./chess-pieces";
+export { getMedalData, trophyData } from "./awards";
+export type { MedalRank } from "./awards";
 export { beltData } from "./belt";
 export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";
 export { flagData } from "./flag";
@@ -9,6 +11,14 @@ export {
   practiceIconData,
 } from "./practice";
 export type { PracticeIconName } from "./practice";
+export {
+  celebrationData,
+  correctData,
+  getSideMarkerData,
+  incorrectData,
+  warningData,
+} from "./marks";
+export type { SideMarkerSide } from "./marks";
 export { getRatingFaceData } from "./rating-faces";
 export { spinnerData } from "./spinner";
 export { streakData } from "./streak";
@@ -24,5 +34,7 @@ export type {
   SpinnerSvgData,
   StreakSvgData,
   StrokeIconSvgData,
+  TonedIconSvgData,
+  TonedLayer,
 } from "./types";
 export { undoData } from "./undo";

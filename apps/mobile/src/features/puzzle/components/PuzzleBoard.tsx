@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Side } from "@blindfold-chess/types";
 
+import { CelebrationMark } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
 import { HideBoardBadge, PeekMask } from "../../ai-game/components/InlineBoard";
 import {
@@ -124,20 +125,24 @@ export function PuzzleBoard({
         {revealed && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {solved ? (
           <View pointerEvents="none" style={styles.solved}>
-            <Text
-              accessibilityLiveRegion="polite"
-              testID="puzzle-feedback"
+            <View
               style={[
                 styles.solvedChip,
                 {
-                  color: feedbackColors.success,
                   backgroundColor: colors.card,
                   borderColor: colors.panelBorder,
                 },
               ]}
             >
-              {t("puzzle.session.correct")}
-            </Text>
+              <CelebrationMark size={20} />
+              <Text
+                accessibilityLiveRegion="polite"
+                testID="puzzle-feedback"
+                style={[styles.solvedText, { color: feedbackColors.success }]}
+              >
+                {t("puzzle.session.correct")}
+              </Text>
+            </View>
           </View>
         ) : null}
       </View>
@@ -158,12 +163,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // The popper before the words, as the web's solved chip.
   solvedChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderWidth: 1,
     borderRadius: borderRadius.full,
     overflow: "hidden",
+  },
+  solvedText: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
   },
