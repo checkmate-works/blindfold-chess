@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { whereThenLimit } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { mockSignedInUser } from '@/lib/supabase/__test-support__/signed-in-user';
@@ -34,6 +36,8 @@ vi.mock('@/lib/db', async () => ({
 }));
 
 vi.mock('@/lib/moderation/ban');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/security/rate-limit');
 
@@ -143,6 +147,15 @@ describe('attachPostVideo — auth / ownership', () => {
     mockIsUserBanned.mockResolvedValueOnce(true);
     const result = await attachPostVideo({ postId, url: VALID_URL });
     expect(result).toEqual({ error: 'banned' });
+  });
+
+  it('refuses a member who has not accepted the current terms before reading the post', async () => {
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    const result = await attachPostVideo({ postId, url: VALID_URL });
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(userId);
+    expect(mockSelectWhere).not.toHaveBeenCalled();
+    expect(mockInsertValues).not.toHaveBeenCalled();
   });
 
   it('returns postNotFound when post does not exist', async () => {

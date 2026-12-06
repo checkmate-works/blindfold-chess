@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 
 import { authenticateAndGuard } from '@/lib/auth';
 import { db, topicPosts } from '@/lib/db';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { loadAuthoredPost } from '@/lib/topic-posts';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -48,6 +49,12 @@ export async function editPost(
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Editing rewrites text other members read. Posts written before terms
+  // acceptance was recorded, or under an older version, have no record of
+  // the current one, so the edit is what has to be gated.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   const lookup = await loadAuthoredPost(postId, user.id);
   if ('error' in lookup) {

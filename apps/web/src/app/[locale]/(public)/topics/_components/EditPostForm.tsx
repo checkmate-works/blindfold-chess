@@ -14,6 +14,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { MAX_CONTENT_LENGTH } from '@/lib/validations/content';
 
 import type { EditPostAction } from '../_lib/action-types';
+import { resolvePostFormError } from '../_lib/resolve-post-form-error';
 
 type Props = {
   postId: string;
@@ -49,6 +50,7 @@ export function EditPostForm({
   onCancel,
 }: Props) {
   const t = useTranslations('topics.edit');
+  const tGlobal = useTranslations();
   const textareaId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -94,7 +96,9 @@ export function EditPostForm({
     {}
   );
 
-  const errorMessage = state.error ? (t.has(state.error) ? t(state.error) : t('error')) : null;
+  // Dotted codes (e.g. `moderation.inappropriateContent`) resolve against the
+  // global messages, the same way the create forms resolve them.
+  const errorMessage = resolvePostFormError(state.error, t, tGlobal);
 
   return (
     <form action={formAction} className="space-y-2">

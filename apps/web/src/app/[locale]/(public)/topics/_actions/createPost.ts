@@ -8,6 +8,7 @@ import { authenticateCheckBanAndRequireProfile } from '@/lib/auth';
 import { expireTopicPostCounts } from '@/lib/cache-expire';
 import { db, feedItems, topicPosts } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import {
   notifyFollowersOfNewPost,
@@ -106,6 +107,13 @@ async function insertPost(
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // A post is text other members read, so it needs acceptance of the
+  // current terms. Checked before any other validation or write, and here
+  // in the shared core so every create-post wrapper (plain, image, PGN,
+  // FEN, embed) is covered.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   // Commenting on someone's content (topicAuthorId set) is a user→user write;
   // once either party has blocked the other, reject it.
