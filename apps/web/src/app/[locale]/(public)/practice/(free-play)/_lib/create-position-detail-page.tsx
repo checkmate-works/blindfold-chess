@@ -4,11 +4,12 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { FiEdit2, FiGitBranch } from 'react-icons/fi';
+import { FiEdit2, FiFlag, FiGitBranch } from 'react-icons/fi';
 
 import { resolveNativeThumbCreatives } from '@/lib/ads/ad';
 import type { AdSlot } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { loadNextPositions } from '@/lib/positions/next-positions';
 import type { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
@@ -152,6 +153,7 @@ export function createPositionDetailPage(
     const t = await getTranslations({ locale, namespace });
     const tTags = await getTranslations({ locale, namespace: 'practice.tags' });
     const tNav = await getTranslations({ locale, namespace: 'navigation' });
+    const tReport = await getTranslations({ locale, namespace: 'report' });
 
     const row = await loadRow(id);
 
@@ -236,6 +238,23 @@ export function createPositionDetailPage(
             ...(extraForkMenuItems?.(slotArgs) ?? []),
           ]
         : []),
+      // Anyone but the owner may report the position, signed-out visitors
+      // included: the report page sends them to sign in and back.
+      ...(isOwner
+        ? []
+        : [
+            {
+              key: 'report',
+              label: tReport('entryLabel'),
+              href: buildReportHref(
+                locale,
+                'position',
+                position.id,
+                `/${locale}/practice/${slug}/${position.id}`
+              ),
+              icon: <FiFlag className="h-4 w-4" aria-hidden />,
+            },
+          ]),
     ];
 
     return (
