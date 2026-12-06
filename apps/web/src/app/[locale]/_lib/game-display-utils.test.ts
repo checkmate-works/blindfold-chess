@@ -1,3 +1,4 @@
+import { FaCheck, FaEquals, FaPause, FaTimes } from 'react-icons/fa';
 import { describe, expect, it } from 'vitest';
 
 import type { GameOutcome } from '@/lib/games/saved-game-types';
@@ -21,15 +22,15 @@ describe('getStatusStyles', () => {
 
 describe('getStatusIcon', () => {
   it.each([
-    ['win', '✓'],
-    ['loss', '✗'],
-    ['draw', '='],
-    ['in_progress', '⏸'],
-  ] as const)('marks %s with %s', (status, icon) => {
+    ['win', FaCheck],
+    ['loss', FaTimes],
+    ['draw', FaEquals],
+    ['in_progress', FaPause],
+  ] as const)('marks %s with its icon', (status, icon) => {
     expect(getStatusIcon(status)).toBe(icon);
   });
 
   it('marks a stored status outside the union as a game in progress', () => {
-    expect(getStatusIcon('abandoned' as GameOutcome)).toBe('⏸');
+    expect(getStatusIcon('abandoned' as GameOutcome)).toBe(FaPause);
   });
 });

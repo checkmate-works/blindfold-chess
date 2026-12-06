@@ -1,3 +1,6 @@
+import type { IconType } from 'react-icons';
+import { FaCheck, FaEquals, FaPause, FaTimes } from 'react-icons/fa';
+
 import type { GameOutcome } from '@/lib/games/saved-game-types';
 
 export { formatLastMove } from '@blindfold-chess/features/chess-core';
@@ -28,20 +31,25 @@ export function getStatusStyles(status: GameOutcome): string {
   }
 }
 
-export function getStatusIcon(status: GameOutcome): string {
+/**
+ * The icon drawn in the status badge. It takes its colour from the badge's
+ * text colour ({@link getStatusStyles}), and the caller labels it, since in
+ * the list the icon is the only thing that says how the game ended.
+ */
+export function getStatusIcon(status: GameOutcome): IconType {
   switch (status) {
     case 'win':
-      return '✓';
+      return FaCheck;
     case 'loss':
-      return '✗';
+      return FaTimes;
     case 'draw':
-      return '=';
+      return FaEquals;
     case 'in_progress':
-      return '⏸';
+      return FaPause;
     default: {
       const _exhaustive: never = status;
       void _exhaustive;
-      return '⏸';
+      return FaPause;
     }
   }
 }
