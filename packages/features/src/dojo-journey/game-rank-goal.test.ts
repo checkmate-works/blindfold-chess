@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DIFFICULTY_PRESETS } from "../game-preferences/difficulty-presets";
 import type { GamePlaySettings } from "../game-record/types";
-import { gameRankGoal, goalConditions, goalFix } from "./game-rank-goal";
+import {
+  gameRankGoal,
+  goalConditions,
+  goalFix,
+  goalSettingsMet,
+} from "./game-rank-goal";
 import { gameWinMeets, type GameWinRequirement } from "./game-win";
 
 const DEFAULTS: GamePlaySettings = DIFFICULTY_PRESETS[2];
@@ -90,5 +95,23 @@ describe("goalConditions / goalFix for 1dan", () => {
     expect(
       goalFix(DAN1, FULL_SIGHT, { startingFen: GUIDE_FEN }),
     ).toBeUndefined();
+  });
+});
+
+describe("goalSettingsMet", () => {
+  it("is met by settings that hide something, for 1kyu", () => {
+    expect(goalSettingsMet(KYU1, DEFAULTS)).toBe(true);
+    expect(goalSettingsMet(KYU1, FULL_SIGHT)).toBe(false);
+  });
+
+  it("leaves 1dan's peeks to the game rather than counting them as unmet", () => {
+    expect(goalSettingsMet(DAN1, DEFAULTS)).toBe(true);
+  });
+
+  it("is not met for 1dan by an always-visible board or a guide's position", () => {
+    expect(goalSettingsMet(DAN1, FULL_SIGHT)).toBe(false);
+    expect(goalSettingsMet(DAN1, DEFAULTS, { startingFen: GUIDE_FEN })).toBe(
+      false,
+    );
   });
 });

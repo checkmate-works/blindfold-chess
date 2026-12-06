@@ -612,6 +612,7 @@
     },
     "rankGoal": {
       "open": "Requirement for {{rank}}",
+      "openMet": "Requirement for {{rank}}, met by these settings",
       "title": "Requirement for {{rank}}",
       "conditions": {
         "constrained": "At least one blindfold setting is on",

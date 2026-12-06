@@ -612,6 +612,7 @@
     },
     "rankGoal": {
       "open": "{{rank}}の昇級条件",
+      "openMet": "{{rank}}の昇級条件（この設定で満たしています）",
       "title": "{{rank}}の昇級条件",
       "conditions": {
         "constrained": "目隠しの制約が1つ以上オン",

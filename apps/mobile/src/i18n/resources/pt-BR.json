@@ -612,6 +612,7 @@
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",
+      "openMet": "Requisito para {{rank}}, atendido com estes ajustes",
       "title": "Requisito para {{rank}}",
       "conditions": {
         "constrained": "Pelo menos um ajuste às cegas ativado",

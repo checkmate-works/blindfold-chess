@@ -5,6 +5,7 @@ import type { PerGamePreferences } from "@blindfold-chess/features/game-preferen
 import {
   goalConditions,
   goalFix,
+  goalSettingsMet,
   type GameRankGoal,
   type GoalCondition,
 } from "@blindfold-chess/features/dojo-journey";
@@ -60,7 +61,7 @@ export function RankGoalSheet({
   const start = { startingFen };
   const conditions = goalConditions(requirement, settings, start);
   const fix = goalFix(requirement, settings, start);
-  const ready = conditions.every(({ met }) => met !== false);
+  const ready = goalSettingsMet(requirement, settings, start);
 
   const fixLabel =
     fix?.pieceColors !== undefined
