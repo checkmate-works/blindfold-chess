@@ -82,14 +82,17 @@ type Params = {
   from?: string;
   /**
    * "1" or "0" starts with "Auto-fill opponent's moves" on or off whatever
-   * the saved setting says; absent, the saved setting applies. A recall
-   * opened from a game (the AI game's moves sheet, a saved game) passes
-   * "1", as the web's game recall link does (`autoOpponent=true`): the
-   * player is going over their own side of a game they just played, so the
-   * engine's replies fill in by themselves. The setup passes nothing, so a
-   * pasted PGN starts where the player last left the switch. "Play again"
-   * passes the state the run ended in, so a switch flipped during the run
-   * carries over to the next one.
+   * the saved setting says; absent, the saved setting applies. Only "Play
+   * again" passes it, with the state the run ended in, so a switch flipped
+   * during the run carries over to the next one.
+   *
+   * A recall opened from a game (the AI game's moves sheet, a saved game)
+   * passes nothing, unlike the web's game recall link
+   * (`autoOpponent=true`): moves the player did not enter appearing on
+   * their own, with the switch out of sight behind the header's gear, read
+   * as the app playing by itself. Starting from the saved setting, off
+   * until the player turns it on on the setup screen or in the gear's
+   * sheet, makes auto-fill something they chose.
    */
   auto?: string;
 };
@@ -112,10 +115,10 @@ type Params = {
  * offered from the second "I don't know", is in the gear's sheet.
  *
  * "Auto-fill opponent's moves" is a setting, not something pressed every
- * move, so it is in the gear's sheet too. It is
- * remembered on the device (`useRecallSettings`), so the next recall from
- * the setup starts where the player left it; a recall from a game starts
- * with it on (`Params.auto`).
+ * move, so it is in the gear's sheet too, for a change of mind mid-run;
+ * it is chosen in plain view on the setup screen. It is remembered on the
+ * device (`useRecallSettings`), so the next recall, from the setup or from
+ * a game, starts where the player left it (`Params.auto`).
  *
  * How the board is shown is the same sheet's other row and recall's own
  * setting (`RecallSettings.boardVisibility`), laid over the player's game
