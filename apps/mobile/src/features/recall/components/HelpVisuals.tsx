@@ -72,6 +72,7 @@ function RecallFrame({
   return (
     <>
       <OpponentReplyStrip
+        bleed={false}
         opponentColor={last?.isWhiteMove === false ? "b" : "w"}
         move={last?.move ?? null}
         replyCount={0}
