@@ -15,9 +15,11 @@ export type PlayerStep = {
   wrongMoves: string[];
   /**
    * The user's literal correct input that closed this step, or `null` when
-   * the user abandoned the step (left for the result without ever solving
-   * it). `null` is the signal the panel uses to switch from a green "solved"
-   * chip to a muted "answer revealed" chip.
+   * the user did not find it: they abandoned the step (left for the result
+   * without ever solving it), or a hint played it. `null` is the signal the
+   * panel uses to switch from a green "solved" chip to a muted "answer
+   * revealed" chip, and keeps the step out of `computeAttemptStatus`'s
+   * correct count.
    */
   correctMove: string | null;
 };
@@ -48,9 +50,10 @@ export type AttemptRow = {
 export type AttemptStatus = {
   /**
    * `solved` — every player slot was answered correctly.
-   * `partial` — at least one but not all player slots were solved before
+   * `partial` — at least one but not all player slots were found by the
+   *             user: the rest were given by hints, or left unsolved when
    *             the user left for the result.
-   * `revealed` — the user gave up before solving any player slot.
+   * `revealed` — the user found no player slot themselves.
    */
   state: "solved" | "partial" | "revealed";
   correctCount: number;
@@ -61,9 +64,10 @@ export type AttemptStatus = {
  * Groups player attempts by the puzzle step they targeted. Walking the
  * chronological attempt log, every wrong attempt accumulates under the
  * current step; the first correct attempt closes the step and advances
- * the cursor. Trailing wrongs at a still-open step (puzzle abandoned mid-way)
- * are surfaced as a step with `correctMove === null` so the panel can
- * still render them.
+ * the cursor. A hint's attempt closes it too, with `correctMove === null`:
+ * the step was shown, not found. Trailing wrongs at a still-open step
+ * (puzzle abandoned mid-way) are surfaced as a step with
+ * `correctMove === null` so the panel can still render them.
  */
 export function groupAttemptsByPlayerStep(
   attempts: readonly Attempt[],
@@ -73,7 +77,7 @@ export function groupAttemptsByPlayerStep(
 
   for (const a of attempts) {
     if (a.isCorrect) {
-      current.correctMove = a.move;
+      current.correctMove = a.hinted ? null : a.move;
       groups.push(current);
       current = { wrongMoves: [], correctMove: null };
     } else {
@@ -123,9 +127,9 @@ export function computeAttemptStatus(
  * on the user's progress:
  *   - `solved`: there is a matching attempt group with a recorded correct
  *               move — render the user's literal input as the green chip.
- *   - `revealed`: the user attempted this step and gave up mid-step — render
- *                 their wrong inputs followed by the canonical SAN as the
- *                 muted answer-reveal chip.
+ *   - `revealed`: the user attempted this step and gave up mid-step, or a
+ *                 hint played it — render their wrong inputs followed by
+ *                 the canonical SAN as the muted answer-reveal chip.
  *   - `skipped`: the user never reached this step — render only the
  *                muted answer-reveal chip.
  * Opponent turns are auto-played and rendered as plain SAN.
