@@ -871,9 +871,9 @@
   },
   "pgnInput": {
     "placeholder": "Cole sua notação PGN aqui...\n\nExemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Completar \"{suggestion}\"",
-    "tabToComplete": "💡 Pressione Tab para completar \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ PGN válido com # movimento} other {✓ PGN válido com # movimentos}}",
+    "completeSuggestion": "Completar \"{suggestion}\"",
+    "tabToComplete": "Pressione Tab para completar \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {PGN válido com # movimento} other {PGN válido com # movimentos}}",
     "clear": "Limpar PGN",
     "clearConfirmTitle": "Limpar o PGN?",
     "clearConfirmMessage": "Isso apagará o texto colado. Essa ação não pode ser desfeita.",
@@ -3398,16 +3398,16 @@
     "dashboard": {
       "title": "Painel",
       "comingSoon": "Em breve...",
-      "vsAi": "🤖 VS IA",
+      "vsAi": "VS IA",
       "newGame": "Nova Partida",
-      "challenge": "🏆 Desafio",
+      "challenge": "Desafio",
       "squareColors": "Cor das Casas",
       "coordinateQuiz": "Quiz de Coordenadas",
       "legalMoves": "Movimentos Legais",
       "diagonalQuiz": "Quiz de Diagonais",
       "boardSymmetry": "Simetria do Tabuleiro",
       "viewLeaderboard": "Ver Ranking →",
-      "topics": "💬 Tópicos",
+      "topics": "Tópicos",
       "welcomeGreeting": "Olá, {name}!",
       "welcomeDefaultName": "Jogador",
       "viewMypage": "Minha Página",
@@ -4215,7 +4215,13 @@
     "editRequestAccepted": "Sugestão de edição aceita",
     "editRequestRejected": "Sugestão de edição rejeitada",
     "editRequestWithdrawn": "Sugestão de edição retirada",
-    "chunkCreated": "Chunk criado"
+    "chunkCreated": "Chunk criado",
+    "status": {
+      "success": "Sucesso",
+      "error": "Erro",
+      "warning": "Aviso",
+      "info": "Informação"
+    }
   },
   "setupUsername": {
     "title": "Crie sua Conta",
@@ -5079,8 +5085,8 @@
       "saving": "Salvando...",
       "deleting": "Excluindo...",
       "cancel": "Cancelar",
-      "sharePrompt": "💬 Compartilhe sua opinião sobre {name}!",
-      "shareLink": "✏️ Publicar",
+      "sharePrompt": "Compartilhe sua opinião sobre {name}!",
+      "shareLink": "Publicar",
       "deleteAnswer": {
         "button": "Excluir",
         "confirmTitle": "Excluir Resposta",

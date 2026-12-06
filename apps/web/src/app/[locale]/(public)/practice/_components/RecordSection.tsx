@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
+import { FaChartLine } from 'react-icons/fa';
 
 import {
   DELTA_TONE_CLASSES,
@@ -42,7 +43,7 @@ type Props = {
  * A first draft put it on the "last time" row, where a "−7" read as a fact
  * about the previous run rather than this one.
  *
- * The My Records link is a centred text link with the same 📈 icon as the
+ * The My Records link is a centred text link with the same chart icon as the
  * My Records card on My Page, so the two read as the same destination. Not
  * a button: this is the moment a player is most curious about their trend,
  * and the page is otherwise buried under My Page.
@@ -99,9 +100,10 @@ export async function RecordSection({ locale, menuType, comparison }: Props) {
         <Link
           href={`/mypage/challenges?menu=${menuType}`}
           locale={locale}
-          className={TEXT_LINK_CLASSES}
+          className={`inline-flex items-center gap-1.5 ${TEXT_LINK_CLASSES}`}
         >
-          <span aria-hidden="true">📈</span> {t('viewMyRecords')}
+          <FaChartLine className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('viewMyRecords')}
         </Link>
       </p>
     </div>

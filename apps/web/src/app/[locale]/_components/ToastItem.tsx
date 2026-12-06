@@ -4,6 +4,15 @@ import type { KeyboardEvent } from 'react';
 import { useEffect } from 'react';
 
 import { useRouter } from '@/i18n/routing';
+import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { IconType } from 'react-icons';
+import {
+  FaArrowRight,
+  FaCheck,
+  FaExclamationTriangle,
+  FaInfoCircle,
+  FaTimes,
+} from 'react-icons/fa';
 
 import type { Toast } from '@/app/[locale]/_contexts/ToastContext';
 
@@ -15,6 +24,7 @@ type Props = {
 
 export function ToastItem({ toast, onClose, duration }: Props) {
   const router = useRouter();
+  const t = useTranslations('toast.status');
 
   useEffect(() => {
     const timer = setTimeout(onClose, duration);
@@ -41,18 +51,21 @@ export function ToastItem({ toast, onClose, duration }: Props) {
     }
   };
 
-  const getIcon = () => {
+  // The colour alone says which kind of toast this is, so the icon carries a
+  // label for anyone who cannot see it.
+  const getIcon = (): { Icon: IconType; label: string } => {
     switch (toast.type) {
       case 'success':
-        return '\u2713';
+        return { Icon: FaCheck, label: t('success') };
       case 'error':
-        return '\u2715';
+        return { Icon: FaTimes, label: t('error') };
       case 'warning':
-        return '\u26A0';
+        return { Icon: FaExclamationTriangle, label: t('warning') };
       default:
-        return '\u2139';
+        return { Icon: FaInfoCircle, label: t('info') };
     }
   };
+  const { Icon: StatusIcon, label: statusLabel } = getIcon();
 
   const isLink = Boolean(toast.href);
 
@@ -76,13 +89,9 @@ export function ToastItem({ toast, onClose, duration }: Props) {
         : {})}
     >
       <div className="flex items-center gap-3">
-        <span className="text-lg">{getIcon()}</span>
+        <StatusIcon className="h-4 w-4 shrink-0" role="img" aria-label={statusLabel} />
         <p className="flex-1 text-sm font-medium">{toast.message}</p>
-        {isLink && (
-          <span className="text-lg shrink-0" aria-hidden="true">
-            {'→'}
-          </span>
-        )}
+        {isLink && <FaArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
       </div>
     </div>
   );
