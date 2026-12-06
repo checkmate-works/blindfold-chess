@@ -100,7 +100,9 @@ function HeadingText({ children }: { children: ReactNode }) {
  * pages read") rather than as the bare mark or numbers. The rank's name is
  * the heading above, so the row neither shows nor reads it again. A press
  * opens the guide at its first unread page, or at the first page once it
- * is read through.
+ * is read through. Its tile is `ListIcon`'s blue tone, the articles'
+ * purple: the guide stands first in its rank without the solid primary
+ * tile, which read as a button.
  */
 function GuideRow({
   rank,
@@ -110,7 +112,6 @@ function GuideRow({
   reading: GuideReading;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const guide = guides.guides[rank];
   if (!guide) return null;
@@ -130,7 +131,7 @@ function GuideRow({
       testID={`guide-${rank}`}
       title={title}
       subtitle={`${t("learn.guide")} · ${spoken}`}
-      leading={<ListIcon ionicon="book-outline" tint={colors.primary} />}
+      leading={<ListIcon ionicon="book-outline" tone="blue" />}
       trailing={finished ? <DoneMark /> : undefined}
       accessibilityLabel={`${title}, ${t("learn.guide")}, ${spoken}`}
       onPress={() =>
@@ -148,7 +149,7 @@ function ArticleRow({ article }: { article: LearnArticle }) {
     <ListRow
       testID={`learn-${article.slug}`}
       title={localized(article.title, i18n.language)}
-      leading={<ListIcon ionicon="document-text-outline" />}
+      leading={<ListIcon ionicon="document-text-outline" tone="purple" />}
       onPress={() => router.push(`/learn/${article.slug}` as Href)}
     />
   );
