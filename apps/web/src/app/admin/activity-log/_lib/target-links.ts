@@ -1,6 +1,15 @@
 import { and, inArray, isNull } from 'drizzle-orm';
 
-import { chunks, db, gameComments, games, positions, repertoires, topicPosts } from '@/lib/db';
+import {
+  chunks,
+  db,
+  gameComments,
+  games,
+  positions,
+  profiles,
+  repertoires,
+  topicPosts,
+} from '@/lib/db';
 import type { UserActivityLog } from '@/lib/db/schema';
 import { getPositionDetailPathForStoredType } from '@/lib/positions/routes';
 
@@ -126,25 +135,45 @@ const TARGET_RESOLVERS: Record<
 };
 
 /**
- * Resolve every activity row on the page to the public page its target is read
- * on, in one query per target kind — the same batching the page already does
- * for actor profiles, so the row component stays synchronous.
+ * The resolvers {@link resolveTargetLinks} uses: every UGC kind above plus
+ * `user`, which links to the public profile.
+ *
+ * `user` is kept out of {@link TARGET_RESOLVERS} because the activity log
+ * links a user target to the admin detail page (`ActivityLogRow`), so a
+ * profile lookup there would be a query whose result is never read. A banned
+ * member's public profile is a 404, so banned profiles are dropped the same
+ * way soft-deleted rows are.
  */
-export async function resolveActivityTargetLinks(
-  logs: readonly UserActivityLog[]
+const TARGET_RESOLVERS_WITH_USERS: typeof TARGET_RESOLVERS = {
+  ...TARGET_RESOLVERS,
+  user: async (ids) => {
+    const rows = await db
+      .select({ id: profiles.id, username: profiles.username })
+      .from(profiles)
+      .where(and(inArray(profiles.id, ids), isNull(profiles.deletedAt), isNull(profiles.bannedAt)));
+    return collectLinks(rows, (row) => ({ path: `/u/${row.username}`, label: row.username }));
+  },
+};
+
+/** A polymorphic `target_type` + `target_id` reference, as several admin tables store it. */
+export type TargetRef = { targetType: string | null; targetId: string | null };
+
+async function resolveLinks(
+  resolvers: typeof TARGET_RESOLVERS,
+  targets: readonly TargetRef[]
 ): Promise<ActivityTargetLinkMap> {
   const idsByType = new Map<string, Set<string>>();
-  for (const log of logs) {
-    if (!log.targetType || !log.targetId) continue;
-    if (!(log.targetType in TARGET_RESOLVERS)) continue;
-    const ids = idsByType.get(log.targetType) ?? new Set<string>();
-    ids.add(log.targetId);
-    idsByType.set(log.targetType, ids);
+  for (const { targetType, targetId } of targets) {
+    if (!targetType || !targetId) continue;
+    if (!(targetType in resolvers)) continue;
+    const ids = idsByType.get(targetType) ?? new Set<string>();
+    ids.add(targetId);
+    idsByType.set(targetType, ids);
   }
 
   const resolved = await Promise.all(
     [...idsByType].map(async ([targetType, ids]) => {
-      const links = await TARGET_RESOLVERS[targetType]([...ids]);
+      const links = await resolvers[targetType]([...ids]);
       return [targetType, links] as const;
     })
   );
@@ -156,4 +185,28 @@ export async function resolveActivityTargetLinks(
     }
   }
   return linksByKey;
+}
+
+/**
+ * Resolve every activity row on the page to the public page its target is read
+ * on, in one query per target kind — the same batching the page already does
+ * for actor profiles, so the row component stays synchronous.
+ */
+export async function resolveActivityTargetLinks(
+  logs: readonly UserActivityLog[]
+): Promise<ActivityTargetLinkMap> {
+  return resolveLinks(TARGET_RESOLVERS, logs);
+}
+
+/**
+ * The public page of each `{ targetType, targetId }`, keyed by
+ * {@link activityTargetKey}, for admin surfaces other than the activity log
+ * (the report queue). Unlike {@link resolveActivityTargetLinks} it also
+ * resolves `user` targets, to `/u/{username}`. A target missing from the map
+ * has no public page: deleted, banned, or of a kind with no route.
+ */
+export async function resolveTargetLinks(
+  targets: readonly TargetRef[]
+): Promise<ActivityTargetLinkMap> {
+  return resolveLinks(TARGET_RESOLVERS_WITH_USERS, targets);
 }

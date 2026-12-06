@@ -17,6 +17,7 @@ import { db } from './index';
 import { getLikeMetaMap } from './like-queries';
 import { AUTHOR_PROFILE_COLUMNS, liveProfileJoinOn } from './profile-select';
 import { gameComments, profiles } from './schema';
+import type { DbTxOrDb } from './types';
 
 export const GAME_COMMENT_LIKE_TARGET = 'game_comment';
 
@@ -241,9 +242,18 @@ export async function editGameComment(
   return row ? { updatedAt: row.updatedAt } : undefined;
 }
 
-/** Soft-delete a comment. */
-export async function softDeleteGameComment(commentId: string): Promise<void> {
-  await db
+/**
+ * Soft-delete a comment.
+ *
+ * `executor` lets the admin removal run this inside the transaction that
+ * also writes its `moderation_actions` row, so the deletion and its audit
+ * record commit together. The author's own delete passes nothing.
+ */
+export async function softDeleteGameComment(
+  commentId: string,
+  executor: DbTxOrDb = db
+): Promise<void> {
+  await executor
     .update(gameComments)
     .set({ deletedAt: new Date() })
     .where(eq(gameComments.id, commentId));
