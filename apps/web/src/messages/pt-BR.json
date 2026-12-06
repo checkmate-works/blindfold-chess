@@ -1710,7 +1710,7 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "Correto! 🎉",
+        "correct": "Correto!",
         "correctMove": "Correto",
         "incorrect": "Incorreto. Tente novamente.",
         "showAnswer": "Ver resposta",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "Graduação Atual",
     "nextRankTitle": "Próxima Graduação",
     "nextRankRequirementsComingSoon": "Requisitos em breve",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "viewAllRanks": "Ver todas as graduações",
     "viewAllPractices": "Ver todas as práticas",
     "startAiGame": "Começar uma partida contra a IA",

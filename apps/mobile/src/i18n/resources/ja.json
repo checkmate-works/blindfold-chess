@@ -1424,7 +1424,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "正解！🎉",
+      "correct": "正解！",
       "incorrectMove": "{{move}} は不正解です。もう一度挑戦してください。",
       "showAnswer": "答えを見る",
       "showBoard": "ボードを表示",
@@ -1516,7 +1516,7 @@
     "webOnlyNote": "この条件はWeb版で満たせます。同じアカウントで取得した段級位はアプリにも反映されます。",
     "guide": "この級の教本を読む",
     "rankDetailTitle": "段級位",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "met": "達成済み",
     "exam": {
       "hint": "アプリの課題に挑戦する",

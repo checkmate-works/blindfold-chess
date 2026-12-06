@@ -1710,7 +1710,7 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "¡Correcto! 🎉",
+        "correct": "¡Correcto!",
         "correctMove": "Correcto",
         "incorrect": "Incorrecto. Inténtalo de nuevo.",
         "showAnswer": "Ver respuesta",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "Rango actual",
     "nextRankTitle": "Siguiente rango",
     "nextRankRequirementsComingSoon": "Requisitos próximamente",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "viewAllRanks": "Ver todos los rangos",
     "viewAllPractices": "Ver todas las prácticas",
     "startAiGame": "Empezar una partida contra la IA",

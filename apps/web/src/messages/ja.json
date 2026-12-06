@@ -1691,7 +1691,7 @@
       },
       "session": {
         "title": "挑戦",
-        "correct": "正解！🎉",
+        "correct": "正解！",
         "correctMove": "正解",
         "incorrect": "不正解です。もう一度挑戦してください。",
         "showAnswer": "答えを見る",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "現在のランク",
     "nextRankTitle": "次のランク",
     "nextRankRequirementsComingSoon": "条件は近日公開",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "viewAllRanks": "段級位一覧を見る",
     "viewAllPractices": "練習一覧を見る",
     "startAiGame": "AI対局を始める",

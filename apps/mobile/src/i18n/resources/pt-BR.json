@@ -1424,7 +1424,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correto! 🎉",
+      "correct": "Correto!",
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
@@ -1516,7 +1516,7 @@
     "webOnlyNote": "Este requisito é cumprido na web. As faixas conquistadas com a mesma conta também aparecem no app.",
     "guide": "Ler o guia desta faixa",
     "rankDetailTitle": "Faixa",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "met": "Concluído",
     "exam": {
       "hint": "Faça o exame do app",

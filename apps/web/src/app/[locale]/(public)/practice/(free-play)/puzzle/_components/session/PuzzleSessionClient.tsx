@@ -315,7 +315,7 @@ export function PuzzleSessionClient({
                 // A drag/click move flashes its feedback centered over the board
                 // — where the player's attention is — rather than at the input
                 // panel below: red "Incorrect" on a miss, the celebratory
-                // "Correct! 🎉" on the solving move.
+                // "Correct!" with a party popper on the solving move.
                 boardBadge:
                   feedback?.source === 'board' ? (
                     <FeedbackChip
@@ -344,7 +344,7 @@ export function PuzzleSessionClient({
             (which `MoveInputPanel` returns as a sibling), mirroring the
             `flex flex-col gap-6` wrapper the play surface uses.
             The input-source feedback chip carries both outcomes: a red
-            "Incorrect" on a miss and the celebratory "Correct! 🎉" on the
+            "Incorrect" on a miss and the celebratory "Correct!" with a party popper on the
             solving move (a wrong/right board move flashes over the board
             instead — see `boardBadge`). `error={null}` + `showInlineError=
             {false}` keep the panel from surfacing its own error string, so

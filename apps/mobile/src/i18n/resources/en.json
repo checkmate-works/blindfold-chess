@@ -1424,7 +1424,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correct! 🎉",
+      "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
@@ -1516,7 +1516,7 @@
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",
     "guide": "Read this rank's guide",
     "rankDetailTitle": "Rank",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "met": "Done",
     "exam": {
       "hint": "Take the app's exam",

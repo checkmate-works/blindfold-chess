@@ -1691,7 +1691,7 @@
       },
       "session": {
         "title": "Solve",
-        "correct": "Correct! 🎉",
+        "correct": "Correct!",
         "correctMove": "Correct",
         "incorrect": "Incorrect. Try again.",
         "showAnswer": "Show answer",
@@ -6276,7 +6276,7 @@
     "currentRankTitle": "Current Rank",
     "nextRankTitle": "Next Rank",
     "nextRankRequirementsComingSoon": "Requirements coming soon",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "viewAllRanks": "View all ranks",
     "viewAllPractices": "View all practices",
     "startAiGame": "Start a game vs the AI",
