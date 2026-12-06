@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { PuzzleSolutionMove } from "./types";
 
 import {
+  type Attempt,
   type SessionState,
+  countCurrentStepMistakes,
   countHintedMoves,
   evaluatePuzzleHint,
   evaluatePuzzleSubmit,
@@ -224,5 +226,41 @@ describe("evaluatePuzzleHint", () => {
     expect(
       evaluatePuzzleHint(initialSession(), parseSolutionLines(broken), broken),
     ).toBeNull();
+  });
+});
+
+describe("countCurrentStepMistakes", () => {
+  const wrong = (move: string): Attempt => ({ move, isCorrect: false });
+  const right = (move: string): Attempt => ({ move, isCorrect: true });
+
+  it("is zero before any attempt", () => {
+    expect(countCurrentStepMistakes([])).toBe(0);
+  });
+
+  it("counts every wrong move while none has been accepted", () => {
+    expect(countCurrentStepMistakes([wrong("a"), wrong("b"), wrong("c")])).toBe(
+      3,
+    );
+  });
+
+  it("counts only the wrong moves since the last accepted one", () => {
+    expect(
+      countCurrentStepMistakes([
+        wrong("a"),
+        right("e4"),
+        wrong("b"),
+        wrong("c"),
+      ]),
+    ).toBe(2);
+  });
+
+  it("starts over once a move is accepted, a hinted one included", () => {
+    expect(countCurrentStepMistakes([wrong("a"), right("e4")])).toBe(0);
+    expect(
+      countCurrentStepMistakes([
+        wrong("a"),
+        { move: "e4", isCorrect: true, hinted: true },
+      ]),
+    ).toBe(0);
   });
 });
