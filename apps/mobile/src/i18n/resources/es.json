@@ -1727,6 +1727,7 @@
   },
   "streak": {
     "note": "racha de {{days}} días",
+    "longest": "mejor: {{days}} días",
     "reminderChannel": "Recordatorio de práctica",
     "settings": {
       "title": "Racha de práctica",

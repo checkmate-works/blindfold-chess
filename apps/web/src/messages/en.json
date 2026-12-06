@@ -6808,7 +6808,8 @@
     "blocked": "You can't interact with this user."
   },
   "Streak": {
-    "note": "{days}-day streak"
+    "note": "{days}-day streak",
+    "longest": "best {days} days"
   },
   "StreakReminder": {
     "title": "Today's practice",

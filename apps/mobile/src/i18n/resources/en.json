@@ -1727,6 +1727,7 @@
   },
   "streak": {
     "note": "{{days}}-day streak",
+    "longest": "best {{days}} days",
     "reminderChannel": "Practice reminder",
     "settings": {
       "title": "Practice streak",

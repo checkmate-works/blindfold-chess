@@ -1,3 +1,5 @@
+import type { StreakDisplay } from "./types";
+
 /**
  * What a member who never opened the streak settings gets.
  *
@@ -10,7 +12,8 @@
  * that the two agree.
  *
  * - The streak is shown (`displayEnabled`), quietly: one line on the result
- *   screen and a small card, never a header badge or a broken-streak notice.
+ *   screen and one beside My Page's activity record ({@link streakSummary}),
+ *   never a header badge or a broken-streak notice.
  * - Reminders are off (`reminderEnabled`) until the member turns them on, and
  *   the operating system's notification permission is asked for only then.
  */
@@ -26,8 +29,40 @@ export const STREAK_PREFERENCE_DEFAULTS = {
  */
 export const REMINDER_TIME_STEP_MINUTES = 15;
 
-/** The streak length from which the result screen mentions it at all. */
+/**
+ * The streak length from which a screen mentions it at all: the note on a
+ * result screen and each figure of {@link streakSummary}.
+ */
 export const STREAK_NOTE_MIN_DAYS = 2;
+
+/** The figures My Page shows beside its activity record; null is not shown. */
+export type StreakSummary = {
+  current: number | null;
+  longest: number | null;
+};
+
+/**
+ * What My Page says about the streak, or null when it says nothing.
+ *
+ * @design Only figures worth showing
+ *
+ * Like the result screen's note, My Page never shows a run shorter than
+ * {@link STREAK_NOTE_MIN_DAYS}, so there is no "0 days" and nothing that
+ * reads as a lost streak: a member whose run ended sees only their best run.
+ * The longest run is shown only when it is longer than the current one, so
+ * the two figures never repeat each other.
+ */
+export function streakSummary(display: StreakDisplay): StreakSummary | null {
+  if (!display) return null;
+  const current =
+    display.current >= STREAK_NOTE_MIN_DAYS ? display.current : null;
+  const longest =
+    display.longest >= STREAK_NOTE_MIN_DAYS && display.longest > display.current
+      ? display.longest
+      : null;
+  if (current === null && longest === null) return null;
+  return { current, longest };
+}
 
 /**
  * Normalizes a reminder time to `HH:MM`, or returns null when `value` is not
