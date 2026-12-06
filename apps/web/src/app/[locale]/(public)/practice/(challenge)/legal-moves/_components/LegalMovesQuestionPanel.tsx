@@ -72,18 +72,18 @@ export function LegalMovesQuestionPanel({
           <button
             onClick={() => onAnswer(true)}
             disabled={disabled}
-            className="px-6 py-4 bg-success/10 hover:bg-success/20 disabled:opacity-50 disabled:cursor-not-allowed text-success border border-success/30 rounded-md font-medium text-lg transition-colors flex items-center justify-center gap-2 touch-manipulation select-none"
+            className="px-2 sm:px-6 py-4 bg-success/10 hover:bg-success/20 disabled:opacity-50 disabled:cursor-not-allowed text-success border border-success/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
             <span className="text-2xl">○</span>
-            <span>{t('legal')}</span>
+            <span className="whitespace-nowrap">{t('legal')}</span>
           </button>
           <button
             onClick={() => onAnswer(false)}
             disabled={disabled}
-            className="px-6 py-4 bg-destructive/10 hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed text-destructive border border-destructive/30 rounded-md font-medium text-lg transition-colors flex items-center justify-center gap-2 touch-manipulation select-none"
+            className="px-2 sm:px-6 py-4 bg-destructive/10 hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed text-destructive border border-destructive/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
             <span className="text-2xl">×</span>
-            <span>{t('illegal')}</span>
+            <span className="whitespace-nowrap">{t('illegal')}</span>
           </button>
         </div>
       </ArrowKeyAnswer>
