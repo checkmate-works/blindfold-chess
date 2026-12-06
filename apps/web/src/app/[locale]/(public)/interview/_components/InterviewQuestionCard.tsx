@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import { FaCheck } from 'react-icons/fa';
 
 import type { InterviewQuestionKey } from '@/app/[locale]/_lib/interview';
 
@@ -34,8 +35,8 @@ export function InterviewQuestionCard({
       {isAuthenticated && (
         <p className="mt-2 text-xs">
           {isAnswered ? (
-            <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
-              <span aria-hidden="true">&#10003;</span>
+            <span className="inline-flex items-center gap-1 text-success">
+              <FaCheck className="h-3 w-3" aria-hidden="true" />
               {answeredLabel}
             </span>
           ) : (
