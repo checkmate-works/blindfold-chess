@@ -67,13 +67,6 @@ export type ReportTarget = {
   contentHash: string;
 };
 
-/**
- * Longest text kept in a snapshot (a post body, a bio, a PGN). Enough for a
- * moderator to judge the content; the bound keeps one report row small
- * however long the original was.
- */
-export const REPORT_SNAPSHOT_TEXT_MAX_LENGTH = 2000;
-
 type ReadTarget = {
   authorId: string | null;
   snapshot: ReportSnapshot;
@@ -82,10 +75,6 @@ type ReadTarget = {
 };
 
 const VISIBLE_TO_EVERYONE = async () => true;
-
-function clip(text: string | null): string | null {
-  return text === null ? null : text.slice(0, REPORT_SNAPSHOT_TEXT_MAX_LENGTH);
-}
 
 /**
  * The repertoire a `repertoire` / `repertoire_move` thread belongs to: the
@@ -180,7 +169,7 @@ async function readPostAttachments(postId: string): Promise<ReportSnapshotAttach
   return [
     // The storage path, not a copy of the image: see `ReportSnapshotAttachment`.
     ...images.map((row) => ({ kind: 'image' as const, value: row.storagePath })),
-    ...pgns.map((row) => ({ kind: 'pgn' as const, value: clip(row.pgn) })),
+    ...pgns.map((row) => ({ kind: 'pgn' as const, value: row.pgn })),
     ...embeds.map((row) => ({
       kind: 'game_embed' as const,
       value: row.sourceUrl ?? `${row.embedProvider}:${row.embedId}`,
@@ -210,7 +199,7 @@ async function readTopicPost(id: string): Promise<ReadTarget | null> {
     authorId: post.userId,
     snapshot: {
       title: null,
-      body: clip(post.content),
+      body: post.content,
       context: { topicType: post.topicType, topicKey: post.topicKey },
       attachments: await readPostAttachments(id),
     },
@@ -235,7 +224,7 @@ async function readGameComment(id: string): Promise<ReadTarget | null> {
     authorId: comment.authorId,
     snapshot: {
       title: null,
-      body: clip(comment.body),
+      body: comment.body,
       context: { gameId: comment.gameId, ply: comment.ply },
       attachments: [],
     },
@@ -275,7 +264,7 @@ async function readUser(id: string): Promise<ReadTarget | null> {
     authorId: id,
     snapshot: {
       title: profile.username,
-      body: clip(profile.bio),
+      body: profile.bio,
       context: {
         displayName: profile.displayName,
         avatarUrl: profile.avatarUrl,
@@ -309,7 +298,7 @@ async function readChunk(id: string): Promise<ReadTarget | null> {
     authorId: chunk.userId,
     snapshot: {
       title: chunk.title,
-      body: clip(chunk.description),
+      body: chunk.description,
       context: { slug: chunk.slug },
       attachments: [],
     },
@@ -336,7 +325,7 @@ async function readPosition(id: string): Promise<ReadTarget | null> {
     authorId: position.userId,
     snapshot: {
       title: position.title,
-      body: clip(position.description),
+      body: position.description,
       context: {},
       attachments: [],
     },
@@ -357,7 +346,7 @@ const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | nul
 async function readTarget(targetType: ReportTargetType, targetId: string) {
   // Every target id is a uuid; anything else would fail the cast in the query.
   if (!isValidUUID(targetId)) return null;
-  return READERS[targetType](targetId);
+  return READERS[targetType](targetId.toLowerCase());
 }
 
 async function usernameOf(userId: string | null): Promise<string | null> {

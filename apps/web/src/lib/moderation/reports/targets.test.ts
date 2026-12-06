@@ -106,6 +106,17 @@ describe('loadReportTarget — topic_post', () => {
     expect(target?.contentHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it('preserves and hashes the entire PGN attachment', async () => {
+    seedPost();
+    const row = { pgn: 'x'.repeat(8000) + 'first' };
+    rowsByTable.set(schema.postGamePgnAttachments, [row]);
+    const first = await loadReportTarget('topic_post', TARGET_ID, VIEWER_ID);
+    expect(first?.snapshot.attachments[0]?.value).toBe(row.pgn);
+    row.pgn += ' edited';
+    const second = await loadReportTarget('topic_post', TARGET_ID, VIEWER_ID);
+    expect(second?.contentHash).not.toBe(first?.contentHash);
+  });
+
   it('is null when the post is missing or deleted', async () => {
     await expect(loadReportTarget('topic_post', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
     await expect(loadReportTargetForAdmin('topic_post', TARGET_ID)).resolves.toBeNull();
@@ -116,7 +127,7 @@ describe('loadReportTarget — topic_post', () => {
     await expect(loadReportTarget('topic_post', 'not-a-uuid', VIEWER_ID)).resolves.toBeNull();
   });
 
-  it('truncates a long body and never copies the author username into the snapshot', async () => {
+  it('preserves a long body and never copies the author username into the snapshot', async () => {
     rowsByTable.set(schema.topicPosts, [
       { userId: AUTHOR_ID, topicType: 'opening', topicKey: 'B20', content: 'x'.repeat(5000) },
     ]);
@@ -124,7 +135,7 @@ describe('loadReportTarget — topic_post', () => {
 
     const target = await loadReportTarget('topic_post', TARGET_ID, VIEWER_ID);
 
-    expect(target?.snapshot.body).toHaveLength(2000);
+    expect(target?.snapshot.body).toHaveLength(5000);
     expect(JSON.stringify(target?.snapshot)).not.toContain('someone');
   });
 
@@ -239,6 +250,12 @@ describe('loadReportTarget — user', () => {
     });
   });
 
+  it('returns a canonical author id for an uppercase profile target', async () => {
+    rowsByTable.set(schema.profiles, [profileRow]);
+    const target = await loadReportTarget('user', AUTHOR_ID.toUpperCase(), VIEWER_ID);
+    expect(target?.authorId).toBe(AUTHOR_ID);
+  });
+
   it('is null for a banned member, whose public profile is gone, except for the admin reader', async () => {
     rowsByTable.set(schema.profiles, [{ ...profileRow, bannedAt: new Date() }]);
     await expect(loadReportTarget('user', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
@@ -266,6 +283,18 @@ describe('loadReportTarget — chunk', () => {
         attachments: [],
       },
     });
+  });
+
+  it('preserves and hashes changes at the end of a long description', async () => {
+    const prefix = 'x'.repeat(4000);
+    const row = { userId: AUTHOR_ID, title: 'title', description: prefix + 'first', slug: 'slug' };
+    rowsByTable.set(schema.chunks, [row]);
+    const first = await loadReportTarget('chunk', TARGET_ID, VIEWER_ID);
+    row.description = prefix + 'second';
+    const second = await loadReportTarget('chunk', TARGET_ID, VIEWER_ID);
+    expect(first?.snapshot.body).toBe(prefix + 'first');
+    expect(second?.snapshot.body).toBe(prefix + 'second');
+    expect(second?.contentHash).not.toBe(first?.contentHash);
   });
 
   it('is null when the chunk is missing or deleted', async () => {
