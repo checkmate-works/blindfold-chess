@@ -779,6 +779,7 @@
       "copyFen": "FENをコピー",
       "fenCopied": "コピーしました",
       "analyzeOnLichess": "Lichessで解析",
+      "analyze": "解析",
       "unanalyzable": {
         "kings": "正しい局面ではないため、コピー・解析できません（キングは両者1つずつ必要です）。",
         "pawn_placement": "正しい局面ではないため、コピー・解析できません（ポーンが1段目か8段目にあります）。",

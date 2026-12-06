@@ -779,6 +779,7 @@
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analisar no Lichess",
+      "analyze": "Analisar",
       "unanalyzable": {
         "kings": "Não é uma posição legal, então não pode ser copiada nem analisada: cada lado precisa de exatamente um rei.",
         "pawn_placement": "Não é uma posição legal, então não pode ser copiada nem analisada: há um peão na primeira ou na última fileira.",
