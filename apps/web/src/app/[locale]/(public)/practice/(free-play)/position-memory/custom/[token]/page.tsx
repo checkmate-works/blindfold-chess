@@ -9,26 +9,24 @@
  *
  * @flow
  * 1. Decode + validate the Base64URL FEN token (404 on malformed input).
- * 2. Render the shared `PositionDetailLayout` (same "Position Description" /
- *    piece list / collapsible board / "Solve the Problem" structure as the
- *    saved-position page), pointing the start form at the custom session route.
+ * 2. Render the shared `PositionDetailLayout` with the saved-position page's
+ *    columns: "Position Description", the piece list and the collapsible
+ *    board in the wide one, and the same "Solve the Problem" section
+ *    (`PositionMemoryPlaySection`) beside them, pointing the start form at
+ *    the custom session route.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { Button } from '@/app/_components';
-import { Link } from '@/i18n/routing';
-import { FaPlusCircle } from 'react-icons/fa';
-
 import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
-import { Divider, SectionTitle } from '@/app/[locale]/_components';
+import { SectionTitle } from '@/app/[locale]/_components';
 import { resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { PositionDetailLayout } from '../../../_components/PositionDetailLayout';
 import { PositionPeekBoard } from '../../../_components/PositionPeekBoard';
-import { PositionStartForm } from '../../_components/single-position/PositionStartForm';
+import { PositionMemoryPlaySection } from '../../_components/PositionMemoryPlaySection';
 import { resolveCustomProblem } from '../../_lib/custom-problem';
 
 type Props = {
@@ -60,8 +58,6 @@ export default async function CustomPositionStartPage({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: 'practice.positionMemory' });
   const tNav = await getTranslations({ locale, namespace: 'navigation' });
-  const tPlay = await getTranslations({ locale, namespace: 'play' });
-  const tPractice = await getTranslations({ locale, namespace: 'practice' });
 
   return (
     <PositionDetailLayout
@@ -72,36 +68,19 @@ export default async function CustomPositionStartPage({ params }: Props) {
         { label: t('list.title'), href: '/practice/position-memory' },
         { label: t('custom.title') },
       ]}
+      aside={
+        <PositionMemoryPlaySection
+          sessionPath={`/practice/position-memory/custom/${token}/session`}
+          fen={problem.fen}
+          locale={locale}
+        />
+      }
     >
       <SectionTitle>{t('detail.descriptionSection')}</SectionTitle>
 
       <PiecesInfo fen={problem.fen} showSideToMove={false} />
 
       <PositionPeekBoard fen={problem.fen} />
-
-      {/* Same primary / "or" / alternative shape as the saved-position and
-          puzzle detail pages: memorizing leads, "new game from here" is the
-          alternative below the divider. */}
-      <SectionTitle>{t('detail.solveSection')}</SectionTitle>
-
-      <PositionStartForm
-        sessionPath={`/practice/position-memory/custom/${token}/session`}
-        locale={locale}
-      />
-
-      <div className="my-6 mx-auto flex w-4/5 items-center gap-4">
-        <Divider className="flex-1" />
-        <span className="text-sm text-muted-foreground">{tPractice('orDivider')}</span>
-        <Divider className="flex-1" />
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <Link href={`/games/new/position?fen=${encodeURIComponent(problem.fen)}`}>
-          <Button asChild variant="secondary" size="lg" icon={<FaPlusCircle />} fullWidth>
-            {tPlay('newGameFromHere')}
-          </Button>
-        </Link>
-      </div>
     </PositionDetailLayout>
   );
 }
