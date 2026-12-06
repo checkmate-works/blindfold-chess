@@ -66,7 +66,8 @@ const ADMIN_ERROR_MESSAGES = {
   removalFailed:
     'The content could not be removed, so the reports were left open. Reload the page and try again, or use "Mark handled" if it is already gone.',
   removedButReportsNotClosed:
-    'The content was removed, but the reports could not be closed. Use "Mark handled" to close them.',
+    'The action was applied, but the reports could not be closed. Use "Mark handled" to close them.',
+  failedToCloseReports: 'The reports could not be closed. Reload the page and try again.',
   resolvedButBanFailed:
     'The reports were closed, but the author could not be banned. Ban them from their user page.',
 
