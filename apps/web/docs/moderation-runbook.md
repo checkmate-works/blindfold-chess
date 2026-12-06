@@ -10,7 +10,7 @@ reasons live in TSDoc next to the code: `contentReports` in
 ## How a report reaches a moderator
 
 1. A signed-in member opens **Report** on a post or reply, a comment on a
-   shared game, a profile, a Kata (chunk) or a position. The link goes to
+   shared game, a profile, a chunk or a position. The link goes to
    `/{locale}/report?type=…&id=…`; signed-out visitors are sent to sign in
    first (or can use `/contact`).
 2. The report is stored in `content_reports` with a snapshot of the content
@@ -46,13 +46,16 @@ appends a row to the moderation audit log (`moderation_actions`) —
 `metadata.reportIds`. No action notifies the reported member or the
 reporter; notifications could be used to identify the reporter.
 
-| Action            | Applies to                                 | What it does                                                                                                                                            |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Delete            | post / reply, game comment, Kata, position | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). |
-| Reset profile     | profile                                    | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                |
-| Ban author        | any target                                 | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                            |
-| Close as actioned | any target                                 | Records that the report was handled (for example, the problem was already fixed) without changing the content.                                          |
-| Dismiss           | any target                                 | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                    |
+| Button (`/admin/reports`)          | Applies to                                  | What it does                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove content                     | post / reply, game comment, chunk, position | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). |
+| Reset profile                      | profile                                     | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                |
+| Ban author (Ban user on a profile) | any target                                  | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                            |
+| Mark handled                       | any target                                  | Closes the reports as actioned: the report was handled (for example, the problem was already fixed) without changing the content.                       |
+| Dismiss                            | any target                                  | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                    |
+
+Remove content and Reset profile also offer a checkbox to ban the author in
+the same step.
 
 There is no separate "hidden" state and reports never hide anything by
 themselves, however many arrive: a threshold would let a group take down
@@ -160,7 +163,9 @@ over 12 hours, so a quiet mailbox can be correct. To tell the difference:
 3. After the deploy, every member who has not accepted the new version sees a
    consent prompt on page load (accept or sign out), and every server path
    that publishes text or images refuses them until they accept. Deleting,
-   reporting, blocking and account operations keep working. The list of
+   reporting, blocking, making a Kata private and account operations keep
+   working, so a member can still withdraw what they published. Making a Kata
+   public or followers-only is refused until they accept. The list of
    gated and exempt paths is on `requireCurrentTermsAcceptance` in
    `src/lib/legal/terms-acceptance.ts`.
 
@@ -174,10 +179,12 @@ edited — is checked against a short list of words in
 `src/lib/content/objectionable-text.ts`, and a match is refused before
 anything is saved. To add a word, add it to the list there with a test case;
 the TSDoc in that file says how words are chosen. Keep it to words that are
-never legitimate in a chess conversation: the username filter (`isLameName`)
-is deliberately not reused, because it blocks words like "resign" and
-"cheat". Titles and descriptions of Kata and problems, and profile bios, are
-not filtered; they are handled through reports.
+never legitimate in a chess conversation in any language members write in,
+and prefer exact words to prefixes, which also catch ordinary longer words
+(the TSDoc names the words taken out for these reasons). The username filter (`isLameName`) is deliberately not reused, because it blocks
+words like "resign" and "cheat". Titles and descriptions of chunks and
+positions, and profile bios, are not filtered; they are handled through
+reports.
 
 ## Not covered (yet)
 
