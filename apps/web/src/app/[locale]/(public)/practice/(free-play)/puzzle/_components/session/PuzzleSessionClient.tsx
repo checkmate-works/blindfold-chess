@@ -3,6 +3,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
 
 import { Button } from '@/app/_components';
+import { SideMark } from '@/app/_components/ToneIcons';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
@@ -26,7 +27,6 @@ import { usePuzzleCompletion } from '../../_hooks/use-puzzle-completion';
 import type { PuzzleSolveHandler } from '../../_hooks/use-puzzle-completion';
 import { usePuzzleScroll } from '../../_hooks/use-puzzle-scroll';
 import { writePuzzleResult } from '../../_lib/puzzle-result-storage';
-import { CircleMarker } from '../CircleMarker';
 import { FeedbackChip } from '../FeedbackChip';
 
 type Props = {
@@ -225,7 +225,7 @@ export function PuzzleSessionClient({
   } else if (showOpponentStatus) {
     titleContent = (
       <span data-testid="opponent-status" className="inline-flex items-baseline gap-1.5">
-        <CircleMarker color={opponentColor} />
+        <SideMark side={opponentColor} />
         {/* Re-mounting via `key` is what retriggers the one-shot CSS
          *  animation: each new opponent reply gives a fresh element and so a
          *  fresh animation cycle, even when the SAN happens to repeat from
