@@ -20,6 +20,7 @@ import {
   BoardTools,
   FenBoard,
   FenBoardEditor,
+  useFlipHeaderButton,
 } from "../../../../features/fen/components";
 import {
   isBoardEmpty,
@@ -218,6 +219,7 @@ export default function PositionMemorySession() {
     currentProblemIndex,
     originalPosition?.isBlackToMove ?? false,
   );
+  useFlipHeaderButton(toggleFlipped, phase === "recreate" && !memorizing);
 
   // Every phase change opens at the top of the column.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -379,7 +381,6 @@ export default function PositionMemorySession() {
               <BoardTools
                 boardEmpty={isBoardEmpty(recreatedPosition)}
                 onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-                onFlip={toggleFlipped}
                 onLoadStart={
                   startFen
                     ? () => session.setRecreatedPosition(startFen)
