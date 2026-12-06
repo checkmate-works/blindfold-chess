@@ -7,7 +7,7 @@ import {
   type SquareStatus,
 } from "@blindfold-chess/features/common";
 
-import { Card, CardCaption } from "../../../components";
+import { CardCaption } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 import { FenActions, RecreationFenActions } from "./FenActions";
@@ -88,10 +88,11 @@ export function RecreationProgress({
 }: {
   counts: PieceCounts;
   /**
-   * The exact figures in words ({@link accuracyStatLine}). When given, the
-   * caption over the bar is "Accuracy", as the other practice results'
-   * accuracy graph, instead of "Recreation Progress", and this line sits
-   * small under the legend rather than in large type beside the caption.
+   * The exact figures in words ({@link accuracyStatLine}), small under the
+   * legend. When given, the bar draws no caption of its own: it is the
+   * accuracy of {@link RecreationScoreSection}, which heads it as the
+   * boards under it are headed. Without it, "Recreation Progress" captions
+   * the bar.
    */
   statLine?: string;
   /** The problem list's smaller bar: no heading, `h-6`, `text-xs` numbers. */
@@ -130,11 +131,9 @@ export function RecreationProgress({
 
   return (
     <View>
-      {!compact && (
+      {!compact && statLine === undefined && (
         <CardCaption style={styles.barCaption}>
-          {statLine !== undefined
-            ? t("fen.problemResult.accuracy")
-            : t("fen.problemResult.recreationProgress")}
+          {t("fen.problemResult.recreationProgress")}
         </CardCaption>
       )}
       <View
@@ -253,14 +252,20 @@ export function RecreationBoard({
 }
 
 /**
- * A recreation's score in the bordered panel every other practice result
- * opens on: "Accuracy" over the recreation bar and its legend, then the
- * exact figures as a small stat line, as the other results' cards. The web leads with a large centred
- * "Accuracy: x% (a/b)" heading instead; here the score reads as the other
- * results' does. A skipped problem has no recreation to score (`counts`
- * null), so the panel says only that.
+ * A recreation's score: "Accuracy" over the recreation bar and its legend,
+ * then the exact figures as a small stat line. The web leads with a large
+ * centred "Accuracy: x% (a/b)" heading instead.
+ *
+ * Unlike the other practice results, it is not a bordered panel: the boards
+ * under it ("Original", "Your Recreation") stand on the page with a
+ * {@link SectionCaption} over them, and one framed block above two
+ * unframed ones read as a different kind of thing. So the score stands on
+ * the page too, headed the same way.
+ *
+ * A skipped problem has no recreation to score (`counts` null), so under
+ * the heading it says only that.
  */
-export function RecreationScoreCard({
+export function RecreationScoreSection({
   accuracy,
   counts,
 }: {
@@ -270,7 +275,8 @@ export function RecreationScoreCard({
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Card padding="md">
+    <View>
+      <SectionCaption>{t("fen.problemResult.accuracy")}</SectionCaption>
       {counts ? (
         <RecreationProgress
           counts={counts}
@@ -286,18 +292,34 @@ export function RecreationScoreCard({
           {t("practiceResult.skipped")}
         </Text>
       )}
-    </Card>
+    </View>
+  );
+}
+
+/**
+ * The heading over each part of a recreation's result (the score, the
+ * original, the player's board), so the three read as siblings.
+ */
+function SectionCaption({ children }: { children: string }) {
+  const { colors } = useTheme();
+  return (
+    <Text
+      accessibilityRole="header"
+      style={[styles.caption, { color: colors.mutedForeground }]}
+    >
+      {children}
+    </Text>
   );
 }
 
 /**
  * The web's `ProblemRecreationSections`: the score
- * ({@link RecreationScoreCard}), then the original and the player's board
+ * ({@link RecreationScoreSection}), then the original and the player's board
  * (stacked, as the web's grid is on a phone), each with its FEN to copy or
  * analyse on Lichess right under it. The player's board offers them only
  * when it is a legal position, and says why not otherwise
  * ({@link RecreationFenActions}). A skipped problem has no recreation to
- * score (`counts` null): the score panel says so and the player's board is
+ * score (`counts` null): the score says so and the player's board is
  * empty, with nothing under it.
  */
 export function ProblemRecreationSections({
@@ -315,27 +337,24 @@ export function ProblemRecreationSections({
   flipped: boolean;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
 
   return (
     <View style={styles.result}>
-      <RecreationScoreCard accuracy={accuracy} counts={counts} />
+      <RecreationScoreSection accuracy={accuracy} counts={counts} />
 
       <View style={styles.boards}>
         <View style={styles.boardWithActions}>
           <View>
-            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
-              {t("fen.problemResult.original")}
-            </Text>
+            <SectionCaption>{t("fen.problemResult.original")}</SectionCaption>
             <FenBoard fen={originalFen} flipped={flipped} />
           </View>
           <FenActions fen={originalFen} testIDPrefix="original" />
         </View>
         <View style={styles.boardWithActions}>
           <View>
-            <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+            <SectionCaption>
               {t("fen.problemResult.yourRecreation")}
-            </Text>
+            </SectionCaption>
             {counts ? (
               <RecreationBoard
                 originalFen={originalFen}
