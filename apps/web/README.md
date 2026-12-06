@@ -71,9 +71,9 @@ Open [http://chess.localhost:3100](http://chess.localhost:3100) with your browse
 
 ## Local Development
 
-The Supabase local stack, the keys to copy into `.env.local`, and the database
-migration workflow (`pnpm db:run-migrate`, never `drizzle-kit push`) are in
-[docs/local-development.md](docs/local-development.md).
+Why the local ports and the dev server's host differ from the defaults, and
+the database migration workflow (`pnpm db:run-migrate`, never
+`drizzle-kit push`), are in [docs/local-development.md](docs/local-development.md).
 
 ### Google OAuth Setup (for Google Sign-In)
 
@@ -126,6 +126,7 @@ This is intentionally separate from `pnpm db:seed`, which seeds master data (ran
 - **Supabase Studio**: http://127.0.0.1:55323
 - **Mailpit (email testing)**: http://127.0.0.1:55324
 - **PostgreSQL**: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`
+- **API**: http://127.0.0.1:55321
 
 These are this project's own `553xx` ports, not the Supabase CLI defaults, so
 it can run next to another local Supabase project. A `.env.local` written
@@ -246,10 +247,6 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 - `pnpm test:e2e` - Run E2E tests in headless mode (auto-starts dev server)
 - `pnpm capture-screenshots` - Capture practice page thumbnails for the practice menu
 
-## Data Backfill
-
-- `scripts/backfill-feed-items.sql` - Backfill `feed_items` from existing `topic_posts` for the home timeline. Run manually in Supabase SQL Editor after deploying the `feed_items` table migration. Idempotent (safe to run multiple times).
-
 ## Tech Stack
 
 - Next.js 16 (App Router)
@@ -266,12 +263,6 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 Thumbnail screenshots for the practice menu page, including capture setup, script usage, and how to add new practices.
 
 See [docs/practice-screenshots.md](docs/practice-screenshots.md) for details.
-
-## Release Process
-
-Automates release note generation, git tagging, and SQL output using the Claude Code `/web-release-notes` skill.
-
-See [docs/release-process.md](docs/release-process.md) for details.
 
 ## License
 

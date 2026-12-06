@@ -4,23 +4,6 @@ Cross-platform SVG icon components shared between web (React DOM) and mobile (Re
 
 ## Architecture
 
-```
-src/
-├── data/                   # Platform-independent SVG path data (pure JS objects)
-│   ├── types.ts            # SVG element type definitions (SvgPathData, SvgCircleData, etc.)
-│   ├── chess-pieces.ts
-│   ├── spinner.ts
-│   └── index.ts            # Re-exports all data
-├── components/
-│   ├── types.ts            # Shared component prop types (ChessPieceIconProps, SpinnerIconProps)
-│   ├── _shared/
-│   │   └── create-icon-renderer.tsx  # Shared factory that builds every icon component from a set of SVG primitives
-│   ├── web/                # React DOM renderer (passes "svg"/"circle"/"path"/"g" to the factory)
-│   │   └── index.tsx
-│   └── native/             # React Native renderer (passes Svg/Circle/Path/G from react-native-svg)
-│       └── index.tsx
-```
-
 ### Data / Renderer Separation
 
 - **`src/data/`**: Contains only plain JavaScript objects describing SVG shapes. No React imports, no platform-specific code. This layer is shared as-is across all platforms.

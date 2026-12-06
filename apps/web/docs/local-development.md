@@ -2,36 +2,10 @@
 
 ## Supabase Local
 
-Local development uses the [Supabase CLI](https://supabase.com/docs/guides/local-development) instead of standalone PostgreSQL. Supabase local provides PostgreSQL, Auth (GoTrue), Storage, Studio, and Mailpit (email testing) in Docker containers.
-
-The CLI is bundled as a devDependency of `apps/web` (`supabase/config.toml` is
-version-coupled to it), so always run it as `pnpm supabase ...` from `apps/web`
-— never a globally installed `supabase`.
-
-```bash
-cd apps/web
-
-# Start Supabase local (first run downloads Docker images)
-pnpm supabase start
-
-# Retrieve keys in JSON format and copy to .env.local:
-#   pnpm supabase status -o json
-#   NEXT_PUBLIC_SUPABASE_ANON_KEY=<PUBLISHABLE_KEY from JSON output>
-#   SUPABASE_SERVICE_ROLE_KEY=<SECRET_KEY from JSON output>
-
-# Run migrations
-pnpm db:run-migrate
-
-# Stop Supabase local
-pnpm supabase stop
-```
-
-> These keys are also visible in the human-readable `pnpm supabase start` output under "Authentication Keys" (Publishable / Secret).
-
-- **Supabase Studio**: http://127.0.0.1:55323
-- **Mailpit (email testing)**: http://127.0.0.1:55324
-- **PostgreSQL**: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`
-- **API**: http://127.0.0.1:55321
+Setting the stack up for the first time — `pnpm supabase start`, the keys to
+copy into `.env.local`, migrations and seeds — is the Quick Start in
+[the web README](../README.md#quick-start), which also lists the local service
+URLs. This page covers what sits behind those steps.
 
 `psql` is not necessarily on PATH; `docker exec -it <container> psql -U postgres` against the Supabase database container (find its name with `docker ps`) works without it.
 
@@ -189,15 +163,6 @@ from `apps/web`:
    inputs (`auth/callback/route.test.ts`, the proxy tests) is an arbitrary
    example and can stay.
 4. Then follow "Moving an existing checkout" above.
-
-### Google OAuth (optional)
-
-To test Google login locally, set up credentials in `supabase/.env`:
-
-1. Create OAuth credentials in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
-2. Copy `supabase/.env.example` to `supabase/.env` and fill in the values
-
-The redirect URI to register and the production counterpart are in the README's "Local Development" section and in [authentication-setup.md](authentication-setup.md).
 
 ## Database migrations
 
