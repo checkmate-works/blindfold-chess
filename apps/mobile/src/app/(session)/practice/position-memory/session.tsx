@@ -15,7 +15,7 @@ import {
 } from "@blindfold-chess/features/fen-practice/client";
 import { useCountdown } from "@blindfold-chess/features/practice-session";
 
-import { Button, QuizTimer, Screen } from "../../../../components";
+import { BottomBar, Button, QuizTimer, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoard,
@@ -58,8 +58,17 @@ import {
  *
  * - memorize: "Memorize the Position" with the clock, the board (under the
  *   "3, 2, 1, START!" countdown) and "I've Memorized", nothing else;
- * - recreate: "Recreate" with the board tools, the empty board, Submit,
- *   then "View Again" and "Show Answer" side by side under it.
+ * - recreate: "Recreate" with the board tools and the empty board, then
+ *   "View Again" and "Show Answer" side by side over Submit.
+ *
+ * Each step's actions are pinned in the footer, as the other sessions' and
+ * a problem's Start are: the board editor with its palettes is taller than
+ * a phone's screen, so buttons under it scrolled out of reach while the
+ * player placed pieces, and the two steps' main actions sit in the same
+ * place. "View Again" and "Show Answer" are in the footer too, as the
+ * puzzle's "Show answer" is, in a row above Submit so the filled main
+ * action is the one nearest the thumb; the footer then takes two rows from
+ * the board, which scrolls under it.
  *
  * Submit and "Show Answer" both end the run, and the result screen shows
  * the problem: the web's per-problem result in between would only show the
@@ -310,7 +319,8 @@ export default function PositionMemorySession() {
   ];
 
   return (
-    <Screen edges={["bottom", "left", "right"]}>
+    // The footer pads the home indicator itself (`BottomBar`).
+    <Screen edges={["left", "right"]}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
         {memorizing && (
           <>
@@ -360,15 +370,6 @@ export default function PositionMemorySession() {
                 </View>
               )}
             </View>
-
-            <Button
-              title={t("positionMemory.session.memorized")}
-              onPress={() => setMemorizedIndex(currentProblemIndex)}
-              disabled={countdown !== null}
-              size="lg"
-              fullWidth
-              testID="memorized"
-            />
           </>
         )}
 
@@ -402,32 +403,43 @@ export default function PositionMemorySession() {
               onFenChange={session.setRecreatedPosition}
               flipped={flipped}
             />
-
-            <Button
-              title={t("fen.session.submit")}
-              onPress={session.submit}
-              size="lg"
-              fullWidth
-              testID="submit"
-            />
-
-            {secondaryActions.length > 0 && (
-              <View style={styles.secondaryActions}>
-                {secondaryActions.map((action) => (
-                  <Button
-                    key={action.testID}
-                    title={action.title}
-                    onPress={action.onPress}
-                    variant="secondary"
-                    style={styles.secondaryAction}
-                    testID={action.testID}
-                  />
-                ))}
-              </View>
-            )}
           </>
         )}
       </ScrollView>
+      <BottomBar style={styles.footer}>
+        {!memorizing && secondaryActions.length > 0 && (
+          <View style={styles.secondaryActions}>
+            {secondaryActions.map((action) => (
+              <Button
+                key={action.testID}
+                title={action.title}
+                onPress={action.onPress}
+                variant="secondary"
+                style={styles.secondaryAction}
+                testID={action.testID}
+              />
+            ))}
+          </View>
+        )}
+        {memorizing ? (
+          <Button
+            title={t("positionMemory.session.memorized")}
+            onPress={() => setMemorizedIndex(currentProblemIndex)}
+            disabled={countdown !== null}
+            size="lg"
+            fullWidth
+            testID="memorized"
+          />
+        ) : (
+          <Button
+            title={t("fen.session.submit")}
+            onPress={session.submit}
+            size="lg"
+            fullWidth
+            testID="submit"
+          />
+        )}
+      </BottomBar>
     </Screen>
   );
 }
@@ -476,7 +488,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.sm,
   },
-  // Equal widths, as `ModeButtonRow`'s: only Submit above is filled.
+  footer: {
+    gap: spacing.sm,
+  },
+  // Equal widths, as `ModeButtonRow`'s: only Submit under them is filled.
   secondaryActions: {
     flexDirection: "row",
     gap: spacing.sm,
