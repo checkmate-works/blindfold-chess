@@ -18,11 +18,11 @@ const SEND_WINDOW = '59 minutes';
 const CLAIM_LIMIT = 2_000;
 
 /**
- * Marks the most recent scheduled reminder as sent for every member it is due for, and returns
- * them. Due means: the reminder is on; in the member's saved time zone it is
+ * Claims the most recent scheduled reminder for each member it is due for
+ * and returns their IDs. Due means: the reminder is on; in the member's saved time zone it is
  * at or up to {@link SEND_WINDOW} past their chosen time; they have not
- * practised on its scheduled date; and that date has not been claimed. Deleted and
- * banned members are left out (a deleted member's settings are deleted too,
+ * practised on its scheduled date; and that date has not been claimed.
+ * Deleted and banned members are left out (a deleted member's settings are deleted too,
  * but a failed cleanup step must not mean another push), as are members with
  * no device to send to, whose day is left unclaimed for when they add one.
  *
