@@ -194,8 +194,10 @@ export function createIconRenderer(primitives: IconPrimitives) {
     coreColor,
     ...extras
   }: StreakIconProps & ContainerExtras) {
-    // The core has no fill of its own and inherits the <svg>'s, so a web
-    // `fill-*` class on the icon can colour it from the theme.
+    // Without `coreColor` the core has no fill attribute and inherits the
+    // <svg>'s, so a web `fill-*` class on the icon can colour it from the
+    // theme. With it, the core is filled directly rather than relying on
+    // react-native-svg passing the root's fill down.
     return (
       <Svg
         {...xmlnsProps}
@@ -212,7 +214,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
           strokeWidth={streakData.strokeWidth}
           strokeLinejoin={streakData.strokeLinejoin}
         />
-        <Path d={streakData.core} />
+        <Path d={streakData.core} fill={coreColor} />
       </Svg>
     );
   }
