@@ -47,14 +47,15 @@ export function GameInfo({
 
   return (
     <View style={styles.container}>
+      {/* The spinner leads the label, as on the web's reply chip. */}
       <View style={styles.statusRow}>
+        {isAiThinking && <Spinner color={colors.primary} />}
         <Text
           numberOfLines={1}
           style={[styles.statusText, { color: colors.foreground }]}
         >
           {getStatusText()}
         </Text>
-        {isAiThinking && <Spinner color={colors.primary} />}
       </View>
       <Text
         numberOfLines={1}

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { BlurTargetView, BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { getLastMoveDetails } from "@blindfold-chess/features/chess-core";
@@ -175,9 +176,19 @@ export function InlineBoard({
       </Text>
     </View>
   ) : announcedAiMove ? (
-    <Text style={[styles.replyText, { color: colors.foreground }]}>
-      {t("aiGame.session.aiPlayed", { move: announcedAiMove })}
-    </Text>
+    // The robot marks the line as the AI's, as on the web's reply chip.
+    <View style={styles.reply}>
+      <MaterialCommunityIcons
+        name="robot"
+        size={16}
+        color={colors.foreground}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
+      <Text style={[styles.replyText, { color: colors.foreground }]}>
+        {t("aiGame.session.aiPlayed", { move: announcedAiMove })}
+      </Text>
+    </View>
   ) : null;
 
   if (preferences.boardVisibility === "never" && !finished) {
@@ -672,6 +683,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   replyText: {
+    flexShrink: 1,
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
   },
