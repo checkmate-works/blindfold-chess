@@ -22,6 +22,13 @@ export { SquarePrompt, squarePromptLineHeight } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
 export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
 export { TurnIndicator } from "./TurnIndicator";
+export {
+  CelebrationMark,
+  CorrectMark,
+  IncorrectMark,
+  SideMark,
+  WarningMark,
+} from "./ToneMarks";
 export { SegmentedControl } from "./SegmentedControl";
 export { SelectableChip } from "./SelectableChip";
 export { PieceSelector } from "./PieceSelector";

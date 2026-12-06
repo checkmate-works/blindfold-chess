@@ -1,6 +1,9 @@
+import type { Locale } from "@blindfold-chess/types";
+
 import type { LeaderboardPeriod } from "../challenge-records/leaderboard-page";
 import type { ExpInfo } from "../exp/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
+import type { StreakDisplay, StreakSettings } from "../streak/types";
 
 /**
  * Response bodies of the web app's mobile API (`/api/mobile/v1/*`), shared
@@ -209,3 +212,34 @@ export type MobileTermsAcceptance = {
  * no longer the current one, so a member never accepts a text they did not see.
  */
 export type MobileTermsAcceptanceRequest = { termsVersion: string };
+
+/**
+ * `GET /streak`: the streak counted up to the day the device's time zone
+ * (`X-Time-Zone`) is in, or `null` when the member turned the streak off.
+ */
+export type MobileStreakResponse = { streak: StreakDisplay };
+
+/** `GET /streak/settings`, and the answer to `POST /streak/settings`. */
+export type MobileStreakSettingsResponse = StreakSettings;
+
+/**
+ * `POST /streak/settings`: either part may be left out. Turning the reminder
+ * on sends the time (`HH:MM` on the 15-minute grid) and the device's time
+ * zone; turning it off keeps both on the server for next time.
+ */
+export type MobileStreakSettingsUpdate = {
+  displayEnabled?: boolean;
+  reminder?:
+    { enabled: false } | { enabled: true; time: string; timeZone: string };
+};
+
+/**
+ * `POST /push-tokens` registers this device (or refreshes it); `DELETE
+ * /push-tokens` with `{ token }` forgets it, before signing out.
+ */
+export type MobilePushTokenRegistration = {
+  token: string;
+  platform: "ios" | "android";
+  /** The app's language; pushes to this device are written in it. */
+  locale: Locale;
+};

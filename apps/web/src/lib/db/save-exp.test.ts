@@ -15,6 +15,7 @@ import {
 const mockCalculateExp = vi.fn();
 const mockGetLevel = vi.fn();
 const mockGetLevelProgress = vi.fn();
+const mockRecordActivityDay = vi.fn();
 
 vi.mock('@blindfold-chess/features/exp', () => ({
   calculateExp: (...args: unknown[]) => mockCalculateExp(...args),
@@ -24,6 +25,10 @@ vi.mock('@blindfold-chess/features/exp', () => ({
     (exp) => mockGetLevel(exp) as number,
     (exp) => mockGetLevelProgress(exp) as { progress: number }
   ),
+}));
+
+vi.mock('@/lib/streak/activity-days', () => ({
+  recordActivityDay: (...args: unknown[]) => mockRecordActivityDay(...args),
 }));
 
 vi.mock('drizzle-orm', () => drizzleOperatorMocks());
@@ -44,6 +49,7 @@ const baseParams = {
   incorrectAnswers: 5,
   timeTaken: 30,
   leaderboardKey: 'white',
+  activityTimeZone: 'Asia/Tokyo',
 };
 
 // ---------------------------------------------------------------------------
@@ -52,6 +58,7 @@ const baseParams = {
 
 describe('grantChallengeExp', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockCalculateExp.mockReturnValue({
       baseExp: 40,
       accuracyMultiplier: 1.2,
@@ -143,6 +150,25 @@ describe('grantChallengeExp', () => {
     });
   });
 
+  it('records today as a practice day on a fresh grant', async () => {
+    const tx = createExpMockTx({ totalExpAfterGrant: 200 });
+    const { grantChallengeExp } = await import('./save-exp');
+
+    await grantChallengeExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).toHaveBeenCalledTimes(1);
+    expect(mockRecordActivityDay).toHaveBeenCalledWith(tx, 'user-001', 'Asia/Tokyo');
+  });
+
+  it('forwards a missing time zone as null', async () => {
+    const tx = createExpMockTx({ totalExpAfterGrant: 200 });
+    const { grantChallengeExp } = await import('./save-exp');
+
+    await grantChallengeExp(tx as never, { ...baseParams, activityTimeZone: null });
+
+    expect(mockRecordActivityDay).toHaveBeenCalledWith(tx, 'user-001', null);
+  });
+
   it('should pass incorrectAnswers directly to calculateExp', async () => {
     const tx = createExpMockTx({ totalExpAfterGrant: 100 });
     const { grantChallengeExp } = await import('./save-exp');
@@ -160,6 +186,7 @@ describe('grantChallengeExp', () => {
 
 describe('grantChallengeExp idempotency', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockCalculateExp.mockReturnValue({
       baseExp: 40,
       accuracyMultiplier: 1.2,
@@ -258,6 +285,20 @@ describe('grantChallengeExp idempotency', () => {
       levelUp: false, // MUST be false on idempotent replay
       progressPercent: 48, // Math.round(48/100 * 100)
     });
+  });
+
+  it('does not record a practice day when the grant already existed', async () => {
+    const tx = createExpMockTx({
+      totalExpAfterGrant: 0,
+      insertedRows: [],
+      existingEventRow: { amount: 48, metadata: {} },
+      existingUserExpRow: { totalExp: 48 },
+    });
+    const { grantChallengeExp } = await import('./save-exp');
+
+    await grantChallengeExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).not.toHaveBeenCalled();
   });
 
   it('idempotent replay that crosses a level boundary still reports levelUp=false', async () => {

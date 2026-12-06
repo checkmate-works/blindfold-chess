@@ -9,6 +9,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { SITE_URL } from '@/config';
+import { FaRegNewspaper } from 'react-icons/fa';
 
 import { getNativeAdCreatives } from '@/lib/ads/ad';
 import { ARTICLE_NATIVE_AD_SLOT } from '@/lib/ads/registry';
@@ -85,7 +86,12 @@ export default async function ArticlesPage({ params, searchParams }: Props) {
                   <ListLink
                     key={article.id}
                     href={`/articles/${article.slug}`}
-                    icon="📰"
+                    icon={
+                      <FaRegNewspaper
+                        className="h-5 w-5 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    }
                     title={article.title}
                     meta={publishedDate}
                     locale={locale}

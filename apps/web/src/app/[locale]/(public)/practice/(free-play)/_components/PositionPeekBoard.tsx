@@ -11,9 +11,11 @@ type Props = {
 };
 
 /**
- * Collapsible "show board" peek for the blindfold position-detail pages
- * (puzzle / position-memory). Closed by default: those pages are otherwise a
- * text-only piece list (`PiecesInfo`), and expanding this reveals the full
+ * Collapsible "show board" peek under a position's task: the dojo exam
+ * pages and a custom position-memory problem. (The puzzle and position-memory
+ * detail pages lead with a covered board instead: `PositionCoverBoard`.)
+ * Closed by default: those pages are otherwise a text-only piece list
+ * (`PiecesInfo`), and expanding this reveals the full
  * visual board on demand — the same "Show board" accordion the solving session
  * uses (`InlineBoardView`), so the affordance is identical across both
  * surfaces.

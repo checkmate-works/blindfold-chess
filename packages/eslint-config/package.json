@@ -15,6 +15,7 @@
     "./client-intl-hooks-ban": "./client-intl-hooks-ban.js",
     "./chess-js-ban": "./chess-js-ban.js",
     "./direct-haptics-ban": "./direct-haptics-ban.js",
+    "./streak-paid-coupling-ban": "./streak-paid-coupling-ban.js",
     "./direct-linking-ban": "./direct-linking-ban.js"
   },
   "dependencies": {

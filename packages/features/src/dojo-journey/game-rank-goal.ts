@@ -98,6 +98,22 @@ export function goalConditions(
 }
 
 /**
+ * Whether the settings chosen meet every condition the setup can decide:
+ * none of them is false. What only the game decides (1dan's peeks) does not
+ * count against it, so a setup that does all it can reads as met, and a
+ * win with it counts as long as the game keeps to the rest.
+ */
+export function goalSettingsMet(
+  requirement: GameWinRequirement,
+  settings: GamePlaySettings,
+  start: GameStart = {},
+): boolean {
+  return goalConditions(requirement, settings, start).every(
+    ({ met }) => met !== false,
+  );
+}
+
+/**
  * The smallest change of settings that meets the conditions the setup
  * decides, or undefined when they are met already or no setting can meet
  * them (a game from a set-up position, an opening or a PGN never counts for
@@ -119,7 +135,7 @@ export function goalFix(
   if (conditions.some(({ key, met }) => key === "standardStart" && !met)) {
     return undefined;
   }
-  if (conditions.every(({ met }) => met !== false)) return undefined;
+  if (goalSettingsMet(requirement, settings, start)) return undefined;
   return requirement.type === "game_publish_win"
     ? { pieceColors: "white-only" }
     : { boardVisibility: "peek" };

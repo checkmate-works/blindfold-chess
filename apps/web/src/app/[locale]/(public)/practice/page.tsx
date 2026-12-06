@@ -34,7 +34,9 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
+import { TrophyMark } from '@/app/_components/ToneIcons';
 import { SITE_URL } from '@/config';
+import { BeltIcon } from '@blindfold-chess/icons';
 
 import { getNativeTileCreatives } from '@/lib/ads/ad';
 import { PRACTICE_GRID_NATIVE_AD_SLOT } from '@/lib/ads/registry';
@@ -114,10 +116,15 @@ export default async function PracticePage({ params }: Props) {
         <section className="space-y-4">
           <SectionTitle>{t('practice.related')}</SectionTitle>
           <ListLinkContainer>
-            <ListLink href="/dojo" icon="🥋" title={t('practice.viewDojo')} locale={locale} />
+            <ListLink
+              href="/dojo"
+              icon={<BeltIcon size={20} aria-hidden="true" />}
+              title={t('practice.viewDojo')}
+              locale={locale}
+            />
             <ListLink
               href="/leaderboard/score/all-time"
-              icon="🏆"
+              icon={<TrophyMark size={20} />}
               title={t('practice.viewLeaderboard')}
               locale={locale}
             />

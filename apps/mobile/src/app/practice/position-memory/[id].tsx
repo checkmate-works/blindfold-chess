@@ -5,11 +5,9 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
@@ -17,18 +15,16 @@ import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
-import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
 import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
-import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
-import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
+import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
  * A featured position-memory problem's page (the web's
  * `/practice/position-memory/[id]`), laid out as a puzzle's page is: the
- * author's description, the pieces as text (without the side to move, as
- * the web leaves it out here), the board behind "Show Board", then the
- * display mode (memorise from the board or from the piece list) and the
+ * board at the top under its cover of the pieces as text (without the side
+ * to move, as the web leaves it out here), opened by "Show Board" on it,
+ * the author's description under it, then the display mode (memorise from the board or from the piece list) and the
  * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. The web's author, likes, other problems, forks
  * and comments are not ported: the app shows no other user's content.
@@ -38,18 +34,23 @@ export default function MemoryPositionDetail() {
   const help = usePositionMemoryHelp();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
   const { state: position, loaded } = useFetchedRecord(id ?? "", () =>
     fetchMemoryPosition(id ?? ""),
   );
+  const detailBoard = useDetailBoard({
+    fen: loaded?.fen,
+    showSideToMove: false,
+    onHelp: help.open,
+    testID: "memory-position-detail-board",
+  });
 
   return (
     <Screen edges={[]}>
       <Stack.Screen
         options={{
-          headerRight: () => <HelpHeaderButton onPress={help.open} />,
+          headerRight: detailBoard.headerRight,
           title: loaded?.title ?? title ?? t("practice.positionMemory.title"),
         }}
       />
@@ -66,6 +67,7 @@ export default function MemoryPositionDetail() {
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.content}>
+            {detailBoard.board}
             {loaded.description ? (
               <ListSection
                 title={t("positionMemory.detail.descriptionSection")}
@@ -77,13 +79,6 @@ export default function MemoryPositionDetail() {
                 </Text>
               </ListSection>
             ) : null}
-            <PiecesInfo fen={loaded.fen} showSideToMove={false} />
-            <BoardAccordion
-              fen={loaded.fen}
-              flipped={isBlackToMoveFromFen(loaded.fen)}
-              maxSize={width - BOARD_INSET}
-              testID="memory-position-detail-board"
-            />
             <MemorizeSettingsSection
               settings={settings}
               updateSettings={updateSettings}
@@ -115,9 +110,6 @@ export default function MemoryPositionDetail() {
     </Screen>
   );
 }
-
-/** The page's padding on both sides and the accordion's border. */
-const BOARD_INSET = spacing.md * 2 + 2;
 
 const styles = StyleSheet.create({
   center: {

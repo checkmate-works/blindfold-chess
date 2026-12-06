@@ -7,6 +7,7 @@ import {
 } from '@/lib/mobile-api/response';
 import { savePuzzleResultForUser } from '@/lib/positions/puzzle-result';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
  * Records a solved puzzle (`{ playerMoveCount, incorrectAttempts,
@@ -20,11 +21,15 @@ export async function POST(request: Request) {
     if (!auth.ok) return auth.response;
     const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
     const num = (key: string) => (typeof body?.[key] === 'number' ? (body[key] as number) : 0);
-    await savePuzzleResultForUser(auth.user.id, {
-      playerMoveCount: num('playerMoveCount'),
-      incorrectAttempts: num('incorrectAttempts'),
-      peekCount: num('peekCount'),
-    });
+    await savePuzzleResultForUser(
+      auth.user.id,
+      {
+        playerMoveCount: num('playerMoveCount'),
+        incorrectAttempts: num('incorrectAttempts'),
+        peekCount: num('peekCount'),
+      },
+      timeZoneFromRequest(request)
+    );
     return mobileJson({ success: true });
   });
 }

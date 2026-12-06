@@ -37,6 +37,11 @@ export const NAMESPACE_CLASSIFICATION = {
   company: 'server',
   landing: 'server',
   licenses: 'server',
+  // Read only by getTranslations in a Server Component: the App Store panel
+  // (`AppDownloadPanel`) and the email-link landing page, which hands its
+  // form the button labels as props.
+  appDownload: 'server',
+  emailLink: 'server',
   // Mypage sub-pages rendered as Server Components (getTranslations only).
   MypageBenefits: 'server',
   MypageBenefitHistory: 'server',
@@ -83,19 +88,16 @@ export const NAMESPACE_CLASSIFICATION = {
   // `sharedGames.comments.*`, which already reach the client.
   report: 'server',
 
+  // The practice reminder push, written by the reminder job on the server in
+  // each device's language; no screen shows it.
+  StreakReminder: 'server',
+
   // --- Client-allowed (included in client payload) ------------------------
   // learn: the `learn/[category]/[slug]` loading skeleton is a Client
   // Component (a server-side locale read there would force the whole static
   // route dynamic — see `@/i18n/get-locale-from-pathname-header`), and it
   // renders three section titles from this namespace. ~0.7 KB.
   learn: 'client',
-  // appDownload / emailLink shipped without a classification, which meant
-  // they reached the client dictionary. They are listed as 'client' to keep
-  // that behaviour; at the time of listing their only readers were
-  // `getTranslations` calls (AppDownloadPanel, the email-link page), so
-  // either can move to 'server' once that is re-checked.
-  appDownload: 'client',
-  emailLink: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
   // Common: deletedUser (feed/comment cards) and pagination
@@ -113,6 +115,10 @@ export const NAMESPACE_CLASSIFICATION = {
   MypageSubscription: 'client',
   MypageAccount: 'client',
   Preferences: 'client',
+  // Streak: the note beside Exp on result screens (`StreakNote`) and the line
+  // on My Page's activity card (`StreakSummaryLine`) are Client Components,
+  // because "today" depends on the device's time zone.
+  Streak: 'client',
   attachment: 'client',
   authPrompt: 'client',
   bulkDelete: 'client',

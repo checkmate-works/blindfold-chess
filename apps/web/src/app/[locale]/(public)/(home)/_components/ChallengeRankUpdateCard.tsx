@@ -2,11 +2,11 @@
 
 import { memo } from 'react';
 
+import { MedalMark, TrophyMark, isMedalRank } from '@/app/_components/ToneIcons';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { resolveAuthorName } from '@/lib/users/display-name';
-import { getMedalEmoji } from '@/lib/users/rank-emoji';
 
 import { getLeaderboardIcon } from '@/app/[locale]/(public)/leaderboard/_lib/icons';
 import {
@@ -23,22 +23,33 @@ import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { toggleRankUpdateLikeAction } from '../_actions/rankUpdateLike';
 import type { ChallengeRankUpdateData } from '../_lib/types';
 
-// ---------------------------------------------------------------------------
-// Rank → Emoji mapping (ranks 4–10 are local to this card)
-// ---------------------------------------------------------------------------
+/** Ranks below the podium that still get a mark after the sentence. */
+const LAST_NUMBERED_RANK = 10;
 
-const RANK_EMOJI: Record<number, string> = {
-  4: '4\uFE0F\u20E3',
-  5: '5\uFE0F\u20E3',
-  6: '6\uFE0F\u20E3',
-  7: '7\uFE0F\u20E3',
-  8: '8\uFE0F\u20E3',
-  9: '9\uFE0F\u20E3',
-  10: '\u{1F51F}',
-};
-
-function getRankEmoji(rank: number): string | null {
-  return getMedalEmoji(rank) ?? RANK_EMOJI[rank] ?? null;
+/**
+ * The rank reached, after the sentence: a medal for the podium, the plain
+ * number in a small tile for 4th–10th, nothing below. The medal is read out
+ * as "Rank N"; the tile's number reads as itself.
+ */
+function RankMark({ rank }: { rank: number }) {
+  if (isMedalRank(rank)) {
+    return (
+      <MedalMark
+        rank={rank}
+        size={18}
+        label={`Rank ${rank}`}
+        className="ml-1 inline align-[-3px]"
+      />
+    );
+  }
+  if (rank <= LAST_NUMBERED_RANK) {
+    return (
+      <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-semibold tabular-nums text-muted-foreground">
+        {rank}
+      </span>
+    );
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -77,8 +88,6 @@ export const ChallengeRankUpdateCard = memo(function ChallengeRankUpdateCard({
       ? moduleName
       : `${moduleName} — ${tLeaderboard(`setting.${data.menuType}.${data.leaderboardKey}` as Parameters<typeof tLeaderboard>[0])}`;
 
-  const rankEmoji = getRankEmoji(data.rank);
-
   const icon = getLeaderboardIcon(data.menuType as LeaderboardModule, data.leaderboardKey, 'lg');
 
   const thumbnail = (
@@ -86,7 +95,7 @@ export const ChallengeRankUpdateCard = memo(function ChallengeRankUpdateCard({
       <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-muted">
         {icon}
       </div>
-      <span className="absolute right-0 bottom-0 z-10 text-lg sm:text-xl">{'\u{1F3C6}'}</span>
+      <TrophyMark size={20} className="absolute right-0 bottom-0 z-10 sm:h-6 sm:w-6" />
     </div>
   );
 
@@ -124,7 +133,7 @@ export const ChallengeRankUpdateCard = memo(function ChallengeRankUpdateCard({
       </span>
       <p className="text-sm text-foreground mt-1">
         {data.isNewEntry ? tFeed('newEntry') : tFeed('improved')}
-        {rankEmoji && <span className="ml-1">{rankEmoji}</span>}
+        <RankMark rank={data.rank} />
       </p>
     </ActivityCard>
   );

@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import { ARTICLE_ICONS } from '@/app/[locale]/(public)/learn/_lib/types';
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import {
   createPracticeResultClient,
   formatAverageTimePerAnswer,
@@ -48,13 +48,13 @@ function RelatedLinks({ locale }: { locale: Locale }) {
   const relatedLinks = [
     {
       href: '/learn/moves/bishop-movement',
-      icon: ARTICLE_ICONS['bishop-movement'],
+      icon: <ArticleIcon slug="bishop-movement" />,
       title: tPractice('legalMoves.articles.bishop.title'),
       description: tPractice('legalMoves.articles.bishop.description'),
     },
     {
       href: '/learn/moves/knight-movement',
-      icon: ARTICLE_ICONS['knight-movement'],
+      icon: <ArticleIcon slug="knight-movement" />,
       title: tPractice('legalMoves.articles.knight.title'),
       description: tPractice('legalMoves.articles.knight.description'),
     },

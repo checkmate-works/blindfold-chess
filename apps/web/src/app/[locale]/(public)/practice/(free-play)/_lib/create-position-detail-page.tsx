@@ -14,7 +14,6 @@ import { loadNextPositions } from '@/lib/positions/next-positions';
 import type { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
-import { PiecesInfo } from '@/app/[locale]/(public)/practice/_components/PiecesInfo';
 import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import { MoveNotationText } from '@/app/[locale]/(public)/topics/_components/MoveNotationText';
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
@@ -28,9 +27,9 @@ import { ForkProvenanceNote } from '../_components/ForkProvenanceNote';
 import { NextPositionsSection } from '../_components/NextPositionsSection';
 import { PositionAuthorHeader } from '../_components/PositionAuthorHeader';
 import { PositionCommentSection } from '../_components/PositionCommentSection';
+import { PositionCoverBoard } from '../_components/PositionCoverBoard';
 import { PositionDetailLayout } from '../_components/PositionDetailLayout';
 import { PositionEngagementRow } from '../_components/PositionEngagementRow';
-import { PositionPeekBoard } from '../_components/PositionPeekBoard';
 import { PositionEditRequestSuggestLink } from '../_components/edit-request/PositionEditRequestLinks';
 import type { PositionRouteKind } from './create-position-route-pages';
 import { loadPositionDetailPage } from './load-position-detail-page';
@@ -97,7 +96,8 @@ export interface PositionDetailPageOptions {
  * (`/practice/<slug>/[id]`), shared by the puzzle and position-memory routes.
  *
  * The page shape is the same for both: canonical metadata from the row's
- * title, the fork provenance note, description, piece summary and peek board,
+ * title, the fork provenance note, the masked board leading the page with the
+ * piece summary under it, the description,
  * related tags with the edit-request link, the author header with its
  * edit/fork/delete menu, engagement, the "other positions" grid and the
  * comment thread. What differs — how the reader starts (a memorize form, or a
@@ -267,7 +267,74 @@ export function createPositionDetailPage(
           { label: t('list.title'), href: `/practice/${slug}` },
           { label: position.title },
         ]}
+        aside={
+          <>
+            {renderPlay(slotArgs)}
+
+            <PositionAuthorHeader
+              profile={profile}
+              displayName={displayName}
+              createdByLabel={t('detail.createdBy')}
+              locale={locale}
+              createdAt={position.createdAt}
+              edited={edited}
+              editedLabel={t('detail.edited')}
+              editedHref={
+                hasTrackedHistory ? `/${locale}/practice/${slug}/${position.id}/history` : undefined
+              }
+              menu={
+                isOwner || menuItems.length > 0 ? (
+                  <ActionsMenu ariaLabel={t('detail.moreActions')} items={menuItems}>
+                    {isOwner && renderDeleteButton({ positionId: position.id, locale })}
+                  </ActionsMenu>
+                ) : undefined
+              }
+            />
+
+            <PositionEngagementRow
+              positionId={position.id}
+              kind={positionType}
+              locale={locale}
+              likeMeta={likeMeta}
+            />
+
+            {/* Above the comments, not below them: a reader who has scrolled past
+                the whole thread has already decided this is not the position
+                they want, and the grid is how they leave for one that is. On a
+                desktop it is beside them, under the actions. */}
+            <NextPositionsSection
+              positions={otherPositions}
+              nativeAdCreatives={nativeAdCreatives}
+              locale={locale}
+              basePath={`/practice/${slug}`}
+              labels={nextPositionsLabels(t)}
+              inSideColumn
+              authorLink={
+                profile?.username
+                  ? {
+                      href: `/u/${profile.username}/problems/${authorList.pathSegment}`,
+                      label: authorList.label(t),
+                    }
+                  : undefined
+              }
+            />
+          </>
+        }
+        discussion={
+          <PositionCommentSection
+            locale={locale}
+            currentUserId={currentUser?.id}
+            detail={{ commentCount, comments: loadedComments, hasMoreComments, attachments }}
+            sortBy={sortBy}
+            basePath={`/practice/${slug}/${position.id}`}
+            {...comments({ positionId: position.id, locale, sortBy })}
+          />
+        }
       >
+        {/* The position first: it is what the page is about. The board is
+            masked, and the piece list on its glass is the position as text. */}
+        <PositionCoverBoard fen={position.fen} showSideToMove={showSideToMove} />
+
         <SectionTitle>{t('detail.descriptionSection')}</SectionTitle>
 
         {position.description && (
@@ -275,10 +342,6 @@ export function createPositionDetailPage(
             <MoveNotationText text={position.description} locale={locale} fen={position.fen} />
           </p>
         )}
-
-        <PiecesInfo fen={position.fen} showSideToMove={showSideToMove} />
-
-        <PositionPeekBoard fen={position.fen} />
 
         <RelatedTags
           themes={relatedThemes}
@@ -300,62 +363,6 @@ export function createPositionDetailPage(
           }
         />
 
-        {renderPlay(slotArgs)}
-
-        <PositionAuthorHeader
-          profile={profile}
-          displayName={displayName}
-          createdByLabel={t('detail.createdBy')}
-          locale={locale}
-          createdAt={position.createdAt}
-          edited={edited}
-          editedLabel={t('detail.edited')}
-          editedHref={
-            hasTrackedHistory ? `/${locale}/practice/${slug}/${position.id}/history` : undefined
-          }
-          menu={
-            isOwner || menuItems.length > 0 ? (
-              <ActionsMenu ariaLabel={t('detail.moreActions')} items={menuItems}>
-                {isOwner && renderDeleteButton({ positionId: position.id, locale })}
-              </ActionsMenu>
-            ) : undefined
-          }
-        />
-
-        <PositionEngagementRow
-          positionId={position.id}
-          kind={positionType}
-          locale={locale}
-          likeMeta={likeMeta}
-        />
-
-        {/* Above the comments, not below them: a reader who has scrolled past
-            the whole thread has already decided this is not the position
-            they want, and the grid is how they leave for one that is. */}
-        <NextPositionsSection
-          positions={otherPositions}
-          nativeAdCreatives={nativeAdCreatives}
-          locale={locale}
-          basePath={`/practice/${slug}`}
-          labels={nextPositionsLabels(t)}
-          authorLink={
-            profile?.username
-              ? {
-                  href: `/u/${profile.username}/problems/${authorList.pathSegment}`,
-                  label: authorList.label(t),
-                }
-              : undefined
-          }
-        />
-
-        <PositionCommentSection
-          locale={locale}
-          currentUserId={currentUser?.id}
-          detail={{ commentCount, comments: loadedComments, hasMoreComments, attachments }}
-          sortBy={sortBy}
-          basePath={`/practice/${slug}/${position.id}`}
-          {...comments({ positionId: position.id, locale, sortBy })}
-        />
         <RankAchievementModal locale={locale} />
       </PositionDetailLayout>
     );

@@ -8,6 +8,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Button, ChessBoard } from '@/app/_components';
+import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { Link } from '@/i18n/routing';
 import { GETTING_STARTED_ENDGAME_FEN } from '@blindfold-chess/features/chess-core/fen';
 import { FaChess, FaComments, FaDumbbell } from 'react-icons/fa';
@@ -90,10 +91,10 @@ export default async function GettingStartedPage({ params }: Props) {
             <div className="text-6xl">{'\u2658'}</div>
             <div className="grid grid-cols-2 gap-2 w-full">
               <div className="px-2 py-1 bg-success/10 text-success border border-success/30 rounded text-sm font-medium flex items-center justify-center gap-1 opacity-60">
-                <span>○</span>
+                <CorrectMark size={16} />
               </div>
               <div className="px-2 py-1 bg-destructive/10 text-destructive border border-destructive/30 rounded text-sm font-medium flex items-center justify-center gap-1 opacity-60">
-                <span>×</span>
+                <IncorrectMark size={16} />
               </div>
             </div>
           </div>

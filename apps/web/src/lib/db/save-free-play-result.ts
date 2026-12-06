@@ -19,6 +19,8 @@ export type FreePlayResultInput = {
   menuType: string;
   correctCount: number;
   mistakes: number;
+  /** The member's device time zone, for the streak's practice day. */
+  activityTimeZone: string | null;
 };
 
 export type FreePlayResultOutput = {
@@ -48,7 +50,7 @@ export type FreePlayResultOutput = {
 export async function saveFreePlayResult(
   input: FreePlayResultInput
 ): Promise<FreePlayResultOutput> {
-  const { userId, menuType, correctCount, mistakes } = input;
+  const { userId, menuType, correctCount, mistakes, activityTimeZone } = input;
 
   return db.transaction(async (tx) => {
     const { expEventId, expInfo } = await grantPracticeExp(tx, {
@@ -56,6 +58,7 @@ export async function saveFreePlayResult(
       menuType,
       correctCount,
       mistakes,
+      activityTimeZone,
     });
 
     return { expEventId, exp: expInfo };

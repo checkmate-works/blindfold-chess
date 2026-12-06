@@ -775,6 +775,15 @@
         "game_chunk_linked": "Chunks linked to your games",
         "repertoire_chunk_linked": "Chunks linked to your Kata"
       }
+    },
+    "streak": {
+      "title": "Practice streak",
+      "description": "How many days in a row you have practised. Your days keep being recorded even while the streak is hidden.",
+      "display": "Show my practice streak",
+      "displayHelp": "When off, the streak appears on no screen. Turning it back on shows it from your full record.",
+      "reminder": "Practice reminder",
+      "reminderOnInApp": "Set in the app for {time} every day. You can change it in the app settings.",
+      "reminderOffInApp": "You can get a daily reminder at a time you choose from the app settings (off by default)."
     }
   },
   "openingSearch": {
@@ -872,9 +881,9 @@
   },
   "pgnInput": {
     "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Complete \"{suggestion}\"",
-    "tabToComplete": "💡 Press Tab to complete \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ Valid PGN with # move} other {✓ Valid PGN with # moves}}",
+    "completeSuggestion": "Complete \"{suggestion}\"",
+    "tabToComplete": "Press Tab to complete \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {Valid PGN with # move} other {Valid PGN with # moves}}",
     "clear": "Clear PGN",
     "clearConfirmTitle": "Clear PGN?",
     "clearConfirmMessage": "This will erase the pasted text. This can't be undone.",
@@ -1663,6 +1672,8 @@
         "viewOtherPuzzles": "View other problems by this author",
         "otherPuzzles": "Other puzzles",
         "noPieces": "None",
+        "piecesTitle": "Pieces",
+        "showAllPieces": "Show all",
         "edited": "(edited)",
         "editAction": "Edit",
         "forkAction": "Fork",
@@ -1690,10 +1701,12 @@
       },
       "session": {
         "title": "Solve",
-        "correct": "Correct! 🎉",
+        "correct": "Correct!",
         "correctMove": "Correct",
         "incorrect": "Incorrect. Try again.",
         "showAnswer": "Show answer",
+        "hint": "Hint",
+        "hintPlayed": "Hint: {move} was played for you",
         "showBoard": "Show Board",
         "whitePlayed": "White plays {move}",
         "blackPlayed": "Black plays {move}"
@@ -2204,7 +2217,7 @@
       "draw": "Draw",
       "inProgress": "In Progress",
       "bulkDelete": "Bulk Delete",
-      "ranksLink": "🥋 Curriculum to beat the AI",
+      "ranksLink": "Curriculum to beat the AI",
       "publishNudge": {
         "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
@@ -3414,16 +3427,16 @@
     "dashboard": {
       "title": "Dashboard",
       "comingSoon": "Coming soon...",
-      "vsAi": "🤖 VS AI",
+      "vsAi": "VS AI",
       "newGame": "New Game",
-      "challenge": "🏆 Challenge",
+      "challenge": "Challenge",
       "squareColors": "Square Colors",
       "coordinateQuiz": "Coordinate Quiz",
       "legalMoves": "Legal Moves",
       "diagonalQuiz": "Diagonal Quiz",
       "boardSymmetry": "Board Symmetry",
       "viewLeaderboard": "View Leaderboard →",
-      "topics": "💬 Topics",
+      "topics": "Topics",
       "welcomeGreeting": "Hello, {name}!",
       "welcomeDefaultName": "Player",
       "viewMypage": "My Page",
@@ -3935,7 +3948,6 @@
       "editProfile": "Edit",
       "myRecords": "My Records",
       "socialTitle": "Social",
-      "interviewBanner": "Answer interview questions and tell us about yourself",
       "activityTitle": "Activity",
       "heatmapLess": "Less",
       "heatmapMore": "More",
@@ -4159,8 +4171,8 @@
     "puzzleForkedMessage": "{actor} forked your puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} created a puzzle from your position",
     "memoryForkedMessage": "{actor} forked your position memory",
-    "achievementSingleMessage": "🏆 You earned {name}",
-    "achievementMultipleMessage": "🏆 You earned {count} achievements",
+    "achievementSingleMessage": "You earned {name}",
+    "achievementMultipleMessage": "You earned {count} achievements",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Thank you for your topic post — you've received {days} days of ad-free benefit",
@@ -4232,7 +4244,13 @@
     "editRequestAccepted": "Edit suggestion accepted",
     "editRequestRejected": "Edit suggestion rejected",
     "editRequestWithdrawn": "Edit suggestion withdrawn",
-    "chunkCreated": "Chunk created"
+    "chunkCreated": "Chunk created",
+    "status": {
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information"
+    }
   },
   "setupUsername": {
     "title": "Create Your Account",
@@ -5099,8 +5117,8 @@
       "saving": "Saving...",
       "deleting": "Deleting...",
       "cancel": "Cancel",
-      "sharePrompt": "💬 Share your thoughts on {name}!",
-      "shareLink": "✏️ Post",
+      "sharePrompt": "Share your thoughts on {name}!",
+      "shareLink": "Post",
       "deleteAnswer": {
         "button": "Delete",
         "confirmTitle": "Delete Answer",
@@ -6139,7 +6157,7 @@
   },
   "ranks": {
     "pageTitle": "Ranks",
-    "pageSubtitle": "🥋 A step-by-step training curriculum to master blindfold chess against AI",
+    "pageSubtitle": "A step-by-step training curriculum to master blindfold chess against AI",
     "requirements": "Requirements",
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",
@@ -6299,7 +6317,7 @@
     "currentRankTitle": "Current Rank",
     "nextRankTitle": "Next Rank",
     "nextRankRequirementsComingSoon": "Requirements coming soon",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "viewAllRanks": "View all ranks",
     "viewAllPractices": "View all practices",
     "startAiGame": "Start a game vs the AI",
@@ -6881,5 +6899,13 @@
     "blocked": "You can't interact with this user.",
     "termsAcceptanceRequired": "Agree to the current Terms of Service before posting. Reload the page to review them.",
     "inappropriateContent": "This text contains language that is not allowed here. Please edit it and try again."
+  },
+  "Streak": {
+    "note": "{days}-day streak",
+    "longest": "best {days} days"
+  },
+  "StreakReminder": {
+    "title": "Today's practice",
+    "body": "A few minutes is plenty. Picture the board for a moment?"
   }
 }

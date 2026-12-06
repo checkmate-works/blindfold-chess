@@ -35,7 +35,7 @@ Since mathematical explanations alone can be difficult to understand, let's look
 | File difference | $\\vert 5 - 5\\vert  = 0$ |
 | Rank difference | $\\vert 4 - 5\\vert  = 1$ |
 | Maximum value | $\\max(0, 1) = 1$ |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### d3 → e4 (Diagonal)
 
@@ -46,7 +46,7 @@ Since mathematical explanations alone can be difficult to understand, let's look
 | File difference | $\\vert 4 - 5\\vert  = 1$ |
 | Rank difference | $\\vert 3 - 4\\vert  = 1$ |
 | Maximum value | $\\max(1, 1) = 1$ |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### c2 → e4 (Invalid)
 
@@ -57,7 +57,7 @@ Since mathematical explanations alone can be difficult to understand, let's look
 | File difference | $\\vert 3 - 5\\vert  = 2$ |
 | Rank difference | $\\vert 2 - 4\\vert  = 2$ |
 | Maximum value | $\\max(2, 2) = 2$ |
-| Result | ❌ Illegal Move |
+| Result | ![icon:incorrect]() Illegal Move |
 `;
 
 export default content;

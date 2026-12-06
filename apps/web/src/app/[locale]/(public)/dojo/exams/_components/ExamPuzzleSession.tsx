@@ -46,10 +46,11 @@ type Props = {
  * that the solve goes to the server for grading instead of to a result page,
  * and there is no "show answer".
  *
- * The page opens on {@link Props.intro} and a start button, laid out like a
- * stored puzzle's detail page, before the session mounts. The session stays
- * on screen while the answer is sent; the verdict then takes its place, and
- * a retry mounts a fresh session straight away.
+ * The page opens laid out like a stored puzzle's detail page before the
+ * session mounts: {@link Props.intro} in the wide column and the start
+ * button beside it. The session stays on screen while the answer is sent;
+ * the verdict then takes its place, and a retry mounts a fresh session
+ * straight away.
  */
 export function ExamPuzzleSession({
   rank,
@@ -79,24 +80,30 @@ export function ExamPuzzleSession({
 
   if (!started) {
     return (
-      <PositionDetailLayout title={title} locale={locale} breadcrumbItems={breadcrumbItems}>
-        {intro}
-        <div className="space-y-4 pt-2">
-          <Button
-            onClick={() => setStarted(true)}
-            variant="primary"
-            size="lg"
-            icon={<FaPlay />}
-            fullWidth
-          >
-            {t('start')}
-          </Button>
-          <div className="text-center">
-            <Link href={`/dojo/exams/${rank}`} className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
-              {t('backToExam')}
-            </Link>
+      <PositionDetailLayout
+        title={title}
+        locale={locale}
+        breadcrumbItems={breadcrumbItems}
+        aside={
+          <div className="space-y-4 pt-2">
+            <Button
+              onClick={() => setStarted(true)}
+              variant="primary"
+              size="lg"
+              icon={<FaPlay />}
+              fullWidth
+            >
+              {t('start')}
+            </Button>
+            <div className="text-center">
+              <Link href={`/dojo/exams/${rank}`} className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
+                {t('backToExam')}
+              </Link>
+            </div>
           </div>
-        </div>
+        }
+      >
+        {intro}
       </PositionDetailLayout>
     );
   }

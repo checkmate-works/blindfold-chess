@@ -344,47 +344,47 @@ const cases: Case[] = [
   },
 
   // 9. pgnInput.validWithMoves
-  { locale: 'en', key: 'pgnInput.validWithMoves', count: 0, expect: '✓ Valid PGN with 0 moves' },
-  { locale: 'en', key: 'pgnInput.validWithMoves', count: 1, expect: '✓ Valid PGN with 1 move' },
-  { locale: 'en', key: 'pgnInput.validWithMoves', count: 2, expect: '✓ Valid PGN with 2 moves' },
-  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 0, expect: '✓ 有効なPGN（0手）' },
-  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 1, expect: '✓ 有効なPGN（1手）' },
-  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 2, expect: '✓ 有効なPGN（2手）' },
+  { locale: 'en', key: 'pgnInput.validWithMoves', count: 0, expect: 'Valid PGN with 0 moves' },
+  { locale: 'en', key: 'pgnInput.validWithMoves', count: 1, expect: 'Valid PGN with 1 move' },
+  { locale: 'en', key: 'pgnInput.validWithMoves', count: 2, expect: 'Valid PGN with 2 moves' },
+  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 0, expect: '有効なPGN（0手）' },
+  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 1, expect: '有効なPGN（1手）' },
+  { locale: 'ja', key: 'pgnInput.validWithMoves', count: 2, expect: '有効なPGN（2手）' },
   {
     locale: 'es',
     key: 'pgnInput.validWithMoves',
     count: 0,
-    expect: '✓ PGN válido con 0 movimientos',
+    expect: 'PGN válido con 0 movimientos',
   },
   {
     locale: 'es',
     key: 'pgnInput.validWithMoves',
     count: 1,
-    expect: '✓ PGN válido con 1 movimiento',
+    expect: 'PGN válido con 1 movimiento',
   },
   {
     locale: 'es',
     key: 'pgnInput.validWithMoves',
     count: 2,
-    expect: '✓ PGN válido con 2 movimientos',
+    expect: 'PGN válido con 2 movimientos',
   },
   {
     locale: 'pt-BR',
     key: 'pgnInput.validWithMoves',
     count: 0,
-    expect: '✓ PGN válido com 0 movimento',
+    expect: 'PGN válido com 0 movimento',
   },
   {
     locale: 'pt-BR',
     key: 'pgnInput.validWithMoves',
     count: 1,
-    expect: '✓ PGN válido com 1 movimento',
+    expect: 'PGN válido com 1 movimento',
   },
   {
     locale: 'pt-BR',
     key: 'pgnInput.validWithMoves',
     count: 2,
-    expect: '✓ PGN válido com 2 movimentos',
+    expect: 'PGN válido com 2 movimentos',
   },
 
   // 10. practice.puzzle.preview.moveCount — added when the puzzle creation
@@ -451,8 +451,8 @@ describe('ICU plural integrity across locales', () => {
 
     it('"1 movimento" (not "1 movimentos")', () => {
       const out = format('pt-BR', 'pgnInput.validWithMoves', 1);
-      expect(out).toBe('✓ PGN válido com 1 movimento');
-      expect(out).not.toBe('✓ PGN válido com 1 movimentos');
+      expect(out).toBe('PGN válido com 1 movimento');
+      expect(out).not.toBe('PGN válido com 1 movimentos');
     });
   });
 });

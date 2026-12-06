@@ -37,7 +37,7 @@ A menos que esté restringido por el borde del tablero, un Caballo puede moverse
 | Posición destino | f6 = $(6, 6)$ |
 | Diferencia de columna | $\\vert 5 - 6\\vert  = 1$ |
 | Diferencia de fila | $\\vert 4 - 6\\vert  = 2$ |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### d3 → f4
 
@@ -47,7 +47,7 @@ A menos que esté restringido por el borde del tablero, un Caballo puede moverse
 | Posición destino | f4 = $(6, 4)$ |
 | Diferencia de columna | $\\vert 4 - 6\\vert  = 2$ |
 | Diferencia de fila | $\\vert 3 - 4\\vert  = 1$ |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### c2 → e4
 
@@ -57,7 +57,7 @@ A menos que esté restringido por el borde del tablero, un Caballo puede moverse
 | Posición destino | e4 = $(5, 4)$ |
 | Diferencia de columna | $\\vert 3 - 5\\vert  = 2$ |
 | Diferencia de fila | $\\vert 2 - 4\\vert  = 2$ |
-| Resultado | ❌ Jugada ilegal |
+| Resultado | ![icon:incorrect]() Jugada ilegal |
 
 ## Otras notas especiales
 

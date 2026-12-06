@@ -24,6 +24,7 @@ import {
   spacing,
   borderRadius,
   boardSideInset,
+  touchTarget,
 } from "../../../theme";
 import { ChessBoard, useChessBoardSize } from "./ChessBoard";
 import { Spinner } from "./Spinner";
@@ -325,46 +326,119 @@ export function InlineBoard({
  * variant, whose older-Android fallback is that same translucent view; the
  * cost the docs warn of on older Androids is per frame, and a covered board
  * does not move.
+ *
+ * Exported for the boards that cover a position the same way outside a
+ * game (a puzzle's detail page, `DetailBoard`, and its session,
+ * `PuzzleBoard`), which lay text of their own over the glass:
+ * `pillAtBottom` moves the pill to the foot of the mask to leave them its
+ * middle, and `pillOnly` keeps the glass from taking taps where opening
+ * the board is charged.
  */
-function PeekMask({
+export function PeekMask({
   boardRef,
   onReveal,
-  reply,
+  reply = null,
+  pillAtBottom = false,
+  pillOnly,
 }: {
   boardRef: RefObject<ComponentRef<typeof View> | null>;
   onReveal: () => void;
   /** The AI's reply (or "thinking"), shown in place of the reveal label. */
-  reply: ReactNode;
+  reply?: ReactNode;
+  /** Puts the pill at the mask's foot instead of its centre. */
+  pillAtBottom?: boolean;
+  /**
+   * Makes the pill alone the button, not the whole glass, for a board
+   * whose opening is charged (a puzzle session's peek), so a finger
+   * resting on the text over the glass costs nothing. The pill then says
+   * "Show Board" rather than "Tap to reveal", and `disabled` greys it out.
+   */
+  pillOnly?: { label: string; disabled?: boolean; testID?: string };
 }) {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+
+  const glass = (pressed: boolean) => (
+    <>
+      <BlurView
+        blurTarget={boardRef}
+        blurMethod="dimezisBlurView"
+        intensity={PEEK_MASK_BLUR_INTENSITY}
+        tint={isDark ? "dark" : "light"}
+        style={StyleSheet.absoluteFill}
+      />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: colors.background,
+            opacity: pressed
+              ? PEEK_MASK_PRESSED_TINT_OPACITY
+              : PEEK_MASK_TINT_OPACITY,
+          },
+        ]}
+      />
+    </>
+  );
+
+  const pillLabel = (label: string, color: string) => (
+    <>
+      <Ionicons name="eye-outline" size={18} color={color} />
+      <Text
+        maxFontSizeMultiplier={PEEK_MASK_PILL_MAX_FONT_SCALE}
+        style={[styles.maskPillText, { color }]}
+      >
+        {label}
+      </Text>
+    </>
+  );
+
+  if (pillOnly) {
+    const disabled = pillOnly.disabled ?? false;
+    const labelColor = disabled ? colors.mutedForeground : colors.foreground;
+    return (
+      <View
+        pointerEvents="box-none"
+        style={[styles.mask, pillAtBottom && styles.maskPillAtBottom]}
+      >
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {glass(false)}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={pillOnly.label}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={onReveal}
+          // The pill is drawn at PEEK_MASK_PILL_MIN_HEIGHT; as a button of
+          // its own it reaches the platform's touch target over the glass
+          // around it, which takes no taps.
+          hitSlop={PILL_ONLY_HIT_SLOP}
+          testID={pillOnly.testID}
+          style={({ pressed }) => [
+            styles.maskPill,
+            {
+              backgroundColor: pressed ? colors.muted : colors.card,
+              borderColor: colors.panelBorder,
+            },
+          ]}
+        >
+          {pillLabel(pillOnly.label, labelColor)}
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t("aiGame.session.showBoard")}
       onPress={onReveal}
-      style={styles.mask}
+      style={[styles.mask, pillAtBottom && styles.maskPillAtBottom]}
     >
       {({ pressed }) => (
         <>
-          <BlurView
-            blurTarget={boardRef}
-            blurMethod="dimezisBlurView"
-            intensity={PEEK_MASK_BLUR_INTENSITY}
-            tint={isDark ? "dark" : "light"}
-            style={StyleSheet.absoluteFill}
-          />
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                backgroundColor: colors.background,
-                opacity: pressed
-                  ? PEEK_MASK_PRESSED_TINT_OPACITY
-                  : PEEK_MASK_TINT_OPACITY,
-              },
-            ]}
-          />
+          {glass(pressed)}
           <View
             style={[
               styles.maskPill,
@@ -374,20 +448,8 @@ function PeekMask({
               },
             ]}
           >
-            {reply ?? (
-              <>
-                <Ionicons
-                  name="eye-outline"
-                  size={18}
-                  color={colors.foreground}
-                />
-                <Text
-                  style={[styles.maskPillText, { color: colors.foreground }]}
-                >
-                  {t("aiGame.session.revealBoard")}
-                </Text>
-              </>
-            )}
+            {reply ??
+              pillLabel(t("aiGame.session.revealBoard"), colors.foreground)}
           </View>
         </>
       )}
@@ -406,6 +468,32 @@ const PEEK_MASK_BLUR_INTENSITY = 100;
 /** The page-colour tint over the blur, as the web's `bg-background/60`. */
 const PEEK_MASK_TINT_OPACITY = 0.6;
 const PEEK_MASK_PRESSED_TINT_OPACITY = 0.75;
+const PEEK_MASK_PILL_MIN_HEIGHT = 40;
+/**
+ * The cap on the pill's label at a large system text size. The mask is the
+ * board's size and never grows, so an unbounded label would swell over what
+ * else is on the glass (the detail page's piece list); at 1.5 the label
+ * still fits {@link PEEK_MASK_PILL_MIN_HEIGHT}, which is what
+ * {@link PEEK_MASK_BOTTOM_PILL_AREA} counts on.
+ */
+export const PEEK_MASK_PILL_MAX_FONT_SCALE = 1.5;
+/**
+ * What a `pillOnly` pill's touch area adds above and below its drawn
+ * height, to make the platform's touch target.
+ */
+const PILL_ONLY_HIT_SLOP = {
+  top: (touchTarget.actionSize - PEEK_MASK_PILL_MIN_HEIGHT) / 2,
+  bottom: (touchTarget.actionSize - PEEK_MASK_PILL_MIN_HEIGHT) / 2,
+};
+/** How far a pill put at the mask's foot (`pillAtBottom`) stands off its bottom edge. */
+const PEEK_MASK_BOTTOM_PILL_INSET = spacing.md;
+/**
+ * The height a pill at the mask's foot takes from the bottom edge (its
+ * `minHeight` and {@link PEEK_MASK_BOTTOM_PILL_INSET} under it), for text
+ * laid over the rest of the glass to end above it.
+ */
+export const PEEK_MASK_BOTTOM_PILL_AREA =
+  PEEK_MASK_PILL_MIN_HEIGHT + PEEK_MASK_BOTTOM_PILL_INSET;
 
 /**
  * The eye badge that covers an open peek again, hung off the bottom-right
@@ -522,13 +610,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
     overflow: "hidden",
   },
+  maskPillAtBottom: {
+    justifyContent: "flex-end",
+    paddingBottom: PEEK_MASK_BOTTOM_PILL_INSET,
+  },
   maskPill: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
     maxWidth: "90%",
-    minHeight: 40,
+    minHeight: PEEK_MASK_PILL_MIN_HEIGHT,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderWidth: 1,

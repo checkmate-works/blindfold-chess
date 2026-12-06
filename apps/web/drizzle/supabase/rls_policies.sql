@@ -421,6 +421,24 @@ ALTER TABLE "apple_refresh_tokens" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "signup_platforms" ENABLE ROW LEVEL SECURITY;
 
 -- =============================================================================
+-- user_activity_days (the days a member practised — server only)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "user_activity_days" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- user_streak_preferences (streak settings — server only)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "user_streak_preferences" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- push_tokens (push addresses — no client access at all)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "push_tokens" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- achievements (master data — public read, service role only write)
 -- =============================================================================
 ALTER TABLE "achievements" ENABLE ROW LEVEL SECURITY;

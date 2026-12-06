@@ -1,8 +1,9 @@
+import { TIME_ZONE_HEADER } from '@blindfold-chess/features/streak';
 import { describe, expect, it, vi } from 'vitest';
 
 import { captureError } from '@/lib/sentry/capture-error';
 
-import { mobileJson, withMobileErrors } from './response';
+import { mobileJson, mobilePreflight, withMobileErrors } from './response';
 
 vi.mock('@/lib/sentry/capture-error');
 
@@ -30,4 +31,12 @@ describe('withMobileErrors', () => {
       tags: { feature: 'mobile-api', route: 'challenges/finish' },
     });
   });
+});
+
+it('allows the time-zone header sent by Expo Web in preflight responses', () => {
+  const response = mobilePreflight();
+  expect(response.status).toBe(204);
+  expect(response.headers.get('Access-Control-Allow-Headers')?.split(', ')).toContain(
+    TIME_ZONE_HEADER
+  );
 });

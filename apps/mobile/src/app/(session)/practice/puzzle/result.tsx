@@ -22,6 +22,7 @@ import {
   buildCells,
   buildRows,
   computeAttemptStatus,
+  countHintedMoves,
   groupAttemptsByPlayerStep,
 } from "@blindfold-chess/features/puzzle";
 import type {
@@ -67,7 +68,9 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
  * solution replayed on the board, then — when the player tried anything —
  * the attempt history with the solved / partly solved / revealed badge,
  * and the board peek count. A signed-in player's solved puzzle is sent once
- * for free-play EXP without a notice on the screen: "your result was
+ * for free-play EXP, counting only the moves the player found (a move a
+ * hint played shows in the history as an answer shown), without a notice
+ * on the screen: "your result was
  * recorded" read as a history entry rather than EXP, and sat apart from the
  * rest of the screen. A signed-out player gets the sign-in row instead (the
  * web's sign-up banner). Last comes the web's
@@ -131,8 +134,10 @@ export default function PuzzleResult() {
   useEffect(() => {
     if (exam || !solved || sent.current || auth.status !== "signedIn") return;
     sent.current = true;
+    // Only the moves the player found earn EXP, not those a hint played.
     void savePuzzleResult({
-      playerMoveCount: Number(params.playerMoveCount) || 0,
+      playerMoveCount:
+        (Number(params.playerMoveCount) || 0) - countHintedMoves(attempts),
       incorrectAttempts: attempts.filter((a) => !a.isCorrect).length,
       peekCount,
     });

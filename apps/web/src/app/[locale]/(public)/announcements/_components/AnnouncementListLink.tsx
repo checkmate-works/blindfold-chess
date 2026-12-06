@@ -1,3 +1,5 @@
+import { FaBullhorn } from 'react-icons/fa';
+
 import { formatLocalDate } from '@/lib/i18n/format-date';
 
 import { ListLink } from '@/app/[locale]/_components';
@@ -36,7 +38,7 @@ export function AnnouncementListLink({ announcement, locale }: Props) {
   return (
     <ListLink
       href={`/announcements/${announcement.slug}`}
-      icon="📢"
+      icon={<FaBullhorn className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
       title={announcement.title}
       meta={publishedDate}
       locale={locale}

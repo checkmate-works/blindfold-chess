@@ -31,6 +31,8 @@ const mockRemove = vi.fn();
 const mockLogActivityEvent = vi.fn();
 const mockCancelAllActiveSubscriptions = vi.fn();
 const mockRevokeAppleTokens = vi.fn();
+const mockDeletePushTokensForUser = vi.fn();
+const mockDeleteStreakSettings = vi.fn();
 
 const mockSet = vi.fn();
 // The chunk soft-delete awaits `update(...).set(...).where(...)` directly while
@@ -70,6 +72,14 @@ vi.mock('@/lib/billing/cancel-subscriptions', () => ({
 
 vi.mock('@/lib/apple/refresh-tokens', () => ({
   revokeAppleTokens: (...args: unknown[]) => mockRevokeAppleTokens(...args),
+}));
+
+vi.mock('@/lib/push/tokens', () => ({
+  deletePushTokensForUser: (...args: unknown[]) => mockDeletePushTokensForUser(...args),
+}));
+
+vi.mock('@/lib/streak/preferences', () => ({
+  deleteStreakSettings: (...args: unknown[]) => mockDeleteStreakSettings(...args),
 }));
 
 vi.mock('@/lib/db', async () => ({
@@ -393,6 +403,34 @@ describe('deleteAccount', () => {
       await deleteAccount(testUserId);
 
       expect(mockRevokeAppleTokens).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('push tokens and streak settings', () => {
+    it('deletes them right after the auth soft-delete, so no reminder reaches the device', async () => {
+      await deleteAccount(testUserId);
+
+      expect(mockDeletePushTokensForUser).toHaveBeenCalledWith(testUserId);
+      expect(mockDeleteStreakSettings).toHaveBeenCalledWith(testUserId);
+    });
+
+    it('still succeeds and reports to Sentry when the deletion throws', async () => {
+      mockDeletePushTokensForUser.mockRejectedValueOnce(new Error('connection reset'));
+
+      const result = await deleteAccount(testUserId);
+
+      expect(result).toEqual({ ok: true });
+      expect(Sentry.captureException).toHaveBeenCalled();
+      expect(mockRemove).toHaveBeenCalled();
+    });
+
+    it('does not delete them when the auth deletion fails', async () => {
+      mockDeleteUser.mockResolvedValueOnce({ error: { message: 'boom' } });
+
+      await deleteAccount(testUserId);
+
+      expect(mockDeletePushTokensForUser).not.toHaveBeenCalled();
+      expect(mockDeleteStreakSettings).not.toHaveBeenCalled();
     });
   });
 

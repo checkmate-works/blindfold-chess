@@ -44,6 +44,7 @@ import {
   Screen,
   SelectRow,
   SwitchRow,
+  WarningMark,
 } from "../../../../components";
 import {
   ButtonInput,
@@ -499,30 +500,38 @@ function RecallRun({
           {/* One line kept whether or not there is a result, so the keypad
             does not move under the player's finger from one move to the
             next. */}
-          <Animated.Text
-            numberOfLines={1}
-            accessibilityLiveRegion="polite"
+          <Animated.View
             onLayout={measure("feedback")}
             style={[
-              styles.feedback,
+              styles.feedbackRow,
               { opacity: feedbackOpacity },
-              {
-                // The empty line keeps the height a result line takes at the
-                // current text size, which scales its `lineHeight` too, so
-                // the board is not refitted when the first result appears.
-                minHeight: FEEDBACK_LINE_HEIGHT * fontScale,
-                color:
-                  feedback?.type === "incorrect"
-                    ? feedbackColors.error
-                    : feedback?.type === "correct"
-                      ? feedbackColors.success
-                      : colors.mutedForeground,
-              },
+              // The empty line keeps the height a result line takes at the
+              // current text size, which scales its `lineHeight` too, so the
+              // board is not refitted when the first result appears.
+              { minHeight: FEEDBACK_LINE_HEIGHT * fontScale },
             ]}
-            testID="recall-feedback"
           >
-            {feedback ? recallFeedbackTitle(feedback, t) : ""}
-          </Animated.Text>
+            {/* A wrong move leads with a warning mark, as the web's title. */}
+            {feedback?.type === "incorrect" && <WarningMark size={14} />}
+            <Text
+              numberOfLines={1}
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.feedback,
+                {
+                  color:
+                    feedback?.type === "incorrect"
+                      ? feedbackColors.error
+                      : feedback?.type === "correct"
+                        ? feedbackColors.success
+                        : colors.mutedForeground,
+                },
+              ]}
+              testID="recall-feedback"
+            >
+              {feedback ? recallFeedbackTitle(feedback, t) : ""}
+            </Text>
+          </Animated.View>
 
           <View
             onLayout={(e) => {
@@ -769,7 +778,14 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
     flexShrink: 1,
   },
+  feedbackRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
   feedback: {
+    flexShrink: 1,
     fontSize: fontSize.sm,
     lineHeight: FEEDBACK_LINE_HEIGHT,
     textAlign: "center",

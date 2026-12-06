@@ -24,7 +24,7 @@ This means it can move either **vertically (up or down) on the same file**, or *
 | Target Position | a8 = $(1, 8)$ |
 | File difference | $\\vert 1 - 1\\vert  = 0$ (same file) |
 | Rank difference | $\\vert 1 - 8\\vert  = 7$ (different rank) |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### d4 → h4 (Horizontal - Valid)
 
@@ -34,7 +34,7 @@ This means it can move either **vertically (up or down) on the same file**, or *
 | Target Position | h4 = $(8, 4)$ |
 | File difference | $\\vert 4 - 8\\vert  = 4$ (different file) |
 | Rank difference | $\\vert 4 - 4\\vert  = 0$ (same rank) |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### c3 → f6 (Invalid)
 
@@ -44,7 +44,7 @@ This means it can move either **vertically (up or down) on the same file**, or *
 | Target Position | f6 = $(6, 6)$ |
 | File difference | $\\vert 3 - 6\\vert  = 3$ (different file) |
 | Rank difference | $\\vert 3 - 6\\vert  = 3$ (different rank) |
-| Result | ❌ Illegal Move |
+| Result | ![icon:incorrect]() Illegal Move |
 `;
 
 export default content;

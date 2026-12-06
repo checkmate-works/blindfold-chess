@@ -61,6 +61,8 @@ export type HeaderAction = {
   readonly accessibilityLabel: string;
   readonly onPress: () => void;
   readonly testID?: string;
+  /** Drawn as done or in effect (`HeaderIconButton`'s `active`). */
+  readonly active?: boolean;
 };
 
 type PracticeSetupScreenProps = {
@@ -365,6 +367,7 @@ export function PracticeSetupScreen({
   const actionIcon = headerAction?.icon;
   const actionLabel = headerAction?.accessibilityLabel;
   const actionTestID = headerAction?.testID;
+  const actionActive = headerAction?.active ?? false;
   useLayoutEffect(() => {
     if (!hasHelp && actionIcon === undefined) return;
     navigation.setOptions({
@@ -376,6 +379,7 @@ export function PracticeSetupScreen({
               accessibilityLabel={actionLabel}
               onPress={() => actionPress.current?.()}
               testID={actionTestID}
+              active={actionActive}
             />
           ) : null}
           {hasHelp ? (
@@ -389,7 +393,15 @@ export function PracticeSetupScreen({
         </View>
       ),
     });
-  }, [navigation, hasHelp, t, actionIcon, actionLabel, actionTestID]);
+  }, [
+    navigation,
+    hasHelp,
+    t,
+    actionIcon,
+    actionLabel,
+    actionTestID,
+    actionActive,
+  ]);
 
   if (!isLoaded) {
     return (

@@ -73,7 +73,8 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
   const [error, setError] = useState<string | null>(null);
   // Preserved copy of the exact string the user last tried to submit.
   // Populated on invalid-move failure so the status slot can show
-  // "⚠ Invalid move: {lastAttemptedInput}". Cleared alongside error.
+  // "Invalid move: {lastAttemptedInput}" after its warning mark. Cleared
+  // alongside error.
   const [lastAttemptedInput, setLastAttemptedInput] = useState('');
 
   // Notation hook

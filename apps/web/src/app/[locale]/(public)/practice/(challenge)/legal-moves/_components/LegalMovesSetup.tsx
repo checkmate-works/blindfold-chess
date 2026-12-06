@@ -1,5 +1,6 @@
 'use client';
 
+import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import type { PieceSelection } from '@/app/_components/practice/PieceSelector';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
@@ -33,20 +34,20 @@ export function LegalMovesSetup({ locale, pieceSelection, onPieceSelect }: Props
         <div className="mb-4 flex justify-center">
           <ChessPiece type="n" color="w" size={48} />
         </div>
-        <div className="grid grid-cols-2 gap-3 max-w-[200px] mx-auto">
+        <div className="grid grid-cols-2 gap-3 max-w-[240px] mx-auto">
           <button
             disabled
             className="px-4 py-2 bg-success/10 text-success border border-success/30 rounded-md font-medium transition-colors flex items-center justify-center gap-1 opacity-50 cursor-not-allowed"
           >
-            <span className="text-lg">○</span>
-            <span className="text-sm">{t('legal')}</span>
+            <CorrectMark size={18} />
+            <span className="text-sm whitespace-nowrap">{t('legal')}</span>
           </button>
           <button
             disabled
             className="px-4 py-2 bg-destructive/10 text-destructive border border-destructive/30 rounded-md font-medium transition-colors flex items-center justify-center gap-1 opacity-50 cursor-not-allowed"
           >
-            <span className="text-lg">×</span>
-            <span className="text-sm">{t('illegal')}</span>
+            <IncorrectMark size={18} />
+            <span className="text-sm whitespace-nowrap">{t('illegal')}</span>
           </button>
         </div>
       </PracticeHowToPlaySection>

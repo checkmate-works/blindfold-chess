@@ -20,6 +20,8 @@ export type ChallengeResultInput = {
   incorrectAnswers: number;
   /** Whole seconds; stored as-is in an integer column, so round before passing. */
   timeTaken: number;
+  /** The member's device time zone, for the streak's practice day. */
+  activityTimeZone: string | null;
 };
 
 /**
@@ -91,7 +93,8 @@ export async function writeChallengeResult(
   tx: DbTx,
   input: ChallengeResultInput
 ): Promise<{ exp: ExpInfo; challengeResultId: string }> {
-  const { userId, menuType, leaderboardKey, score, incorrectAnswers, timeTaken } = input;
+  const { userId, menuType, leaderboardKey, score, incorrectAnswers, timeTaken, activityTimeZone } =
+    input;
   const now = new Date();
 
   // 1. Append to challenge_results (all results, for period-based rankings)
@@ -172,6 +175,7 @@ export async function writeChallengeResult(
     incorrectAnswers,
     timeTaken,
     leaderboardKey,
+    activityTimeZone,
   });
 
   return { exp, challengeResultId: challengeResult.id };

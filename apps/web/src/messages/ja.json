@@ -775,6 +775,15 @@
         "game_chunk_linked": "対局へのチャンク紐づけ",
         "repertoire_chunk_linked": "型へのチャンク紐づけ"
       }
+    },
+    "streak": {
+      "title": "連続練習日数",
+      "description": "練習した日が続いた日数です。記録は表示をオフにしても続きます。",
+      "display": "連続練習日数を表示する",
+      "displayHelp": "オフにすると、どの画面にも表示されなくなります。オンに戻すと、それまでの記録から表示されます。",
+      "reminder": "練習のリマインダー",
+      "reminderOnInApp": "アプリで毎日 {time} に受け取る設定になっています。変更はアプリの設定から行えます。",
+      "reminderOffInApp": "アプリの設定から、毎日決まった時刻に通知を受け取れます（既定ではオフです）。"
     }
   },
   "openingSearch": {
@@ -872,9 +881,9 @@
   },
   "pgnInput": {
     "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ \"{suggestion}\" を補完",
-    "tabToComplete": "💡 Tab キーで \"{suggestion}\" を補完",
-    "validWithMoves": "{count, plural, other {✓ 有効なPGN（#手）}}",
+    "completeSuggestion": "\"{suggestion}\" を補完",
+    "tabToComplete": "Tab キーで \"{suggestion}\" を補完",
+    "validWithMoves": "{count, plural, other {有効なPGN（#手）}}",
     "clear": "PGNをクリア",
     "clearConfirmTitle": "PGNをクリアしますか?",
     "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
@@ -1663,6 +1672,8 @@
         "viewOtherPuzzles": "この作者の他の問題を見る",
         "otherPuzzles": "他のパズル",
         "noPieces": "なし",
+        "piecesTitle": "駒の配置",
+        "showAllPieces": "すべて表示",
         "edited": "（編集済み）",
         "editAction": "編集",
         "forkAction": "フォーク",
@@ -1690,10 +1701,12 @@
       },
       "session": {
         "title": "挑戦",
-        "correct": "正解！🎉",
+        "correct": "正解！",
         "correctMove": "正解",
         "incorrect": "不正解です。もう一度挑戦してください。",
         "showAnswer": "答えを見る",
+        "hint": "ヒント",
+        "hintPlayed": "ヒント: {move} を指しました",
         "showBoard": "ボードを表示",
         "whitePlayed": "白が {move} を指しました",
         "blackPlayed": "黒が {move} を指しました"
@@ -2204,7 +2217,7 @@
       "draw": "引き分け",
       "inProgress": "進行中",
       "bulkDelete": "一括削除",
-      "ranksLink": "🥋 AIに勝つためのカリキュラム",
+      "ranksLink": "AIに勝つためのカリキュラム",
       "publishNudge": {
         "body1dan": "黒帯（初段）の取得条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇格できます。",
         "body1kyu": "1級への昇級条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇級できます。",
@@ -3414,16 +3427,16 @@
     "dashboard": {
       "title": "ダッシュボード",
       "comingSoon": "準備中...",
-      "vsAi": "🤖 AI と対局",
+      "vsAi": "AI と対局",
       "newGame": "新規ゲーム",
-      "challenge": "🏆 チャレンジ",
+      "challenge": "チャレンジ",
       "squareColors": "マスの色",
       "coordinateQuiz": "座標クイズ",
       "legalMoves": "合法手",
       "diagonalQuiz": "ダイアゴナルクイズ",
       "boardSymmetry": "ボードの対称性",
       "viewLeaderboard": "リーダーボードを見る →",
-      "topics": "💬 トピック",
+      "topics": "トピック",
       "welcomeGreeting": "こんにちは、{name} さん",
       "welcomeDefaultName": "プレイヤー",
       "viewMypage": "マイページ",
@@ -3935,7 +3948,6 @@
       "editProfile": "編集",
       "myRecords": "マイレコード",
       "socialTitle": "ソーシャル",
-      "interviewBanner": "インタビューに答えてあなたのことを教えてください",
       "activityTitle": "アクティビティ",
       "heatmapLess": "少",
       "heatmapMore": "多",
@@ -4159,8 +4171,8 @@
     "puzzleForkedMessage": "{actor} があなたのパズルをフォークしました",
     "puzzleCreatedFromPositionMessage": "{actor} があなたのポジションからパズルを作成しました",
     "memoryForkedMessage": "{actor} があなたのポジション記憶をフォークしました",
-    "achievementSingleMessage": "🏆 {name} を獲得しました",
-    "achievementMultipleMessage": "🏆 {count}件のアチーブメントを獲得しました",
+    "achievementSingleMessage": "{name} を獲得しました",
+    "achievementMultipleMessage": "{count}件のアチーブメントを獲得しました",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "トピックの投稿のお礼として、{days}日間の広告非表示特典が付与されました",
@@ -4232,7 +4244,13 @@
     "editRequestAccepted": "編集リクエストを承認しました",
     "editRequestRejected": "編集リクエストを却下しました",
     "editRequestWithdrawn": "編集リクエストを取り下げました",
-    "chunkCreated": "チャンクを作成しました"
+    "chunkCreated": "チャンクを作成しました",
+    "status": {
+      "success": "成功",
+      "error": "エラー",
+      "warning": "警告",
+      "info": "お知らせ"
+    }
   },
   "setupUsername": {
     "title": "アカウント登録",
@@ -5099,8 +5117,8 @@
       "saving": "保存中...",
       "deleting": "削除中...",
       "cancel": "キャンセル",
-      "sharePrompt": "💬 {name} についてあなたの考えを共有しませんか？",
-      "shareLink": "✏️ 投稿する",
+      "sharePrompt": "{name} についてあなたの考えを共有しませんか？",
+      "shareLink": "投稿する",
       "deleteAnswer": {
         "button": "削除",
         "confirmTitle": "回答を削除",
@@ -6139,7 +6157,7 @@
   },
   "ranks": {
     "pageTitle": "段級位",
-    "pageSubtitle": "🥋 目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
+    "pageSubtitle": "目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
     "requirements": "合格条件",
     "comingSoon": "近日公開",
     "challengeScore": "{challengeName}でスコア{minScore}以上",
@@ -6299,7 +6317,7 @@
     "currentRankTitle": "現在のランク",
     "nextRankTitle": "次のランク",
     "nextRankRequirementsComingSoon": "条件は近日公開",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "viewAllRanks": "段級位一覧を見る",
     "viewAllPractices": "練習一覧を見る",
     "startAiGame": "AI対局を始める",
@@ -6881,5 +6899,13 @@
     "blocked": "このユーザーとはやり取りできません。",
     "termsAcceptanceRequired": "投稿するには、現在の利用規約への同意が必要です。ページを再読み込みして内容をご確認ください。",
     "inappropriateContent": "使用できない表現が含まれています。内容を修正してもう一度お試しください。"
+  },
+  "Streak": {
+    "note": "{days}日連続",
+    "longest": "最長 {days}日"
+  },
+  "StreakReminder": {
+    "title": "今日の練習",
+    "body": "数分だけでも、盤を思い浮かべてみませんか。"
   }
 }

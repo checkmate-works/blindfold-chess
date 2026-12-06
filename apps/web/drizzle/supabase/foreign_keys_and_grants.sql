@@ -556,7 +556,7 @@ REVOKE ALL ON TABLE public.signup_platforms FROM authenticated, anon;
 
 -- =============================================================================
 -- content_reports (members' reports to the moderators — server only)
--- =============================================================================
+-- ======================================================================
 
 -- FK constraints: reporter_id / target_author_id / resolved_by → auth.users(id)
 -- ON DELETE SET NULL. A report is a moderation record and outlives the people
@@ -583,6 +583,47 @@ SELECT public.ensure_auth_users_fk('terms_acceptances', 'terms_acceptances_user_
 -- reason it is not a `profiles` column. Read and written on the Drizzle
 -- connection by the session lookup, the consent prompt and the write gates.
 REVOKE ALL ON TABLE public.terms_acceptances FROM authenticated, anon;
+
+-- =============================================================================
+-- user_activity_days (the days a member practised — server only)
+-- =============================================================================
+
+-- FK constraint: user_activity_days.user_id → auth.users(id) ON DELETE CASCADE
+-- A purged member's practice days mean nothing once the account is gone.
+SELECT public.ensure_auth_users_fk('user_activity_days', 'user_activity_days_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: when someone practises says when they are awake and in
+-- which time zone they live. Written with an Exp grant and read for the
+-- streak, both on the Drizzle connection. Not the `user_exp` pattern, whose
+-- anon SELECT exists for the public leaderboard; a streak is never public.
+REVOKE ALL ON TABLE public.user_activity_days FROM authenticated, anon;
+
+-- =============================================================================
+-- user_streak_preferences (streak display and reminder settings — server only)
+-- =============================================================================
+
+-- FK constraint: user_streak_preferences.user_id → auth.users(id) ON DELETE CASCADE
+-- Also deleted at account deletion, so reminders stop before the purge.
+SELECT public.ensure_auth_users_fk('user_streak_preferences', 'user_streak_preferences_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: the reminder time and time zone are personal. Read and
+-- written by the settings Server Actions, the mobile API and the reminder
+-- cron, all on the Drizzle connection.
+REVOKE ALL ON TABLE public.user_streak_preferences FROM authenticated, anon;
+
+-- =============================================================================
+-- push_tokens (where a member's devices receive pushes — server only)
+-- =============================================================================
+
+-- FK constraint: push_tokens.user_id → auth.users(id) ON DELETE CASCADE
+-- Also deleted at account deletion, so a deleted account's devices stop
+-- receiving pushes before the purge.
+SELECT public.ensure_auth_users_fk('push_tokens', 'push_tokens_user_id_fkey', 'user_id', 'CASCADE');
+
+-- No client role reads or writes a token: anyone holding one can address the
+-- device. Registered through the mobile API and read by the senders, on the
+-- Drizzle connection.
+REVOKE ALL ON TABLE public.push_tokens FROM authenticated, anon;
 
 -- =============================================================================
 -- exp_events

@@ -775,6 +775,15 @@
         "game_chunk_linked": "Chunks vinculados às suas partidas",
         "repertoire_chunk_linked": "Chunks vinculados ao seu Kata"
       }
+    },
+    "streak": {
+      "title": "Sequência de prática",
+      "description": "Quantos dias seguidos você praticou. Seus dias continuam sendo registrados mesmo com a sequência oculta.",
+      "display": "Mostrar minha sequência de prática",
+      "displayHelp": "Desativada, a sequência não aparece em nenhuma tela. Ao reativar, ela é exibida com todo o seu histórico.",
+      "reminder": "Lembrete de prática",
+      "reminderOnInApp": "Configurado no app para as {time} todos os dias. Você pode alterar nas configurações do app.",
+      "reminderOffInApp": "Nas configurações do app, você pode receber um lembrete diário no horário que escolher (desativado por padrão)."
     }
   },
   "openingSearch": {
@@ -872,9 +881,9 @@
   },
   "pgnInput": {
     "placeholder": "Cole sua notação PGN aqui...\n\nExemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Completar \"{suggestion}\"",
-    "tabToComplete": "💡 Pressione Tab para completar \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ PGN válido com # movimento} other {✓ PGN válido com # movimentos}}",
+    "completeSuggestion": "Completar \"{suggestion}\"",
+    "tabToComplete": "Pressione Tab para completar \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {PGN válido com # movimento} other {PGN válido com # movimentos}}",
     "clear": "Limpar PGN",
     "clearConfirmTitle": "Limpar o PGN?",
     "clearConfirmMessage": "Isso apagará o texto colado. Essa ação não pode ser desfeita.",
@@ -1654,7 +1663,7 @@
         "title": "Detalhes do Puzzle",
         "descriptionSection": "Sobre Este Puzzle",
         "startSolving": "Começar a resolver",
-        "memorizeOnly": "Apenas memorizar esta posição",
+        "memorizeOnly": "Só memorizar a posição",
         "whitePiecesLabel": "Peças Brancas",
         "blackPiecesLabel": "Peças Pretas",
         "whiteToMove": "Brancas jogam",
@@ -1663,6 +1672,8 @@
         "viewOtherPuzzles": "Ver outros problemas deste autor",
         "otherPuzzles": "Outros puzzles",
         "noPieces": "Nenhuma",
+        "piecesTitle": "Peças",
+        "showAllPieces": "Mostrar tudo",
         "edited": "(editado)",
         "editAction": "Editar",
         "forkAction": "Bifurcar",
@@ -1709,10 +1720,12 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "Correto! 🎉",
+        "correct": "Correto!",
         "correctMove": "Correto",
         "incorrect": "Incorreto. Tente novamente.",
         "showAnswer": "Ver resposta",
+        "hint": "Dica",
+        "hintPlayed": "Dica: {move} foi jogado por você",
         "showBoard": "Mostrar Tabuleiro",
         "whitePlayed": "Brancas jogam {move}",
         "blackPlayed": "Pretas jogam {move}"
@@ -2204,7 +2217,7 @@
       "draw": "Empate",
       "inProgress": "Em Andamento",
       "bulkDelete": "Exclusão em Massa",
-      "ranksLink": "🥋 Programa para vencer a IA",
+      "ranksLink": "Programa para vencer a IA",
       "publishNudge": {
         "body1dan": "Você tem uma partida anterior que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
         "body1kyu": "Você tem uma partida anterior que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
@@ -3414,16 +3427,16 @@
     "dashboard": {
       "title": "Painel",
       "comingSoon": "Em breve...",
-      "vsAi": "🤖 VS IA",
+      "vsAi": "VS IA",
       "newGame": "Nova Partida",
-      "challenge": "🏆 Desafio",
+      "challenge": "Desafio",
       "squareColors": "Cor das Casas",
       "coordinateQuiz": "Quiz de Coordenadas",
       "legalMoves": "Movimentos Legais",
       "diagonalQuiz": "Quiz de Diagonais",
       "boardSymmetry": "Simetria do Tabuleiro",
       "viewLeaderboard": "Ver Ranking →",
-      "topics": "💬 Tópicos",
+      "topics": "Tópicos",
       "welcomeGreeting": "Olá, {name}!",
       "welcomeDefaultName": "Jogador",
       "viewMypage": "Minha Página",
@@ -3935,7 +3948,6 @@
       "editProfile": "Editar",
       "myRecords": "Meus Registros",
       "socialTitle": "Social",
-      "interviewBanner": "Responda perguntas de entrevista e conte-nos sobre você",
       "activityTitle": "Atividade",
       "heatmapLess": "Menos",
       "heatmapMore": "Mais",
@@ -4159,8 +4171,8 @@
     "puzzleForkedMessage": "{actor} bifurcou seu puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} criou um puzzle a partir da sua posição",
     "memoryForkedMessage": "{actor} bifurcou sua memória de posição",
-    "achievementSingleMessage": "🏆 Você conquistou {name}",
-    "achievementMultipleMessage": "🏆 Você conquistou {count} conquistas",
+    "achievementSingleMessage": "Você conquistou {name}",
+    "achievementMultipleMessage": "Você conquistou {count} conquistas",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Obrigado pela sua postagem no tópico — você recebeu {days} dias de benefício sem anúncios",
@@ -4232,7 +4244,13 @@
     "editRequestAccepted": "Sugestão de edição aceita",
     "editRequestRejected": "Sugestão de edição rejeitada",
     "editRequestWithdrawn": "Sugestão de edição retirada",
-    "chunkCreated": "Chunk criado"
+    "chunkCreated": "Chunk criado",
+    "status": {
+      "success": "Sucesso",
+      "error": "Erro",
+      "warning": "Aviso",
+      "info": "Informação"
+    }
   },
   "setupUsername": {
     "title": "Crie sua Conta",
@@ -5099,8 +5117,8 @@
       "saving": "Salvando...",
       "deleting": "Excluindo...",
       "cancel": "Cancelar",
-      "sharePrompt": "💬 Compartilhe sua opinião sobre {name}!",
-      "shareLink": "✏️ Publicar",
+      "sharePrompt": "Compartilhe sua opinião sobre {name}!",
+      "shareLink": "Publicar",
       "deleteAnswer": {
         "button": "Excluir",
         "confirmTitle": "Excluir Resposta",
@@ -6139,7 +6157,7 @@
   },
   "ranks": {
     "pageTitle": "Graduações",
-    "pageSubtitle": "🥋 Um programa de treinamento passo a passo para dominar o xadrez às cegas contra a IA",
+    "pageSubtitle": "Um programa de treinamento passo a passo para dominar o xadrez às cegas contra a IA",
     "requirements": "Requisitos",
     "comingSoon": "Em breve",
     "challengeScore": "Pontuação {minScore}+ em {challengeName}",
@@ -6299,7 +6317,7 @@
     "currentRankTitle": "Graduação Atual",
     "nextRankTitle": "Próxima Graduação",
     "nextRankRequirementsComingSoon": "Requisitos em breve",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "viewAllRanks": "Ver todas as graduações",
     "viewAllPractices": "Ver todas as práticas",
     "startAiGame": "Começar uma partida contra a IA",
@@ -6881,5 +6899,13 @@
     "blocked": "Você não pode interagir com este usuário.",
     "termsAcceptanceRequired": "Aceite os Termos de Serviço vigentes antes de publicar. Recarregue a página para revisá-los.",
     "inappropriateContent": "Este texto contém expressões que não são permitidas aqui. Edite-o e tente novamente."
+  },
+  "Streak": {
+    "note": "sequência de {days} dias",
+    "longest": "melhor: {days} dias"
+  },
+  "StreakReminder": {
+    "title": "Prática de hoje",
+    "body": "Alguns minutos bastam. Que tal imaginar o tabuleiro por um momento?"
   }
 }

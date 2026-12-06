@@ -1,22 +1,22 @@
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 
 export const CATEGORY_STYLES = {
-  tactics: { color: 'bg-destructive/10 text-destructive', icon: '⚔️' },
-  strategy: { color: 'bg-primary/10 text-primary', icon: '🎯' },
-  endgame: { color: 'bg-secondary/10 text-secondary-foreground', icon: '♔' },
-  opening: { color: 'bg-muted/50 text-muted-foreground', icon: '📖' },
-  structure: { color: 'bg-accent/50 text-accent-foreground', icon: '♟' },
-  general: { color: 'bg-card text-card-foreground', icon: '📋' },
+  tactics: { color: 'bg-destructive/10 text-destructive' },
+  strategy: { color: 'bg-primary/10 text-primary' },
+  endgame: { color: 'bg-secondary/10 text-secondary-foreground' },
+  opening: { color: 'bg-muted/50 text-muted-foreground' },
+  structure: { color: 'bg-accent/50 text-accent-foreground' },
+  general: { color: 'bg-card text-card-foreground' },
   /** Coaching rules the AI review links a moment to — see `@/lib/ai-review/principles`. */
-  principle: { color: 'bg-primary/10 text-primary', icon: '💡' },
+  principle: { color: 'bg-primary/10 text-primary' },
 } as const;
 
 export type GlossaryCategory = keyof typeof CATEGORY_STYLES;
 
 /**
- * Just the colour half of {@link CATEGORY_STYLES}, for callers that render a
- * category chip without its icon. Derived rather than repeated — the two were
- * separate literals holding the same six class strings.
+ * The colour classes of {@link CATEGORY_STYLES} by category. Derived rather
+ * than repeated — the two were separate literals holding the same class
+ * strings. The icons are in `GlossaryCategoryIcon`.
  */
 export const CATEGORY_COLORS: Record<GlossaryCategory, string> = Object.fromEntries(
   Object.entries(CATEGORY_STYLES).map(([category, { color }]) => [category, color])

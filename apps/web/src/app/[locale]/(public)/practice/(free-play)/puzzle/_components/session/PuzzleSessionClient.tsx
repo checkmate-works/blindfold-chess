@@ -3,11 +3,16 @@
 import { type ReactNode, useMemo, useState } from 'react';
 
 import { Button } from '@/app/_components';
+import { SideMark } from '@/app/_components/ToneIcons';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
-import type { SessionState } from '@blindfold-chess/features/puzzle';
-import { evaluatePuzzleSubmit, parseSolutionLines } from '@blindfold-chess/features/puzzle';
+import type { AcceptedPuzzleOutcome, SessionState } from '@blindfold-chess/features/puzzle';
+import {
+  evaluatePuzzleHint,
+  evaluatePuzzleSubmit,
+  parseSolutionLines,
+} from '@blindfold-chess/features/puzzle';
 import { pieceColorToSide } from '@blindfold-chess/types';
 import type { AlgebraicNotation, PieceColor } from '@blindfold-chess/types';
 
@@ -26,7 +31,6 @@ import { usePuzzleCompletion } from '../../_hooks/use-puzzle-completion';
 import type { PuzzleSolveHandler } from '../../_hooks/use-puzzle-completion';
 import { usePuzzleScroll } from '../../_hooks/use-puzzle-scroll';
 import { writePuzzleResult } from '../../_lib/puzzle-result-storage';
-import { CircleMarker } from '../CircleMarker';
 import { FeedbackChip } from '../FeedbackChip';
 
 type Props = {
@@ -56,9 +60,10 @@ type Props = {
    */
   onSolve?: PuzzleSolveHandler;
   /**
-   * Hide the "show answer" give-up link. That link leads to the stored
-   * puzzle's result page, which reveals the solution; an exam has neither
-   * the page nor any business revealing its answer. Defaults to `false`.
+   * Hide the "hint" button and the "show answer" give-up link. The link
+   * leads to the stored puzzle's result page, which reveals the solution,
+   * and a hint reveals one move of it; an exam has neither the page nor any
+   * business revealing its answer. Defaults to `false`.
    */
   hideShowAnswer?: boolean;
 };
@@ -93,6 +98,14 @@ export function PuzzleSessionClient({
   });
   const [moveInput, setMoveInput] = useState('');
   const [peekCount, setPeekCount] = useState(0);
+  /**
+   * The move the last hint played, said under the buttons until the player
+   * enters a move of their own. A hint plays the move rather than only
+   * naming it (`evaluatePuzzleHint`), so a player solving blind needs it
+   * written out: the board may be closed, and the title shows only the
+   * opponent's reply that followed.
+   */
+  const [hintedMove, setHintedMove] = useState<string | null>(null);
 
   /**
    * The transient presentation state machine: the submit-feedback chip
@@ -151,22 +164,44 @@ export function PuzzleSessionClient({
     // engine; this handler only applies the resulting state + feedback.
     const outcome = evaluatePuzzleSubmit(session, trimmed, parsedSolutions, solutions);
 
+    setHintedMove(null);
     if (outcome.kind === 'rejected') {
       setSession(outcome.nextSession);
       flashFeedback('incorrect', source);
       return false;
     }
 
-    setSession(outcome.nextSession);
-    setMoveInput('');
-
     // Positive feedback for the accepted move, next to where it was entered:
     // the celebratory solved chip on the final move, or a plain "correct" ring
     // on an intermediate one. The intermediate ring stays up through the
     // opponent-reply delay below (so a manual-input player gets the same beat
     // of confirmation the board reveal gives), then clears as the reply lands.
+    flashFeedback(outcome.solve !== null ? 'solved' : 'correct', source);
+    applyAcceptedMove(outcome);
+    return true;
+  }
+
+  /**
+   * A one-move hint: plays the line's next move for the player, so they can
+   * go on from the move after it themselves instead of giving up on the
+   * whole puzzle. Graded like an entered move, so the opponent's reply and
+   * the solve follow as usual; no "correct" feedback is flashed, since the
+   * player did not find it, and the move is named under the buttons.
+   */
+  function handleHint() {
+    if (isSolved || isOpponentReplying) return;
+    const outcome = evaluatePuzzleHint(session, parsedSolutions, solutions);
+    if (!outcome) return;
+    clearFeedback();
+    setHintedMove(outcome.nextSession.playerMoves.at(-1) ?? null);
+    applyAcceptedMove(outcome);
+  }
+
+  /** Applies an accepted move, entered or hinted, to the session and board. */
+  function applyAcceptedMove(outcome: AcceptedPuzzleOutcome) {
+    setSession(outcome.nextSession);
+    setMoveInput('');
     const solved = outcome.solve !== null;
-    flashFeedback(solved ? 'solved' : 'correct', source);
 
     // Paint the player's move right away (highlighted). If the line has an
     // opponent reply, reveal it a beat later — highlighted — so the player can
@@ -186,8 +221,6 @@ export function PuzzleSessionClient({
     if (outcome.solve) {
       finishSolve({ ...outcome.solve, peekCount, playerMoves: outcome.nextSession.playerMoves });
     }
-
-    return true;
   }
 
   // Opponent status slot in the PageTitle — mirrors the `aiMoveDisplay`
@@ -225,7 +258,7 @@ export function PuzzleSessionClient({
   } else if (showOpponentStatus) {
     titleContent = (
       <span data-testid="opponent-status" className="inline-flex items-baseline gap-1.5">
-        <CircleMarker color={opponentColor} />
+        <SideMark side={opponentColor} />
         {/* Re-mounting via `key` is what retriggers the one-shot CSS
          *  animation: each new opponent reply gives a fresh element and so a
          *  fresh animation cycle, even when the SAN happens to repeat from
@@ -315,7 +348,7 @@ export function PuzzleSessionClient({
                 // A drag/click move flashes its feedback centered over the board
                 // — where the player's attention is — rather than at the input
                 // panel below: red "Incorrect" on a miss, the celebratory
-                // "Correct! 🎉" on the solving move.
+                // "Correct!" with a party popper on the solving move.
                 boardBadge:
                   feedback?.source === 'board' ? (
                     <FeedbackChip
@@ -344,7 +377,7 @@ export function PuzzleSessionClient({
             (which `MoveInputPanel` returns as a sibling), mirroring the
             `flex flex-col gap-6` wrapper the play surface uses.
             The input-source feedback chip carries both outcomes: a red
-            "Incorrect" on a miss and the celebratory "Correct! 🎉" on the
+            "Incorrect" on a miss and the celebratory "Correct!" with a party popper on the
             solving move (a wrong/right board move flashes over the board
             instead — see `boardBadge`). `error={null}` + `showInlineError=
             {false}` keep the panel from surfacing its own error string, so
@@ -385,30 +418,55 @@ export function PuzzleSessionClient({
             </div>
           </div>
 
-          {!isSolved && !hideShowAnswer && (
-            // A give-up: bail out to the result page (which reveals the
-            // solution) at any point, even before a first attempt. `size="lg"`
-            // matches the other full-width action buttons in the flow so its
-            // height lines up with them.
-            <Link
-              href={`/practice/puzzle/${positionId}/result`}
-              onClick={() => {
-                // Save whatever attempts exist (possibly none) to sessionStorage
-                // so the result page can render. First solution line is a safe
-                // default here because the user has not locked onto any specific
-                // line yet (or has only guessed wrong).
-                writePuzzleResult(positionId, {
-                  attempts: session.attempts,
-                  solutionLine: (solutions[0] ?? []).map((m) => m.san).join(' '),
-                  fen,
-                  peekCount,
-                });
-              }}
+          {!hideShowAnswer && hintedMove !== null && (
+            <p
+              data-testid="hint-played"
+              aria-live="polite"
+              className="text-center text-sm text-muted-foreground"
             >
-              <Button asChild variant="secondary" size="lg" fullWidth>
-                {t('showAnswer')}
+              {t('hintPlayed', { move: hintedMove })}
+            </p>
+          )}
+
+          {!isSolved && !hideShowAnswer && (
+            // Two ways out of a stuck position, side by side: a hint plays
+            // only the next move and the player goes on from there; "show
+            // answer" gives up and leaves for the result page (which reveals
+            // the whole solution) at any point, even before a first attempt.
+            // `size="lg"` matches the other full-width action buttons in the
+            // flow so their height lines up with them.
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                fullWidth
+                disabled={isOpponentReplying}
+                onClick={handleHint}
+                data-testid="puzzle-hint"
+              >
+                {t('hint')}
               </Button>
-            </Link>
+              <Link
+                href={`/practice/puzzle/${positionId}/result`}
+                onClick={() => {
+                  // Save whatever attempts exist (possibly none) to sessionStorage
+                  // so the result page can render. First solution line is a safe
+                  // default here because the user has not locked onto any specific
+                  // line yet (or has only guessed wrong).
+                  writePuzzleResult(positionId, {
+                    attempts: session.attempts,
+                    solutionLine: (solutions[0] ?? []).map((m) => m.san).join(' '),
+                    fen,
+                    peekCount,
+                  });
+                }}
+              >
+                <Button asChild variant="secondary" size="lg" fullWidth>
+                  {t('showAnswer')}
+                </Button>
+              </Link>
+            </div>
           )}
         </div>
 

@@ -38,9 +38,9 @@ vi.mock('@/i18n/use-safe-translations', () => ({
       return `${params.actor} accepted your edit suggestion`;
     if (key === 'newChunkDraftMessage' && params) return `${params.actor} posted a chunk draft`;
     if (key === 'chunkPublishedMessage' && params) return `${params.actor} published a chunk`;
-    if (key === 'achievementSingleMessage' && params) return `🏆 You earned ${params.name}`;
+    if (key === 'achievementSingleMessage' && params) return `You earned ${params.name}`;
     if (key === 'achievementMultipleMessage' && params)
-      return `🏆 You earned ${params.count} achievements`;
+      return `You earned ${params.count} achievements`;
     if (key === 'muteButtonLabel' && params) return `Mute ${params.type} notifications`;
     if (key === 'unmuteButtonLabel' && params) return `Unmute ${params.type} notifications`;
     if (key === 'muteConfirmTitle') return 'Mute this notification type?';
@@ -524,7 +524,7 @@ describe('NotificationItem', () => {
           currentUsername="testuser"
         />
       );
-      expect(screen.getByText('🏆 You earned Monthly Coordinate Quiz White 1st')).toBeDefined();
+      expect(screen.getByText('You earned Monthly Coordinate Quiz White 1st')).toBeDefined();
 
       rerender(
         <NotificationItem
@@ -536,7 +536,7 @@ describe('NotificationItem', () => {
           currentUsername="testuser"
         />
       );
-      expect(screen.getByText('🏆 You earned 2 achievements')).toBeDefined();
+      expect(screen.getByText('You earned 2 achievements')).toBeDefined();
     });
 
     it('shows the trophy icon for an achievement notification', () => {

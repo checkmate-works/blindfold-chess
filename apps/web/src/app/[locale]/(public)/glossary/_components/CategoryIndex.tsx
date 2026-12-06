@@ -2,8 +2,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { IconTileCard } from '@/app/[locale]/_components/IconTileCard';
 
+import { GlossaryCategoryIcon } from '../_lib/category-icons';
 import { getCategoryCounts } from '../_lib/queries';
-import { CATEGORY_STYLES } from '../_lib/types';
+import { CATEGORY_STYLES, type GlossaryCategory } from '../_lib/types';
 
 type Props = {
   currentCategory?: string;
@@ -16,7 +17,7 @@ export async function CategoryIndex({ currentCategory, locale }: Props) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      {Object.entries(CATEGORY_STYLES).map(([category, { icon }]) => {
+      {(Object.keys(CATEGORY_STYLES) as GlossaryCategory[]).map((category) => {
         const count = categoryCounts[category] || 0;
 
         return (
@@ -24,7 +25,9 @@ export async function CategoryIndex({ currentCategory, locale }: Props) {
             key={category}
             href={`/${locale}/glossary/category/${category}`}
             active={currentCategory === category}
-            icon={<span className="text-2xl leading-none">{icon}</span>}
+            icon={
+              <GlossaryCategoryIcon category={category} size={24} className="text-foreground" />
+            }
             // glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (CATEGORY_STYLES keys)
             title={t(`categories.${category}`)}
             subtitle={

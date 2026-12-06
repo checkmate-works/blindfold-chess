@@ -1,4 +1,8 @@
 import { Platform } from "react-native";
+import {
+  TIME_ZONE_HEADER,
+  currentTimeZone,
+} from "@blindfold-chess/features/streak";
 
 import { backendConfig, supabase } from "./supabase-client";
 
@@ -32,6 +36,7 @@ async function send(
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const multipart = init.body instanceof FormData;
   const json = init.body !== undefined && !multipart;
+  const timeZone = currentTimeZone();
   try {
     return await fetch(`${backendConfig!.apiOrigin}/api/mobile/v1${path}`, {
       method: init.method ?? "GET",
@@ -40,6 +45,9 @@ async function send(
         // Where a username set through this request registered the member
         // (the server's signup_platforms); ignored by every other route.
         "X-App-Platform": Platform.OS,
+        // The day a result save counts as a practice day, and the "today"
+        // the streak is counted to, are read on the server in this zone.
+        ...(timeZone ? { [TIME_ZONE_HEADER]: timeZone } : {}),
         ...(json ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

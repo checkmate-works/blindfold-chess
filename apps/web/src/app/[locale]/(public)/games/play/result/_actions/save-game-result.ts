@@ -49,8 +49,14 @@ export type SaveGameResultResponse =
  * the ranks are evaluated after that commits; `grantedRanks` lists any rank it
  * granted, for the finish modal to announce. Evaluation runs only then, so an
  * ordinary game costs no extra queries.
+ *
+ * `timeZone` is the device's time zone (`currentTimeZone()`), which dates the
+ * streak's practice day; the server validates it and falls back without it.
  */
-export async function saveGameResult(input: SaveGameResultInput): Promise<SaveGameResultResponse> {
+export async function saveGameResult(
+  input: SaveGameResultInput,
+  timeZone: string | null = null
+): Promise<SaveGameResultResponse> {
   try {
     const report = parseAiGameResultReport(input);
     if (!report) {
@@ -66,7 +72,11 @@ export async function saveGameResult(input: SaveGameResultInput): Promise<SaveGa
     }
     const { user } = guardResult;
 
-    const { exp, recordedGameWin } = await saveAiGameResult({ userId: user.id, ...report });
+    const { exp, recordedGameWin } = await saveAiGameResult({
+      userId: user.id,
+      ...report,
+      activityTimeZone: timeZone,
+    });
     const grantedRanks = recordedGameWin
       ? await evaluateRanksAndRefreshEntitlements(user.id, 'AI game result')
       : [];

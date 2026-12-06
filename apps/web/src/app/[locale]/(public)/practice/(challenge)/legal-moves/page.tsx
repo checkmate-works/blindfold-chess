@@ -4,6 +4,7 @@
  * @description
  * Top page of the legal-moves practice: the setup form, a help tour, the piece-movement articles and the leaderboard.
  */
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeTopPage } from '@/app/[locale]/(public)/practice/_lib/createPracticeTopPage';
 import { buildPracticeHelpTour } from '@/app/[locale]/(public)/practice/_lib/practice-help-tour';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
@@ -22,28 +23,28 @@ const { generateMetadata, Page } = createPracticeTopPage({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <CardLink
           href="/learn/moves/king-movement"
-          icon="♔"
+          icon={<ArticleIcon slug="king-movement" />}
           title={t('practice.legalMoves.articles.king.title')}
           description={t('practice.legalMoves.articles.king.description')}
           locale={locale}
         />
         <CardLink
           href="/learn/moves/knight-movement"
-          icon="♘"
+          icon={<ArticleIcon slug="knight-movement" />}
           title={t('practice.legalMoves.articles.knight.title')}
           description={t('practice.legalMoves.articles.knight.description')}
           locale={locale}
         />
         <CardLink
           href="/learn/moves/rook-movement"
-          icon="♜"
+          icon={<ArticleIcon slug="rook-movement" />}
           title={t('practice.legalMoves.articles.rook.title')}
           description={t('practice.legalMoves.articles.rook.description')}
           locale={locale}
         />
         <CardLink
           href="/learn/moves/bishop-movement"
-          icon="♗"
+          icon={<ArticleIcon slug="bishop-movement" />}
           title={t('practice.legalMoves.articles.bishop.title')}
           description={t('practice.legalMoves.articles.bishop.description')}
           locale={locale}

@@ -9,6 +9,7 @@ import {
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
+import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
  * Finishes a recorded challenge — the web's `finishChallengeAttempt`:
@@ -31,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
     if (!auth.ok) return auth.response;
     const { id } = await params;
-    const result = await finishAttemptForUser(auth.user.id, id);
+    const result = await finishAttemptForUser(auth.user.id, id, timeZoneFromRequest(request));
     if (result.status !== 'done' || !result.success) {
       const body: MobileFinishResponse = result;
       return mobileJson(body);

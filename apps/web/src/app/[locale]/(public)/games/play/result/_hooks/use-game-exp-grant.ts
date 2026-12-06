@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import type { GameStats } from '@blindfold-chess/features/game-record';
+import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { buildRankEvidence } from '@/lib/games/rank-evidence';
@@ -79,15 +80,18 @@ export function useGameExpGrant({
       setupPlies: game.setupPlies,
     });
 
-    saveGameResult({
-      gameId,
-      result,
-      // EngineConfig is structurally identical to GameExpEngine.
-      engine: game.engineConfig,
-      playerMoveCount: stats.totalMoves,
-      aidedMoveCount: stats.aidedMoves,
-      ...(rankEvidence ? { rankEvidence } : {}),
-    })
+    saveGameResult(
+      {
+        gameId,
+        result,
+        // EngineConfig is structurally identical to GameExpEngine.
+        engine: game.engineConfig,
+        playerMoveCount: stats.totalMoves,
+        aidedMoveCount: stats.aidedMoves,
+        ...(rankEvidence ? { rankEvidence } : {}),
+      },
+      currentTimeZone()
+    )
       .then((res) => {
         if (!res.success) return;
         if (res.exp) setExp(res.exp);

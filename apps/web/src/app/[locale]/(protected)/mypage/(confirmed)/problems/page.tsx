@@ -8,6 +8,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { ChallengeCard } from '@/app/_components';
+import { PracticeIcon } from '@blindfold-chess/icons';
 
 import { PageLayout } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
@@ -39,13 +40,22 @@ export default async function ProblemsIndexPage({ params }: Props) {
           locale={locale}
           href="/mypage/problems/memory"
           label={t('positionMemory')}
-          icon="🧠"
+          icon={
+            <PracticeIcon
+              name="position_memory"
+              size={24}
+              className="text-primary"
+              aria-hidden="true"
+            />
+          }
         />
         <ChallengeCard
           locale={locale}
           href="/mypage/problems/puzzles"
           label={t('puzzles')}
-          icon="🧩"
+          icon={
+            <PracticeIcon name="puzzle" size={24} className="text-primary" aria-hidden="true" />
+          }
         />
       </div>
     </PageLayout>

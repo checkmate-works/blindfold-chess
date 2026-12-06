@@ -6,7 +6,7 @@ import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FlagIcon, UndoIcon } from '@blindfold-chess/icons';
 import type { AlgebraicNotation, FinalGameOutcome, PieceColor } from '@blindfold-chess/types';
-import { FaClipboardList } from 'react-icons/fa';
+import { FaClipboardList, FaSave } from 'react-icons/fa';
 
 import type { MoveInputMethod } from '@/lib/games/saved-game-types';
 
@@ -195,8 +195,12 @@ export function GameInProgressPanel({
           persisted, so it is dropped in review mode. */}
       {!finished && (
         <div className="text-center">
-          <Link href="/games" className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
-            💾 {t('saveAndExit')}
+          <Link
+            href="/games"
+            className={`inline-flex items-center gap-1.5 text-sm ${TEXT_LINK_MUTED_CLASSES}`}
+          >
+            <FaSave className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('saveAndExit')}
           </Link>
         </div>
       )}

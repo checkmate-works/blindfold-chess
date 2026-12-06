@@ -1,20 +1,14 @@
-import { getMedalEmoji } from '@/lib/users/rank-emoji';
+import { MedalMark, isMedalRank } from '@/app/_components/ToneIcons';
 
 type Props = {
   rank: number;
 };
 
 export function RankBadge({ rank }: Props) {
-  const medal = getMedalEmoji(rank);
-
-  if (medal) {
+  if (isMedalRank(rank)) {
     return (
-      <span
-        className="inline-flex items-center justify-center w-8 h-8 text-xl"
-        role="img"
-        aria-label={`Rank ${rank}`}
-      >
-        {medal}
+      <span className="inline-flex items-center justify-center w-8 h-8">
+        <MedalMark rank={rank} size={24} label={`Rank ${rank}`} />
       </span>
     );
   }

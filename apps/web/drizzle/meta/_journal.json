@@ -635,6 +635,13 @@
     {
       "idx": 90,
       "version": "7",
+      "when": 1796405979218,
+      "tag": "20261204173939_create_streak_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
       "when": 1796516088818,
       "tag": "20261206001448_create_content_reports_and_terms_acceptances",
       "breakpoints": true

@@ -33,7 +33,7 @@ Como las explicaciones matemáticas por sí solas pueden ser difíciles de enten
 | Diferencia de columna | $\\vert 5 - 5\\vert  = 0$ |
 | Diferencia de fila | $\\vert 4 - 5\\vert  = 1$ |
 | Valor máximo | $\\max(0, 1) = 1$ |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### d3 → e4 (Diagonal)
 
@@ -44,7 +44,7 @@ Como las explicaciones matemáticas por sí solas pueden ser difíciles de enten
 | Diferencia de columna | $\\vert 4 - 5\\vert  = 1$ |
 | Diferencia de fila | $\\vert 3 - 4\\vert  = 1$ |
 | Valor máximo | $\\max(1, 1) = 1$ |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### c2 → e4 (Inválido)
 
@@ -55,7 +55,7 @@ Como las explicaciones matemáticas por sí solas pueden ser difíciles de enten
 | Diferencia de columna | $\\vert 3 - 5\\vert  = 2$ |
 | Diferencia de fila | $\\vert 2 - 4\\vert  = 2$ |
 | Valor máximo | $\\max(2, 2) = 2$ |
-| Resultado | ❌ Jugada ilegal |
+| Resultado | ![icon:incorrect]() Jugada ilegal |
 `;
 
 export default content;

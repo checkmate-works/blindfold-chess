@@ -340,6 +340,7 @@
       "setUsername": "Set",
       "signOut": "Sign out",
       "signOutConfirm": "Sign out?",
+      "signOutFailed": "Could not sign out because notification removal could not be confirmed. Check your connection and try again.",
       "signedOutNotice": "Signed out",
       "loading": "Loading…",
       "retry": "Tap to retry",
@@ -612,6 +613,7 @@
     },
     "rankGoal": {
       "open": "Requirement for {{rank}}",
+      "openMet": "Requirement for {{rank}}, met by these settings",
       "title": "Requirement for {{rank}}",
       "conditions": {
         "constrained": "At least one blindfold setting is on",
@@ -777,6 +779,7 @@
       "copyFen": "Copy FEN",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",
+      "analyze": "Analyze",
       "unanalyzable": {
         "kings": "Not a legal position, so it cannot be copied or analyzed: each side needs exactly one king.",
         "pawn_placement": "Not a legal position, so it cannot be copied or analyzed: a pawn is on the first or last rank.",
@@ -1422,16 +1425,18 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correct! 🎉",
+      "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
-      "hideBoard": "Hide Board",
+      "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
       "replyPending": "Waiting for your move",
-      "progress": "Move {{done}} of {{total}}"
+      "progress": "Move {{done}} of {{total}}",
+      "hint": "Hint",
+      "hintPlayed": "Hint: {{move}} was played for you"
     },
     "result": {
       "title": "Results",
@@ -1469,6 +1474,8 @@
       "whitePiecesLabel": "White Pieces",
       "blackPiecesLabel": "Black Pieces",
       "noPieces": "None",
+      "piecesTitle": "Pieces",
+      "showAllPieces": "Show all",
       "memorize": "Memorize only"
     },
     "white": "White",
@@ -1512,7 +1519,7 @@
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",
     "guide": "Read this rank's guide",
     "rankDetailTitle": "Rank",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "met": "Done",
     "exam": {
       "hint": "Take the app's exam",
@@ -1702,8 +1709,8 @@
       "body": "\"Show Board\" opens the board, and you can then answer by moving the pieces on it. Every time you open it is counted, though, and lowers the EXP you can earn. The eye button covers the board again."
     },
     "answer": {
-      "title": "The answer and \"Memorize only\"",
-      "body": "Stuck? \"Show answer\" plays out the solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "title": "Hints, answers and \"Memorize only\"",
+      "body": "Stuck? \"Hint\" plays just the next move for you, and you solve on from there. Moves a hint played earn no EXP. \"Show answer\" stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {
@@ -1720,6 +1727,26 @@
       "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
     },
     "tryTutorial": "Try this position"
+  },
+  "streak": {
+    "note": "{{days}}-day streak",
+    "longest": "best {{days}} days",
+    "reminderChannel": "Practice reminder",
+    "settings": {
+      "title": "Practice streak",
+      "footer": "Your practice days are recorded even while the streak is hidden. The reminder comes only on days you have not practised yet.",
+      "display": "Show my practice streak",
+      "displayHelp": "Shows on result screens how many days in a row you have practised.",
+      "reminder": "Practice reminder",
+      "reminderHelp": "A notification on this device at the same time every day.",
+      "reminderTime": "Time",
+      "openSystemSettings": "Open notification settings",
+      "problem": {
+        "failed": "Couldn't save. Check your connection and try again.",
+        "permissionDenied": "Notifications are off for this app. Allow them in your device settings, then turn the reminder on again.",
+        "unavailable": "This device can't receive notifications."
+      }
+    }
   },
   "externalLink": {
     "openFailedTitle": "Couldn't open your browser",

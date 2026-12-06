@@ -11,7 +11,7 @@ const DEMO = { from: "e2", to: "e4", piece: "n", isLegal: false } as const;
 
 /**
  * The setup screen's demo, as the web's: "Can the piece move from e2 to
- * e4?" over a knight and the small ○ / × pair. Like every module's demo it
+ * e4?" over a knight and the small legal / illegal pair. Like every module's demo it
  * also plays the answer on a loop: "cannot" takes the session's green ring
  * and the question turns green, the way a correct answer looks in a run.
  */

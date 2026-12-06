@@ -56,6 +56,7 @@ function CoveredBoard() {
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
         flipped={false}
+        movableColor="white"
         revealed={false}
         onReveal={noop}
         maxSize={BOARD_MAX_SIZE}
@@ -104,8 +105,10 @@ function PeekLoop() {
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
         flipped={false}
+        movableColor="white"
         revealed={open}
         onReveal={noop}
+        onHide={noop}
         maxSize={BOARD_MAX_SIZE}
       />
     </Picture>
@@ -125,7 +128,7 @@ const PAGES: readonly { page: string; visual?: () => ReactNode }[] = [
  * The puzzles' help, behind the "?" of the puzzle list, a puzzle's page
  * and its session: solving blind from the piece list, entering a move on
  * the keypad, the opponent's reply, what a look at the board costs, and
- * the two ways out of solving ("Show answer", "Memorize only").
+ * the ways out of solving ("Hint", "Show answer", "Memorize only").
  *
  * @description
  * The web has no help for puzzles to copy, so the text is the app's own

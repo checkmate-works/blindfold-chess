@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shingan Chess",
     "slug": "blindfold-chess",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -105,6 +105,7 @@
           "microphonePermission": false
         }
       ],
+      "expo-notifications",
       [
         "@sentry/react-native/expo",
         {
