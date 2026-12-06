@@ -75,7 +75,7 @@ function isKnownError(code: string): code is KnownError {
  * collapses for this member on the next screen they see it on.
  */
 export function ReportForm({ locale, targetType, targetId, returnPath, blockHref, labels }: Props) {
-  const { refreshUser } = useAuth();
+  const { refreshUser, reportedTargetKeys } = useAuth();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -89,9 +89,10 @@ export function ReportForm({ locale, targetType, targetId, returnPath, blockHref
       <div className="space-y-4" role="status">
         <h2 className="text-lg font-semibold text-foreground">{labels.success.title}</h2>
         <p className="text-foreground">{labels.success.body}</p>
-        {COLLAPSED_TARGET_TYPES.has(targetType) && (
-          <p className="text-sm text-muted-foreground">{labels.success.hiddenNote}</p>
-        )}
+        {COLLAPSED_TARGET_TYPES.has(targetType) &&
+          reportedTargetKeys.has(`${targetType}:${targetId.toLowerCase()}`) && (
+            <p className="text-sm text-muted-foreground">{labels.success.hiddenNote}</p>
+          )}
         {blockHref && labels.success.blockPrompt && (
           <p className="text-sm text-foreground">
             {labels.success.blockPrompt}{' '}

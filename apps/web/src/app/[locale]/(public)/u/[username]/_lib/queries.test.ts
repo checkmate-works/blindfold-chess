@@ -47,7 +47,8 @@ vi.mock('next/cache', () => ({
   unstable_cache: (fn: () => unknown) => fn,
 }));
 
-const { getProfileByUsername, findLiveProfileIdByUsername } = await import('./queries');
+const { getProfileByUsername, findLiveProfileIdByUsername, getBlockTargetByUsername } =
+  await import('./queries');
 
 beforeEach(() => {
   rows = [
@@ -91,5 +92,18 @@ describe('findLiveProfileIdByUsername', () => {
   it('does not find a deleted member', async () => {
     lookedUpUsername = 'gone';
     expect(await findLiveProfileIdByUsername('gone')).toBeNull();
+  });
+});
+
+describe('getBlockTargetByUsername', () => {
+  it('allows a suspended account to be blocked without making its profile public', async () => {
+    lookedUpUsername = 'mallory';
+    expect(await getBlockTargetByUsername('mallory')).toMatchObject({ id: 'banned' });
+    expect(whereClauses[0]).not.toContain('"banned_at" is null');
+    expect(await getProfileByUsername('mallory')).toBeNull();
+  });
+  it('excludes deleted accounts', async () => {
+    lookedUpUsername = 'gone';
+    expect(await getBlockTargetByUsername('gone')).toBeNull();
   });
 });

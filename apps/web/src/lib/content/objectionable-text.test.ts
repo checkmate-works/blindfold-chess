@@ -33,17 +33,15 @@ describe('containsObjectionableText', () => {
     expect(containsObjectionableText('ＳＬＵＴ')).toBe(true);
   });
 
-  it('matches the numeric hate codes in their digit form', () => {
-    expect(containsObjectionableText('1488')).toBe(true);
-    expect(containsObjectionableText('8814 forever')).toBe(true);
-  });
-
   it('splits on punctuation so a blocked word glued to symbols is still a token', () => {
     expect(containsObjectionableText('...whore!!!')).toBe(true);
     expect(containsObjectionableText('(retard)')).toBe(true);
   });
 
   it.each([
+    'My rating is 1488.',
+    'レーティングが１４８８になりました',
+    'I have played 8814 games.',
     'I resign',
     'he might cheat',
     'cancer',

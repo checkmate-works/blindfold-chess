@@ -9,7 +9,7 @@ import { toggleByInsert } from '@/lib/db/toggle-by-insert';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
-import { findLiveProfileIdByUsername } from '../_lib/queries';
+import { getBlockTargetByUsername } from '../_lib/queries';
 
 type ToggleBlockResult = { blocked: boolean } | { error: string };
 
@@ -25,7 +25,8 @@ export async function toggleBlock(
   }
   const { user } = guardResult;
 
-  const targetProfileId = await findLiveProfileIdByUsername(targetUsername);
+  const target = await getBlockTargetByUsername(targetUsername);
+  const targetProfileId = target?.id;
 
   if (!targetProfileId) {
     return { error: 'userNotFound' };

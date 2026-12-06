@@ -114,3 +114,13 @@ export async function findLiveProfileIdByUsername(username: string): Promise<str
     .limit(1);
   return target?.id ?? null;
 }
+
+/** Minimal identity for blocking, including suspended accounts. */
+export async function getBlockTargetByUsername(username: string) {
+  const [target] = await db
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(and(eq(profiles.username, username), isNull(profiles.deletedAt)))
+    .limit(1);
+  return target ?? null;
+}

@@ -41,8 +41,6 @@
 
 /** Tokens refused when they match exactly. */
 const BLOCKED_TOKENS: ReadonlySet<string> = new Set([
-  '1488',
-  '8814',
   'fag',
   'fags',
   'faggot',
@@ -100,14 +98,12 @@ function tokenize(text: string): string[] {
  *
  * Normalisation: NFKC (folds full-width and compatibility forms), lower
  * case, look-alike substitution, then split on anything that is not a
- * letter or a digit. The numeric entries (`1488`, `8814`) are also matched
- * against the tokens before substitution, since substitution turns their
- * digits into letters.
+ * letter or a digit. Numeric tokens alone are not blocked: they can be ratings.
  */
 export function containsObjectionableText(text: string): boolean {
   const folded = text.normalize('NFKC').toLowerCase();
 
-  // Before substitution: only the numeric entries can match here.
+  // Match the original spelling as well as its folded form.
   if (tokenize(folded).some((token) => BLOCKED_TOKENS.has(token))) return true;
 
   const substituted = folded.replace(

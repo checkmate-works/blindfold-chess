@@ -15,7 +15,7 @@ import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { getProfileByUsername } from '../_lib/queries';
+import { getBlockTargetByUsername } from '../_lib/queries';
 import { BlockActions } from './_components/BlockActions';
 
 // Per-user, per-locale URL — render dynamically like the rest of /u/[username].
@@ -28,14 +28,14 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, username } = await params;
 
-  const profile = await getProfileByUsername(username);
+  const profile = await getBlockTargetByUsername(username);
 
   if (!profile) {
     return {};
   }
 
   const t = await getTranslations({ locale, namespace: 'publicProfile' });
-  const displayName = profile.displayName || username;
+  const displayName = `@${username}`;
   const title = t('blockPageTitle', { displayName });
 
   return {
@@ -48,7 +48,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlockUserPage({ params }: Props) {
   const { locale, username } = await params;
 
-  const [profile, user] = await Promise.all([getProfileByUsername(username), getOptionalUser()]);
+  const [profile, user] = await Promise.all([
+    getBlockTargetByUsername(username),
+    getOptionalUser(),
+  ]);
 
   if (!profile) {
     notFound();
@@ -64,13 +67,13 @@ export default async function BlockUserPage({ params }: Props) {
     getTranslations({ locale, namespace: 'publicProfile' }),
     hasBlocked(user.id, profile.id),
   ]);
-  const displayName = profile.displayName || username;
+  const displayName = `@${username}`;
 
   return (
     <PageLayout
       title={t('blockPageTitle', { displayName })}
       locale={locale}
-      breadcrumb={[{ label: displayName, href: `/u/${username}` }, { label: t('block') }]}
+      breadcrumb={[{ label: t('block') }]}
     >
       <div className="space-y-6">
         <SectionTitle>{t('blockSectionTitle')}</SectionTitle>

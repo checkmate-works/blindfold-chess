@@ -12,8 +12,9 @@ vi.mock('../_actions/submitReport', () => ({
 }));
 
 const mockRefreshUser = vi.fn();
+const reportedTargetKeys = new Set<string>();
 vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
-  useAuth: () => ({ refreshUser: mockRefreshUser }),
+  useAuth: () => ({ refreshUser: mockRefreshUser, reportedTargetKeys }),
 }));
 
 const labels: ReportFormLabels = {
@@ -69,6 +70,8 @@ async function submitWithReason(reason: string) {
 }
 
 beforeEach(() => {
+  reportedTargetKeys.clear();
+  reportedTargetKeys.add('topic_post:t-1');
   mockSubmitReport.mockReset().mockResolvedValue({ success: true, alreadyReported: false });
   mockRefreshUser.mockReset().mockResolvedValue(undefined);
 });
@@ -103,6 +106,15 @@ describe('ReportForm', () => {
     renderForm('user');
     await submitWithReason('Spam');
 
+    await screen.findByText(labels.success.title);
+    expect(screen.queryByText(labels.success.hiddenNote)).toBeNull();
+  });
+
+  it('does not promise collapsing when a duplicate has already been resolved', async () => {
+    reportedTargetKeys.clear();
+    mockSubmitReport.mockResolvedValue({ success: true, alreadyReported: true });
+    renderForm();
+    await submitWithReason('Spam');
     await screen.findByText(labels.success.title);
     expect(screen.queryByText(labels.success.hiddenNote)).toBeNull();
   });
