@@ -11,6 +11,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 
+import { BottomSheet } from "../../components/BottomSheet";
 import { Button } from "../../components/Button";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 import { openWebPageInApp } from "../../lib/web-pages";
@@ -102,8 +103,8 @@ export function AvatarPicker({
         return error;
       }
       setTermsVersion(null);
-      const result = await pickAndUploadAvatar();
-      return "error" in result ? result.error : null;
+      Alert.alert(t("mypage.avatar.terms.ready"));
+      return "cancelled";
     });
 
   const remove = () => void run(removeAvatar);
@@ -175,7 +176,12 @@ export function AvatarPicker({
           </View>
         )}
       </Pressable>
-      {termsVersion && (
+      <BottomSheet
+        visible={termsVersion !== null}
+        onClose={() => {
+          if (!busy) setTermsVersion(null);
+        }}
+      >
         <View style={{ gap: 12, paddingVertical: 12 }}>
           <Text style={{ color: colors.foreground }}>
             {t("mypage.avatar.terms.message", { version: termsVersion })}
@@ -198,7 +204,7 @@ export function AvatarPicker({
             disabled={busy}
           />
         </View>
-      )}
+      </BottomSheet>
     </>
   );
 }

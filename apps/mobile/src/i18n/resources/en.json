@@ -130,8 +130,9 @@
       "terms": {
         "message": "Before uploading a profile photo, agree to the Terms of Service (version {{version}}). Your photo is visible to other users on the website.",
         "read": "Read the Terms of Service",
-        "agree": "Agree and choose a photo",
-        "outdated": "The terms have changed. Review the current terms and try again."
+        "agree": "Agree",
+        "outdated": "The terms have changed. Review the current terms and try again.",
+        "ready": "Agreement saved. Tap your profile photo again to choose an image."
       }
     },
     "activity": {
