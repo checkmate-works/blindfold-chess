@@ -252,8 +252,17 @@ type StepperRowProps<T extends number> = {
   /** May be off the list (an older stored setting); see `stepOption`. */
   value: T;
   onChange: (value: T) => void;
-  /** The value as the row shows it and screen readers read it. */
+  /**
+   * The value as the row shows it and, unless `formatSpokenValue` is given,
+   * as screen readers read it. Keep it short: a long value squeezes the
+   * label beside it onto two lines, since the buttons take their own room.
+   */
   formatValue: (value: T) => string;
+  /**
+   * The value as screen readers read it, for a shown value that abbreviates
+   * (`Lv 7 · 1920` read as "Level 7 (1920 ELO)").
+   */
+  formatSpokenValue?: (value: T) => string;
   /** The buttons get `${testID}-decrement` and `${testID}-increment`. */
   testID?: string;
 };
@@ -282,12 +291,14 @@ export function StepperRow<T extends number>({
   value,
   onChange,
   formatValue,
+  formatSpokenValue,
   testID,
 }: StepperRowProps<T>) {
   const { colors } = useTheme();
   const lower = stepOption(options, value, -1);
   const higher = stepOption(options, value, 1);
   const shown = formatValue(value);
+  const spoken = formatSpokenValue?.(value) ?? shown;
 
   const step = (next: T | null) => {
     if (next !== null) onChange(next);
@@ -319,7 +330,7 @@ export function StepperRow<T extends number>({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ text: shown }}
+      accessibilityValue={{ text: spoken }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === "increment") step(higher);

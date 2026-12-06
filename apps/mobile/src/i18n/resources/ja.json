@@ -493,6 +493,7 @@
       "startGame": "ゲーム開始",
       "opponent": "対戦相手",
       "levelWithElo": "レベル {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "カスタム",
         "customDescription": "「レベルの内容」を自分で組み合わせた状態",

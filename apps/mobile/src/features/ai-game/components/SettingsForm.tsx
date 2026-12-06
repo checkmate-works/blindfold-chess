@@ -68,6 +68,12 @@ export function SettingsForm({
             value={skillLevel}
             onChange={onUpdateSkillLevel}
             formatValue={(level) =>
+              t("aiGame.setup.levelWithEloShort", {
+                level,
+                elo: formatSkillLevelElo(level),
+              })
+            }
+            formatSpokenValue={(level) =>
               t("aiGame.setup.levelWithElo", {
                 level,
                 elo: formatSkillLevelElo(level),

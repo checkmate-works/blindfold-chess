@@ -493,6 +493,7 @@
       "startGame": "Empezar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nivel {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Tu propia combinación de los Ajustes del nivel",

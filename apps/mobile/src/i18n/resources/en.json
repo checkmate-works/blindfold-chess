@@ -493,6 +493,7 @@
       "startGame": "Start Game",
       "opponent": "Opponent",
       "levelWithElo": "Level {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Custom",
         "customDescription": "Your own combination of the Level settings",
