@@ -95,22 +95,6 @@ For more details on the web application, see [apps/web/README.md](apps/web/READM
 
 To run the mobile app in the iOS Simulator or on a device with Expo Go, and to connect it to the local backend, see [apps/mobile/README.md](apps/mobile/README.md).
 
-## Automation (Owner-only)
-
-This repository uses [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action) to let the repository owner drive Claude Code from GitHub issue comments. Mentioning `@claude` in an issue comment triggers `.github/workflows/claude-issue-solve.yml`, which runs Claude Code against the owner's Claude Max subscription and opens a Pull Request.
-
-**This automation is owner-only** (`github.actor == 'k0kishima'`). It does not run on fork PRs and does not run on comments from anyone other than the owner. External contributors should not rely on or attempt to invoke it.
-
-### Claude Code cloud sessions
-
-The owner also drives this repository from Claude Code **cloud sessions** (claude.ai/code, the Code tab of the Claude mobile app, `claude --cloud`, routines). A cloud session is a fresh clone on an Anthropic-managed VM with no `.env.local`, no database and none of the app's secrets, so the repository carries everything the session needs:
-
-- `.claude/settings.json` registers a `SessionStart` hook that runs `scripts/claude-cloud/session-start.sh`. The script exits immediately unless `CLAUDE_CODE_REMOTE=true` (only cloud VMs set it), so local sessions and GitHub Actions are unaffected. In the cloud it puts Node 24 and pnpm 10 on `PATH`, runs `pnpm install --frozen-lockfile` (skipped when `node_modules` already matches the lockfile), copies the Stockfish engine files, and prints a summary of what the session can and cannot do.
-- `scripts/claude-cloud/setup-environment.sh` is the environment **Setup script**. The cloud image ships Node 20/21/22 only; paste this file into the environment's Setup script field at claude.ai/code (Environments) once, and Node 24 + pnpm land in the cached environment snapshot instead of being installed on every new VM. The hook falls back to running it when the environment was not configured, at the cost of a slower first start.
-- Quality gates in the cloud are the same as everywhere else: `pnpm lint`, `pnpm typecheck`, `pnpm test`. They are pre-approved in `.claude/settings.json` so a session running from a phone does not stall on permission prompts.
-- `bash scripts/claude-cloud/stack-up.sh` brings up the full stack inside the VM (Supabase in Docker, migrations and seeds, `next dev`), and `bash scripts/claude-cloud/screenshot.sh /ja/<path> [--login alice]` takes desktop and phone screenshots that the session shows in chat. Both are cloud-only. See `scripts/claude-cloud/config.sh` for the repository-specific values.
-- The scripts are vendored from the dotagents skill `claude-cloud-session-bootstrap`; `config.sh` is the only file edited here. Fixes to the generic scripts go to the skill and are redeployed with `bootstrap.py --update`.
-
 ## Versioning Strategy
 
 This project follows [Semantic Versioning](https://semver.org/).
