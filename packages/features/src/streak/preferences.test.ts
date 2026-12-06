@@ -4,6 +4,7 @@ import {
   REMINDER_TIME_STEP_MINUTES,
   parseReminderTime,
   reminderTimeOptions,
+  streakSummary,
 } from "./preferences";
 
 describe("parseReminderTime", () => {
@@ -36,5 +37,41 @@ describe("reminderTimeOptions", () => {
     expect(
       options.every((option) => parseReminderTime(option) === option),
     ).toBe(true);
+  });
+});
+
+describe("streakSummary", () => {
+  it("says nothing when the member turned the streak off", () => {
+    expect(streakSummary(null)).toBeNull();
+  });
+
+  it("says nothing when no run reaches two days", () => {
+    expect(streakSummary({ current: 0, longest: 0 })).toBeNull();
+    expect(streakSummary({ current: 1, longest: 1 })).toBeNull();
+  });
+
+  it("shows the current run alone when it is also the longest", () => {
+    expect(streakSummary({ current: 2, longest: 2 })).toEqual({
+      current: 2,
+      longest: null,
+    });
+  });
+
+  it("shows the longest run beside a shorter current one", () => {
+    expect(streakSummary({ current: 3, longest: 10 })).toEqual({
+      current: 3,
+      longest: 10,
+    });
+  });
+
+  it("shows only the best run once the current one has ended", () => {
+    expect(streakSummary({ current: 0, longest: 5 })).toEqual({
+      current: null,
+      longest: 5,
+    });
+    expect(streakSummary({ current: 1, longest: 2 })).toEqual({
+      current: null,
+      longest: 2,
+    });
   });
 });
