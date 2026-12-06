@@ -2941,7 +2941,7 @@
     },
     "settings": "設定",
     "help": {
-      "label": "感想戦の使い方",
+      "label": "棋譜再現の使い方",
       "input": {
         "title": "手を入力",
         "description": "終了した対局の手を、記憶を頼りに順番に入力してください。正解するとひとつ先の手へ進みます。"
@@ -2983,7 +2983,7 @@
     "correctMove": "正解！",
     "incorrectMove": "違う手です。もう一度試してください。",
     "moveNumber": "{number}手目",
-    "completed": "感想戦完了！",
+    "completed": "棋譜再現完了！",
     "completedMessage": "全ての手を正しく再現できました！",
     "progress": "進捗: {current} / {total} 手",
     "showBoard": "ボードを表示",

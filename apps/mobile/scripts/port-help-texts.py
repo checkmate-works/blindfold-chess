@@ -105,7 +105,7 @@ for locale in LOCALES:
 
 
 
-# --- Recall (感想戦): the strings the mobile screens use, under `recall.*`.
+# --- Recall (棋譜再現): the strings the mobile screens use, under `recall.*`.
 RECALL_KEYS = [
     "title", "description", "setup.pgnLabel",
     "autoOpponentMoves", "dontKnow", "dontKnowPrompt", "revealAnswer",
