@@ -10,6 +10,7 @@ import {
 } from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
 import { lichessLogoData } from "../../data/lichess";
+import { newMemberData } from "../../data/new-member";
 import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
 import {
@@ -363,6 +364,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
 
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
+  const NewMemberIcon = createStrokeIcon(newMemberData, "NewMemberIcon");
   const DiagonalArrowIcon = createStrokeIcon(
     diagonalArrowData,
     "DiagonalArrowIcon",
@@ -396,6 +398,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    NewMemberIcon,
     LichessLogoIcon,
     StreakIcon,
     DiagonalArrowIcon,

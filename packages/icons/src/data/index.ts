@@ -6,6 +6,7 @@ export { beltData } from "./belt";
 export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";
 export { flagData } from "./flag";
 export { lichessLogoData } from "./lichess";
+export { newMemberData } from "./new-member";
 export {
   PRACTICE_ICON_NAMES,
   isPracticeIconName,
