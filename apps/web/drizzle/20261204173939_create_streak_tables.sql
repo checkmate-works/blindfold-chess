@@ -33,3 +33,26 @@ CREATE TABLE "push_tokens" (
 --> statement-breakpoint
 CREATE INDEX "idx_user_streak_preferences_reminder" ON "user_streak_preferences" USING btree ("user_id") WHERE "user_streak_preferences"."reminder_enabled";--> statement-breakpoint
 CREATE INDEX "idx_push_tokens_user" ON "push_tokens" USING btree ("user_id");
+--> statement-breakpoint
+-- These tables must be private at the commit that creates them, even if the
+-- later Supabase setup fails. This migration has not shipped yet. The custom
+-- Supabase SQL repeats these protections for existing development databases.
+ALTER TABLE "user_activity_days" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "user_streak_preferences" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "push_tokens" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+REVOKE ALL ON TABLE "user_activity_days", "user_streak_preferences", "push_tokens" FROM PUBLIC;
+--> statement-breakpoint
+-- Plain PostgreSQL installations need not have the Supabase client roles.
+DO $$
+DECLARE client_role text;
+BEGIN
+  FOR client_role IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated') LOOP
+    EXECUTE format(
+      'REVOKE ALL ON TABLE user_activity_days, user_streak_preferences, push_tokens FROM %I',
+      client_role
+    );
+  END LOOP;
+END $$;

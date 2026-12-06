@@ -9,8 +9,9 @@ import { sendStreakReminders } from '@/lib/streak/reminders';
  * @description
  * Runs every 15 minutes, the grid members choose their reminder time on, and
  * sends the reminder to each member whose chosen time has come in their own
- * time zone and who has not practised yet that day. Who is due, the
- * once-a-day guarantee and the copy are in `sendStreakReminders`. This route
+ * time zone and who has not practised on the scheduled date. Late reminders
+ * can cross midnight. Due dates and claims are in `claimDueReminders`;
+ * delivery and copy are in `sendStreakReminders`. This route
  * is a thin shim — auth + error funnel, both via `@/lib/cron`.
  *
  * @design Schedule timezone
