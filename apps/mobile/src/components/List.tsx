@@ -99,6 +99,11 @@ export function ListSection({
 type ListRowProps = {
   title: string;
   subtitle?: string;
+  /**
+   * A small mark before the subtitle, on its line: the streak's flame
+   * (`StreakFlame`) before "5-day streak". Drawn only with a subtitle.
+   */
+  subtitleLeading?: ReactNode;
   /** Leading element: usually a `ListIcon`. */
   leading?: ReactNode;
   /** A value shown at the trailing edge, before the chevron. */
@@ -146,6 +151,7 @@ type ListRowProps = {
 export function ListRow({
   title,
   subtitle,
+  subtitleLeading,
   leading,
   value,
   trailing,
@@ -196,7 +202,20 @@ export function ListRow({
         >
           {title}
         </Text>
-        {subtitle ? (
+        {subtitle && subtitleLeading ? (
+          <View style={styles.subtitleRow}>
+            {subtitleLeading}
+            <Text
+              style={[
+                styles.subtitle,
+                styles.subtitleText,
+                { color: colors.mutedForeground },
+              ]}
+            >
+              {subtitle}
+            </Text>
+          </View>
+        ) : subtitle ? (
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {subtitle}
           </Text>
@@ -342,6 +361,14 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  subtitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  subtitleText: {
+    flexShrink: 1,
   },
   value: {
     fontSize: 15,

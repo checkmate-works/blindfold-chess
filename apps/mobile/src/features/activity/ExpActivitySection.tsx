@@ -23,6 +23,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { StreakLabel } from "../streak/StreakLabel";
 import { useStreakSummary } from "../streak/use-streak-summary";
 import type { ExpActivity } from "./activity-api";
 import {
@@ -122,12 +123,11 @@ export function ExpActivitySectionSkeleton() {
 }
 
 /**
- * "3-day streak · best 10 days", or nothing when `streakSummary` has no
+ * A flame and "3-day streak · best 10 days", or nothing when `streakSummary` has no
  * figure worth showing.
  */
 function StreakSummaryText() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const summary = useStreakSummary();
   if (!summary) return null;
   const parts = [
@@ -139,12 +139,12 @@ function StreakSummaryText() {
       : null,
   ].filter((part) => part !== null);
   return (
-    <Text
-      style={[styles.streak, { color: colors.mutedForeground }]}
+    <StreakLabel
+      text={parts.join(" · ")}
+      style={styles.streak}
+      textStyle={styles.streakText}
       testID="mypage-streak"
-    >
-      {parts.join(" · ")}
-    </Text>
+    />
   );
 }
 
@@ -494,6 +494,8 @@ const styles = StyleSheet.create({
   },
   streak: {
     flexShrink: 1,
+  },
+  streakText: {
     textAlign: "right",
     fontSize: fontSize.sm,
   },
