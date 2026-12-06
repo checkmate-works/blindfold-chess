@@ -1,9 +1,10 @@
+import { useRef, type ComponentRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { BlurTargetView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "../../../components";
 import { ChessBoard } from "../../ai-game/components";
-import { useChessBoardSize } from "../../ai-game/components/ChessBoard";
+import { PeekMask } from "../../ai-game/components/InlineBoard";
 import {
   borderRadius,
   fontSize,
@@ -11,35 +12,39 @@ import {
   spacing,
   useTheme,
 } from "../../../theme";
-import { PiecesInfo } from "./PiecesInfo";
+import { MaskPieceList } from "./MaskPieceList";
 
 /**
  * A puzzle session's board, always in its place above the keypad as an AI
  * game's and recall's are, so the keypad stays where it is whether or not
  * the player looks.
  *
- * Covered, the board's square holds the puzzle as text instead: the side
- * to move and both sides' pieces (`PiecesInfo`), which is all a player
- * solving blind has to go on, and so belongs where the position is rather
- * than in a card of its own that the board would have to shrink for. The
- * cover is not a button, unlike an AI game's mask: a peek counts against
- * the run's EXP, and a player reading the list with a finger on it must
- * not be charged one. Only "Show Board" at its foot opens the board
- * (`onReveal`, which the session counts as a peek).
+ * Covered, it is under the same frosted glass as an AI game's peek and a
+ * puzzle's detail page (`PeekMask`): the board shows through as a blurred
+ * square, so its place and size are plain, and the puzzle is written on
+ * the glass as text — the side to move and both sides' pieces
+ * (`MaskPieceList`), which is all a player solving blind has to go on, and
+ * so belongs where the position is rather than in a card of its own that
+ * the board would have to shrink for.
  *
- * Opened, the board draws every piece plainly whatever the blindfold piece
- * preferences say (`movableColor` and no `playerColor`; see `ChessBoard`),
- * and with `onMove` it is played on, graded like a move from the keypad.
- * It stays open until the session covers it again: a right move does not
- * close it, as it does not on the web, so solving on the board costs one
- * peek however many moves the line has.
+ * Unlike an AI game's mask and the detail page's, the glass is not a
+ * button: a peek counts against the run's EXP, and a player reading the
+ * list with a finger on it must not be charged one. Only the "Show Board"
+ * pill at its foot opens the board (`onReveal`, which the session counts
+ * as a peek). A list too long for the glass is cut off and opens whole in
+ * a sheet, which shows the list and not the board, so it costs nothing.
  *
- * The cover is as large as the board and no smaller. At a large system
- * text size a long piece list can need more than the square, and then the
- * cover grows downwards rather than cut the list off.
+ * The board under the glass is always drawn, so opening it only takes the
+ * glass away and never remounts it. Opened, it draws every piece plainly
+ * whatever the blindfold piece preferences say (`movableColor` and no
+ * `playerColor`; see `ChessBoard`), and with `onMove` it is played on,
+ * graded like a move from the keypad; covered, it takes no moves. It stays
+ * open until the session covers it again: a right move does not close it,
+ * as it does not on the web, so solving on the board costs one peek however
+ * many moves the line has.
  *
  * `solved` lays "Correct!" over whichever of the two is showing, where the
- * player is looking when the last move goes in.
+ * player is looking when the last move goes in, and greys the pill out.
  */
 export function PuzzleBoard({
   fen,
@@ -55,7 +60,7 @@ export function PuzzleBoard({
 }: {
   /** The position now, for the opened board. */
   fen: string;
-  /** The puzzle's starting position, listed on the cover. */
+  /** The puzzle's starting position, listed on the glass. */
   piecesFen: string;
   flipped: boolean;
   lastMove?: { from: string; to: string } | null;
@@ -71,46 +76,39 @@ export function PuzzleBoard({
 }) {
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
-  const size = useChessBoardSize(maxSize);
+  const boardRef = useRef<ComponentRef<typeof View>>(null);
 
   return (
     <View style={styles.container}>
       <View>
-        {revealed ? (
+        <BlurTargetView ref={boardRef}>
           <ChessBoard
             fen={fen}
             flipped={flipped}
             lastMove={lastMove}
             maxSize={maxSize}
-            onMove={onMove}
+            onMove={revealed ? onMove : undefined}
             movableColor={flipped ? "black" : "white"}
             onDragActiveChange={onDragActiveChange}
           />
-        ) : (
+        </BlurTargetView>
+        {revealed ? null : (
           <View
             testID="puzzle-board-cover"
-            style={[
-              styles.cover,
-              {
-                width: size,
-                minHeight: size,
-                backgroundColor: colors.card,
-                borderColor: colors.panelBorder,
-              },
-            ]}
+            pointerEvents="box-none"
+            style={StyleSheet.absoluteFill}
           >
-            <View style={styles.pieces}>
-              <PiecesInfo fen={piecesFen} frameless />
-            </View>
-            <Button
-              title={t("puzzle.session.showBoard")}
-              icon="eye-outline"
-              variant="outline"
-              size="sm"
-              onPress={onReveal}
-              disabled={solved}
-              testID="puzzle-show-board"
+            <PeekMask
+              boardRef={boardRef}
+              onReveal={onReveal}
+              pillAtBottom
+              pillOnly={{
+                label: t("puzzle.session.showBoard"),
+                disabled: solved,
+                testID: "puzzle-show-board",
+              }}
             />
+            <MaskPieceList fen={piecesFen} showSideToMove />
           </View>
         )}
         {solved ? (
@@ -139,19 +137,6 @@ export function PuzzleBoard({
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-  },
-  cover: {
-    alignItems: "center",
-    gap: spacing.md,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderRadius: borderRadius.sm,
-  },
-  // Takes the room above the button, with the list centred in it.
-  pieces: {
-    flexGrow: 1,
-    alignSelf: "stretch",
-    justifyContent: "center",
   },
   solved: {
     position: "absolute",
