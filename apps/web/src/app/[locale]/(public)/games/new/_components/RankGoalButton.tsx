@@ -12,6 +12,7 @@ import {
   gameRankGoal,
   goalConditions,
   goalFix,
+  goalSettingsMet,
 } from '@blindfold-chess/features/dojo-journey';
 import { RANK_SLUGS, type RankSlug } from '@blindfold-chess/features/dojo-ranks';
 import { HiCheckCircle, HiInformationCircle, HiXCircle } from 'react-icons/hi2';
@@ -102,7 +103,7 @@ export function RankGoalButton({ settings, onSettingsChange, start }: Props) {
   const rankName = tRanks(`rankNames.${rank}`);
   const conditions = goalConditions(requirement, settings, start);
   const fix = goalFix(requirement, settings, start);
-  const ready = conditions.every(({ met }) => met !== false);
+  const ready = goalSettingsMet(requirement, settings, start);
   const maxPeeks = requirement.type === 'game_publish_win_hidden_board' ? requirement.maxPeeks : 0;
 
   const fixLabel =
