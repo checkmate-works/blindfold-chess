@@ -37,6 +37,16 @@
     "operaGame": {
       "title": "La partida de la Ópera (Morphy, 1858)",
       "hint": "Toca cualquier jugada para ver esa posición en un tablero."
+    },
+    "termsConsent": {
+      "title": "Hemos actualizado nuestros Términos de Servicio",
+      "body": "Los Términos ahora detallan las normas para las publicaciones, los comentarios y el resto del contenido que compartes. No se toleran el contenido inapropiado ni el comportamiento abusivo. Revísalos y acéptalos para seguir usando tu cuenta.",
+      "termsLink": "Leer los Términos de Servicio",
+      "agree": "Aceptar y continuar",
+      "agreeing": "Guardando…",
+      "signOut": "Cerrar sesión",
+      "error": "No se pudo guardar tu aceptación. Inténtalo de nuevo.",
+      "outdated": "Los Términos de Servicio se actualizaron de nuevo mientras esta página estaba abierta. Recarga la página para leer la versión vigente."
     }
   },
   "Repertoires": {
@@ -2754,6 +2764,9 @@
       "collapseAriaLabel": "Contraer respuestas",
       "expandAriaLabel": "Expandir respuestas",
       "deletedComment": "Este comentario fue eliminado",
+      "report": "Denunciar",
+      "reportedNotice": "Lo denunciaste. Está oculto mientras lo revisamos.",
+      "showReported": "Mostrar",
       "confirmDeleteTitle": "¿Eliminar este comentario?",
       "confirmDeleteBody": "Esta acción no se puede deshacer.",
       "confirmDelete": "Eliminar",
@@ -2765,7 +2778,9 @@
         "forbidden": "No tienes permiso para hacer eso.",
         "notFound": "Este comentario ya no existe.",
         "generic": "No se pudo publicar tu comentario. Inténtalo de nuevo.",
-        "blocked": "No puedes interactuar con este usuario."
+        "blocked": "No puedes interactuar con este usuario.",
+        "termsRequired": "Acepta los Términos de Servicio vigentes antes de publicar. Recarga la página para revisarlos.",
+        "inappropriate": "Este texto contiene expresiones que no están permitidas aquí. Edítalo e inténtalo de nuevo."
       }
     },
     "create": {
@@ -3246,6 +3261,18 @@
     "prohibitedActivitiesItem2": "Actividades que impongan una carga excesiva en el Servicio",
     "prohibitedActivitiesItem3": "Explorar o explotar vulnerabilidades en el Servicio",
     "prohibitedActivitiesItem4": "Otras actividades que violen las leyes o el orden público y la moral",
+    "userContentTitle": "Contenido y conducta de los usuarios",
+    "userContentDescription": "El Servicio te permite publicar contenido que otros usuarios pueden ver, como publicaciones, comentarios, problemas y tu perfil. No se tolera en ningún caso el contenido inapropiado ni a los usuarios abusivos. No debes publicar, subir ni compartir nada de lo siguiente:",
+    "userContentItem1": "Acoso, intimidación, amenazas o ataques personales contra cualquier persona",
+    "userContentItem2": "Discursos de odio o discriminación por motivos de raza, etnia, nacionalidad, religión, género, orientación sexual, discapacidad o edad",
+    "userContentItem3": "Material sexualmente explícito o pornográfico",
+    "userContentItem4": "Contenido que muestre o fomente la violencia, las autolesiones o actos ilegales",
+    "userContentItem5": "Spam, publicidad o publicaciones no deseadas repetidas",
+    "userContentItem6": "Información privada de otra persona, o la suplantación de la identidad de otra persona",
+    "userContentItem7": "Contenido que infrinja los derechos de autor u otros derechos de terceros",
+    "userContentReporting": "Puedes denunciar contenido o a un usuario con el enlace Denunciar que aparece junto al contenido, o a través del formulario de contacto. Revisamos las denuncias en un plazo de 24 horas.",
+    "userContentEnforcement": "Podemos eliminar el contenido que infrinja estos Términos y suspender la cuenta que lo publicó, sin previo aviso.",
+    "userContentBlocking": "Puedes bloquear a otro usuario desde su página de perfil. Un usuario bloqueado ya no puede interactuar contigo, y su contenido deja de aparecer en tus listas y feeds.",
     "intellectualPropertyTitle": "Propiedad Intelectual",
     "intellectualPropertyDescription": "Los derechos de propiedad intelectual sobre contenido, diseños, logotipos, software, etc. incluidos en el Servicio pertenecen al operador o sus licenciantes. Los usuarios no pueden reproducir, reimprimir o modificar estos sin permiso.",
     "disclaimerTitle": "Exención de Responsabilidad",
@@ -4681,6 +4708,9 @@
       "deleteModalDeleting": "Eliminando...",
       "deleteModalReasonRequired": "El motivo es obligatorio"
     },
+    "reports": {
+      "navLabel": "Reports"
+    },
     "announcements": "Anuncios",
     "announcementsTable": {
       "title": "Anuncios",
@@ -5117,6 +5147,9 @@
     "expandAriaLabel": "Expandir hilo",
     "replyButton": "Responder",
     "moreActions": "Más acciones",
+    "report": "Denunciar",
+    "reportedNotice": "Lo denunciaste. Está oculto mientras lo revisamos.",
+    "showReported": "Mostrar",
     "sortByLabel": "Ordenar por",
     "joinConversation": "Únete a la conversación",
     "loadMoreComments": {
@@ -6794,7 +6827,59 @@
       "submit": "Enviar"
     }
   },
+  "report": {
+    "title": "Denunciar",
+    "description": "Cuéntanos qué ocurre. Tu denuncia llega a los moderadores. A la persona denunciada no se le dice quién la denunció.",
+    "targetLabel": {
+      "topic_post": "Publicación o comentario",
+      "game_comment": "Comentario en una partida",
+      "user": "Perfil de usuario",
+      "chunk": "Chunk",
+      "position": "Problema o posición"
+    },
+    "preview": {
+      "empty": "(sin texto)"
+    },
+    "reasonLegend": "¿Cuál es el problema?",
+    "reasons": {
+      "spam": "Spam o publicidad",
+      "harassment": "Acoso o intimidación",
+      "hate": "Discurso de odio o discriminación",
+      "sexual": "Contenido sexual",
+      "violence": "Violencia, autolesiones o actividades ilegales",
+      "privacy": "Información privada o suplantación de identidad",
+      "other": "Otro motivo"
+    },
+    "detailsLabel": "Detalles (opcional)",
+    "detailsPlaceholder": "Cualquier dato que nos ayude a entender el problema",
+    "submit": "Enviar denuncia",
+    "submitting": "Enviando…",
+    "cancel": "Cancelar",
+    "entryLabel": "Denunciar",
+    "success": {
+      "title": "Denuncia enviada",
+      "body": "Gracias. Revisamos las denuncias en un plazo de 24 horas.",
+      "hiddenNote": "Hasta que terminemos, esta publicación o comentario se mostrará contraído para ti en el hilo donde aparece.",
+      "blockPrompt": "Si no quieres ver nada de @{username}, también puedes bloquear a este usuario.",
+      "blockLink": "Bloquear a este usuario",
+      "back": "Volver"
+    },
+    "unavailable": "Este contenido ya no está disponible, así que no se puede denunciar.",
+    "ownContent": "No puedes denunciar tu propio contenido.",
+    "profileRequired": "Completa el registro para enviar una denuncia.",
+    "profileRequiredLink": "Completar registro",
+    "errors": {
+      "detailsRequired": "Describe el problema.",
+      "detailsTooLong": "Los detalles deben tener 1000 caracteres como máximo.",
+      "rateLimited": "Has enviado demasiadas denuncias hoy. Inténtalo de nuevo mañana o usa el formulario de contacto.",
+      "targetNotFound": "Este contenido ya no está disponible.",
+      "cannotReportOwnContent": "No puedes denunciar tu propio contenido.",
+      "generic": "No se pudo enviar la denuncia. Inténtalo de nuevo."
+    }
+  },
   "moderation": {
-    "blocked": "No puedes interactuar con este usuario."
+    "blocked": "No puedes interactuar con este usuario.",
+    "termsAcceptanceRequired": "Acepta los Términos de Servicio vigentes antes de publicar. Recarga la página para revisarlos.",
+    "inappropriateContent": "Este texto contiene expresiones que no están permitidas aquí. Edítalo e inténtalo de nuevo."
   }
 }
