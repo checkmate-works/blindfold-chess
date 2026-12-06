@@ -9,6 +9,7 @@ import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
 import { db, userInterviewAnswers } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { getOpenings } from '@/lib/openings/master-queries';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -32,6 +33,11 @@ export async function saveAnswerAction(
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // An answer is member-supplied profile content, gated with the other writes
+  // of that kind even though only its author reads it today.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   // Validate question key
   if (!(INTERVIEW_QUESTION_KEYS as readonly string[]).includes(questionKey)) {
