@@ -4,7 +4,10 @@ import {
   authenticateAndGuard as mockAuthenticateAndGuard,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
+import { assertRepertoireOwner } from './queries';
 import type { RepertoireImportInput } from './validation';
 
 const mockValidateRepertoireImport = vi.fn();
@@ -13,6 +16,8 @@ const mockTxInsertReturning = vi.fn();
 const transactionOutcomes: Array<'committed' | 'rolledBack'> = [];
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('./validation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./validation')>();
@@ -132,4 +137,46 @@ describe('createRepertoireEntry', () => {
     expect(result).toEqual({ error: 'invalidPgn' });
     expect(mockValidateRepertoireImport).toHaveBeenCalledWith(baseInput);
   });
+});
+
+describe('terms acceptance', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+  });
+
+  it.each([
+    [
+      'createRepertoireEntry',
+      async () => (await import('./mutations')).createRepertoireEntry(baseInput),
+    ],
+    [
+      'publishRepertoireEntry',
+      async () => (await import('./mutations')).publishRepertoireEntry('repertoire-1'),
+    ],
+    [
+      'changeRepertoireVisibility',
+      async () =>
+        (await import('./mutations')).changeRepertoireVisibility({
+          repertoireId: 'repertoire-1',
+          target: 'public',
+        }),
+    ],
+  ])(
+    '%s refuses a member who has not accepted the current terms and writes nothing',
+    async (_name, run) => {
+      transactionOutcomes.length = 0;
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await run();
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(TEST_USER_ID);
+      expect(mockValidateRepertoireImport).not.toHaveBeenCalled();
+      expect(assertRepertoireOwner).not.toHaveBeenCalled();
+      expect(mockTxInsertReturning).not.toHaveBeenCalled();
+      expect(transactionOutcomes).toEqual([]);
+    }
+  );
 });

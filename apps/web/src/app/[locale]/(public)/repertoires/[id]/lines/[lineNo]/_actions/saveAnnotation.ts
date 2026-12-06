@@ -2,6 +2,7 @@
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { upsertAnnotation } from '@/lib/repertoires/annotation-mutations';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -21,6 +22,9 @@ export async function saveAnnotation(input: {
 }): Promise<ActionResult<{ text: string; updatedAt: Date }>> {
   const guard = await authenticateAndGuard(RATE_LIMITS.saveRepertoireAnnotation);
   if ('error' in guard) return { error: guard.error };
+  // Move notes are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(guard.user.id);
+  if (termsError) return termsError;
   const result = await upsertAnnotation({
     repertoireId: input.repertoireId,
     viewerId: guard.user.id,

@@ -18,6 +18,7 @@ import {
 } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import type { DbTx } from '@/lib/db/types';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { isValidUUID } from '@/lib/validations/uuid';
 
@@ -651,6 +652,10 @@ export async function createRepertoireEntry(
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
 
+  // Courses are shown to other members, so writing or publishing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   const validated = validateRepertoireImport(input);
   if (!validated.ok) return { error: validated.error };
   const { name, side, phase, description, visibility, startingFen, lines, annotations } =
@@ -744,6 +749,10 @@ export async function publishRepertoireEntry(id: string): Promise<PublishReperto
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
 
+  // Courses are shown to other members, so writing or publishing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   const ownerError = await assertRepertoireOwner(id, user.id);
   if (ownerError) return { error: ownerError };
 
@@ -790,6 +799,10 @@ export async function changeRepertoireVisibility(params: {
   const guard = await authenticateAndGuard(RATE_LIMITS.changeRepertoireVisibility);
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
+
+  // Courses are shown to other members, so writing or publishing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   const ownerError = await assertRepertoireOwner(params.repertoireId, user.id);
   if (ownerError) return { error: ownerError };
