@@ -40,6 +40,12 @@ export const lightColors = {
   // white, which drew these tiles as grey as the plain ones.
   accentBlue: "#3893E8",
   accentBlueSoft: "#e6f1fc",
+  // The articles' tile, a greyed lavender rather than `accentPurple`: the
+  // saturated purple stood out ahead of the guide's blue tile above it,
+  // where an article should read as further reading beside the guide.
+  // Dark mode keeps `accentPurple`'s values, which sit quietly there.
+  listIconPurple: "#9a85d1",
+  listIconPurpleSoft: "#f1eefa",
   accentPurple: "#9333ea",
   accentPurpleSoft: "#f3e8ff",
   accentOrange: "#ea580c",
@@ -150,6 +156,8 @@ export const darkColors = {
   // blue itself laid thin turned grey on the warm dark card.
   accentBlue: "#8ec5f5",
   accentBlueSoft: "rgba(37, 99, 235, 0.28)",
+  listIconPurple: "#c084fc",
+  listIconPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentPurple: "#c084fc",
   accentPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentOrange: "#fb923c",
