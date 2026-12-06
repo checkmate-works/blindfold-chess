@@ -758,7 +758,7 @@
       "description": "Turned-off types will no longer send you notifications.",
       "types": {
         "new_position": "New problem posts",
-        "new_chunk_draft": "New chunk drafts",
+        "new_chunk_draft": "New chunks wanting feedback",
         "chunk_published": "Chunk published",
         "new_game": "New games",
         "new_comment_on_topic": "Comments on your posts",
@@ -4136,7 +4136,7 @@
     "repertoireChunkLinkedMessage": "{actor} linked a chunk to a position in your Kata",
     "chunkEditRequestSubmittedMessage": "{actor} suggested an edit to your chunk",
     "chunkEditRequestAcceptedMessage": "{actor} accepted your edit suggestion",
-    "newChunkDraftMessage": "{actor} posted a chunk draft",
+    "newChunkDraftMessage": "{actor} posted a chunk that wants feedback",
     "chunkPublishedMessage": "{actor} published a chunk",
     "newGameMessage": "{actor} shared a game",
     "newPositionMemoryMessage": "{actor} created a new position memory problem",
