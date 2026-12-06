@@ -1254,7 +1254,10 @@
       "displayNamePlaceholder": "ex., João Xadrez",
       "countryLabel": "País",
       "countryDescription": "Aparece como bandeira no seu perfil.",
-      "countryCanChange": "Você pode alterar depois."
+      "countryCanChange": "Você pode alterar depois.",
+      "visibilityLabel": "Visibilidade do perfil",
+      "visibilityDescription": "Sua conta é a mesma do site. Se for público, seu nome de usuário e seu nome de exibição aparecem na sua página de perfil e nos rankings do site. Se for privado, ninguém além de você vê sua página de perfil e você aparece como “Anônimo” nos rankings e nas publicações.",
+      "visibilityCanChange": "Você pode alterar depois em Minha página."
     },
     "validation": {
       "password": {

@@ -1254,7 +1254,10 @@
       "displayNamePlaceholder": "例: チェス太郎",
       "countryLabel": "国籍",
       "countryDescription": "プロフィールに国旗として表示されます。",
-      "countryCanChange": "あとから変更できます。"
+      "countryCanChange": "あとから変更できます。",
+      "visibilityLabel": "プロフィールの公開範囲",
+      "visibilityDescription": "アカウントは Web サイトと共通です。公開にすると、Web サイトのプロフィールページとランキングにユーザー名と表示名が表示されます。非公開にすると、ほかの人にはプロフィールページが表示されず、ランキングや投稿では「匿名ユーザー」と表示されます。",
+      "visibilityCanChange": "あとからマイページで変更できます。"
     },
     "validation": {
       "password": {

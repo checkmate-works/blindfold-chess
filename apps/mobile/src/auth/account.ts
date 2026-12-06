@@ -47,16 +47,19 @@ export async function fetchAccount(): Promise<
 }
 
 /**
- * Sets the username, the display name and the country (`POST /username`).
- * Returns null on success, or the web's error code (`username_taken`,
- * `display_name_inappropriate`, `invalid_country`, …). An empty display
- * name is left out, and the server then uses the username for it; a null
- * country is left out and stays unset.
+ * Sets the username, the display name, the country and the profile
+ * visibility (`POST /username`). Returns null on success, or the web's
+ * error code (`username_taken`, `display_name_inappropriate`,
+ * `invalid_country`, …). An empty display name is left out, and the server
+ * then uses the username for it; a null country is left out and stays
+ * unset. The visibility is always sent, so the profile is created with the
+ * player's choice rather than made public first and changed after.
  */
 export async function submitUsername(
   username: string,
   displayName: string,
-  country: string | null = null,
+  country: string | null,
+  profileVisibility: ProfileVisibility,
 ): Promise<string | null> {
   const response = await callMobileApi("/username", {
     method: "POST",
@@ -64,6 +67,7 @@ export async function submitUsername(
       username,
       ...(displayName ? { displayName } : {}),
       ...(country ? { country } : {}),
+      profileVisibility,
     },
   });
   return failureCodeOf(response);

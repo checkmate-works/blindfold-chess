@@ -1254,7 +1254,10 @@
       "displayNamePlaceholder": "ej., Juan Ajedrez",
       "countryLabel": "País",
       "countryDescription": "Se muestra como bandera en tu perfil.",
-      "countryCanChange": "Puedes cambiarlo más tarde."
+      "countryCanChange": "Puedes cambiarlo más tarde.",
+      "visibilityLabel": "Visibilidad del perfil",
+      "visibilityDescription": "Tu cuenta es la misma que en el sitio web. Si es público, tu nombre de usuario y tu nombre para mostrar aparecen en tu página de perfil y en las clasificaciones del sitio. Si es privado, nadie más puede ver tu página de perfil y apareces como «Anónimo» en las clasificaciones y publicaciones.",
+      "visibilityCanChange": "Puedes cambiarlo más tarde en Mi página."
     },
     "validation": {
       "password": {

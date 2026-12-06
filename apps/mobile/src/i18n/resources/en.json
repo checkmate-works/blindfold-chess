@@ -1254,7 +1254,10 @@
       "displayNamePlaceholder": "e.g., John Chess",
       "countryLabel": "Country",
       "countryDescription": "Shown as a flag on your profile.",
-      "countryCanChange": "You can change it later."
+      "countryCanChange": "You can change it later.",
+      "visibilityLabel": "Profile visibility",
+      "visibilityDescription": "Your account is shared with the website. Public shows your username and display name on your profile page and on the leaderboards there. Private hides your profile page from everyone else and shows you as \"Anonymous\" on leaderboards and posts.",
+      "visibilityCanChange": "You can change it later in My Page."
     },
     "validation": {
       "password": {
