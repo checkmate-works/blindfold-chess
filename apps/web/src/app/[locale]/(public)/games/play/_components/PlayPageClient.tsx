@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
+import { FaExclamationTriangle } from 'react-icons/fa';
 
 import type { BoardVisibility } from '@/lib/games/board-visibility';
 import type { MoveInputPreferenceHint } from '@/lib/games/move-input-cookie';
@@ -85,24 +86,34 @@ export function PlayPageClient({
   // visible without scrolling up, so they are intentionally NOT mirrored here.
   // The span stays `truncate block` so an error string never wraps to 2 lines
   // / causes CLS on narrow viewports.
-  const hasError = !!moveError || boardRejectedAttempt !== null;
+  const errorText = moveError
+    ? lastAttemptedInput
+      ? `${t('invalidMove')}: ${lastAttemptedInput}`
+      : moveError
+    : boardRejectedAttempt !== null
+      ? boardRejectedAttempt
+        ? `${t('invalidMove')}: ${boardRejectedAttempt}`
+        : t('invalidMove')
+      : null;
   const titleContent = (
     <span
       className={`truncate block ${
-        hasError ? 'text-destructive' : isInitializing ? 'text-muted-foreground' : ''
+        errorText !== null ? 'text-destructive' : isInitializing ? 'text-muted-foreground' : ''
       }`}
     >
-      {moveError
-        ? lastAttemptedInput
-          ? `\u26A0 ${t('invalidMove')}: ${lastAttemptedInput}`
-          : `\u26A0 ${moveError}`
-        : boardRejectedAttempt !== null
-          ? boardRejectedAttempt
-            ? `\u26A0 ${t('invalidMove')}: ${boardRejectedAttempt}`
-            : `\u26A0 ${t('invalidMove')}`
-          : isInitializing
-            ? t('loading')
-            : t('title')}
+      {errorText !== null ? (
+        <>
+          <FaExclamationTriangle
+            className="mr-2 inline-block h-[0.8em] w-[0.8em] align-baseline"
+            aria-hidden="true"
+          />
+          {errorText}
+        </>
+      ) : isInitializing ? (
+        t('loading')
+      ) : (
+        t('title')
+      )}
     </span>
   );
 
