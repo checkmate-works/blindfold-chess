@@ -4471,7 +4471,21 @@
         "modReason": "理由",
         "modActor": "実行者",
         "modDate": "日時",
-        "adminActions": "管理操作"
+        "adminActions": "管理操作",
+        "streakSection": "ストリークとリマインダー",
+        "currentStreak": "現在のストリーク",
+        "longestStreak": "最長ストリーク",
+        "lastPracticeDate": "最後に練習した日",
+        "lastPracticeDateValue": "{date}（記録 {days} 日）",
+        "neverPractised": "練習の記録なし",
+        "streakToday": "基準日",
+        "streakDisplay": "ストリークの表示",
+        "shown": "表示",
+        "hidden": "非表示",
+        "reminder": "リマインダー",
+        "off": "OFF",
+        "lastRemindedOn": "最後に送った日",
+        "pushDevices": "プッシュ端末数"
       }
     },
     "stats": {
@@ -4501,6 +4515,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "現在のストリーク別ユーザー数",
+      "usersByStreakHelp": "ストリークは、リマインダーに保存されたタイムゾーン（無ければ最後に練習した日のタイムゾーン）での「今日」を基準に数えています。一度も練習していないユーザーは「なし」に入ります。",
+      "streakSummary": {
+        "activeStreaks": "ストリーク継続中",
+        "practisedToday": "今日練習した",
+        "reminderEnabled": "リマインダー ON",
+        "reminderWithoutDevice": "ON だが端末なし",
+        "displayDisabled": "ストリーク非表示"
+      },
+      "streakBuckets": {
+        "0": "なし",
+        "1": "1日",
+        "2": "2日",
+        "3-6": "3–6日",
+        "7-13": "7–13日",
+        "14-29": "14–29日",
+        "30plus": "30日以上"
       }
     },
     "filters": {

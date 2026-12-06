@@ -4471,7 +4471,21 @@
         "modReason": "Motivo",
         "modActor": "Autor",
         "modDate": "Fecha",
-        "adminActions": "Acciones de administrador"
+        "adminActions": "Acciones de administrador",
+        "streakSection": "Racha y recordatorio",
+        "currentStreak": "Racha actual",
+        "longestStreak": "Racha más larga",
+        "lastPracticeDate": "Último día de práctica",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# día} other {# días}} registrados)",
+        "neverPractised": "Nunca practicó",
+        "streakToday": "Contada al",
+        "streakDisplay": "Mostrar racha",
+        "shown": "Visible",
+        "hidden": "Oculta",
+        "reminder": "Recordatorio",
+        "off": "Desactivado",
+        "lastRemindedOn": "Último recordatorio para",
+        "pushDevices": "Dispositivos push"
       }
     },
     "stats": {
@@ -4501,6 +4515,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Usuarios por racha actual",
+      "usersByStreakHelp": "La racha de cada miembro se cuenta respecto a hoy en la zona horaria guardada con su recordatorio o, si no hay, la de su último día de práctica. Quienes nunca practicaron están en el grupo Ninguna.",
+      "streakSummary": {
+        "activeStreaks": "Rachas activas",
+        "practisedToday": "Practicaron hoy",
+        "reminderEnabled": "Recordatorio activo",
+        "reminderWithoutDevice": "Recordatorio sin dispositivo",
+        "displayDisabled": "Racha oculta"
+      },
+      "streakBuckets": {
+        "0": "Ninguna",
+        "1": "1 día",
+        "2": "2 días",
+        "3-6": "3–6 días",
+        "7-13": "7–13 días",
+        "14-29": "14–29 días",
+        "30plus": "30+ días"
       }
     },
     "filters": {
