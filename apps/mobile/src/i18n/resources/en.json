@@ -126,6 +126,12 @@
         "invalidFile": "This photo could not be used. Try another one.",
         "banned": "Your account cannot change its profile picture.",
         "generic": "Could not save your profile picture. Please try again."
+      },
+      "terms": {
+        "message": "Before uploading a profile photo, agree to the Terms of Service (version {{version}}). Your photo is visible to other users on the website.",
+        "read": "Read the Terms of Service",
+        "agree": "Agree and choose a photo",
+        "outdated": "The terms have changed. Review the current terms and try again."
       }
     },
     "activity": {
