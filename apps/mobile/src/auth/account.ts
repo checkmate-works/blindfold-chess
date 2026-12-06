@@ -5,8 +5,9 @@ import { readMobileJson, type MobileReadFailure } from "./read-mobile-json";
 
 /**
  * `GET /api/mobile/v1/me`. The server's {@link MobileMeResponse} always
- * carries every field, but only four are required here. The other five —
- * the avatar, the leaderboard opt-out, total EXP, level and highest rank —
+ * carries every field, but only four are required here. The other six —
+ * the avatar, the leaderboard opt-out, the profile visibility, total EXP,
+ * level and highest rank —
  * were added to the server after the app, so they are absent from servers
  * older than the field.
  */
@@ -19,6 +20,7 @@ export type MobileAccount = Pick<
       MobileMeResponse,
       | "avatarUrl"
       | "hiddenFromLeaderboard"
+      | "profileVisibility"
       | "totalExp"
       | "level"
       | "highestRank"
@@ -94,6 +96,35 @@ export async function submitLeaderboardHidden(
   const response = await callMobileApi("/leaderboard-visibility", {
     method: "POST",
     body: { hidden },
+  });
+  return failureCodeOf(response);
+}
+
+/**
+ * The profile visibilities this build can show and set. `GET /me` sends a
+ * plain string so that a value added to the server later (followers-only)
+ * reads here as one this build does not know, rather than as either of these.
+ */
+export type ProfileVisibility = "public" | "private";
+
+export function isKnownProfileVisibility(
+  value: string | undefined,
+): value is ProfileVisibility {
+  return value === "public" || value === "private";
+}
+
+/**
+ * Sets who may see the signed-in user's web profile and their name on what
+ * they post (`POST /profile-visibility`), the web's privacy setting
+ * "Private profile". Returns null on success, or why not: an `ApiFailure`,
+ * the server's code (`username_required`, `banned`, …) or `serverError`.
+ */
+export async function submitProfileVisibility(
+  visibility: ProfileVisibility,
+): Promise<string | null> {
+  const response = await callMobileApi("/profile-visibility", {
+    method: "POST",
+    body: { visibility },
   });
   return failureCodeOf(response);
 }

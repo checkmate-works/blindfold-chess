@@ -100,6 +100,15 @@
     "loadFailed": "No se pudo cargar tu cuenta.",
     "retry": "Reintentar",
     "webProfile": "Ver tu perfil en el sitio web",
+    "profileVisibility": {
+      "row": "Visibilidad del perfil",
+      "public": "Público",
+      "private": "Privado",
+      "title": "Visibilidad del perfil",
+      "makePrivate": "Hacer privado mi perfil",
+      "help": "Nadie más podrá abrir tu página de perfil, y tu nombre se mostrará como «Anónimo» en todo lo que hayas publicado —publicaciones, partidas, problemas, katas— y en las clasificaciones (también cuando lo veas tú). Tu actividad deja de aparecer en la cronología de inicio, tus seguidores no reciben avisos de tus nuevas publicaciones y nadie puede empezar a seguirte. El contenido que publicaste sigue siendo público. En algunas páginas el nombre del autor puede tardar un poco en cambiar.",
+      "failed": "No se pudo cambiar el ajuste. Comprueba tu conexión e inténtalo de nuevo."
+    },
     "suspended": {
       "title": "Tu cuenta está suspendida",
       "message": "Puedes seguir practicando y jugando contra la IA, pero nada se añade a tus registros, tu Exp ni las clasificaciones. Si crees que es un error, ponte en contacto con nosotros.",

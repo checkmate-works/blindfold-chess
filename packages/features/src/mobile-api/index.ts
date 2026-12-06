@@ -123,6 +123,15 @@ export type MobileMeResponse = {
   avatarUrl: string | null;
   /** Opted out of the public leaderboards (scores are still recorded). */
   hiddenFromLeaderboard: boolean;
+  /**
+   * Who may see the user's web profile and their name on what they post:
+   * `public`, or `private` (the profile page answers only its owner, and
+   * the user is drawn as an anonymous author elsewhere). Set with
+   * `POST /profile-visibility`. A plain string rather than a union: a value
+   * added to the server later (such as followers-only) must reach an app
+   * built before it as something it can recognise as unknown.
+   */
+  profileVisibility: string;
   banned: boolean;
   totalExp: number;
   /** The level `totalExp` gives on the shared curve. */

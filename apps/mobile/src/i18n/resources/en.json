@@ -100,6 +100,15 @@
     "loadFailed": "Couldn't load your account.",
     "retry": "Try again",
     "webProfile": "View your profile on the website",
+    "profileVisibility": {
+      "row": "Profile visibility",
+      "public": "Public",
+      "private": "Private",
+      "title": "Profile visibility",
+      "makePrivate": "Make my profile private",
+      "help": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change.",
+      "failed": "Couldn't change the setting. Check your connection and try again."
+    },
     "suspended": {
       "title": "Your account is suspended",
       "message": "You can keep practicing and playing against the AI, but nothing is added to your records, Exp or the leaderboards. If you think this is a mistake, please contact us.",
