@@ -4,13 +4,17 @@ import { useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { buildProfileHref } from '@/lib/users/author-profile';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { GameCommentBody } from '@/app/[locale]/(public)/games/shared/[id]/_components/GameCommentBody';
+import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
 import { CommentNodeLayout } from '@/app/[locale]/_components/CommentNodeLayout';
 import { LinkedText } from '@/app/[locale]/_components/LinkedText';
+import { ReportedContentGate } from '@/app/[locale]/_components/ReportedContentGate';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
+import { useCurrentPathAsNext } from '@/app/[locale]/_hooks/use-current-path-as-next';
 
 import { formatAbsoluteDateTime } from '../_lib/absolute-time';
 import type { CommentTreeNode, FlatReply, ReplyGroup } from '../_lib/comment-tree';
@@ -101,6 +105,10 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
   // act on a row the author has already retracted.
   const showSpoiler = !isDeleted && enableSpoiler && localIsSpoiler && !isSpoilerRevealed;
   const isOwnComment = !isDeleted && currentUserId !== undefined && currentUserId === node.userId;
+  // Anyone else may report it, signed-out viewers included: the report page
+  // sends them to sign in and back.
+  const canReport = !isDeleted && !isOwnComment;
+  const currentPath = useCurrentPathAsNext();
   const wasEdited = localUpdatedAt.getTime() > new Date(node.createdAt).getTime();
   const isRoot = replyGroups !== undefined;
   // The "N replies hidden" label needs to match what collapsing actually
@@ -206,6 +214,18 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
           {isOwnComment && !isCollapsed && !isEditing && (
             <CommentOwnerMenu node={node} onEdit={() => setIsEditing(true)} />
           )}
+          {canReport && !isCollapsed && (
+            <ActionsMenu
+              ariaLabel={tTopics('moreActions')}
+              items={[
+                {
+                  key: 'report',
+                  label: tTopics('report'),
+                  href: buildReportHref(locale, 'topic_post', node.id, currentPath),
+                },
+              ]}
+            />
+          )}
         </div>
       )}
 
@@ -249,33 +269,40 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
                 )}
             </>
           ) : (
-            <div className="relative" aria-live="polite">
-              {replyToDisplayName && (
-                <p className="text-sm font-medium text-primary mb-1">@{replyToDisplayName}</p>
-              )}
-              <p
-                className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed"
-                aria-hidden={showSpoiler || undefined}
-              >
-                {moveNotationLine ? (
-                  <GameCommentBody
-                    text={localContent}
-                    locale={locale}
-                    moves={moveNotationLine.moves}
-                    startingFen={moveNotationLine.startingFen}
-                    playerColor={moveNotationLine.playerColor}
-                  />
-                ) : moveNotationFen ? (
-                  <MoveNotationText text={localContent} locale={locale} fen={moveNotationFen} />
-                ) : (
-                  <LinkedText text={localContent} locale={locale} />
+            <ReportedContentGate
+              targetType="topic_post"
+              targetId={node.id}
+              labels={{ notice: tTopics('reportedNotice'), show: tTopics('showReported') }}
+            >
+              <div className="relative" aria-live="polite">
+                {replyToDisplayName && (
+                  <p className="text-sm font-medium text-primary mb-1">@{replyToDisplayName}</p>
                 )}
-              </p>
-              {showSpoiler && <CommentSpoilerOverlay onReveal={() => setIsSpoilerRevealed(true)} />}
-            </div>
+                <p
+                  className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed"
+                  aria-hidden={showSpoiler || undefined}
+                >
+                  {moveNotationLine ? (
+                    <GameCommentBody
+                      text={localContent}
+                      locale={locale}
+                      moves={moveNotationLine.moves}
+                      startingFen={moveNotationLine.startingFen}
+                      playerColor={moveNotationLine.playerColor}
+                    />
+                  ) : moveNotationFen ? (
+                    <MoveNotationText text={localContent} locale={locale} fen={moveNotationFen} />
+                  ) : (
+                    <LinkedText text={localContent} locale={locale} />
+                  )}
+                </p>
+                {showSpoiler && (
+                  <CommentSpoilerOverlay onReveal={() => setIsSpoilerRevealed(true)} />
+                )}
+              </div>
+              {!isEditing && extraContentByPostId?.get(node.id)}
+            </ReportedContentGate>
           ))}
-
-      {!isCollapsed && !isDeleted && !isEditing && extraContentByPostId?.get(node.id)}
     </CommentNodeLayout>
   );
 }
