@@ -422,16 +422,14 @@ function RecallRun({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={styles.strip}>
-              <OpponentReplyStrip
-                opponentColor={shown?.side === "black" ? "b" : "w"}
-                move={shown?.move ?? null}
-                replyCount={shown?.replyCount ?? 0}
-                done={0}
-                total={null}
-                label={shown?.auto === false ? t("recall.lastMove") : undefined}
-              />
-            </View>
+            <OpponentReplyStrip
+              opponentColor={shown?.side === "black" ? "b" : "w"}
+              move={shown?.move ?? null}
+              replyCount={shown?.replyCount ?? 0}
+              done={0}
+              total={null}
+              label={shown?.auto === false ? t("recall.lastMove") : undefined}
+            />
 
             <View style={styles.board}>
               <InlineBoard
@@ -556,12 +554,6 @@ const styles = StyleSheet.create({
   headerButtons: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  // As wide as the board under it, as the puzzle session's strip: a
-  // bordered card whose edges stop short of the board's reads as
-  // misaligned.
-  strip: {
-    marginHorizontal: boardBleed,
   },
   // Out of the column's margins to `boardSideInset`, as the AI game's
   // board. Raised as `InlineBoard` raises itself, for the hide badge that

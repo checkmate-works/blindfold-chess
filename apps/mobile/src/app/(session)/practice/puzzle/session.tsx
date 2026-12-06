@@ -433,7 +433,7 @@ function PuzzleSolver({
             keyboardShouldPersistTaps="handled"
             scrollEnabled={!pieceHeld}
           >
-            <View style={styles.strip} onLayout={measure("progress")}>
+            <View onLayout={measure("progress")}>
               <OpponentReplyStrip
                 opponentColor={playerIsBlack ? "w" : "b"}
                 move={lastReply?.san ?? null}
@@ -546,13 +546,6 @@ const styles = StyleSheet.create({
   },
   footerAction: {
     flex: 1,
-  },
-  // As wide as the board under it: a bordered card directly above the
-  // board reads as misaligned when its edges stop 8pt short of the
-  // board's. The keypad keeps the column's margin; a gap and a row of
-  // keys do not draw an edge to line up with.
-  strip: {
-    marginHorizontal: boardBleed,
   },
   // Out of the column's margins to `boardSideInset`, as the AI game's
   // board. Raised as the AI game's is, for the hide badge that hangs over

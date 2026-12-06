@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { PieceColor } from "@blindfold-chess/types";
 
 import {
+  boardBleed,
   borderRadius,
   fontSize,
   fontWeight,
@@ -63,6 +64,13 @@ const REPLY_TAP_DELAY_MS = 350;
  * too), which `label` names instead of "Opponent's reply"; such a move
  * leaves `replyCount` where it was, since the player has just felt their
  * own move graded and needs no second signal for it.
+ *
+ * It is as wide as the board under it (`boardBleed`, the margin the
+ * sessions' boards stick out by): a bordered card directly above the board
+ * reads as misaligned when its edges stop short of the board's. The width
+ * is the strip's own so that a screen placing it cannot leave it out; a
+ * help picture, whose small board keeps the column's margins, turns it off
+ * with `bleed={false}`.
  */
 export function OpponentReplyStrip({
   opponentColor,
@@ -71,6 +79,7 @@ export function OpponentReplyStrip({
   done,
   total,
   label,
+  bleed = true,
 }: {
   opponentColor: PieceColor;
   /** The opponent's last reply in SAN, or `null` before the first one. */
@@ -83,6 +92,8 @@ export function OpponentReplyStrip({
   total: number | null;
   /** What the move is, in place of "Opponent's reply". */
   label?: string;
+  /** Out to the session board's width; off for a picture in a help sheet. */
+  bleed?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
@@ -149,7 +160,11 @@ export function OpponentReplyStrip({
       ]
         .filter(Boolean)
         .join(". ")}
-      style={[styles.card, { backgroundColor, borderColor: colors.border }]}
+      style={[
+        styles.card,
+        bleed && styles.bleed,
+        { backgroundColor, borderColor: colors.border },
+      ]}
     >
       <View style={styles.reply}>
         {move === null ? (
@@ -211,6 +226,9 @@ export function OpponentReplyStrip({
 const MAX_DOTS = 5;
 
 const styles = StyleSheet.create({
+  bleed: {
+    marginHorizontal: boardBleed,
+  },
   // Tall enough for the move, so the waiting line does not make the row
   // grow when the first reply replaces it.
   card: {

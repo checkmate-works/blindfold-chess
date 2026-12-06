@@ -86,6 +86,7 @@ function ReplyStrip() {
   return (
     <Picture centred={false}>
       <OpponentReplyStrip
+        bleed={false}
         opponentColor="b"
         move="Rxe8"
         replyCount={1}
