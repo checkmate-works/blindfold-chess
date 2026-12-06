@@ -1434,7 +1434,9 @@
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
       "replyPending": "Aguardando sua jogada",
-      "progress": "Lance {{done}} de {{total}}"
+      "progress": "Lance {{done}} de {{total}}",
+      "hint": "Dica",
+      "hintPlayed": "Dica: {{move}} foi jogado por você"
     },
     "result": {
       "title": "Resultados",
@@ -1707,8 +1709,8 @@
       "body": "\"Mostrar Tabuleiro\" abre o tabuleiro, e então você pode responder movendo as peças nele. Mas cada abertura é contada e reduz a EXP que você pode ganhar. O botão do olho cobre o tabuleiro de novo."
     },
     "answer": {
-      "title": "A resposta e \"Só memorizar\"",
-      "body": "Travou? \"Ver resposta\" mostra a solução. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+      "title": "Dicas, respostas e \"Só memorizar\"",
+      "body": "Travou? \"Dica\" joga só o próximo lance por você, e você continua resolvendo a partir dali. Lances jogados por uma dica não rendem EXP. \"Ver resposta\" para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
     }
   },
   "positionMemoryHelp": {

@@ -1434,7 +1434,9 @@
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
       "replyPending": "Waiting for your move",
-      "progress": "Move {{done}} of {{total}}"
+      "progress": "Move {{done}} of {{total}}",
+      "hint": "Hint",
+      "hintPlayed": "Hint: {{move}} was played for you"
     },
     "result": {
       "title": "Results",
@@ -1707,8 +1709,8 @@
       "body": "\"Show Board\" opens the board, and you can then answer by moving the pieces on it. Every time you open it is counted, though, and lowers the EXP you can earn. The eye button covers the board again."
     },
     "answer": {
-      "title": "The answer and \"Memorize only\"",
-      "body": "Stuck? \"Show answer\" plays out the solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "title": "Hints, answers and \"Memorize only\"",
+      "body": "Stuck? \"Hint\" plays just the next move for you, and you solve on from there. Moves a hint played earn no EXP. \"Show answer\" stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {
