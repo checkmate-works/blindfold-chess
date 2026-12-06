@@ -6,6 +6,7 @@ import { unstable_isUnrecognizedActionError as isUnrecognizedActionError } from 
 
 import { useRouter } from '@/i18n/routing';
 import { useSafeLocale } from '@/i18n/use-safe-locale';
+import { countHintedMoves } from '@blindfold-chess/features/puzzle';
 import type { Attempt, SolveContext } from '@blindfold-chess/features/puzzle';
 import { currentTimeZone } from '@blindfold-chess/features/streak';
 
@@ -21,7 +22,11 @@ type FinishSolveArgs = {
   solutionLine: string;
   /** Full attempt history including the final winning move. */
   attempts: Attempt[];
-  /** Number of player slots in the solved line, recorded for EXP grant. */
+  /**
+   * Number of player slots in the solved line. The EXP grant takes it less
+   * the moves hints played (`countHintedMoves`), so only the moves the
+   * player found earn EXP.
+   */
   playerMoveCount: number;
   /** Number of times the user peeked at the board during the run. */
   peekCount: number;
@@ -119,7 +124,11 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
       // id — so the save is stashed and the result page is loaded with a full
       // document navigation, which brings the new build's JavaScript; the
       // result page then sends the stashed save itself.
-      const input = { playerMoveCount, incorrectAttempts, peekCount };
+      const input = {
+        playerMoveCount: playerMoveCount - countHintedMoves(attempts),
+        incorrectAttempts,
+        peekCount,
+      };
       const timeZone = currentTimeZone();
       let expEventId: string | undefined;
       let reloadingForNewDeployment = false;

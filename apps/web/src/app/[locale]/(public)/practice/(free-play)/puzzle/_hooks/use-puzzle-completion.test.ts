@@ -63,6 +63,31 @@ describe('usePuzzleCompletion', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  it('grants EXP only for the moves the player found, not those a hint played', async () => {
+    vi.mocked(savePuzzleResult).mockResolvedValue({ success: true });
+
+    const { result } = renderHook(() => usePuzzleCompletion({ positionId: 'p1', fen: 'fen' }));
+    act(() => {
+      result.current.finishSolve({
+        solutionLine: 'Nf7+ Kg8 Nh6+ Kh8 Qg8+',
+        attempts: [
+          { move: 'Nf7+', isCorrect: true },
+          { move: 'Nh6+', isCorrect: true, hinted: true },
+          { move: 'Qh5', isCorrect: false },
+          { move: 'Qg8+', isCorrect: true },
+        ],
+        playerMoveCount: 3,
+        peekCount: 0,
+        playerMoves: ['Nf7+', 'Nh6+', 'Qg8+'],
+      });
+    });
+
+    expect(savePuzzleResult).toHaveBeenCalledWith(
+      { playerMoveCount: 2, incorrectAttempts: 1, peekCount: 0 },
+      'Europe/Stockholm'
+    );
+  });
+
   it('stashes the save and reloads into the result page when the action is unknown to the server', async () => {
     vi.mocked(savePuzzleResult).mockRejectedValue(
       new UnrecognizedActionError('Server Action "abc" was not found on the server.')

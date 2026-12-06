@@ -1714,6 +1714,8 @@
         "correctMove": "Correto",
         "incorrect": "Incorreto. Tente novamente.",
         "showAnswer": "Ver resposta",
+        "hint": "Dica",
+        "hintPlayed": "Dica: {move} foi jogado por você",
         "showBoard": "Mostrar Tabuleiro",
         "whitePlayed": "Brancas jogam {move}",
         "blackPlayed": "Pretas jogam {move}"

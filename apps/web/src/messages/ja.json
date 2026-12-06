@@ -1695,6 +1695,8 @@
         "correctMove": "正解",
         "incorrect": "不正解です。もう一度挑戦してください。",
         "showAnswer": "答えを見る",
+        "hint": "ヒント",
+        "hintPlayed": "ヒント: {move} を指しました",
         "showBoard": "ボードを表示",
         "whitePlayed": "白が {move} を指しました",
         "blackPlayed": "黒が {move} を指しました"
