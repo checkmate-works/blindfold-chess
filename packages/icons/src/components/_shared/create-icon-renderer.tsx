@@ -11,6 +11,7 @@ import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
+import { streakData } from "../../data/streak";
 import type { SvgElement, StrokeIconSvgData } from "../../data/types";
 import { undoData } from "../../data/undo";
 import type {
@@ -188,6 +189,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
 
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
+  const StreakIcon = createStrokeIcon(streakData, "StreakIcon");
   const DiagonalArrowIcon = createStrokeIcon(
     diagonalArrowData,
     "DiagonalArrowIcon",
@@ -221,6 +223,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    StreakIcon,
     DiagonalArrowIcon,
     AntiDiagonalArrowIcon,
     BeltIcon,
