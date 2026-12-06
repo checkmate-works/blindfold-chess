@@ -217,3 +217,41 @@ export const signupPlatforms = pgTable('signup_platforms', {
 });
 
 export type SignupPlatformRow = typeof signupPlatforms.$inferSelect;
+
+/**
+ * Terms acceptances (規約同意) — which version of the terms of service each
+ * member accepted, and when. Append-only: a new version adds a row, nothing
+ * is updated.
+ *
+ * @design One row per member and version
+ * `uq_terms_acceptance_user_version` makes accepting the same version twice a
+ * no-op (`onConflictDoNothing`), and the rows for earlier versions are the
+ * history: which text the member agreed to at which time. "Has the member
+ * accepted the current terms?" is the existence of the row for
+ * `CURRENT_TERMS_VERSION` (`@/lib/legal/terms-acceptance`).
+ *
+ * @design Its own table, not a column on `profiles`
+ * `profiles` is readable column-for-column by `anon` through PostgREST, and
+ * whether a member accepted the terms is not public; a single column would
+ * also keep only the latest version, losing the trail. Like
+ * `signup_platforms`, this table has no client privileges; only the server's
+ * Drizzle connection reads it. `platform` uses the `SignupPlatform`
+ * vocabulary (where the acceptance was given; null when the client did not
+ * say). The FK to `auth.users` is `ON DELETE CASCADE`, defined in
+ * `drizzle/supabase/foreign_keys_and_grants.sql`: an acceptance means nothing
+ * once the member is gone.
+ */
+export const termsAcceptances = pgTable(
+  'terms_acceptances',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(), // references auth.users ON DELETE CASCADE — FK defined in custom SQL
+    /** The `CURRENT_TERMS_VERSION` the member was shown, `YYYY-MM-DD`. */
+    termsVersion: varchar('terms_version', { length: 20 }).notNull(),
+    platform: varchar('platform', { length: 10 }).$type<'web' | 'ios' | 'android'>(),
+    ...createdAtOnly,
+  },
+  (table) => [unique('uq_terms_acceptance_user_version').on(table.userId, table.termsVersion)]
+);
+
+export type TermsAcceptanceRow = typeof termsAcceptances.$inferSelect;
