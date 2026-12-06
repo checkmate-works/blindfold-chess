@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/app/_components';
-import { Link } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { formatMovesToPgn, formatPgnToText } from '@blindfold-chess/features/chess-core/pgn-format';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
@@ -13,6 +13,7 @@ import type { Attempt } from '@blindfold-chess/features/puzzle';
 import { FaEye } from 'react-icons/fa';
 
 import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
+import { captureError } from '@/lib/sentry/capture-error';
 import { readSessionItem } from '@/lib/storage/session-storage';
 import { buildProfileHref } from '@/lib/users/author-profile';
 
@@ -27,7 +28,8 @@ import { lichessAnalysisUrlsAt } from '@/app/[locale]/_lib/lichess-analysis-urls
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ResultLikeCta } from '../../_components/ResultLikeCta';
-import { puzzleResultStorageKey } from '../_lib/puzzle-result-storage';
+import { savePuzzleResult } from '../_actions/savePuzzleResult';
+import { puzzleResultStorageKey, takePendingPuzzleSave } from '../_lib/puzzle-result-storage';
 import { AttemptHistoryPanel, AttemptStatusBadge } from './AttemptHistoryPanel';
 import { PuzzleSolutionReplay } from './PuzzleSolutionReplay';
 
@@ -77,6 +79,30 @@ export function PuzzleResultClient({
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [solutionLine, setSolutionLine] = useState<string>(solutionLines[0] ?? '');
   const [peekCount, setPeekCount] = useState(0);
+  const router = useRouter();
+
+  // Sends the EXP grant the session page could not: it stashes the save and
+  // loads this page afresh when its own call hit a deployment that no longer
+  // knows the action (`usePuzzleCompletion` explains when). This page runs the
+  // current build, so the call goes through; on a grant, re-requesting the
+  // page with `?grant=` has the server render the EXP banner as it would
+  // have on the normal path.
+  useEffect(() => {
+    const pending = takePendingPuzzleSave(positionId);
+    if (!pending) return;
+    savePuzzleResult(pending.input, pending.timeZone)
+      .then((result) => {
+        if (result.success && result.expEventId) {
+          router.replace(
+            `/practice/puzzle/${positionId}/result?grant=${encodeURIComponent(result.expEventId)}`,
+            { scroll: false }
+          );
+        }
+      })
+      .catch((err) => {
+        captureError(err, '[PuzzleResultClient] savePuzzleResult (retry after deploy)');
+      });
+  }, [positionId, router]);
 
   useEffect(() => {
     try {
