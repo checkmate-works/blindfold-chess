@@ -2,14 +2,17 @@
 
 import { useCallback, useRef, useState } from 'react';
 
+import { unstable_isUnrecognizedActionError as isUnrecognizedActionError } from 'next/navigation';
+
 import { useRouter } from '@/i18n/routing';
+import { useSafeLocale } from '@/i18n/use-safe-locale';
 import type { Attempt, SolveContext } from '@blindfold-chess/features/puzzle';
 import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { savePuzzleResult } from '../_actions/savePuzzleResult';
-import { writePuzzleResult } from '../_lib/puzzle-result-storage';
+import { writePendingPuzzleSave, writePuzzleResult } from '../_lib/puzzle-result-storage';
 
 const AUTO_NAVIGATE_DELAY_MS = 1000;
 
@@ -69,6 +72,7 @@ type Return = {
  */
 export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Return {
   const router = useRouter();
+  const locale = useSafeLocale();
   const [isSolved, setIsSolved] = useState(false);
   const [isNavigatingToResult, setIsNavigatingToResult] = useState(false);
   /**
@@ -102,25 +106,48 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
       // 1s feedback delay elapses. If it doesn't (slow network, error), the
       // grant is still persisted DB-side — only the result page's EXP display
       // misses out on this navigation, and it is acceptable degradation.
+      //
+      // One failure is recovered rather than dropped: the page outliving a
+      // deploy. Next.js gives every Server Action a new id on each build, so
+      // a tab still running the previous build's JavaScript calls an id the
+      // new deployment does not know and the action rejects with
+      // `UnrecognizedActionError` (HTTP 409) before any of it runs. Vercel's
+      // Skew Protection would route the call back to the tab's own
+      // deployment, but only for deployments younger than its max age (12
+      // hours on this project), so a tab opened the day before still misses.
+      // Retrying from this page cannot help — this bundle only knows the old
+      // id — so the save is stashed and the result page is loaded with a full
+      // document navigation, which brings the new build's JavaScript; the
+      // result page then sends the stashed save itself.
+      const input = { playerMoveCount, incorrectAttempts, peekCount };
+      const timeZone = currentTimeZone();
       let expEventId: string | undefined;
-      void savePuzzleResult({ playerMoveCount, incorrectAttempts, peekCount }, currentTimeZone())
+      let reloadingForNewDeployment = false;
+      void savePuzzleResult(input, timeZone)
         .then((result) => {
           if (result.success && result.expEventId) {
             expEventId = result.expEventId;
           }
         })
         .catch((err) => {
+          if (isUnrecognizedActionError(err)) {
+            reloadingForNewDeployment = true;
+            writePendingPuzzleSave(positionId, { input, timeZone });
+            window.location.assign(`/${locale}${baseUrl}`);
+            return;
+          }
           captureError(err, '[usePuzzleCompletion] savePuzzleResult');
         });
 
       setTimeout(() => {
+        if (reloadingForNewDeployment) return;
         const finalUrl = expEventId
           ? `${baseUrl}?grant=${encodeURIComponent(expEventId)}`
           : baseUrl;
         router.push(finalUrl);
       }, AUTO_NAVIGATE_DELAY_MS);
     },
-    [positionId, fen, router, onSolve]
+    [positionId, fen, router, locale, onSolve]
   );
 
   return { isSolved, isNavigatingToResult, finishSolve };
