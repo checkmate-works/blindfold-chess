@@ -26,6 +26,10 @@ const ACTION_BADGE_VARIANTS: Record<ModerationActionType, AdminBadgeVariant> = {
   revoke_grant: 'caution',
   unfeature_puzzle: 'caution',
   unfeature_memory_position: 'caution',
+  delete_game_comment: 'caution',
+  reset_profile: 'caution',
+  resolve_report: 'caution',
+  dismiss_report: 'neutral',
   grant_rank: 'neutral',
   delete_chunk: 'neutral',
 };
