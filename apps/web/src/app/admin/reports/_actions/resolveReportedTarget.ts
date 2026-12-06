@@ -124,7 +124,8 @@ export async function resolveReportedTarget(input: {
     if ('error' in reset) {
       // `avatarNotCleared` passes through with the reports still open: the
       // fields are reset, and running the reset again retries the avatar.
-      return reset.error === 'profileNotFound' ? { error: 'removalFailed' } : reset;
+      if (reset.error === 'profileNotFound') return { error: 'removalFailed' };
+      return { error: reset.error };
     }
   } else if (resolution === 'ban' && banTargetId) {
     const banned = await banUser(banTargetId, reason);
