@@ -114,9 +114,10 @@ SELECT public.ensure_auth_users_fk('profiles', 'profiles_id_fkey', 'id', 'CASCAD
 -- validates every field first, so the client never needed this privilege.
 --
 -- SELECT is granted per column, not on the table. A profile row is public, but
--- two of its columns are not the public's to read: `banned_at` says whether and
--- when a member was banned, and `hidden_from_leaderboard` is a member's own
--- privacy choice. With a table-wide grant both were one PostgREST request away
+-- three of its columns are not the public's to read: `banned_at` says whether
+-- and when a member was banned, and `hidden_from_leaderboard` and
+-- `profile_visibility` are a member's own privacy choices (a private row is
+-- hidden from other readers altogether by `profiles_select_policy`). With a table-wide grant both were one PostgREST request away
 -- for anyone holding the publishable key. Neither the web app nor the mobile app
 -- reads profiles through PostgREST — every read goes through the service-role
 -- connection — so the only effect on clients is that `select=*` and any request
