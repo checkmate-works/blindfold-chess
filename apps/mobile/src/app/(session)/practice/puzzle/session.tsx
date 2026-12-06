@@ -65,8 +65,10 @@ const SOLVED_PAUSE_MS = 900;
  * open, as on the web and unlike an AI game: peeks count against the run's
  * EXP together with the wrong moves, so closing it after every move would
  * charge a player solving on the board one peek per move of the line where
- * the web charges one. The eye in the header covers it again for a player
- * who looked once and wants to go on blind.
+ * the web charges one. As in an AI game and on the detail page, the eye
+ * badge on the opened board's corner covers it again for a player who
+ * looked once and wants to go on blind, and the header holds the flip
+ * while it is open.
  *
  * The board is an AI game's size (`useChessBoardSize`), so the three
  * screens' boards match. "Show answer" stays pinned in the footer while
@@ -197,6 +199,9 @@ function PuzzleSolver({
   const inputRef = useRef<ButtonInputHandle>(null);
   const [peekCount, setPeekCount] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  // Null until the player flips: the side to move's, as on the detail page.
+  const [flippedByPlayer, setFlippedByPlayer] = useState<boolean | null>(null);
+  const flipped = flippedByPlayer ?? playerIsBlack;
   // While a piece is held on the board, the screen must not scroll under
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
@@ -218,23 +223,32 @@ function PuzzleSolver({
           confirm={puzzleCloseNeedsConfirm(session.playerMoves)}
         />
       ),
-      // Covering the board again is free; only opening it counts. The
-      // help stays last, so the eye comes and goes without moving it.
+      // As on a puzzle's detail page: a covered board has no side to face,
+      // so the flip comes only with the opened one, before the help, which
+      // stays last so it does not move.
       headerRight: () => (
         <View style={styles.headerButtons}>
           {revealed ? (
             <HeaderIconButton
-              icon="eye-off-outline"
-              accessibilityLabel={t("puzzle.session.hideBoard")}
-              onPress={() => setRevealed(false)}
-              testID="puzzle-hide-board"
+              icon="swap-vertical"
+              accessibilityLabel={t("puzzle.session.flipBoard")}
+              onPress={() => setFlippedByPlayer(!flipped)}
+              testID="puzzle-flip-board"
             />
           ) : null}
           <HelpHeaderButton onPress={openHelp} />
         </View>
       ),
     });
-  }, [navigation, puzzle.title, revealed, t, openHelp, session.playerMoves]);
+  }, [
+    navigation,
+    puzzle.title,
+    revealed,
+    flipped,
+    t,
+    openHelp,
+    session.playerMoves,
+  ]);
 
   const [heights, setHeights] = useState<MeasuredHeights>({});
   const measure = (part: keyof MeasuredHeights) => (e: LayoutChangeEvent) => {
@@ -378,7 +392,8 @@ function PuzzleSolver({
               <PuzzleBoard
                 fen={session.currentFen}
                 piecesFen={puzzle.fen}
-                flipped={playerIsBlack}
+                flipped={flipped}
+                movableColor={playerIsBlack ? "black" : "white"}
                 lastMove={lastMove}
                 revealed={revealed}
                 onReveal={() => {
@@ -386,6 +401,7 @@ function PuzzleSolver({
                   setPeekCount((n) => n + 1);
                 }}
                 onMove={solved ? undefined : (san) => handleSubmit(san, false)}
+                onHide={() => setRevealed(false)}
                 onDragActiveChange={setPieceHeld}
                 solved={solved}
               />
@@ -468,8 +484,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   // Out of the column's margins to `boardSideInset`, as the AI game's
-  // board.
+  // board. Raised as the AI game's is, for the hide badge that hangs over
+  // the gap to the keypad.
   board: {
     marginHorizontal: boardBleed,
+    zIndex: 1,
   },
 });

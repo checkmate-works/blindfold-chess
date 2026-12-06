@@ -3,8 +3,10 @@ import { StyleSheet, Text, View } from "react-native";
 import { BlurTargetView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 
+import type { Side } from "@blindfold-chess/types";
+
 import { ChessBoard } from "../../ai-game/components";
-import { PeekMask } from "../../ai-game/components/InlineBoard";
+import { HideBoardBadge, PeekMask } from "../../ai-game/components/InlineBoard";
 import {
   borderRadius,
   fontSize,
@@ -41,7 +43,8 @@ import { MaskPieceList } from "./MaskPieceList";
  * graded like a move from the keypad; covered, it takes no moves. It stays
  * open until the session covers it again: a right move does not close it,
  * as it does not on the web, so solving on the board costs one peek however
- * many moves the line has.
+ * many moves the line has. The eye badge on its corner (`onHide`) covers
+ * it again, as in an AI game and on the detail page; covering is free.
  *
  * `solved` lays "Correct!" over whichever of the two is showing, where the
  * player is looking when the last move goes in, and greys the pill out.
@@ -50,9 +53,11 @@ export function PuzzleBoard({
   fen,
   piecesFen,
   flipped,
+  movableColor,
   lastMove = null,
   revealed,
   onReveal,
+  onHide,
   onMove,
   onDragActiveChange,
   solved = false,
@@ -63,9 +68,13 @@ export function PuzzleBoard({
   /** The puzzle's starting position, listed on the glass. */
   piecesFen: string;
   flipped: boolean;
+  /** The solver's side, whose pieces the opened board moves, however it is flipped. */
+  movableColor: Side;
   lastMove?: { from: string; to: string } | null;
   revealed: boolean;
   onReveal: () => void;
+  /** Covers the opened board again; without it there is no badge. */
+  onHide?: () => void;
   /** Makes the opened board playable; leave it unset once nothing is to be answered. */
   onMove?: (san: string) => void;
   /** See `ChessBoard`'s `onDragActiveChange`. */
@@ -88,7 +97,7 @@ export function PuzzleBoard({
             lastMove={lastMove}
             maxSize={maxSize}
             onMove={revealed ? onMove : undefined}
-            movableColor={flipped ? "black" : "white"}
+            movableColor={movableColor}
             onDragActiveChange={onDragActiveChange}
           />
         </BlurTargetView>
@@ -111,6 +120,8 @@ export function PuzzleBoard({
             <MaskPieceList fen={piecesFen} showSideToMove />
           </View>
         )}
+        {/* After the board, so the badge stays on top of its corner. */}
+        {revealed && onHide ? <HideBoardBadge onPress={onHide} /> : null}
         {solved ? (
           <View pointerEvents="none" style={styles.solved}>
             <Text

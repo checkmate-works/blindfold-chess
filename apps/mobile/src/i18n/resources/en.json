@@ -1426,7 +1426,6 @@
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
-      "hideBoard": "Hide Board",
       "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
