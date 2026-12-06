@@ -872,9 +872,9 @@
   },
   "pgnInput": {
     "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Complete \"{suggestion}\"",
-    "tabToComplete": "💡 Press Tab to complete \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ Valid PGN with # move} other {✓ Valid PGN with # moves}}",
+    "completeSuggestion": "Complete \"{suggestion}\"",
+    "tabToComplete": "Press Tab to complete \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {Valid PGN with # move} other {Valid PGN with # moves}}",
     "clear": "Clear PGN",
     "clearConfirmTitle": "Clear PGN?",
     "clearConfirmMessage": "This will erase the pasted text. This can't be undone.",
@@ -1692,10 +1692,12 @@
       },
       "session": {
         "title": "Solve",
-        "correct": "Correct! 🎉",
+        "correct": "Correct!",
         "correctMove": "Correct",
         "incorrect": "Incorrect. Try again.",
         "showAnswer": "Show answer",
+        "hint": "Hint",
+        "hintPlayed": "Hint: {move} was played for you",
         "showBoard": "Show Board",
         "whitePlayed": "White plays {move}",
         "blackPlayed": "Black plays {move}"
@@ -2206,7 +2208,7 @@
       "draw": "Draw",
       "inProgress": "In Progress",
       "bulkDelete": "Bulk Delete",
-      "ranksLink": "🥋 Curriculum to beat the AI",
+      "ranksLink": "Curriculum to beat the AI",
       "publishNudge": {
         "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
@@ -3399,16 +3401,16 @@
     "dashboard": {
       "title": "Dashboard",
       "comingSoon": "Coming soon...",
-      "vsAi": "🤖 VS AI",
+      "vsAi": "VS AI",
       "newGame": "New Game",
-      "challenge": "🏆 Challenge",
+      "challenge": "Challenge",
       "squareColors": "Square Colors",
       "coordinateQuiz": "Coordinate Quiz",
       "legalMoves": "Legal Moves",
       "diagonalQuiz": "Diagonal Quiz",
       "boardSymmetry": "Board Symmetry",
       "viewLeaderboard": "View Leaderboard →",
-      "topics": "💬 Topics",
+      "topics": "Topics",
       "welcomeGreeting": "Hello, {name}!",
       "welcomeDefaultName": "Player",
       "viewMypage": "My Page",
@@ -4143,8 +4145,8 @@
     "puzzleForkedMessage": "{actor} forked your puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} created a puzzle from your position",
     "memoryForkedMessage": "{actor} forked your position memory",
-    "achievementSingleMessage": "🏆 You earned {name}",
-    "achievementMultipleMessage": "🏆 You earned {count} achievements",
+    "achievementSingleMessage": "You earned {name}",
+    "achievementMultipleMessage": "You earned {count} achievements",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Thank you for your topic post — you've received {days} days of ad-free benefit",
@@ -4216,7 +4218,13 @@
     "editRequestAccepted": "Edit suggestion accepted",
     "editRequestRejected": "Edit suggestion rejected",
     "editRequestWithdrawn": "Edit suggestion withdrawn",
-    "chunkCreated": "Chunk created"
+    "chunkCreated": "Chunk created",
+    "status": {
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information"
+    }
   },
   "setupUsername": {
     "title": "Create Your Account",
@@ -4464,7 +4472,21 @@
         "modReason": "Reason",
         "modActor": "Actor",
         "modDate": "Date",
-        "adminActions": "Admin Actions"
+        "adminActions": "Admin Actions",
+        "streakSection": "Streak & Reminder",
+        "currentStreak": "Current streak",
+        "longestStreak": "Longest streak",
+        "lastPracticeDate": "Last practice day",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# day} other {# days}} on record)",
+        "neverPractised": "Never practised",
+        "streakToday": "Counted as of",
+        "streakDisplay": "Streak display",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "reminder": "Reminder",
+        "off": "Off",
+        "lastRemindedOn": "Last reminder sent for",
+        "pushDevices": "Push devices"
       }
     },
     "stats": {
@@ -4494,6 +4516,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Users by Current Streak",
+      "usersByStreakHelp": "Each member's streak is counted against today in the time zone saved with their reminder, else the zone of their latest practice day. Members who never practised are in the None band.",
+      "streakSummary": {
+        "activeStreaks": "Active streaks",
+        "practisedToday": "Practised today",
+        "reminderEnabled": "Reminder on",
+        "reminderWithoutDevice": "Reminder on, no device",
+        "displayDisabled": "Streak hidden"
+      },
+      "streakBuckets": {
+        "0": "None",
+        "1": "1 day",
+        "2": "2 days",
+        "3-6": "3–6 days",
+        "7-13": "7–13 days",
+        "14-29": "14–29 days",
+        "30plus": "30+ days"
       }
     },
     "filters": {
@@ -5082,8 +5122,8 @@
       "saving": "Saving...",
       "deleting": "Deleting...",
       "cancel": "Cancel",
-      "sharePrompt": "💬 Share your thoughts on {name}!",
-      "shareLink": "✏️ Post",
+      "sharePrompt": "Share your thoughts on {name}!",
+      "shareLink": "Post",
       "deleteAnswer": {
         "button": "Delete",
         "confirmTitle": "Delete Answer",
@@ -6119,7 +6159,7 @@
   },
   "ranks": {
     "pageTitle": "Ranks",
-    "pageSubtitle": "🥋 A step-by-step training curriculum to master blindfold chess against AI",
+    "pageSubtitle": "A step-by-step training curriculum to master blindfold chess against AI",
     "requirements": "Requirements",
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",
@@ -6279,7 +6319,7 @@
     "currentRankTitle": "Current Rank",
     "nextRankTitle": "Next Rank",
     "nextRankRequirementsComingSoon": "Requirements coming soon",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "viewAllRanks": "View all ranks",
     "viewAllPractices": "View all practices",
     "startAiGame": "Start a game vs the AI",

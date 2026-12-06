@@ -24,7 +24,7 @@ Esto significa que puede moverse **verticalmente (arriba o abajo) en la misma co
 | Posición destino | a8 = $(1, 8)$ |
 | Diferencia de columna | $\\vert 1 - 1\\vert  = 0$ (misma columna) |
 | Diferencia de fila | $\\vert 1 - 8\\vert  = 7$ (diferente fila) |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### d4 → h4 (Horizontal - Válido)
 
@@ -34,7 +34,7 @@ Esto significa que puede moverse **verticalmente (arriba o abajo) en la misma co
 | Posición destino | h4 = $(8, 4)$ |
 | Diferencia de columna | $\\vert 4 - 8\\vert  = 4$ (diferente columna) |
 | Diferencia de fila | $\\vert 4 - 4\\vert  = 0$ (misma fila) |
-| Resultado | ✅ Jugada legal |
+| Resultado | ![icon:correct]() Jugada legal |
 
 ### c3 → f6 (Inválido)
 
@@ -44,7 +44,7 @@ Esto significa que puede moverse **verticalmente (arriba o abajo) en la misma co
 | Posición destino | f6 = $(6, 6)$ |
 | Diferencia de columna | $\\vert 3 - 6\\vert  = 3$ (diferente columna) |
 | Diferencia de fila | $\\vert 3 - 6\\vert  = 3$ (diferente fila) |
-| Resultado | ❌ Jugada ilegal |
+| Resultado | ![icon:incorrect]() Jugada ilegal |
 `;
 
 export default content;

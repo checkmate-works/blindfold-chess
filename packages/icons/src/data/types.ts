@@ -54,6 +54,57 @@ export type StrokeIconSvgData = {
   paths: string[];
 };
 
+export type StreakSvgData = {
+  viewBox: string;
+  /** The flame's outline, drawn in the flame's own colour. */
+  strokeWidth: string;
+  strokeLinejoin: "miter" | "round" | "bevel";
+  /** The outer flame: filled and stroked. */
+  flame: string;
+  /** The inner flame: filled only. */
+  core: string;
+};
+
+/**
+ * Which of a toned icon's three colours paints a layer.
+ *
+ * - `main`: the icon's `color` (the text colour unless given), painted on
+ *   the layer itself, as fill, stroke or both.
+ * - `second`: the `<svg>`'s `fill`, which a fill-only layer inherits.
+ * - `third`: the `<svg>`'s `stroke`, which a stroke-only layer inherits.
+ *
+ * `second` and `third` are inherited rather than set on the layer so a web
+ * `fill-*` / `stroke-*` class on the icon can paint them from the theme's
+ * CSS variables: a `var()` inside an SVG attribute is not honoured by every
+ * browser (Safari). Hence `second` only fills and `third` only strokes.
+ */
+export type TonedLayer =
+  | {
+      d: string;
+      tone: "main";
+      paint: "fill" | "stroke" | "both";
+      strokeWidth?: string;
+    }
+  | { d: string; tone: "second"; paint: "fill" }
+  | { d: string; tone: "third"; paint: "stroke"; strokeWidth?: string };
+
+/**
+ * An icon drawn in up to three colours that carry meaning (a medal's metal,
+ * a verdict's green or red). Layers are painted in order, so a later layer
+ * lies over an earlier one.
+ */
+export type TonedIconSvgData = {
+  viewBox: string;
+  /** The default stroke width of stroked layers. */
+  strokeWidth: string;
+  layers: readonly TonedLayer[];
+  /**
+   * What `second` / `third` are painted in when the app gives no colour.
+   * Omitted, they take `main`'s colour.
+   */
+  defaults?: { second?: string; third?: string };
+};
+
 /** 1 = unhappiest face (frown and brows) … 5 = happiest (broad smile). */
 export type RatingFaceLevel = 1 | 2 | 3 | 4 | 5;
 

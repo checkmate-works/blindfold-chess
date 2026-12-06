@@ -25,4 +25,20 @@ describe('MarkdownRenderer images', () => {
     const image = screen.getByRole('img', { name: 'Diagram' });
     expect(image.parentElement).toHaveClass('aspect-square');
   });
+
+  it('draws a verdict mark written as an image with no source, before its words', () => {
+    const { container } = render(
+      <MarkdownRenderer
+        content={
+          '| Item | Details |\n| --- | --- |\n| Result | ![icon:correct]() Legal Move |\n| Result | ![icon:incorrect]() Illegal Move |'
+        }
+      />
+    );
+
+    const cells = container.querySelectorAll('td');
+    expect(cells[1].querySelector('svg.text-success')).not.toBeNull();
+    expect(cells[1]).toHaveTextContent('Legal Move');
+    expect(cells[3].querySelector('svg.text-destructive')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
 });

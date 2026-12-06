@@ -1,26 +1,45 @@
 import type { ElementType, ReactNode } from "react";
 
 import { getPieceData } from "../../data/chess-pieces";
+import { getMedalData, trophyData } from "../../data/awards";
+import type { MedalRank } from "../../data/awards";
 import { beltData } from "../../data/belt";
 import {
   antiDiagonalArrowData,
   diagonalArrowData,
 } from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
+import { lichessLogoData } from "../../data/lichess";
 import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
+import {
+  celebrationData,
+  correctData,
+  getSideMarkerData,
+  incorrectData,
+  warningData,
+} from "../../data/marks";
+import type { SideMarkerSide } from "../../data/marks";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
 import { streakData } from "../../data/streak";
-import type { SvgElement, StrokeIconSvgData } from "../../data/types";
+import type {
+  StrokeIconSvgData,
+  SvgElement,
+  TonedIconSvgData,
+} from "../../data/types";
 import { undoData } from "../../data/undo";
 import type {
   BeltIconProps,
   ChessPieceIconProps,
+  MedalIconProps,
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  SideMarkerIconProps,
+  StreakIconProps,
   StrokeIconProps,
+  TonedIconProps,
 } from "../types";
 
 /**
@@ -187,9 +206,163 @@ export function createIconRenderer(primitives: IconPrimitives) {
     );
   }
 
+  /** The Lichess knight in one colour; see `lichessLogoData` for where it may go. */
+  function LichessLogoIcon({
+    size = 24,
+    color = "currentColor",
+    ...extras
+  }: StrokeIconProps & ContainerExtras) {
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={lichessLogoData.viewBox}
+        width={size}
+        height={size}
+        {...extras}
+      >
+        <Path
+          d={lichessLogoData.path}
+          fill={color}
+          stroke={color}
+          strokeWidth={lichessLogoData.strokeWidth}
+          strokeLinejoin={lichessLogoData.strokeLinejoin}
+        />
+      </Svg>
+    );
+  }
+
+  function StreakIcon({
+    size = 24,
+    color = "currentColor",
+    coreColor,
+    ...extras
+  }: StreakIconProps & ContainerExtras) {
+    // Without `coreColor` the core has no fill attribute and inherits the
+    // <svg>'s, so a web `fill-*` class on the icon can colour it from the
+    // theme. With it, the core is filled directly rather than relying on
+    // react-native-svg passing the root's fill down.
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={streakData.viewBox}
+        width={size}
+        height={size}
+        fill={coreColor ?? color}
+        {...extras}
+      >
+        <Path
+          d={streakData.flame}
+          fill={color}
+          stroke={color}
+          strokeWidth={streakData.strokeWidth}
+          strokeLinejoin={streakData.strokeLinejoin}
+        />
+        <Path d={streakData.core} fill={coreColor} />
+      </Svg>
+    );
+  }
+
+  /**
+   * An icon in up to three colours (`TonedIconSvgData`): `color` paints the
+   * `main` layers directly; `secondaryColor` and `tertiaryColor` are the
+   * `<svg>`'s fill and stroke, which the `second` (fill-only) and `third`
+   * (stroke-only) layers inherit, so a web `fill-*` / `stroke-*` class can
+   * set them from the theme instead. Given, they are also set on the layers
+   * themselves rather than relying on react-native-svg passing the root's
+   * paint down, as `StreakIcon` does.
+   */
+  function renderToned(
+    data: TonedIconSvgData,
+    {
+      size = 24,
+      color = "currentColor",
+      secondaryColor,
+      tertiaryColor,
+      ...extras
+    }: TonedIconProps & ContainerExtras,
+  ) {
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={data.viewBox}
+        width={size}
+        height={size}
+        fill={secondaryColor ?? data.defaults?.second ?? color}
+        stroke={tertiaryColor ?? data.defaults?.third ?? color}
+        strokeWidth={data.strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...extras}
+      >
+        {data.layers.map((layer, i) => {
+          if (layer.tone === "main") {
+            return (
+              <Path
+                key={i}
+                d={layer.d}
+                fill={layer.paint === "stroke" ? "none" : color}
+                stroke={layer.paint === "fill" ? "none" : color}
+                strokeWidth={layer.strokeWidth}
+              />
+            );
+          }
+          if (layer.tone === "second") {
+            return (
+              <Path key={i} d={layer.d} fill={secondaryColor} stroke="none" />
+            );
+          }
+          return (
+            <Path
+              key={i}
+              d={layer.d}
+              fill="none"
+              stroke={tertiaryColor}
+              strokeWidth={layer.strokeWidth}
+            />
+          );
+        })}
+      </Svg>
+    );
+  }
+
+  function createTonedIcon(data: TonedIconSvgData, displayName: string) {
+    function Icon(props: TonedIconProps & ContainerExtras) {
+      return renderToned(data, props);
+    }
+    Icon.displayName = displayName;
+    return Icon;
+  }
+
+  const TrophyIcon = createTonedIcon(trophyData, "TrophyIcon");
+  const CelebrationIcon = createTonedIcon(celebrationData, "CelebrationIcon");
+  const CorrectIcon = createTonedIcon(correctData, "CorrectIcon");
+  const IncorrectIcon = createTonedIcon(incorrectData, "IncorrectIcon");
+  const WarningIcon = createTonedIcon(warningData, "WarningIcon");
+
+  const medalData: Record<MedalRank, TonedIconSvgData> = {
+    1: getMedalData(1),
+    2: getMedalData(2),
+    3: getMedalData(3),
+  };
+
+  function MedalIcon({ rank, ...rest }: MedalIconProps & ContainerExtras) {
+    return renderToned(medalData[rank], rest);
+  }
+
+  const sideMarkerData: Record<SideMarkerSide, TonedIconSvgData> = {
+    w: getSideMarkerData("w"),
+    b: getSideMarkerData("b"),
+  };
+
+  function SideMarkerIcon({
+    side,
+    ...rest
+  }: SideMarkerIconProps & ContainerExtras) {
+    return renderToned(sideMarkerData[side], rest);
+  }
+
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
-  const StreakIcon = createStrokeIcon(streakData, "StreakIcon");
   const DiagonalArrowIcon = createStrokeIcon(
     diagonalArrowData,
     "DiagonalArrowIcon",
@@ -223,10 +396,18 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    LichessLogoIcon,
     StreakIcon,
     DiagonalArrowIcon,
     AntiDiagonalArrowIcon,
     BeltIcon,
+    MedalIcon,
+    TrophyIcon,
+    CelebrationIcon,
+    SideMarkerIcon,
+    CorrectIcon,
+    IncorrectIcon,
+    WarningIcon,
     createStrokeIcon,
   };
 }

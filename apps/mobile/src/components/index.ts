@@ -22,6 +22,13 @@ export { SquarePrompt, squarePromptLineHeight } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
 export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
 export { TurnIndicator } from "./TurnIndicator";
+export {
+  CelebrationMark,
+  CorrectMark,
+  IncorrectMark,
+  SideMark,
+  WarningMark,
+} from "./ToneMarks";
 export { SegmentedControl } from "./SegmentedControl";
 export { SelectableChip } from "./SelectableChip";
 export { PieceSelector } from "./PieceSelector";
@@ -56,7 +63,8 @@ export { ModeButtonRow } from "./ModeButtonRow";
 export { TabScrollView } from "./TabScrollView";
 export { BottomSheet } from "./BottomSheet";
 export { InfoButton } from "./InfoButton";
-export { SelectRow, SwitchRow } from "./SettingRows";
+export { SelectRow, StepperRow, SwitchRow, TimePickerRow } from "./SettingRows";
+export type { MinuteInterval } from "./SettingRows";
 export { FieldHeader, TextField, fieldControlStyle } from "./TextField";
 export { Snackbar } from "./Snackbar";
 export {

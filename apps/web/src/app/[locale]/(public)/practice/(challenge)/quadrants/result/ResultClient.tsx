@@ -2,6 +2,7 @@
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { PracticeLayout } from '@/app/[locale]/(public)/practice/_components/PracticeLayout';
 import { createPracticeResultClient } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultClient';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
@@ -18,7 +19,7 @@ function QuadrantsAfterContent({ locale }: { locale: Locale }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <CardLink
             href="/learn/coordinates/anchor-squares"
-            icon="⚓"
+            icon={<ArticleIcon slug="anchor-squares" />}
             title={t('articles.anchorSquares.title')}
             description={t('articles.anchorSquares.description')}
             locale={locale}

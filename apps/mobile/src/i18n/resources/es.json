@@ -502,6 +502,7 @@
       "startGame": "Empezar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nivel {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Tu propia combinación de los Ajustes del nivel",
@@ -788,6 +789,7 @@
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analizar en Lichess",
+      "analyze": "Analizar",
       "unanalyzable": {
         "kings": "No es una posición legal, así que no se puede copiar ni analizar: cada bando necesita exactamente un rey.",
         "pawn_placement": "No es una posición legal, así que no se puede copiar ni analizar: hay un peón en la primera o la última fila.",
@@ -1433,7 +1435,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "¡Correcto! 🎉",
+      "correct": "¡Correcto!",
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
       "showBoard": "Mostrar Tablero",
@@ -1442,7 +1444,9 @@
       "blackPlayed": "Negras juegan {{move}}",
       "replyLabel": "Respuesta del rival",
       "replyPending": "Esperando tu jugada",
-      "progress": "Jugada {{done}} de {{total}}"
+      "progress": "Jugada {{done}} de {{total}}",
+      "hint": "Pista",
+      "hintPlayed": "Pista: se jugó {{move}} por ti"
     },
     "result": {
       "title": "Resultados",
@@ -1525,7 +1529,7 @@
     "webOnlyNote": "Este requisito se cumple en la web. Los rangos obtenidos con la misma cuenta también aparecen en la app.",
     "guide": "Leer la guía de este rango",
     "rankDetailTitle": "Rango",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "met": "Cumplido",
     "exam": {
       "hint": "Haz el examen de la app",
@@ -1715,8 +1719,8 @@
       "body": "\"Mostrar Tablero\" abre el tablero, y entonces puedes responder moviendo las piezas en él. Pero cada vez que lo abres se cuenta y reduce la EXP que puedes ganar. El botón del ojo vuelve a taparlo."
     },
     "answer": {
-      "title": "La respuesta y \"Solo memorizar\"",
-      "body": "¿Atascado? \"Ver respuesta\" muestra la solución. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
+      "title": "Pistas, respuestas y \"Solo memorizar\"",
+      "body": "¿Atascado? \"Pista\" juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Las jugadas de una pista no dan EXP. \"Ver respuesta\" deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
     }
   },
   "positionMemoryHelp": {

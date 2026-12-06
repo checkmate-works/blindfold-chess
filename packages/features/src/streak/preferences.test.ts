@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  REMINDER_TIME_STEP_MINUTES,
-  parseReminderTime,
-  reminderTimeOptions,
-  streakSummary,
-} from "./preferences";
+import { parseReminderTime, streakSummary } from "./preferences";
 
 describe("parseReminderTime", () => {
   it("accepts a time on the step grid, with or without seconds", () => {
@@ -25,18 +20,6 @@ describe("parseReminderTime", () => {
     expect(parseReminderTime("")).toBeNull();
     expect(parseReminderTime(null)).toBeNull();
     expect(parseReminderTime(700)).toBeNull();
-  });
-});
-
-describe("reminderTimeOptions", () => {
-  it("lists every step of the day once, each one accepted by the parser", () => {
-    const options = reminderTimeOptions();
-    expect(options).toHaveLength((24 * 60) / REMINDER_TIME_STEP_MINUTES);
-    expect(options[0]).toBe("00:00");
-    expect(options.at(-1)).toBe("23:45");
-    expect(
-      options.every((option) => parseReminderTime(option) === option),
-    ).toBe(true);
   });
 });
 

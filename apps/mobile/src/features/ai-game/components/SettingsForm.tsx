@@ -8,7 +8,7 @@ import {
   InfoButton,
   ListSection,
   SectionTitle,
-  SelectRow,
+  StepperRow,
 } from "../../../components";
 import { spacing } from "../../../theme";
 import type { SkillLevel } from "../lib/types";
@@ -62,12 +62,18 @@ export function SettingsForm({
           />
         </View>
         <ListSection>
-          <SelectRow<SkillLevel>
+          <StepperRow
             label={t("aiGame.setup.skillLevel")}
             options={SKILL_LEVELS}
             value={skillLevel}
             onChange={onUpdateSkillLevel}
-            formatOption={(level) =>
+            formatValue={(level) =>
+              t("aiGame.setup.levelWithEloShort", {
+                level,
+                elo: formatSkillLevelElo(level),
+              })
+            }
+            formatSpokenValue={(level) =>
               t("aiGame.setup.levelWithElo", {
                 level,
                 elo: formatSkillLevelElo(level),

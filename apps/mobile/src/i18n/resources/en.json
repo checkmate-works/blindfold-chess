@@ -502,6 +502,7 @@
       "startGame": "Start Game",
       "opponent": "Opponent",
       "levelWithElo": "Level {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Custom",
         "customDescription": "Your own combination of the Level settings",
@@ -788,6 +789,7 @@
       "copyFen": "Copy FEN",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",
+      "analyze": "Analyze",
       "unanalyzable": {
         "kings": "Not a legal position, so it cannot be copied or analyzed: each side needs exactly one king.",
         "pawn_placement": "Not a legal position, so it cannot be copied or analyzed: a pawn is on the first or last rank.",
@@ -1433,7 +1435,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correct! 🎉",
+      "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
       "showBoard": "Show Board",
@@ -1442,7 +1444,9 @@
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
       "replyPending": "Waiting for your move",
-      "progress": "Move {{done}} of {{total}}"
+      "progress": "Move {{done}} of {{total}}",
+      "hint": "Hint",
+      "hintPlayed": "Hint: {{move}} was played for you"
     },
     "result": {
       "title": "Results",
@@ -1525,7 +1529,7 @@
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",
     "guide": "Read this rank's guide",
     "rankDetailTitle": "Rank",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "met": "Done",
     "exam": {
       "hint": "Take the app's exam",
@@ -1715,8 +1719,8 @@
       "body": "\"Show Board\" opens the board, and you can then answer by moving the pieces on it. Every time you open it is counted, though, and lowers the EXP you can earn. The eye button covers the board again."
     },
     "answer": {
-      "title": "The answer and \"Memorize only\"",
-      "body": "Stuck? \"Show answer\" plays out the solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "title": "Hints, answers and \"Memorize only\"",
+      "body": "Stuck? \"Hint\" plays just the next move for you, and you solve on from there. Moves a hint played earn no EXP. \"Show answer\" stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {

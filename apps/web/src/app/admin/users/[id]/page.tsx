@@ -4,9 +4,14 @@
  * @description
  * Per-user admin view. Consolidates everything that used to crowd the user
  * list's "Actions" column — cross-links to posts / activity / subscriptions,
- * ban/unban — plus richer per-user data (role, rank history, subscriptions,
- * moderation history) that has no room in the list. Reached via the "Details"
- * link in the list's ID column.
+ * ban/unban — plus richer per-user data (role, rank history, streak and
+ * reminder, subscriptions, moderation history) that has no room in the list.
+ * Reached via the "Details" link in the list's ID column.
+ *
+ * The streak section is read-only on purpose. It answers "why did this member
+ * get (or not get) a reminder"; there is deliberately no control to change a
+ * streak or a reminder's sent mark, since either would write the member's
+ * record by hand.
  */
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -30,6 +35,7 @@ import { CopyUserIdButton } from '../_components/CopyUserIdButton';
 import { StatusBadge } from '../_components/StatusBadge';
 import { UnbanButton } from '../_components/UnbanButton';
 import { getSignupMethod } from '../_lib/queries';
+import { fetchUserStreakDetail } from '../_lib/queries/streak';
 import { SIGNUP_METHOD_I18N_KEY } from '../_lib/signup-method';
 import { signupPlatformLabelKey } from '../_lib/signup-platform-label';
 import { DetailSection } from './_components/DetailSection';
@@ -43,7 +49,10 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   const { id } = await params;
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const adminClient = createAdminClient();
-  const detail = await fetchUserDetail(adminClient, id);
+  const [detail, streak] = await Promise.all([
+    fetchUserDetail(adminClient, id),
+    fetchUserStreakDetail(id),
+  ]);
   if (!detail) {
     notFound();
   }
@@ -180,6 +189,44 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
               <GrantRankButton userId={authUser.id} availableRanks={availableRanks} />
             </div>
           )}
+        </DetailSection>
+
+        <DetailSection title={t('usersTable.detail.streakSection')}>
+          <dl>
+            <InfoRow label={t('usersTable.detail.currentStreak')}>
+              {streak.snapshot?.current ?? 0}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.longestStreak')}>
+              {streak.snapshot?.longest ?? 0}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.lastPracticeDate')}>
+              {streak.snapshot
+                ? t('usersTable.detail.lastPracticeDateValue', {
+                    date: streak.snapshot.lastPracticeDate,
+                    days: streak.snapshot.practiceDays,
+                  })
+                : t('usersTable.detail.neverPractised')}
+            </InfoRow>
+            {streak.snapshot && (
+              <InfoRow label={t('usersTable.detail.streakToday')}>
+                {streak.snapshot.today} ({streak.snapshot.timeZone})
+              </InfoRow>
+            )}
+            <InfoRow label={t('usersTable.detail.streakDisplay')}>
+              {(streak.preferences?.displayEnabled ?? true)
+                ? t('usersTable.detail.shown')
+                : t('usersTable.detail.hidden')}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.reminder')}>
+              {streak.preferences?.reminderEnabled
+                ? `${streak.preferences.reminderTime} (${streak.preferences.timeZone})`
+                : t('usersTable.detail.off')}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.lastRemindedOn')}>
+              {streak.preferences?.lastRemindedOn ?? '—'}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.pushDevices')}>{streak.pushDeviceCount}</InfoRow>
+          </dl>
         </DetailSection>
 
         <DetailSection title={t('usersTable.detail.subscriptionsSection')}>

@@ -872,9 +872,9 @@
   },
   "pgnInput": {
     "placeholder": "Pega tu notación PGN aquí...\n\nEjemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Completar \"{suggestion}\"",
-    "tabToComplete": "💡 Presiona Tab para completar \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ PGN válido con # movimiento} other {✓ PGN válido con # movimientos}}",
+    "completeSuggestion": "Completar \"{suggestion}\"",
+    "tabToComplete": "Presiona Tab para completar \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {PGN válido con # movimiento} other {PGN válido con # movimientos}}",
     "clear": "Borrar PGN",
     "clearConfirmTitle": "¿Borrar el PGN?",
     "clearConfirmMessage": "Esto borrará el texto pegado. Esta acción no se puede deshacer.",
@@ -1711,10 +1711,12 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "¡Correcto! 🎉",
+        "correct": "¡Correcto!",
         "correctMove": "Correcto",
         "incorrect": "Incorrecto. Inténtalo de nuevo.",
         "showAnswer": "Ver respuesta",
+        "hint": "Pista",
+        "hintPlayed": "Pista: se jugó {move} por ti",
         "showBoard": "Mostrar Tablero",
         "whitePlayed": "Blancas juegan {move}",
         "blackPlayed": "Negras juegan {move}"
@@ -2206,7 +2208,7 @@
       "draw": "Tablas",
       "inProgress": "En Progreso",
       "bulkDelete": "Eliminación Masiva",
-      "ranksLink": "🥋 Programa para vencer a la IA",
+      "ranksLink": "Programa para vencer a la IA",
       "publishNudge": {
         "body1dan": "Tienes una partida anterior que cumple las condiciones del cinturón negro (1.er Dan) pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
         "body1kyu": "Tienes una partida anterior que cumple las condiciones de ascenso a 1.er Kyū pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
@@ -3399,16 +3401,16 @@
     "dashboard": {
       "title": "Panel",
       "comingSoon": "Próximamente...",
-      "vsAi": "🤖 VS IA",
+      "vsAi": "VS IA",
       "newGame": "Nueva Partida",
-      "challenge": "🏆 Desafío",
+      "challenge": "Desafío",
       "squareColors": "Color de Casillas",
       "coordinateQuiz": "Cuestionario de Coordenadas",
       "legalMoves": "Movimientos Legales",
       "diagonalQuiz": "Cuestionario de Diagonales",
       "boardSymmetry": "Simetría del Tablero",
       "viewLeaderboard": "Ver Clasificación →",
-      "topics": "💬 Temas",
+      "topics": "Temas",
       "welcomeGreeting": "¡Hola, {name}!",
       "welcomeDefaultName": "Jugador",
       "viewMypage": "Mi Página",
@@ -4143,8 +4145,8 @@
     "puzzleForkedMessage": "{actor} bifurcó tu puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} creó un puzzle a partir de tu posición",
     "memoryForkedMessage": "{actor} bifurcó tu memoria de posición",
-    "achievementSingleMessage": "🏆 Obtuviste {name}",
-    "achievementMultipleMessage": "🏆 Obtuviste {count} logros",
+    "achievementSingleMessage": "Obtuviste {name}",
+    "achievementMultipleMessage": "Obtuviste {count} logros",
     "benefitGrantMessage": {
       "ad_free": {
         "topic_post": "Gracias por tu publicación de tema — recibiste {days} días de beneficio sin anuncios",
@@ -4216,7 +4218,13 @@
     "editRequestAccepted": "Sugerencia de edición aceptada",
     "editRequestRejected": "Sugerencia de edición rechazada",
     "editRequestWithdrawn": "Sugerencia de edición retirada",
-    "chunkCreated": "Chunk creado"
+    "chunkCreated": "Chunk creado",
+    "status": {
+      "success": "Éxito",
+      "error": "Error",
+      "warning": "Advertencia",
+      "info": "Información"
+    }
   },
   "setupUsername": {
     "title": "Crea tu Cuenta",
@@ -4464,7 +4472,21 @@
         "modReason": "Motivo",
         "modActor": "Autor",
         "modDate": "Fecha",
-        "adminActions": "Acciones de administrador"
+        "adminActions": "Acciones de administrador",
+        "streakSection": "Racha y recordatorio",
+        "currentStreak": "Racha actual",
+        "longestStreak": "Racha más larga",
+        "lastPracticeDate": "Último día de práctica",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# día} other {# días}} registrados)",
+        "neverPractised": "Nunca practicó",
+        "streakToday": "Contada al",
+        "streakDisplay": "Mostrar racha",
+        "shown": "Visible",
+        "hidden": "Oculta",
+        "reminder": "Recordatorio",
+        "off": "Desactivado",
+        "lastRemindedOn": "Último recordatorio para",
+        "pushDevices": "Dispositivos push"
       }
     },
     "stats": {
@@ -4494,6 +4516,24 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Usuarios por racha actual",
+      "usersByStreakHelp": "La racha de cada miembro se cuenta respecto a hoy en la zona horaria guardada con su recordatorio o, si no hay, la de su último día de práctica. Quienes nunca practicaron están en el grupo Ninguna.",
+      "streakSummary": {
+        "activeStreaks": "Rachas activas",
+        "practisedToday": "Practicaron hoy",
+        "reminderEnabled": "Recordatorio activo",
+        "reminderWithoutDevice": "Recordatorio sin dispositivo",
+        "displayDisabled": "Racha oculta"
+      },
+      "streakBuckets": {
+        "0": "Ninguna",
+        "1": "1 día",
+        "2": "2 días",
+        "3-6": "3–6 días",
+        "7-13": "7–13 días",
+        "14-29": "14–29 días",
+        "30plus": "30+ días"
       }
     },
     "filters": {
@@ -5082,8 +5122,8 @@
       "saving": "Guardando...",
       "deleting": "Eliminando...",
       "cancel": "Cancelar",
-      "sharePrompt": "💬 ¡Comparte tu opinión sobre {name}!",
-      "shareLink": "✏️ Publicar",
+      "sharePrompt": "¡Comparte tu opinión sobre {name}!",
+      "shareLink": "Publicar",
       "deleteAnswer": {
         "button": "Eliminar",
         "confirmTitle": "Eliminar Respuesta",
@@ -6119,7 +6159,7 @@
   },
   "ranks": {
     "pageTitle": "Rangos",
-    "pageSubtitle": "🥋 Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
+    "pageSubtitle": "Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
     "requirements": "Requisitos",
     "comingSoon": "Próximamente",
     "challengeScore": "Puntuación {minScore}+ en {challengeName}",
@@ -6279,7 +6319,7 @@
     "currentRankTitle": "Rango actual",
     "nextRankTitle": "Siguiente rango",
     "nextRankRequirementsComingSoon": "Requisitos próximamente",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "viewAllRanks": "Ver todos los rangos",
     "viewAllPractices": "Ver todas las prácticas",
     "startAiGame": "Empezar una partida contra la IA",

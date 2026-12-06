@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
-import { FaBookOpen } from 'react-icons/fa';
+import { FaBookOpen, FaRegNewspaper } from 'react-icons/fa';
 
 import { formatLocalDate } from '@/lib/i18n/format-date';
 
@@ -36,7 +36,7 @@ export async function LatestArticles({ locale }: Props) {
               key={article.id}
               href={`/articles/${article.slug}`}
               locale={locale}
-              icon="📰"
+              icon={<FaRegNewspaper className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
               title={article.title}
               meta={publishedDate}
               isPinned={article.pinnedAt !== null}

@@ -738,7 +738,7 @@ describe('PuzzleSessionClient', () => {
   //
   // Typed/selected input rides the panel's own recall-style feedback (red ring
   // + inline `panel-error` message on a miss). The final correct move pops a
-  // celebratory "Correct! 🎉" chip; board drag/clicks flash their chip over the
+  // celebratory "Correct!" + party popper chip; board drag/clicks flash their chip over the
   // board. All of it auto-dismisses after ~1.2s.
   // ---------------------------------------------------------------------------
   describe('submit feedback', () => {
@@ -752,7 +752,7 @@ describe('PuzzleSessionClient', () => {
       // Intermediate correct moves still show no chip (the PageTitle's
       // opponent-status highlight is the signal there), but the FINAL move —
       // which otherwise leaves the screen looking frozen during the ~1s before
-      // the result page loads — gets a "Correct! 🎉" chip.
+      // the result page loads — gets a "Correct!" + party popper chip.
       renderSession(['Nf3']);
 
       fireEvent.click(screen.getByTestId('stub-submit'));
@@ -1156,11 +1156,63 @@ describe('PuzzleSessionClient', () => {
     });
   });
 
+  describe('hint', () => {
+    it('plays the next move and its reply, then leaves the move after it to the player', () => {
+      vi.useFakeTimers();
+      try {
+        renderSession(['Nf3 Nc6 e4']);
+
+        fireEvent.click(screen.getByTestId('puzzle-hint'));
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+
+        expect(screen.getByTestId('hint-played')).toHaveTextContent('hintPlayed');
+        expect(screen.getByTestId('opponent-progress')).toHaveTextContent('(1/2)');
+        expect(screen.getByTestId('inline-board-view')).toHaveAttribute('data-last-move', 'b8-c6');
+        expect(mockPush).not.toHaveBeenCalled();
+
+        // The player's own next move takes the hint's line away.
+        fireEvent.click(screen.getByTestId('stub-board-move'));
+        expect(screen.queryByTestId('hint-played')).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('records the hinted move and grants EXP only for the moves the player found', () => {
+      vi.useFakeTimers();
+      try {
+        renderSession(['Nf3 Nc6 e4']);
+
+        fireEvent.click(screen.getByTestId('stub-submit'));
+        // A hint waits, like a move, for the opponent's reply to land.
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+        fireEvent.click(screen.getByTestId('puzzle-hint'));
+
+        expect(mockSavePuzzleResult).toHaveBeenCalledWith(
+          { playerMoveCount: 1, incorrectAttempts: 0, peekCount: 0 },
+          'Asia/Tokyo'
+        );
+        const parsed = JSON.parse(sessionStorage.getItem(`puzzle_result_${POSITION_ID}`)!);
+        expect(parsed.attempts).toEqual([
+          { move: 'Nf3', isCorrect: true },
+          { move: 'e4', isCorrect: true, hinted: true },
+        ]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('hideShowAnswer', () => {
-    it('hides the give-up link that would reveal the answer', () => {
+    it('hides the give-up link that would reveal the answer, and the hint', () => {
       renderSession(['Nf3'], STARTING_FEN, { hideShowAnswer: true });
 
       expect(screen.queryByTestId('view-result-link')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('puzzle-hint')).not.toBeInTheDocument();
     });
   });
 });

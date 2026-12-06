@@ -7,9 +7,9 @@ type Translate = (key: string, values: Record<string, string>) => string;
 /**
  * The web's `formatRecallFeedbackMessage` + `toRecallFeedbackTitleText`: the
  * latest move's result as one line ("12... is not Nf3", "12... Nxe5 is
- * correct", "The answer was 12... Nxe5"), with a warning sign on a wrong
- * move. The web shows it as the page title; the app shows it as the
- * session header's title.
+ * correct", "The answer was 12... Nxe5"). The web shows it as the page title;
+ * the app shows it under the board. Both lead a wrong move with
+ * `WarningMark`, drawn beside the text rather than written into it.
  */
 export function recallFeedbackTitle(
   feedback: RecallFeedback,
@@ -25,6 +25,6 @@ export function recallFeedbackTitle(
     case "skipped":
       return t("recall.skippedMoveMessage", values);
     case "incorrect":
-      return `⚠ ${t("recall.incorrectMoveError", values)}`;
+      return t("recall.incorrectMoveError", values);
   }
 }

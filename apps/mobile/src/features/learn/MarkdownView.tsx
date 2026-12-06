@@ -18,6 +18,7 @@ import type { Href } from "expo-router";
 import { SvgXml } from "react-native-svg";
 
 import { ExternalTextLink } from "../../components/ExternalLink";
+import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 import { openExternalUrl } from "../../lib/web-pages";
 import { openTab } from "../dojo/stage-target";
@@ -79,6 +80,15 @@ function useOpenLink() {
   };
 }
 
+/**
+ * Marks written into running text as an image with no source, the web's
+ * `INLINE_MARKS` in `MarkdownRenderer`: they replace ✅ / ❌ emoji.
+ */
+const INLINE_MARKS: Record<string, typeof CorrectMark> = {
+  "icon:correct": CorrectMark,
+  "icon:incorrect": IncorrectMark,
+};
+
 function Inline({ nodes }: { nodes: MdInline[] }) {
   const { colors } = useTheme();
   const openLink = useOpenLink();
@@ -100,10 +110,19 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
                 <Inline nodes={node.children} />
               </Text>
             );
-          case "image":
+          case "image": {
+            // A verdict mark written as `![icon:correct]()` (the learn
+            // articles' Legal / Illegal Move tables) sits in the line. A view
+            // inside text stands on the baseline, which leaves it higher than
+            // the words beside it; the shift centres it on them.
+            const Mark = INLINE_MARKS[node.alt];
+            if (Mark) {
+              return <Mark key={i} size={15} style={styles.inlineMark} />;
+            }
             // Running text cannot hold a figure; its alt text reads the same
             // (inside a link, as the link's words).
             return <Fragment key={i}>{node.alt}</Fragment>;
+          }
           case "code":
             return (
               <Text
@@ -399,6 +418,9 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
 const styles = StyleSheet.create({
   root: {
     gap: spacing.sm + 4,
+  },
+  inlineMark: {
+    transform: [{ translateY: 3 }],
   },
   heading: {
     fontWeight: fontWeight.bold,

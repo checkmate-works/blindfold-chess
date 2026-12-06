@@ -1,3 +1,4 @@
+import { CelebrationMark } from '@/app/_components/ToneIcons';
 import { FaCheck, FaTimes } from 'react-icons/fa';
 
 import type { PuzzleFeedbackKind } from '../_hooks/use-puzzle-board-feedback';
@@ -5,11 +6,11 @@ import type { PuzzleFeedbackKind } from '../_hooks/use-puzzle-board-feedback';
 /**
  * Transient submit-feedback chip. `incorrect` is a red chip with an × icon;
  * `correct` (an accepted non-final move) is a green chip with a ✓ icon;
- * `solved` is a green chip whose label already carries the celebratory 🎉 (so
- * no separate icon). The `board` variant is larger and solid-filled for
- * legibility centered over the board; the `input` variant is the compact chip
- * pinned to the input panel. Re-mount via a changing `key` at the call site is
- * what replays the one-shot `feedback-pop` animation.
+ * `solved` is a green chip led by a party popper. The `board` variant is
+ * larger and solid-filled for legibility centered over the board; the `input`
+ * variant is the compact chip pinned to the input panel. Re-mount via a
+ * changing `key` at the call site is what replays the one-shot `feedback-pop`
+ * animation.
  */
 export function FeedbackChip({
   kind,
@@ -26,7 +27,9 @@ export function FeedbackChip({
       <FaTimes className={variant === 'board' ? 'h-4 w-4' : 'h-3 w-3'} />
     ) : kind === 'correct' ? (
       <FaCheck className={variant === 'board' ? 'h-4 w-4' : 'h-3 w-3'} />
-    ) : null;
+    ) : (
+      <CelebrationMark size={variant === 'board' ? 18 : 14} />
+    );
   const testId = `submit-feedback-${kind}${variant === 'board' ? '-board' : ''}`;
 
   if (variant === 'board') {

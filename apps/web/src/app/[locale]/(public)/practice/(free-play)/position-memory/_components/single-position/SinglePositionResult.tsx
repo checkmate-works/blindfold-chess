@@ -12,6 +12,7 @@ import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { sanitizeNext } from '@/lib/safe-next';
 import { buildProfileHref } from '@/lib/users/author-profile';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { toggleLike } from '@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike';
 import type { ProfileLike } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionAuthorHeader';
 import { RecreationComparison } from '@/app/[locale]/(public)/practice/(free-play)/_components/RecreationComparison';
@@ -237,14 +238,14 @@ export function SinglePositionResult({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <CardLink
                 href="/learn/memory/position-memory"
-                icon="🧠"
+                icon={<ArticleIcon slug="position-memory" />}
                 title={t('articles.positionMemory.title')}
                 description={t('articles.positionMemory.description')}
                 locale={locale}
               />
               <CardLink
                 href="/learn/memory/de-groot-experiment"
-                icon="🧪"
+                icon={<ArticleIcon slug="de-groot-experiment" />}
                 title={t('articles.deGrootExperiment.title')}
                 description={t('articles.deGrootExperiment.description')}
                 locale={locale}

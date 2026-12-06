@@ -8,7 +8,12 @@ import {
   rankStanding,
 } from "@blindfold-chess/features/dojo-ranks";
 
-import { ListRow, ListSection, TabScrollView } from "../../../components";
+import {
+  CelebrationMark,
+  ListRow,
+  ListSection,
+  TabScrollView,
+} from "../../../components";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
 import {
   RankGoalCard,
@@ -120,9 +125,12 @@ export default function DojoTab() {
           </>
         ) : (
           <RankGoalCard slug="1dan" standing="achieved">
-            <Text style={[styles.note, { color: colors.foreground }]}>
-              {t("dojo.allAchieved")}
-            </Text>
+            <View style={styles.allAchieved}>
+              <Text style={[styles.note, { color: colors.foreground }]}>
+                {t("dojo.allAchieved")}
+              </Text>
+              <CelebrationMark size={18} />
+            </View>
           </RankGoalCard>
         )}
 
@@ -155,7 +163,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   note: {
+    flexShrink: 1,
     fontSize: fontSize.sm,
     lineHeight: 21,
+  },
+  // The words, then the party popper after them.
+  allAchieved: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
   },
 });

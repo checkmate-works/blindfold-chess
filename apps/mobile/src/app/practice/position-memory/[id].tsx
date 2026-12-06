@@ -9,7 +9,7 @@ import {
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { BottomBar, Button, ListSection, Screen } from "../../../components";
+import { BottomBar, Button, Screen, SectionTitle } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
 import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
@@ -24,7 +24,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * `/practice/position-memory/[id]`), laid out as a puzzle's page is: the
  * board at the top under its cover of the pieces as text (without the side
  * to move, as the web leaves it out here), opened by "Show Board" on it,
- * the author's description under it, then the display mode (memorise from the board or from the piece list) and the
+ * the author's description under it (running text under its heading, on
+ * no panel: a `ListSection` panel holds rows, not prose), then the display mode (memorise from the board or from the piece list) and the
  * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. The web's author, likes, other problems, forks
  * and comments are not ported: the app shows no other user's content.
@@ -69,15 +70,16 @@ export default function MemoryPositionDetail() {
           <ScrollView contentContainerStyle={styles.content}>
             {detailBoard.board}
             {loaded.description ? (
-              <ListSection
-                title={t("positionMemory.detail.descriptionSection")}
-              >
+              <View>
+                <SectionTitle style={styles.descriptionTitle}>
+                  {t("positionMemory.detail.descriptionSection")}
+                </SectionTitle>
                 <Text
                   style={[styles.description, { color: colors.foreground }]}
                 >
                   {loaded.description}
                 </Text>
-              </ListSection>
+              </View>
             ) : null}
             <MemorizeSettingsSection
               settings={settings}
@@ -121,9 +123,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.lg,
   },
+  descriptionTitle: {
+    marginBottom: 12,
+  },
   description: {
     fontSize: fontSize.md,
     lineHeight: 22,
-    padding: spacing.md,
   },
 });

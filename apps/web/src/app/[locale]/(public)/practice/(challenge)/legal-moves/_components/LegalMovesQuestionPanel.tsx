@@ -1,5 +1,6 @@
 'use client';
 
+import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
@@ -74,7 +75,7 @@ export function LegalMovesQuestionPanel({
             disabled={disabled}
             className="px-2 sm:px-6 py-4 bg-success/10 hover:bg-success/20 disabled:opacity-50 disabled:cursor-not-allowed text-success border border-success/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
-            <span className="text-2xl">○</span>
+            <CorrectMark size={24} />
             <span className="whitespace-nowrap">{t('legal')}</span>
           </button>
           <button
@@ -82,7 +83,7 @@ export function LegalMovesQuestionPanel({
             disabled={disabled}
             className="px-2 sm:px-6 py-4 bg-destructive/10 hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed text-destructive border border-destructive/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
-            <span className="text-2xl">×</span>
+            <IncorrectMark size={24} />
             <span className="whitespace-nowrap">{t('illegal')}</span>
           </button>
         </div>

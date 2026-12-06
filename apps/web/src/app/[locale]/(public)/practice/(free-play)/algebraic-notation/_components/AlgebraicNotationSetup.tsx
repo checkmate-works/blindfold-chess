@@ -7,6 +7,7 @@ import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FaPlay } from 'react-icons/fa';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
 
 export function AlgebraicNotationSetup() {
@@ -38,7 +39,7 @@ export function AlgebraicNotationSetup() {
         <SectionTitle>{t('requiredKnowledge')}</SectionTitle>
         <CardLink
           href="/learn/notation/algebraic-notation"
-          icon="🔤"
+          icon={<ArticleIcon slug="algebraic-notation" />}
           title={t('viewArticle')}
           description={t('articleDescription')}
           locale={locale}

@@ -3,25 +3,14 @@ import { getTranslations } from 'next-intl/server';
 import { DEFAULT_LOCALE } from '@/config';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type { Locale } from '@blindfold-chess/types';
-import { inArray, sql } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import 'server-only';
 
 import { db, pushTokens } from '@/lib/db';
 import { type PushMessage, sendExpoPush } from '@/lib/push/expo';
 import { deletePushTokens } from '@/lib/push/tokens';
 
-/**
- * How long after the chosen time a reminder may still go out. Long enough to
- * survive a few missed runs of the 15-minute job, short enough that turning
- * the reminder on in the evening for 07:00 does not send one at once.
- */
-const SEND_WINDOW = '59 minutes';
-
-/**
- * Members claimed per run. The rest stay due and are taken by the next runs
- * inside {@link SEND_WINDOW}, so one run never outgrows the function timeout.
- */
-const CLAIM_LIMIT = 2_000;
+import { claimDueReminders } from './claim-due-reminders';
 
 export type ReminderReport = {
   /** Members whose reminder was due and is now marked sent for their day. */
@@ -30,54 +19,6 @@ export type ReminderReport = {
   failed: number;
   removedTokens: number;
 };
-
-/**
- * Marks today's reminder as sent for every member it is due for, and returns
- * them. Due means: the reminder is on; in the member's saved time zone it is
- * at or up to {@link SEND_WINDOW} past their chosen time; they have not
- * practised today in that zone; and it has not gone out today. Deleted and
- * banned members are left out (a deleted member's settings are deleted too,
- * but a failed cleanup step must not mean another push), as are members with
- * no device to send to, whose day is left unclaimed for when they add one.
- *
- * @design Claimed before sending, so at most one a day
- *
- * The claim and the check are one `UPDATE ... RETURNING`, and
- * `FOR UPDATE SKIP LOCKED` keeps an overlapping run from taking the same
- * rows. A send that fails after the claim is not retried: a missed reminder
- * costs less than two in one day, and nothing about the streak depends on
- * it.
- */
-async function claimDueReminders(): Promise<string[]> {
-  const rows = await db.execute<{ user_id: string }>(sql`
-    WITH due AS (
-      SELECT p.user_id, (now() AT TIME ZONE p.time_zone)::date AS local_today
-      FROM user_streak_preferences p
-      WHERE p.reminder_enabled
-        AND (now() AT TIME ZONE p.time_zone)::time - p.reminder_local_time
-          BETWEEN interval '0' AND ${SEND_WINDOW}::interval
-        AND p.last_reminded_on IS DISTINCT FROM (now() AT TIME ZONE p.time_zone)::date
-        AND NOT EXISTS (
-          SELECT 1 FROM user_activity_days d
-          WHERE d.user_id = p.user_id
-            AND d.local_date = (now() AT TIME ZONE p.time_zone)::date
-        )
-        AND EXISTS (
-          SELECT 1 FROM profiles pr
-          WHERE pr.id = p.user_id AND pr.deleted_at IS NULL AND pr.banned_at IS NULL
-        )
-        AND EXISTS (SELECT 1 FROM push_tokens t WHERE t.user_id = p.user_id)
-      LIMIT ${CLAIM_LIMIT}
-      FOR UPDATE OF p SKIP LOCKED
-    )
-    UPDATE user_streak_preferences p
-    SET last_reminded_on = due.local_today, updated_at = now()
-    FROM due
-    WHERE p.user_id = due.user_id
-    RETURNING p.user_id
-  `);
-  return Array.from(rows, (row) => row.user_id);
-}
 
 /** The reminder in each language, read once per run. */
 async function reminderCopy(locales: ReadonlySet<Locale>) {

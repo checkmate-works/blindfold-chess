@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
+import { MedalMark, TrophyMark } from '@/app/_components/ToneIcons';
 import { Link } from '@/i18n/routing';
 
-import { getAchievementDisplayName, getAchievementIconEmoji } from '@/lib/achievements/display';
+import { getAchievementDisplayName, getAchievementMedalRank } from '@/lib/achievements/display';
 import { isMonthlyMetadata } from '@/lib/achievements/type-guards';
 import type { UserAchievementGroup } from '@/lib/db/achievement-queries';
 
@@ -34,6 +35,15 @@ type Props = {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * The badge's medal, or a trophy for a key with none. Decorative: the
+ * achievement's name beside it says what was earned.
+ */
+function AchievementMark({ iconKey }: { iconKey: string }) {
+  const rank = getAchievementMedalRank(iconKey);
+  return rank ? <MedalMark rank={rank} size={28} /> : <TrophyMark size={28} />;
+}
 
 function formatYearMonth(year: number, month: number, locale: string): string {
   const date = new Date(year, month - 1, 1);
@@ -115,9 +125,7 @@ export async function ProfileAchievements({
                   className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors"
                 >
                   {/* Icon */}
-                  <span className="text-2xl leading-none" role="img" aria-label={item.iconKey}>
-                    {getAchievementIconEmoji(item.iconKey)}
-                  </span>
+                  <AchievementMark iconKey={item.iconKey} />
 
                   {/* Content */}
                   <div className="min-w-0 flex-1">

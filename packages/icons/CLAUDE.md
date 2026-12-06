@@ -67,3 +67,20 @@ A new practice module needs an entry in both `PRACTICE_ICON_NAMES` and
 `apps/web/src/app/[locale]/(public)/practice/_lib/practice-icons.test.ts`
 fails when the two lists differ. Use `isPracticeIconName` before passing an
 id that came from storage or a route.
+
+## Toned icons (colour that carries meaning)
+
+`MedalIcon`, `TrophyIcon`, `CelebrationIcon`, `SideMarkerIcon`,
+`CorrectIcon`, `IncorrectIcon` and `WarningIcon` replace emoji whose colour
+was their meaning (🥇🏆🎉⚪⚫✅❌⚠). Each is a `TonedIconSvgData` in
+`src/data/awards.ts` / `src/data/marks.ts`: filled layers on the 24-unit
+grid, painted in up to three colours, `main` / `second` / `third`. The data's
+TSDoc names the theme colour (`@blindfold-chess/ui`) each tone takes.
+
+- Web: `text-*` for `main`, `fill-*` for `second`, `stroke-*` for `third`,
+  as classes on the icon. Never a `var()` in an SVG attribute (Safari).
+- App: `color`, `secondaryColor`, `tertiaryColor` from `useTheme().colors`.
+
+A `second` layer is filled only and a `third` layer stroked only, because
+that is what they inherit from the `<svg>`. `StreakIcon` predates this and
+keeps its own props.

@@ -262,7 +262,7 @@ for locale in LOCALES:
 # "Start solving" at half the width. The app's shorter label is its own key,
 # `puzzle.detail.memorize` ("Memorize only"), edited by hand.
 PUZZLE_KEYS = {
-    "session": ["correct", "showAnswer",
+    "session": ["correct", "showAnswer", "hint", "hintPlayed",
                 "showBoard", "whitePlayed", "blackPlayed"],
     "result": ["replaySection", "historySection", "solution", "note",
                "backToList", "tryAgain",

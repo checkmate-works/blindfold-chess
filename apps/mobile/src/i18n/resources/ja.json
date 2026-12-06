@@ -502,6 +502,7 @@
       "startGame": "ゲーム開始",
       "opponent": "対戦相手",
       "levelWithElo": "レベル {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "カスタム",
         "customDescription": "「レベルの内容」を自分で組み合わせた状態",
@@ -788,6 +789,7 @@
       "copyFen": "FENをコピー",
       "fenCopied": "コピーしました",
       "analyzeOnLichess": "Lichessで解析",
+      "analyze": "解析",
       "unanalyzable": {
         "kings": "正しい局面ではないため、コピー・解析できません（キングは両者1つずつ必要です）。",
         "pawn_placement": "正しい局面ではないため、コピー・解析できません（ポーンが1段目か8段目にあります）。",
@@ -1433,7 +1435,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "正解！🎉",
+      "correct": "正解！",
       "incorrectMove": "{{move}} は不正解です。もう一度挑戦してください。",
       "showAnswer": "答えを見る",
       "showBoard": "ボードを表示",
@@ -1442,7 +1444,9 @@
       "blackPlayed": "黒が {{move}} を指しました",
       "replyLabel": "相手の応手",
       "replyPending": "あなたの手を待っています",
-      "progress": "{{total}} 手中 {{done}} 手目"
+      "progress": "{{total}} 手中 {{done}} 手目",
+      "hint": "ヒント",
+      "hintPlayed": "ヒント: {{move}} を指しました"
     },
     "result": {
       "title": "結果",
@@ -1525,7 +1529,7 @@
     "webOnlyNote": "この条件はWeb版で満たせます。同じアカウントで取得した段級位はアプリにも反映されます。",
     "guide": "この級の教本を読む",
     "rankDetailTitle": "段級位",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "met": "達成済み",
     "exam": {
       "hint": "アプリの課題に挑戦する",
@@ -1715,8 +1719,8 @@
       "body": "「ボードを表示」で盤を開くと、盤の上で駒を動かして答えることもできます。ただし盤を開いた回数は記録され、獲得できるEXPが減ります。目のボタンで盤を再び伏せられます。"
     },
     "answer": {
-      "title": "答えと「記憶のみ」",
-      "body": "行き詰まったら「答えを見る」で正解の手順を確認できます。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
+      "title": "ヒント・答え・「記憶のみ」",
+      "body": "行き詰まったら「ヒント」で次の一手だけを指してもらい、その続きから自分で解けます。ヒントで指した手はEXPに数えられません。「答えを見る」は解くのをやめて、正解の手順をすべて確認します。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
     }
   },
   "positionMemoryHelp": {

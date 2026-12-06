@@ -76,18 +76,3 @@ export function parseReminderTime(value: unknown): string | null {
   if (Number(match[2]) % REMINDER_TIME_STEP_MINUTES !== 0) return null;
   return `${match[1]}:${match[2]}`;
 }
-
-/** Every time a reminder can be set to, `00:00` first. */
-export function reminderTimeOptions(): string[] {
-  const options: string[] = [];
-  for (
-    let minutes = 0;
-    minutes < 24 * 60;
-    minutes += REMINDER_TIME_STEP_MINUTES
-  ) {
-    const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
-    const mm = String(minutes % 60).padStart(2, "0");
-    options.push(`${hh}:${mm}`);
-  }
-  return options;
-}

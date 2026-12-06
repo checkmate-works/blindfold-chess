@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ListSection, SelectRow } from "../../components";
+import { ListSection, SelectRow, StepperRow } from "../../components";
 import {
   DISPLAY_MODE_OPTIONS,
   parseDisplayMode,
@@ -39,15 +39,12 @@ export function MemorizeSettingsSection({
         optionTestID="display-mode-option"
         testID="display-mode"
       />
-      <SelectRow
+      <StepperRow
         label={t("positionMemory.setup.memorizeTime")}
         options={MEMORIZE_TIME_OPTIONS}
-        value={
-          MEMORIZE_TIME_OPTIONS.find((s) => s === settings.memorizeSeconds) ??
-          null
-        }
+        value={settings.memorizeSeconds}
         onChange={(memorizeSeconds) => updateSettings({ memorizeSeconds })}
-        formatOption={(s) => t("positionMemory.setup.seconds", { count: s })}
+        formatValue={(s) => t("positionMemory.setup.seconds", { count: s })}
         testID="memorize-time"
       />
     </ListSection>

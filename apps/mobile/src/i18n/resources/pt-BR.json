@@ -502,6 +502,7 @@
       "startGame": "Começar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nível {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Sua própria combinação dos Ajustes do nível",
@@ -788,6 +789,7 @@
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analisar no Lichess",
+      "analyze": "Analisar",
       "unanalyzable": {
         "kings": "Não é uma posição legal, então não pode ser copiada nem analisada: cada lado precisa de exatamente um rei.",
         "pawn_placement": "Não é uma posição legal, então não pode ser copiada nem analisada: há um peão na primeira ou na última fileira.",
@@ -1433,7 +1435,7 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correto! 🎉",
+      "correct": "Correto!",
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
@@ -1442,7 +1444,9 @@
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
       "replyPending": "Aguardando sua jogada",
-      "progress": "Lance {{done}} de {{total}}"
+      "progress": "Lance {{done}} de {{total}}",
+      "hint": "Dica",
+      "hintPlayed": "Dica: {{move}} foi jogado por você"
     },
     "result": {
       "title": "Resultados",
@@ -1525,7 +1529,7 @@
     "webOnlyNote": "Este requisito é cumprido na web. As faixas conquistadas com a mesma conta também aparecem no app.",
     "guide": "Ler o guia desta faixa",
     "rankDetailTitle": "Faixa",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "met": "Concluído",
     "exam": {
       "hint": "Faça o exame do app",
@@ -1715,8 +1719,8 @@
       "body": "\"Mostrar Tabuleiro\" abre o tabuleiro, e então você pode responder movendo as peças nele. Mas cada abertura é contada e reduz a EXP que você pode ganhar. O botão do olho cobre o tabuleiro de novo."
     },
     "answer": {
-      "title": "A resposta e \"Só memorizar\"",
-      "body": "Travou? \"Ver resposta\" mostra a solução. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+      "title": "Dicas, respostas e \"Só memorizar\"",
+      "body": "Travou? \"Dica\" joga só o próximo lance por você, e você continua resolvendo a partir dali. Lances jogados por uma dica não rendem EXP. \"Ver resposta\" para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
     }
   },
   "positionMemoryHelp": {

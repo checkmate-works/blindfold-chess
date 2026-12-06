@@ -4,7 +4,7 @@ export {
   ProblemRecreationSections,
   RecreationBoard,
   RecreationProgress,
-  RecreationScoreCard,
+  RecreationScoreSection,
   accuracyStatLine,
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
