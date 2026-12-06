@@ -87,8 +87,9 @@ export async function unbanUser(targetUserId: string): Promise<AdminActionResult
     return failure;
   }
 
-  // An unban does not change the cached public-profile projection, but every
-  // writer of `profiles` expires that row's tag — see `profileCacheTag`.
+  // The public profile read excludes banned members, so the cached 404 has to
+  // be expired for `/u/[username]` to show the profile again on the next
+  // render rather than after the cache's own revalidation.
   if (targetProfile) {
     expireProfileCache(targetProfile.username);
   }

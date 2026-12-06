@@ -117,8 +117,9 @@ export async function banUser(
     return failure;
   }
 
-  // A ban does not change the cached public-profile projection, but every
-  // writer of `profiles` expires that row's tag — see `profileCacheTag`.
+  // The public profile read excludes banned members, so the cached profile
+  // has to be expired for `/u/[username]` to answer 404 on the next render
+  // rather than after the cache's own revalidation.
   if (bannedUsername) {
     expireProfileCache(bannedUsername);
   }
