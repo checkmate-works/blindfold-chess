@@ -3,16 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Linking from "expo-linking";
 import {
-  reminderTimeOptions,
+  REMINDER_TIME_STEP_MINUTES,
   type StreakSettings,
 } from "@blindfold-chess/features/streak";
 
 import {
   ListRow,
   ListSection,
-  SelectRow,
   SkeletonListSection,
   SwitchRow,
+  TimePickerRow,
 } from "../../components";
 import { useAuth } from "../../auth/use-auth";
 import { fontSize, spacing, useTheme } from "../../theme";
@@ -21,8 +21,6 @@ import { fetchStreakSettings, saveStreakSettings } from "../streak/streak-api";
 
 /** The time offered when the reminder is first turned on. */
 const DEFAULT_REMINDER_TIME = "20:00";
-
-const TIME_OPTIONS = reminderTimeOptions();
 
 type Problem = "failed" | "permissionDenied" | "unavailable";
 
@@ -136,12 +134,11 @@ function StreakSettingsList({ userId }: { userId: string | undefined }) {
           testID="streak-reminder-switch"
         />
         {settings.reminderEnabled ? (
-          <SelectRow
+          <TimePickerRow
             label={t("streak.settings.reminderTime")}
-            options={TIME_OPTIONS}
-            value={settings.reminderTime}
+            value={settings.reminderTime ?? DEFAULT_REMINDER_TIME}
             onChange={turnReminderOn}
-            formatOption={(time) => time}
+            minuteInterval={REMINDER_TIME_STEP_MINUTES}
             testID="streak-reminder-time"
           />
         ) : null}
