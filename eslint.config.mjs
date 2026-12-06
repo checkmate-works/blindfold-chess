@@ -7,6 +7,7 @@ import { clientIntlHooksBan } from "@blindfold-chess/eslint-config/client-intl-h
 import { chessJsBan } from "@blindfold-chess/eslint-config/chess-js-ban";
 import { directHapticsBan } from "@blindfold-chess/eslint-config/direct-haptics-ban";
 import { streakPaidCouplingBan } from "@blindfold-chess/eslint-config/streak-paid-coupling-ban";
+import { directLinkingBan } from "@blindfold-chess/eslint-config/direct-linking-ban";
 
 /** @type {import("eslint").Linter.Config} */
 export default [
@@ -34,6 +35,7 @@ export default [
     ...chessJsBan("packages/features/"),
     ...directHapticsBan("apps/mobile/"),
     ...streakPaidCouplingBan("apps/web/"),
+    ...directLinkingBan("apps/mobile/"),
     {
         ignores: [
             "apps/web/.next/**",

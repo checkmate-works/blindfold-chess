@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { FilterChips } from './FilterChips';
 export { FieldError, fieldBorderClass, fieldErrorProps } from './FieldError';
 export { FormActionFooter } from './FormActionFooter';
 export { FormErrorBanner } from './FormErrorBanner';

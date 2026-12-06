@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import {
   Button,
   Card,
+  LIST_ICON_SIZE,
+  PracticeListIcon,
   SectionTitle,
   SkeletonBlock,
   SkeletonText,
@@ -142,7 +144,12 @@ function ActivitySkeleton() {
       <View
         style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
       />
-      <View style={styles.shareRow}>
+      <View style={[styles.shareRow, styles.shareRowInset]}>
+        <SkeletonBlock
+          width={LIST_ICON_SIZE}
+          height={LIST_ICON_SIZE}
+          radius={borderRadius.md}
+        />
         <SkeletonText
           width="60%"
           lineHeight={20}
@@ -248,7 +255,8 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
  * challenge, and "Other", stay plain text: My Records lists challenge
  * results only, so it would have nothing of theirs to show. A plain row
  * keeps the tappable row's insets and an empty chevron slot, so every
- * row's Exp ends at the same edge.
+ * row's Exp ends at the same edge. Each row leads with its practice's
+ * icon, as the practice is drawn in My Records and Your Rankings.
  */
 function ShareRow({
   share,
@@ -270,6 +278,10 @@ function ShareRow({
 
   const texts = (
     <>
+      {/* "Other" has no icon; its empty slot keeps every name in one column. */}
+      <View style={styles.iconSlot}>
+        <PracticeListIcon module={share.module} />
+      </View>
       <Text
         style={[
           styles.shareName,
@@ -521,6 +533,9 @@ const styles = StyleSheet.create({
   },
   chevronSlot: {
     width: CHEVRON_SIZE,
+  },
+  iconSlot: {
+    width: LIST_ICON_SIZE,
   },
   shareName: {
     flex: 1,

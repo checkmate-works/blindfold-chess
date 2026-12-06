@@ -45,6 +45,11 @@ ENV_NAMES=$("${EAS[@]}" env:list --environment production 2>/dev/null)
 for name in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY EXPO_PUBLIC_API_ORIGIN; do
   echo "$ENV_NAMES" | grep -q "^$name=" || fail "$name is not set in the EAS production environment (README: Release builds)"
 done
+# Without the DSN the build reports no errors; without the token the native
+# build's source-map upload fails, and the build with it.
+for name in EXPO_PUBLIC_SENTRY_DSN SENTRY_AUTH_TOKEN; do
+  echo "$ENV_NAMES" | grep -q "^$name=" || fail "$name is not set in the EAS production environment (README: Error reporting)"
+done
 
 LOG=$(mktemp)
 trap 'rm -f "$LOG"' EXIT

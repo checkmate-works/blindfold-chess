@@ -13,7 +13,7 @@ import {
   FeaturedProblemResult,
   useBackToFeaturedList,
 } from "../../../../features/position-memory/FeaturedProblemResult";
-import { parseDisplayMode } from "../../../../features/position-memory/display-mode";
+import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   parseFenResultParams,

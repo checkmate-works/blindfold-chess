@@ -1,6 +1,13 @@
-import { useMemo, type ReactNode } from "react";
+import {
+  useMemo,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { BlurTargetView, BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { getLastMoveDetails } from "@blindfold-chess/features/chess-core";
 import type {
@@ -17,6 +24,7 @@ import {
   spacing,
   borderRadius,
   boardSideInset,
+  touchTarget,
 } from "../../../theme";
 import { ChessBoard, useChessBoardSize } from "./ChessBoard";
 import { Spinner } from "./Spinner";
@@ -65,6 +73,12 @@ type InlineBoardProps = {
    * blind, the answer to what they were holding in their head.
    */
   finished?: boolean;
+  /**
+   * On a finished board: draw the pieces as the game showed them, the ones
+   * the player could not see as faint ghosts, instead of every piece
+   * revealed. See `ChessBoard`'s `finishedView`.
+   */
+  asPlayed?: boolean;
   /** The end-of-game mark on the losing king, for a finished game. */
   terminationMark?: TerminationMark | null;
   terminationMarkLabel?: string;
@@ -104,14 +118,16 @@ type InlineBoardProps = {
  *   not move the error line and the keypad under the player's finger.
  *
  * Once the game is over (`finished`) every mode draws the board uncovered,
- * with the end-of-game mark on the losing king, as the web's finished board
- * does.
+ * with the end-of-game mark on the losing king, and with every piece shown
+ * whatever the game hid (`asPlayed` brings back the game's own view), as
+ * the web's finished board does.
  *
  * While the AI thinks, an open `'always'` board is covered by a light scrim
  * with a "thinking" chip, so the turn shows where the player is looking.
  *
  * The mask is laid over a board that is still drawn, so the two are the same
- * size without measuring; the mask is opaque, so nothing shows through.
+ * size without measuring. It is frosted glass, as on the web: the board's
+ * place and outline show through, its pieces do not (see {@link PeekMask}).
  */
 export function InlineBoard({
   fen,
@@ -127,6 +143,7 @@ export function InlineBoard({
   onMove,
   movableColor,
   finished = false,
+  asPlayed = false,
   terminationMark = null,
   terminationMarkLabel,
   onIllegalMove,
@@ -138,6 +155,7 @@ export function InlineBoard({
   const { colors } = useTheme();
   const { preferences } = useGamePreferences();
   const boardSize = useChessBoardSize(maxSize);
+  const boardRef = useRef<ComponentRef<typeof View>>(null);
 
   const lastMove = useMemo(() => {
     try {
@@ -205,45 +223,28 @@ export function InlineBoard({
   return (
     <View style={styles.container}>
       <View>
-        <ChessBoard
-          fen={fen}
-          flipped={flipped}
-          playerColor={playerColor}
-          lastMove={lastMove}
-          maxSize={maxSize}
-          terminationMark={terminationMark}
-          terminationMarkLabel={terminationMarkLabel}
-          onMove={masked ? undefined : onMove}
-          movableColor={movableColor}
-          onIllegalMove={masked ? undefined : onIllegalMove}
-          onDragActiveChange={onDragActiveChange}
-        />
+        {/* Always wrapped, masked or not, so covering the board never
+            remounts it (a remount would drop a piece the player holds). */}
+        <BlurTargetView ref={boardRef}>
+          <ChessBoard
+            fen={fen}
+            flipped={flipped}
+            playerColor={playerColor}
+            finishedView={
+              finished ? (asPlayed ? "asPlayed" : "revealed") : undefined
+            }
+            lastMove={lastMove}
+            maxSize={maxSize}
+            terminationMark={terminationMark}
+            terminationMarkLabel={terminationMarkLabel}
+            onMove={masked ? undefined : onMove}
+            movableColor={movableColor}
+            onIllegalMove={masked ? undefined : onIllegalMove}
+            onDragActiveChange={onDragActiveChange}
+          />
+        </BlurTargetView>
         {masked ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("aiGame.session.showBoard")}
-            onPress={onReveal}
-            style={({ pressed }) => [
-              styles.mask,
-              {
-                backgroundColor: pressed ? colors.muted : colors.card,
-                borderColor: colors.panelBorder,
-              },
-            ]}
-          >
-            {reply ?? (
-              <Ionicons
-                name="eye-off-outline"
-                size={32}
-                color={colors.mutedForeground}
-              />
-            )}
-            <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-              {reply
-                ? t("aiGame.session.revealBoard")
-                : `${t("aiGame.session.boardHidden")} · ${t("aiGame.session.revealBoard")}`}
-            </Text>
-          </Pressable>
+          <PeekMask boardRef={boardRef} onReveal={onReveal} reply={reply} />
         ) : null}
         {/* A sibling over the mask rather than its child: the mask is one
             button ("Show Board"), and a button inside it would be merged
@@ -301,6 +302,198 @@ export function InlineBoard({
     </View>
   );
 }
+
+/**
+ * The peek mask: frosted glass over the board, the web's mask on a phone.
+ * The board shows through as a blurred, tinted square, so the player still
+ * sees where it is and how big; the blur and the page-coloured tint
+ * together wash the pieces out to smudges that tell neither their type nor
+ * their colour. The whole mask is one button that opens the board, and its
+ * centre carries a pill saying so ("Tap to reveal") — or, while the AI's
+ * reply is announced, a pill with the reply in its place, as the web's
+ * reply chip steps in for the mask's label.
+ *
+ * The blur alone is not trusted to hide the pieces: the tint over it is
+ * `colors.background` at {@link PEEK_MASK_TINT_OPACITY}, as the web's
+ * `bg-background/60`, so the light and dark themes each frost in their own
+ * page colour. A pressed mask deepens the tint, the pressed fill of the
+ * app's other controls.
+ *
+ * On Android a `BlurView` blurs only the `BlurTargetView` it is pointed at
+ * (`boardRef`, which wraps the board), with `blurMethod` set: without both
+ * it falls back to a plain translucent view, which would leave the pieces
+ * legible through the tint. `'dimezisBlurView'` rather than the SDK 31+
+ * variant, whose older-Android fallback is that same translucent view; the
+ * cost the docs warn of on older Androids is per frame, and a covered board
+ * does not move.
+ *
+ * Exported for the boards that cover a position the same way outside a
+ * game (a puzzle's detail page, `DetailBoard`, and its session,
+ * `PuzzleBoard`), which lay text of their own over the glass:
+ * `pillAtBottom` moves the pill to the foot of the mask to leave them its
+ * middle, and `pillOnly` keeps the glass from taking taps where opening
+ * the board is charged.
+ */
+export function PeekMask({
+  boardRef,
+  onReveal,
+  reply = null,
+  pillAtBottom = false,
+  pillOnly,
+}: {
+  boardRef: RefObject<ComponentRef<typeof View> | null>;
+  onReveal: () => void;
+  /** The AI's reply (or "thinking"), shown in place of the reveal label. */
+  reply?: ReactNode;
+  /** Puts the pill at the mask's foot instead of its centre. */
+  pillAtBottom?: boolean;
+  /**
+   * Makes the pill alone the button, not the whole glass, for a board
+   * whose opening is charged (a puzzle session's peek), so a finger
+   * resting on the text over the glass costs nothing. The pill then says
+   * "Show Board" rather than "Tap to reveal", and `disabled` greys it out.
+   */
+  pillOnly?: { label: string; disabled?: boolean; testID?: string };
+}) {
+  const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
+
+  const glass = (pressed: boolean) => (
+    <>
+      <BlurView
+        blurTarget={boardRef}
+        blurMethod="dimezisBlurView"
+        intensity={PEEK_MASK_BLUR_INTENSITY}
+        tint={isDark ? "dark" : "light"}
+        style={StyleSheet.absoluteFill}
+      />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: colors.background,
+            opacity: pressed
+              ? PEEK_MASK_PRESSED_TINT_OPACITY
+              : PEEK_MASK_TINT_OPACITY,
+          },
+        ]}
+      />
+    </>
+  );
+
+  const pillLabel = (label: string, color: string) => (
+    <>
+      <Ionicons name="eye-outline" size={18} color={color} />
+      <Text
+        maxFontSizeMultiplier={PEEK_MASK_PILL_MAX_FONT_SCALE}
+        style={[styles.maskPillText, { color }]}
+      >
+        {label}
+      </Text>
+    </>
+  );
+
+  if (pillOnly) {
+    const disabled = pillOnly.disabled ?? false;
+    const labelColor = disabled ? colors.mutedForeground : colors.foreground;
+    return (
+      <View
+        pointerEvents="box-none"
+        style={[styles.mask, pillAtBottom && styles.maskPillAtBottom]}
+      >
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {glass(false)}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={pillOnly.label}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={onReveal}
+          // The pill is drawn at PEEK_MASK_PILL_MIN_HEIGHT; as a button of
+          // its own it reaches the platform's touch target over the glass
+          // around it, which takes no taps.
+          hitSlop={PILL_ONLY_HIT_SLOP}
+          testID={pillOnly.testID}
+          style={({ pressed }) => [
+            styles.maskPill,
+            {
+              backgroundColor: pressed ? colors.muted : colors.card,
+              borderColor: colors.panelBorder,
+            },
+          ]}
+        >
+          {pillLabel(pillOnly.label, labelColor)}
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("aiGame.session.showBoard")}
+      onPress={onReveal}
+      style={[styles.mask, pillAtBottom && styles.maskPillAtBottom]}
+    >
+      {({ pressed }) => (
+        <>
+          {glass(pressed)}
+          <View
+            style={[
+              styles.maskPill,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.panelBorder,
+              },
+            ]}
+          >
+            {reply ??
+              pillLabel(t("aiGame.session.revealBoard"), colors.foreground)}
+          </View>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+/**
+ * How hard the peek mask blurs (`expo-blur`'s 1–100): the most it offers.
+ * At 60 the back ranks of the starting position still showed as one dark
+ * smudge per square, which tells occupied squares from empty ones; at 100
+ * only the board's warm square and a soft glow where the last move is
+ * highlighted remain.
+ */
+const PEEK_MASK_BLUR_INTENSITY = 100;
+/** The page-colour tint over the blur, as the web's `bg-background/60`. */
+const PEEK_MASK_TINT_OPACITY = 0.6;
+const PEEK_MASK_PRESSED_TINT_OPACITY = 0.75;
+const PEEK_MASK_PILL_MIN_HEIGHT = 40;
+/**
+ * The cap on the pill's label at a large system text size. The mask is the
+ * board's size and never grows, so an unbounded label would swell over what
+ * else is on the glass (the detail page's piece list); at 1.5 the label
+ * still fits {@link PEEK_MASK_PILL_MIN_HEIGHT}, which is what
+ * {@link PEEK_MASK_BOTTOM_PILL_AREA} counts on.
+ */
+export const PEEK_MASK_PILL_MAX_FONT_SCALE = 1.5;
+/**
+ * What a `pillOnly` pill's touch area adds above and below its drawn
+ * height, to make the platform's touch target.
+ */
+const PILL_ONLY_HIT_SLOP = {
+  top: (touchTarget.actionSize - PEEK_MASK_PILL_MIN_HEIGHT) / 2,
+  bottom: (touchTarget.actionSize - PEEK_MASK_PILL_MIN_HEIGHT) / 2,
+};
+/** How far a pill put at the mask's foot (`pillAtBottom`) stands off its bottom edge. */
+const PEEK_MASK_BOTTOM_PILL_INSET = spacing.md;
+/**
+ * The height a pill at the mask's foot takes from the bottom edge (its
+ * `minHeight` and {@link PEEK_MASK_BOTTOM_PILL_INSET} under it), for text
+ * laid over the rest of the glass to end above it.
+ */
+export const PEEK_MASK_BOTTOM_PILL_AREA =
+  PEEK_MASK_PILL_MIN_HEIGHT + PEEK_MASK_BOTTOM_PILL_INSET;
 
 /**
  * The eye badge that covers an open peek again, hung off the bottom-right
@@ -413,9 +606,29 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
+    // The board's own corner, so the glass ends where the board does.
     borderRadius: borderRadius.sm,
+    overflow: "hidden",
+  },
+  maskPillAtBottom: {
+    justifyContent: "flex-end",
+    paddingBottom: PEEK_MASK_BOTTOM_PILL_INSET,
+  },
+  maskPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    maxWidth: "90%",
+    minHeight: PEEK_MASK_PILL_MIN_HEIGHT,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderWidth: 1,
+    borderRadius: borderRadius.full,
+  },
+  maskPillText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
   },
   thinkingOverlay: {
     position: "absolute",

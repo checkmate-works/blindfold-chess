@@ -1,8 +1,11 @@
 import {
+  DEFAULT_DISPLAY_MODE,
   DEFAULT_MEMORIZE_SECONDS,
+  type DisplayMode,
   MAX_MEMORIZE_SECONDS,
   MEMORIZE_SECONDS_STEP,
   MIN_MEMORIZE_SECONDS,
+  parseDisplayMode,
 } from '@blindfold-chess/features/position-memory';
 
 /**
@@ -21,16 +24,11 @@ export const TIME_LIMIT_STEP = MEMORIZE_SECONDS_STEP;
 export const DEFAULT_TIME_LIMIT = DEFAULT_MEMORIZE_SECONDS;
 
 /**
- * The user can choose how the position is presented during the memorize phase:
- * - `board`: render the chess board (default)
- * - `text`: render the algebraic piece list (e.g. "White Pieces: Kh4 g2 h3")
+ * How the position is presented during the memorize phase (`board` or
+ * `text`), with its default and its URL / storage parser. Shared with mobile,
+ * which reads the same `display` param.
  */
-export type DisplayMode = 'board' | 'text';
-export const DEFAULT_DISPLAY_MODE: DisplayMode = 'board';
-
-export function parseDisplayMode(value: unknown): DisplayMode {
-  return value === 'text' ? 'text' : 'board';
-}
+export { DEFAULT_DISPLAY_MODE, parseDisplayMode, type DisplayMode };
 
 /**
  * Clamp an arbitrary value into the valid time-limit range.

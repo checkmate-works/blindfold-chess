@@ -1,6 +1,6 @@
 /**
  * Copies the web's learn articles (`apps/web/.../learn/_content`) and the
- * SVG and PNG figures they show into
+ * SVG and PNG figures they show, plus the web's store badges, into
  * `src/features/learn/generated/`, so the app can show them offline.
  *
  * Run from apps/mobile after the web articles change:
@@ -15,6 +15,12 @@ import { pathToFileURL } from "url";
 const WEB = resolve("../web");
 const CONTENT_DIR = join(WEB, "src/app/[locale]/(public)/learn/_content");
 const IMAGE_DIR = join(WEB, "public/images/learn");
+/**
+ * The store badges announcements link to (`[![alt](/badges/…)](store-url)`).
+ * Announcements arrive from the API, not from this copy, so nothing here
+ * can discover which they use; the whole folder comes along instead.
+ */
+const BADGE_DIR = join(WEB, "public/badges");
 const OUT_DIR = resolve("src/features/learn/generated");
 const LOCALES = ["en", "ja", "es"] as const;
 
@@ -66,11 +72,16 @@ async function main() {
   }
 
   const images: Record<string, string> = {};
-  for (const file of (await readdir(IMAGE_DIR)).sort()) {
-    if (!file.endsWith(".svg")) continue;
-    images[`/images/learn/${file}`] = (
-      await readFile(join(IMAGE_DIR, file), "utf8")
-    ).trim();
+  for (const [dir, prefix] of [
+    [IMAGE_DIR, "/images/learn"],
+    [BADGE_DIR, "/badges"],
+  ] as const) {
+    for (const file of (await readdir(dir)).sort()) {
+      if (!file.endsWith(".svg")) continue;
+      images[`${prefix}/${file}`] = (
+        await readFile(join(dir, file), "utf8")
+      ).trim();
+    }
   }
 
   // Discover raster figures from the canonical bodies, rather than maintaining
@@ -107,7 +118,7 @@ async function main() {
   );
   await writeFile(
     join(OUT_DIR, "images.ts"),
-    `${header}\n/** SVG markup of the articles' figures, keyed by the path the markdown uses. */\nexport const LEARN_IMAGES: Readonly<Record<string, string>> = ${JSON.stringify(images, null, 2)};\n`,
+    `${header}\n/** SVG markup of the articles' figures and the announcements' store badges, keyed by the path the markdown uses. */\nexport const LEARN_IMAGES: Readonly<Record<string, string>> = ${JSON.stringify(images, null, 2)};\n`,
   );
   await writeFile(
     join(OUT_DIR, "raster-images.ts"),

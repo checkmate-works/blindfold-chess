@@ -259,6 +259,12 @@ type ListIconProps = {
   children?: ReactNode;
 };
 
+/**
+ * `ListIcon`'s side, in points, for a placeholder or an empty slot that
+ * holds a tile's room.
+ */
+export const LIST_ICON_SIZE = 32;
+
 /** The rounded square tile at the leading edge of a list row. */
 export function ListIcon({ ionicon, tint, children }: ListIconProps) {
   const { colors } = useTheme();
@@ -346,8 +352,8 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   icon: {
-    width: 32,
-    height: 32,
+    width: LIST_ICON_SIZE,
+    height: LIST_ICON_SIZE,
     borderRadius: borderRadius.md,
     alignItems: "center",
     justifyContent: "center",

@@ -19,7 +19,8 @@
     "bundle-learn-content": "tsx scripts/bundle-learn-content.ts",
     "bundle-glossary": "tsx scripts/bundle-glossary.ts",
     "bundle-guides": "tsx scripts/bundle-guides.ts",
-    "bundle-licenses": "tsx scripts/bundle-licenses.ts"
+    "bundle-licenses": "tsx scripts/bundle-licenses.ts",
+    "bundle-country-names": "tsx scripts/bundle-country-names.ts"
   },
   "dependencies": {
     "@blindfold-chess/features": "workspace:^",
@@ -30,9 +31,11 @@
     "@expo/ui": "~58.0.30",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.110.8",
     "expo": "~58.0.26",
     "expo-apple-authentication": "~58.0.3",
+    "expo-blur": "~58.0.6",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",

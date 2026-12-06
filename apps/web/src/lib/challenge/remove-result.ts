@@ -13,6 +13,7 @@ import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
 import type { ChallengeScore } from '@/lib/db/challenge-best-score';
+import { upsertBestScoreIfBetter } from '@/lib/db/challenge-best-score-upsert';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { reverseChallengeExp } from '@/lib/db/save-exp';
 import { challengeAttempts, challengeBestScores, challengeResults } from '@/lib/db/schema';
@@ -187,32 +188,13 @@ export async function removeChallengeResult(
       // insert one before this does. Resolve that the way the recording path
       // does — keep whichever is strictly better — instead of failing on the
       // primary key.
-      await tx
-        .insert(challengeBestScores)
-        .values({ userId, menuType, leaderboardKey, ...bestAfter, achievedAt: next.createdAt })
-        .onConflictDoUpdate({
-          target: [
-            challengeBestScores.userId,
-            challengeBestScores.menuType,
-            challengeBestScores.leaderboardKey,
-          ],
-          set: {
-            score: sql`EXCLUDED.score`,
-            incorrectAnswers: sql`EXCLUDED.incorrect_answers`,
-            timeTaken: sql`EXCLUDED.time_taken`,
-            achievedAt: sql`EXCLUDED.achieved_at`,
-            updatedAt: sql`now()`,
-          },
-          setWhere: sql`(
-            EXCLUDED.score,
-            -EXCLUDED.incorrect_answers,
-            -EXCLUDED.time_taken
-          ) > (
-            ${challengeBestScores.score},
-            -${challengeBestScores.incorrectAnswers},
-            -${challengeBestScores.timeTaken}
-          )`,
-        });
+      await upsertBestScoreIfBetter(tx, {
+        userId,
+        menuType,
+        leaderboardKey,
+        ...bestAfter,
+        achievedAt: next.createdAt,
+      });
     }
   } else if (bestRow) {
     await tx.delete(challengeBestScores).where(bestScope);

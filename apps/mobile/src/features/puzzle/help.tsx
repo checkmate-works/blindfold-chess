@@ -56,6 +56,7 @@ function CoveredBoard() {
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
         flipped={false}
+        movableColor="white"
         revealed={false}
         onReveal={noop}
         maxSize={BOARD_MAX_SIZE}
@@ -104,8 +105,10 @@ function PeekLoop() {
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
         flipped={false}
+        movableColor="white"
         revealed={open}
         onReveal={noop}
+        onHide={noop}
         maxSize={BOARD_MAX_SIZE}
       />
     </Picture>

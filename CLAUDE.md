@@ -24,7 +24,7 @@ says what to do; this list is what is left.
   often; the model is the TSDoc of `isReasonlessTeardownRejection` in
   `apps/web/src/lib/sentry/client-event-filters.ts`), or stand alone as a
   forward pointer (`Tracking: GitHub issue #89`). It never replaces the
-  explanation ("see BLINDFOLD-CHESS-5N for why"): move the reasoning into the
+  explanation ("see BLINDFOLD-CHESS-WEB-5N for why"): move the reasoning into the
   comment, or into TSDoc on the declaration it constrains. Name tests and
   constants for the behaviour, not the ticket.
 - **`specs/` is scaffolding.** Delete a feature's spec directory in the
@@ -32,3 +32,10 @@ says what to do; this list is what is left.
   platform behaviour, options deliberately not taken) into TSDoc beside the
   code, and any unbuilt phase into a GitHub issue that stands on its own.
   Build steps, checklists and file-path tables are dropped, not moved.
+- **A mobile version sent to App Store review is tagged `mobile@<version>`**
+  on its build's commit (`apps/mobile/README.md`, Versions and tags). Check
+  the tag, unasked, when a TestFlight submission finishes (the `tag:` lines
+  of `testflight:status`), before raising `version` in `app.json` (the
+  previous released version must have its tag), and when the user says a
+  version was submitted, approved or released. Creating, pushing, moving or
+  deleting a tag each needs the user's yes, like pushing a branch.

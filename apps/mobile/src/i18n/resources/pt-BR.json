@@ -571,6 +571,12 @@
         "title": "Indique qual peça se move",
         "body": "Quando duas peças do mesmo tipo (como cavalos ou torres) podem se mover para a mesma casa, você precisa indicar qual delas se move colocando a coluna ou a fileira logo depois da letra da peça, como Ngf3 ou Rad8.",
         "candidates": "Aqui, {{move}} pode ser {{candidates}}."
+      },
+      "revealPieces": "Mostrar toda a posição",
+      "showAsPlayed": "Ver como você jogou",
+      "legalMoves": {
+        "show": "Mostrar lances legais",
+        "title": "Lances legais"
       }
     },
     "result": {
@@ -591,7 +597,19 @@
         "resignation": "Desistência",
         "stalemate": "Afogamento"
       },
-      "nextAction": "Próxima ação"
+      "nextAction": "Próxima ação",
+      "recall": "De memória",
+      "recallDescription": "Reproduza a partida inteira de memória, lance a lance",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "Você cumpriu as condições do 1.º Kyū",
+          "1dan": "Você cumpriu as condições da faixa preta (1.º Dan)"
+        },
+        "body": {
+          "1kyu": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você ao 1.º Kyū.",
+          "1dan": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você à faixa preta."
+        }
+      }
     },
     "rankGoal": {
       "open": "Requisito para {{rank}}",
@@ -1082,7 +1100,50 @@
     "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
     "manageGames": "Abrir partidas salvas",
     "undo": "Desfazer",
-    "restoreFailedNotice": "Não foi possível restaurar a partida"
+    "restoreFailedNotice": "Não foi possível restaurar a partida",
+    "review": {
+      "movesTitle": "Lances",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar o tabuleiro",
+      "startPosition": "Posição inicial",
+      "statsTitle": "Como você jogou",
+      "notRecorded": "Não registrado nesta partida",
+      "yourMoves": "Seus lances",
+      "unaidedMoves": "Sem ajuda",
+      "aidedMoves": "Com ajuda (espiada, dica ou desfazer)",
+      "peeks": "Espiadas no tabuleiro",
+      "undos": "Desfazer",
+      "hints": "Dicas de movimento",
+      "illegalAttempts": "Tentativas ilegais",
+      "totalsNote": "Contado na partida inteira, incluindo os lances que você desfez.",
+      "moveOps": {
+        "peek": "Espiadas: {{count}}",
+        "undo": "Desfazer: {{count}}",
+        "hint": "Dicas: {{count}}",
+        "invalid": "Ilegais: {{count}}",
+        "invalidTried": "Ilegais: {{count}} (tentou {{moves}})",
+        "none": "Sem ajuda"
+      },
+      "marker": {
+        "illegal": "Tentativa ilegal",
+        "takeback": "Desfazer",
+        "peek": "Espiada",
+        "hint": "Dica"
+      },
+      "settingsTitle": "Configurações no início",
+      "noChanges": "Sem alterações durante a partida.",
+      "changesTitle": "Alterações durante a partida",
+      "changesHint": "Toque em uma alteração para ver o tabuleiro onde ela foi feita.",
+      "changeAfter": "Após {{move}}",
+      "changeAtStart": "Antes do primeiro lance",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Nenhum"
+      }
+    }
   },
   "glossary": {
     "title": "Glossário de Xadrez",
@@ -1170,14 +1231,18 @@
         "usernameInappropriate": "Este nome de usuário não é permitido.",
         "displayNameInappropriate": "Este nome de exibição não é permitido.",
         "displayNameImpersonation": "Este nome de exibição se parece com um nome reservado ou oficial. Escolha outro.",
-        "reserved": "Este nome de usuário não está disponível."
+        "reserved": "Este nome de usuário não está disponível.",
+        "invalidCountry": "Não é possível escolher este país. Selecione novamente."
       },
       "generateUsername": "Gerar um nome de usuário aleatório",
       "usernameDescription": "Um ID único usado na URL do seu perfil e menções.",
       "displayNameLabel": "Nome de exibição",
       "displayNameDescription": "Exibido nos rankings e no seu perfil.",
       "displayNameCanChange": "Você pode alterar isso mais tarde.",
-      "displayNamePlaceholder": "ex., João Xadrez"
+      "displayNamePlaceholder": "ex., João Xadrez",
+      "countryLabel": "País",
+      "countryDescription": "Aparece como bandeira no seu perfil.",
+      "countryCanChange": "Você pode alterar depois."
     },
     "validation": {
       "password": {
@@ -1200,6 +1265,12 @@
       "heading": "Sua conta está pronta!",
       "body": "A partir de agora seus resultados nos desafios são registrados, e seu rank e nível sobem conforme você joga.",
       "done": "Começar"
+    },
+    "country": {
+      "placeholder": "Não informado",
+      "search": "Buscar países",
+      "none": "Não informado",
+      "noResults": "Nenhum país encontrado"
     }
   },
   "records": {
@@ -1356,7 +1427,7 @@
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
       "showBoard": "Mostrar Tabuleiro",
-      "hideBoard": "Ocultar Tabuleiro",
+      "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
@@ -1399,6 +1470,8 @@
       "whitePiecesLabel": "Peças Brancas",
       "blackPiecesLabel": "Peças Pretas",
       "noPieces": "Nenhuma",
+      "piecesTitle": "Peças",
+      "showAllPieces": "Mostrar tudo",
       "memorize": "Só memorizar"
     },
     "white": "Brancas",
@@ -1669,5 +1742,11 @@
         "unavailable": "Este aparelho não pode receber notificações."
       }
     }
+  },
+  "externalLink": {
+    "openFailedTitle": "Não foi possível abrir o navegador",
+    "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
+    "copyLink": "Copiar link",
+    "close": "Fechar"
   }
 }

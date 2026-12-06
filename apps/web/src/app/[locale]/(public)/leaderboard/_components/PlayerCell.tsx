@@ -35,7 +35,7 @@ export function PlayerCell({ row, locale }: Props) {
         </div>
       )}
       <div className="min-w-0">
-        <span className="text-sm font-medium text-foreground truncate block group-hover:text-primary transition-colors">
+        <span className="text-sm font-medium text-foreground truncate block group-hover:text-link-primary transition-colors">
           {name}
         </span>
       </div>

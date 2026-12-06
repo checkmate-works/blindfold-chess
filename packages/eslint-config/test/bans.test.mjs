@@ -31,6 +31,7 @@ import { ESLint } from "eslint";
 import { chessJsBan } from "../chess-js-ban.js";
 import { clientIntlHooksBan } from "../client-intl-hooks-ban.js";
 import { directHapticsBan } from "../direct-haptics-ban.js";
+import { directLinkingBan } from "../direct-linking-ban.js";
 import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
@@ -120,6 +121,18 @@ export const b = BENEFIT_TYPES;
 const RN_WITHOUT_VIBRATION = `import { Platform } from "react-native";
 export const h = Platform;
 `;
+const RN_LINKING = `import { Linking, Platform } from "react-native";
+export const i = [Linking, Platform];
+`;
+const RN_LINKING_DEEP = `import Linking from "react-native/Libraries/Linking/Linking";
+export const j = Linking;
+`;
+const EXPO_LINKING = `import * as Linking from "expo-linking";
+export const k = Linking.createURL("auth-callback");
+`;
+const RN_LINKING_AND_VIBRATION = `import { Linking, Vibration } from "react-native";
+export const l = [Linking, Vibration];
+`;
 const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
@@ -198,11 +211,28 @@ const CASES = {
     ["src/lib/haptics.test.ts", EXPO_HAPTICS, []],
     // Only that one module: a neighbour in src/lib is not exempt.
     ["src/lib/a.ts", EXPO_HAPTICS, ["ban/direct-haptics"]],
-    // Both mobile bans in one file report both.
+    // React Native's Linking: everywhere under src/, tests included, except
+    // lib/web-pages.ts and its own test (see direct-linking-ban.js).
+    ["src/features/a.tsx", RN_LINKING, ["ban/direct-linking"]],
+    ["src/features/a.test.tsx", RN_LINKING, ["ban/direct-linking"]],
+    ["src/features/a.tsx", RN_LINKING_DEEP, ["ban/direct-linking"]],
+    ["src/lib/web-pages.ts", RN_LINKING, []],
+    ["src/lib/web-pages.test.ts", RN_LINKING, []],
+    ["src/lib/a.ts", RN_LINKING, ["ban/direct-linking"]],
+    // expo-linking stays allowed (createURL for the OAuth redirect).
+    ["src/auth/a.ts", EXPO_LINKING, []],
+    // Every mobile ban in one file reports every one.
     [
       "src/a.ts",
-      combine(CHESS_JS, EXPO_HAPTICS),
-      ["ban/chess-js", "ban/direct-haptics"],
+      combine(CHESS_JS, EXPO_HAPTICS, RN_LINKING),
+      ["ban/chess-js", "ban/direct-haptics", "ban/direct-linking"],
+    ],
+    // The haptics and Linking bans both restrict react-native imports: one
+    // import naming both reports both.
+    [
+      "src/a.ts",
+      RN_LINKING_AND_VIBRATION,
+      ["ban/direct-haptics", "ban/direct-linking"],
     ],
     // The apps/web bans do not reach mobile.
     ["src/a.tsx", combine(REVALIDATE_PATH, INTL_HOOKS, HOVER_UNDERLINE), []],
@@ -227,6 +257,7 @@ const DISABLE_CASES = {
   "apps/mobile": [
     ["src/a.ts", CHESS_JS, "ban/chess-js"],
     ["src/a.ts", EXPO_HAPTICS, "ban/direct-haptics"],
+    ["src/a.ts", RN_LINKING, "ban/direct-linking"],
   ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
@@ -300,6 +331,7 @@ describe("ban modules", () => {
     "ban/hover-underline": hoverUnderlineBan,
     "ban/direct-haptics": directHapticsBan,
     "ban/streak-paid-coupling": streakPaidCouplingBan,
+    "ban/direct-linking": directLinkingBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {

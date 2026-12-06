@@ -1653,7 +1653,7 @@
         "title": "Detalhes do Puzzle",
         "descriptionSection": "Sobre Este Puzzle",
         "startSolving": "Começar a resolver",
-        "memorizeOnly": "Apenas memorizar esta posição",
+        "memorizeOnly": "Só memorizar a posição",
         "whitePiecesLabel": "Peças Brancas",
         "blackPiecesLabel": "Peças Pretas",
         "whiteToMove": "Brancas jogam",
@@ -1662,6 +1662,8 @@
         "viewOtherPuzzles": "Ver outros problemas deste autor",
         "otherPuzzles": "Outros puzzles",
         "noPieces": "Nenhuma",
+        "piecesTitle": "Peças",
+        "showAllPieces": "Mostrar tudo",
         "edited": "(editado)",
         "editAction": "Editar",
         "forkAction": "Bifurcar",
@@ -2471,6 +2473,12 @@
     },
     "showLegalMoves": "Mostrar movimentos legais",
     "legalMovesList": "Movimentos legais:",
+    "ambiguousHint": {
+      "prompt": "Quando duas peças podem ir para a mesma casa",
+      "title": "Indique qual peça se move",
+      "body": "Quando duas peças do mesmo tipo (como cavalos ou torres) podem se mover para a mesma casa, você precisa indicar qual delas se move colocando a coluna ou a fileira logo depois da letra da peça, como Ngf3 ou Rad8.",
+      "candidates": "Aqui, {move} pode ser {candidates}."
+    },
     "result": {
       "gameNotFound": "Jogo não encontrado",
       "gameIdMissing": "Nenhum ID de jogo fornecido",
@@ -2558,6 +2566,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Verifique se sua abertura seguiu seu kata registrado."
+      },
+      "playAgain": {
+        "title": "Jogar novamente",
+        "description": "Abre a configuração de uma nova partida com a cor, o adversário e as configurações desta partida já escolhidos."
       },
       "dan": {
         "title": "Você cumpriu as condições para a faixa preta (1.º Dan)",
@@ -3513,6 +3525,35 @@
     "checkInbox": "Verifique sua caixa de entrada e clique no link para redefinir sua senha.",
     "backToSignIn": "Voltar ao Login"
   },
+  "emailLink": {
+    "title": {
+      "signup": "Confirme seu e-mail",
+      "recovery": "Defina sua senha",
+      "email_change": "Altere seu e-mail"
+    },
+    "description": {
+      "signup": "Toque no botão para concluir seu cadastro.",
+      "recovery": "Toque no botão para continuar e escolher uma nova senha.",
+      "email_change": "Toque no botão para confirmar seu novo e-mail."
+    },
+    "button": {
+      "signup": "Concluir cadastro",
+      "recovery": "Continuar para definir a senha",
+      "email_change": "Confirmar a alteração"
+    },
+    "processing": "Processando...",
+    "invalid": {
+      "title": "Este link não pode ser usado",
+      "description": "Ele já foi usado ou expirou.",
+      "signup": "Se o seu e-mail já foi confirmado, você pode entrar.",
+      "recovery": "Envie o e-mail da senha novamente.",
+      "email_change": "Comece a alteração de e-mail novamente.",
+      "toAccount": "Ir para sua conta",
+      "toForgotPassword": "Enviar um e-mail de redefinição de senha",
+      "toSignIn": "Entrar",
+      "toMypage": "Ir para Minha Página"
+    }
+  },
   "resetPassword": {
     "title": "Redefinir Senha",
     "description": "Insira sua nova senha abaixo.",
@@ -3922,6 +3963,7 @@
     "vsLastMonth": "vs mês passado",
     "vs2MonthsAgo": "vs há 2 meses",
     "filters": {
+      "period": "Período",
       "boardOrientation": "Orientação do Tabuleiro",
       "white": "Brancas",
       "black": "Pretas",

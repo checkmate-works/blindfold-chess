@@ -45,18 +45,24 @@ export async function fetchAccount(): Promise<
 }
 
 /**
- * Sets the username and the display name (`POST /username`). Returns null
- * on success, or the web's error code (`username_taken`,
- * `display_name_inappropriate`, …). An empty display name is left out, and
- * the server then uses the username for it.
+ * Sets the username, the display name and the country (`POST /username`).
+ * Returns null on success, or the web's error code (`username_taken`,
+ * `display_name_inappropriate`, `invalid_country`, …). An empty display
+ * name is left out, and the server then uses the username for it; a null
+ * country is left out and stays unset.
  */
 export async function submitUsername(
   username: string,
   displayName: string,
+  country: string | null = null,
 ): Promise<string | null> {
   const response = await callMobileApi("/username", {
     method: "POST",
-    body: displayName ? { username, displayName } : { username },
+    body: {
+      username,
+      ...(displayName ? { displayName } : {}),
+      ...(country ? { country } : {}),
+    },
   });
   return failureCodeOf(response);
 }

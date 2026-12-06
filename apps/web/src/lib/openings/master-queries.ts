@@ -32,7 +32,7 @@ import type { ChessOpening } from '@/lib/db';
  * derive from here.
  *
  * The per-slug refusal under the 2026-08-22 sweep is Sentry
- * BLINDFOLD-CHESS-61.
+ * BLINDFOLD-CHESS-WEB-61.
  */
 export const getOpenings = unstable_cache(
   async (): Promise<ChessOpening[]> => {

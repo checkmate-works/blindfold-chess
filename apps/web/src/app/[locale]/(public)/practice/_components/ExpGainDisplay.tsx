@@ -4,6 +4,8 @@ import { StreakNote } from './StreakNote';
 
 type Props = {
   expInfo: ExpInfo | null;
+  /** Spacing around the card; defaults to the gap it takes on a result screen. */
+  className?: string;
 };
 
 /**
@@ -19,13 +21,13 @@ type Props = {
  * an Exp grant is what records a practice day, so this card is on screen
  * exactly when there is a day to count.
  */
-export function ExpGainDisplay({ expInfo }: Props) {
+export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
   if (!expInfo) return null;
 
   const { earnedExp, level, levelUp, progressPercent } = expInfo;
 
   return (
-    <div className="mt-4 rounded-lg border border-border bg-card p-4">
+    <div className={`${className} rounded-lg border border-border bg-card p-4`}>
       {/* Earned EXP */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-muted-foreground">

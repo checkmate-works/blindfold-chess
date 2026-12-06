@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { ListSection, SelectRow } from "../../components";
-import { DISPLAY_MODE_OPTIONS, parseDisplayMode } from "./display-mode";
 import {
-  MEMORIZE_TIME_OPTIONS,
-  type PositionMemorySettings,
-} from "./settings";
+  DISPLAY_MODE_OPTIONS,
+  parseDisplayMode,
+} from "@blindfold-chess/features/position-memory";
+import { MEMORIZE_TIME_OPTIONS, type PositionMemorySettings } from "./settings";
 
 /**
  * The web's position-memory start form as one grouped panel: the display

@@ -11,6 +11,11 @@
 # build shows up in TestFlight after Apple's processing (10-30 minutes).
 # --watch exits 0 on a FINISHED submission and 1 when the build or the
 # submission ended as ERRORED / CANCELED.
+#
+# Once the submission is FINISHED, lines starting `tag:` compare the build's
+# commit with the tag mobile@<version> (README: Versions and tags). They never
+# change the exit status: whether this build goes to App Store review is the
+# person's call, and a build for TestFlight alone needs no tag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -68,8 +73,46 @@ is_done() {
   return 1
 }
 
+# A version is sent to App Store review from one commit only, and the tag
+# mobile@<version> records that commit: a bug report carries only the
+# version, so a version built from two commits can no longer be traced to its
+# code. Compare this build's commit with the tag and say what follows.
+tag_check() {
+  local fields version commit tag local_commit remote_commit tagged
+  fields=$("${EAS[@]}" build:view "$BUILD_ID" --json 2>/dev/null |
+    jq -r '(if type == "array" then .[0] else . end)
+      | "\(.appVersion // "") \(.gitCommitHash // "")"') || fields=""
+  read -r version commit <<<"$fields" || true
+  if [ -z "${version:-}" ] || [ -z "${commit:-}" ]; then
+    echo "tag: could not read the build's version and commit (eas build:view $BUILD_ID --json)"
+    return
+  fi
+  tag="mobile@$version"
+  local_commit=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" 2>/dev/null || true)
+  # The peeled line (^{}) is the commit an annotated tag points at; a
+  # lightweight tag has only the plain line, which is the commit itself.
+  remote_commit=$(git ls-remote --tags origin "$tag" "$tag^{}" 2>/dev/null |
+    awk '$2 ~ /\^\{\}$/ { peeled = $1; next } { plain = $1 } END { print (peeled != "" ? peeled : plain) }' || true)
+  tagged=${local_commit:-$remote_commit}
+
+  if [ -z "$tagged" ]; then
+    echo "tag: $tag does not exist. If this build goes to App Store review, tag the commit it was built from:"
+    echo "tag:   git tag -a $tag $commit   (message format: README, Versions and tags)"
+  elif [ "$tagged" != "$commit" ]; then
+    echo "tag: $tag points at $tagged, but this build was made from $commit."
+    echo "tag: $version already went to review from that commit. Do not send this build to review: raise version in app.json and build again"
+  else
+    echo "tag: $tag points at this build's commit $commit"
+  fi
+  if [ -n "$local_commit" ] && [ -z "$remote_commit" ]; then
+    echo "tag: $tag is not on origin yet (git push origin $tag)"
+  fi
+}
+
 if [ "$WATCH" = false ]; then
-  status_line
+  line=$(status_line)
+  echo "$line"
+  case "$line" in *submission=FINISHED*) tag_check ;; esac
   exit 0
 fi
 
@@ -81,7 +124,10 @@ while true; do
     prev=$line
   fi
   if is_done "$line"; then
-    done_status "$line" && exit 0
+    if done_status "$line"; then
+      tag_check
+      exit 0
+    fi
     exit 1
   fi
   sleep 30

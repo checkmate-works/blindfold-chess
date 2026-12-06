@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
-import { DEFAULT_PER_GAME_PREFERENCES, normalisePerGamePreferences } from './per-game-preferences';
+import {
+  DEFAULT_PER_GAME_PREFERENCES,
+  normalisePerGamePreferences,
+  parseGamePrefsUrlParam,
+} from './per-game-preferences';
 
 describe('normalisePerGamePreferences', () => {
   describe('null / undefined / non-object input', () => {
@@ -193,5 +197,26 @@ describe('normalisePerGamePreferences', () => {
       const result = normalisePerGamePreferences({}, customDefaults);
       expect(result).toEqual(customDefaults);
     });
+  });
+});
+
+describe('parseGamePrefsUrlParam', () => {
+  it('reads a JSON param through the normaliser', () => {
+    const prefs = { ...DEFAULT_PER_GAME_PREFERENCES, boardVisibility: 'never' as const };
+    expect(parseGamePrefsUrlParam(JSON.stringify(prefs))).toEqual(prefs);
+  });
+
+  it('fills missing fields from the given defaults', () => {
+    const defaults = { ...DEFAULT_PER_GAME_PREFERENCES, moveInputMode: 'button' as const };
+    expect(parseGamePrefsUrlParam('{"boardVisibility":"always"}', defaults)).toEqual({
+      ...defaults,
+      boardVisibility: 'always',
+    });
+  });
+
+  it('returns undefined for an absent or malformed param', () => {
+    expect(parseGamePrefsUrlParam(null)).toBeUndefined();
+    expect(parseGamePrefsUrlParam('')).toBeUndefined();
+    expect(parseGamePrefsUrlParam('{not json')).toBeUndefined();
   });
 });

@@ -15,10 +15,14 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  * - A panel laid on the page casts no shadow.
  * - While pressed, a control changes only its fill (`primaryPressed` for the
  *   primary button) — never its position or its opacity.
- * - The accent blue (`primary`) is kept for the main action (the primary
- *   button, text actions) and for the fill of every progress bar; headers
- *   and tabs are ink, so the screen's main action is the one blue control
- *   on it.
+ * - `primary` is kept for the main action (the primary button) and for the
+ *   fill of every progress bar; headers and tabs are ink, so the screen's
+ *   main action is the one coloured control on it. It is blue in light and
+ *   a warm white in dark (why: `darkColors` in `@blindfold-chess/ui`).
+ * - Text the player taps (a text action, an inline link, an outline or
+ *   ghost button's label) is `linkPrimary`, blue in both schemes (a softer
+ *   blue in dark), so it still reads as tappable where the dark `primary`
+ *   is white.
  *
  * What makes the look is the rule, not a palette: the brand colors stay the
  * ones shared with the web app, so the two apps do not drift apart in hue.
@@ -39,6 +43,10 @@ export const surfaceColors = {
     panelBorder: "#dddddd",
     rowSeparator: "#ececec",
     primaryPressed: "#2c7ac4",
+    linkPressed: "#2c7ac4",
+    control: "#ffffff",
+    controlPressed: lightColors.muted,
+    controlBorder: "#dddddd",
     snackbar: "#1c3550",
     snackbarForeground: "#ffffff",
     snackbarAction: "#8ec5f5",
@@ -52,7 +60,11 @@ export const surfaceColors = {
     page: "#161512",
     panelBorder: "#3a3835",
     rowSeparator: "#2f2d2a",
-    primaryPressed: "#2c7ac4",
+    primaryPressed: "#c9c5bf",
+    linkPressed: "#6fb0eb",
+    control: darkColors.secondary,
+    controlPressed: "#423f3b",
+    controlBorder: "#4f4c4a",
     snackbar: "#e8e6e3",
     snackbarForeground: "#161512",
     snackbarAction: "#1f6fb8",
@@ -60,7 +72,7 @@ export const surfaceColors = {
     like: "#fb7185",
     likeTint: "#2a1418",
     spotlightScrim: "rgba(0,0,0,0.6)",
-    spotlightRing: darkColors.primary,
+    spotlightRing: darkColors.ring,
   },
 } as const satisfies Record<"light" | "dark", SurfaceColors>;
 
@@ -91,8 +103,42 @@ export type SurfaceColors = {
    * one panel rather than as separate panels.
    */
   rowSeparator: string;
-  /** The primary button's fill while it is pressed. */
+  /**
+   * The primary button's fill while it is pressed: one step darker than
+   * `primary` (1.39:1 in light, 1.31:1 in dark), the label still above 10:1
+   * on the dark one.
+   */
   primaryPressed: string;
+  /**
+   * `linkPrimary` text while it is pressed: one step darker than the link,
+   * so still blue in dark, where `primaryPressed` turned into a warm grey
+   * along with `primary`.
+   */
+  linkPressed: string;
+  /**
+   * The fill of a button that is not the primary one (`Button`'s
+   * secondary, outline and destructive variants): a surface raised above
+   * the panel it sits on.
+   *
+   * In light that is white, as the panel is, and the border alone draws the
+   * button. In dark a 1px border on a near-black panel is too faint to carry
+   * that on its own, so the button takes the dark palette's neutral fill,
+   * one step lighter than the panel, the way the web's secondary button
+   * takes `bg-secondary`. Without it, a button in the bottom bar was only
+   * its outline and read as part of the bar.
+   */
+  control: string;
+  /**
+   * `control` while pressed. In dark it must be lighter still: `muted`,
+   * which light uses, is the same colour as the dark `control`.
+   */
+  controlPressed: string;
+  /**
+   * The border of `control`. In light it is `panelBorder`; in dark it is
+   * the web secondary button's border (the foreground at 20% over the
+   * fill), so the two apps draw the button alike.
+   */
+  controlBorder: string;
   /**
    * The snackbar's fill: the inverse of the page in lightness, so the one
    * message that floats over the content stands apart from every panel on
@@ -118,7 +164,7 @@ export type SurfaceColors = {
   /**
    * The heart, its label and the like button's border: the web's rose
    * (`rose-600` / `rose-400`), so a like reads the same on both. Not
-   * `primary`: blue is kept for the main action, and a like is not one.
+   * `primary`: that is kept for the main action, and a like is not one.
    */
   like: string;
   /** The like button's fill once liked, and while pressed. */
@@ -138,11 +184,12 @@ export type SurfaceColors = {
    * dims the hole a little, so the outline is what marks it as the thing
    * being pointed at.
    *
-   * The brand blue rather than white: the outline is drawn under the OS
-   * backdrop too, so it is dimmed exactly as much as the page inside the
-   * hole. On the white light page a white outline therefore came out the
+   * The brand blue (`ring`) rather than white: the outline is drawn under
+   * the OS backdrop too, so it is dimmed exactly as much as the page inside
+   * the hole. On the white light page a white outline therefore came out the
    * same grey as the page around the part and could not be seen at all; the
-   * blue keeps its contrast with the page after both are dimmed alike.
+   * blue keeps its contrast with the page after both are dimmed alike. Not
+   * `primary`, which is a warm white in dark.
    */
   spotlightRing: string;
 };

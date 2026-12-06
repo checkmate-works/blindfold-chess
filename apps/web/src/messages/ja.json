@@ -1662,6 +1662,8 @@
         "viewOtherPuzzles": "この作者の他の問題を見る",
         "otherPuzzles": "他のパズル",
         "noPieces": "なし",
+        "piecesTitle": "駒の配置",
+        "showAllPieces": "すべて表示",
         "edited": "（編集済み）",
         "editAction": "編集",
         "forkAction": "フォーク",
@@ -2471,6 +2473,12 @@
     },
     "showLegalMoves": "合法手を表示",
     "legalMovesList": "合法手一覧：",
+    "ambiguousHint": {
+      "prompt": "同じマスに動ける駒が2つあるときは？",
+      "title": "どちらの駒かを指定する",
+      "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
+      "candidates": "この局面の {move} は {candidates} のどれかになります。"
+    },
     "result": {
       "gameNotFound": "対局が見つかりません",
       "gameIdMissing": "対局IDが指定されていません",
@@ -2558,6 +2566,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "登録した型どおりにオープニングを指せたかを確認します。"
+      },
+      "playAgain": {
+        "title": "もう一度",
+        "description": "この対局の手番・相手・設定を入れた状態で、新しい対局の設定画面を開きます。"
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
@@ -3513,6 +3525,35 @@
     "checkInbox": "受信トレイを確認し、リンクをクリックしてパスワードをリセットしてください。",
     "backToSignIn": "サインインに戻る"
   },
+  "emailLink": {
+    "title": {
+      "signup": "メールアドレスの確認",
+      "recovery": "パスワードの設定",
+      "email_change": "メールアドレスの変更"
+    },
+    "description": {
+      "signup": "ボタンを押すと、登録を確定します。",
+      "recovery": "ボタンを押すと、新しいパスワードを決める画面に進みます。",
+      "email_change": "ボタンを押すと、メールアドレスの変更を確定します。"
+    },
+    "button": {
+      "signup": "登録を確定する",
+      "recovery": "パスワードの設定に進む",
+      "email_change": "変更を確定する"
+    },
+    "processing": "処理中...",
+    "invalid": {
+      "title": "このリンクは使えません",
+      "description": "リンクがすでに使われたか、有効期限が切れています。",
+      "signup": "確認がすでに済んでいれば、そのままサインインできます。",
+      "recovery": "パスワード設定のメールを、もう一度送ってください。",
+      "email_change": "メールアドレスの変更を、もう一度やり直してください。",
+      "toAccount": "アカウント画面へ",
+      "toForgotPassword": "パスワード再設定のメールを送る",
+      "toSignIn": "サインイン",
+      "toMypage": "マイページへ"
+    }
+  },
   "resetPassword": {
     "title": "パスワードのリセット",
     "description": "新しいパスワードを入力してください。",
@@ -3922,6 +3963,7 @@
     "vsLastMonth": "先月比",
     "vs2MonthsAgo": "2ヶ月前比",
     "filters": {
+      "period": "期間",
       "boardOrientation": "ボード方向",
       "white": "白",
       "black": "黒",

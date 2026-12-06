@@ -50,6 +50,7 @@ export const banPlugin = {
     "hover-underline": builtinRules.get("no-restricted-syntax"),
     "direct-haptics": builtinRules.get("no-restricted-imports"),
     "streak-paid-coupling": builtinRules.get("no-restricted-imports"),
+    "direct-linking": builtinRules.get("no-restricted-imports"),
   },
 };
 

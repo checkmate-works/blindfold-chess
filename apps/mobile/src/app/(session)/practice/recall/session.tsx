@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import {
   getLastMoveDetails,
+  isBlackToMoveFromFen,
   replayMoves,
 } from "@blindfold-chess/features/chess-core";
 import {
@@ -314,8 +315,9 @@ function RecallRun({
   // The move asked for is the side to move's, which is the opponent's when
   // their moves are entered by hand, so the board answers that side rather
   // than the player's own alone.
-  const sideToMove: Side =
-    position.fen.split(" ")[1] === "b" ? "black" : "white";
+  const sideToMove: Side = isBlackToMoveFromFen(position.fen)
+    ? "black"
+    : "white";
   const offerAnswer =
     countCurrentMoveMistakes(state.log) >= DONT_KNOW_PROMPT_THRESHOLD;
   const feedback = state.lastFeedback;

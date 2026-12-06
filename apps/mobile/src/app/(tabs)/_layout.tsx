@@ -21,10 +21,10 @@ import { useTheme } from "../../theme";
  * hardly at all — the OS paints the bar's background and separator itself.
  *
  * The selected tab is ink (`colors.foreground`), unselected labels are
- * muted, and Android's selection pill is the neutral `colors.muted`. The
- * accent blue is kept for the primary button and text actions, so the
- * screen's main action is the one blue thing; a blue tab bar would compete
- * with it.
+ * muted, and Android's selection pill is the neutral `colors.muted`. Colour
+ * is kept for the primary button and text actions, so the screen's main
+ * action is the one coloured control on it; a coloured tab bar would
+ * compete with it.
  *
  * Five is the most the iOS bar shows before folding the rest into a "More"
  * tab, so settings is not a tab: the person icon in the home header opens

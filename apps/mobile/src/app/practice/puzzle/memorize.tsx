@@ -5,7 +5,7 @@ import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import { BottomBar, Button, Screen } from "../../../components";
 import { puzzlePositionSessionParams } from "../../../features/fen/lib/route-params";
-import { parseDisplayMode } from "../../../features/position-memory/display-mode";
+import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";

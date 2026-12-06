@@ -117,7 +117,7 @@ export function StaticBoard({
         styles.board,
         { borderRadius: radius },
         fixedSize === null
-          ? [styles.fill, { maxWidth: maxSize }]
+          ? [styles.fill, { maxWidth: maxSize, maxHeight: maxSize }]
           : { width: fixedSize, height: fixedSize },
       ]}
       onLayout={
@@ -199,6 +199,13 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     overflow: "hidden",
   },
+  /**
+   * A board that fills its container. Its `maxWidth` alone does not keep it
+   * square: Yoga takes the height from the aspect ratio and the unclamped
+   * `100%` width, so in a column wider than `maxSize` (an iPad) the board
+   * was `maxSize` wide but as tall as the column, with empty space under
+   * the squares. The caller's `maxHeight` of the same size clamps that.
+   */
   fill: {
     width: "100%",
     aspectRatio: 1,

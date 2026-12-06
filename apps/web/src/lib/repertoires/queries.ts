@@ -250,7 +250,7 @@ export async function listPublicRepertoires(
  * each read spent a pooled connection. The session pooler's budget is shared
  * across all warm instances, so a crawler sweeping those pages in four
  * locales had the COUNTs refused with `EMAXCONNSESSION`; `/repertoires`
- * answered 500 (Sentry BLINDFOLD-CHESS-5T / -5V, 2026-08-22). The counts
+ * answered 500 (Sentry BLINDFOLD-CHESS-WEB-5T / -5V, 2026-08-22). The counts
  * change at runtime, so correctness rests on the writers: every mutation in
  * `./mutations.ts` that can change which courses are public, or which
  * openings they hang off, expires {@link REPERTOIRE_CATALOG_CACHE_TAG}

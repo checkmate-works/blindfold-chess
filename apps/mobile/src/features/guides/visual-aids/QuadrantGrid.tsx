@@ -125,6 +125,9 @@ const styles = StyleSheet.create({
   board: {
     width: "100%",
     maxWidth: GUIDE_BOARD_MAX_SIZE,
+    // As `StaticBoard`'s fill: without it the height follows the unclamped
+    // width, and on an iPad the grid is as tall as the text column.
+    maxHeight: GUIDE_BOARD_MAX_SIZE,
     aspectRatio: 1,
     alignSelf: "center",
     borderRadius: STATIC_BOARD_RADIUS,

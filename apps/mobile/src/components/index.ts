@@ -50,13 +50,14 @@ export { LivesIndicator } from "./LivesIndicator";
 export { DoneMark } from "./DoneMark";
 export { ExternalTextLink } from "./ExternalLink";
 export { EXTERNAL_LINK_ICON } from "./external-link-icon";
-export { ListIcon, ListRow, ListSection } from "./List";
+export { LIST_ICON_SIZE, ListIcon, ListRow, ListSection } from "./List";
+export { PracticeListIcon } from "./PracticeListIcon";
 export { ModeButtonRow } from "./ModeButtonRow";
 export { TabScrollView } from "./TabScrollView";
 export { BottomSheet } from "./BottomSheet";
 export { InfoButton } from "./InfoButton";
 export { SelectRow, SwitchRow } from "./SettingRows";
-export { TextField } from "./TextField";
+export { FieldHeader, TextField, fieldControlStyle } from "./TextField";
 export { Snackbar } from "./Snackbar";
 export {
   SkeletonBlock,

@@ -25,7 +25,9 @@ type Props = {
   /**
    * The same-author list link that used to stand alone under the attribution
    * row. Rendered as the section's header action so the cards (author-first)
-   * and the "see all" destination read as one unit. Omitted for puzzles
+   * and the "see all" destination read as one unit; where the heading has no
+   * room beside it (a detail page's narrow column) it drops under the
+   * heading rather than breaking the heading's words. Omitted for puzzles
    * whose author has no public profile.
    */
   authorLink?: {
@@ -43,6 +45,12 @@ type Props = {
    * reader leaves a blank first cell with the fourth puzzle already dropped.
    */
   nativeAdCreatives?: readonly NativeThumbView[];
+  /**
+   * The section sits in a detail page's narrow right column on a desktop
+   * (`PositionDetailLayout`), where four tiles in a row would be thumbnails
+   * too small to read; there they go back to the phone's two by two.
+   */
+  inSideColumn?: boolean;
 };
 
 /**
@@ -79,6 +87,7 @@ export function NextPositionsSection({
   labels,
   authorLink,
   nativeAdCreatives = [],
+  inSideColumn = false,
 }: Props) {
   if (positions.length === 0) return null;
 
@@ -92,7 +101,7 @@ export function NextPositionsSection({
   return (
     <section className="space-y-3">
       <SectionTitle>
-        <span className="flex items-baseline justify-between gap-3">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <span>{labels.sectionTitle}</span>
           {authorLink && (
             <Link
@@ -105,7 +114,9 @@ export function NextPositionsSection({
           )}
         </span>
       </SectionTitle>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul
+        className={`grid grid-cols-2 gap-3 sm:grid-cols-4 ${inSideColumn ? 'lg:grid-cols-2' : ''}`}
+      >
         {creative && (
           <li key={creative.id}>
             <NativeAdThumb creative={creative} className="h-full" />

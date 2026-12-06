@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { computeGameStats } from '@blindfold-chess/features/game-record';
 import { currentTimeZone } from '@blindfold-chess/features/streak';
 
@@ -29,9 +30,21 @@ type Params = {
   engineConfig: EngineConfig;
 };
 
+type Result = {
+  /** Ranks the report granted; empty until it lands, and for most games. */
+  grantedRanks: GrantedRank[];
+  /**
+   * The Exp the report granted, with the level it leaves the player at; null
+   * until it lands, and when it granted none (a failed report included).
+   */
+  expInfo: ExpInfo | null;
+};
+
+const NOTHING_GRANTED: Result = { grantedRanks: [], expInfo: null };
+
 /**
  * Report a game's result once when it ends in live play, independent of
- * navigation, and return the ranks that report granted.
+ * navigation, and return what that report granted: ranks and Exp.
  *
  * The game-finished modal makes visiting the result screen optional, so the
  * report cannot live only there (see the result screen's
@@ -43,11 +56,12 @@ type Params = {
  * A win carries its rank evidence: the server grades it against the 1kyu and
  * 1dan game requirements and grants the rank in the same call, so the finish
  * modal can announce the promotion while the player is still looking at the
- * board. The returned Exp is intentionally discarded here — the finished
- * review shows the server-resolved value instead.
+ * board. The Exp it grants is shown the same way, in the finish modal and
+ * under the finished board; reopening the game later (`?finished=1`) shows
+ * the server-resolved value instead, since this report does not run there.
  *
  * Best-effort: a failed report never breaks the finished screen; the player
- * just sees no announcement.
+ * just sees no announcement and no Exp.
  */
 export function useAiGameExpGrant({
   isFinishedView,
@@ -56,9 +70,9 @@ export function useAiGameExpGrant({
   isAuthenticated,
   evidence,
   engineConfig,
-}: Params): GrantedRank[] {
+}: Params): Result {
   const grantedRef = useRef(false);
-  const [grantedRanks, setGrantedRanks] = useState<GrantedRank[]>([]);
+  const [granted, setGranted] = useState<Result>(NOTHING_GRANTED);
 
   useEffect(() => {
     if (grantedRef.current) return;
@@ -80,8 +94,11 @@ export function useAiGameExpGrant({
       currentTimeZone()
     )
       .then((res) => {
-        if (res.success && res.grantedRanks && res.grantedRanks.length > 0) {
-          setGrantedRanks(res.grantedRanks);
+        if (!res.success) return;
+        const ranks = res.grantedRanks ?? [];
+        const exp = res.exp ?? null;
+        if (ranks.length > 0 || exp) {
+          setGranted({ grantedRanks: ranks, expInfo: exp });
         }
       })
       .catch((error: unknown) => {
@@ -91,5 +108,5 @@ export function useAiGameExpGrant({
       });
   }, [isFinishedView, isFinished, gameId, isAuthenticated, evidence, engineConfig]);
 
-  return grantedRanks;
+  return granted;
 }

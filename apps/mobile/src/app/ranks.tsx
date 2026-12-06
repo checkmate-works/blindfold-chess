@@ -4,9 +4,11 @@ import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
+  LIST_ICON_SIZE,
   ListRow,
   ListSection,
   OptionsField,
+  PracticeListIcon,
   SkeletonListRow,
 } from "../components";
 import { MOBILE_PRACTICE_MODULES } from "../navigation/practice-modules";
@@ -105,7 +107,9 @@ export default function RanksScreen() {
         {failed ? (
           <ListRow title={t("records.loadFailed")} />
         ) : ranks === null ? (
-          [0, 1, 2].map((i) => <SkeletonListRow key={i} index={i} />)
+          [0, 1, 2].map((i) => (
+            <SkeletonListRow key={i} index={i} leadingSize={LIST_ICON_SIZE} />
+          ))
         ) : ranks.length === 0 ? (
           <ListRow title={t("ownRanks.empty")} />
         ) : (
@@ -120,6 +124,7 @@ export default function RanksScreen() {
               <ListRow
                 key={`${rank.module}/${rank.key}`}
                 title={titleOf(rank)}
+                leading={<PracticeListIcon module={rank.module} />}
                 value={t("ownRanks.rank", { rank: rank.rank })}
                 accessory={path ? "external" : "none"}
                 onPress={
