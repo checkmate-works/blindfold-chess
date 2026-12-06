@@ -13,6 +13,7 @@ import {
   validateUsername,
 } from '@blindfold-chess/features/username';
 
+import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
 import { DISPLAY_NAME_MAX_LENGTH } from '@/lib/users/profile-limits';
 
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -25,6 +26,7 @@ type Props = {
 
 export function UsernameForm({ locale }: Props) {
   const t = useTranslations('setupUsername');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -53,11 +55,13 @@ export function UsernameForm({ locale }: Props) {
           return t('validation.displayNameInappropriate');
         case 'display_name_impersonation':
           return t('validation.displayNameImpersonation');
+        case 'terms_version_mismatch':
+          return tCommon('termsConsent.outdated');
         default:
           return t('validation.error');
       }
     },
-    [t]
+    [t, tCommon]
   );
 
   const handleUsernameChange = (value: string) => {
@@ -88,6 +92,9 @@ export function UsernameForm({ locale }: Props) {
       const result = await setUsernameAction({
         username: trimmedUsername,
         displayName: displayName.trim() || undefined,
+        // The version this page was built with is the one the member was
+        // shown and ticked; the server refuses it if a newer one is deployed.
+        acceptedTermsVersion: agreedToTerms ? CURRENT_TERMS_VERSION : undefined,
       });
 
       if ('error' in result) {

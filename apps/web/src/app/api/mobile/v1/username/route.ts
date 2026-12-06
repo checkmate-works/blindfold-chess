@@ -29,6 +29,15 @@ function stringField(body: unknown, key: string): string | undefined {
  * for on its onboarding step instead; an unknown code is `invalid_country`.
  * The platform the app names in `X-App-Platform` is recorded as
  * where the member registered (`appPlatformOf`).
+ *
+ * `acceptedTermsVersion` is the terms version the app showed and the member
+ * agreed to. Unlike the web, it is optional: when it is the current version
+ * the acceptance is recorded with the profile; when it is absent or outdated
+ * the profile is still created and no acceptance is recorded. App builds
+ * already in the stores send no acceptance, so requiring it would break
+ * their registration; the app creates no content other members see yet, and
+ * the server-side terms gate on every publishing path still applies. Make it
+ * required in the same release that adds a consent screen to the app.
  */
 export async function POST(request: Request) {
   return withMobileErrors('username', async () => {
@@ -41,8 +50,10 @@ export async function POST(request: Request) {
         username: stringField(body, 'username'),
         displayName: stringField(body, 'displayName'),
         country: stringField(body, 'country'),
+        acceptedTermsVersion: stringField(body, 'acceptedTermsVersion'),
       },
-      appPlatformOf(request)
+      appPlatformOf(request),
+      { requireTermsAcceptance: false }
     );
     if ('error' in result) return mobileError(result.error, 422);
     return mobileJson({ success: true });
