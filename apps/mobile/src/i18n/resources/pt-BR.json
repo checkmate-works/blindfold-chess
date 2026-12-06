@@ -340,6 +340,7 @@
       "setUsername": "Definir",
       "signOut": "Sair",
       "signOutConfirm": "Sair da conta?",
+      "signOutFailed": "Não foi possível sair porque a remoção das notificações não pôde ser confirmada. Verifique sua conexão e tente novamente.",
       "signedOutNotice": "Você saiu da conta",
       "loading": "Carregando…",
       "retry": "Toque para tentar de novo",
@@ -1723,6 +1724,25 @@
       "body": "O resultado colore as casas do tabuleiro que você montou: verde para uma peça certa, vermelho para uma errada, amarelo para uma peça que faltou e violeta para uma peça a mais que a posição não tem."
     },
     "tryTutorial": "Testar esta posição"
+  },
+  "streak": {
+    "note": "sequência de {{days}} dias",
+    "reminderChannel": "Lembrete de prática",
+    "settings": {
+      "title": "Sequência de prática",
+      "footer": "Seus dias de prática são registrados mesmo com a sequência oculta. O lembrete só chega nos dias em que você ainda não praticou.",
+      "display": "Mostrar minha sequência de prática",
+      "displayHelp": "Mostra nos resultados quantos dias seguidos você praticou.",
+      "reminder": "Lembrete de prática",
+      "reminderHelp": "Uma notificação neste aparelho no mesmo horário todos os dias.",
+      "reminderTime": "Horário",
+      "openSystemSettings": "Abrir configurações de notificação",
+      "problem": {
+        "failed": "Não foi possível salvar. Verifique sua conexão e tente de novo.",
+        "permissionDenied": "As notificações deste app estão desativadas. Permita-as nas configurações do aparelho e ative o lembrete de novo.",
+        "unavailable": "Este aparelho não pode receber notificações."
+      }
+    }
   },
   "externalLink": {
     "openFailedTitle": "Não foi possível abrir o navegador",

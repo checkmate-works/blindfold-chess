@@ -16,7 +16,9 @@ import {
   repertoires,
   topicPosts,
 } from '@/lib/db';
+import { deletePushTokensForUser } from '@/lib/push/tokens';
 import { captureError } from '@/lib/sentry/capture-error';
+import { deleteStreakSettings } from '@/lib/streak/preferences';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import { removeAllAvatarFiles } from './avatar-storage';
@@ -52,6 +54,8 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * | Physical delete  | likes *received* on the user's own content              | Deleted immediately (this function)      |
  * | Soft delete      | the user's *draft* (unpublished) chunks                 | Retired immediately (this function)      |
  * | Revoke           | kept Sign in with Apple tokens (`apple_refresh_tokens`) | Revoked at Apple immediately (this fn)   |
+ * | Physical delete  | push tokens, streak settings (the reminder's opt-in)    | Deleted immediately (this function)      |
+ * | Keep (private)   | practice days (`user_activity_days`)                    | Deleted on purge (FK cascade)            |
  * | Keep (anonymise) | likes the user *gave* to others' content                | Kept; `user_id → NULL` on purge (FK)     |
  * | Keep public UGC  | games, comments, *published* chunks, posts, positions…  | Retained; author anonymised on purge     |
  *
@@ -208,6 +212,14 @@ export async function cleanUpDeletedAccount(
   // revocation before every hard delete regardless (`retireOwnedLeftovers`).
   await runCleanupStep(userId, 'revoke Apple tokens', async () => {
     await revokeAppleTokens(userId);
+  });
+  // Not part of the result either: a leftover token or reminder setting sends
+  // nothing, because the reminder job skips deleted profiles, and the purge's
+  // cascade removes both rows. Deleting them now is so the device stops being
+  // addressable the moment the member leaves.
+  await runCleanupStep(userId, 'delete push tokens and streak settings', async () => {
+    await deletePushTokensForUser(userId);
+    await deleteStreakSettings(userId);
   });
   await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
   return anonymised && draftsRetired && likesDeleted;

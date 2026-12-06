@@ -1,5 +1,7 @@
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
+import { StreakNote } from './StreakNote';
+
 type Props = {
   expInfo: ExpInfo | null;
   /** Spacing around the card; defaults to the gap it takes on a result screen. */
@@ -14,6 +16,10 @@ type Props = {
  *
  * Renders `null` when `expInfo` is null (e.g., unauthenticated users, direct
  * access without a `grant` param, or when the event is not found).
+ *
+ * The streak note beside the label is the streak's main place on the site:
+ * an Exp grant is what records a practice day, so this card is on screen
+ * exactly when there is a day to count.
  */
 export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
   if (!expInfo) return null;
@@ -24,7 +30,10 @@ export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
     <div className={`${className} rounded-lg border border-border bg-card p-4`}>
       {/* Earned EXP */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-muted-foreground">EXP</span>
+        <span className="text-sm font-medium text-muted-foreground">
+          EXP
+          <StreakNote />
+        </span>
         <span className="text-lg font-bold text-primary">+{earnedExp} EXP</span>
       </div>
 

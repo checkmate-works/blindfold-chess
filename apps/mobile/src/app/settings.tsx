@@ -11,6 +11,7 @@ import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { changeLanguage, type Locale } from "../i18n";
 import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
+import { StreakSection } from "../features/settings/StreakSection";
 import { setHapticsEnabled, useHapticsEnabled } from "../lib/haptics";
 import {
   APPEARANCE_PREFERENCES,
@@ -110,6 +111,7 @@ export default function SettingsScreen() {
             testID="settings-haptics"
           />
         </ListSection>
+        <StreakSection />
         <BoardPreferencesSection />
       </TabScrollView>
       {/* "Account deleted", posted by the delete-account screen as it closes. */}

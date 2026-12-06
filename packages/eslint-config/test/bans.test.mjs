@@ -34,6 +34,7 @@ import { directHapticsBan } from "../direct-haptics-ban.js";
 import { directLinkingBan } from "../direct-linking-ban.js";
 import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
+import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -111,6 +112,12 @@ export const f = [Platform, Vibration];
 const RN_VIBRATION_DEEP = `import Vibration from "react-native/Libraries/Vibration/Vibration";
 export const g = Vibration;
 `;
+const BILLING_IMPORT = `import { getActiveSubscription } from "@/lib/billing/subscription";
+export const s = getActiveSubscription;
+`;
+const GRANT_TYPES_IMPORT = `import { BENEFIT_TYPES } from "@/lib/db/data/grant-types";
+export const b = BENEFIT_TYPES;
+`;
 const RN_WITHOUT_VIBRATION = `import { Platform } from "react-native";
 export const h = Platform;
 `;
@@ -166,6 +173,12 @@ const CASES = {
     ["src/app/admin/a.tsx", HOVER_UNDERLINE, []],
     ["src/app/[locale]/_lib/link-classes.ts", HOVER_UNDERLINE, []],
     ["src/components/a.tsx", HOVER_UNDERLINE, []],
+    // Paid coupling: the streak modules only, tests included.
+    ["src/lib/streak/a.ts", BILLING_IMPORT, ["ban/streak-paid-coupling"]],
+    ["src/lib/streak/a.test.ts", GRANT_TYPES_IMPORT, ["ban/streak-paid-coupling"]],
+    ["src/app/[locale]/x/_components/StreakNote.tsx", BILLING_IMPORT, ["ban/streak-paid-coupling"]],
+    ["src/app/api/mobile/v1/streak/route.ts", GRANT_TYPES_IMPORT, ["ban/streak-paid-coupling"]],
+    ["src/lib/a.ts", BILLING_IMPORT, []],
     // The collision: one file tripping every ban reports every ban.
     [
       "src/app/[locale]/a.tsx",
@@ -239,6 +252,7 @@ const DISABLE_CASES = {
     ["src/lib/a.ts", CHESS_JS, "ban/chess-js"],
     ["src/components/a.tsx", INTL_HOOKS, "ban/client-intl-hooks"],
     ["src/app/[locale]/a.tsx", HOVER_UNDERLINE, "ban/hover-underline"],
+    ["src/lib/streak/a.ts", BILLING_IMPORT, "ban/streak-paid-coupling"],
   ],
   "apps/mobile": [
     ["src/a.ts", CHESS_JS, "ban/chess-js"],
@@ -316,6 +330,7 @@ describe("ban modules", () => {
     "ban/client-intl-hooks": clientIntlHooksBan,
     "ban/hover-underline": hoverUnderlineBan,
     "ban/direct-haptics": directHapticsBan,
+    "ban/streak-paid-coupling": streakPaidCouplingBan,
     "ban/direct-linking": directLinkingBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {

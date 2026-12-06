@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useRouter } from '@/i18n/routing';
 import type { Attempt, SolveContext } from '@blindfold-chess/features/puzzle';
+import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -102,11 +103,7 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
       // grant is still persisted DB-side — only the result page's EXP display
       // misses out on this navigation, and it is acceptable degradation.
       let expEventId: string | undefined;
-      void savePuzzleResult({
-        playerMoveCount,
-        incorrectAttempts,
-        peekCount,
-      })
+      void savePuzzleResult({ playerMoveCount, incorrectAttempts, peekCount }, currentTimeZone())
         .then((result) => {
           if (result.success && result.expEventId) {
             expEventId = result.expEventId;

@@ -35,10 +35,14 @@ const MAX_PENALTY_COUNT = 1000;
  * it), so that is the ceiling on the player's moves. Checking the count
  * against the solved puzzle's actual solution length was rejected: it would
  * change the request shape for both the web and mobile clients.
+ *
+ * `activityTimeZone` is the device's time zone as reported, for the streak's
+ * practice day.
  */
 export async function savePuzzleResultForUser(
   userId: string,
-  input: PuzzleResultInput
+  input: PuzzleResultInput,
+  activityTimeZone: string | null
 ): Promise<{ expEventId?: string }> {
   const playerMoveCount = clampCount(input.playerMoveCount, MAX_SOLUTION_MOVES);
   const incorrectAttempts = clampCount(input.incorrectAttempts, MAX_PENALTY_COUNT);
@@ -50,5 +54,6 @@ export async function savePuzzleResultForUser(
     menuType: 'puzzle',
     correctCount: playerMoveCount,
     mistakes: incorrectAttempts + peekCount,
+    activityTimeZone,
   });
 }

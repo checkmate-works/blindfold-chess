@@ -353,7 +353,7 @@ tagged.
   released version from App Store Connect
   (`/v1/apps/<ascAppId>/appStoreVersions?include=build`), then find that
   `appBuildVersion` in `npx eas-cli build:list --platform ios
-  --app-version <version> --json` (run in `apps/mobile`) for its
+--app-version <version> --json` (run in `apps/mobile`) for its
   `gitCommitHash`. The highest build number is not necessarily the released
   one.
 - What changed between two releases:

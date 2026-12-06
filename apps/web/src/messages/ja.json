@@ -765,6 +765,15 @@
         "game_chunk_linked": "対局へのチャンク紐づけ",
         "repertoire_chunk_linked": "型へのチャンク紐づけ"
       }
+    },
+    "streak": {
+      "title": "連続練習日数",
+      "description": "練習した日が続いた日数です。記録は表示をオフにしても続きます。",
+      "display": "連続練習日数を表示する",
+      "displayHelp": "オフにすると、どの画面にも表示されなくなります。オンに戻すと、それまでの記録から表示されます。",
+      "reminder": "練習のリマインダー",
+      "reminderOnInApp": "アプリで毎日 {time} に受け取る設定になっています。変更はアプリの設定から行えます。",
+      "reminderOffInApp": "アプリの設定から、毎日決まった時刻に通知を受け取れます（既定ではオフです）。"
     }
   },
   "openingSearch": {
@@ -6798,5 +6807,12 @@
   },
   "moderation": {
     "blocked": "このユーザーとはやり取りできません。"
+  },
+  "Streak": {
+    "note": "{days}日連続"
+  },
+  "StreakReminder": {
+    "title": "今日の練習",
+    "body": "数分だけでも、盤を思い浮かべてみませんか。"
   }
 }

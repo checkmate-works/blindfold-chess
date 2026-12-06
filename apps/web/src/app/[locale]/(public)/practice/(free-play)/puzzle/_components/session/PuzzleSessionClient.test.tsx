@@ -13,6 +13,11 @@ import { PuzzleSessionClient } from './PuzzleSessionClient';
 // wrapper around `next-intl`'s navigation helpers. Mock the wrapper directly
 // to expose `router.push` as a spy.
 const mockPush = vi.fn();
+vi.mock('@blindfold-chess/features/streak', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@blindfold-chess/features/streak')>()),
+  currentTimeZone: () => 'Asia/Tokyo',
+}));
+
 vi.mock('@/i18n/routing', () => ({
   Link: ({
     href,
@@ -1057,11 +1062,10 @@ describe('PuzzleSessionClient', () => {
         });
 
         expect(mockSavePuzzleResult).toHaveBeenCalledTimes(1);
-        expect(mockSavePuzzleResult).toHaveBeenCalledWith({
-          playerMoveCount: 1,
-          incorrectAttempts: 1,
-          peekCount: 2,
-        });
+        expect(mockSavePuzzleResult).toHaveBeenCalledWith(
+          { playerMoveCount: 1, incorrectAttempts: 1, peekCount: 2 },
+          'Asia/Tokyo'
+        );
       } finally {
         vi.useRealTimers();
       }

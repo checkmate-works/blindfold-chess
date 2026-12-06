@@ -8,7 +8,7 @@ vi.mock('@/lib/db/save-free-play-result', () => ({
 }));
 
 const save = (correctCount: number, mistakes = 0) =>
-  savePositionMemoryResultForUser('user-1', { correctCount, mistakes });
+  savePositionMemoryResultForUser('user-1', { correctCount, mistakes }, 'Asia/Tokyo');
 
 const recorded = () => saveFreePlayResult.mock.calls.at(-1)?.[0];
 
@@ -24,6 +24,7 @@ describe('savePositionMemoryResultForUser', () => {
       menuType: 'position_memory',
       correctCount: 32,
       mistakes: 0,
+      activityTimeZone: 'Asia/Tokyo',
     });
     await save(32);
     expect(recorded()).toMatchObject({ correctCount: 32 });

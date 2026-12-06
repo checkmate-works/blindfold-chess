@@ -29,9 +29,13 @@ export type SavePositionMemoryResultResponse =
  * - Custom FEN: returns `{ success: true }` without any DB write.
  * - correctCount === 0 (e.g., fully skipped): returns `{ success: true }`
  *   without any DB write, matching the calculator's "zero → no grant" rule.
+ *
+ * `timeZone` is the device's time zone (`currentTimeZone()`), which dates the
+ * streak's practice day; the server validates it and falls back without it.
  */
 export async function savePositionMemoryResult(
-  input: SavePositionMemoryResultInput
+  input: SavePositionMemoryResultInput,
+  timeZone: string | null = null
 ): Promise<SavePositionMemoryResultResponse> {
   try {
     if (input.isCustomFen) {
@@ -51,10 +55,11 @@ export async function savePositionMemoryResult(
     }
     const { user } = guardResult;
 
-    const { expEventId } = await savePositionMemoryResultForUser(user.id, {
-      correctCount,
-      mistakes,
-    });
+    const { expEventId } = await savePositionMemoryResultForUser(
+      user.id,
+      { correctCount, mistakes },
+      timeZone
+    );
 
     return { success: true, expEventId };
   } catch (error) {

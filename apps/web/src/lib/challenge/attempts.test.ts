@@ -441,7 +441,7 @@ describe('answerChallengeAttempt', () => {
 
 describe('finishChallengeAttempt', () => {
   async function finish(userId = USER_ID, attemptId: string) {
-    return finishChallengeAttempt({ userId, attemptId, clock });
+    return finishChallengeAttempt({ userId, attemptId, activityTimeZone: 'Asia/Tokyo', clock });
   }
 
   async function playToMistakeLimit(attemptId: string) {
@@ -483,6 +483,7 @@ describe('finishChallengeAttempt', () => {
       score: 1,
       incorrectAnswers: 3,
       timeTaken: 4,
+      activityTimeZone: 'Asia/Tokyo',
     });
     expect(storedRow(attemptId)).toMatchObject({
       consumedAt: new Date(now),

@@ -631,6 +631,13 @@
       "when": 1796238332538,
       "tag": "20261202190532_create_signup_platforms",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796405979218,
+      "tag": "20261204173939_create_streak_tables",
+      "breakpoints": true
     }
   ]
 }

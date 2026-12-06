@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { TIME_ZONE_HEADER } from '@blindfold-chess/features/streak';
 import 'server-only';
 
 import { captureError } from '@/lib/sentry/capture-error';
@@ -15,7 +16,7 @@ const MOBILE_HEADERS = {
   'Cache-Control': 'private, no-store',
   'Access-Control-Allow-Origin': '*',
   // X-App-Platform: the app names its OS on every request (`appPlatformOf`).
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-App-Platform',
+  'Access-Control-Allow-Headers': `Authorization, Content-Type, X-App-Platform, ${TIME_ZONE_HEADER}`,
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
 } as const;
 

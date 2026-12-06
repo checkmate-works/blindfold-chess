@@ -35,6 +35,7 @@ const mockCalculatePracticeExp = vi.fn();
 const mockGetModuleWeight = vi.fn();
 const mockGetLevel = vi.fn();
 const mockGetLevelProgress = vi.fn();
+const mockRecordActivityDay = vi.fn();
 
 vi.mock('@blindfold-chess/features/exp', () => ({
   // Challenge-path imports kept as no-op stubs so the real module can load.
@@ -47,6 +48,10 @@ vi.mock('@blindfold-chess/features/exp', () => ({
     (exp) => mockGetLevel(exp) as number,
     (exp) => mockGetLevelProgress(exp) as { progress: number }
   ),
+}));
+
+vi.mock('@/lib/streak/activity-days', () => ({
+  recordActivityDay: (...args: unknown[]) => mockRecordActivityDay(...args),
 }));
 
 vi.mock('drizzle-orm', () => drizzleOperatorMocks());
@@ -77,10 +82,12 @@ const baseParams = {
   menuType: 'position_memory',
   correctCount: 10,
   mistakes: 0,
+  activityTimeZone: 'Asia/Tokyo',
 };
 
 describe('grantPracticeExp', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockGetModuleWeight.mockReturnValue(5);
     mockCalculatePracticeExp.mockReturnValue({
       baseExp: 50,
@@ -169,6 +176,16 @@ describe('grantPracticeExp', () => {
     expect(result.expInfo.level).toBe(1);
   });
 
+  it('records today as a practice day on a fresh grant', async () => {
+    const tx = createExpMockTx({ totalExpAfterGrant: 75 });
+    const { grantPracticeExp } = await import('./save-exp');
+
+    await grantPracticeExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).toHaveBeenCalledTimes(1);
+    expect(mockRecordActivityDay).toHaveBeenCalledWith(tx, 'user-001', 'Asia/Tokyo');
+  });
+
   it('passes the partial-index predicate to onConflictDoNothing (regression guard)', async () => {
     const tx = createExpMockTx({ totalExpAfterGrant: 75 });
     const { grantPracticeExp } = await import('./save-exp');
@@ -184,6 +201,7 @@ describe('grantPracticeExp', () => {
 
 describe('grantPracticeExp idempotent replay', () => {
   beforeEach(() => {
+    mockRecordActivityDay.mockReset();
     mockGetModuleWeight.mockReturnValue(5);
     mockCalculatePracticeExp.mockReturnValue({
       baseExp: 50,
@@ -234,6 +252,20 @@ describe('grantPracticeExp idempotent replay', () => {
       levelUp: false, // MUST be false on idempotent replay
       progressPercent: 75,
     });
+  });
+
+  it('does not record a practice day when the grant already existed', async () => {
+    const tx = createExpMockTx({
+      totalExpAfterGrant: 9999,
+      insertedRows: [],
+      existingEventRow: { amount: 75, metadata: {} },
+      existingUserExpRow: { totalExp: 75 },
+    });
+    const { grantPracticeExp } = await import('./save-exp');
+
+    await grantPracticeExp(tx as never, baseParams);
+
+    expect(mockRecordActivityDay).not.toHaveBeenCalled();
   });
 
   it('replay locks in the originally-stored amount even if calculator output changed', async () => {

@@ -10,6 +10,7 @@ import {
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
  * Grants Exp for a finished AI game played in the app (`{ gameId, result,
@@ -40,7 +41,11 @@ export async function POST(request: Request) {
       return mobileJson({ success: true });
     }
 
-    const { exp, recordedGameWin } = await saveAiGameResult({ userId: auth.user.id, ...report });
+    const { exp, recordedGameWin } = await saveAiGameResult({
+      userId: auth.user.id,
+      ...report,
+      activityTimeZone: timeZoneFromRequest(request),
+    });
     const granted = recordedGameWin
       ? await evaluateRanksAfterCreate(auth.user.id, 'mobile AI game result')
       : [];

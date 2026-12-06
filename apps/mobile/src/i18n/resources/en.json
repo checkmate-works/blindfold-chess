@@ -340,6 +340,7 @@
       "setUsername": "Set",
       "signOut": "Sign out",
       "signOutConfirm": "Sign out?",
+      "signOutFailed": "Could not sign out because notification removal could not be confirmed. Check your connection and try again.",
       "signedOutNotice": "Signed out",
       "loading": "Loading…",
       "retry": "Tap to retry",
@@ -1723,6 +1724,25 @@
       "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
     },
     "tryTutorial": "Try this position"
+  },
+  "streak": {
+    "note": "{{days}}-day streak",
+    "reminderChannel": "Practice reminder",
+    "settings": {
+      "title": "Practice streak",
+      "footer": "Your practice days are recorded even while the streak is hidden. The reminder comes only on days you have not practised yet.",
+      "display": "Show my practice streak",
+      "displayHelp": "Shows on result screens how many days in a row you have practised.",
+      "reminder": "Practice reminder",
+      "reminderHelp": "A notification on this device at the same time every day.",
+      "reminderTime": "Time",
+      "openSystemSettings": "Open notification settings",
+      "problem": {
+        "failed": "Couldn't save. Check your connection and try again.",
+        "permissionDenied": "Notifications are off for this app. Allow them in your device settings, then turn the reminder on again.",
+        "unavailable": "This device can't receive notifications."
+      }
+    }
   },
   "externalLink": {
     "openFailedTitle": "Couldn't open your browser",

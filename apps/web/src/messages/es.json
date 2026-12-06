@@ -765,6 +765,15 @@
         "game_chunk_linked": "Chunks vinculados a tus partidas",
         "repertoire_chunk_linked": "Chunks vinculados a tu Kata"
       }
+    },
+    "streak": {
+      "title": "Racha de práctica",
+      "description": "Cuántos días seguidos has practicado. Tus días se siguen registrando aunque ocultes la racha.",
+      "display": "Mostrar mi racha de práctica",
+      "displayHelp": "Si la desactivas, la racha no aparece en ninguna pantalla. Al volver a activarla se muestra con todo tu historial.",
+      "reminder": "Recordatorio de práctica",
+      "reminderOnInApp": "Configurado en la app para las {time} cada día. Puedes cambiarlo en los ajustes de la app.",
+      "reminderOffInApp": "Desde los ajustes de la app puedes recibir un recordatorio diario a la hora que elijas (desactivado por defecto)."
     }
   },
   "openingSearch": {
@@ -6798,5 +6807,12 @@
   },
   "moderation": {
     "blocked": "No puedes interactuar con este usuario."
+  },
+  "Streak": {
+    "note": "racha de {days} días"
+  },
+  "StreakReminder": {
+    "title": "La práctica de hoy",
+    "body": "Bastan unos minutos. ¿Imaginas el tablero un momento?"
   }
 }

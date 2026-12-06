@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { computeGameStats } from '@blindfold-chess/features/game-record';
+import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import type { EngineConfig } from '@/lib/engines';
@@ -81,14 +82,17 @@ export function useAiGameExpGrant({
     if (stats.totalMoves <= 0) return;
     grantedRef.current = true;
     const rankEvidence = buildRankEvidence(evidence);
-    saveGameResult({
-      gameId,
-      result,
-      engine: engineConfig,
-      playerMoveCount: stats.totalMoves,
-      aidedMoveCount: stats.aidedMoves,
-      ...(rankEvidence ? { rankEvidence } : {}),
-    })
+    saveGameResult(
+      {
+        gameId,
+        result,
+        engine: engineConfig,
+        playerMoveCount: stats.totalMoves,
+        aidedMoveCount: stats.aidedMoves,
+        ...(rankEvidence ? { rankEvidence } : {}),
+      },
+      currentTimeZone()
+    )
       .then((res) => {
         if (!res.success) return;
         const ranks = res.grantedRanks ?? [];

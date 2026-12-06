@@ -765,6 +765,15 @@
         "game_chunk_linked": "Chunks linked to your games",
         "repertoire_chunk_linked": "Chunks linked to your Kata"
       }
+    },
+    "streak": {
+      "title": "Practice streak",
+      "description": "How many days in a row you have practised. Your days keep being recorded even while the streak is hidden.",
+      "display": "Show my practice streak",
+      "displayHelp": "When off, the streak appears on no screen. Turning it back on shows it from your full record.",
+      "reminder": "Practice reminder",
+      "reminderOnInApp": "Set in the app for {time} every day. You can change it in the app settings.",
+      "reminderOffInApp": "You can get a daily reminder at a time you choose from the app settings (off by default)."
     }
   },
   "openingSearch": {
@@ -6798,5 +6807,12 @@
   },
   "moderation": {
     "blocked": "You can't interact with this user."
+  },
+  "Streak": {
+    "note": "{days}-day streak"
+  },
+  "StreakReminder": {
+    "title": "Today's practice",
+    "body": "A few minutes is plenty. Picture the board for a moment?"
   }
 }
