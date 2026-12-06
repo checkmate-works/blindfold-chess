@@ -112,9 +112,13 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
             );
           case "image": {
             // A verdict mark written as `![icon:correct]()` (the learn
-            // articles' Legal / Illegal Move tables) sits in the line.
+            // articles' Legal / Illegal Move tables) sits in the line. A view
+            // inside text stands on the baseline, which leaves it higher than
+            // the words beside it; the shift centres it on them.
             const Mark = INLINE_MARKS[node.alt];
-            if (Mark) return <Mark key={i} size={15} />;
+            if (Mark) {
+              return <Mark key={i} size={15} style={styles.inlineMark} />;
+            }
             // Running text cannot hold a figure; its alt text reads the same
             // (inside a link, as the link's words).
             return <Fragment key={i}>{node.alt}</Fragment>;
@@ -414,6 +418,9 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
 const styles = StyleSheet.create({
   root: {
     gap: spacing.sm + 4,
+  },
+  inlineMark: {
+    transform: [{ translateY: 3 }],
   },
   heading: {
     fontWeight: fontWeight.bold,
