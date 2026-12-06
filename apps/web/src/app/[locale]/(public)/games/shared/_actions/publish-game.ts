@@ -14,6 +14,7 @@ import type {
   PreferenceChangeLogEntry,
   UndoneMoveLog,
 } from '@/lib/games/saved-game-types';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned } from '@/lib/moderation/ban';
 import { notifyFollowersOfNewGame } from '@/lib/notifications/notification';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
@@ -83,6 +84,14 @@ export async function publishGameAction(
     // unprofiled author id would only render as "(deleted user)" on the shared
     // page. They get a manage token like any account-less author instead.
     const authorId = user && (await userHasProfile(user.id)) ? user.id : null;
+
+    // The title and description go into the public catalog, so a member must
+    // have accepted the current terms. An account-less author has no account
+    // to record an acceptance against, so that path stays open.
+    if (authorId) {
+      const termsError = await requireCurrentTermsAcceptance(authorId);
+      if (termsError) return { success: false, ...termsError };
+    }
 
     const validated = validatePublishSnapshot(input);
     if (!validated.ok) {
