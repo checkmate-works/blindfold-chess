@@ -1005,7 +1005,8 @@
       "nextMove": "次の手",
       "goToEnd": "最後へ",
       "play": "再生",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "replayTitle": "棋譜の再生"
     },
     "help": {
       "input": {
