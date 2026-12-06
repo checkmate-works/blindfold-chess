@@ -1041,6 +1041,7 @@
     "incorrectMoveError": "{{movePrefix}} no es {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} es correcto",
     "skippedMoveMessage": "La respuesta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jugada",
     "pgnInput": {
       "placeholder": "Pega tu notación PGN aquí...\n\nEjemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Borrar PGN",

@@ -1041,6 +1041,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} is incorrect",
     "correctMoveMessage": "{{movePrefix}} {{move}} is correct",
     "skippedMoveMessage": "The answer was {{movePrefix}} {{move}}",
+    "lastMove": "Last move",
     "pgnInput": {
       "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Clear PGN",
