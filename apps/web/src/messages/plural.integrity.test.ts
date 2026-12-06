@@ -451,8 +451,8 @@ describe('ICU plural integrity across locales', () => {
 
     it('"1 movimento" (not "1 movimentos")', () => {
       const out = format('pt-BR', 'pgnInput.validWithMoves', 1);
-      expect(out).toBe('✓ PGN válido com 1 movimento');
-      expect(out).not.toBe('✓ PGN válido com 1 movimentos');
+      expect(out).toBe('PGN válido com 1 movimento');
+      expect(out).not.toBe('PGN válido com 1 movimentos');
     });
   });
 });
