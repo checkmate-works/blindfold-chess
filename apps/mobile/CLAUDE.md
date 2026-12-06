@@ -64,7 +64,8 @@ end).
 - **Leaving the app is one mark:** every control that opens a browser
   (`lib/web-pages.ts`, which also opens other sites) carries
   `EXTERNAL_LINK_ICON` — `ListRow`'s `accessory="external"`, a button's
-  `icon`, `ExternalTextLink` in running text — and a control that opens an
+  `icon` (its `trailingIcon` when `icon` is a site's logo),
+  `ExternalTextLink` in running text — and a control that opens an
   app screen never does.
 - **A `t()` key built from a variable gets a comment listing every full key
   it produces**, so a grep for a key finds its call site

@@ -779,6 +779,7 @@
       "copyFen": "Copy FEN",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",
+      "analyze": "Analyze",
       "unanalyzable": {
         "kings": "Not a legal position, so it cannot be copied or analyzed: each side needs exactly one king.",
         "pawn_placement": "Not a legal position, so it cannot be copied or analyzed: a pawn is on the first or last rank.",

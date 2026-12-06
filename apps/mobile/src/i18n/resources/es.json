@@ -779,6 +779,7 @@
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analizar en Lichess",
+      "analyze": "Analizar",
       "unanalyzable": {
         "kings": "No es una posición legal, así que no se puede copiar ni analizar: cada bando necesita exactamente un rey.",
         "pawn_placement": "No es una posición legal, así que no se puede copiar ni analizar: hay un peón en la primera o la última fila.",
