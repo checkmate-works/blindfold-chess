@@ -11,14 +11,6 @@ export const ARTICLE_CATEGORIES = {
 
 export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[keyof typeof ARTICLE_CATEGORIES];
 
-export const CATEGORY_STYLES = {
-  notation: { icon: '📝' },
-  coordinates: { icon: '🎯' },
-  moves: { icon: '♟️' },
-  memory: { icon: '🧠' },
-  practice: { icon: '🏋️' },
-} as const;
-
 export type ArticleSlug =
   | 'algebraic-notation'
   | 'anchor-squares'
@@ -54,24 +46,6 @@ export type ArticleMetadata = {
 export type Article = {
   metadata: ArticleMetadata;
   content: string;
-};
-
-export const ARTICLE_ICONS: Record<ArticleSlug, string> = {
-  'algebraic-notation': '🔤',
-  'anchor-squares': '⚓',
-  'bishop-movement': '♝',
-  'board-symmetry': '🦋',
-  'coordinate-confusion': '🤔',
-  'de-groot-experiment': '🔬',
-  diagonals: '↗️',
-  'fen-notation': '📝',
-  'king-movement': '♔',
-  'knight-movement': '♞',
-  'knight-tour': '🔄',
-  'position-memory': '🧠',
-  'quadrant-anchors': '☗',
-  'rook-movement': '♜',
-  'square-colors': '🏁',
 };
 
 export const ARTICLE_PRACTICE_MAPPING: Record<string, PracticeModuleId[]> = {

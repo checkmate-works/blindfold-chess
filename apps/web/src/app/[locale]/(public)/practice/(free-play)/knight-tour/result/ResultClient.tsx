@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { PracticeLayout } from '@/app/[locale]/(public)/practice/_components/PracticeLayout';
 import { createCustomPracticeResultPage } from '@/app/[locale]/(public)/practice/_lib/createCustomPracticeResultPage';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
@@ -52,13 +53,13 @@ function KnightTourContent({ locale }: { locale: Locale }) {
   const relatedLinks = [
     {
       href: '/learn/practice/knight-tour',
-      icon: '♞',
+      icon: <ArticleIcon slug="knight-tour" />,
       title: t('articles.knightTour.title'),
       description: t('articles.knightTour.description'),
     },
     {
       href: '/learn/moves/knight-movement',
-      icon: '♘',
+      icon: <ArticleIcon slug="knight-movement" />,
       title: t('articles.knightMovement.title'),
       description: t('articles.knightMovement.description'),
     },

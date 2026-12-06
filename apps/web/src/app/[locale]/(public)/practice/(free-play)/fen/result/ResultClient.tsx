@@ -2,6 +2,7 @@
 
 import { parseFenResultData } from '@blindfold-chess/features/fen-practice';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeResultClient } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultClient';
 import { getRecreationResultLabels } from '@/app/[locale]/(public)/practice/_lib/get-common-practice-labels';
 
@@ -39,7 +40,7 @@ export const ResultClient = createPracticeResultClient({
       problemResults: results,
       relatedModule: {
         href: '/learn/notation/fen-notation',
-        icon: '📝',
+        icon: <ArticleIcon slug="fen-notation" />,
         title: ctx.t('viewArticle'),
         description: ctx.t('articleDescription'),
       },
