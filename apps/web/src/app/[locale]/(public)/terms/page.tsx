@@ -2,10 +2,20 @@
  * Terms of Service (利用規約, `/terms`)
  *
  * @description
- * Static terms of service.
+ * Static terms of service. The last-updated date is {@link CURRENT_TERMS_VERSION},
+ * the same value members accept, so the date shown and the version recorded
+ * cannot drift apart.
+ *
+ * The section on user content and conduct states that objectionable content
+ * is not tolerated, lists what is prohibited, how to report it, that reports
+ * are reviewed within 24 hours, and the remedies (removal, suspension,
+ * blocking). App store review expects terms that define and forbid
+ * objectionable content.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+
+import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { LastUpdated } from '@/app/[locale]/_components/LastUpdated';
@@ -15,9 +25,6 @@ import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 
 export const generateStaticParams = generateLocaleStaticParams;
-
-/** Date these terms were last revised (single source of truth, not per-locale). */
-const LAST_UPDATED = '2026-06-19';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'terms', path: 'terms' });
@@ -83,6 +90,21 @@ export default async function TermsPage({ params }: Props) {
           <li className="text-foreground/90 pl-2">{t('prohibitedActivitiesItem4')}</li>
         </ul>
 
+        <SectionTitle>{t('userContentTitle')}</SectionTitle>
+        <p>{t('userContentDescription')}</p>
+        <ul className="list-disc ml-6 space-y-2">
+          <li className="text-foreground/90 pl-2">{t('userContentItem1')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem2')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem3')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem4')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem5')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem6')}</li>
+          <li className="text-foreground/90 pl-2">{t('userContentItem7')}</li>
+        </ul>
+        <p>{t('userContentReporting')}</p>
+        <p>{t('userContentEnforcement')}</p>
+        <p>{t('userContentBlocking')}</p>
+
         <SectionTitle>{t('intellectualPropertyTitle')}</SectionTitle>
         <p>{t('intellectualPropertyDescription')}</p>
 
@@ -110,7 +132,7 @@ export default async function TermsPage({ params }: Props) {
         <p>{t('changesDescription')}</p>
 
         <div className="text-right">
-          <LastUpdated locale={locale} date={LAST_UPDATED} />
+          <LastUpdated locale={locale} date={CURRENT_TERMS_VERSION} />
         </div>
       </ProseArticle>
     </PageLayout>
