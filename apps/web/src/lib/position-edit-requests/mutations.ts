@@ -10,6 +10,7 @@ import {
   EDIT_REQUEST_TERMINAL_STATUS,
   type ResolveEditRequestParams,
 } from '@/lib/edit-requests/shared';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { validateAndDedupeTagIds } from '@/lib/positions/tag-validation';
@@ -85,6 +86,10 @@ export async function submitPositionEditRequestEntry(params: {
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // The suggestion is shown to the position's owner, so it needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   if (!params.positionId || !UUID_RE.test(params.positionId)) {
     return { error: 'notFound' };

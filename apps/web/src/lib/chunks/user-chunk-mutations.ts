@@ -7,6 +7,7 @@ import { chunkFeedbackTopics, chunks, db, feedItems, topicPosts } from '@/lib/db
 import { diffFields } from '@/lib/db/diff-fields';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { linkNewChunkToGameMove } from '@/lib/db/game-chunks';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { notifyGameOwnerOfChunkLink } from '@/lib/notifications/game-chunk-link-notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -152,6 +153,10 @@ export async function createChunkEntry(
   }
   const { user } = guardResult;
 
+  // Chunks are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   // The validation API still expects `userId` in the payload (shared with
   // the admin path, which lets admins type any UUID). For the UGC entry
   // point we always overwrite it with the authenticated user — never trust
@@ -283,6 +288,10 @@ export async function updateChunkEntry(
   }
   const { user } = guardResult;
 
+  // Chunks are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   if (!id) {
     return { error: 'notFound' };
   }
@@ -406,6 +415,10 @@ export async function publishChunkEntry(id: string): Promise<UpdateChunkResult> 
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Chunks are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   if (!id) {
     return { error: 'notFound' };

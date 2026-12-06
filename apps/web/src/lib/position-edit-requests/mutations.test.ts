@@ -5,6 +5,8 @@ import {
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { MODERATION_BLOCKED_ERROR, assertNotBlocked } from '@/lib/moderation/block';
 
 const mockSelectLimit = vi.fn();
@@ -21,6 +23,8 @@ const mockValidateAndDedupeTagIds = vi.fn();
 const mockApplyAcceptedProposal = vi.fn();
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/notifications/notification', () => ({
   createNotification: (...args: unknown[]) => mockCreateNotification(...args),
@@ -155,6 +159,20 @@ describe('submitPositionEditRequestEntry', () => {
       payload: { proposedThemeIds: [], proposedChunkIds: [CHUNK_A] },
     });
     expect(result).toEqual({ error: 'profileRequired' });
+    expect(mockInsertValues).not.toHaveBeenCalled();
+  });
+
+  it('refuses a proposer who has not accepted the current terms and writes nothing', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    const result = await submitPositionEditRequestEntry({
+      positionId: POSITION_ID,
+      payload: { proposedThemeIds: [], proposedChunkIds: [CHUNK_A] },
+    });
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(PROPOSER_ID);
+    expect(mockSelectLimit).not.toHaveBeenCalled();
     expect(mockInsertValues).not.toHaveBeenCalled();
   });
 
