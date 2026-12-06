@@ -73,6 +73,15 @@ export const NAMESPACE_CLASSIFICATION = {
   articles: 'server',
   banned: 'server',
   gamesPage: 'server',
+  // report: the copy of the report page (target labels, reasons, form,
+  // completion screen, errors). The page is a Server Component that resolves
+  // these strings with `getTranslations` and hands its client form only the
+  // strings it renders as props, so no client file calls
+  // `useTranslations('report')` and the sitewide dictionary does not carry a
+  // page that few visitors open. The "Report" entry links and the collapsed
+  // "you reported this" notices in threads use `topics.*` and
+  // `sharedGames.comments.*`, which already reach the client.
+  report: 'server',
 
   // --- Client-allowed (included in client payload) ------------------------
   // learn: the `learn/[category]/[slug]` loading skeleton is a Client
@@ -80,6 +89,13 @@ export const NAMESPACE_CLASSIFICATION = {
   // route dynamic — see `@/i18n/get-locale-from-pathname-header`), and it
   // renders three section titles from this namespace. ~0.7 KB.
   learn: 'client',
+  // appDownload / emailLink shipped without a classification, which meant
+  // they reached the client dictionary. They are listed as 'client' to keep
+  // that behaviour; at the time of listing their only readers were
+  // `getTranslations` calls (AppDownloadPanel, the email-link page), so
+  // either can move to 'server' once that is re-checked.
+  appDownload: 'client',
+  emailLink: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
   // Common: deletedUser (feed/comment cards) and pagination
