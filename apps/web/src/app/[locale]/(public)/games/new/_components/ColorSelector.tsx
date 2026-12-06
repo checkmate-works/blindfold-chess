@@ -1,5 +1,6 @@
 'use client';
 
+import { SideMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { Side } from '@blindfold-chess/types';
 
@@ -47,7 +48,7 @@ export function ColorSelector({ value, onChange, disabled = false }: Props) {
           } ${disabled ? 'cursor-not-allowed' : ''}`}
         >
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true">○</span>
+            <SideMark side="w" />
             {t('playAsWhite')}
           </span>
         </button>
@@ -64,7 +65,7 @@ export function ColorSelector({ value, onChange, disabled = false }: Props) {
           } ${disabled ? 'cursor-not-allowed' : ''}`}
         >
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true">●</span>
+            <SideMark side="b" />
             {t('playAsBlack')}
           </span>
         </button>

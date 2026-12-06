@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
@@ -9,7 +10,8 @@ import {
 } from "../theme";
 
 type SegmentedControlProps<T extends string> = {
-  options: readonly { value: T; label: string }[];
+  /** `icon`: a small mark drawn before the label (recall's side discs). */
+  options: readonly { value: T; label: string; icon?: ReactNode }[];
   value: T;
   onChange: (value: T) => void;
   /** Each segment's `testID` is this followed by its value. */
@@ -54,9 +56,12 @@ export function SegmentedControl<T extends string>({
                   : selected
                     ? colors.card
                     : "transparent",
+                flexDirection: option.icon ? "row" : undefined,
+                gap: option.icon ? spacing.sm : undefined,
               },
             ]}
           >
+            {option.icon}
             <Text
               style={[
                 styles.label,
