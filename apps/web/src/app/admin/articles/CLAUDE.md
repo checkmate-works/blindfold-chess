@@ -2,25 +2,6 @@
 
 Admin CRUD for the articles published on the public `/articles` pages.
 
-## Where things live
-
-| Layer                 | Path                                                          | Description                                                       |
-| --------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **DB schema**         | `src/lib/db/schema/articles.ts` (`articles`, `articleImages`) | Drizzle table definitions. `articles` stores body in dual format. |
-| **Types**             | `_lib/types.ts`                                               | `ContentFormat`, Tiptap JSON types, form/mutation data shapes.    |
-| **Validation**        | `_lib/validation.ts`                                          | `validateArticleData()` — shared by create & update actions.      |
-| **Server Actions**    | `_actions/{create,update,delete}Article.ts`                   | Mutation entry points (admin-guarded).                            |
-| **Editor form**       | `_components/ArticleForm.tsx`                                 | Full-height Tiptap editor layout with metadata side panel.        |
-| **Tiptap extensions** | `_components/tiptap-extensions.ts`                            | StarterKit + Link, Image, YouTube, XEmbed.                        |
-| **Image upload**      | `_hooks/useImageUpload.ts`                                    | Client-side upload hook (placeholder → replace pattern).          |
-| **Image API**         | `src/app/api/admin/articles/[id]/images/route.ts`             | POST/DELETE for Supabase Storage + `article_images` tracking.     |
-| **Admin list page**   | `page.tsx`                                                    | Table listing all articles with edit/delete actions.              |
-| **Publish form**      | `_components/ArticlePublishForm.tsx`                          | Set `publishedAt`, `pinnedAt`, and publish.                       |
-| **Public detail**     | `src/app/[locale]/(public)/articles/[slug]/page.tsx`          | Renders article body based on `contentFormat`.                    |
-| **Tiptap renderer**   | `src/app/[locale]/_components/TiptapRenderer.tsx`             | Server component — maps Tiptap JSON to React (no editor bundle).  |
-| **Markdown renderer** | `src/app/_components/MarkdownRenderer.tsx`                    | Client component — `react-markdown` with GFM, KaTeX, custom imgs. |
-| **Cache purge**       | `_lib/revalidate-public.ts`                                   | Immediate purge of a public article slug after an admin mutation. |
-
 ## Content format (`content_format`)
 
 The `articles` table has a `content_format` column (`varchar(20)`, default `'markdown'`) that determines how the article body is stored and rendered:
@@ -36,7 +17,7 @@ The `articles` table has a `content_format` column (`varchar(20)`, default `'mar
 
 ## Rich editor (Tiptap)
 
-The admin editor uses **Tiptap v2** (`@tiptap/react`) with these extensions (configured in `_components/tiptap-extensions.ts`):
+The admin editor uses Tiptap (`@tiptap/react`) with these extensions (configured in `_components/tiptap-extensions.ts`):
 
 | Extension      | Node/Mark name | Features                                                                 |
 | -------------- | -------------- | ------------------------------------------------------------------------ |
@@ -57,12 +38,3 @@ Image upload flow (`useImageUpload`):
 4. API validates (MIME type, binary signature, 5 MB limit), uploads to Supabase Storage (`article-images/{articleId}/{timestamp}.{ext}`), and records in `article_images` table.
 5. On success, placeholder is replaced with the public URL. On failure, placeholder is removed.
 6. Image upload is disabled until the article has been saved (requires `articleId`).
-
-## If Markdown editing is ever added to the admin UI
-
-1. **Format-aware editor routing** — The edit page (`[id]/edit/page.tsx`) needs to check `article.contentFormat` and render either the Tiptap editor or a Markdown editor.
-2. **Preserve content_format** — When saving a markdown article, the action must keep `contentFormat: 'markdown'`. `ArticleForm.buildFormData()` currently hardcodes `'tiptap_json'`.
-3. **Migration path** — Consider one-way migration from Markdown to Tiptap JSON (convert on edit), which avoids maintaining two editor stacks but needs a converter.
-4. **content vs. contentJson** — For `markdown` articles, `content` is the source of truth and `contentJson` stays `null`. Validation already allows empty `content` only for `tiptap_json`.
-5. **Image handling** — Markdown articles use inline image URLs. `useImageUpload` is Tiptap-specific; a Markdown editor needs its own insertion (`![](url)` at cursor).
-6. **Preview rendering** — `MarkdownRenderer` can be reused for live preview.

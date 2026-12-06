@@ -246,10 +246,6 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 - `pnpm test:e2e` - Run E2E tests in headless mode (auto-starts dev server)
 - `pnpm capture-screenshots` - Capture practice page thumbnails for the practice menu
 
-## Data Backfill
-
-- `scripts/backfill-feed-items.sql` - Backfill `feed_items` from existing `topic_posts` for the home timeline. Run manually in Supabase SQL Editor after deploying the `feed_items` table migration. Idempotent (safe to run multiple times).
-
 ## Tech Stack
 
 - Next.js 16 (App Router)
@@ -266,12 +262,6 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 Thumbnail screenshots for the practice menu page, including capture setup, script usage, and how to add new practices.
 
 See [docs/practice-screenshots.md](docs/practice-screenshots.md) for details.
-
-## Release Process
-
-Automates release note generation, git tagging, and SQL output using the Claude Code `/web-release-notes` skill.
-
-See [docs/release-process.md](docs/release-process.md) for details.
 
 ## License
 
