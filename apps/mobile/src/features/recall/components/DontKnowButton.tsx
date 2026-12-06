@@ -1,0 +1,117 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useEffect, useRef } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Pressable,
+  StyleSheet,
+} from "react-native";
+
+import { borderRadius, touchTarget, useTheme } from "../../../theme";
+
+type Props = {
+  /** What a screen reader says: "I don't know", or "Show answer". */
+  label: string;
+  /** The player is stuck on this move: the glyph fills in and pops. */
+  emphasized: boolean;
+  onPress: () => void;
+  testID?: string;
+};
+
+/** How far the glyph grows when it fills in, and back. */
+const POP_SCALE = 1.35;
+const POP_MS = 140;
+
+/** The filled disc drawn behind the glyph once it is emphasized. */
+const DISC_SIZE = 32;
+
+/**
+ * Recall's "I don't know", a question mark leading the header's buttons,
+ * drawn as `HeaderIconButton` draws its glyphs. It is in the header so the
+ * column under it can give the board the whole width.
+ *
+ * @description
+ * A header glyph is easy to overlook at the moment it is needed, so once
+ * the player has got the current move wrong often enough (`emphasized`)
+ * it turns into a white question mark on a filled `primary` disc and pops
+ * once (not under Reduce Motion): the way out is pointed to without being
+ * looked for. The shape changes along with the colour, so the state reads
+ * without telling colours apart. It goes back to the plain glyph when the
+ * game moves on. There is no label beside it: the header's title holds the
+ * progress, and a pill wide enough for "Show answer" would squeeze it out
+ * on a 375pt phone.
+ */
+export function DontKnowButton({ label, emphasized, onPress, testID }: Props) {
+  const { colors } = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+  const wasEmphasized = useRef(emphasized);
+
+  useEffect(() => {
+    const turned = emphasized && !wasEmphasized.current;
+    wasEmphasized.current = emphasized;
+    if (!turned) return;
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce || cancelled) return;
+      Animated.sequence([
+        Animated.timing(scale, {
+          toValue: POP_SCALE,
+          duration: POP_MS,
+          useNativeDriver: true,
+        }),
+        Animated.spring(scale, {
+          toValue: 1,
+          friction: 4,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [emphasized, scale]);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: pressed ? colors.muted : "transparent" },
+      ]}
+    >
+      <Animated.View
+        style={[
+          styles.disc,
+          emphasized && { backgroundColor: colors.primary },
+          { transform: [{ scale }] },
+        ]}
+      >
+        <Ionicons
+          name={emphasized ? "help" : "help-circle-outline"}
+          size={emphasized ? 22 : 24}
+          color={emphasized ? colors.primaryForeground : colors.foreground}
+        />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: touchTarget.actionSize,
+    height: touchTarget.actionSize,
+    borderRadius: borderRadius.button,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  disc: {
+    width: DISC_SIZE,
+    height: DISC_SIZE,
+    borderRadius: borderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
