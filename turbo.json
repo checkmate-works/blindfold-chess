@@ -36,6 +36,7 @@
         "RESEND_API_KEY",
         "CONTACT_FROM_EMAIL",
         "CONTACT_TO_EMAIL",
+        "MODERATION_NOTIFY_EMAIL",
         "STRIPE_SECRET_KEY",
         "OPENAI_API_KEY",
         "OPENAI_MODEL",
