@@ -758,7 +758,7 @@
       "description": "Os tipos desativados deixarão de enviar notificações para você.",
       "types": {
         "new_position": "Novas publicações de problemas",
-        "new_chunk_draft": "Novos rascunhos de chunk",
+        "new_chunk_draft": "Novos chunks que buscam sugestões",
         "chunk_published": "Chunk publicado",
         "new_game": "Novas partidas",
         "new_comment_on_topic": "Comentários nas suas publicações",
@@ -4136,7 +4136,7 @@
     "repertoireChunkLinkedMessage": "{actor} vinculou um chunk a uma posição do seu Kata",
     "chunkEditRequestSubmittedMessage": "{actor} sugeriu uma edição para o seu chunk",
     "chunkEditRequestAcceptedMessage": "{actor} aceitou a sua sugestão de edição",
-    "newChunkDraftMessage": "{actor} publicou um rascunho de chunk",
+    "newChunkDraftMessage": "{actor} publicou um chunk que busca sugestões",
     "chunkPublishedMessage": "{actor} publicou um chunk",
     "newGameMessage": "{actor} compartilhou uma partida",
     "newPositionMemoryMessage": "{actor} criou um novo problema de memória de posição",

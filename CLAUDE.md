@@ -2,8 +2,8 @@
 
 pnpm + Turborepo: `apps/web` (Next.js), `apps/mobile` (Expo), shared code in
 `packages/`. Each app and some packages have their own `CLAUDE.md`, which
-loads when you work in that directory. Japanese feature names map to English
-identifiers in `docs/ubiquitous-language.md`.
+loads when you work in that directory. A feature's Japanese name is greppable:
+its `page.tsx` or module TSDoc starts with `Feature Name (日本語名)`.
 
 ## Rules no check enforces
 
