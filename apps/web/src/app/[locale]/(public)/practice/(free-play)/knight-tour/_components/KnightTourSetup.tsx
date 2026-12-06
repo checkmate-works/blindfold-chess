@@ -10,6 +10,7 @@ import { generateRandomSquare as getRandomSquare } from '@blindfold-chess/featur
 import { DISPLAY_RANKS, FILES } from '@blindfold-chess/types';
 import { FaPlay } from 'react-icons/fa';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
@@ -116,14 +117,14 @@ export function KnightTourSetup({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CardLink
             href="/learn/practice/knight-tour"
-            icon="♞"
+            icon={<ArticleIcon slug="knight-tour" />}
             title={t('articles.knightTour.title')}
             description={t('articles.knightTour.description')}
             locale={locale}
           />
           <CardLink
             href="/learn/moves/knight-movement"
-            icon="♘"
+            icon={<ArticleIcon slug="knight-movement" />}
             title={t('articles.knightMovement.title')}
             description={t('articles.knightMovement.description')}
             locale={locale}

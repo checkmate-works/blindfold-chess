@@ -7,6 +7,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { LuBookOpen } from 'react-icons/lu';
+
 import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
@@ -41,7 +43,9 @@ export default async function ManualPage({ params }: Props) {
           <CardLink
             key={article.slug}
             href={`/manual/${article.slug}`}
-            icon="📖"
+            icon={
+              <LuBookOpen size={24} strokeWidth={1.5} className="text-primary" aria-hidden="true" />
+            }
             title={article.title}
             description={article.excerpt}
             locale={locale}

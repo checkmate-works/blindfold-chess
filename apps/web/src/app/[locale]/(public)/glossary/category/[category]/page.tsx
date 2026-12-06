@@ -18,6 +18,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { CategoryIndex } from '../../_components/CategoryIndex';
 import { GlossaryTermList } from '../../_components/GlossaryTermList';
+import { GlossaryCategoryIcon } from '../../_lib/category-icons';
 import { getTermsByCategory } from '../../_lib/queries';
 import { CATEGORY_STYLES, type GlossaryCategory } from '../../_lib/types';
 
@@ -70,12 +71,15 @@ export default async function GlossaryCategoryPage({ params }: Props) {
   }
 
   const filteredTerms = await getTermsByCategory(category, locale);
-  const categoryStyle = CATEGORY_STYLES[category as GlossaryCategory];
 
   return (
     <div className="space-y-8">
       <PageTitle className="flex justify-center items-center gap-3">
-        <span className="text-4xl text-muted-foreground">{categoryStyle.icon}</span>
+        <GlossaryCategoryIcon
+          category={category as GlossaryCategory}
+          size={36}
+          className="text-muted-foreground"
+        />
         {/* glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (VALID_CATEGORIES = CATEGORY_STYLES keys; checked above) */}
         <span>{t(`categories.${category}`)}</span>
       </PageTitle>

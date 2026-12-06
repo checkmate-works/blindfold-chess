@@ -4,7 +4,7 @@
  * @description
  * Top page of the board-symmetry practice: the setup form, a help tour, the related article and the leaderboard.
  */
-import { ARTICLE_ICONS } from '@/app/[locale]/(public)/learn/_lib/types';
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeTopPage } from '@/app/[locale]/(public)/practice/_lib/createPracticeTopPage';
 import { buildPracticeHelpTour } from '@/app/[locale]/(public)/practice/_lib/practice-help-tour';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
@@ -26,7 +26,7 @@ const { generateMetadata, Page } = createPracticeTopPage({
       <SectionTitle>{t('practice.boardSymmetry.requiredKnowledge')}</SectionTitle>
       <CardLink
         href="/learn/coordinates/board-symmetry"
-        icon={ARTICLE_ICONS['board-symmetry']}
+        icon={<ArticleIcon slug="board-symmetry" />}
         title={t('practice.boardSymmetry.viewArticle')}
         description={t('practice.boardSymmetry.articleDescription')}
         locale={locale}

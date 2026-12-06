@@ -30,6 +30,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { BeltIcon } from '@blindfold-chess/icons';
+
 import { getNativeAdCreatives } from '@/lib/ads/ad';
 import { DOJO_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { ALL_RANK_SLUGS } from '@/lib/db/data/ranks';
@@ -71,7 +73,10 @@ async function RanksContent({ params }: LocalePageProps) {
       breadcrumb={[{ label: tDojo('pageTitle'), href: '/dojo' }, { label: t('pageTitle') }]}
     >
       <SectionTitle>{t('pageTitle')}</SectionTitle>
-      <p className="text-muted-foreground">{t('pageSubtitle')}</p>
+      <p className="text-muted-foreground">
+        <BeltIcon size={16} aria-hidden="true" className="mr-1.5 inline-block align-[-0.125em]" />
+        {t('pageSubtitle')}
+      </p>
 
       <Suspense fallback={null}>
         <SignUpBanner
@@ -114,7 +119,10 @@ async function RanksSkeleton({ locale }: { locale: string }) {
 
       <PagePanel>
         <SectionTitle>{t('pageTitle')}</SectionTitle>
-        <p className="text-muted-foreground">{t('pageSubtitle')}</p>
+        <p className="text-muted-foreground">
+          <BeltIcon size={16} aria-hidden="true" className="mr-1.5 inline-block align-[-0.125em]" />
+          {t('pageSubtitle')}
+        </p>
 
         {/* SignUpBanner skeleton */}
         <div className="bg-card border border-border rounded-lg p-4 animate-pulse">

@@ -2205,7 +2205,7 @@
       "draw": "Empate",
       "inProgress": "Em Andamento",
       "bulkDelete": "Exclusão em Massa",
-      "ranksLink": "🥋 Programa para vencer a IA",
+      "ranksLink": "Programa para vencer a IA",
       "publishNudge": {
         "body1dan": "Você tem uma partida anterior que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
         "body1kyu": "Você tem uma partida anterior que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
@@ -6116,7 +6116,7 @@
   },
   "ranks": {
     "pageTitle": "Graduações",
-    "pageSubtitle": "🥋 Um programa de treinamento passo a passo para dominar o xadrez às cegas contra a IA",
+    "pageSubtitle": "Um programa de treinamento passo a passo para dominar o xadrez às cegas contra a IA",
     "requirements": "Requisitos",
     "comingSoon": "Em breve",
     "challengeScore": "Pontuação {minScore}+ em {challengeName}",

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Link } from '@/i18n/routing';
+import { ChessPieceIcon } from '@blindfold-chess/icons';
 
 import type { TagKind, ThemeOption } from '@/lib/themes/types';
 import { buildGlossaryUrlForSlug } from '@/lib/themes/url';
@@ -55,7 +56,8 @@ export function RelatedTags({ themes, chunks, locale, labels, action }: Props) {
     <details className="group">
       <summary className="cursor-pointer select-none list-none flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
         <span className="transition-transform group-open:rotate-90">▶</span>
-        <span>♟ {labels.sectionTitle(total)}</span>
+        <ChessPieceIcon type="p" color="w" size={16} aria-hidden="true" />
+        <span>{labels.sectionTitle(total)}</span>
       </summary>
 
       <div className="mt-3 space-y-3">

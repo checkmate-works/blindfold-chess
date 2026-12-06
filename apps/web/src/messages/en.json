@@ -2205,7 +2205,7 @@
       "draw": "Draw",
       "inProgress": "In Progress",
       "bulkDelete": "Bulk Delete",
-      "ranksLink": "🥋 Curriculum to beat the AI",
+      "ranksLink": "Curriculum to beat the AI",
       "publishNudge": {
         "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
@@ -6116,7 +6116,7 @@
   },
   "ranks": {
     "pageTitle": "Ranks",
-    "pageSubtitle": "🥋 A step-by-step training curriculum to master blindfold chess against AI",
+    "pageSubtitle": "A step-by-step training curriculum to master blindfold chess against AI",
     "requirements": "Requirements",
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",

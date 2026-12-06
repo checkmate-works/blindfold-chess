@@ -2205,7 +2205,7 @@
       "draw": "Tablas",
       "inProgress": "En Progreso",
       "bulkDelete": "Eliminación Masiva",
-      "ranksLink": "🥋 Programa para vencer a la IA",
+      "ranksLink": "Programa para vencer a la IA",
       "publishNudge": {
         "body1dan": "Tienes una partida anterior que cumple las condiciones del cinturón negro (1.er Dan) pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
         "body1kyu": "Tienes una partida anterior que cumple las condiciones de ascenso a 1.er Kyū pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
@@ -6116,7 +6116,7 @@
   },
   "ranks": {
     "pageTitle": "Rangos",
-    "pageSubtitle": "🥋 Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
+    "pageSubtitle": "Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
     "requirements": "Requisitos",
     "comingSoon": "Próximamente",
     "challengeScore": "Puntuación {minScore}+ en {challengeName}",

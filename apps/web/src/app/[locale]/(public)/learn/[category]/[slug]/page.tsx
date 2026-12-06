@@ -27,7 +27,8 @@ import {
 } from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { ARTICLE_ICONS, type ArticleSlug, CATEGORY_STYLES } from '../../_lib/types';
+import { ArticleCategoryIcon, ArticleIcon } from '../../_lib/article-icons';
+import type { ArticleSlug } from '../../_lib/types';
 import {
   getAllArticles,
   getArticle,
@@ -188,7 +189,7 @@ export default async function LearnArticlePage({ params }: Props) {
                 <CardLink
                   key={relatedArticle.slug}
                   href={`/learn/${category}/${relatedArticle.slug}`}
-                  icon={ARTICLE_ICONS[relatedArticle.slug as ArticleSlug] || '📚'}
+                  icon={<ArticleIcon slug={relatedArticle.slug} />}
                   title={relatedArticle.title}
                   description={relatedArticle.excerpt}
                   locale={locale}
@@ -202,14 +203,11 @@ export default async function LearnArticlePage({ params }: Props) {
           <SectionTitle>{t('learn.browseByCategory')}</SectionTitle>
           <div className="space-y-4">
             {categoryInfos.map((info) => {
-              const style = CATEGORY_STYLES[info.category];
-              // Accessing style.icon directly for icon.
-
               return (
                 <CardLink
                   key={info.category}
                   href={`/learn/${info.category}`}
-                  icon={style.icon}
+                  icon={<ArticleCategoryIcon category={info.category} />}
                   title={info.label}
                   description={t('learn.articleCount', { count: info.count })}
                   locale={locale}
