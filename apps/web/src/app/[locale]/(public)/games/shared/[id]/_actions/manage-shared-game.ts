@@ -4,6 +4,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { softDeleteSharedGame, updateSharedGameFields } from '@/lib/db/games-write';
 import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-constants';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { UUID_RE } from '@/lib/validations/uuid';
 
@@ -53,6 +54,11 @@ export async function deleteSharedGameAction(
 /**
  * Owner edit of a shared game's title / description. The immutable game snapshot
  * (moves, engine, result) is never touched here.
+ *
+ * The title and description are text other members read, so a signed-in
+ * caller must have accepted the current terms. An account-less owner acting
+ * through the manage token has no account to record an acceptance against,
+ * so that path stays open — the game itself was published the same way.
  */
 export async function updateSharedGameAction(
   input: UpdateSharedGameInput
@@ -78,9 +84,15 @@ export async function updateSharedGameAction(
       description = trimmed.length > 0 ? trimmed : null;
     }
 
+    const userId = await currentUserId();
+    if (userId !== null) {
+      const termsError = await requireCurrentTermsAcceptance(userId);
+      if (termsError) return { success: false, ...termsError };
+    }
+
     const auth = await authorizeGameMutation({
       gameId,
-      userId: await currentUserId(),
+      userId,
       token: input.token ?? null,
     });
     if (auth !== 'ok') return { success: false, error: auth };
