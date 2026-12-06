@@ -1,15 +1,9 @@
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
-import { userActivityDays, userStreakPreferences } from '@/lib/db/schema';
+import { userActivityDays } from '@/lib/db/schema';
 import type { DbTx } from '@/lib/db/types';
 
 import { knownTimeZone } from './time-zone';
-
-/**
- * The zone a practice day is dated in when the request carried none Postgres
- * knows and the member never saved one with a reminder.
- */
-const FALLBACK_TIME_ZONE = 'UTC';
 
 /**
  * Records today as a practice day for `userId`, inside the caller's
@@ -24,7 +18,9 @@ const FALLBACK_TIME_ZONE = 'UTC';
  *
  * The date is the database's clock read in the request's time zone, never a
  * date from the client (see `user_activity_days`). A missing or unknown zone
- * falls back to the zone saved with the member's reminder, then to UTC.
+ * skips the day without affecting the Exp grant. Neither UTC nor reminder
+ * settings can establish where this practice happened. Existing results are
+ * not backfilled: only fresh grants with a known request zone count.
  * Idempotent per day through the primary key.
  */
 export async function recordActivityDay(
@@ -32,10 +28,8 @@ export async function recordActivityDay(
   userId: string,
   requestedTimeZone: string | null
 ): Promise<void> {
-  const zone =
-    (await knownTimeZone(requestedTimeZone, tx)) ??
-    (await savedTimeZone(tx, userId)) ??
-    FALLBACK_TIME_ZONE;
+  const zone = await knownTimeZone(requestedTimeZone, tx);
+  if (zone === null) return;
 
   await tx
     .insert(userActivityDays)
@@ -47,12 +41,3 @@ export async function recordActivityDay(
     .onConflictDoNothing();
 }
 
-/** The zone saved with the member's reminder settings, if any. */
-async function savedTimeZone(tx: DbTx, userId: string): Promise<string | null> {
-  const [row] = await tx
-    .select({ timeZone: userStreakPreferences.timeZone })
-    .from(userStreakPreferences)
-    .where(eq(userStreakPreferences.userId, userId))
-    .limit(1);
-  return row?.timeZone ?? null;
-}

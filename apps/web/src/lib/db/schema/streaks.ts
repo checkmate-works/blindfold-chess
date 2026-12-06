@@ -25,7 +25,9 @@ import { createdAtOnly, timestamps } from './columns';
  * The record the streak is counted from (`@/lib/streak/streak-display`). A
  * day is written when a practice earns a fresh Exp grant, in the same
  * transaction (`recordActivityDay`, called from `grantExp`); a second
- * practice on the same day hits the primary key and changes nothing.
+ * practice on the same day hits the primary key and changes nothing. Grants
+ * with a missing or unknown device time zone do not record a day; historical
+ * results are not backfilled.
  *
  * @design The date is fixed when it is written, in the member's time zone
  *
