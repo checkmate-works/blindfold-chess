@@ -5,6 +5,7 @@ export type { MedalRank } from "./awards";
 export { beltData } from "./belt";
 export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";
 export { flagData } from "./flag";
+export { lichessLogoData } from "./lichess";
 export {
   PRACTICE_ICON_NAMES,
   isPracticeIconName,

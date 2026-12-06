@@ -60,6 +60,9 @@ export const UndoIcon = factory.UndoIcon as (
 export const FlagIcon = factory.FlagIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
+export const LichessLogoIcon = factory.LichessLogoIcon as (
+  props: WebStrokeIconProps,
+) => ReturnType<typeof factory.LichessLogoIcon>;
 export const StreakIcon = factory.StreakIcon as (
   props: WebStreakIconProps,
 ) => ReturnType<typeof factory.StreakIcon>;

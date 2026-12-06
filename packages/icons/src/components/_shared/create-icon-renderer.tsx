@@ -9,6 +9,7 @@ import {
   diagonalArrowData,
 } from "../../data/diagonal-direction";
 import { flagData } from "../../data/flag";
+import { lichessLogoData } from "../../data/lichess";
 import { PRACTICE_ICON_NAMES, practiceIconData } from "../../data/practice";
 import type { PracticeIconName } from "../../data/practice";
 import {
@@ -205,6 +206,31 @@ export function createIconRenderer(primitives: IconPrimitives) {
     );
   }
 
+  /** The Lichess knight in one colour; see `lichessLogoData` for where it may go. */
+  function LichessLogoIcon({
+    size = 24,
+    color = "currentColor",
+    ...extras
+  }: StrokeIconProps & ContainerExtras) {
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={lichessLogoData.viewBox}
+        width={size}
+        height={size}
+        {...extras}
+      >
+        <Path
+          d={lichessLogoData.path}
+          fill={color}
+          stroke={color}
+          strokeWidth={lichessLogoData.strokeWidth}
+          strokeLinejoin={lichessLogoData.strokeLinejoin}
+        />
+      </Svg>
+    );
+  }
+
   function StreakIcon({
     size = 24,
     color = "currentColor",
@@ -370,6 +396,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
     RatingFaceIcon,
     UndoIcon,
     FlagIcon,
+    LichessLogoIcon,
     StreakIcon,
     DiagonalArrowIcon,
     AntiDiagonalArrowIcon,
