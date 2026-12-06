@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 
@@ -7,8 +8,8 @@ import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 export type AnswerPairOption<T> = {
   value: T;
   label: string;
-  /** A sign before the label (legal moves' ○ / ×). */
-  mark?: string;
+  /** A mark before the label (legal moves' correct / incorrect marks). */
+  mark?: ReactNode;
   backgroundColor: string;
   /** The label's and the mark's colour. */
   textColor: string;
@@ -33,7 +34,6 @@ type AnswerPairProps<T> = {
   /** Each button's shape and padding. */
   buttonStyle?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
-  markStyle?: StyleProp<TextStyle>;
 };
 
 /**
@@ -52,7 +52,6 @@ export function AnswerPair<T>({
   style,
   buttonStyle,
   labelStyle,
-  markStyle,
 }: AnswerPairProps<T>) {
   const { feedbackColors } = useTheme();
 
@@ -89,13 +88,7 @@ export function AnswerPair<T>({
                 style={[styles.ring, { borderColor: ring }]}
               />
             )}
-            {option.mark !== undefined && (
-              <Text
-                style={[styles.mark, { color: option.textColor }, markStyle]}
-              >
-                {option.mark}
-              </Text>
-            )}
+            {option.mark}
             <Text
               style={[styles.label, { color: option.textColor }, labelStyle]}
             >
@@ -146,10 +139,5 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
-  },
-  // The web's `text-2xl`, in the button's `font-medium`.
-  mark: {
-    fontSize: fontSize.xxl,
-    fontWeight: fontWeight.medium,
   },
 });

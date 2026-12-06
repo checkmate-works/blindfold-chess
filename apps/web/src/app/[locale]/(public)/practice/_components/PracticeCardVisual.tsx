@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import {
   BOARD_LAST_INDEX,
@@ -204,10 +205,12 @@ function VisualBody({ menuType }: { menuType: PracticeMenuType }): ReactNode {
             <SquareTile label="e4" />
           </Row>
           <Row>
-            {/* A knight cannot go e2→e4, so the verdict is ×. */}
-            <Chip className="bg-success/10 text-success">○</Chip>
-            <Chip className="bg-destructive/10 text-destructive" answer>
-              ×
+            {/* A knight cannot go e2→e4, so the verdict is illegal. */}
+            <Chip className="bg-success/10">
+              <CorrectMark size={16} />
+            </Chip>
+            <Chip className="bg-destructive/10" answer>
+              <IncorrectMark size={16} />
             </Chip>
           </Row>
         </>

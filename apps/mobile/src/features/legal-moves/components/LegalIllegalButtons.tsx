@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { AnswerPair } from "../../../components";
+import { AnswerPair, CorrectMark, IncorrectMark } from "../../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 
 type LegalIllegalButtonsProps = {
@@ -17,8 +17,9 @@ type LegalIllegalButtonsProps = {
 };
 
 /**
- * The ○ can / × cannot pair under a legal-moves question, tinted green and
- * red as the web's: a tenth of the colour behind, a third of it around.
+ * The legal / illegal pair under a legal-moves question, each led by its
+ * verdict's mark (a tick or a cross on a green or red disc) and tinted green
+ * and red as the web's: a tenth of the colour behind, a third of it around.
  */
 export function LegalIllegalButtons({
   onAnswer,
@@ -29,13 +30,15 @@ export function LegalIllegalButtons({
 }: LegalIllegalButtonsProps) {
   const { t } = useTranslation();
   const { feedbackColors } = useTheme();
+  // The web's `text-lg` (demo) and `text-2xl` (question) glyphs it replaces.
+  const markSize = compact ? 18 : 24;
 
   return (
     <AnswerPair
       options={[
         {
           value: true,
-          mark: "○",
+          mark: <CorrectMark size={markSize} />,
           label: t("legalMoves.session.legal"),
           backgroundColor: feedbackColors.successSoft,
           textColor: feedbackColors.success,
@@ -44,7 +47,7 @@ export function LegalIllegalButtons({
         },
         {
           value: false,
-          mark: "×",
+          mark: <IncorrectMark size={markSize} />,
           label: t("legalMoves.session.illegal"),
           backgroundColor: feedbackColors.errorSoft,
           textColor: feedbackColors.error,
@@ -60,7 +63,6 @@ export function LegalIllegalButtons({
       style={[compact ? styles.compactRow : styles.row, style]}
       buttonStyle={compact ? styles.compactButton : styles.button}
       labelStyle={compact ? styles.compactLabel : styles.label}
-      markStyle={compact && styles.compactMark}
     />
   );
 }
@@ -90,12 +92,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     gap: spacing.xs,
   },
-  // The demo's `text-sm` label and `text-lg` mark.
+  // The demo's `text-sm` label.
   compactLabel: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
-  },
-  compactMark: {
-    fontSize: fontSize.lg,
   },
 });
