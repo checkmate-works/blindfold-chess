@@ -7,6 +7,9 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { ChessPieceIcon } from '@blindfold-chess/icons';
+import { LuBookOpen, LuClipboardList } from 'react-icons/lu';
+
 import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
@@ -44,28 +47,37 @@ export default async function NewGamePage({ params }: Props) {
           <CardLink
             href="/games/new/standard"
             locale={locale}
-            icon="♟"
+            icon={<ChessPieceIcon type="p" color="w" size={24} aria-hidden="true" />}
             title={t('newGame.standardTitle')}
             description={t('newGame.standardDescription')}
           />
           <CardLink
             href="/games/new/position"
             locale={locale}
-            icon="♜"
+            icon={<ChessPieceIcon type="r" color="w" size={24} aria-hidden="true" />}
             title={t('newGame.positionPageTitle')}
             description={t('newGame.positionPageDescription')}
           />
           <CardLink
             href="/games/new/opening"
             locale={locale}
-            icon="📖"
+            icon={
+              <LuBookOpen size={24} strokeWidth={1.5} className="text-primary" aria-hidden="true" />
+            }
             title={t('newGame.openingPageTitle')}
             description={t('newGame.openingPageDescription')}
           />
           <CardLink
             href="/games/new/pgn"
             locale={locale}
-            icon="📋"
+            icon={
+              <LuClipboardList
+                size={24}
+                strokeWidth={1.5}
+                className="text-primary"
+                aria-hidden="true"
+              />
+            }
             title={t('newGame.pgnPageTitle')}
             description={t('newGame.pgnPageDescription')}
           />
