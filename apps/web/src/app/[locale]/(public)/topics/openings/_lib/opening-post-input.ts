@@ -30,10 +30,13 @@ export function validateOpeningPostContent(
 
   // The shared rule reports an empty body as `contentRequired`, but here an
   // empty body is fine when a rating or an attachment stands in for it — so
-  // only the length verdict is taken from it, and "something to post" is the
-  // combined check below.
+  // only that one error is waived (and replaced by the combined "something
+  // to post" check below). Every other verdict is returned as is: treating
+  // it as an empty body would let a rating or an attachment carry a body
+  // that is too long or contains a blocked word straight into the insert,
+  // which would store the original text unchecked.
   const contentResult = validateContentValue(formData.get('content'));
-  if ('error' in contentResult && contentResult.error === 'contentTooLong') {
+  if ('error' in contentResult && contentResult.error !== 'contentRequired') {
     return { error: contentResult.error };
   }
   const contentStr = 'content' in contentResult ? contentResult.content : '';
