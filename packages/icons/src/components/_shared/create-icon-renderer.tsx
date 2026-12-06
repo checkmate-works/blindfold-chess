@@ -20,6 +20,7 @@ import type {
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
 } from "../types";
 
@@ -187,9 +188,37 @@ export function createIconRenderer(primitives: IconPrimitives) {
     );
   }
 
+  function StreakIcon({
+    size = 24,
+    color = "currentColor",
+    coreColor,
+    ...extras
+  }: StreakIconProps & ContainerExtras) {
+    // The core has no fill of its own and inherits the <svg>'s, so a web
+    // `fill-*` class on the icon can colour it from the theme.
+    return (
+      <Svg
+        {...xmlnsProps}
+        viewBox={streakData.viewBox}
+        width={size}
+        height={size}
+        fill={coreColor ?? color}
+        {...extras}
+      >
+        <Path
+          d={streakData.flame}
+          fill={color}
+          stroke={color}
+          strokeWidth={streakData.strokeWidth}
+          strokeLinejoin={streakData.strokeLinejoin}
+        />
+        <Path d={streakData.core} />
+      </Svg>
+    );
+  }
+
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
-  const StreakIcon = createStrokeIcon(streakData, "StreakIcon");
   const DiagonalArrowIcon = createStrokeIcon(
     diagonalArrowData,
     "DiagonalArrowIcon",

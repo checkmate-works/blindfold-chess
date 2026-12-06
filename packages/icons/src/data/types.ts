@@ -54,6 +54,17 @@ export type StrokeIconSvgData = {
   paths: string[];
 };
 
+export type StreakSvgData = {
+  viewBox: string;
+  /** The flame's outline, drawn in the flame's own colour. */
+  strokeWidth: string;
+  strokeLinejoin: "miter" | "round" | "bevel";
+  /** The outer flame: filled and stroked. */
+  flame: string;
+  /** The inner flame: filled only. */
+  core: string;
+};
+
 /** 1 = unhappiest face (frown and brows) … 5 = happiest (broad smile). */
 export type RatingFaceLevel = 1 | 2 | 3 | 4 | 5;
 

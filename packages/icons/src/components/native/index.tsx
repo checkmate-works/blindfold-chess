@@ -7,6 +7,7 @@ import type {
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
 } from "../types";
 
@@ -26,6 +27,10 @@ type NativeChessPieceIconProps = ChessPieceIconProps & {
 };
 
 type NativeStrokeIconProps = StrokeIconProps & {
+  style?: StyleProp<ViewStyle>;
+};
+
+type NativeStreakIconProps = StreakIconProps & {
   style?: StyleProp<ViewStyle>;
 };
 
@@ -49,7 +54,7 @@ export const FlagIcon = factory.FlagIcon as (
   props: NativeStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
 export const StreakIcon = factory.StreakIcon as (
-  props: NativeStrokeIconProps,
+  props: NativeStreakIconProps,
 ) => ReturnType<typeof factory.StreakIcon>;
 export const DiagonalArrowIcon = factory.DiagonalArrowIcon as (
   props: NativeStrokeIconProps,
@@ -73,6 +78,7 @@ export type {
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
 } from "../types";
 export type { PieceType } from "../../data/chess-pieces";

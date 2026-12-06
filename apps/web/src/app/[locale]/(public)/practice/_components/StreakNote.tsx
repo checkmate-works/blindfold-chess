@@ -52,7 +52,11 @@ export function StreakNote() {
   return (
     <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted-foreground">
       ·
-      <StreakIcon size={14} aria-hidden="true" className="shrink-0" />
+      <StreakIcon
+        size={14}
+        aria-hidden="true"
+        className="shrink-0 text-streak-flame fill-streak-flame-core"
+      />
       {t('note', { days: streak.current })}
     </span>
   );

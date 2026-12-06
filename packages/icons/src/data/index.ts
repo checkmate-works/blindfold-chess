@@ -22,6 +22,7 @@ export type {
   RatingFaceLevel,
   RatingFaceSvgData,
   SpinnerSvgData,
+  StreakSvgData,
   StrokeIconSvgData,
 } from "./types";
 export { undoData } from "./undo";

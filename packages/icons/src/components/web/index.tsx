@@ -6,6 +6,7 @@ import type {
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
 } from "../types";
 
@@ -29,6 +30,10 @@ type WebStrokeIconProps = StrokeIconProps & {
   className?: string;
 } & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children">;
 
+type WebStreakIconProps = StreakIconProps & {
+  className?: string;
+} & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children" | "color">;
+
 type WebRatingFaceIconProps = RatingFaceIconProps & {
   className?: string;
 } & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children">;
@@ -49,7 +54,7 @@ export const FlagIcon = factory.FlagIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
 export const StreakIcon = factory.StreakIcon as (
-  props: WebStrokeIconProps,
+  props: WebStreakIconProps,
 ) => ReturnType<typeof factory.StreakIcon>;
 export const DiagonalArrowIcon = factory.DiagonalArrowIcon as (
   props: WebStrokeIconProps,
@@ -72,6 +77,7 @@ export type {
   PracticeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
+  StreakIconProps,
   StrokeIconProps,
 } from "../types";
 export type { PieceType } from "../../data/chess-pieces";

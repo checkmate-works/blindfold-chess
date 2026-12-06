@@ -19,6 +19,21 @@ export type StrokeIconProps = {
   color?: string;
 };
 
+export type StreakIconProps = {
+  size?: number;
+  /** The outer flame. Defaults to the text colour. */
+  color?: string;
+  /**
+   * The inner flame, lighter than `color` so the drawing reads as fire.
+   * Omitted, the core takes `color` and the flame is one silhouette.
+   *
+   * Set as the `<svg>`'s `fill`, which the core inherits: on the web a
+   * `fill-*` class on the icon sets it from a CSS variable instead, since a
+   * `var()` in an SVG attribute is not honoured by every browser.
+   */
+  coreColor?: string;
+};
+
 export type RatingFaceIconProps = {
   level: RatingFaceLevel;
   size?: number;
