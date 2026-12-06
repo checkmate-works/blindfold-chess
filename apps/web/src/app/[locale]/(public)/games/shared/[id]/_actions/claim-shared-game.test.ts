@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateGuardAndRequireProfile as mockGuard } from '@/lib/__mocks__/auth';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 
 const mockAuthorize = vi.fn();
 const mockClaim = vi.fn();
@@ -14,6 +16,7 @@ vi.mock('@/lib/users/activity-log', () => ({
 }));
 
 vi.mock('@/lib/auth');
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/db/games-auth', () => ({
   authorizeGameMutation: (...args: unknown[]) => mockAuthorize(...args),
@@ -54,6 +57,16 @@ describe('claimSharedGameAction', () => {
     mockClaim.mockResolvedValue(true);
     mockEvaluateRanks.mockResolvedValue([]);
     mockGameLookup.mockResolvedValue(null);
+  });
+
+  it('does not claim a game before current terms acceptance', async () => {
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(await claimSharedGameAction(GAME_ID, TOKEN)).toEqual({
+      success: false,
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockAuthorize).not.toHaveBeenCalled();
   });
 
   it('rejects a malformed game id without touching auth', async () => {

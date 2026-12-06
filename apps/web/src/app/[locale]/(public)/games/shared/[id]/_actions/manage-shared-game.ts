@@ -4,6 +4,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { softDeleteSharedGame, updateSharedGameFields } from '@/lib/db/games-write';
 import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-constants';
+import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -13,6 +14,7 @@ export type ManageSharedGameResponse = { success: true } | { success: false; err
 export type UpdateSharedGameInput = {
   gameId: string;
   title: string;
+  acceptedTermsVersion?: string;
   description?: string | null;
   /** Manage token for account-less owners; omitted for registered authors. */
   token?: string;
@@ -56,9 +58,8 @@ export async function deleteSharedGameAction(
  * (moves, engine, result) is never touched here.
  *
  * The title and description are text other members read, so a signed-in
- * caller must have accepted the current terms. An account-less owner acting
- * through the manage token has no account to record an acceptance against,
- * so that path stays open — the game itself was published the same way.
+ * caller must have accepted the current terms. An account-less owner explicitly accepts the
+ * displayed version, recorded on the private manage-token row.
  */
 export async function updateSharedGameAction(
   input: UpdateSharedGameInput
@@ -88,6 +89,8 @@ export async function updateSharedGameAction(
     if (userId !== null) {
       const termsError = await requireCurrentTermsAcceptance(userId);
       if (termsError) return { success: false, ...termsError };
+    } else if (input.acceptedTermsVersion !== CURRENT_TERMS_VERSION) {
+      return { success: false, error: TERMS_VERSION_MISMATCH_ERROR };
     }
 
     const auth = await authorizeGameMutation({
@@ -97,7 +100,11 @@ export async function updateSharedGameAction(
     });
     if (auth !== 'ok') return { success: false, error: auth };
 
-    await updateSharedGameFields(gameId, { title, description });
+    await updateSharedGameFields(
+      gameId,
+      { title, description },
+      userId === null ? CURRENT_TERMS_VERSION : undefined
+    );
     return { success: true };
   } catch (error) {
     return handleServerActionError(error, '[updateSharedGameAction]');

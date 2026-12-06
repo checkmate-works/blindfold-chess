@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getOptionalUser } from '@/lib/__mocks__/auth';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
-import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import {
+  CURRENT_TERMS_VERSION,
+  TERMS_ACCEPTANCE_REQUIRED_ERROR,
+  TERMS_VERSION_MISMATCH_ERROR,
+} from '@/lib/legal/terms';
 
 const mockValidate = vi.fn();
 const mockDeriveColumns = vi.fn();
@@ -74,13 +78,26 @@ describe('publishGameAction terms acceptance', () => {
     expect(mockPublishGame).toHaveBeenCalledWith(expect.objectContaining({ authorId: AUTHOR }));
   });
 
-  // An account-less author has no account to hold an acceptance, so
-  // publishing without signing in stays open and returns a manage token.
-  it('lets an account-less author publish without a terms check', async () => {
+  it.each([undefined, '2000-01-01'])(
+    'rejects an anonymous publication with version %s before writing',
+    async (acceptedTermsVersion) => {
+      getOptionalUser.mockResolvedValue(null);
+      expect(await publishGameAction({ ...INPUT, acceptedTermsVersion })).toEqual({
+        success: false,
+        error: TERMS_VERSION_MISMATCH_ERROR,
+      });
+      expect(mockPublishGame).not.toHaveBeenCalled();
+    }
+  );
+
+  // Anonymous acceptance is supplied explicitly and stored with the manage token.
+  it('lets an account-less author publish with the displayed terms version', async () => {
     getOptionalUser.mockResolvedValue(null);
     mockPublishGame.mockResolvedValue({ id: GAME_ID, manageToken: 'manage-token' });
 
-    expect(await publishGameAction(INPUT)).toEqual({
+    expect(
+      await publishGameAction({ ...INPUT, acceptedTermsVersion: CURRENT_TERMS_VERSION })
+    ).toEqual({
       success: true,
       id: GAME_ID,
       manageToken: 'manage-token',

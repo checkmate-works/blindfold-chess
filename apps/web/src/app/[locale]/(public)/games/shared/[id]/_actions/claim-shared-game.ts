@@ -6,6 +6,7 @@ import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { getLiveGameAuthorId } from '@/lib/db/games-read';
 import { claimSharedGame } from '@/lib/db/games-write';
 import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -49,6 +50,9 @@ export async function claimSharedGameAction(
     if ('error' in guardResult) {
       return { success: false, error: guardResult.error };
     }
+
+    const termsError = await requireCurrentTermsAcceptance(guardResult.user.id);
+    if (termsError) return { success: false, ...termsError };
 
     const auth = await authorizeGameMutation({ gameId, userId: null, token });
     if (auth !== 'ok') {

@@ -46,7 +46,8 @@
       "agreeing": "Salvando…",
       "signOut": "Sair",
       "error": "Não foi possível salvar sua aceitação. Tente novamente.",
-      "outdated": "Os Termos de Serviço foram atualizados novamente enquanto esta página estava aberta. Recarregue a página para ler a versão atual."
+      "outdated": "Os Termos de Serviço foram atualizados novamente enquanto esta página estava aberta. Recarregue a página para ler a versão atual.",
+      "checkbox": "Aceito os Termos de Serviço (versão {version})."
     }
   },
   "Repertoires": {

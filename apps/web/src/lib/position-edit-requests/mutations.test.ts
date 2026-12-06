@@ -332,6 +332,24 @@ describe('acceptPositionEditRequestEntry', () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OWNER_ID } });
   });
 
+  it('refuses acceptance before changing the request or public content', async () => {
+    mockGetRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      positionId: POSITION_ID,
+      proposerId: PROPOSER_ID,
+      status: 'pending',
+    });
+    mockPosition();
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(await acceptPositionEditRequestEntry(REQUEST_ID)).toEqual({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(mockTxUpdate).not.toHaveBeenCalled();
+    expect(mockApplyAcceptedProposal).not.toHaveBeenCalled();
+  });
+
   it('rejects when the caller is not the position owner', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OTHER_USER_ID } });
     mockGetRequestById.mockResolvedValue({

@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getOptionalUser } from '@/lib/__mocks__/auth';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
-import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import {
+  CURRENT_TERMS_VERSION,
+  TERMS_ACCEPTANCE_REQUIRED_ERROR,
+  TERMS_VERSION_MISMATCH_ERROR,
+} from '@/lib/legal/terms';
 
 const mockAuthorize = vi.fn();
 const mockUpdateFields = vi.fn();
@@ -53,16 +57,40 @@ describe('updateSharedGameAction terms acceptance', () => {
     expect(await updateSharedGameAction({ gameId: GAME_ID, title: 'My game' })).toEqual({
       success: true,
     });
-    expect(mockUpdateFields).toHaveBeenCalledWith(GAME_ID, { title: 'My game', description: null });
+    expect(mockUpdateFields).toHaveBeenCalledWith(
+      GAME_ID,
+      { title: 'My game', description: null },
+      undefined
+    );
   });
 
-  // An account-less owner has no account to hold an acceptance, and the game
-  // itself was published without one, so the manage-token path stays open.
-  it('lets an account-less owner edit through the manage token without a terms check', async () => {
+  it.each([undefined, '2000-01-01'])(
+    'rejects an anonymous edit with version %s before writing',
+    async (acceptedTermsVersion) => {
+      getOptionalUser.mockResolvedValue(null);
+      expect(
+        await updateSharedGameAction({
+          gameId: GAME_ID,
+          title: 'My game',
+          token: 'manage-token',
+          acceptedTermsVersion,
+        })
+      ).toEqual({ success: false, error: TERMS_VERSION_MISMATCH_ERROR });
+      expect(mockUpdateFields).not.toHaveBeenCalled();
+    }
+  );
+
+  // Anonymous edits carry the currently displayed version.
+  it('lets an account-less owner edit through the manage token with the displayed terms version', async () => {
     getOptionalUser.mockResolvedValue(null);
 
     expect(
-      await updateSharedGameAction({ gameId: GAME_ID, title: 'My game', token: 'manage-token' })
+      await updateSharedGameAction({
+        gameId: GAME_ID,
+        title: 'My game',
+        token: 'manage-token',
+        acceptedTermsVersion: CURRENT_TERMS_VERSION,
+      })
     ).toEqual({ success: true });
     expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
     expect(mockAuthorize).toHaveBeenCalledWith({

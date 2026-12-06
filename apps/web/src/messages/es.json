@@ -46,7 +46,8 @@
       "agreeing": "Guardando…",
       "signOut": "Cerrar sesión",
       "error": "No se pudo guardar tu aceptación. Inténtalo de nuevo.",
-      "outdated": "Los Términos de Servicio se actualizaron de nuevo mientras esta página estaba abierta. Recarga la página para leer la versión vigente."
+      "outdated": "Los Términos de Servicio se actualizaron de nuevo mientras esta página estaba abierta. Recarga la página para leer la versión vigente.",
+      "checkbox": "Acepto los Términos de servicio (versión {version})."
     }
   },
   "Repertoires": {

@@ -46,7 +46,8 @@
       "agreeing": "Saving…",
       "signOut": "Sign out",
       "error": "Your agreement could not be saved. Please try again.",
-      "outdated": "The Terms of Service were updated again while this page was open. Reload the page to read the current version."
+      "outdated": "The Terms of Service were updated again while this page was open. Reload the page to read the current version.",
+      "checkbox": "I agree to the Terms of Service (version {version})."
     }
   },
   "Repertoires": {

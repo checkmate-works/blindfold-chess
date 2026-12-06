@@ -224,6 +224,11 @@ async function resolveEditRequest(
     return { error: 'chunkNotDraft' };
   }
 
+  if (params.action === 'accept') {
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return termsError;
+  }
+
   const now = new Date();
   const terminal = EDIT_REQUEST_TERMINAL_STATUS[params.action];
 

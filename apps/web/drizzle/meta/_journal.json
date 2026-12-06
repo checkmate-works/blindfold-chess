@@ -645,6 +645,13 @@
       "when": 1796516088818,
       "tag": "20261206001448_create_content_reports_and_terms_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796555020359,
+      "tag": "20261206110340_anonymous_game_terms_consent",
+      "breakpoints": true
     }
   ]
 }

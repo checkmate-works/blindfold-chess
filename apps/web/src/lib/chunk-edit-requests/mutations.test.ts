@@ -328,6 +328,24 @@ describe('acceptEditRequestEntry', () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OWNER_ID } });
   });
 
+  it('refuses acceptance before changing the request or public content', async () => {
+    mockGetEditRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      chunkId: CHUNK_ID,
+      proposerId: PROPOSER_ID,
+      status: 'pending',
+    });
+    mockDraftChunk();
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(await acceptEditRequestEntry(REQUEST_ID)).toEqual({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(mockTxUpdateChunkEditRequests).not.toHaveBeenCalled();
+    expect(mockTxUpdateChunks).not.toHaveBeenCalled();
+  });
+
   it('rejects when the caller is not the chunk owner', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OTHER_USER_ID } });
     mockGetEditRequestById.mockResolvedValue({
