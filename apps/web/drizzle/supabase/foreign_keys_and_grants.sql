@@ -555,6 +555,36 @@ SELECT public.ensure_auth_users_fk('signup_platforms', 'signup_platforms_user_id
 REVOKE ALL ON TABLE public.signup_platforms FROM authenticated, anon;
 
 -- =============================================================================
+-- content_reports (members' reports to the moderators — server only)
+-- =============================================================================
+
+-- FK constraints: reporter_id / target_author_id / resolved_by → auth.users(id)
+-- ON DELETE SET NULL. A report is a moderation record and outlives the people
+-- in it, like moderation_actions: deleting an account keeps its reports (and
+-- the reports about it) and removes only the link to that person.
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_reporter_id_fkey', 'reporter_id', 'SET NULL');
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_target_author_id_fkey', 'target_author_id', 'SET NULL');
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_resolved_by_fkey', 'resolved_by', 'SET NULL');
+
+-- Server-side only: who reported whom must never reach the reported member or
+-- anyone else, so no client role may read the table. Written by the report
+-- action and read by the admin queue, both on the Drizzle connection.
+REVOKE ALL ON TABLE public.content_reports FROM authenticated, anon;
+
+-- =============================================================================
+-- terms_acceptances (which terms version each member accepted — server only)
+-- =============================================================================
+
+-- FK constraint: terms_acceptances.user_id → auth.users(id) ON DELETE CASCADE
+-- An acceptance means nothing once the member is gone.
+SELECT public.ensure_auth_users_fk('terms_acceptances', 'terms_acceptances_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: whether a member accepted the terms is not public, the
+-- reason it is not a `profiles` column. Read and written on the Drizzle
+-- connection by the session lookup, the consent prompt and the write gates.
+REVOKE ALL ON TABLE public.terms_acceptances FROM authenticated, anon;
+
+-- =============================================================================
 -- exp_events
 -- =============================================================================
 

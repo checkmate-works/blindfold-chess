@@ -631,6 +631,13 @@
       "when": 1796238332538,
       "tag": "20261202190532_create_signup_platforms",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796516088818,
+      "tag": "20261206001448_create_content_reports_and_terms_acceptances",
+      "breakpoints": true
     }
   ]
 }

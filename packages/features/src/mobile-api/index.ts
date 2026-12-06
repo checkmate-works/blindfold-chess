@@ -166,3 +166,46 @@ export type MobileLeaderboardRanksResponse = {
   period: LeaderboardPeriod;
   ranks: MobileOwnRank[];
 };
+
+/**
+ * `POST /api/mobile/v1/reports`: report another member's content or profile
+ * to the moderators. The route and the web report page call the same core,
+ * so the app can add its report screen without server work. The vocabularies
+ * are spelled out here rather than imported because this package cannot
+ * depend on the web app; the web side checks at the type level that its
+ * `REPORT_TARGET_TYPES` and `REPORT_REASONS` match these unions exactly.
+ */
+export type MobileReportRequest = {
+  targetType: "topic_post" | "game_comment" | "user" | "chunk" | "position";
+  targetId: string;
+  reason:
+    | "spam"
+    | "harassment"
+    | "hate"
+    | "sexual"
+    | "violence"
+    | "privacy"
+    | "other";
+  /** Free text for the moderators, at most 1000 characters. */
+  details?: string;
+};
+
+/**
+ * A successful report. `alreadyReported` is true when the same member had
+ * already reported the same content (or still has an open report on the
+ * target): no row is added, and the screen shows the same confirmation.
+ */
+export type MobileReportResult = { success: true; alreadyReported: boolean };
+
+/** `GET /api/mobile/v1/terms-acceptance`: the terms version to show, and whether the member has accepted it. */
+export type MobileTermsAcceptance = {
+  currentVersion: string;
+  accepted: boolean;
+};
+
+/**
+ * `POST /api/mobile/v1/terms-acceptance`. `termsVersion` is the version the
+ * app showed, echoed back from the GET; the server records nothing if it is
+ * no longer the current one, so a member never accepts a text they did not see.
+ */
+export type MobileTermsAcceptanceRequest = { termsVersion: string };

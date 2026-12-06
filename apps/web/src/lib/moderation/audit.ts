@@ -37,7 +37,35 @@ export type ModerationActionType =
    * fed are rebuilt in the same transaction, so this row's metadata is the
    * only record of what they were at removal time. Always carries a reason.
    */
-  | 'delete_challenge_result';
+  | 'delete_challenge_result'
+  /**
+   * A shared-game comment removed by an admin (soft delete). Before this an
+   * author could delete their own comment but nobody else could, so a
+   * reported comment had no remedy. Always carries a reason.
+   */
+  | 'delete_game_comment'
+  /**
+   * A profile's public fields (display name, bio, flair, external account
+   * names, avatar) cleared by an admin. The username is left alone: it passed
+   * the name filter at registration and is the URL and cache key, so a bad
+   * name is dealt with by a ban instead. `metadata` holds the cleared values.
+   */
+  | 'reset_profile'
+  /**
+   * The open reports on one target closed as handled. Reports have their own
+   * state table (`content_reports`); this row is the audit record of the
+   * decision: `targetType` / `targetId` are the reported content, and
+   * `metadata.reportIds` lists the reports it closed. Written alongside the
+   * remedy (`delete_post`, `ban`, ...) when there was one, or alone when the
+   * moderator closed the reports as already handled.
+   */
+  | 'resolve_report'
+  /**
+   * The open reports on one target closed with nothing wrong found. Same
+   * shape as `resolve_report`. Counted in the reporter's history on the admin
+   * screen, which is how a member filing false reports is noticed.
+   */
+  | 'dismiss_report';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =
@@ -46,7 +74,9 @@ export type ModerationTargetType =
   | 'chunk'
   | 'position'
   /** A `challenge_results` row; `targetId` is the result id, not the player's. */
-  | 'challenge_result';
+  | 'challenge_result'
+  /** A `game_comments` row. */
+  | 'game_comment';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */
