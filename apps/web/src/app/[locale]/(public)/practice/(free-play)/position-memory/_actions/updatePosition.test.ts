@@ -13,6 +13,9 @@ const mockTxRevisionInsertValues = vi.fn();
 
 vi.mock('@/lib/auth');
 
+// The update core asks whether the author accepted the current terms; default to yes.
+vi.mock('@/lib/legal/terms-acceptance');
+
 vi.mock('@/lib/users/activity-log');
 
 vi.mock('@/lib/db', async () => ({
