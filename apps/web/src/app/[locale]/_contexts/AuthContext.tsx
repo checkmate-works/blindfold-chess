@@ -46,11 +46,35 @@ type AuthContextValue = {
    * (see `useAuthGuard`). Always false for anonymous and confirmed viewers.
    */
   isProvisional: boolean;
+  /**
+   * The member must accept the current terms before going on; shows the
+   * consent prompt. Guidance only — `false` whenever the server could not
+   * tell — so the write paths' own check is what enforces it. Resolved and
+   * refreshed like `unreadNotificationCount`; cleared on sign-out.
+   */
+  termsAcceptanceRequired: boolean;
+  /**
+   * `reportTargetKey`s of the viewer's own open reports, for folding what
+   * they reported away from their view until it is resolved. Resolved and
+   * refreshed like `unreadNotificationCount`; empty after sign-out. Kept as
+   * a `Set` so a thread can test each post in constant time.
+   */
+  reportedTargetKeys: ReadonlySet<string>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+/** What the provider assumes until the server answers, and when it cannot. */
+const ANONYMOUS_SESSION: SessionUser = {
+  user: null,
+  hasProfile: false,
+  profile: null,
+  unreadNotificationCount: 0,
+  termsAcceptanceRequired: false,
+  openReportKeys: [],
+};
 
 /**
  * Lazily loads the Supabase browser client. The module-level import is
@@ -93,6 +117,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [hasProfile, setHasProfile] = useState(false);
   const [profile, setProfile] = useState<SessionUser['profile']>(null);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [termsAcceptanceRequired, setTermsAcceptanceRequired] = useState(false);
+  const [openReportKeys, setOpenReportKeys] = useState<string[]>([]);
   // We do not know the auth state until `getSessionUser()` resolves, so the
   // initial state is "loading". The layout no longer seeds `initialUser`
   // (that read forced the entire `[locale]/**` subtree dynamic and blocked
@@ -135,6 +161,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setHasProfile(status.hasProfile);
       setProfile(status.profile);
       setUnreadNotificationCount(status.unreadNotificationCount);
+      setTermsAcceptanceRequired(status.termsAcceptanceRequired);
+      setOpenReportKeys(status.openReportKeys);
     } catch {
       // Keep the prior value on a transient failure.
     }
@@ -148,16 +176,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     (async () => {
       // Ask the server whether a session cookie is present. This is a thin
       // Server Action call — no Supabase browser SDK is downloaded yet.
-      let serverStatus: SessionUser = {
-        user: null,
-        hasProfile: false,
-        profile: null,
-        unreadNotificationCount: 0,
-      };
+      let serverStatus: SessionUser = ANONYMOUS_SESSION;
       try {
         serverStatus = await getSessionUser();
       } catch {
-        serverStatus = { user: null, hasProfile: false, profile: null, unreadNotificationCount: 0 };
+        serverStatus = ANONYMOUS_SESSION;
       }
 
       if (cancelled) return;
@@ -166,6 +189,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setHasProfile(serverStatus.hasProfile);
       setProfile(serverStatus.profile);
       setUnreadNotificationCount(serverStatus.unreadNotificationCount);
+      setTermsAcceptanceRequired(serverStatus.termsAcceptanceRequired);
+      setOpenReportKeys(serverStatus.openReportKeys);
 
       const serverUser = serverStatus.user;
 
@@ -222,6 +247,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setHasProfile(false);
           setProfile(null);
           setUnreadNotificationCount(0);
+          setTermsAcceptanceRequired(false);
+          setOpenReportKeys([]);
         }
 
         if (event === 'SIGNED_OUT') {
@@ -269,7 +296,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await supabase.auth.signOut();
   }, []);
 
-  const value = useMemo(
+  const reportedTargetKeys = useMemo<ReadonlySet<string>>(
+    () => new Set(openReportKeys),
+    [openReportKeys]
+  );
+
+  const value = useMemo<AuthContextValue>(
     () => ({
       user,
       session,
@@ -277,11 +309,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
       hasProfile,
       profile,
       unreadNotificationCount,
+      termsAcceptanceRequired,
+      reportedTargetKeys,
       isProvisional: user != null && !hasProfile,
       signOut,
       refreshUser,
     }),
-    [user, session, isLoading, hasProfile, profile, unreadNotificationCount, signOut, refreshUser]
+    [
+      user,
+      session,
+      isLoading,
+      hasProfile,
+      profile,
+      unreadNotificationCount,
+      termsAcceptanceRequired,
+      reportedTargetKeys,
+      signOut,
+      refreshUser,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

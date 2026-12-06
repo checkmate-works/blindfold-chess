@@ -20,21 +20,31 @@ vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
 // The profiles lookup that decides `hasProfile`. Returns whatever
 // `mockProfileRows()` yields (a row → has profile, [] → provisional).
 const mockProfileRows = vi.fn<() => unknown[]>();
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          // `async` so a `mockProfileRows` that throws surfaces as a rejected
-          // query (what a failing DB round-trip looks like) rather than as a
-          // synchronous throw at builder-call time.
-          limit: async () => mockProfileRows(),
+// The viewer's open reports, read from `content_reports` on the same trip.
+const mockOpenReportRows = vi.fn<() => unknown[]>();
+vi.mock('@/lib/db', async () => {
+  const schema = await actualDbSchema();
+  return {
+    ...schema,
+    db: {
+      select: () => ({
+        from: (table: unknown) => ({
+          where: () =>
+            table === schema.contentReports
+              ? { orderBy: () => ({ limit: async () => mockOpenReportRows() }) }
+              : {
+                  // `async` so a `mockProfileRows` that throws surfaces as a
+                  // rejected query (what a failing DB round-trip looks like)
+                  // rather than as a synchronous throw at builder-call time.
+                  limit: async () => mockProfileRows(),
+                },
         }),
       }),
-    }),
-  },
-}));
+    },
+  };
+});
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 // The unread-notification count that now rides along on the same round-trip.
 const mockUnreadCount = vi.fn<(userId: string) => Promise<number>>();
@@ -42,6 +52,7 @@ vi.mock('@/app/[locale]/(protected)/mypage/(confirmed)/notifications/_lib/querie
   getUnreadCount: (userId: string) => mockUnreadCount(userId),
 }));
 
+const { hasAcceptedCurrentTerms } = await import('@/lib/legal/terms-acceptance');
 const { getSessionUser } = await import('./getSessionUser');
 
 const mockUser = { id: 'user-123', email: 'u@example.com' } as unknown as User;
@@ -54,6 +65,8 @@ describe('getSessionUser', () => {
       { id: 'user-123', avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
     ]);
     mockUnreadCount.mockResolvedValue(3);
+    mockOpenReportRows.mockReturnValue([]);
+    vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(true);
   });
 
   describe('authenticated user', () => {
@@ -67,6 +80,8 @@ describe('getSessionUser', () => {
         hasProfile: true,
         profile: { avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
         unreadNotificationCount: 3,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
       expect(mockWriteAdsHiddenCookieForUser).toHaveBeenCalledTimes(1);
       expect(mockWriteAdsHiddenCookieForUser).toHaveBeenCalledWith(mockUser);
@@ -86,6 +101,8 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 3,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
     });
 
@@ -101,6 +118,8 @@ describe('getSessionUser', () => {
         profile: { avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
         // No badge is the honest rendering of an unknown count.
         unreadNotificationCount: 0,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
     });
 
@@ -117,7 +136,84 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 3,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
+    });
+  });
+
+  describe('terms acceptance', () => {
+    beforeEach(() => {
+      mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    });
+
+    it('requires acceptance from a registered member who has not accepted the current terms', async () => {
+      vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(false);
+
+      const result = await getSessionUser();
+
+      expect(result.termsAcceptanceRequired).toBe(true);
+      expect(hasAcceptedCurrentTerms).toHaveBeenCalledWith('user-123');
+    });
+
+    it('does not require acceptance from a member who has accepted', async () => {
+      const result = await getSessionUser();
+      expect(result.termsAcceptanceRequired).toBe(false);
+    });
+
+    it('does not require acceptance from a provisional user, who accepts on registration', async () => {
+      mockProfileRows.mockReturnValue([]);
+      vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(false);
+
+      const result = await getSessionUser();
+
+      expect(result.termsAcceptanceRequired).toBe(false);
+    });
+
+    it('does not show the prompt when the acceptance read fails', async () => {
+      vi.mocked(hasAcceptedCurrentTerms).mockRejectedValue(new Error('read failed'));
+
+      const result = await getSessionUser();
+
+      expect(result.termsAcceptanceRequired).toBe(false);
+      expect(result.hasProfile).toBe(true);
+    });
+  });
+
+  describe('open reports', () => {
+    beforeEach(() => {
+      mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    });
+
+    it("returns the keys of the member's own open reports in the order read", async () => {
+      mockOpenReportRows.mockReturnValue([
+        { targetType: 'topic_post', targetId: 'post-1' },
+        { targetType: 'game_comment', targetId: 'comment-1' },
+      ]);
+
+      const result = await getSessionUser();
+
+      expect(result.openReportKeys).toEqual(['topic_post:post-1', 'game_comment:comment-1']);
+    });
+
+    it('is empty when the read fails, and the session still resolves', async () => {
+      mockOpenReportRows.mockImplementation(() => {
+        throw new Error('reports read failed');
+      });
+
+      const result = await getSessionUser();
+
+      expect(result.openReportKeys).toEqual([]);
+      expect(result.user).toBe(mockUser);
+    });
+
+    it('is empty for a provisional user', async () => {
+      mockProfileRows.mockReturnValue([]);
+      mockOpenReportRows.mockReturnValue([{ targetType: 'user', targetId: 'u-1' }]);
+
+      const result = await getSessionUser();
+
+      expect(result.openReportKeys).toEqual([]);
     });
   });
 
@@ -182,6 +278,8 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 0,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
       // Nobody to count notifications for — the query must not be issued.
       expect(mockUnreadCount).not.toHaveBeenCalled();
@@ -205,6 +303,8 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 0,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
       // When we cannot determine the auth state at all, leaving the
       // cookie in its previous state is the safe choice — flipping it
@@ -234,6 +334,8 @@ describe('getSessionUser', () => {
         hasProfile: true,
         profile: { avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
         unreadNotificationCount: 3,
+        termsAcceptanceRequired: false,
+        openReportKeys: [],
       });
       expect(mockWriteAdsHiddenCookieForUser).toHaveBeenCalledTimes(1);
       // Cookie-writer failures are cosmetic (entitlement queries already
