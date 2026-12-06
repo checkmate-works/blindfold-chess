@@ -40,7 +40,10 @@ import {
   type ButtonInputHandle,
 } from "../../../../features/ai-game/components";
 import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
-import { DontKnowButton } from "../../../../features/recall/components/DontKnowButton";
+import {
+  DONT_KNOW_EMPHASIS_THRESHOLD,
+  DontKnowButton,
+} from "../../../../features/recall/components/DontKnowButton";
 import {
   lastRecallMove,
   recallNoticeMessage,
@@ -518,15 +521,6 @@ function RecallRun({
     </Screen>
   );
 }
-
-/**
- * Wrong attempts on the current move from which the header's "I don't
- * know" is filled in to stand out. One below the shared
- * `DONT_KNOW_PROMPT_THRESHOLD`, at which its label becomes "Show answer":
- * the icon is easy to miss, so it is pointed out one wrong move before the
- * answer is offered, while the player may still want to keep trying.
- */
-const DONT_KNOW_EMPHASIS_THRESHOLD = DONT_KNOW_PROMPT_THRESHOLD - 1;
 
 const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;

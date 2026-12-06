@@ -7,10 +7,22 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { DONT_KNOW_PROMPT_THRESHOLD } from "@blindfold-chess/features/recall";
+
 import { borderRadius, touchTarget, useTheme } from "../../../theme";
 
+/**
+ * Wrong attempts on the current move from which the bulb is filled in to
+ * stand out, in recall and in a puzzle alike. One below the shared
+ * `DONT_KNOW_PROMPT_THRESHOLD`, at which recall's label becomes "Show
+ * answer": the icon is easy to miss, so it is pointed out one wrong move
+ * before recall offers the answer, while the player may still want to keep
+ * trying.
+ */
+export const DONT_KNOW_EMPHASIS_THRESHOLD = DONT_KNOW_PROMPT_THRESHOLD - 1;
+
 type Props = {
-  /** What a screen reader says: "I don't know", or "Show answer". */
+  /** What a screen reader says: "I don't know", "Show answer" or "Hint". */
   label: string;
   /** The player is stuck on this move: the glyph fills in and pops. */
   emphasized: boolean;
@@ -26,13 +38,14 @@ const POP_MS = 140;
 const DISC_SIZE = 32;
 
 /**
- * Recall's "I don't know", a light bulb leading the header's buttons,
- * drawn as `HeaderIconButton` draws its glyphs. It is in the header so the
- * column under it can give the board the whole width. It is not a question
- * mark: that glyph opens help everywhere else in the app (`ScreenHelp`,
- * `InfoButton`, the setup screen's tour), so here it read as "how does this
- * screen work?" rather than "give me this move". The bulb is the glyph a
- * puzzle's Hint already uses for being helped past a position.
+ * Recall's "I don't know" and a puzzle's "Hint", a light bulb in the
+ * header, drawn as `HeaderIconButton` draws its glyphs. Both give the
+ * player the move they are stuck on and let them go on from the next one,
+ * so the two sessions offer it with one glyph in one place. It is in the
+ * header so the column under it can give the board the whole width. It is
+ * not a question mark: that glyph opens help everywhere else in the app
+ * (`ScreenHelp`, `InfoButton`, the setup screen's tour), so here it read as
+ * "how does this screen work?" rather than "give me this move".
  *
  * @description
  * A header glyph is easy to overlook at the moment it is needed, so once

@@ -1428,6 +1428,8 @@
       "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
+      "showAnswerConfirmTitle": "Show the answer?",
+      "showAnswerConfirmMessage": "You stop solving and see the whole solution. This puzzle earns no EXP.",
       "showBoard": "Show Board",
       "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
@@ -1710,7 +1712,7 @@
     },
     "answer": {
       "title": "Hints, answers and \"Memorize only\"",
-      "body": "Stuck? \"Hint\" plays just the next move for you, and you solve on from there. Moves a hint played earn no EXP. \"Show answer\" stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "body": "Stuck? The light bulb at the top right (\"Hint\") plays just the next move for you, and you solve on from there. Get the same move wrong a few times and the bulb stands out. Moves a hint played earn no EXP. The flag (\"Show answer\") stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {
