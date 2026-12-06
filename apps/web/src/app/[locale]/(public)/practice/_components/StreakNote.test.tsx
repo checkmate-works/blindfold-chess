@@ -5,7 +5,7 @@ import { StreakNote } from './StreakNote';
 
 const mockGetStreakNote = vi.fn();
 
-vi.mock('../_actions/getStreakNote', () => ({
+vi.mock('@/app/[locale]/_actions/getStreakNote', () => ({
   getStreakNote: (...args: unknown[]) => mockGetStreakNote(...args),
 }));
 

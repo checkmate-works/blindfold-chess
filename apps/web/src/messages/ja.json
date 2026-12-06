@@ -6808,7 +6808,8 @@
     "blocked": "このユーザーとはやり取りできません。"
   },
   "Streak": {
-    "note": "{days}日連続"
+    "note": "{days}日連続",
+    "longest": "最長 {days}日"
   },
   "StreakReminder": {
     "title": "今日の練習",

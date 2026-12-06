@@ -6808,7 +6808,8 @@
     "blocked": "Você não pode interagir com este usuário."
   },
   "Streak": {
-    "note": "sequência de {days} dias"
+    "note": "sequência de {days} dias",
+    "longest": "melhor: {days} dias"
   },
   "StreakReminder": {
     "title": "Prática de hoje",

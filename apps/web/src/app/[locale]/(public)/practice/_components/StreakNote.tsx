@@ -11,7 +11,7 @@ import {
 
 import { captureError } from '@/lib/sentry/capture-error';
 
-import { getStreakNote } from '../_actions/getStreakNote';
+import { getStreakNote } from '@/app/[locale]/_actions/getStreakNote';
 
 /**
  * The streak (連続練習日数) as a few quiet words beside the Exp label on a

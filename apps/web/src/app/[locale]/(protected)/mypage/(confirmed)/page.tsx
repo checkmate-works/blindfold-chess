@@ -8,6 +8,7 @@
  *
  * @flow
  * - Profile card with avatar, display name, edit/view links
+ * - Activity card: the Exp heatmap, with the streak (連続練習日数) on its title line
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
  * - Account section: Account settings (email, login methods), Subscription, Benefits
@@ -35,6 +36,7 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
 
 import { ExpActivityHeatmap } from './_components/ExpActivityHeatmap';
+import { StreakSummaryLine } from './_components/StreakSummaryLine';
 import { getExpHeatmapData } from './_lib/getExpHeatmapData';
 import { getMypageDashboardData } from './_lib/getMypageDashboardData';
 
@@ -144,10 +146,13 @@ export default async function MypagePage({ params }: Props) {
 
       {/* Exp activity heatmap */}
       <section className="rounded-lg border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold text-foreground mb-2">
-          <span className="mr-1">🔥</span>
-          {t('dashboard.activityTitle')}
-        </h3>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="text-sm font-semibold text-foreground">
+            <span className="mr-1">🔥</span>
+            {t('dashboard.activityTitle')}
+          </h3>
+          <StreakSummaryLine />
+        </div>
         <ExpActivityHeatmap
           data={expHeatmapData}
           legendLess={t('dashboard.heatmapLess')}
