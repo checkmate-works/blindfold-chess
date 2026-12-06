@@ -132,7 +132,7 @@ function RevealAnswer() {
       />
       <Button
         title={t("recall.dontKnow")}
-        icon="help-circle"
+        icon="bulb"
         variant={revealed ? "outline" : "primary"}
         size="lg"
         onPress={noop}

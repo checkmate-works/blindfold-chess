@@ -26,14 +26,18 @@ const POP_MS = 140;
 const DISC_SIZE = 32;
 
 /**
- * Recall's "I don't know", a question mark leading the header's buttons,
+ * Recall's "I don't know", a light bulb leading the header's buttons,
  * drawn as `HeaderIconButton` draws its glyphs. It is in the header so the
- * column under it can give the board the whole width.
+ * column under it can give the board the whole width. It is not a question
+ * mark: that glyph opens help everywhere else in the app (`ScreenHelp`,
+ * `InfoButton`, the setup screen's tour), so here it read as "how does this
+ * screen work?" rather than "give me this move". The bulb is the glyph a
+ * puzzle's Hint already uses for being helped past a position.
  *
  * @description
  * A header glyph is easy to overlook at the moment it is needed, so once
  * the player has got the current move wrong often enough (`emphasized`)
- * it turns into a white question mark on a filled `primary` disc and pops
+ * it turns into a white bulb on a filled `primary` disc and pops
  * once (not under Reduce Motion): the way out is pointed to without being
  * looked for. The shape changes along with the colour, so the state reads
  * without telling colours apart. It goes back to the plain glyph when the
@@ -90,7 +94,7 @@ export function DontKnowButton({ label, emphasized, onPress, testID }: Props) {
         ]}
       >
         <Ionicons
-          name={emphasized ? "help" : "help-circle-outline"}
+          name={emphasized ? "bulb" : "bulb-outline"}
           size={emphasized ? 22 : 24}
           color={emphasized ? colors.primaryForeground : colors.foreground}
         />

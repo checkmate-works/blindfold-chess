@@ -118,7 +118,7 @@ type Params = {
  * change its size, and the keypad's submit row still fits a 6.3-inch
  * iPhone's screen under it. That leaves no room for anything else in the
  * column: the progress is the header's title, "I don't know" is the
- * question mark leading the header's buttons (`DontKnowButton`, which
+ * light bulb leading the header's buttons (`DontKnowButton`, which
  * fills in once the player is stuck on a move), and "Auto-fill All",
  * offered from the second "I don't know", is in the gear's sheet.
  *
