@@ -94,7 +94,7 @@ export default function RankScreen() {
       {guide && (
         <ListSection>
           <ListRow
-            leading={<ListIcon ionicon="book-outline" />}
+            leading={<ListIcon ionicon="book-outline" tone="blue" />}
             title={t("dojo.guide")}
             value={
               pages
