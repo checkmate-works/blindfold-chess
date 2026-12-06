@@ -1041,6 +1041,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} ではありません",
     "correctMoveMessage": "{{movePrefix}} {{move}} は正解です",
     "skippedMoveMessage": "正解は {{movePrefix}} {{move}} でした",
+    "lastMove": "直前の手",
     "pgnInput": {
       "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "PGNをクリア",

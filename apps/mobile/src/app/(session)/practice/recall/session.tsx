@@ -1,13 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  Animated,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -38,16 +30,21 @@ import {
   ProgressBar,
   Screen,
   SelectRow,
+  Snackbar,
   SwitchRow,
-  WarningMark,
 } from "../../../../components";
 import {
   ButtonInput,
   InlineBoard,
   MoveHistory,
+  type ButtonInputHandle,
 } from "../../../../features/ai-game/components";
+import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
 import { DontKnowButton } from "../../../../features/recall/components/DontKnowButton";
-import { recallFeedbackTitle } from "../../../../features/recall/lib/feedback";
+import {
+  lastRecallMove,
+  recallNoticeMessage,
+} from "../../../../features/recall/lib/feedback";
 import { readRecallPgn } from "../../../../features/recall/lib/pgn";
 import { encodeRecallLog } from "../../../../features/recall/lib/result-params";
 import {
@@ -69,7 +66,7 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-import { boardBleed, fontSize, spacing, useTheme } from "../../../../theme";
+import { boardBleed, spacing } from "../../../../theme";
 
 type Params = {
   pgn: string;
@@ -98,10 +95,21 @@ type Params = {
 };
 
 /**
- * Recall (the web's `/practice/recall/session`), laid out as an AI game so
- * the two read as one screen: the progress, the covered board, one line for
- * the latest move's result and the SAN keypad, and an uncovered board is
- * played on, a move made there being graded like one typed on the keypad.
+ * Recall (the web's `/practice/recall/session`), laid out as a puzzle
+ * session so the two read as one screen: the row over the board that waits
+ * for the player's move and then shows the latest one
+ * (`OpponentReplyStrip`, puzzle's), the covered board and the SAN keypad,
+ * and an uncovered board is played on, a move made there being graded like
+ * one typed on the keypad.
+ *
+ * Grading is told as a puzzle tells it. A right move is the vibration and
+ * the game going on: the row then shows the opponent's auto-filled reply
+ * (flashing, with a tap, as a puzzle's reply does) or, with the opponent's
+ * moves entered by hand, the move just entered as "Last move". A wrong move
+ * is named in a snackbar whose "Edit" empties the keypad, and "I don't
+ * know" names the answer in one. There is no result line under the board:
+ * it said "Nf3 is correct" under a board that had already moved on, in a
+ * place the puzzle session leaves empty.
  * The moves entered so far are off the screen, behind the list icon in the
  * header, as an AI game's are: a list always in view is the game written
  * out.
@@ -204,7 +212,6 @@ function RecallRun({
   const { t } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
-  const { colors, feedbackColors } = useTheme();
   const playerColor = parseEnumParam<Side>(params.color, SIDES, "white");
   const positions = useMemo(
     () => replayMoves(moves, fullStartingFen),
@@ -227,7 +234,17 @@ function RecallRun({
   const [movesOpen, setMovesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const inputRef = useRef<ButtonInputHandle>(null);
+  // The snackbar's subject while it is up: the last wrong move or the
+  // answer "I don't know" gave. `count` keys the snackbar, so a second
+  // wrong move, even the same one again, shows a new one with its own full
+  // timeout. `typed` says whether a wrong move came from the keypad, the
+  // only place "Edit" can empty.
+  const [notice, setNotice] = useState<{
+    message: string;
+    count: number;
+    typed: boolean;
+  } | null>(null);
 
   // The mistakes on the move being asked for; "I don't know" in the header
   // stands out once there are enough of them.
@@ -290,8 +307,6 @@ function RecallRun({
 
   const complete = isRecallComplete(state);
   const handedOff = useRef(false);
-  // The result line's opacity, dipped by `blinkFeedback` on a wrong move.
-  const feedbackOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!complete || handedOff.current) return;
     handedOff.current = true;
@@ -317,7 +332,7 @@ function RecallRun({
   const sideToMove: Side = isBlackToMoveFromFen(position.fen)
     ? "black"
     : "white";
-  const feedback = state.lastFeedback;
+  const shown = lastRecallMove(state.log);
 
   // An opened board closes once the game moves on, as an AI game's closes
   // once the player's move is accepted: each look is at one position.
@@ -326,28 +341,32 @@ function RecallRun({
     setState(next);
   };
 
-  // A wrong move blinks the result line. The line's words alone cannot be
-  // relied on to change: a refused move stays in the keypad, so the same
-  // one sent again writes the same sentence, and the error vibration would
-  // then be the only sign that it was graded a second time. The blink is a
-  // fade, not a movement, so it plays under Reduce Motion as well.
-  const blinkFeedback = () => {
-    feedbackOpacity.stopAnimation();
-    feedbackOpacity.setValue(FEEDBACK_BLINK_OPACITY);
-    Animated.timing(feedbackOpacity, {
-      toValue: 1,
-      duration: FEEDBACK_BLINK_MS,
-      useNativeDriver: true,
-    }).start();
+  const showNotice = (next: RecallState, typed: boolean) => {
+    const message = next.lastFeedback
+      ? recallNoticeMessage(next.lastFeedback, t)
+      : null;
+    setNotice((prev) =>
+      message === null
+        ? null
+        : { message, count: (prev?.count ?? 0) + 1, typed },
+    );
   };
 
-  dontKnowRef.current = () => advance(revealRecallMove(state));
+  dontKnowRef.current = () => {
+    // A move typed for the position the answer just left would not fit
+    // the next one.
+    inputRef.current?.clear();
+    const next = revealRecallMove(state);
+    showNotice(next, false);
+    advance(next);
+  };
 
-  // A move from the keypad or from the board, graded alike.
-  const handleSubmit = (san: string) => {
+  // A move from the keypad (`typed`) or from the board, graded alike. A
+  // right move makes the last wrong one, or the last answer shown, old news.
+  const handleSubmit = (san: string, typed: boolean) => {
     const next = submitRecallMove(state, san);
     answerHaptics(next.lastFeedback?.type === "correct");
-    if (next.index === state.index) blinkFeedback();
+    showNotice(next, typed);
     advance(next);
   };
 
@@ -390,73 +409,71 @@ function RecallRun({
     // taller than the screen scrolls its last row clear of it.
     <Screen edges={[]}>
       <View style={styles.body}>
-        <ScrollView
-          scrollEnabled={!pieceHeld}
-          style={styles.scrollView}
-          contentContainerStyle={[
-            styles.content,
-            {
-              paddingBottom: Math.max(insets.bottom, CONTENT_PADDING_BOTTOM),
-            },
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.board}>
-            <InlineBoard
-              fen={position.fen}
-              moves={played}
-              startingFen={startingFen}
-              playerColor={playerColor}
-              flipped={flipped}
-              revealed={revealed}
-              onReveal={() => setRevealed(true)}
-              onHide={hideBoard}
-              thinking={false}
-              announcedAiMove={null}
-              onMove={handleSubmit}
-              movableColor={sideToMove}
-              onDragActiveChange={setPieceHeld}
-            />
-          </View>
-
-          {/* One line kept whether or not there is a result, so the keypad
-            does not move under the player's finger from one move to the
-            next. */}
-          <Animated.View
-            style={[
-              styles.feedbackRow,
-              { opacity: feedbackOpacity },
-              // The empty line keeps the height a result line takes at the
-              // current text size, which scales its `lineHeight` too, so the
-              // keypad does not move down when the first result appears.
-              { minHeight: FEEDBACK_LINE_HEIGHT * fontScale },
+        <View style={styles.body}>
+          <ScrollView
+            scrollEnabled={!pieceHeld}
+            style={styles.scrollView}
+            contentContainerStyle={[
+              styles.content,
+              {
+                paddingBottom: Math.max(insets.bottom, CONTENT_PADDING_BOTTOM),
+              },
             ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
-            {/* A wrong move leads with a warning mark, as the web's title. */}
-            {feedback?.type === "incorrect" && <WarningMark size={14} />}
-            <Text
-              numberOfLines={1}
-              accessibilityLiveRegion="polite"
-              style={[
-                styles.feedback,
-                {
-                  color:
-                    feedback?.type === "incorrect"
-                      ? feedbackColors.error
-                      : feedback?.type === "correct"
-                        ? feedbackColors.success
-                        : colors.mutedForeground,
-                },
-              ]}
-              testID="recall-feedback"
-            >
-              {feedback ? recallFeedbackTitle(feedback, t) : ""}
-            </Text>
-          </Animated.View>
+            <OpponentReplyStrip
+              opponentColor={shown?.side === "black" ? "b" : "w"}
+              move={shown?.move ?? null}
+              replyCount={shown?.replyCount ?? 0}
+              done={0}
+              total={null}
+              label={shown?.auto === false ? t("recall.lastMove") : undefined}
+            />
 
-          <ButtonInput fen={position.fen} onSubmit={handleSubmit} />
-        </ScrollView>
+            <View style={styles.board}>
+              <InlineBoard
+                fen={position.fen}
+                moves={played}
+                startingFen={startingFen}
+                playerColor={playerColor}
+                flipped={flipped}
+                revealed={revealed}
+                onReveal={() => setRevealed(true)}
+                onHide={hideBoard}
+                thinking={false}
+                announcedAiMove={null}
+                onMove={(san) => handleSubmit(san, false)}
+                movableColor={sideToMove}
+                onDragActiveChange={setPieceHeld}
+              />
+            </View>
+
+            <ButtonInput
+              ref={inputRef}
+              fen={position.fen}
+              onSubmit={(san) => handleSubmit(san, true)}
+              onEdit={() => setNotice(null)}
+            />
+          </ScrollView>
+          {/* Over the scrolling column, as the puzzle session's. */}
+          {notice && (
+            <Snackbar
+              key={notice.count}
+              message={notice.message}
+              actionLabel={
+                notice.typed ? t("buttonInput.action.restore") : undefined
+              }
+              onAction={() => inputRef.current?.clear()}
+              // Only its own: one still fading out as the next one comes in
+              // must not take the new snackbar with it.
+              onDismiss={() => {
+                const { count } = notice;
+                setNotice((prev) => (prev?.count === count ? null : prev));
+              }}
+            />
+          )}
+        </View>
       </View>
 
       <BottomSheet
@@ -511,21 +528,6 @@ function RecallRun({
  */
 const DONT_KNOW_EMPHASIS_THRESHOLD = DONT_KNOW_PROMPT_THRESHOLD - 1;
 
-/**
- * The result line's height at the default text size, kept whether or not a
- * result is showing. The system text size scales it with `fontScale`.
- */
-const FEEDBACK_LINE_HEIGHT = 20;
-
-/**
- * The blink a wrong move gives the result line: it drops to this opacity
- * and fades back over this long. Dim enough and slow enough to be seen out
- * of the corner of the eye from the keypad, short enough to be over before
- * the next move can be entered.
- */
-const FEEDBACK_BLINK_OPACITY = 0.25;
-const FEEDBACK_BLINK_MS = 350;
-
 const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;
 const CONTENT_GAP = spacing.sm;
@@ -553,21 +555,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
-  feedbackRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  feedback: {
-    flexShrink: 1,
-    fontSize: fontSize.sm,
-    lineHeight: FEEDBACK_LINE_HEIGHT,
-    textAlign: "center",
-  },
   // Out of the column's margins to `boardSideInset`, as the AI game's
   // board. Raised as `InlineBoard` raises itself, for the hide badge that
-  // hangs over the gap to the result line.
+  // hangs over the gap to the keypad.
   board: {
     marginHorizontal: boardBleed,
     zIndex: 1,
