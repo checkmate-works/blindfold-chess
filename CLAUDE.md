@@ -16,17 +16,13 @@ says what to do; this list is what is left.
 - **Colours are defined once, in `@blindfold-chess/ui`.** Neither app writes
   a colour literal: web uses the CSS-variable utilities (`text-foreground`,
   not `text-gray-800`), mobile reads `useTheme().colors`.
-- **Comments explain; external references only cite.** A comment makes its
-  point without the reader opening anything else: Sentry issues, GitHub
-  issues and `SPEC*.md` (gitignored) all go silent while the comment still
-  reads fine. A reference may follow a complete explanation as the source for
-  what code cannot re-derive (that it happened in production, where, how
-  often; the model is the TSDoc of `isReasonlessTeardownRejection` in
-  `apps/web/src/lib/sentry/client-event-filters.ts`), or stand alone as a
-  forward pointer (`Tracking: GitHub issue #89`). It never replaces the
-  explanation ("see BLINDFOLD-CHESS-WEB-5N for why"): move the reasoning into the
-  comment, or into TSDoc on the declaration it constrains. Name tests and
-  constants for the behaviour, not the ticket.
+- **Comments are self-contained.** A reader understands a comment without
+  opening anything else: put the reasoning in the comment (or in TSDoc on the
+  declaration it constrains), not behind "see BLINDFOLD-CHESS-WEB-5N". A link
+  may follow the explanation as evidence code cannot show (it happened in
+  production, how often), or stand alone as a forward pointer
+  (`Tracking: GitHub issue #89`). Name tests and constants for the behaviour,
+  not the ticket.
 - **`specs/` is scaffolding.** Delete a feature's spec directory in the
   branch that finishes it. First move what code cannot re-derive (external
   platform behaviour, options deliberately not taken) into TSDoc beside the
