@@ -48,6 +48,7 @@ export async function deliverReportDigest(
     return created;
   });
   if (!batch) return false;
+  // https://resend.com/changelog/idempotency-keys
   // Resend keeps idempotency keys for 24 hours. Stop before that window expires.
   if (now.getTime() - batch.createdAt.getTime() >= 23 * 60 * 60 * 1000) {
     Sentry.captureMessage('content-reports-delivery-needs-review', { level: 'error' });

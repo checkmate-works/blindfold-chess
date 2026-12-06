@@ -1048,4 +1048,3 @@ REVOKE ALL ON TABLE public.report_resolution_claims FROM authenticated, anon;
 REVOKE ALL ON TABLE public.report_notification_batches FROM authenticated, anon;
 
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
-

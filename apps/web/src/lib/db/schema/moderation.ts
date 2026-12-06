@@ -112,8 +112,8 @@ export type NewModerationAction = typeof moderationActions.$inferInsert;
  * @design Resolved per target, not per report
  *
  * A moderator decides what to do with a piece of content, not with each
- * report about it, so resolving a target closes every open report on it in
- * one operation, and the queue shows one row per target.
+ * report about it. Resolving closes only the reviewed report IDs under a
+ * per-target claim; the queue shows one row per target.
  *
  * @design One report per reporter per content version
  *
@@ -145,15 +145,16 @@ export type NewModerationAction = typeof moderationActions.$inferInsert;
  * `content_snapshot` is a copy of the reported content at report time
  * (`ReportSnapshot`), so the moderator can see what was reported after the
  * author edits or deletes it. Images are referenced by storage path only and
- * not preserved; the author's username is not copied in. The reasons are on
- * the `ReportSnapshot` type.
+ * not preserved. Profiles and arbitrary text may identify people; clearing
+ * account FKs does not anonymize snapshots. See `ReportSnapshot` and the
+ * runbook for evidence erasure.
  *
- * @design Survives account deletion, loses only the people
+ * @design Survives account deletion, clears only account FKs
  *
  * `reporter_id`, `target_author_id` and `resolved_by` reference `auth.users`
  * with `ON DELETE SET NULL` (defined in `drizzle/supabase/`): a report is a
  * moderation record and stays, like `moderation_actions`; only its link to
- * the deleted person goes. No client role has privileges on the table; only
+ * the deleted account FK goes; the target ID and evidence remain. No client role has privileges on the table; only
  * the server's Drizzle connection reads and writes it.
  */
 export const contentReports = pgTable(

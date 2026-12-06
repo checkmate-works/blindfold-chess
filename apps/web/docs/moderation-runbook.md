@@ -40,7 +40,9 @@ for more than a day, arrange cover before leaving.
 
 ## Resolving a report: the five actions
 
-Every action closes **all** open reports on the same target at once and
+Every action closes only the open report IDs shown when the moderator reviewed
+the target. If the report set or current content changed, reload and review
+again before acting. Each action
 appends a row to the moderation audit log (`moderation_actions`) —
 `resolve_report` or `dismiss_report`, with the closed report ids in
 `metadata.reportIds`. No action notifies the reported member or the
@@ -65,8 +67,9 @@ someone else's post by reporting it together. A person decides every case.
 
 - **Reset profile** empties the display name, bio, flair, external service
   account names and the avatar.
-- **Ban** makes the public profile (`/u/[username]` and every page under it)
-  return 404.
+- **Ban** makes public profile content return 404. The block confirmation
+  route remains available with only the username and user ID needed to block;
+  it does not render the banned profile content.
 - **The username cannot be changed.** It passed the username word filter at
   sign-up, there is no rename mechanism, and it is part of URLs and cache
   keys. A username that is itself the problem is handled by banning, which
@@ -94,9 +97,49 @@ What remains after a ban:
   more. Images are not copied aside on purpose: keeping copies of possibly
   illegal images would need its own storage, retention period and deletion
   procedure.
-- The snapshot does not contain the author's username; the author is linked
-  by id and becomes anonymous when their account is purged (see
-  [account-erasure-runbook.md](account-erasure-runbook.md)).
+- Snapshots preserve the complete text, including long PGN attachments. A
+  profile snapshot includes its username and other public profile fields.
+  Free text and reporter details can also contain personal information.
+  Clearing account FKs at purge does **not** anonymize this evidence or the
+  polymorphic target ID (see [account-erasure-runbook.md](account-erasure-runbook.md)).
+
+### Evidence retention and erasure
+
+At resolution, decide whether the evidence is still needed for moderation.
+Review closed reports monthly, prioritizing those resolved more than 90 days
+ago; this is a manual review schedule, not an automatic deletion guarantee.
+For verified erasure requests, assess the evidence separately from the live
+content and erase it earlier when it is no longer necessary. Record the reason
+for retaining evidence if an unresolved investigation requires it, and review
+that decision again at the next monthly review.
+
+Use **Erase saved evidence** on the target's report detail page. It erases the
+snapshots, attachment references and reporter free-text details shown there,
+including resolved reports, and records `redact_report` in the audit log in
+the same transaction. New reports arriving after the page was loaded are not
+erased. Do not put the erased personal data into the required reason. This is
+irreversible. Report IDs, target IDs, reasons, outcomes, original content
+hashes and existing audit records remain; this is evidence minimization, not
+anonymization or complete account erasure. The original hash remains so that
+erasure does not permit duplicate reports of unchanged content. Review any
+personal data in older audit metadata separately under the account-erasure
+procedure. Live content and storage objects are not deleted by this button.
+
+### Concurrent moderator operations and interrupted work
+
+A durable `report_resolution_claims` row allows only one report operation per
+target at a time, including evidence erasure. Other moderators receive a busy
+response. The claim covers the remedy and report closure, including external
+operations; these are not one database transaction. Partial failures are
+reported explicitly and must be reconciled against live content and the audit
+log before retrying.
+
+A terminated server invocation can leave its claim behind. Confirm that the
+invocation has stopped, inspect its audit entries and the actual content, then
+use privileged database access to remove only the claim matching the inspected
+`target_key` and `token`. Reload and review before retrying. Never clear a claim
+only because it is old: that could allow a second operation while the first is
+still running.
 
 ## Limits on reporting
 
@@ -143,7 +186,9 @@ over 12 hours, so a quiet mailbox can be correct. To tell the difference:
    (`MODERATION_NOTIFY_EMAIL` / `CONTACT_TO_EMAIL`), `CONTACT_FROM_EMAIL` or
    `RESEND_API_KEY` is missing in the Production environment.
    `Content-report notification failed` means the send (or a query) threw;
-   the reports stay unmarked and the next hourly run retries them.
+   the next hourly run retries the persisted batch with the same payload and
+   Resend idempotency key, including when delivery succeeded but the database
+   completion update failed.
    `content-reports-overdue` means a report has waited over 24 hours.
 3. Vercel → Settings → Cron Jobs: `/api/cron/notify-content-reports` is
    registered with `0 * * * *` (UTC). Settings → Environment Variables:
@@ -151,6 +196,26 @@ over 12 hours, so a quiet mailbox can be correct. To tell the difference:
    (see `README.md`, Cron Jobs).
 4. Resend dashboard: the sending domain of `CONTACT_FROM_EMAIL` is verified
    and the email was not bounced or marked as spam.
+
+### Delivery batches and uncertain outcomes
+
+`report_notification_batches` stores one pending payload and its report IDs
+before sending. Concurrent runs reuse that batch; new reports wait for the
+next batch. Completion stamps the reports and batch in one transaction. Normal
+hourly scheduling produces at most 24 digests per day; manual calls are not a
+separate delivery quota.
+
+Resend retains idempotency keys for 24 hours. At 23 hours from batch creation,
+a pending batch stops automatic sending and raises
+`content-reports-delivery-needs-review`. Check the Resend delivery record using
+the batch ID / `content-reports/<id>` key. If confirmed delivered, reconcile
+`notified_at` / `reminded_at` for the stored report ID arrays and `sent_at` in
+one privileged transaction. If confirmed never accepted by Resend, remove that
+pending batch to let the next cron create a new one. If the outcome remains
+uncertain, do not resend with a fresh key: review the queue manually until the
+provider outcome is known. Overdue-report warnings continue independently.
+Review and remove sent delivery batches older than 90 days during the monthly
+maintenance; never remove an unresolved pending batch just because it is old.
 
 ## Revising the terms of service
 
@@ -171,7 +236,12 @@ over 12 hours, so a quiet mailbox can be correct. To tell the difference:
    `src/lib/legal/terms-acceptance.ts`.
 
 Acceptances are recorded per version in `terms_acceptances`, which is the
-trail of who accepted what and when.
+trail of who accepted what and when. Guest shared-game publication and edits
+require an explicit checkbox for the displayed version and record that version
+and acceptance time on the private `game_tokens` row in the publishing
+transaction. Claiming a guest game requires the signed-in member's current
+acceptance. Edit-request approval also requires the owner's current acceptance;
+rejection and withdrawal do not.
 
 ## The blocked-word list
 
@@ -218,12 +288,31 @@ app**. Before the mobile app displays any content written by other members:
 - [ ] Walk through this runbook again with the moderator: the 24-hour
       review, the five actions, the email and its fallbacks.
 
-Google Play's user-generated content rules include requirements aimed at
-apps that let members make money from their content. They do not apply
-here: members cannot earn anything from what they post, and the only
-payment is a member's own ad-free subscription, which is unrelated to
-content. Re-check this if tipping, paid content or any creator payout is
-ever added.
+### Avatar consent rollout
+
+The mobile avatar picker now offers versioned terms acceptance before opening
+the photo picker. Deploy that mobile release before enforcing the corresponding
+server gate for deployed users. Older app versions do not have this flow:
+provide an upgrade path or ask the member to accept on the Web. Never record
+acceptance on their behalf or bypass the gate. This avatar flow alone does not
+complete the in-app report/block requirements listed above.
+
+### Funding and UGC
+
+[Google Play's UGC policy](https://support.google.com/googleplay/android-developer/answer/9876937)
+requires safeguards against monetization encouraging objectionable
+user behavior; this is not limited to creator payouts. Current payments do not
+buy UGC posting, exposure, ranking or favorable moderation, and there is no
+payment mechanism that rewards objectionable content.
+
+No new paid features are planned. The intended funding model is voluntary
+support without paid access, digital benefits or UGC privileges. Ad removal and
+the transition from the legacy ad-free plans are being implemented separately;
+until those changes are merged and deployed, describe the actual deployed
+plans and advertising accurately. Do not claim the donation model is already
+live. UGC safeguards remain required regardless of funding. Removing ads does
+not by itself remove privacy disclosures: verify the shipped SDKs, actual data
+collection and store declarations when deploying the ad-removal work.
 
 **Sexual content is not allowed, including incidental sexual content.** The
 stores have provisions under which incidental sexual content can be tolerated

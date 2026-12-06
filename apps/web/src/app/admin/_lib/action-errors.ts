@@ -61,6 +61,7 @@ const ADMIN_ERROR_MESSAGES = {
   invalidReportTarget: 'That report target is not valid. Open it again from the report queue.',
   invalidResolution:
     'That action does not apply to this target. Remove content, reset a profile, or ban an author that still exists.',
+  failedToRedactEvidence: 'Could not erase the saved evidence. Please retry.',
   reportResolutionBusy: 'Another moderator is processing this target. Try again after they finish.',
   reportReviewChanged: 'The reports or content changed. Review the refreshed page before deciding.',
   noOpenReports:

@@ -97,11 +97,11 @@ export type ReportSnapshotAttachment = {
  * `content_reports.content_snapshot`.
  *
  * It lets a moderator see what was reported even after the author edits or
- * deletes it. The author's username is never copied in (it is looked up
- * through `target_author_id`), so that anonymising a deleted account also
- * reaches the reports. The one exception is a reported profile, whose
- * `title` is the username: there the name itself is the evidence, and it
- * must survive the author link being cleared.
+ * deletes it. Profile snapshots include the username and public profile fields;
+ * arbitrary text may also identify people. Clearing account FKs does not
+ * anonymize evidence. Admin evidence erasure clears snapshots and reporter
+ * details without changing hashes, report outcomes or existing audit records.
+ * See docs/moderation-runbook.md for retention review and erasure.
  */
 export type ReportSnapshot = {
   title: string | null;

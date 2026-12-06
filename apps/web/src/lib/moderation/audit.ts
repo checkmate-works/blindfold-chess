@@ -65,7 +65,8 @@ export type ModerationActionType =
    * shape as `resolve_report`. Counted in the reporter's history on the admin
    * screen, which is how a member filing false reports is noticed.
    */
-  | 'dismiss_report';
+  | 'dismiss_report'
+  | 'redact_report';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =

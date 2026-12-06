@@ -124,13 +124,15 @@ gone.
   CASCADE at purge; it is never surfaced publicly and is not separately pursued.
 - **Moderation audit** (`moderation_actions`) — retained per the moderation
   policy; out of scope for a content-erasure request.
-- **Content reports** (`content_reports`) — retained as moderation records,
-  like `moderation_actions`. At purge, `reporter_id`, `target_author_id` and
-  `resolved_by` are set to NULL by their FKs (`ON DELETE SET NULL`), so a
-  report no longer links to the member who filed it, the member it was
-  about, or the moderator who resolved it. Its `content_snapshot` (the
-  reported text as it was at report time, without the author's username) is
-  not touched by deleting the content rows above; see
-  [moderation-runbook.md](moderation-runbook.md).
+- **Content reports** (`content_reports`) — account purge clears the
+  `reporter_id`, `target_author_id` and `resolved_by` FKs, but does not erase
+  the snapshot, reporter details or polymorphic target ID. Profile snapshots
+  contain usernames and other profile fields; any free text may identify a
+  person. Do not describe this as anonymization. Assess evidence necessity for
+  a verified erasure request and use **Erase saved evidence** on the admin
+  report detail page when it is no longer needed. It removes snapshots and
+  reporter details and audits the decision, but retains IDs, hashes, outcomes
+  and existing audit entries. Review retained personal data and audit metadata
+  separately; see [moderation-runbook.md](moderation-runbook.md).
 - **Terms acceptances** (`terms_acceptances`) — private data, deleted at
   purge by FK CASCADE; an acceptance means nothing once the member is gone.

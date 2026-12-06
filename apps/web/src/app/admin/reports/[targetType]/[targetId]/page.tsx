@@ -29,6 +29,7 @@ import { AdminExternalLink } from '../../../_components/AdminExternalLink';
 import { AdminPageLayout } from '../../../_components/AdminPageLayout';
 import { AdminUserLink } from '../../../_components/AdminUserLink';
 import { activityTargetKey, resolveTargetLinks } from '../../../activity-log/_lib/target-links';
+import { RedactEvidenceButton } from '../../_components/RedactEvidenceButton';
 import { ReportSnapshotView } from '../../_components/ReportSnapshotView';
 import { ResolveReportActions } from '../../_components/ResolveReportActions';
 import { REASON_LABELS, TARGET_TYPE_LABELS } from '../../_lib/report-display';
@@ -164,6 +165,11 @@ export default async function AdminReportDetailPage({
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Reports ({detail.reports.length})</h2>
+        <RedactEvidenceButton
+          targetType={targetType}
+          targetId={targetId}
+          reportIds={detail.reports.map((report) => report.id)}
+        />
         <AdminDataTable
           headers={['Reporter', 'Reason', 'Details', 'Reported', 'Status', 'Snapshot']}
           items={detail.reports}

@@ -1,3 +1,4 @@
+import { redactReportEvidence } from '@/app/admin/reports/_actions/redactReportEvidence';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Sql } from 'postgres';
@@ -44,6 +45,8 @@ vi.mock('@/lib/security/rate-limit', () => ({
   RATE_LIMITS: { submitContentReportRequest: {} },
   checkRateLimit: async () => ({ success: true }),
 }));
+vi.mock('@/app/admin/_lib/auth', () => ({ requireAdmin: async () => ({ userId: actorId }) }));
+vi.mock('@/lib/security/client-ip', () => ({ getClientIp: async () => null }));
 vi.mock('resend', () => ({
   Resend: vi.fn(function () {
     return { emails: { send: harness.send } };
@@ -71,15 +74,16 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
   beforeAll(async () => {
     const sql = harness.client!;
     await sql.unsafe(
-      'CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);'
+      "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon; END IF; IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated; END IF; END $$; DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS auth CASCADE; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);"
     );
     const initial = readFileSync('drizzle/20260314212541_create_tables.sql', 'utf8');
     await sql.unsafe(initial.match(/CREATE TABLE "moderation_actions" \([\s\S]*?\n\);/)![0]);
     await sql.unsafe(
-      'CREATE TABLE profiles(id uuid PRIMARY KEY, username text, banned_at timestamptz, deleted_at timestamptz);'
+      'CREATE TABLE profiles(id uuid PRIMARY KEY, username text, banned_at timestamptz, deleted_at timestamptz); CREATE TABLE game_tokens(id uuid PRIMARY KEY); INSERT INTO game_tokens(id) VALUES (gen_random_uuid());'
     );
     for (const file of [
       '20261206001448_create_content_reports_and_terms_acceptances.sql',
+      '20261206110340_anonymous_game_terms_consent.sql',
       '20261206110646_report_resolution_claims.sql',
       '20261206110941_report_notification_batches.sql',
     ]) {
@@ -117,18 +121,16 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
   });
 
   it('keeps the daily total at 20 with parallel requests from 19 existing reports', async () => {
-    await db
-      .insert(contentReports)
-      .values(
-        Array.from({ length: 19 }, () => ({
-          reporterId,
-          targetType: 'topic_post' as const,
-          targetId: randomUUID(),
-          reason: 'spam' as const,
-          contentHash: 'a'.repeat(64),
-          contentSnapshot: snapshot,
-        }))
-      );
+    await db.insert(contentReports).values(
+      Array.from({ length: 19 }, () => ({
+        reporterId,
+        targetType: 'topic_post' as const,
+        targetId: randomUUID(),
+        reason: 'spam' as const,
+        contentHash: 'a'.repeat(64),
+        contentSnapshot: snapshot,
+      }))
+    );
     const outcomes = await Promise.all(
       Array.from({ length: 8 }, () => submitContentReport(input()))
     );
@@ -160,17 +162,15 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
         contentSnapshot: snapshot,
       })
       .returning();
-    await db
-      .insert(contentReports)
-      .values({
-        reporterId,
-        targetType: 'topic_post',
-        targetId,
-        reason: 'harassment',
-        contentHash: 'b'.repeat(64),
-        contentSnapshot: { ...snapshot, body: 'changed' },
-        createdAt: new Date(Date.now() + 1000),
-      });
+    await db.insert(contentReports).values({
+      reporterId,
+      targetType: 'topic_post',
+      targetId,
+      reason: 'harassment',
+      contentHash: 'b'.repeat(64),
+      contentSnapshot: { ...snapshot, body: 'changed' },
+      createdAt: new Date(Date.now() + 1000),
+    });
     const queue = await listReportedTargets({ status: 'open', page: 1, pageSize: 20 });
     expect(queue.totalCount).toBe(1);
     expect(queue.rows[0]).toMatchObject({
@@ -251,6 +251,57 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
       await harness.client!`SELECT count(*)::int AS n FROM report_notification_batches WHERE sent_at IS NOT NULL`
     ).toEqual([{ n: 1 }]);
   });
+  it('erases only reviewed evidence and rolls back erasure if its audit cannot be written', async () => {
+    const targetId = randomUUID();
+    const values = {
+      reporterId,
+      targetType: 'user' as const,
+      targetId,
+      reason: 'privacy' as const,
+      contentSnapshot: { ...snapshot, title: 'private-name' },
+      details: 'personal details',
+      contentHash: 'a'.repeat(64),
+    };
+    const [first] = await db.insert(contentReports).values(values).returning();
+    const [later] = await db
+      .insert(contentReports)
+      .values({ ...values, contentHash: 'b'.repeat(64) })
+      .returning();
+    const decision = {
+      targetType: 'user',
+      targetId,
+      reportIds: [first.id],
+      reason: 'Retention review',
+    };
+    await harness.client!.unsafe(
+      "CREATE FUNCTION fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'audit failed'; END $$; CREATE TRIGGER fail_audit BEFORE INSERT ON moderation_actions FOR EACH ROW EXECUTE FUNCTION fail_audit();"
+    );
+    expect(await redactReportEvidence(decision)).toEqual({ error: 'failedToRedactEvidence' });
+    const [before] =
+      await harness.client!`SELECT content_snapshot FROM content_reports WHERE id = ${first.id}`;
+    expect(before.content_snapshot.title).toBe('private-name');
+    await harness.client!.unsafe(
+      'DROP TRIGGER fail_audit ON moderation_actions; DROP FUNCTION fail_audit();'
+    );
+    expect(await redactReportEvidence(decision)).toEqual({ success: true });
+    const [erased] =
+      await harness.client!`SELECT content_snapshot, details, content_hash FROM content_reports WHERE id = ${first.id}`;
+    expect(erased).toMatchObject({
+      details: null,
+      content_snapshot: { title: null, body: null, attachments: [] },
+      content_hash: values.contentHash,
+    });
+    const [untouched] =
+      await harness.client!`SELECT content_snapshot FROM content_reports WHERE id = ${later.id}`;
+    expect(untouched.content_snapshot.title).toBe('private-name');
+    const [audit] = await harness.client!`SELECT action, metadata FROM moderation_actions`;
+    expect(audit).toEqual({ action: 'redact_report', metadata: { reportIds: [first.id] } });
+  });
+  it('adds nullable consent metadata without changing legacy guest tokens', async () => {
+    expect(await harness.client!`SELECT terms_version, terms_accepted_at FROM game_tokens`).toEqual(
+      [{ terms_version: null, terms_accepted_at: null }]
+    );
+  });
   it('keeps client roles out of the private tables and applies account deletion FKs', async () => {
     for (const table of [
       'content_reports',
@@ -270,20 +321,18 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
     const user = randomUUID();
     await harness.client!`INSERT INTO auth.users(id) VALUES (${user})`;
     await harness.client!`INSERT INTO terms_acceptances(user_id, terms_version) VALUES (${user}, '2026-12-06')`;
-    await db
-      .insert(contentReports)
-      .values({
-        reporterId: user,
-        targetAuthorId: user,
-        resolvedBy: user,
-        targetType: 'user',
-        targetId: user,
-        reason: 'spam',
-        contentHash: 'a'.repeat(64),
-        contentSnapshot: snapshot,
-        status: 'dismissed',
-        resolvedAt: new Date(),
-      });
+    await db.insert(contentReports).values({
+      reporterId: user,
+      targetAuthorId: user,
+      resolvedBy: user,
+      targetType: 'user',
+      targetId: user,
+      reason: 'spam',
+      contentHash: 'a'.repeat(64),
+      contentSnapshot: snapshot,
+      status: 'dismissed',
+      resolvedAt: new Date(),
+    });
     await harness.client!`DELETE FROM auth.users WHERE id = ${user}`;
     expect(
       await harness.client!`SELECT reporter_id, target_author_id, resolved_by FROM content_reports`

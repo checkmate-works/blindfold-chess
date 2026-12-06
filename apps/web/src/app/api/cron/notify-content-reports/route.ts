@@ -14,16 +14,16 @@ import { notifyOpenContentReports } from '@/lib/moderation/reports/notify';
  * it batches rather than mailing per report. This route is a thin shim —
  * auth + error funnel, both via `@/lib/cron`. A failed send throws into
  * `runCronJob` (500, captured in Sentry) with nothing marked, so the next
- * hour's run sends the same reports again.
+ * hour's run retries the persisted payload with the same idempotency key.
  *
  * @design Schedule
  *
  * Top of every hour (`0 * * * *`; Vercel Cron schedules are in UTC, which
  * does not matter for an hourly job). Hourly bounds the delay between a
  * report and the moderators hearing about it to about an hour, far inside the
- * 24-hour review promise, while capping the email volume at 24 a day however
- * many reports arrive. Each run is three indexed reads on
- * `content_reports (status, created_at)` and usually sends nothing.
+ * 24-hour review promise. Normal scheduling produces at most 24 digests a day;
+ * manual calls are not a quota. Pending delivery batches are reused, and
+ * uncertain outcomes stop retrying after 23 hours for operator reconciliation.
  *
  * @design Auth via `CRON_SECRET`
  *
