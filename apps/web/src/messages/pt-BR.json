@@ -4997,7 +4997,7 @@
   },
   "publicProfile": {
     "privateNotice": "Este perfil é privado. Só você pode vê-lo, e suas publicações mostram o autor como “Anônimo”.",
-    "privateNoticeSettingsLink": "Alterar a visibilidade",
+    "visibilitySettingsLink": "Alterar a visibilidade",
     "title": "Perfil de {displayName}",
     "pageTitle": "Perfil",
     "defaultDescription": "Perfil de {displayName} no Xadrez às Cegas",

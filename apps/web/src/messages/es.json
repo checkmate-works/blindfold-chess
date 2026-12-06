@@ -4997,7 +4997,7 @@
   },
   "publicProfile": {
     "privateNotice": "Este perfil es privado. Solo tú puedes verlo, y tus publicaciones muestran como autor «Anónimo».",
-    "privateNoticeSettingsLink": "Cambiar la visibilidad",
+    "visibilitySettingsLink": "Cambiar la visibilidad",
     "title": "Perfil de {displayName}",
     "pageTitle": "Perfil",
     "defaultDescription": "Perfil de {displayName} en Ajedrez a Ciegas",

@@ -4997,7 +4997,7 @@
   },
   "publicProfile": {
     "privateNotice": "このプロフィールは非公開です。あなた以外には表示されず、投稿などの作者名は「匿名ユーザー」と表示されます。",
-    "privateNoticeSettingsLink": "公開範囲を変更",
+    "visibilitySettingsLink": "公開範囲を変更",
     "title": "{displayName}のプロフィール",
     "pageTitle": "プロフィール",
     "defaultDescription": "{displayName}のBlindfold Chessプロフィール",

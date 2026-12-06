@@ -4997,7 +4997,7 @@
   },
   "publicProfile": {
     "privateNotice": "This profile is private. Only you can see it, and your posts show their author as \"Anonymous\".",
-    "privateNoticeSettingsLink": "Change visibility",
+    "visibilitySettingsLink": "Change visibility",
     "title": "{displayName}'s Profile",
     "pageTitle": "Profile",
     "defaultDescription": "{displayName}'s profile on Blindfold Chess",

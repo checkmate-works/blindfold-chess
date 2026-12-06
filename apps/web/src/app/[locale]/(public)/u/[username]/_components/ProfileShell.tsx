@@ -45,7 +45,7 @@ export async function ProfileShell({ context, locale, activeTab, titleAction, ch
           <p className="rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
             {t('privateNotice')}{' '}
             <Link href="/preferences?tab=privacy" className="text-link-primary">
-              {t('privateNoticeSettingsLink')}
+              {t('visibilitySettingsLink')}
             </Link>
           </p>
         )}
