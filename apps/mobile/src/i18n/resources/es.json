@@ -1428,6 +1428,8 @@
       "correct": "¡Correcto!",
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
+      "showAnswerConfirmTitle": "¿Ver la respuesta?",
+      "showAnswerConfirmMessage": "Dejas de resolver y ves la solución completa. Este problema no da EXP.",
       "showBoard": "Mostrar Tablero",
       "flipBoard": "Voltear Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
@@ -1710,7 +1712,7 @@
     },
     "answer": {
       "title": "Pistas, respuestas y \"Solo memorizar\"",
-      "body": "¿Atascado? \"Pista\" juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Las jugadas de una pista no dan EXP. \"Ver respuesta\" deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
+      "body": "¿Atascado? La bombilla de arriba a la derecha (\"Pista\") juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Si fallas la misma jugada varias veces, la bombilla se destaca. Las jugadas de una pista no dan EXP. La bandera (\"Ver respuesta\") deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
     }
   },
   "positionMemoryHelp": {

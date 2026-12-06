@@ -264,3 +264,19 @@ export function evaluatePuzzleHint(
 export function countHintedMoves(attempts: readonly Attempt[]): number {
   return attempts.filter((a) => a.hinted === true).length;
 }
+
+/**
+ * Wrong moves entered for the step the player is on now. Every accepted
+ * move, found or hinted, closes its step with a correct attempt, so the
+ * wrong ones on the open step are exactly the trailing run of incorrect
+ * attempts. The mobile session fills its hint button in from a count of
+ * these, as recall does its "I don't know", so a player stuck on one move
+ * is shown the way out.
+ */
+export function countCurrentStepMistakes(attempts: readonly Attempt[]): number {
+  let count = 0;
+  for (let i = attempts.length - 1; i >= 0 && !attempts[i].isCorrect; i--) {
+    count++;
+  }
+  return count;
+}
