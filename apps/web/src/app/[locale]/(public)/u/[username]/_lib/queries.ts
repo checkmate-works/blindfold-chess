@@ -34,6 +34,22 @@ import { AUTHOR_PROFILE_COLUMNS, db, profiles } from '@/lib/db';
  * The projection is all text columns — nothing here survives the Data Cache's
  * JSON round-trip as a different type. Keep it that way: adding a `Date`
  * column would silently hand callers a string.
+ *
+ * @design Why a banned member's profile is not found
+ * A deleted or banned member has no public profile: this read, and so
+ * `/u/[username]` and every page under it, answers 404 for both. A ban used
+ * to only set `banned_at`, which left an offending bio, avatar or display
+ * name on show — so reporting a profile would have been a promise the
+ * moderators could not keep. Usernames passed the name filter at sign-up and
+ * cannot be changed (they are also URLs and cache keys), so a bad username is
+ * dealt with by a ban, which takes the profile down with it. `banUser` and
+ * `unbanUser` expire {@link profileCacheTag}, so the change shows on the next
+ * render rather than after the hour's revalidation.
+ *
+ * What a ban leaves exposed: the member's past posts still show their name
+ * and avatar (an admin profile reset blanks the avatar; posts are removed one
+ * by one), and the `profiles` row stays readable column-by-column through
+ * the anonymous API key (blank once reset).
  */
 const loadProfileByUsername = (username: string) =>
   unstable_cache(
@@ -53,7 +69,13 @@ const loadProfileByUsername = (username: string) =>
           youtubeHandle: profiles.youtubeHandle,
         })
         .from(profiles)
-        .where(and(eq(profiles.username, username), isNull(profiles.deletedAt)))
+        .where(
+          and(
+            eq(profiles.username, username),
+            isNull(profiles.deletedAt),
+            isNull(profiles.bannedAt)
+          )
+        )
         .limit(1);
 
       return profile ?? null;
@@ -73,7 +95,9 @@ export const getProfileByUsername = cache(async (username: string) =>
 
 /**
  * The id of the live profile registered under `username`, or null when no
- * such member exists or the account has been deleted.
+ * such member exists, the account has been deleted, or the member is banned
+ * (the same members whose profile page is a 404, see
+ * {@link getProfileByUsername}).
  *
  * Uncached on purpose: this is the target lookup of a mutation (follow,
  * block), which must act on the row as it is now, not as the profile page
@@ -84,7 +108,9 @@ export async function findLiveProfileIdByUsername(username: string): Promise<str
   const [target] = await db
     .select({ id: profiles.id })
     .from(profiles)
-    .where(and(eq(profiles.username, username), isNull(profiles.deletedAt)))
+    .where(
+      and(eq(profiles.username, username), isNull(profiles.deletedAt), isNull(profiles.bannedAt))
+    )
     .limit(1);
   return target?.id ?? null;
 }

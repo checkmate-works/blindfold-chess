@@ -6,13 +6,16 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { FiEdit2 } from 'react-icons/fi';
 
 import type { PostAttachment } from '@/lib/games/get-attachments-for-posts';
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { buildProfileHref } from '@/lib/users/author-profile';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { ActionsMenu, ActionsMenuButton } from '@/app/[locale]/_components/ActionsMenu';
 import { LinkedText } from '@/app/[locale]/_components/LinkedText';
+import { ReportedContentGate } from '@/app/[locale]/_components/ReportedContentGate';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
+import { useCurrentPathAsNext } from '@/app/[locale]/_hooks/use-current-path-as-next';
 
 import { formatAbsoluteDateTime } from '../_lib/absolute-time';
 import type {
@@ -124,6 +127,7 @@ export function OpCard({
 
   const isOwnPost = currentUserId !== undefined && currentUserId === userId;
   const canEdit = isOwnPost && editPostAction !== undefined;
+  const currentPath = useCurrentPathAsNext();
   const wasEdited = localUpdatedAt.getTime() > createdAt.getTime();
 
   const authorName = resolveAuthorName(author, { fallback: tCommon('deletedUser') });
@@ -171,6 +175,20 @@ export function OpCard({
             />
           </ActionsMenu>
         )}
+        {/* Anyone else may report the post, signed-out viewers included: the
+            report page sends them to sign in and back. */}
+        {!isOwnPost && (
+          <ActionsMenu
+            ariaLabel={tTopics('moreActions')}
+            items={[
+              {
+                key: 'report',
+                label: tTopics('report'),
+                href: buildReportHref(locale, 'topic_post', postId, currentPath),
+              },
+            ]}
+          />
+        )}
       </div>
 
       {opMeta}
@@ -206,11 +224,17 @@ export function OpCard({
         </>
       ) : (
         <>
-          <div className="text-foreground whitespace-pre-wrap break-words leading-relaxed">
-            <LinkedText text={localContent} locale={locale} />
-          </div>
+          <ReportedContentGate
+            targetType="topic_post"
+            targetId={postId}
+            labels={{ notice: tTopics('reportedNotice'), show: tTopics('showReported') }}
+          >
+            <div className="text-foreground whitespace-pre-wrap break-words leading-relaxed">
+              <LinkedText text={localContent} locale={locale} />
+            </div>
 
-          {opAttachment}
+            {opAttachment}
+          </ReportedContentGate>
 
           <div className="flex items-center gap-4">
             <LikeButton

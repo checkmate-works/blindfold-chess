@@ -2,15 +2,20 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { buildProfileHref } from '@/lib/users/author-profile';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { formatAbsoluteDateTime } from '@/app/[locale]/(public)/topics/_lib/absolute-time';
 import { CommentNodeLayout } from '@/app/[locale]/_components/CommentNodeLayout';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
+import { ReportedContentGate } from '@/app/[locale]/_components/ReportedContentGate';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
+import { useCurrentPathAsNext } from '@/app/[locale]/_hooks/use-current-path-as-next';
 
 import type { FlatReply, GameCommentTreeNode, ReplyGroup } from '../_lib/game-comment-tree';
 import { GameCommentBody } from './GameCommentBody';
@@ -54,6 +59,10 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
   const displayName = resolveAuthorName(node.author, { fallback: tCommon('deletedUser') });
   const profileHref = buildProfileHref(node.author);
   const isOwnComment = !isDeleted && currentUserId !== undefined && currentUserId === node.authorId;
+  // Anyone else may report it, signed-out viewers included: the report page
+  // sends them to sign in and back.
+  const canReport = !isDeleted && !isOwnComment;
+  const currentPath = useCurrentPathAsNext();
   const wasEdited = node.updatedAt.getTime() > node.createdAt.getTime();
   const isRoot = replyGroups !== undefined;
   const hiddenReplyCount =
@@ -137,6 +146,14 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
                 >
                   {t('delete')}
                 </button>
+              )}
+              {canReport && (
+                <Link
+                  href={buildReportHref(locale, 'game_comment', node.id, currentPath)}
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t('report')}
+                </Link>
               )}
             </div>
           )
@@ -227,20 +244,26 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
                 }}
               />
             ) : (
-              <div aria-live="polite">
-                {replyToDisplayName && (
-                  <p className="text-sm font-medium text-primary mb-1">@{replyToDisplayName}</p>
-                )}
-                <p className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
-                  <GameCommentBody
-                    text={node.body}
-                    locale={locale}
-                    moves={moves}
-                    startingFen={startingFen}
-                    playerColor={playerColor}
-                  />
-                </p>
-              </div>
+              <ReportedContentGate
+                targetType="game_comment"
+                targetId={node.id}
+                labels={{ notice: t('reportedNotice'), show: t('showReported') }}
+              >
+                <div aria-live="polite">
+                  {replyToDisplayName && (
+                    <p className="text-sm font-medium text-primary mb-1">@{replyToDisplayName}</p>
+                  )}
+                  <p className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
+                    <GameCommentBody
+                      text={node.body}
+                      locale={locale}
+                      moves={moves}
+                      startingFen={startingFen}
+                      playerColor={playerColor}
+                    />
+                  </p>
+                </div>
+              </ReportedContentGate>
             ))}
       </CommentNodeLayout>
 
