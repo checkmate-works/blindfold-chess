@@ -12,8 +12,10 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import {
+  evaluatePuzzleHint,
   evaluatePuzzleSubmit,
   parseSolutionLines,
+  type AcceptedPuzzleOutcome,
   type MoveSquares,
   type SessionState,
 } from "@blindfold-chess/features/puzzle";
@@ -54,8 +56,18 @@ const SOLVED_PAUSE_MS = 900;
  * as an AI game and recall are so the three read as one screen: a row for
  * the opponent's reply and the progress (`OpponentReplyStrip`), the board
  * in its place whether or not it is looked at (`PuzzleBoard`), the SAN
- * keypad, and "Show answer" pinned in the footer. The header carries the
- * puzzle's title.
+ * keypad, and "Hint" and "Show answer" side by side in the footer. The
+ * header carries the puzzle's title.
+ *
+ * The two are the ways out of a stuck position. "Hint" plays only the next
+ * move of the line and the opponent's reply (`evaluatePuzzleHint`), then
+ * leaves the move after it to the player, so a player who misses one move
+ * does not have to give up the whole puzzle; the snackbar names the move it
+ * played, since the board may be covered and the strip shows only the
+ * reply. A move a hint played earns no EXP (the result screen sends only
+ * the moves the player found) and shows in the attempt history as an
+ * answer shown. "Show answer" gives up and goes to the result, which
+ * replays the whole solution.
  *
  * The covered board is the puzzle as text, the side to move and both
  * sides' pieces: a player solving blind reads it there, and only its
@@ -71,7 +83,7 @@ const SOLVED_PAUSE_MS = 900;
  * while it is open.
  *
  * The board is an AI game's size (`useChessBoardSize`), so the three
- * screens' boards match. "Show answer" stays pinned in the footer while
+ * screens' boards match. The footer stays pinned while
  * that board, the keypad and the footer fit the screen together
  * (`fitBoard`, recall's, measures it); on a phone too short for that it
  * moves under the keypad and the column scrolls, as an AI game's does.
@@ -89,9 +101,9 @@ const SOLVED_PAUSE_MS = 900;
  * for a board nobody has touched would ask about nothing).
  *
  * A dojo exam run (`exam` param, from `dojo/exams/[rank]`) solves the
- * exam's puzzle instead of fetching one, offers no "Show answer" (the exam
- * is to find it) and so has no footer, and hands the player's own moves to
- * the result screen, which sends them for grading.
+ * exam's puzzle instead of fetching one, offers neither "Hint" nor "Show
+ * answer" (the exam is to find it) and so has no footer, and hands the
+ * player's own moves to the result screen, which sends them for grading.
  */
 export default function PuzzleSession() {
   const { t } = useTranslation();
@@ -186,12 +198,14 @@ function PuzzleSolver({
     san: string;
     count: number;
   } | null>(null);
-  // The last wrong move, while its snackbar is up. `count` keys the
-  // snackbar, so a second wrong move — even the same one — is a new one
-  // with its own full timeout rather than the tail of the first. `typed`
-  // says whether it came from the keypad, the only place "Edit" can empty:
-  // a board move left the field as it was.
-  const [wrongMove, setWrongMove] = useState<{
+  // The snackbar's subject while it is up: the last wrong move, or the move
+  // the last hint played. `count` keys the snackbar, so a second one — even
+  // for the same move — is a new one with its own full timeout rather than
+  // the tail of the first. `typed` says whether a wrong move came from the
+  // keypad, the only place "Edit" can empty: a board move left the field
+  // as it was.
+  const [notice, setNotice] = useState<{
+    kind: "wrong" | "hint";
     san: string;
     count: number;
     typed: boolean;
@@ -260,7 +274,7 @@ function PuzzleSolver({
   // home indicator itself.
   const unpinnedPaddingBottom = Math.max(insets.bottom, CONTENT_PADDING_BOTTOM);
   const unpinnedExtra = unpinnedPaddingBottom - CONTENT_PADDING_BOTTOM;
-  // An exam run has no "Show answer", so no footer is ever measured: it is
+  // An exam run has no "Hint" or "Show answer", so no footer is ever measured: it is
   // given as 0, and the column's own bottom padding counted from the start.
   const hasFooter = !exam;
   const fit = fitBoard(
@@ -311,18 +325,46 @@ function PuzzleSolver({
       parsed,
       puzzle.solutions,
     );
-    setSession(outcome.nextSession);
     answerHaptics(outcome.kind === "accepted");
     if (outcome.kind !== "accepted") {
-      setWrongMove((prev) => ({
+      setSession(outcome.nextSession);
+      setNotice((prev) => ({
+        kind: "wrong",
         san,
         count: (prev?.count ?? 0) + 1,
         typed,
       }));
       return;
     }
-    // A right move makes the last wrong one old news.
-    setWrongMove(null);
+    // A right move makes the last wrong one, or the last hint, old news.
+    setNotice(null);
+    applyAcceptedMove(outcome);
+  };
+
+  /**
+   * Plays the line's next move for the player (a one-move hint) and names
+   * it in the snackbar; the player goes on from the move after it.
+   */
+  const handleHint = (): void => {
+    if (solved) return;
+    const outcome = evaluatePuzzleHint(session, parsed, puzzle.solutions);
+    if (!outcome) return;
+    // A move typed for the position the hint just left would not fit the
+    // next one.
+    inputRef.current?.clear();
+    const san = outcome.nextSession.playerMoves.at(-1) ?? "";
+    setNotice((prev) => ({
+      kind: "hint",
+      san,
+      count: (prev?.count ?? 0) + 1,
+      typed: false,
+    }));
+    applyAcceptedMove(outcome);
+  };
+
+  /** Applies an accepted move, entered or hinted, to the session and board. */
+  const applyAcceptedMove = (outcome: AcceptedPuzzleOutcome): void => {
+    setSession(outcome.nextSession);
     setLastMove(outcome.opponentReply ?? outcome.playerMove);
     const reply = outcome.opponentReply;
     if (reply) {
@@ -342,24 +384,37 @@ function PuzzleSolver({
   };
 
   // Kept after the solve, turned off, so the footer does not go away and
-  // move the board in the moment before the result.
-  const showAnswer = (
-    <Button
-      title={t("puzzle.session.showAnswer")}
-      variant="secondary"
-      size="lg"
-      fullWidth
-      disabled={solved}
-      testID="puzzle-show-answer"
-      onPress={() =>
-        goToResult(
-          "revealed",
-          session.attempts,
-          session.lockedSolutionIndex ?? 0,
-          session.playerMoves,
-        )
-      }
-    />
+  // move the board in the moment before the result. Equal widths, as
+  // `ModeButtonRow`'s; neither is filled, since neither is the way forward.
+  const footerActions = (
+    <View style={styles.footerActions}>
+      <Button
+        title={t("puzzle.session.hint")}
+        icon="bulb-outline"
+        variant="secondary"
+        size="lg"
+        style={styles.footerAction}
+        disabled={solved}
+        testID="puzzle-hint"
+        onPress={handleHint}
+      />
+      <Button
+        title={t("puzzle.session.showAnswer")}
+        variant="secondary"
+        size="lg"
+        style={styles.footerAction}
+        disabled={solved}
+        testID="puzzle-show-answer"
+        onPress={() =>
+          goToResult(
+            "revealed",
+            session.attempts,
+            session.lockedSolutionIndex ?? 0,
+            session.playerMoves,
+          )
+        }
+      />
+    </View>
   );
 
   return (
@@ -412,31 +467,33 @@ function PuzzleSolver({
                 ref={inputRef}
                 fen={session.currentFen}
                 onSubmit={(san) => handleSubmit(san, true)}
-                onEdit={() => setWrongMove(null)}
+                onEdit={() => setNotice(null)}
                 disabled={solved}
               />
             </View>
             {hasFooter && !pinFooter && (
-              <View style={styles.inlineFooter}>{showAnswer}</View>
+              <View style={styles.inlineFooter}>{footerActions}</View>
             )}
           </ScrollView>
-          {/* Over the scrolling column and above the footer, so "Show
-              answer" stays in reach while a wrong move is named. */}
-          {wrongMove && (
+          {/* Over the scrolling column and above the footer, so "Hint"
+              and "Show answer" stay in reach while a move is named. */}
+          {notice && (
             <Snackbar
-              key={wrongMove.count}
-              message={t("puzzle.session.incorrectMove", {
-                move: wrongMove.san,
-              })}
+              key={notice.count}
+              message={
+                notice.kind === "hint"
+                  ? t("puzzle.session.hintPlayed", { move: notice.san })
+                  : t("puzzle.session.incorrectMove", { move: notice.san })
+              }
               actionLabel={
-                wrongMove.typed ? t("buttonInput.action.restore") : undefined
+                notice.typed ? t("buttonInput.action.restore") : undefined
               }
               onAction={() => inputRef.current?.clear()}
-              // Only its own: one still fading out as the next wrong move
-              // comes in must not take the new snackbar with it.
+              // Only its own: one still fading out as the next one comes in
+              // must not take the new snackbar with it.
               onDismiss={() => {
-                const { count } = wrongMove;
-                setWrongMove((prev) => (prev?.count === count ? null : prev));
+                const { count } = notice;
+                setNotice((prev) => (prev?.count === count ? null : prev));
               }}
             />
           )}
@@ -444,7 +501,7 @@ function PuzzleSolver({
 
         {pinFooter && (
           <View onLayout={measure("footer")}>
-            <BottomBar>{showAnswer}</BottomBar>
+            <BottomBar>{footerActions}</BottomBar>
           </View>
         )}
       </View>
@@ -482,6 +539,13 @@ const styles = StyleSheet.create({
   },
   inlineFooter: {
     marginTop: spacing.md,
+  },
+  footerActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  footerAction: {
+    flex: 1,
   },
   // As wide as the board under it: a bordered card directly above the
   // board reads as misaligned when its edges stop 8pt short of the

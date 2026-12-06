@@ -1,5 +1,6 @@
 export type { PuzzleSolutionMove } from "./types";
 export type {
+  AcceptedPuzzleOutcome,
   Attempt,
   MoveSquares,
   ParsedSolution,
@@ -7,7 +8,12 @@ export type {
   SessionState,
   SolveContext,
 } from "./puzzle-match";
-export { evaluatePuzzleSubmit, parseSolutionLines } from "./puzzle-match";
+export {
+  countHintedMoves,
+  evaluatePuzzleHint,
+  evaluatePuzzleSubmit,
+  parseSolutionLines,
+} from "./puzzle-match";
 export type {
   AttemptCell,
   AttemptRow,

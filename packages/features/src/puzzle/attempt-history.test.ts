@@ -9,6 +9,11 @@ import {
 
 const wrong = (move: string) => ({ move, isCorrect: false });
 const right = (move: string) => ({ move, isCorrect: true });
+const hint = (move: string) => ({
+  move,
+  isCorrect: true,
+  hinted: true as const,
+});
 
 describe("attempt history", () => {
   it("closes a step on each correct move and keeps trailing wrong tries", () => {
@@ -43,5 +48,25 @@ describe("attempt history", () => {
     expect(rows.map((r) => r.moveNumber)).toEqual([30, 31]);
     expect(rows[0].white).toEqual({ kind: "empty" });
     expect(rows[1].black).toEqual({ kind: "skipped", expectedMove: "Qh1#" });
+  });
+
+  it("shows a hinted step as revealed and leaves it out of the correct count", () => {
+    const line = ["Nf7+", "Kg8", "Nh6+"];
+    const attempts = [wrong("Qh5"), hint("Nf7+"), right("Nh6+")];
+    const cells = buildCells(line, groupAttemptsByPlayerStep(attempts));
+    expect(cells[0]).toEqual({
+      kind: "revealed",
+      wrongMoves: ["Qh5"],
+      expectedMove: "Nf7+",
+    });
+    expect(cells[2]).toMatchObject({ kind: "solved", correctMove: "Nh6+" });
+    expect(computeAttemptStatus(attempts, line)).toEqual({
+      state: "partial",
+      correctCount: 1,
+      totalPlayerSteps: 2,
+    });
+    expect(computeAttemptStatus([hint("Nf7+"), hint("Nh6+")], line).state).toBe(
+      "revealed",
+    );
   });
 });

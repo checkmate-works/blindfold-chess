@@ -1714,6 +1714,8 @@
         "correctMove": "Correcto",
         "incorrect": "Incorrecto. Inténtalo de nuevo.",
         "showAnswer": "Ver respuesta",
+        "hint": "Pista",
+        "hintPlayed": "Pista: se jugó {move} por ti",
         "showBoard": "Mostrar Tablero",
         "whitePlayed": "Blancas juegan {move}",
         "blackPlayed": "Negras juegan {move}"

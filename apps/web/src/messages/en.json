@@ -1695,6 +1695,8 @@
         "correctMove": "Correct",
         "incorrect": "Incorrect. Try again.",
         "showAnswer": "Show answer",
+        "hint": "Hint",
+        "hintPlayed": "Hint: {move} was played for you",
         "showBoard": "Show Board",
         "whitePlayed": "White plays {move}",
         "blackPlayed": "Black plays {move}"
