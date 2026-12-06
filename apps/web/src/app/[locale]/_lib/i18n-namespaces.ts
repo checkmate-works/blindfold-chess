@@ -37,6 +37,11 @@ export const NAMESPACE_CLASSIFICATION = {
   company: 'server',
   landing: 'server',
   licenses: 'server',
+  // Read only by getTranslations in a Server Component: the App Store panel
+  // (`AppDownloadPanel`) and the email-link landing page, which hands its
+  // form the button labels as props.
+  appDownload: 'server',
+  emailLink: 'server',
   // Mypage sub-pages rendered as Server Components (getTranslations only).
   MypageBenefits: 'server',
   MypageBenefitHistory: 'server',
