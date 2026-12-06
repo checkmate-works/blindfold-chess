@@ -3,6 +3,7 @@
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
 import { db, postFenAttachments } from '@/lib/db';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
   buildFenAttachmentValues,
   fenAttachmentErrorKey,
@@ -97,6 +98,10 @@ export async function attachPostFen(input: {
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Adding an attachment publishes content other members see on the post.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   // Parent-post existence + ownership + not soft-deleted. Mirrors the
   // posture in /api/posts/[id]/images. A soft-deleted post is reported as

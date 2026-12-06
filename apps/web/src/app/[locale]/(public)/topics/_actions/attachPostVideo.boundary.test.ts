@@ -33,6 +33,10 @@ const mockSelectWhere = vi.fn();
 const mockInsertValues = vi.fn();
 const mockInsertReturning = vi.fn();
 
+// Terms acceptance defaults to accepted; the refusal is covered where the
+// gate lives (createPost / createReply / the attach actions).
+vi.mock('@/lib/legal/terms-acceptance');
+
 vi.mock('@/lib/supabase/server');
 
 vi.mock('@/lib/db', async () => ({

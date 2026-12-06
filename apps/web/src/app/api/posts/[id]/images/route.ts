@@ -6,6 +6,7 @@ import 'server-only';
 import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { db, postImageAttachments } from '@/lib/db';
 import { validateImageBinarySignature } from '@/lib/images/binary-signature';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
   AnimatedImageNotSupportedError,
   POST_IMAGE_OUTPUT_MIME,
@@ -34,7 +35,10 @@ import { loadAuthoredPost } from '@/lib/topic-posts';
  * `post_image_attachments` are blocked by the table's RLS policy.
  *
  * Defenses, in order:
- *   1. CSRF origin check + auth + rate limit (`guardApiMutation`).
+ *   1. CSRF origin check + auth + rate limit (`guardApiMutation`), then
+ *      acceptance of the current terms — an image is content other
+ *      members see, so an unaccepted member gets 403 before anything is
+ *      read or stored.
  *   2. Pre-parse `Content-Length` ceiling — refuses large bodies before
  *      `formData()` materializes them in memory.
  *   3. Parent post lookup: must exist, must be owned by the caller, must
@@ -58,6 +62,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const guard = await guardApiMutation(request, RATE_LIMITS.uploadPostImage);
   if ('response' in guard) return guard.response;
   const { user } = guard;
+
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return NextResponse.json(termsError, { status: 403 });
 
   // Pre-parse Content-Length ceiling — reject before formData() reads.
   const contentLength = request.headers.get('content-length');

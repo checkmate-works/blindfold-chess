@@ -9,6 +9,7 @@ import {
   isLinkableChunkForViewer,
   isLinkableGame,
 } from '@/lib/db/game-chunks';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { notifyGameOwnerOfChunkLink } from '@/lib/notifications/game-chunk-link-notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
@@ -64,6 +65,11 @@ export async function addGameChunkAction(input: AddGameChunkInput): Promise<AddG
     const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.linkGameChunk);
     if ('error' in guardResult) return { success: false, error: guardResult.error };
     const { user } = guardResult;
+
+    // A link is a public suggestion under the caller's name on someone
+    // else's game, so it needs acceptance of the current terms.
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return { success: false, ...termsError };
 
     if (!(await isLinkableGame(input.gameId))) {
       return { success: false, error: 'not_found' };

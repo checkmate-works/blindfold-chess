@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { POST } from './route';
@@ -19,6 +21,7 @@ vi.mock('@/lib/api-mutation-guard', () => ({ guardApiMutation: mocks.guard }));
 vi.mock('@/lib/topic-posts', () => ({ loadAuthoredPost: mocks.lookup }));
 vi.mock('@/lib/security/rate-limit', () => ({ RATE_LIMITS: { uploadPostImage: {} } }));
 vi.mock('@/lib/sentry/capture-error');
+vi.mock('@/lib/legal/terms-acceptance');
 vi.mock('@/lib/supabase/server', () => ({
   createClient: () => {
     throw new Error('Session clients must not write images');
@@ -102,6 +105,19 @@ describe('privileged post-image storage', () => {
     });
     expect((await POST(request(), params)).status).toBe(403);
     expect(mocks.upload).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member who has not accepted the current terms before reading the post or storage', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    const response = await POST(request(), params);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'moderation.termsAcceptanceRequired' });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(userId);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 
   it('removes the uploaded object if the database rejects the attachment', async () => {

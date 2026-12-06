@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateGuardAndRequireProfile as mockAuthenticateAndGuard } from '@/lib/__mocks__/auth';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 
 const mockGetForDelete = vi.fn();
 const mockDelete = vi.fn();
@@ -22,6 +24,8 @@ vi.mock('@/lib/db/game-chunks', () => ({
   isLinkableChunkForViewer: (...args: unknown[]) => mockIsLinkable(...args),
   isLinkableGame: (...args: unknown[]) => mockIsLinkableGame(...args),
 }));
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/security/rate-limit');
 
@@ -50,6 +54,18 @@ describe('addGameChunkAction', () => {
     mockIsLinkableGame.mockResolvedValue(true);
     mockIsLinkable.mockResolvedValue(true);
     mockInsert.mockResolvedValue({ id: LINK_ID, createdAt: new Date('2026-07-30T00:00:00Z') });
+  });
+
+  it('refuses a member who has not accepted the current terms and links nothing', async () => {
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+
+    expect(await addGameChunkAction({ gameId: GAME_ID, ply: 3, chunkId: CHUNK_ID })).toEqual({
+      success: false,
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(CALLER);
+    expect(mockIsLinkableGame).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 
   // The eligibility rule is "published, or a draft the caller owns", so the

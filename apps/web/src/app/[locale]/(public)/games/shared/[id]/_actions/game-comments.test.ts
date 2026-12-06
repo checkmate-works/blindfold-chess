@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateGuardAndRequireProfile as mockAuthenticateAndGuard } from '@/lib/__mocks__/auth';
-import { MAX_CONTENT_LENGTH } from '@/lib/validations/content';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { MAX_CONTENT_LENGTH, OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 const mockInsertGameComment = vi.fn();
 const mockGetGameCommentAuthorId = vi.fn();
@@ -28,6 +30,8 @@ vi.mock('@/lib/db/games-read', () => ({
 vi.mock('@/lib/db/like-actions', () => ({
   performEntityToggleLike: vi.fn(),
 }));
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/moderation/block');
 
@@ -90,6 +94,33 @@ describe('addGameCommentAction body validation', () => {
     expect(result).toMatchObject({ success: true, id: COMMENT_ID });
     expect(mockInsertGameComment).toHaveBeenCalledWith(expect.objectContaining({ body }));
   });
+
+  // Only the server knows the block list, so this refusal keeps its own code
+  // for the thread to explain, unlike the empty / too-long cases.
+  it('rejects a body with a blocked word with its own code and stores nothing', async () => {
+    const result = await addGameCommentAction({ gameId: GAME_ID, ply: null, body: 'you retard' });
+
+    expect(result).toEqual({ success: false, error: OBJECTIONABLE_CONTENT_ERROR });
+    expect(mockInsertGameComment).not.toHaveBeenCalled();
+  });
+});
+
+describe('addGameCommentAction for a member who has not accepted the current terms', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: CALLER } });
+    mockGetPublicGameAuthorId.mockResolvedValue(OWNER);
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+  });
+
+  it('refuses the comment before looking up the game and stores nothing', async () => {
+    expect(await addGameCommentAction({ gameId: GAME_ID, ply: null, body: 'hello' })).toEqual({
+      success: false,
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(CALLER);
+    expect(mockGetPublicGameAuthorId).not.toHaveBeenCalled();
+    expect(mockInsertGameComment).not.toHaveBeenCalled();
+  });
 });
 
 describe('addGameCommentAction on a game the shared page does not serve', () => {
@@ -137,5 +168,23 @@ describe('editGameCommentAction body validation', () => {
 
     expect(result).toEqual({ success: true, updatedAt: '2026-07-30T00:00:00.000Z' });
     expect(mockEditGameComment).toHaveBeenCalledWith(COMMENT_ID, body);
+  });
+
+  it('rejects an edit that introduces a blocked word with its own code', async () => {
+    const result = await editGameCommentAction(COMMENT_ID, 'you retard');
+
+    expect(result).toEqual({ success: false, error: OBJECTIONABLE_CONTENT_ERROR });
+    expect(mockEditGameComment).not.toHaveBeenCalled();
+  });
+
+  it('refuses an edit from a member who has not accepted the current terms', async () => {
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+
+    expect(await editGameCommentAction(COMMENT_ID, 'hello')).toEqual({
+      success: false,
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(mockGetGameCommentAuthorId).not.toHaveBeenCalled();
+    expect(mockEditGameComment).not.toHaveBeenCalled();
   });
 });

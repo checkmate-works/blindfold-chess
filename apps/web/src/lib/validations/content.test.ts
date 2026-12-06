@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
 
-import { MAX_CONTENT_LENGTH, validateContent, validateContentValue } from './content';
+import {
+  MAX_CONTENT_LENGTH,
+  OBJECTIONABLE_CONTENT_ERROR,
+  validateContent,
+  validateContentValue,
+} from './content';
 
 describe('validateContentValue', () => {
   it('returns contentRequired for a missing or non-string value', () => {
@@ -29,6 +34,24 @@ describe('validateContentValue', () => {
     expect(validateContentValue('a'.repeat(MAX_CONTENT_LENGTH + 1))).toEqual({
       error: 'contentTooLong',
     });
+  });
+
+  it('refuses a body containing a blocked word with the moderation message key', () => {
+    expect(OBJECTIONABLE_CONTENT_ERROR).toBe('moderation.inappropriateContent');
+    expect(validateContentValue('nice game, retard')).toEqual({
+      error: OBJECTIONABLE_CONTENT_ERROR,
+    });
+  });
+
+  it('lets chess talk the username filter would refuse through', () => {
+    expect(validateContentValue('I resign, he might cheat')).toEqual({
+      content: 'I resign, he might cheat',
+    });
+  });
+
+  it('reports an oversized body as too long even when it also contains a blocked word', () => {
+    const body = `retard ${'a'.repeat(MAX_CONTENT_LENGTH)}`;
+    expect(validateContentValue(body)).toEqual({ error: 'contentTooLong' });
   });
 
   // The stored value is the trimmed one, so surrounding whitespace must not

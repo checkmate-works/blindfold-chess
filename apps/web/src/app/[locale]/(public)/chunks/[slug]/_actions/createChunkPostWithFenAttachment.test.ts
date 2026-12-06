@@ -35,6 +35,10 @@ const mockInsertReturning = vi.fn();
 const mockFenInsertValues = vi.fn();
 const mockSelectProfile = vi.fn();
 
+// Terms acceptance defaults to accepted; the refusal is covered where the
+// gate lives (createPost / createReply / the attach actions).
+vi.mock('@/lib/legal/terms-acceptance');
+
 vi.mock('@/lib/moderation/block');
 
 vi.mock('@sentry/nextjs');
