@@ -56,6 +56,13 @@ const REPLY_TAP_DELAY_MS = 350;
  * progress is left out, as on the web. It is one dot per move of the
  * player's, or the sentence ("Move 6 of 8") for a line too long for the
  * dots to share the row with the reply.
+ *
+ * Recall draws the same row over its board, so the two sessions ask for a
+ * move and show the other side's answer in one place. There the move shown
+ * may be one the player entered (with the opponent's moves entered by hand
+ * too), which `label` names instead of "Opponent's reply"; such a move
+ * leaves `replyCount` where it was, since the player has just felt their
+ * own move graded and needs no second signal for it.
  */
 export function OpponentReplyStrip({
   opponentColor,
@@ -63,6 +70,7 @@ export function OpponentReplyStrip({
   replyCount,
   done,
   total,
+  label,
 }: {
   opponentColor: PieceColor;
   /** The opponent's last reply in SAN, or `null` before the first one. */
@@ -73,6 +81,8 @@ export function OpponentReplyStrip({
   done: number;
   /** The player's moves in the chosen line, once one is chosen. */
   total: number | null;
+  /** What the move is, in place of "Opponent's reply". */
+  label?: string;
 }) {
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
@@ -88,6 +98,7 @@ export function OpponentReplyStrip({
             : "puzzle.session.blackPlayed",
           { move },
         );
+  const moveLabel = label ?? t("puzzle.session.replyLabel");
   const progress =
     total === null ? null : t("puzzle.session.progress", { done, total });
 
@@ -132,7 +143,7 @@ export function OpponentReplyStrip({
       testID="puzzle-opponent-reply"
       accessible
       accessibilityLabel={[
-        t("puzzle.session.replyLabel"),
+        moveLabel,
         sentence ?? t("puzzle.session.replyPending"),
         progress,
       ]
@@ -154,7 +165,7 @@ export function OpponentReplyStrip({
               numberOfLines={1}
               style={[styles.label, { color: colors.mutedForeground }]}
             >
-              {t("puzzle.session.replyLabel")}
+              {moveLabel}
             </Text>
             <SideMarker black={opponentColor === "b"} />
             <Text
