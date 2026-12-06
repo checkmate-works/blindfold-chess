@@ -41,7 +41,8 @@ describe('POST /api/mobile/v1/username', () => {
         username: 'chess_player1',
         displayName: 'チェス太郎',
       },
-      null
+      null,
+      { requireTermsAcceptance: false }
     );
   });
 
@@ -50,7 +51,8 @@ describe('POST /api/mobile/v1/username', () => {
     expect(createProfileForUser).toHaveBeenCalledWith(
       'user-1',
       { username: 'chess_player1', displayName: undefined, country: 'JP' },
-      null
+      null,
+      { requireTermsAcceptance: false }
     );
   });
 
@@ -62,7 +64,8 @@ describe('POST /api/mobile/v1/username', () => {
         username: 'chess_player1',
         displayName: undefined,
       },
-      null
+      null,
+      { requireTermsAcceptance: false }
     );
   });
 
@@ -76,17 +79,35 @@ describe('POST /api/mobile/v1/username', () => {
           username: undefined,
           displayName: undefined,
         },
-        null
+        null,
+        { requireTermsAcceptance: false }
       );
     }
   );
+
+  it('passes the terms version the app showed on, without requiring it', async () => {
+    await POST(request({ username: 'chess_player1', acceptedTermsVersion: '2026-12-06' }));
+    expect(createProfileForUser).toHaveBeenCalledWith(
+      'user-1',
+      { username: 'chess_player1', displayName: undefined, acceptedTermsVersion: '2026-12-06' },
+      null,
+      { requireTermsAcceptance: false }
+    );
+  });
+
+  it('passes no terms version on when the app sends something other than a string', async () => {
+    await POST(request({ username: 'chess_player1', acceptedTermsVersion: 20261206 }));
+    const [, input] = vi.mocked(createProfileForUser).mock.calls[0]!;
+    expect(input.acceptedTermsVersion).toBeUndefined();
+  });
 
   it.each(['ios', 'android'])('records %s as where the member registered', async (platform) => {
     await POST(request({ username: 'chess_player1' }, platform));
     expect(createProfileForUser).toHaveBeenCalledWith(
       'user-1',
       { username: 'chess_player1', displayName: undefined },
-      platform
+      platform,
+      { requireTermsAcceptance: false }
     );
   });
 
@@ -95,7 +116,8 @@ describe('POST /api/mobile/v1/username', () => {
     expect(createProfileForUser).toHaveBeenCalledWith(
       'user-1',
       { username: 'chess_player1', displayName: undefined },
-      null
+      null,
+      { requireTermsAcceptance: false }
     );
   });
 

@@ -7,6 +7,8 @@ import { expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles, signupPlatforms } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
+import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
+import { recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { checkDisplayName, readCountry } from '@/lib/users/profile-text-rules';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
@@ -19,6 +21,21 @@ export type CreateProfileInput = {
    * which the app does not have.
    */
   country?: string;
+  /**
+   * The terms version the registration screen showed and the member ticked
+   * their agreement to. Absent when the client showed no terms (app builds
+   * that predate the consent step).
+   */
+  acceptedTermsVersion?: string;
+};
+
+export type CreateProfileOptions = {
+  /**
+   * Refuse to register without an acceptance of the current terms. The web
+   * sets it; the mobile route does not, because app builds already in the
+   * stores send no acceptance and must keep being able to register.
+   */
+  requireTermsAcceptance: boolean;
 };
 
 /**
@@ -32,12 +49,38 @@ export type CreateProfileInput = {
  * `platform` is where the member is registering, recorded beside the profile
  * in `signup_platforms` for the admin pages; `null` (an app build that does
  * not say) records nothing rather than a guess.
+ *
+ * @design Registration is where the terms are first accepted
+ * The version the screen showed (`acceptedTermsVersion`) is checked before
+ * anything touches the database:
+ *  - none sent, and `requireTermsAcceptance` → `terms_not_accepted`
+ *  - a version other than {@link CURRENT_TERMS_VERSION} → with
+ *    `requireTermsAcceptance`, `terms_version_mismatch` (a page loaded before
+ *    a new version was deployed; the member reloads and reads the new one);
+ *    without it, the profile is created and no acceptance is recorded, since
+ *    recording a version the member never saw would be a false record
+ *  - the current version → recorded in the same transaction as the profile,
+ *    so a member never ends up with a profile and a lost acceptance, or an
+ *    acceptance for a registration that failed on a taken username
+ *
+ * A member registered without an acceptance is asked on their next visit by
+ * the consent prompt, and the write paths that publish content refuse until
+ * they accept.
  */
 export async function createProfileForUser(
   userId: string,
   input: CreateProfileInput,
-  platform: SignupPlatform | null
+  platform: SignupPlatform | null,
+  options: CreateProfileOptions
 ): Promise<ActionResult> {
+  const acceptedTermsVersion = input.acceptedTermsVersion;
+  if (acceptedTermsVersion === undefined) {
+    if (options.requireTermsAcceptance) return { error: 'terms_not_accepted' };
+  } else if (acceptedTermsVersion !== CURRENT_TERMS_VERSION) {
+    if (options.requireTermsAcceptance) return { error: 'terms_version_mismatch' };
+  }
+  const recordsTermsAcceptance = acceptedTermsVersion === CURRENT_TERMS_VERSION;
+
   const username = input.username?.trim();
   if (!username) {
     return { error: 'username_required' };
@@ -76,7 +119,7 @@ export async function createProfileForUser(
   // Create profile with chosen username.
   // The DB UNIQUE constraint on username handles race conditions.
   // One transaction, so a username taken in the race leaves no platform row
-  // behind for a member who has no profile yet.
+  // or terms acceptance behind for a member who has no profile yet.
   try {
     await db.transaction(async (tx) => {
       await tx.insert(profiles).values({
@@ -87,6 +130,9 @@ export async function createProfileForUser(
       });
       if (platform) {
         await tx.insert(signupPlatforms).values({ userId, platform });
+      }
+      if (recordsTermsAcceptance) {
+        await recordTermsAcceptance(userId, acceptedTermsVersion, platform, tx);
       }
     });
   } catch (e) {
