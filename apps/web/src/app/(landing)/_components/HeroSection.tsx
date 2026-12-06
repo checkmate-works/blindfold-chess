@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/app/_components';
+import { FaRocket } from 'react-icons/fa';
 
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -46,7 +47,10 @@ export function HeroSection({ locale, t, siteName }: Props) {
         <div className="flex flex-col items-center gap-6">
           <Link href={`/${locale}/getting-started`}>
             <Button variant="primary" size="lg" asChild className="hover:scale-105">
-              <span className="flex items-center gap-2">🚀 {t('getStarted')}</span>
+              <span className="flex items-center gap-2">
+                <FaRocket className="h-4 w-4" aria-hidden="true" />
+                {t('getStarted')}
+              </span>
             </Button>
           </Link>
 

@@ -11,6 +11,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
+import { FaCheck } from 'react-icons/fa';
 
 import { APPLE_SIGN_IN_ENABLED } from '@/lib/apple/sign-in-enabled';
 
@@ -60,10 +61,8 @@ export default async function SignUpPage({ params, searchParams }: Props) {
         {APPLE_SIGN_IN_ENABLED && <AppleOAuthButton namespace="signUp" next={next ?? undefined} />}
       </div>
 
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        <span aria-hidden="true" className="text-success">
-          &#x2713;
-        </span>{' '}
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <FaCheck className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
         {t('freeAssurance')}
       </p>
 
