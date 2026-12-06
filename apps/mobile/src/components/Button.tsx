@@ -6,7 +6,7 @@ import {
   ActivityIndicator,
   View,
 } from "react-native";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type {
   LayoutChangeEvent,
   StyleProp,
@@ -47,9 +47,26 @@ type ButtonProps = {
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
   textStyle?: TextStyle;
-  /** A glyph before the title, drawn in the title's colour. */
-  icon?: keyof typeof Ionicons.glyphMap;
+  /**
+   * A glyph before the title, drawn in the title's colour: an Ionicons name,
+   * or, for a mark Ionicons does not have (a site's logo), a function that
+   * draws it in the colour and size it is given.
+   */
+  icon?: keyof typeof Ionicons.glyphMap | ButtonIconRenderer;
+  /**
+   * A smaller glyph after the title, in the muted colour. Where `icon` says
+   * what the button is about, this says what pressing it does
+   * (`EXTERNAL_LINK_ICON`: leaves the app), so the two read as separate
+   * marks rather than a pair of icons side by side.
+   */
+  trailingIcon?: keyof typeof Ionicons.glyphMap;
   testID?: string;
+  /**
+   * What a screen reader says, when the visible title leans on a logo `icon`
+   * to name what it is about ("Analyze" beside the Lichess knight). Defaults
+   * to `title`.
+   */
+  accessibilityLabel?: string;
   /**
    * The button's own outer view, so the button itself can be measured (a
    * help spotlight target) without wrapping it in another view, which would
@@ -59,7 +76,18 @@ type ButtonProps = {
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
+/** Draws a leading glyph that is not an Ionicons name. */
+export type ButtonIconRenderer = (paint: {
+  color: string;
+  size: number;
+}) => ReactNode;
+
 const ICON_SIZE: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 18 };
+const TRAILING_ICON_SIZE: Record<ButtonSize, number> = {
+  sm: 12,
+  md: 14,
+  lg: 16,
+};
 
 /** The fill, border, and label colours of one variant in one state. */
 type VariantPaint = {
@@ -124,7 +152,9 @@ export function Button({
   style,
   textStyle,
   icon,
+  trailingIcon,
   testID,
+  accessibilityLabel,
   ref,
   onLayout,
 }: ButtonProps) {
@@ -152,7 +182,7 @@ export function Button({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       testID={testID}
       style={({ pressed }) => {
@@ -175,6 +205,8 @@ export function Button({
           <View style={styles.content}>
             {loading ? (
               <ActivityIndicator color={paint.label} size="small" />
+            ) : typeof icon === "function" ? (
+              icon({ color: paint.label, size: ICON_SIZE[size] })
             ) : (
               icon && (
                 <Ionicons
@@ -194,6 +226,15 @@ export function Button({
             >
               {title}
             </Text>
+            {trailingIcon && (
+              <Ionicons
+                name={trailingIcon}
+                size={TRAILING_ICON_SIZE[size]}
+                color={colors.mutedForeground}
+                accessible={false}
+                importantForAccessibility="no"
+              />
+            )}
           </View>
         );
       }}
