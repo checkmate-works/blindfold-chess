@@ -10,6 +10,7 @@ import {
 
 import {
   CelebrationMark,
+  DoneMark,
   ListRow,
   ListSection,
   TabScrollView,
@@ -36,7 +37,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * the current rank over the ladder, the next goal with how far each of its
  * stages is (learn, practice, exam) and its requirements, then every rank
  * as one row of the road to black belt. A rank row opens the rank's own
- * screen (`dojo/ranks/[slug]`).
+ * screen (`dojo/ranks/[slug]`). An earned rank's row ends in the done mark
+ * (`DoneMark`), as a met requirement's does; the next rank and those after
+ * it keep their word ("Next", "Not yet").
  *
  * The rank is the signed-in account's highest one (`GET /me`); signed out
  * there is none, so the goal is 5kyu and a line under the ladder says an
@@ -135,18 +138,27 @@ export default function DojoTab() {
         )}
 
         <ListSection title={t("dojo.journeyTitle")}>
-          {EARNED_RANK_SLUGS.map((slug) => (
-            <ListRow
-              key={slug}
-              testID={`dojo-rank-${slug}`}
-              leading={<BeltBadge slug={slug} />}
-              title={t(`ranks.names.${slug}`)}
-              subtitle={t(`ranks.criteria.${slug}`)}
-              // dojo.status.achieved, dojo.status.next, dojo.status.locked
-              value={t(`dojo.status.${rankStanding(slug, highest)}`)}
-              onPress={() => router.push(`/dojo/ranks/${slug}` as Href)}
-            />
-          ))}
+          {EARNED_RANK_SLUGS.map((slug) => {
+            const standing = rankStanding(slug, highest);
+            const name = t(`ranks.names.${slug}`);
+            const criteria = t(`ranks.criteria.${slug}`);
+            // dojo.status.achieved, dojo.status.next, dojo.status.locked
+            const status = t(`dojo.status.${standing}`);
+            const earned = standing === "achieved";
+            return (
+              <ListRow
+                key={slug}
+                testID={`dojo-rank-${slug}`}
+                leading={<BeltBadge slug={slug} />}
+                title={name}
+                subtitle={criteria}
+                value={earned ? undefined : status}
+                trailing={earned ? <DoneMark /> : undefined}
+                accessibilityLabel={`${name}, ${criteria}, ${status}`}
+                onPress={() => router.push(`/dojo/ranks/${slug}` as Href)}
+              />
+            );
+          })}
         </ListSection>
       </TabScrollView>
       <ScreenTourSheet
