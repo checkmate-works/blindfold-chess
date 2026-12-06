@@ -364,3 +364,23 @@ export const reportResolutionClaims = pgTable('report_resolution_claims', {
   token: uuid('token').defaultRandom().notNull(),
   ...createdAtOnly,
 });
+
+/** Durable, private notification payloads; retries reuse the same delivery ID. */
+export const reportNotificationBatches = pgTable(
+  'report_notification_batches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    payload: jsonb('payload')
+      .$type<{ from: string; to: string; subject: string; html: string }>()
+      .notNull(),
+    newReportIds: jsonb('new_report_ids').$type<string[]>().notNull(),
+    reminderReportIds: jsonb('reminder_report_ids').$type<string[]>().notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    ...createdAtOnly,
+  },
+  (table) => [
+    index('idx_report_notification_batches_pending')
+      .on(table.createdAt)
+      .where(sql`${table.sentAt} IS NULL`),
+  ]
+);

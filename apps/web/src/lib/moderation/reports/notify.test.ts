@@ -42,31 +42,67 @@ const state: {
 
 vi.mock('@sentry/nextjs');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    // The module issues its three reads in a fixed order: new, stale, overdue.
+type StoredBatch = {
+  id: string;
+  createdAt: Date;
+  sentAt: Date | null;
+  payload: { from: string; to: string; subject: string; html: string };
+  newReportIds: string[];
+  reminderReportIds: string[];
+};
+let pendingBatch: StoredBatch | null = null;
+let failCompletion = false;
+
+vi.mock('@/lib/db', async () => {
+  const schema = await actualDbSchema();
+  const database = {
+    execute: vi.fn(async () => []),
     select: () => ({
-      from: () => ({
+      from: (table: unknown) => ({
         where: (condition: SQL | undefined) => {
+          if (table === schema.reportNotificationBatches)
+            return { limit: async () => (pendingBatch ? [pendingBatch] : []) };
+          const query = render(condition);
+          if (query.includes(' in ('))
+            return Promise.resolve(query.includes('notified_at') ? state.newRows : state.staleRows);
           state.selectWheres.push(condition);
-          const call = state.selectWheres.length;
-          if (call === 1) return Promise.resolve(state.newRows);
-          if (call === 2) return Promise.resolve(state.staleRows);
+          const call = (state.selectWheres.length - 1) % 3;
+          if (call === 0) return Promise.resolve(state.newRows);
+          if (call === 1) return Promise.resolve(state.staleRows);
           return Promise.resolve([state.overdue]);
         },
       }),
     }),
-    update: () => ({
+    insert: () => ({
+      values: (values: Omit<StoredBatch, 'id' | 'sentAt'>) => ({
+        returning: async () => {
+          pendingBatch = { ...values, id: 'batch-1', sentAt: null };
+          return [pendingBatch];
+        },
+      }),
+    }),
+    update: (table: unknown) => ({
       set: (values: Record<string, unknown>) => ({
         where: (condition: SQL | undefined) => {
+          if (table === schema.reportNotificationBatches) {
+            pendingBatch = null;
+            return Promise.resolve();
+          }
+          if (failCompletion) throw new Error('completion failed');
           state.updates.push({ values, where: condition });
           return Promise.resolve();
         },
       }),
     }),
-  },
-}));
+  };
+  return {
+    ...schema,
+    db: {
+      ...database,
+      transaction: async (work: (tx: typeof database) => Promise<unknown>) => work(database),
+    },
+  };
+});
 
 const mockSend = vi.fn();
 vi.mock('resend', () => ({
@@ -104,6 +140,8 @@ function sentryMessages(): string[] {
 }
 
 beforeEach(() => {
+  pendingBatch = null;
+  failCompletion = false;
   state.newRows = [];
   state.staleRows = [];
   state.overdue = { count: 0, oldest: null };
@@ -125,6 +163,29 @@ afterEach(() => {
 });
 
 describe('notifyOpenContentReports', () => {
+  it('reuses the persisted payload and delivery key after a completion failure', async () => {
+    state.newRows = [{ id: 'r1', targetType: 'topic_post', targetId: 't1' }];
+    failCompletion = true;
+    await expect(notifyOpenContentReports(NOW)).rejects.toThrow('completion failed');
+    const first = mockSend.mock.calls[0];
+    failCompletion = false;
+    await notifyOpenContentReports(new Date(NOW.getTime() + 60 * 60 * 1000));
+    expect(mockSend.mock.calls[1]).toEqual(first);
+    expect(first[1]).toEqual({ idempotencyKey: 'content-reports/batch-1' });
+  });
+
+  it('stops automatic retries before the delivery key expires', async () => {
+    state.newRows = [{ id: 'r1', targetType: 'topic_post', targetId: 't1' }];
+    failCompletion = true;
+    await expect(notifyOpenContentReports(NOW)).rejects.toThrow('completion failed');
+    mockSend.mockClear();
+    await expect(
+      notifyOpenContentReports(new Date(NOW.getTime() + 23 * 60 * 60 * 1000))
+    ).rejects.toThrow('operator reconciliation');
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(sentryMessages()).toContain('content-reports-delivery-needs-review');
+  });
+
   it('reads open unnotified reports, open unreminded reports older than 12 hours, and open reports older than 24 hours', async () => {
     await notifyOpenContentReports(NOW);
 

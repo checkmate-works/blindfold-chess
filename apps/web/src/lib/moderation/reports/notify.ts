@@ -1,12 +1,12 @@
 import { SITE_URL } from '@/config';
 import { escapeHtml } from '@blindfold-chess/features/utils';
 import * as Sentry from '@sentry/nextjs';
-import { and, count, eq, inArray, isNull, lt, min } from 'drizzle-orm';
-import { Resend } from 'resend';
+import { and, count, eq, isNull, lt, min } from 'drizzle-orm';
 import 'server-only';
 
 import { contentReports, db } from '@/lib/db';
 
+import { deliverReportDigest } from './notification-delivery';
 import type { ReportTargetType } from './types';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -60,10 +60,10 @@ type StaleReportRow = { id: string; createdAt: Date };
  *
  * Mailing on every report would turn a burst of reports into a flood of
  * email, which is both noise for a single moderator and a way for someone to
- * bury a real report. A digest caps the volume at 24 emails a day whatever
- * the report volume, and a send that fails is simply retried by the next run
- * because the stamps are written only on success. Each report triggers at
- * most two emails: when it is new, and once more if it is still open after
+ * bury a real report. The hourly schedule normally produces at most 24 digests per day.
+ * A durable batch preserves its payload and idempotency key across retries.
+ * Batches older than 23 hours need operator reconciliation before delivery
+ * resumes. Each report is included in two notification phases at most: when it is new, and once more if it is still open after
  * 12 hours.
  *
  * @design The email carries counts and a link, nothing else
@@ -135,10 +135,6 @@ export async function notifyOpenContentReports(
     overdueCount,
   };
 
-  if (newReports.length === 0 && staleReports.length === 0) {
-    return result;
-  }
-
   const to = process.env.MODERATION_NOTIFY_EMAIL || process.env.CONTACT_TO_EMAIL;
   const from = process.env.CONTACT_FROM_EMAIL;
   const apiKey = process.env.RESEND_API_KEY;
@@ -158,41 +154,16 @@ export async function notifyOpenContentReports(
   }
 
   const email = buildDigestEmail(newReports, staleReports, now);
-  const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({
-    from,
-    to,
-    subject: email.subject,
-    html: email.html,
-  });
-  if (error) {
-    throw new Error(`Content-report digest send failed: ${error.message}`);
-  }
-
-  if (newReports.length > 0) {
-    await db
-      .update(contentReports)
-      .set({ notifiedAt: now })
-      .where(
-        inArray(
-          contentReports.id,
-          newReports.map((row) => row.id)
-        )
-      );
-  }
-  if (staleReports.length > 0) {
-    await db
-      .update(contentReports)
-      .set({ remindedAt: now })
-      .where(
-        inArray(
-          contentReports.id,
-          staleReports.map((row) => row.id)
-        )
-      );
-  }
-
-  return { ...result, sent: true };
+  const sent = await deliverReportDigest(
+    {
+      payload: { from, to, subject: email.subject, html: email.html },
+      newReportIds: newReports.map((row) => row.id),
+      reminderReportIds: staleReports.map((row) => row.id),
+    },
+    apiKey,
+    now
+  );
+  return { ...result, sent };
 }
 
 function hoursSince(value: Date | string, now: Date): number {

@@ -1115,3 +1115,6 @@ CREATE POLICY "position_tags_select" ON "position_tags"
 
 ALTER TABLE "report_resolution_claims" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "report_resolution_claims" FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE "report_notification_batches" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "report_notification_batches" FORCE ROW LEVEL SECURITY;
