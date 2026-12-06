@@ -47,6 +47,13 @@ export const lightColors = {
   podiumSilverForeground: "#4b5563",
   podiumBronze: "#c17f3f",
   podiumBronzeForeground: "#c2410c",
+  // The streak's flame (`StreakIcon`, 連続練習日数): a warm orange with a
+  // lighter yellow core, so the drawing reads as fire as the 🔥 emoji did.
+  // The icon is decorative (the words beside it say "streak"), so it is not
+  // held to a contrast ratio; the orange is a step lighter than
+  // `accentOrange` because the darker one read as red-brown at 14px.
+  streakFlame: "#f97316",
+  streakFlameCore: "#fcd34d",
   border: "#cccccc",
   input: "#ffffff",
   ring: "#3893E8",
@@ -120,6 +127,10 @@ export const darkColors = {
   podiumSilverForeground: "#d1d5db",
   podiumBronze: "#d18f52",
   podiumBronzeForeground: "#fb923c",
+  // A step lighter than light mode's flame, as the other accents are, so
+  // it glows rather than sits dark on the warm near-black page.
+  streakFlame: "#fb923c",
+  streakFlameCore: "#fde68a",
   border: "#7f7f7f",
   input: "#2b2926",
   ring: "#3893E8",

@@ -70,6 +70,8 @@
   --color-podium-silver-foreground: var(--color-podium-silver-foreground);
   --color-podium-bronze: var(--color-podium-bronze);
   --color-podium-bronze-foreground: var(--color-podium-bronze-foreground);
+  --color-streak-flame: var(--color-streak-flame);
+  --color-streak-flame-core: var(--color-streak-flame-core);
   --color-border: var(--color-border);
   --color-input: var(--color-input);
   --color-ring: var(--color-ring);
