@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -14,9 +15,10 @@ import DateTimePicker, {
 import * as Localization from "expo-localization";
 import { useTranslation } from "react-i18next";
 
-import { useTheme, fontSize, fontWeight, spacing } from "../theme";
+import { useTheme, fontSize, fontWeight, spacing, touchTarget } from "../theme";
 import { BottomSheet } from "./BottomSheet";
 import { ListRow, ListSection } from "./List";
+import { stepOption } from "./step-option";
 import {
   dateToTimeOfDay,
   formatTimeOfDay,
@@ -243,6 +245,127 @@ function stepsOfDay(minuteInterval: MinuteInterval): TimeOfDay[] {
   return steps;
 }
 
+type StepperRowProps<T extends number> = {
+  label: string;
+  /** Every value the setting takes, in ascending order. */
+  options: readonly T[];
+  /** May be off the list (an older stored setting); see `stepOption`. */
+  value: T;
+  onChange: (value: T) => void;
+  /**
+   * The value as the row shows it and, unless `formatSpokenValue` is given,
+   * as screen readers read it. Keep it short: a long value squeezes the
+   * label beside it onto two lines, since the buttons take their own room.
+   */
+  formatValue: (value: T) => string;
+  /**
+   * The value as screen readers read it, for a shown value that abbreviates
+   * (`Lv 7 · 1920` read as "Level 7 (1920 ELO)").
+   */
+  formatSpokenValue?: (value: T) => string;
+  /** The buttons get `${testID}-decrement` and `${testID}-increment`. */
+  testID?: string;
+};
+
+/**
+ * A settings row for a number on a short ordered scale (an engine level, a
+ * number of seconds): the current value, then − and + buttons that move it
+ * one step, the way iOS's stepper does. It replaces a `SelectRow` whose
+ * sheet would list a dozen or more numbers in a row, where the player wants
+ * "a little stronger", not to scan a list.
+ *
+ * @design One step per press, the whole row adjustable
+ *
+ * A button at the end of the scale is disabled rather than hidden, so the
+ * pair never moves. VoiceOver and TalkBack read the row as one adjustable
+ * element (label and value), and swiping up or down steps it, as with the
+ * platforms' own steppers; the two buttons are not reached on their own.
+ *
+ * Each button is at least the platform's touch target (44pt / 48dp) square,
+ * drawn side by side on one sunken pill, so the targets meet by their drawn
+ * size, not by `hitSlop`.
+ */
+export function StepperRow<T extends number>({
+  label,
+  options,
+  value,
+  onChange,
+  formatValue,
+  formatSpokenValue,
+  testID,
+}: StepperRowProps<T>) {
+  const { colors } = useTheme();
+  const lower = stepOption(options, value, -1);
+  const higher = stepOption(options, value, 1);
+  const shown = formatValue(value);
+  const spoken = formatSpokenValue?.(value) ?? shown;
+
+  const step = (next: T | null) => {
+    if (next !== null) onChange(next);
+  };
+
+  const button = (icon: "remove" | "add", next: T | null, suffix: string) => (
+    <Pressable
+      onPress={() => step(next)}
+      disabled={next === null}
+      accessible={false}
+      importantForAccessibility="no"
+      style={({ pressed }) => [
+        styles.stepperButton,
+        pressed && { backgroundColor: colors.muted },
+      ]}
+      testID={testID ? `${testID}-${suffix}` : undefined}
+    >
+      <Ionicons
+        name={icon}
+        size={20}
+        color={next === null ? colors.mutedForeground : colors.foreground}
+        style={next === null ? styles.stepperDisabled : undefined}
+      />
+    </Pressable>
+  );
+
+  return (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: spoken }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === "increment") step(higher);
+        if (event.nativeEvent.actionName === "decrement") step(lower);
+      }}
+      testID={testID}
+    >
+      <ListRow
+        title={label}
+        value={shown}
+        trailing={
+          <View
+            style={[
+              styles.stepper,
+              {
+                backgroundColor: colors.background,
+                borderColor: colors.panelBorder,
+              },
+            ]}
+          >
+            {button("remove", lower, "decrement")}
+            <View
+              style={[
+                styles.stepperDivider,
+                { backgroundColor: colors.panelBorder },
+              ]}
+            />
+            {button("add", higher, "increment")}
+          </View>
+        }
+      />
+    </View>
+  );
+}
+
 type SwitchRowProps = {
   label: string;
   description?: string;
@@ -317,6 +440,26 @@ const styles = StyleSheet.create({
   },
   wheel: {
     alignItems: "center",
+  },
+  stepper: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderWidth: 1,
+    borderRadius: touchTarget.actionSize / 2,
+    overflow: "hidden",
+  },
+  stepperButton: {
+    minWidth: touchTarget.actionSize + 4,
+    minHeight: touchTarget.actionSize,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepperDivider: {
+    width: 1,
+    marginVertical: 10,
+  },
+  stepperDisabled: {
+    opacity: 0.4,
   },
   switchRow: {
     flexDirection: "row",
