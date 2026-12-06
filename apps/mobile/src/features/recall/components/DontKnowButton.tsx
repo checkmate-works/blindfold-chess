@@ -5,54 +5,41 @@ import {
   Animated,
   Pressable,
   StyleSheet,
-  Text,
 } from "react-native";
 
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  touchTarget,
-  useTheme,
-} from "../../../theme";
+import { borderRadius, touchTarget, useTheme } from "../../../theme";
 
 type Props = {
-  /** What the button says, drawn only while `emphasized`; always read out. */
+  /** What a screen reader says: "I don't know", or "Show answer". */
   label: string;
-  /**
-   * The player is stuck on this move: the icon grows into a filled pill
-   * that names itself.
-   */
+  /** The player is stuck on this move: the glyph fills in and pops. */
   emphasized: boolean;
   onPress: () => void;
   testID?: string;
 };
 
-/** How far the pill grows when it first appears, and back. */
-const POP_SCALE = 1.15;
+/** How far the glyph grows when it fills in, and back. */
+const POP_SCALE = 1.35;
 const POP_MS = 140;
 
-/**
- * The pill's drawn height. It sits beside the opponent chip, so it reaches
- * the touch minimum by drawn width and by `hitSlop` above and below only,
- * never toward the chip. The icon is drawn at the full touch size.
- */
-const PILL_HEIGHT = 36;
+/** The filled disc drawn behind the glyph once it is emphasized. */
+const DISC_SIZE = 32;
 
 /**
- * Recall's "I don't know", kept in the progress row above the board so the
- * board can take the whole width (the footer it sat in before cost the
- * board the height of a large button).
+ * Recall's "I don't know", a question mark leading the header's buttons,
+ * drawn as `HeaderIconButton` draws its glyphs. It is in the header so the
+ * column under it can give the board the whole width.
  *
  * @description
- * Most of the time it is a bare question-mark icon: it is pressed rarely,
- * and a labelled button on every move would draw the eye away from the
- * keypad. An icon that small is easy to overlook just when it is needed,
- * so once the player has got the current move wrong `emphasized` times,
- * it turns into a filled primary pill with its label, popping once as it
- * does (not under Reduce Motion), so the way out is seen without having
- * been looked for. The pill goes back to the icon when the game moves on.
+ * A header glyph is easy to overlook at the moment it is needed, so once
+ * the player has got the current move wrong often enough (`emphasized`)
+ * it turns into a white question mark on a filled `primary` disc and pops
+ * once (not under Reduce Motion): the way out is pointed to without being
+ * looked for. The shape changes along with the colour, so the state reads
+ * without telling colours apart. It goes back to the plain glyph when the
+ * game moves on. There is no label beside it: the header's title holds the
+ * progress, and a pill wide enough for "Show answer" would squeeze it out
+ * on a 375pt phone.
  */
 export function DontKnowButton({ label, emphasized, onPress, testID }: Props) {
   const { colors } = useTheme();
@@ -85,69 +72,46 @@ export function DontKnowButton({ label, emphasized, onPress, testID }: Props) {
   }, [emphasized, scale]);
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        hitSlop={emphasized ? PILL_HIT_SLOP : undefined}
-        testID={testID}
-        style={({ pressed }) =>
-          emphasized
-            ? [
-                styles.pill,
-                {
-                  backgroundColor: colors.primary,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]
-            : [
-                styles.icon,
-                {
-                  backgroundColor: pressed ? colors.muted : "transparent",
-                },
-              ]
-        }
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: pressed ? colors.muted : "transparent" },
+      ]}
+    >
+      <Animated.View
+        style={[
+          styles.disc,
+          emphasized && { backgroundColor: colors.primary },
+          { transform: [{ scale }] },
+        ]}
       >
         <Ionicons
-          name={emphasized ? "help-circle" : "help-circle-outline"}
-          size={emphasized ? 18 : 26}
+          name={emphasized ? "help" : "help-circle-outline"}
+          size={emphasized ? 22 : 24}
           color={emphasized ? colors.primaryForeground : colors.foreground}
         />
-        {emphasized && (
-          <Text
-            numberOfLines={1}
-            style={[styles.label, { color: colors.primaryForeground }]}
-          >
-            {label}
-          </Text>
-        )}
-      </Pressable>
-    </Animated.View>
+      </Animated.View>
+    </Pressable>
   );
 }
 
-const PILL_SLOP = (touchTarget.actionSize - PILL_HEIGHT) / 2;
-const PILL_HIT_SLOP = { top: PILL_SLOP, bottom: PILL_SLOP };
-
 const styles = StyleSheet.create({
-  icon: {
+  button: {
     width: touchTarget.actionSize,
     height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
+    borderRadius: borderRadius.button,
     alignItems: "center",
     justifyContent: "center",
   },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    minHeight: PILL_HEIGHT,
-    paddingHorizontal: spacing.md,
+  disc: {
+    width: DISC_SIZE,
+    height: DISC_SIZE,
     borderRadius: borderRadius.full,
-  },
-  label: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

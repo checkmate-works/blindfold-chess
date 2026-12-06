@@ -2,14 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Animated,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -71,14 +69,7 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-import {
-  boardBleed,
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  useTheme,
-} from "../../../../theme";
+import { boardBleed, fontSize, spacing, useTheme } from "../../../../theme";
 
 type Params = {
   pgn: string;
@@ -113,15 +104,15 @@ type Params = {
  * out.
  *
  * The board is as wide as an AI game's, so moving between the two does not
- * change its size. To leave it that height, nothing is pinned under the
- * keypad: "I don't know" is the question mark at the end of the progress
- * row (`DontKnowButton`, which grows into a labelled pill once the player
- * is stuck on a move), and "Auto-fill All", offered from the second
- * "I don't know", is in the gear's sheet.
+ * change its size, and the keypad's submit row still fits a 6.3-inch
+ * iPhone's screen under it. That leaves no room for anything else in the
+ * column: the progress is the header's title, "I don't know" is the
+ * question mark leading the header's buttons (`DontKnowButton`, which
+ * fills in once the player is stuck on a move), and "Auto-fill All",
+ * offered from the second "I don't know", is in the gear's sheet.
  *
  * "Auto-fill opponent's moves" is a setting, not something pressed every
- * move, so it is in the gear's sheet too; the chip beside the progress
- * keeps its state in view and opens the same sheet. It is
+ * move, so it is in the gear's sheet too. It is
  * remembered on the device (`useRecallSettings`), so the next recall from
  * the setup starts where the player left it; a recall from a game starts
  * with it on (`Params.auto`).
@@ -235,10 +226,33 @@ function RecallRun({
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
 
+  // The mistakes on the move being asked for; "I don't know" in the header
+  // stands out once there are enough of them.
+  const currentMistakes = countCurrentMoveMistakes(state.log);
+  const offerAnswer = currentMistakes >= DONT_KNOW_PROMPT_THRESHOLD;
+  // The header is set up before the handlers below exist, so it calls the
+  // latest one through this ref rather than a stale copy of the state.
+  const dontKnowRef = useRef(() => {});
+
   useLayoutEffect(() => {
     navigation.setOptions({
+      // The progress takes the title's place, so the column under the
+      // header holds no row above the board.
+      headerTitle: () => (
+        <View style={styles.headerProgress}>
+          <ProgressBar current={state.index} total={moves.length} inline />
+        </View>
+      ),
       headerRight: () => (
         <View style={styles.headerButtons}>
+          <DontKnowButton
+            label={
+              offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")
+            }
+            emphasized={currentMistakes >= DONT_KNOW_EMPHASIS_THRESHOLD}
+            onPress={() => dontKnowRef.current()}
+            testID="recall-dont-know"
+          />
           <HeaderIconButton
             icon="list"
             accessibilityLabel={t("recall.moves")}
@@ -261,7 +275,15 @@ function RecallRun({
         </View>
       ),
     });
-  }, [navigation, t, boardVisibility]);
+  }, [
+    navigation,
+    t,
+    boardVisibility,
+    state.index,
+    moves.length,
+    offerAnswer,
+    currentMistakes,
+  ]);
 
   const complete = isRecallComplete(state);
   const handedOff = useRef(false);
@@ -292,8 +314,6 @@ function RecallRun({
   const sideToMove: Side = isBlackToMoveFromFen(position.fen)
     ? "black"
     : "white";
-  const currentMistakes = countCurrentMoveMistakes(state.log);
-  const offerAnswer = currentMistakes >= DONT_KNOW_PROMPT_THRESHOLD;
   const feedback = state.lastFeedback;
 
   // An opened board closes once the game moves on, as an AI game's closes
@@ -317,6 +337,8 @@ function RecallRun({
       useNativeDriver: true,
     }).start();
   };
+
+  dontKnowRef.current = () => advance(revealRecallMove(state));
 
   // A move from the keypad or from the board, graded alike.
   const handleSubmit = (san: string) => {
@@ -377,49 +399,6 @@ function RecallRun({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.progressRow}>
-            <View style={styles.progress}>
-              <ProgressBar current={state.index} total={moves.length} inline />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("recall.autoOpponentMoves")}
-              accessibilityState={{ checked: state.autoOpponent }}
-              onPress={() => setSettingsOpen(true)}
-              hitSlop={CHIP_HIT_SLOP}
-              style={({ pressed }) => [
-                styles.chip,
-                {
-                  backgroundColor: pressed ? colors.muted : colors.background,
-                  borderColor: colors.panelBorder,
-                },
-              ]}
-              testID="recall-auto-opponent-chip"
-            >
-              <Text
-                numberOfLines={1}
-                style={[styles.chipText, { color: colors.foreground }]}
-              >
-                {state.autoOpponent
-                  ? t("practice.recall.opponentAuto")
-                  : t("practice.recall.opponentManual")}
-              </Text>
-              <Ionicons
-                name="chevron-down"
-                size={14}
-                color={colors.mutedForeground}
-              />
-            </Pressable>
-            <DontKnowButton
-              label={
-                offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")
-              }
-              emphasized={currentMistakes >= DONT_KNOW_EMPHASIS_THRESHOLD}
-              onPress={() => advance(revealRecallMove(state))}
-              testID="recall-dont-know"
-            />
-          </View>
-
           <View style={styles.board}>
             <InlineBoard
               fen={position.fen}
@@ -521,8 +500,8 @@ function RecallRun({
 }
 
 /**
- * Wrong attempts on the current move from which "I don't know" turns from
- * a bare icon into a labelled pill. One below the shared
+ * Wrong attempts on the current move from which the header's "I don't
+ * know" is filled in to stand out. One below the shared
  * `DONT_KNOW_PROMPT_THRESHOLD`, at which its label becomes "Show answer":
  * the icon is easy to miss, so it is pointed out one wrong move before the
  * answer is offered, while the player may still want to keep trying.
@@ -548,9 +527,6 @@ const CONTENT_PADDING_TOP = spacing.sm;
 const CONTENT_PADDING_BOTTOM = spacing.md;
 const CONTENT_GAP = spacing.sm;
 
-/** Brings the chip's touch area to the 44pt minimum. */
-const CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
-
 const styles = StyleSheet.create({
   body: {
     flex: 1,
@@ -565,32 +541,14 @@ const styles = StyleSheet.create({
     paddingBottom: CONTENT_PADDING_BOTTOM,
     gap: CONTENT_GAP,
   },
+  // Wide enough for "120 / 120" and a short track beside it on a 375pt
+  // phone, where the title has the room the four header buttons leave.
+  headerProgress: {
+    width: 104,
+  },
   headerButtons: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  progressRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  progress: {
-    flex: 1,
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    minHeight: 28,
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderRadius: borderRadius.full,
-    flexShrink: 1,
-  },
-  chipText: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    flexShrink: 1,
   },
   feedbackRow: {
     flexDirection: "row",
