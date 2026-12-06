@@ -1,10 +1,28 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
+import DateTimePicker, {
+  DateTimePickerAndroid,
+} from "@react-native-community/datetimepicker";
+import * as Localization from "expo-localization";
+import { useTranslation } from "react-i18next";
 
 import { useTheme, fontSize, fontWeight, spacing } from "../theme";
 import { BottomSheet } from "./BottomSheet";
 import { ListRow, ListSection } from "./List";
+import {
+  dateToTimeOfDay,
+  formatTimeOfDay,
+  timeOfDayToDate,
+  type TimeOfDay,
+} from "./time-of-day";
 
 type SelectRowProps<T> = {
   label: string;
@@ -101,6 +119,131 @@ export function SelectRow<T>({
   );
 }
 
+/** The minute steps both platforms' time pickers accept. */
+export type MinuteInterval = 1 | 5 | 10 | 15 | 20 | 30;
+
+type TimePickerRowProps = {
+  label: string;
+  /** 24-hour `HH:MM`. */
+  value: TimeOfDay;
+  /** Called with the new 24-hour `HH:MM`, only when it differs from `value`. */
+  onChange: (value: TimeOfDay) => void;
+  /** The step the time can be set in; every value given back is on it. */
+  minuteInterval?: MinuteInterval;
+  testID?: string;
+};
+
+/**
+ * A settings row showing a time of day; tapping it opens the platform's own
+ * time picker.
+ *
+ * @design Each platform's own picker
+ *
+ * - iOS: the wheel, in a bottom sheet opened from the row, as the Clock
+ *   app's alarm and the Settings app's schedules set a time. The wheel
+ *   style is the one iOS keeps `minuteInterval` in (the compact and inline
+ *   styles drop it), and the time is handed back when the sheet closes, so
+ *   turning the wheel saves once rather than at every stop.
+ * - Android: Material's time dialog, which snaps to `minuteInterval` and
+ *   hands the time back on OK; Cancel changes nothing.
+ * - Web (screens looked at in a browser): the picker has no web build, so
+ *   the row falls back to `SelectRow` over every step of the day.
+ *
+ * The row writes the time the way the device does (`8:30 PM` or `20:30`),
+ * and the pickers follow the device's 12- or 24-hour setting too.
+ */
+export function TimePickerRow({
+  label,
+  value,
+  onChange,
+  minuteInterval = 1,
+  testID,
+}: TimePickerRowProps) {
+  const { colors, isDark } = useTheme();
+  const { i18n } = useTranslation();
+  const [draft, setDraft] = useState<TimeOfDay | null>(null);
+  const uses24HourClock =
+    Localization.getCalendars()[0]?.uses24hourClock ?? true;
+  const format = (time: TimeOfDay) =>
+    formatTimeOfDay(time, i18n.language, uses24HourClock);
+  const commit = (next: TimeOfDay) => {
+    if (next !== value) onChange(next);
+  };
+
+  if (Platform.OS === "web") {
+    return (
+      <SelectRow
+        label={label}
+        options={stepsOfDay(minuteInterval)}
+        value={value}
+        onChange={commit}
+        formatOption={format}
+        testID={testID}
+      />
+    );
+  }
+
+  const open = () => {
+    if (Platform.OS === "android") {
+      DateTimePickerAndroid.open({
+        mode: "time",
+        value: timeOfDayToDate(value),
+        is24Hour: uses24HourClock,
+        minuteInterval,
+        onChange: (event, date) => {
+          if (event.type === "set" && date) {
+            commit(dateToTimeOfDay(date, minuteInterval));
+          }
+        },
+      });
+    } else {
+      setDraft(value);
+    }
+  };
+
+  const close = () => {
+    if (draft !== null) commit(draft);
+    setDraft(null);
+  };
+
+  return (
+    <>
+      <ListRow
+        title={label}
+        value={format(value)}
+        onPress={open}
+        testID={testID}
+      />
+      {Platform.OS === "ios" ? (
+        <BottomSheet visible={draft !== null} onClose={close} title={label}>
+          <View style={styles.wheel}>
+            <DateTimePicker
+              mode="time"
+              display="spinner"
+              value={timeOfDayToDate(draft ?? value)}
+              minuteInterval={minuteInterval}
+              themeVariant={isDark ? "dark" : "light"}
+              textColor={colors.foreground}
+              onChange={(_event, date) => {
+                if (date) setDraft(dateToTimeOfDay(date, minuteInterval));
+              }}
+              testID={testID ? `${testID}-picker` : undefined}
+            />
+          </View>
+        </BottomSheet>
+      ) : null}
+    </>
+  );
+}
+
+function stepsOfDay(minuteInterval: MinuteInterval): TimeOfDay[] {
+  const steps: TimeOfDay[] = [];
+  for (let minutes = 0; minutes < 24 * 60; minutes += minuteInterval) {
+    steps.push(dateToTimeOfDay(new Date(2000, 0, 1, 0, minutes)));
+  }
+  return steps;
+}
+
 type SwitchRowProps = {
   label: string;
   description?: string;
@@ -172,6 +315,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     lineHeight: 20,
     marginBottom: spacing.md,
+  },
+  wheel: {
+    alignItems: "center",
   },
   switchRow: {
     flexDirection: "row",
