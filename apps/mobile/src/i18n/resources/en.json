@@ -1199,7 +1199,9 @@
       "googleOAuth": "Register with Google",
       "orDivider": "or",
       "authError": "Registration failed. Please try again.",
-      "appleOAuth": "Sign up with Apple"
+      "appleOAuth": "Sign up with Apple",
+      "emailSuggestion": "Did you mean {{email}}?",
+      "useEmailSuggestion": "Use {{domain}}"
     },
     "confirmCode": {
       "title": "Enter Confirmation Code",

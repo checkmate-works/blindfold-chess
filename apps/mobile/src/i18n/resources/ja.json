@@ -1199,7 +1199,9 @@
       "googleOAuth": "Google で登録",
       "orDivider": "または",
       "authError": "登録に失敗しました。もう一度お試しください。",
-      "appleOAuth": "Apple で登録"
+      "appleOAuth": "Apple で登録",
+      "emailSuggestion": "{{email}} の間違いではありませんか？",
+      "useEmailSuggestion": "{{domain}} に直す"
     },
     "confirmCode": {
       "title": "確認コードを入力",

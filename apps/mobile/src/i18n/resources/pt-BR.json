@@ -1199,7 +1199,9 @@
       "googleOAuth": "Cadastrar-se com Google",
       "orDivider": "ou",
       "authError": "Erro de cadastro. Por favor, tente novamente.",
-      "appleOAuth": "Cadastrar-se com a Apple"
+      "appleOAuth": "Cadastrar-se com a Apple",
+      "emailSuggestion": "Você quis dizer {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Digite o Código de Confirmação",

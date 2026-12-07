@@ -1199,7 +1199,9 @@
       "googleOAuth": "Registrarse con Google",
       "orDivider": "o",
       "authError": "Error de registro. Por favor, inténtalo de nuevo.",
-      "appleOAuth": "Registrarse con Apple"
+      "appleOAuth": "Registrarse con Apple",
+      "emailSuggestion": "¿Quisiste decir {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Introduce el Código de Confirmación",
