@@ -5919,6 +5919,10 @@
       "button": "Support once"
     },
     "thanks": "Thank you for your support.",
+    "error": {
+      "generic": "Couldn't start the payment. Please try again in a moment.",
+      "rateLimited": "Too many attempts. Please wait a while and try again."
+    },
     "notes": {
       "payment": "Payments are processed securely by Stripe, in US dollars.",
       "monthlyChange": "You can change the amount or stop monthly support at any time from My Page.",

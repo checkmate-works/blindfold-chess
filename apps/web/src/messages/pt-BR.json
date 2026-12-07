@@ -5919,6 +5919,10 @@
       "button": "Apoiar uma vez"
     },
     "thanks": "Obrigado pelo seu apoio.",
+    "error": {
+      "generic": "Não foi possível iniciar o pagamento. Tente novamente em instantes.",
+      "rateLimited": "Muitas tentativas. Aguarde um pouco e tente novamente."
+    },
     "notes": {
       "payment": "Os pagamentos são processados com segurança pela Stripe, em dólares americanos.",
       "monthlyChange": "Você pode alterar o valor ou parar o apoio mensal a qualquer momento em Minha Página.",
