@@ -3,12 +3,15 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
 
+import { AppInstallBanner } from '@/app/_components/AppInstallBanner';
 import { ConsentBanner } from '@/app/_components/ConsentBanner';
 import { GoogleScripts } from '@/app/_components/GoogleScripts';
 import { AUTHOR_NAME, GA_MEASUREMENT_ID, IOS_APP_STORE_ID, SITE_URL } from '@/config';
 import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 
+import { AppInstallBootstrapScript } from '@/lib/app-install-banner/AppInstallBootstrapScript';
+import { APP_INSTALL_BANNER_CSS } from '@/lib/app-install-banner/app-install-banner-script';
 import { ConsentAttributeSync } from '@/lib/consent/ConsentAttributeSync';
 import { ConsentBootstrapScript } from '@/lib/consent/ConsentBootstrapScript';
 import { CONSENT_BANNER_HIDE_CSS } from '@/lib/consent/consent-bootstrap-script';
@@ -82,7 +85,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
         <style
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `${generateThemeCSS()}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}`,
+            __html: `${generateThemeCSS()}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}\n\n/* No-flash app install banner — shows only the variant <html data-app-install> names. */\n${APP_INSTALL_BANNER_CSS}`,
           }}
         />
         {/*
@@ -93,9 +96,24 @@ export default async function LandingLayout({ children }: { children: React.Reac
           render-blocking with <head> even on a cold cache.
         */}
         <ConsentBootstrapScript />
+        {/*
+          No-flash app install banner bootstrap. Picks the banner variant from
+          the User-Agent and the stored dismissal and flags
+          `<html data-app-install>`, which the CSS rule above uses to display
+          that variant alone. This layout reads cookies anyway, but the banner
+          uses the same mechanism as the static `[locale]` tree so there is
+          one way it works.
+        */}
+        <AppInstallBootstrapScript />
       </head>
       <body className={`${inter.variable} font-sans antialiased bg-background text-foreground`}>
         <EnvironmentRibbon />
+        {/*
+          Above the announcement: the top of the page in both root layouts.
+          Hidden unless the bootstrap script in <head> named a variant before
+          first paint, so showing it shifts nothing after load.
+        */}
+        <AppInstallBanner locale={locale} />
         {showBanner && (
           <AnnouncementBanner
             id={bannerAnnouncement.id}
