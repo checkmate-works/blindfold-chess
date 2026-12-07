@@ -1199,11 +1199,14 @@
       "googleOAuth": "Register with Google",
       "orDivider": "or",
       "authError": "Registration failed. Please try again.",
-      "appleOAuth": "Sign up with Apple"
+      "appleOAuth": "Sign up with Apple",
+      "emailSuggestion": "Did you mean {{email}}?",
+      "useEmailSuggestion": "Use {{domain}}"
     },
     "confirmCode": {
       "title": "Enter Confirmation Code",
-      "description": "We've sent a confirmation code to {{email}}. Enter it to finish signing up.",
+      "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
+      "changeEmail": "Change email address",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",

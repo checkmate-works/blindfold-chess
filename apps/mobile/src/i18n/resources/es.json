@@ -1199,11 +1199,14 @@
       "googleOAuth": "Registrarse con Google",
       "orDivider": "o",
       "authError": "Error de registro. Por favor, inténtalo de nuevo.",
-      "appleOAuth": "Registrarse con Apple"
+      "appleOAuth": "Registrarse con Apple",
+      "emailSuggestion": "¿Quisiste decir {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Introduce el Código de Confirmación",
-      "description": "Hemos enviado un código de confirmación a {{email}}. Introdúcelo para completar el registro.",
+      "description": "Hemos enviado un código de confirmación a esta dirección. Introdúcelo para completar el registro.",
+      "changeEmail": "Cambiar correo electrónico",
       "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado.",
       "codeLabel": "Código de confirmación",
       "submit": "Confirmar",

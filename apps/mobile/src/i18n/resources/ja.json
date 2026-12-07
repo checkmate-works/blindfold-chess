@@ -1199,11 +1199,14 @@
       "googleOAuth": "Google で登録",
       "orDivider": "または",
       "authError": "登録に失敗しました。もう一度お試しください。",
-      "appleOAuth": "Apple で登録"
+      "appleOAuth": "Apple で登録",
+      "emailSuggestion": "{{email}} の間違いではありませんか？",
+      "useEmailSuggestion": "{{domain}} に直す"
     },
     "confirmCode": {
       "title": "確認コードを入力",
-      "description": "{{email}} に確認コードを送信しました。メールに記載のコードを入力すると登録が完了します。",
+      "description": "このアドレスに確認コードを送信しました。メールに記載のコードを入力すると登録が完了します。",
+      "changeEmail": "メールアドレスを修正",
       "checkSpam": "メールが見当たらない場合は、迷惑メールフォルダーもご確認ください。",
       "codeLabel": "確認コード",
       "submit": "確認",
