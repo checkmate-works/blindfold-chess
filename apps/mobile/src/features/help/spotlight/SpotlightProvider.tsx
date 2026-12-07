@@ -117,6 +117,11 @@ function latestTarget(
  * Scrolls `scrollView` so that `view`, somewhere in its content, sits
  * `SCROLL_MARGIN` below its top (or as near as the content's end allows).
  * `false` when the two cannot be measured against each other.
+ *
+ * The scroll is not animated. It happens while the hole is hidden, so the
+ * jump is not seen as one, and an animated scroll starts a frame or two
+ * after `scrollTo`: the measuring loop would read two equal frames before
+ * it began, take the target as at rest where it was, and give the page up.
  */
 function scrollIntoView(
   view: ViewInstance,
@@ -128,7 +133,10 @@ function scrollIntoView(
     view.measureLayout(
       content,
       (_x, y) => {
-        scrollView.scrollTo({ y: Math.max(0, y - SCROLL_MARGIN) });
+        scrollView.scrollTo({
+          y: Math.max(0, y - SCROLL_MARGIN),
+          animated: false,
+        });
         resolve(true);
       },
       () => resolve(false),

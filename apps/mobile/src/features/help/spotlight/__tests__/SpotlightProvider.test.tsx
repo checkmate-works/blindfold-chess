@@ -180,7 +180,9 @@ describe("a target in a scroll view", () => {
 
   it("scrolls a target resting under the sheet to the top of its scroll view", async () => {
     const { scrollTo } = renderScrollScreen(800);
-    await vi.waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ y: 584 }));
+    await vi.waitFor(() =>
+      expect(scrollTo).toHaveBeenCalledWith({ y: 584, animated: false }),
+    );
     expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 
