@@ -3366,7 +3366,38 @@
   "appDownload": {
     "badgeAlt": "Baixe na App Store",
     "qrLabel": "Código QR que abre a página do aplicativo na App Store",
-    "androidComingSoon": "A versão para Android está em preparação"
+    "androidTesters": "Ajude-nos a testar a versão para Android",
+    "banner": {
+      "regionLabel": "Baixe o aplicativo",
+      "dismiss": "Fechar",
+      "ios": {
+        "subtitle": "Disponível na App Store",
+        "cta": "Obter"
+      },
+      "android": {
+        "subtitle": "Procuramos testadores para Android",
+        "cta": "Detalhes"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Procuramos testadores para a versão Android",
+    "description": "Como participar do teste fechado do aplicativo para Android.",
+    "intro": "O aplicativo para Android está atualmente em teste fechado no Google Play. Antes de ser lançado para todos, ele precisa de testadores que participem por um tempo, e estamos procurando pessoas dispostas a ajudar.",
+    "whyNotStore": "Durante o teste fechado, o aplicativo não pode ser instalado abrindo diretamente a página dele no Google Play. Siga os três passos abaixo, na ordem.",
+    "accountNote": "Você precisa de uma conta do Google. Faça os três passos com a mesma conta do Google que você usa no Google Play do seu dispositivo Android.",
+    "step1Title": "Entre no Grupo do Google de testadores",
+    "step1Body": "Abra a página do grupo e entre no grupo.",
+    "step1Link": "Abrir o Grupo do Google",
+    "step2Title": "Torne-se um testador",
+    "step2Body": "Abra a página do teste e torne-se um testador. A página só fica disponível depois que você concluir o passo 1.",
+    "step2Link": "Abrir a página do teste",
+    "step3Title": "Instale pelo Google Play",
+    "step3Body": "Depois que seu cadastro entrar em vigor, você poderá instalar o aplicativo pelo Google Play. Isso pode levar alguns minutos.",
+    "step3Link": "Abrir o Google Play",
+    "afterInstall": "Depois de instalar, ajuda muito se você mantiver o aplicativo instalado por um tempo. Obrigado pela sua ajuda.",
+    "iosNote": "Em um iPhone, você pode instalar o aplicativo pela App Store.",
+    "iosLink": "Abrir a App Store"
   },
   "landing": {
     "tagline": "Comunidade de Xadrez às Cegas",

@@ -21,8 +21,8 @@ export const AUTHOR_NAME = 'CheckmateWorks';
  * other browsers ignore the tag, so no device detection happens here, and
  * Safari itself remembers a visitor who dismissed the banner.
  *
- * Other iOS browsers (Chrome, in-app web views) show nothing; reaching them
- * would take a banner of our own.
+ * Other iOS browsers (Chrome, in-app web views) ignore the tag; they get the
+ * site's own app install banner (`@/lib/app-install-banner`) instead.
  */
 export const IOS_APP_STORE_ID = '6837850874';
 
@@ -45,6 +45,53 @@ export function iosAppStoreUrl(locale: Locale): string {
     ? `https://apps.apple.com/jp/app/id${IOS_APP_STORE_ID}`
     : `https://apps.apple.com/app/id${IOS_APP_STORE_ID}`;
 }
+
+/*
+ * Android app (Google Play), currently in closed testing.
+ *
+ * While the app is in closed testing, opening its Google Play listing
+ * directly does not let anyone install it unless they are already a
+ * registered tester. So the app install banner and the app download panel
+ * send Android visitors to the testers page (`ANDROID_BETA_PATH`), which
+ * walks them through joining the testers' Google Group, opting in, and then
+ * installing — never straight to the store.
+ *
+ * There is deliberately no "released" flag switching between the two. A
+ * flag would leave one side untested dead code at all times (the
+ * after-release branch now, the testing branch after release). Instead, the
+ * switch to the public release is done by deleting constants and following
+ * the compile errors:
+ *
+ * 1. Delete `ANDROID_BETA_PATH`, `ANDROID_TESTERS_GROUP_URL` and
+ *    `ANDROID_TESTING_OPT_IN_URL`.
+ * 2. Replace every reference that no longer compiles — the Android variant
+ *    of the app install banner and `AppDownloadPanel` — with a direct link to
+ *    `ANDROID_PLAY_STORE_URL` (in the panel, a Google Play badge; Google's
+ *    badge rules only allow it on a link to a listing people can actually
+ *    install from, which is why it is not shown during testing).
+ * 3. Delete the `[locale]/(public)/android-beta/` directory, the
+ *    `androidBeta` message namespace (and its entry in `i18n-namespaces.ts`),
+ *    the `android-beta` entry in `src/lib/security/static-content-paths.ts`,
+ *    and the banner script's exclusion of `/android-beta`.
+ * 4. Change the banner's Android variant ID from `android-beta` to a new
+ *    value, so that visitors who dismissed the testers banner still see the
+ *    store banner once.
+ */
+
+/** Application ID of the Android app on Google Play. */
+export const ANDROID_APP_PACKAGE = 'online.blindfoldchess.app';
+/** The Google Play listing of the Android app. */
+export const ANDROID_PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_APP_PACKAGE}`;
+/** Google Group whose members are the closed test's testers (step 1). */
+export const ANDROID_TESTERS_GROUP_URL = 'https://groups.google.com/g/shingan-chess-testers';
+/** Google Play's opt-in page for the closed test (step 2). */
+export const ANDROID_TESTING_OPT_IN_URL = `https://play.google.com/apps/testing/${ANDROID_APP_PACKAGE}`;
+/**
+ * Path segment of the Android testers page, without the locale prefix
+ * (`/${locale}/${ANDROID_BETA_PATH}`). Deleting it is step 1 of the release
+ * switch described above.
+ */
+export const ANDROID_BETA_PATH = 'android-beta';
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 /**
  * True under `next dev`, and for a production build served from this machine

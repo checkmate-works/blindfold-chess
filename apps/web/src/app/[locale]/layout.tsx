@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 
+import { AppInstallBanner } from '@/app/_components/AppInstallBanner';
 import { ConsentBanner } from '@/app/_components/ConsentBanner';
 import { GoogleScripts } from '@/app/_components/GoogleScripts';
 import { AUTHOR_NAME, GA_MEASUREMENT_ID, IOS_APP_STORE_ID, SITE_URL } from '@/config';
@@ -14,6 +15,8 @@ import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 
 import { AdHideBootstrapScript } from '@/lib/ads/AdHideBootstrapScript';
+import { AppInstallBootstrapScript } from '@/lib/app-install-banner/AppInstallBootstrapScript';
+import { APP_INSTALL_BANNER_CSS } from '@/lib/app-install-banner/app-install-banner-script';
 import { ConsentAttributeSync } from '@/lib/consent/ConsentAttributeSync';
 import { ConsentBootstrapScript } from '@/lib/consent/ConsentBootstrapScript';
 import { CONSENT_BANNER_HIDE_CSS } from '@/lib/consent/consent-bootstrap-script';
@@ -264,7 +267,7 @@ export default async function Layout({
         <style
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `${generateThemeCSS()}\n\n/* No-flash ad-hide — see [locale]/layout.tsx comment near the bootstrap script. */\nhtml[data-ads-hidden='true'] .ad-slot-wrapper{display:none!important;}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}`,
+            __html: `${generateThemeCSS()}\n\n/* No-flash ad-hide — see [locale]/layout.tsx comment near the bootstrap script. */\nhtml[data-ads-hidden='true'] .ad-slot-wrapper{display:none!important;}\n\n/* No-flash consent banner — the attribute means "already answered". */\n${CONSENT_BANNER_HIDE_CSS}\n\n/* No-flash app install banner — shows only the variant <html data-app-install> names. */\n${APP_INSTALL_BANNER_CSS}`,
           }}
         />
         {/*
@@ -291,9 +294,23 @@ export default async function Layout({
           the ad-hide bootstrap directly above.
         */}
         <ConsentBootstrapScript />
+        {/*
+          No-flash app install banner bootstrap. Picks the banner variant from
+          the User-Agent and the stored dismissal and flags
+          `<html data-app-install>`, which the CSS rule above uses to display
+          that variant alone. Same shape and the same reasons as the two
+          bootstraps above; the rules live on the script module.
+        */}
+        <AppInstallBootstrapScript />
       </head>
       <body className={`${inter.variable} font-sans antialiased bg-background text-foreground`}>
         <EnvironmentRibbon />
+        {/*
+          In the page flow at the very top, hidden unless the bootstrap script
+          in <head> named a variant before first paint — so showing it shifts
+          nothing after load.
+        */}
+        <AppInstallBanner locale={locale} />
         <StorageAvailabilityProvider>
           {/*
             Re-asserts `data-consent` from the cookie after React strips it —

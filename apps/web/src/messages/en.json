@@ -3366,7 +3366,38 @@
   "appDownload": {
     "badgeAlt": "Download on the App Store",
     "qrLabel": "QR code that opens the app's page on the App Store",
-    "androidComingSoon": "An Android version is in the works"
+    "androidTesters": "Help us test the Android version",
+    "banner": {
+      "regionLabel": "Get the app",
+      "dismiss": "Close",
+      "ios": {
+        "subtitle": "Available on the App Store",
+        "cta": "Get"
+      },
+      "android": {
+        "subtitle": "Android testers wanted",
+        "cta": "Details"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android beta testers wanted",
+    "description": "How to join the closed test of the Android app.",
+    "intro": "The Android app is currently in closed testing on Google Play. Before it can be released to everyone, it needs testers who take part for a while, and we are looking for people willing to help.",
+    "whyNotStore": "During closed testing the app cannot be installed by opening its Google Play page directly. Follow the three steps below, in order.",
+    "accountNote": "You need a Google account. Do all three steps with the same Google account you use for Google Play on your Android device.",
+    "step1Title": "Join the testers' Google Group",
+    "step1Body": "Open the group's page and join the group.",
+    "step1Link": "Open the Google Group",
+    "step2Title": "Become a tester",
+    "step2Body": "Open the testing page and become a tester. The page is not available until you have finished step 1.",
+    "step2Link": "Open the testing page",
+    "step3Title": "Install from Google Play",
+    "step3Body": "Once your registration has taken effect you can install the app from Google Play. This can take a few minutes.",
+    "step3Link": "Open Google Play",
+    "afterInstall": "After installing, it helps us if you keep the app installed for a while. Thank you for your help.",
+    "iosNote": "On an iPhone, you can install the app from the App Store.",
+    "iosLink": "Open the App Store"
   },
   "landing": {
     "tagline": "Blindfold Chess Community",
