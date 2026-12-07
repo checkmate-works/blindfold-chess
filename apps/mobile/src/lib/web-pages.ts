@@ -15,11 +15,29 @@ function webPageUrl(path: string, locale: string): string {
  * Opens a page of the web app in the system browser, outside the app.
  *
  * @description
- * For the pages that show other users (the leaderboards, a public profile)
- * and the ones that rely on the browser's own sign-in (password reset). A
- * page with other users' names or posts in it drawn inside the app would
- * make them the app's own user-generated content, so these never open in a
- * WebView or the in-app browser.
+ * Every web app page the app links to opens here, for three reasons.
+ *
+ * Some pages show other users (the leaderboards, a public profile). A page
+ * with other users' names or posts in it drawn inside the app would make
+ * them the app's own user-generated content.
+ *
+ * Some rely on the browser's own sign-in (password reset). On iOS the
+ * in-app browser does not share Safari's cookies.
+ *
+ * And every page of the web app, the contact and legal pages included,
+ * carries the site's bottom tab bar and footer, which link to the web's
+ * support page, where a payment is taken through Stripe. Opened in the
+ * in-app browser (SFSafariViewController on iOS), such a page would put a
+ * path from inside the app to a payment outside it, which App Store Review
+ * Guideline 3.1.1(a) does not allow outside the United States. The web
+ * cannot hide the link for the app's visitors: the in-app browser sends
+ * the same User-Agent as Safari. Marking the URL for the web to hide the
+ * link was rejected too: the mark is lost on the first navigation, and the
+ * statically generated pages would need a second script that runs before
+ * paint. So a web app page always opens in the system browser, and there
+ * is deliberately no function that opens one in the in-app browser or a
+ * WebView (`react-native-webview` is in the app only to run the Stockfish
+ * engine).
  */
 export function openWebPage(path: string, locale: string): void {
   openExternalUrl(webPageUrl(path, locale));
@@ -68,31 +86,13 @@ function showOpenFailedAlert(url: string): void {
 }
 
 /**
- * Opens a page of the web app in the in-app browser (SFSafariViewController
- * on iOS, a Custom Tab on Android), over the current screen.
- *
- * @description
- * For the information pages that hold only the service's own text
- * (contact, terms, privacy): the player reads them without leaving the app,
- * and Done returns to the screen underneath. On iOS the in-app browser does
- * not share Safari's cookies, so a page that needs the player signed in on
- * the web goes through `openWebPage` instead.
- *
- * The in-app browser is the platform's own, not a WebView laid out as one
- * of the app's screens. No web page opens in a WebView:
- * `react-native-webview` is in the app only to run the Stockfish engine.
- */
-export function openWebPageInApp(
-  path: string,
-  locale: string,
-  controlsColor?: string,
-): void {
-  openUrlInApp(webPageUrl(path, locale), controlsColor);
-}
-
-/**
  * Opens any URL in the in-app browser: an open-source package's
  * repository, from the licenses screen.
+ *
+ * @description
+ * Never used for a page of the web app: those open through `openWebPage`,
+ * in the system browser, since their tab bar and footer link to the web's
+ * payment page (the reasons are on `openWebPage`).
  */
 export function openUrlInApp(url: string, controlsColor?: string): void {
   void WebBrowser.openBrowserAsync(url, {
