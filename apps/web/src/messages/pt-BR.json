@@ -4567,7 +4567,8 @@
       "clearAll": "Limpar tudo",
       "country": "País",
       "rank": "Graduação",
-      "level": "Nível"
+      "level": "Nível",
+      "streak": "Sequência atual"
     },
     "subscriptions": "Assinaturas",
     "subscriptionsTable": {

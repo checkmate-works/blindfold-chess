@@ -4539,7 +4539,8 @@
       "clearAll": "Borrar todo",
       "country": "País",
       "rank": "Rango",
-      "level": "Nivel"
+      "level": "Nivel",
+      "streak": "Racha actual"
     },
     "subscriptions": "Suscripciones",
     "subscriptionsTable": {

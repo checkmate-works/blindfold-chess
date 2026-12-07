@@ -43,8 +43,15 @@ export async function fetchUsersPageData(
   page: number,
   filters: AdminUserFilters
 ): Promise<UsersPageData> {
-  const { statusFilter, countryFilter, rankFilter, levelFilter, providerFilter, usernameFilter } =
-    filters;
+  const {
+    statusFilter,
+    countryFilter,
+    rankFilter,
+    levelFilter,
+    streakFilter,
+    providerFilter,
+    usernameFilter,
+  } = filters;
   let users: User[];
   let currentPage: number;
   let totalPages: number;
@@ -52,7 +59,13 @@ export async function fetchUsersPageData(
   let profileMap: Map<string, Profile>;
 
   const hasFilter =
-    statusFilter || countryFilter || rankFilter || levelFilter || providerFilter || usernameFilter;
+    statusFilter ||
+    countryFilter ||
+    rankFilter ||
+    levelFilter ||
+    streakFilter ||
+    providerFilter ||
+    usernameFilter;
 
   if (hasFilter) {
     const { filteredUsers, profileMap: allProfileMap } = await getFilteredPopulation(

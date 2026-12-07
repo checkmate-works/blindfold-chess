@@ -8,6 +8,7 @@ function makeFilters(overrides: Partial<AdminUserFilters> = {}): AdminUserFilter
     countryFilter: '',
     rankFilter: '',
     levelFilter: '',
+    streakFilter: '',
     providerFilter: '',
     usernameFilter: '',
     ...overrides,
@@ -26,6 +27,7 @@ describe('buildAdminUsersHref', () => {
     expect(href).not.toContain('country=');
     expect(href).not.toContain('rank=');
     expect(href).not.toContain('level=');
+    expect(href).not.toContain('streak=');
     expect(href).not.toContain('provider=');
     expect(href).not.toContain('username=');
   });
@@ -48,6 +50,11 @@ describe('buildAdminUsersHref', () => {
   it('includes non-empty rank filter', () => {
     const href = buildAdminUsersHref(makeFilters({ rankFilter: 'shodan' }), 1);
     expect(href).toBe('/admin/users?page=1&rank=shodan');
+  });
+
+  it('includes non-empty streak filter', () => {
+    const href = buildAdminUsersHref(makeFilters({ streakFilter: '30plus' }), 1);
+    expect(href).toBe('/admin/users?page=1&streak=30plus');
   });
 
   it('includes non-empty level filter', () => {

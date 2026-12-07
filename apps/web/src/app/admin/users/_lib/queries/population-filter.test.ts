@@ -117,6 +117,21 @@ describe('createPopulationFilter', () => {
     });
   });
 
+  describe('streak', () => {
+    it('matches a member only in the band their current streak resolves to', () => {
+      const week = filterWith({ streakFilter: '7-13' });
+      expect(week(makeAuthUser(), makeProfile(), undefined, undefined, 7)).toBe(true);
+      expect(week(makeAuthUser(), makeProfile(), undefined, undefined, 14)).toBe(false);
+    });
+
+    it('counts a member who never practised in the 0 band', () => {
+      const none = filterWith({ streakFilter: '0' });
+      expect(none(makeAuthUser(), makeProfile(), undefined, undefined, undefined)).toBe(true);
+      expect(none(makeAuthUser(), makeProfile(), undefined, undefined, 0)).toBe(true);
+      expect(none(makeAuthUser(), makeProfile(), undefined, undefined, 1)).toBe(false);
+    });
+  });
+
   it('filters by signup provider', () => {
     const matches = filterWith({ providerFilter: 'google' });
     expect(

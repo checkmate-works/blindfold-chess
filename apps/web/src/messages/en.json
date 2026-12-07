@@ -4539,7 +4539,8 @@
       "clearAll": "Clear all",
       "country": "Country",
       "rank": "Rank",
-      "level": "Level"
+      "level": "Level",
+      "streak": "Current streak"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {

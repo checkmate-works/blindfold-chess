@@ -12,8 +12,8 @@ import {
   fetchSignupMethodStats,
   fetchStreakStats,
 } from '../_lib/queries';
-import { STREAK_BUCKETS } from '../_lib/queries/streak-stats';
 import { buildRankNames } from '../_lib/rank-names';
+import { buildStreakBucketNames } from '../_lib/streak-names';
 import { CountryBarChart } from './CountryBarChart';
 import { LevelBarChart } from './LevelBarChart';
 import { RankBarChart } from './RankBarChart';
@@ -40,8 +40,7 @@ const SECTION_TITLE_KEY: Record<SectionId, string> = {
  * The user statistics charts. Owns the parallel chart-data fetches
  * (country / rank / level / streak / signup method), all sliced from one
  * cached population so the charts agree with each other, and renders each
- * behind a `StatsChartNav` so a bar click cross-filters into the users list
- * (the streak chart excepted; see `StreakBarChart`).
+ * behind a `StatsChartNav` so a bar click cross-filters into the users list.
  *
  * The charts stay on one page rather than one route per axis because they are
  * four views of the same population: the admin reads them side by side, and a
@@ -69,10 +68,7 @@ export async function UserStatsCharts({
 
   const rankNames = buildRankNames(t);
   const levelNames = buildLevelBucketNames(t);
-  const streakNames = Object.fromEntries(
-    // Admin.stats.streakBuckets.<bucket>: Admin.stats.streakBuckets.0, Admin.stats.streakBuckets.1, Admin.stats.streakBuckets.2, Admin.stats.streakBuckets.3-6, Admin.stats.streakBuckets.7-13, Admin.stats.streakBuckets.14-29, Admin.stats.streakBuckets.30plus (STREAK_BUCKETS)
-    STREAK_BUCKETS.map((bucket) => [bucket, t(`stats.streakBuckets.${bucket}`)])
-  );
+  const streakNames = buildStreakBucketNames(t);
   const { summary } = streakStats;
   const streakSummary = [
     { label: t('stats.streakSummary.activeStreaks'), value: summary.activeStreaks },
@@ -155,14 +151,16 @@ export async function UserStatsCharts({
             </div>
           ))}
         </dl>
-        <StreakBarChart
-          data={streakStats.buckets}
-          labels={{
-            noData: t('stats.noData'),
-            users: t('stats.users'),
-          }}
-          bucketNames={streakNames}
-        />
+        <StatsChartNav type="streak">
+          <StreakBarChart
+            data={streakStats.buckets}
+            labels={{
+              noData: t('stats.noData'),
+              users: t('stats.users'),
+            }}
+            bucketNames={streakNames}
+          />
+        </StatsChartNav>
       </section>
 
       <section
