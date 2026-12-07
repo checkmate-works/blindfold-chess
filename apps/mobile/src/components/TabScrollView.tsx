@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { ScrollView, StyleSheet } from "react-native";
-import type { StyleProp, ViewStyle } from "react-native";
+import type { ScrollViewInstance, StyleProp, ViewStyle } from "react-native";
 
 import { spacing } from "../theme";
 
 type Props = {
   children: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** The scroll view, for a screen that scrolls it (a help spotlight's target). */
+  ref?: Ref<ScrollViewInstance>;
 };
 
 /**
@@ -18,9 +20,10 @@ type Props = {
  * scroll view would end with its last row behind it. Android lays the
  * content out above its opaque bar, so the prop is a no-op there.
  */
-export function TabScrollView({ children, contentContainerStyle }: Props) {
+export function TabScrollView({ children, contentContainerStyle, ref }: Props) {
   return (
     <ScrollView
+      ref={ref}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.scroll}
       contentContainerStyle={[styles.content, contentContainerStyle]}

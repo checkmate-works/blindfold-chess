@@ -70,6 +70,21 @@ describe("holeFor", () => {
     expect(hole({ x: 20, y: 90, width: 100, height: 48 })).toBeNull();
   });
 
+  it("returns a hole for a header button above the screen when it is marked aboveStage", () => {
+    const button = { x: 340, y: 50, width: 44, height: 44 };
+    expect(hole(button)).toBeNull();
+    expect(
+      holeFor({
+        target: button,
+        stage: STAGE,
+        windowWidth: WINDOW.width,
+        windowHeight: WINDOW.height,
+        obscured: 300,
+        aboveStage: true,
+      }),
+    ).not.toBeNull();
+  });
+
   it("returns no hole for a target that has no size yet", () => {
     expect(hole({ x: 20, y: 400, width: 0, height: 48 })).toBeNull();
     expect(hole({ x: 20, y: 400, width: 100, height: 0 })).toBeNull();

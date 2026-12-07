@@ -1,11 +1,13 @@
 import { act, render } from "@testing-library/react";
-import { useLayoutEffect } from "react";
-import type { ViewInstance } from "react-native";
+import { useContext, useLayoutEffect, useRef } from "react";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { describe, expect, it, vi } from "vitest";
 
 import { obscuredHeight } from "../geometry";
 import {
+  SpotContext,
   SpotlightProvider,
+  useScrimRef,
   useSpotlightRequest,
   useSpotlightStage,
   useSpotlightTarget,
@@ -112,5 +114,81 @@ describe("spotlight registration", () => {
     act(() => screens.update(true));
     expect(screens.lift("provider")).toBe(String(LIFTED));
     expect(screens.lift("below")).toBe(String(LIFTED));
+  });
+});
+
+describe("a target in a scroll view", () => {
+  /** A view resting at `y` in the window and `contentY` in its scroll view. */
+  function viewAt(y: number, contentY: number): ViewInstance {
+    return {
+      measureInWindow: (
+        callback: (x: number, y: number, w: number, h: number) => void,
+      ) => callback(0, y, 100, 40),
+      measureLayout: (
+        _relativeTo: unknown,
+        onSuccess: (x: number, y: number, w: number, h: number) => void,
+      ) => onSuccess(0, contentY, 100, 40),
+    } as unknown as ViewInstance;
+  }
+
+  /** The scrim, covering the whole (mocked) window. */
+  const windowView = {
+    measureInWindow: (
+      callback: (x: number, y: number, w: number, h: number) => void,
+    ) => callback(0, 0, 390, 844),
+  } as unknown as ViewInstance;
+
+  function ScrollScreen({
+    targetY,
+    scrollTo,
+  }: {
+    targetY: number;
+    scrollTo: (options: { y: number }) => void;
+  }) {
+    const scrollView = useRef<ScrollViewInstance>({
+      getInnerViewRef: () => ({}),
+      scrollTo,
+    } as unknown as ScrollViewInstance);
+    const target = useSpotlightTarget(TARGET, { scrollView });
+    const stage = useSpotlightStage();
+    const scrim = useScrimRef();
+    useLayoutEffect(() => {
+      target.ref.current = viewAt(targetY, 600);
+      stage.ref.current = fakeView();
+      if (scrim) scrim.current = windowView;
+    }, [target.ref, stage.ref, scrim, targetY]);
+    return null;
+  }
+
+  /** Whether the scrim has a hole to draw. */
+  function SpotProbe() {
+    const spot = useContext(SpotContext);
+    return <span data-testid="spot">{spot ? "hole" : "none"}</span>;
+  }
+
+  function renderScrollScreen(targetY: number) {
+    const scrollTo = vi.fn();
+    const view = render(
+      <SpotlightProvider>
+        <ScrollScreen targetY={targetY} scrollTo={scrollTo} />
+        <SpotProbe />
+        <OpenPage />
+      </SpotlightProvider>,
+    );
+    return { scrollTo, spot: () => view.getByTestId("spot").textContent };
+  }
+
+  it("scrolls a target resting under the sheet to the top of its scroll view", async () => {
+    const { scrollTo } = renderScrollScreen(800);
+    await vi.waitFor(() =>
+      expect(scrollTo).toHaveBeenCalledWith({ y: 584, animated: false }),
+    );
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a target already in sight where it is", async () => {
+    const { scrollTo, spot } = renderScrollScreen(100);
+    await vi.waitFor(() => expect(spot()).toBe("hole"));
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

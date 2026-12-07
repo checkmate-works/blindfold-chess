@@ -1,10 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import {
   AccessibilityInfo,
   Animated,
   Pressable,
   StyleSheet,
+  type ViewInstance,
 } from "react-native";
 
 import { useTheme, touchTarget, borderRadius } from "../theme";
@@ -19,6 +20,14 @@ type Props = {
    * game's rank goal, met by the settings chosen). See the component.
    */
   active?: boolean;
+  /**
+   * Registers this button as a help spotlight target
+   * (`useSpotlightTarget`'s result, registered with `aboveStage`).
+   */
+  spotlightTarget?: {
+    ref: RefObject<ViewInstance | null>;
+    onLayout: () => void;
+  };
 };
 
 /** How far the glyph grows when the button turns active, and back. */
@@ -50,6 +59,7 @@ export function HeaderIconButton({
   onPress,
   testID,
   active = false,
+  spotlightTarget,
 }: Props) {
   const { colors } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
@@ -82,6 +92,8 @@ export function HeaderIconButton({
 
   return (
     <Pressable
+      ref={spotlightTarget?.ref}
+      onLayout={spotlightTarget?.onLayout}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
