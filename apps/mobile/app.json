@@ -8,6 +8,11 @@
     "userInterfaceStyle": "automatic",
     "scheme": "blindfold-chess",
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "online.blindfoldchess.app",
       "config": {
@@ -64,7 +69,8 @@
       "package": "online.blindfoldchess.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#e6e3de"
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#fffbf5"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -80,7 +86,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#e6e3de",
+          "backgroundColor": "#fffbf5",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#161512"
