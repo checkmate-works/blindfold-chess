@@ -4550,7 +4550,12 @@
         "reminder": "Lembrete",
         "off": "Desligado",
         "lastRemindedOn": "Último lembrete para",
-        "pushDevices": "Dispositivos push"
+        "pushDevices": "Dispositivos push",
+        "removedChallengeResultsSection": "Resultados de desafio anulados",
+        "noRemovedChallengeResults": "Nenhum resultado de desafio anulado",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafio anulado} other {# resultados de desafio anulados}}",
+        "removedAt": "Anulado em",
+        "viewRemovedChallengeResults": "Abrir nos resultados de desafio"
       }
     },
     "stats": {

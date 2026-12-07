@@ -4522,7 +4522,12 @@
         "reminder": "Recordatorio",
         "off": "Desactivado",
         "lastRemindedOn": "Último recordatorio para",
-        "pushDevices": "Dispositivos push"
+        "pushDevices": "Dispositivos push",
+        "removedChallengeResultsSection": "Resultados de desafío anulados",
+        "noRemovedChallengeResults": "No hay resultados de desafío anulados",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafío anulado} other {# resultados de desafío anulados}}",
+        "removedAt": "Anulado el",
+        "viewRemovedChallengeResults": "Abrir en resultados de desafío"
       }
     },
     "stats": {
