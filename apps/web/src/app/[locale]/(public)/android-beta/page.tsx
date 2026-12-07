@@ -103,7 +103,8 @@ export default async function AndroidBetaPage({ params }: Props) {
 
         <p>{t('accountNote')}</p>
 
-        <ol className="space-y-4">
+        {/* Numbered on screen: the copy refers to the steps by number ("step 1"). */}
+        <ol className="list-decimal ml-6 space-y-4 marker:font-semibold marker:text-foreground">
           {steps.map((step) => (
             <li key={step.href}>
               <h2 className="mt-0 mb-1 text-base font-semibold text-foreground">{step.title}</h2>
