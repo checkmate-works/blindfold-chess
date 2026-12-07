@@ -3366,7 +3366,38 @@
   "appDownload": {
     "badgeAlt": "Descárgalo en el App Store",
     "qrLabel": "Código QR que abre la página de la aplicación en el App Store",
-    "androidComingSoon": "La versión para Android está en preparación"
+    "androidTesters": "Ayúdanos a probar la versión para Android",
+    "banner": {
+      "regionLabel": "Consigue la aplicación",
+      "dismiss": "Cerrar",
+      "ios": {
+        "subtitle": "Disponible en el App Store",
+        "cta": "Obtener"
+      },
+      "android": {
+        "subtitle": "Buscamos testers para Android",
+        "cta": "Detalles"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Buscamos testers para la versión de Android",
+    "description": "Cómo unirte a la prueba cerrada de la aplicación para Android.",
+    "intro": "La aplicación para Android está actualmente en prueba cerrada en Google Play. Antes de poder publicarla para todos, necesita testers que participen durante un tiempo, y buscamos personas dispuestas a ayudar.",
+    "whyNotStore": "Durante la prueba cerrada, la aplicación no se puede instalar abriendo directamente su página de Google Play. Sigue los tres pasos a continuación, en orden.",
+    "accountNote": "Necesitas una cuenta de Google. Realiza los tres pasos con la misma cuenta de Google que usas para Google Play en tu dispositivo Android.",
+    "step1Title": "Únete al Grupo de Google de testers",
+    "step1Body": "Abre la página del grupo y únete al grupo.",
+    "step1Link": "Abrir el Grupo de Google",
+    "step2Title": "Hazte tester",
+    "step2Body": "Abre la página de la prueba y hazte tester. La página no está disponible hasta que hayas completado el paso 1.",
+    "step2Link": "Abrir la página de la prueba",
+    "step3Title": "Instala desde Google Play",
+    "step3Body": "Una vez que tu registro se haya hecho efectivo, podrás instalar la aplicación desde Google Play. Esto puede tardar unos minutos.",
+    "step3Link": "Abrir Google Play",
+    "afterInstall": "Después de instalarla, nos ayuda mucho que mantengas la aplicación instalada durante un tiempo. Gracias por tu ayuda.",
+    "iosNote": "En un iPhone, puedes instalar la aplicación desde el App Store.",
+    "iosLink": "Abrir el App Store"
   },
   "landing": {
     "tagline": "Comunidad de Ajedrez a Ciegas",

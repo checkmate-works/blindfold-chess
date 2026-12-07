@@ -3366,7 +3366,38 @@
   "appDownload": {
     "badgeAlt": "App Store からダウンロード",
     "qrLabel": "App Store のアプリのページを開く QR コード",
-    "androidComingSoon": "Android 版は準備中です"
+    "androidTesters": "Android 版のテスターを募集しています",
+    "banner": {
+      "regionLabel": "アプリのご案内",
+      "dismiss": "閉じる",
+      "ios": {
+        "subtitle": "App Store で配信中",
+        "cta": "入手"
+      },
+      "android": {
+        "subtitle": "Android 版のテスターを募集中",
+        "cta": "詳しく"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android 版テスター募集",
+    "description": "Android 版アプリのクローズドテストに参加する手順をご案内します。",
+    "intro": "Android 版アプリは現在、Google Play でクローズドテスト（参加者を限定したテスト）を行っています。正式公開にはテスターの方に一定期間ご参加いただく必要があり、ご協力いただける方を募集しています。",
+    "whyNotStore": "クローズドテスト中は、Google Play のページを直接開いてもインストールできません。下の 3 つの手順を順番に行ってください。",
+    "accountNote": "Google アカウントが必要です。3 つの手順はすべて、Android 端末の Google Play で使っているのと同じ Google アカウントで行ってください。",
+    "step1Title": "テスター用の Google グループに参加する",
+    "step1Body": "グループのページを開き、グループに参加します。",
+    "step1Link": "Google グループを開く",
+    "step2Title": "テスターとして登録する",
+    "step2Body": "テスト参加のページを開き、テスターになります。手順 1 を終えていないと、このページは表示されません。",
+    "step2Link": "テスト参加のページを開く",
+    "step3Title": "Google Play からインストールする",
+    "step3Body": "登録が反映されると、Google Play からインストールできます。反映には数分かかることがあります。",
+    "step3Link": "Google Play を開く",
+    "afterInstall": "インストール後は、しばらくアプリを入れたままにしていただけると助かります。ご協力ありがとうございます。",
+    "iosNote": "iPhone をお使いの方は、App Store からインストールできます。",
+    "iosLink": "App Store を開く"
   },
   "landing": {
     "tagline": "目隠しチェスSNS",
