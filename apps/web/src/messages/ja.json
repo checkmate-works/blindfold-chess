@@ -4539,7 +4539,8 @@
       "clearAll": "すべてクリア",
       "country": "国",
       "rank": "ランク",
-      "level": "レベル"
+      "level": "レベル",
+      "streak": "現在のストリーク"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {

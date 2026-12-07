@@ -9,6 +9,7 @@ import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
 
 import type { AdminUserFilters } from '../filters';
 import { createPopulationFilter, groupRankSlugsByUser } from './population-filter';
+import { fetchStreakSnapshots } from './streak';
 
 export type FilteredPopulation = {
   filteredUsers: User[];
@@ -83,9 +84,21 @@ export const getFilteredPopulation = cache(
       ? await fetchTotalExpByUser(allUserIds)
       : new Map<string, number>();
 
+    // And the current streak only for a streak filter; `fetchStreakStats`
+    // counts the chart from its own snapshot of the filtered population.
+    const streakByUser = filters.streakFilter
+      ? await fetchStreakSnapshots(allUserIds)
+      : new Map<string, { current: number }>();
+
     const matches = createPopulationFilter(filters);
     const filteredUsers = allUsers.filter((user) =>
-      matches(user, profileMap.get(user.id), userSlugs.get(user.id), totalExpByUser.get(user.id))
+      matches(
+        user,
+        profileMap.get(user.id),
+        userSlugs.get(user.id),
+        totalExpByUser.get(user.id),
+        streakByUser.get(user.id)?.current
+      )
     );
 
     return { filteredUsers, profileMap, userSlugs };
