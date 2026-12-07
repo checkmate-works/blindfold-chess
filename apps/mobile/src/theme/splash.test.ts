@@ -8,14 +8,14 @@ import { surfaceColors } from "./surface";
  * The native splash is drawn by the OS before any JavaScript runs, so its
  * colours are literals in `app.json` rather than reads of the theme. In dark
  * mode the first screen the app paints is `colors.page`; a splash of any
- * other colour flashes at the hand-over. The light splash keeps the beige of
- * the app icon (`#e6e3de`), which the white page has never matched, so only
+ * other colour flashes at the hand-over. The light splash keeps the cream of
+ * the app icon (`#fffbf5`), which the white page has never matched, so only
  * the dark one is held to the page here.
  *
- * Its knight (`assets/splash-icon-dark.png`) is the icon's knight cut out
- * and tinted `#4a4642`, which stands about 1.95:1 against the dark page, as
- * the light knight `#a8a29e` does (1.97:1) against its beige: the dark
- * splash is as quiet as the light one rather than a bright mark on black.
+ * The logo is navy line art with cream fills. On the dark page the navy
+ * would vanish, so `assets/splash-icon-dark.png` turns the lines cream and
+ * leaves the fills transparent: the same mark, as legible on the dark page
+ * as the light splash is on cream.
  */
 describe("splash screen", () => {
   type SplashPlugin = [
