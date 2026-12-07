@@ -23,13 +23,12 @@ import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { FinishChoiceCard } from './FinishChoiceCard';
 
-/** Shared title/body(/perk) layout for the two guest-pitch header variants. */
-function PitchHeader({ title, body, perk }: { title: string; body: string; perk?: string }) {
+/** Shared title/body layout for the two guest-pitch header variants. */
+function PitchHeader({ title, body }: { title: string; body: string }) {
   return (
     <>
       <p className="text-center font-semibold text-foreground">{title}</p>
       <p className="text-center text-sm text-muted-foreground">{body}</p>
-      {perk && <p className="text-center text-xs text-muted-foreground">{perk}</p>}
     </>
   );
 }
@@ -159,8 +158,7 @@ type Props = {
  * A signed-out player's game is never reported, so when it satisfies the
  * 1kyu / 1dan game requirement (`guestPromotionRankSlug`) the header says so
  * and a sign-up button sits above the cards: once signed in, a win like this
- * one is recorded toward the rank. 1dan is pitched as the black belt, with
- * its perk called out.
+ * one is recorded toward the rank. 1dan is pitched as the black belt.
  *
  * An unpublished game, signed in or not, also gets a quiet invitation to
  * publish it below the cards (`onShare`), worded as sharing the game with
@@ -194,14 +192,13 @@ export function GameFinishModal({
   // grants nothing); the announcement wins regardless.
   const showGuestPromotion = !showRankAchieved && !!guestPromotionRankSlug && !!guestSignUpHref;
 
-  let pitchHeader: { title: string; body: string; perk?: string } | null = null;
+  let pitchHeader: { title: string; body: string } | null = null;
   if (showGuestPromotion) {
     pitchHeader =
       guestPromotionRankSlug === '1dan'
         ? {
             title: t('finishModal.dan.title'),
             body: t('finishModal.dan.signUpBody'),
-            perk: t('finishModal.dan.perk'),
           }
         : {
             title: t('finishModal.guestPromotion.title1kyu'),
