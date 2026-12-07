@@ -47,7 +47,7 @@ type ClientEvent = {
  * written) reports `auto.browser.global_handlers.onunhandledrejection`, so the
  * exact comparison silently matched nothing; the suffix covers both spellings.
  *
- * Observed as BLINDFOLD-CHESS-29: 17/17 events on Mobile Safari / Chrome iOS /
+ * Observed as BLINDFOLD-CHESS-WEB-29: 17/17 events on Mobile Safari / Chrome iOS /
  * WKWebView / macOS Safari, every one of them fired within a second of a
  * `ui.click` breadcrumb on a navigation control, zero users impacted.
  */
@@ -72,7 +72,7 @@ export function isReasonlessTeardownRejection(
  *   agent injects into the pages it drives. One such session produced 299
  *   `Cannot read properties of undefined (reading 'M_ID')` rejections across
  *   nine practice pages in twelve minutes, every frame in `executors/200.js`
- *   and no frame in the app's bundle (BLINDFOLD-CHESS-6T).
+ *   and no frame in the app's bundle (BLINDFOLD-CHESS-WEB-6T).
  *
  * Kept as an explicit list rather than "anything outside `/_next/`": the
  * Stockfish worker script is served from `/stockfish.js`, and errors from the

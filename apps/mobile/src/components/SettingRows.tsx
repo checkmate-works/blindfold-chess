@@ -1,10 +1,30 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
+import DateTimePicker, {
+  DateTimePickerAndroid,
+} from "@react-native-community/datetimepicker";
+import * as Localization from "expo-localization";
+import { useTranslation } from "react-i18next";
 
-import { useTheme, fontSize, fontWeight, spacing } from "../theme";
+import { useTheme, fontSize, fontWeight, spacing, touchTarget } from "../theme";
 import { BottomSheet } from "./BottomSheet";
 import { ListRow, ListSection } from "./List";
+import { stepOption } from "./step-option";
+import {
+  dateToTimeOfDay,
+  formatTimeOfDay,
+  timeOfDayToDate,
+  type TimeOfDay,
+} from "./time-of-day";
 
 type SelectRowProps<T> = {
   label: string;
@@ -101,6 +121,251 @@ export function SelectRow<T>({
   );
 }
 
+/** The minute steps both platforms' time pickers accept. */
+export type MinuteInterval = 1 | 5 | 10 | 15 | 20 | 30;
+
+type TimePickerRowProps = {
+  label: string;
+  /** 24-hour `HH:MM`. */
+  value: TimeOfDay;
+  /** Called with the new 24-hour `HH:MM`, only when it differs from `value`. */
+  onChange: (value: TimeOfDay) => void;
+  /** The step the time can be set in; every value given back is on it. */
+  minuteInterval?: MinuteInterval;
+  testID?: string;
+};
+
+/**
+ * A settings row showing a time of day; tapping it opens the platform's own
+ * time picker.
+ *
+ * @design Each platform's own picker
+ *
+ * - iOS: the wheel, in a bottom sheet opened from the row, as the Clock
+ *   app's alarm and the Settings app's schedules set a time. The wheel
+ *   style is the one iOS keeps `minuteInterval` in (the compact and inline
+ *   styles drop it), and the time is handed back when the sheet closes, so
+ *   turning the wheel saves once rather than at every stop.
+ * - Android: Material's time dialog, which snaps to `minuteInterval` and
+ *   hands the time back on OK; Cancel changes nothing.
+ * - Web (screens looked at in a browser): the picker has no web build, so
+ *   the row falls back to `SelectRow` over every step of the day.
+ *
+ * The row writes the time the way the device does (`8:30 PM` or `20:30`),
+ * and the pickers follow the device's 12- or 24-hour setting too.
+ */
+export function TimePickerRow({
+  label,
+  value,
+  onChange,
+  minuteInterval = 1,
+  testID,
+}: TimePickerRowProps) {
+  const { colors, isDark } = useTheme();
+  const { i18n } = useTranslation();
+  const [draft, setDraft] = useState<TimeOfDay | null>(null);
+  const uses24HourClock =
+    Localization.getCalendars()[0]?.uses24hourClock ?? true;
+  const format = (time: TimeOfDay) =>
+    formatTimeOfDay(time, i18n.language, uses24HourClock);
+  const commit = (next: TimeOfDay) => {
+    if (next !== value) onChange(next);
+  };
+
+  if (Platform.OS === "web") {
+    return (
+      <SelectRow
+        label={label}
+        options={stepsOfDay(minuteInterval)}
+        value={value}
+        onChange={commit}
+        formatOption={format}
+        testID={testID}
+      />
+    );
+  }
+
+  const open = () => {
+    if (Platform.OS === "android") {
+      DateTimePickerAndroid.open({
+        mode: "time",
+        value: timeOfDayToDate(value),
+        is24Hour: uses24HourClock,
+        minuteInterval,
+        // Called on OK only; Cancel and a tap outside call onDismiss.
+        onValueChange: (_event, date) => {
+          commit(dateToTimeOfDay(date, minuteInterval));
+        },
+      });
+    } else {
+      setDraft(value);
+    }
+  };
+
+  const close = () => {
+    if (draft !== null) commit(draft);
+    setDraft(null);
+  };
+
+  return (
+    <>
+      <ListRow
+        title={label}
+        value={format(value)}
+        onPress={open}
+        testID={testID}
+      />
+      {Platform.OS === "ios" ? (
+        <BottomSheet visible={draft !== null} onClose={close} title={label}>
+          <View style={styles.wheel}>
+            <DateTimePicker
+              mode="time"
+              display="spinner"
+              value={timeOfDayToDate(draft ?? value)}
+              minuteInterval={minuteInterval}
+              themeVariant={isDark ? "dark" : "light"}
+              textColor={colors.foreground}
+              onValueChange={(_event, date) => {
+                setDraft(dateToTimeOfDay(date, minuteInterval));
+              }}
+              testID={testID ? `${testID}-picker` : undefined}
+            />
+          </View>
+        </BottomSheet>
+      ) : null}
+    </>
+  );
+}
+
+function stepsOfDay(minuteInterval: MinuteInterval): TimeOfDay[] {
+  const steps: TimeOfDay[] = [];
+  for (let minutes = 0; minutes < 24 * 60; minutes += minuteInterval) {
+    steps.push(dateToTimeOfDay(new Date(2000, 0, 1, 0, minutes)));
+  }
+  return steps;
+}
+
+type StepperRowProps<T extends number> = {
+  label: string;
+  /** Every value the setting takes, in ascending order. */
+  options: readonly T[];
+  /** May be off the list (an older stored setting); see `stepOption`. */
+  value: T;
+  onChange: (value: T) => void;
+  /**
+   * The value as the row shows it and, unless `formatSpokenValue` is given,
+   * as screen readers read it. Keep it short: a long value squeezes the
+   * label beside it onto two lines, since the buttons take their own room.
+   */
+  formatValue: (value: T) => string;
+  /**
+   * The value as screen readers read it, for a shown value that abbreviates
+   * (`Lv 7 · 1920` read as "Level 7 (1920 ELO)").
+   */
+  formatSpokenValue?: (value: T) => string;
+  /** The buttons get `${testID}-decrement` and `${testID}-increment`. */
+  testID?: string;
+};
+
+/**
+ * A settings row for a number on a short ordered scale (an engine level, a
+ * number of seconds): the current value, then − and + buttons that move it
+ * one step, the way iOS's stepper does. It replaces a `SelectRow` whose
+ * sheet would list a dozen or more numbers in a row, where the player wants
+ * "a little stronger", not to scan a list.
+ *
+ * @design One step per press, the whole row adjustable
+ *
+ * A button at the end of the scale is disabled rather than hidden, so the
+ * pair never moves. VoiceOver and TalkBack read the row as one adjustable
+ * element (label and value), and swiping up or down steps it, as with the
+ * platforms' own steppers; the two buttons are not reached on their own.
+ *
+ * Each button is at least the platform's touch target (44pt / 48dp) square,
+ * drawn side by side on one sunken pill, so the targets meet by their drawn
+ * size, not by `hitSlop`.
+ */
+export function StepperRow<T extends number>({
+  label,
+  options,
+  value,
+  onChange,
+  formatValue,
+  formatSpokenValue,
+  testID,
+}: StepperRowProps<T>) {
+  const { colors } = useTheme();
+  const lower = stepOption(options, value, -1);
+  const higher = stepOption(options, value, 1);
+  const shown = formatValue(value);
+  const spoken = formatSpokenValue?.(value) ?? shown;
+
+  const step = (next: T | null) => {
+    if (next !== null) onChange(next);
+  };
+
+  const button = (icon: "remove" | "add", next: T | null, suffix: string) => (
+    <Pressable
+      onPress={() => step(next)}
+      disabled={next === null}
+      accessible={false}
+      importantForAccessibility="no"
+      style={({ pressed }) => [
+        styles.stepperButton,
+        pressed && { backgroundColor: colors.muted },
+      ]}
+      testID={testID ? `${testID}-${suffix}` : undefined}
+    >
+      <Ionicons
+        name={icon}
+        size={20}
+        color={next === null ? colors.mutedForeground : colors.foreground}
+        style={next === null ? styles.stepperDisabled : undefined}
+      />
+    </Pressable>
+  );
+
+  return (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: spoken }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === "increment") step(higher);
+        if (event.nativeEvent.actionName === "decrement") step(lower);
+      }}
+      testID={testID}
+    >
+      <ListRow
+        title={label}
+        value={shown}
+        trailing={
+          <View
+            style={[
+              styles.stepper,
+              {
+                backgroundColor: colors.background,
+                borderColor: colors.panelBorder,
+              },
+            ]}
+          >
+            {button("remove", lower, "decrement")}
+            <View
+              style={[
+                styles.stepperDivider,
+                { backgroundColor: colors.panelBorder },
+              ]}
+            />
+            {button("add", higher, "increment")}
+          </View>
+        }
+      />
+    </View>
+  );
+}
+
 type SwitchRowProps = {
   label: string;
   description?: string;
@@ -156,7 +421,11 @@ export function SwitchRow({
           accessible={false}
           value={value}
           onValueChange={onChange}
-          trackColor={{ true: colors.primary, false: colors.muted }}
+          // The brand blue (`ring`) in both schemes rather than `primary` or
+          // `linkPrimary`: the OS draws the thumb white, which vanishes on
+          // the dark `primary` (a warm white) and all but does on the dark
+          // link's soft blue.
+          trackColor={{ true: colors.ring, false: colors.muted }}
         />
       </View>
     </Pressable>
@@ -168,6 +437,29 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     lineHeight: 20,
     marginBottom: spacing.md,
+  },
+  wheel: {
+    alignItems: "center",
+  },
+  stepper: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderWidth: 1,
+    borderRadius: touchTarget.actionSize / 2,
+    overflow: "hidden",
+  },
+  stepperButton: {
+    minWidth: touchTarget.actionSize + 4,
+    minHeight: touchTarget.actionSize,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepperDivider: {
+    width: 1,
+    marginVertical: 10,
+  },
+  stepperDisabled: {
+    opacity: 0.4,
   },
   switchRow: {
     flexDirection: "row",

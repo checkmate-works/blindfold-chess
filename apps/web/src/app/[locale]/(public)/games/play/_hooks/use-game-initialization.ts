@@ -5,7 +5,7 @@ import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
 import { type EngineConfig, engineConfigFromUrlParams } from '@/lib/engines';
 import { parseFenUrlParam } from '@/lib/games/fen-url-param';
-import { normalisePerGamePreferences } from '@/lib/games/per-game-preferences';
+import { parseGamePrefsUrlParam } from '@/lib/games/per-game-preferences';
 
 import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
@@ -108,20 +108,12 @@ export function useGameInitialization(urlParams: UrlParams): GameInitializationR
  * This is a pure function that can be called in the component.
  */
 export function parseUrlSearchParams(searchParams: URLSearchParams): UrlParams {
-  let gamePrefs: PerGamePreferences | undefined;
-  const gamePrefsParam = searchParams.get('gamePrefs');
-  if (gamePrefsParam) {
-    try {
-      // Run the parsed blob through the same normaliser used by the
-      // localStorage repository so legacy `showBoardButtonInGame` and
-      // missing-newer-field URLs behave like equivalent current ones.
-      // Invalid enum values fall back to safe defaults instead of leaking
-      // into a session and later being persisted as malformed data.
-      gamePrefs = normalisePerGamePreferences(JSON.parse(gamePrefsParam));
-    } catch {
-      // Invalid JSON, ignore
-    }
-  }
+  // Run the parsed blob through the same normaliser used by the localStorage
+  // repository so legacy `showBoardButtonInGame` and missing-newer-field URLs
+  // behave like equivalent current ones. Invalid enum values fall back to
+  // safe defaults instead of leaking into a session and later being persisted
+  // as malformed data; invalid JSON is ignored.
+  const gamePrefs = parseGamePrefsUrlParam(searchParams.get('gamePrefs'));
 
   const colorParam = searchParams.get('color');
   const playerSide: Side = colorParam === 'white' || colorParam === 'black' ? colorParam : 'white';

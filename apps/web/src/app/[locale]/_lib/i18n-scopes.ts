@@ -83,6 +83,7 @@ export const INTL_SCOPES = {
     namespaces: [
       'Common',
       'Preferences',
+      'Streak',
       'attachment',
       'authPrompt',
       'buttonInput',
@@ -132,6 +133,7 @@ export const INTL_SCOPES = {
       'Common',
       'Preferences',
       'Repertoires',
+      'Streak',
       'authPrompt',
       'bulkDelete',
       'buttonInput',
@@ -263,6 +265,7 @@ export const INTL_SCOPES = {
       'MypageNotifications',
       'MypageSubscription',
       'Preferences',
+      'Streak',
       'authPrompt',
       'deleteAccount',
       'memberJoinedCard',

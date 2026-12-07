@@ -63,6 +63,7 @@ function setup(
       onFlipBoard: vi.fn(),
       boardMasked: true,
       onReveal: vi.fn(),
+      onHide: vi.fn(),
       isPlayerTurn: false,
       isLoading: false,
       onBoardMove: vi.fn(),

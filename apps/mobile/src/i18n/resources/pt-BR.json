@@ -100,6 +100,15 @@
     "loadFailed": "Não foi possível carregar sua conta.",
     "retry": "Tentar novamente",
     "webProfile": "Ver seu perfil no site",
+    "profileVisibility": {
+      "row": "Visibilidade do perfil",
+      "public": "Público",
+      "private": "Privado",
+      "title": "Visibilidade do perfil",
+      "makePrivate": "Tornar meu perfil privado",
+      "help": "Ninguém além de você poderá abrir sua página de perfil, e seu nome aparecerá como “Anônimo” em tudo o que você publicou — publicações, partidas, problemas, katas — e nos rankings (inclusive quando você mesmo vê). Sua atividade deixa de aparecer na linha do tempo inicial, seus seguidores não são avisados de novas publicações e ninguém pode começar a seguir você. O conteúdo que você publicou continua público. Em algumas páginas, o nome do autor pode levar um tempo para mudar.",
+      "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."
+    },
     "suspended": {
       "title": "Sua conta está suspensa",
       "message": "Você pode continuar praticando e jogando contra a IA, mas nada é adicionado aos seus registros, à sua Exp nem aos rankings. Se achar que é um engano, entre em contato conosco.",
@@ -201,9 +210,7 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduza de memória os lances de uma partida",
-      "opponentAuto": "Adversário: automático",
-      "opponentManual": "Adversário: manual"
+      "description": "Reproduza de memória os lances de uma partida"
     },
     "puzzle": {
       "title": "Problemas",
@@ -262,6 +269,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "Vibração",
+    "appearance": {
+      "title": "Aparência",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "systemDescription": "Seguir a configuração do aparelho",
+      "lightDescription": "Sempre claro",
+      "darkDescription": "Sempre escuro"
+    },
     "board": {
       "title": "Configuração do Tabuleiro",
       "displayOptions": "Opções de Exibição",
@@ -331,6 +347,7 @@
       "setUsername": "Definir",
       "signOut": "Sair",
       "signOutConfirm": "Sair da conta?",
+      "signOutFailed": "Não foi possível sair porque a remoção das notificações não pôde ser confirmada. Verifique sua conexão e tente novamente.",
       "signedOutNotice": "Você saiu da conta",
       "loading": "Carregando…",
       "retry": "Toque para tentar de novo",
@@ -483,6 +500,7 @@
       "startGame": "Começar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nível {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Sua própria combinação dos Ajustes do nível",
@@ -561,6 +579,12 @@
         "title": "Indique qual peça se move",
         "body": "Quando duas peças do mesmo tipo (como cavalos ou torres) podem se mover para a mesma casa, você precisa indicar qual delas se move colocando a coluna ou a fileira logo depois da letra da peça, como Ngf3 ou Rad8.",
         "candidates": "Aqui, {{move}} pode ser {{candidates}}."
+      },
+      "revealPieces": "Mostrar toda a posição",
+      "showAsPlayed": "Ver como você jogou",
+      "legalMoves": {
+        "show": "Mostrar lances legais",
+        "title": "Lances legais"
       }
     },
     "result": {
@@ -581,7 +605,40 @@
         "resignation": "Desistência",
         "stalemate": "Afogamento"
       },
-      "nextAction": "Próxima ação"
+      "nextAction": "Próxima ação",
+      "recall": "De memória",
+      "recallDescription": "Reproduza a partida inteira de memória, lance a lance",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "Você cumpriu as condições do 1.º Kyū",
+          "1dan": "Você cumpriu as condições da faixa preta (1.º Dan)"
+        },
+        "body": {
+          "1kyu": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você ao 1.º Kyū.",
+          "1dan": "Cadastre-se, e uma vitória como esta com a sessão iniciada promove você à faixa preta."
+        }
+      }
+    },
+    "rankGoal": {
+      "open": "Requisito para {{rank}}",
+      "openMet": "Requisito para {{rank}}, atendido com estes ajustes",
+      "title": "Requisito para {{rank}}",
+      "conditions": {
+        "constrained": "Pelo menos um ajuste às cegas ativado",
+        "standardStart": "Começar da posição inicial padrão",
+        "boardHidden": "O Modo às cegas não está em “Sempre visível”",
+        "peeks": "Espiar o tabuleiro no máximo {{maxPeeks}} vezes"
+      },
+      "details": {
+        "constrained": "Vale qualquer coisa, menos ver tudo: Modo às cegas em “Espiar sob demanda”, Cor das Peças em “Todas brancas” etc.",
+        "standardStart": "Esta partida começa da posição de um guia, então não conta. Comece uma nova partida pela aba Jogar.",
+        "boardHidden": "Mantenha assim durante toda a partida."
+      },
+      "notMet": "Não cumprido",
+      "ready": "Estes ajustes valem. Vença a partida para cumprir o requisito.",
+      "notReady": "Uma vitória com estes ajustes ainda não contaria.",
+      "signInNote": "Entre na conta para que sua vitória conte para a faixa.",
+      "apply": "Colocar {{setting}} em “{{value}}”"
     }
   },
   "diagonalQuiz": {
@@ -730,6 +787,7 @@
       "copyFen": "Copiar FEN",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analisar no Lichess",
+      "analyze": "Analisar",
       "unanalyzable": {
         "kings": "Não é uma posição legal, então não pode ser copiada nem analisada: cada lado precisa de exatamente um rei.",
         "pawn_placement": "Não é uma posição legal, então não pode ser copiada nem analisada: há um peão na primeira ou na última fileira.",
@@ -897,7 +955,6 @@
     "session": {
       "memorize": "Memorize a posição",
       "memorized": "Já memorizei",
-      "recreate": "Recriar",
       "viewAgain": "Ver novamente",
       "showAnswer": "Ver resposta"
     },
@@ -957,7 +1014,8 @@
       "nextMove": "Próximo movimento",
       "goToEnd": "Ir para o fim",
       "play": "Reproduzir",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "replayTitle": "Replay da partida"
     },
     "help": {
       "input": {
@@ -992,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} não é {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} está correto",
     "skippedMoveMessage": "A resposta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jogada",
     "pgnInput": {
       "placeholder": "Cole sua notação PGN aqui...\n\nExemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Limpar PGN",
@@ -1052,7 +1111,50 @@
     "limitMessage": "Este dispositivo guarda até {{max}} partidas. Exclua uma partida salva para começar outra.",
     "manageGames": "Abrir partidas salvas",
     "undo": "Desfazer",
-    "restoreFailedNotice": "Não foi possível restaurar a partida"
+    "restoreFailedNotice": "Não foi possível restaurar a partida",
+    "review": {
+      "movesTitle": "Lances",
+      "gameTitle": "Partida",
+      "pgnLabel": "PGN",
+      "showPgn": "Mostrar PGN",
+      "hidePgn": "Ocultar PGN",
+      "flipBoard": "Girar o tabuleiro",
+      "startPosition": "Posição inicial",
+      "statsTitle": "Como você jogou",
+      "notRecorded": "Não registrado nesta partida",
+      "yourMoves": "Seus lances",
+      "unaidedMoves": "Sem ajuda",
+      "aidedMoves": "Com ajuda (espiada, dica ou desfazer)",
+      "peeks": "Espiadas no tabuleiro",
+      "undos": "Desfazer",
+      "hints": "Dicas de movimento",
+      "illegalAttempts": "Tentativas ilegais",
+      "totalsNote": "Contado na partida inteira, incluindo os lances que você desfez.",
+      "moveOps": {
+        "peek": "Espiadas: {{count}}",
+        "undo": "Desfazer: {{count}}",
+        "hint": "Dicas: {{count}}",
+        "invalid": "Ilegais: {{count}}",
+        "invalidTried": "Ilegais: {{count}} (tentou {{moves}})",
+        "none": "Sem ajuda"
+      },
+      "marker": {
+        "illegal": "Tentativa ilegal",
+        "takeback": "Desfazer",
+        "peek": "Espiada",
+        "hint": "Dica"
+      },
+      "settingsTitle": "Configurações no início",
+      "noChanges": "Sem alterações durante a partida.",
+      "changesTitle": "Alterações durante a partida",
+      "changesHint": "Toque em uma alteração para ver o tabuleiro onde ela foi feita.",
+      "changeAfter": "Após {{move}}",
+      "changeAtStart": "Antes do primeiro lance",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Nenhum"
+      }
+    }
   },
   "glossary": {
     "title": "Glossário de Xadrez",
@@ -1106,11 +1208,14 @@
       "googleOAuth": "Cadastrar-se com Google",
       "orDivider": "ou",
       "authError": "Erro de cadastro. Por favor, tente novamente.",
-      "appleOAuth": "Cadastrar-se com a Apple"
+      "appleOAuth": "Cadastrar-se com a Apple",
+      "emailSuggestion": "Você quis dizer {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Digite o Código de Confirmação",
-      "description": "Enviamos um código de confirmação para {{email}}. Digite-o para concluir o cadastro.",
+      "description": "Enviamos um código de confirmação para este endereço. Digite-o para concluir o cadastro.",
+      "changeEmail": "Alterar e-mail",
       "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico.",
       "codeLabel": "Código de confirmação",
       "submit": "Confirmar",
@@ -1140,14 +1245,21 @@
         "usernameInappropriate": "Este nome de usuário não é permitido.",
         "displayNameInappropriate": "Este nome de exibição não é permitido.",
         "displayNameImpersonation": "Este nome de exibição se parece com um nome reservado ou oficial. Escolha outro.",
-        "reserved": "Este nome de usuário não está disponível."
+        "reserved": "Este nome de usuário não está disponível.",
+        "invalidCountry": "Não é possível escolher este país. Selecione novamente."
       },
       "generateUsername": "Gerar um nome de usuário aleatório",
       "usernameDescription": "Um ID único usado na URL do seu perfil e menções.",
       "displayNameLabel": "Nome de exibição",
       "displayNameDescription": "Exibido nos rankings e no seu perfil.",
       "displayNameCanChange": "Você pode alterar isso mais tarde.",
-      "displayNamePlaceholder": "ex., João Xadrez"
+      "displayNamePlaceholder": "ex., João Xadrez",
+      "countryLabel": "País",
+      "countryDescription": "Aparece como bandeira no seu perfil.",
+      "countryCanChange": "Você pode alterar depois.",
+      "visibilityLabel": "Visibilidade do perfil",
+      "visibilityDescription": "Sua conta é a mesma do site. Se for público, seu nome de usuário e seu nome de exibição aparecem na sua página de perfil e nos rankings do site. Se for privado, ninguém além de você vê sua página de perfil e você aparece como “Anônimo” nos rankings e nas publicações.",
+      "visibilityCanChange": "Você pode alterar depois em Minha página."
     },
     "validation": {
       "password": {
@@ -1170,6 +1282,12 @@
       "heading": "Sua conta está pronta!",
       "body": "A partir de agora seus resultados nos desafios são registrados, e seu rank e nível sobem conforme você joga.",
       "done": "Começar"
+    },
+    "country": {
+      "placeholder": "Não informado",
+      "search": "Buscar países",
+      "none": "Não informado",
+      "noResults": "Nenhum país encontrado"
     }
   },
   "records": {
@@ -1311,8 +1429,8 @@
     },
     "requirement": {
       "challengeScore": "Pontuação {{minScore}}+ em {{challengeName}}",
-      "gamePublishWin": "Vença o motor com ao menos uma restrição ativada",
-      "gamePublishWinHiddenBoard": "Partindo da posição inicial padrão, vença o motor sem nunca colocar o Modo às cegas em “Sempre visível” (no máximo {{maxPeeks}} espiadas no tabuleiro)",
+      "gamePublishWin": "Vença com um ajuste às cegas",
+      "gamePublishWinHiddenBoard": "Vença com o tabuleiro oculto",
       "examProblem": "Passe no exame de {{rank}}: {{problem}}",
       "examProblemNames": {
         "position_memory": "Memória de Posições",
@@ -1322,16 +1440,20 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correto! 🎉",
+      "correct": "Correto!",
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
+      "showAnswerConfirmTitle": "Ver a resposta?",
+      "showAnswerConfirmMessage": "Você para de resolver e vê a solução inteira. Este problema não rende EXP.",
       "showBoard": "Mostrar Tabuleiro",
-      "hideBoard": "Ocultar Tabuleiro",
+      "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
       "replyPending": "Aguardando sua jogada",
-      "progress": "Lance {{done}} de {{total}}"
+      "progress": "Lance {{done}} de {{total}}",
+      "hint": "Dica",
+      "hintPlayed": "Dica: {{move}} foi jogado por você"
     },
     "result": {
       "title": "Resultados",
@@ -1369,6 +1491,8 @@
       "whitePiecesLabel": "Peças Brancas",
       "blackPiecesLabel": "Peças Pretas",
       "noPieces": "Nenhuma",
+      "piecesTitle": "Peças",
+      "showAllPieces": "Mostrar tudo",
       "memorize": "Só memorizar"
     },
     "white": "Brancas",
@@ -1405,13 +1529,14 @@
     "nextRankSection": "Próxima faixa",
     "criteriaTitle": "O que certifica",
     "challengeHint": "Faça no modo desafio",
-    "gameHint": "Jogue uma partida contra o motor",
+    "gameHint": "Vale qualquer ajuste, menos ver tudo",
+    "gameHintHiddenBoard": "Da posição inicial, até {{maxPeeks}} espiadas",
     "bestOfRequired": "Melhor {{best}} / necessário {{required}}",
     "webOnly": "Disponível na web",
     "webOnlyNote": "Este requisito é cumprido na web. As faixas conquistadas com a mesma conta também aparecem no app.",
     "guide": "Ler o guia desta faixa",
     "rankDetailTitle": "Faixa",
-    "allAchieved": "Você conquistou todas as graduações 🎉",
+    "allAchieved": "Você conquistou todas as graduações",
     "met": "Concluído",
     "exam": {
       "hint": "Faça o exame do app",
@@ -1601,8 +1726,8 @@
       "body": "\"Mostrar Tabuleiro\" abre o tabuleiro, e então você pode responder movendo as peças nele. Mas cada abertura é contada e reduz a EXP que você pode ganhar. O botão do olho cobre o tabuleiro de novo."
     },
     "answer": {
-      "title": "A resposta e \"Só memorizar\"",
-      "body": "Travou? \"Ver resposta\" mostra a solução. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+      "title": "Dicas, respostas e \"Só memorizar\"",
+      "body": "Travou? A lâmpada no canto superior direito (\"Dica\") joga só o próximo lance por você, e você continua resolvendo a partir dali. Se errar o mesmo lance algumas vezes, a lâmpada se destaca. Lances jogados por uma dica não rendem EXP. A bandeira (\"Ver resposta\") para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
     }
   },
   "positionMemoryHelp": {
@@ -1619,6 +1744,32 @@
       "body": "O resultado colore as casas do tabuleiro que você montou: verde para uma peça certa, vermelho para uma errada, amarelo para uma peça que faltou e violeta para uma peça a mais que a posição não tem."
     },
     "tryTutorial": "Testar esta posição"
+  },
+  "streak": {
+    "note": "sequência de {{days}} dias",
+    "longest": "melhor: {{days}} dias",
+    "reminderChannel": "Lembrete de prática",
+    "settings": {
+      "title": "Sequência de prática",
+      "footer": "Seus dias de prática são registrados mesmo com a sequência oculta. O lembrete só chega nos dias em que você ainda não praticou.",
+      "display": "Mostrar minha sequência de prática",
+      "displayHelp": "Mostra nos resultados quantos dias seguidos você praticou.",
+      "reminder": "Lembrete de prática",
+      "reminderHelp": "Uma notificação neste aparelho no mesmo horário todos os dias.",
+      "reminderTime": "Horário",
+      "openSystemSettings": "Abrir configurações de notificação",
+      "problem": {
+        "failed": "Não foi possível salvar. Verifique sua conexão e tente de novo.",
+        "permissionDenied": "As notificações deste app estão desativadas. Permita-as nas configurações do aparelho e ative o lembrete de novo.",
+        "unavailable": "Este aparelho não pode receber notificações."
+      }
+    }
+  },
+  "externalLink": {
+    "openFailedTitle": "Não foi possível abrir o navegador",
+    "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
+    "copyLink": "Copiar link",
+    "close": "Fechar"
   },
   "support": {
     "title": "Apoiar o app",

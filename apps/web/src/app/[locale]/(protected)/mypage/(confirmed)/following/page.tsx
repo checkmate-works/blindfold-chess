@@ -11,7 +11,7 @@ import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { AUTHOR_PROFILE_COLUMNS, db, profiles, userFollows } from '@/lib/db';
-import { profileNotDeleted } from '@/lib/db/profile-not-deleted';
+import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { PageLayout } from '@/app/[locale]/_components';
@@ -49,7 +49,7 @@ export default async function FollowingPage({ params, searchParams }: Props) {
   const [countResult] = await db
     .select({ count: count() })
     .from(userFollows)
-    .where(and(eq(userFollows.followerId, user.id), profileNotDeleted(userFollows.followingId)));
+    .where(and(eq(userFollows.followerId, user.id), profilePresentable(userFollows.followingId)));
 
   const totalCount = countResult.count;
   const { currentPage, totalPages, offset } = resolvePagination(page, totalCount, PAGE_SIZE);
@@ -61,14 +61,16 @@ export default async function FollowingPage({ params, searchParams }: Props) {
     })
     .from(userFollows)
     .innerJoin(profiles, eq(userFollows.followingId, profiles.id))
-    // The filter is the helper rather than the join's `isNull(profiles.deletedAt)`
-    // so this list and the count above apply one predicate; mixing the two gives
+    // The filter is the helper rather than a condition on the joined row so
+    // this list and the count above apply one predicate; mixing the two gives
     // a count that outruns its list and a pager offering a page with nothing on
     // it. The join stays only to project the profile columns. That it does not
     // narrow the result any further — the two questions differ on a follow whose
-    // profile row is absent rather than soft-deleted — is argued on the helper's
-    // `@design` note, from the cascade pair on `auth.users`.
-    .where(and(eq(userFollows.followerId, user.id), profileNotDeleted(userFollows.followingId)))
+    // profile row is absent rather than hidden — is argued on
+    // `profileNotDeleted`'s `@design` note, from the cascade pair on
+    // `auth.users`. A private member is left out like a deleted one: listing
+    // them would hand their username to everyone who follows them.
+    .where(and(eq(userFollows.followerId, user.id), profilePresentable(userFollows.followingId)))
     .orderBy(desc(userFollows.createdAt))
     .limit(PAGE_SIZE)
     .offset(offset);

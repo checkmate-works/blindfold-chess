@@ -82,9 +82,11 @@ export function AccountSection() {
               // account signs back in.
               text: t("settings.account.signOut"),
               onPress: () =>
-                void signOut().then(() =>
-                  postScreenNotice({ kind: "signedOut" }),
-                ),
+                void signOut()
+                  .then(() => postScreenNotice({ kind: "signedOut" }))
+                  .catch(() =>
+                    Alert.alert(t("settings.account.signOutFailed")),
+                  ),
             },
           ])
         }

@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import {
   Button,
   Card,
+  LIST_ICON_SIZE,
+  PracticeListIcon,
   SectionTitle,
   SkeletonBlock,
   SkeletonText,
@@ -21,6 +23,8 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { StreakLabel } from "../streak/StreakLabel";
+import { useStreakSummary } from "../streak/use-streak-summary";
 import type { ExpActivity } from "./activity-api";
 import {
   activityChallengeOf,
@@ -53,6 +57,9 @@ const CHEVRON_SIZE = 16;
  * so the panel never opens empty, and the breakdown is always there, for
  * the week or for the day. A second tap on the same bar goes back to the
  * week. Each bar is a button a screen reader names with its date and Exp.
+ *
+ * The streak (連続練習日数) sits at the end of the title's line, as on the
+ * web: smaller than the title, so arriving late moves nothing below it.
  */
 export function ExpActivitySection() {
   const { t } = useTranslation();
@@ -60,7 +67,10 @@ export function ExpActivitySection() {
 
   return (
     <View style={styles.section} testID="mypage-activity">
-      <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+      <View style={styles.titleRow}>
+        <SectionTitle>{t("mypage.activity.title")}</SectionTitle>
+        <StreakSummaryText />
+      </View>
       <Card>
         {state.status === "loading" ? (
           <ActivitySkeleton />
@@ -112,6 +122,32 @@ export function ExpActivitySectionSkeleton() {
   );
 }
 
+/**
+ * A flame and "3-day streak · best 10 days", or nothing when `streakSummary` has no
+ * figure worth showing.
+ */
+function StreakSummaryText() {
+  const { t } = useTranslation();
+  const summary = useStreakSummary();
+  if (!summary) return null;
+  const parts = [
+    summary.current !== null
+      ? t("streak.note", { days: summary.current })
+      : null,
+    summary.longest !== null
+      ? t("streak.longest", { days: summary.longest })
+      : null,
+  ].filter((part) => part !== null);
+  return (
+    <StreakLabel
+      text={parts.join(" · ")}
+      style={styles.streak}
+      textStyle={styles.streakText}
+      testID="mypage-streak"
+    />
+  );
+}
+
 /** Bar heights of the placeholder chart, as shares of the chart's height. */
 const SKELETON_BARS = [0.35, 0.6, 0.2, 0.8, 0.45, 0.3, 0.55];
 
@@ -142,7 +178,12 @@ function ActivitySkeleton() {
       <View
         style={[styles.divider, { backgroundColor: colors.rowSeparator }]}
       />
-      <View style={styles.shareRow}>
+      <View style={[styles.shareRow, styles.shareRowInset]}>
+        <SkeletonBlock
+          width={LIST_ICON_SIZE}
+          height={LIST_ICON_SIZE}
+          radius={borderRadius.md}
+        />
         <SkeletonText
           width="60%"
           lineHeight={20}
@@ -248,7 +289,8 @@ function ActivityBody({ activity }: { activity: ExpActivity }) {
  * challenge, and "Other", stay plain text: My Records lists challenge
  * results only, so it would have nothing of theirs to show. A plain row
  * keeps the tappable row's insets and an empty chevron slot, so every
- * row's Exp ends at the same edge.
+ * row's Exp ends at the same edge. Each row leads with its practice's
+ * icon, as the practice is drawn in My Records and Your Rankings.
  */
 function ShareRow({
   share,
@@ -270,6 +312,10 @@ function ShareRow({
 
   const texts = (
     <>
+      {/* "Other" has no icon; its empty slot keeps every name in one column. */}
+      <View style={styles.iconSlot}>
+        <PracticeListIcon module={share.module} />
+      </View>
       <Text
         style={[
           styles.shareName,
@@ -440,6 +486,19 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.sm + 4,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+  streak: {
+    flexShrink: 1,
+  },
+  streakText: {
+    textAlign: "right",
+    fontSize: fontSize.sm,
+  },
   placeholder: {
     alignItems: "center",
     gap: spacing.xs,
@@ -521,6 +580,9 @@ const styles = StyleSheet.create({
   },
   chevronSlot: {
     width: CHEVRON_SIZE,
+  },
+  iconSlot: {
+    width: LIST_ICON_SIZE,
   },
   shareName: {
     flex: 1,

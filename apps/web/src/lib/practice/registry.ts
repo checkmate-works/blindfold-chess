@@ -23,12 +23,12 @@
  *      `MOBILE_PRACTICE_MODULES` in
  *      `apps/mobile/src/navigation/practice-modules.ts` (typed: the slug must
  *      be a registered one), which drives the mobile practice list and stack.
- *   2. `app/[locale]/(public)/practice/_lib/practice-emojis.ts` —
- *      `PRACTICE_EMOJIS` (typed: `Record<PracticeMenuType, string>`).
- *      Also the module's line icon, which My Records shows in both apps:
+ *   2. The module's line icon, which names the module wherever either app
+ *      shows it (the practice list, the leaderboard, My Records):
  *      `PRACTICE_ICON_NAMES` and `practiceIconData` in
- *      `packages/icons/src/data/practice.ts` (`practice-icons.test.ts` beside
- *      the emojis fails until the name is added; the data is typed).
+ *      `packages/icons/src/data/practice.ts`
+ *      (`app/[locale]/(public)/practice/_lib/practice-icons.test.ts` fails
+ *      until the name is added; the data is typed).
  *   3. `app/[locale]/(public)/practice/_lib/practice-catalog.ts` —
  *      `PRACTICE_CATALOG` drives the /practice list (typed: a compile-time
  *      check names any registered `menuType` that is missing).

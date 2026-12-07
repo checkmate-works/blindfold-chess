@@ -24,8 +24,17 @@ describe('buildRequirementItems', () => {
     if (key === 'gamePublishWin') return `Beat the engine ${values?.minCount}+ times`;
     if (key === 'gamePublishWinHiddenBoard') return `Keep the board hidden and win`;
     if (key === 'gamePublishWinHiddenBoardNote') return `Peeking allowed up to ${values?.maxPeeks}`;
+    if (key === 'gamePublishWinNote') return 'Anything but full sight counts';
     return key;
   };
+
+  it('notes what counts as a constraint for game_publish_win', () => {
+    const items = buildRequirementItems([{ type: 'game_publish_win', minCount: 1 }], 'en', mockT);
+    expect(items[0]).toMatchObject({
+      href: '/en/games/new/standard',
+      note: 'Anything but full sight counts',
+    });
+  });
 
   it('should generate challenge URL with piece parameter for legal_moves', () => {
     const items = buildRequirementItems(

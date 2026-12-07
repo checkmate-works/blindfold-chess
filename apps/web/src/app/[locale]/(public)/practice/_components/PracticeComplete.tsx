@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -29,7 +31,7 @@ type Props = {
   labels: PracticeCompleteLabels;
   relatedModule?: {
     href: string;
-    icon: string;
+    icon: ReactNode;
     title: string;
     description: string;
     sectionTitle?: string;

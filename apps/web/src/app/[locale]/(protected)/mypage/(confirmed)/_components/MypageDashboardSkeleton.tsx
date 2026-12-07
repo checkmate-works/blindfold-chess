@@ -6,7 +6,7 @@ const SECTION_CHIPS = [1, 2, 2, 2];
 /**
  * Loading placeholder for the `/mypage` dashboard, measured against the live
  * page: profile card (avatar + name + action pills), level bar,
- * divider, interview banner, activity-heatmap card, and the four dashboard
+ * divider, activity-heatmap card, and the four dashboard
  * sections (header + card chips). Reuses `DashboardCard` / `DashboardSection`
  * so the sections' container, padding and dividers match exactly.
  */
@@ -40,9 +40,6 @@ export function MypageDashboardSkeleton() {
       </div>
 
       <Divider />
-
-      {/* Interview banner */}
-      <Skeleton className="h-[62px] w-full rounded-lg" />
 
       {/* Activity heatmap card */}
       <section className="rounded-lg border border-border bg-card p-4">

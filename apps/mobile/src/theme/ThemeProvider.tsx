@@ -7,6 +7,7 @@ import {
   feedbackColors,
 } from "@blindfold-chess/ui";
 
+import { resolveIsDark, useAppearancePreference } from "./appearance";
 import { surfaceColors, type AppColors } from "./surface";
 
 type ThemeContextValue = {
@@ -20,7 +21,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const preference = useAppearancePreference();
+  const isDark = resolveIsDark(preference, colorScheme);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -41,9 +43,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Current theme values. Light/dark follows the OS appearance
- * (`useColorScheme`) — mobile has no in-app theme override. Throws when
- * called outside {@link ThemeProvider}.
+ * Current theme values. Light/dark follows the player's appearance setting
+ * (`theme/appearance.ts`: the OS appearance by default, or always light, or
+ * always dark). Throws when called outside {@link ThemeProvider}.
  *
  * `colors` is the shared `@blindfold-chess/ui` palette with the app-only
  * surface tokens (`page`, `panelBorder`, `rowSeparator`, `primaryPressed`)

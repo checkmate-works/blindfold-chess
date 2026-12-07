@@ -114,9 +114,10 @@ SELECT public.ensure_auth_users_fk('profiles', 'profiles_id_fkey', 'id', 'CASCAD
 -- validates every field first, so the client never needed this privilege.
 --
 -- SELECT is granted per column, not on the table. A profile row is public, but
--- two of its columns are not the public's to read: `banned_at` says whether and
--- when a member was banned, and `hidden_from_leaderboard` is a member's own
--- privacy choice. With a table-wide grant both were one PostgREST request away
+-- three of its columns are not the public's to read: `banned_at` says whether
+-- and when a member was banned, and `hidden_from_leaderboard` and
+-- `profile_visibility` are a member's own privacy choices (a private row is
+-- hidden from other readers altogether by `profiles_select_policy`). With a table-wide grant both were one PostgREST request away
 -- for anyone holding the publishable key. Neither the web app nor the mobile app
 -- reads profiles through PostgREST — every read goes through the service-role
 -- connection — so the only effect on clients is that `select=*` and any request
@@ -553,6 +554,47 @@ SELECT public.ensure_auth_users_fk('signup_platforms', 'signup_platforms_user_id
 -- reason it is not a `profiles` column. Read by the admin user pages and
 -- written by `createProfileForUser`, both on the Drizzle connection.
 REVOKE ALL ON TABLE public.signup_platforms FROM authenticated, anon;
+
+-- =============================================================================
+-- user_activity_days (the days a member practised — server only)
+-- =============================================================================
+
+-- FK constraint: user_activity_days.user_id → auth.users(id) ON DELETE CASCADE
+-- A purged member's practice days mean nothing once the account is gone.
+SELECT public.ensure_auth_users_fk('user_activity_days', 'user_activity_days_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: when someone practises says when they are awake and in
+-- which time zone they live. Written with an Exp grant and read for the
+-- streak, both on the Drizzle connection. Not the `user_exp` pattern, whose
+-- anon SELECT exists for the public leaderboard; a streak is never public.
+REVOKE ALL ON TABLE public.user_activity_days FROM authenticated, anon;
+
+-- =============================================================================
+-- user_streak_preferences (streak display and reminder settings — server only)
+-- =============================================================================
+
+-- FK constraint: user_streak_preferences.user_id → auth.users(id) ON DELETE CASCADE
+-- Also deleted at account deletion, so reminders stop before the purge.
+SELECT public.ensure_auth_users_fk('user_streak_preferences', 'user_streak_preferences_user_id_fkey', 'user_id', 'CASCADE');
+
+-- Server-side only: the reminder time and time zone are personal. Read and
+-- written by the settings Server Actions, the mobile API and the reminder
+-- cron, all on the Drizzle connection.
+REVOKE ALL ON TABLE public.user_streak_preferences FROM authenticated, anon;
+
+-- =============================================================================
+-- push_tokens (where a member's devices receive pushes — server only)
+-- =============================================================================
+
+-- FK constraint: push_tokens.user_id → auth.users(id) ON DELETE CASCADE
+-- Also deleted at account deletion, so a deleted account's devices stop
+-- receiving pushes before the purge.
+SELECT public.ensure_auth_users_fk('push_tokens', 'push_tokens_user_id_fkey', 'user_id', 'CASCADE');
+
+-- No client role reads or writes a token: anyone holding one can address the
+-- device. Registered through the mobile API and read by the senders, on the
+-- Drizzle connection.
+REVOKE ALL ON TABLE public.push_tokens FROM authenticated, anon;
 
 -- =============================================================================
 -- exp_events

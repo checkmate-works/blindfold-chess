@@ -19,6 +19,7 @@ import { useAiMoveOrchestration } from './use-ai-move-orchestration';
 import { useAiMoveRetry } from './use-ai-move-retry';
 import { useAiVersus } from './use-ai-versus';
 import { useAutoSave } from './use-auto-save';
+import { useBoardMoveRejection } from './use-board-move-rejection';
 import { useGameActions } from './use-game-actions';
 import { parseUrlSearchParams, useGameInitialization } from './use-game-initialization';
 import { useGamePersistence } from './use-game-persistence';
@@ -72,7 +73,8 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
   const [error, setError] = useState<string | null>(null);
   // Preserved copy of the exact string the user last tried to submit.
   // Populated on invalid-move failure so the status slot can show
-  // "⚠ Invalid move: {lastAttemptedInput}". Cleared alongside error.
+  // "Invalid move: {lastAttemptedInput}" after its warning mark. Cleared
+  // alongside error.
   const [lastAttemptedInput, setLastAttemptedInput] = useState('');
 
   // Notation hook
@@ -257,8 +259,31 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
     onAiMoveError: handleAiMoveError,
   });
 
+  // Aid-usage record events (peek / move-peek / invalid attempt) update the
+  // monotonic `operationTotals` state immediately, but none of them advances
+  // the move count — so without marking a pending change, a peek made right
+  // before leaving the page would never reach storage (`useSaveTrigger` only
+  // watches moves/status). Same pattern as `setPerGamePref` below. Undo and
+  // commit need no wrapper: both coincide with a moves change that already
+  // triggers a save.
+  const recordPeekDurable = useCallback(() => {
+    recordPeek();
+    markPendingChange();
+  }, [recordPeek, markPendingChange]);
+  const recordMovePeekDurable = useCallback(() => {
+    recordMovePeek();
+    markPendingChange();
+  }, [recordMovePeek, markPendingChange]);
+  const recordInvalidDurable = useCallback(
+    (attempt?: string, squares?: MoveSquares) => {
+      recordInvalid(attempt, squares);
+      markPendingChange();
+    },
+    [recordInvalid, markPendingChange]
+  );
+
   // Player move hook
-  const { handleSubmitMove } = usePlayerMove({
+  const { handleSubmitMove: submitPlayerMove } = usePlayerMove({
     moves,
     startingFen,
     isLoading,
@@ -271,12 +296,40 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
     setLastAttemptedInput,
   });
 
-  // Reset the invalid-move display in one call (used by the game actions
-  // below; the user-facing clearMoveError additionally clears AI errors).
-  const clearInputError = useCallback(() => {
+  // Clears the typed move's error and its preserved input together.
+  const clearTypedError = useCallback(() => {
     setError(null);
     setLastAttemptedInput('');
   }, []);
+
+  // A board tap / drop with no legal move: counted once, and named in the
+  // page's status slot as a typed move's error is.
+  const {
+    rejectedAttempt: boardRejectedAttempt,
+    rejectBoardMove,
+    clearBoardRejection,
+  } = useBoardMoveRejection({
+    ply: moves.length,
+    recordInvalid: recordInvalidDurable,
+    clearTypedError,
+  });
+
+  // Every submission, typed or from the board, replaces whatever refusal the
+  // page was showing: its own outcome is the one that matters now.
+  const handleSubmitMove = useCallback(
+    (move: AlgebraicNotation): boolean => {
+      clearBoardRejection();
+      return submitPlayerMove(move);
+    },
+    [clearBoardRejection, submitPlayerMove]
+  );
+
+  // Reset the invalid-move display in one call (used by the game actions
+  // below; the user-facing clearMoveError additionally clears AI errors).
+  const clearInputError = useCallback(() => {
+    clearTypedError();
+    clearBoardRejection();
+  }, [clearTypedError, clearBoardRejection]);
 
   // Game-level actions (resign / undo / restart / new-game-from-position) —
   // the move-array + operation-log coordination lives in useGameActions.
@@ -330,29 +383,6 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
     [appendPreferenceChange, moves.length, markPendingChange]
   );
 
-  // Aid-usage record events (peek / move-peek / invalid attempt) update the
-  // monotonic `operationTotals` state immediately, but none of them advances
-  // the move count — so without marking a pending change, a peek made right
-  // before leaving the page would never reach storage (`useSaveTrigger` only
-  // watches moves/status). Same pattern as `setPerGamePref` above. Undo and
-  // commit need no wrapper: both coincide with a moves change that already
-  // triggers a save.
-  const recordPeekDurable = useCallback(() => {
-    recordPeek();
-    markPendingChange();
-  }, [recordPeek, markPendingChange]);
-  const recordMovePeekDurable = useCallback(() => {
-    recordMovePeek();
-    markPendingChange();
-  }, [recordMovePeek, markPendingChange]);
-  const recordInvalidDurable = useCallback(
-    (attempt?: string, squares?: MoveSquares) => {
-      recordInvalid(attempt, squares);
-      markPendingChange();
-    },
-    [recordInvalid, markPendingChange]
-  );
-
   // Clear both the error and the preserved attempted-input in one call.
   // Wired to every child input component's `onErrorClear` so that any user
   // edit reverts the status slot back to "AI played …" / "Play Chess".
@@ -363,7 +393,8 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
     setError(null);
     clearAiMoveError();
     setLastAttemptedInput('');
-  }, [setError, clearAiMoveError, setLastAttemptedInput]);
+    clearBoardRejection();
+  }, [setError, clearAiMoveError, setLastAttemptedInput, clearBoardRejection]);
 
   return {
     gameConfig: {
@@ -410,6 +441,9 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
       setValue: setMoveInput,
       error,
       lastAttemptedInput,
+      // The move the board just refused (tap / drop with no legal move), or
+      // null. Shown where `error` is; never set together with it.
+      boardRejectedAttempt,
       clearMoveError,
     },
     aiMoveError: {
@@ -429,6 +463,7 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
       recordPeek: recordPeekDurable,
       recordMovePeek: recordMovePeekDurable,
       recordInvalid: recordInvalidDurable,
+      rejectBoardMove,
       setPerGamePref,
     },
     operationLogs,

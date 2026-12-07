@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
 import { SUPPORTED_LOCALES } from '@/config';
+import { PracticeIcon } from '@blindfold-chess/icons';
 
 import { JsonLd, generateArticleSchema } from '@/lib/seo/jsonld';
 
@@ -18,12 +19,13 @@ import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { ProseArticle } from '@/app/[locale]/_components/ProseArticle';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import {
-  getPracticeModuleIcon,
+  getPracticeModuleIconName,
   getPracticeModuleTranslationKey,
 } from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { ARTICLE_ICONS, type ArticleSlug, CATEGORY_STYLES } from '../../_lib/types';
+import { ArticleCategoryIcon, ArticleIcon } from '../../_lib/article-icons';
+import type { ArticleSlug } from '../../_lib/types';
 import {
   getAllArticles,
   getArticle,
@@ -147,13 +149,18 @@ export default async function LearnArticlePage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {relatedPracticeModules.map((moduleId) => {
                 const translationKey = getPracticeModuleTranslationKey(moduleId);
-                const icon = getPracticeModuleIcon(moduleId);
-
                 return (
                   <CardLink
                     key={moduleId}
                     href={`/practice/${moduleId}`}
-                    icon={icon}
+                    icon={
+                      <PracticeIcon
+                        name={getPracticeModuleIconName(moduleId)}
+                        size={24}
+                        aria-hidden="true"
+                        className="text-primary"
+                      />
+                    }
                     // practice.<PRACTICE_MODULE_TRANSLATION_KEYS[moduleId]>.title / .description: practice.algebraicNotation.title, practice.boardSymmetry.title, practice.coordinateQuiz.title, practice.knightTour.title, practice.legalMoves.title, practice.positionMemory.title, practice.squareColors.title and the same seven with .description (the modules ARTICLE_PRACTICE_MAPPING names; the full map also has diagonalQuiz and fen)
                     title={t(`practice.${translationKey}.title`)}
                     description={t(`practice.${translationKey}.description`)}
@@ -173,7 +180,7 @@ export default async function LearnArticlePage({ params }: Props) {
                 <CardLink
                   key={relatedArticle.slug}
                   href={`/learn/${category}/${relatedArticle.slug}`}
-                  icon={ARTICLE_ICONS[relatedArticle.slug as ArticleSlug] || '📚'}
+                  icon={<ArticleIcon slug={relatedArticle.slug} />}
                   title={relatedArticle.title}
                   description={relatedArticle.excerpt}
                   locale={locale}
@@ -187,14 +194,11 @@ export default async function LearnArticlePage({ params }: Props) {
           <SectionTitle>{t('learn.browseByCategory')}</SectionTitle>
           <div className="space-y-4">
             {categoryInfos.map((info) => {
-              const style = CATEGORY_STYLES[info.category];
-              // Accessing style.icon directly for icon.
-
               return (
                 <CardLink
                   key={info.category}
                   href={`/learn/${info.category}`}
-                  icon={style.icon}
+                  icon={<ArticleCategoryIcon category={info.category} />}
                   title={info.label}
                   description={t('learn.articleCount', { count: info.count })}
                   locale={locale}

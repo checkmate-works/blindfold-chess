@@ -32,6 +32,20 @@ export const lightColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "#ffedd5",
   cautionSoftForeground: "#9a3412",
+  // A list row's leading tile in colour (the mobile app's `ListIcon`
+  // tones): the glyph in the accent on a pale tile of it, never a solid
+  // fill, which reads as a button. Blue is the brand's, for what the app
+  // itself teaches or drills (a practice, a rank's guide); purple is for
+  // the articles beside them. Not `primary`: dark mode's primary is a warm
+  // white, which drew these tiles as grey as the plain ones.
+  accentBlue: "#3893E8",
+  accentBlueSoft: "#e6f1fc",
+  // The articles' tile, a greyed lavender rather than `accentPurple`: the
+  // saturated purple stood out ahead of the guide's blue tile above it,
+  // where an article should read as further reading beside the guide.
+  // Dark mode keeps `accentPurple`'s values, which sit quietly there.
+  listIconPurple: "#9a85d1",
+  listIconPurpleSoft: "#f1eefa",
   accentPurple: "#9333ea",
   accentPurpleSoft: "#f3e8ff",
   accentOrange: "#ea580c",
@@ -47,6 +61,35 @@ export const lightColors = {
   podiumSilverForeground: "#4b5563",
   podiumBronze: "#c17f3f",
   podiumBronzeForeground: "#c2410c",
+  // The deeper tone of each medal's metal: the numeral on `MedalIcon`'s
+  // disc and the trophy's foot. The same in both themes, since it is read
+  // against the metal, not the page.
+  podiumGoldDeep: "#8a6100",
+  podiumSilverDeep: "#5b6068",
+  podiumBronzeDeep: "#7a4a1c",
+  // The medal's ribbon: the brand blue, so the metal is the only colour
+  // that differs between the three medals.
+  medalRibbon: "#3893E8",
+  // The streak's flame (`StreakIcon`, 連続練習日数): a warm orange with a
+  // lighter yellow core, so the drawing reads as fire as the 🔥 emoji did.
+  // The icon is decorative (the words beside it say "streak"), so it is not
+  // held to a contrast ratio; the orange is a step lighter than
+  // `accentOrange` because the darker one read as red-brown at 14px.
+  streakFlame: "#f97316",
+  streakFlameCore: "#fcd34d",
+  // The party popper (`CelebrationIcon`, the 🎉 it replaces): an amber
+  // cone, pink confetti and blue streamers. Decorative like the flame.
+  celebrationCone: "#f59e0b",
+  celebrationConfetti: "#ec4899",
+  celebrationStreamer: "#3893E8",
+  // The sides of a chess game (`SideMarkerIcon`, outlined in `foreground`):
+  // White is light and Black dark in both themes. The text colour would
+  // not do for Black, as dark mode's is a light grey.
+  sideWhite: "#ffffff",
+  sideBlack: "#3d3d3d",
+  // The exclamation mark in `WarningIcon`'s `warning` triangle: white on
+  // light mode's deeper amber, near-black on dark mode's brighter one.
+  warningMark: "#ffffff",
   border: "#cccccc",
   input: "#ffffff",
   ring: "#3893E8",
@@ -60,13 +103,33 @@ export const darkColors = {
   foreground: "#bababa",
   card: "#262421",
   cardForeground: "#bababa",
-  primary: "#3893E8",
-  primaryForeground: "#ffffff",
-  secondary: "#2b2926",
+  // The main action is a warm white with the page's near-black as its label
+  // (13.9:1), not light mode's blue: #3893E8 under white text stood only
+  // 3.2:1 and read as a cold patch on the warm dark page. Being the
+  // brightest thing on the screen is what makes it the main action here.
+  // What the player taps as text (`linkPrimary`), the focus ring (`ring`)
+  // and a switch that is on stay blue: a warm white link reads as body text,
+  // and a white switch thumb vanishes on a warm white track.
+  //
+  // Considered and kept to return to: a soft blue fill #8ec5f5 with the same
+  // #161512 label (10:1). It was the first recommendation, keeping the
+  // brand's hue in dark mode. Going back is these two values plus the dark
+  // `primaryPressed` in the mobile app's `theme/surface.ts` (#6fb0eb, under
+  // which the label keeps 7.9:1).
+  primary: "#e3e0db",
+  primaryForeground: "#161512",
+  // The neutral fills (secondary, muted, accent) mirror light mode's step
+  // off the card rather than being picked by eye: #34312e stands 1.20:1
+  // from `card` as #e8e8e8 does (1.23:1) from white, and `mutedForeground`
+  // on it keeps light's 3.2:1. The former #2b2926 stood 1.07:1 from `card`,
+  // so a secondary button, a muted chip or a selected segment laid on a card
+  // all but vanished. A lighter fill (#3a3835) separates more but drops
+  // muted text on it to 2.9:1.
+  secondary: "#34312e",
   secondaryForeground: "#bababa",
-  muted: "#2b2926",
+  muted: "#34312e",
   mutedForeground: "#7f7f7f",
-  accent: "#2b2926",
+  accent: "#34312e",
   accentForeground: "#bababa",
   destructive: "#dc524a",
   destructiveForeground: "#ffffff",
@@ -88,6 +151,13 @@ export const darkColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "rgba(249, 115, 22, 0.15)",
   cautionSoftForeground: "#fdba74",
+  // `linkPrimary`'s soft blue, the brand's hue at dark mode's brightness.
+  // The tile is a deep blue laid thin, as `accentPurpleSoft` is: the soft
+  // blue itself laid thin turned grey on the warm dark card.
+  accentBlue: "#8ec5f5",
+  accentBlueSoft: "rgba(37, 99, 235, 0.28)",
+  listIconPurple: "#c084fc",
+  listIconPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentPurple: "#c084fc",
   accentPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentOrange: "#fb923c",
@@ -100,10 +170,29 @@ export const darkColors = {
   podiumSilverForeground: "#d1d5db",
   podiumBronze: "#d18f52",
   podiumBronzeForeground: "#fb923c",
+  podiumGoldDeep: "#8a6100",
+  podiumSilverDeep: "#5b6068",
+  podiumBronzeDeep: "#7a4a1c",
+  medalRibbon: "#8ec5f5",
+  // A step lighter than light mode's flame, as the other accents are, so
+  // it glows rather than sits dark on the warm near-black page.
+  streakFlame: "#fb923c",
+  streakFlameCore: "#fde68a",
+  celebrationCone: "#fbbf24",
+  celebrationConfetti: "#f472b6",
+  celebrationStreamer: "#8ec5f5",
+  sideWhite: "#e3e0db",
+  sideBlack: "#161512",
+  warningMark: "#161512",
   border: "#7f7f7f",
   input: "#2b2926",
   ring: "#3893E8",
-  linkPrimary: "#3893E8",
+  // A soft blue (#8ec5f5, 10:1 on the page, 8.4:1 on a card) rather than
+  // light mode's #3893E8: the saturated blue stood out as a cold patch
+  // among the warm greys of every dark screen, where links are the one
+  // coloured text. Lifting it keeps the brand's hue and reads as tappable
+  // without pulling the eye ahead of the main action.
+  linkPrimary: "#8ec5f5",
   linkSecondary: "#7f7f7f",
 } as const;
 

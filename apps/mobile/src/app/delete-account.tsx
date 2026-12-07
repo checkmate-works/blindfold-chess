@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button, ListRow, ListSection, TabScrollView } from "../components";
 import { deleteOwnAccount } from "../auth/account";
 import { signOut, useAuth } from "../auth/use-auth";
+import { clearPushRegistration } from "../features/streak/push-registration-store";
 import { postScreenNotice } from "../navigation/screen-notice";
 import { fontSize, spacing, useTheme } from "../theme";
 
@@ -87,6 +88,7 @@ export default function DeleteAccountScreen() {
       // Asking to sign in again and retry would then lead nowhere, so the
       // stored session is dropped as on success, and the notice says the
       // account is probably gone.
+      await clearPushRegistration();
       await signOut();
       postScreenNotice({ kind: "accountSignedOut" });
       leave();
@@ -98,6 +100,8 @@ export default function DeleteAccountScreen() {
       setError(t(`deleteAccount.errors.${ERROR_KEYS[code] ?? "generic"}`));
       return;
     }
+    // The server has removed this account and its push registrations.
+    await clearPushRegistration();
     await signOut();
     postScreenNotice({ kind: "accountDeleted" });
     leave();

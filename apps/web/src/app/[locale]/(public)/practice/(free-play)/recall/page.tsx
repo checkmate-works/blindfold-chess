@@ -1,5 +1,5 @@
 /**
- * Recall Page (感想戦)
+ * Recall Page (棋譜再現)
  *
  * @description
  * A game review feature where users replay all moves from a completed game

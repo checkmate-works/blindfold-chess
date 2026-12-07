@@ -217,10 +217,13 @@ export async function answerChallengeAttempt({
 export async function finishChallengeAttempt({
   userId,
   attemptId,
+  activityTimeZone,
   clock = Date.now,
 }: {
   userId: string;
   attemptId: unknown;
+  /** The member's device time zone, for the streak's practice day. */
+  activityTimeZone: string | null;
   clock?: Clock;
 }): Promise<FinishChallengeAttemptResult> {
   if (!isAttemptId(attemptId)) return { status: 'rejected' };
@@ -254,6 +257,7 @@ export async function finishChallengeAttempt({
           score: decision.score,
           incorrectAnswers: decision.incorrectAnswers,
           timeTaken: decision.timeTaken,
+          activityTimeZone,
         });
         await consume(tx, row.id, now, 'recorded', challengeResultId);
         return {

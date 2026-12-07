@@ -129,9 +129,13 @@ export async function answerChallengeAttempt(
  * finish sent before the attempt is over answers `pending` with the time left
  * and the client asks again. A resend after the attempt was finished answers
  * with the same result again, without recording twice.
+ *
+ * `timeZone` is the device's time zone (`currentTimeZone()`), which dates the
+ * streak's practice day; the server validates it and falls back without it.
  */
 export async function finishChallengeAttempt(
-  attemptId: string
+  attemptId: string,
+  timeZone: string | null = null
 ): Promise<{ status: 'pending'; remainingMs: number } | (SaveResultResponse & { status: 'done' })> {
   try {
     const guardResult = await authenticateAndGuard(RATE_LIMITS.finishChallengeAttempt);
@@ -140,7 +144,7 @@ export async function finishChallengeAttempt(
       return { status: 'done', success: false, error: guardResult.error };
     }
 
-    return await finishAttemptForUser(guardResult.user.id, attemptId);
+    return await finishAttemptForUser(guardResult.user.id, attemptId, timeZone);
   } catch (error) {
     return { status: 'done', ...handleServerActionError(error, '[finishChallengeAttempt]') };
   }

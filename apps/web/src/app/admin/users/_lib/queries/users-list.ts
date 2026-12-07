@@ -22,6 +22,8 @@ import { fetchTotalExpByUser, getAllRanks, getFilteredPopulation } from './popul
 import { groupRankSlugsByUser } from './population-filter';
 import { type RankStat, aggregateRankStats } from './rank-stats';
 import { type SignupMethodStat, aggregateSignupMethodStats } from './signup-methods';
+import { fetchStreakSettingsCounts, fetchStreakSnapshots } from './streak';
+import { type StreakStats, aggregateStreakStats } from './streak-stats';
 
 export type UsersPageData = {
   users: User[];
@@ -41,8 +43,15 @@ export async function fetchUsersPageData(
   page: number,
   filters: AdminUserFilters
 ): Promise<UsersPageData> {
-  const { statusFilter, countryFilter, rankFilter, levelFilter, providerFilter, usernameFilter } =
-    filters;
+  const {
+    statusFilter,
+    countryFilter,
+    rankFilter,
+    levelFilter,
+    streakFilter,
+    providerFilter,
+    usernameFilter,
+  } = filters;
   let users: User[];
   let currentPage: number;
   let totalPages: number;
@@ -50,7 +59,13 @@ export async function fetchUsersPageData(
   let profileMap: Map<string, Profile>;
 
   const hasFilter =
-    statusFilter || countryFilter || rankFilter || levelFilter || providerFilter || usernameFilter;
+    statusFilter ||
+    countryFilter ||
+    rankFilter ||
+    levelFilter ||
+    streakFilter ||
+    providerFilter ||
+    usernameFilter;
 
   if (hasFilter) {
     const { filteredUsers, profileMap: allProfileMap } = await getFilteredPopulation(
@@ -230,4 +245,21 @@ export async function fetchLevelStats(
   const { filteredUsers } = await getFilteredPopulation(adminClient, filters);
   const totalExpByUser = await fetchTotalExpByUser(filteredUsers.map((u) => u.id));
   return aggregateLevelStats(filteredUsers, totalExpByUser);
+}
+
+/**
+ * Members of the filtered population per current-streak band, with the
+ * reminder and display settings counted over the same members.
+ */
+export async function fetchStreakStats(
+  adminClient: SupabaseClient,
+  filters: AdminUserFilters
+): Promise<StreakStats> {
+  const { filteredUsers } = await getFilteredPopulation(adminClient, filters);
+  const userIds = filteredUsers.map((u) => u.id);
+  const [snapshots, settings] = await Promise.all([
+    fetchStreakSnapshots(userIds),
+    fetchStreakSettingsCounts(userIds),
+  ]);
+  return aggregateStreakStats(filteredUsers, snapshots, settings);
 }

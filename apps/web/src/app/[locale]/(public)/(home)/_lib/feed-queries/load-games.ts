@@ -2,7 +2,7 @@ import { getStartingFen } from '@blindfold-chess/features/chess-core';
 import { and, inArray } from 'drizzle-orm';
 
 import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
-import { SOCIAL_AUTHOR_COLUMNS, db, games, liveProfileJoinOn, profiles } from '@/lib/db';
+import { SOCIAL_AUTHOR_COLUMNS, db, games, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
 import { EMPTY_LIKE_META, GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
@@ -41,7 +41,7 @@ export async function loadGamesForFeed(
       author: SOCIAL_AUTHOR_COLUMNS,
     })
     .from(games)
-    .leftJoin(profiles, liveProfileJoinOn(games.authorId))
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(and(inArray(games.id, gameIds), publiclyVisible()));
 
   const foundIds = rows.map((r) => r.id);

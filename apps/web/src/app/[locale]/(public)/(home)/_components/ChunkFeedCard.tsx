@@ -42,7 +42,7 @@ export const ChunkFeedCard = memo(function ChunkFeedCard({
   const tFeed = useTranslations('home.feed.chunk');
   const tCommon = useTranslations('Common');
   const { preferences } = useGamePreferences();
-  const displayName = resolveAuthorName(data.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(data.author, { fallback: tCommon('anonymousUser') });
   const href = `/chunks/${data.slug}`;
 
   const time = (

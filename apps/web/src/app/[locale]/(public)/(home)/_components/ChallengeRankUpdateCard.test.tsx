@@ -67,6 +67,13 @@ vi.mock('@blindfold-chess/icons', () => ({
   ChessPieceIcon: ({ type, color, size }: { type: string; color: string; size: number }) => (
     <svg data-testid="chess-piece-icon" data-type={type} data-color={color} data-size={size} />
   ),
+  PracticeIcon: ({ name, size }: { name: string; size: number }) => (
+    <svg data-testid="practice-icon" data-name={name} data-size={size} />
+  ),
+  MedalIcon: ({ rank, ...rest }: { rank: number }) => (
+    <svg data-testid="medal-icon" data-rank={rank} {...rest} />
+  ),
+  TrophyIcon: (props: object) => <svg data-testid="trophy-icon" {...props} />,
 }));
 
 vi.mock('react-icons/fa', () => ({
@@ -137,25 +144,25 @@ describe('ChallengeRankUpdateCard', () => {
     expect(screen.getByText('Improved rank!')).toBeInTheDocument();
   });
 
-  it('should render medal emoji for podium ranks (1-3)', () => {
+  it('should render a medal, read as the rank, for podium ranks (1-3)', () => {
     render(<ChallengeRankUpdateCard data={createData({ rank: 1 })} {...defaultProps} />);
 
-    // Rank 1 displays gold medal emoji
-    expect(screen.getByText('\u{1F947}')).toBeInTheDocument();
+    const medal = screen.getByRole('img', { name: 'Rank 1' });
+    expect(medal).toHaveAttribute('data-rank', '1');
   });
 
-  it('should render keycap emoji for non-podium ranks (4-9)', () => {
+  it('should render the plain number for ranks 4-10', () => {
     render(<ChallengeRankUpdateCard data={createData({ rank: 7 })} {...defaultProps} />);
 
-    // Rank 7 displays keycap emoji (7️⃣)
-    expect(screen.getByText('7\uFE0F\u20E3')).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.queryByTestId('medal-icon')).not.toBeInTheDocument();
   });
 
-  it('should render rank emoji for ranked entries', () => {
-    render(<ChallengeRankUpdateCard data={createData({ rank: 5 })} {...defaultProps} />);
+  it('should render no rank mark below 10th', () => {
+    render(<ChallengeRankUpdateCard data={createData({ rank: 11 })} {...defaultProps} />);
 
-    // Rank 5 displays keycap emoji (5️⃣)
-    expect(screen.getByText('5\uFE0F\u20E3')).toBeInTheDocument();
+    expect(screen.queryByText('11')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('medal-icon')).not.toBeInTheDocument();
   });
 
   it('should link to the correct leaderboard page', () => {
@@ -235,7 +242,7 @@ describe('ChallengeRankUpdateCard', () => {
       expect(questionIcon).toHaveClass('w-10', 'h-10');
     });
 
-    it('should show emoji for default key', () => {
+    it('should show the module icon for default key', () => {
       render(
         <ChallengeRankUpdateCard
           data={createData({ menuType: 'square_colors', leaderboardKey: 'default' })}
@@ -243,8 +250,9 @@ describe('ChallengeRankUpdateCard', () => {
         />
       );
 
-      // square_colors maps to emoji from PRACTICE_EMOJIS
-      expect(screen.getByText('\u{1F3A8}')).toBeInTheDocument();
+      const practiceIcon = screen.getByTestId('practice-icon');
+      expect(practiceIcon).toHaveAttribute('data-name', 'square_colors');
+      expect(practiceIcon).toHaveAttribute('data-size', '40');
     });
 
     it('should always show trophy overlay in all thumbnail variants', () => {
@@ -255,7 +263,7 @@ describe('ChallengeRankUpdateCard', () => {
           {...defaultProps}
         />
       );
-      expect(screen.getByText('\u{1F3C6}')).toBeInTheDocument();
+      expect(screen.getByTestId('trophy-icon')).toBeInTheDocument();
       u1();
 
       // Random key case
@@ -265,7 +273,7 @@ describe('ChallengeRankUpdateCard', () => {
           {...defaultProps}
         />
       );
-      expect(screen.getByText('\u{1F3C6}')).toBeInTheDocument();
+      expect(screen.getByTestId('trophy-icon')).toBeInTheDocument();
       u2();
 
       // Default key case
@@ -275,7 +283,7 @@ describe('ChallengeRankUpdateCard', () => {
           {...defaultProps}
         />
       );
-      expect(screen.getByText('\u{1F3C6}')).toBeInTheDocument();
+      expect(screen.getByTestId('trophy-icon')).toBeInTheDocument();
     });
 
     it('should render trophy overlay as absolute element inside a relative container', () => {
@@ -294,7 +302,7 @@ describe('ChallengeRankUpdateCard', () => {
       // (`right-0 bottom-0`).
       const trophyOverlay = container.querySelector('.absolute.right-0.bottom-0');
       expect(trophyOverlay).not.toBeNull();
-      expect(trophyOverlay?.textContent).toBe('\u{1F3C6}');
+      expect(trophyOverlay).toHaveAttribute('data-testid', 'trophy-icon');
     });
   });
 });

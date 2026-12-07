@@ -62,6 +62,10 @@ export function obscuredHeight(
  * no room left for the target, and a hole half under the sheet would point
  * at nothing; the page's text alone is better. An empty target (zero width
  * or height, not laid out yet) gets no hole either.
+ *
+ * A target in the native header (`aboveStage`, a header button) lies above
+ * the stage by its nature, so for it the band starts at the top of the
+ * window instead; the sheet still bounds it from below.
  */
 export function holeFor({
   target,
@@ -69,16 +73,18 @@ export function holeFor({
   windowWidth,
   windowHeight,
   obscured,
+  aboveStage = false,
 }: {
   target: Rect;
   stage: Rect;
   windowWidth: number;
   windowHeight: number;
   obscured: number;
+  aboveStage?: boolean;
 }): Rect | null {
   if (target.width <= 0 || target.height <= 0) return null;
 
-  const bandTop = stage.y;
+  const bandTop = aboveStage ? 0 : stage.y;
   const bandBottom = windowHeight - obscured;
   if (target.y < bandTop - BAND_TOLERANCE) return null;
   if (target.y + target.height > bandBottom + BAND_TOLERANCE) return null;

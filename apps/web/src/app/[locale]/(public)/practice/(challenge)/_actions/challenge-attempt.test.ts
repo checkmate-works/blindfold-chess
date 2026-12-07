@@ -168,10 +168,14 @@ describe('finishChallengeAttempt', () => {
   it('finishes under the finish rate limit and passes pending through with the time left', async () => {
     mockFinish.mockResolvedValue({ status: 'pending', remainingMs: 12_000 });
 
-    const result = await finishChallengeAttempt(ATTEMPT_ID);
+    const result = await finishChallengeAttempt(ATTEMPT_ID, 'Asia/Tokyo');
 
     expect(mockAuthenticateAndGuard).toHaveBeenCalledWith(RATE_LIMITS.finishChallengeAttempt);
-    expect(mockFinish).toHaveBeenCalledWith({ userId: USER.id, attemptId: ATTEMPT_ID });
+    expect(mockFinish).toHaveBeenCalledWith({
+      userId: USER.id,
+      attemptId: ATTEMPT_ID,
+      activityTimeZone: 'Asia/Tokyo',
+    });
     expect(result).toEqual({ status: 'pending', remainingMs: 12_000 });
     expect(revalidateTag).not.toHaveBeenCalled();
   });

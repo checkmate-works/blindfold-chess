@@ -14,7 +14,8 @@ export function ListLinkContainer({ children }: ListLinkContainerProps) {
 
 type ListLinkProps = {
   href: string;
-  icon: string;
+  /** An emoji, or an icon element about 20px square (it sits in a `text-xl` box). */
+  icon: ReactNode;
   title: string;
   meta?: string;
   locale?: string;

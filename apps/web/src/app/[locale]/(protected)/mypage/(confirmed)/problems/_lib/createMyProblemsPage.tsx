@@ -103,7 +103,7 @@ export function createMyProblemsPage(config: MyProblemsPageConfig) {
     ]);
 
     const justNowLabel = tFooter('justNow');
-    const authorFallbackLabel = tCommon('deletedUser');
+    const authorFallbackLabel = tCommon('anonymousUser');
 
     const buildHref = buildPageHref(`/${locale}/mypage/problems/${pathSegment}`);
 

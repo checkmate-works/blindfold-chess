@@ -10,12 +10,15 @@ import type { MemoryExamProblem } from '@blindfold-chess/features/dojo-journey';
 import type { EarnedRankSlug } from '@blindfold-chess/features/dojo-ranks';
 import { FaPlay } from 'react-icons/fa';
 
+import { PositionDetailLayout } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionDetailLayout';
 import {
   PositionMemorySessionView,
   type SessionCompletePayload,
 } from '@/app/[locale]/(public)/practice/(free-play)/position-memory/_components/session/PositionMemorySessionView';
 import { SectionTitle } from '@/app/[locale]/_components';
+import type { BreadcrumbItem } from '@/app/[locale]/_components/Breadcrumb';
 import { TEXT_LINK_CLASSES, TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
+import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { useExamSubmission } from '../_hooks/use-exam-submission';
 import { ExamOutcome } from './ExamOutcome';
@@ -25,8 +28,11 @@ type Props = {
   problem: MemoryExamProblem;
   /** Name of the rank a player has to hold before a pass is recorded. */
   prevRankName: string;
+  title: string;
+  locale: Locale;
+  breadcrumbItems: BreadcrumbItem[];
   /**
-   * What the page shows above the start button before the attempt starts —
+   * What the page shows beside the start button before the attempt starts —
    * the problem's description section, rendered on the server.
    */
   intro: ReactNode;
@@ -37,13 +43,22 @@ type Props = {
  * session, timed to the problem's memorize seconds, whose recreation is sent
  * to the server for grading.
  *
- * The page opens on {@link Props.intro} and a start button, the way a
- * free-play problem opens on its detail page, so the memorize clock does not
- * start the moment the problem is opened from the exam's list. The verdict
- * replaces the session on the same page; a retry mounts a fresh session
- * straight away, as the condition has already been read.
+ * The page opens the way a free-play problem opens on its detail page,
+ * {@link Props.intro} in the wide column and the start button beside it, so
+ * the memorize clock does not start the moment the problem is opened from
+ * the exam's list. Once started, the session and then the verdict take the
+ * whole width of the panel, as a free-play session does. A retry mounts a
+ * fresh session straight away, as the condition has already been read.
  */
-export function ExamMemorySession({ rank, problem, prevRankName, intro }: Props) {
+export function ExamMemorySession({
+  rank,
+  problem,
+  prevRankName,
+  title,
+  locale,
+  breadcrumbItems,
+  intro,
+}: Props) {
   const t = useTranslations('dojoExam');
   const tDetail = useTranslations('practice.positionMemory.detail');
   const [started, setStarted] = useState(false);
@@ -75,37 +90,51 @@ export function ExamMemorySession({ rank, problem, prevRankName, intro }: Props)
 
   if (!started) {
     return (
-      <>
+      <PositionDetailLayout
+        title={title}
+        locale={locale}
+        breadcrumbItems={breadcrumbItems}
+        aside={
+          <>
+            <SectionTitle>{tDetail('solveSection')}</SectionTitle>
+            <div className="space-y-6">
+              <Button
+                onClick={() => setStarted(true)}
+                variant="primary"
+                size="lg"
+                icon={<FaPlay />}
+                fullWidth
+              >
+                {t('start')}
+              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Link
+                  href="/practice/position-memory/tutorial"
+                  className={`text-sm ${TEXT_LINK_CLASSES}`}
+                >
+                  {tDetail('tutorialLink')}
+                </Link>
+                <Link href={`/dojo/exams/${rank}`} className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
+                  {t('backToExam')}
+                </Link>
+              </div>
+            </div>
+          </>
+        }
+      >
         {intro}
-        <SectionTitle>{tDetail('solveSection')}</SectionTitle>
-        <div className="space-y-6">
-          <Button
-            onClick={() => setStarted(true)}
-            variant="primary"
-            size="lg"
-            icon={<FaPlay />}
-            fullWidth
-          >
-            {t('start')}
-          </Button>
-          <div className="flex flex-col items-center gap-2">
-            <Link
-              href="/practice/position-memory/tutorial"
-              className={`text-sm ${TEXT_LINK_CLASSES}`}
-            >
-              {tDetail('tutorialLink')}
-            </Link>
-            <Link href={`/dojo/exams/${rank}`} className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
-              {t('backToExam')}
-            </Link>
-          </div>
-        </div>
-      </>
+      </PositionDetailLayout>
     );
   }
 
+  const shell = (body: ReactNode) => (
+    <PositionDetailLayout title={title} locale={locale} breadcrumbItems={breadcrumbItems}>
+      {body}
+    </PositionDetailLayout>
+  );
+
   if (verdict.kind !== 'idle') {
-    return (
+    return shell(
       <ExamOutcome
         rank={rank}
         verdict={verdict}
@@ -115,7 +144,7 @@ export function ExamMemorySession({ rank, problem, prevRankName, intro }: Props)
     );
   }
 
-  return (
+  return shell(
     <PositionMemorySessionView
       key={attempt}
       timeLimit={problem.memorizeSeconds}

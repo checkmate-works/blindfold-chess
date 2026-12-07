@@ -5,18 +5,24 @@ import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as Sentry from "@sentry/react-native";
 
 import { SpotlightProvider, SpotlightScrim } from "../features/help/spotlight";
+import { usePushRegistrationRefresh } from "../features/streak/use-push-registration-refresh";
 import { initI18n } from "../i18n";
 import { GamePreferencesProvider } from "../lib/game-preferences";
 import { loadHapticsPreference } from "../lib/haptics";
+import { initSentry, useSentryNavigationTracing } from "../lib/sentry";
 import { ALL_MODULE_ROUTES } from "../navigation/module-routes";
 import { moduleSetupScreens } from "../navigation/module-stack-screens";
 import {
   SHEET_SCREEN_OPTIONS,
   useStackScreenOptions,
 } from "../navigation/stack-options";
-import { ThemeProvider, useTheme } from "../theme";
+import { loadAppearancePreference, ThemeProvider, useTheme } from "../theme";
+
+// Before any screen renders, so errors thrown while the app starts are sent.
+initSentry();
 
 /**
  * The tabs sit under every other root-stack screen, even when the app is
@@ -31,11 +37,17 @@ export const unstable_settings = {
 function RootLayoutContent() {
   const { colors, isDark } = useTheme();
   const [i18nInitialized, setI18nInitialized] = useState(false);
+  usePushRegistrationRefresh(i18nInitialized);
 
-  // The haptics switch is read with the language, so that it is known before
-  // any screen can vibrate (it never rejects).
+  // The haptics switch and the appearance are read with the language, so
+  // that they are known before any screen can vibrate or is drawn (neither
+  // rejects).
   useEffect(() => {
-    Promise.all([initI18n(), loadHapticsPreference()])
+    Promise.all([
+      initI18n(),
+      loadHapticsPreference(),
+      loadAppearancePreference(),
+    ])
       .then(() => {
         setI18nInitialized(true);
       })
@@ -178,7 +190,8 @@ function RootStack({ isDark }: { isDark: boolean }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
+  useSentryNavigationTracing();
   // react-native-gesture-handler's gestures (the saved games' swipe to
   // delete) only work under its root view.
   return (
@@ -195,3 +208,9 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+// Sentry.wrap ends the app-start measurement when the root mounts and leaves a
+// breadcrumb for each touch, so an error shows what was tapped before it.
+// Render errors need no boundary here: one that no screen catches reaches the
+// global handler, which Sentry reports as a fatal error.
+export default Sentry.wrap(RootLayout);

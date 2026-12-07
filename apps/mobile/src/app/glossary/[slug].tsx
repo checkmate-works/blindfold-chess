@@ -133,7 +133,7 @@ export default function GlossaryTermSheet() {
                   }
                   style={[styles.chip, { borderColor: colors.border }]}
                 >
-                  <Text style={{ color: colors.primary }}>
+                  <Text style={{ color: colors.linkPrimary }}>
                     {termText(entry, i18n.language).name}
                   </Text>
                 </Pressable>

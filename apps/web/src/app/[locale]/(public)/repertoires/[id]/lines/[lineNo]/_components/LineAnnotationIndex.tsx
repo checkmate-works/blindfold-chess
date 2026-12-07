@@ -47,7 +47,7 @@ export function LineAnnotationIndex({ moves, onJumpToPly, moveNotation, locale }
             <button
               type="button"
               onClick={() => onJumpToPly(ply)}
-              className="inline-flex items-center gap-0.5 text-sm font-semibold text-foreground hover:text-primary transition-colors cursor-pointer"
+              className="inline-flex items-center gap-0.5 text-sm font-semibold text-foreground hover:text-link-primary transition-colors cursor-pointer"
             >
               {label}
               <FiChevronRight className="h-4 w-4" aria-hidden />

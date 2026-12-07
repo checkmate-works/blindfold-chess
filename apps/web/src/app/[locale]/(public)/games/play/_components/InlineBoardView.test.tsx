@@ -174,6 +174,54 @@ describe("InlineBoardView — visibility { kind: 'always' }", () => {
   });
 });
 
+describe('InlineBoardView — hiding an opened peek', () => {
+  const hideButton = () => screen.queryByRole('button', { name: 'hideBoard' });
+
+  it('offers the hide button on an opened peek and re-covers through onHide', () => {
+    const onHide = vi.fn();
+    renderView({ kind: 'always', mask: { active: false, dismissable: true, onHide } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'hideBoard' }));
+    expect(onHide).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no hide button while the peek is still covered', () => {
+    renderView({ kind: 'always', mask: { active: true, dismissable: true, onHide: vi.fn() } });
+
+    expect(hideButton()).not.toBeInTheDocument();
+  });
+
+  it("offers no hide button on an 'always' board or a review without a mask", () => {
+    const { rerender } = renderView({
+      kind: 'always',
+      mask: { active: false, dismissable: false, onHide: vi.fn() },
+    });
+    expect(hideButton()).not.toBeInTheDocument();
+
+    rerender(<InlineBoardView {...BASE_PROPS} visibility={{ kind: 'always' }} />);
+    expect(hideButton()).not.toBeInTheDocument();
+  });
+
+  it("offers no hide button on the 'never' bar", () => {
+    renderView({ kind: 'always', mask: { active: true, dismissable: false, onHide: vi.fn() } });
+
+    expect(hideButton()).not.toBeInTheDocument();
+  });
+
+  it('keeps a surface-supplied trailing action beside the hide button', () => {
+    render(
+      <InlineBoardView
+        {...BASE_PROPS}
+        visibility={{ kind: 'always', mask: { active: false, dismissable: true, onHide: vi.fn() } }}
+        slots={{ trailingAction: <button type="button">extra</button> }}
+      />
+    );
+
+    expect(hideButton()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'extra' })).toBeInTheDocument();
+  });
+});
+
 describe('InlineBoardView — strip for the top-right control', () => {
   const GEAR = <button type="button">gear</button>;
   const ONE_MOVE = [{ moveNumber: 1, whiteMove: 'e4', whiteMoveIndex: 0 }];

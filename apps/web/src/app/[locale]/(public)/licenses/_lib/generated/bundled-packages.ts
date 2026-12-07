@@ -229,6 +229,13 @@ export const BUNDLED_PACKAGES: readonly BundledPackage[] = [
     bundledIn: null,
   },
   {
+    name: '@tiptap/extension-document',
+    version: '3.35.1',
+    license: 'MIT',
+    url: 'https://github.com/ueberdosis/tiptap',
+    bundledIn: null,
+  },
+  {
     name: '@tiptap/extension-floating-menu',
     version: '3.35.1',
     license: 'MIT',

@@ -3,9 +3,10 @@ import { OperaGameDiagram } from "./OperaGameDiagram";
 import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
 import { LearnDiagram } from "./LearnDiagram";
 import { Fragment, useMemo } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Image,
-  Linking,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +18,9 @@ import type { Href } from "expo-router";
 import { SvgXml } from "react-native-svg";
 
 import { ExternalTextLink } from "../../components/ExternalLink";
+import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
+import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
+import { openExternalUrl } from "../../lib/web-pages";
 import { openTab } from "../dojo/stage-target";
 
 import {
@@ -26,6 +30,7 @@ import {
   fontWeight,
   spacing,
   monoFont,
+  touchTarget,
 } from "../../theme";
 import { LEARN_IMAGES } from "./generated/images";
 import { parseMarkdown } from "./markdown";
@@ -70,10 +75,19 @@ function useOpenLink() {
     } else if (/^\/(learn|practice|play|announcements)(\/|$)/.test(href)) {
       router.push(href as Href);
     } else if (/^https?:\/\//.test(href)) {
-      void Linking.openURL(href);
+      openExternalUrl(href);
     }
   };
 }
+
+/**
+ * Marks written into running text as an image with no source, the web's
+ * `INLINE_MARKS` in `MarkdownRenderer`: they replace ✅ / ❌ emoji.
+ */
+const INLINE_MARKS: Record<string, typeof CorrectMark> = {
+  "icon:correct": CorrectMark,
+  "icon:incorrect": IncorrectMark,
+};
 
 function Inline({ nodes }: { nodes: MdInline[] }) {
   const { colors } = useTheme();
@@ -96,6 +110,19 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
                 <Inline nodes={node.children} />
               </Text>
             );
+          case "image": {
+            // A verdict mark written as `![icon:correct]()` (the learn
+            // articles' Legal / Illegal Move tables) sits in the line. A view
+            // inside text stands on the baseline, which leaves it higher than
+            // the words beside it; the shift centres it on them.
+            const Mark = INLINE_MARKS[node.alt];
+            if (Mark) {
+              return <Mark key={i} size={15} style={styles.inlineMark} />;
+            }
+            // Running text cannot hold a figure; its alt text reads the same
+            // (inside a link, as the link's words).
+            return <Fragment key={i}>{node.alt}</Fragment>;
+          }
           case "code":
             return (
               <Text
@@ -128,7 +155,7 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
             return (
               <Text
                 key={i}
-                style={[styles.link, { color: colors.primary }]}
+                style={[styles.link, { color: colors.linkPrimary }]}
                 onPress={() => openLink(node.href)}
                 accessibilityRole="link"
               >
@@ -138,6 +165,79 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
         }
       })}
     </>
+  );
+}
+
+/** The `width` / `height` an SVG declares, or null when it has only a viewBox. */
+function svgSize(xml: string): { width: number; height: number } | null {
+  const root = xml.match(/<svg\b[^>]*>/)?.[0] ?? "";
+  const width = Number(root.match(/\swidth="([\d.]+)"/)?.[1]);
+  const height = Number(root.match(/\sheight="([\d.]+)"/)?.[1]);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+/**
+ * An image on a line of its own that is a link: an announcement's store
+ * badge. A bundled SVG is drawn at the size it declares (a badge's own
+ * size, as the web shows it; figures without one fill the width), and the
+ * whole of it is the control: pressed, it changes only the fill behind it,
+ * and a link out carries the external mark beside the image, never on it
+ * (store badges may not be altered). An image the app does not bundle
+ * becomes a text link reading its alt text.
+ */
+function LinkedImage({
+  alt,
+  src,
+  href,
+}: {
+  alt: string;
+  src: string;
+  href: string;
+}) {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const openLink = useOpenLink();
+  const xml = LEARN_IMAGES[src];
+  if (!xml) {
+    return (
+      <Text style={[styles.paragraph, { color: colors.foreground }]}>
+        <Inline
+          nodes={[
+            { type: "link", href, children: [{ type: "text", text: alt }] },
+          ]}
+        />
+      </Text>
+    );
+  }
+  const maxWidth = Math.min(width - spacing.lg * 2, 420);
+  const declared = svgSize(xml);
+  const imageWidth = Math.min(declared?.width ?? maxWidth, maxWidth);
+  const imageHeight = declared
+    ? (imageWidth * declared.height) / declared.width
+    : imageWidth / svgAspect(xml);
+  return (
+    <View style={styles.linkedFigure}>
+      <Pressable
+        onPress={() => openLink(href)}
+        accessibilityRole="link"
+        accessibilityLabel={alt}
+        style={({ pressed }) => [
+          styles.linkedImage,
+          pressed && { backgroundColor: colors.controlPressed },
+        ]}
+      >
+        <SvgXml xml={xml} width={imageWidth} height={imageHeight} />
+        {/^https?:\/\//.test(href) ? (
+          <Ionicons
+            name={EXTERNAL_LINK_ICON}
+            size={fontSize.md}
+            color={colors.linkPrimary}
+            accessible={false}
+            importantForAccessibility="no"
+          />
+        ) : null}
+      </Pressable>
+    </View>
   );
 }
 
@@ -269,6 +369,7 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
         </Text>
       );
     case "image": {
+      if (block.href) return <LinkedImage {...block} href={block.href} />;
       if (block.alt === "demo:opera-game") return <OperaGameDiagram />;
       const raster = LEARN_RASTER_IMAGES[block.src];
       if (raster)
@@ -317,6 +418,9 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
 const styles = StyleSheet.create({
   root: {
     gap: spacing.sm + 4,
+  },
+  inlineMark: {
+    transform: [{ translateY: 3 }],
   },
   heading: {
     fontWeight: fontWeight.bold,
@@ -398,6 +502,17 @@ const styles = StyleSheet.create({
   figure: {
     alignItems: "center",
     gap: spacing.xs,
+  },
+  linkedFigure: {
+    alignItems: "flex-start",
+  },
+  linkedImage: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+    padding: spacing.xs,
+    borderRadius: borderRadius.md,
   },
   caption: {
     fontSize: fontSize.sm,

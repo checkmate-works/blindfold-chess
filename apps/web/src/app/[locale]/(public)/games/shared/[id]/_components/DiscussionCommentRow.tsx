@@ -31,7 +31,7 @@ export function DiscussionCommentRow({ node, locale, moves, startingFen, playerC
   const t = useTranslations('sharedGames');
   const tCommon = useTranslations('Common');
 
-  const displayName = resolveAuthorName(node.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(node.author, { fallback: tCommon('anonymousUser') });
   const profileHref = buildProfileHref(node.author);
   const replyCount = countDescendants(node);
 

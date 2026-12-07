@@ -62,7 +62,7 @@ export default function LicensesScreen() {
                 title={t("licenses.sourceCode")}
                 value={engine.url.replace(/^https:\/\//, "")}
                 accessory="external"
-                onPress={() => openUrlInApp(engine.url!, colors.primary)}
+                onPress={() => openUrlInApp(engine.url!, colors.linkPrimary)}
                 testID="licenses-engine-source"
               />
             )}

@@ -10,6 +10,7 @@ import { AppearanceSettings } from './AppearanceSettings';
 import { GameSettings } from './GameSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { PrivacySettings } from './PrivacySettings';
+import { StreakSettings } from './StreakSettings';
 
 type Props = {
   locale: string;
@@ -101,7 +102,14 @@ export function PreferencesTabs({ locale }: Props) {
           mounting unconditionally is safe and lets NotificationSettings'
           own skeleton show immediately regardless of client auth state.
         */}
-        {activeTab === 'notifications' && <NotificationSettings />}
+        {activeTab === 'notifications' && (
+          <>
+            <NotificationSettings />
+            {/* The streak reminder is a notification, and its display switch
+                sits with it rather than in a tab of its own. */}
+            <StreakSettings />
+          </>
+        )}
       </div>
     </div>
   );

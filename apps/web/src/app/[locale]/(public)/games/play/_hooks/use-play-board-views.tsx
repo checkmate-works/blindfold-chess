@@ -29,10 +29,10 @@ type BoardNavigation = {
  * - In-progress board: always rendered at a fixed position/size, with the
  *   blindfold expressed as a mask overlay rather than as a different layout.
  *   'always' → unmasked; 'peek' → masked until tapped (re-masks on the next
- *   move); 'never' → permanently masked. Click/drag move input is enabled
- *   whenever the board is actually visible — 'always' mode OR a revealed
- *   peek (`!boardMasked`) — on the player's turn, so a peeked board is as
- *   operable as an always-visible one.
+ *   move, or sooner from the hide button beside flip); 'never' → permanently
+ *   masked. Click/drag move input is enabled whenever the board is actually
+ *   visible — 'always' mode OR a revealed peek (`!boardMasked`) — on the
+ *   player's turn, so a peeked board is as operable as an always-visible one.
  * - Finished board (read-only review): the board is simply visible — a
  *   finished game is being reviewed, not played, so no mask or peek. It also
  *   starts fully REVEALED: handing the game's own blindfold preferences to the
@@ -55,6 +55,7 @@ export function usePlayBoardViews({
   onFlipBoard,
   boardMasked,
   onReveal,
+  onHide,
   isPlayerTurn,
   isLoading,
   onBoardMove,
@@ -81,6 +82,8 @@ export function usePlayBoardViews({
   onFlipBoard: () => void;
   boardMasked: boolean;
   onReveal: () => void;
+  /** Re-cover an opened peek before the next move; counts nothing. */
+  onHide: () => void;
   isPlayerTurn: boolean;
   isLoading: boolean;
   onBoardMove: (san: string) => void;
@@ -151,6 +154,7 @@ export function usePlayBoardViews({
           active: boardMasked,
           dismissable: preferences.boardVisibility === 'peek',
           onReveal,
+          onHide,
         },
       }}
       slots={{

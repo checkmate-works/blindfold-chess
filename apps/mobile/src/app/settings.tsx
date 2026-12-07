@@ -11,7 +11,14 @@ import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { changeLanguage, type Locale } from "../i18n";
 import { AccountSection } from "../features/settings/AccountSection";
 import { BoardPreferencesSection } from "../features/settings/BoardPreferencesSection";
+import { StreakSection } from "../features/settings/StreakSection";
 import { setHapticsEnabled, useHapticsEnabled } from "../lib/haptics";
+import {
+  APPEARANCE_PREFERENCES,
+  setAppearancePreference,
+  useAppearancePreference,
+  type AppearancePreference,
+} from "../theme";
 
 /**
  * The label key per language. The picker lists the languages in the order
@@ -26,7 +33,29 @@ const LANGUAGE_LABELS: Record<Locale, string> = {
 };
 
 /**
- * Settings: account, language, vibration and board appearance — only what the player
+ * The label keys per appearance choice, listed in `APPEARANCE_PREFERENCES`'
+ * order (the web's theme setting's order: system, light, dark).
+ */
+const APPEARANCE_LABELS: Record<
+  AppearancePreference,
+  { label: string; description: string }
+> = {
+  system: {
+    label: "settings.appearance.system",
+    description: "settings.appearance.systemDescription",
+  },
+  light: {
+    label: "settings.appearance.light",
+    description: "settings.appearance.lightDescription",
+  },
+  dark: {
+    label: "settings.appearance.dark",
+    description: "settings.appearance.darkDescription",
+  },
+};
+
+/**
+ * Settings: account, language, appearance, vibration and board appearance — only what the player
  * sets. The tutorial replay and the About pages are on the Help & About
  * page beside this one on mypage (`about.tsx`).
  *
@@ -42,6 +71,7 @@ export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language as Locale;
   const hapticsEnabled = useHapticsEnabled();
+  const appearance = useAppearancePreference();
 
   const handleLanguageChange = (language: Locale) => {
     if (language !== currentLanguage) {
@@ -62,6 +92,18 @@ export default function SettingsScreen() {
             formatOption={(language) => t(LANGUAGE_LABELS[language])}
             testID="settings-language"
           />
+          <SelectRow
+            label={t("settings.appearance.title")}
+            options={APPEARANCE_PREFERENCES}
+            value={appearance}
+            onChange={setAppearancePreference}
+            formatOption={(option) => t(APPEARANCE_LABELS[option].label)}
+            describeOption={(option) =>
+              t(APPEARANCE_LABELS[option].description)
+            }
+            testID="settings-appearance"
+            optionTestID="settings-appearance"
+          />
           <SwitchRow
             label={t("settings.haptics")}
             value={hapticsEnabled}
@@ -69,6 +111,7 @@ export default function SettingsScreen() {
             testID="settings-haptics"
           />
         </ListSection>
+        <StreakSection />
         <BoardPreferencesSection />
       </TabScrollView>
       {/* "Account deleted", posted by the delete-account screen as it closes. */}

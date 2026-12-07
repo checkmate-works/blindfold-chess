@@ -1,10 +1,15 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+
+import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 type PlayerInfo = {
-  username: string;
+  /** `null` for a player whose profile is private: drawn anonymous, unlinked. */
+  username: string | null;
   displayName?: string | null;
   avatarUrl?: string | null;
 };
@@ -15,10 +20,11 @@ type Props = {
 };
 
 export function PlayerCell({ row, locale }: Props) {
-  const name = resolveAuthorName(row, { fallback: row.username });
+  const tCommon = useTranslations('Common');
+  const name = resolveAuthorName(row, { fallback: tCommon('anonymousUser') });
 
-  return (
-    <Link href={`/${locale}/u/${row.username}`} className="flex items-center gap-3 min-w-0 group">
+  const body = (
+    <>
       {row.avatarUrl ? (
         <Image
           src={row.avatarUrl}
@@ -35,10 +41,20 @@ export function PlayerCell({ row, locale }: Props) {
         </div>
       )}
       <div className="min-w-0">
-        <span className="text-sm font-medium text-foreground truncate block group-hover:text-primary transition-colors">
+        <span className="text-sm font-medium text-foreground truncate block group-hover:text-link-primary transition-colors">
           {name}
         </span>
       </div>
+    </>
+  );
+
+  if (!row.username) {
+    return <div className="flex items-center gap-3 min-w-0">{body}</div>;
+  }
+
+  return (
+    <Link href={`/${locale}/u/${row.username}`} className="flex items-center gap-3 min-w-0 group">
+      {body}
     </Link>
   );
 }

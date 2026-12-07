@@ -4,8 +4,8 @@
  * @description
  * Top page of the quadrant-anchors practice: the setup form and the related article.
  */
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeTopPage } from '@/app/[locale]/(public)/practice/_lib/createPracticeTopPage';
-import { PRACTICE_EMOJIS } from '@/app/[locale]/(public)/practice/_lib/practice-emojis';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
 
 import { QuadrantsSetup } from './_components/QuadrantsSetup';
@@ -19,7 +19,7 @@ const { generateMetadata, Page } = createPracticeTopPage({
       <SectionTitle>{t('practice.quadrantAnchors.relatedArticles')}</SectionTitle>
       <CardLink
         href="/learn/coordinates/anchor-squares"
-        icon={PRACTICE_EMOJIS.quadrant_anchors}
+        icon={<ArticleIcon slug="anchor-squares" />}
         title={t('practice.quadrantAnchors.articles.anchorSquares.title')}
         description={t('practice.quadrantAnchors.articles.anchorSquares.description')}
         locale={locale}

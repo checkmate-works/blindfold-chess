@@ -10,8 +10,9 @@ import type { ReactNode } from 'react';
  *
  * Lives in a plain module (no 'use client' / 'use server' directive) so both
  * the client wrapper and the per-page 'use server' action files can
- * `import type` it — 'use server' files must not re-export types (see
- * apps/web/CLAUDE.md).
+ * `import type` it — 'use server' files must not re-export types, because
+ * the Server Action transform can leave the re-export behind as a value
+ * reference that throws at runtime (`src/lib/use-server-type-imports.test.ts`).
  */
 export type LoadMoreCommentsResult = {
   node: ReactNode;

@@ -6,7 +6,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { getRankSlugForMenuType } from './module-rank-mapping';
 import type { PracticeCatalogEntry } from './practice-catalog';
-import { PRACTICE_EMOJIS } from './practice-emojis';
 import type { PracticeLevel } from './practice-levels';
 
 /** The label of every band, in the reader's locale. */
@@ -52,7 +51,6 @@ export async function buildPracticeCards(
           href={`/practice/${practice.id}`}
           level={practice.level}
           levelLabel={levelLabels[practice.level]}
-          icon={PRACTICE_EMOJIS[practice.menuType]}
           title={t(practice.titleKey)}
           menuType={practice.menuType}
           rank={rankSlug && rankLabel ? { slug: rankSlug, label: rankLabel } : null}

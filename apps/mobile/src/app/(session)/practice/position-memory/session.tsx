@@ -15,11 +15,12 @@ import {
 } from "@blindfold-chess/features/fen-practice/client";
 import { useCountdown } from "@blindfold-chess/features/practice-session";
 
-import { Button, QuizTimer, Screen } from "../../../../components";
+import { BottomBar, Button, QuizTimer, Screen } from "../../../../components";
 import {
   BoardTools,
   FenBoard,
   FenBoardEditor,
+  useFlipHeaderButton,
 } from "../../../../features/fen/components";
 import {
   isBoardEmpty,
@@ -37,7 +38,7 @@ import { examProblemOf } from "@blindfold-chess/features/dojo-journey";
 import {
   parseDisplayMode,
   type DisplayMode,
-} from "../../../../features/position-memory/display-mode";
+} from "@blindfold-chess/features/position-memory";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import { parseIntParam } from "../../../../lib/route-params";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
@@ -58,8 +59,17 @@ import {
  *
  * - memorize: "Memorize the Position" with the clock, the board (under the
  *   "3, 2, 1, START!" countdown) and "I've Memorized", nothing else;
- * - recreate: "Recreate" with the board tools, the empty board, Submit,
- *   then "View Again" and "Show Answer" side by side under it.
+ * - recreate: the board tools and the empty board, with no title, then
+ *   "View Again" and "Show Answer" side by side over Submit.
+ *
+ * Each step's actions are pinned in the footer, as the other sessions' and
+ * a problem's Start are: the board editor with its palettes is taller than
+ * a phone's screen, so buttons under it scrolled out of reach while the
+ * player placed pieces, and the two steps' main actions sit in the same
+ * place. "View Again" and "Show Answer" are in the footer too, as the
+ * puzzle's "Show answer" is, in a row above Submit so the filled main
+ * action is the one nearest the thumb; the footer then takes two rows from
+ * the board, which scrolls under it.
  *
  * Submit and "Show Answer" both end the run, and the result screen shows
  * the problem: the web's per-problem result in between would only show the
@@ -209,6 +219,7 @@ export default function PositionMemorySession() {
     currentProblemIndex,
     originalPosition?.isBlackToMove ?? false,
   );
+  useFlipHeaderButton(toggleFlipped, phase === "recreate" && !memorizing);
 
   // Every phase change opens at the top of the column.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -310,7 +321,8 @@ export default function PositionMemorySession() {
   ];
 
   return (
-    <Screen edges={["bottom", "left", "right"]}>
+    // The footer pads the home indicator itself (`BottomBar`).
+    <Screen edges={["left", "right"]}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
         {memorizing && (
           <>
@@ -360,33 +372,15 @@ export default function PositionMemorySession() {
                 </View>
               )}
             </View>
-
-            <Button
-              title={t("positionMemory.session.memorized")}
-              onPress={() => setMemorizedIndex(currentProblemIndex)}
-              disabled={countdown !== null}
-              size="lg"
-              fullWidth
-              testID="memorized"
-            />
           </>
         )}
 
         {!memorizing && (
           <>
-            <View style={styles.recreateHeader}>
-              <Text
-                style={[
-                  styles.recreateTitle,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {t("positionMemory.session.recreate")}
-              </Text>
+            <View style={styles.tools}>
               <BoardTools
                 boardEmpty={isBoardEmpty(recreatedPosition)}
                 onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-                onFlip={toggleFlipped}
                 onLoadStart={
                   startFen
                     ? () => session.setRecreatedPosition(startFen)
@@ -402,32 +396,43 @@ export default function PositionMemorySession() {
               onFenChange={session.setRecreatedPosition}
               flipped={flipped}
             />
-
-            <Button
-              title={t("fen.session.submit")}
-              onPress={session.submit}
-              size="lg"
-              fullWidth
-              testID="submit"
-            />
-
-            {secondaryActions.length > 0 && (
-              <View style={styles.secondaryActions}>
-                {secondaryActions.map((action) => (
-                  <Button
-                    key={action.testID}
-                    title={action.title}
-                    onPress={action.onPress}
-                    variant="secondary"
-                    style={styles.secondaryAction}
-                    testID={action.testID}
-                  />
-                ))}
-              </View>
-            )}
           </>
         )}
       </ScrollView>
+      <BottomBar style={styles.footer}>
+        {!memorizing && secondaryActions.length > 0 && (
+          <View style={styles.secondaryActions}>
+            {secondaryActions.map((action) => (
+              <Button
+                key={action.testID}
+                title={action.title}
+                onPress={action.onPress}
+                variant="secondary"
+                style={styles.secondaryAction}
+                testID={action.testID}
+              />
+            ))}
+          </View>
+        )}
+        {memorizing ? (
+          <Button
+            title={t("positionMemory.session.memorized")}
+            onPress={() => setMemorizedIndex(currentProblemIndex)}
+            disabled={countdown !== null}
+            size="lg"
+            fullWidth
+            testID="memorized"
+          />
+        ) : (
+          <Button
+            title={t("fen.session.submit")}
+            onPress={session.submit}
+            size="lg"
+            fullWidth
+            testID="submit"
+          />
+        )}
+      </BottomBar>
     </Screen>
   );
 }
@@ -470,13 +475,18 @@ const styles = StyleSheet.create({
     fontSize: 96,
     fontWeight: "900",
   },
-  recreateHeader: {
+  // The board's tools at its trailing edge, as on the FEN drill. No title
+  // sits beside them: the empty board over the palettes already says what
+  // to do, and a title in this row left the tools of a run opened from an
+  // AI game too little width, so it wrapped.
+  tools: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
+  },
+  footer: {
     gap: spacing.sm,
   },
-  // Equal widths, as `ModeButtonRow`'s: only Submit above is filled.
+  // Equal widths, as `ModeButtonRow`'s: only Submit under them is filled.
   secondaryActions: {
     flexDirection: "row",
     gap: spacing.sm,
@@ -485,9 +495,5 @@ const styles = StyleSheet.create({
     flex: 1,
     flexBasis: 0,
     paddingHorizontal: spacing.sm,
-  },
-  recreateTitle: {
-    flexShrink: 1,
-    fontSize: fontSize.lg,
   },
 });

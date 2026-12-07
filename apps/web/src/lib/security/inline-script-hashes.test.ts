@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
+import { APP_INSTALL_BOOTSTRAP_SCRIPT } from '@/lib/app-install-banner/app-install-banner-script';
 import { CONSENT_BOOTSTRAP_SCRIPT } from '@/lib/consent/consent-bootstrap-script';
 import {
   ANNOUNCEMENT_DISMISS_HASH,
+  APP_INSTALL_BOOTSTRAP_HASH,
   CONSENT_BOOTSTRAP_HASH,
   THEME_BOOTSTRAP_HASH_DEV,
   THEME_BOOTSTRAP_HASH_PROD,
@@ -32,6 +34,7 @@ describe('inline script CSP hashes', () => {
     ['theme bootstrap (prod)', THEME_BOOTSTRAP_SCRIPT_PROD, THEME_BOOTSTRAP_HASH_PROD],
     ['theme bootstrap (dev)', THEME_BOOTSTRAP_SCRIPT_DEV, THEME_BOOTSTRAP_HASH_DEV],
     ['consent bootstrap', CONSENT_BOOTSTRAP_SCRIPT, CONSENT_BOOTSTRAP_HASH],
+    ['app install banner bootstrap', APP_INSTALL_BOOTSTRAP_SCRIPT, APP_INSTALL_BOOTSTRAP_HASH],
     ['announcement dismiss', ANNOUNCEMENT_DISMISS_SCRIPT, ANNOUNCEMENT_DISMISS_HASH],
   ])('%s hash matches its script source', (_name, script, hash) => {
     expect(hash).toBe(cspSha256(script));

@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
-import { db, liveProfileJoinOn, profiles, repertoireChunks, repertoires } from '@/lib/db';
+import { db, presentableProfileJoinOn, profiles, repertoireChunks, repertoires } from '@/lib/db';
 import { publicRepertoiresOnly } from '@/lib/db/repertoire-visibility';
 
 import type { RepertoireCardRow, RepertoireWithProfile } from './queries';
@@ -81,7 +81,7 @@ export async function listRepertoiresLinkingChunk(
     db
       .select(REPERTOIRE_CARD_COLUMNS)
       .from(repertoires)
-      .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
       .where(inArray(repertoires.id, repertoireIds))
       .then((rows: RepertoireCardRow[]) => toCards(rows)),
     Promise.all(

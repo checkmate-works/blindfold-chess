@@ -2,13 +2,13 @@
  * My Page (マイページ, `/mypage`)
  *
  * @description
- * The authenticated user's personal hub. Shows profile card, interview banner,
- * and dashboard sections (Challenge: belt system & records, Social: posts & likes).
+ * The authenticated user's personal hub. Shows profile card and dashboard
+ * sections (Challenge: belt system & records, Social: posts & likes).
  * Distinct from the root dashboard (`/`) which provides quick-access shortcuts.
  *
  * @flow
  * - Profile card with avatar, display name, edit/view links
- * - Interview banner (hidden when all questions answered)
+ * - Activity card: the Exp heatmap, with the streak (連続練習日数) on its title line
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
  * - Account section: Account settings (email, login methods), Monthly support
@@ -19,6 +19,21 @@ import { getTranslations } from 'next-intl/server';
 import { ChallengeCard } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { getLevelProgress } from '@blindfold-chess/features/exp';
+import { PracticeIcon } from '@blindfold-chess/icons';
+import {
+  FaCalendarAlt,
+  FaChartLine,
+  FaCog,
+  FaComments,
+  FaCreditCard,
+  FaDumbbell,
+  FaHeart,
+  FaLock,
+  FaPen,
+  FaRegFileAlt,
+  FaTrophy,
+  FaUser,
+} from 'react-icons/fa';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { resolveAuthorName } from '@/lib/users/display-name';
@@ -36,10 +51,17 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
 
 import { ExpActivityHeatmap } from './_components/ExpActivityHeatmap';
+import { StreakSummaryLine } from './_components/StreakSummaryLine';
 import { getExpHeatmapData } from './_lib/getExpHeatmapData';
 import { getMypageDashboardData } from './_lib/getMypageDashboardData';
 
 type Props = LocalePageProps;
+
+/** Sized like the `text-lg` heading glyphs they replace. */
+const SECTION_ICON_CLASSES = 'h-[18px] w-[18px] text-primary';
+
+/** Fills the shortcut card's icon box the way its `text-2xl` glyphs did. */
+const CARD_ICON_CLASSES = 'h-6 w-6 text-primary';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({
@@ -90,7 +112,7 @@ export default async function MypagePage({ params }: Props) {
                 locale={locale}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               >
-                <span>👤</span>
+                <FaUser className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('dashboard.viewProfile')}</span>
               </Link>
             )}
@@ -99,7 +121,7 @@ export default async function MypagePage({ params }: Props) {
               locale={locale}
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              <span>✏️</span>
+              <FaPen className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('dashboard.editProfile')}</span>
             </Link>
           </div>
@@ -143,31 +165,18 @@ export default async function MypagePage({ params }: Props) {
 
       <Divider />
 
-      {/* Interview banner — hidden when all questions are answered */}
-      {data.unansweredInterviewCount > 0 && (
-        <Link
-          href="/interview"
-          locale={locale}
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 transition-all hover:border-primary/30"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-lg">🎙️</span>
-            <span className="text-sm font-semibold text-foreground">
-              {t('dashboard.interviewBanner')}
-            </span>
-          </div>
-          <span className="bg-primary text-primary-foreground rounded-full text-xs px-1.5 py-0.5 min-w-[1.25rem] text-center">
-            {data.unansweredInterviewCount}
-          </span>
-        </Link>
-      )}
-
       {/* Exp activity heatmap */}
       <section className="rounded-lg border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold text-foreground mb-2">
-          <span className="mr-1">🔥</span>
-          {t('dashboard.activityTitle')}
-        </h3>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="text-sm font-semibold text-foreground">
+            <FaCalendarAlt
+              className="mr-1.5 inline-block h-3.5 w-3.5 align-[-0.125em] text-muted-foreground"
+              aria-hidden="true"
+            />
+            {t('dashboard.activityTitle')}
+          </h3>
+          <StreakSummaryLine />
+        </div>
         <ExpActivityHeatmap
           data={expHeatmapData}
           legendLess={t('dashboard.heatmapLess')}
@@ -180,7 +189,7 @@ export default async function MypagePage({ params }: Props) {
         {/* Challenge section */}
         <DashboardSection>
           <DashboardSectionHeader
-            icon={<span className="text-lg">🏆</span>}
+            icon={<FaTrophy className={SECTION_ICON_CLASSES} aria-hidden="true" />}
             title={t('dashboard.challengeTitle')}
           />
           <div className="flex flex-wrap gap-3 mt-3">
@@ -188,7 +197,7 @@ export default async function MypagePage({ params }: Props) {
               locale={locale}
               href="/mypage/challenges"
               label={t('dashboard.myRecords')}
-              icon="📈"
+              icon={<FaChartLine className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
           </div>
         </DashboardSection>
@@ -196,7 +205,7 @@ export default async function MypagePage({ params }: Props) {
         {/* Social section */}
         <DashboardSection>
           <DashboardSectionHeader
-            icon={<span className="text-lg">💬</span>}
+            icon={<FaComments className={SECTION_ICON_CLASSES} aria-hidden="true" />}
             title={t('dashboard.socialTitle')}
           />
           <div className="flex flex-wrap gap-3 mt-3">
@@ -204,13 +213,13 @@ export default async function MypagePage({ params }: Props) {
               locale={locale}
               href="/mypage/posts"
               label={t('dashboard.postsTitle')}
-              icon="📝"
+              icon={<FaRegFileAlt className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
             <ChallengeCard
               locale={locale}
               href="/mypage/likes"
               label={t('dashboard.likesTitle')}
-              icon="❤️"
+              icon={<FaHeart className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
           </div>
         </DashboardSection>
@@ -218,7 +227,7 @@ export default async function MypagePage({ params }: Props) {
         {/* Practice section */}
         <DashboardSection>
           <DashboardSectionHeader
-            icon={<span className="text-lg">💪</span>}
+            icon={<FaDumbbell className={SECTION_ICON_CLASSES} aria-hidden="true" />}
             title={t('dashboard.practiceTitle')}
           />
           <div className="flex flex-wrap gap-3 mt-3">
@@ -226,13 +235,22 @@ export default async function MypagePage({ params }: Props) {
               locale={locale}
               href="/mypage/problems/memory"
               label={t('dashboard.myPositionMemory')}
-              icon="🧠"
+              icon={
+                <PracticeIcon
+                  name="position_memory"
+                  size={24}
+                  className="text-primary"
+                  aria-hidden="true"
+                />
+              }
             />
             <ChallengeCard
               locale={locale}
               href="/mypage/problems/puzzles"
               label={t('dashboard.myPuzzles')}
-              icon="🧩"
+              icon={
+                <PracticeIcon name="puzzle" size={24} className="text-primary" aria-hidden="true" />
+              }
             />
           </div>
         </DashboardSection>
@@ -240,7 +258,7 @@ export default async function MypagePage({ params }: Props) {
         {/* Account section */}
         <DashboardSection>
           <DashboardSectionHeader
-            icon={<span className="text-lg">⚙️</span>}
+            icon={<FaCog className={SECTION_ICON_CLASSES} aria-hidden="true" />}
             title={t('dashboard.accountTitle')}
           />
           <div className="flex flex-wrap gap-3 mt-3">
@@ -248,13 +266,13 @@ export default async function MypagePage({ params }: Props) {
               locale={locale}
               href="/mypage/account"
               label={t('dashboard.accountSettingsTitle')}
-              icon="🔐"
+              icon={<FaLock className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
             <ChallengeCard
               locale={locale}
               href="/mypage/subscription"
               label={t('dashboard.subscriptionTitle')}
-              icon="💳"
+              icon={<FaCreditCard className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
           </div>
         </DashboardSection>

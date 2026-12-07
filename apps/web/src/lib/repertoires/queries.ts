@@ -14,7 +14,7 @@ import {
   chessOpenings,
   db,
   likes,
-  liveProfileJoinOn,
+  presentableProfileJoinOn,
   profiles,
   repertoireChapters,
   repertoireOpenings,
@@ -158,7 +158,7 @@ export async function listPublicRepertoiresForOpening(
     .from(repertoireOpenings)
     .innerJoin(chessOpenings, eq(chessOpenings.id, repertoireOpenings.openingId))
     .innerJoin(repertoires, eq(repertoires.id, repertoireOpenings.repertoireId))
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(
       and(
         publicRepertoiresForOpening(openingSlug),
@@ -225,7 +225,7 @@ export async function listPublicRepertoires(
     db
       .select(REPERTOIRE_CARD_COLUMNS)
       .from(repertoires)
-      .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
       .$dynamic(),
     {
       where: and(
@@ -250,7 +250,7 @@ export async function listPublicRepertoires(
  * each read spent a pooled connection. The session pooler's budget is shared
  * across all warm instances, so a crawler sweeping those pages in four
  * locales had the COUNTs refused with `EMAXCONNSESSION`; `/repertoires`
- * answered 500 (Sentry BLINDFOLD-CHESS-5T / -5V, 2026-08-22). The counts
+ * answered 500 (Sentry BLINDFOLD-CHESS-WEB-5T / -5V, 2026-08-22). The counts
  * change at runtime, so correctness rests on the writers: every mutation in
  * `./mutations.ts` that can change which courses are public, or which
  * openings they hang off, expires {@link REPERTOIRE_CATALOG_CACHE_TAG}
@@ -267,7 +267,7 @@ export async function listRepertoiresForUser(userId: string): Promise<Repertoire
   const rows = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(and(eq(repertoires.userId, userId), isNull(repertoires.deletedAt)))
     .orderBy(desc(repertoires.createdAt));
 
@@ -286,7 +286,7 @@ export async function listBuildingRepertoiresForUser(
   const rows = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(
       and(
         eq(repertoires.userId, userId),
@@ -427,7 +427,7 @@ export const getRepertoireForViewer = cache(async function getRepertoireForViewe
   const [row]: RepertoireCardRow[] = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(and(eq(repertoires.id, id), isNull(repertoires.deletedAt)))
     .limit(1);
   if (!row) return null;

@@ -21,7 +21,6 @@ import {
   LEGAL_MOVES_PIECE_SELECTIONS,
 } from "@blindfold-chess/features/legal-moves";
 import { CHALLENGE_MENU_TYPES } from "@blindfold-chess/features/practice-registry";
-import { PracticeIcon, isPracticeIconName } from "@blindfold-chess/icons";
 import type { BoardOrientation, PieceType } from "@blindfold-chess/types";
 
 import {
@@ -29,10 +28,10 @@ import {
   BottomBar,
   Button,
   FilterChips,
-  ListIcon,
   ListRow,
   ListSection,
   PieceSelector,
+  PracticeListIcon,
   Screen,
   SelectRow,
   SkeletonBlock,
@@ -176,17 +175,7 @@ export default function RecordsScreen() {
             // Each challenge's own icon, on the row and in the sheet, so the
             // challenge the numbers below belong to is told by a picture as
             // well as by its name.
-            renderLeading={(menu) =>
-              isPracticeIconName(menu) ? (
-                <ListIcon tint={colors.primary}>
-                  <PracticeIcon
-                    name={menu}
-                    size={20}
-                    color={colors.primaryForeground}
-                  />
-                </ListIcon>
-              ) : undefined
-            }
+            renderLeading={(menu) => <PracticeListIcon module={menu} />}
             optionTestID="records-menu"
             testID="records-menu"
           />

@@ -36,11 +36,12 @@ vi.mock('@/i18n/use-safe-translations', () => ({
       return `${params.actor} suggested an edit to your chunk`;
     if (key === 'chunkEditRequestAcceptedMessage' && params)
       return `${params.actor} accepted your edit suggestion`;
-    if (key === 'newChunkDraftMessage' && params) return `${params.actor} posted a chunk draft`;
+    if (key === 'newChunkDraftMessage' && params)
+      return `${params.actor} posted a chunk that wants feedback`;
     if (key === 'chunkPublishedMessage' && params) return `${params.actor} published a chunk`;
-    if (key === 'achievementSingleMessage' && params) return `🏆 You earned ${params.name}`;
+    if (key === 'achievementSingleMessage' && params) return `You earned ${params.name}`;
     if (key === 'achievementMultipleMessage' && params)
-      return `🏆 You earned ${params.count} achievements`;
+      return `You earned ${params.count} achievements`;
     if (key === 'muteButtonLabel' && params) return `Mute ${params.type} notifications`;
     if (key === 'unmuteButtonLabel' && params) return `Unmute ${params.type} notifications`;
     if (key === 'muteConfirmTitle') return 'Mute this notification type?';
@@ -480,7 +481,7 @@ describe('NotificationItem', () => {
       expect(screen.getByText('Alice accepted your edit suggestion')).toBeDefined();
     });
 
-    it('renders the chunk draft / published messages', () => {
+    it('renders the feedback-wanted / published chunk messages', () => {
       const { rerender } = render(
         <NotificationItem
           notification={createNotification({
@@ -491,7 +492,7 @@ describe('NotificationItem', () => {
           })}
         />
       );
-      expect(screen.getByText('Alice posted a chunk draft')).toBeDefined();
+      expect(screen.getByText('Alice posted a chunk that wants feedback')).toBeDefined();
 
       rerender(
         <NotificationItem
@@ -524,7 +525,7 @@ describe('NotificationItem', () => {
           currentUsername="testuser"
         />
       );
-      expect(screen.getByText('🏆 You earned Monthly Coordinate Quiz White 1st')).toBeDefined();
+      expect(screen.getByText('You earned Monthly Coordinate Quiz White 1st')).toBeDefined();
 
       rerender(
         <NotificationItem
@@ -536,7 +537,7 @@ describe('NotificationItem', () => {
           currentUsername="testuser"
         />
       );
-      expect(screen.getByText('🏆 You earned 2 achievements')).toBeDefined();
+      expect(screen.getByText('You earned 2 achievements')).toBeDefined();
     });
 
     it('shows the trophy icon for an achievement notification', () => {

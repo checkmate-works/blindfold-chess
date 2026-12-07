@@ -242,6 +242,37 @@ describe('proxy', () => {
       }
     );
   });
+
+  // When an action is posted to a page whose bundle lacks it, Next.js
+  // re-sends it server-side to the worker that has it, addressed by that
+  // worker's route pattern, brackets and all. A 307 here makes Next.js answer
+  // the browser with `{}` and status 200 instead of the action's result.
+  describe('forwarded Server Action', () => {
+    const forwardedUrl = new URL('/[locale]/games/play', 'https://example.test');
+
+    function makeActionRequest(headers: Record<string, string>): NextRequest {
+      return new NextRequest(forwardedUrl, { method: 'POST', headers });
+    }
+
+    it('reaches the route pattern it was forwarded to instead of a locale redirect', async () => {
+      const response = await proxy(
+        makeActionRequest({ 'next-action': 'abc123', 'x-action-forwarded': '1' })
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('location')).toBeNull();
+      expect(capturedRequestHeaders?.get('x-pathname')).toBe('/[locale]/games/play');
+    });
+
+    it.each([
+      ['an action the browser posted itself', { 'next-action': 'abc123' }],
+      ['a request claiming to be forwarded without an action', { 'x-action-forwarded': '1' }],
+    ])('still sends %s to a locale', async (_label, headers) => {
+      const response = await proxy(makeActionRequest(headers));
+
+      expect(response.status).toBe(307);
+    });
+  });
 });
 
 /**

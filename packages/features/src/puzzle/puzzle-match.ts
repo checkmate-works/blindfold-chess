@@ -4,7 +4,13 @@ import type { AlgebraicNotation } from "@blindfold-chess/types";
 import type { MoveSquares } from "../board-display";
 import type { PuzzleSolutionMove } from "./types";
 
-export type Attempt = { move: string; isCorrect: boolean };
+/**
+ * One move the player entered, in order. A hint's move is recorded as an
+ * attempt too (`hinted`), always correct: it fills the step it answered, so
+ * the result's history can show that step as given rather than found, and
+ * the EXP grant can leave it out (`countHintedMoves`).
+ */
+export type Attempt = { move: string; isCorrect: boolean; hinted?: true };
 
 export type SessionState = {
   currentFen: string;
@@ -196,4 +202,81 @@ export function evaluatePuzzleSubmit(
     fenAfterPlayer: afterPlayer.fen,
     opponentReply,
   };
+}
+
+/** An accepted outcome: what a hint always yields when it can be given. */
+export type AcceptedPuzzleOutcome = Extract<
+  PuzzleSubmitOutcome,
+  { kind: "accepted" }
+>;
+
+/**
+ * Plays the next solution move for the player — a one-move hint — so a
+ * player stuck on one move can learn just that move and go on solving the
+ * rest of the line themselves, rather than giving up and seeing the whole
+ * solution.
+ *
+ * The move is the locked line's, or before the first right move the first
+ * line's (the puzzle's main line), and it is graded through
+ * `evaluatePuzzleSubmit` like a typed move, so the opponent's reply, the
+ * line lock and the solve all follow exactly as if the player had entered
+ * it. The attempt it records is marked `hinted`.
+ *
+ * Returns `null` when there is no move to give: the line is already
+ * finished, or its stored SAN does not play from the current position
+ * (corrupted puzzle data, failed closed as `evaluatePuzzleSubmit` does).
+ */
+export function evaluatePuzzleHint(
+  session: SessionState,
+  parsedSolutions: ParsedSolution[],
+  solutions: PuzzleSolutionMove[][],
+): AcceptedPuzzleOutcome | null {
+  const lineIndex = session.lockedSolutionIndex ?? 0;
+  const expected =
+    parsedSolutions[lineIndex]?.playerSlots[session.playerMoves.length];
+  if (expected === undefined) return null;
+
+  const outcome = evaluatePuzzleSubmit(
+    { ...session, lockedSolutionIndex: lineIndex },
+    expected,
+    parsedSolutions,
+    solutions,
+  );
+  if (outcome.kind !== "accepted") return null;
+
+  const attempts: Attempt[] = [
+    ...session.attempts,
+    { move: expected, isCorrect: true, hinted: true },
+  ];
+  return {
+    ...outcome,
+    nextSession: { ...outcome.nextSession, attempts },
+    solve: outcome.solve ? { ...outcome.solve, attempts } : null,
+  };
+}
+
+/**
+ * How many of the player's moves were played by a hint. The EXP grant
+ * counts only the moves the player found: a solved run reports its line's
+ * length minus this as `playerMoveCount`, so a line solved entirely by
+ * hints earns nothing.
+ */
+export function countHintedMoves(attempts: readonly Attempt[]): number {
+  return attempts.filter((a) => a.hinted === true).length;
+}
+
+/**
+ * Wrong moves entered for the step the player is on now. Every accepted
+ * move, found or hinted, closes its step with a correct attempt, so the
+ * wrong ones on the open step are exactly the trailing run of incorrect
+ * attempts. The mobile session fills its hint button in from a count of
+ * these, as recall does its "I don't know", so a player stuck on one move
+ * is shown the way out.
+ */
+export function countCurrentStepMistakes(attempts: readonly Attempt[]): number {
+  let count = 0;
+  for (let i = attempts.length - 1; i >= 0 && !attempts[i].isCorrect; i--) {
+    count++;
+  }
+  return count;
 }

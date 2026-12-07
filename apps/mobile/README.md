@@ -88,6 +88,14 @@ This boots a simulator and installs the matching Expo Go into it, which works
 for any SDK. The simulator runs on your computer, so the backend is reached on
 `localhost` with nothing else to set up.
 
+### Looking at screens in a browser
+
+Without a simulator, `npx expo export --platform web` (react-native-web is a
+dev dependency) builds the app for the web; open the export in Chromium at a
+phone-sized viewport. It is good for layout and flows only: the native parts
+are web fallbacks there (`NativeTabs` becomes a tab strip at the top, sheets
+and headers differ), so check those on a simulator or device.
+
 ### Running on a physical device
 
 ```bash
@@ -154,7 +162,9 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm testflight`, `pnpm testflight:status`: Build for iOS on EAS and submit to TestFlight (see [Shipping to TestFlight](#shipping-to-testflight))
 - `pnpm copy-stockfish`: Copy the Stockfish engine into `assets/stockfish/` (required before the first run)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: Quality gates (Vitest for tests)
-- `pnpm bundle-learn-content`, `pnpm bundle-glossary`: Regenerate the content copied from the web app. Re-run them after the web's articles or glossary change
+- `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
+- `pnpm bundle-country-names`: Regenerate the country names the sign-up form lists (Hermes has no `Intl.DisplayNames`). Re-run it after `COUNTRY_CODES` or the supported locales change
+- `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
 
 ## Environment Variables
 
@@ -163,12 +173,14 @@ All are optional in development and baked into the bundle at build time
 **the first three**: if any is missing it has no accounts and runs signed out
 only.
 
-| Variable                               | Development default         | Release builds                        |
-| -------------------------------------- | --------------------------- | ------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`           |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key |
-| `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`  |
-| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google` (or `google,apple`, below)   |
+| Variable                               | Development default         | Release builds                          |
+| -------------------------------------- | --------------------------- | --------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`             | `http://<Metro host>:55321` | `https://<ref>.supabase.co`             |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase CLI's local key    | The production `sb_publishable_…` key   |
+| `EXPO_PUBLIC_API_ORIGIN`               | `http://<Metro host>:3100`  | `https://www.blindfold-chess.online`    |
+| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | Unset (no Google button)    | `google,apple` (below)                  |
+| `EXPO_PUBLIC_SENTRY_DSN`               | Unset (nothing is sent)     | DSN of `blindfold-chess-mobile` (below) |
+| `EXPO_PUBLIC_SENTRY_ENABLE_DEV`        | Unset (`1` sends from dev)  | Unset                                   |
 
 The Supabase URL and publishable key are in the Supabase Dashboard under
 Project Settings > API. Everything in `EXPO_PUBLIC_*` ships inside the app, so
@@ -202,6 +214,12 @@ Google and uses the web's Services ID; list `apple` only once the web's
 Apple sign-in works. The rule is `resolveOAuthProviders` in
 [`src/auth/oauth-providers.ts`](src/auth/oauth-providers.ts).
 
+A build that ships on Android lists both, `google,apple`. An account made
+with Sign in with Apple on an iPhone has no password and no Google identity,
+so on an Android build without the Apple button its owner has no way in at
+all. Listing `apple` changes nothing on iOS, where Apple is always offered,
+so the one production value serves both platforms.
+
 After an Apple sign-in the app sends the server what lets it revoke that
 sign-in when the account is deleted (`POST /api/mobile/v1/apple-token`). That
 needs the web's Apple key variables (`APPLE_TEAM_ID` and the rest, in the
@@ -220,12 +238,44 @@ npx eas-cli env:create --environment production --visibility plaintext \
   --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value sb_publishable_…
 npx eas-cli env:create --environment production --visibility plaintext \
   --name EXPO_PUBLIC_API_ORIGIN --value https://www.blindfold-chess.online
-# Optional: offer Google sign-in (see "Which sign-in methods a build offers")
+# Offer Google, and Apple on Android too (see "Which sign-in methods a build offers")
 npx eas-cli env:create --environment production --visibility plaintext \
-  --name EXPO_PUBLIC_OAUTH_PROVIDERS --value google
+  --name EXPO_PUBLIC_OAUTH_PROVIDERS --value google,apple
 ```
 
 `npx eas-cli env:list --environment production` shows what is set.
+
+### Error reporting (Sentry)
+
+The app reports errors, traces and `console.warn` / `console.error` logs to
+the Sentry project `checkmate-works/blindfold-chess-mobile`, apart from the
+web's `blindfold-chess`. What is sent and what is left out is in the TSDoc of
+`initSentry` ([`src/lib/sentry/index.ts`](src/lib/sentry/index.ts)). A build
+without `EXPO_PUBLIC_SENTRY_DSN` sends nothing, and a development build sends
+only with `EXPO_PUBLIC_SENTRY_ENABLE_DEV=1`.
+
+A release build also uploads its source maps and iOS debug symbols to that
+project, so stack traces read as source. The upload runs inside the native
+build and authenticates with `SENTRY_AUTH_TOKEN`, an organization auth token
+(Sentry > Settings > Auth Tokens). It is a secret: it goes in EAS with
+`sensitive` visibility and never in an `EXPO_PUBLIC_*` variable.
+
+```bash
+# The DSN: Sentry > Project Settings > Client Keys (DSN) of blindfold-chess-mobile
+npx eas-cli env:create --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_SENTRY_DSN --value https://…@….ingest.sentry.io/…
+npx eas-cli env:create --environment production --visibility sensitive \
+  --name SENTRY_AUTH_TOKEN --value sntrys_…
+```
+
+A local release build (`eas build --local`, `expo run:ios --configuration
+Release`) reads `SENTRY_AUTH_TOKEN` from the shell instead; without it, set
+`SENTRY_DISABLE_AUTO_UPLOAD=true` to build without uploading.
+
+The data the SDK collects is declared in `ios.privacyManifests` in
+`app.json` (crash, performance and other diagnostic data, not linked to the
+user, not used for tracking). The App Store Connect privacy label must list
+the same three under Diagnostics; it is edited by hand in App Store Connect.
 
 ## Shipping to TestFlight
 
@@ -269,6 +319,46 @@ Pass `-- --any-branch` to build from another branch.
   (`npx eas-cli account:usage`). Check changes in the simulator before
   spending a build on them.
 
+## Versions and tags
+
+Every version sent to App Store review gets an annotated tag
+`mobile@<version>` (`version` in `app.json`) on the commit its build was made
+from. A bug report carries only the version, so the tag is how that
+version's code is found again; the web deploys continuously and is not
+tagged.
+
+- **One version, one commit.** A build with different contents that goes to
+  review again, after a rejection too, raises `version` first (usually the
+  patch). Builds for TestFlight alone may share a version and get no tag.
+- **Tag the build's commit, not HEAD.** main may have moved on since the
+  build. Once the submission is `FINISHED`, `testflight:status` prints
+  `tag:` lines comparing the build's commit (`gitCommitHash` on EAS) with
+  the tag: the `git tag` command to run when there is none, and a warning
+  when the tag points at another commit (this build must not go to review).
+- **The message has a fixed shape**, so `git tag -n20 -l 'mobile@*'` reads
+  as a release list:
+
+  ```
+  mobile@1.1.0
+
+  Platform: iOS
+  Build: iOS 39 (EAS 8df91f5e-0e36-4c21-a1bc-2e8deb4fd0d9)
+  Changes:
+  - one line per main change
+  - other builds of the same version that were not released, if any
+  ```
+
+- **Tagging late** (a version released without a tag): the store, not git or
+  EAS, says which build was released. Take the build number attached to the
+  released version from App Store Connect
+  (`/v1/apps/<ascAppId>/appStoreVersions?include=build`), then find that
+  `appBuildVersion` in `npx eas-cli build:list --platform ios
+--app-version <version> --json` (run in `apps/mobile`) for its
+  `gitCommitHash`. The highest build number is not necessarily the released
+  one.
+- What changed between two releases:
+  `git log mobile@1.0.0..mobile@1.1.0 -- apps/mobile packages`
+
 ## Tech Stack
 
 - Expo / React Native, Expo Router
@@ -277,8 +367,8 @@ Pass `-- --any-branch` to build from another branch.
 - i18next
 - Vitest (Unit Testing)
 
-The app's structure, navigation and conventions are described in
-[CLAUDE.md](CLAUDE.md).
+The conventions no check enforces, and where each feature's design is
+written down, are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 

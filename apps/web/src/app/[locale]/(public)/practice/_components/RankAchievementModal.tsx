@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 
 import { Button } from '@/app/_components';
+import { CelebrationMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { BELT_COLOR_HEX } from '@/lib/db/data/ranks';
@@ -68,8 +69,7 @@ export function RankAchievementModal({ locale, grantedRanks: grantedOnPage }: Pr
       aria-describedby={descId}
     >
       <div className="p-6 text-center">
-        {/* Celebration emoji/icon */}
-        <div className="text-4xl">🎉</div>
+        <CelebrationMark size={44} className="mx-auto" />
 
         {/* Title */}
         <h2 id={titleId} className="mt-3 text-xl font-bold text-foreground">

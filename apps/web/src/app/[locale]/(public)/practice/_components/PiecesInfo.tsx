@@ -1,5 +1,6 @@
 'use client';
 
+import { SideMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { fenToPieceList, isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 
@@ -11,26 +12,37 @@ type Props = {
    * task is only to recall the position. Defaults to `true`.
    */
   showSideToMove?: boolean;
+  /**
+   * Draws the lines alone, without the card, for a caller that lays them on a
+   * surface of its own (the frosted mask of a detail page's board).
+   */
+  frameless?: boolean;
 };
 
 /**
- * Character-based piece list display ("White Pieces: Kh4 g2 h3").
+ * Character-based piece list display ("White Pieces: Kh4 g2 h3"). The side
+ * to move leads with the same disc as a puzzle's move tables
+ * (`SideMark`: a light disc for White, a dark one for Black, in both
+ * themes), so the side reads at a glance.
  * Shared between the puzzle and position-memory features so both render
  * identically.
  *
  * Translation keys live under `practice.puzzle.detail` for historical
  * reasons — they are semantically piece-label strings, not puzzle-specific.
  */
-export function PiecesInfo({ fen, showSideToMove = true }: Props) {
+export function PiecesInfo({ fen, showSideToMove = true, frameless = false }: Props) {
   const t = useTranslations('practice.puzzle.detail');
 
   const isBlackToMove = isBlackToMoveFromFen(fen);
   const pieceList = fenToPieceList(fen);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+    <div
+      className={frameless ? 'space-y-2' : 'rounded-lg border border-border bg-card p-4 space-y-2'}
+    >
       {showSideToMove && (
-        <p className="text-sm font-medium text-foreground">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <SideMark side={isBlackToMove ? 'b' : 'w'} />
           {isBlackToMove ? t('blackToMove') : t('whiteToMove')}
         </p>
       )}

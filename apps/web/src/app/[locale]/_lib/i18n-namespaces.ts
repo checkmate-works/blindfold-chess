@@ -37,6 +37,18 @@ export const NAMESPACE_CLASSIFICATION = {
   company: 'server',
   landing: 'server',
   licenses: 'server',
+  // Read only by getTranslations in a Server Component: the App Store panel
+  // (`AppDownloadPanel`), the app install banner, and the email-link landing
+  // page, which hands its form the button labels as props. The banner's
+  // client half (its close button) receives its copy as props from the
+  // banner's Server Component, as the consent banner does, so the sitewide
+  // client dictionary does not grow.
+  appDownload: 'server',
+  // Temporary namespace for the Android testers page (`/android-beta`), read
+  // only by that page through getTranslations. Kept separate so that page
+  // and its copy are deleted as one piece when the app is released publicly.
+  androidBeta: 'server',
+  emailLink: 'server',
   // Mypage sub-pages rendered as Server Components (getTranslations only).
   MypageProblems: 'server',
   MypageProblemsIndex: 'server',
@@ -71,6 +83,9 @@ export const NAMESPACE_CLASSIFICATION = {
   articles: 'server',
   banned: 'server',
   gamesPage: 'server',
+  // The practice reminder push, written by the reminder job on the server in
+  // each device's language; no screen shows it.
+  StreakReminder: 'server',
 
   // --- Client-allowed (included in client payload) ------------------------
   // learn: the `learn/[category]/[slug]` loading skeleton is a Client
@@ -80,7 +95,7 @@ export const NAMESPACE_CLASSIFICATION = {
   learn: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
-  // Common: deletedUser (feed/comment cards) and pagination
+  // Common: anonymousUser (feed/comment cards) and pagination
   // (LeaderboardDetailContent) are read via useTranslations in Client
   // Components.
   Common: 'client',
@@ -95,6 +110,10 @@ export const NAMESPACE_CLASSIFICATION = {
   MypageSubscription: 'client',
   MypageAccount: 'client',
   Preferences: 'client',
+  // Streak: the note beside Exp on result screens (`StreakNote`) and the line
+  // on My Page's activity card (`StreakSummaryLine`) are Client Components,
+  // because "today" depends on the device's time zone.
+  Streak: 'client',
   attachment: 'client',
   authPrompt: 'client',
   bulkDelete: 'client',

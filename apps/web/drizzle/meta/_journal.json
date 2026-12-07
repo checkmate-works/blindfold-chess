@@ -635,8 +635,22 @@
     {
       "idx": 90,
       "version": "7",
-      "when": 1796337465553,
-      "tag": "20261203223745_drop_ads_and_user_grants",
+      "when": 1796405979218,
+      "tag": "20261204173939_create_streak_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1796527778359,
+      "tag": "20261206032938_add_profile_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796681887094,
+      "tag": "20261207221807_drop_ads_and_user_grants",
       "breakpoints": true
     }
   ]

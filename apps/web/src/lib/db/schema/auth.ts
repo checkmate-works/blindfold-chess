@@ -5,9 +5,10 @@
 // the `app_role` enum, and per-user role assignments. The FK to `auth.users`
 // is defined in Supabase-side SQL (not Drizzle) — that's why `userId` columns
 // elsewhere are marked `.notNull()` without a `.references()` clause.
-import { isNotNull } from 'drizzle-orm';
+import { isNotNull, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   pgEnum,
   pgTable,
@@ -59,9 +60,10 @@ export const profiles = pgTable(
      * the leaderboard entry — and was narrowed on purpose. Hiding the profile
      * forces a decision about the author name and profile link already attached
      * to every published kata / game / topic the user has posted; the
-     * leaderboard-only cut needs no such decision, so it ships independently and
-     * the harder question stays open. Profile hiding is NOT implemented here;
-     * do not extend this flag to cover it without revisiting that question.
+     * leaderboard-only cut needs no such decision, so it ships independently.
+     * Profile hiding came later as its own column, `profile_visibility`, which
+     * answers that question by anonymising the author; the two stay separate
+     * settings (a private member is still ranked, anonymously).
      *
      * @design Current value only, no history
      * List queries, own-rank lookups, `challenge_rank_update` feed creation, and
@@ -85,6 +87,13 @@ export const profiles = pgTable(
      * on its own.
      */
     hiddenFromLeaderboard: boolean('hidden_from_leaderboard').notNull().default(false),
+    /**
+     * Who may see this member's identity: `public` or `private`
+     * (privacy setting, /preferences?tab=privacy). The meaning of each value,
+     * and why the column is a varchar, is on `ProfileVisibility` in
+     * `@/lib/users/profile-visibility`.
+     */
+    profileVisibility: varchar('profile_visibility', { length: 16 }).notNull().default('public'),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...createdAtOnly,
@@ -111,6 +120,19 @@ export const profiles = pgTable(
      * shared helper.
      */
     index('idx_profiles_deleted').on(table.id).where(isNotNull(table.deletedAt)),
+    /**
+     * Profiles whose identity is not shown to others: deleted or not public.
+     * The rare side again, for the same reason as `idx_profiles_deleted` —
+     * `profilePresentable()` (`src/lib/db/profile-not-deleted.ts`) probes it
+     * as a `NOT EXISTS` instead of joining the common side.
+     */
+    index('idx_profiles_unpresentable')
+      .on(table.id)
+      .where(sql`${table.deletedAt} IS NOT NULL OR ${table.profileVisibility} <> 'public'`),
+    check(
+      'profiles_chk_profile_visibility',
+      sql`${table.profileVisibility} IN ('public', 'private')`
+    ),
   ]
 );
 

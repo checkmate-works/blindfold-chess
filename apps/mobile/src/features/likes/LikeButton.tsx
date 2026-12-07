@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 
+import { SkeletonBlock } from "../../components/Skeleton";
 import {
   borderRadius,
   controlLabel,
@@ -19,8 +20,9 @@ import { useLike } from "./use-like";
  * the player's attention is once they finish. Content the player liked
  * before shows "Liked" from the start instead of leaving the button out,
  * so solving it again says the like is still there; a press takes it back.
- * Until the first read answers, the button keeps its place with its label
- * hidden, so it never says "Like" and then turns into "Liked".
+ * Until the first read answers, a skeleton of the button's own shape holds
+ * its place, so it never says "Like" and then turns into "Liked", and an
+ * empty outlined frame never reads as a broken button.
  */
 export function ResultLikeButton({
   target,
@@ -39,16 +41,18 @@ export function ResultLikeButton({
   const like = useLike(target);
 
   if (!like.available) return null;
+  if (like.loading) {
+    return <ResultLikeSkeleton label={label} likedLabel={likedLabel} />;
+  }
   const liked = like.state?.liked ?? false;
-  const busy = like.pending || like.loading;
 
   return (
     <Pressable
       onPress={like.press}
-      disabled={busy}
+      disabled={like.pending}
       accessibilityRole="button"
-      accessibilityLabel={like.loading ? undefined : liked ? likedLabel : label}
-      accessibilityState={{ selected: liked, busy }}
+      accessibilityLabel={liked ? likedLabel : label}
+      accessibilityState={{ selected: liked, busy: like.pending }}
       testID={testID}
       style={({ pressed }) => [
         styles.result,
@@ -58,7 +62,7 @@ export function ResultLikeButton({
         },
       ]}
     >
-      <View style={[styles.resultContent, like.loading && styles.hidden]}>
+      <View style={styles.resultContent}>
         <Ionicons
           name={liked ? "heart" : "heart-outline"}
           size={20}
@@ -69,6 +73,40 @@ export function ResultLikeButton({
         </Text>
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * `ResultLikeButton` while its state loads: the button's own box, border
+ * included, sized by the longer of its two labels laid out unseen, so it
+ * keeps the room the button takes at any text size and the button arrives
+ * in place. Screen readers skip it until the button is there.
+ */
+function ResultLikeSkeleton({
+  label,
+  likedLabel,
+}: {
+  label: string;
+  likedLabel: string;
+}) {
+  const longer = likedLabel.length > label.length ? likedLabel : label;
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <SkeletonBlock
+        height="100%"
+        radius={borderRadius.button}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={[styles.result, styles.skeletonFrame]}>
+        <View style={[styles.resultContent, styles.hidden]}>
+          <Ionicons name="heart-outline" size={20} />
+          <Text style={styles.resultLabel}>{longer}</Text>
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -152,6 +190,11 @@ const styles = StyleSheet.create({
   },
   hidden: {
     opacity: 0,
+  },
+  // The button's border width without its colour, so the skeleton is
+  // exactly the button's size.
+  skeletonFrame: {
+    borderColor: "transparent",
   },
   toggle: {
     ...controlSize.sm,

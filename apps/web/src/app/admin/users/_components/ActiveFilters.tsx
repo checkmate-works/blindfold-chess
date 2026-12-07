@@ -9,10 +9,12 @@ type Props = {
   countryFilter: string;
   rankFilter: string;
   levelFilter: string;
+  streakFilter: string;
   providerFilter: string;
   usernameFilter: string;
   rankNames: Record<string, string>;
   levelNames: Record<string, string>;
+  streakNames: Record<string, string>;
   providerNames: Record<string, string>;
   labels: {
     clearAll: string;
@@ -22,6 +24,7 @@ type Props = {
     deleted: string;
     usernameOrEmailLabel: string;
     levelLabel: string;
+    streakLabel: string;
   };
 };
 
@@ -37,10 +40,12 @@ export function ActiveFilters({
   countryFilter,
   rankFilter,
   levelFilter,
+  streakFilter,
   providerFilter,
   usernameFilter,
   rankNames,
   levelNames,
+  streakNames,
   providerNames,
   labels,
 }: Props) {
@@ -49,16 +54,25 @@ export function ActiveFilters({
     country: parseAsString.withDefault(''),
     rank: parseAsString.withDefault(''),
     level: parseAsString.withDefault(''),
+    streak: parseAsString.withDefault(''),
     provider: parseAsString.withDefault(''),
     username: parseAsString.withDefault(''),
     page: parseAsInteger.withDefault(1),
   });
 
   const hasAnyFilter =
-    statusFilter || countryFilter || rankFilter || levelFilter || providerFilter || usernameFilter;
+    statusFilter ||
+    countryFilter ||
+    rankFilter ||
+    levelFilter ||
+    streakFilter ||
+    providerFilter ||
+    usernameFilter;
   if (!hasAnyFilter) return null;
 
-  const clearOne = (key: 'status' | 'country' | 'rank' | 'level' | 'provider' | 'username') => {
+  const clearOne = (
+    key: 'status' | 'country' | 'rank' | 'level' | 'streak' | 'provider' | 'username'
+  ) => {
     setParams({ [key]: null, page: null }, { history: 'push', shallow: false });
   };
 
@@ -69,6 +83,7 @@ export function ActiveFilters({
         country: null,
         rank: null,
         level: null,
+        streak: null,
         provider: null,
         username: null,
         page: null,
@@ -97,6 +112,13 @@ export function ActiveFilters({
         <FilterBadge
           label={`${labels.levelLabel}: ${levelNames[levelFilter] ?? levelFilter}`}
           onRemove={() => clearOne('level')}
+        />
+      )}
+
+      {streakFilter && (
+        <FilterBadge
+          label={`${labels.streakLabel}: ${streakNames[streakFilter] ?? streakFilter}`}
+          onRemove={() => clearOne('streak')}
         />
       )}
 

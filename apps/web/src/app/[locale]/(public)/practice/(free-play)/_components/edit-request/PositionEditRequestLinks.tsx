@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
+import { FaLightbulb } from 'react-icons/fa';
 import { FiClock } from 'react-icons/fi';
 
 import {
@@ -77,9 +78,10 @@ export async function PositionEditRequestSuggestLink({
       <Link
         href={`${href}/new` as '/practice/position-memory/[id]/suggestions/new'}
         locale={locale}
-        className={`text-sm ${TEXT_LINK_CLASSES}`}
+        className={`inline-flex items-center gap-1.5 text-sm ${TEXT_LINK_CLASSES}`}
       >
-        <span aria-hidden>💡</span> {t('suggestCta')}
+        <FaLightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+        {t('suggestCta')}
       </Link>
     </div>
   );

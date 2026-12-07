@@ -1,5 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
+import { Link } from '@/i18n/routing';
+
 import { PageLayout } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -37,6 +39,16 @@ export async function ProfileShell({ context, locale, activeTab, titleAction, ch
   return (
     <PageLayout title={t('pageTitle')} locale={locale} titleAction={titleAction}>
       <div className="space-y-6">
+        {/* Only the member reaches their own private profile; everyone else gets
+            a 404 (`getProfileByUsername`). */}
+        {profile.profileVisibility === 'private' && (
+          <p className="rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
+            {t('privateNotice')}{' '}
+            <Link href="/preferences?tab=privacy" className="text-link-primary">
+              {t('visibilitySettingsLink')}
+            </Link>
+          </p>
+        )}
         <ProfileIdentityHeader viewer={context} shell={shell} locale={locale} />
 
         <ProfileStatsBand

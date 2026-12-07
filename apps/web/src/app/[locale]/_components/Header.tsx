@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
 import Link from 'next/link';
+
+import { BrandLogo } from '@/app/_components';
 
 import { getLatestBannerAnnouncement } from '@/app/[locale]/(public)/announcements/_lib/queries';
 
@@ -99,14 +100,7 @@ export async function Header({ locale }: Props) {
               {/* Logo + Title */}
               <Link href={`/${locale}`} className="flex items-center gap-3">
                 {/* Logo - always visible */}
-                <Image
-                  src="/logo.png"
-                  alt={`${t('title')} Logo`}
-                  width={40}
-                  height={40}
-                  className="w-10 h-10"
-                  preload
-                />
+                <BrandLogo alt={`${t('title')} Logo`} size={40} className="w-10 h-10" preload />
                 {/* Title - hidden on mobile/tablet, visible on desktop */}
                 <span className="hidden lg:block text-xl font-bold text-foreground">
                   {t('title')}

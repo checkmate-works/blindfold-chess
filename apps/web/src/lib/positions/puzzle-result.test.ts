@@ -8,7 +8,11 @@ vi.mock('@/lib/db/save-free-play-result', () => ({
 }));
 
 const save = (playerMoveCount: number, incorrectAttempts = 0, peekCount = 0) =>
-  savePuzzleResultForUser('user-1', { playerMoveCount, incorrectAttempts, peekCount });
+  savePuzzleResultForUser(
+    'user-1',
+    { playerMoveCount, incorrectAttempts, peekCount },
+    'Asia/Tokyo'
+  );
 
 const recorded = () => saveFreePlayResult.mock.calls.at(-1)?.[0];
 
@@ -24,6 +28,7 @@ describe('savePuzzleResultForUser', () => {
       menuType: 'puzzle',
       correctCount: 20,
       mistakes: 0,
+      activityTimeZone: 'Asia/Tokyo',
     });
 
     await save(21);

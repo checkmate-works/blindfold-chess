@@ -6,6 +6,7 @@ import { Button } from '@/app/_components';
 import { GAME_LIMIT_WARNING_THRESHOLD, MAX_GAMES } from '@/config';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { BeltIcon } from '@blindfold-chess/icons';
 import { FaExclamationTriangle, FaPlus } from 'react-icons/fa';
 
 import type { GameSortOption, SortDirection } from '@/lib/games/saved-game-types';
@@ -155,6 +156,11 @@ export function GamesPageClient({ locale }: Props) {
               locale={locale}
               className="text-sm text-foreground/80 hover:text-foreground underline"
             >
+              <BeltIcon
+                size={14}
+                aria-hidden="true"
+                className="mr-1.5 inline-block align-[-0.125em]"
+              />
               {t('ranksLink')}
             </Link>
           </div>

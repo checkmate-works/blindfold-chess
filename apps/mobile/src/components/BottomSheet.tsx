@@ -41,6 +41,12 @@ type BottomSheetProps = {
    * margins. The help spotlight reads it to lift a target above the sheet.
    */
   onContentHeight?: (height: number) => void;
+  /**
+   * The body reaches the sheet's sides instead of sitting inside its side
+   * margin, for content that brings its own: a pager whose pages slide in
+   * from the sheet's edges rather than appearing at the margin.
+   */
+  edgeToEdge?: boolean;
   children: ReactNode;
 };
 
@@ -69,6 +75,15 @@ type BottomSheetProps = {
  * content (it lays out at full height and the footer falls off the sheet),
  * so the tall sheet also sizes from its content, which fixes its own height.
  * On Android the tall sheet is full screen and the content fills it.
+ *
+ * A sheet may be closed in the same step as its screen is left (a button
+ * in it that sets `visible` to false and navigates away). On Android,
+ * closing asks the native sheet to hide, and that call reaches it after
+ * the screen's views are gone and fails; `@expo/ui` left the failure
+ * unhandled, so it reached Sentry as an unhandled rejection.
+ * `patches/@expo__ui@58.0.30.patch` handles it by unmounting the sheet as
+ * a finished hide does. Carry it to the next `@expo/ui` version until
+ * upstream catches the failure itself.
  *
  * The sheet leaves room for the home indicator and the navigation bar
  * itself, so adding `useSafeAreaInsets().bottom` would double it. It also
@@ -104,6 +119,7 @@ export function BottomSheet({
   size = "content",
   footer,
   onContentHeight,
+  edgeToEdge = false,
   children,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -148,7 +164,7 @@ export function BottomSheet({
           ) : null}
           <ScrollView
             style={size === "content" ? styles.bodyContent : styles.fill}
-            contentContainerStyle={styles.body}
+            contentContainerStyle={edgeToEdge ? undefined : styles.body}
           >
             {children}
           </ScrollView>

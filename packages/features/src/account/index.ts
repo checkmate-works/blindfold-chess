@@ -1,4 +1,5 @@
 export { type KnownAuthProvider, isKnownAuthProvider } from "./auth-provider";
+export { suggestEmailDomain } from "./email-domain-suggestion";
 export {
   type IdentityRemovalBlocker,
   type IdentityRemovalDecision,

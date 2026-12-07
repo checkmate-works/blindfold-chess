@@ -48,8 +48,8 @@ type FenBoardProps = {
  * drill's recreation board, and (without `onSquarePress`) its preview and
  * comparison boards.
  *
- * The AI-game `ChessBoard` is read-only and applies the blindfold piece
- * rules, and the knight-tour board draws one knight; neither places
+ * The AI-game `ChessBoard` plays legal moves and applies the blindfold
+ * piece rules, and the knight-tour board draws one knight; neither places
  * arbitrary pieces, so this is its own component. Theme and coordinates
  * come from the player's global board preferences like the other boards.
  */

@@ -25,7 +25,7 @@ type Props = {
   locale: string;
   labels: {
     /** Shown in place of a name once the proposer's account is gone. */
-    deletedProposer: string;
+    anonymousProposer: string;
     justNow: string;
     /** Already-translated label for `status` — the caller owns the namespace. */
     status: string;
@@ -34,7 +34,7 @@ type Props = {
 
 /** Avatar, submission time and lifecycle badge across the top of a request row. */
 export function EditRequestHeader({ proposer, createdAt, status, locale, labels }: Props) {
-  const proposerName = resolveAuthorName(proposer, { fallback: labels.deletedProposer });
+  const proposerName = resolveAuthorName(proposer, { fallback: labels.anonymousProposer });
   const profileHref = buildProfileHref(proposer);
 
   return (

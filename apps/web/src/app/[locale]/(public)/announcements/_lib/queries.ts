@@ -79,7 +79,7 @@ const toIsoString = (value: Date | string | null): string | null =>
  * own and a crawler sweeping them in four locales spent a pooled connection
  * per combination — the budget the session pooler shares across every warm
  * instance, and the one a sweep exhausted with `EMAXCONNSESSION` (Sentry
- * BLINDFOLD-CHESS-63, 2026-08-22). Admin CRUD expires the tag, so the daily
+ * BLINDFOLD-CHESS-WEB-63, 2026-08-22). Admin CRUD expires the tag, so the daily
  * timer is only the safety net.
  *
  * Only the columns the listing renders are selected; `content` in particular
@@ -164,7 +164,7 @@ export async function getPublishedAnnouncementsPaginated(
  * only the safety net. What the cache buys is a pooled connection per
  * listing render — a crawler sweeping the four locale variants at once had
  * this COUNT refused by the session pooler (`EMAXCONNSESSION`) and the page
- * answered 500 (Sentry BLINDFOLD-CHESS-63, 2026-08-22).
+ * answered 500 (Sentry BLINDFOLD-CHESS-WEB-63, 2026-08-22).
  */
 export const getPublishedAnnouncementCount = unstable_cache(
   async (): Promise<number> => {

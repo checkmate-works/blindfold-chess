@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(usuario eliminado)",
     "anonymousUser": "Anónimo",
     "lastUpdated": "Última actualización: {date}",
     "pagination": {
@@ -601,7 +600,9 @@
     "privacy": {
       "description": "Controla qué pueden ver los demás sobre tu actividad.",
       "hideFromLeaderboard": "Ocultarme de la clasificación",
-      "hideFromLeaderboardHelp": "Dejarás de aparecer en todas las clasificaciones (desafíos y Exp, todos los períodos) y tu propia posición también quedará oculta. Además, quedarás excluido de las futuras insignias mensuales de clasificación. Las insignias ya obtenidas y las publicaciones anteriores del feed se conservan. Se aplica de inmediato."
+      "hideFromLeaderboardHelp": "Dejarás de aparecer en todas las clasificaciones (desafíos y Exp, todos los períodos) y tu propia posición también quedará oculta. Además, quedarás excluido de las futuras insignias mensuales de clasificación. Las insignias ya obtenidas y las publicaciones anteriores del feed se conservan. Se aplica de inmediato.",
+      "privateProfile": "Hacer privado mi perfil",
+      "privateProfileHelp": "Nadie más podrá abrir tu página de perfil, y tu nombre se mostrará como «Anónimo» en todo lo que hayas publicado —publicaciones, partidas, problemas, katas— y en las clasificaciones (también cuando lo veas tú). Tu actividad deja de aparecer en la cronología de inicio, tus seguidores no reciben avisos de tus nuevas publicaciones y nadie puede empezar a seguirte. El contenido que publicaste sigue siendo público. En algunas páginas el nombre del autor puede tardar un poco en cambiar."
     },
     "game": {
       "title": "Configuración del Tablero",
@@ -758,13 +759,22 @@
       "description": "Los tipos desactivados dejarán de enviarte notificaciones.",
       "types": {
         "new_position": "Nuevas publicaciones de problemas",
-        "new_chunk_draft": "Nuevos borradores de chunk",
+        "new_chunk_draft": "Nuevos chunks que buscan sugerencias",
         "chunk_published": "Chunk publicado",
         "new_game": "Nuevas partidas",
         "new_comment_on_topic": "Comentarios en tus publicaciones",
         "game_chunk_linked": "Chunks vinculados a tus partidas",
         "repertoire_chunk_linked": "Chunks vinculados a tu Kata"
       }
+    },
+    "streak": {
+      "title": "Racha de práctica",
+      "description": "Cuántos días seguidos has practicado. Tus días se siguen registrando aunque ocultes la racha.",
+      "display": "Mostrar mi racha de práctica",
+      "displayHelp": "Si la desactivas, la racha no aparece en ninguna pantalla. Al volver a activarla se muestra con todo tu historial.",
+      "reminder": "Recordatorio de práctica",
+      "reminderOnInApp": "Configurado en la app para las {time} cada día. Puedes cambiarlo en los ajustes de la app.",
+      "reminderOffInApp": "Desde los ajustes de la app puedes recibir un recordatorio diario a la hora que elijas (desactivado por defecto)."
     }
   },
   "openingSearch": {
@@ -858,9 +868,9 @@
   },
   "pgnInput": {
     "placeholder": "Pega tu notación PGN aquí...\n\nEjemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Completar \"{suggestion}\"",
-    "tabToComplete": "💡 Presiona Tab para completar \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ PGN válido con # movimiento} other {✓ PGN válido con # movimientos}}",
+    "completeSuggestion": "Completar \"{suggestion}\"",
+    "tabToComplete": "Presiona Tab para completar \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {PGN válido con # movimiento} other {PGN válido con # movimientos}}",
     "clear": "Borrar PGN",
     "clearConfirmTitle": "¿Borrar el PGN?",
     "clearConfirmMessage": "Esto borrará el texto pegado. Esta acción no se puede deshacer.",
@@ -1640,7 +1650,7 @@
         "title": "Detalle del Puzzle",
         "descriptionSection": "Sobre Este Puzzle",
         "startSolving": "Empezar a resolver",
-        "memorizeOnly": "Solo memorizar esta posición",
+        "memorizeOnly": "Solo memorizar la posición",
         "whitePiecesLabel": "Piezas Blancas",
         "blackPiecesLabel": "Piezas Negras",
         "whiteToMove": "Mueven blancas",
@@ -1649,6 +1659,8 @@
         "viewOtherPuzzles": "Ver otros problemas de este autor",
         "otherPuzzles": "Otros puzzles",
         "noPieces": "Ninguna",
+        "piecesTitle": "Piezas",
+        "showAllPieces": "Mostrar todo",
         "edited": "(editado)",
         "editAction": "Editar",
         "forkAction": "Bifurcar",
@@ -1695,10 +1707,12 @@
       },
       "session": {
         "title": "Resolver",
-        "correct": "¡Correcto! 🎉",
+        "correct": "¡Correcto!",
         "correctMove": "Correcto",
         "incorrect": "Incorrecto. Inténtalo de nuevo.",
         "showAnswer": "Ver respuesta",
+        "hint": "Pista",
+        "hintPlayed": "Pista: se jugó {move} por ti",
         "showBoard": "Mostrar Tablero",
         "whitePlayed": "Blancas juegan {move}",
         "blackPlayed": "Negras juegan {move}"
@@ -2090,7 +2104,7 @@
       "help": {
         "label": "Ayuda"
       },
-      "deletedProposer": "(usuario eliminado)",
+      "anonymousProposer": "Anónimo",
       "deletedChunk": "(chunk eliminado)",
       "proposerComment": "Motivo del proponente",
       "justNow": "ahora mismo",
@@ -2155,7 +2169,7 @@
       "breadcrumb": "Historial de ediciones",
       "empty": "Aún no hay ediciones registradas.",
       "legacyEditNotice": "Esto se editó antes de que comenzara el seguimiento detallado del historial.",
-      "deletedEditor": "(usuario eliminado)",
+      "anonymousEditor": "Anónimo",
       "justNow": "ahora mismo",
       "emptyValue": "(vacío)",
       "fields": {
@@ -2190,7 +2204,7 @@
       "draw": "Tablas",
       "inProgress": "En Progreso",
       "bulkDelete": "Eliminación Masiva",
-      "ranksLink": "🥋 Programa para vencer a la IA",
+      "ranksLink": "Programa para vencer a la IA",
       "publishNudge": {
         "body1dan": "Tienes una partida anterior que cumple las condiciones del cinturón negro (1.er Dan) pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
         "body1kyu": "Tienes una partida anterior que cumple las condiciones de ascenso a 1.er Kyū pero aún no cuenta para tu rango. Puedes publicarla para ascender.",
@@ -2453,6 +2467,12 @@
     },
     "showLegalMoves": "Mostrar movimientos legales",
     "legalMovesList": "Movimientos legales:",
+    "ambiguousHint": {
+      "prompt": "Cuando dos piezas pueden ir a la misma casilla",
+      "title": "Indica qué pieza se mueve",
+      "body": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas indicar cuál se mueve poniendo su columna o fila justo después de la letra de la pieza, como Ngf3 o Rad8.",
+      "candidates": "Aquí, {move} puede ser {candidates}."
+    },
     "result": {
       "gameNotFound": "Partida no encontrada",
       "gameIdMissing": "No se ha proporcionado ID de partida",
@@ -2540,6 +2560,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Comprueba si tu apertura siguió tu kata registrado."
+      },
+      "playAgain": {
+        "title": "Jugar de nuevo",
+        "description": "Abre la configuración de una partida nueva con el color, el rival y los ajustes de esta partida ya elegidos."
       },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
@@ -3076,6 +3100,26 @@
       "range": "Stockfish solo puede limitar su fuerza entre {min} y {max}. Por eso el nivel 1 empieza en {min} y cada nivel suma 100. El nivel 20 es Stockfish a plena fuerza.",
       "guide": "El motor tiene poco tiempo por jugada y la velocidad de tu dispositivo también influye en su fuerza, así que toma el número como una referencia. Si dudas, empieza por un nivel bajo.",
       "maia": "Si quieres un rival más débil que {min}, o uno que juegue como una persona, elige Maia. El ELO de Maia se basa en puntuaciones humanas de Lichess."
+    },
+    "rankGoal": {
+      "open": "Requisito para {rank}",
+      "title": "Requisito para {rank}",
+      "conditions": {
+        "constrained": "Al menos un ajuste a ciegas activado",
+        "standardStart": "Empezar desde la posición inicial estándar",
+        "boardHidden": "El Modo a ciegas no está en «Siempre visible»",
+        "peeks": "Mirar el tablero como máximo {maxPeeks} veces"
+      },
+      "details": {
+        "constrained": "Vale cualquier cosa salvo verlo todo: Modo a ciegas en «Vistazo bajo demanda», Color de las Piezas en «Todas blancas», etc.",
+        "standardStart": "Esta partida empieza desde una posición preparada o con jugadas previas, así que no cuenta. Empieza una partida estándar.",
+        "boardHidden": "Mantenlo así durante toda la partida."
+      },
+      "notMet": "No cumplido",
+      "ready": "Estos ajustes cumplen. Gana la partida para cumplir el requisito.",
+      "notReady": "Una victoria con estos ajustes aún no contaría.",
+      "signInNote": "Inicia sesión para que tu victoria cuente para el rango.",
+      "apply": "Poner {setting} en «{value}»"
     }
   },
   "privacy": {
@@ -3161,7 +3205,7 @@
     "accountDeletionTitle": "Eliminación de cuenta y tratamiento del contenido",
     "accountDeletionDescription": "Cuando eliminas tu cuenta, tus datos se tratan como se describe a continuación. Revísalo antes de usar las funciones de cuenta.",
     "accountDeletionItem1": "La información personal asociada a tu cuenta (como tu nombre visible, los datos de tu perfil y tu imagen de avatar) se elimina o se anonimiza al eliminar la cuenta.",
-    "accountDeletionItem2": "El contenido que hayas compartido públicamente —como publicaciones del foro, comentarios, posiciones y problemas enviados, chunks y katas (repertorios de apertura)— puede permanecer disponible en el Servicio tras eliminar tu cuenta, con su autoría anonimizada (mostrada como usuario eliminado).",
+    "accountDeletionItem2": "El contenido que hayas compartido públicamente —como publicaciones del foro, comentarios, posiciones y problemas enviados, chunks y katas (repertorios de apertura)— puede permanecer disponible en el Servicio tras eliminar tu cuenta, con su autoría anonimizada (mostrada como «Anónimo»).",
     "accountDeletionItem3": "Si deseas que se elimine algún contenido concreto que hayas creado, contáctanos y lo gestionaremos de forma individual.",
     "userResponsibilitiesTitle": "Responsabilidades del Usuario",
     "userResponsibilitiesDescription": "Al usar el Servicio, por favor ten en cuenta lo siguiente:",
@@ -3281,7 +3325,43 @@
   "appDownload": {
     "badgeAlt": "Descárgalo en el App Store",
     "qrLabel": "Código QR que abre la página de la aplicación en el App Store",
-    "androidComingSoon": "La versión para Android está en preparación"
+    "androidTesters": "Acceso anticipado a la aplicación para Android",
+    "banner": {
+      "regionLabel": "Consigue la aplicación",
+      "dismiss": "Cerrar",
+      "ios": {
+        "subtitle": "Disponible en el App Store",
+        "cta": "Obtener"
+      },
+      "android": {
+        "subtitle": "Acceso anticipado en Android",
+        "cta": "Detalles"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Acceso anticipado a la aplicación para Android",
+    "description": "Cómo empezar a usar la aplicación para Android antes de su lanzamiento oficial.",
+    "intro": "Antes de su lanzamiento oficial, la aplicación para Android está disponible en Google Play para quienes se registran en el acceso anticipado. No hace falta enviar comentarios: solo instálala y úsala con normalidad.",
+    "dataNote": "Tu progreso se guarda en tu cuenta, así que se sincroniza con la web y se conserva tras el lanzamiento oficial. Vale tanto para una cuenta que ya tengas como para una que crees en la aplicación.",
+    "whyNotStore": "Hasta el lanzamiento oficial, no basta con abrir la página de Google Play para instalar la aplicación. Sigue los cuatro pasos a continuación, en orden.",
+    "step1Title": "Inicia sesión con tu cuenta de Google",
+    "step1Body": "En el navegador, inicia sesión con la misma cuenta de Google que usas para Google Play en tu dispositivo Android. Si no has iniciado sesión, no podrás unirte al grupo en el siguiente paso. Usa esta cuenta en todos los pasos siguientes.",
+    "step1Link": "Iniciar sesión en Google",
+    "step2Title": "Únete al Grupo de Google del acceso anticipado",
+    "step2Body": "Abre la página del grupo y pulsa el botón «Unirse al grupo», justo debajo del nombre del grupo. Si aparece una pantalla de confirmación, pulsa también allí «Unirse al grupo».",
+    "step2Note": "Aunque hayas iniciado sesión, la página indica que no tienes permiso para acceder a este contenido hasta que te unas. Es lo normal: pulsa «Unirse al grupo» de todos modos.",
+    "step2ImageAlt": "Página del Grupo de Google en inglés, con el botón «Join group» («Unirse al grupo») marcado en rojo debajo del nombre del grupo y, más abajo, el mensaje «You don't have permission to access this content» («No tienes permiso para acceder a este contenido»).",
+    "step2ImageCaption": "La página del grupo, en inglés. El botón marcado en rojo es «Join group» («Unirse al grupo»).",
+    "step2Link": "Abrir el Grupo de Google",
+    "step3Title": "Regístrate en Google Play",
+    "step3Body": "Abre la página de registro y pulsa el botón de Google Play para hacerte tester. La página no está disponible hasta que hayas completado el paso 2.",
+    "step3Link": "Abrir la página de registro",
+    "step4Title": "Instala desde Google Play",
+    "step4Body": "Una vez que tu registro se haya hecho efectivo, podrás instalar la aplicación desde Google Play. Esto puede tardar unos minutos.",
+    "step4Link": "Abrir Google Play",
+    "iosNote": "En un iPhone, puedes instalar la aplicación desde el App Store.",
+    "iosLink": "Abrir el App Store"
   },
   "landing": {
     "tagline": "Comunidad de Ajedrez a Ciegas",
@@ -3315,16 +3395,16 @@
     "dashboard": {
       "title": "Panel",
       "comingSoon": "Próximamente...",
-      "vsAi": "🤖 VS IA",
+      "vsAi": "VS IA",
       "newGame": "Nueva Partida",
-      "challenge": "🏆 Desafío",
+      "challenge": "Desafío",
       "squareColors": "Color de Casillas",
       "coordinateQuiz": "Cuestionario de Coordenadas",
       "legalMoves": "Movimientos Legales",
       "diagonalQuiz": "Cuestionario de Diagonales",
       "boardSymmetry": "Simetría del Tablero",
       "viewLeaderboard": "Ver Clasificación →",
-      "topics": "💬 Temas",
+      "topics": "Temas",
       "welcomeGreeting": "¡Hola, {name}!",
       "welcomeDefaultName": "Jugador",
       "viewMypage": "Mi Página",
@@ -3441,6 +3521,35 @@
     "sentDescription": "Hemos enviado un enlace de restablecimiento de contraseña a tu dirección de correo electrónico.",
     "checkInbox": "Revisa tu bandeja de entrada y haz clic en el enlace para restablecer tu contraseña.",
     "backToSignIn": "Volver a Iniciar Sesión"
+  },
+  "emailLink": {
+    "title": {
+      "signup": "Confirma tu correo electrónico",
+      "recovery": "Establece tu contraseña",
+      "email_change": "Cambia tu correo electrónico"
+    },
+    "description": {
+      "signup": "Pulsa el botón para completar tu registro.",
+      "recovery": "Pulsa el botón para continuar y elegir una nueva contraseña.",
+      "email_change": "Pulsa el botón para confirmar tu nuevo correo electrónico."
+    },
+    "button": {
+      "signup": "Completar registro",
+      "recovery": "Continuar para establecer la contraseña",
+      "email_change": "Confirmar el cambio"
+    },
+    "processing": "Procesando...",
+    "invalid": {
+      "title": "Este enlace no se puede usar",
+      "description": "Ya se ha usado o ha caducado.",
+      "signup": "Si tu correo electrónico ya está confirmado, puedes iniciar sesión.",
+      "recovery": "Vuelve a enviar el correo de la contraseña.",
+      "email_change": "Vuelve a empezar el cambio de correo electrónico.",
+      "toAccount": "Ir a tu cuenta",
+      "toForgotPassword": "Enviar un correo para restablecer la contraseña",
+      "toSignIn": "Iniciar sesión",
+      "toMypage": "Ir a Mi Página"
+    }
   },
   "resetPassword": {
     "title": "Restablecer Contraseña",
@@ -3687,7 +3796,7 @@
       "suggestCta": "Sugerir una edición",
       "signInToSuggest": "Inicia sesión para sugerir una edición.",
       "formHint": "Edita solo lo que quieras cambiar. Los envíos idénticos a los valores actuales se rechazan automáticamente.",
-      "deletedProposer": "(usuario eliminado)",
+      "anonymousProposer": "Anónimo",
       "proposerComment": "Motivo del autor de la sugerencia",
       "justNow": "ahora mismo",
       "status": {
@@ -3807,7 +3916,6 @@
       "editProfile": "Editar",
       "myRecords": "Mis Registros",
       "socialTitle": "Social",
-      "interviewBanner": "Responde preguntas de entrevista y cuéntanos sobre ti",
       "activityTitle": "Actividad",
       "heatmapLess": "Menos",
       "heatmapMore": "Más",
@@ -3850,6 +3958,7 @@
     "vsLastMonth": "vs mes pasado",
     "vs2MonthsAgo": "vs hace 2 meses",
     "filters": {
+      "period": "Periodo",
       "boardOrientation": "Orientación del Tablero",
       "white": "Blancas",
       "black": "Negras",
@@ -3982,7 +4091,7 @@
     "repertoireChunkLinkedMessage": "{actor} vinculó un chunk a una posición de tu Kata",
     "chunkEditRequestSubmittedMessage": "{actor} sugirió una edición para tu chunk",
     "chunkEditRequestAcceptedMessage": "{actor} aceptó tu sugerencia de edición",
-    "newChunkDraftMessage": "{actor} publicó un borrador de chunk",
+    "newChunkDraftMessage": "{actor} publicó un chunk que busca sugerencias",
     "chunkPublishedMessage": "{actor} publicó un chunk",
     "newGameMessage": "{actor} compartió una partida",
     "newPositionMemoryMessage": "{actor} creó un nuevo problema de memoria de posición",
@@ -3990,8 +4099,8 @@
     "puzzleForkedMessage": "{actor} bifurcó tu puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} creó un puzzle a partir de tu posición",
     "memoryForkedMessage": "{actor} bifurcó tu memoria de posición",
-    "achievementSingleMessage": "🏆 Obtuviste {name}",
-    "achievementMultipleMessage": "🏆 Obtuviste {count} logros",
+    "achievementSingleMessage": "Obtuviste {name}",
+    "achievementMultipleMessage": "Obtuviste {count} logros",
     "rankGrantMessage": {
       "default": "Se te otorgó el rango {rankName}"
     },
@@ -4057,7 +4166,13 @@
     "editRequestAccepted": "Sugerencia de edición aceptada",
     "editRequestRejected": "Sugerencia de edición rechazada",
     "editRequestWithdrawn": "Sugerencia de edición retirada",
-    "chunkCreated": "Chunk creado"
+    "chunkCreated": "Chunk creado",
+    "status": {
+      "success": "Éxito",
+      "error": "Error",
+      "warning": "Advertencia",
+      "info": "Información"
+    }
   },
   "setupUsername": {
     "title": "Crea tu Cuenta",
@@ -4305,7 +4420,21 @@
         "modReason": "Motivo",
         "modActor": "Autor",
         "modDate": "Fecha",
-        "adminActions": "Acciones de administrador"
+        "adminActions": "Acciones de administrador",
+        "streakSection": "Racha y recordatorio",
+        "currentStreak": "Racha actual",
+        "longestStreak": "Racha más larga",
+        "lastPracticeDate": "Último día de práctica",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# día} other {# días}} registrados)",
+        "neverPractised": "Nunca practicó",
+        "streakToday": "Contada al",
+        "streakDisplay": "Mostrar racha",
+        "shown": "Visible",
+        "hidden": "Oculta",
+        "reminder": "Recordatorio",
+        "off": "Desactivado",
+        "lastRemindedOn": "Último recordatorio para",
+        "pushDevices": "Dispositivos push"
       }
     },
     "stats": {
@@ -4335,13 +4464,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Usuarios por racha actual",
+      "usersByStreakHelp": "La racha de cada miembro se cuenta respecto a hoy en la zona horaria guardada con su recordatorio o, si no hay, la de su último día de práctica. Quienes nunca practicaron están en el grupo Ninguna.",
+      "streakSummary": {
+        "activeStreaks": "Rachas activas",
+        "practisedToday": "Practicaron hoy",
+        "reminderEnabled": "Recordatorio activo",
+        "reminderWithoutDevice": "Recordatorio sin dispositivo",
+        "displayDisabled": "Racha oculta"
+      },
+      "streakBuckets": {
+        "0": "Ninguna",
+        "1": "1 día",
+        "2": "2 días",
+        "3-6": "3–6 días",
+        "7-13": "7–13 días",
+        "14-29": "14–29 días",
+        "30plus": "30+ días"
       }
     },
     "filters": {
       "clearAll": "Borrar todo",
       "country": "País",
       "rank": "Rango",
-      "level": "Nivel"
+      "level": "Nivel",
+      "streak": "Racha actual"
     },
     "subscriptions": "Suscripciones",
     "subscriptionsTable": {
@@ -4751,6 +4899,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "Este perfil es privado. Solo tú puedes verlo, y tus publicaciones muestran como autor «Anónimo».",
+    "visibilitySettingsLink": "Cambiar la visibilidad",
     "title": "Perfil de {displayName}",
     "pageTitle": "Perfil",
     "defaultDescription": "Perfil de {displayName} en Ajedrez a Ciegas",
@@ -4835,8 +4985,8 @@
       "saving": "Guardando...",
       "deleting": "Eliminando...",
       "cancel": "Cancelar",
-      "sharePrompt": "💬 ¡Comparte tu opinión sobre {name}!",
-      "shareLink": "✏️ Publicar",
+      "sharePrompt": "¡Comparte tu opinión sobre {name}!",
+      "shareLink": "Publicar",
       "deleteAnswer": {
         "button": "Eliminar",
         "confirmTitle": "Eliminar Respuesta",
@@ -5876,14 +6026,15 @@
   },
   "ranks": {
     "pageTitle": "Rangos",
-    "pageSubtitle": "🥋 Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
+    "pageSubtitle": "Un programa de entrenamiento paso a paso para dominar el ajedrez a ciegas contra la IA",
     "requirements": "Requisitos",
     "comingSoon": "Próximamente",
     "challengeScore": "Puntuación {minScore}+ en {challengeName}",
     "examProblem": "Aprueba el examen de {rankName}: {problemName}",
-    "gamePublishWin": "Gana al motor con al menos una restricción activada",
-    "gamePublishWinHiddenBoard": "Partiendo de la posición inicial estándar, gana al motor manteniendo el tablero oculto todo el tiempo",
-    "gamePublishWinHiddenBoardNote": "※ La opción «Permitir vistazos» puede usarse hasta {maxPeeks} veces",
+    "gamePublishWin": "Gana con un ajuste a ciegas",
+    "gamePublishWinNote": "Vale cualquier ajuste salvo verlo todo",
+    "gamePublishWinHiddenBoard": "Gana con el tablero oculto",
+    "gamePublishWinHiddenBoardNote": "Desde la posición inicial, hasta {maxPeeks} vistazos",
     "challengeNames": {
       "square_colors": "Color de Casillas",
       "coordinate_quiz_white": "Cuestionario de Coordenadas (Blancas)",
@@ -6034,7 +6185,7 @@
     "currentRankTitle": "Rango actual",
     "nextRankTitle": "Siguiente rango",
     "nextRankRequirementsComingSoon": "Requisitos próximamente",
-    "allAchieved": "¡Has conseguido todos los rangos! 🎉",
+    "allAchieved": "¡Has conseguido todos los rangos!",
     "viewAllRanks": "Ver todos los rangos",
     "viewAllPractices": "Ver todas las prácticas",
     "startAiGame": "Empezar una partida contra la IA",
@@ -6565,5 +6716,13 @@
   },
   "moderation": {
     "blocked": "No puedes interactuar con este usuario."
+  },
+  "Streak": {
+    "note": "racha de {days} días",
+    "longest": "mejor: {days} días"
+  },
+  "StreakReminder": {
+    "title": "La práctica de hoy",
+    "body": "Bastan unos minutos. ¿Imaginas el tablero un momento?"
   }
 }

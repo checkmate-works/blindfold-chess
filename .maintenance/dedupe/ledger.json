@@ -1,0 +1,437 @@
+{
+  "schema": 1,
+  "kind": "dedupe",
+  "nextId": 18,
+  "nextFindingId": 6,
+  "scan": {
+    "lastFullScanAt": "2026-12-04T15:06:56+00:00",
+    "lastFullScanCommit": "164a91a8856a1c27ca0e5e5ca7da7e99c9fcae7b",
+    "lastScanCommit": "164a91a8856a1c27ca0e5e5ca7da7e99c9fcae7b"
+  },
+  "reconciledPrs": [],
+  "declinedStreak": 0,
+  "items": [
+    {
+      "id": "D-0001",
+      "title": "Best-score upsert (keep the strictly better score tuple) is written twice",
+      "lens": 2,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/db/save-challenge-result.ts:140",
+        "apps/web/src/lib/challenge/remove-result.ts:190"
+      ],
+      "plan": "Extract one upsertBestScoreIfBetter(tx, row) next to the recording path and call it from both",
+      "impact": "2-3 files; both paths have tests",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "4894dbd64dd0054a4620f05fc7363cf005c92d28",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0002",
+      "title": "Orientation indicator (side dot + to-move label) is copied in three practice components",
+      "lens": 1,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/coordinate-quiz/_components/CoordinateQuizGameBoard.tsx:54",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/quadrants/challenge/_components/QuadrantsPlaying.tsx:96",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/quadrants/training/_components/QuadrantsTrainingPlaying.tsx:53"
+      ],
+      "plan": "Extract an OrientationIndicator component into practice/(challenge)/_components and render it in all three",
+      "impact": "4 files; component tests cover the three screens",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "3c8e56e3c95d82d0c2f22a51983b2b1075a0736e",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0003",
+      "title": "Position-memory DisplayMode, its default and parser are declared in both web and mobile",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/session-config.ts:28",
+        "apps/mobile/src/features/position-memory/display-mode.ts:6"
+      ],
+      "plan": "Move DisplayMode, DEFAULT_DISPLAY_MODE and parseDisplayMode into @blindfold-chess/features/position-memory; both apps re-export",
+      "impact": "3-4 files; mobile has display-mode.test.ts",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "dc1c72063055d082af86874c7e90dbc2e14dbd34",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0004",
+      "title": "Writers call revalidateTag for the topic-count and daily-puzzle tags directly, twice each",
+      "lens": 3,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/topics/_actions/createPost.ts:169",
+        "apps/web/src/lib/topic-posts/delete-core.ts:127",
+        "apps/web/src/app/admin/positions/puzzle/_actions/deletePuzzle.ts:19",
+        "apps/web/src/app/admin/positions/puzzle/_actions/setPuzzleFeatured.ts:17"
+      ],
+      "plan": "Add expireTopicPostCounts() and expireDailyPuzzle() to lib/cache-expire.ts and call them",
+      "impact": "5 files; action tests exist",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "10a424ede7dc6b61478c44423b86a58c9300626f",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0005",
+      "title": "Openings card grid (parent card + indented children) is duplicated in the openings page and OpeningsListByCategory",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/topics/openings/page.tsx:165",
+        "apps/web/src/app/[locale]/(public)/topics/openings/_components/OpeningsListByCategory.tsx:33"
+      ],
+      "plan": "Extract an OpeningsGrid component and render it from both",
+      "impact": "3 files; page-level tests only",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "c170fc5cdc6ed7ec5b1d5430c2cb8c27810e4090",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0006",
+      "title": "Mobile recall session re-derives side to move from the FEN instead of isBlackToMoveFromFen",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/app/(session)/practice/recall/session.tsx:317",
+        "packages/features/src/chess-core/fen-pure.ts:204"
+      ],
+      "plan": "Call isBlackToMoveFromFen from chess-core",
+      "impact": "1 file; same expression, typecheck only",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": "claude/nightly-dedupe-20261204",
+      "commit": "0c56d96b0835336b2e3a7870fd86bc3b29a04365",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0007",
+      "title": "PositionMemorySettings is declared separately on web and mobile with different field names",
+      "lens": 4,
+      "priority": "medium",
+      "status": "needs-decision",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/_hooks/use-position-memory-settings.ts:15",
+        "apps/mobile/src/features/position-memory/settings.ts:29"
+      ],
+      "plan": "Decide one field name; move the type and defaults into @blindfold-chess/features/position-memory, keep storage keys per platform",
+      "impact": "about 6 files; persisted settings need a migration or a read-side mapping",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": 202,
+      "reason": "Unifying means renaming a persisted field (timeLimit vs memorizeSeconds) or adding a mapping layer; stored settings on each platform would change"
+    },
+    {
+      "id": "D-0008",
+      "title": "Challenge attempt state types are declared separately in the web and mobile hooks",
+      "lens": 4,
+      "priority": "medium",
+      "status": "needs-decision",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-attempt.ts:24",
+        "apps/mobile/src/features/challenge/useChallengeAttempt.ts:10"
+      ],
+      "plan": "Move ChallengeAttempt / ChallengeAttemptState / start-failure union into @blindfold-chess/features/challenge-attempt",
+      "impact": "about 4 files; both hooks have tests",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": 203,
+      "reason": "The copies have diverged: web has a sessionExpired start failure, mobile does not. Sharing the type forces deciding whether mobile should handle it (a behaviour change)"
+    },
+    {
+      "id": "D-0009",
+      "title": "Highest achieved rank is derived in four places from two different orderings",
+      "lens": 2,
+      "priority": "medium",
+      "status": "needs-decision",
+      "locations": [
+        "apps/web/src/lib/dojo/rank-progression.ts:25",
+        "apps/web/src/app/[locale]/(public)/games/new/_components/RankGoalButton.tsx:37",
+        "apps/mobile/src/features/dojo/rank-up.ts:19",
+        "apps/web/src/lib/db/data/ranks.ts:316"
+      ],
+      "plan": "Expose one highestRank(slugs) in @blindfold-chess/features/dojo-ranks and decide whether the DB resolver should use ladder order",
+      "impact": "about 5 files; ranks and rank-progression tests exist",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": 204,
+      "reason": "The DB-side resolver (admin rank buckets) orders by seed level with unknown slugs as level 0; the other three order by ladder index and each treats mukyu and unknown slugs differently. One shared rule changes which rank is 'highest' wherever the two orders or the unknown-slug handling disagree"
+    },
+    {
+      "id": "D-0010",
+      "title": "FEN field splitting is reimplemented with two different whitespace rules",
+      "lens": 2,
+      "priority": "medium",
+      "status": "needs-decision",
+      "locations": [
+        "packages/features/src/chess-core/fen-pure.ts:204",
+        "packages/features/src/chess-core/fen-pure.ts:232",
+        "packages/features/src/chess-core/fen-pure.ts:243",
+        "packages/features/src/chess-core/fen-fields.ts:67"
+      ],
+      "plan": "Introduce one splitFenFields(fen) and decide the whitespace rule",
+      "impact": "about 4 files in chess-core; fen tests exist",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": "Sibling FEN helpers split on a single space while parseFenFields / withSideToMove split on any whitespace; one shared splitter changes toPositionKey output for irregular FENs, which may be persisted as keys"
+    },
+    {
+      "id": "D-0011",
+      "title": "Signed-in / unbanned / not-rate-limited test setup is hand-written instead of mockSignedInUser",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/chunks/[slug]/_actions/toggleChunkLike.test.ts:76",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/profile/_actions/updateProfile.test.ts:20",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/account/_actions/requestEmailChange.test.ts:20",
+        "apps/web/src/lib/supabase/__test-support__/signed-in-user.ts:1"
+      ],
+      "plan": "Replace the inline beforeEach lines with mockSignedInUser(userId)",
+      "impact": "about 19 test files",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0012",
+      "title": "AuthContext and ToastContext are mocked inline per test file with no shared __mocks__ module",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/_components/NotificationBadge.test.tsx:22",
+        "apps/web/src/app/[locale]/_components/AuthPromptModal.test.tsx:51",
+        "apps/web/src/app/[locale]/(public)/topics/_components/LikeButton.test.tsx:31",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/account/_components/EmailCard.test.tsx:13"
+      ],
+      "plan": "Add _contexts/__mocks__/AuthContext.tsx and ToastContext.tsx as GamePreferencesContext already has",
+      "impact": "about 15 test files",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0013",
+      "title": "The same test user id literal is declared in about 42 test files",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/topics/_actions/createReply.test.ts:46",
+        "apps/web/src/app/[locale]/(public)/topics/_actions/deletePost.test.ts:63",
+        "apps/web/src/lib/security/rate-limit.test.ts:18",
+        "apps/web/src/lib/users/login-methods.test.ts:22"
+      ],
+      "plan": "Export TEST_USER_ID from the signed-in-user test support module",
+      "impact": "about 42 test files, one line each",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0014",
+      "title": "Echo-with-values translation mock is written inline in five component tests",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/dojo/exams/_components/ExamOutcome.test.tsx:8",
+        "apps/web/src/app/[locale]/(public)/dojo/exams/_components/ExamProblemList.test.tsx:15",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/puzzle/_components/PuzzlePreviewClient.test.tsx:21",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/puzzle/_components/AttemptHistoryPanel.test.tsx:16"
+      ],
+      "plan": "Add the variant as a named export of i18n/__mocks__/use-safe-translations.ts",
+      "impact": "5-6 test files",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0015",
+      "title": "Tests re-declare the starting-position FEN that chess-core exports as STARTING_FEN",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "packages/features/src/chess-core/__tests__/pgn-tree.test.ts:22",
+        "packages/features/src/chess-core/__tests__/pgn.test.ts:266",
+        "packages/features/src/game-record/standard-start.test.ts:5",
+        "packages/features/src/puzzle/puzzle-match.test.ts:11"
+      ],
+      "plan": "Import STARTING_FEN and delete the local constants",
+      "impact": "4 test files",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0016",
+      "title": "Apple token calls set AbortSignal.timeout by hand instead of the fetch-with-timeout factory",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/lib/apple/token-api.ts:55",
+        "apps/web/src/lib/apple/secret-rotation.ts:55",
+        "apps/web/src/lib/http/fetch-with-timeout.ts:31"
+      ],
+      "plan": "Let the factory wrap an injected fetch and use it for the Apple calls",
+      "impact": "3 files; secret-rotation tests use the injected fetch",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0017",
+      "title": "Engine message channels keep the same handler registry on web (Worker) and mobile (WebView)",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/lib/engines/stockfish/worker-message-channel.ts:17",
+        "apps/mobile/src/features/ai-game/engine/webview-message-channel.ts:36"
+      ],
+      "plan": "Move a platform-neutral handler registry into @blindfold-chess/features/ai-game/engine",
+      "impact": "3 files; both channels have tests",
+      "createdRun": "2026-12-04",
+      "updatedRun": "2026-12-04",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-0001",
+      "title": "Puzzle result page trusts the sessionStorage payload shape",
+      "location": "apps/web/src/app/[locale]/(public)/practice/(free-play)/puzzle/_components/PuzzleResultClient.tsx:85",
+      "note": "JSON.parse result is cast and data.attempts is passed to setAttempts without checking it is an array; a malformed or older payload puts undefined into state typed Attempt[].",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-04"
+    },
+    {
+      "id": "F-0002",
+      "title": "takeGrantedRanks casts stored JSON to GrantedRank[] without checking elements",
+      "location": "apps/web/src/app/[locale]/(public)/practice/_lib/granted-ranks-stash.ts:36",
+      "note": "Only Array.isArray is checked; elements of any shape reach the rank celebration UI.",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-04"
+    },
+    {
+      "id": "F-0003",
+      "title": "Sign-up does not apply the email format check that sign-in and email change use",
+      "location": "apps/web/src/lib/users/email-sign-up.ts:51",
+      "note": "isValidEmail (lib/validations/email.ts) is called by signIn, forgotPassword and requestEmailChange, but registerEmailAccount only trims and lowercases, and the mobile sign-up route only checks non-empty. Format and length checks at sign-up are left to Supabase.",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-04"
+    },
+    {
+      "id": "F-0004",
+      "title": "Orientation indicator dot uses colour literals instead of theme utilities",
+      "location": "apps/web/src/app/[locale]/(public)/practice/(challenge)/coordinate-quiz/_components/CoordinateQuizGameBoard.tsx:55",
+      "note": "bg-white / bg-gray-800 / border-gray-800 with dark: variants are written inline, against the rule that colours are defined once in @blindfold-chess/ui. The dedupe run moved the markup into one component without changing the classes.",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-04"
+    },
+    {
+      "id": "F-0005",
+      "title": "Mobile challenge start failure has no sessionExpired reason (unverified)",
+      "location": "apps/mobile/src/features/challenge/useChallengeAttempt.ts:14",
+      "note": "The web hook distinguishes rateLimited / sessionExpired / failed; the mobile state only has rateLimited / failed. Reported by the scan, not confirmed against how the mobile API client surfaces an expired session.",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-04"
+    }
+  ]
+}

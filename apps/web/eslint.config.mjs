@@ -3,6 +3,7 @@ import { hoverUnderlineBan } from '@blindfold-chess/eslint-config/hover-underlin
 import { revalidatePathBan } from '@blindfold-chess/eslint-config/revalidate-path-ban';
 import { clientIntlHooksBan } from '@blindfold-chess/eslint-config/client-intl-hooks-ban';
 import { chessJsBan } from '@blindfold-chess/eslint-config/chess-js-ban';
+import { streakPaidCouplingBan } from '@blindfold-chess/eslint-config/streak-paid-coupling-ban';
 import globals from 'globals';
 
 /** @type {import("eslint").Linter.Config} */
@@ -35,4 +36,5 @@ export default [
   ...hoverUnderlineBan(),
   ...clientIntlHooksBan(),
   ...chessJsBan(),
+  ...streakPaidCouplingBan(),
 ];

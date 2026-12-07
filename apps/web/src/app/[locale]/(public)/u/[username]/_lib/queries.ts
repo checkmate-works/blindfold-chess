@@ -4,8 +4,9 @@ import { unstable_cache } from 'next/cache';
 
 import { and, eq, isNull } from 'drizzle-orm';
 
+import { getOptionalUser } from '@/lib/auth';
 import { profileCacheTag } from '@/lib/cache-tags';
-import { AUTHOR_PROFILE_COLUMNS, db, profiles } from '@/lib/db';
+import { AUTHOR_PROFILE_COLUMNS, db, isPresentableProfile, profiles } from '@/lib/db';
 
 /**
  * The public profile row, behind the Data Cache under a per-username tag.
@@ -17,7 +18,7 @@ import { AUTHOR_PROFILE_COLUMNS, db, profiles } from '@/lib/db';
  * shell's aggregates in parallel. The session pooler's connection budget is shared
  * across every warm instance, so that fan-out is what put a sweep (and, once,
  * a single human on two profiles) at the pool ceiling with
- * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-5H, 2026-08-18 / -08-22).
+ * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-WEB-5H, 2026-08-18 / -08-22).
  *
  * A profile row changes only when its owner edits it, so an hour of staleness
  * is not the freshness bound that matters: every writer of `profiles` expires
@@ -51,6 +52,7 @@ const loadProfileByUsername = (username: string) =>
           xUsername: profiles.xUsername,
           instagramUsername: profiles.instagramUsername,
           youtubeHandle: profiles.youtubeHandle,
+          profileVisibility: profiles.profileVisibility,
         })
         .from(profiles)
         .where(and(eq(profiles.username, username), isNull(profiles.deletedAt)))
@@ -63,13 +65,26 @@ const loadProfileByUsername = (username: string) =>
   )();
 
 /**
+ * The profile at `username` as the current viewer may see it: `null` when
+ * there is no such live member, and also when the member is private and the
+ * viewer is anyone but themselves — so every page under `/u/[username]`, and
+ * its metadata, answers a private profile exactly as it answers a username
+ * nobody has (`ProfileVisibility` in `@/lib/users/profile-visibility`).
+ *
+ * The viewer is read only for a private row, so a public profile costs no
+ * auth lookup it did not already make.
+ *
  * Wrapped with `React.cache` so the metadata generator and the page
  * component can both call `getProfileByUsername(username)` without
  * re-entering the Data Cache twice per request.
  */
-export const getProfileByUsername = cache(async (username: string) =>
-  loadProfileByUsername(username)
-);
+export const getProfileByUsername = cache(async (username: string) => {
+  const profile = await loadProfileByUsername(username);
+  if (!profile || profile.profileVisibility === 'public') return profile;
+
+  const viewer = await getOptionalUser();
+  return viewer?.id === profile.id ? profile : null;
+});
 
 /**
  * The id of the live profile registered under `username`, or null when no
@@ -85,6 +100,21 @@ export async function findLiveProfileIdByUsername(username: string): Promise<str
     .select({ id: profiles.id })
     .from(profiles)
     .where(and(eq(profiles.username, username), isNull(profiles.deletedAt)))
+    .limit(1);
+  return target?.id ?? null;
+}
+
+/**
+ * {@link findLiveProfileIdByUsername}, narrowed to a member who may be shown
+ * — the target a new follow may name. A private member cannot be followed:
+ * their username is not supposed to reach anyone, so the action answers as if
+ * it named nobody.
+ */
+export async function findPresentableProfileIdByUsername(username: string): Promise<string | null> {
+  const [target] = await db
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(and(eq(profiles.username, username), isPresentableProfile()))
     .limit(1);
   return target?.id ?? null;
 }

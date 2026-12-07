@@ -100,6 +100,15 @@
     "loadFailed": "Couldn't load your account.",
     "retry": "Try again",
     "webProfile": "View your profile on the website",
+    "profileVisibility": {
+      "row": "Profile visibility",
+      "public": "Public",
+      "private": "Private",
+      "title": "Profile visibility",
+      "makePrivate": "Make my profile private",
+      "help": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change.",
+      "failed": "Couldn't change the setting. Check your connection and try again."
+    },
     "suspended": {
       "title": "Your account is suspended",
       "message": "You can keep practicing and playing against the AI, but nothing is added to your records, Exp or the leaderboards. If you think this is a mistake, please contact us.",
@@ -201,9 +210,7 @@
     },
     "recall": {
       "title": "Recall",
-      "description": "Replay a game's moves from memory",
-      "opponentAuto": "Opponent: auto",
-      "opponentManual": "Opponent: manual"
+      "description": "Replay a game's moves from memory"
     },
     "puzzle": {
       "title": "Puzzles",
@@ -262,6 +269,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "Haptics",
+    "appearance": {
+      "title": "Appearance",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "systemDescription": "Follow the device's setting",
+      "lightDescription": "Always light",
+      "darkDescription": "Always dark"
+    },
     "board": {
       "title": "Board Settings",
       "displayOptions": "Display Options",
@@ -331,6 +347,7 @@
       "setUsername": "Set",
       "signOut": "Sign out",
       "signOutConfirm": "Sign out?",
+      "signOutFailed": "Could not sign out because notification removal could not be confirmed. Check your connection and try again.",
       "signedOutNotice": "Signed out",
       "loading": "Loading…",
       "retry": "Tap to retry",
@@ -483,6 +500,7 @@
       "startGame": "Start Game",
       "opponent": "Opponent",
       "levelWithElo": "Level {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Custom",
         "customDescription": "Your own combination of the Level settings",
@@ -561,6 +579,12 @@
         "title": "Say which piece moves",
         "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
         "candidates": "Here, {{move}} could be {{candidates}}."
+      },
+      "revealPieces": "Reveal the position",
+      "showAsPlayed": "Show as you played it",
+      "legalMoves": {
+        "show": "Show legal moves",
+        "title": "Legal moves"
       }
     },
     "result": {
@@ -581,7 +605,40 @@
         "resignation": "Resignation",
         "stalemate": "Stalemate"
       },
-      "nextAction": "Next action"
+      "nextAction": "Next action",
+      "recall": "Recall",
+      "recallDescription": "Replay the whole game from memory, move by move",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "You met the conditions for 1st Kyū",
+          "1dan": "You met the conditions for the black belt (1st Dan)"
+        },
+        "body": {
+          "1kyu": "Sign up, and a win like this one played while signed in promotes you to 1st Kyū.",
+          "1dan": "Sign up, and a win like this one played while signed in promotes you to the black belt."
+        }
+      }
+    },
+    "rankGoal": {
+      "open": "Requirement for {{rank}}",
+      "openMet": "Requirement for {{rank}}, met by these settings",
+      "title": "Requirement for {{rank}}",
+      "conditions": {
+        "constrained": "At least one blindfold setting is on",
+        "standardStart": "Start from the standard position",
+        "boardHidden": "Blindfold is not “Always visible”",
+        "peeks": "Peek at the board up to {{maxPeeks}} times"
+      },
+      "details": {
+        "constrained": "Anything but full sight counts: Blindfold on “Peek on demand”, Piece Color on “All White”, and so on.",
+        "standardStart": "This game starts from a guide's position, so it does not count. Start a new game from the Play tab.",
+        "boardHidden": "Keep it that way for the whole game."
+      },
+      "notMet": "Not met",
+      "ready": "These settings qualify. Win the game to meet the requirement.",
+      "notReady": "A win with these settings would not count yet.",
+      "signInNote": "Sign in to have your win counted towards the rank.",
+      "apply": "Set {{setting}} to “{{value}}”"
     }
   },
   "diagonalQuiz": {
@@ -730,6 +787,7 @@
       "copyFen": "Copy FEN",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",
+      "analyze": "Analyze",
       "unanalyzable": {
         "kings": "Not a legal position, so it cannot be copied or analyzed: each side needs exactly one king.",
         "pawn_placement": "Not a legal position, so it cannot be copied or analyzed: a pawn is on the first or last rank.",
@@ -897,7 +955,6 @@
     "session": {
       "memorize": "Memorize the Position",
       "memorized": "I've Memorized",
-      "recreate": "Recreate",
       "viewAgain": "View Again",
       "showAnswer": "Show Answer"
     },
@@ -957,7 +1014,8 @@
       "nextMove": "Next move",
       "goToEnd": "Go to end",
       "play": "Play",
-      "pause": "Pause"
+      "pause": "Pause",
+      "replayTitle": "Game Replay"
     },
     "help": {
       "input": {
@@ -992,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} is incorrect",
     "correctMoveMessage": "{{movePrefix}} {{move}} is correct",
     "skippedMoveMessage": "The answer was {{movePrefix}} {{move}}",
+    "lastMove": "Last move",
     "pgnInput": {
       "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Clear PGN",
@@ -1052,7 +1111,50 @@
     "limitMessage": "Up to {{max}} games are kept on this device. Delete a saved game to start a new one.",
     "manageGames": "Open saved games",
     "undo": "Undo",
-    "restoreFailedNotice": "Couldn't restore the game"
+    "restoreFailedNotice": "Couldn't restore the game",
+    "review": {
+      "movesTitle": "Moves",
+      "gameTitle": "Game",
+      "pgnLabel": "PGN",
+      "showPgn": "Show PGN",
+      "hidePgn": "Hide PGN",
+      "flipBoard": "Flip board",
+      "startPosition": "Starting position",
+      "statsTitle": "How you played",
+      "notRecorded": "Not recorded for this game",
+      "yourMoves": "Your moves",
+      "unaidedMoves": "Without aid",
+      "aidedMoves": "With aid (peek, hint or undo)",
+      "peeks": "Board peeks",
+      "undos": "Undos",
+      "hints": "Move hints",
+      "illegalAttempts": "Illegal attempts",
+      "totalsNote": "Counted over the whole game, including moves you took back.",
+      "moveOps": {
+        "peek": "Peeks: {{count}}",
+        "undo": "Undos: {{count}}",
+        "hint": "Hints: {{count}}",
+        "invalid": "Illegal: {{count}}",
+        "invalidTried": "Illegal: {{count}} (tried {{moves}})",
+        "none": "No aid"
+      },
+      "marker": {
+        "illegal": "Illegal attempt",
+        "takeback": "Undo",
+        "peek": "Peek",
+        "hint": "Hint"
+      },
+      "settingsTitle": "Settings at the start",
+      "noChanges": "Not changed during the game.",
+      "changesTitle": "Changed during the game",
+      "changesHint": "Tap a change to see the board where it was made.",
+      "changeAfter": "After {{move}}",
+      "changeAtStart": "Before the first move",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "Neither"
+      }
+    }
   },
   "glossary": {
     "title": "Chess Glossary",
@@ -1106,11 +1208,14 @@
       "googleOAuth": "Register with Google",
       "orDivider": "or",
       "authError": "Registration failed. Please try again.",
-      "appleOAuth": "Sign up with Apple"
+      "appleOAuth": "Sign up with Apple",
+      "emailSuggestion": "Did you mean {{email}}?",
+      "useEmailSuggestion": "Use {{domain}}"
     },
     "confirmCode": {
       "title": "Enter Confirmation Code",
-      "description": "We've sent a confirmation code to {{email}}. Enter it to finish signing up.",
+      "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
+      "changeEmail": "Change email address",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",
@@ -1140,14 +1245,21 @@
         "usernameInappropriate": "This username is not allowed.",
         "displayNameInappropriate": "This display name is not allowed.",
         "displayNameImpersonation": "This display name looks like a reserved or official name. Please choose a different one.",
-        "reserved": "This username is not available."
+        "reserved": "This username is not available.",
+        "invalidCountry": "This country can't be chosen. Please pick it again."
       },
       "generateUsername": "Generate a random username",
       "usernameDescription": "A unique ID used in your profile URL and mentions.",
       "displayNameLabel": "Display name",
       "displayNameDescription": "Shown on rankings and your profile.",
       "displayNameCanChange": "You can change this later.",
-      "displayNamePlaceholder": "e.g., John Chess"
+      "displayNamePlaceholder": "e.g., John Chess",
+      "countryLabel": "Country",
+      "countryDescription": "Shown as a flag on your profile.",
+      "countryCanChange": "You can change it later.",
+      "visibilityLabel": "Profile visibility",
+      "visibilityDescription": "Your account is shared with the website. Public shows your username and display name on your profile page and on the leaderboards there. Private hides your profile page from everyone else and shows you as \"Anonymous\" on leaderboards and posts.",
+      "visibilityCanChange": "You can change it later in My Page."
     },
     "validation": {
       "password": {
@@ -1170,6 +1282,12 @@
       "heading": "Your account is ready!",
       "body": "From now on your challenge results are recorded, and your rank and level go up as you play.",
       "done": "Get started"
+    },
+    "country": {
+      "placeholder": "Not specified",
+      "search": "Search countries",
+      "none": "Not specified",
+      "noResults": "No countries found"
     }
   },
   "records": {
@@ -1311,8 +1429,8 @@
     },
     "requirement": {
       "challengeScore": "Score {{minScore}}+ in {{challengeName}}",
-      "gamePublishWin": "Beat the engine with at least one constraint enabled",
-      "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine without ever setting Blindfold to “Always visible” (up to {{maxPeeks}} peeks at the board)",
+      "gamePublishWin": "Win with a blindfold setting on",
+      "gamePublishWinHiddenBoard": "Win with the board hidden",
       "examProblem": "Pass the {{rank}} exam: {{problem}}",
       "examProblemNames": {
         "position_memory": "Position Memory",
@@ -1322,16 +1440,20 @@
   },
   "puzzle": {
     "session": {
-      "correct": "Correct! 🎉",
+      "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
+      "showAnswerConfirmTitle": "Show the answer?",
+      "showAnswerConfirmMessage": "You stop solving and see the whole solution. This puzzle earns no EXP.",
       "showBoard": "Show Board",
-      "hideBoard": "Hide Board",
+      "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
       "replyPending": "Waiting for your move",
-      "progress": "Move {{done}} of {{total}}"
+      "progress": "Move {{done}} of {{total}}",
+      "hint": "Hint",
+      "hintPlayed": "Hint: {{move}} was played for you"
     },
     "result": {
       "title": "Results",
@@ -1369,6 +1491,8 @@
       "whitePiecesLabel": "White Pieces",
       "blackPiecesLabel": "Black Pieces",
       "noPieces": "None",
+      "piecesTitle": "Pieces",
+      "showAllPieces": "Show all",
       "memorize": "Memorize only"
     },
     "white": "White",
@@ -1405,13 +1529,14 @@
     "nextRankSection": "Next rank",
     "criteriaTitle": "What it certifies",
     "challengeHint": "Take it in challenge mode",
-    "gameHint": "Play a game against the engine",
+    "gameHint": "Anything but full sight counts",
+    "gameHintHiddenBoard": "From the standard start, up to {{maxPeeks}} peeks",
     "bestOfRequired": "Best {{best}} / needed {{required}}",
     "webOnly": "Available on the web",
     "webOnlyNote": "This requirement is met on the web. Ranks earned with the same account show up in the app too.",
     "guide": "Read this rank's guide",
     "rankDetailTitle": "Rank",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "met": "Done",
     "exam": {
       "hint": "Take the app's exam",
@@ -1601,8 +1726,8 @@
       "body": "\"Show Board\" opens the board, and you can then answer by moving the pieces on it. Every time you open it is counted, though, and lowers the EXP you can earn. The eye button covers the board again."
     },
     "answer": {
-      "title": "The answer and \"Memorize only\"",
-      "body": "Stuck? \"Show answer\" plays out the solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "title": "Hints, answers and \"Memorize only\"",
+      "body": "Stuck? The light bulb at the top right (\"Hint\") plays just the next move for you, and you solve on from there. Get the same move wrong a few times and the bulb stands out. Moves a hint played earn no EXP. The flag (\"Show answer\") stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {
@@ -1619,6 +1744,32 @@
       "body": "The result colours the squares of the board you set up: green for a right piece, red for a wrong one, yellow for a piece you left out, and violet for an extra piece the position does not have."
     },
     "tryTutorial": "Try this position"
+  },
+  "streak": {
+    "note": "{{days}}-day streak",
+    "longest": "best {{days}} days",
+    "reminderChannel": "Practice reminder",
+    "settings": {
+      "title": "Practice streak",
+      "footer": "Your practice days are recorded even while the streak is hidden. The reminder comes only on days you have not practised yet.",
+      "display": "Show my practice streak",
+      "displayHelp": "Shows on result screens how many days in a row you have practised.",
+      "reminder": "Practice reminder",
+      "reminderHelp": "A notification on this device at the same time every day.",
+      "reminderTime": "Time",
+      "openSystemSettings": "Open notification settings",
+      "problem": {
+        "failed": "Couldn't save. Check your connection and try again.",
+        "permissionDenied": "Notifications are off for this app. Allow them in your device settings, then turn the reminder on again.",
+        "unavailable": "This device can't receive notifications."
+      }
+    }
+  },
+  "externalLink": {
+    "openFailedTitle": "Couldn't open your browser",
+    "openFailedMessage": "Open this address in your browser:\n{{url}}",
+    "copyLink": "Copy Link",
+    "close": "Close"
   },
   "support": {
     "title": "Support the app",

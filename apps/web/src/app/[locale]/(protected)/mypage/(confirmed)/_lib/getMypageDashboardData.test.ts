@@ -14,7 +14,6 @@ const hoisted = vi.hoisted(() => {
   const profilesTable = { __table: 'profiles' };
   const likesTable = { __table: 'likes' };
   const topicPostsTable = { __table: 'topic_posts' };
-  const userInterviewAnswersTable = { __table: 'user_interview_answers' };
   const userExpTable = { __table: 'user_exp' };
 
   const state = {
@@ -24,7 +23,6 @@ const hoisted = vi.hoisted(() => {
       avatarUrl: string | null;
     }>,
     likesCountRows: [] as Array<{ value: number }>,
-    answeredCountRows: [] as Array<{ value: number }>,
     userExpRows: [] as Array<{ totalExp: number }>,
   };
 
@@ -32,7 +30,6 @@ const hoisted = vi.hoisted(() => {
     profilesTable,
     likesTable,
     topicPostsTable,
-    userInterviewAnswersTable,
     userExpTable,
     state,
   };
@@ -47,7 +44,6 @@ vi.mock('@/lib/db', () => {
 
         // For profiles: select().from(profiles).where().limit()
         // For likes: select().from(likes).innerJoin().where()
-        // For userInterviewAnswers: select().from(userInterviewAnswers).where()
         // For userExp: select().from(userExp).where().limit()
 
         if (tableName === 'profiles') {
@@ -63,12 +59,6 @@ vi.mock('@/lib/db', () => {
             innerJoin: () => ({
               where: () => hoisted.state.likesCountRows,
             }),
-          };
-        }
-
-        if (tableName === 'user_interview_answers') {
-          return {
-            where: () => hoisted.state.answeredCountRows,
           };
         }
 
@@ -104,10 +94,12 @@ vi.mock('@/lib/db', () => {
       displayName: 'profiles.display_name',
       avatarUrl: 'profiles.avatar_url',
     },
-    liveProfileJoinOn: vi.fn((ownerColumn: unknown) => ['liveProfileJoinOn', ownerColumn]),
+    presentableProfileJoinOn: vi.fn((ownerColumn: unknown) => [
+      'presentableProfileJoinOn',
+      ownerColumn,
+    ]),
     likes: hoisted.likesTable,
     topicPosts: hoisted.topicPostsTable,
-    userInterviewAnswers: hoisted.userInterviewAnswersTable,
     userExp: hoisted.userExpTable,
   };
 });
@@ -116,12 +108,7 @@ vi.mock('drizzle-orm', () => ({
   and: (...args: unknown[]) => ({ __and: args }),
   eq: (column: unknown, value: unknown) => ({ __eq: { column, value } }),
   count: () => ({ __count: true }),
-  inArray: (column: unknown, values: unknown[]) => ({ __inArray: { column, values } }),
   isNull: (column: unknown) => ({ __isNull: { column } }),
-}));
-
-vi.mock('@/app/[locale]/_lib/interview', () => ({
-  INTERVIEW_QUESTION_KEYS: ['favorite_opening'] as const,
 }));
 
 // ---------------------------------------------------------------------------
@@ -131,7 +118,6 @@ vi.mock('@/app/[locale]/_lib/interview', () => ({
 beforeEach(() => {
   hoisted.state.profileRows = [];
   hoisted.state.likesCountRows = [];
-  hoisted.state.answeredCountRows = [];
   hoisted.state.userExpRows = [];
 });
 
@@ -148,7 +134,6 @@ describe('getMypageDashboardData', () => {
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 250 }];
 
       const result = await getMypageDashboardData(userId);
@@ -161,7 +146,6 @@ describe('getMypageDashboardData', () => {
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -174,7 +158,6 @@ describe('getMypageDashboardData', () => {
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 999999999 }];
 
       const result = await getMypageDashboardData(userId);
@@ -187,7 +170,6 @@ describe('getMypageDashboardData', () => {
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 0 }];
 
       const result = await getMypageDashboardData(userId);
@@ -206,7 +188,6 @@ describe('getMypageDashboardData', () => {
         },
       ];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 100 }];
 
       const result = await getMypageDashboardData(userId);
@@ -219,7 +200,6 @@ describe('getMypageDashboardData', () => {
     it('returns undefined username and null displayName/avatarUrl when no profile exists', async () => {
       hoisted.state.profileRows = [];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -232,7 +212,6 @@ describe('getMypageDashboardData', () => {
     it('returns null displayName when profile has null displayName', async () => {
       hoisted.state.profileRows = [{ username: 'testuser', displayName: null, avatarUrl: null }];
       hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -244,7 +223,6 @@ describe('getMypageDashboardData', () => {
     it('returns correct likesCount', async () => {
       hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
       hoisted.state.likesCountRows = [{ value: 42 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -255,36 +233,11 @@ describe('getMypageDashboardData', () => {
     it('returns 0 likesCount when likes query returns no rows', async () => {
       hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
       hoisted.state.likesCountRows = [];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
 
       expect(result.likesCount).toBe(0);
-    });
-
-    it('returns correct unansweredInterviewCount (total questions minus answered)', async () => {
-      // INTERVIEW_QUESTION_KEYS has 1 item ('favorite_opening')
-      hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
-      hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 0 }];
-      hoisted.state.userExpRows = [];
-
-      const result = await getMypageDashboardData(userId);
-
-      // 1 question - 0 answered = 1 unanswered
-      expect(result.unansweredInterviewCount).toBe(1);
-    });
-
-    it('returns 0 unansweredInterviewCount when all questions are answered', async () => {
-      hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
-      hoisted.state.likesCountRows = [{ value: 0 }];
-      hoisted.state.answeredCountRows = [{ value: 1 }];
-      hoisted.state.userExpRows = [];
-
-      const result = await getMypageDashboardData(userId);
-
-      expect(result.unansweredInterviewCount).toBe(0);
     });
   });
 
@@ -298,7 +251,6 @@ describe('getMypageDashboardData', () => {
         },
       ];
       hoisted.state.likesCountRows = [{ value: 15 }];
-      hoisted.state.answeredCountRows = [{ value: 1 }];
       hoisted.state.userExpRows = [{ totalExp: 5000 }];
 
       const result = await getMypageDashboardData(userId);
@@ -308,7 +260,6 @@ describe('getMypageDashboardData', () => {
         displayName: 'Grand Master',
         avatarUrl: 'https://example.com/gm.jpg',
         likesCount: 15,
-        unansweredInterviewCount: 0,
         totalExp: 5000,
       });
     });

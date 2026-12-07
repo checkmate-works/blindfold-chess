@@ -1,8 +1,6 @@
-import { revalidateTag } from 'next/cache';
-
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
+import { expireTopicPostCounts } from '@/lib/cache-expire';
 import { db, postImageAttachments, topicPosts } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 import {
@@ -93,5 +91,5 @@ export async function deletePostCore(
   // The topic index pages paginate against cached top-level COUNTs; a
   // removed post must drop out of the denominator at once, or the last
   // page shows an empty slot. Fires for replies too, harmlessly.
-  revalidateTag(TOPIC_POST_COUNTS_CACHE_TAG, { expire: 0 });
+  expireTopicPostCounts();
 }

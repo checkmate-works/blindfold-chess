@@ -4,10 +4,10 @@ export {
   ProblemRecreationSections,
   RecreationBoard,
   RecreationProgress,
-  RecreationScoreCard,
+  RecreationScoreSection,
   accuracyStatLine,
 } from "./RecreationResult";
 export type { PieceCounts } from "./RecreationResult";
 export { FenProblemPicker } from "./FenProblemPicker";
 export { FEN_HELP_VISUALS } from "./HelpVisuals";
-export { BoardTools, FenDisplay } from "./SessionParts";
+export { BoardTools, FenDisplay, useFlipHeaderButton } from "./SessionParts";

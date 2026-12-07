@@ -83,7 +83,7 @@ export async function ChunkPositionsTab({
               i18nNamespace={PORTABLE_ENGAGEMENT_NAMESPACE}
               toggleLikeAction={togglePositionLike}
               justNowLabel={isPuzzle ? tPuzzle('justNow') : tMemory('justNow')}
-              authorFallbackLabel={tCommon('deletedUser')}
+              authorFallbackLabel={tCommon('anonymousUser')}
               locale={locale}
               badge={
                 <span

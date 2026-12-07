@@ -21,7 +21,11 @@ const ID = '11111111-1111-4111-8111-111111111111';
 const request = (body: unknown) =>
   new Request('http://localhost/api/mobile/v1/position-memory/results', {
     method: 'POST',
-    headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: 'Bearer t',
+      'Content-Type': 'application/json',
+      'X-Time-Zone': 'Asia/Tokyo',
+    },
     body: JSON.stringify(body),
   });
 
@@ -37,10 +41,11 @@ describe('POST /api/mobile/v1/position-memory/results', () => {
 
     expect(response.status).toBe(200);
     expect(isMobileMemoryPosition).toHaveBeenCalledWith(ID);
-    expect(savePositionMemoryResultForUser).toHaveBeenCalledWith('u1', {
-      correctCount: 12,
-      mistakes: 2,
-    });
+    expect(savePositionMemoryResultForUser).toHaveBeenCalledWith(
+      'u1',
+      { correctCount: 12, mistakes: 2 },
+      'Asia/Tokyo'
+    );
   });
 
   it('records nothing for a position the app does not offer', async () => {

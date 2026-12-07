@@ -26,12 +26,8 @@ import { BreadcrumbSkeleton } from '@/app/[locale]/_components/Breadcrumb';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import {
-  ARTICLE_CATEGORIES,
-  ARTICLE_ICONS,
-  type ArticleCategory,
-  type ArticleSlug,
-} from '../_lib/types';
+import { ArticleIcon } from '../_lib/article-icons';
+import { ARTICLE_CATEGORIES, type ArticleCategory } from '../_lib/types';
 import { getArticlesByCategory } from '../_lib/utils';
 
 type Props = {
@@ -101,7 +97,7 @@ async function LearnCategoryContent({ params }: Props) {
             <ListLink
               key={article.slug}
               href={`/learn/${category}/${article.slug}`}
-              icon={ARTICLE_ICONS[article.slug as ArticleSlug] || '📚'}
+              icon={<ArticleIcon slug={article.slug} size={20} />}
               title={article.title}
               locale={locale}
             />

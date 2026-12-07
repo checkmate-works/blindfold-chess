@@ -23,6 +23,7 @@ import { notFound } from 'next/navigation';
 import { Button } from '@/app/_components';
 import { SUPPORTED_LOCALES } from '@/config';
 import type { ServerTranslator } from '@/i18n/translator';
+import { FaLightbulb } from 'react-icons/fa';
 import { HiArrowRight } from 'react-icons/hi2';
 
 import { truncateContent } from '@/lib/content/truncate-content';
@@ -106,7 +107,10 @@ function TipsCard({
 
   return (
     <div className="space-y-3 rounded-lg bg-amber-50 p-4 dark:bg-amber-950/20">
-      <p className="font-semibold text-foreground">💡 {t('detail.tips')}</p>
+      <p className="flex items-center gap-2 font-semibold text-foreground">
+        <FaLightbulb className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+        {t('detail.tips')}
+      </p>
       <p className="text-foreground/80">{truncateContent(teaser, TEASER_LENGTH)}</p>
       <Link
         href={buildGuidePath(locale, slug, { kind: 'root' })}

@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { PuzzleSolutionMove } from "./types";
 
 import {
+  type Attempt,
   type SessionState,
+  countCurrentStepMistakes,
+  countHintedMoves,
+  evaluatePuzzleHint,
   evaluatePuzzleSubmit,
   parseSolutionLines,
 } from "./puzzle-match";
@@ -149,5 +153,114 @@ describe("evaluatePuzzleSubmit", () => {
     expect(outcome.kind).toBe("accepted");
     if (outcome.kind !== "accepted") throw new Error("unreachable");
     expect(outcome.solve?.solutionLine).toBe("Qxf7");
+  });
+});
+
+describe("evaluatePuzzleHint", () => {
+  const solutions = [line("e4", "e5", "Nf3"), line("d4", "d5", "Nc3")];
+  const parsed = parseSolutionLines(solutions);
+
+  it("plays the main line's move and its reply before any line is chosen", () => {
+    const outcome = evaluatePuzzleHint(initialSession(), parsed, solutions);
+    expect(outcome?.playerMove).toEqual({ from: "e2", to: "e4" });
+    expect(outcome?.opponentReply?.san).toBe("e5");
+    expect(outcome?.nextSession.lockedSolutionIndex).toBe(0);
+    expect(outcome?.nextSession.playerMoves).toEqual(["e4"]);
+    expect(outcome?.solve).toBeNull();
+  });
+
+  it("follows the line the player's own move chose", () => {
+    const first = evaluatePuzzleSubmit(
+      initialSession(),
+      "d4",
+      parsed,
+      solutions,
+    );
+    if (first.kind !== "accepted") throw new Error("expected accepted");
+    const outcome = evaluatePuzzleHint(first.nextSession, parsed, solutions);
+    expect(outcome?.nextSession.playerMoves).toEqual(["d4", "Nc3"]);
+    expect(outcome?.solve?.solutionLine).toBe("d4 d5 Nc3");
+  });
+
+  it("records the given move as a hinted attempt after the player's own", () => {
+    const missed = evaluatePuzzleSubmit(
+      initialSession(),
+      "h3",
+      parsed,
+      solutions,
+    );
+    const outcome = evaluatePuzzleHint(missed.nextSession, parsed, solutions);
+    expect(outcome?.nextSession.attempts).toEqual([
+      { move: "h3", isCorrect: false },
+      { move: "e4", isCorrect: true, hinted: true },
+    ]);
+  });
+
+  it("hands the hinted attempts to the solve when the hint finishes the line", () => {
+    const first = evaluatePuzzleSubmit(
+      initialSession(),
+      "e4",
+      parsed,
+      solutions,
+    );
+    if (first.kind !== "accepted") throw new Error("expected accepted");
+    const outcome = evaluatePuzzleHint(first.nextSession, parsed, solutions);
+    expect(outcome?.solve?.attempts).toEqual([
+      { move: "e4", isCorrect: true },
+      { move: "Nf3", isCorrect: true, hinted: true },
+    ]);
+    expect(countHintedMoves(outcome!.solve!.attempts)).toBe(1);
+  });
+
+  it("gives nothing once the line is finished", () => {
+    const solved: SessionState = {
+      ...initialSession(),
+      playerMoves: ["e4", "Nf3"],
+      lockedSolutionIndex: 0,
+    };
+    expect(evaluatePuzzleHint(solved, parsed, solutions)).toBeNull();
+  });
+
+  it("gives nothing when the stored move does not play from the position", () => {
+    const broken = [line("Ke3")];
+    expect(
+      evaluatePuzzleHint(initialSession(), parseSolutionLines(broken), broken),
+    ).toBeNull();
+  });
+});
+
+describe("countCurrentStepMistakes", () => {
+  const wrong = (move: string): Attempt => ({ move, isCorrect: false });
+  const right = (move: string): Attempt => ({ move, isCorrect: true });
+
+  it("is zero before any attempt", () => {
+    expect(countCurrentStepMistakes([])).toBe(0);
+  });
+
+  it("counts every wrong move while none has been accepted", () => {
+    expect(countCurrentStepMistakes([wrong("a"), wrong("b"), wrong("c")])).toBe(
+      3,
+    );
+  });
+
+  it("counts only the wrong moves since the last accepted one", () => {
+    expect(
+      countCurrentStepMistakes([
+        wrong("a"),
+        right("e4"),
+        wrong("b"),
+        wrong("c"),
+      ]),
+    ).toBe(2);
+  });
+
+  it("starts over once a move is accepted, a hinted one included", () => {
+    expect(countCurrentStepMistakes([wrong("a"), right("e4")])).toBe(0);
+    expect(
+      countCurrentStepMistakes([
+        wrong("a"),
+        { move: "e4", isCorrect: true, hinted: true },
+      ]),
+    ).toBe(0);
   });
 });

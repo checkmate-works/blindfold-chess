@@ -37,7 +37,7 @@ Unless restricted by the edge of the board, a Knight can move to 8 different squ
 | Target Position | f6 = $(6, 6)$ |
 | File difference | $\\vert 5 - 6\\vert  = 1$ |
 | Rank difference | $\\vert 4 - 6\\vert  = 2$ |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### d3 → f4
 
@@ -47,7 +47,7 @@ Unless restricted by the edge of the board, a Knight can move to 8 different squ
 | Target Position | f4 = $(6, 4)$ |
 | File difference | $\\vert 4 - 6\\vert  = 2$ |
 | Rank difference | $\\vert 3 - 4\\vert  = 1$ |
-| Result | ✅ Legal Move |
+| Result | ![icon:correct]() Legal Move |
 
 ### c2 → e4
 
@@ -57,7 +57,7 @@ Unless restricted by the edge of the board, a Knight can move to 8 different squ
 | Target Position | e4 = $(5, 4)$ |
 | File difference | $\\vert 3 - 5\\vert  = 2$ |
 | Rank difference | $\\vert 2 - 4\\vert  = 2$ |
-| Result | ❌ Illegal Move |
+| Result | ![icon:incorrect]() Illegal Move |
 
 ## Other Special Notes
 

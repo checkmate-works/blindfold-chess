@@ -100,6 +100,15 @@
     "loadFailed": "アカウントを読み込めませんでした。",
     "retry": "もう一度読み込む",
     "webProfile": "Webサイトでプロフィールを見る",
+    "profileVisibility": {
+      "row": "プロフィールの公開範囲",
+      "public": "公開",
+      "private": "非公開",
+      "title": "プロフィールの公開範囲",
+      "makePrivate": "プロフィールを非公開にする",
+      "help": "自分以外はプロフィールページを開けなくなり、投稿・対局・問題・型などの作者名とランキング上の名前が「匿名ユーザー」と表示されます（自分が見ても同じです）。ホームのタイムラインには表示されず、フォロワーへの新着通知も送られず、新たにフォローされることもありません。投稿したコンテンツ自体は公開されたままです。作者名の切り替わりは、ページによって反映まで時間がかかることがあります。",
+      "failed": "設定を変更できませんでした。通信状況を確認してもう一度お試しください。"
+    },
     "suspended": {
       "title": "アカウントは利用停止中です",
       "message": "練習やAI対戦は引き続き行えますが、記録・EXP・ランキングには反映されません。心当たりがない場合はお問い合わせください。",
@@ -201,9 +210,7 @@
     },
     "recall": {
       "title": "棋譜再現",
-      "description": "棋譜を記憶を頼りに一手ずつ再現する練習",
-      "opponentAuto": "相手の手：自動",
-      "opponentManual": "相手の手：手入力"
+      "description": "棋譜を記憶を頼りに一手ずつ再現する練習"
     },
     "puzzle": {
       "title": "パズル",
@@ -262,6 +269,15 @@
     "languageSpanish": "Español",
     "languagePortuguese": "Português",
     "haptics": "振動",
+    "appearance": {
+      "title": "外観",
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク",
+      "systemDescription": "端末の設定に従う",
+      "lightDescription": "常にライト",
+      "darkDescription": "常にダーク"
+    },
     "board": {
       "title": "ボード設定",
       "displayOptions": "表示オプション",
@@ -331,6 +347,7 @@
       "setUsername": "設定する",
       "signOut": "ログアウト",
       "signOutConfirm": "ログアウトしますか？",
+      "signOutFailed": "通知の停止を確認できなかったため、ログアウトできませんでした。通信状況を確認して、もう一度お試しください。",
       "signedOutNotice": "ログアウトしました",
       "loading": "読み込み中…",
       "retry": "タップして再試行",
@@ -483,6 +500,7 @@
       "startGame": "ゲーム開始",
       "opponent": "対戦相手",
       "levelWithElo": "レベル {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "カスタム",
         "customDescription": "「レベルの内容」を自分で組み合わせた状態",
@@ -561,6 +579,12 @@
         "title": "どちらの駒かを指定する",
         "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
         "candidates": "この局面の {{move}} は {{candidates}} のどれかになります。"
+      },
+      "revealPieces": "盤面をすべて表示",
+      "showAsPlayed": "対局中の見え方に戻す",
+      "legalMoves": {
+        "show": "合法手を表示",
+        "title": "合法手一覧"
       }
     },
     "result": {
@@ -581,7 +605,40 @@
         "resignation": "投了",
         "stalemate": "ステイルメイト"
       },
-      "nextAction": "次のアクション"
+      "nextAction": "次のアクション",
+      "recall": "棋譜再現",
+      "recallDescription": "記憶だけを頼りに、棋譜を最初から再現します",
+      "guestPromotion": {
+        "title": {
+          "1kyu": "1級への昇級条件を満たしました",
+          "1dan": "黒帯（初段）の取得条件を満たしました"
+        },
+        "body": {
+          "1kyu": "登録すると、サインイン中にこのような対局で勝ったときに1級に昇級します。",
+          "1dan": "登録すると、サインイン中にこのような対局で勝ったときに黒帯に昇格します。"
+        }
+      }
+    },
+    "rankGoal": {
+      "open": "{{rank}}の昇級条件",
+      "openMet": "{{rank}}の昇級条件（この設定で満たしています）",
+      "title": "{{rank}}の昇級条件",
+      "conditions": {
+        "constrained": "目隠しの制約が1つ以上オン",
+        "standardStart": "初期配置から始める",
+        "boardHidden": "目隠しの設定が「常に表示」ではない",
+        "peeks": "盤面の確認は{{maxPeeks}}回まで"
+      },
+      "details": {
+        "constrained": "すべて見える設定以外なら何でもOK。例：目隠しの設定を「必要なときにピーク」、駒の色を「すべて白」など。",
+        "standardStart": "この対局は教本の局面から始まるため対象外です。対局タブから新しく始めてください。",
+        "boardHidden": "対局中もずっとこのままにしてください。"
+      },
+      "notMet": "未達成",
+      "ready": "この設定で条件を満たせます。勝てば達成です。",
+      "notReady": "この設定では勝っても条件を満たしません。",
+      "signInNote": "勝利を昇級に記録するにはサインインしてください。",
+      "apply": "{{setting}}を「{{value}}」にする"
     }
   },
   "diagonalQuiz": {
@@ -730,6 +787,7 @@
       "copyFen": "FENをコピー",
       "fenCopied": "コピーしました",
       "analyzeOnLichess": "Lichessで解析",
+      "analyze": "解析",
       "unanalyzable": {
         "kings": "正しい局面ではないため、コピー・解析できません（キングは両者1つずつ必要です）。",
         "pawn_placement": "正しい局面ではないため、コピー・解析できません（ポーンが1段目か8段目にあります）。",
@@ -897,7 +955,6 @@
     "session": {
       "memorize": "局面を覚えてください",
       "memorized": "覚えた",
-      "recreate": "盤面を再現",
       "viewAgain": "もう一度見る",
       "showAnswer": "答えを見る"
     },
@@ -957,7 +1014,8 @@
       "nextMove": "次の手",
       "goToEnd": "最後へ",
       "play": "再生",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "replayTitle": "棋譜の再生"
     },
     "help": {
       "input": {
@@ -992,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} ではありません",
     "correctMoveMessage": "{{movePrefix}} {{move}} は正解です",
     "skippedMoveMessage": "正解は {{movePrefix}} {{move}} でした",
+    "lastMove": "直前の手",
     "pgnInput": {
       "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "PGNをクリア",
@@ -999,7 +1058,7 @@
       "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
       "clearConfirmButton": "クリア"
     },
-    "completed": "感想戦完了！"
+    "completed": "棋譜再現完了！"
   },
   "learn": {
     "sampleGame": "サンプル対局を再生",
@@ -1035,7 +1094,7 @@
     "sideLabel": "あなたの手番",
     "levelLabel": "AIの強さ",
     "dateLabel": "対局日時",
-    "recall": "感想戦をする（棋譜再現）",
+    "recall": "棋譜再現をする",
     "share": "PGNを共有",
     "delete": "削除",
     "deleteHint": "対局を左にスワイプするか長押しすると削除できます。",
@@ -1052,7 +1111,50 @@
     "limitMessage": "この端末に保存できる対局は最大{{max}}局です。新しい対局を始めるには、保存した対局を削除してください。",
     "manageGames": "保存した対局を開く",
     "undo": "元に戻す",
-    "restoreFailedNotice": "対局を元に戻せませんでした"
+    "restoreFailedNotice": "対局を元に戻せませんでした",
+    "review": {
+      "movesTitle": "棋譜",
+      "gameTitle": "対局",
+      "pgnLabel": "PGN",
+      "showPgn": "PGNを表示",
+      "hidePgn": "PGNを隠す",
+      "flipBoard": "盤を反転",
+      "startPosition": "開始局面",
+      "statsTitle": "対局の内容",
+      "notRecorded": "この対局では記録されていません",
+      "yourMoves": "あなたの手数",
+      "unaidedMoves": "補助なしで指した手",
+      "aidedMoves": "補助を使った手（盤面確認・ヒント・待った）",
+      "peeks": "盤面確認",
+      "undos": "待った",
+      "hints": "合法手ヒント",
+      "illegalAttempts": "イリーガル試行",
+      "totalsNote": "待ったで取り消した手の分も含めた、対局全体の回数です。",
+      "moveOps": {
+        "peek": "盤面確認 {{count}}回",
+        "undo": "待った {{count}}回",
+        "hint": "ヒント {{count}}回",
+        "invalid": "イリーガル {{count}}回",
+        "invalidTried": "イリーガル {{count}}回（{{moves}}）",
+        "none": "補助なし"
+      },
+      "marker": {
+        "illegal": "イリーガル",
+        "takeback": "待った",
+        "peek": "盤面確認",
+        "hint": "ヒント"
+      },
+      "settingsTitle": "開始時の設定",
+      "noChanges": "対局中の変更はありません。",
+      "changesTitle": "対局中の変更",
+      "changesHint": "タップすると変更した局面を表示します。",
+      "changeAfter": "{{move}}の後",
+      "changeAtStart": "初手の前",
+      "changeLine": "{{setting}}: {{from}} → {{to}}",
+      "settings": {
+        "noPieces": "なし"
+      }
+    }
   },
   "glossary": {
     "title": "チェス用語集",
@@ -1106,11 +1208,14 @@
       "googleOAuth": "Google で登録",
       "orDivider": "または",
       "authError": "登録に失敗しました。もう一度お試しください。",
-      "appleOAuth": "Apple で登録"
+      "appleOAuth": "Apple で登録",
+      "emailSuggestion": "{{email}} の間違いではありませんか？",
+      "useEmailSuggestion": "{{domain}} に直す"
     },
     "confirmCode": {
       "title": "確認コードを入力",
-      "description": "{{email}} に確認コードを送信しました。メールに記載のコードを入力すると登録が完了します。",
+      "description": "このアドレスに確認コードを送信しました。メールに記載のコードを入力すると登録が完了します。",
+      "changeEmail": "メールアドレスを修正",
       "checkSpam": "メールが見当たらない場合は、迷惑メールフォルダーもご確認ください。",
       "codeLabel": "確認コード",
       "submit": "確認",
@@ -1140,14 +1245,21 @@
         "usernameInappropriate": "このユーザー名は使用できません。",
         "displayNameInappropriate": "この表示名は使用できません。",
         "displayNameImpersonation": "この表示名は予約済みの名前や公式の名前と紛らわしいため使用できません。別の名前を選んでください。",
-        "reserved": "このユーザー名は使用できません。"
+        "reserved": "このユーザー名は使用できません。",
+        "invalidCountry": "この国は選択できません。別の国を選び直してください。"
       },
       "generateUsername": "ランダムなユーザー名を生成する",
       "usernameDescription": "プロフィールURL やメンションに使われる固有の ID です。",
       "displayNameLabel": "表示名",
       "displayNameDescription": "ランキングやプロフィール画面に表示される名前です。",
       "displayNameCanChange": "あとから変更できます。",
-      "displayNamePlaceholder": "例: チェス太郎"
+      "displayNamePlaceholder": "例: チェス太郎",
+      "countryLabel": "国籍",
+      "countryDescription": "プロフィールに国旗として表示されます。",
+      "countryCanChange": "あとから変更できます。",
+      "visibilityLabel": "プロフィールの公開範囲",
+      "visibilityDescription": "アカウントは Web サイトと共通です。公開にすると、Web サイトのプロフィールページとランキングにユーザー名と表示名が表示されます。非公開にすると、ほかの人にはプロフィールページが表示されず、ランキングや投稿では「匿名ユーザー」と表示されます。",
+      "visibilityCanChange": "あとからマイページで変更できます。"
     },
     "validation": {
       "password": {
@@ -1170,6 +1282,12 @@
       "heading": "登録が完了しました！",
       "body": "これからはチャレンジの成績が記録され、段位やレベルが上がっていきます。",
       "done": "はじめる"
+    },
+    "country": {
+      "placeholder": "選択しない",
+      "search": "国名で検索",
+      "none": "選択しない",
+      "noResults": "該当する国がありません"
     }
   },
   "records": {
@@ -1311,8 +1429,8 @@
     },
     "requirement": {
       "challengeScore": "{{challengeName}}でスコア{{minScore}}以上",
-      "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
-      "gamePublishWinHiddenBoard": "初期配置から、目隠しの設定を一度も「常に表示」にせずにAIに勝利する（盤面の確認は{{maxPeeks}}回まで）",
+      "gamePublishWin": "目隠しの制約付きでAIに勝つ",
+      "gamePublishWinHiddenBoard": "盤面を隠したままAIに勝つ",
       "examProblem": "{{rank}}の課題「{{problem}}」に合格する",
       "examProblemNames": {
         "position_memory": "ポジション記憶",
@@ -1322,16 +1440,20 @@
   },
   "puzzle": {
     "session": {
-      "correct": "正解！🎉",
+      "correct": "正解！",
       "incorrectMove": "{{move}} は不正解です。もう一度挑戦してください。",
       "showAnswer": "答えを見る",
+      "showAnswerConfirmTitle": "答えを見ますか？",
+      "showAnswerConfirmMessage": "解くのをやめて、正解の手順をすべて表示します。このパズルでは EXP を獲得できません。",
       "showBoard": "ボードを表示",
-      "hideBoard": "ボードを隠す",
+      "flipBoard": "ボードを反転",
       "whitePlayed": "白が {{move}} を指しました",
       "blackPlayed": "黒が {{move}} を指しました",
       "replyLabel": "相手の応手",
       "replyPending": "あなたの手を待っています",
-      "progress": "{{total}} 手中 {{done}} 手目"
+      "progress": "{{total}} 手中 {{done}} 手目",
+      "hint": "ヒント",
+      "hintPlayed": "ヒント: {{move}} を指しました"
     },
     "result": {
       "title": "結果",
@@ -1369,6 +1491,8 @@
       "whitePiecesLabel": "白の駒",
       "blackPiecesLabel": "黒の駒",
       "noPieces": "なし",
+      "piecesTitle": "駒の配置",
+      "showAllPieces": "すべて表示",
       "memorize": "記憶のみ"
     },
     "white": "白",
@@ -1405,13 +1529,14 @@
     "nextRankSection": "次の段級位",
     "criteriaTitle": "合格基準",
     "challengeHint": "チャレンジモードで挑戦する",
-    "gameHint": "AIと対局する",
+    "gameHint": "すべて見える設定以外ならOK",
+    "gameHintHiddenBoard": "初期配置から・盤面の確認は{{maxPeeks}}回まで",
     "bestOfRequired": "最高 {{best}} / 必要 {{required}}",
     "webOnly": "Web版で取り組めます",
     "webOnlyNote": "この条件はWeb版で満たせます。同じアカウントで取得した段級位はアプリにも反映されます。",
     "guide": "この級の教本を読む",
     "rankDetailTitle": "段級位",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "met": "達成済み",
     "exam": {
       "hint": "アプリの課題に挑戦する",
@@ -1601,8 +1726,8 @@
       "body": "「ボードを表示」で盤を開くと、盤の上で駒を動かして答えることもできます。ただし盤を開いた回数は記録され、獲得できるEXPが減ります。目のボタンで盤を再び伏せられます。"
     },
     "answer": {
-      "title": "答えと「記憶のみ」",
-      "body": "行き詰まったら「答えを見る」で正解の手順を確認できます。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
+      "title": "ヒント・答え・「記憶のみ」",
+      "body": "行き詰まったら、右上の電球（ヒント）で次の一手だけを指してもらい、その続きから自分で解けます。同じ手を何度か間違えると電球が目立つようになります。ヒントで指した手はEXPに数えられません。旗（答えを見る）は解くのをやめて、正解の手順をすべて確認します。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
     }
   },
   "positionMemoryHelp": {
@@ -1619,6 +1744,32 @@
       "body": "結果では、あなたが並べた盤のマスが色分けされます。緑は正しい駒、赤は違う駒、黄は置き忘れた駒、紫は元の局面に無い余分な駒です。"
     },
     "tryTutorial": "この局面で試す"
+  },
+  "streak": {
+    "note": "{{days}}日連続",
+    "longest": "最長 {{days}}日",
+    "reminderChannel": "練習のリマインダー",
+    "settings": {
+      "title": "連続練習日数",
+      "footer": "練習した日は、表示をオフにしていても記録されます。リマインダーは、その日まだ練習していないときだけ届きます。",
+      "display": "連続練習日数を表示する",
+      "displayHelp": "結果画面に、練習が続いた日数を表示します。",
+      "reminder": "練習のリマインダー",
+      "reminderHelp": "毎日決まった時刻に、この端末へ通知します。",
+      "reminderTime": "通知する時刻",
+      "openSystemSettings": "通知の設定を開く",
+      "problem": {
+        "failed": "保存できませんでした。通信状況を確かめて、もう一度お試しください。",
+        "permissionDenied": "このアプリの通知がオフになっています。端末の設定で通知を許可してから、もう一度オンにしてください。",
+        "unavailable": "この端末では通知を受け取れません。"
+      }
+    }
+  },
+  "externalLink": {
+    "openFailedTitle": "ブラウザを開けませんでした",
+    "openFailedMessage": "次のアドレスをブラウザで開いてください。\n{{url}}",
+    "copyLink": "リンクをコピー",
+    "close": "閉じる"
   },
   "support": {
     "title": "アプリを支援する",

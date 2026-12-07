@@ -8,6 +8,10 @@ import {
 } from "@blindfold-chess/features/chess-core";
 import type { Side } from "@blindfold-chess/types";
 import {
+  gameRankGoal,
+  goalSettingsMet,
+} from "@blindfold-chess/features/dojo-journey";
+import {
   type PerGamePreferences,
   pickPerGamePreferences,
 } from "@blindfold-chess/features/game-preferences";
@@ -21,8 +25,10 @@ import {
 import { FenBoard } from "../../../features/fen/components";
 import {
   GameSettingsSection,
+  RankGoalSheet,
   SettingsForm,
 } from "../../../features/ai-game/components";
+import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
 import { useGameSettings } from "../../../features/ai-game/hooks";
 import {
   hasRoomForNewGame,
@@ -30,6 +36,7 @@ import {
 } from "../../../features/game-history/game-history";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { encodeGamePrefsParam } from "../../../features/ai-game/lib/game-prefs-param";
+import { playSettingsOf } from "../../../features/ai-game/lib/rank-evidence";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing } from "../../../theme";
 
@@ -56,6 +63,15 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
  * the screen opens on a row into the saved games, where one is deleted.
  * Resuming a saved game does not come here and is never stopped.
+ *
+ * The header's ribbon opens the next game rank's conditions
+ * (`RankGoalSheet`): the dojo's rows name the requirement in one line, and
+ * the details are given here, where the settings that meet them are chosen.
+ * The ribbon itself says whether a win would count: filled and green once
+ * the player is signed in and the settings meet every condition the setup
+ * can decide (`goalSettingsMet`), an outline otherwise. Signed out it stays
+ * an outline whatever the settings, since no win is counted then; what only
+ * the game decides (1dan's peeks) does not hold it back.
  */
 export default function AiGameSetup() {
   const { t } = useTranslation();
@@ -84,6 +100,21 @@ export default function AiGameSetup() {
     ...preferences,
     ...gamePrefsEdits,
   });
+  const changeGamePrefs = (updates: Partial<PerGamePreferences>) =>
+    setGamePrefsEdits((edits) => ({ ...edits, ...updates }));
+
+  // The next rank a won game can earn (1kyu, then 1dan), behind the header's
+  // ribbon: what the game needs, checked against these settings. Left out
+  // until the rank is known, and once both are held.
+  const { highest, signedIn, rankKnown } = useDojoJourney();
+  const rankGoal = rankKnown ? gameRankGoal(highest) : undefined;
+  const [rankGoalOpen, setRankGoalOpen] = useState(false);
+  const rankGoalMet =
+    rankGoal !== undefined &&
+    signedIn &&
+    goalSettingsMet(rankGoal.requirement, playSettingsOf(gamePrefs), {
+      startingFen,
+    });
 
   const handleStart = () => {
     router.push({
@@ -109,6 +140,22 @@ export default function AiGameSetup() {
         title: t("aiGame.setup.engineHelp.title"),
         body: t("aiGame.setup.engineHelp.body"),
       }}
+      headerAction={
+        rankGoal
+          ? {
+              icon: rankGoalMet ? "ribbon" : "ribbon-outline",
+              accessibilityLabel: t(
+                rankGoalMet
+                  ? "aiGame.rankGoal.openMet"
+                  : "aiGame.rankGoal.open",
+                { rank: t(`ranks.names.${rankGoal.rank}`) },
+              ),
+              onPress: () => setRankGoalOpen(true),
+              testID: "ai-game-rank-goal",
+              active: rankGoalMet,
+            }
+          : undefined
+      }
     >
       <View style={styles.container}>
         {isFull && (
@@ -150,11 +197,20 @@ export default function AiGameSetup() {
           preferences={gamePrefs}
           playerColor={playerColor}
           startingFen={startingFen}
-          onChange={(updates) =>
-            setGamePrefsEdits((edits) => ({ ...edits, ...updates }))
-          }
+          onChange={changeGamePrefs}
         />
       </View>
+      {rankGoal && (
+        <RankGoalSheet
+          visible={rankGoalOpen}
+          onClose={() => setRankGoalOpen(false)}
+          goal={rankGoal}
+          preferences={gamePrefs}
+          startingFen={startingFen}
+          signedIn={signedIn}
+          onApply={changeGamePrefs}
+        />
+      )}
     </PracticeSetupScreen>
   );
 }

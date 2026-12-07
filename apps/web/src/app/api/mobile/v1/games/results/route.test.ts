@@ -24,7 +24,11 @@ const post = (body: unknown) =>
   POST(
     new Request('http://localhost/api/mobile/v1/games/results', {
       method: 'POST',
-      headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer t',
+        'Content-Type': 'application/json',
+        'X-Time-Zone': 'Asia/Tokyo',
+      },
       body: JSON.stringify(body),
     })
   );
@@ -65,7 +69,12 @@ describe('POST /api/mobile/v1/games/results', () => {
 
     expect(await response.json()).toEqual({ success: true, exp: EXP, grantedRanks: [] });
     expect(saveAiGameResult).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'u1', result: 'loss', rankEvidence: null })
+      expect.objectContaining({
+        userId: 'u1',
+        result: 'loss',
+        rankEvidence: null,
+        activityTimeZone: 'Asia/Tokyo',
+      })
     );
     expect(evaluateRanksAfterCreate).not.toHaveBeenCalled();
   });

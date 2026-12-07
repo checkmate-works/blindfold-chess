@@ -9,9 +9,9 @@ import {
   db,
   gameChunks,
   games,
-  liveProfileJoinOn,
   positionChunks,
   positions,
+  presentableProfileJoinOn,
   profiles,
   repertoireChunks,
   repertoires,
@@ -134,7 +134,7 @@ export async function listChunksWithProfile({
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(chunks)
-    .leftJoin(profiles, liveProfileJoinOn(chunks.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
     .$dynamic();
   return runPaginatedSelect(query, {
     where,
@@ -188,7 +188,7 @@ export const getChunkBySlugWithProfile = cache(async (slug: string) => {
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(chunks)
-    .leftJoin(profiles, liveProfileJoinOn(chunks.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
     .where(and(eq(chunks.slug, slug), isNull(chunks.deletedAt)))
     .limit(1);
 
@@ -460,7 +460,7 @@ export async function getLinkedPositionsForChunk(chunkId: string) {
     })
     .from(positionChunks)
     .innerJoin(positions, eq(positionChunks.positionId, positions.id))
-    .leftJoin(profiles, liveProfileJoinOn(positions.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
     .where(and(eq(positionChunks.chunkId, chunkId), isNull(positions.deletedAt)))
     .orderBy(desc(positions.createdAt));
 

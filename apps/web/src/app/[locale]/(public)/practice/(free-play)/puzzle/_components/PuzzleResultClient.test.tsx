@@ -3,17 +3,28 @@
  * The puzzle result's "Analyze on Lichess" sends the solution line from the
  * puzzle's own start and opens it there (the result has no move cursor —
  * the replay only animates); switched off, it sends the puzzle position
- * alone, as the old button did. The rest of the screen is stubbed.
+ * alone, as the old button did. It also sends the EXP grant the session page
+ * stashed when its own call hit a newer deployment. The rest of the screen is
+ * stubbed.
  */
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetIncludeMovesForTests } from '@/app/[locale]/_lib/lichess-include-moves-store';
 
+import { savePuzzleResult } from '../_actions/savePuzzleResult';
+import { takePendingPuzzleSave, writePendingPuzzleSave } from '../_lib/puzzle-result-storage';
 import { PuzzleResultClient } from './PuzzleResultClient';
 
+const replace = vi.fn();
+
 vi.mock('@/i18n/use-safe-translations');
-vi.mock('@/i18n/routing');
+vi.mock('@/i18n/routing', async () => ({
+  ...(await vi.importActual<object>('@/i18n/__mocks__/routing')),
+  useRouter: () => ({ replace }),
+}));
+vi.mock('../_actions/savePuzzleResult', () => ({ savePuzzleResult: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike', () => ({
   toggleLike: vi.fn(),
 }));
@@ -60,6 +71,37 @@ beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
   resetIncludeMovesForTests();
+  replace.mockReset();
+  vi.mocked(savePuzzleResult).mockReset();
+});
+
+describe('PuzzleResultClient — grant stashed by the session page', () => {
+  const pending = {
+    input: { playerMoveCount: 2, incorrectAttempts: 1, peekCount: 0 },
+    timeZone: 'Europe/Stockholm',
+  };
+
+  it('sends it once and reloads the page with the grant', async () => {
+    vi.mocked(savePuzzleResult).mockResolvedValue({ success: true, expEventId: 'ev1' });
+    writePendingPuzzleSave('p1', pending);
+
+    renderResult();
+
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith('/practice/puzzle/p1/result?grant=ev1', {
+        scroll: false,
+      })
+    );
+    expect(savePuzzleResult).toHaveBeenCalledTimes(1);
+    expect(savePuzzleResult).toHaveBeenCalledWith(pending.input, pending.timeZone);
+    expect(takePendingPuzzleSave('p1')).toBeNull();
+  });
+
+  it('sends nothing when no save was stashed', () => {
+    renderResult();
+
+    expect(savePuzzleResult).not.toHaveBeenCalled();
+  });
 });
 
 describe('PuzzleResultClient — Lichess link', () => {

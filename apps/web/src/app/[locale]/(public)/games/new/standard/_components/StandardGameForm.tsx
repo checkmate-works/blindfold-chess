@@ -14,13 +14,14 @@ import type { MaiaEngineAccess } from '@/lib/users/can-use-maia';
 import { ColorSelector } from '@/app/[locale]/(public)/games/new/_components/ColorSelector';
 import { EngineSelector } from '@/app/[locale]/(public)/games/new/_components/EngineSelector';
 import { GameLaunchModals } from '@/app/[locale]/(public)/games/new/_components/GameLaunchModals';
+import { RankGoalButton } from '@/app/[locale]/(public)/games/new/_components/RankGoalButton';
 import { SkillLevelSelector } from '@/app/[locale]/(public)/games/new/_components/SkillLevelSelector';
 import { useEngineSelection } from '@/app/[locale]/(public)/games/new/_hooks/use-engine-selection';
 import { useLocalGameSettings } from '@/app/[locale]/(public)/games/new/_hooks/use-local-game-settings';
 import { useMaiaGameLaunch } from '@/app/[locale]/(public)/games/new/_hooks/use-maia-game-launch';
 import {
   deriveMaiaCardMode,
-  initialEngineKind,
+  initialEngineSelection,
 } from '@/app/[locale]/(public)/games/new/_lib/maia-launch';
 import { CollapsibleGameSettings } from '@/app/[locale]/(public)/preferences/_components/CollapsibleGameSettings';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
@@ -38,14 +39,18 @@ type Props = {
 export function StandardGameForm({ locale, maiaAccess }: Props) {
   const t = useTranslations('newGame');
   const router = useRouter();
-  const [color, setColor] = useState<Side>('white');
-
   const searchParams = useSearchParams();
+  // The URL prefills the form — `?engine=maia` from a Maia link, and the whole
+  // setup (`color`, engine + level, `gamePrefs`) from "Play again" on a
+  // finished game. Each is read once as the initial value, not synced: after
+  // the first render the selection belongs to the user. See
+  // `initialEngineKind` for why a locked card overrides the engine param.
+  const [color, setColor] = useState<Side>(() =>
+    searchParams.get('color') === 'black' ? 'black' : 'white'
+  );
+
   const maiaCardMode = deriveMaiaCardMode(maiaAccess);
-  // `?engine=maia` preselects
-  // Maia — read once as the initial value, not synced: after the first
-  // render the selection belongs to the user. See `initialEngineKind` for
-  // why a locked card overrides the param.
+  const [engineDefaults] = useState(() => initialEngineSelection(searchParams, maiaCardMode));
   const {
     engine: engineKind,
     setEngine: setEngineKind,
@@ -54,11 +59,11 @@ export function StandardGameForm({ locale, maiaAccess }: Props) {
     maiaRating,
     setMaiaRating,
     engineConfig,
-  } = useEngineSelection({
-    initialEngine: () => initialEngineKind(searchParams.get('engine'), maiaCardMode),
-  });
+  } = useEngineSelection(engineDefaults);
 
-  const { localSettings, handleSettingsChange } = useLocalGameSettings();
+  const { localSettings, handleSettingsChange } = useLocalGameSettings(
+    searchParams.get('gamePrefs')
+  );
 
   /**
    * Push the user into the play route with the selected settings. Passed
@@ -94,6 +99,7 @@ export function StandardGameForm({ locale, maiaAccess }: Props) {
       />
 
       <SectionTitle>{t('settings')}</SectionTitle>
+      <RankGoalButton settings={localSettings} onSettingsChange={handleSettingsChange} />
       <CollapsibleGameSettings settings={localSettings} onSettingsChange={handleSettingsChange} />
 
       <Button

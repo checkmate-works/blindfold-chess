@@ -8,6 +8,10 @@ import {
 } from "./account-snapshot";
 import { supabase } from "./supabase-client";
 import { clearServerDojoSnapshot } from "../features/dojo/progress-sync";
+import {
+  clearPushRegistration,
+  forgetPushRegistration,
+} from "../features/streak/push-registration-store";
 
 /**
  * - `unavailable` — the build has no backend; the app runs signed-out only.
@@ -131,6 +135,9 @@ export function patchAccount(patch: Partial<MobileAccount>): void {
 }
 
 export async function signOut(): Promise<void> {
+  // First, while the session still authorises the request: this device
+  // should stop getting the member's reminders once they have signed out.
+  await forgetPushRegistration();
   await supabase?.auth.signOut({ scope: "local" });
 }
 
@@ -140,6 +147,9 @@ supabase?.auth.onAuthStateChange((_event, session) => {
     lastUserId = undefined;
     void clearAccountSnapshot();
     void clearServerDojoSnapshot();
+    // A session that ended without `signOut` (expired, revoked) left its
+    // token on the server; the next account to register takes it over.
+    void clearPushRegistration();
     setState({
       status: "signedOut",
       email: undefined,

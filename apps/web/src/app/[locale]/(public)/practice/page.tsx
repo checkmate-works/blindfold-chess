@@ -2,7 +2,8 @@
  * Practice List (練習, `/practice`)
  *
  * @description
- * Lists every practice module as a card carrying the module's emoji, the rank
+ * Lists every practice module as a card carrying the module's line icon
+ * (`PracticeIcon` from `@blindfold-chess/icons`, shared with the mobile app), the rank
  * it contributes toward, and an example band showing the question it asks
  * (`PracticeCardVisual`). One grid, narrowed by difficulty through
  * `PracticeLevelFilter` rather than split under per-level headings — the
@@ -12,8 +13,6 @@
  *
  * Leads with the Daily Puzzle card (the same one the signed-in dashboard
  * shows) so the page offers a concrete thing to do before the module grid.
- *
- * Uses PRACTICE_EMOJIS as the single source of truth for icons.
  *
  * @flow
  * - Daily Puzzle: today's puzzle, seeded on the UTC date
@@ -35,7 +34,9 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
+import { TrophyMark } from '@/app/_components/ToneIcons';
 import { SITE_URL } from '@/config';
+import { BeltIcon } from '@blindfold-chess/icons';
 
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
@@ -103,10 +104,15 @@ export default async function PracticePage({ params }: Props) {
         <section className="space-y-4">
           <SectionTitle>{t('practice.related')}</SectionTitle>
           <ListLinkContainer>
-            <ListLink href="/dojo" icon="🥋" title={t('practice.viewDojo')} locale={locale} />
+            <ListLink
+              href="/dojo"
+              icon={<BeltIcon size={20} aria-hidden="true" />}
+              title={t('practice.viewDojo')}
+              locale={locale}
+            />
             <ListLink
               href="/leaderboard/score/all-time"
-              icon="🏆"
+              icon={<TrophyMark size={20} />}
               title={t('practice.viewLeaderboard')}
               locale={locale}
             />

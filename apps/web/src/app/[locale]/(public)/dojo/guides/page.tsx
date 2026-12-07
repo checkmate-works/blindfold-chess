@@ -6,6 +6,11 @@
  * currently only rank guides exist, but the section layout is an array so
  * future additions (columns, tactics, etc.) can be added without refactoring.
  *
+ * Code says "guide" (`buildGuidePath`, `guides.*` message keys), but every
+ * Japanese string for this feature says 教本, never ガイド: the generic ガイド
+ * is taken by unrelated features (getting started, articles, the manual,
+ * `/learn`), and the dojo's books should not read as one more of them.
+ *
  * @flow
  * 1. Render a section header describing the guides hub.
  * 2. Iterate over the `sections` array and render each section component.

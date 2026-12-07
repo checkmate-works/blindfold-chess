@@ -1,8 +1,10 @@
 import { revalidateTag } from 'next/cache';
 
 import {
+  DAILY_PUZZLE_CACHE_TAG,
   EXP_LEADERBOARD_CACHE_TAG,
   LEADERBOARD_CACHE_TAG,
+  TOPIC_POST_COUNTS_CACHE_TAG,
   profileCacheTag,
   subscriptionStatusTag,
 } from '@/lib/cache-tags';
@@ -32,6 +34,26 @@ export function expireProfileCache(username: string): void {
 export function expireLeaderboards(): void {
   revalidateTag(LEADERBOARD_CACHE_TAG, { expire: 0 });
   revalidateTag(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+}
+
+/**
+ * Expire the cached top-level post COUNTs ({@link TOPIC_POST_COUNTS_CACHE_TAG})
+ * immediately. The topic index pages paginate against those counts, so every
+ * write that adds or removes a post calls this: a count that lags the list
+ * beside it shows as a missing or an empty last page.
+ */
+export function expireTopicPostCounts(): void {
+  revalidateTag(TOPIC_POST_COUNTS_CACHE_TAG, { expire: 0 });
+}
+
+/**
+ * Expire the day's puzzle pick ({@link DAILY_PUZZLE_CACHE_TAG}) immediately.
+ * Called when the featured pool it is drawn from changes — a puzzle featured,
+ * unfeatured or deleted — so the Daily Puzzle card follows at once rather
+ * than at its hourly revalidate.
+ */
+export function expireDailyPuzzle(): void {
+  revalidateTag(DAILY_PUZZLE_CACHE_TAG, { expire: 0 });
 }
 
 /**

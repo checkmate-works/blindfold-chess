@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { WarningMark } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
@@ -62,7 +63,7 @@ export function PlayPageClient({
   // read move-error / AI-thinking / AI-move-announcement state directly,
   // without a useEffect bridge from PlayClient.
   const gameSession = useGameSession({ locale });
-  const { error: moveError, lastAttemptedInput } = gameSession.moveInput;
+  const { error: moveError, lastAttemptedInput, boardRejectedAttempt } = gameSession.moveInput;
   const { isLoadingFromStorage } = gameSession.gameState;
   const { preferences: globalPreferences, isHydrated } = useGamePreferences();
 
@@ -77,24 +78,33 @@ export function PlayPageClient({
   const hasInputModeSwitch = globalPreferences.enabledMoveInputModes.length >= 2;
 
   // Resolve the content of the page-title slot.
-  // Priority: active move error → initial-load "Loading..." → "Play Chess"
-  // title. The AI-thinking state and the AI's last-move announcement now live
-  // on the board itself (AiReplyChip), visible without scrolling up, so they
-  // are intentionally NOT mirrored here. The span stays `truncate block` so an
-  // error string never wraps to 2 lines / causes CLS on narrow viewports.
+  // Priority: active move error → a move the board refused → initial-load
+  // "Loading..." → "Play Chess" title. The board's refusal is named here
+  // because on the board itself it only shows as the piece sliding back,
+  // which looks the same as a cancelled drag. The AI-thinking state and the
+  // AI's last-move announcement now live on the board itself (AiReplyChip),
+  // visible without scrolling up, so they are intentionally NOT mirrored here.
+  // The span stays `truncate block` so an error string never wraps to 2 lines
+  // / causes CLS on narrow viewports.
+  const hasError = !!moveError || boardRejectedAttempt !== null;
   const titleContent = (
     <span
       className={`truncate block ${
-        moveError ? 'text-destructive' : isInitializing ? 'text-muted-foreground' : ''
+        hasError ? 'text-destructive' : isInitializing ? 'text-muted-foreground' : ''
       }`}
     >
+      {hasError && <WarningMark size={22} className="mr-2 inline align-[-3px]" />}
       {moveError
         ? lastAttemptedInput
-          ? `\u26A0 ${t('invalidMove')}: ${lastAttemptedInput}`
-          : `\u26A0 ${moveError}`
-        : isInitializing
-          ? t('loading')
-          : t('title')}
+          ? `${t('invalidMove')}: ${lastAttemptedInput}`
+          : moveError
+        : boardRejectedAttempt !== null
+          ? boardRejectedAttempt
+            ? `${t('invalidMove')}: ${boardRejectedAttempt}`
+            : t('invalidMove')
+          : isInitializing
+            ? t('loading')
+            : t('title')}
     </span>
   );
 

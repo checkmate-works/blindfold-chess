@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(退会したユーザー)",
     "anonymousUser": "匿名ユーザー",
     "lastUpdated": "最終更新日: {date}",
     "pagination": {
@@ -601,7 +600,9 @@
     "privacy": {
       "description": "自分の活動をどこまで公開するかを設定します。",
       "hideFromLeaderboard": "ランキングに表示しない",
-      "hideFromLeaderboardHelp": "すべてのランキング（チャレンジ・Exp、全期間）に表示されなくなり、自分の順位表示も非表示になります。今後の月間ランキングバッジの対象からも除外されます。すでに獲得したバッジや過去のフィード投稿はそのまま残ります。設定は即時反映されます。"
+      "hideFromLeaderboardHelp": "すべてのランキング（チャレンジ・Exp、全期間）に表示されなくなり、自分の順位表示も非表示になります。今後の月間ランキングバッジの対象からも除外されます。すでに獲得したバッジや過去のフィード投稿はそのまま残ります。設定は即時反映されます。",
+      "privateProfile": "プロフィールを非公開にする",
+      "privateProfileHelp": "自分以外はプロフィールページを開けなくなり、投稿・対局・問題・型などの作者名とランキング上の名前が「匿名ユーザー」と表示されます（自分が見ても同じです）。ホームのタイムラインには表示されず、フォロワーへの新着通知も送られず、新たにフォローされることもありません。投稿したコンテンツ自体は公開されたままです。作者名の切り替わりは、ページによって反映まで時間がかかることがあります。"
     },
     "game": {
       "title": "ボード設定",
@@ -758,13 +759,22 @@
       "description": "オフにした種類の通知は届かなくなります。",
       "types": {
         "new_position": "問題の新規投稿",
-        "new_chunk_draft": "チャンク下書きの追加",
+        "new_chunk_draft": "提案募集中のチャンクの追加",
         "chunk_published": "チャンクの公開",
         "new_game": "対局の公開",
         "new_comment_on_topic": "投稿へのコメント",
         "game_chunk_linked": "対局へのチャンク紐づけ",
         "repertoire_chunk_linked": "型へのチャンク紐づけ"
       }
+    },
+    "streak": {
+      "title": "連続練習日数",
+      "description": "練習した日が続いた日数です。記録は表示をオフにしても続きます。",
+      "display": "連続練習日数を表示する",
+      "displayHelp": "オフにすると、どの画面にも表示されなくなります。オンに戻すと、それまでの記録から表示されます。",
+      "reminder": "練習のリマインダー",
+      "reminderOnInApp": "アプリで毎日 {time} に受け取る設定になっています。変更はアプリの設定から行えます。",
+      "reminderOffInApp": "アプリの設定から、毎日決まった時刻に通知を受け取れます（既定ではオフです）。"
     }
   },
   "openingSearch": {
@@ -858,9 +868,9 @@
   },
   "pgnInput": {
     "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ \"{suggestion}\" を補完",
-    "tabToComplete": "💡 Tab キーで \"{suggestion}\" を補完",
-    "validWithMoves": "{count, plural, other {✓ 有効なPGN（#手）}}",
+    "completeSuggestion": "\"{suggestion}\" を補完",
+    "tabToComplete": "Tab キーで \"{suggestion}\" を補完",
+    "validWithMoves": "{count, plural, other {有効なPGN（#手）}}",
     "clear": "PGNをクリア",
     "clearConfirmTitle": "PGNをクリアしますか?",
     "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
@@ -1649,6 +1659,8 @@
         "viewOtherPuzzles": "この作者の他の問題を見る",
         "otherPuzzles": "他のパズル",
         "noPieces": "なし",
+        "piecesTitle": "駒の配置",
+        "showAllPieces": "すべて表示",
         "edited": "（編集済み）",
         "editAction": "編集",
         "forkAction": "フォーク",
@@ -1676,10 +1688,12 @@
       },
       "session": {
         "title": "挑戦",
-        "correct": "正解！🎉",
+        "correct": "正解！",
         "correctMove": "正解",
         "incorrect": "不正解です。もう一度挑戦してください。",
         "showAnswer": "答えを見る",
+        "hint": "ヒント",
+        "hintPlayed": "ヒント: {move} を指しました",
         "showBoard": "ボードを表示",
         "whitePlayed": "白が {move} を指しました",
         "blackPlayed": "黒が {move} を指しました"
@@ -2090,7 +2104,7 @@
       "help": {
         "label": "ヘルプ"
       },
-      "deletedProposer": "(退会したユーザー)",
+      "anonymousProposer": "匿名ユーザー",
       "deletedChunk": "(削除されたチャンク)",
       "proposerComment": "提案者からの理由",
       "justNow": "たった今",
@@ -2155,7 +2169,7 @@
       "breadcrumb": "編集履歴",
       "empty": "まだ編集はありません。",
       "legacyEditNotice": "詳細な編集履歴の記録が始まる前に編集されました。",
-      "deletedEditor": "(退会したユーザー)",
+      "anonymousEditor": "匿名ユーザー",
       "justNow": "たった今",
       "emptyValue": "(空)",
       "fields": {
@@ -2190,7 +2204,7 @@
       "draw": "引き分け",
       "inProgress": "進行中",
       "bulkDelete": "一括削除",
-      "ranksLink": "🥋 AIに勝つためのカリキュラム",
+      "ranksLink": "AIに勝つためのカリキュラム",
       "publishNudge": {
         "body1dan": "黒帯（初段）の取得条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇格できます。",
         "body1kyu": "1級への昇級条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇級できます。",
@@ -2453,6 +2467,12 @@
     },
     "showLegalMoves": "合法手を表示",
     "legalMovesList": "合法手一覧：",
+    "ambiguousHint": {
+      "prompt": "同じマスに動ける駒が2つあるときは？",
+      "title": "どちらの駒かを指定する",
+      "body": "ナイトやルークなど2つある駒がどちらも同じマスに動ける位置にある場合、Ngf3 や Rad8 のように、動かす駒のファイル（列）またはランク（段）を駒の記号のすぐ後に入れて、どちらの駒を動かすかを指定する必要があります。",
+      "candidates": "この局面の {move} は {candidates} のどれかになります。"
+    },
     "result": {
       "gameNotFound": "対局が見つかりません",
       "gameIdMissing": "対局IDが指定されていません",
@@ -2540,6 +2560,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "登録した型どおりにオープニングを指せたかを確認します。"
+      },
+      "playAgain": {
+        "title": "もう一度",
+        "description": "この対局の手番・相手・設定を入れた状態で、新しい対局の設定画面を開きます。"
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
@@ -2879,7 +2903,7 @@
     },
     "settings": "設定",
     "help": {
-      "label": "感想戦の使い方",
+      "label": "棋譜再現の使い方",
       "input": {
         "title": "手を入力",
         "description": "終了した対局の手を、記憶を頼りに順番に入力してください。正解するとひとつ先の手へ進みます。"
@@ -2921,7 +2945,7 @@
     "correctMove": "正解！",
     "incorrectMove": "違う手です。もう一度試してください。",
     "moveNumber": "{number}手目",
-    "completed": "感想戦完了！",
+    "completed": "棋譜再現完了！",
     "completedMessage": "全ての手を正しく再現できました！",
     "progress": "進捗: {current} / {total} 手",
     "showBoard": "ボードを表示",
@@ -3076,6 +3100,26 @@
       "range": "Stockfish が強さを抑えられるのは {min}〜{max} の範囲だけです。そのためレベル 1 は {min} から始まり、レベルが 1 上がるごとに 100 ずつ強くなります。レベル 20 は強さを抑えない全力の Stockfish です。",
       "guide": "1 手の思考時間が短く、お使いの端末の性能でも強さが変わるため、数字はあくまで目安です。迷ったら低いレベルから試してください。",
       "maia": "{min} より弱い相手や、人間らしい指し方の相手と対局したいときは Maia を選んでください。Maia の ELO は Lichess の人間のレーティングに基づいています。"
+    },
+    "rankGoal": {
+      "open": "{rank}の昇級条件",
+      "title": "{rank}の昇級条件",
+      "conditions": {
+        "constrained": "目隠しの制約が1つ以上オン",
+        "standardStart": "初期配置から始める",
+        "boardHidden": "目隠しの設定が「常に表示」ではない",
+        "peeks": "盤面の確認は{maxPeeks}回まで"
+      },
+      "details": {
+        "constrained": "すべて見える設定以外なら何でもOK。例：目隠しの設定を「必要なときにピーク」、駒の色を「すべて白」など。",
+        "standardStart": "この対局は指定局面や指し手の入力から始まるため対象外です。標準ゲームで始めてください。",
+        "boardHidden": "対局中もずっとこのままにしてください。"
+      },
+      "notMet": "未達成",
+      "ready": "この設定で条件を満たせます。勝てば達成です。",
+      "notReady": "この設定では勝っても条件を満たしません。",
+      "signInNote": "勝利を昇級に記録するにはサインインしてください。",
+      "apply": "{setting}を「{value}」にする"
     }
   },
   "privacy": {
@@ -3161,7 +3205,7 @@
     "accountDeletionTitle": "退会とコンテンツの取り扱い",
     "accountDeletionDescription": "退会（アカウント削除）時のデータの取り扱いは以下のとおりです。アカウント機能をご利用の前にご確認ください。",
     "accountDeletionItem1": "表示名・プロフィール情報・アバター画像など、アカウントに紐づく個人情報は、退会時に削除または匿名化されます。",
-    "accountDeletionItem2": "フォーラムへの投稿・コメント・投稿した局面やパズル・チャンク・型（レパートリー）など、あなたが公開したコンテンツは、退会後も投稿者を匿名化した状態（「退会したユーザー」と表示）でサービス上に残る場合があります。",
+    "accountDeletionItem2": "フォーラムへの投稿・コメント・投稿した局面やパズル・チャンク・型（レパートリー）など、あなたが公開したコンテンツは、退会後も投稿者を匿名化した状態（「匿名ユーザー」と表示）でサービス上に残る場合があります。",
     "accountDeletionItem3": "あなたが作成した特定のコンテンツの削除をご希望の場合は、お問い合わせください。個別に対応いたします。",
     "userResponsibilitiesTitle": "ユーザーの責任",
     "userResponsibilitiesDescription": "本サービスをご利用いただくにあたり、以下の点についてご理解ください:",
@@ -3281,7 +3325,43 @@
   "appDownload": {
     "badgeAlt": "App Store からダウンロード",
     "qrLabel": "App Store のアプリのページを開く QR コード",
-    "androidComingSoon": "Android 版は準備中です"
+    "androidTesters": "Android 版の先行登録を受け付けています",
+    "banner": {
+      "regionLabel": "アプリのご案内",
+      "dismiss": "閉じる",
+      "ios": {
+        "subtitle": "App Store で配信中",
+        "cta": "入手"
+      },
+      "android": {
+        "subtitle": "Android 版の先行登録受付中",
+        "cta": "詳しく"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android 版の先行登録",
+    "description": "Android 版アプリを正式公開前に使い始める手順をご案内します。",
+    "intro": "Android 版アプリは正式公開に先立ち、先行登録した方に Google Play で配信しています。フィードバックなどは必要ありません。インストールして、ふだんどおりお使いください。",
+    "dataNote": "記録はアカウントに保存されるので、Web 版と同期され、正式公開後もそのまま引き継がれます。今お持ちのアカウントでも、アプリで新しく作ったアカウントでも同じです。",
+    "whyNotStore": "正式公開までは、Google Play のページを開くだけではインストールできません。下の 4 つの手順を順番に行ってください。",
+    "step1Title": "Google アカウントでログインする",
+    "step1Body": "ブラウザで、Android 端末の Google Play と同じ Google アカウントにログインします。ログインしていないと、次の手順でグループに参加できません。以降の手順もこのアカウントで行ってください。",
+    "step1Link": "Google にログインする",
+    "step2Title": "先行登録用の Google グループに参加する",
+    "step2Body": "グループのページを開き、グループ名のすぐ下にある「グループに参加」ボタンを押します。確認の画面が表示されたら、そこでも「グループに参加」を押します。",
+    "step2Note": "ログインしていても、参加するまではページに「このコンテンツにアクセスする権限がありません」と表示されます。これは正常です。気にせず「グループに参加」を押してください。",
+    "step2ImageAlt": "英語で表示した Google グループのページ。グループ名の下の「Join group」（グループに参加）ボタンが赤枠で囲まれ、その下に「You don't have permission to access this content」（このコンテンツにアクセスする権限がありません）と表示されている。",
+    "step2ImageCaption": "英語で表示したグループのページ。赤枠が「Join group」（グループに参加）ボタンです。",
+    "step2Link": "Google グループを開く",
+    "step3Title": "Google Play で先行登録する",
+    "step3Body": "登録のページを開き、Google Play の「テスターになる」ボタンを押します。手順 2 を終えていないと、このページは表示されません。",
+    "step3Link": "登録のページを開く",
+    "step4Title": "Google Play からインストールする",
+    "step4Body": "登録が反映されると、Google Play からインストールできます。反映には数分かかることがあります。",
+    "step4Link": "Google Play を開く",
+    "iosNote": "iPhone をお使いの方は、App Store からインストールできます。",
+    "iosLink": "App Store を開く"
   },
   "landing": {
     "tagline": "目隠しチェスSNS",
@@ -3315,16 +3395,16 @@
     "dashboard": {
       "title": "ダッシュボード",
       "comingSoon": "準備中...",
-      "vsAi": "🤖 AI と対局",
+      "vsAi": "AI と対局",
       "newGame": "新規ゲーム",
-      "challenge": "🏆 チャレンジ",
+      "challenge": "チャレンジ",
       "squareColors": "マスの色",
       "coordinateQuiz": "座標クイズ",
       "legalMoves": "合法手",
       "diagonalQuiz": "ダイアゴナルクイズ",
       "boardSymmetry": "ボードの対称性",
       "viewLeaderboard": "リーダーボードを見る →",
-      "topics": "💬 トピック",
+      "topics": "トピック",
       "welcomeGreeting": "こんにちは、{name} さん",
       "welcomeDefaultName": "プレイヤー",
       "viewMypage": "マイページ",
@@ -3441,6 +3521,35 @@
     "sentDescription": "パスワードリセット用のリンクをメールアドレスに送信しました。",
     "checkInbox": "受信トレイを確認し、リンクをクリックしてパスワードをリセットしてください。",
     "backToSignIn": "サインインに戻る"
+  },
+  "emailLink": {
+    "title": {
+      "signup": "メールアドレスの確認",
+      "recovery": "パスワードの設定",
+      "email_change": "メールアドレスの変更"
+    },
+    "description": {
+      "signup": "ボタンを押すと、登録を確定します。",
+      "recovery": "ボタンを押すと、新しいパスワードを決める画面に進みます。",
+      "email_change": "ボタンを押すと、メールアドレスの変更を確定します。"
+    },
+    "button": {
+      "signup": "登録を確定する",
+      "recovery": "パスワードの設定に進む",
+      "email_change": "変更を確定する"
+    },
+    "processing": "処理中...",
+    "invalid": {
+      "title": "このリンクは使えません",
+      "description": "リンクがすでに使われたか、有効期限が切れています。",
+      "signup": "確認がすでに済んでいれば、そのままサインインできます。",
+      "recovery": "パスワード設定のメールを、もう一度送ってください。",
+      "email_change": "メールアドレスの変更を、もう一度やり直してください。",
+      "toAccount": "アカウント画面へ",
+      "toForgotPassword": "パスワード再設定のメールを送る",
+      "toSignIn": "サインイン",
+      "toMypage": "マイページへ"
+    }
   },
   "resetPassword": {
     "title": "パスワードのリセット",
@@ -3687,7 +3796,7 @@
       "suggestCta": "編集を提案する",
       "signInToSuggest": "編集を提案するにはサインインしてください。",
       "formHint": "変更したい箇所のみを編集してください。現在の内容と完全に同じ提案は自動的に拒否されます。",
-      "deletedProposer": "(退会したユーザー)",
+      "anonymousProposer": "匿名ユーザー",
       "proposerComment": "提案者からの説明",
       "justNow": "たった今",
       "status": {
@@ -3807,7 +3916,6 @@
       "editProfile": "編集",
       "myRecords": "マイレコード",
       "socialTitle": "ソーシャル",
-      "interviewBanner": "インタビューに答えてあなたのことを教えてください",
       "activityTitle": "アクティビティ",
       "heatmapLess": "少",
       "heatmapMore": "多",
@@ -3850,6 +3958,7 @@
     "vsLastMonth": "先月比",
     "vs2MonthsAgo": "2ヶ月前比",
     "filters": {
+      "period": "期間",
       "boardOrientation": "ボード方向",
       "white": "白",
       "black": "黒",
@@ -3982,7 +4091,7 @@
     "repertoireChunkLinkedMessage": "{actor} さんがあなたの型の局面にチャンクを紐づけました",
     "chunkEditRequestSubmittedMessage": "{actor} さんがあなたのチャンクに編集リクエストを送信しました",
     "chunkEditRequestAcceptedMessage": "{actor} さんがあなたの編集リクエストを採用しました",
-    "newChunkDraftMessage": "{actor} さんがチャンクの下書きを投稿しました",
+    "newChunkDraftMessage": "{actor} さんが提案募集中のチャンクを投稿しました",
     "chunkPublishedMessage": "{actor} さんがチャンクを公開しました",
     "newGameMessage": "{actor} さんが対局を公開しました",
     "newPositionMemoryMessage": "{actor} がポジション記憶の問題を作成しました",
@@ -3990,8 +4099,8 @@
     "puzzleForkedMessage": "{actor} があなたのパズルをフォークしました",
     "puzzleCreatedFromPositionMessage": "{actor} があなたのポジションからパズルを作成しました",
     "memoryForkedMessage": "{actor} があなたのポジション記憶をフォークしました",
-    "achievementSingleMessage": "🏆 {name} を獲得しました",
-    "achievementMultipleMessage": "🏆 {count}件のアチーブメントを獲得しました",
+    "achievementSingleMessage": "{name} を獲得しました",
+    "achievementMultipleMessage": "{count}件のアチーブメントを獲得しました",
     "rankGrantMessage": {
       "default": "{rankName}が付与されました"
     },
@@ -4057,7 +4166,13 @@
     "editRequestAccepted": "編集リクエストを承認しました",
     "editRequestRejected": "編集リクエストを却下しました",
     "editRequestWithdrawn": "編集リクエストを取り下げました",
-    "chunkCreated": "チャンクを作成しました"
+    "chunkCreated": "チャンクを作成しました",
+    "status": {
+      "success": "成功",
+      "error": "エラー",
+      "warning": "警告",
+      "info": "お知らせ"
+    }
   },
   "setupUsername": {
     "title": "アカウント登録",
@@ -4305,7 +4420,21 @@
         "modReason": "理由",
         "modActor": "実行者",
         "modDate": "日時",
-        "adminActions": "管理操作"
+        "adminActions": "管理操作",
+        "streakSection": "ストリークとリマインダー",
+        "currentStreak": "現在のストリーク",
+        "longestStreak": "最長ストリーク",
+        "lastPracticeDate": "最後に練習した日",
+        "lastPracticeDateValue": "{date}（記録 {days} 日）",
+        "neverPractised": "練習の記録なし",
+        "streakToday": "基準日",
+        "streakDisplay": "ストリークの表示",
+        "shown": "表示",
+        "hidden": "非表示",
+        "reminder": "リマインダー",
+        "off": "OFF",
+        "lastRemindedOn": "最後に送った日",
+        "pushDevices": "プッシュ端末数"
       }
     },
     "stats": {
@@ -4335,13 +4464,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "現在のストリーク別ユーザー数",
+      "usersByStreakHelp": "ストリークは、リマインダーに保存されたタイムゾーン（無ければ最後に練習した日のタイムゾーン）での「今日」を基準に数えています。一度も練習していないユーザーは「なし」に入ります。",
+      "streakSummary": {
+        "activeStreaks": "ストリーク継続中",
+        "practisedToday": "今日練習した",
+        "reminderEnabled": "リマインダー ON",
+        "reminderWithoutDevice": "ON だが端末なし",
+        "displayDisabled": "ストリーク非表示"
+      },
+      "streakBuckets": {
+        "0": "なし",
+        "1": "1日",
+        "2": "2日",
+        "3-6": "3–6日",
+        "7-13": "7–13日",
+        "14-29": "14–29日",
+        "30plus": "30日以上"
       }
     },
     "filters": {
       "clearAll": "すべてクリア",
       "country": "国",
       "rank": "ランク",
-      "level": "レベル"
+      "level": "レベル",
+      "streak": "現在のストリーク"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {
@@ -4751,6 +4899,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "このプロフィールは非公開です。あなた以外には表示されず、投稿などの作者名は「匿名ユーザー」と表示されます。",
+    "visibilitySettingsLink": "公開範囲を変更",
     "title": "{displayName}のプロフィール",
     "pageTitle": "プロフィール",
     "defaultDescription": "{displayName}のBlindfold Chessプロフィール",
@@ -4835,8 +4985,8 @@
       "saving": "保存中...",
       "deleting": "削除中...",
       "cancel": "キャンセル",
-      "sharePrompt": "💬 {name} についてあなたの考えを共有しませんか？",
-      "shareLink": "✏️ 投稿する",
+      "sharePrompt": "{name} についてあなたの考えを共有しませんか？",
+      "shareLink": "投稿する",
       "deleteAnswer": {
         "button": "削除",
         "confirmTitle": "回答を削除",
@@ -5876,14 +6026,15 @@
   },
   "ranks": {
     "pageTitle": "段級位",
-    "pageSubtitle": "🥋 目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
+    "pageSubtitle": "目隠しチェスでAIに勝つための、段階別トレーニングカリキュラム",
     "requirements": "合格条件",
     "comingSoon": "近日公開",
     "challengeScore": "{challengeName}でスコア{minScore}以上",
     "examProblem": "{rankName}の課題「{problemName}」に合格する",
-    "gamePublishWin": "何らかの制約を加えた設定でAIに勝利する",
-    "gamePublishWinHiddenBoard": "初期配置から、Hide the board オプションを維持してAIに勝利する",
-    "gamePublishWinHiddenBoardNote": "※〈ピークを許可〉は{maxPeeks}回まで有効",
+    "gamePublishWin": "目隠しの制約付きでAIに勝つ",
+    "gamePublishWinNote": "すべて見える設定以外ならOK",
+    "gamePublishWinHiddenBoard": "盤面を隠したままAIに勝つ",
+    "gamePublishWinHiddenBoardNote": "初期配置から・盤面の確認は{maxPeeks}回まで",
     "challengeNames": {
       "square_colors": "マス色チャレンジ",
       "coordinate_quiz_white": "座標クイズ（白）",
@@ -6034,7 +6185,7 @@
     "currentRankTitle": "現在のランク",
     "nextRankTitle": "次のランク",
     "nextRankRequirementsComingSoon": "条件は近日公開",
-    "allAchieved": "すべてのランクを達成しました 🎉",
+    "allAchieved": "すべてのランクを達成しました",
     "viewAllRanks": "段級位一覧を見る",
     "viewAllPractices": "練習一覧を見る",
     "startAiGame": "AI対局を始める",
@@ -6565,5 +6716,13 @@
   },
   "moderation": {
     "blocked": "このユーザーとはやり取りできません。"
+  },
+  "Streak": {
+    "note": "{days}日連続",
+    "longest": "最長 {days}日"
+  },
+  "StreakReminder": {
+    "title": "今日の練習",
+    "body": "数分だけでも、盤を思い浮かべてみませんか。"
   }
 }

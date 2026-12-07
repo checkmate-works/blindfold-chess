@@ -117,7 +117,7 @@ export function createPositionListPage(config: PositionListPageConfig) {
     const buildHref = (p: number) => buildPaginationHref(locale, basePath, p, sortBy);
 
     const justNowLabel = t('justNow');
-    const authorFallbackLabel = tCommon('deletedUser');
+    const authorFallbackLabel = tCommon('anonymousUser');
 
     // Help-tour steps: explain what the module is and — only when the create
     // CTA is rendered (signed-in users) — point at it. When `tutorialPath` is

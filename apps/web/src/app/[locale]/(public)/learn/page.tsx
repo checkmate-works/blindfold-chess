@@ -23,7 +23,7 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { CATEGORY_STYLES } from './_lib/types';
+import { ArticleCategoryIcon } from './_lib/article-icons';
 import { getAvailableCategories, getCategoryCounts } from './_lib/utils';
 
 export const generateStaticParams = generateLocaleStaticParams;
@@ -63,16 +63,11 @@ async function LearnContent({ params }: Props) {
 
       <div className="space-y-4">
         {categoryInfos.map((info) => {
-          const style = CATEGORY_STYLES[info.category];
-          // Determine description - for now using a generic one or looking up if exists
-          // Since existing code didn't have detailed description per category in utils, we construct it.
-          // Accessing style.icon directly for icon.
-
           return (
             <CardLink
               key={info.category}
               href={`/learn/${info.category}`}
-              icon={style.icon}
+              icon={<ArticleCategoryIcon category={info.category} />}
               title={info.label}
               description={t('learn.articleCount', { count: info.count })}
               locale={locale}

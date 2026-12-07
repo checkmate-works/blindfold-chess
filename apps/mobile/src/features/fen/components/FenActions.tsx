@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Linking,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import { analyzablePosition } from "@blindfold-chess/features/chess-core";
 import { fenToLichessUrl } from "@blindfold-chess/features/chess-core/fen";
+import { LichessLogoIcon } from "@blindfold-chess/icons";
 
 import { Button, EXTERNAL_LINK_ICON } from "../../../components";
+import { openExternalUrl } from "../../../lib/web-pages";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /** How long "Copied" stands in for "Copy FEN" after a copy. */
@@ -19,6 +15,11 @@ const COPIED_MS = 2000;
 
 /**
  * "Copy FEN" and "Analyze on Lichess" side by side, under a result board.
+ * The second shows only "Analyze": the Lichess knight before it says where,
+ * and the external-link mark at its trailing edge says it leaves the app.
+ * Spelled out, the label wrapped onto two lines in a half-width button.
+ * Screen readers still hear "Analyze on Lichess".
+ *
  * The copy button says "Copied" for a moment (announced to screen readers)
  * rather than raising a snackbar: the confirmation lands where the finger is.
  */
@@ -63,9 +64,13 @@ export function FenActions({
         testID={`${testIDPrefix}-copy-fen`}
       />
       <Button
-        title={t("fen.problemResult.analyzeOnLichess")}
-        icon={EXTERNAL_LINK_ICON}
-        onPress={() => void Linking.openURL(fenToLichessUrl(fen))}
+        title={t("fen.problemResult.analyze")}
+        accessibilityLabel={t("fen.problemResult.analyzeOnLichess")}
+        icon={({ color, size }) => (
+          <LichessLogoIcon color={color} size={size} />
+        )}
+        trailingIcon={EXTERNAL_LINK_ICON}
+        onPress={() => openExternalUrl(fenToLichessUrl(fen))}
         variant="secondary"
         style={styles.button}
         testID={`${testIDPrefix}-analyze-on-lichess`}

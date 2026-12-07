@@ -54,6 +54,40 @@ function isAdminPath(pathname: string): boolean {
 }
 
 /**
+ * Whether the request is a Server Action that Next.js forwarded from one
+ * route's worker to another's, which must reach the app exactly as addressed.
+ *
+ * The client posts an action to whatever URL the router is on when the action
+ * runs, not to the page that imported it. When that page's bundle does not
+ * contain the action, Next.js re-sends the request from the server to a
+ * worker that does, addressed by that worker's route pattern rather than a
+ * concrete URL (`/[locale]/games/play`), with `x-action-forwarded: 1` set.
+ * That request comes back through this proxy, and its first segment is not a
+ * locale, so the locale-prefix redirect below would answer it with a 307.
+ * Next.js forwards with `redirect: 'manual'` and treats any non-RSC answer as
+ * a failed forward: it replies to the browser with `{}` as JSON and status
+ * 200, which the client router rejects as "An unexpected response was
+ * received from the server." The action never runs.
+ *
+ * The usual way to get there is an action fired just as the player leaves a
+ * page: a finished AI game reports its result (`saveGameResult`) from an
+ * effect, and if the player has already pressed "New game" the router queues
+ * the action behind that navigation and posts it to `/games/new/standard`,
+ * whose bundle does not include it. Sentry recorded this as
+ * BLINDFOLD-CHESS-WEB-6X: the POST to `/en/games/new/standard` answered 200 and
+ * the Exp grant was lost.
+ *
+ * Next.js routes a forwarded action to the pattern on purpose and skips the
+ * `dynamicParams = false` 404 for action requests, so letting it through is
+ * all it needs. Both headers can be sent by anyone, and that is fine: the
+ * redirect is a convenience for hand-typed URLs, not an access control, and a
+ * request that skips it only reaches the route it named.
+ */
+function isForwardedServerActionRequest(request: NextRequest): boolean {
+  return request.headers.has('next-action') && request.headers.get('x-action-forwarded') === '1';
+}
+
+/**
  * The `script-src` variant for a request.
  *
  * A per-request nonce only works when the HTML is rendered for that request:
@@ -130,7 +164,10 @@ export async function proxy(request: NextRequest) {
   // 307, not 301: the destination depends on `Accept-Language`, so a shared
   // cache must not pin one language's answer for every visitor. `Vary` says
   // the same thing to anything that caches despite the 307.
-  if (needsLocalePrefix(pathname)) {
+  //
+  // A forwarded Server Action is addressed by route pattern and is exempt;
+  // see `isForwardedServerActionRequest()`.
+  if (needsLocalePrefix(pathname) && !isForwardedServerActionRequest(request)) {
     const locale = negotiateLocale(request.headers.get('accept-language'));
     const localizedUrl = request.nextUrl.clone();
     localizedUrl.pathname = `/${locale}${pathname}`;

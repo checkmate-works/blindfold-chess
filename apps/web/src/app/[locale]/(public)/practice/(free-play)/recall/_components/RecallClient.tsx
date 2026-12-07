@@ -34,11 +34,7 @@ import {
   countCurrentMoveMistakes,
   resolveModalPosition,
 } from '../_lib';
-import {
-  type RecallFeedbackType,
-  formatRecallFeedbackMessage,
-  toRecallFeedbackTitleText,
-} from '../_lib/recall-feedback';
+import { type RecallFeedbackType, formatRecallFeedbackMessage } from '../_lib/recall-feedback';
 import { RecallMovesPanel } from './RecallMovesPanel';
 import { RecallSummary } from './RecallSummary';
 
@@ -269,7 +265,7 @@ export function RecallClient({
     });
 
   // The last move's result, as a localized sentence for the inline error slot
-  // and as the ⚠-prefixed page-title form (see recall-feedback).
+  // and the page title (which leads a wrong move with a warning mark).
   const feedback = moveInput.lastFeedback;
   const feedbackMessage = feedback ? formatRecallFeedbackMessage(feedback, t) : null;
   const feedbackIsError = feedback?.type === 'incorrect';
@@ -278,10 +274,7 @@ export function RecallClient({
   // help tour) up to the page owner.
   useRecallParentReporting({
     feedbackTone: feedback?.type ?? null,
-    feedbackText:
-      feedback && feedbackMessage
-        ? toRecallFeedbackTitleText(feedback.type, feedbackMessage)
-        : null,
+    feedbackText: feedbackMessage,
     isCompleted,
     onFeedbackChange,
     onCompletedChange,

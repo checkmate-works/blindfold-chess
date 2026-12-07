@@ -1,10 +1,11 @@
 'use client';
 
+import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
+import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { ArrowKeyAnswer } from '@/app/[locale]/(public)/practice/_components/ArrowKeyAnswer';
 
-import { pieceDisplayMap } from '../_data/constants';
 import type { MoveQuestion } from '../_lib/types';
 
 type Props = {
@@ -26,7 +27,7 @@ type Props = {
  *
  * @description
  * Everything challenge and training modes render identically: the question
- * sentence tinted by the last answer, the piece glyph, and the two buttons
+ * sentence tinted by the last answer, the piece icon, and the two buttons
  * mirrored onto ← / →. What differs between the modes — the timer and lives
  * header, the pause and countdown overlays, the quit control, the training
  * CTA — stays in the two callers, which is why this takes no mode flag.
@@ -56,7 +57,9 @@ export function LegalMovesQuestionPanel({
             .replace('{from}', currentQuestion.from)
             .replace('{to}', currentQuestion.to)}
         </div>
-        <div className="text-7xl select-none">{pieceDisplayMap[currentQuestion.piece]}</div>
+        <div className="select-none">
+          <ChessPiece type={currentQuestion.piece} color="w" size={72} />
+        </div>
       </div>
 
       <ArrowKeyAnswer
@@ -70,18 +73,18 @@ export function LegalMovesQuestionPanel({
           <button
             onClick={() => onAnswer(true)}
             disabled={disabled}
-            className="px-6 py-4 bg-success/10 hover:bg-success/20 disabled:opacity-50 disabled:cursor-not-allowed text-success border border-success/30 rounded-md font-medium text-lg transition-colors flex items-center justify-center gap-2 touch-manipulation select-none"
+            className="px-2 sm:px-6 py-4 bg-success/10 hover:bg-success/20 disabled:opacity-50 disabled:cursor-not-allowed text-success border border-success/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
-            <span className="text-2xl">○</span>
-            <span>{t('legal')}</span>
+            <CorrectMark size={24} />
+            <span className="whitespace-nowrap">{t('legal')}</span>
           </button>
           <button
             onClick={() => onAnswer(false)}
             disabled={disabled}
-            className="px-6 py-4 bg-destructive/10 hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed text-destructive border border-destructive/30 rounded-md font-medium text-lg transition-colors flex items-center justify-center gap-2 touch-manipulation select-none"
+            className="px-2 sm:px-6 py-4 bg-destructive/10 hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed text-destructive border border-destructive/30 rounded-md font-medium text-base min-[360px]:text-lg transition-colors flex items-center justify-center gap-1 sm:gap-2 touch-manipulation select-none"
           >
-            <span className="text-2xl">×</span>
-            <span>{t('illegal')}</span>
+            <IncorrectMark size={24} />
+            <span className="whitespace-nowrap">{t('illegal')}</span>
           </button>
         </div>
       </ArrowKeyAnswer>

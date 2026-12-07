@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   StyleSheet,
   Text,
@@ -16,6 +16,7 @@ import type { PieceType, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { STATIC_BOARD_RADIUS, StaticBoard } from "../../components/StaticBoard";
+import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
 import { useFenSquares } from "../../components/use-fen-squares";
 import { useGamePreferences } from "../../lib/game-preferences";
 import type { MobilePracticeModule } from "../../navigation/practice-modules";
@@ -109,13 +110,28 @@ function Label({
   children,
   answer = false,
 }: {
-  children: string;
+  children: string | ReactElement;
   answer?: boolean;
 }) {
   const { colors } = useTheme();
   // Every label is a tile laid on the band, like the tiles on a mahjong
   // table, edged with a panel's hairline so it stays apart from the pale
   // band; the answer is the tile ringed in primary.
+  const tile = {
+    borderColor: answer ? colors.primary : colors.panelBorder,
+    backgroundColor: colors.card,
+  };
+  if (typeof children !== "string") {
+    // A mark (legal moves' verdicts) on a tile of the same height as a
+    // text tile's.
+    return (
+      <View
+        style={[styles.markTile, answer ? styles.answerMarkTile : null, tile]}
+      >
+        {children}
+      </View>
+    );
+  }
   return (
     <Text
       style={[
@@ -185,8 +201,12 @@ function Example({ slug }: { slug: MobilePracticeModule["slug"] }) {
             <Label>e4</Label>
           </Row>
           <Row>
-            <Label>○</Label>
-            <Label answer>×</Label>
+            <Label>
+              <CorrectMark size={16} />
+            </Label>
+            <Label answer>
+              <IncorrectMark size={16} />
+            </Label>
           </Row>
         </>
       );
@@ -383,6 +403,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     paddingHorizontal: 4,
     paddingVertical: 2,
+  },
+  // A 16pt mark in a tile as tall as a text tile (20 + 2 × 3 + 2 × 1).
+  markTile: {
+    borderWidth: 1,
+    borderRadius: borderRadius.sm,
+    paddingHorizontal: 5,
+    paddingVertical: 5,
+  },
+  answerMarkTile: {
+    borderWidth: 2,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
   },
   swatch: {
     width: 32,

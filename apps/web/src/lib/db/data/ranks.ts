@@ -18,6 +18,10 @@
  *   create content for others.
  * - game_publish_win: user must have published minCount won engine games played
  *   under a blindfold constraint (see {@link GamePublishWinRequirement}).
+ *   Despite the name, a signed-in win now meets it without publishing: the
+ *   game's result report is graded instead (`dojo-journey/game-win.ts` in
+ *   `@blindfold-chess/features`). Publishing still counts, and the type
+ *   names keep `publish` because the seeded rank requirements store them.
  * - game_publish_win_hidden_board: like game_publish_win, but stricter — the
  *   board must stay hidden for the whole game (not just at the start) and
  *   peeking is capped (see {@link GamePublishWinHiddenBoardRequirement}).

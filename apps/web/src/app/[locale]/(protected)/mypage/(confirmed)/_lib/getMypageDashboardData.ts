@@ -1,21 +1,18 @@
-import { and, count, eq, inArray, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull } from 'drizzle-orm';
 
-import { db, likes, topicPosts, userExp, userInterviewAnswers } from '@/lib/db';
+import { db, likes, topicPosts, userExp } from '@/lib/db';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
-
-import { INTERVIEW_QUESTION_KEYS } from '@/app/[locale]/_lib/interview';
 
 export type MypageDashboardData = {
   username: string | undefined;
   displayName: string | null;
   avatarUrl: string | null;
   likesCount: number;
-  unansweredInterviewCount: number;
   totalExp: number;
 };
 
 export async function getMypageDashboardData(userId: string): Promise<MypageDashboardData> {
-  const [profile, likesResult, answeredResult, expResult] = await Promise.all([
+  const [profile, likesResult, expResult] = await Promise.all([
     getViewerProfile(userId),
     db
       .select({ value: count() })
@@ -29,16 +26,6 @@ export async function getMypageDashboardData(userId: string): Promise<MypageDash
         )
       ),
     db
-      .select({ value: count() })
-      .from(userInterviewAnswers)
-      .where(
-        and(
-          eq(userInterviewAnswers.userId, userId),
-          inArray(userInterviewAnswers.questionKey, [...INTERVIEW_QUESTION_KEYS]),
-          isNull(userInterviewAnswers.deletedAt)
-        )
-      ),
-    db
       .select({ totalExp: userExp.totalExp })
       .from(userExp)
       .where(eq(userExp.userId, userId))
@@ -49,8 +36,6 @@ export async function getMypageDashboardData(userId: string): Promise<MypageDash
   const displayName = profile?.displayName ?? null;
   const avatarUrl = profile?.avatarUrl ?? null;
   const likesCount = likesResult[0]?.value ?? 0;
-  const answeredCount = answeredResult[0]?.value ?? 0;
-  const unansweredInterviewCount = Math.max(0, INTERVIEW_QUESTION_KEYS.length - answeredCount);
   const totalExp = expResult[0]?.totalExp ?? 0;
 
   return {
@@ -58,7 +43,6 @@ export async function getMypageDashboardData(userId: string): Promise<MypageDash
     displayName,
     avatarUrl,
     likesCount,
-    unansweredInterviewCount,
     totalExp,
   };
 }

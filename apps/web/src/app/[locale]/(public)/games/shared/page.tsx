@@ -77,10 +77,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
     currentUser ? getMyPublishedGames(currentUser.id) : null,
   ]);
   const justNowLabel = t('detail.justNow');
-  const authorLabels = {
-    anonymous: tCommon('anonymousUser'),
-    deleted: tCommon('deletedUser'),
-  };
+  const anonymousLabel = tCommon('anonymousUser');
 
   return (
     <PageLayout title={t('list.title')} locale={locale}>
@@ -133,7 +130,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
               }}
               resolveOpeningName={(slug, name) => getOpeningDisplayName(openingNameT, slug, name)}
               justNowLabel={justNowLabel}
-              authorLabels={authorLabels}
+              anonymousLabel={anonymousLabel}
               locale={locale}
             />
           ))}

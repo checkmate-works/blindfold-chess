@@ -30,7 +30,11 @@ type Props = {
 export function PgnGameForm({ locale, maiaAccess }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { localSettings, handleSettingsChange } = useLocalGameSettings();
+  // `gamePrefs` comes from "Play again" on a finished game that began from a
+  // line, with the rest of that game's setup (moves, colour, engine) below.
+  const { localSettings, handleSettingsChange } = useLocalGameSettings(
+    searchParams.get('gamePrefs')
+  );
 
   // Derive all URL-sourced initial values synchronously via useState's lazy
   // initializer — this replaces the previous URL→state useEffect. We
@@ -143,6 +147,7 @@ export function PgnGameForm({ locale, maiaAccess }: Props) {
         isLoading={launch.isLoading}
         onStartGame={() => launch.start(engine)}
         previewSlot={<PgnPreview pgnMoves={pgnMoves} startingFen={startingFen} color={color} />}
+        gameStart={{ startingFen, setupPlies: pgnMoves.length }}
       />
       <GameLaunchModals launch={launch} maiaAccess={maiaAccess} locale={locale} />
     </>

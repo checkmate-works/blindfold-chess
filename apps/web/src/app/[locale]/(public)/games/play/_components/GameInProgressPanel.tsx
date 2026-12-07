@@ -6,7 +6,7 @@ import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FlagIcon, UndoIcon } from '@blindfold-chess/icons';
 import type { AlgebraicNotation, FinalGameOutcome, PieceColor } from '@blindfold-chess/types';
-import { FaClipboardList } from 'react-icons/fa';
+import { FaClipboardList, FaSave } from 'react-icons/fa';
 
 import type { MoveInputMethod } from '@/lib/games/saved-game-types';
 
@@ -42,6 +42,8 @@ type Props = {
    * (puzzle, practice) can keep the original global-write behavior.
    */
   setMoveInputMode?: (mode: GamePreferences['moveInputMode']) => void;
+  /** Shown right under the move input (the ambiguous-move explanation). */
+  inputHint?: ReactNode;
   onShowOperationLog?: () => void;
   /**
    * When the last AI move failed, carries the i18n'd error message and a
@@ -96,6 +98,7 @@ export function GameInProgressPanel({
   onMoveCommitted,
   onMovePeek,
   setMoveInputMode,
+  inputHint,
   onShowOperationLog,
   aiMoveError,
   finished = false,
@@ -135,6 +138,7 @@ export function GameInProgressPanel({
           setMoveInputMode={setMoveInputMode}
           onMovePeek={onMovePeek}
           showInlineError={false}
+          inputHint={finished ? undefined : inputHint}
         />
 
         {/* AI move failed → offer an inline Retry that tears down the dead
@@ -191,8 +195,12 @@ export function GameInProgressPanel({
           persisted, so it is dropped in review mode. */}
       {!finished && (
         <div className="text-center">
-          <Link href="/games" className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
-            💾 {t('saveAndExit')}
+          <Link
+            href="/games"
+            className={`inline-flex items-center gap-1.5 text-sm ${TEXT_LINK_MUTED_CLASSES}`}
+          >
+            <FaSave className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('saveAndExit')}
           </Link>
         </div>
       )}

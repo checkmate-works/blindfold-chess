@@ -10,6 +10,7 @@ import { buildLevelBucketNames } from '../_lib/level-names';
 import type { ProviderNames } from '../_lib/provider-filter';
 import { fetchUsersPageData, getSignupMethod } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
+import { buildStreakBucketNames } from '../_lib/streak-names';
 import { ActiveFilters } from './ActiveFilters';
 import { UserRow } from './UserRow';
 
@@ -35,8 +36,15 @@ export async function UsersListTab({
   providerNames: ProviderNames;
   t: Translator;
 }) {
-  const { statusFilter, countryFilter, rankFilter, levelFilter, providerFilter, usernameFilter } =
-    filters;
+  const {
+    statusFilter,
+    countryFilter,
+    rankFilter,
+    levelFilter,
+    streakFilter,
+    providerFilter,
+    usernameFilter,
+  } = filters;
   const {
     users,
     currentPage,
@@ -53,6 +61,7 @@ export async function UsersListTab({
 
   const rankNames = buildRankNames(t);
   const levelNames = buildLevelBucketNames(t);
+  const streakNames = buildStreakBucketNames(t);
 
   const rowLabels = {
     premium: t('usersTable.premium'),
@@ -84,10 +93,12 @@ export async function UsersListTab({
         countryFilter={countryFilter}
         rankFilter={rankFilter}
         levelFilter={levelFilter}
+        streakFilter={streakFilter}
         providerFilter={providerFilter}
         usernameFilter={usernameFilter}
         rankNames={rankNames}
         levelNames={levelNames}
+        streakNames={streakNames}
         providerNames={providerNames}
         labels={{
           clearAll: t('filters.clearAll'),
@@ -97,6 +108,7 @@ export async function UsersListTab({
           deleted: t('usersTable.deleted'),
           usernameOrEmailLabel: t('usersTable.usernameOrEmailLabel'),
           levelLabel: t('filters.level'),
+          streakLabel: t('filters.streak'),
         }}
       />
 

@@ -18,7 +18,7 @@ import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 export const generateStaticParams = generateLocaleStaticParams;
 
 /** Date this policy was last revised (single source of truth, not per-locale). */
-const LAST_UPDATED = '2026-12-04';
+const LAST_UPDATED = '2026-12-06';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'privacy', path: 'privacy' });

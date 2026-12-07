@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(deleted user)",
     "anonymousUser": "Anonymous",
     "lastUpdated": "Last Updated: {date}",
     "pagination": {
@@ -601,7 +600,9 @@
     "privacy": {
       "description": "Control what other people can see about your activity.",
       "hideFromLeaderboard": "Hide me from leaderboards",
-      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately."
+      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately.",
+      "privateProfile": "Make my profile private",
+      "privateProfileHelp": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change."
     },
     "game": {
       "title": "Board Settings",
@@ -758,13 +759,22 @@
       "description": "Turned-off types will no longer send you notifications.",
       "types": {
         "new_position": "New problem posts",
-        "new_chunk_draft": "New chunk drafts",
+        "new_chunk_draft": "New chunks wanting feedback",
         "chunk_published": "Chunk published",
         "new_game": "New games",
         "new_comment_on_topic": "Comments on your posts",
         "game_chunk_linked": "Chunks linked to your games",
         "repertoire_chunk_linked": "Chunks linked to your Kata"
       }
+    },
+    "streak": {
+      "title": "Practice streak",
+      "description": "How many days in a row you have practised. Your days keep being recorded even while the streak is hidden.",
+      "display": "Show my practice streak",
+      "displayHelp": "When off, the streak appears on no screen. Turning it back on shows it from your full record.",
+      "reminder": "Practice reminder",
+      "reminderOnInApp": "Set in the app for {time} every day. You can change it in the app settings.",
+      "reminderOffInApp": "You can get a daily reminder at a time you choose from the app settings (off by default)."
     }
   },
   "openingSearch": {
@@ -858,9 +868,9 @@
   },
   "pgnInput": {
     "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
-    "completeSuggestion": "✨ Complete \"{suggestion}\"",
-    "tabToComplete": "💡 Press Tab to complete \"{suggestion}\"",
-    "validWithMoves": "{count, plural, one {✓ Valid PGN with # move} other {✓ Valid PGN with # moves}}",
+    "completeSuggestion": "Complete \"{suggestion}\"",
+    "tabToComplete": "Press Tab to complete \"{suggestion}\"",
+    "validWithMoves": "{count, plural, one {Valid PGN with # move} other {Valid PGN with # moves}}",
     "clear": "Clear PGN",
     "clearConfirmTitle": "Clear PGN?",
     "clearConfirmMessage": "This will erase the pasted text. This can't be undone.",
@@ -1649,6 +1659,8 @@
         "viewOtherPuzzles": "View other problems by this author",
         "otherPuzzles": "Other puzzles",
         "noPieces": "None",
+        "piecesTitle": "Pieces",
+        "showAllPieces": "Show all",
         "edited": "(edited)",
         "editAction": "Edit",
         "forkAction": "Fork",
@@ -1676,10 +1688,12 @@
       },
       "session": {
         "title": "Solve",
-        "correct": "Correct! 🎉",
+        "correct": "Correct!",
         "correctMove": "Correct",
         "incorrect": "Incorrect. Try again.",
         "showAnswer": "Show answer",
+        "hint": "Hint",
+        "hintPlayed": "Hint: {move} was played for you",
         "showBoard": "Show Board",
         "whitePlayed": "White plays {move}",
         "blackPlayed": "Black plays {move}"
@@ -2090,7 +2104,7 @@
       "help": {
         "label": "Help"
       },
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "deletedChunk": "(removed chunk)",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
@@ -2155,7 +2169,7 @@
       "breadcrumb": "Edit history",
       "empty": "No edits recorded yet.",
       "legacyEditNotice": "This was edited before detailed history tracking began.",
-      "deletedEditor": "(deleted user)",
+      "anonymousEditor": "Anonymous",
       "justNow": "just now",
       "emptyValue": "(empty)",
       "fields": {
@@ -2190,7 +2204,7 @@
       "draw": "Draw",
       "inProgress": "In Progress",
       "bulkDelete": "Bulk Delete",
-      "ranksLink": "🥋 Curriculum to beat the AI",
+      "ranksLink": "Curriculum to beat the AI",
       "publishNudge": {
         "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
@@ -2453,6 +2467,12 @@
     },
     "showLegalMoves": "Show legal moves",
     "legalMovesList": "Legal moves:",
+    "ambiguousHint": {
+      "prompt": "When two pieces can reach the same square",
+      "title": "Say which piece moves",
+      "body": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to say which one moves by putting its file or rank right after the piece letter, such as Ngf3 or Rad8.",
+      "candidates": "Here, {move} could be {candidates}."
+    },
     "result": {
       "gameNotFound": "Game not found",
       "gameIdMissing": "No game ID provided",
@@ -2540,6 +2560,10 @@
       "repertoireCheck": {
         "title": "Kata",
         "description": "Check whether your opening followed your registered kata."
+      },
+      "playAgain": {
+        "title": "Play Again",
+        "description": "Open a new game's setup with this game's side, opponent and settings already filled in."
       },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",
@@ -3076,6 +3100,26 @@
       "range": "Stockfish can only hold itself back to ratings between {min} and {max}. That is why level 1 starts at {min} and each level adds 100. Level 20 is Stockfish at full strength.",
       "guide": "The engine gets little time per move, and your device's speed changes its strength too, so treat the number as a guide. If in doubt, start at a low level.",
       "maia": "For an opponent weaker than {min}, or one that plays like a human, choose Maia. Maia's ELO is based on human Lichess ratings."
+    },
+    "rankGoal": {
+      "open": "Requirement for {rank}",
+      "title": "Requirement for {rank}",
+      "conditions": {
+        "constrained": "At least one blindfold setting is on",
+        "standardStart": "Start from the standard position",
+        "boardHidden": "Blindfold is not “Always visible”",
+        "peeks": "Peek at the board up to {maxPeeks} times"
+      },
+      "details": {
+        "constrained": "Anything but full sight counts: Blindfold on “Peek on demand”, Piece Color on “All White”, and so on.",
+        "standardStart": "This game starts from a set-up position or pre-played moves, so it does not count. Start a standard game instead.",
+        "boardHidden": "Keep it that way for the whole game."
+      },
+      "notMet": "Not met",
+      "ready": "These settings qualify. Win the game to meet the requirement.",
+      "notReady": "A win with these settings would not count yet.",
+      "signInNote": "Sign in to have your win counted towards the rank.",
+      "apply": "Set {setting} to “{value}”"
     }
   },
   "privacy": {
@@ -3161,7 +3205,7 @@
     "accountDeletionTitle": "Account Deletion and Content Handling",
     "accountDeletionDescription": "When you delete your account, your data is handled as described below. Please review this before using account features.",
     "accountDeletionItem1": "Personal information associated with your account (such as your display name, profile details, and avatar image) is deleted or anonymised when you delete your account.",
-    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as a deleted user).",
+    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as \"Anonymous\").",
     "accountDeletionItem3": "If you would like specific content you created to be removed, please contact us and we will address it individually.",
     "userResponsibilitiesTitle": "User Responsibilities",
     "userResponsibilitiesDescription": "When using the Service, please understand the following:",
@@ -3281,7 +3325,43 @@
   "appDownload": {
     "badgeAlt": "Download on the App Store",
     "qrLabel": "QR code that opens the app's page on the App Store",
-    "androidComingSoon": "An Android version is in the works"
+    "androidTesters": "Get early access to the Android app",
+    "banner": {
+      "regionLabel": "Get the app",
+      "dismiss": "Close",
+      "ios": {
+        "subtitle": "Available on the App Store",
+        "cta": "Get"
+      },
+      "android": {
+        "subtitle": "Android early access",
+        "cta": "Details"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android app early access",
+    "description": "How to start using the Android app before its public release.",
+    "intro": "Ahead of its public release, the Android app is available on Google Play to people who sign up for early access. No feedback is required: just install it and use it as usual.",
+    "dataNote": "Your progress is saved to your account, so it syncs with the website and carries over to the public release. That holds for an account you already have and for one you create in the app.",
+    "whyNotStore": "Until the public release, opening the app’s Google Play page is not enough to install it. Follow the four steps below, in order.",
+    "step1Title": "Sign in to your Google account",
+    "step1Body": "In your browser, sign in with the same Google account you use for Google Play on your Android device. If you are not signed in, you cannot join the group in the next step. Use this account for all the remaining steps.",
+    "step1Link": "Sign in to Google",
+    "step2Title": "Join the early-access Google Group",
+    "step2Body": "Open the group's page and press the “Join group” button just below the group's name. If a confirmation screen appears, press “Join group” there too.",
+    "step2Note": "Even when you are signed in, the page says you don't have permission to access this content until you have joined. That is expected: press “Join group” anyway.",
+    "step2ImageAlt": "The Google Group page, with the “Join group” button below the group's name outlined in red, and below it the message “You don't have permission to access this content”.",
+    "step2ImageCaption": "The group's page. The button outlined in red is “Join group”.",
+    "step2Link": "Open the Google Group",
+    "step3Title": "Sign up on Google Play",
+    "step3Body": "Open the sign-up page and press Google Play’s “Become a tester” button. The page is not available until you have finished step 2.",
+    "step3Link": "Open the sign-up page",
+    "step4Title": "Install from Google Play",
+    "step4Body": "Once your registration has taken effect you can install the app from Google Play. This can take a few minutes.",
+    "step4Link": "Open Google Play",
+    "iosNote": "On an iPhone, you can install the app from the App Store.",
+    "iosLink": "Open the App Store"
   },
   "landing": {
     "tagline": "Blindfold Chess Community",
@@ -3315,16 +3395,16 @@
     "dashboard": {
       "title": "Dashboard",
       "comingSoon": "Coming soon...",
-      "vsAi": "🤖 VS AI",
+      "vsAi": "VS AI",
       "newGame": "New Game",
-      "challenge": "🏆 Challenge",
+      "challenge": "Challenge",
       "squareColors": "Square Colors",
       "coordinateQuiz": "Coordinate Quiz",
       "legalMoves": "Legal Moves",
       "diagonalQuiz": "Diagonal Quiz",
       "boardSymmetry": "Board Symmetry",
       "viewLeaderboard": "View Leaderboard →",
-      "topics": "💬 Topics",
+      "topics": "Topics",
       "welcomeGreeting": "Hello, {name}!",
       "welcomeDefaultName": "Player",
       "viewMypage": "My Page",
@@ -3441,6 +3521,35 @@
     "sentDescription": "We've sent a password reset link to your email address.",
     "checkInbox": "Please check your inbox and click the link to reset your password.",
     "backToSignIn": "Back to Sign In"
+  },
+  "emailLink": {
+    "title": {
+      "signup": "Confirm your email address",
+      "recovery": "Set your password",
+      "email_change": "Change your email address"
+    },
+    "description": {
+      "signup": "Press the button to complete your registration.",
+      "recovery": "Press the button to go on to choosing a new password.",
+      "email_change": "Press the button to confirm your new email address."
+    },
+    "button": {
+      "signup": "Complete registration",
+      "recovery": "Continue to set a password",
+      "email_change": "Confirm the change"
+    },
+    "processing": "Processing...",
+    "invalid": {
+      "title": "This link can't be used",
+      "description": "It has already been used or has expired.",
+      "signup": "If your email address is already confirmed, you can sign in.",
+      "recovery": "Please send the password email again.",
+      "email_change": "Please start the email change again.",
+      "toAccount": "Go to your account",
+      "toForgotPassword": "Send a password reset email",
+      "toSignIn": "Sign in",
+      "toMypage": "Go to My Page"
+    }
   },
   "resetPassword": {
     "title": "Reset Password",
@@ -3687,7 +3796,7 @@
       "suggestCta": "Suggest an edit",
       "signInToSuggest": "Sign in to suggest an edit.",
       "formHint": "Edit only what you'd like to change. Identical-to-current submissions are rejected automatically.",
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
       "status": {
@@ -3807,7 +3916,6 @@
       "editProfile": "Edit",
       "myRecords": "My Records",
       "socialTitle": "Social",
-      "interviewBanner": "Answer interview questions and tell us about yourself",
       "activityTitle": "Activity",
       "heatmapLess": "Less",
       "heatmapMore": "More",
@@ -3850,6 +3958,7 @@
     "vsLastMonth": "vs last month",
     "vs2MonthsAgo": "vs 2 months ago",
     "filters": {
+      "period": "Period",
       "boardOrientation": "Board Orientation",
       "white": "White",
       "black": "Black",
@@ -3982,7 +4091,7 @@
     "repertoireChunkLinkedMessage": "{actor} linked a chunk to a position in your Kata",
     "chunkEditRequestSubmittedMessage": "{actor} suggested an edit to your chunk",
     "chunkEditRequestAcceptedMessage": "{actor} accepted your edit suggestion",
-    "newChunkDraftMessage": "{actor} posted a chunk draft",
+    "newChunkDraftMessage": "{actor} posted a chunk that wants feedback",
     "chunkPublishedMessage": "{actor} published a chunk",
     "newGameMessage": "{actor} shared a game",
     "newPositionMemoryMessage": "{actor} created a new position memory problem",
@@ -3990,8 +4099,8 @@
     "puzzleForkedMessage": "{actor} forked your puzzle",
     "puzzleCreatedFromPositionMessage": "{actor} created a puzzle from your position",
     "memoryForkedMessage": "{actor} forked your position memory",
-    "achievementSingleMessage": "🏆 You earned {name}",
-    "achievementMultipleMessage": "🏆 You earned {count} achievements",
+    "achievementSingleMessage": "You earned {name}",
+    "achievementMultipleMessage": "You earned {count} achievements",
     "rankGrantMessage": {
       "default": "You were granted the {rankName} rank"
     },
@@ -4057,7 +4166,13 @@
     "editRequestAccepted": "Edit suggestion accepted",
     "editRequestRejected": "Edit suggestion rejected",
     "editRequestWithdrawn": "Edit suggestion withdrawn",
-    "chunkCreated": "Chunk created"
+    "chunkCreated": "Chunk created",
+    "status": {
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information"
+    }
   },
   "setupUsername": {
     "title": "Create Your Account",
@@ -4305,7 +4420,21 @@
         "modReason": "Reason",
         "modActor": "Actor",
         "modDate": "Date",
-        "adminActions": "Admin Actions"
+        "adminActions": "Admin Actions",
+        "streakSection": "Streak & Reminder",
+        "currentStreak": "Current streak",
+        "longestStreak": "Longest streak",
+        "lastPracticeDate": "Last practice day",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# day} other {# days}} on record)",
+        "neverPractised": "Never practised",
+        "streakToday": "Counted as of",
+        "streakDisplay": "Streak display",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "reminder": "Reminder",
+        "off": "Off",
+        "lastRemindedOn": "Last reminder sent for",
+        "pushDevices": "Push devices"
       }
     },
     "stats": {
@@ -4335,13 +4464,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Users by Current Streak",
+      "usersByStreakHelp": "Each member's streak is counted against today in the time zone saved with their reminder, else the zone of their latest practice day. Members who never practised are in the None band.",
+      "streakSummary": {
+        "activeStreaks": "Active streaks",
+        "practisedToday": "Practised today",
+        "reminderEnabled": "Reminder on",
+        "reminderWithoutDevice": "Reminder on, no device",
+        "displayDisabled": "Streak hidden"
+      },
+      "streakBuckets": {
+        "0": "None",
+        "1": "1 day",
+        "2": "2 days",
+        "3-6": "3–6 days",
+        "7-13": "7–13 days",
+        "14-29": "14–29 days",
+        "30plus": "30+ days"
       }
     },
     "filters": {
       "clearAll": "Clear all",
       "country": "Country",
       "rank": "Rank",
-      "level": "Level"
+      "level": "Level",
+      "streak": "Current streak"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {
@@ -4751,6 +4899,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "This profile is private. Only you can see it, and your posts show their author as \"Anonymous\".",
+    "visibilitySettingsLink": "Change visibility",
     "title": "{displayName}'s Profile",
     "pageTitle": "Profile",
     "defaultDescription": "{displayName}'s profile on Blindfold Chess",
@@ -4835,8 +4985,8 @@
       "saving": "Saving...",
       "deleting": "Deleting...",
       "cancel": "Cancel",
-      "sharePrompt": "💬 Share your thoughts on {name}!",
-      "shareLink": "✏️ Post",
+      "sharePrompt": "Share your thoughts on {name}!",
+      "shareLink": "Post",
       "deleteAnswer": {
         "button": "Delete",
         "confirmTitle": "Delete Answer",
@@ -5876,14 +6026,15 @@
   },
   "ranks": {
     "pageTitle": "Ranks",
-    "pageSubtitle": "🥋 A step-by-step training curriculum to master blindfold chess against AI",
+    "pageSubtitle": "A step-by-step training curriculum to master blindfold chess against AI",
     "requirements": "Requirements",
     "comingSoon": "Coming Soon",
     "challengeScore": "Score {minScore}+ in {challengeName}",
     "examProblem": "Pass the {rankName} exam: {problemName}",
-    "gamePublishWin": "Beat the engine with at least one constraint enabled",
-    "gamePublishWinHiddenBoard": "Starting from the standard initial position, beat the engine with the board hidden throughout",
-    "gamePublishWinHiddenBoardNote": "※ The \"Allow peeking\" option may still be used, up to {maxPeeks} times",
+    "gamePublishWin": "Win with a blindfold setting on",
+    "gamePublishWinNote": "Anything but full sight counts",
+    "gamePublishWinHiddenBoard": "Win with the board hidden",
+    "gamePublishWinHiddenBoardNote": "From the standard start, up to {maxPeeks} peeks",
     "challengeNames": {
       "square_colors": "Square Colors",
       "coordinate_quiz_white": "Coordinate Quiz (White)",
@@ -6034,7 +6185,7 @@
     "currentRankTitle": "Current Rank",
     "nextRankTitle": "Next Rank",
     "nextRankRequirementsComingSoon": "Requirements coming soon",
-    "allAchieved": "You have achieved every rank 🎉",
+    "allAchieved": "You have achieved every rank",
     "viewAllRanks": "View all ranks",
     "viewAllPractices": "View all practices",
     "startAiGame": "Start a game vs the AI",
@@ -6565,5 +6716,13 @@
   },
   "moderation": {
     "blocked": "You can't interact with this user."
+  },
+  "Streak": {
+    "note": "{days}-day streak",
+    "longest": "best {days} days"
+  },
+  "StreakReminder": {
+    "title": "Today's practice",
+    "body": "A few minutes is plenty. Picture the board for a moment?"
   }
 }

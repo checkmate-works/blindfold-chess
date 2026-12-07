@@ -23,7 +23,7 @@ const post = () =>
   POST(
     new Request('http://localhost/api/mobile/v1/challenges/a1/finish', {
       method: 'POST',
-      headers: { Authorization: 'Bearer t' },
+      headers: { Authorization: 'Bearer t', 'X-Time-Zone': 'Asia/Tokyo' },
     }),
     { params: Promise.resolve({ id: 'a1' }) }
   );
@@ -60,6 +60,7 @@ describe('POST /api/mobile/v1/challenges/[id]/finish', () => {
 
     const body = await (await post()).json();
 
+    expect(finishAttemptForUser).toHaveBeenCalledWith('u1', 'a1', 'Asia/Tokyo');
     expect(getChallengeResultSummary).toHaveBeenCalledWith('u1', 'r1');
     expect(body).toEqual({
       status: 'done',

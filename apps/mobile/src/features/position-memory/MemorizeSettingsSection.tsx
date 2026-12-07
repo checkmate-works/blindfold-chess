@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
-import { ListSection, SelectRow } from "../../components";
-import { DISPLAY_MODE_OPTIONS, parseDisplayMode } from "./display-mode";
+import { ListSection, SelectRow, StepperRow } from "../../components";
 import {
-  MEMORIZE_TIME_OPTIONS,
-  type PositionMemorySettings,
-} from "./settings";
+  DISPLAY_MODE_OPTIONS,
+  parseDisplayMode,
+} from "@blindfold-chess/features/position-memory";
+import { MEMORIZE_TIME_OPTIONS, type PositionMemorySettings } from "./settings";
 
 /**
  * The web's position-memory start form as one grouped panel: the display
@@ -39,15 +39,12 @@ export function MemorizeSettingsSection({
         optionTestID="display-mode-option"
         testID="display-mode"
       />
-      <SelectRow
+      <StepperRow
         label={t("positionMemory.setup.memorizeTime")}
         options={MEMORIZE_TIME_OPTIONS}
-        value={
-          MEMORIZE_TIME_OPTIONS.find((s) => s === settings.memorizeSeconds) ??
-          null
-        }
+        value={settings.memorizeSeconds}
         onChange={(memorizeSeconds) => updateSettings({ memorizeSeconds })}
-        formatOption={(s) => t("positionMemory.setup.seconds", { count: s })}
+        formatValue={(s) => t("positionMemory.setup.seconds", { count: s })}
         testID="memorize-time"
       />
     </ListSection>

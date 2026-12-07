@@ -31,6 +31,9 @@ export function GameListItemBase({ game, before, after, statusIconClassName = ''
     }
   };
 
+  const StatusIcon = getStatusIcon(game.status);
+  const statusText = getStatusText(game.status);
+
   return (
     <div className="px-4 sm:px-6 py-3">
       <div className="flex items-center justify-between gap-3">
@@ -39,10 +42,12 @@ export function GameListItemBase({ game, before, after, statusIconClassName = ''
 
           {/* Status Icon */}
           <span
-            className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-base ${statusIconClassName} ${getStatusStyles(game.status)}`}
-            title={getStatusText(game.status)}
+            className={`inline-flex items-center justify-center w-7 h-7 rounded-md ${statusIconClassName} ${getStatusStyles(game.status)}`}
+            title={statusText}
+            role="img"
+            aria-label={statusText}
           >
-            {getStatusIcon(game.status)}
+            <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
 
           {/* Game Info */}

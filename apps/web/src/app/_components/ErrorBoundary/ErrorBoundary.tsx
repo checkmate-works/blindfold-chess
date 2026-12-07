@@ -78,7 +78,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <p className="text-sm text-muted-foreground">Something went wrong.</p>
           <button
             onClick={this.reset}
-            className="mt-2 text-sm text-primary underline hover:no-underline"
+            className="mt-2 text-sm text-link-primary underline hover:no-underline"
           >
             Try again
           </button>

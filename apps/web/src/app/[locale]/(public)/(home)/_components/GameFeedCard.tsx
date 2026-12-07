@@ -38,7 +38,7 @@ export const GameFeedCard = memo(function GameFeedCard({
   const tSharedGames = useTranslations('sharedGames');
   const tCommon = useTranslations('Common');
   const { preferences } = useGamePreferences();
-  const displayName = resolveAuthorName(data.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(data.author, { fallback: tCommon('anonymousUser') });
   const href = `/games/shared/${data.id}`;
 
   return (

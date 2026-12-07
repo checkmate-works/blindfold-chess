@@ -95,10 +95,7 @@ export default async function ProfileGamesPage({ params, searchParams }: Props) 
         locale={locale}
         buildHref={buildHref}
         justNowLabel={tSharedGames('detail.justNow')}
-        authorLabels={{
-          anonymous: tCommon('anonymousUser'),
-          deleted: tCommon('deletedUser'),
-        }}
+        anonymousLabel={tCommon('anonymousUser')}
         colorLabels={{
           white: tPlay('playerColor.white'),
           black: tPlay('playerColor.black'),

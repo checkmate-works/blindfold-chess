@@ -14,7 +14,7 @@ import {
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { db, gameComments, profiles, topicPosts } from './index';
-import { AUTHOR_PROFILE_COLUMNS, liveProfileJoinOn } from './profile-select';
+import { AUTHOR_PROFILE_COLUMNS, presentableProfileJoinOn } from './profile-select';
 
 /** One commenter's avatar-stack entry, as rendered beside a reply count. */
 export type Replier = {
@@ -188,7 +188,7 @@ export async function getReplyMetaMap(
         ...AUTHOR_PROFILE_COLUMNS,
       })
       .from(topicPosts)
-      .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
       .where(filter)
       .orderBy(asc(topicPosts.topicKey), asc(topicPosts.userId), desc(topicPosts.createdAt)),
   ]);
@@ -241,7 +241,7 @@ export async function getGameCommentMetaMap(gameIds: string[]): Promise<Map<stri
         ...AUTHOR_PROFILE_COLUMNS,
       })
       .from(gameComments)
-      .leftJoin(profiles, liveProfileJoinOn(gameComments.authorId))
+      .leftJoin(profiles, presentableProfileJoinOn(gameComments.authorId))
       .where(and(filter, isNotNull(gameComments.authorId)))
       .orderBy(asc(gameComments.gameId), asc(gameComments.authorId), desc(gameComments.createdAt)),
   ]);

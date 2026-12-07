@@ -82,6 +82,14 @@ type PracticeResultScreenProps = {
  * The screen also holds the hand-off between the score's "Incorrect" count
  * and a problem list (`ResultMistakesContext`), since it owns the scroll
  * both sit in.
+ *
+ * A challenge's result keeps the web result page's order: the score card,
+ * then `ChallengeRecordStatus` (the EXP card and "Your record", or the
+ * sign-in row), then the problem details and the related articles where
+ * the module has them. The rest of that page is deliberately not ported:
+ * its leaderboard preview shows other players, which the app never does,
+ * and its native ad and its grid of the other practices in the module's
+ * band are left out too.
  */
 export function PracticeResultScreen({
   setupHref,

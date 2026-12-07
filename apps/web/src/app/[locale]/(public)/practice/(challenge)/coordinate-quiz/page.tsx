@@ -4,6 +4,7 @@
  * @description
  * Top page of the coordinate quiz: the setup form, a help tour, related articles and the leaderboard.
  */
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeTopPage } from '@/app/[locale]/(public)/practice/_lib/createPracticeTopPage';
 import { buildPracticeHelpTour } from '@/app/[locale]/(public)/practice/_lib/practice-help-tour';
 import { CardLink, SectionTitle } from '@/app/[locale]/_components';
@@ -22,21 +23,21 @@ const { generateMetadata, Page } = createPracticeTopPage({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <CardLink
           href="/learn/coordinates/coordinate-confusion"
-          icon="🔄"
+          icon={<ArticleIcon slug="coordinate-confusion" />}
           title={t('practice.coordinateQuiz.articles.coordinateConfusion.title')}
           description={t('practice.coordinateQuiz.articles.coordinateConfusion.description')}
           locale={locale}
         />
         <CardLink
           href="/learn/coordinates/anchor-squares"
-          icon="⚓"
+          icon={<ArticleIcon slug="anchor-squares" />}
           title={t('practice.coordinateQuiz.articles.anchorSquares.title')}
           description={t('practice.coordinateQuiz.articles.anchorSquares.description')}
           locale={locale}
         />
         <CardLink
           href="/learn/notation/algebraic-notation"
-          icon="🔤"
+          icon={<ArticleIcon slug="algebraic-notation" />}
           title={t('practice.coordinateQuiz.articles.algebraicNotation.title')}
           description={t('practice.coordinateQuiz.articles.algebraicNotation.description')}
           locale={locale}

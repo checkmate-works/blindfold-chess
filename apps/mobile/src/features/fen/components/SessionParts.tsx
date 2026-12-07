@@ -1,8 +1,10 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import type { ReactNode } from "react";
+import { useNavigation } from "expo-router";
+import { useLayoutEffect, type ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+
+import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 
 import {
   useTheme,
@@ -17,8 +19,9 @@ import {
 /**
  * The parts the FEN drill and position memory stack the same way on their
  * session screens, after the web's `FenRecreate` and
- * `PositionMemoryRecreate`: the FEN box and the clear / flip tools above the
- * board. The problem progress over them is the shared `ProgressBar`.
+ * `PositionMemoryRecreate`: the FEN box, the tools above the board that
+ * change what is on it, and the header's flip button. The problem progress
+ * over them is the shared `ProgressBar`.
  */
 
 /**
@@ -71,11 +74,16 @@ export function FenDisplay({
 }
 
 /**
- * The tool buttons above the recreation board: clear (after a confirmation,
- * and off while the board is empty) and flip, in the web's bordered
- * `p-2 rounded-md text-sm` style. The web's FEN drill has only the flip;
- * the app keeps the clear it always had there too, so both drills offer
+ * The tool buttons above the recreation board, which change what is on it:
+ * clear (after a confirmation, and off while the board is empty), in the
+ * web's bordered `p-2 rounded-md text-sm` style. The web's FEN drill has no
+ * clear; the app keeps the one it always had there, so both drills offer
  * the same tools.
+ *
+ * They stay beside the board, each with its name: a pawn alone would not
+ * say "Starting position", and a clear that empties the board does not
+ * belong next to the header's close button. The flip, which changes only
+ * how the board is seen, is in the header (`useFlipHeaderButton`).
  *
  * With `onLoadStart` (position memory opened from an AI game, whose start
  * position is known) a "Starting position" tool comes first: it fills the
@@ -87,12 +95,10 @@ export function FenDisplay({
 export function BoardTools({
   boardEmpty,
   onClear,
-  onFlip,
   onLoadStart,
 }: {
   boardEmpty: boolean;
   onClear: () => void;
-  onFlip: () => void;
   onLoadStart?: () => void;
 }) {
   const { t } = useTranslation();
@@ -146,19 +152,34 @@ export function BoardTools({
           {t("fen.session.clearBoard")}
         </Text>
       </ToolButton>
-      <ToolButton
-        onPress={onFlip}
-        accessibilityLabel={t("fen.session.flipBoard")}
-        testID="flip-board"
-      >
-        <Ionicons
-          name="swap-vertical"
-          size={16}
-          color={colors.mutedForeground}
-        />
-      </ToolButton>
     </View>
   );
+}
+
+/**
+ * Puts the recreation board's flip in the header's trailing slot, where the
+ * AI game, the recall and the puzzle have theirs, so the button is in one
+ * place on every session with a board to turn. `shown` is false while there
+ * is no board to turn (position memory's memorize step, which shows the
+ * position from its side to move).
+ */
+export function useFlipHeaderButton(onFlip: () => void, shown = true) {
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: shown
+        ? () => (
+            <HeaderIconButton
+              icon="swap-vertical"
+              accessibilityLabel={t("fen.session.flipBoard")}
+              onPress={onFlip}
+              testID="flip-board"
+            />
+          )
+        : undefined,
+    });
+  }, [navigation, onFlip, shown, t]);
 }
 
 function ToolButton({
@@ -215,8 +236,7 @@ const styles = StyleSheet.create({
   },
   // The buttons sit side by side, so each is drawn at the app's small
   // control size (at least 44pt tall, 48dp on Android) rather than a 34pt
-  // box widened by `hitSlop`, whose slop would overlap its neighbour's. The
-  // icon-only flip button is 48pt wide from the horizontal padding alone.
+  // box widened by `hitSlop`, whose slop would overlap its neighbour's.
   tool: {
     ...controlSize.sm,
     flexDirection: "row",

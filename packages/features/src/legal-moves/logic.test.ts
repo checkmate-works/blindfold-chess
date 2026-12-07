@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { type RandomSource, getMovesForPiece } from "../common";
 
-import { pieceDisplayMap } from "./constants";
 import {
   generateBalancedMoveQuestions,
   generateIllegalMoveQuestion,
@@ -385,21 +384,5 @@ describe("PIECE_TYPES", () => {
 
   it("has length 5", () => {
     expect(PIECE_TYPES).toHaveLength(5);
-  });
-});
-
-describe("pieceDisplayMap", () => {
-  it("maps every PieceType to a Unicode chess symbol", () => {
-    expect(pieceDisplayMap.b).toBe("\u2657");
-    expect(pieceDisplayMap.n).toBe("\u2658");
-    expect(pieceDisplayMap.r).toBe("\u2656");
-    expect(pieceDisplayMap.q).toBe("\u2655");
-    expect(pieceDisplayMap.k).toBe("\u2654");
-  });
-
-  it("has an entry for every PIECE_TYPE", () => {
-    for (const piece of PIECE_TYPES) {
-      expect(pieceDisplayMap[piece]).toBeDefined();
-    }
   });
 });

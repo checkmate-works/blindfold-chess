@@ -91,11 +91,14 @@ describe('savePuzzleResult', () => {
   });
 
   it('rounds fractional counts before calling saveFreePlayResult', async () => {
-    await savePuzzleResult({
-      playerMoveCount: 3.6,
-      incorrectAttempts: 1.4,
-      peekCount: 0.5,
-    });
+    await savePuzzleResult(
+      {
+        playerMoveCount: 3.6,
+        incorrectAttempts: 1.4,
+        peekCount: 0.5,
+      },
+      'Asia/Tokyo'
+    );
 
     expect(mockSaveFreePlayResult).toHaveBeenCalledWith({
       userId: TEST_USER_ID,
@@ -103,6 +106,7 @@ describe('savePuzzleResult', () => {
       correctCount: 4,
       // round-half-to-even: 1.4 → 1, 0.5 → 1 (per Math.round semantics in JS: 0.5 → 1)
       mistakes: 1 + 1,
+      activityTimeZone: 'Asia/Tokyo',
     });
   });
 
@@ -118,6 +122,7 @@ describe('savePuzzleResult', () => {
       menuType: 'puzzle',
       correctCount: 3,
       mistakes: 3,
+      activityTimeZone: null,
     });
   });
 
@@ -134,6 +139,7 @@ describe('savePuzzleResult', () => {
       menuType: 'puzzle',
       correctCount: 3,
       mistakes: 0,
+      activityTimeZone: null,
     });
   });
 

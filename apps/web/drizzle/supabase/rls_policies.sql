@@ -40,8 +40,16 @@ ALTER TABLE "user_roles" FORCE ROW LEVEL SECURITY;
 ALTER TABLE "profiles" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "profiles_select_policy" ON "profiles";
+-- A private profile (`profile_visibility`, see `ProfileVisibility` in
+-- src/lib/users/profile-visibility.ts) is readable by its owner alone, so its
+-- username is not one PostgREST request away for holders of the publishable
+-- key. The policy may test the column even though the client roles are not
+-- granted SELECT on it (foreign_keys_and_grants.sql): column privileges apply
+-- to the columns a query names, not to those a policy reads.
 CREATE POLICY "profiles_select_policy" ON "profiles"
-  FOR SELECT USING (deleted_at IS NULL);
+  FOR SELECT USING (
+    deleted_at IS NULL AND (profile_visibility = 'public' OR id = auth.uid())
+  );
 
 DROP POLICY IF EXISTS "profiles_insert_policy" ON "profiles";
 
@@ -404,6 +412,24 @@ ALTER TABLE "apple_refresh_tokens" ENABLE ROW LEVEL SECURITY;
 -- =============================================================================
 -- RLS on with no policy, so a grant re-added by mistake still exposes no row.
 ALTER TABLE "signup_platforms" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- user_activity_days (the days a member practised — server only)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "user_activity_days" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- user_streak_preferences (streak settings — server only)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "user_streak_preferences" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- push_tokens (push addresses — no client access at all)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+ALTER TABLE "push_tokens" ENABLE ROW LEVEL SECURITY;
 
 -- =============================================================================
 -- achievements (master data — public read, service role only write)

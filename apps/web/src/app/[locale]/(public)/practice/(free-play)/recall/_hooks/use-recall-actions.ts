@@ -151,7 +151,7 @@ export function useRecallActions({
       // `Cannot read properties of undefined (reading 'replace')` and fell
       // into the error boundary.
       //
-      // Observed as BLINDFOLD-CHESS-7A: each event followed a "Don't know"
+      // Observed as BLINDFOLD-CHESS-WEB-7A: each event followed a "Don't know"
       // click in a session opened from a finished game whose recall link
       // carried `pgn=` empty.
       if (correctMove === undefined) return;

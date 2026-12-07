@@ -1,5 +1,6 @@
 'use client';
 
+import { ArticleIcon } from '@/app/[locale]/(public)/learn/_lib/article-icons';
 import { createPracticeResultClient } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultClient';
 
 export const ResultClient = createPracticeResultClient({
@@ -17,7 +18,7 @@ export const ResultClient = createPracticeResultClient({
   extraCompleteProps: (ctx) => ({
     relatedModule: {
       href: '/learn/notation/algebraic-notation',
-      icon: '🔤',
+      icon: <ArticleIcon slug="algebraic-notation" />,
       title: ctx.t('viewArticle'),
       description: ctx.t('articleDescription'),
     },

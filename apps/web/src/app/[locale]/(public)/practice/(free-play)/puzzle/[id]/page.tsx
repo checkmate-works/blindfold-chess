@@ -16,6 +16,7 @@ import { encodeFenToBase64Url } from '@/app/[locale]/(public)/practice/(free-pla
 import { Divider } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { ASIDE_SECONDARY_BUTTON_CLASS } from '../../_components/PositionDetailLayout';
 import { DeletePuzzleButton } from '../_components/DeletePuzzleButton';
 import { loadPuzzleWithSolutions } from '../_lib/load-puzzle';
 import { loadMorePuzzleComments } from './_actions/loadMorePuzzleComments';
@@ -60,12 +61,26 @@ async function PuzzlePlaySection({
 
       <div className="flex flex-col gap-3">
         <Link href={`/practice/position-memory/custom/${encodeFenToBase64Url(fen)}`}>
-          <Button asChild variant="secondary" size="lg" icon={<FaBrain />} fullWidth>
+          <Button
+            asChild
+            variant="secondary"
+            size="lg"
+            className={ASIDE_SECONDARY_BUTTON_CLASS}
+            icon={<FaBrain />}
+            fullWidth
+          >
             {t('detail.memorizeOnly')}
           </Button>
         </Link>
         <Link href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
-          <Button asChild variant="secondary" size="lg" icon={<FaPlusCircle />} fullWidth>
+          <Button
+            asChild
+            variant="secondary"
+            size="lg"
+            className={ASIDE_SECONDARY_BUTTON_CLASS}
+            icon={<FaPlusCircle />}
+            fullWidth
+          >
             {tPlay('newGameFromHere')}
           </Button>
         </Link>

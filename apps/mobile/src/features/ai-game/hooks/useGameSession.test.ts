@@ -268,6 +268,24 @@ describe("useGameSession's operation totals", () => {
     expect(result.current.operationTotals.peeks).toBe(4);
   });
 
+  it("counts a look at the legal moves on the move it helped", () => {
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove: vi.fn().mockReturnValue(new Promise(() => {})),
+        isAiLoading: false,
+      }),
+    );
+
+    act(() => result.current.recordMovePeek());
+    expect(result.current.operationTotals.movePeeks).toBe(1);
+    act(() => {
+      result.current.submitMove("e4" as AlgebraicNotation);
+    });
+    expect(result.current.operationLogs[0]?.movePeekCount).toBe(1);
+  });
+
   it("starts a new game from zero", () => {
     const { result } = renderHook(() =>
       useGameSession({

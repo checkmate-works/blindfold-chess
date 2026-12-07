@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   getFenAfterMoves,
@@ -9,12 +9,11 @@ import type { MoveLogEntry } from "@blindfold-chess/features/recall";
 import type { Side } from "@blindfold-chess/types";
 
 import { Button } from "../../../components";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 import { ChessBoard } from "../../ai-game/components";
 import type { HelpVisuals } from "../../help/help-pages";
+import { OpponentReplyStrip } from "../../puzzle/components/OpponentReplyStrip";
 import { useFrameLoop } from "../../help/use-frame-loop";
-import { recallFeedbackTitle } from "../lib/feedback";
-import type { RecallFeedback } from "../recall-state";
 import { ColorSelector } from "./ColorSelector";
 import { RecallMoveStrip } from "./RecallMoveStrip";
 
@@ -26,7 +25,7 @@ const BOARD_MAX_SIZE = 220;
 
 const noop = () => {};
 
-/** Ply `index` of `GAME` as the log and the result line name it. */
+/** Ply `index` of `GAME` as the log names it. */
 function plyOf(index: number) {
   return {
     moveNumber: Math.floor(index / 2) + 1,
@@ -37,13 +36,6 @@ function plyOf(index: number) {
 
 function entry(index: number, status: MoveLogEntry["status"]): MoveLogEntry {
   return { ...plyOf(index), status };
-}
-
-function feedbackFor(
-  index: number,
-  type: RecallFeedback["type"],
-): RecallFeedback {
-  return { ...plyOf(index), type };
 }
 
 /** A picture the page's text says in words: no taps, no screen reader stop. */
@@ -61,41 +53,34 @@ function Picture({ children }: { children: ReactNode }) {
 }
 
 /**
- * The session's board and result line over the run's log: the position
- * after `plies` moves of `GAME`, the line the last answer left (blank
- * before any, as the session keeps the line's height), and one marker per
- * move recalled so far.
+ * The session's row over the board, the board and the run's log: the
+ * position after `plies` moves of `GAME`, its last move in the row (the
+ * player enters both sides here, so it is "Last move"; before any, the row
+ * waits), and one marker per move recalled so far.
  */
 function RecallFrame({
   plies,
-  feedback,
   log,
 }: {
   plies: number;
-  feedback: RecallFeedback | null;
   log: readonly MoveLogEntry[];
 }) {
   const { t } = useTranslation();
-  const { colors, feedbackColors } = useTheme();
   const fen = getFenAfterMoves(getStartingFen(), GAME.slice(0, plies));
+  const last = plies > 0 ? plyOf(plies - 1) : null;
 
   return (
     <>
+      <OpponentReplyStrip
+        bleed={false}
+        opponentColor={last?.isWhiteMove === false ? "b" : "w"}
+        move={last?.move ?? null}
+        replyCount={0}
+        done={0}
+        total={null}
+        label={t("recall.lastMove")}
+      />
       <ChessBoard fen={fen} maxSize={BOARD_MAX_SIZE} showCoordinates />
-      <Text
-        numberOfLines={1}
-        style={[
-          styles.feedback,
-          {
-            color:
-              feedback?.type === "correct"
-                ? feedbackColors.success
-                : colors.mutedForeground,
-          },
-        ]}
-      >
-        {feedback ? recallFeedbackTitle(feedback, t) : ""}
-      </Text>
       <RecallMoveStrip log={log} onEntryPress={noop} />
     </>
   );
@@ -109,9 +94,9 @@ function RecallFrame({
 const INPUT_FRAMES = [1100, 1100, 1100, 1100, 2400];
 
 /**
- * The input page: the game recalled move by move, each right move named
- * in green, added to the board and marked in the log, so "a right move
- * goes on to the next" is something seen.
+ * The input page: the game recalled move by move, each right move shown
+ * over the board, added to it and marked in the log, so "a right move goes
+ * on to the next" is something seen.
  */
 function MoveByMove() {
   const plies = useFrameLoop(INPUT_FRAMES) + 1;
@@ -119,7 +104,6 @@ function MoveByMove() {
     <Picture>
       <RecallFrame
         plies={plies}
-        feedback={feedbackFor(plies - 1, "correct")}
         log={GAME.slice(0, plies).map((_, i) => entry(i, "correct"))}
       />
     </Picture>
@@ -131,8 +115,8 @@ const DONT_KNOW_FRAMES = [2000, 2600];
 
 /**
  * The "I don't know" page: stuck before the game's last move with the
- * session's button under the board, then the answer on the board and in
- * the result line, and an amber marker in the log for the move given up.
+ * session's button under the board, then the answer on the board and
+ * over it, and an amber marker in the log for the move given up.
  */
 function RevealAnswer() {
   const { t } = useTranslation();
@@ -144,12 +128,11 @@ function RevealAnswer() {
     <Picture>
       <RecallFrame
         plies={revealed ? GAME.length : last}
-        feedback={revealed ? feedbackFor(last, "skipped") : null}
         log={revealed ? [...recalled, entry(last, "skipped")] : recalled}
       />
       <Button
         title={t("recall.dontKnow")}
-        icon="help-circle"
+        icon="bulb"
         variant={revealed ? "outline" : "primary"}
         size="lg"
         onPress={noop}
@@ -191,11 +174,5 @@ export const RECALL_HELP_VISUALS: HelpVisuals = {
 const styles = StyleSheet.create({
   stack: {
     gap: spacing.sm,
-  },
-  feedback: {
-    fontSize: fontSize.sm,
-    lineHeight: 20,
-    minHeight: 20,
-    textAlign: "center",
   },
 });
