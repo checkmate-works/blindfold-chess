@@ -26,7 +26,9 @@ import { useTheme, fontSize, spacing } from "../../theme";
  * code from the confirmation email (`SignUpCodeForm`), which signs the user
  * in without leaving the app. The web instead asks the user to open the
  * email's link; a phone's mail app would open that link in the browser,
- * whose session the app does not share.
+ * whose session the app does not share. The code screen's "Change email
+ * address" comes back here with the form as it was left, so only the
+ * address needs fixing before registering again.
  *
  * "Sign in" goes back when sign-up was pushed from sign-in. Opened any other
  * way — first in the account modal from the home tab's card, or pushed from
@@ -88,7 +90,12 @@ export default function SignUpScreen() {
 
   if (sentTo !== null) {
     return (
-      <SignUpCodeForm email={sentTo} password={password} onSignIn={toSignIn} />
+      <SignUpCodeForm
+        email={sentTo}
+        password={password}
+        onSignIn={toSignIn}
+        onChangeEmail={() => setSentTo(null)}
+      />
     );
   }
 

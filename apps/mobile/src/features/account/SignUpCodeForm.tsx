@@ -25,6 +25,11 @@ type Props = {
   password: string;
   /** Leaves for sign-in, for a user who confirmed with the email's link. */
   onSignIn: () => void;
+  /**
+   * Back to the sign-up form, with what was typed there still filled in, to
+   * correct the address and register again.
+   */
+  onChangeEmail: () => void;
 };
 
 /**
@@ -46,8 +51,24 @@ type Props = {
  * calls Supabase Auth directly, which applies the project's per-address send
  * interval; the user metadata set at sign-up stays on the user, so the new
  * email carries a code too.
+ *
+ * The address the code went to stands on a line of its own, larger than the
+ * text around it, with "Change email address" right under it. A mistyped
+ * address is the usual reason no code arrives, and nothing else tells the
+ * user so: the send succeeds and the email bounces later, out of the app's
+ * sight (and an address that is already registered gets no email at all,
+ * with the same answer, so that sign-up does not reveal which addresses
+ * have accounts). Inside a sentence, a one-letter slip in the part before
+ * the @ was easy to read past; on its own line it is what the eye lands on.
+ * Changing the address goes back to the sign-up form rather than editing it
+ * here, because a new address needs a new registration.
  */
-export function SignUpCodeForm({ email, password, onSignIn }: Props) {
+export function SignUpCodeForm({
+  email,
+  password,
+  onSignIn,
+  onChangeEmail,
+}: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const finishSignIn = useFinishSignIn();
@@ -117,8 +138,22 @@ export function SignUpCodeForm({ email, password, onSignIn }: Props) {
         {t("account.confirmCode.title")}
       </Text>
       <Text style={[styles.body, { color: colors.foreground }]}>
-        {t("account.confirmCode.description", { email })}
+        {t("account.confirmCode.description")}
       </Text>
+      <Text
+        style={[styles.address, { color: colors.foreground }]}
+        testID="sign-up-code-address"
+      >
+        {email}
+      </Text>
+      <Button
+        title={t("account.confirmCode.changeEmail")}
+        variant="outline"
+        size="sm"
+        icon="create-outline"
+        onPress={onChangeEmail}
+        style={styles.changeEmail}
+      />
       <Text style={[styles.body, { color: colors.mutedForeground }]}>
         {t("account.confirmCode.checkSpam")}
       </Text>
@@ -194,6 +229,13 @@ const styles = StyleSheet.create({
   body: {
     fontSize: fontSize.md,
     lineHeight: 24,
+  },
+  address: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+  },
+  changeEmail: {
+    alignSelf: "flex-start",
   },
   small: {
     fontSize: fontSize.sm,
