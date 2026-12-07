@@ -69,7 +69,7 @@ const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/';
 const GROUP_JOIN_SCREENSHOT = {
   src: '/images/android-beta/google-group-join-button.webp',
   width: 684,
-  height: 410,
+  height: 404,
 };
 
 type Step = {
