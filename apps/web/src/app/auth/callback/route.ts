@@ -400,10 +400,10 @@ async function consumeEmailLink(
 /**
  * The same redirect as a 303. A 307 from a POST makes the browser POST to
  * the destination too. Headers are copied whole, so cookies set on the
- * original response (the registration cookie's deletion, the ads-hidden
- * cookie) carry over. A destination on this site is made relative, for the
- * reason {@link parkEmailLink} gives: the session the POST just issued
- * belongs to the host the browser is on.
+ * original response (such as the registration cookie's deletion) carry over.
+ * A destination on this site is made relative, for the reason
+ * {@link parkEmailLink} gives: the session the POST just issued belongs to
+ * the host the browser is on.
  */
 function seeOther(response: NextResponse, origin: string): NextResponse {
   const headers = new Headers(response.headers);
