@@ -49,12 +49,9 @@
     },
     "lint": {},
     "typecheck": {},
-    "test": {
-      "passThroughEnv": [
-        "POSTGRES_URL",
-        "POSTGRES_URL_NON_POOLING",
-        "DATABASE_URL"
-      ]
+    "test": {},
+    "test:db": {
+      "cache": false
     },
     "test:watch": {
       "cache": false,
