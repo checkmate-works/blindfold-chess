@@ -1,0 +1,10 @@
+# The repository's "Sponsor" button. GitHub reads this file only from the
+# default branch.
+#
+# `custom` points at the site's own support page (monthly and one-time
+# support through Stripe). The path has no locale on purpose: the site
+# redirects it to the visitor's language.
+#
+# Add `github: checkmate-works` once the organization's GitHub Sponsors
+# profile is approved. Until then the entry has no profile to point at.
+custom: ['https://www.blindfold-chess.online/support']
