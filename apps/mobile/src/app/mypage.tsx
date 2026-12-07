@@ -30,7 +30,7 @@ import {
   ExpActivitySectionSkeleton,
 } from "../features/activity/ExpActivitySection";
 import { isSupportAvailable } from "../features/support/support-products";
-import { openWebPage, openWebPageInApp } from "../lib/web-pages";
+import { openWebPage } from "../lib/web-pages";
 import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 
 /** The made-up Exp of the sample a guest sees under the sign-up card. */
@@ -271,9 +271,7 @@ function SuspendedNotice() {
         title={t("mypage.suspended.contact")}
         variant="secondary"
         size="sm"
-        onPress={() =>
-          openWebPageInApp("/contact", i18n.language, colors.linkPrimary)
-        }
+        onPress={() => openWebPage("/contact", i18n.language)}
         testID="mypage-suspended-contact"
       />
     </Card>
