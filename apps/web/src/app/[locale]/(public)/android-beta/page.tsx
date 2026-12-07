@@ -18,13 +18,19 @@
  * as one piece.
  *
  * @flow
- * 1. Join the testers' Google Group (`ANDROID_TESTERS_GROUP_URL`).
- * 2. Opt in on Google Play's testing page (`ANDROID_TESTING_OPT_IN_URL`); Google shows that
+ * 1. Sign in to Google in the browser, with the account used for Google Play. Signed out, the
+ *    group page offers no way in but "contact the owners and managers".
+ * 2. Join the testers' Google Group (`ANDROID_TESTERS_GROUP_URL`). Signed in but not yet a
+ *    member, the page shows the join button above a "you don't have permission to access this
+ *    content" message, which reads as a dead end; the step's note and the annotated screenshot
+ *    are there to get people past it.
+ * 3. Opt in on Google Play's testing page (`ANDROID_TESTING_OPT_IN_URL`); Google shows that
  *    page only to members of the group, hence the order.
- * 3. Install from the Google Play listing (`ANDROID_PLAY_STORE_URL`).
+ * 4. Install from the Google Play listing (`ANDROID_PLAY_STORE_URL`).
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import Image from 'next/image';
 
 import {
   ANDROID_BETA_PATH,
@@ -52,9 +58,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** Google's own account page, which also shows which account the browser is signed in with. */
+const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/';
+
+/**
+ * The Google Group page as a signed-in non-member sees it, cropped below Google's top bar (so
+ * no account avatar), with the join button outlined in red. One English capture (`?hl=en`)
+ * serves every locale; the caption gives the button's name in the reader's language too.
+ */
+const GROUP_JOIN_SCREENSHOT = {
+  src: '/images/android-beta/google-group-join-button.webp',
+  width: 684,
+  height: 410,
+};
+
 type Step = {
   title: string;
   body: string;
+  /** Emphasised: the point at which people give up. */
+  note?: string;
+  screenshot?: { alt: string; caption: string };
   linkLabel: string;
   href: string;
 };
@@ -72,25 +95,38 @@ export default async function AndroidBetaPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'androidBeta' });
 
-  // Order matters: Google shows the opt-in page only to members of the testers' group, and
-  // the store listing offers the install only after the opt-in has taken effect.
+  // `hl` shows Google's pages in the page's language whatever the account's language is, so
+  // the button labels the copy quotes are the ones on screen.
+  const inPageLanguage = (url: string) => `${url}?hl=${locale}`;
+
+  // Order matters: the group can be joined only when signed in, Google shows the opt-in page
+  // only to members of the testers' group, and the store listing offers the install only
+  // after the opt-in has taken effect.
   const steps: Step[] = [
     {
       title: t('step1Title'),
       body: t('step1Body'),
       linkLabel: t('step1Link'),
-      href: ANDROID_TESTERS_GROUP_URL,
+      href: GOOGLE_SIGN_IN_URL,
     },
     {
       title: t('step2Title'),
       body: t('step2Body'),
+      note: t('step2Note'),
+      screenshot: { alt: t('step2ImageAlt'), caption: t('step2ImageCaption') },
       linkLabel: t('step2Link'),
-      href: ANDROID_TESTING_OPT_IN_URL,
+      href: inPageLanguage(ANDROID_TESTERS_GROUP_URL),
     },
     {
       title: t('step3Title'),
       body: t('step3Body'),
       linkLabel: t('step3Link'),
+      href: inPageLanguage(ANDROID_TESTING_OPT_IN_URL),
+    },
+    {
+      title: t('step4Title'),
+      body: t('step4Body'),
+      linkLabel: t('step4Link'),
       href: ANDROID_PLAY_STORE_URL,
     },
   ];
@@ -101,14 +137,30 @@ export default async function AndroidBetaPage({ params }: Props) {
         <p>{t('intro')}</p>
         <p>{t('whyNotStore')}</p>
 
-        <p>{t('accountNote')}</p>
-
         {/* Numbered on screen: the copy refers to the steps by number ("step 1"). */}
         <ol className="list-decimal ml-6 space-y-4 marker:font-semibold marker:text-foreground">
           {steps.map((step) => (
             <li key={step.href}>
               <h2 className="mt-0 mb-1 text-base font-semibold text-foreground">{step.title}</h2>
               <p className="my-1">{step.body}</p>
+              {step.note && (
+                <p className="my-2 rounded-md border-l-4 border-primary bg-muted px-3 py-2 font-semibold text-foreground">
+                  {step.note}
+                </p>
+              )}
+              {step.screenshot && (
+                <figure className="my-2 max-w-sm">
+                  <Image
+                    {...GROUP_JOIN_SCREENSHOT}
+                    alt={step.screenshot.alt}
+                    sizes="(max-width: 448px) 100vw, 384px"
+                    className="my-0 h-auto w-full rounded-md border border-border"
+                  />
+                  <figcaption className="mt-1 text-sm text-muted-foreground">
+                    {step.screenshot.caption}
+                  </figcaption>
+                </figure>
+              )}
               <p className="my-1">
                 <ExternalLink href={step.href}>{step.linkLabel}</ExternalLink>
               </p>
