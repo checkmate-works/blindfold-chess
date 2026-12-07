@@ -13,7 +13,7 @@ import type * as Actual from '../subscription';
  * hide a real function behind the test.
  */
 export const hasActiveSubscription = vi.fn<typeof Actual.hasActiveSubscription>(async () => false);
-export const hasActiveSubscriptionUncached = vi.fn<typeof Actual.hasActiveSubscriptionUncached>(
+export const hasBillingSubscriptionUncached = vi.fn<typeof Actual.hasBillingSubscriptionUncached>(
   async () => false
 );
 export const getUserSubscription = vi.fn<typeof Actual.getUserSubscription>(async () => null);

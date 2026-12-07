@@ -2567,7 +2567,6 @@
       },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",
-        "perk": "Black belt holders are exempt from ads.",
         "signUpBody": "Sign up, and a win like this one played while signed in promotes you to the black belt."
       },
       "guestPromotion": {
@@ -3158,7 +3157,7 @@
     "cookieDetailsDescription": "The following types of cookies are used on the Site:",
     "cookieDetailsItem1": "Essential cookies — Used for recording cookie consent",
     "cookieDetailsItem2": "Analytics cookies — Used for access analysis (Google Analytics)",
-    "cookieDetailsItem3": "Functional cookies — Used to remember your language, dismissed announcements, and whether your plan hides ads",
+    "cookieDetailsItem3": "Functional cookies — Used to remember your language and dismissed announcements",
     "cookieDetailsNote": "Analytics cookies are the only ones that require your consent, and the cookie banner is where you give or refuse it. You can change your choice at any time from “Cookie settings” in the footer.",
     "dataRetentionTitle": "Data Retention",
     "dataRetentionDescription": "Data retention periods vary by type:",
@@ -5919,6 +5918,10 @@
       "button": "Support once"
     },
     "thanks": "Thank you for your support.",
+    "error": {
+      "generic": "Couldn't start the payment. Please try again in a moment.",
+      "rateLimited": "Too many attempts. Please wait a while and try again."
+    },
     "notes": {
       "payment": "Payments are processed securely by Stripe, in US dollars.",
       "monthlyChange": "You can change the amount or stop monthly support at any time from My Page.",

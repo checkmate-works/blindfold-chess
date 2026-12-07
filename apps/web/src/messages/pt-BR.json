@@ -2567,7 +2567,6 @@
       },
       "dan": {
         "title": "Você cumpriu as condições para a faixa preta (1.º Dan)",
-        "perk": "Detentores da faixa preta são isentos de anúncios.",
         "signUpBody": "Registre-se e, ao vencer uma partida assim com a sessão iniciada, você será promovido à faixa preta."
       },
       "guestPromotion": {
@@ -3158,7 +3157,7 @@
     "cookieDetailsDescription": "Os seguintes tipos de cookies são utilizados no Site:",
     "cookieDetailsItem1": "Cookies essenciais — Utilizados para registrar o consentimento de cookies",
     "cookieDetailsItem2": "Cookies analíticos — Utilizados para análise de acesso (Google Analytics)",
-    "cookieDetailsItem3": "Cookies funcionais — Utilizados para lembrar seu idioma, os avisos dispensados e se seu plano oculta os anúncios",
+    "cookieDetailsItem3": "Cookies funcionais — Utilizados para lembrar seu idioma e os avisos dispensados",
     "cookieDetailsNote": "Os cookies analíticos são os únicos que exigem seu consentimento, e o banner de cookies é onde você o concede ou recusa. Você pode alterar sua escolha a qualquer momento em “Configurações de cookies” no rodapé.",
     "dataRetentionTitle": "Retenção de Dados",
     "dataRetentionDescription": "Os períodos de retenção de dados variam por tipo:",
@@ -5919,6 +5918,10 @@
       "button": "Apoiar uma vez"
     },
     "thanks": "Obrigado pelo seu apoio.",
+    "error": {
+      "generic": "Não foi possível iniciar o pagamento. Tente novamente em instantes.",
+      "rateLimited": "Muitas tentativas. Aguarde um pouco e tente novamente."
+    },
     "notes": {
       "payment": "Os pagamentos são processados com segurança pela Stripe, em dólares americanos.",
       "monthlyChange": "Você pode alterar o valor ou parar o apoio mensal a qualquer momento em Minha Página.",

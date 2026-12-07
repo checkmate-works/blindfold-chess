@@ -35,6 +35,16 @@ function formatUsd(amount: number): string {
   return `$${amount}`;
 }
 
+/**
+ * Why the last Checkout attempt did not start, and from which card. Only two
+ * wordings: a rate limit is something the visitor can wait out, everything
+ * else is "try again shortly".
+ */
+type CheckoutFailure = {
+  kind: SupportChoice['kind'];
+  reason: 'rateLimited' | 'generic';
+};
+
 const PRIMARY_BUTTON_CLASS =
   'w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60';
 
@@ -51,6 +61,16 @@ const PRIMARY_BUTTON_CLASS =
  * The tier picker is a native radio group, so arrow keys move between tiers
  * and screen readers announce it as one choice; the radios are visually
  * hidden and their labels carry the visible style and focus ring.
+ *
+ * ## When Checkout does not start
+ * A failed start shows one `role="alert"` line under the button that was
+ * pressed, in that card only: at a payment entry point, a press that changes
+ * nothing leaves the visitor unable to tell whether the press registered or
+ * the payment failed. There are two wordings -- the per-user rate limit, and
+ * everything else -- and the line clears when either button is pressed again.
+ * A rate limit is not reported to Sentry: it is the visitor's own pace
+ * tripping a limit that works as intended, not an outage to be alerted on.
+ * Other failures still are.
  */
 export function SupportOptions({ locale }: Props) {
   const t = useTranslations('support');
@@ -59,6 +79,7 @@ export function SupportOptions({ locale }: Props) {
   const [isMonthlySupporter, setIsMonthlySupporter] = useState(false);
   const [selectedTier, setSelectedTier] = useState<MonthlySupportTier>(DEFAULT_MONTHLY_TIER);
   const [isStarting, setIsStarting] = useState(false);
+  const [failure, setFailure] = useState<CheckoutFailure | null>(null);
   const monthlyHeadingId = useId();
   const oneTimeHeadingId = useId();
 
@@ -90,6 +111,7 @@ export function SupportOptions({ locale }: Props) {
       router.push(signInUrl);
       return;
     }
+    setFailure(null);
     setIsStarting(true);
     let result: Awaited<ReturnType<typeof createSupportCheckout>> | undefined;
     try {
@@ -103,6 +125,7 @@ export function SupportOptions({ locale }: Props) {
       // Anything else (a network failure) re-enables the buttons so the
       // visitor can try again instead of facing a page that never responds.
       setIsStarting(false);
+      setFailure({ kind: choice.kind, reason: 'generic' });
       captureError(error, 'Checkout error');
       return;
     }
@@ -131,17 +154,29 @@ export function SupportOptions({ locale }: Props) {
         router.push(`/${locale}/mypage/subscription`);
         return;
       case 'rateLimited':
+        setFailure({ kind: choice.kind, reason: 'rateLimited' });
+        return;
       case 'invalidChoice':
       case 'sessionCreationFailed':
+        setFailure({ kind: choice.kind, reason: 'generic' });
         captureError(new Error(`Checkout session error: ${result.error}`), 'Checkout error');
         return;
       default: {
         // Exhaustive over the action's error codes, so a new code is a
-        // compile error here instead of silently joining the branch above.
+        // compile error here instead of silently joining a branch above.
         const _exhaustive: never = result.error;
         void _exhaustive;
       }
     }
+  }
+
+  function failureMessage(kind: SupportChoice['kind']) {
+    if (failure?.kind !== kind) return null;
+    return (
+      <p role="alert" className="mt-3 text-sm text-destructive">
+        {failure.reason === 'rateLimited' ? t('error.rateLimited') : t('error.generic')}
+      </p>
+    );
   }
 
   return (
@@ -195,6 +230,7 @@ export function SupportOptions({ locale }: Props) {
             >
               {t('monthly.start', { amount: formatUsd(selectedTier) })}
             </button>
+            {failureMessage('monthly')}
           </div>
         )}
       </section>
@@ -215,6 +251,7 @@ export function SupportOptions({ locale }: Props) {
         >
           {t('oneTime.button')}
         </button>
+        {failureMessage('oneTime')}
       </section>
     </div>
   );

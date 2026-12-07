@@ -2567,7 +2567,6 @@
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
-        "perk": "黒帯は広告表示が免除される特典があります。",
         "signUpBody": "登録すると、ログイン中にこのような対局で勝利したときに黒帯に昇格します。"
       },
       "guestPromotion": {
@@ -3158,7 +3157,7 @@
     "cookieDetailsDescription": "当サイトでは、以下の種類のCookieを使用しています:",
     "cookieDetailsItem1": "必須Cookie — Cookie同意の記録に使用",
     "cookieDetailsItem2": "分析用Cookie — アクセス解析に使用(Google Analytics)",
-    "cookieDetailsItem3": "機能Cookie — 表示言語、閉じたお知らせ、広告非表示プランの状態の保持に使用",
+    "cookieDetailsItem3": "機能Cookie — 表示言語と閉じたお知らせの保持に使用",
     "cookieDetailsNote": "同意が必要なのは分析用Cookieのみで、Cookie同意バナーから同意または拒否を選択できます。選択はページ下部の「Cookie設定」からいつでも変更できます。",
     "dataRetentionTitle": "データの保持",
     "dataRetentionDescription": "データの保持期間は種類によって異なります:",
@@ -5919,6 +5918,10 @@
       "button": "一度だけ支援する"
     },
     "thanks": "ご支援ありがとうございます。",
+    "error": {
+      "generic": "お支払いの画面を開けませんでした。少し待ってからもう一度お試しください。",
+      "rateLimited": "試行回数が上限に達しました。しばらく待ってからもう一度お試しください。"
+    },
     "notes": {
       "payment": "お支払いは Stripe で安全に処理されます。金額は米ドルです。",
       "monthlyChange": "毎月の支援は、マイページからいつでも金額の変更・停止ができます。",

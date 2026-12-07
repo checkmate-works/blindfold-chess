@@ -2567,7 +2567,6 @@
       },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
-        "perk": "Los poseedores del cinturón negro están exentos de anuncios.",
         "signUpBody": "Regístrate y, cuando ganes una partida así con la sesión iniciada, ascenderás al cinturón negro."
       },
       "guestPromotion": {
@@ -3158,7 +3157,7 @@
     "cookieDetailsDescription": "Los siguientes tipos de cookies se utilizan en el Sitio:",
     "cookieDetailsItem1": "Cookies esenciales — Utilizadas para registrar el consentimiento de cookies",
     "cookieDetailsItem2": "Cookies analíticas — Utilizadas para análisis de acceso (Google Analytics)",
-    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma, los avisos descartados y si tu plan oculta los anuncios",
+    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma y los avisos descartados",
     "cookieDetailsNote": "Las cookies analíticas son las únicas que requieren tu consentimiento, y el banner de cookies es donde lo das o lo rechazas. Puedes cambiar tu elección en cualquier momento desde «Configuración de cookies» en el pie de página.",
     "dataRetentionTitle": "Retención de Datos",
     "dataRetentionDescription": "Los períodos de retención de datos varían según el tipo:",
@@ -5919,6 +5918,10 @@
       "button": "Apoyar una vez"
     },
     "thanks": "Gracias por tu apoyo.",
+    "error": {
+      "generic": "No se pudo iniciar el pago. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiados intentos. Espera un poco e inténtalo de nuevo."
+    },
     "notes": {
       "payment": "Los pagos los procesa Stripe de forma segura, en dólares estadounidenses.",
       "monthlyChange": "Puedes cambiar el importe o dejar el apoyo mensual en cualquier momento desde Mi Página.",
