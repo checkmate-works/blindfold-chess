@@ -106,3 +106,11 @@ The root `package.json` has version `0.0.0` and is **not versioned**. It serves 
 ### Application Packages
 
 Each application (`apps/web`, `apps/mobile`, etc.) maintains its own independent version following Semantic Versioning.
+
+## License
+
+The source code in this repository is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). If you run a modified version as a network service, the AGPL requires you to offer its source code to that service's users.
+
+The license covers code only. The names "Blindfold Chess" and "Shingan Chess" (心眼チェス), and the logos and icons that identify the service, are not licensed for use by forks: rename and rebrand a fork before running it publicly.
+
+Third-party components keep their own licenses. The chess engine Stockfish and the Maia model are GPL-3.0; the full list ships with each app (`/licenses` on the web, the licenses screen in the mobile app).
