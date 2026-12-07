@@ -27,7 +27,9 @@ export const dynamic = 'force-dynamic';
  * (recording challenges does not need one; appearing on the web's
  * leaderboard does), the avatar's URL (`null` for none), whether the user
  * has opted out of the leaderboards (`hiddenFromLeaderboard`, set with
- * `POST /leaderboard-visibility`), whether the account is banned, and the
+ * `POST /leaderboard-visibility`), who may see the web profile
+ * (`profileVisibility`, set with `POST /profile-visibility`), whether the
+ * account is banned, and the
  * progress the
  * web's mypage leads with: total EXP, the level it gives (`getLevel`, the
  * shared curve) and the highest dojo rank achieved (`null` for none).
@@ -50,6 +52,7 @@ export async function GET(request: Request) {
       username: profile?.username ?? null,
       avatarUrl: profile?.avatarUrl ?? null,
       hiddenFromLeaderboard: profile?.hiddenFromLeaderboard ?? false,
+      profileVisibility: profile?.profileVisibility ?? 'public',
       banned,
       totalExp,
       level: getLevel(totalExp),

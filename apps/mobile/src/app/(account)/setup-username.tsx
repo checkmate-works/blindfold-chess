@@ -12,8 +12,13 @@ import {
   generateUsername,
 } from "@blindfold-chess/features/username";
 
-import { Button, TextField } from "../../components";
-import { submitUsername } from "../../auth/account";
+import {
+  Button,
+  FieldHeader,
+  SegmentedControl,
+  TextField,
+} from "../../components";
+import { submitUsername, type ProfileVisibility } from "../../auth/account";
 import { refreshAccount } from "../../auth/use-auth";
 import { CountryField } from "../../features/account/CountryField";
 import { spacing } from "../../theme";
@@ -68,6 +73,18 @@ function fieldOf(code: string): FormError["field"] {
  * username setup; the app has no such step, and this is the one form a
  * new member fills in.
  *
+ * Last comes the profile visibility (`public` | `private`), which the web
+ * does not ask. A member who signs up in the app may never have heard of
+ * the web, yet the username and display name chosen above are shown there,
+ * on the profile page and the leaderboards, to anyone. So the field says the
+ * account is the website's too, what each choice shows, and that it can be
+ * changed on mypage; it is sent with the names, so a private profile is
+ * private from its first moment. It starts on public: having said what that
+ * means, the form makes it a choice the player sees rather than one made
+ * for them, and a website whose leaderboards are mostly "Anonymous" would
+ * lose what makes them worth reading. It has no Required or Optional pill:
+ * both answers are complete, and one is always chosen.
+ *
  * As on the web, a button under the username fills in a random `player_…`
  * name to start from (`expo-crypto` supplies the bytes: React Native has no
  * Web Crypto). A rejection is shown under the field it is about.
@@ -79,6 +96,7 @@ export default function SetupUsernameScreen() {
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [country, setCountry] = useState<CountryCode | null>(null);
+  const [visibility, setVisibility] = useState<ProfileVisibility>("public");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const usernameError = error?.field === "username" ? error.message : null;
@@ -99,6 +117,7 @@ export default function SetupUsernameScreen() {
       username.trim(),
       displayName.trim(),
       country,
+      visibility,
     );
     if (code === null) {
       await refreshAccount();
@@ -212,6 +231,25 @@ export default function SetupUsernameScreen() {
         disabled={busy}
         testID="country-field"
       />
+      <View style={styles.field}>
+        <FieldHeader
+          label={t("account.setupUsername.visibilityLabel")}
+          description={t("account.setupUsername.visibilityDescription")}
+          note={{
+            text: t("account.setupUsername.visibilityCanChange"),
+            icon: "create-outline",
+          }}
+        />
+        <SegmentedControl
+          options={[
+            { value: "public", label: t("mypage.profileVisibility.public") },
+            { value: "private", label: t("mypage.profileVisibility.private") },
+          ]}
+          value={visibility}
+          onChange={setVisibility}
+          testIDPrefix="profile-visibility-"
+        />
+      </View>
       <Button
         title={t("account.setupUsername.submit")}
         onPress={handleSubmit}
@@ -231,6 +269,10 @@ const styles = StyleSheet.create({
   },
   group: {
     gap: spacing.sm,
+  },
+  /** `CountryField`'s gap between its header and its control. */
+  field: {
+    gap: spacing.xs + 2,
   },
   generate: {
     alignSelf: "flex-end",

@@ -14,7 +14,7 @@ import {
   chessOpenings,
   db,
   likes,
-  liveProfileJoinOn,
+  presentableProfileJoinOn,
   profiles,
   repertoireChapters,
   repertoireOpenings,
@@ -158,7 +158,7 @@ export async function listPublicRepertoiresForOpening(
     .from(repertoireOpenings)
     .innerJoin(chessOpenings, eq(chessOpenings.id, repertoireOpenings.openingId))
     .innerJoin(repertoires, eq(repertoires.id, repertoireOpenings.repertoireId))
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(
       and(
         publicRepertoiresForOpening(openingSlug),
@@ -225,7 +225,7 @@ export async function listPublicRepertoires(
     db
       .select(REPERTOIRE_CARD_COLUMNS)
       .from(repertoires)
-      .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
       .$dynamic(),
     {
       where: and(
@@ -267,7 +267,7 @@ export async function listRepertoiresForUser(userId: string): Promise<Repertoire
   const rows = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(and(eq(repertoires.userId, userId), isNull(repertoires.deletedAt)))
     .orderBy(desc(repertoires.createdAt));
 
@@ -286,7 +286,7 @@ export async function listBuildingRepertoiresForUser(
   const rows = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(
       and(
         eq(repertoires.userId, userId),
@@ -427,7 +427,7 @@ export const getRepertoireForViewer = cache(async function getRepertoireForViewe
   const [row]: RepertoireCardRow[] = await db
     .select(REPERTOIRE_CARD_COLUMNS)
     .from(repertoires)
-    .leftJoin(profiles, liveProfileJoinOn(repertoires.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(repertoires.userId))
     .where(and(eq(repertoires.id, id), isNull(repertoires.deletedAt)))
     .limit(1);
   if (!row) return null;

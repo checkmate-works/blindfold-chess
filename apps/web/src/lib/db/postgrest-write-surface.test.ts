@@ -187,10 +187,10 @@ describe('PostgREST visibility of soft-deleted content', () => {
 describe('PostgREST column visibility of profiles', () => {
   /**
    * Profile columns no client role may read: whether and when a member was
-   * banned, and a member's own leaderboard opt-out. Every other column is part
-   * of the public profile.
+   * banned, and a member's own leaderboard opt-out and profile visibility.
+   * Every other column is part of the public profile.
    */
-  const PRIVATE_COLUMNS = ['banned_at', 'hidden_from_leaderboard'];
+  const PRIVATE_COLUMNS = ['banned_at', 'hidden_from_leaderboard', 'profile_visibility'];
 
   const sql = grantsSql.replace(/--[^\n]*/g, '');
   const selectStatements = [

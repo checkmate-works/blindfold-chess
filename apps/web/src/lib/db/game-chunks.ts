@@ -12,7 +12,7 @@ import { linkableChunkPredicate } from '@/lib/chunks/linkability';
 import { CHUNK_LINK_COLUMNS, type ChunkLink, mapChunkLinkRow } from './chunk-link-row';
 import { publiclyVisible } from './games-visibility';
 import { db } from './index';
-import { liveProfileJoinOn } from './profile-select';
+import { presentableProfileJoinOn } from './profile-select';
 import { chunks, gameChunks, games, profiles } from './schema';
 
 /** A chunk link anchored to a move. */
@@ -35,7 +35,7 @@ export async function listGameChunks(gameId: string): Promise<GameChunkItem[]> {
     })
     .from(gameChunks)
     .innerJoin(chunks, eq(chunks.id, gameChunks.chunkId))
-    .leftJoin(profiles, liveProfileJoinOn(gameChunks.suggestedById))
+    .leftJoin(profiles, presentableProfileJoinOn(gameChunks.suggestedById))
     .where(and(eq(gameChunks.gameId, gameId), isNull(chunks.deletedAt)))
     .orderBy(asc(gameChunks.ply), asc(gameChunks.createdAt));
 

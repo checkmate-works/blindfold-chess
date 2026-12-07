@@ -78,12 +78,9 @@ type Props = {
   /** Resolved `t('justNow')` from `i18nNamespace`. */
   justNowLabel: string;
   /**
-   * The word that fills the name slot when `profile` is null — for most
-   * catalogs `Common.deletedUser`, since nothing but a game can be published
-   * without an account. A games list resolves it per row instead: a game
-   * nobody signed in to publish is anonymous, not abandoned, and calling it
-   * "(deleted user)" is what the whole `/games/shared` gallery used to say.
-   * See `resolveNullableAuthorName`.
+   * The word that fills the name slot when `profile` is null:
+   * `Common.anonymousUser`, whether the author is deleted, private or (for a
+   * game) never had an account.
    *
    * Supplied by the caller rather than read here because this card renders
    * from both Server and Client Components, which reach next-intl through

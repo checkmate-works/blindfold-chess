@@ -4,7 +4,7 @@ import { SUPPORTED_LOCALES } from '@/config';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { db, positions, profiles } from '@/lib/db';
-import { profileNotDeleted } from '@/lib/db/profile-not-deleted';
+import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import type { PositionKind } from '@/lib/positions/kind';
 
 import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
@@ -28,16 +28,17 @@ async function buildProblemAuthorEntries(
       .selectDistinct({ username: profiles.username })
       .from(positions)
       .innerJoin(profiles, eq(positions.userId, profiles.id))
-      // `profileNotDeleted` rather than `isNull(profiles.deletedAt)`: the
-      // exclusion has to hold over every row in `positions`, and testing the
-      // live side of `profiles` there is what the helper's `@design` note
+      // `profilePresentable` rather than a condition on the joined row: the
+      // exclusion (deleted and private authors, whose profile pages are 404)
+      // has to hold over every row in `positions`, and testing the common
+      // side of `profiles` there is what `profileNotDeleted`'s `@design` note
       // documents as the spelling that seq-scans the whole table. The join
       // stays — it is how the username is projected — but it no longer filters.
       .where(
         and(
           eq(positions.type, type),
           isNull(positions.deletedAt),
-          profileNotDeleted(positions.userId)
+          profilePresentable(positions.userId)
         )
       );
 

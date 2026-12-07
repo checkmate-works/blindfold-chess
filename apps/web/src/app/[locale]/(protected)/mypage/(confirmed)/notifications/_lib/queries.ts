@@ -1,6 +1,6 @@
 import { type SQL, and, desc, eq } from 'drizzle-orm';
 
-import { db, notifications, profiles } from '@/lib/db';
+import { db, notifications, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 import type { NotificationType } from '@/lib/notifications/types';
@@ -70,7 +70,7 @@ export async function getNotifications(
       actorAvatarUrl: profiles.avatarUrl,
     })
     .from(notifications)
-    .leftJoin(profiles, eq(notifications.actorId, profiles.id))
+    .leftJoin(profiles, presentableProfileJoinOn(notifications.actorId))
     .where(where)
     .orderBy(desc(notifications.createdAt))
     .limit(PAGE_SIZE)

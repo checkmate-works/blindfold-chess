@@ -38,7 +38,7 @@ export const PositionFeedCard = memo(function PositionFeedCard({
   const tFeed = useTranslations('home.feed.position');
   const tCommon = useTranslations('Common');
   const { preferences } = useGamePreferences();
-  const displayName = resolveAuthorName(data.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(data.author, { fallback: tCommon('anonymousUser') });
   // Resolve the correct detail-page path based on the position's `type`.
   // Returns `null` for types without a detail page (e.g. `sequence`), in
   // which case the permalink slot renders a non-link <time>.

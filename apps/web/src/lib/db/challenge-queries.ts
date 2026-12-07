@@ -6,12 +6,13 @@ import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 
 import { db } from './index';
 import { startOfCurrentMonth, startOfCurrentWeek } from './period-range';
-import { AUTHOR_PROFILE_COLUMNS } from './profile-select';
+import { maskedSocialAuthorColumns, presentableProfilePSql } from './profile-select';
 import { challengeBestScores, challengeResults, profiles } from './schema';
 
 type LeaderboardRow = {
   userId: string;
-  username: string;
+  /** `null` with the other identity fields when the player is private. */
+  username: string | null;
   score: number;
   incorrectAnswers: number;
   timeTaken: number;
@@ -178,9 +179,7 @@ export async function getAllTimeRanking(
         // 20th, if the rows above it include a tie). Numbering the page rows
         // in TS instead cannot see the ties it is paginating over.
         rank: rankOver(challengeBestScores),
-        ...AUTHOR_PROFILE_COLUMNS,
-        country: profiles.country,
-        flair: profiles.flair,
+        ...maskedSocialAuthorColumns(),
       })
       .from(challengeBestScores)
       .innerJoin(profiles, eq(challengeBestScores.userId, profiles.id))
@@ -259,9 +258,7 @@ async function getPeriodRanking(
         incorrectAnswers: bestPerUser.incorrectAnswers,
         timeTaken: bestPerUser.timeTaken,
         rank: rankOver(bestPerUser),
-        ...AUTHOR_PROFILE_COLUMNS,
-        country: profiles.country,
-        flair: profiles.flair,
+        ...maskedSocialAuthorColumns(),
       })
       .from(bestPerUser)
       .innerJoin(profiles, eq(bestPerUser.userId, profiles.id))
@@ -384,7 +381,7 @@ export async function getUserMonthlyRank(
 
 type RawRankedRow = {
   user_id: string;
-  username: string;
+  username: string | null;
   score: number;
   incorrect_answers: number;
   time_taken: number;
@@ -419,7 +416,11 @@ async function lookupRankedRow(scores: SQL, userId: string): Promise<RankedLeade
   const [row] = await db.execute<RawRankedRow>(sql`
     SELECT ranked.user_id, ranked.score, ranked.incorrect_answers,
            ranked.time_taken, ranked.rank::int,
-           p.username, p.display_name, p.avatar_url, p.country, p.flair
+           CASE WHEN ${presentableProfilePSql()} THEN p.username END AS username,
+           CASE WHEN ${presentableProfilePSql()} THEN p.display_name END AS display_name,
+           CASE WHEN ${presentableProfilePSql()} THEN p.avatar_url END AS avatar_url,
+           CASE WHEN ${presentableProfilePSql()} THEN p.country END AS country,
+           CASE WHEN ${presentableProfilePSql()} THEN p.flair END AS flair
     FROM (
       SELECT
         user_id, score, incorrect_answers, time_taken,

@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, lt, notInArray } from 'drizzle-orm';
 
 import { db, feedItems } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
+import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 
@@ -116,6 +117,13 @@ export async function getFeedData({
         entityTypes ? inArray(feedItems.entityType, [...entityTypes]) : undefined,
         excludeEntityTypes ? notInArray(feedItems.entityType, [...excludeEntityTypes]) : undefined,
         actorId ? eq(feedItems.actorId, actorId) : undefined,
+        // A private member's activity is left off every feed but their own
+        // profile timeline as they themselves see it (`ProfileVisibility`).
+        // Checked here rather than only by the profile page's 404, because
+        // `getProfileFeed` takes a profile id straight from the client.
+        actorId !== undefined && actorId === currentUserId
+          ? undefined
+          : profilePresentable(feedItems.actorId),
         liveFeedRow(),
         await excludeBlockedAuthors(feedItems.actorId, currentUserId)
       )

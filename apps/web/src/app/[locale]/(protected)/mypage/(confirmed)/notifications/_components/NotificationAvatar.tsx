@@ -36,7 +36,8 @@ const SYSTEM_ICONS: Record<string, IconType> = {
  * avatar is the one place the viewer can reach the person behind it.
  *
  * Rendered as a sibling of the row link, never inside it: an `<a>` cannot
- * nest another `<a>`, and the row is one. A deleted actor has no profile
+ * nest another `<a>`, and the row is one. An actor who may not be shown
+ * (deleted or private) has no profile
  * to link to, so `buildProfileHref` returns `null` and the avatar renders
  * unlinked with a `?` placeholder.
  */
@@ -56,7 +57,7 @@ export function NotificationAvatar({ notification, actorName, locale }: Props) {
     <UserAvatar
       profileHref={buildProfileHref(actor)}
       avatarUrl={actor?.avatarUrl}
-      displayName={actorName || '?'}
+      displayName={actor ? actorName : '?'}
       locale={locale}
       size="md"
       showName={false}

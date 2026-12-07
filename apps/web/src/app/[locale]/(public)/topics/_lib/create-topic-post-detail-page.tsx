@@ -186,7 +186,7 @@ export function createTopicPostDetailPage<
             : null;
 
     const tCommon = await getTranslations({ locale, namespace: 'Common' });
-    const authorName = resolveAuthorName(post.author, { fallback: tCommon('deletedUser') });
+    const authorName = resolveAuthorName(post.author, { fallback: tCommon('anonymousUser') });
 
     const view = await config.buildView({ locale, params: resolved, topic, post, authorName });
 

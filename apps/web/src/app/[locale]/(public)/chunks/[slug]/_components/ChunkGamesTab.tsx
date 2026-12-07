@@ -48,10 +48,7 @@ export async function ChunkGamesTab({
         reviewedGameIds={reviewedGameIds}
         locale={locale}
         justNowLabel={tSharedGames('detail.justNow')}
-        authorLabels={{
-          anonymous: tCommon('anonymousUser'),
-          deleted: tCommon('deletedUser'),
-        }}
+        anonymousLabel={tCommon('anonymousUser')}
         colorLabels={{
           white: tPlay('playerColor.white'),
           black: tPlay('playerColor.black'),

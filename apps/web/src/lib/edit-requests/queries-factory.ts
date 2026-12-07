@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { and, desc, eq } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 
-import { AUTHOR_PROFILE_COLUMNS, db, profiles } from '@/lib/db';
+import { AUTHOR_PROFILE_COLUMNS, db, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -53,7 +53,7 @@ export function makeEditRequestQueries<TTable extends EditRequestTable>({
           proposer: AUTHOR_PROFILE_COLUMNS,
         })
         .from(table as PgTable)
-        .leftJoin(profiles, eq(table.proposerId, profiles.id))
+        .leftJoin(profiles, presentableProfileJoinOn(table.proposerId))
         .where(eq(parentIdColumn, parentId))
         .orderBy(desc(table.createdAt));
 

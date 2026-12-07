@@ -161,7 +161,7 @@ export function createPositionDetailPage(
 
     const { position, profile } = row;
     const tCommon = await getTranslations({ locale, namespace: 'Common' });
-    const displayName = resolveAuthorName(profile, { fallback: tCommon('deletedUser') });
+    const displayName = resolveAuthorName(profile, { fallback: tCommon('anonymousUser') });
 
     const currentUser = await getOptionalUser();
     const {

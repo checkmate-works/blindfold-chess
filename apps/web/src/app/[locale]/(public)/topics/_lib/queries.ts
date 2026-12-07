@@ -5,7 +5,13 @@ import { unstable_cache } from 'next/cache';
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
-import { SOCIAL_AUTHOR_COLUMNS, db, liveProfileJoinOn, profiles, topicPosts } from '@/lib/db';
+import {
+  SOCIAL_AUTHOR_COLUMNS,
+  db,
+  presentableProfileJoinOn,
+  profiles,
+  topicPosts,
+} from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -20,7 +26,7 @@ import type { PostWithReplyMeta, SortMode, TopicPostWithAuthor } from './shared'
 /**
  * The `topic_posts` + author SELECT every read in this module starts from.
  *
- * LEFT JOIN via `liveProfileJoinOn` so a post whose author deleted their
+ * LEFT JOIN via `presentableProfileJoinOn` so a post whose author deleted their
  * account still surfaces, with a null author. Chain `.where()` / `.orderBy()`
  * / `.limit()` on the result as usual.
  */
@@ -31,7 +37,7 @@ function selectPostsWithAuthor() {
       author: SOCIAL_AUTHOR_COLUMNS,
     })
     .from(topicPosts)
-    .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId));
+    .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId));
 }
 
 type PostAuthorJoinRow = {

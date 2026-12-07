@@ -97,7 +97,7 @@ export const NAMESPACE_CLASSIFICATION = {
   learn: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
-  // Common: deletedUser (feed/comment cards) and pagination
+  // Common: anonymousUser (feed/comment cards) and pagination
   // (LeaderboardDetailContent) are read via useTranslations in Client
   // Components.
   Common: 'client',

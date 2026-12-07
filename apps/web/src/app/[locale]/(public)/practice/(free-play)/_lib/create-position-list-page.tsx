@@ -129,7 +129,7 @@ export function createPositionListPage(config: PositionListPageConfig) {
     const buildHref = (p: number) => buildPaginationHref(locale, basePath, p, sortBy);
 
     const justNowLabel = t('justNow');
-    const authorFallbackLabel = tCommon('deletedUser');
+    const authorFallbackLabel = tCommon('anonymousUser');
 
     // In-list native ads (opt-in per page via `nativeAdSlot`). Server-gated
     // on entitlement by `resolveNativeAds` — ad-free users get an empty pool,

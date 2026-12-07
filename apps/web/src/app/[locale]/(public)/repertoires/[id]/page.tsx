@@ -219,7 +219,7 @@ export default async function RepertoireDetailPage({ params, searchParams }: Pro
 
       <PositionAuthorHeader
         profile={profile}
-        displayName={resolveAuthorName(profile, { fallback: tCommon('deletedUser') })}
+        displayName={resolveAuthorName(profile, { fallback: tCommon('anonymousUser') })}
         createdByLabel={t('detail.createdBy')}
         locale={locale}
         createdAt={repertoire.createdAt}

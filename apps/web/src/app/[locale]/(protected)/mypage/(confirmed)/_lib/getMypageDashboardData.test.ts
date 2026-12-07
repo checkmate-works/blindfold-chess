@@ -94,7 +94,10 @@ vi.mock('@/lib/db', () => {
       displayName: 'profiles.display_name',
       avatarUrl: 'profiles.avatar_url',
     },
-    liveProfileJoinOn: vi.fn((ownerColumn: unknown) => ['liveProfileJoinOn', ownerColumn]),
+    presentableProfileJoinOn: vi.fn((ownerColumn: unknown) => [
+      'presentableProfileJoinOn',
+      ownerColumn,
+    ]),
     likes: hoisted.likesTable,
     topicPosts: hoisted.topicPostsTable,
     userExp: hoisted.userExpTable,

@@ -1,5 +1,5 @@
 import { Link } from '@/i18n/routing';
-import { FiEdit2, FiSlash } from 'react-icons/fi';
+import { FiEdit2, FiLock, FiSlash } from 'react-icons/fi';
 
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
@@ -43,6 +43,8 @@ type Props = {
   followingCount: number;
   labels: {
     editProfile: string;
+    /** The owner's menu item into Settings > Privacy (profile visibility). */
+    visibilitySettings: string;
     followsYou: string;
     followingCount: string;
     followers: string;
@@ -91,6 +93,12 @@ export function ProfileIdentitySection({
                   label: labels.editProfile,
                   href: `/${locale}/mypage/profile`,
                   icon: <FiEdit2 className="h-4 w-4" aria-hidden />,
+                },
+                {
+                  key: 'visibility',
+                  label: labels.visibilitySettings,
+                  href: `/${locale}/preferences?tab=privacy`,
+                  icon: <FiLock className="h-4 w-4" aria-hidden />,
                 },
               ]}
             />

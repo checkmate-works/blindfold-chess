@@ -100,6 +100,15 @@
     "loadFailed": "Não foi possível carregar sua conta.",
     "retry": "Tentar novamente",
     "webProfile": "Ver seu perfil no site",
+    "profileVisibility": {
+      "row": "Visibilidade do perfil",
+      "public": "Público",
+      "private": "Privado",
+      "title": "Visibilidade do perfil",
+      "makePrivate": "Tornar meu perfil privado",
+      "help": "Ninguém além de você poderá abrir sua página de perfil, e seu nome aparecerá como “Anônimo” em tudo o que você publicou — publicações, partidas, problemas, katas — e nos rankings (inclusive quando você mesmo vê). Sua atividade deixa de aparecer na linha do tempo inicial, seus seguidores não são avisados de novas publicações e ninguém pode começar a seguir você. O conteúdo que você publicou continua público. Em algumas páginas, o nome do autor pode levar um tempo para mudar.",
+      "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."
+    },
     "suspended": {
       "title": "Sua conta está suspensa",
       "message": "Você pode continuar praticando e jogando contra a IA, mas nada é adicionado aos seus registros, à sua Exp nem aos rankings. Se achar que é um engano, entre em contato conosco.",
@@ -1247,7 +1256,10 @@
       "displayNamePlaceholder": "ex., João Xadrez",
       "countryLabel": "País",
       "countryDescription": "Aparece como bandeira no seu perfil.",
-      "countryCanChange": "Você pode alterar depois."
+      "countryCanChange": "Você pode alterar depois.",
+      "visibilityLabel": "Visibilidade do perfil",
+      "visibilityDescription": "Sua conta é a mesma do site. Se for público, seu nome de usuário e seu nome de exibição aparecem na sua página de perfil e nos rankings do site. Se for privado, ninguém além de você vê sua página de perfil e você aparece como “Anônimo” nos rankings e nas publicações.",
+      "visibilityCanChange": "Você pode alterar depois em Minha página."
     },
     "validation": {
       "password": {

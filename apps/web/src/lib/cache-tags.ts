@@ -136,7 +136,8 @@ export const glossaryPositionsTag = (slug: string): `glossary-positions:${string
  * and calls `expireProfileCache(username)` from `@/lib/cache-expire`. The
  * writers, exhaustively: `setUsername` (the INSERT — it also clears the
  * negative entry a crawler may have cached for a not-yet-taken username),
- * `updateProfile`, `saveOnboardingProfile`, `writeLeaderboardHidden`, the
+ * `updateProfile`, `saveOnboardingProfile`, `writeLeaderboardHidden`,
+ * `writeProfileVisibility`, the
  * avatar upload route, the admin ban / unban actions, and account deletion's
  * `anonymiseProfile`.
  *

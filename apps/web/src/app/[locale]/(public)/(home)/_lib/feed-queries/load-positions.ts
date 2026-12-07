@@ -1,6 +1,6 @@
 import { and, inArray, isNull } from 'drizzle-orm';
 
-import { SOCIAL_AUTHOR_COLUMNS, db, liveProfileJoinOn, positions, profiles } from '@/lib/db';
+import { SOCIAL_AUTHOR_COLUMNS, db, positions, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
@@ -39,7 +39,7 @@ export async function loadPositionsForFeed(
       author: SOCIAL_AUTHOR_COLUMNS,
     })
     .from(positions)
-    .leftJoin(profiles, liveProfileJoinOn(positions.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
     .where(and(inArray(positions.id, positionIds), isNull(positions.deletedAt)));
 
   const foundIds = rows.map((r) => r.id);

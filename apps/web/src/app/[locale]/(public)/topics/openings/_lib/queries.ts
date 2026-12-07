@@ -9,7 +9,7 @@ import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
 import {
   SOCIAL_AUTHOR_COLUMNS,
   db,
-  liveProfileJoinOn,
+  presentableProfileJoinOn,
   profiles,
   topicPostRatings,
   topicPosts,
@@ -75,7 +75,7 @@ async function getPostsForOpening(
       rating: ratingSelect,
     })
     .from(topicPosts)
-    .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
     .leftJoin(topicPostRatings, eq(topicPosts.id, topicPostRatings.postId))
     .where(
       liveTopLevelPosts(
@@ -121,7 +121,7 @@ export const getOpeningPostById = cache(
         rating: ratingSelect,
       })
       .from(topicPosts)
-      .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
       .leftJoin(topicPostRatings, eq(topicPosts.id, topicPostRatings.postId))
       .where(
         and(

@@ -86,10 +86,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
       resolveNativeAds(SHARED_GAME_LIST_NATIVE_AD_SLOT, currentUser?.id ?? null, locale),
     ]);
   const justNowLabel = t('detail.justNow');
-  const authorLabels = {
-    anonymous: tCommon('anonymousUser'),
-    deleted: tCommon('deletedUser'),
-  };
+  const anonymousLabel = tCommon('anonymousUser');
 
   return (
     <PageLayout title={t('list.title')} locale={locale}>
@@ -143,7 +140,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
                 }}
                 resolveOpeningName={(slug, name) => getOpeningDisplayName(openingNameT, slug, name)}
                 justNowLabel={justNowLabel}
-                authorLabels={authorLabels}
+                anonymousLabel={anonymousLabel}
                 locale={locale}
               />
             )),

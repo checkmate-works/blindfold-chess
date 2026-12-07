@@ -43,7 +43,7 @@ export type ChunkLinkCardLabels = {
   confirmUnlinkTitle: string;
   confirmUnlinkBody: string;
   confirmCancel: string;
-  deletedUser: string;
+  anonymousUser: string;
 };
 
 /**
@@ -93,7 +93,7 @@ export function ChunkLinkCard<T extends ChunkLinkCardItem>({
   // from the most recent link in the run.
   const head = items[0];
   const latest = items[items.length - 1];
-  const displayName = resolveAuthorName(head.suggester, { fallback: labels.deletedUser });
+  const displayName = resolveAuthorName(head.suggester, { fallback: labels.anonymousUser });
   const profileHref = buildProfileHref(head.suggester);
 
   return (

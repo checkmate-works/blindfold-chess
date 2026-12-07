@@ -18,7 +18,8 @@ type Props = {
   locale: Locale;
   buildHref: (page: number) => string;
   justNowLabel: string;
-  authorLabels: { anonymous: string; deleted: string };
+  /** `Common.anonymousUser`, for a game with no author to show. */
+  anonymousLabel: string;
   colorLabels: {
     white: string;
     black: string;
@@ -48,7 +49,7 @@ export function ProfileGames({
   locale,
   buildHref,
   justNowLabel,
-  authorLabels,
+  anonymousLabel,
   colorLabels,
   resolveOpeningName,
   labels,
@@ -68,7 +69,7 @@ export function ProfileGames({
               colorLabels={colorLabels}
               resolveOpeningName={resolveOpeningName}
               justNowLabel={justNowLabel}
-              authorLabels={authorLabels}
+              anonymousLabel={anonymousLabel}
               locale={locale}
             />
           ))

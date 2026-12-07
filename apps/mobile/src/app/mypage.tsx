@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { isKnownProfileVisibility } from "../auth/account";
 import { useAccountRecovery } from "../auth/use-account-recovery";
 import { refreshAccount, useAuth } from "../auth/use-auth";
 import {
@@ -20,6 +21,7 @@ import {
   ProfileHeading,
   ProfileHeadingSkeleton,
 } from "../features/account/ProfileHeading";
+import { ProfileVisibilitySheet } from "../features/account/ProfileVisibilitySheet";
 import { RecordCtaCard } from "../features/account/RecordCtaCard";
 import { sampleExpActivity } from "../features/activity/activity-sample";
 import {
@@ -68,7 +70,9 @@ const PREVIEW_TOTAL_EXP = 2480;
  * rest of the profile (display name, bio, links) stays on the web: the
  * heading card's last row opens the player's public profile (`/u/<username>`)
  * in the browser, where the web's profile, with its posts and followers,
- * lives.
+ * lives. The row above it sets who may see that profile
+ * (`ProfileVisibilitySheet`); while it is private the page answers only the
+ * player, so the browser must be signed in to the same account to open it.
  *
  * @flow
  * 1. The records row opens My Records; the ranks row the user's rank per
@@ -107,6 +111,7 @@ function MypageBody() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { status, account, accountError, email } = useAuth();
+  const [visibilitySheetOpen, setVisibilitySheetOpen] = useState(false);
   // Until `/me` answers in this run, every focus asks again. The device's
   // copy stays drawn meanwhile, even after a failed request: last launch's
   // profile is closer to the truth than a placeholder or an error, and the
@@ -131,6 +136,13 @@ function MypageBody() {
   }
   if (!account) return null;
 
+  // Shown only for a value this build can set, from a server that sends it,
+  // and not to a suspended account, which the server refuses to change.
+  const visibility =
+    !account.banned && isKnownProfileVisibility(account.profileVisibility)
+      ? account.profileVisibility
+      : undefined;
+
   return (
     <>
       <ProfileHeading
@@ -139,22 +151,52 @@ function MypageBody() {
         totalExp={account.totalExp ?? 0}
         avatar={<AvatarPicker avatarUrl={account.avatarUrl} />}
         footer={
-          account.username ? (
-            <ListRow
-              leading={<ListIcon ionicon="person-circle-outline" />}
-              title={t("mypage.webProfile")}
-              accessory="external"
-              onPress={() =>
-                openWebPage(
-                  `/u/${encodeURIComponent(account.username ?? "")}`,
-                  i18n.language,
-                )
-              }
-              testID="mypage-web-profile"
-            />
-          ) : undefined
+          account.username
+            ? [
+                visibility ? (
+                  <ListRow
+                    key="visibility"
+                    leading={
+                      <ListIcon
+                        ionicon={
+                          visibility === "private"
+                            ? "lock-closed-outline"
+                            : "earth-outline"
+                        }
+                      />
+                    }
+                    title={t("mypage.profileVisibility.row")}
+                    // Values: mypage.profileVisibility.public,
+                    // mypage.profileVisibility.private
+                    value={t(`mypage.profileVisibility.${visibility}`)}
+                    onPress={() => setVisibilitySheetOpen(true)}
+                    testID="mypage-profile-visibility"
+                  />
+                ) : null,
+                <ListRow
+                  key="web-profile"
+                  leading={<ListIcon ionicon="person-circle-outline" />}
+                  title={t("mypage.webProfile")}
+                  accessory="external"
+                  onPress={() =>
+                    openWebPage(
+                      `/u/${encodeURIComponent(account.username ?? "")}`,
+                      i18n.language,
+                    )
+                  }
+                  testID="mypage-web-profile"
+                />,
+              ]
+            : undefined
         }
       />
+      {visibility ? (
+        <ProfileVisibilitySheet
+          visible={visibilitySheetOpen}
+          visibility={visibility}
+          onClose={() => setVisibilitySheetOpen(false)}
+        />
+      ) : null}
       {account.banned ? (
         <SuspendedNotice />
       ) : (
