@@ -10,7 +10,7 @@ import type { AuthGuardError } from '@/lib/auth';
 import { authenticateAndGuard } from '@/lib/auth';
 import { getStripe, resolvePriceIdByLookupKey } from '@/lib/billing/stripe';
 import { getOrCreateStripeCustomerId } from '@/lib/billing/stripe-customer';
-import { hasActiveSubscriptionUncached } from '@/lib/billing/subscription';
+import { hasBillingSubscriptionUncached } from '@/lib/billing/subscription';
 import type { SupportChoice } from '@/lib/billing/support-options';
 import {
   ONE_TIME_SUPPORT_LOOKUP_KEY,
@@ -57,7 +57,11 @@ function parseSupportChoice(value: unknown): SupportChoice | null {
  *
  * ## Monthly support refuses a second subscription; one-time never does
  * A monthly choice is refused with `alreadySubscribed` when the user already
- * has an active subscription. Stripe does not stop one customer from
+ * has a subscription Stripe is still billing -- active, trialing, or past_due.
+ * `past_due` counts even though it is not shown as current support: Stripe
+ * keeps retrying that charge, and a retry that succeeds alongside a new
+ * subscription bills twice. The refused user is sent to the subscription
+ * page, which shows a past_due row. Stripe does not stop one customer from
  * subscribing twice, so without this check a stale tab, a double submit, or
  * a direct POST opens a second subscription and bills the user twice; a
  * supporter who wants a different amount changes their plan in the customer
@@ -68,7 +72,8 @@ function parseSupportChoice(value: unknown): SupportChoice | null {
  * a retry than a charge that should not have happened.
  *
  * One-time support skips the check: paying once, or several times, is not a
- * duplicate of anything, and an active monthly supporter may also pay once.
+ * duplicate of anything, and a monthly supporter -- past_due included -- may
+ * also pay once.
  *
  * ## Why `submit_type` is left at Stripe's default
  * Stripe offers `submit_type: 'donate'`, which labels the button "Donate".
@@ -100,7 +105,7 @@ export async function createSupportCheckout(
 
   if (validChoice.kind === 'monthly') {
     try {
-      if (await hasActiveSubscriptionUncached(user.id)) {
+      if (await hasBillingSubscriptionUncached(user.id)) {
         return { error: 'alreadySubscribed' as const };
       }
     } catch (error) {

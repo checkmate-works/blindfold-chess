@@ -5,10 +5,11 @@
  * A monthly subscription is a way to support the site, not a plan that buys
  * features. No permission, limit or feature may depend on whether a user is
  * subscribed: a reward in return would turn support into a purchase and
- * change what it means. "Active" here answers only the questions the billing
- * code itself has — whether starting another monthly Checkout would bill the
- * user twice, what /mypage shows, which subscriptions to cancel when an
- * account is deleted or banned, and which rows the lost-webhook audit checks.
+ * change what it means. The status lists here answer only the questions the
+ * billing code itself has — whether starting another monthly Checkout would
+ * bill the user twice, what /mypage shows, which subscriptions to cancel when
+ * an account is deleted or banned, and which rows the lost-webhook audit
+ * checks.
  *
  * This module must stay free of `server-only`, `@/lib/db`, and drizzle: the
  * /mypage subscription card is a Client Component and answers the same
@@ -17,9 +18,9 @@
  */
 
 /**
- * Statuses in which a subscription is live and billing: a user in one of them
- * must not be offered a second monthly Checkout, and /mypage shows them as a
- * current supporter.
+ * Statuses in which a subscription is live and paid up: /mypage shows a user
+ * in one of them as a current supporter. Whether a new monthly Checkout is
+ * refused is a wider question, answered by {@link BILLING_STATUSES}.
  *
  * The name predates the rule that support unlocks nothing; the list itself is
  * still the definition of "active".
@@ -28,6 +29,24 @@ export const BENEFIT_ACTIVE_STATUSES = ['active', 'trialing'] as const;
 
 /** Statuses that indicate a displayable (non-terminal) subscription. */
 export const DISPLAYABLE_STATUSES = ['active', 'trialing', 'past_due'] as const;
+
+/**
+ * Statuses in which Stripe is still billing the subscription, or retrying a
+ * failed charge: a user holding one must not be offered a new monthly
+ * Checkout.
+ *
+ * `past_due` is included because Stripe keeps retrying the payment; if a
+ * retry succeeds the user is charged, so letting them start a second
+ * subscription would bill them twice. `unpaid` and `incomplete` are left out
+ * because /mypage does not display those rows, and a user refused here is
+ * sent to /mypage — they would find nothing there to act on.
+ *
+ * The values equal {@link DISPLAYABLE_STATUSES} because the refused user is
+ * sent to the page that shows exactly those rows, but the questions differ
+ * ("may we bill again?" versus "what does /mypage show?"), so they are kept
+ * as separate constants that may diverge.
+ */
+export const BILLING_STATUSES = ['active', 'trialing', 'past_due'] as const;
 
 /**
  * True when a mirrored subscription row is currently active.

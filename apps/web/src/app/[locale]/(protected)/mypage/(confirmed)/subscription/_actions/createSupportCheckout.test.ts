@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { hasActiveSubscriptionUncached } from '@/lib/billing/subscription';
+import { hasBillingSubscriptionUncached } from '@/lib/billing/subscription';
+import { BILLING_STATUSES } from '@/lib/billing/subscription-constants';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { isUserBanned } from '@/lib/moderation/ban';
 import { checkRateLimit } from '@/lib/security/rate-limit';
@@ -73,7 +74,7 @@ describe('createSupportCheckout', () => {
     getUserMock.mockResolvedValue({ data: { user: { id: 'user-123', email: 'u@example.com' } } });
     vi.mocked(isUserBanned).mockResolvedValue(false);
     vi.mocked(checkRateLimit).mockResolvedValue({ success: true });
-    vi.mocked(hasActiveSubscriptionUncached).mockResolvedValue(false);
+    vi.mocked(hasBillingSubscriptionUncached).mockResolvedValue(false);
     mockGetOrCreateStripeCustomerId.mockResolvedValue('cus_test_123');
     mockResolvePriceIdByLookupKey.mockResolvedValue('price_test_123');
     mockSessionsCreate.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_xyz' });
@@ -254,32 +255,56 @@ describe('createSupportCheckout', () => {
     }
   );
 
-  it('refuses a second monthly subscription for a user who already holds an active one', async () => {
+  it('refuses a second monthly subscription for a user who already holds a billing one', async () => {
     // Stripe lets one customer subscribe twice; this check is what stands
     // between a stale tab and a double charge.
-    vi.mocked(hasActiveSubscriptionUncached).mockResolvedValueOnce(true);
+    vi.mocked(hasBillingSubscriptionUncached).mockResolvedValueOnce(true);
 
     const result = await createSupportCheckout('en', MONTHLY_5);
 
     expect(result).toEqual({ error: 'alreadySubscribed' });
-    expect(hasActiveSubscriptionUncached).toHaveBeenCalledWith('user-123');
+    expect(hasBillingSubscriptionUncached).toHaveBeenCalledWith('user-123');
     expect(mockGetOrCreateStripeCustomerId).not.toHaveBeenCalled();
     expect(mockSessionsCreate).not.toHaveBeenCalled();
   });
 
   it('lets an active monthly supporter also pay once, without checking the subscription', async () => {
-    vi.mocked(hasActiveSubscriptionUncached).mockResolvedValue(true);
+    vi.mocked(hasBillingSubscriptionUncached).mockResolvedValue(true);
 
     await expect(createSupportCheckout('en', ONE_TIME)).rejects.toThrow('NEXT_REDIRECT');
 
-    expect(hasActiveSubscriptionUncached).not.toHaveBeenCalled();
+    expect(hasBillingSubscriptionUncached).not.toHaveBeenCalled();
     expect(mockSessionsCreate).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a user whose subscription is past_due', () => {
+    // Stripe keeps retrying a past_due charge; if a retry succeeds while a
+    // second subscription exists, the user is billed twice. The subscription
+    // lookup is mocked, so it answers from the real status list.
+    beforeEach(() => {
+      vi.mocked(hasBillingSubscriptionUncached).mockImplementation(async () =>
+        (BILLING_STATUSES as readonly string[]).includes('past_due')
+      );
+    });
+
+    it('is refused a monthly Checkout with alreadySubscribed', async () => {
+      const result = await createSupportCheckout('en', MONTHLY_5);
+
+      expect(result).toEqual({ error: 'alreadySubscribed' });
+      expect(mockSessionsCreate).not.toHaveBeenCalled();
+    });
+
+    it('may still pay once', async () => {
+      await expect(createSupportCheckout('en', ONE_TIME)).rejects.toThrow('NEXT_REDIRECT');
+
+      expect(mockSessionsCreate).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('refuses the monthly Checkout when the existing-subscription check itself fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const lookupError = new Error('subscriptions lookup failed');
-    vi.mocked(hasActiveSubscriptionUncached).mockRejectedValueOnce(lookupError);
+    vi.mocked(hasBillingSubscriptionUncached).mockRejectedValueOnce(lookupError);
 
     const result = await createSupportCheckout('en', MONTHLY_5);
 
