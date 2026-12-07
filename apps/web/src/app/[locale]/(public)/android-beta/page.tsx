@@ -1,9 +1,15 @@
 /**
- * Android Beta Testers (Android 版テスター募集, `/android-beta`)
+ * Android Early Access (Android 版先行登録, `/android-beta`)
  *
  * @description
- * Temporary page recruiting testers for the Android app while it is in closed testing on
- * Google Play, and walking them through joining. It is deleted when the app is released
+ * Temporary page inviting people to use the Android app while it is in closed testing on
+ * Google Play, and walking them through joining.
+ *
+ * The copy calls this early access, not testing: "tester" reads as a duty to report bugs or
+ * send feedback, which nobody has. Installing and using the app is all that is asked. It also
+ * says that the app uses the same account as the website, so progress syncs and carries over
+ * to the public release, whether the account already exists or is created in the app. The
+ * word "tester" remains only where the copy quotes Google's own button ("Become a tester"). It is deleted when the app is released
  * publicly; the full release switch (what to delete, what becomes a direct store link) is in
  * the TSDoc of the Android constants in `@/config`, and deleting `ANDROID_BETA_PATH` there
  * turns every link to this page into a compile error.
@@ -135,6 +141,7 @@ export default async function AndroidBetaPage({ params }: Props) {
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
       <ProseArticle className="space-y-4">
         <p>{t('intro')}</p>
+        <p>{t('dataNote')}</p>
         <p>{t('whyNotStore')}</p>
 
         {/* Numbered on screen: the copy refers to the steps by number ("step 1"). */}
@@ -167,8 +174,6 @@ export default async function AndroidBetaPage({ params }: Props) {
             </li>
           ))}
         </ol>
-
-        <p>{t('afterInstall')}</p>
 
         <p>
           {t('iosNote')} <ExternalLink href={iosAppStoreUrl(locale)}>{t('iosLink')}</ExternalLink>
