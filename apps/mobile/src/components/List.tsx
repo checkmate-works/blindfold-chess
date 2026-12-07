@@ -10,7 +10,13 @@ import {
 } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
-import { useTheme, fontWeight, spacing, borderRadius } from "../theme";
+import {
+  useTheme,
+  fontWeight,
+  spacing,
+  borderRadius,
+  type ThemeColors,
+} from "../theme";
 import { CardCaption } from "./CardCaption";
 import { EXTERNAL_LINK_ICON } from "./external-link-icon";
 import { SectionTitle } from "./SectionTitle";
@@ -272,11 +278,44 @@ export function ListRow({
 type ListIconProps = {
   /** An Ionicons name for the tile's icon. */
   ionicon?: keyof typeof Ionicons.glyphMap;
-  /** Tile color; defaults to the theme's secondary surface. */
+  /**
+   * The tile's colour. `neutral` (the default) is a grey tile with a
+   * text-coloured glyph, for settings and the like. `blue` and `purple` are
+   * a pale tile of the accent with the glyph in it, never a solid fill,
+   * which would read as a button: blue for what the app teaches or drills
+   * (a practice, a rank's guide), purple for the articles beside them.
+   * A picture passed as `children` takes its colour from
+   * `useListIconGlyph`.
+   */
+  tone?: ListIconTone;
+  /**
+   * A solid tile colour with a white glyph, in place of `tone`: for a tile
+   * that marks a state (a won game, a record) rather than a kind of row.
+   */
   tint?: string;
   /** A picture of its own instead (a chess piece icon), about 20pt. */
   children?: ReactNode;
 };
+
+export type ListIconTone = "neutral" | "blue" | "purple";
+
+/** The fill and glyph colours of each `ListIconTone`. */
+function toneColors(tone: ListIconTone, colors: ThemeColors) {
+  switch (tone) {
+    case "blue":
+      return { fill: colors.accentBlueSoft, glyph: colors.accentBlue };
+    case "purple":
+      return { fill: colors.listIconPurpleSoft, glyph: colors.listIconPurple };
+    case "neutral":
+      return { fill: colors.secondary, glyph: colors.foreground };
+  }
+}
+
+/** The glyph colour of `tone`, for a picture drawn as `ListIcon`'s children. */
+export function useListIconGlyph(tone: ListIconTone): string {
+  const { colors } = useTheme();
+  return toneColors(tone, colors).glyph;
+}
 
 /**
  * `ListIcon`'s side, in points, for a placeholder or an empty slot that
@@ -285,11 +324,19 @@ type ListIconProps = {
 export const LIST_ICON_SIZE = 32;
 
 /** The rounded square tile at the leading edge of a list row. */
-export function ListIcon({ ionicon, tint, children }: ListIconProps) {
+export function ListIcon({
+  ionicon,
+  tone = "neutral",
+  tint,
+  children,
+}: ListIconProps) {
   const { colors } = useTheme();
+  const { fill, glyph } = tint
+    ? { fill: tint, glyph: "#ffffff" }
+    : toneColors(tone, colors);
   return (
     <View
-      style={[styles.icon, { backgroundColor: tint ?? colors.secondary }]}
+      style={[styles.icon, { backgroundColor: fill }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -301,7 +348,7 @@ export function ListIcon({ ionicon, tint, children }: ListIconProps) {
           importantForAccessibility="no"
           name={ionicon}
           size={18}
-          color={tint ? "#ffffff" : colors.foreground}
+          color={glyph}
         />
       ) : null}
     </View>

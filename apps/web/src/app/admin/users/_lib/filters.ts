@@ -11,6 +11,8 @@ export type AdminUserFilters = {
   rankFilter: string;
   /** A level bucket id (`LEVEL_BUCKET_ORDER`), or '' for no filter. */
   levelFilter: string;
+  /** A current-streak band id (`STREAK_BUCKETS`), or '' for no filter. */
+  streakFilter: string;
   providerFilter: string;
   usernameFilter: string;
 };
@@ -24,6 +26,7 @@ export const EMPTY_ADMIN_USER_FILTERS: AdminUserFilters = {
   countryFilter: '',
   rankFilter: '',
   levelFilter: '',
+  streakFilter: '',
   providerFilter: '',
   usernameFilter: '',
 };
@@ -40,6 +43,7 @@ export function buildAdminUsersHref(filters: AdminUserFilters, page: number): st
   if (filters.countryFilter) params.set('country', filters.countryFilter);
   if (filters.rankFilter) params.set('rank', filters.rankFilter);
   if (filters.levelFilter) params.set('level', filters.levelFilter);
+  if (filters.streakFilter) params.set('streak', filters.streakFilter);
   if (filters.providerFilter) params.set('provider', filters.providerFilter);
   if (filters.usernameFilter) params.set('username', filters.usernameFilter);
   return `/admin/users?${params.toString()}`;

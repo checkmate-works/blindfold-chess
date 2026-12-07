@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { EMPTY_ADMIN_USER_FILTERS, buildAdminUsersHref } from '../_lib/filters';
 
-type ChartFilterKey = 'country' | 'rank' | 'level' | 'provider';
+type ChartFilterKey = 'country' | 'rank' | 'level' | 'streak' | 'provider';
 
 type Props = {
   type: ChartFilterKey;
@@ -16,11 +16,12 @@ type Props = {
 
 const FILTER_FIELD: Record<
   ChartFilterKey,
-  'countryFilter' | 'rankFilter' | 'levelFilter' | 'providerFilter'
+  'countryFilter' | 'rankFilter' | 'levelFilter' | 'streakFilter' | 'providerFilter'
 > = {
   country: 'countryFilter',
   rank: 'rankFilter',
   level: 'levelFilter',
+  streak: 'streakFilter',
   provider: 'providerFilter',
 };
 

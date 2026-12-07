@@ -759,7 +759,7 @@
       "description": "オフにした種類の通知は届かなくなります。",
       "types": {
         "new_position": "問題の新規投稿",
-        "new_chunk_draft": "チャンク下書きの追加",
+        "new_chunk_draft": "提案募集中のチャンクの追加",
         "chunk_published": "チャンクの公開",
         "new_game": "対局の公開",
         "new_comment_on_topic": "投稿へのコメント",
@@ -2942,7 +2942,7 @@
     },
     "settings": "設定",
     "help": {
-      "label": "感想戦の使い方",
+      "label": "棋譜再現の使い方",
       "input": {
         "title": "手を入力",
         "description": "終了した対局の手を、記憶を頼りに順番に入力してください。正解するとひとつ先の手へ進みます。"
@@ -2984,7 +2984,7 @@
     "correctMove": "正解！",
     "incorrectMove": "違う手です。もう一度試してください。",
     "moveNumber": "{number}手目",
-    "completed": "感想戦完了！",
+    "completed": "棋譜再現完了！",
     "completedMessage": "全ての手を正しく再現できました！",
     "progress": "進捗: {current} / {total} 手",
     "showBoard": "ボードを表示",
@@ -3367,7 +3367,43 @@
   "appDownload": {
     "badgeAlt": "App Store からダウンロード",
     "qrLabel": "App Store のアプリのページを開く QR コード",
-    "androidComingSoon": "Android 版は準備中です"
+    "androidTesters": "Android 版のテスターを募集しています",
+    "banner": {
+      "regionLabel": "アプリのご案内",
+      "dismiss": "閉じる",
+      "ios": {
+        "subtitle": "App Store で配信中",
+        "cta": "入手"
+      },
+      "android": {
+        "subtitle": "Android 版のテスターを募集中",
+        "cta": "詳しく"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android 版テスター募集",
+    "description": "Android 版アプリのクローズドテストに参加する手順をご案内します。",
+    "intro": "Android 版アプリは現在、Google Play でクローズドテスト（参加者を限定したテスト）を行っています。正式公開にはテスターの方に一定期間ご参加いただく必要があり、ご協力いただける方を募集しています。",
+    "whyNotStore": "クローズドテスト中は、Google Play のページを直接開いてもインストールできません。下の 4 つの手順を順番に行ってください。",
+    "step1Title": "Google アカウントでログインする",
+    "step1Body": "ブラウザで、Android 端末の Google Play で使っているのと同じ Google アカウントにログインします。ログインしていないと、次の手順のグループのページに「グループのオーナーとマネージャーにお問い合わせください」としか表示されず、参加できません。以降の手順もすべてこのアカウントで行ってください。",
+    "step1Link": "Google にログインする",
+    "step2Title": "テスター用の Google グループに参加する",
+    "step2Body": "グループのページを開き、グループ名のすぐ下にある「グループに参加」ボタンを押します。確認の画面が表示されたら、そこでも「グループに参加」を押します。",
+    "step2Note": "ログインしていても、参加するまではページに「このコンテンツにアクセスする権限がありません」と表示されます。これは正常です。気にせず「グループに参加」を押してください。",
+    "step2ImageAlt": "英語で表示した Google グループのページ。グループ名の下の「Join group」（グループに参加）ボタンが赤枠で囲まれ、その下に「You don't have permission to access this content」（このコンテンツにアクセスする権限がありません）と表示されている。",
+    "step2ImageCaption": "英語で表示したグループのページ。赤枠が「Join group」（グループに参加）ボタンです。",
+    "step2Link": "Google グループを開く",
+    "step3Title": "テスターとして登録する",
+    "step3Body": "テスト参加のページを開き、「テスターになる」を押します。手順 2 を終えていないと、このページは表示されません。",
+    "step3Link": "テスト参加のページを開く",
+    "step4Title": "Google Play からインストールする",
+    "step4Body": "登録が反映されると、Google Play からインストールできます。反映には数分かかることがあります。",
+    "step4Link": "Google Play を開く",
+    "afterInstall": "インストール後は、しばらくアプリを入れたままにしていただけると助かります。ご協力ありがとうございます。",
+    "iosNote": "iPhone をお使いの方は、App Store からインストールできます。",
+    "iosLink": "App Store を開く"
   },
   "landing": {
     "tagline": "目隠しチェスSNS",
@@ -4137,7 +4173,7 @@
     "repertoireChunkLinkedMessage": "{actor} さんがあなたの型の局面にチャンクを紐づけました",
     "chunkEditRequestSubmittedMessage": "{actor} さんがあなたのチャンクに編集リクエストを送信しました",
     "chunkEditRequestAcceptedMessage": "{actor} さんがあなたの編集リクエストを採用しました",
-    "newChunkDraftMessage": "{actor} さんがチャンクの下書きを投稿しました",
+    "newChunkDraftMessage": "{actor} さんが提案募集中のチャンクを投稿しました",
     "chunkPublishedMessage": "{actor} さんがチャンクを公開しました",
     "newGameMessage": "{actor} さんが対局を公開しました",
     "newPositionMemoryMessage": "{actor} がポジション記憶の問題を作成しました",
@@ -4540,7 +4576,8 @@
       "clearAll": "すべてクリア",
       "country": "国",
       "rank": "ランク",
-      "level": "レベル"
+      "level": "レベル",
+      "streak": "現在のストリーク"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {

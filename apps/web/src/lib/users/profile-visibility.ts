@@ -2,6 +2,9 @@
  * Profile visibility (プロフィールの公開範囲) — whether other people may see
  * who a member is.
  *
+ * The values are 公開 (`public`) and 非公開 (`private`), and the anonymous
+ * author is 匿名ユーザー.
+ *
  * - `public`: the default. The profile page is reachable and the member's name
  *   is shown on everything they have posted.
  * - `private`: nobody but the member sees the profile page (`/u/[username]`

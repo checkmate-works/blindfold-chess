@@ -210,9 +210,7 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduce de memoria las jugadas de una partida",
-      "opponentAuto": "Rival: automático",
-      "opponentManual": "Rival: manual"
+      "description": "Reproduce de memoria las jugadas de una partida"
     },
     "puzzle": {
       "title": "Problemas",
@@ -957,7 +955,6 @@
     "session": {
       "memorize": "Memoriza la posición",
       "memorized": "Ya la memoricé",
-      "recreate": "Recrear",
       "viewAgain": "Ver de nuevo",
       "showAnswer": "Ver respuesta"
     },
@@ -1017,7 +1014,8 @@
       "nextMove": "Movimiento siguiente",
       "goToEnd": "Ir al final",
       "play": "Reproducir",
-      "pause": "Pausa"
+      "pause": "Pausa",
+      "replayTitle": "Repetición de la partida"
     },
     "help": {
       "input": {
@@ -1052,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} no es {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} es correcto",
     "skippedMoveMessage": "La respuesta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jugada",
     "pgnInput": {
       "placeholder": "Pega tu notación PGN aquí...\n\nEjemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Borrar PGN",
@@ -1441,6 +1440,8 @@
       "correct": "¡Correcto!",
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
+      "showAnswerConfirmTitle": "¿Ver la respuesta?",
+      "showAnswerConfirmMessage": "Dejas de resolver y ves la solución completa. Este problema no da EXP.",
       "showBoard": "Mostrar Tablero",
       "flipBoard": "Voltear Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
@@ -1723,7 +1724,7 @@
     },
     "answer": {
       "title": "Pistas, respuestas y \"Solo memorizar\"",
-      "body": "¿Atascado? \"Pista\" juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Las jugadas de una pista no dan EXP. \"Ver respuesta\" deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
+      "body": "¿Atascado? La bombilla de arriba a la derecha (\"Pista\") juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Si fallas la misma jugada varias veces, la bombilla se destaca. Las jugadas de una pista no dan EXP. La bandera (\"Ver respuesta\") deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
     }
   },
   "positionMemoryHelp": {

@@ -210,9 +210,7 @@
     },
     "recall": {
       "title": "棋譜再現",
-      "description": "棋譜を記憶を頼りに一手ずつ再現する練習",
-      "opponentAuto": "相手の手：自動",
-      "opponentManual": "相手の手：手入力"
+      "description": "棋譜を記憶を頼りに一手ずつ再現する練習"
     },
     "puzzle": {
       "title": "パズル",
@@ -957,7 +955,6 @@
     "session": {
       "memorize": "局面を覚えてください",
       "memorized": "覚えた",
-      "recreate": "盤面を再現",
       "viewAgain": "もう一度見る",
       "showAnswer": "答えを見る"
     },
@@ -1017,7 +1014,8 @@
       "nextMove": "次の手",
       "goToEnd": "最後へ",
       "play": "再生",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "replayTitle": "棋譜の再生"
     },
     "help": {
       "input": {
@@ -1052,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} ではありません",
     "correctMoveMessage": "{{movePrefix}} {{move}} は正解です",
     "skippedMoveMessage": "正解は {{movePrefix}} {{move}} でした",
+    "lastMove": "直前の手",
     "pgnInput": {
       "placeholder": "PGN記法を貼り付けてください...\n\n例:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "PGNをクリア",
@@ -1059,7 +1058,7 @@
       "clearConfirmMessage": "貼り付けたテキストが消去されます。この操作は取り消せません。",
       "clearConfirmButton": "クリア"
     },
-    "completed": "感想戦完了！"
+    "completed": "棋譜再現完了！"
   },
   "learn": {
     "sampleGame": "サンプル対局を再生",
@@ -1095,7 +1094,7 @@
     "sideLabel": "あなたの手番",
     "levelLabel": "AIの強さ",
     "dateLabel": "対局日時",
-    "recall": "感想戦をする（棋譜再現）",
+    "recall": "棋譜再現をする",
     "share": "PGNを共有",
     "delete": "削除",
     "deleteHint": "対局を左にスワイプするか長押しすると削除できます。",
@@ -1441,6 +1440,8 @@
       "correct": "正解！",
       "incorrectMove": "{{move}} は不正解です。もう一度挑戦してください。",
       "showAnswer": "答えを見る",
+      "showAnswerConfirmTitle": "答えを見ますか？",
+      "showAnswerConfirmMessage": "解くのをやめて、正解の手順をすべて表示します。このパズルでは EXP を獲得できません。",
       "showBoard": "ボードを表示",
       "flipBoard": "ボードを反転",
       "whitePlayed": "白が {{move}} を指しました",
@@ -1723,7 +1724,7 @@
     },
     "answer": {
       "title": "ヒント・答え・「記憶のみ」",
-      "body": "行き詰まったら「ヒント」で次の一手だけを指してもらい、その続きから自分で解けます。ヒントで指した手はEXPに数えられません。「答えを見る」は解くのをやめて、正解の手順をすべて確認します。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
+      "body": "行き詰まったら、右上の電球（ヒント）で次の一手だけを指してもらい、その続きから自分で解けます。同じ手を何度か間違えると電球が目立つようになります。ヒントで指した手はEXPに数えられません。旗（答えを見る）は解くのをやめて、正解の手順をすべて確認します。パズルのページの「記憶のみ」は、解かずに局面を覚えて盤に並べ直す、ポジション記憶の練習です。"
     }
   },
   "positionMemoryHelp": {

@@ -765,8 +765,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // "Recall": replay the game so far from memory. Offered from the moves
   // sheet — the moment the player reaches for the moves is the moment they
   // can no longer recall them — and, once the game is over, from the finish
-  // sheet, as the web's finish dialog offers it beside the review. The
-  // opponent's moves fill in by themselves, as for a saved game. The sheet
+  // sheet, as the web's finish dialog offers it beside the review. Whether
+  // the opponent's moves fill in by themselves is the player's own recall
+  // setting, as for a saved game (`RecallSettings.autoOpponent`). The sheet
   // it was opened from (`closeSheet`) closes first: a native sheet left
   // open would sit over the pushed screen. Leaving the recall comes back
   // here (`FROM_GAME`), to the finished board, whose "next" button opens
@@ -780,7 +781,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       params: {
         pgn: pgn.value,
         color: playerColor,
-        auto: "1",
         from: FROM_GAME,
       },
     });

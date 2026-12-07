@@ -1,11 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
+import Link from 'next/link';
 
-import { iosAppStoreUrl } from '@/config';
+import { ANDROID_BETA_PATH, iosAppStoreUrl } from '@/config';
 
 import { APP_STORE_BADGES } from '@/lib/app-download/app-store-badges';
 
-import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
+import { FOCUS_RING_CLASSES, TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { AppStoreQrCode } from './AppStoreQrCode';
@@ -26,21 +27,25 @@ type Props = {
 };
 
 /**
- * The way to the iOS app: the App Store badge, a QR code, and a word on Android.
+ * The way to the iOS app: the App Store badge, a QR code, and a link to the
+ * Android testers page.
  *
  * The QR code only appears from `md` up — it is there for a visitor reading on
  * a desktop, who scans it with the phone they would install the app on. A
  * phone cannot scan its own screen.
  *
- * No Google Play badge: there is no Android build on any store yet, and
- * Google's terms only allow the badge as a link to an actual store listing.
- * One line says it is being worked on, with no date — a date left here would
- * outlive its own accuracy. When Android ships, that line becomes the badge.
+ * No Google Play badge yet: the Android app is in closed testing, and its
+ * Google Play listing cannot be installed from by anyone who has not
+ * registered as a tester. Google's terms only allow the badge as a link to a
+ * store listing people can actually get the app from, so for now a plain
+ * text link points at the testers page, which walks through registering.
+ * When the app is released publicly, that link becomes the Google Play badge
+ * (the switch is described on the Android constants in `@/config`).
  *
- * On iOS Safari the Smart App Banner (`apple-itunes-app`, emitted from both
- * root layouts) already offers the app at the top of the page. This panel is
- * the standing route for everyone Safari does not reach: desktops, and other
- * browsers on iOS.
+ * On phones the top of the page already offers the app: Safari on iOS draws
+ * its Smart App Banner (`apple-itunes-app`), and every other phone browser
+ * gets the site's own app install banner. This panel is the standing route
+ * for desktops, and for visitors who closed that banner.
  *
  * The locale arrives as a prop rather than from `getLocale()`: the landing
  * page lives outside the `[locale]` tree and resolves its own language from
@@ -80,7 +85,13 @@ export async function AppDownloadPanel({ locale, size, align }: Props) {
           className={`hidden md:block ${classes.qr} shrink-0 rounded-md border border-border`}
         />
       </div>
-      <p className="text-xs text-muted-foreground">{t('androidComingSoon')}</p>
+      <Link
+        href={`/${locale}/${ANDROID_BETA_PATH}`}
+        prefetch={false}
+        className={`text-xs ${TEXT_LINK_MUTED_CLASSES}`}
+      >
+        {t('androidTesters')}
+      </Link>
     </div>
   );
 }

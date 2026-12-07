@@ -4,8 +4,8 @@ import { memo } from 'react';
 
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { NewMemberIcon } from '@blindfold-chess/icons';
 import { AiOutlineHeart } from 'react-icons/ai';
-import { FaRegHandPaper } from 'react-icons/fa';
 import { FiTrash2 } from 'react-icons/fi';
 
 import { buildProfileHref } from '@/lib/users/author-profile';
@@ -184,7 +184,7 @@ export function MemberJoinedCardPreview({
 function MemberJoinedThumbnail() {
   return (
     <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-muted">
-      <FaRegHandPaper className="h-8 w-8 sm:h-10 sm:w-10 text-primary" aria-hidden="true" />
+      <NewMemberIcon className="h-8 w-8 sm:h-10 sm:w-10 text-primary" aria-hidden="true" />
     </div>
   );
 }

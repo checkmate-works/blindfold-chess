@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Share,
   ScrollView,
@@ -9,7 +9,7 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { generatePgn } from "@blindfold-chess/features/chess-core";
 import { winnerSide } from "@blindfold-chess/features/game-record";
@@ -55,6 +55,7 @@ import {
 import { SideMark } from "../../../features/game-history/SideMark";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { useAutoReplay } from "../../../features/recall/hooks/useAutoReplay";
+import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useTheme, borderRadius, fontSize, spacing } from "../../../theme";
@@ -142,6 +143,22 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   // Opens on the final position: how the game ended, or where it was left.
   const { ply, playing, goTo, togglePlay } = useAutoReplay(lastPly);
   const [flipped, setFlipped] = useState(game.playerColor === "black");
+  // The flip is in the header, where the AI game, the recall and the puzzle
+  // have theirs; it also stays in reach there once the board has scrolled
+  // away under the moves.
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <HeaderIconButton
+          icon="swap-vertical"
+          accessibilityLabel={t("gameHistory.review.flipBoard")}
+          onPress={() => setFlipped((f) => !f)}
+          testID="game-review-flip"
+        />
+      ),
+    });
+  }, [navigation, t]);
   const [pgnShown, setPgnShown] = useState(false);
   const inProgress = game.result === undefined;
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -196,7 +213,7 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   const recall = () =>
     router.push({
       pathname: "/practice/recall/session",
-      params: { pgn, color: game.playerColor, auto: "1" },
+      params: { pgn, color: game.playerColor },
     });
 
   return (
@@ -211,7 +228,6 @@ function SavedGameReview({ game }: { game: SavedGame }) {
             onPlyChange={goTo}
             playback={{ playing, onToggle: togglePlay }}
             flipped={flipped}
-            onFlip={() => setFlipped((f) => !f)}
             terminationMark={reviewTerminationMark(game, positions, ply)}
             size={boardSize}
             caption={

@@ -759,7 +759,7 @@
       "description": "Turned-off types will no longer send you notifications.",
       "types": {
         "new_position": "New problem posts",
-        "new_chunk_draft": "New chunk drafts",
+        "new_chunk_draft": "New chunks wanting feedback",
         "chunk_published": "Chunk published",
         "new_game": "New games",
         "new_comment_on_topic": "Comments on your posts",
@@ -3367,7 +3367,43 @@
   "appDownload": {
     "badgeAlt": "Download on the App Store",
     "qrLabel": "QR code that opens the app's page on the App Store",
-    "androidComingSoon": "An Android version is in the works"
+    "androidTesters": "Help us test the Android version",
+    "banner": {
+      "regionLabel": "Get the app",
+      "dismiss": "Close",
+      "ios": {
+        "subtitle": "Available on the App Store",
+        "cta": "Get"
+      },
+      "android": {
+        "subtitle": "Android testers wanted",
+        "cta": "Details"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android beta testers wanted",
+    "description": "How to join the closed test of the Android app.",
+    "intro": "The Android app is currently in closed testing on Google Play. Before it can be released to everyone, it needs testers who take part for a while, and we are looking for people willing to help.",
+    "whyNotStore": "During closed testing the app cannot be installed by opening its Google Play page directly. Follow the four steps below, in order.",
+    "step1Title": "Sign in to your Google account",
+    "step1Body": "In your browser, sign in with the same Google account you use for Google Play on your Android device. If you are not signed in, the group page in the next step only tells you to contact the group's owners and managers, and you cannot join. Use this account for all the remaining steps.",
+    "step1Link": "Sign in to Google",
+    "step2Title": "Join the testers' Google Group",
+    "step2Body": "Open the group's page and press the “Join group” button just below the group's name. If a confirmation screen appears, press “Join group” there too.",
+    "step2Note": "Even when you are signed in, the page says you don't have permission to access this content until you have joined. That is expected: press “Join group” anyway.",
+    "step2ImageAlt": "The Google Group page, with the “Join group” button below the group's name outlined in red, and below it the message “You don't have permission to access this content”.",
+    "step2ImageCaption": "The group's page. The button outlined in red is “Join group”.",
+    "step2Link": "Open the Google Group",
+    "step3Title": "Become a tester",
+    "step3Body": "Open the testing page and press “Become a tester”. The page is not available until you have finished step 2.",
+    "step3Link": "Open the testing page",
+    "step4Title": "Install from Google Play",
+    "step4Body": "Once your registration has taken effect you can install the app from Google Play. This can take a few minutes.",
+    "step4Link": "Open Google Play",
+    "afterInstall": "After installing, it helps us if you keep the app installed for a while. Thank you for your help.",
+    "iosNote": "On an iPhone, you can install the app from the App Store.",
+    "iosLink": "Open the App Store"
   },
   "landing": {
     "tagline": "Blindfold Chess Community",
@@ -4137,7 +4173,7 @@
     "repertoireChunkLinkedMessage": "{actor} linked a chunk to a position in your Kata",
     "chunkEditRequestSubmittedMessage": "{actor} suggested an edit to your chunk",
     "chunkEditRequestAcceptedMessage": "{actor} accepted your edit suggestion",
-    "newChunkDraftMessage": "{actor} posted a chunk draft",
+    "newChunkDraftMessage": "{actor} posted a chunk that wants feedback",
     "chunkPublishedMessage": "{actor} published a chunk",
     "newGameMessage": "{actor} shared a game",
     "newPositionMemoryMessage": "{actor} created a new position memory problem",
@@ -4540,7 +4576,8 @@
       "clearAll": "Clear all",
       "country": "Country",
       "rank": "Rank",
-      "level": "Level"
+      "level": "Level",
+      "streak": "Current streak"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {

@@ -27,6 +27,7 @@ describe('isStaticContentPath', () => {
     '/ja/getting-started',
     '/ja/contact',
     '/en/affiliate-disclosure',
+    '/ja/android-beta',
     '/ja/company',
     '/en/games',
     '/ja/games/bulk-delete',

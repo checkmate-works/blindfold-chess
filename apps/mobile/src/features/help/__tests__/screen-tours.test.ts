@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import en from "../../../i18n/resources/en.json";
 import {
+  DOJO_GOAL_TARGET,
+  DOJO_JOURNEY_TARGET,
+  DOJO_LADDER_TARGET,
+  DOJO_REQUIREMENTS_TARGET,
+  HOME_ACCOUNT_TARGET,
+  HOME_GOAL_TARGET,
   PRACTICE_SETUP_CHALLENGE_TARGET,
   PRACTICE_SETUP_TRAINING_TARGET,
   SCREEN_TOUR_TARGETS,
@@ -32,10 +38,10 @@ describe("screen tours", () => {
   });
 
   it("builds a page's texts from its tour and name", () => {
-    expect(screenTourPages((key) => key, "home")[0]).toEqual({
-      key: "home.goal",
-      title: "tour.home.goal.title",
-      body: "tour.home.goal.body",
+    expect(screenTourPages((key) => key, "home")[1]).toEqual({
+      key: "home.tabs",
+      title: "tour.home.tabs.title",
+      body: "tour.home.tabs.body",
     });
   });
 });
@@ -49,6 +55,29 @@ describe("screen tour spotlight targets", () => {
       "practiceSetup.screen": undefined,
       "practiceSetup.training": PRACTICE_SETUP_TRAINING_TARGET,
       "practiceSetup.challenge": PRACTICE_SETUP_CHALLENGE_TARGET,
+    });
+  });
+
+  it("points home's pages at the top card and the mypage button, not at the tab bar under the sheet", () => {
+    const pages = screenTourPages((key) => key, "home");
+    expect(
+      Object.fromEntries(pages.map((page) => [page.key, page.spotlight])),
+    ).toEqual({
+      "home.goal": HOME_GOAL_TARGET,
+      "home.tabs": undefined,
+      "home.account": HOME_ACCOUNT_TARGET,
+    });
+  });
+
+  it("points every page of the dojo's tour at its part", () => {
+    const pages = screenTourPages((key) => key, "dojo");
+    expect(
+      Object.fromEntries(pages.map((page) => [page.key, page.spotlight])),
+    ).toEqual({
+      "dojo.ladder": DOJO_LADDER_TARGET,
+      "dojo.goal": DOJO_GOAL_TARGET,
+      "dojo.requirements": DOJO_REQUIREMENTS_TARGET,
+      "dojo.journey": DOJO_JOURNEY_TARGET,
     });
   });
 

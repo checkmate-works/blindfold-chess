@@ -32,6 +32,20 @@ export const lightColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "#ffedd5",
   cautionSoftForeground: "#9a3412",
+  // A list row's leading tile in colour (the mobile app's `ListIcon`
+  // tones): the glyph in the accent on a pale tile of it, never a solid
+  // fill, which reads as a button. Blue is the brand's, for what the app
+  // itself teaches or drills (a practice, a rank's guide); purple is for
+  // the articles beside them. Not `primary`: dark mode's primary is a warm
+  // white, which drew these tiles as grey as the plain ones.
+  accentBlue: "#3893E8",
+  accentBlueSoft: "#e6f1fc",
+  // The articles' tile, a greyed lavender rather than `accentPurple`: the
+  // saturated purple stood out ahead of the guide's blue tile above it,
+  // where an article should read as further reading beside the guide.
+  // Dark mode keeps `accentPurple`'s values, which sit quietly there.
+  listIconPurple: "#9a85d1",
+  listIconPurpleSoft: "#f1eefa",
   accentPurple: "#9333ea",
   accentPurpleSoft: "#f3e8ff",
   accentOrange: "#ea580c",
@@ -137,6 +151,13 @@ export const darkColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "rgba(249, 115, 22, 0.15)",
   cautionSoftForeground: "#fdba74",
+  // `linkPrimary`'s soft blue, the brand's hue at dark mode's brightness.
+  // The tile is a deep blue laid thin, as `accentPurpleSoft` is: the soft
+  // blue itself laid thin turned grey on the warm dark card.
+  accentBlue: "#8ec5f5",
+  accentBlueSoft: "rgba(37, 99, 235, 0.28)",
+  listIconPurple: "#c084fc",
+  listIconPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentPurple: "#c084fc",
   accentPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentOrange: "#fb923c",

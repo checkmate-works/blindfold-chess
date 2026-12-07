@@ -7,7 +7,7 @@ import {
   type SquareStatus,
 } from "@blindfold-chess/features/common";
 
-import { CardCaption } from "../../../components";
+import { CardCaption, ResultSectionCaption } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { FenBoard } from "./FenBoard";
 import { FenActions, RecreationFenActions } from "./FenActions";
@@ -258,7 +258,7 @@ export function RecreationBoard({
  *
  * Unlike the other practice results, it is not a bordered panel: the boards
  * under it ("Original", "Your Recreation") stand on the page with a
- * {@link SectionCaption} over them, and one framed block above two
+ * {@link ResultSectionCaption} over them, and one framed block above two
  * unframed ones read as a different kind of thing. So the score stands on
  * the page too, headed the same way.
  *
@@ -276,7 +276,9 @@ export function RecreationScoreSection({
   const { colors } = useTheme();
   return (
     <View>
-      <SectionCaption>{t("fen.problemResult.accuracy")}</SectionCaption>
+      <ResultSectionCaption>
+        {t("fen.problemResult.accuracy")}
+      </ResultSectionCaption>
       {counts ? (
         <RecreationProgress
           counts={counts}
@@ -293,22 +295,6 @@ export function RecreationScoreSection({
         </Text>
       )}
     </View>
-  );
-}
-
-/**
- * The heading over each part of a recreation's result (the score, the
- * original, the player's board), so the three read as siblings.
- */
-function SectionCaption({ children }: { children: string }) {
-  const { colors } = useTheme();
-  return (
-    <Text
-      accessibilityRole="header"
-      style={[styles.caption, { color: colors.mutedForeground }]}
-    >
-      {children}
-    </Text>
   );
 }
 
@@ -345,16 +331,18 @@ export function ProblemRecreationSections({
       <View style={styles.boards}>
         <View style={styles.boardWithActions}>
           <View>
-            <SectionCaption>{t("fen.problemResult.original")}</SectionCaption>
+            <ResultSectionCaption>
+              {t("fen.problemResult.original")}
+            </ResultSectionCaption>
             <FenBoard fen={originalFen} flipped={flipped} />
           </View>
           <FenActions fen={originalFen} testIDPrefix="original" />
         </View>
         <View style={styles.boardWithActions}>
           <View>
-            <SectionCaption>
+            <ResultSectionCaption>
               {t("fen.problemResult.yourRecreation")}
-            </SectionCaption>
+            </ResultSectionCaption>
             {counts ? (
               <RecreationBoard
                 originalFen={originalFen}
@@ -391,11 +379,6 @@ const styles = StyleSheet.create({
   },
   // `text-sm font-medium text-muted-foreground mb-2`.
   barCaption: {
-    marginBottom: spacing.sm,
-  },
-  caption: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
     marginBottom: spacing.sm,
   },
   // `h-8 rounded-lg`.

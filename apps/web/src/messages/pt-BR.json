@@ -759,7 +759,7 @@
       "description": "Os tipos desativados deixarão de enviar notificações para você.",
       "types": {
         "new_position": "Novas publicações de problemas",
-        "new_chunk_draft": "Novos rascunhos de chunk",
+        "new_chunk_draft": "Novos chunks que buscam sugestões",
         "chunk_published": "Chunk publicado",
         "new_game": "Novas partidas",
         "new_comment_on_topic": "Comentários nas suas publicações",
@@ -3367,7 +3367,43 @@
   "appDownload": {
     "badgeAlt": "Baixe na App Store",
     "qrLabel": "Código QR que abre a página do aplicativo na App Store",
-    "androidComingSoon": "A versão para Android está em preparação"
+    "androidTesters": "Ajude-nos a testar a versão para Android",
+    "banner": {
+      "regionLabel": "Baixe o aplicativo",
+      "dismiss": "Fechar",
+      "ios": {
+        "subtitle": "Disponível na App Store",
+        "cta": "Obter"
+      },
+      "android": {
+        "subtitle": "Procuramos testadores para Android",
+        "cta": "Detalhes"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Procuramos testadores para a versão Android",
+    "description": "Como participar do teste fechado do aplicativo para Android.",
+    "intro": "O aplicativo para Android está atualmente em teste fechado no Google Play. Antes de ser lançado para todos, ele precisa de testadores que participem por um tempo, e estamos procurando pessoas dispostas a ajudar.",
+    "whyNotStore": "Durante o teste fechado, o aplicativo não pode ser instalado abrindo diretamente a página dele no Google Play. Siga os quatro passos abaixo, na ordem.",
+    "step1Title": "Entre na sua conta do Google",
+    "step1Body": "No navegador, faça login com a mesma conta do Google que você usa no Google Play do seu dispositivo Android. Sem login, a página do grupo no próximo passo só pede que você entre em contato com os proprietários e administradores do grupo, e não é possível participar. Use essa conta em todos os passos seguintes.",
+    "step1Link": "Fazer login no Google",
+    "step2Title": "Participe do Grupo do Google de testadores",
+    "step2Body": "Abra a página do grupo e toque no botão “Participar do grupo”, logo abaixo do nome do grupo. Se aparecer uma tela de confirmação, toque em “Participar do grupo” nela também.",
+    "step2Note": "Mesmo com login feito, a página diz que você não tem permissão para acessar este conteúdo até participar do grupo. Isso é normal: toque em “Participar do grupo” mesmo assim.",
+    "step2ImageAlt": "Página do Grupo do Google em inglês, com o botão “Join group” (“Participar do grupo”) destacado em vermelho abaixo do nome do grupo e, mais abaixo, a mensagem “You don't have permission to access this content” (“Você não tem permissão para acessar este conteúdo”).",
+    "step2ImageCaption": "A página do grupo, em inglês. O botão destacado em vermelho é “Join group” (“Participar do grupo”).",
+    "step2Link": "Abrir o Grupo do Google",
+    "step3Title": "Torne-se um testador",
+    "step3Body": "Abra a página do teste e toque no botão para se tornar testador. A página só fica disponível depois que você concluir o passo 2.",
+    "step3Link": "Abrir a página do teste",
+    "step4Title": "Instale pelo Google Play",
+    "step4Body": "Depois que seu cadastro entrar em vigor, você poderá instalar o aplicativo pelo Google Play. Isso pode levar alguns minutos.",
+    "step4Link": "Abrir o Google Play",
+    "afterInstall": "Depois de instalar, ajuda muito se você mantiver o aplicativo instalado por um tempo. Obrigado pela sua ajuda.",
+    "iosNote": "Em um iPhone, você pode instalar o aplicativo pela App Store.",
+    "iosLink": "Abrir a App Store"
   },
   "landing": {
     "tagline": "Comunidade de Xadrez às Cegas",
@@ -4137,7 +4173,7 @@
     "repertoireChunkLinkedMessage": "{actor} vinculou um chunk a uma posição do seu Kata",
     "chunkEditRequestSubmittedMessage": "{actor} sugeriu uma edição para o seu chunk",
     "chunkEditRequestAcceptedMessage": "{actor} aceitou a sua sugestão de edição",
-    "newChunkDraftMessage": "{actor} publicou um rascunho de chunk",
+    "newChunkDraftMessage": "{actor} publicou um chunk que busca sugestões",
     "chunkPublishedMessage": "{actor} publicou um chunk",
     "newGameMessage": "{actor} compartilhou uma partida",
     "newPositionMemoryMessage": "{actor} criou um novo problema de memória de posição",
@@ -4568,7 +4604,8 @@
       "clearAll": "Limpar tudo",
       "country": "País",
       "rank": "Graduação",
-      "level": "Nível"
+      "level": "Nível",
+      "streak": "Sequência atual"
     },
     "subscriptions": "Assinaturas",
     "subscriptionsTable": {

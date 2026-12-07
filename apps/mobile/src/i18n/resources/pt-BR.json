@@ -210,9 +210,7 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduza de memória os lances de uma partida",
-      "opponentAuto": "Adversário: automático",
-      "opponentManual": "Adversário: manual"
+      "description": "Reproduza de memória os lances de uma partida"
     },
     "puzzle": {
       "title": "Problemas",
@@ -957,7 +955,6 @@
     "session": {
       "memorize": "Memorize a posição",
       "memorized": "Já memorizei",
-      "recreate": "Recriar",
       "viewAgain": "Ver novamente",
       "showAnswer": "Ver resposta"
     },
@@ -1017,7 +1014,8 @@
       "nextMove": "Próximo movimento",
       "goToEnd": "Ir para o fim",
       "play": "Reproduzir",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "replayTitle": "Replay da partida"
     },
     "help": {
       "input": {
@@ -1052,6 +1050,7 @@
     "incorrectMoveError": "{{movePrefix}} não é {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} está correto",
     "skippedMoveMessage": "A resposta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jogada",
     "pgnInput": {
       "placeholder": "Cole sua notação PGN aqui...\n\nExemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Limpar PGN",
@@ -1441,6 +1440,8 @@
       "correct": "Correto!",
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
+      "showAnswerConfirmTitle": "Ver a resposta?",
+      "showAnswerConfirmMessage": "Você para de resolver e vê a solução inteira. Este problema não rende EXP.",
       "showBoard": "Mostrar Tabuleiro",
       "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
@@ -1723,7 +1724,7 @@
     },
     "answer": {
       "title": "Dicas, respostas e \"Só memorizar\"",
-      "body": "Travou? \"Dica\" joga só o próximo lance por você, e você continua resolvendo a partir dali. Lances jogados por uma dica não rendem EXP. \"Ver resposta\" para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+      "body": "Travou? A lâmpada no canto superior direito (\"Dica\") joga só o próximo lance por você, e você continua resolvendo a partir dali. Se errar o mesmo lance algumas vezes, a lâmpada se destaca. Lances jogados por uma dica não rendem EXP. A bandeira (\"Ver resposta\") para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
     }
   },
   "positionMemoryHelp": {

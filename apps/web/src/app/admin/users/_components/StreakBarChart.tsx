@@ -5,6 +5,7 @@ import { HorizontalCountBarChart } from '@/app/admin/_components/HorizontalCount
 import { Tooltip, YAxis } from 'recharts';
 
 import type { StreakStat } from '../_lib/queries';
+import { useStatsBarClick } from './StatsChartNav';
 
 type Props = {
   data: StreakStat[];
@@ -14,17 +15,22 @@ type Props = {
   };
   /** Band id → display label (`Admin.stats.streakBuckets`). */
   bucketNames: Record<string, string>;
+  /** Overrides the handler from the enclosing `StatsChartNav`, if any. */
+  onBarClick?: (value: string) => void;
 };
 
 /**
  * Distribution of members across current-streak bands. Every band is always
  * present, so "empty" means the population itself is empty.
  *
- * The bars do not link to the users list: the list has no streak filter, and
- * a streak changes at each member's midnight, so a filtered list would not
- * stay in step with the bar for long.
+ * A bar click opens the users list filtered to that band. The list recounts
+ * each streak when it loads, so a member whose midnight passed between the
+ * two page loads can land in the neighbouring band and the list total can
+ * differ from the bar by those few members.
  */
-export function StreakBarChart({ data, labels, bucketNames }: Props) {
+export function StreakBarChart({ data, labels, bucketNames, onBarClick }: Props) {
+  const contextBarClick = useStatsBarClick();
+  const handleBarClick = onBarClick ?? contextBarClick;
   return (
     <HorizontalCountBarChart
       data={data}
@@ -44,6 +50,9 @@ export function StreakBarChart({ data, labels, bucketNames }: Props) {
           labelFormatter={(label) => bucketNames[String(label)] ?? String(label)}
           contentStyle={CHART_TOOLTIP_STYLE}
         />
+      }
+      onBarClick={
+        handleBarClick && ((entry: StreakStat) => entry.bucket && handleBarClick(entry.bucket))
       }
     />
   );

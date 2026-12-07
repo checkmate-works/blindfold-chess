@@ -177,7 +177,7 @@ export function LineDetailBoard({
   // words.
   const branchPgn = isOwner && clampedPly >= 1 ? branchPgns[clampedPly - 1] : undefined;
 
-  // Rehearse the moves read so far from memory, in Recall (感想戦) — the kata's
+  // Rehearse the moves read so far from memory, in Recall (棋譜再現) — the kata's
   // own drill loop reuses the practice module rather than growing a second one.
   // Open to every reader, not just the owner: studying someone else's kata is
   // what the public catalog is for. Cut at the position in focus, so a reader

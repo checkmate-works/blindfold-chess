@@ -9,6 +9,7 @@ export type {
   SolveContext,
 } from "./puzzle-match";
 export {
+  countCurrentStepMistakes,
   countHintedMoves,
   evaluatePuzzleHint,
   evaluatePuzzleSubmit,

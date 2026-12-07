@@ -16,6 +16,7 @@ export { HowToPlaySection } from "./HowToPlaySection";
 export { OptionsField } from "./OptionsField";
 export { QuizTimer } from "./QuizTimer";
 export { ScoreFooter } from "./ScoreFooter";
+export { ResultSectionCaption } from "./ResultSectionCaption";
 export { SectionTitle } from "./SectionTitle";
 export { Screen } from "./Screen";
 export { SquarePrompt, squarePromptLineHeight } from "./SquarePrompt";
@@ -57,7 +58,14 @@ export { LivesIndicator } from "./LivesIndicator";
 export { DoneMark } from "./DoneMark";
 export { ExternalTextLink } from "./ExternalLink";
 export { EXTERNAL_LINK_ICON } from "./external-link-icon";
-export { LIST_ICON_SIZE, ListIcon, ListRow, ListSection } from "./List";
+export {
+  LIST_ICON_SIZE,
+  ListIcon,
+  ListRow,
+  ListSection,
+  useListIconGlyph,
+  type ListIconTone,
+} from "./List";
 export { PracticeListIcon } from "./PracticeListIcon";
 export { ModeButtonRow } from "./ModeButtonRow";
 export { TabScrollView } from "./TabScrollView";

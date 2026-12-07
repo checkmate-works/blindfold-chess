@@ -24,6 +24,7 @@ import {
   BoardTools,
   FenBoardEditor,
   FenDisplay,
+  useFlipHeaderButton,
 } from "../../../../features/fen/components";
 import {
   isBoardEmpty,
@@ -107,6 +108,7 @@ export default function FenSession() {
     currentProblemIndex,
     originalPosition?.isBlackToMove ?? false,
   );
+  useFlipHeaderButton(toggleFlipped);
 
   // A submitted problem is the end of the run: there is no next one, and
   // the result screen shows this one.
@@ -160,7 +162,6 @@ export default function FenSession() {
             <BoardTools
               boardEmpty={isBoardEmpty(recreatedPosition)}
               onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-              onFlip={toggleFlipped}
             />
           </View>
           <FenBoardEditor

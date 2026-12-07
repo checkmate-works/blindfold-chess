@@ -86,6 +86,7 @@ function ReplyStrip() {
   return (
     <Picture centred={false}>
       <OpponentReplyStrip
+        bleed={false}
         opponentColor="b"
         move="Rxe8"
         replyCount={1}
@@ -125,10 +126,12 @@ const PAGES: readonly { page: string; visual?: () => ReactNode }[] = [
 ];
 
 /**
- * The puzzles' help, behind the "?" of the puzzle list, a puzzle's page
- * and its session: solving blind from the piece list, entering a move on
- * the keypad, the opponent's reply, what a look at the board costs, and
- * the ways out of solving ("Hint", "Show answer", "Memorize only").
+ * The puzzles' help, behind the "?" of the puzzle list and a puzzle's
+ * page, read before solving (the session itself has no "?"): solving
+ * blind from the piece list, entering a move on the keypad, the opponent's
+ * reply, what a look at the board costs, and the ways out of solving (the
+ * session header's bulb "Hint" and flag "Show answer", and "Memorize
+ * only").
  *
  * @description
  * The web has no help for puzzles to copy, so the text is the app's own
