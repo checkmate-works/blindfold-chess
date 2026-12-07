@@ -1,8 +1,7 @@
 import type { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { Button } from '@/app/_components';
+import { BrandLogo, Button } from '@/app/_components';
 import { FaRocket } from 'react-icons/fa';
 
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -24,11 +23,9 @@ export function HeroSection({ locale, t, siteName }: Props) {
         {/* Logo & Title */}
         <div className="space-y-6">
           <div className="flex justify-center">
-            <Image
-              src="/logo.png"
+            <BrandLogo
               alt={`${siteName} Logo`}
-              width={120}
-              height={120}
+              size={120}
               className="w-32 h-32 md:w-40 md:h-40"
               preload
             />

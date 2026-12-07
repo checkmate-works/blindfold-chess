@@ -1,5 +1,6 @@
 import type { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
+
+import { BrandLogo } from '@/app/_components';
 
 type Props = {
   t: Awaited<ReturnType<typeof getTranslations<'landing'>>>;
@@ -11,11 +12,9 @@ export function DashboardHero({ t, siteName }: Props) {
     <section className="flex flex-col items-center justify-center pt-12 pb-6 bg-gradient-to-br from-secondary via-background to-secondary">
       <div className="text-center w-full max-w-4xl mx-auto space-y-6">
         <div className="flex justify-center">
-          <Image
-            src="/logo.png"
+          <BrandLogo
             alt={`${siteName} Logo`}
-            width={120}
-            height={120}
+            size={120}
             className="w-32 h-32 md:w-40 md:h-40"
             preload
           />
