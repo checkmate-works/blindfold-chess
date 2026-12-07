@@ -31,6 +31,23 @@ export type ScreenTour = keyof typeof SCREEN_TOURS;
 export const PRACTICE_SETUP_TRAINING_TARGET = "practice-setup-training";
 /** The setup screen's Challenge button, as a spotlight target. */
 export const PRACTICE_SETUP_CHALLENGE_TARGET = "practice-setup-challenge";
+/** Home's top card, the next rank to aim for. */
+export const HOME_GOAL_TARGET = "home-goal";
+/** Home's header button into mypage. */
+export const HOME_ACCOUNT_TARGET = "home-account";
+/** The dojo's belt ladder at the top. */
+export const DOJO_LADDER_TARGET = "dojo-ladder";
+/** The dojo's card for the next rank, with its stages. */
+export const DOJO_GOAL_TARGET = "dojo-goal";
+/** The dojo's list of the next rank's requirements. */
+export const DOJO_REQUIREMENTS_TARGET = "dojo-requirements";
+/**
+ * One row of the dojo's list of ranks: the next rank's, or 1dan's once
+ * every rank is earned. The whole list is taller than the room above the
+ * help sheet on any phone, so the page points at the row the player is
+ * most likely to open.
+ */
+export const DOJO_JOURNEY_TARGET = "dojo-journey";
 
 /**
  * The part of the screen each tour page points at, as a spotlight target
@@ -46,14 +63,26 @@ export const PRACTICE_SETUP_CHALLENGE_TARGET = "practice-setup-challenge";
  *
  * A page whose id no mounted view has registered simply opens as a plain
  * page with no lift and no hole. So listing a page here changes nothing on
- * a screen that does not register the target: today only the diagonal
- * quiz's setup does (`PracticeSetupScreen`'s `spotlightHelp`), and every
- * other module's setup, the AI game's and the home and dojo tours look as
- * they did.
+ * a screen that does not register the target: of the setups only the
+ * diagonal quiz's does (`PracticeSetupScreen`'s `spotlightHelp`).
+ *
+ * Home's `tabs` page has no target on purpose: the tab bar is at the bottom
+ * of the window, exactly where the help sheet sits, and a hole under the
+ * sheet would point at nothing. The page's text names the tabs instead.
  */
 export const SCREEN_TOUR_TARGETS: {
   [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
 } = {
+  home: {
+    goal: HOME_GOAL_TARGET,
+    account: HOME_ACCOUNT_TARGET,
+  },
+  dojo: {
+    ladder: DOJO_LADDER_TARGET,
+    goal: DOJO_GOAL_TARGET,
+    requirements: DOJO_REQUIREMENTS_TARGET,
+    journey: DOJO_JOURNEY_TARGET,
+  },
   practiceSetup: {
     training: PRACTICE_SETUP_TRAINING_TARGET,
     challenge: PRACTICE_SETUP_CHALLENGE_TARGET,
