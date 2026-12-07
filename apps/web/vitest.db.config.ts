@@ -19,5 +19,6 @@ export default defineConfig({
     include: [DB_TEST_FILES],
     exclude: ['node_modules/**'],
     fileParallelism: false,
+    globalSetup: ['./vitest.db.global-setup.ts'],
   },
 });
