@@ -26,6 +26,7 @@ describe('Storage image validation boundary', () => {
     'avatars_insert_own',
     'avatars_update_own',
     'avatars_delete_own',
+    'avatars_select_public',
     'post_images_insert_own',
     'post_images_delete_own',
     'article_images_delete_admin',

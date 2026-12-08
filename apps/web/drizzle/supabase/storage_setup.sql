@@ -30,11 +30,14 @@ DROP POLICY IF EXISTS "avatars_insert_own" ON storage.objects;
 DROP POLICY IF EXISTS "avatars_update_own" ON storage.objects;
 DROP POLICY IF EXISTS "avatars_delete_own" ON storage.objects;
 
--- Allow anyone to read avatars (public bucket)
+-- No SELECT policy either. The bucket is public, so an avatar's URL serves
+-- the image without consulting any policy; a SELECT policy only adds LIST
+-- and authenticated downloads, which nothing in the apps uses (the server
+-- lists a user's folder with the service-role client). A bucket-wide SELECT
+-- policy let anyone LIST the bucket and so enumerate the id of every member
+-- with an avatar, private profiles included. The DROP withdraws the one
+-- earlier deploys created.
 DROP POLICY IF EXISTS "avatars_select_public" ON storage.objects;
-CREATE POLICY "avatars_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'avatars');
 
 -- =============================================================================
 -- Article Images Storage Bucket Setup

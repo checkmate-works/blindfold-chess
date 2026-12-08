@@ -32,11 +32,10 @@ export function avatarFilePath(userId: string): string {
  * harmless next to failing the operation the user actually asked for, so
  * Storage errors are swallowed rather than propagated.
  *
- * The client is a parameter because the callers differ in authority: the API
- * routes pass the request's authenticated client and rely on the
- * `avatars_delete_own` RLS policy to scope the delete to the caller's own
- * folder, while account deletion passes the service-role client because it
- * runs without a user session.
+ * Every caller passes the service-role client: client roles hold no policy on
+ * the avatars bucket, so neither the listing nor the delete would see
+ * anything through a user's session. The folder is the caller's own user id,
+ * resolved on the server, which is what scopes the removal.
  */
 export async function removeAllAvatarFiles(client: SupabaseClient, userId: string): Promise<void> {
   try {

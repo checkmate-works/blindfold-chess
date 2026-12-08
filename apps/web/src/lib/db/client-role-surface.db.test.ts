@@ -83,6 +83,26 @@ describe('client-role surface after the deploy SQL', () => {
     });
   });
 
+  it('does not let anyone list the avatars bucket', async () => {
+    const memberId = randomUUID();
+    await withDeploySqlApplied(async (tx) => {
+      await tx`INSERT INTO storage.objects (bucket_id, name, owner_id)
+        VALUES ('avatars', ${`${memberId}/avatar.webp`}, ${memberId})`;
+
+      await tx`SET LOCAL ROLE anon`;
+      const listed = await tx`SELECT name FROM storage.objects WHERE bucket_id = 'avatars'`;
+      await tx`RESET ROLE`;
+      const listedByMember = await asAuthenticated(
+        tx,
+        memberId,
+        () => tx`SELECT name FROM storage.objects WHERE bucket_id = 'avatars'`
+      );
+
+      expect(listed).toHaveLength(0);
+      expect(listedByMember).toHaveLength(0);
+    });
+  });
+
   it('does not let an author delete the image of their live post through Storage', async () => {
     const authorId = randomUUID();
     const postId = randomUUID();
