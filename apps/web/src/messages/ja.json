@@ -4480,6 +4480,8 @@
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Not recorded",
+      "filterByPlatform": "Signup Platform",
+      "allPlatforms": "All",
       "copyUserId": "ユーザーIDをコピー",
       "copyUserIdSuccess": "コピーしました",
       "columnId": "ID",

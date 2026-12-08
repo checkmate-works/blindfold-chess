@@ -2,15 +2,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import { BENEFIT_ACTIVE_STATUSES } from '@/lib/billing/subscription-constants';
-import {
-  db,
-  moderationActions,
-  profiles,
-  signupPlatforms,
-  subscriptions,
-  userRanks,
-  userRoles,
-} from '@/lib/db';
+import { db, moderationActions, profiles, subscriptions, userRanks, userRoles } from '@/lib/db';
 import type { Profile } from '@/lib/db/schema';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
@@ -18,7 +10,12 @@ import type { SignupPlatform } from '@/lib/users/signup-platform';
 import type { AdminUserFilters } from '../filters';
 import { type CountryStat, aggregateCountryStats } from './country-stats';
 import { type LevelStat, aggregateLevelStats } from './level-stats';
-import { fetchTotalExpByUser, getAllRanks, getFilteredPopulation } from './population';
+import {
+  fetchSignupPlatformByUser,
+  fetchTotalExpByUser,
+  getAllRanks,
+  getFilteredPopulation,
+} from './population';
 import { groupRankSlugsByUser } from './population-filter';
 import { type RankStat, aggregateRankStats } from './rank-stats';
 import { type SignupMethodStat, aggregateSignupMethodStats } from './signup-methods';
@@ -50,6 +47,7 @@ export async function fetchUsersPageData(
     levelFilter,
     streakFilter,
     providerFilter,
+    platformFilter,
     usernameFilter,
   } = filters;
   let users: User[];
@@ -65,6 +63,7 @@ export async function fetchUsersPageData(
     levelFilter ||
     streakFilter ||
     providerFilter ||
+    platformFilter ||
     usernameFilter;
 
   if (hasFilter) {
@@ -129,14 +128,7 @@ export async function fetchUsersPageData(
       : [];
   const subscriptionMap = new Map(userSubscriptions.map((s) => [s.userId, s.status]));
 
-  const platformRows =
-    userIds.length > 0
-      ? await db
-          .select({ userId: signupPlatforms.userId, platform: signupPlatforms.platform })
-          .from(signupPlatforms)
-          .where(inArray(signupPlatforms.userId, userIds))
-      : [];
-  const signupPlatformMap = new Map(platformRows.map((r) => [r.userId, r.platform]));
+  const signupPlatformMap = await fetchSignupPlatformByUser(userIds);
 
   const bannedUserIds = [...profileMap.values()].filter((p) => p.bannedAt != null).map((p) => p.id);
   const banReasonMap = new Map<string, string | null>();

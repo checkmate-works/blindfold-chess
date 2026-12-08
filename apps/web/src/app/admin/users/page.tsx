@@ -3,7 +3,7 @@
  *
  * @description
  * Admin page for viewing and managing user accounts: a paginated user list
- * with status, signup-method, country, rank, level, current-streak and
+ * with status, signup-method, signup-platform, country, rank, level, current-streak and
  * username filters.
  * Distribution charts live on the sibling page `/admin/users/stats`, which
  * links back here with a filter applied when a bar is clicked.
@@ -11,7 +11,7 @@
  * @flow
  * 1. Admin navigates to /admin/users — sees the paginated user list.
  * 2. Admin can filter by status (active/banned/anonymous/deleted), signup
- *    method, or search by username / email.
+ *    method, signup platform (web / iOS / Android / not recorded), or search by username / email.
  * 3. Country, rank, level and streak filters are set by clicking a bar on the
  *    statistics page (or a country flag in the list).
  * 4. Active filters are displayed as dismissible badges above the user list.
@@ -37,6 +37,7 @@ import { UsernameFilter } from './_components/UsernameFilter';
 import { UsersListTab } from './_components/UsersListTab';
 import type { AdminUserFilters } from './_lib/filters';
 import { PROVIDER_FILTER_VALUES, buildProviderNames } from './_lib/provider-filter';
+import { PLATFORM_FILTER_VALUES, buildPlatformNames } from './_lib/signup-platform-label';
 
 const searchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),
@@ -49,6 +50,7 @@ const searchParamsCache = createSearchParamsCache({
   level: parseAsString.withDefault(''),
   streak: parseAsString.withDefault(''),
   provider: parseAsStringLiteral(PROVIDER_FILTER_VALUES).withDefault(''),
+  platform: parseAsStringLiteral(PLATFORM_FILTER_VALUES).withDefault(''),
   username: parseAsString.withDefault(''),
 });
 
@@ -68,6 +70,7 @@ export default async function AdminUsersPage({
     level: levelFilter,
     streak: streakFilter,
     provider: providerFilter,
+    platform: platformFilter,
     username: usernameFilter,
   } = await searchParamsCache.parse(searchParams);
 
@@ -86,11 +89,13 @@ export default async function AdminUsersPage({
     levelFilter,
     streakFilter,
     providerFilter,
+    platformFilter,
     usernameFilter,
   };
   const adminClient = createAdminClient();
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const providerNames = buildProviderNames(t);
+  const platformNames = buildPlatformNames(t);
 
   return (
     <AdminPageLayout
@@ -111,13 +116,14 @@ export default async function AdminUsersPage({
         }}
       />
 
-      <UserFilterBar t={t} providerNames={providerNames} />
+      <UserFilterBar t={t} providerNames={providerNames} platformNames={platformNames} />
 
       <UsersListTab
         adminClient={adminClient}
         page={page}
         filters={filters}
         providerNames={providerNames}
+        platformNames={platformNames}
         t={t}
       />
     </AdminPageLayout>

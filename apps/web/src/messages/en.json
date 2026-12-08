@@ -4480,6 +4480,8 @@
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Not recorded",
+      "filterByPlatform": "Signup Platform",
+      "allPlatforms": "All",
       "copyUserId": "Copy user ID",
       "copyUserIdSuccess": "Copied",
       "columnId": "ID",

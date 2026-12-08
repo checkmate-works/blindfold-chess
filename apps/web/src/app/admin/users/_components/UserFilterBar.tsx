@@ -1,19 +1,23 @@
 import type { ServerTranslator } from '@/i18n/translator';
 
 import type { ProviderNames } from '../_lib/provider-filter';
+import type { PlatformNames } from '../_lib/signup-platform-label';
+import { PlatformFilter } from './PlatformFilter';
 import { ProviderFilter } from './ProviderFilter';
 import { StatusFilter } from './StatusFilter';
 
 type UserFilterBarProps = {
   t: ServerTranslator;
   providerNames: ProviderNames;
+  platformNames: PlatformNames;
 };
 
 /**
- * The status and signup-method filters shared by the users list and the user
- * stats page, which narrow their population by the same two URL params.
+ * The status, signup-method and signup-platform filters shared by the users
+ * list and the user stats page, which narrow their population by the same
+ * three URL params.
  */
-export function UserFilterBar({ t, providerNames }: UserFilterBarProps) {
+export function UserFilterBar({ t, providerNames, platformNames }: UserFilterBarProps) {
   return (
     <div className="mb-6 flex flex-wrap gap-4">
       <StatusFilter
@@ -32,6 +36,13 @@ export function UserFilterBar({ t, providerNames }: UserFilterBarProps) {
           allProviders: t('usersTable.allProviders'),
         }}
         providerNames={providerNames}
+      />
+      <PlatformFilter
+        labels={{
+          filterByPlatform: t('usersTable.filterByPlatform'),
+          allPlatforms: t('usersTable.allPlatforms'),
+        }}
+        platformNames={platformNames}
       />
     </div>
   );

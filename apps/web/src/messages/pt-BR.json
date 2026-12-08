@@ -4508,6 +4508,8 @@
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Não registrado",
+      "filterByPlatform": "Plataforma de Cadastro",
+      "allPlatforms": "Todas",
       "copyUserId": "Copiar ID do usuário",
       "copyUserIdSuccess": "Copiado",
       "columnId": "ID",
