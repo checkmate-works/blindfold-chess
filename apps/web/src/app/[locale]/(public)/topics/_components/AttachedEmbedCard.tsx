@@ -9,10 +9,8 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
  *
  * `AttachedEmbedCard` MUST only ever be rendered for attachments whose
  * parent topic_post is non-soft-deleted. The visibility rule is enforced
- * by (a) the RLS SELECT policy on `post_game_embed_attachments`, (b) the
- * application-layer query that filters `topic_posts.deleted_at IS NULL`,
- * and (c) this contract — three layers of defense, mirroring
- * `AttachedGameCard`'s posture.
+ * by the application-layer query that filters `topic_posts.deleted_at IS
+ * NULL` and by this contract, mirroring `AttachedGameCard`.
  *
  * @design iframe src reconstruction
  *

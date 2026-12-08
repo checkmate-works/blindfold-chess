@@ -81,7 +81,7 @@ DROP POLICY IF EXISTS "article_images_delete_admin" ON storage.objects;
 -- post_image_attachments.file_size enforces the same cap).
 -- allowed_mime_types: JPEG, PNG, WebP. SVG is intentionally excluded
 -- (XSS / script-injection vector — see post_image_attachments TSDoc).
--- Path layout enforced by RLS + DB CHECK: ${userId}/${postId}/${randomUuid}.${ext}.
+-- Path layout enforced by the upload API + DB CHECK: ${userId}/${postId}/${randomUuid}.${ext}.
 
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES ('post-images', 'post-images', true, 2097152, ARRAY['image/jpeg', 'image/png', 'image/webp'])
@@ -90,30 +90,16 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- SELECT: gated on existence of a non-soft-deleted parent topic_post.
--- Plain `bucket_id = 'post-images'` would let anonymous users LIST the
--- bucket and enumerate every leaf UUID (including images of soft-deleted
--- posts that have not yet been swept by the 7-day reaper). Joining
--- storage.objects.name -> post_image_attachments.storage_path -> topic_posts
--- restricts authenticated downloads and LIST to live attachment rows.
--- Public object URLs bypass SELECT RLS: removing an attachment must delete
--- its Storage object before reporting success. This policy cannot revoke
--- a public URL while the object remains in the bucket.
--- The lookup is O(log n) via the unique index on storage_path created
--- in the post_image_attachments migration.
+-- No SELECT policy. The bucket is public, so an image's URL serves it without
+-- consulting any policy, and nothing in the apps lists or downloads through a
+-- client role. The policy this replaces joined each object to its attachment
+-- row and live post so that LIST could not enumerate images; it read
+-- `post_image_attachments` and `topic_posts` as the calling client role,
+-- which no longer holds any privilege on `public` tables
+-- (foreign_keys_and_grants.sql). A public URL cannot be revoked by any
+-- policy: removing an attachment deletes its Storage object before it
+-- reports success.
 DROP POLICY IF EXISTS "post_images_select_public" ON storage.objects;
-CREATE POLICY "post_images_select_public" ON storage.objects
-  FOR SELECT
-  USING (
-    bucket_id = 'post-images'
-    AND EXISTS (
-      SELECT 1
-      FROM post_image_attachments pia
-      JOIN topic_posts p ON p.id = pia.post_id
-      WHERE pia.storage_path = storage.objects.name
-        AND p.deleted_at IS NULL
-    )
-  );
 
 -- Only the validated image API may upload, using its service-role client.
 -- A path regex alone cannot validate the bytes a session uploads directly.
@@ -128,8 +114,7 @@ DROP POLICY IF EXISTS "post_images_insert_own" ON storage.objects;
 -- had the policy loses it on the next deploy.
 DROP POLICY IF EXISTS "post_images_delete_own" ON storage.objects;
 
--- No UPDATE policy: post images are immutable once uploaded (mirrors
--- the post_game_*_attachments policy posture).
+-- No UPDATE policy: post images are immutable once uploaded.
 
 -- =============================================================================
 -- Ad Creatives Storage Bucket Setup

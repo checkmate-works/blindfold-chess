@@ -85,10 +85,8 @@ export type NewFeedItem = typeof feedItems.$inferInsert;
  *
  * @design Its own table, not a column on `profiles`
  * This is onboarding workflow state, not part of the member's public identity,
- * and `profiles` is readable column-for-column by `anon` through PostgREST
- * (its RLS only hides deleted rows). As a profile column, the answer — and,
- * next to a missing card, the fact that someone declined — was public. This
- * table has no client privileges at all; only the server reads it.
+ * and everything on `profiles` is meant to be shown on the profile page. Kept
+ * apart, it cannot leak into a profile query; only the server reads it.
  *
  * @design The primary key is the claim
  * `INSERT ... ON CONFLICT DO NOTHING RETURNING` succeeds for exactly one

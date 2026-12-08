@@ -82,8 +82,8 @@ export type PostAttachment =
  * exclude soft-deleted posts, so this filter is redundant in the happy
  * path — but it ensures any future caller that forgets the filter (or
  * fetches by post ID from a less-strict source) cannot leak attachments
- * belonging to deleted posts to the UI. Application-side mirror of the
- * RLS SELECT policy on each table.
+ * belonging to deleted posts to the UI. Client roles cannot read these
+ * tables, so this filter is the only one.
  */
 export async function getAttachmentsForPosts(
   postIds: readonly string[]

@@ -83,51 +83,91 @@ describe('client-role surface after the deploy SQL', () => {
     });
   });
 
-  it('does not let anyone list the avatars bucket', async () => {
-    const memberId = randomUUID();
+  it.each(['avatars', 'post-images'])(
+    'does not let anyone list or download through the %s bucket',
+    async (bucket) => {
+      const memberId = randomUUID();
+      const name = `${memberId}/${randomUUID()}/${randomUUID()}.webp`;
+      await withDeploySqlApplied(async (tx) => {
+        await tx`INSERT INTO storage.objects (bucket_id, name, owner_id)
+          VALUES (${bucket}, ${name}, ${memberId})`;
+
+        await tx`SET LOCAL ROLE anon`;
+        const listed = await tx`SELECT name FROM storage.objects WHERE bucket_id = ${bucket}`;
+        await tx`RESET ROLE`;
+        const listedByOwner = await asAuthenticated(
+          tx,
+          memberId,
+          () => tx`SELECT name FROM storage.objects WHERE bucket_id = ${bucket}`
+        );
+
+        expect(listed).toHaveLength(0);
+        expect(listedByOwner).toHaveLength(0);
+      });
+    }
+  );
+
+  it('leaves client roles no privilege on any table or column in public', async () => {
     await withDeploySqlApplied(async (tx) => {
-      await tx`INSERT INTO storage.objects (bucket_id, name, owner_id)
-        VALUES ('avatars', ${`${memberId}/avatar.webp`}, ${memberId})`;
+      const tables = await tx<{ relation: string; role: string; privilege: string }[]>`
+        SELECT c.relname AS relation, r.role, p.privilege
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(role)
+        CROSS JOIN (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'),
+          ('REFERENCES'), ('TRIGGER')) AS p(privilege)
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm')
+          AND has_table_privilege(r.role, c.oid, p.privilege)
+        ORDER BY 1, 2, 3`;
+      const columns = await tx<{ relation: string; column: string }[]>`
+        SELECT c.relname AS relation, a.attname AS column
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+        CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(role)
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm')
+          AND has_column_privilege(r.role, c.oid, a.attnum, 'SELECT')
+        ORDER BY 1, 2`;
 
-      await tx`SET LOCAL ROLE anon`;
-      const listed = await tx`SELECT name FROM storage.objects WHERE bucket_id = 'avatars'`;
-      await tx`RESET ROLE`;
-      const listedByMember = await asAuthenticated(
-        tx,
-        memberId,
-        () => tx`SELECT name FROM storage.objects WHERE bucket_id = 'avatars'`
-      );
-
-      expect(listed).toHaveLength(0);
-      expect(listedByMember).toHaveLength(0);
+      expect(tables).toEqual([]);
+      expect(columns).toEqual([]);
     });
   });
 
-  it('does not let an author delete the image of their live post through Storage', async () => {
-    const authorId = randomUUID();
-    const postId = randomUUID();
-    const name = `${authorId}/${postId}/${randomUUID()}.webp`;
+  it('refuses a client-role read of a public table at the privilege check', async () => {
     await withDeploySqlApplied(async (tx) => {
-      // A live post with an attachment row, so the bucket's SELECT policy
-      // shows the object and only a DELETE policy stands in the way.
-      await tx`INSERT INTO topic_posts (id, topic_type, topic_key, content)
-        VALUES (${postId}, 'square', 'e4', 'probe')`;
-      await tx`INSERT INTO post_image_attachments
-          (post_id, storage_path, content_type, file_size, width, height)
-        VALUES (${postId}, ${name}, 'image/webp', 4, 1, 1)`;
-      await tx`INSERT INTO storage.objects (bucket_id, name, owner_id)
-        VALUES ('post-images', ${name}, ${authorId})`;
-      // The Storage API sets this on its own connections; without it a
-      // trigger refuses any DELETE before the policies are consulted.
-      await tx`SELECT set_config('storage.allow_delete_query', 'true', true)`;
-
-      const deleted = await asAuthenticated(
-        tx,
-        authorId,
-        () => tx`DELETE FROM storage.objects WHERE bucket_id = 'post-images' AND name = ${name}`
+      await tx`SET LOCAL ROLE anon`;
+      await expect(tx`SELECT id FROM profiles LIMIT 1`).rejects.toThrow(
+        /permission denied for table profiles/
       );
+    });
+  });
 
-      expect(deleted.count).toBe(0);
+  it('keeps RLS enabled with no policy on every table in public', async () => {
+    await withDeploySqlApplied(async (tx) => {
+      const withoutRls = await tx<{ relname: string }[]>`
+        SELECT c.relname FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relrowsecurity
+        ORDER BY 1`;
+      const policies = await tx<{ tablename: string; policyname: string }[]>`
+        SELECT tablename, policyname FROM pg_policies WHERE schemaname = 'public'
+        ORDER BY 1, 2`;
+
+      // A table missing here was added without an entry in rls_policies.sql.
+      expect(withoutRls).toEqual([]);
+      expect(policies).toEqual([]);
+    });
+  });
+
+  it('creates new public tables with no client-role privilege', async () => {
+    await withDeploySqlApplied(async (tx) => {
+      await tx`CREATE TABLE public.client_role_surface_probe (id int)`;
+      const held = await tx<{ role: string }[]>`
+        SELECT r.role FROM (VALUES ('anon'), ('authenticated')) AS r(role)
+        WHERE has_table_privilege(r.role, 'public.client_role_surface_probe',
+          'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')`;
+      expect(held).toEqual([]);
     });
   });
 });
