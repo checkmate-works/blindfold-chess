@@ -4534,7 +4534,14 @@
       "usersByLevelHelp": "Level is earned only by completing practice and AI games, so this is a usage distribution. Lv0 users have saved a result but not yet reached 100 Exp; the no-Exp bucket has never saved one.",
       "usersBySignupMethod": "Users by Signup Method",
       "noData": "No data available",
-      "jumpTo": "Jump to",
+      "chartTabs": "Charts",
+      "tabs": {
+        "country": "Country",
+        "rank": "Rank",
+        "level": "Level",
+        "streak": "Streak",
+        "signupMethod": "Signup Method"
+      },
       "users": "users",
       "unknownCountry": "Unknown",
       "rankNames": {

@@ -10,10 +10,12 @@
  * list).
  *
  * @flow
- * 1. Admin opens /admin/users/stats — all four charts render for the whole
- *    population.
- * 2. The status, signup-method and signup-platform filters narrow the population every chart
- *    is computed from (e.g. exclude incomplete registrations).
+ * 1. Admin opens /admin/users/stats — the country chart renders for the whole
+ *    population. Tabs (`?chart=`) switch to the rank, level, streak and
+ *    signup-method charts, one chart at a time.
+ * 2. The status, signup-method and signup-platform filters narrow the
+ *    population every chart is computed from (e.g. exclude incomplete
+ *    registrations), and stay applied across tabs.
  * 3. Clicking a bar opens /admin/users filtered to that bar's bucket, with
  *    the status / signup-method / signup-platform filters carried along.
  * 4. Legacy links to /admin/users?tab=stats redirect here.
@@ -31,8 +33,10 @@ import { UserStatsCharts } from '../_components/UserStatsCharts';
 import { type AdminUserFilters, EMPTY_ADMIN_USER_FILTERS } from '../_lib/filters';
 import { PROVIDER_FILTER_VALUES, buildProviderNames } from '../_lib/provider-filter';
 import { PLATFORM_FILTER_VALUES, buildPlatformNames } from '../_lib/signup-platform-label';
+import { DEFAULT_STATS_CHART, STATS_CHART_IDS } from '../_lib/stats-charts';
 
 const searchParamsCache = createSearchParamsCache({
+  chart: parseAsStringLiteral(STATS_CHART_IDS).withDefault(DEFAULT_STATS_CHART),
   status: parseAsString.withDefault(''),
   provider: parseAsStringLiteral(PROVIDER_FILTER_VALUES).withDefault(''),
   platform: parseAsStringLiteral(PLATFORM_FILTER_VALUES).withDefault(''),
@@ -46,6 +50,7 @@ export default async function AdminUserStatsPage({
   await requireAdminPage();
 
   const {
+    chart,
     status: statusFilter,
     provider: providerFilter,
     platform: platformFilter,
@@ -69,6 +74,7 @@ export default async function AdminUserStatsPage({
 
       <UserStatsCharts
         adminClient={adminClient}
+        chart={chart}
         filters={filters}
         providerNames={providerNames}
         t={t}

@@ -4534,7 +4534,14 @@
       "usersByLevelHelp": "El nivel solo se gana completando prácticas y partidas contra la IA, así que esta es una distribución de uso. Los usuarios de Lv0 han guardado un resultado pero aún no alcanzan 100 Exp; el grupo sin Exp nunca ha guardado uno.",
       "usersBySignupMethod": "Usuarios por método de registro",
       "noData": "Sin datos disponibles",
-      "jumpTo": "Ir a",
+      "chartTabs": "Gráficos",
+      "tabs": {
+        "country": "País",
+        "rank": "Rango",
+        "level": "Nivel",
+        "streak": "Racha",
+        "signupMethod": "Método de registro"
+      },
       "users": "usuarios",
       "unknownCountry": "Desconocido",
       "rankNames": {
