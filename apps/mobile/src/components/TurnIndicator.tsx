@@ -29,8 +29,9 @@ type TurnIndicatorProps = {
    */
   hidden?: boolean;
   /**
-   * How the dot is painted. `"theme"` follows the app's theme (the card
-   * colour or the foreground, ringed in the foreground), with the dot and
+   * How the dot is painted. `"theme"` takes the theme's side colours
+   * (`sideWhite` / `sideBlack`, ringed in the foreground), which keep White
+   * light and Black dark in both themes, with the dot and
    * the words 4pt apart. `"web"` copies the web's greys and its `gap-2`
    * (8pt). The two modules that draw this row were ported at different
    * times and each kept its own, so the variant holds both until the look
@@ -61,7 +62,10 @@ export function TurnIndicator({
           borderColor: web.border,
         }
       : {
-          backgroundColor: white ? colors.card : colors.foreground,
+          // Not the card and text colours: in dark mode the card is dark
+          // and the text light, so White's dot came out dark and Black's
+          // light, the opposite of the side named beside it.
+          backgroundColor: white ? colors.sideWhite : colors.sideBlack,
           borderColor: colors.foreground,
         };
 
