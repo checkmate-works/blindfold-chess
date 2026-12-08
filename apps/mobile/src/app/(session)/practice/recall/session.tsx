@@ -69,6 +69,7 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
+import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
 import { boardBleed, spacing } from "../../../../theme";
 
 type Params = {
@@ -309,10 +310,7 @@ function RecallRun({
   ]);
 
   const complete = isRecallComplete(state);
-  const handedOff = useRef(false);
-  useEffect(() => {
-    if (!complete || handedOff.current) return;
-    handedOff.current = true;
+  useHandOffOnce(complete, () => {
     router.replace({
       pathname: "/practice/recall/result",
       params: {
@@ -323,7 +321,7 @@ function RecallRun({
         log: encodeRecallLog(state.log),
       },
     });
-  }, [complete, state.log, state.autoOpponent, router, params, playerColor]);
+  });
 
   if (complete) return <Screen edges={[]}>{null}</Screen>;
 

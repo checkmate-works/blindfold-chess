@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import {
   serializeFenResultParams,
   type FenSessionParams,
 } from "../../../../features/fen/lib/route-params";
+import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
 import { useTheme, spacing, fontSize } from "../../../../theme";
 
 /**
@@ -117,20 +118,14 @@ export default function FenSession() {
     if (phase === "problem-result") finish();
   }, [phase, finish]);
 
-  // Hand the summary to the result screen once the session ends, replacing
-  // this route so "back" cannot re-enter a finished session. `session` is a
-  // new object every render, so the ref keeps the hand-off to a single
-  // navigation.
-  const handedOff = useRef(false);
-  useEffect(() => {
-    if (phase !== "result" || handedOff.current) return;
-    handedOff.current = true;
+  // Hand the summary to the result screen once the session ends.
+  useHandOffOnce(phase === "result", () => {
     const summary = summarizeFenSession(session);
     router.replace({
       pathname: "/practice/fen/result",
       params: serializeFenResultParams(summary, positions.length),
     });
-  }, [phase, session, positions.length, router]);
+  });
 
   // Blank while the hand-off to the result screen is in flight.
   if (!originalPosition || phase !== "recreate") {
