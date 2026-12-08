@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "kind": "dedupe",
-  "nextId": 18,
+  "nextId": 25,
   "nextFindingId": 6,
   "scan": {
-    "lastFullScanAt": "2026-12-04T15:06:56+00:00",
-    "lastFullScanCommit": "164a91a8856a1c27ca0e5e5ca7da7e99c9fcae7b",
-    "lastScanCommit": "164a91a8856a1c27ca0e5e5ca7da7e99c9fcae7b"
+    "lastFullScanAt": "2026-12-08T19:51:36+09:00",
+    "lastFullScanCommit": "371ca40b8ddd96e5e1ef7b2c793a7ddeb87d0556",
+    "lastScanCommit": "371ca40b8ddd96e5e1ef7b2c793a7ddeb87d0556"
   },
-  "reconciledPrs": [],
+  "reconciledPrs": [198, 205],
   "declinedStreak": 0,
   "items": [
     {
@@ -16,7 +16,7 @@
       "title": "Best-score upsert (keep the strictly better score tuple) is written twice",
       "lens": 2,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/db/save-challenge-result.ts:140",
         "apps/web/src/lib/challenge/remove-result.ts:190"
@@ -24,7 +24,7 @@
       "plan": "Extract one upsertBestScoreIfBetter(tx, row) next to the recording path and call it from both",
       "impact": "2-3 files; both paths have tests",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "4894dbd64dd0054a4620f05fc7363cf005c92d28",
@@ -37,7 +37,7 @@
       "title": "Orientation indicator (side dot + to-move label) is copied in three practice components",
       "lens": 1,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/practice/(challenge)/coordinate-quiz/_components/CoordinateQuizGameBoard.tsx:54",
         "apps/web/src/app/[locale]/(public)/practice/(challenge)/quadrants/challenge/_components/QuadrantsPlaying.tsx:96",
@@ -46,7 +46,7 @@
       "plan": "Extract an OrientationIndicator component into practice/(challenge)/_components and render it in all three",
       "impact": "4 files; component tests cover the three screens",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "3c8e56e3c95d82d0c2f22a51983b2b1075a0736e",
@@ -59,7 +59,7 @@
       "title": "Position-memory DisplayMode, its default and parser are declared in both web and mobile",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/session-config.ts:28",
         "apps/mobile/src/features/position-memory/display-mode.ts:6"
@@ -67,7 +67,7 @@
       "plan": "Move DisplayMode, DEFAULT_DISPLAY_MODE and parseDisplayMode into @blindfold-chess/features/position-memory; both apps re-export",
       "impact": "3-4 files; mobile has display-mode.test.ts",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "dc1c72063055d082af86874c7e90dbc2e14dbd34",
@@ -80,7 +80,7 @@
       "title": "Writers call revalidateTag for the topic-count and daily-puzzle tags directly, twice each",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/topics/_actions/createPost.ts:169",
         "apps/web/src/lib/topic-posts/delete-core.ts:127",
@@ -90,7 +90,7 @@
       "plan": "Add expireTopicPostCounts() and expireDailyPuzzle() to lib/cache-expire.ts and call them",
       "impact": "5 files; action tests exist",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "10a424ede7dc6b61478c44423b86a58c9300626f",
@@ -103,7 +103,7 @@
       "title": "Openings card grid (parent card + indented children) is duplicated in the openings page and OpeningsListByCategory",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/topics/openings/page.tsx:165",
         "apps/web/src/app/[locale]/(public)/topics/openings/_components/OpeningsListByCategory.tsx:33"
@@ -111,7 +111,7 @@
       "plan": "Extract an OpeningsGrid component and render it from both",
       "impact": "3 files; page-level tests only",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "c170fc5cdc6ed7ec5b1d5430c2cb8c27810e4090",
@@ -124,7 +124,7 @@
       "title": "Mobile recall session re-derives side to move from the FEN instead of isBlackToMoveFromFen",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/(session)/practice/recall/session.tsx:317",
         "packages/features/src/chess-core/fen-pure.ts:204"
@@ -132,7 +132,7 @@
       "plan": "Call isBlackToMoveFromFen from chess-core",
       "impact": "1 file; same expression, typecheck only",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
       "branch": "claude/nightly-dedupe-20261204",
       "commit": "0c56d96b0835336b2e3a7870fd86bc3b29a04365",
@@ -348,7 +348,7 @@
       "title": "Apple token calls set AbortSignal.timeout by hand instead of the fetch-with-timeout factory",
       "lens": 3,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/apple/token-api.ts:55",
         "apps/web/src/lib/apple/secret-rotation.ts:55",
@@ -357,10 +357,10 @@
       "plan": "Let the factory wrap an injected fetch and use it for the Apple calls",
       "impact": "3 files; secret-rotation tests use the injected fetch",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-08",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "02eda42c8",
       "pr": null,
       "issue": null,
       "reason": null
@@ -385,6 +385,158 @@
       "pr": null,
       "issue": null,
       "reason": null
+    },
+    {
+      "id": "D-0018",
+      "title": "Repertoire moves field (board/PGN tabs, builder, annotation, diagnosis) is copied in LineForm and RepertoireImportForm",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/repertoires/_components/LineForm.tsx:272",
+        "apps/web/src/app/[locale]/(public)/repertoires/_components/RepertoireImportForm.tsx:270"
+      ],
+      "plan": "Extract a RepertoireMovesField component in repertoires/_components; ids, labels, textarea size and singleLine become props (2 -> 1)",
+      "impact": "3 files; LineForm.test.tsx and RepertoireImportForm.test.tsx cover both forms",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "53022c9e8",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0019",
+      "title": "LevelBarChart and StreakBarChart are the same bucket bar chart apart from the row type",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/users/_components/LevelBarChart.tsx:27",
+        "apps/web/src/app/admin/users/_components/StreakBarChart.tsx:31"
+      ],
+      "plan": "Replace both with one generic BucketCountBarChart used by UserStatsCharts (2 -> 1)",
+      "impact": "4 files; no component test, typecheck only",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "8c69878a8",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0020",
+      "title": "Finished mobile practice sessions hand off to the result screen once with a hand-written ref guard",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/app/(session)/practice/fen/session.tsx:124",
+        "apps/mobile/src/app/(session)/practice/position-memory/session.tsx:241",
+        "apps/mobile/src/app/(session)/practice/recall/session.tsx:312"
+      ],
+      "plan": "Extract a useHandOffOnce(ready, handOff) hook under apps/mobile/src/navigation (3 -> 1)",
+      "impact": "4 files; session screens have no direct test, typecheck and mobile suite",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "d0159a3ad",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0021",
+      "title": "New-game pages repeat the engine and skill-level help steps of the shared form",
+      "lens": 1,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/games/new/pgn/page.tsx:13",
+        "apps/web/src/app/[locale]/(public)/games/new/standard/page.tsx:15",
+        "apps/web/src/app/[locale]/(public)/games/new/position/page.tsx:13"
+      ],
+      "plan": "createNewGamePage appends the two shared steps; pages give only their leading step (3 -> 1)",
+      "impact": "4 files; no page test",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "057d0a2e5",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0022",
+      "title": "Mobile and icons re-declare unions that the shared packages export (PlayerResult, BoardOrientation, PieceColor)",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/game-history/game-history.ts:30",
+        "apps/mobile/src/features/ai-game/game-result-api.ts:10",
+        "apps/mobile/src/app/records-results.tsx:35",
+        "packages/icons/src/data/marks.ts:109"
+      ],
+      "plan": "Use PlayerResult, BOARD_ORIENTATIONS and PieceColor from the packages (4 -> 0 copies)",
+      "impact": "4 files; type-only, typecheck covers",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "aaaa40e0a",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0023",
+      "title": "Expo push send sets AbortSignal.timeout(15_000) by hand instead of the fetch-with-timeout factory (same convention as D-0016)",
+      "lens": 3,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/push/expo.ts:87",
+        "apps/web/src/lib/http/fetch-with-timeout.ts:31"
+      ],
+      "plan": "Default fetchImpl to createFetchWithTimeout(EXPO_PUSH_TIMEOUT_MS); do it together with D-0016",
+      "impact": "1 file; expo.test.ts injects fetchImpl",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "223d62418",
+      "pr": null,
+      "issue": null,
+      "reason": null
+    },
+    {
+      "id": "D-0024",
+      "title": "learn-diagrams and ChessBoardWithOverlay re-derive square names and colours instead of the chess-core / common helpers",
+      "lens": 2,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "packages/features/src/learn-diagrams/index.ts:26",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/_components/ChessBoardWithOverlay.tsx:34",
+        "packages/features/src/common/utils.ts:23"
+      ],
+      "plan": "Use squareToFileIndex/squareToRankIndex/computeSquareColor in learn-diagrams and boardIndexToSquare in ChessBoardWithOverlay",
+      "impact": "2 files; learn-diagrams has tests, overlay board none",
+      "createdRun": "2026-12-08",
+      "updatedRun": "2026-12-08",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-08",
+      "commit": "95cc5ee12",
+      "pr": null,
+      "issue": null,
+      "reason": "Only ChessBoardWithOverlay was changed. learn-diagrams keeps its own xy and parity: the module types squares as string throughout, and the common helpers take Square, so switching needs casts at every call for no line saved."
     }
   ],
   "findings": [
