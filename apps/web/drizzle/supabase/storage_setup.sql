@@ -65,14 +65,10 @@ DROP POLICY IF EXISTS "article_images_insert_admin" ON storage.objects;
 -- Withdraw the legacy direct-update policy too.
 DROP POLICY IF EXISTS "article_images_update_admin" ON storage.objects;
 
--- Allow admin users to delete article images
+-- No DELETE policy: the admin API removes article images with the service-role
+-- client after its own admin check, so an admin's session needs no direct
+-- path to the bucket. The DROP withdraws the one earlier deploys created.
 DROP POLICY IF EXISTS "article_images_delete_admin" ON storage.objects;
-CREATE POLICY "article_images_delete_admin" ON storage.objects
-  FOR DELETE TO authenticated
-  USING (
-    bucket_id = 'article-images'
-    AND (auth.jwt() ->> 'user_role') = 'admin'
-  );
 
 -- =============================================================================
 -- Post Images Storage Bucket Setup
@@ -161,14 +157,10 @@ DROP POLICY IF EXISTS "ad_creatives_insert_admin" ON storage.objects;
 -- Withdraw the legacy direct-update policy too.
 DROP POLICY IF EXISTS "ad_creatives_update_admin" ON storage.objects;
 
--- Allow admin users to delete ad creative images
+-- No DELETE policy: the admin API removes ad creative images with the service-role
+-- client after its own admin check, so an admin's session needs no direct
+-- path to the bucket. The DROP withdraws the one earlier deploys created.
 DROP POLICY IF EXISTS "ad_creatives_delete_admin" ON storage.objects;
-CREATE POLICY "ad_creatives_delete_admin" ON storage.objects
-  FOR DELETE TO authenticated
-  USING (
-    bucket_id = 'ad-creatives'
-    AND (auth.jwt() ->> 'user_role') = 'admin'
-  );
 
 -- =============================================================================
 -- Game GIFs Storage Bucket Setup

@@ -78,7 +78,6 @@ describe('client-role surface after the deploy SQL', () => {
       const rows = await tx<{ policyname: string; cmd: string }[]>`
         SELECT policyname, cmd FROM pg_policies
         WHERE schemaname = 'storage' AND tablename = 'objects' AND cmd <> 'SELECT'
-          AND policyname NOT IN ('ad_creatives_delete_admin', 'article_images_delete_admin')
         ORDER BY policyname`;
       expect(rows).toEqual([]);
     });
