@@ -3384,7 +3384,7 @@
   "androidBeta": {
     "title": "Acceso anticipado a la aplicación para Android",
     "description": "Cómo empezar a usar la aplicación para Android antes de su lanzamiento oficial.",
-    "intro": "Antes de su lanzamiento oficial, la aplicación para Android está disponible en Google Play para quienes se registran en el acceso anticipado. No hace falta enviar comentarios: solo instálala y úsala con normalidad.",
+    "intro": "Antes de su lanzamiento oficial, la aplicación para Android está disponible en Google Play para quienes se registran en el acceso anticipado. Solo instálala y úsala con normalidad.",
     "dataNote": "Tu progreso se guarda en tu cuenta, así que se sincroniza con la web y se conserva tras el lanzamiento oficial. Vale tanto para una cuenta que ya tengas como para una que crees en la aplicación.",
     "whyNotStore": "Hasta el lanzamiento oficial, no basta con abrir la página de Google Play para instalar la aplicación. Sigue los cuatro pasos a continuación, en orden.",
     "step1Title": "Inicia sesión con tu cuenta de Google",
@@ -3392,6 +3392,7 @@
     "step1Link": "Iniciar sesión en Google",
     "step2Title": "Únete al Grupo de Google del acceso anticipado",
     "step2Body": "Abre la página del grupo y pulsa el botón «Unirse al grupo», justo debajo del nombre del grupo. Si aparece una pantalla de confirmación, pulsa también allí «Unirse al grupo».",
+    "step2Aside": "El nombre del grupo dice «Testers» (probadores), pero no hace falta enviar comentarios.",
     "step2Note": "Aunque hayas iniciado sesión, la página indica que no tienes permiso para acceder a este contenido hasta que te unas. Es lo normal: pulsa «Unirse al grupo» de todos modos.",
     "step2ImageAlt": "Página del Grupo de Google en inglés, con el botón «Join group» («Unirse al grupo») marcado en rojo debajo del nombre del grupo y, más abajo, el mensaje «You don't have permission to access this content» («No tienes permiso para acceder a este contenido»).",
     "step2ImageCaption": "La página del grupo, en inglés. El botón marcado en rojo es «Join group» («Unirse al grupo»).",
