@@ -9,7 +9,10 @@
  * send feedback, which nobody has. Installing and using the app is all that is asked. It also
  * says that the app uses the same account as the website, so progress syncs and carries over
  * to the public release, whether the account already exists or is created in the app. The
- * word "tester" remains only where the copy quotes Google's own button ("Become a tester"). It is deleted when the app is released
+ * word "tester" remains only where Google's own pages put it on screen: the group's name
+ * ("Shingan Chess Android Testers"), which a note under step 2 says asks for no feedback, and
+ * Google Play's "Become a tester" button. The intro asks only for the install, so that
+ * installing stays the one thing people take away. The page is deleted when the app is released
  * publicly; the full release switch (what to delete, what becomes a direct store link) is in
  * the TSDoc of the Android constants in `@/config`, and deleting `ANDROID_BETA_PATH` there
  * turns every link to this page into a compile error.
@@ -81,6 +84,8 @@ const GROUP_JOIN_SCREENSHOT = {
 type Step = {
   title: string;
   body: string;
+  /** A quiet aside under the body, less prominent than `note`. */
+  aside?: string;
   /** Emphasised: the point at which people give up. */
   note?: string;
   screenshot?: { alt: string; caption: string };
@@ -118,6 +123,7 @@ export default async function AndroidBetaPage({ params }: Props) {
     {
       title: t('step2Title'),
       body: t('step2Body'),
+      aside: t('step2Aside'),
       note: t('step2Note'),
       screenshot: { alt: t('step2ImageAlt'), caption: t('step2ImageCaption') },
       linkLabel: t('step2Link'),
@@ -150,6 +156,7 @@ export default async function AndroidBetaPage({ params }: Props) {
             <li key={step.href}>
               <h2 className="mt-0 mb-1 text-base font-semibold text-foreground">{step.title}</h2>
               <p className="my-1">{step.body}</p>
+              {step.aside && <p className="my-1 text-sm text-muted-foreground">{step.aside}</p>}
               {step.note && (
                 <p className="my-2 rounded-md border-l-4 border-primary bg-muted px-3 py-2 font-semibold text-foreground">
                   {step.note}
