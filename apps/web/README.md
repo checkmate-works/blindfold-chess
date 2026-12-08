@@ -267,4 +267,4 @@ See [docs/practice-screenshots.md](docs/practice-screenshots.md) for details.
 
 ## License
 
-MIT
+AGPL-3.0-only, like the rest of the repository. See [License](../../README.md#license) in the root README for what it covers and what it does not.

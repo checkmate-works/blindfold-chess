@@ -1,0 +1,9 @@
+# The repository's "Sponsor" button. GitHub reads this file only from the
+# default branch.
+#
+# `github` is the organization's GitHub Sponsors profile
+# (https://github.com/sponsors/checkmate-works).
+#
+# A `custom` entry for the site's own support page belongs here only once
+# that page is live in production; until then the link would lead to a 404.
+github: checkmate-works
