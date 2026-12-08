@@ -3,9 +3,10 @@ import { cache } from 'react';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { inArray } from 'drizzle-orm';
 
-import { db, profiles, ranks, userExp, userRanks } from '@/lib/db';
+import { db, profiles, ranks, signupPlatforms, userExp, userRanks } from '@/lib/db';
 import type { Profile, Rank } from '@/lib/db/schema';
 import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
+import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import type { AdminUserFilters } from '../filters';
 import { createPopulationFilter, groupRankSlugsByUser } from './population-filter';
@@ -33,6 +34,21 @@ export async function fetchTotalExpByUser(
     .from(userExp)
     .where(inArray(userExp.userId, [...userIds]));
   return new Map(rows.map((r) => [r.userId, r.totalExp]));
+}
+
+/**
+ * Recorded signup platform per user, for the given ids. Members with no
+ * `signup_platforms` row are absent from the map (platform not recorded).
+ */
+export async function fetchSignupPlatformByUser(
+  userIds: readonly string[]
+): Promise<Map<string, SignupPlatform>> {
+  if (userIds.length === 0) return new Map();
+  const rows = await db
+    .select({ userId: signupPlatforms.userId, platform: signupPlatforms.platform })
+    .from(signupPlatforms)
+    .where(inArray(signupPlatforms.userId, [...userIds]));
+  return new Map(rows.map((r) => [r.userId, r.platform]));
 }
 
 /**
@@ -90,6 +106,11 @@ export const getFilteredPopulation = cache(
       ? await fetchStreakSnapshots(allUserIds)
       : new Map<string, { current: number }>();
 
+    // And the signup platform only for a platform filter.
+    const platformByUser = filters.platformFilter
+      ? await fetchSignupPlatformByUser(allUserIds)
+      : new Map<string, SignupPlatform>();
+
     const matches = createPopulationFilter(filters);
     const filteredUsers = allUsers.filter((user) =>
       matches(
@@ -97,7 +118,8 @@ export const getFilteredPopulation = cache(
         profileMap.get(user.id),
         userSlugs.get(user.id),
         totalExpByUser.get(user.id),
-        streakByUser.get(user.id)?.current
+        streakByUser.get(user.id)?.current,
+        platformByUser.get(user.id)
       )
     );
 

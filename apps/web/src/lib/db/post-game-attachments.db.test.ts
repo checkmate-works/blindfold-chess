@@ -8,54 +8,45 @@ import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
  *
  * These tests are DB-bound by design — the things they verify (CHECK
  * constraints, view aliasing) only exist in PostgreSQL, so a mocked
- * Drizzle client cannot exercise them. The suite is opt-in via the
- * presence of `DATABASE_URL` / `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`
- * (the same env-var priority `migrate.ts` uses). On a workstation with
- * `supabase start` running this is the local Supabase Postgres at
- * `127.0.0.1:55322`. In CI without a Postgres, the suite is skipped.
+ * Drizzle client cannot exercise them.
+ *
+ * Like every `*.db.test.ts`, the suite is left out of `pnpm test` and runs
+ * only through `pnpm --filter web test:db`, against the local Supabase
+ * Postgres (`supabase start`, `127.0.0.1:55322`) and nothing else: it
+ * writes fixture rows with fixed ids into `public` and `auth`, so it never
+ * reads a connection string from the environment, where a shell prepared
+ * for a deploy could point it at a hosted database.
  *
  * The fixture row is inserted via service-role-equivalent (direct
  * Postgres client, bypassing RLS) and cleaned up in `afterAll`. Each
  * test uses the same post id and inserts/deletes its own attachment
  * row (post_id is UNIQUE on attachments).
  *
- * @design Skip strategy
+ * @design An unreachable database fails the suite
  *
- * `it.skipIf(!dbAvailable)` cannot be used — `dbAvailable` is captured
- * at collection time, before `beforeAll` runs. Instead each test calls
- * `requireDb(ctx)` which marks the test as skipped from inside the
- * test body when the probe in `beforeAll` did not succeed.
+ * Asking for the DB tests and getting a green run that executed none of
+ * them would hide exactly what the run was for. `beforeAll` records why
+ * the fixture could not be prepared and each test calls `requireDb()`,
+ * which throws that reason.
  */
-
-const connectionString =
-  process.env.POSTGRES_URL_NON_POOLING ??
-  process.env.POSTGRES_URL ??
-  process.env.DATABASE_URL ??
-  // Default matches `apps/web/src/lib/db/index.ts` and the local
-  // Supabase stack (`apps/web/docs/local-development.md`). If the host
-  // is unreachable the beforeAll() probe fails closed and the whole
-  // suite is skipped.
-  LOCAL_DATABASE_URL;
 
 type Sql = ReturnType<typeof postgres>;
 
 let sql: Sql | null = null;
 let dbAvailable = false;
 let testPostId: string | null = null;
-let skipReason = '';
+let unavailableReason = '';
 
-function requireDb(ctx: { skip: () => void }): Sql {
+function requireDb(): Sql {
   if (!dbAvailable || !sql) {
-    console.warn(`[post-game-attachments.integration] skipped: ${skipReason}`);
-    ctx.skip();
-    throw new Error('unreachable');
+    throw new Error(`local database not usable: ${unavailableReason}`);
   }
   return sql;
 }
 
 beforeAll(async () => {
   try {
-    sql = postgres(connectionString, { prepare: false, max: 1, connect_timeout: 2 });
+    sql = postgres(LOCAL_DATABASE_URL, { prepare: false, max: 1, connect_timeout: 2 });
     // Probe: does the canonical table exist?
     const probe = await sql`
       SELECT 1
@@ -63,7 +54,7 @@ beforeAll(async () => {
       WHERE schemaname = 'public' AND tablename = 'post_game_pgn_attachments'
     `;
     if (probe.length === 0) {
-      skipReason = 'post_game_pgn_attachments table not present (migrations not applied?)';
+      unavailableReason = 'post_game_pgn_attachments table not present (migrations not applied?)';
       await sql.end({ timeout: 1 });
       sql = null;
       return;
@@ -73,9 +64,8 @@ beforeAll(async () => {
     // is enforced when the migrate.ts Supabase-side SQL has run, so we
     // (a) try to insert the fixture user into auth.users (postgres
     // superuser has access), and (b) on any failure we fall back to
-    // querying for an existing topic_posts row to reuse — that's good
-    // enough for read-only checks but means the INSERT-rejection
-    // sub-tests will still skip if no fixture row is reachable.
+    // inserting the topic_posts row anyway; if that fails too, every
+    // test fails with the reason.
     const userId = '00000000-0000-0000-0000-0000feedface';
     try {
       await sql`
@@ -85,8 +75,7 @@ beforeAll(async () => {
       `;
     } catch {
       // auth schema may not be present in non-Supabase environments.
-      // We still try the topic_posts insert below; if that fails too
-      // we'll skip the suite.
+      // We still try the topic_posts insert below.
     }
     const inserted = await sql<{ id: string }[]>`
       INSERT INTO topic_posts (
@@ -104,8 +93,8 @@ beforeAll(async () => {
     testPostId = inserted[0].id;
     dbAvailable = true;
   } catch (err) {
-    // No DB reachable. Tests below short-circuit via requireDb().
-    skipReason = `DB unreachable: ${err instanceof Error ? err.message : String(err)}`;
+    // No DB reachable. Tests below fail via requireDb().
+    unavailableReason = `DB unreachable: ${err instanceof Error ? err.message : String(err)}`;
     if (sql) {
       try {
         await sql.end({ timeout: 1 });
@@ -146,8 +135,8 @@ const VALID_PGN = '1. e4 e5 2. Nf3 Nc6';
 
 describe('post_game_pgn_attachments integration', () => {
   describe('chk_pgn_byte_length_matches_octet_length', () => {
-    it('rejects an INSERT where pgn_byte_length disagrees with octet_length(pgn)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects an INSERT where pgn_byte_length disagrees with octet_length(pgn)', async () => {
+      const db = requireDb();
       // The CHECK pins the precomputed value to the actual byte
       // length of the persisted PGN. A row that claims pgn_byte_length=10
       // for a 19-byte PGN must be rejected at the DB level even when
@@ -166,8 +155,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_pgn_byte_length_matches_octet_len/);
     });
 
-    it('accepts an INSERT where pgn_byte_length equals octet_length(pgn)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('accepts an INSERT where pgn_byte_length equals octet_length(pgn)', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await db`
         INSERT INTO post_game_pgn_attachments (
@@ -190,8 +179,8 @@ describe('post_game_pgn_attachments integration', () => {
   });
 
   describe('chk_attribution_pair', () => {
-    it('rejects an INSERT with attribution_platform set but attribution_path NULL', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects an INSERT with attribution_platform set but attribution_path NULL', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -207,8 +196,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_attribution_pair/);
     });
 
-    it('rejects an attribution_platform value outside the allow-list', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects an attribution_platform value outside the allow-list', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -224,8 +213,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_attribution_platform_valid/);
     });
 
-    it('rejects an attribution_path that does not match the strict regex', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects an attribution_path that does not match the strict regex', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -250,8 +239,8 @@ describe('post_game_pgn_attachments integration', () => {
     // the column as a link: hostile schemes (`javascript:`, `data:`,
     // `file:`, ...) and even plain `http://` are rejected at write
     // time, regardless of the application path that submitted them.
-    it('rejects javascript: scheme on source_url', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects javascript: scheme on source_url', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -268,8 +257,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_source_url_audit_https/);
     });
 
-    it('rejects data: scheme on source_url', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects data: scheme on source_url', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -286,8 +275,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_source_url_audit_https/);
     });
 
-    it('rejects plain http:// (https-only policy)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects plain http:// (https-only policy)', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -304,8 +293,8 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_source_url_audit_https/);
     });
 
-    it('accepts a canonical https://lichess.org URL', async (ctx) => {
-      const db = requireDb(ctx);
+    it('accepts a canonical https://lichess.org URL', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await db`
         INSERT INTO post_game_pgn_attachments (
@@ -329,8 +318,8 @@ describe('post_game_pgn_attachments integration', () => {
       await db`DELETE FROM post_game_pgn_attachments WHERE post_id = ${testPostId}::uuid`;
     });
 
-    it('accepts NULL source_url (pure-PGN attachment)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('accepts NULL source_url (pure-PGN attachment)', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await db`
         INSERT INTO post_game_pgn_attachments (
@@ -361,8 +350,8 @@ describe('post_game_pgn_attachments integration', () => {
     // smallest rejected value at the regex boundary, so a future
     // regex tweak from `{1,128}` to anything else surfaces here as
     // either a passing reject test or a failing accept test.
-    it('accepts attribution_path with EXACTLY 128 body chars (regex upper bound)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('accepts attribution_path with EXACTLY 128 body chars (regex upper bound)', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       const path128 = `/${'a'.repeat(128)}`;
       await db`
@@ -385,8 +374,8 @@ describe('post_game_pgn_attachments integration', () => {
       await db`DELETE FROM post_game_pgn_attachments WHERE post_id = ${testPostId}::uuid`;
     });
 
-    it('rejects attribution_path with 129 body chars (one above the regex cap)', async (ctx) => {
-      const db = requireDb(ctx);
+    it('rejects attribution_path with 129 body chars (one above the regex cap)', async () => {
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       const path129 = `/${'a'.repeat(129)}`;
       await expect(
@@ -403,13 +392,13 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_attribution_path_format/);
     });
 
-    it('rejects attribution_path containing a percent (e.g. URL-encoded space)', async (ctx) => {
+    it('rejects attribution_path containing a percent (e.g. URL-encoded space)', async () => {
       // The path regex `[A-Za-z0-9/_-]` excludes `%`. A pasted path
       // that survived percent-encoding by `new URL(...)` (e.g. a
       // literal space) should be caught at the parser layer; this
       // test pins the DB-level failure mode in case the parser layer
       // is ever bypassed (direct REST write, manual SQL).
-      const db = requireDb(ctx);
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`
@@ -425,14 +414,14 @@ describe('post_game_pgn_attachments integration', () => {
       ).rejects.toThrow(/chk_attribution_path_format/);
     });
 
-    it('rejects attribution_path containing a stray U+200B zero-width space', async (ctx) => {
+    it('rejects attribution_path containing a stray U+200B zero-width space', async () => {
       // ZWSP characters in the persisted path could let two
       // attribution rows look identical to a moderator while pointing
       // at different chess.com URLs. The regex `[A-Za-z0-9/_-]`
       // rejects U+200B because it is not in the allow-list — pin so
       // a future regex widening (e.g. switching to `\S`) cannot
       // silently let this slip through.
-      const db = requireDb(ctx);
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       const sneakyPath = `/foo${String.fromCharCode(0x200b)}bar`;
       await expect(
@@ -451,12 +440,12 @@ describe('post_game_pgn_attachments integration', () => {
   });
 
   describe('chk_attribution_pair (reverse direction)', () => {
-    it('rejects an INSERT with attribution_path set but attribution_platform NULL', async (ctx) => {
+    it('rejects an INSERT with attribution_path set but attribution_platform NULL', async () => {
       // The "platform set, path NULL" direction is already covered
       // above. Pin the reverse direction so a future single-direction
       // CHECK rewrite (e.g. enforcing only `path IS NULL OR platform
       // IS NOT NULL`) surfaces in CI.
-      const db = requireDb(ctx);
+      const db = requireDb();
       const expectedLength = Buffer.byteLength(VALID_PGN, 'utf8');
       await expect(
         db`

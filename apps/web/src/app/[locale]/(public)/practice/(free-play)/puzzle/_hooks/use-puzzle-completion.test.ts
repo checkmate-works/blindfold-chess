@@ -38,7 +38,8 @@ afterEach(() => {
 });
 
 function solve() {
-  const { result } = renderHook(() => usePuzzleCompletion({ positionId: 'p1', fen: 'fen' }));
+  const rendered = renderHook(() => usePuzzleCompletion({ positionId: 'p1', fen: 'fen' }));
+  const { result } = rendered;
   act(() => {
     result.current.finishSolve({
       solutionLine: 'Bb5 a6',
@@ -48,6 +49,7 @@ function solve() {
       playerMoves: ['Bb5'],
     });
   });
+  return rendered;
 }
 
 describe('usePuzzleCompletion', () => {
@@ -61,6 +63,19 @@ describe('usePuzzleCompletion', () => {
 
     expect(push).toHaveBeenCalledWith('/practice/puzzle/p1/result?grant=ev1');
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('does not navigate to the result once the player has left the puzzle', async () => {
+    vi.mocked(savePuzzleResult).mockResolvedValue({ success: true });
+
+    const { unmount } = solve();
+    unmount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(push).not.toHaveBeenCalled();
+    expect(savePuzzleResult).toHaveBeenCalledTimes(1);
   });
 
   it('grants EXP only for the moves the player found, not those a hint played', async () => {
