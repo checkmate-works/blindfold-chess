@@ -71,8 +71,11 @@ const PREVIEW_TOTAL_EXP = 2480;
  * heading card's last row opens the player's public profile (`/u/<username>`)
  * in the browser, where the web's profile, with its posts and followers,
  * lives. The row above it sets who may see that profile
- * (`ProfileVisibilitySheet`); while it is private the page answers only the
- * player, so the browser must be signed in to the same account to open it.
+ * (`ProfileVisibilitySheet`). While it is private the web row is hidden:
+ * the page then answers only the player, and only in a browser signed in to
+ * the same account, so for most players the row would open a "not found"
+ * page, and a link to a "public profile" reads as if the profile were
+ * public. It comes back as soon as the player makes the profile public.
  *
  * @flow
  * 1. The records row opens My Records; the ranks row the user's rank per
@@ -173,19 +176,21 @@ function MypageBody() {
                     testID="mypage-profile-visibility"
                   />
                 ) : null,
-                <ListRow
-                  key="web-profile"
-                  leading={<ListIcon ionicon="person-circle-outline" />}
-                  title={t("mypage.webProfile")}
-                  accessory="external"
-                  onPress={() =>
-                    openWebPage(
-                      `/u/${encodeURIComponent(account.username ?? "")}`,
-                      i18n.language,
-                    )
-                  }
-                  testID="mypage-web-profile"
-                />,
+                account.profileVisibility === "private" ? null : (
+                  <ListRow
+                    key="web-profile"
+                    leading={<ListIcon ionicon="person-circle-outline" />}
+                    title={t("mypage.webProfile")}
+                    accessory="external"
+                    onPress={() =>
+                      openWebPage(
+                        `/u/${encodeURIComponent(account.username ?? "")}`,
+                        i18n.language,
+                      )
+                    }
+                    testID="mypage-web-profile"
+                  />
+                ),
               ]
             : undefined
         }
