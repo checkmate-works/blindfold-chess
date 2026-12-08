@@ -20,12 +20,23 @@ for (const key of Object.keys(process.env)) {
 // Assigned through a cast: Next's type augmentation declares NODE_ENV readonly.
 (process.env as Record<string, string | undefined>).NODE_ENV = 'test';
 
+/** Tests that talk to a real PostgreSQL; see the `exclude` below. */
+export const DB_TEST_FILES = 'src/**/*.db.test.ts';
+
 export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'tests/**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**'],
+    /**
+     * `*.db.test.ts` needs the local Supabase Postgres and writes to it, so
+     * it is not part of `test`: that task is cached by Turborepo on file
+     * contents alone, which cannot see the state of a database, and it runs
+     * in several worktrees at once against the one local stack. Those files
+     * run through `test:db` (`vitest.db.config.ts`), uncached and one file
+     * at a time.
+     */
+    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', DB_TEST_FILES],
     globals: true,
     /**
      * `mockClear()` on every mock before each test — what 170 files opened

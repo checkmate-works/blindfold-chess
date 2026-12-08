@@ -8,19 +8,20 @@ import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
  * (PGN/embed exclusivity is enforced in the Server Action, not by a
  * constraint — see `createChunkPostWithEmbedAttachment.test.ts`.)
  *
- * Mirrors `post-game-attachments.integration.test.ts`. DB-bound tests
+ * Mirrors `post-game-attachments.db.test.ts`. DB-bound tests
  * for the CHECK constraints and RLS policies on
- * `post_game_embed_attachments`. The suite probes for a reachable
- * Postgres in `beforeAll` and skips every test inside if the probe
- * fails (CI-without-Postgres compatibility).
+ * `post_game_embed_attachments`. Like every `*.db.test.ts`, the suite is
+ * left out of `pnpm test` and runs only through
+ * `pnpm --filter web test:db`, against the local Supabase Postgres and
+ * nothing else (it writes fixture rows with fixed ids, so it never reads
+ * a connection string from the environment).
  *
- * @design Skip strategy
+ * @design An unreachable database fails the suite
  *
- * Same shape as the PGN integration suite: each test calls
- * `requireDb(ctx)` so individual tests can mark themselves skipped from
- * inside the test body even though `dbAvailable` is determined in
- * `beforeAll`. `it.skipIf(...)` cannot be used because the predicate
- * is evaluated at collection time, before `beforeAll` runs.
+ * Same shape as the PGN suite: `beforeAll` records why the fixture could
+ * not be prepared and each test calls `requireDb()`, which throws that
+ * reason, so a run that was asked for the DB tests cannot pass without
+ * executing them.
  *
  * @design RLS testing
  *
@@ -31,14 +32,8 @@ import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
  * uses internally to attach the JWT-derived `auth.uid()`.
  *
  * Tests that only exercise CHECK constraints (no RLS dependency) run
- * as the postgres superuser, mirroring the PGN integration suite.
+ * as the postgres superuser, mirroring the PGN suite.
  */
-
-const connectionString =
-  process.env.POSTGRES_URL_NON_POOLING ??
-  process.env.POSTGRES_URL ??
-  process.env.DATABASE_URL ??
-  LOCAL_DATABASE_URL;
 
 type Sql = ReturnType<typeof postgres>;
 type TxSql = postgres.TransactionSql;
@@ -47,30 +42,28 @@ let sql: Sql | null = null;
 let dbAvailable = false;
 let testPostId: string | null = null;
 let secondPostId: string | null = null;
-let skipReason = '';
+let unavailableReason = '';
 
 const ownerUserId = '00000000-0000-0000-0000-0000feedb1eb';
 const otherUserId = '00000000-0000-0000-0000-0000feedb2eb';
 
-function requireDb(ctx: { skip: () => void }): Sql {
+function requireDb(): Sql {
   if (!dbAvailable || !sql) {
-    console.warn(`[post-game-embed-attachments.integration] skipped: ${skipReason}`);
-    ctx.skip();
-    throw new Error('unreachable');
+    throw new Error(`local database not usable: ${unavailableReason}`);
   }
   return sql;
 }
 
 beforeAll(async () => {
   try {
-    sql = postgres(connectionString, { prepare: false, max: 1, connect_timeout: 2 });
+    sql = postgres(LOCAL_DATABASE_URL, { prepare: false, max: 1, connect_timeout: 2 });
     const probe = await sql`
       SELECT 1
       FROM pg_tables
       WHERE schemaname = 'public' AND tablename = 'post_game_embed_attachments'
     `;
     if (probe.length === 0) {
-      skipReason = 'post_game_embed_attachments table not present (migrations not applied?)';
+      unavailableReason = 'post_game_embed_attachments table not present (migrations not applied?)';
       await sql.end({ timeout: 1 });
       sql = null;
       return;
@@ -91,9 +84,8 @@ beforeAll(async () => {
         ON CONFLICT (id) DO NOTHING
       `;
     } catch {
-      // No auth schema. RLS tests will skip per-test via requireDb()
-      // because we cannot create a user; CHECK tests will still run
-      // since they do not need a user fixture.
+      // No auth schema: the topic_posts insert below then fails on its
+      // user FK and every test reports that reason.
     }
 
     // Owner's post (the parent of the embed attachment under test).
@@ -132,7 +124,7 @@ beforeAll(async () => {
 
     dbAvailable = true;
   } catch (err) {
-    skipReason = `DB unreachable: ${err instanceof Error ? err.message : String(err)}`;
+    unavailableReason = `DB unreachable: ${err instanceof Error ? err.message : String(err)}`;
     if (sql) {
       try {
         await sql.end({ timeout: 1 });
@@ -168,8 +160,8 @@ afterAll(async () => {
 
 describe('post_game_embed_attachments — CHECK constraints reject a malformed embed id, provider, source URL or attribution pair (issues #35–#38)', () => {
   // embed_id `/` rejected
-  it('rejects an INSERT with embed_id containing `/` (chk_embed_id_format)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('rejects an INSERT with embed_id containing `/` (chk_embed_id_format)', async () => {
+    const db = requireDb();
     await expect(
       db`
         INSERT INTO post_game_embed_attachments (
@@ -183,8 +175,8 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   });
 
   // embed_provider 'youtube' rejected
-  it('rejects an INSERT with embed_provider = "youtube" (chk_embed_provider_valid)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('rejects an INSERT with embed_provider = "youtube" (chk_embed_provider_valid)', async () => {
+    const db = requireDb();
     await expect(
       db`
         INSERT INTO post_game_embed_attachments (
@@ -200,8 +192,8 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   // retiring the Lichess /embed iframe (#83) narrowed the
   // CHECK from IN ('chesscom', 'lichess') to IN ('chesscom').
   // Regression guard: a Lichess row must never be insertable again.
-  it('rejects an INSERT with embed_provider = "lichess" (chk_embed_provider_valid)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('rejects an INSERT with embed_provider = "lichess" (chk_embed_provider_valid)', async () => {
+    const db = requireDb();
     await expect(
       db`
         INSERT INTO post_game_embed_attachments (
@@ -215,8 +207,8 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   });
 
   // http:// source_url rejected
-  it('rejects an INSERT with source_url = "http://..." (chk_embed_source_url_https)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('rejects an INSERT with source_url = "http://..." (chk_embed_source_url_https)', async () => {
+    const db = requireDb();
     await expect(
       db`
         INSERT INTO post_game_embed_attachments (
@@ -231,8 +223,8 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   });
 
   // attribution pair invariant (platform set, path NULL)
-  it('rejects INSERT with attribution_platform = "chesscom" + attribution_path = NULL (chk_embed_attribution_pair)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('rejects INSERT with attribution_platform = "chesscom" + attribution_path = NULL (chk_embed_attribution_pair)', async () => {
+    const db = requireDb();
     await expect(
       db`
         INSERT INTO post_game_embed_attachments (
@@ -248,8 +240,8 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   });
 
   // ─── Belt-and-braces: happy path is accepted ───
-  it('accepts a canonical Chess.com embed row (cleanup-friendly happy path)', async (ctx) => {
-    const db = requireDb(ctx);
+  it('accepts a canonical Chess.com embed row (cleanup-friendly happy path)', async () => {
+    const db = requireDb();
     await db`
       INSERT INTO post_game_embed_attachments (
         post_id, embed_provider, embed_id, source_url,
@@ -353,8 +345,8 @@ describe('post_game_embed_attachments — RLS hides rows under soft-deleted post
   }
 
   // anonymous SELECT cannot see attachments under soft-deleted posts
-  it('anonymous client cannot SELECT rows under a soft-deleted post', async (ctx) => {
-    const db = requireDb(ctx);
+  it('anonymous client cannot SELECT rows under a soft-deleted post', async () => {
+    const db = requireDb();
 
     // Pre-state: insert one embed row under secondPostId via service
     // role (superuser bypass), then soft-delete the parent post.
@@ -404,8 +396,8 @@ describe('post_game_embed_attachments — RLS hides rows under soft-deleted post
     await expect(run()).rejects.toThrow(/permission denied for table post_game_embed_attachments/);
   }
 
-  it('the post author cannot INSERT an embed through the client role', async (ctx) => {
-    const db = requireDb(ctx);
+  it('the post author cannot INSERT an embed through the client role', async () => {
+    const db = requireDb();
 
     await expectPermissionDenied(() =>
       asAuthenticated(db, ownerUserId, async (tx) => {
@@ -421,8 +413,8 @@ describe('post_game_embed_attachments — RLS hides rows under soft-deleted post
     );
   });
 
-  it('the post author cannot DELETE their embed through the client role', async (ctx) => {
-    const db = requireDb(ctx);
+  it('the post author cannot DELETE their embed through the client role', async () => {
+    const db = requireDb();
 
     await db`
       INSERT INTO post_game_embed_attachments (

@@ -244,6 +244,7 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 - `pnpm db:run-migrate` - Run migrations + Supabase SQL (auto-detects Supabase)
 - `pnpm db:studio` - Open Drizzle Studio (database GUI)
 - `pnpm test` - Run unit tests once (use `pnpm test:watch` for watch mode)
+- `pnpm test:db` - Run the `*.db.test.ts` files, which `pnpm test` leaves out, against the local Supabase Postgres (needs `pnpm supabase start`; fails when the database is unreachable)
 - `pnpm test:e2e` - Run E2E tests in headless mode (auto-starts dev server)
 - `pnpm capture-screenshots` - Capture practice page thumbnails for the practice menu
 

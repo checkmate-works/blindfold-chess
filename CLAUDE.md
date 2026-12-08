@@ -5,6 +5,29 @@ pnpm + Turborepo: `apps/web` (Next.js), `apps/mobile` (Expo), shared code in
 loads when you work in that directory. A feature's Japanese name is greppable:
 its `page.tsx` or module TSDoc starts with `Feature Name (日本語名)`.
 
+## Checks
+
+- **Before a commit on a work branch: `pnpm check:changed`.** It runs lint,
+  typecheck and test for the packages the branch changed since it left
+  `main` and for the packages depending on them, each in full, and falls
+  back to everything when a root-level file such as the lockfile changed.
+  Not the bare `pnpm lint` / `typecheck` / `test`: the full `apps/web` suite
+  and typecheck take minutes each and are rarely what a commit needs.
+- **Before asking for a merge into `main`: merge `main` into the branch, then
+  `pnpm check:all`** (every package, then the PostgreSQL tests when the local
+  Supabase is up). The same applies to an integration branch before it is
+  handed over. A git hook runs `check:all` again on the merged tree when the
+  merge into `main` is recorded; after a pass on an up-to-date branch that is
+  a replay from Turborepo's cache and takes seconds, otherwise up to about
+  nine minutes, so give the `git merge` command a timeout that long.
+- Read the summary the scripts end with: it names what did not run (the
+  PostgreSQL tests when nothing listens on the local database port; build,
+  E2E and mutation tests always). Report that with the result.
+- `--no-verify` on a merge into `main` skips the gate and needs the user's
+  yes, like pushing a branch.
+- Run a check and a `git commit` one after the other, never side by side:
+  lint-staged stashes and rewrites files in the working tree during a commit.
+
 ## Rules no check enforces
 
 Everything else that must hold is a lint rule or a test whose failure message
