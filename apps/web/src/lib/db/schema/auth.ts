@@ -225,10 +225,10 @@ export type AppleRefreshToken = typeof appleRefreshTokens.$inferSelect;
  * app build from before the platform header also writes none.
  *
  * @design Its own table, not a column on `profiles`
- * `profiles` is readable column-for-column by `anon` through PostgREST, and
+ * Everything on `profiles` is meant to be shown on the profile page, and
  * which device a member signed up on is not public. Like
- * `join_announcement_decisions`, this table has no client privileges; only
- * the server's Drizzle connection reads it. varchar rather than pgEnum, like
+ * `join_announcement_decisions`, only the server's Drizzle connection reads
+ * it. varchar rather than pgEnum, like
  * `feed_items.entity_type`. The FK to `auth.users` is `ON DELETE CASCADE`,
  * defined in `drizzle/supabase/foreign_keys_and_grants.sql`.
  */

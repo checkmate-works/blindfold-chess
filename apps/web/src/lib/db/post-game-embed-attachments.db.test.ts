@@ -4,12 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 /**
- * DB CHECK + RLS pins for `post_game_embed_attachments`.
+ * DB CHECK and client-role pins for `post_game_embed_attachments`.
  * (PGN/embed exclusivity is enforced in the Server Action, not by a
  * constraint — see `createChunkPostWithEmbedAttachment.test.ts`.)
  *
  * Mirrors `post-game-attachments.db.test.ts`. DB-bound tests
- * for the CHECK constraints and RLS policies on
+ * for the CHECK constraints and client-role privileges on
  * `post_game_embed_attachments`. Like every `*.db.test.ts`, the suite is
  * left out of `pnpm test` and runs only through
  * `pnpm --filter web test:db`, against the local Supabase Postgres and
@@ -23,15 +23,15 @@ import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
  * reason, so a run that was asked for the DB tests cannot pass without
  * executing them.
  *
- * @design RLS testing
+ * @design Client-role testing
  *
- * Tests that exercise RLS use Postgres' `SET LOCAL ROLE authenticated`
+ * Tests that act as a client role use Postgres' `SET LOCAL ROLE authenticated`
  * + `SET LOCAL "request.jwt.claims" = '{"sub":"<uuid>","role":"authenticated"}'`
  * inside a transaction, then `RESET ROLE` (implicitly on tx commit /
  * rollback). This is the same shape Supabase's PostgREST / supabase-js
  * uses internally to attach the JWT-derived `auth.uid()`.
  *
- * Tests that only exercise CHECK constraints (no RLS dependency) run
+ * Tests that only exercise CHECK constraints run
  * as the postgres superuser, mirroring the PGN suite.
  */
 
@@ -263,7 +263,7 @@ describe('post_game_embed_attachments — CHECK constraints reject a malformed e
   });
 });
 
-describe('post_game_embed_attachments — RLS hides rows under soft-deleted posts and blocks client-role writes (issues #39–#41)', () => {
+describe('post_game_embed_attachments — client roles cannot write', () => {
   /**
    * Helper: run `body` inside a transaction whose role is set to
    * `authenticated` and whose `auth.uid()` resolves to `userId`. The
@@ -314,83 +314,9 @@ describe('post_game_embed_attachments — RLS hides rows under soft-deleted post
     return captured as T;
   }
 
-  /**
-   * Helper: run `body` as the unauthenticated `anon` role (mirrors the
-   * Supabase anon JWT). RLS SELECT policies that USING (... auth.uid()
-   * ...) silently return zero rows for anon because `auth.uid()` is
-   * NULL — which is exactly the property we want to verify.
-   */
-  async function asAnon<T>(db: Sql, body: (txSql: TxSql) => Promise<T>): Promise<T> {
-    let captured: T | undefined;
-    let captureError: unknown = undefined;
-    try {
-      await db.begin(async (txSql) => {
-        await txSql`SET LOCAL ROLE anon`;
-        try {
-          captured = await body(txSql);
-        } catch (err) {
-          captureError = err;
-        }
-        throw ROLLBACK_SENTINEL;
-      });
-    } catch (err) {
-      if (err !== ROLLBACK_SENTINEL) {
-        throw err;
-      }
-    }
-    if (captureError !== undefined) {
-      throw captureError;
-    }
-    return captured as T;
-  }
-
-  // anonymous SELECT cannot see attachments under soft-deleted posts
-  it('anonymous client cannot SELECT rows under a soft-deleted post', async () => {
-    const db = requireDb();
-
-    // Pre-state: insert one embed row under secondPostId via service
-    // role (superuser bypass), then soft-delete the parent post.
-    // We do this OUTSIDE the asAnon transaction so the row exists when
-    // we read inside the anon transaction.
-    await db`
-      INSERT INTO post_game_embed_attachments (
-        post_id, embed_provider, embed_id
-      )
-      VALUES (
-        ${secondPostId}::uuid, 'chesscom', 'sft1abcd'
-      )
-    `;
-    await db`
-      UPDATE topic_posts SET deleted_at = now()
-      WHERE id = ${secondPostId}::uuid
-    `;
-
-    try {
-      const visibleRows = await asAnon(db, async (tx) => {
-        return tx<{ id: string }[]>`
-          SELECT id FROM post_game_embed_attachments
-          WHERE post_id = ${secondPostId}::uuid
-        `;
-      });
-      // RLS hides the row from anon when parent is soft-deleted.
-      expect(visibleRows.length).toBe(0);
-    } finally {
-      // Cleanup: un-soft-delete + drop the embed row so subsequent tests
-      // can reuse secondPostId.
-      await db`
-        UPDATE topic_posts SET deleted_at = NULL
-        WHERE id = ${secondPostId}::uuid
-      `;
-      await db`
-        DELETE FROM post_game_embed_attachments
-        WHERE post_id = ${secondPostId}::uuid
-      `;
-    }
-  });
-
-  // Client roles hold no write privilege on this table at all (see the closing
-  // REVOKE in foreign_keys_and_grants.sql): embeds are attached and detached by
-  // the post Server Actions on the Drizzle connection. So even the post's own
+  // Client roles hold no privilege on this table at all (see the closing
+  // REVOKE in foreign_keys_and_grants.sql): embeds are attached, detached and
+  // read by the server on the Drizzle connection. So even the post's own
   // author is refused at the privilege check, before RLS is consulted.
   async function expectPermissionDenied(run: () => Promise<unknown>) {
     await expect(run()).rejects.toThrow(/permission denied for table post_game_embed_attachments/);

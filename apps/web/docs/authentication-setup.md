@@ -24,7 +24,7 @@ Supabase Auth also links a Google sign-in whose email matches an existing accoun
 
 When creating the Supabase project, **disable** the "Autogenerate a RESTful API for your public schema" option.
 
-This project uses `supabase-js` only for Auth (GoTrue). Database access is handled directly via Drizzle ORM + `postgres`, so the auto-generated REST API (PostgREST) is not needed. Leaving it enabled exposes an unused endpoint and unnecessarily increases the attack surface.
+This project uses `supabase-js` only for Auth (GoTrue). Database access is handled directly via Drizzle ORM + `postgres`, so the auto-generated REST API (PostgREST) is not needed. Leaving it enabled exposes an unused endpoint and unnecessarily increases the attack surface. The deploy SQL also leaves the `anon` and `authenticated` roles no privilege on any `public` table (the closing block of `drizzle/supabase/foreign_keys_and_grants.sql`), so the endpoint serves nothing even if this setting is turned back on; the setting is the outer lock, not the only one.
 
 > **Note:** Disabling the Data API does not affect Auth functionality. `supabase.auth.*` methods communicate with GoTrue (`/auth/v1/...`), which is independent of PostgREST (`/rest/v1/...`).
 

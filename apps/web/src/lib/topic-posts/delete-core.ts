@@ -17,9 +17,9 @@ import {
  * anything that survives within 7 days.
  *
  * Exported so both the user-initiated `deletePost` and the moderator
- * `deletePostAdmin` can run the same cleanup with their respective
- * supabase clients (session vs. service-role; RLS blocks the admin path
- * from using the session client).
+ * `deletePostAdmin` can run the same cleanup. Both pass the service-role
+ * client: no client role may delete from the post-images bucket, so the
+ * caller's own ownership or admin check is the only authorization.
  */
 export async function purgePostImageAttachmentsFromStorage(
   postId: string,

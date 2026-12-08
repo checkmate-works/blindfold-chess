@@ -10,14 +10,15 @@ const sql = readFileSync(
 ).replace(/--[^\n]*/g, '');
 
 describe('Storage image validation boundary', () => {
-  it('does not grant direct uploads or replacements to client roles', () => {
+  it('gives client roles no upload, replacement or delete policy', () => {
     const policies = [
       ...sql.matchAll(/CREATE\s+POLICY\s+"[^"]+"\s+ON\s+storage\.objects\s+([^;]+);/gi),
     ];
     expect(policies.length).toBeGreaterThan(0);
     for (const [, body] of policies) {
-      // An omitted FOR means ALL, which would reopen the upload bypass.
-      expect(body).toMatch(/\bFOR\s+(SELECT|DELETE)\b/i);
+      // Reads only: every write and delete goes through the server's
+      // service-role client. An omitted FOR means ALL.
+      expect(body).toMatch(/\bFOR\s+SELECT\b/i);
     }
   });
 
@@ -25,7 +26,11 @@ describe('Storage image validation boundary', () => {
     'avatars_insert_own',
     'avatars_update_own',
     'avatars_delete_own',
+    'avatars_select_public',
     'post_images_insert_own',
+    'post_images_delete_own',
+    'article_images_delete_admin',
+    'ad_creatives_delete_admin',
     'article_images_insert_admin',
     'article_images_update_admin',
     'ad_creatives_insert_admin',
