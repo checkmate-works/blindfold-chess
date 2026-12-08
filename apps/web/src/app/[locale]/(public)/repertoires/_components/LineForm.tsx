@@ -10,7 +10,6 @@ import {
   FormActionFooter,
   FormErrorBanner,
   TextInput,
-  Textarea,
   fieldErrorProps,
 } from '@/app/_components';
 import { LocalizedUnsavedChangesDialog } from '@/app/_components/LocalizedUnsavedChangesDialog';
@@ -25,14 +24,11 @@ import { repertoireErrorField } from '@/lib/repertoires/form-error-fields';
 import { KNOWN_LINE_FORM_ERRORS } from '@/lib/repertoires/line-form-errors';
 import { REPERTOIRE_NAME_MAX } from '@/lib/repertoires/validation';
 
-import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
 import { deleteAnnotation } from '@/app/[locale]/(public)/repertoires/[id]/lines/[lineNo]/_actions/deleteAnnotation';
 import { saveAnnotation } from '@/app/[locale]/(public)/repertoires/[id]/lines/[lineNo]/_actions/saveAnnotation';
 import { saveShapes } from '@/app/[locale]/(public)/repertoires/[id]/lines/[lineNo]/_actions/saveShapes';
-import { MoveAnnotationField } from '@/app/[locale]/(public)/repertoires/_components/MoveAnnotationField';
-import { RepertoireBoardBuilder } from '@/app/[locale]/(public)/repertoires/_components/RepertoireBoardBuilder';
-import { PgnDiagnosisHint } from '@/app/[locale]/_components/PgnDiagnosisHint';
 
+import { RepertoireMovesField, repertoireMovesFieldIds } from './RepertoireMovesField';
 import { useMovesEditor } from './use-moves-editor';
 
 /**
@@ -49,6 +45,8 @@ export type SaveLineResult = { ok: true; nextHref: string } | { ok: false; error
  */
 const FIELDS: readonly RepertoireFormField[] = ['name', 'moves'];
 const FIELDS_WITH_CHAPTER: readonly RepertoireFormField[] = [...FIELDS, 'chapter'];
+
+const MOVES_IDS = repertoireMovesFieldIds('line');
 
 type Props = {
   repertoireId: string;
@@ -127,7 +125,7 @@ export function LineForm({
   // the stored line when editing, the prefilled line when appending. The PGN
   // tab remains for raw editing.
   const moves = useMovesEditor('board', initialPgn);
-  const { pgn, cursor } = moves;
+  const { pgn } = moves;
   // Per-position "why this move" drafts, edited inline under the board for
   // whichever move the cursor rests on, and persisted on Save alongside the
   // line (notes are position-keyed, so they need no line row to exist).
@@ -145,7 +143,7 @@ export function LineForm({
   const lifecycle = useSubmitLifecycle<RepertoireFormField>((field) => {
     if (field === 'name') return 'line-name';
     if (field === 'chapter') return 'line-chapter';
-    return moves.mode === 'board' ? 'line-moves' : 'line-pgn';
+    return moves.mode === 'board' ? MOVES_IDS.group : MOVES_IDS.pgn;
   });
   const nameError = lifecycle.messageFor('name');
   const chapterError = lifecycle.messageFor('chapter');
@@ -265,75 +263,29 @@ export function LineForm({
         </div>
       )}
 
-      {/* `id` + `tabIndex` make the whole moves block a focus target: a
-          rejection about the moves can land while the board tab is up, where
-          there is no textarea to focus. See `lifecycle` above. */}
-      <div
-        id="line-moves"
-        tabIndex={-1}
-        role="group"
-        aria-label={tForm('movesLabel')}
-        aria-describedby={movesError && moves.mode === 'board' ? 'line-pgn-error' : undefined}
-        className="space-y-2"
-      >
-        <span className="block text-sm font-medium text-foreground">
-          {tForm('movesLabel')} <span className="text-destructive">*</span>
-        </span>
-        <BoardFenTabs
-          activeTab={moves.mode === 'board' ? 'board' : 'fen'}
-          onTabChange={(tab) => moves.switchMode(tab === 'board' ? 'board' : 'pgn')}
-          boardLabel={tForm('inputModeBoard')}
-          fenLabel={tForm('inputModePgn')}
-        />
-        {moves.mode === 'pgn' ? (
-          <>
-            <p className="text-xs text-muted-foreground">{t('pgnHelp')}</p>
-            <Textarea
-              id="line-pgn"
-              value={pgn}
-              onChange={(e) => moves.setPgn(e.target.value)}
-              rows={8}
-              className="font-mono text-sm"
-              aria-label={t('pgnLabel')}
-              invalid={movesError !== null}
-              {...fieldErrorProps('line-pgn-error', movesError)}
-            />
-          </>
-        ) : (
-          /* Remounts on each switch, re-importing whatever the pgn state holds
-             (including a non-standard [FEN] root) — so board → PGN shows the
-             serialized line and PGN → board replays the edited text. */
-          <>
-            <RepertoireBoardBuilder
-              side={side}
-              initialPgn={pgn}
-              onPgnChange={moves.setPgn}
-              singleLine
-              onCursorChange={moves.setCursor}
-              shapes={shapes}
-              onShapesChange={(positionKey, next) =>
-                setShapes((prev) => ({ ...prev, [positionKey]: next }))
-              }
-            />
-
-            {cursor && (
-              <MoveAnnotationField
-                moveLabel={cursor.label}
-                value={annotations[cursor.positionKey] ?? ''}
-                onChange={(next) =>
-                  setAnnotations((prev) => ({ ...prev, [cursor.positionKey]: next }))
-                }
-              />
-            )}
-          </>
-        )}
-        {/* Outside the mode branch on purpose: board mode is where an
-            unreadable PGN is hardest to notice (the builder just shows the
-            starting position), so the reason has to be visible there too. It
-            doubles as the moves editor's error slot — the submit rejection
-            shows here when the live diagnosis has nothing more specific. */}
-        <PgnDiagnosisHint pgn={pgn} id="line-pgn-error" fallbackMessage={movesError} />
-      </div>
+      <RepertoireMovesField
+        idPrefix="line"
+        moves={moves}
+        side={side}
+        singleLine
+        shapes={shapes}
+        onShapesChange={(positionKey, next) =>
+          setShapes((prev) => ({ ...prev, [positionKey]: next }))
+        }
+        annotations={annotations}
+        onAnnotationChange={(positionKey, next) =>
+          setAnnotations((prev) => ({ ...prev, [positionKey]: next }))
+        }
+        movesError={movesError}
+        labels={{
+          moves: tForm('movesLabel'),
+          inputModeBoard: tForm('inputModeBoard'),
+          inputModePgn: tForm('inputModePgn'),
+          pgnHelp: t('pgnHelp'),
+          pgnLabel: t('pgnLabel'),
+        }}
+        pgnTextarea={{ rows: 8, className: 'font-mono text-sm' }}
+      />
 
       {/* Form-wide errors only — anything attributable to a control is
           rendered against that control instead. */}
