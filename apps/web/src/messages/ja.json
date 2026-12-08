@@ -4476,6 +4476,8 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
+      "tzCountry": "TZの国",
+      "tzCountryNow": "現在 {country}",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
@@ -4492,6 +4494,9 @@
         "basicInfo": "基本情報",
         "accountId": "アカウントID",
         "country": "国",
+        "tzCountry": "タイムゾーンの国",
+        "tzCountryNow": "現在 {country}",
+        "tzCountryNone": "タイムゾーンに国がない",
         "role": "ロール",
         "rankSection": "段級位",
         "currentRank": "現在の段級位",
@@ -4522,7 +4527,9 @@
         "reminder": "リマインダー",
         "off": "OFF",
         "lastRemindedOn": "最後に送った日",
-        "pushDevices": "プッシュ端末数"
+        "pushDevices": "プッシュ端末数",
+        "practiceLocations": "練習した場所",
+        "practiceLocationDays": "{days}日 · {from} – {to}"
       }
     },
     "stats": {

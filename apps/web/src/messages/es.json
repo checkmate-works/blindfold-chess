@@ -4476,6 +4476,8 @@
       "providerEmail": "Correo electrónico",
       "providerUnknown": "Desconocido",
       "signupPlatform": "Plataforma de registro",
+      "tzCountry": "País (TZ)",
+      "tzCountryNow": "Ahora en {country}",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
@@ -4492,6 +4494,9 @@
         "basicInfo": "Información básica",
         "accountId": "ID de cuenta",
         "country": "País",
+        "tzCountry": "País por zona horaria",
+        "tzCountryNow": "ahora en {country}",
+        "tzCountryNone": "La zona horaria no tiene país",
         "role": "Rol",
         "rankSection": "Rango",
         "currentRank": "Rango actual",
@@ -4522,7 +4527,9 @@
         "reminder": "Recordatorio",
         "off": "Desactivado",
         "lastRemindedOn": "Último recordatorio para",
-        "pushDevices": "Dispositivos push"
+        "pushDevices": "Dispositivos push",
+        "practiceLocations": "Lugares de práctica",
+        "practiceLocationDays": "{days} días · {from} – {to}"
       }
     },
     "stats": {

@@ -19,10 +19,12 @@ import { notFound } from 'next/navigation';
 
 import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
+import { countryName } from '@/app/admin/_lib/country-name';
 import { formatDate, formatDateTime } from '@/app/admin/_lib/format';
 
 import { getOptionalUser } from '@/lib/auth';
 import { isSubscriptionActive } from '@/lib/billing/subscription-constants';
+import { countryCodeToFlag, isValidCountryCode } from '@/lib/countries';
 import { ALL_RANK_SLUGS, isMukyuSlug } from '@/lib/db/data/ranks';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -33,6 +35,7 @@ import { AdminUserLink } from '../../_components/AdminUserLink';
 import { BanButton } from '../_components/BanButton';
 import { CopyUserIdButton } from '../_components/CopyUserIdButton';
 import { StatusBadge } from '../_components/StatusBadge';
+import { TimeZoneCountryFlags } from '../_components/TimeZoneCountryFlags';
 import { UnbanButton } from '../_components/UnbanButton';
 import { getSignupMethod } from '../_lib/queries';
 import { fetchUserStreakDetail } from '../_lib/queries/streak';
@@ -149,7 +152,26 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
                 '—'
               )}
             </InfoRow>
-            <InfoRow label={t('usersTable.detail.country')}>{profile?.country ?? '—'}</InfoRow>
+            <InfoRow label={t('usersTable.detail.country')}>
+              {profile?.country
+                ? isValidCountryCode(profile.country)
+                  ? `${countryCodeToFlag(profile.country)} ${countryName(profile.country)}`
+                  : profile.country
+                : '—'}
+            </InfoRow>
+            <InfoRow label={t('usersTable.detail.tzCountry')}>
+              {!streak.countries ? (
+                '—'
+              ) : streak.countries.primary || streak.countries.latest ? (
+                <TimeZoneCountryFlags
+                  summary={streak.countries}
+                  nowLabel={(country) => t('usersTable.detail.tzCountryNow', { country })}
+                  withNames
+                />
+              ) : (
+                t('usersTable.detail.tzCountryNone')
+              )}
+            </InfoRow>
             <InfoRow label={t('usersTable.detail.role')}>
               {role ?? t('usersTable.defaultRole')}
             </InfoRow>
@@ -227,6 +249,32 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             </InfoRow>
             <InfoRow label={t('usersTable.detail.pushDevices')}>{streak.pushDeviceCount}</InfoRow>
           </dl>
+          {streak.countries && streak.countries.countries.length > 0 && (
+            <>
+              <h3 className="mt-4 text-sm font-medium">
+                {t('usersTable.detail.practiceLocations')}
+              </h3>
+              <ul className="mt-2 space-y-1">
+                {streak.countries.countries.map((c) => (
+                  <li key={c.country} className="flex justify-between gap-4 text-sm">
+                    <span title={c.timeZones.join(', ')}>
+                      {countryCodeToFlag(c.country)} {countryName(c.country)}
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        {c.timeZones.join(', ')}
+                      </span>
+                    </span>
+                    <span className="whitespace-nowrap text-muted-foreground">
+                      {t('usersTable.detail.practiceLocationDays', {
+                        days: c.days,
+                        from: c.firstDate,
+                        to: c.lastDate,
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </DetailSection>
 
         <DetailSection title={t('usersTable.detail.subscriptionsSection')}>
