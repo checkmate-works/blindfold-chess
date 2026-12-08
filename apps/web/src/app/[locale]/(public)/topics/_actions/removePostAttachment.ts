@@ -58,8 +58,8 @@ const TABLE_BY_1_TO_0_OR_1_KIND = {
  *     The service-role client is used only after checking post ownership and
  *     resolving the attachment path from that post's database row. This also
  *     makes retries safe if Storage succeeded but the DB delete failed.
- *     A session client can silently remove nothing once the SELECT policy's
- *     attachment-row prerequisite disappears; public URLs bypass that policy.
+ *     No client role may delete from the bucket, so a session client could
+ *     not do this at all.
  *
  * The image-count trigger on `post_image_attachments` keeps
  * `topic_posts.image_attachment_count` consistent automatically when the

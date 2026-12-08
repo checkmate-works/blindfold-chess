@@ -120,18 +120,14 @@ CREATE POLICY "post_images_select_public" ON storage.objects
 -- A path regex alone cannot validate the bytes a session uploads directly.
 DROP POLICY IF EXISTS "post_images_insert_own" ON storage.objects;
 
--- DELETE: authenticated user may delete only objects under their own folder.
--- Used by the post-deletion best-effort cleanup and the daily reaper
--- (running under the user-session client when the user is the deleter,
--- under the service role client when the reaper is the deleter — service
--- role bypasses RLS).
+-- No DELETE policy: every removal (deleting a post, removing one
+-- attachment, the moderator path, the daily reaper) runs under the
+-- service-role client after the server has checked who may remove what. An
+-- owner-folder policy let an author delete the bytes of a live post straight
+-- through the Storage API, past the ban and rate-limit checks, leaving
+-- attachment rows that point at nothing. The DROP stays so a database that
+-- had the policy loses it on the next deploy.
 DROP POLICY IF EXISTS "post_images_delete_own" ON storage.objects;
-CREATE POLICY "post_images_delete_own" ON storage.objects
-  FOR DELETE TO authenticated
-  USING (
-    bucket_id = 'post-images'
-    AND (storage.foldername(name))[1] = auth.uid()::text
-  );
 
 -- No UPDATE policy: post images are immutable once uploaded (mirrors
 -- the post_game_*_attachments policy posture).
