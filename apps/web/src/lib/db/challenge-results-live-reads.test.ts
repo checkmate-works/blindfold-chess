@@ -44,6 +44,8 @@ import { describe, expect, it } from 'vitest';
 const READS_REMOVED_RESULTS_ON_PURPOSE: Record<string, string> = {
   'src/app/admin/challenge-results/_lib/queries.ts':
     'The moderation screen lists removed results alongside live ones, so an admin can see what was removed.',
+  'src/app/admin/users/[id]/_lib/removed-challenge-results.ts':
+    "The admin user detail lists only the member's removed results, so an admin can see a member had scores removed.",
 };
 
 const READ_PATTERNS: RegExp[] = [

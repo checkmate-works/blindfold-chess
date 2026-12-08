@@ -4532,7 +4532,12 @@
         "lastRemindedOn": "最後に送った日",
         "pushDevices": "プッシュ端末数",
         "practiceLocations": "練習した場所",
-        "practiceLocationDays": "{days}日 · {from} – {to}"
+        "practiceLocationDays": "{days}日 · {from} – {to}",
+        "removedChallengeResultsSection": "無効化されたチャレンジ記録",
+        "noRemovedChallengeResults": "無効化されたチャレンジ記録はありません",
+        "removedChallengeResultsBadge": "{count, plural, other {チャレンジ記録 # 件を無効化}}",
+        "removedAt": "無効化日時",
+        "viewRemovedChallengeResults": "チャレンジ記録一覧で開く"
       }
     },
     "stats": {

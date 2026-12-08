@@ -4532,7 +4532,12 @@
         "lastRemindedOn": "Último recordatorio para",
         "pushDevices": "Dispositivos push",
         "practiceLocations": "Lugares de práctica",
-        "practiceLocationDays": "{days} días · {from} – {to}"
+        "practiceLocationDays": "{days} días · {from} – {to}",
+        "removedChallengeResultsSection": "Resultados de desafío anulados",
+        "noRemovedChallengeResults": "No hay resultados de desafío anulados",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafío anulado} other {# resultados de desafío anulados}}",
+        "removedAt": "Anulado el",
+        "viewRemovedChallengeResults": "Abrir en resultados de desafío"
       }
     },
     "stats": {

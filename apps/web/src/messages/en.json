@@ -4532,7 +4532,12 @@
         "lastRemindedOn": "Last reminder sent for",
         "pushDevices": "Push devices",
         "practiceLocations": "Practice locations",
-        "practiceLocationDays": "{days} days · {from} – {to}"
+        "practiceLocationDays": "{days} days · {from} – {to}",
+        "removedChallengeResultsSection": "Removed challenge results",
+        "noRemovedChallengeResults": "No challenge results removed",
+        "removedChallengeResultsBadge": "{count, plural, one {# removed challenge result} other {# removed challenge results}}",
+        "removedAt": "Removed at",
+        "viewRemovedChallengeResults": "Open in challenge results"
       }
     },
     "stats": {

@@ -27,8 +27,7 @@ const database = drizzle(client, { schema });
 const userId = randomUUID();
 const claim = (instant: string) => claimDueReminders(database, sql`${instant}::timestamptz`);
 
-// eslint-disable-next-line turbo/no-undeclared-env-vars -- Explicit local-only DB test opt-in
-describe.skipIf(process.env.RUN_STREAK_DB_TESTS !== '1')('streak persistence in PostgreSQL', () => {
+describe('streak persistence in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     // Simulate permissive Supabase defaults before applying the actual migration.

@@ -36,6 +36,15 @@ export default [
     ...directHapticsBan("apps/mobile/"),
     ...streakPaidCouplingBan("apps/web/"),
     ...directLinkingBan("apps/mobile/"),
+    // The root scripts run under Node, not in a browser or a bundler. Only the
+    // two globals they use are declared, so that lint-staged (which lints
+    // them from this config on commit) does not report `no-undef`.
+    {
+        files: ["scripts/**/*.mjs"],
+        languageOptions: {
+            globals: { process: "readonly", console: "readonly" },
+        },
+    },
     {
         ignores: [
             "apps/web/.next/**",

@@ -5,7 +5,8 @@
  * Per-user admin view. Consolidates everything that used to crowd the user
  * list's "Actions" column — cross-links to posts / activity / subscriptions,
  * ban/unban — plus richer per-user data (role, rank history, streak and
- * reminder, subscriptions, moderation history) that has no room in the list.
+ * reminder, subscriptions, moderation history, challenge results moderation
+ * removed) that has no room in the list.
  * Reached via the "Details" link in the list's ID column.
  *
  * The streak section is read-only on purpose. It answers "why did this member
@@ -68,6 +69,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
     role,
     subscriptions,
     moderationEntries,
+    removedChallengeResults,
     ranks,
     currentRank,
     banReason,
@@ -116,6 +118,13 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           >
             {isPremium ? t('usersTable.premium') : t('usersTable.free')}
           </span>
+          {removedChallengeResults.length > 0 && (
+            <AdminBadge variant="danger">
+              {t('usersTable.detail.removedChallengeResultsBadge', {
+                count: removedChallengeResults.length,
+              })}
+            </AdminBadge>
+          )}
         </>
       }
       contentClassName="space-y-6"
@@ -341,6 +350,63 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           />
         </DetailSection>
       </div>
+
+      <DetailSection title={t('usersTable.detail.removedChallengeResultsSection')}>
+        <AdminDataTable
+          headers={[
+            t('challengeResults.columns.menu'),
+            t('challengeResults.columns.score'),
+            t('challengeResults.columns.mistakes'),
+            t('challengeResults.columns.time'),
+            t('challengeResults.columns.recordedAt'),
+            t('usersTable.detail.removedAt'),
+            t('usersTable.detail.modReason'),
+            t('usersTable.detail.modActor'),
+          ]}
+          items={removedChallengeResults}
+          emptyMessage={t('usersTable.detail.noRemovedChallengeResults')}
+          renderRow={(result) => (
+            <tr key={result.id} className="border-t border-border align-top">
+              <td className="px-4 py-3">
+                <div>{result.menuType}</div>
+                <div className="text-xs text-muted-foreground">{result.leaderboardKey}</div>
+              </td>
+              <td className="px-4 py-3">{result.score}</td>
+              <td className="px-4 py-3">{result.incorrectAnswers}</td>
+              <td className="px-4 py-3">{result.timeTaken}</td>
+              <td className="px-4 py-3 text-muted-foreground">
+                {formatDateTime(result.recordedAt)}
+              </td>
+              <td className="px-4 py-3 text-muted-foreground">
+                {formatDateTime(result.removedAt)}
+              </td>
+              <td className="px-4 py-3 text-muted-foreground">{result.reason ?? '—'}</td>
+              <td className="px-4 py-3">
+                {result.actorId ? (
+                  <AdminUserLink
+                    userId={result.actorId}
+                    username={result.actorUsername}
+                    deletedLabel={t('deletedUser')}
+                    provisionalLabel={t('provisionalUser')}
+                  />
+                ) : (
+                  '—'
+                )}
+              </td>
+            </tr>
+          )}
+        />
+        {removedChallengeResults.length > 0 && (
+          <div className="mt-3">
+            <Link
+              href={`/admin/challenge-results?user=${authUser.id}&status=removed`}
+              className="rounded border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              {t('usersTable.detail.viewRemovedChallengeResults')}
+            </Link>
+          </div>
+        )}
+      </DetailSection>
 
       <DetailSection title={t('usersTable.detail.adminActions')}>
         <div className="flex flex-wrap items-center gap-2">

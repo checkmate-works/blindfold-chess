@@ -14,6 +14,10 @@ import type { ModerationAction, Profile, Subscription } from '@/lib/db/schema';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import { getAllRanks } from '../../_lib/queries/population';
+import {
+  type RemovedChallengeResult,
+  fetchRemovedChallengeResults,
+} from './removed-challenge-results';
 
 export type UserRankEntry = {
   slug: string;
@@ -25,12 +29,19 @@ export type UserRankEntry = {
 /** A moderation action with the acting admin's username resolved (null if the profile is gone). */
 export type ModerationEntry = ModerationAction & { actorUsername: string | null };
 
+/** A removed challenge result with the removing admin's username resolved. */
+export type RemovedChallengeResultEntry = RemovedChallengeResult & {
+  actorUsername: string | null;
+};
+
 export type UserDetail = {
   authUser: User;
   profile: Profile | undefined;
   role: string | undefined;
   subscriptions: Subscription[];
   moderationEntries: ModerationEntry[];
+  /** Challenge results moderation removed, most recently removed first. */
+  removedChallengeResults: RemovedChallengeResultEntry[];
   ranks: UserRankEntry[];
   currentRank: UserRankEntry | null;
   /** Latest ban reason, surfaced for the status badge. */
@@ -42,7 +53,8 @@ export type UserDetail = {
 /**
  * Aggregate everything the admin user-detail page needs for a single user:
  * auth record, profile, role, subscriptions, moderation history (with actor
- * usernames resolved), and achieved ranks. Returns `null` when no auth user
+ * usernames resolved), the challenge results moderation removed, and
+ * achieved ranks. Returns `null` when no auth user
  * exists for the id so the page can `notFound()`.
  */
 export async function fetchUserDetail(
@@ -73,9 +85,16 @@ export async function fetchUserDetail(
     .where(and(eq(moderationActions.targetType, 'user'), eq(moderationActions.targetId, id)))
     .orderBy(desc(moderationActions.createdAt));
 
+  const removedResults = await fetchRemovedChallengeResults(id);
+
   // Resolve acting-admin usernames. Dedupe ids first — moderation history for
   // a single user is small, and admins recur.
-  const uniqueActorIds = [...new Set(actions.map((a) => a.actorId))];
+  const uniqueActorIds = [
+    ...new Set([
+      ...actions.map((a) => a.actorId),
+      ...removedResults.flatMap((r) => (r.actorId ? [r.actorId] : [])),
+    ]),
+  ];
   const actorProfiles =
     uniqueActorIds.length > 0
       ? await db
@@ -87,6 +106,10 @@ export async function fetchUserDetail(
   const moderationEntries: ModerationEntry[] = actions.map((a) => ({
     ...a,
     actorUsername: actorUsernameMap.get(a.actorId) ?? null,
+  }));
+  const removedChallengeResults: RemovedChallengeResultEntry[] = removedResults.map((r) => ({
+    ...r,
+    actorUsername: r.actorId ? (actorUsernameMap.get(r.actorId) ?? null) : null,
   }));
 
   const banReason = moderationEntries.find((a) => a.action === 'ban')?.reason ?? null;
@@ -113,6 +136,7 @@ export async function fetchUserDetail(
     role: roleRow?.role,
     subscriptions: userSubscriptions,
     moderationEntries,
+    removedChallengeResults,
     ranks,
     currentRank: ranks[0] ?? null,
     banReason,
