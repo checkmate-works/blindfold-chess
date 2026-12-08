@@ -132,3 +132,24 @@ export function summarizeTimeZoneCountries(
     countries,
   };
 }
+
+/**
+ * True when a member declared a country they have never practised in: no
+ * practice day of theirs is in a zone of that country.
+ *
+ * @design Never practised there, not "differs from the primary country"
+ *
+ * The profile field reads as nationality, and a member living abroad
+ * legitimately declares a country other than the one they live in. Most such
+ * members practise at least once while visiting home, so comparing against
+ * the primary country would flag them all, while a joke (North Korea, the
+ * Arctic) never matches any day. False when there is nothing to compare: no
+ * declared country, or no practice day in a zone with a country.
+ */
+export function isDeclaredCountryUnseen(
+  declared: string | null | undefined,
+  summary: TimeZoneCountrySummary | null | undefined,
+): boolean {
+  if (!declared || !summary || summary.countries.length === 0) return false;
+  return !summary.countries.some((c) => c.country === declared);
+}

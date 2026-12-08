@@ -78,6 +78,9 @@ export async function UsersListTab({
     hideEmail: t('usersTable.hideEmail'),
     filterByCountry: t('usersTable.filterByCountry'),
     ...providerNames,
+    declaredCountryUnseen: t('usersTable.declaredCountryUnseen'),
+    declaredCountryUnseenTitle: (country: string) =>
+      t('usersTable.declaredCountryUnseenTitle', { country }),
   };
 
   const platformLabels = {

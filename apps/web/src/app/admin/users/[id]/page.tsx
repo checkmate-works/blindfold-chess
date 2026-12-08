@@ -21,6 +21,7 @@ import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { countryName } from '@/app/admin/_lib/country-name';
 import { formatDate, formatDateTime } from '@/app/admin/_lib/format';
+import { isDeclaredCountryUnseen } from '@blindfold-chess/features/streak';
 
 import { getOptionalUser } from '@/lib/auth';
 import { isSubscriptionActive } from '@/lib/billing/subscription-constants';
@@ -28,6 +29,7 @@ import { countryCodeToFlag, isValidCountryCode } from '@/lib/countries';
 import { ALL_RANK_SLUGS, isMukyuSlug } from '@/lib/db/data/ranks';
 import { createAdminClient } from '@/lib/supabase/admin';
 
+import { AdminBadge } from '../../_components/AdminBadge';
 import { AdminDataTable } from '../../_components/AdminDataTable';
 import { AdminExternalLink } from '../../_components/AdminExternalLink';
 import { AdminPageLayout } from '../../_components/AdminPageLayout';
@@ -158,6 +160,13 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
                   ? `${countryCodeToFlag(profile.country)} ${countryName(profile.country)}`
                   : profile.country
                 : '—'}
+              {isDeclaredCountryUnseen(profile?.country, streak.countries) && (
+                <span className="ml-2">
+                  <AdminBadge variant="warning">
+                    {t('usersTable.detail.declaredCountryUnseen')}
+                  </AdminBadge>
+                </span>
+              )}
             </InfoRow>
             <InfoRow label={t('usersTable.detail.tzCountry')}>
               {!streak.countries ? (

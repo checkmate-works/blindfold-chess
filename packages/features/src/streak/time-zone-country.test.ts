@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   type TimeZoneDays,
+  isDeclaredCountryUnseen,
   summarizeTimeZoneCountries,
   timeZoneCountry,
 } from "./time-zone-country";
@@ -128,5 +129,35 @@ describe("summarizeTimeZoneCountries", () => {
     expect(summary.primary).toBe("JP");
     expect(summary.latest).toBeNull();
     expect(summary.countries.map((c) => c.country)).toEqual(["JP"]);
+  });
+});
+
+describe("isDeclaredCountryUnseen", () => {
+  const livesInUsVisitsJapan = summarizeTimeZoneCountries([
+    zone("America/Chicago", 80, 57, "2026-06-01", "2026-12-07"),
+    zone("Asia/Tokyo", 3, 3, "2026-08-10", "2026-08-12"),
+  ]);
+
+  it("flags a declared country the member never practised in", () => {
+    expect(isDeclaredCountryUnseen("KP", livesInUsVisitsJapan)).toBe(true);
+  });
+
+  it("accepts a declared country practised in only on a visit", () => {
+    expect(isDeclaredCountryUnseen("JP", livesInUsVisitsJapan)).toBe(false);
+    expect(isDeclaredCountryUnseen("US", livesInUsVisitsJapan)).toBe(false);
+  });
+
+  it("has nothing to compare without a declared country or a placed practice day", () => {
+    expect(isDeclaredCountryUnseen(null, livesInUsVisitsJapan)).toBe(false);
+    expect(isDeclaredCountryUnseen("", livesInUsVisitsJapan)).toBe(false);
+    expect(isDeclaredCountryUnseen("KP", undefined)).toBe(false);
+    expect(
+      isDeclaredCountryUnseen(
+        "KP",
+        summarizeTimeZoneCountries([
+          zone("Etc/UTC", 5, 5, "2026-12-01", "2026-12-05"),
+        ]),
+      ),
+    ).toBe(false);
   });
 });

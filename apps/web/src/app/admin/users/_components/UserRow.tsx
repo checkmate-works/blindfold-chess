@@ -3,8 +3,12 @@ import Link from 'next/link';
 import { AdminBadge } from '@/app/admin/_components/AdminBadge';
 import { AdminExternalLink } from '@/app/admin/_components/AdminExternalLink';
 import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
+import { countryName } from '@/app/admin/_lib/country-name';
 import { formatDate } from '@/app/admin/_lib/format';
-import type { TimeZoneCountrySummary } from '@blindfold-chess/features/streak';
+import {
+  type TimeZoneCountrySummary,
+  isDeclaredCountryUnseen,
+} from '@blindfold-chess/features/streak';
 import type { User } from '@supabase/supabase-js';
 
 import type { SignupPlatform } from '@/lib/users/signup-platform';
@@ -58,6 +62,9 @@ type UserRowProps = {
     revealEmail: string;
     hideEmail: string;
     filterByCountry: string;
+    declaredCountryUnseen: string;
+    /** Hover text of the mismatch badge, given the declared country's name. */
+    declaredCountryUnseenTitle: (country: string) => string;
   };
 };
 
@@ -110,7 +117,17 @@ export function UserRow({
         ) : null}
       </td>
       <td className="px-4 py-3">
-        <TimeZoneCountryFlags summary={timeZoneCountry} nowLabel={nowInCountry} />
+        <span className="inline-flex items-center gap-2">
+          <TimeZoneCountryFlags summary={timeZoneCountry} nowLabel={nowInCountry} />
+          {profile?.country && isDeclaredCountryUnseen(profile.country, timeZoneCountry) && (
+            <span
+              className="whitespace-nowrap"
+              title={labels.declaredCountryUnseenTitle(countryName(profile.country))}
+            >
+              <AdminBadge variant="warning">{labels.declaredCountryUnseen}</AdminBadge>
+            </span>
+          )}
+        </span>
       </td>
       <td className="px-4 py-3">
         <AdminBadge variant={hasSubscription ? 'success' : 'neutral'}>
