@@ -17,12 +17,11 @@ import {
 import { buildRankNames } from '../_lib/rank-names';
 import { STATS_CHART_IDS, type StatsChartId, buildUserStatsHref } from '../_lib/stats-charts';
 import { buildStreakBucketNames } from '../_lib/streak-names';
+import { BucketBarChart } from './BucketBarChart';
 import { CountryBarChart } from './CountryBarChart';
-import { LevelBarChart } from './LevelBarChart';
 import { RankBarChart } from './RankBarChart';
 import { SignupMethodChart } from './SignupMethodChart';
 import { StatsChartNav } from './StatsChartNav';
-import { StreakBarChart } from './StreakBarChart';
 
 type Translator = ServerTranslator;
 type AdminClient = ReturnType<typeof createAdminClient>;
@@ -154,7 +153,7 @@ async function ChartPanel({
         <>
           <p className="text-sm text-muted-foreground mb-4">{t('stats.usersByLevelHelp')}</p>
           <StatsChartNav type="level">
-            <LevelBarChart data={data} labels={labels} bucketNames={buildLevelBucketNames(t)} />
+            <BucketBarChart data={data} labels={labels} bucketNames={buildLevelBucketNames(t)} />
           </StatsChartNav>
         </>
       );
@@ -182,8 +181,13 @@ async function ChartPanel({
               </div>
             ))}
           </dl>
+          {/* A bar click opens the users list filtered to that band. The list
+              recounts each streak when it loads, so a member whose midnight
+              passed between the two page loads can land in the neighbouring
+              band and the list total can differ from the bar by those few
+              members. */}
           <StatsChartNav type="streak">
-            <StreakBarChart
+            <BucketBarChart
               data={buckets}
               labels={labels}
               bucketNames={buildStreakBucketNames(t)}
