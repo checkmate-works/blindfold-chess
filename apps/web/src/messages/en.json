@@ -4476,6 +4476,10 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
+      "tzCountry": "TZ Country",
+      "tzCountryNow": "Now in {country}",
+      "declaredCountryUnseen": "≠ declared",
+      "declaredCountryUnseenTitle": "Declared {country}, but never practised in a time zone there",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
@@ -4494,6 +4498,10 @@
         "basicInfo": "Basic Info",
         "accountId": "Account ID",
         "country": "Country",
+        "tzCountry": "Country by time zone",
+        "tzCountryNow": "now in {country}",
+        "tzCountryNone": "No country for this time zone",
+        "declaredCountryUnseen": "Never practised in this country",
         "role": "Role",
         "rankSection": "Rank",
         "currentRank": "Current Rank",
@@ -4524,7 +4532,14 @@
         "reminder": "Reminder",
         "off": "Off",
         "lastRemindedOn": "Last reminder sent for",
-        "pushDevices": "Push devices"
+        "pushDevices": "Push devices",
+        "practiceLocations": "Practice locations",
+        "practiceLocationDays": "{days} days · {from} – {to}",
+        "removedChallengeResultsSection": "Removed challenge results",
+        "noRemovedChallengeResults": "No challenge results removed",
+        "removedChallengeResultsBadge": "{count, plural, one {# removed challenge result} other {# removed challenge results}}",
+        "removedAt": "Removed at",
+        "viewRemovedChallengeResults": "Open in challenge results"
       }
     },
     "stats": {

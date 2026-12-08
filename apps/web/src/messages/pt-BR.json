@@ -4504,6 +4504,10 @@
       "providerEmail": "E-mail",
       "providerUnknown": "Desconhecido",
       "signupPlatform": "Plataforma de Cadastro",
+      "tzCountry": "País (TZ)",
+      "tzCountryNow": "Agora em {country}",
+      "declaredCountryUnseen": "≠ declarado",
+      "declaredCountryUnseenTitle": "Declarou {country}, mas nunca praticou em um fuso horário desse país",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
@@ -4522,6 +4526,10 @@
         "basicInfo": "Informações básicas",
         "accountId": "ID da conta",
         "country": "País",
+        "tzCountry": "País pelo fuso horário",
+        "tzCountryNow": "agora em {country}",
+        "tzCountryNone": "O fuso horário não tem país",
+        "declaredCountryUnseen": "Nunca praticou neste país",
         "role": "Função",
         "rankSection": "Rank",
         "currentRank": "Rank atual",
@@ -4552,7 +4560,14 @@
         "reminder": "Lembrete",
         "off": "Desligado",
         "lastRemindedOn": "Último lembrete para",
-        "pushDevices": "Dispositivos push"
+        "pushDevices": "Dispositivos push",
+        "practiceLocations": "Locais de prática",
+        "practiceLocationDays": "{days} dias · {from} – {to}",
+        "removedChallengeResultsSection": "Resultados de desafio anulados",
+        "noRemovedChallengeResults": "Nenhum resultado de desafio anulado",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafio anulado} other {# resultados de desafio anulados}}",
+        "removedAt": "Anulado em",
+        "viewRemovedChallengeResults": "Abrir nos resultados de desafio"
       }
     },
     "stats": {

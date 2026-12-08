@@ -58,6 +58,7 @@ export async function UsersListTab({
     subscriptionMap,
     banReasonMap,
     signupPlatformMap,
+    timeZoneCountryMap,
   } = await fetchUsersPageData(adminClient, page, filters);
 
   const buildHref = (p: number) => buildAdminUsersHref(filters, p);
@@ -81,6 +82,9 @@ export async function UsersListTab({
     hideEmail: t('usersTable.hideEmail'),
     filterByCountry: t('usersTable.filterByCountry'),
     ...providerNames,
+    declaredCountryUnseen: t('usersTable.declaredCountryUnseen'),
+    declaredCountryUnseenTitle: (country: string) =>
+      t('usersTable.declaredCountryUnseenTitle', { country }),
   };
 
   return (
@@ -123,6 +127,7 @@ export async function UsersListTab({
           t('usersTable.columnId'),
           t('usersTable.email'),
           t('usersTable.username'),
+          t('usersTable.tzCountry'),
           t('usersTable.plan'),
           t('usersTable.status'),
           t('usersTable.signupMethod'),
@@ -142,6 +147,8 @@ export async function UsersListTab({
             banReason={banReasonMap.get(user.id) ?? null}
             signupMethod={getSignupMethod(user)}
             signupPlatform={signupPlatformMap.get(user.id) ?? null}
+            timeZoneCountry={timeZoneCountryMap.get(user.id)}
+            nowInCountry={(country) => t('usersTable.tzCountryNow', { country })}
             platformLabels={platformNames}
             labels={rowLabels}
           />

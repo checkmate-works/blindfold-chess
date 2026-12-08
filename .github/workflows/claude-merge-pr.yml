@@ -11,7 +11,8 @@
 #   repository owner is the `@claude` comment that starts it.
 #
 # What it deliberately does not do:
-#   It merges one named PR and nothing else. There is no merge-on-green,
+#   It merges one named PR and nothing else. The verify job is a condition
+#   for that merge, not a trigger for it: there is no merge-on-green,
 #   because the thing this replaces is a human reading the diff: the dispatch
 #   IS the approval, and it has to stay a decision rather than become a
 #   schedule.
@@ -34,8 +35,94 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The checks the agent ran while solving the issue were run on its branch,
+  # by the agent, against the main of that moment. This job runs them again,
+  # mechanically, on what the merge would actually produce: GitHub's test
+  # merge of the PR head into the current main (`refs/pull/<n>/merge`). The
+  # git hook that does the same for merges made on a workstation does not
+  # run for a merge performed by GitHub, so without this job a PR could land
+  # on main with nothing but the agent's own report that the checks passed.
+  #
+  # The PostgreSQL tests (`web test:db`) are not run here: there is no
+  # database on the runner, and `check:all` says so in its summary.
+  verify:
+    name: Check the merge result
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.actor == 'k0kishima'
+    permissions:
+      contents: read # check out the merge ref
+      pull-requests: read # read the PR's head
+    outputs:
+      head_sha: ${{ steps.pr.outputs.head_sha }}
+    steps:
+      - name: Read the PR head
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$PR" in
+            ''|*[!0-9]*) echo "::error::pr must be a number, got: $PR"; exit 1 ;;
+          esac
+          # Only code this pipeline produced is checked out and executed
+          # here: a branch of this repository named claude/*. The merge job
+          # repeats these checks together with the rest of its own.
+          pr_json=$(gh pr view "$PR" --repo "$REPO" \
+            --json headRefName,headRefOid,isCrossRepository)
+          head=$(printf '%s' "$pr_json" | jq -r '.headRefName')
+          cross=$(printf '%s' "$pr_json" | jq -r '.isCrossRepository')
+          [ "$cross" = "false" ] || { echo "::error::PR #$PR comes from a fork"; exit 1; }
+          case "$head" in
+            claude/*) ;;
+            *) echo "::error::head branch $head is not a claude/* branch"; exit 1 ;;
+          esac
+          printf 'head_sha=%s\n' "$(printf '%s' "$pr_json" | jq -r '.headRefOid')" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the merge result
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: refs/pull/${{ inputs.pr }}/merge
+          fetch-depth: 2
+          persist-credentials: false
+
+      # GitHub rebuilds the test merge lazily, so the ref can still describe
+      # an older head or an older main. Its two parents say what it combines;
+      # refuse to vouch for anything but the head read above on today's main.
+      - name: Confirm the merge ref is current
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin main
+          [ "$(git rev-parse HEAD^1)" = "$(git rev-parse FETCH_HEAD)" ] \
+            || { echo "::error::the merge ref is not based on the current main; re-run in a minute"; exit 1; }
+          [ "$(git rev-parse HEAD^2)" = "$HEAD_SHA" ] \
+            || { echo "::error::the merge ref does not contain the PR's current head; re-run in a minute"; exit 1; }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b307475762933b98ed359c036b0e51f26b63b74b # v5.0.0
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint, typecheck and test every package
+        run: pnpm check:all
+
   merge:
     name: Squash-merge a claude/* PR
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # workflow_dispatch already requires write access, so this only narrows an
@@ -53,6 +140,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ inputs.pr }}
+          VERIFIED_HEAD: ${{ needs.verify.outputs.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -104,7 +192,11 @@ jobs:
           printf '%s' "$pr_json" | jq -r '.body' \
             | grep -viE '^co-authored-by:' > "$RUNNER_TEMP/squash-body.md" || true
 
+          # --match-head-commit: merge only the commit the verify job
+          # checked. A push to the branch while the checks were running makes
+          # the merge fail instead of landing unchecked code.
           gh pr merge "$PR" --repo "$REPO" --squash \
+            --match-head-commit "$VERIFIED_HEAD" \
             --subject "$subject (#$PR)" --body-file "$RUNNER_TEMP/squash-body.md"
 
           # delete_branch_on_merge is off for this repository, and
