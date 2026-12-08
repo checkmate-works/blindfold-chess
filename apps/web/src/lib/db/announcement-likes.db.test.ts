@@ -13,7 +13,8 @@ import {
   updateAnnouncementPreservingLikes,
 } from './announcement-likes';
 
-// Opt in explicitly. Only the local Supabase is used, with isolated tables;
+// Runs only through `pnpm --filter web test:db`. Only the local Supabase is
+// used, with isolated tables;
 // queries below call the production helpers through a real Drizzle client.
 const state = vi.hoisted(() => ({ db: undefined as unknown }));
 vi.mock('@/lib/db', async () => ({
@@ -39,8 +40,7 @@ const toggle = (id: string, user = userId) =>
     userId: user,
   });
 
-// eslint-disable-next-line turbo/no-undeclared-env-vars -- Local DB suite opt-in, not a cached Turbo task
-describe.skipIf(process.env.RUN_ANNOUNCEMENT_DB_TESTS !== '1')(
+describe(
   'announcement reactions in PostgreSQL',
   () => {
     beforeAll(async () => {

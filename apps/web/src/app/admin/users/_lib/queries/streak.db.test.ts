@@ -30,8 +30,7 @@ const practise = (localDate: string, timeZone: string) =>
   client`INSERT INTO user_activity_days (user_id, local_date, time_zone)
     VALUES (${userId}, ${localDate}, ${timeZone})`;
 
-// eslint-disable-next-line turbo/no-undeclared-env-vars -- Explicit local-only DB test opt-in
-describe.skipIf(process.env.RUN_STREAK_DB_TESTS !== '1')('admin streak snapshots', () => {
+describe('admin streak snapshots', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client.begin(async (tx) => {
