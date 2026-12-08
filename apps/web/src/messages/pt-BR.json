@@ -4512,6 +4512,8 @@
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Não registrado",
+      "filterByPlatform": "Plataforma de Cadastro",
+      "allPlatforms": "Todas",
       "copyUserId": "Copiar ID do usuário",
       "copyUserIdSuccess": "Copiado",
       "columnId": "ID",
@@ -4575,7 +4577,14 @@
       "usersByLevelHelp": "O nível só é ganho ao concluir práticas e partidas contra a IA, então esta é uma distribuição de uso. Usuários Lv0 salvaram um resultado mas ainda não alcançaram 100 Exp; o grupo sem Exp nunca salvou um.",
       "usersBySignupMethod": "Usuários por Método de Cadastro",
       "noData": "Sem dados disponíveis",
-      "jumpTo": "Ir para",
+      "chartTabs": "Gráficos",
+      "tabs": {
+        "country": "País",
+        "rank": "Graduação",
+        "level": "Nível",
+        "streak": "Sequência",
+        "signupMethod": "Método de Cadastro"
+      },
       "users": "usuários",
       "unknownCountry": "Desconhecido",
       "rankNames": {

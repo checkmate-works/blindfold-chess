@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import type { ServerTranslator } from '@/i18n/translator';
 
 import type { createAdminClient } from '@/lib/supabase/admin';
@@ -13,6 +15,7 @@ import {
   fetchStreakStats,
 } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
+import { STATS_CHART_IDS, type StatsChartId, buildUserStatsHref } from '../_lib/stats-charts';
 import { buildStreakBucketNames } from '../_lib/streak-names';
 import { CountryBarChart } from './CountryBarChart';
 import { LevelBarChart } from './LevelBarChart';
@@ -24,11 +27,7 @@ import { StreakBarChart } from './StreakBarChart';
 type Translator = ServerTranslator;
 type AdminClient = ReturnType<typeof createAdminClient>;
 
-/** Anchor ids of the chart sections, in page order. Shared with the jump nav. */
-const SECTION_IDS = ['country', 'rank', 'level', 'streak', 'signup-method'] as const;
-type SectionId = (typeof SECTION_IDS)[number];
-
-const SECTION_TITLE_KEY: Record<SectionId, string> = {
+const CHART_TITLE_KEY: Record<StatsChartId, string> = {
   country: 'stats.usersByCountry',
   rank: 'stats.usersByRank',
   level: 'stats.usersByLevel',
@@ -36,149 +35,172 @@ const SECTION_TITLE_KEY: Record<SectionId, string> = {
   'signup-method': 'stats.usersBySignupMethod',
 };
 
+const CHART_TAB_KEY: Record<StatsChartId, string> = {
+  country: 'stats.tabs.country',
+  rank: 'stats.tabs.rank',
+  level: 'stats.tabs.level',
+  streak: 'stats.tabs.streak',
+  'signup-method': 'stats.tabs.signupMethod',
+};
+
 /**
- * The user statistics charts. Owns the parallel chart-data fetches
- * (country / rank / level / streak / signup method), all sliced from one
- * cached population so the charts agree with each other, and renders each
+ * The user statistics charts, one per tab. The tab is a link (`?chart=`), so
+ * only the chosen chart's data is fetched and rendered, a chart can be linked
+ * to, and Back returns to the previous one. The population filters ride along
+ * in every tab link. Every chart is sliced from the same cached
+ * `getFilteredPopulation` pass, so the counts agree across tabs, and each sits
  * behind a `StatsChartNav` so a bar click cross-filters into the users list.
  *
- * The charts stay on one page rather than one route per axis because they are
- * four views of the same population: the admin reads them side by side, and a
- * single `getFilteredPopulation` pass serves all of them. The jump nav at the
- * top is for getting to one chart quickly, not for isolating it.
+ * Tabs replaced a single page of all five charts with a jump nav: the page had
+ * grown too long to scan, and the admin reads one distribution at a time.
  */
 export async function UserStatsCharts({
   adminClient,
+  chart,
   filters,
   providerNames,
   t,
 }: {
   adminClient: AdminClient;
+  chart: StatsChartId;
   filters: AdminUserFilters;
   providerNames: ProviderNames;
   t: Translator;
 }) {
-  const [countryStats, rankStats, levelStats, streakStats, signupMethodStats] = await Promise.all([
-    fetchCountryStats(adminClient, filters),
-    fetchRankStats(adminClient, filters),
-    fetchLevelStats(adminClient, filters),
-    fetchStreakStats(adminClient, filters),
-    fetchSignupMethodStats(adminClient, filters),
-  ]);
-
-  const rankNames = buildRankNames(t);
-  const levelNames = buildLevelBucketNames(t);
-  const streakNames = buildStreakBucketNames(t);
-  const { summary } = streakStats;
-  const streakSummary = [
-    { label: t('stats.streakSummary.activeStreaks'), value: summary.activeStreaks },
-    { label: t('stats.streakSummary.practisedToday'), value: summary.practisedToday },
-    { label: t('stats.streakSummary.reminderEnabled'), value: summary.reminderEnabled },
-    {
-      label: t('stats.streakSummary.reminderWithoutDevice'),
-      value: summary.reminderWithoutDevice,
-    },
-    { label: t('stats.streakSummary.displayDisabled'), value: summary.displayDisabled },
-  ];
-  const sectionTitle = (id: SectionId) => t(SECTION_TITLE_KEY[id]);
-
   return (
     <div className="space-y-6">
-      <nav aria-label={t('stats.jumpTo')} className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted-foreground">{t('stats.jumpTo')}</span>
-        {SECTION_IDS.map((id) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className="rounded-full border border-border bg-muted px-3 py-1 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            {sectionTitle(id)}
-          </a>
-        ))}
+      <nav aria-label={t('stats.chartTabs')} className="overflow-x-auto border-b border-border">
+        <ul className="flex gap-1 text-sm">
+          {STATS_CHART_IDS.map((id) => {
+            const selected = id === chart;
+            return (
+              <li key={id}>
+                <Link
+                  href={buildUserStatsHref(id, filters)}
+                  aria-current={selected ? 'page' : undefined}
+                  className={
+                    selected
+                      ? '-mb-px block whitespace-nowrap border-b-2 border-primary px-4 py-2 font-medium text-foreground'
+                      : '-mb-px block whitespace-nowrap border-b-2 border-transparent px-4 py-2 text-muted-foreground transition-colors hover:border-border hover:text-foreground'
+                  }
+                >
+                  {/* Admin.stats.tabs.country, Admin.stats.tabs.rank, Admin.stats.tabs.level, Admin.stats.tabs.streak, Admin.stats.tabs.signupMethod (CHART_TAB_KEY) */}
+                  {t(CHART_TAB_KEY[id])}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
-      <section id="country" className="bg-card border border-border rounded-lg p-6 scroll-mt-6">
-        <h2 className="text-lg font-semibold mb-4">{sectionTitle('country')}</h2>
-        <StatsChartNav type="country">
-          <CountryBarChart
-            data={countryStats}
-            labels={{
-              noData: t('stats.noData'),
-              users: t('stats.users'),
-              unknown: t('stats.unknownCountry'),
-            }}
-          />
-        </StatsChartNav>
-      </section>
-
-      <section id="rank" className="bg-card border border-border rounded-lg p-6 scroll-mt-6">
-        <h2 className="text-lg font-semibold mb-4">{sectionTitle('rank')}</h2>
-        <StatsChartNav type="rank">
-          <RankBarChart
-            data={rankStats}
-            labels={{
-              noData: t('stats.noData'),
-              users: t('stats.users'),
-            }}
-            rankNames={rankNames}
-          />
-        </StatsChartNav>
-      </section>
-
-      <section id="level" className="bg-card border border-border rounded-lg p-6 scroll-mt-6">
-        <h2 className="text-lg font-semibold mb-1">{sectionTitle('level')}</h2>
-        <p className="text-sm text-muted-foreground mb-4">{t('stats.usersByLevelHelp')}</p>
-        <StatsChartNav type="level">
-          <LevelBarChart
-            data={levelStats}
-            labels={{
-              noData: t('stats.noData'),
-              users: t('stats.users'),
-            }}
-            bucketNames={levelNames}
-          />
-        </StatsChartNav>
-      </section>
-
-      <section id="streak" className="bg-card border border-border rounded-lg p-6 scroll-mt-6">
-        <h2 className="text-lg font-semibold mb-1">{sectionTitle('streak')}</h2>
-        <p className="text-sm text-muted-foreground mb-4">{t('stats.usersByStreakHelp')}</p>
-        <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {streakSummary.map(({ label, value }) => (
-            <div key={label} className="rounded-md border border-border px-3 py-2">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <StatsChartNav type="streak">
-          <StreakBarChart
-            data={streakStats.buckets}
-            labels={{
-              noData: t('stats.noData'),
-              users: t('stats.users'),
-            }}
-            bucketNames={streakNames}
-          />
-        </StatsChartNav>
-      </section>
-
-      <section
-        id="signup-method"
-        className="bg-card border border-border rounded-lg p-6 scroll-mt-6"
-      >
-        <h2 className="text-lg font-semibold mb-4">{sectionTitle('signup-method')}</h2>
-        <StatsChartNav type="provider">
-          <SignupMethodChart
-            data={signupMethodStats}
-            labels={{
-              noData: t('stats.noData'),
-              users: t('stats.users'),
-            }}
-            methodNames={providerNames}
-          />
-        </StatsChartNav>
+      <section className="bg-card border border-border rounded-lg p-6">
+        {/* Admin.stats.usersByCountry, Admin.stats.usersByRank, Admin.stats.usersByLevel, Admin.stats.usersByStreak, Admin.stats.usersBySignupMethod (CHART_TITLE_KEY) */}
+        <h2 className="text-lg font-semibold mb-1">{t(CHART_TITLE_KEY[chart])}</h2>
+        <ChartPanel
+          adminClient={adminClient}
+          chart={chart}
+          filters={filters}
+          providerNames={providerNames}
+          t={t}
+        />
       </section>
     </div>
   );
+}
+
+/** The chosen chart's help text (if any), data fetch and chart. */
+async function ChartPanel({
+  adminClient,
+  chart,
+  filters,
+  providerNames,
+  t,
+}: {
+  adminClient: AdminClient;
+  chart: StatsChartId;
+  filters: AdminUserFilters;
+  providerNames: ProviderNames;
+  t: Translator;
+}) {
+  const labels = { noData: t('stats.noData'), users: t('stats.users') };
+
+  switch (chart) {
+    case 'country': {
+      const data = await fetchCountryStats(adminClient, filters);
+      return (
+        <div className="mt-4">
+          <StatsChartNav type="country">
+            <CountryBarChart
+              data={data}
+              labels={{ ...labels, unknown: t('stats.unknownCountry') }}
+            />
+          </StatsChartNav>
+        </div>
+      );
+    }
+    case 'rank': {
+      const data = await fetchRankStats(adminClient, filters);
+      return (
+        <div className="mt-4">
+          <StatsChartNav type="rank">
+            <RankBarChart data={data} labels={labels} rankNames={buildRankNames(t)} />
+          </StatsChartNav>
+        </div>
+      );
+    }
+    case 'level': {
+      const data = await fetchLevelStats(adminClient, filters);
+      return (
+        <>
+          <p className="text-sm text-muted-foreground mb-4">{t('stats.usersByLevelHelp')}</p>
+          <StatsChartNav type="level">
+            <LevelBarChart data={data} labels={labels} bucketNames={buildLevelBucketNames(t)} />
+          </StatsChartNav>
+        </>
+      );
+    }
+    case 'streak': {
+      const { summary, buckets } = await fetchStreakStats(adminClient, filters);
+      const streakSummary = [
+        { label: t('stats.streakSummary.activeStreaks'), value: summary.activeStreaks },
+        { label: t('stats.streakSummary.practisedToday'), value: summary.practisedToday },
+        { label: t('stats.streakSummary.reminderEnabled'), value: summary.reminderEnabled },
+        {
+          label: t('stats.streakSummary.reminderWithoutDevice'),
+          value: summary.reminderWithoutDevice,
+        },
+        { label: t('stats.streakSummary.displayDisabled'), value: summary.displayDisabled },
+      ];
+      return (
+        <>
+          <p className="text-sm text-muted-foreground mb-4">{t('stats.usersByStreakHelp')}</p>
+          <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {streakSummary.map(({ label, value }) => (
+              <div key={label} className="rounded-md border border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <StatsChartNav type="streak">
+            <StreakBarChart
+              data={buckets}
+              labels={labels}
+              bucketNames={buildStreakBucketNames(t)}
+            />
+          </StatsChartNav>
+        </>
+      );
+    }
+    case 'signup-method': {
+      const data = await fetchSignupMethodStats(adminClient, filters);
+      return (
+        <div className="mt-4">
+          <StatsChartNav type="provider">
+            <SignupMethodChart data={data} labels={labels} methodNames={providerNames} />
+          </StatsChartNav>
+        </div>
+      );
+    }
+  }
 }

@@ -15,9 +15,11 @@ import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import type { AdminUserFilters } from '../_lib/filters';
 import type { SignupMethod } from '../_lib/signup-method';
+import { type PlatformNames, signupPlatformBucketOf } from '../_lib/signup-platform-label';
 import { CopyUserIdButton } from './CopyUserIdButton';
 import { CountryFilterFlag } from './CountryFilterFlag';
 import { SignupMethodIcon } from './SignupMethodIcon';
+import { SignupPlatformIcon } from './SignupPlatformIcon';
 import { StatusBadge } from './StatusBadge';
 import { TimeZoneCountryFlags } from './TimeZoneCountryFlags';
 
@@ -44,7 +46,7 @@ type UserRowProps = {
   /** "Now in {country}", the hover text of a travelling member's second flag. */
   nowInCountry: (country: string) => string;
   /** Each platform's name, and the text for a member with none recorded. */
-  platformLabels: Record<SignupPlatform | 'notRecorded', string>;
+  platformLabels: PlatformNames;
   labels: {
     premium: string;
     free: string;
@@ -149,14 +151,11 @@ export function UserRow({
       <td className="px-4 py-3">
         <SignupMethodIcon method={signupMethod} label={labels[signupMethod]} />
       </td>
-      <td
-        className={
-          signupPlatform
-            ? 'whitespace-nowrap px-4 py-3'
-            : 'whitespace-nowrap px-4 py-3 text-muted-foreground'
-        }
-      >
-        {platformLabels[signupPlatform ?? 'notRecorded']}
+      <td className="px-4 py-3">
+        <SignupPlatformIcon
+          platform={signupPlatform}
+          label={platformLabels[signupPlatformBucketOf(signupPlatform)]}
+        />
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(user.created_at)}</td>
       <td className="px-4 py-3">

@@ -132,6 +132,19 @@ describe('createPopulationFilter', () => {
     });
   });
 
+  it('filters by signup platform, with unrecorded members in the none bucket', () => {
+    const ios = filterWith({ platformFilter: 'ios' });
+    expect(ios(makeAuthUser(), makeProfile(), undefined, undefined, undefined, 'ios')).toBe(true);
+    expect(ios(makeAuthUser(), makeProfile(), undefined, undefined, undefined, 'web')).toBe(false);
+    expect(ios(makeAuthUser(), makeProfile(), undefined)).toBe(false);
+
+    const none = filterWith({ platformFilter: 'none' });
+    expect(none(makeAuthUser(), makeProfile(), undefined)).toBe(true);
+    expect(none(makeAuthUser(), makeProfile(), undefined, undefined, undefined, 'android')).toBe(
+      false
+    );
+  });
+
   it('filters by signup provider', () => {
     const matches = filterWith({ providerFilter: 'google' });
     expect(

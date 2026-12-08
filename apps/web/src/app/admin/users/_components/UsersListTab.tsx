@@ -10,6 +10,7 @@ import { buildLevelBucketNames } from '../_lib/level-names';
 import type { ProviderNames } from '../_lib/provider-filter';
 import { fetchUsersPageData, getSignupMethod } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
+import type { PlatformNames } from '../_lib/signup-platform-label';
 import { buildStreakBucketNames } from '../_lib/streak-names';
 import { ActiveFilters } from './ActiveFilters';
 import { UserRow } from './UserRow';
@@ -28,12 +29,14 @@ export async function UsersListTab({
   page,
   filters,
   providerNames,
+  platformNames,
   t,
 }: {
   adminClient: AdminClient;
   page: number;
   filters: AdminUserFilters;
   providerNames: ProviderNames;
+  platformNames: PlatformNames;
   t: Translator;
 }) {
   const {
@@ -43,6 +46,7 @@ export async function UsersListTab({
     levelFilter,
     streakFilter,
     providerFilter,
+    platformFilter,
     usernameFilter,
   } = filters;
   const {
@@ -83,13 +87,6 @@ export async function UsersListTab({
       t('usersTable.declaredCountryUnseenTitle', { country }),
   };
 
-  const platformLabels = {
-    web: t('usersTable.platformWeb'),
-    ios: t('usersTable.platformIos'),
-    android: t('usersTable.platformAndroid'),
-    notRecorded: t('usersTable.platformNotRecorded'),
-  };
-
   return (
     <>
       <ActiveFilters
@@ -99,11 +96,13 @@ export async function UsersListTab({
         levelFilter={levelFilter}
         streakFilter={streakFilter}
         providerFilter={providerFilter}
+        platformFilter={platformFilter}
         usernameFilter={usernameFilter}
         rankNames={rankNames}
         levelNames={levelNames}
         streakNames={streakNames}
         providerNames={providerNames}
+        platformNames={platformNames}
         labels={{
           clearAll: t('filters.clearAll'),
           active: t('usersTable.active'),
@@ -113,6 +112,7 @@ export async function UsersListTab({
           usernameOrEmailLabel: t('usersTable.usernameOrEmailLabel'),
           levelLabel: t('filters.level'),
           streakLabel: t('filters.streak'),
+          platformLabel: t('usersTable.signupPlatform'),
         }}
       />
 
@@ -149,7 +149,7 @@ export async function UsersListTab({
             signupPlatform={signupPlatformMap.get(user.id) ?? null}
             timeZoneCountry={timeZoneCountryMap.get(user.id)}
             nowInCountry={(country) => t('usersTable.tzCountryNow', { country })}
-            platformLabels={platformLabels}
+            platformLabels={platformNames}
             labels={rowLabels}
           />
         )}
