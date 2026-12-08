@@ -3,7 +3,12 @@ import Link from 'next/link';
 import { AdminBadge } from '@/app/admin/_components/AdminBadge';
 import { AdminExternalLink } from '@/app/admin/_components/AdminExternalLink';
 import { MaskedEmail } from '@/app/admin/_components/MaskedEmail';
+import { countryName } from '@/app/admin/_lib/country-name';
 import { formatDate } from '@/app/admin/_lib/format';
+import {
+  type TimeZoneCountrySummary,
+  isDeclaredCountryUnseen,
+} from '@blindfold-chess/features/streak';
 import type { User } from '@supabase/supabase-js';
 
 import type { SignupPlatform } from '@/lib/users/signup-platform';
@@ -14,6 +19,7 @@ import { CopyUserIdButton } from './CopyUserIdButton';
 import { CountryFilterFlag } from './CountryFilterFlag';
 import { SignupMethodIcon } from './SignupMethodIcon';
 import { StatusBadge } from './StatusBadge';
+import { TimeZoneCountryFlags } from './TimeZoneCountryFlags';
 
 type Profile = {
   id: string;
@@ -33,6 +39,10 @@ type UserRowProps = {
   signupMethod: SignupMethod;
   /** Where the member registered; null when it was not recorded. */
   signupPlatform: SignupPlatform | null;
+  /** Where the member's practice days place them; undefined when they never practised. */
+  timeZoneCountry: TimeZoneCountrySummary | undefined;
+  /** "Now in {country}", the hover text of a travelling member's second flag. */
+  nowInCountry: (country: string) => string;
   /** Each platform's name, and the text for a member with none recorded. */
   platformLabels: Record<SignupPlatform | 'notRecorded', string>;
   labels: {
@@ -52,6 +62,9 @@ type UserRowProps = {
     revealEmail: string;
     hideEmail: string;
     filterByCountry: string;
+    declaredCountryUnseen: string;
+    /** Hover text of the mismatch badge, given the declared country's name. */
+    declaredCountryUnseenTitle: (country: string) => string;
   };
 };
 
@@ -63,6 +76,8 @@ export function UserRow({
   banReason,
   signupMethod,
   signupPlatform,
+  timeZoneCountry,
+  nowInCountry,
   platformLabels,
   labels,
 }: UserRowProps) {
@@ -100,6 +115,19 @@ export function UserRow({
             label={labels.filterByCountry}
           />
         ) : null}
+      </td>
+      <td className="px-4 py-3">
+        <span className="inline-flex items-center gap-2">
+          <TimeZoneCountryFlags summary={timeZoneCountry} nowLabel={nowInCountry} />
+          {profile?.country && isDeclaredCountryUnseen(profile.country, timeZoneCountry) && (
+            <span
+              className="whitespace-nowrap"
+              title={labels.declaredCountryUnseenTitle(countryName(profile.country))}
+            >
+              <AdminBadge variant="warning">{labels.declaredCountryUnseen}</AdminBadge>
+            </span>
+          )}
+        </span>
       </td>
       <td className="px-4 py-3">
         <AdminBadge variant={hasSubscription ? 'success' : 'neutral'}>

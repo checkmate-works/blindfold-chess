@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import * as schema from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { fetchStreakSnapshots } from './streak';
+import { fetchStreakSnapshots, fetchTimeZoneCountries } from './streak';
 
 // Never load app credentials. Only isolated tables on local Supabase are used.
 vi.mock('@/lib/db', async () => ({
@@ -79,5 +79,45 @@ describe('admin streak snapshots', () => {
       today: '2026-12-06',
       timeZone: 'America/New_York',
     });
+  });
+
+  it('places a travelling member at home, counting only the latest practice days', async () => {
+    // 70 days in Seoul, then 55 in Tokyo, then 3 in New York: of the latest
+    // 60 days, 55 are in Tokyo, so the older and longer Seoul stay no longer
+    // decides the country.
+    const start = new Date('2026-08-01T00:00:00Z');
+    const day = (n: number) =>
+      new Date(start.getTime() + n * 86_400_000).toISOString().slice(0, 10);
+    for (let n = 0; n < 128; n++) {
+      await practise(day(n), n < 70 ? 'Asia/Seoul' : n < 125 ? 'Asia/Tokyo' : 'America/New_York');
+    }
+    const summary = (await fetchTimeZoneCountries([userId], database)).get(userId);
+    expect(summary).toMatchObject({ primary: 'JP', latest: 'US' });
+    expect(summary?.countries).toEqual([
+      {
+        country: 'KR',
+        timeZones: ['Asia/Seoul'],
+        days: 70,
+        recentDays: 2,
+        firstDate: day(0),
+        lastDate: day(69),
+      },
+      {
+        country: 'JP',
+        timeZones: ['Asia/Tokyo'],
+        days: 55,
+        recentDays: 55,
+        firstDate: day(70),
+        lastDate: day(124),
+      },
+      {
+        country: 'US',
+        timeZones: ['America/New_York'],
+        days: 3,
+        recentDays: 3,
+        firstDate: day(125),
+        lastDate: day(127),
+      },
+    ]);
   });
 });

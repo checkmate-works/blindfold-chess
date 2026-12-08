@@ -57,7 +57,7 @@ export default async function setup(): Promise<() => void> {
       }
       if (Date.now() > deadline) {
         throw new Error(
-          `another test:db run has held ${lockDir} for over ${WAIT_LIMIT_MS / 60000} minutes`,
+          `another test:db run has held ${lockDir} for over ${WAIT_LIMIT_MS / 60000} minutes`
         );
       }
       await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY_MS));
