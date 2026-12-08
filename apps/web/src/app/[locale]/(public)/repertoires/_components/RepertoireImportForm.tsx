@@ -32,14 +32,10 @@ import {
 } from '@/lib/repertoires/validation';
 import type { RepertoireVisibility } from '@/lib/repertoires/visibility';
 
-import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
-import { PgnDiagnosisHint } from '@/app/[locale]/_components/PgnDiagnosisHint';
-
 import { createRepertoire } from '../_actions/createRepertoire';
 import { INITIAL_OPENING_LINKS, openingLinksReducer } from '../_lib/opening-links';
-import { MoveAnnotationField } from './MoveAnnotationField';
 import { OpeningLinksField } from './OpeningLinksField';
-import { RepertoireBoardBuilder } from './RepertoireBoardBuilder';
+import { RepertoireMovesField, repertoireMovesFieldIds } from './RepertoireMovesField';
 import { RepertoireSideField } from './RepertoireSideField';
 import { VisibilityRadioList } from './VisibilityRadioList';
 import { useMovesEditor } from './use-moves-editor';
@@ -56,6 +52,8 @@ const AUTHORABLE_PHASES: readonly RepertoirePhase[] = ['opening'];
 
 /** The controls this form renders a rejection against. */
 const FIELDS: readonly RepertoireFormField[] = ['name', 'moves'];
+
+const MOVES_IDS = repertoireMovesFieldIds('repertoire');
 
 type Props = {
   openings: OpeningOption[];
@@ -97,7 +95,7 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
   // over one shared `pgn`, so detection, validation and submission don't care
   // which mode filled it. Opens on the paste tab.
   const moves = useMovesEditor('pgn', initialPgn ?? '');
-  const { pgn, cursor } = moves;
+  const { pgn } = moves;
   // Per-position "why this move" drafts and board markup, authored on the
   // board for whichever move the cursor rests on; created with the kata.
   const [annotations, setAnnotations] = useState<Record<string, string>>({});
@@ -111,7 +109,7 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
   // the board tab is up, since the PGN textarea isn't mounted there.
   const lifecycle = useSubmitLifecycle<RepertoireFormField>((field) => {
     if (field === 'name') return 'repertoire-name';
-    return moves.mode === 'board' ? 'repertoire-moves' : 'repertoire-pgn';
+    return moves.mode === 'board' ? MOVES_IDS.group : MOVES_IDS.pgn;
   });
   const nameError = lifecycle.messageFor('name');
   const movesError = lifecycle.messageFor('moves');
@@ -263,77 +261,29 @@ export function RepertoireImportForm({ openings, initialPgn, initialSide, initia
         </div>
       </fieldset>
 
-      {/* `id` + `tabIndex` make the whole moves block a focus target: a
-          rejection about the moves can land while the board tab is up, where
-          there is no textarea to focus. See `lifecycle` above. */}
-      <div
-        id="repertoire-moves"
-        tabIndex={-1}
-        role="group"
-        aria-label={t('form.movesLabel')}
-        aria-describedby={movesError && moves.mode === 'board' ? 'repertoire-pgn-error' : undefined}
-        className="space-y-2"
-      >
-        <span className="block text-sm font-medium text-foreground">
-          {t('form.movesLabel')} <span className="text-destructive">*</span>
-        </span>
-        {/* Same switcher chrome as the chunk / puzzle position editors — here
-            the text tab holds a PGN instead of a FEN. */}
-        <BoardFenTabs
-          activeTab={moves.mode === 'board' ? 'board' : 'fen'}
-          onTabChange={(tab) => moves.switchMode(tab === 'board' ? 'board' : 'pgn')}
-          boardLabel={t('form.inputModeBoard')}
-          fenLabel={t('form.inputModePgn')}
-        />
-        {moves.mode === 'pgn' ? (
-          <>
-            <p className="text-xs text-muted-foreground">{t('form.pgnHelp')}</p>
-            <Textarea
-              id="repertoire-pgn"
-              value={pgn}
-              onChange={(e) => moves.setPgn(e.target.value)}
-              placeholder={t('form.pgnPlaceholder')}
-              rows={10}
-              inputSize="sm"
-              className="font-mono"
-              aria-label={t('form.pgnLabel')}
-              invalid={movesError !== null}
-              {...fieldErrorProps('repertoire-pgn-error', movesError)}
-            />
-          </>
-        ) : (
-          /* Remounts on each switch, re-importing whatever the pgn state
-             holds — so paste → board carries the moves over, and board →
-             paste shows the serialized tree in the textarea. */
-          <>
-            <RepertoireBoardBuilder
-              side={side}
-              initialPgn={pgn}
-              onPgnChange={moves.setPgn}
-              onCursorChange={moves.setCursor}
-              shapes={shapes}
-              onShapesChange={(positionKey, next) =>
-                setShapes((prev) => ({ ...prev, [positionKey]: next }))
-              }
-            />
-            {cursor && (
-              <MoveAnnotationField
-                moveLabel={cursor.label}
-                value={annotations[cursor.positionKey] ?? ''}
-                onChange={(next) =>
-                  setAnnotations((prev) => ({ ...prev, [cursor.positionKey]: next }))
-                }
-              />
-            )}
-          </>
-        )}
-        {/* Outside the mode branch on purpose: board mode is where an
-            unreadable PGN is hardest to notice (the builder just shows the
-            starting position), so the reason has to be visible there too. It
-            doubles as the moves editor's error slot — the submit rejection
-            shows here when the live diagnosis has nothing more specific. */}
-        <PgnDiagnosisHint pgn={pgn} id="repertoire-pgn-error" fallbackMessage={movesError} />
-      </div>
+      <RepertoireMovesField
+        idPrefix="repertoire"
+        moves={moves}
+        side={side}
+        shapes={shapes}
+        onShapesChange={(positionKey, next) =>
+          setShapes((prev) => ({ ...prev, [positionKey]: next }))
+        }
+        annotations={annotations}
+        onAnnotationChange={(positionKey, next) =>
+          setAnnotations((prev) => ({ ...prev, [positionKey]: next }))
+        }
+        movesError={movesError}
+        labels={{
+          moves: t('form.movesLabel'),
+          inputModeBoard: t('form.inputModeBoard'),
+          inputModePgn: t('form.inputModePgn'),
+          pgnHelp: t('form.pgnHelp'),
+          pgnLabel: t('form.pgnLabel'),
+          pgnPlaceholder: t('form.pgnPlaceholder'),
+        }}
+        pgnTextarea={{ rows: 10, inputSize: 'sm', className: 'font-mono' }}
+      />
 
       {phase === 'opening' && (
         <OpeningLinksField

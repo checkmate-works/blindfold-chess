@@ -41,6 +41,7 @@ import {
 } from "@blindfold-chess/features/position-memory";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import { parseIntParam } from "../../../../lib/route-params";
+import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   useTheme,
@@ -234,14 +235,8 @@ export default function PositionMemorySession() {
     if (phase === "problem-result") finish();
   }, [phase, finish]);
 
-  // Hand the summary to the result screen once the session ends, replacing
-  // this route so "back" cannot re-enter a finished session. `session` is a
-  // new object every render, so the ref keeps the hand-off to a single
-  // navigation.
-  const handedOff = useRef(false);
-  useEffect(() => {
-    if (phase !== "result" || handedOff.current) return;
-    handedOff.current = true;
+  // Hand the summary to the result screen once the session ends.
+  useHandOffOnce(phase === "result", () => {
     const summary = summarizeFenSession(session);
     router.replace({
       pathname: "/practice/position-memory/result",
@@ -276,21 +271,7 @@ export default function PositionMemorySession() {
           : {}),
       },
     });
-  }, [
-    phase,
-    session,
-    positions.length,
-    router,
-    params.exam,
-    params.from,
-    params.problems,
-    params.seconds,
-    params.id,
-    displayMode,
-    examProblem,
-    backToGame,
-    startFen,
-  ]);
+  });
 
   // Blank while the hand-off to the result screen is in flight.
   if (!originalPosition || phase !== "recreate") {

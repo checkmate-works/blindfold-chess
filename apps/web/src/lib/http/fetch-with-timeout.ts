@@ -26,11 +26,15 @@
  *
  * A caller-supplied `signal` keeps working: the request aborts on whichever
  * of the two fires first.
+ *
+ * `baseFetch` is the `fetch` the deadline wraps, for a module that takes one
+ * injected; without it the global `fetch` is looked up on each call, so a
+ * test that stubs the global after this module loads still reaches it.
  */
-export function createFetchWithTimeout(timeoutMs: number): typeof fetch {
+export function createFetchWithTimeout(timeoutMs: number, baseFetch?: typeof fetch): typeof fetch {
   return (input, init) => {
     const timeoutSignal = AbortSignal.timeout(timeoutMs);
     const signal = init?.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal;
-    return fetch(input, { ...init, signal });
+    return (baseFetch ?? fetch)(input, { ...init, signal });
   };
 }

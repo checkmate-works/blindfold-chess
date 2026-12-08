@@ -1,11 +1,15 @@
 import 'server-only';
 
+import { createFetchWithTimeout } from '@/lib/http/fetch-with-timeout';
 import { captureError } from '@/lib/sentry/capture-error';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
 /** Expo accepts at most this many messages in one request. */
 export const EXPO_MAX_MESSAGES_PER_REQUEST = 100;
+
+/** Abort one send to Expo after this long, so a hung request cannot stall the rest. */
+const EXPO_PUSH_TIMEOUT_MS = 15_000;
 
 export type PushMessage = {
   to: string;
@@ -72,11 +76,12 @@ export async function sendExpoPush(
 ): Promise<PushSendReport> {
   const report: PushSendReport = { sent: 0, failed: 0, unregisteredTokens: [] };
   const accessToken = process.env.EXPO_ACCESS_TOKEN;
+  const fetchWithTimeout = createFetchWithTimeout(EXPO_PUSH_TIMEOUT_MS, fetchImpl);
 
   for (let start = 0; start < messages.length; start += EXPO_MAX_MESSAGES_PER_REQUEST) {
     const chunk = messages.slice(start, start + EXPO_MAX_MESSAGES_PER_REQUEST);
     try {
-      const response = await fetchImpl(EXPO_PUSH_URL, {
+      const response = await fetchWithTimeout(EXPO_PUSH_URL, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -84,7 +89,6 @@ export async function sendExpoPush(
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         body: JSON.stringify(chunk.map((message) => ({ ...message, sound: 'default' }))),
-        signal: AbortSignal.timeout(15_000),
       });
       const body: unknown = await response.json().catch(() => null);
       const tickets = (body as { data?: unknown } | null)?.data;

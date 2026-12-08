@@ -4,31 +4,34 @@ import { CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
 import { HorizontalCountBarChart } from '@/app/admin/_components/HorizontalCountBarChart';
 import { Tooltip, YAxis } from 'recharts';
 
-import type { StreakStat } from '../_lib/queries';
 import { useStatsBarClick } from './StatsChartNav';
 
-type Props = {
-  data: StreakStat[];
+type BucketRow = { bucket: string; count: number };
+
+type Props<T extends BucketRow> = {
+  data: T[];
   labels: {
     noData: string;
     users: string;
   };
-  /** Band id → display label (`Admin.stats.streakBuckets`). */
+  /** Bucket id → display label. */
   bucketNames: Record<string, string>;
   /** Overrides the handler from the enclosing `StatsChartNav`, if any. */
   onBarClick?: (value: string) => void;
 };
 
 /**
- * Distribution of members across current-streak bands. Every band is always
- * present, so "empty" means the population itself is empty.
- *
- * A bar click opens the users list filtered to that band. The list recounts
- * each streak when it loads, so a member whose midnight passed between the
- * two page loads can land in the neighbouring band and the list total can
- * differ from the bar by those few members.
+ * Distribution of users across named bands (level, current streak), one bar
+ * per band. The aggregates fill every band, zeros included, so "empty" means
+ * the population itself is empty, not that rows are missing. A bar click
+ * hands the band id to the enclosing `StatsChartNav`.
  */
-export function StreakBarChart({ data, labels, bucketNames, onBarClick }: Props) {
+export function BucketBarChart<T extends BucketRow>({
+  data,
+  labels,
+  bucketNames,
+  onBarClick,
+}: Props<T>) {
   const contextBarClick = useStatsBarClick();
   const handleBarClick = onBarClick ?? contextBarClick;
   return (
@@ -51,9 +54,7 @@ export function StreakBarChart({ data, labels, bucketNames, onBarClick }: Props)
           contentStyle={CHART_TOOLTIP_STYLE}
         />
       }
-      onBarClick={
-        handleBarClick && ((entry: StreakStat) => entry.bucket && handleBarClick(entry.bucket))
-      }
+      onBarClick={handleBarClick && ((entry: T) => entry.bucket && handleBarClick(entry.bucket))}
     />
   );
 }

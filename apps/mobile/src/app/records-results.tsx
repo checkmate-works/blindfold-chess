@@ -15,6 +15,7 @@ import {
   PIECE_FILTER_MENUS,
 } from "@blindfold-chess/features/challenge-records";
 import { LEGAL_MOVES_PIECE_SELECTIONS } from "@blindfold-chess/features/legal-moves";
+import { BOARD_ORIENTATIONS } from "@blindfold-chess/types";
 import {
   CHALLENGE_MENU_TYPES,
   type ChallengeMenuType,
@@ -32,12 +33,11 @@ import { fetchRecordsResults } from "../features/records/records-api";
 import { fontSize, spacing, useTheme } from "../theme";
 
 const ALL = "all";
-const ORIENTATION_KEYS = ["white", "black", "random"] as const;
 /** How near the end, in points, the next page starts loading. */
 const END_REACHED_DISTANCE = 300;
 
 function keysOf(menu: ChallengeMenuType | null): readonly string[] {
-  if (menu && ORIENTATION_FILTER_MENUS.has(menu)) return ORIENTATION_KEYS;
+  if (menu && ORIENTATION_FILTER_MENUS.has(menu)) return BOARD_ORIENTATIONS;
   if (menu && PIECE_FILTER_MENUS.has(menu)) return LEGAL_MOVES_PIECE_SELECTIONS;
   return [];
 }
