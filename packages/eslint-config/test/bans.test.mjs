@@ -35,6 +35,7 @@ import { directLinkingBan } from "../direct-linking-ban.js";
 import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
+import { windowSizeBan } from "../window-size-ban.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -133,6 +134,18 @@ export const k = Linking.createURL("auth-callback");
 const RN_LINKING_AND_VIBRATION = `import { Linking, Vibration } from "react-native";
 export const l = [Linking, Vibration];
 `;
+const RN_WINDOW_DIMENSIONS = `import { Platform, useWindowDimensions } from "react-native";
+export const m = [Platform, useWindowDimensions];
+`;
+const RN_DIMENSIONS = `import { Dimensions } from "react-native";
+export const n = Dimensions.get("window");
+`;
+const RN_DIMENSIONS_DEEP = `import Dimensions from "react-native/Libraries/Utilities/Dimensions";
+export const o = Dimensions;
+`;
+const RN_WINDOW_SIZE_AND_LINKING = `import { Linking, useWindowDimensions } from "react-native";
+export const p = [Linking, useWindowDimensions];
+`;
 const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
@@ -221,11 +234,43 @@ const CASES = {
     ["src/lib/a.ts", RN_LINKING, ["ban/direct-linking"]],
     // expo-linking stays allowed (createURL for the OAuth redirect).
     ["src/auth/a.ts", EXPO_LINKING, []],
+    // The window's size: everywhere under src/ except src/layout/, the
+    // bottom sheet, the spotlight provider and tests (see
+    // window-size-ban.js).
+    ["src/features/a.tsx", RN_WINDOW_DIMENSIONS, ["ban/window-size"]],
+    ["src/features/a.tsx", RN_DIMENSIONS, ["ban/window-size"]],
+    ["src/features/a.tsx", RN_DIMENSIONS_DEEP, ["ban/window-size"]],
+    ["src/components/a.tsx", RN_WINDOW_DIMENSIONS, ["ban/window-size"]],
+    ["src/features/a.tsx", RN_WITHOUT_VIBRATION, []],
+    ["src/layout/content-width.ts", RN_WINDOW_DIMENSIONS, []],
+    ["src/layout/a.ts", RN_DIMENSIONS, []],
+    ["src/components/BottomSheet.tsx", RN_WINDOW_DIMENSIONS, []],
+    [
+      "src/features/help/spotlight/SpotlightProvider.tsx",
+      RN_WINDOW_DIMENSIONS,
+      [],
+    ],
+    ["src/features/a.test.tsx", RN_WINDOW_DIMENSIONS, []],
+    ["src/features/__tests__/a.test.ts", RN_DIMENSIONS, []],
+    // Only those files: a neighbour of the spotlight provider is not exempt.
+    ["src/features/help/spotlight/a.tsx", RN_WINDOW_DIMENSIONS, ["ban/window-size"]],
     // Every mobile ban in one file reports every one.
     [
       "src/a.ts",
-      combine(CHESS_JS, EXPO_HAPTICS, RN_LINKING),
-      ["ban/chess-js", "ban/direct-haptics", "ban/direct-linking"],
+      combine(CHESS_JS, EXPO_HAPTICS, RN_LINKING, RN_DIMENSIONS),
+      [
+        "ban/chess-js",
+        "ban/direct-haptics",
+        "ban/direct-linking",
+        "ban/window-size",
+      ],
+    ],
+    // The window-size and Linking bans both restrict react-native imports:
+    // one import naming both reports both.
+    [
+      "src/a.ts",
+      RN_WINDOW_SIZE_AND_LINKING,
+      ["ban/direct-linking", "ban/window-size"],
     ],
     // The haptics and Linking bans both restrict react-native imports: one
     // import naming both reports both.
@@ -258,6 +303,7 @@ const DISABLE_CASES = {
     ["src/a.ts", CHESS_JS, "ban/chess-js"],
     ["src/a.ts", EXPO_HAPTICS, "ban/direct-haptics"],
     ["src/a.ts", RN_LINKING, "ban/direct-linking"],
+    ["src/a.ts", RN_DIMENSIONS, "ban/window-size"],
   ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
@@ -332,6 +378,7 @@ describe("ban modules", () => {
     "ban/direct-haptics": directHapticsBan,
     "ban/streak-paid-coupling": streakPaidCouplingBan,
     "ban/direct-linking": directLinkingBan,
+    "ban/window-size": windowSizeBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {

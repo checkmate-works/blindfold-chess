@@ -16,7 +16,8 @@
     "./chess-js-ban": "./chess-js-ban.js",
     "./direct-haptics-ban": "./direct-haptics-ban.js",
     "./streak-paid-coupling-ban": "./streak-paid-coupling-ban.js",
-    "./direct-linking-ban": "./direct-linking-ban.js"
+    "./direct-linking-ban": "./direct-linking-ban.js",
+    "./window-size-ban": "./window-size-ban.js"
   },
   "dependencies": {
     "@eslint/js": "^9.39.4",
