@@ -39,7 +39,19 @@ type Props = TextInputProps & {
   note?: TextFieldNote;
   /** Shown under the field; red when `error`. */
   hint?: string;
+  /**
+   * A link on the line under the hint, at the hint's own size: a fix the
+   * user may take ("Use gmail.com" under "Did you mean …@gmail.com?").
+   * Drawn only with a `hint`.
+   */
+  hintAction?: TextFieldHintAction;
   error?: boolean;
+};
+
+/** A link drawn under the hint as plain words, not a button. */
+export type TextFieldHintAction = {
+  title: string;
+  onPress: () => void;
 };
 
 /**
@@ -50,7 +62,12 @@ type Props = TextInputProps & {
  * horizontal with 16pt text and an 8pt corner; the description, the note
  * and the hint are 13pt. The description says what the value is for and
  * sits above the field, where it is read before typing; the hint says what
- * may be typed and sits below, where an error replaces it.
+ * may be typed and sits below, where an error replaces it. A
+ * `hintAction` is a `linkPrimary` link at the same 13pt on the line under
+ * the hint, so an offered fix reads as part of the hint instead of as a
+ * second button competing with the form's own. It takes a line of its own
+ * because Japanese text may break between any two characters: run on after
+ * the hint, "gmail.com に直す" split as "に直" / "す" at the line's end.
  *
  * In a form whose fields are not all required, each says which it is with
  * a pill after the label (`requirement`): soft red for required, as
@@ -79,6 +96,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(
       description,
       note,
       hint,
+      hintAction,
       error = false,
       style,
       onFocus,
@@ -133,15 +151,30 @@ export const TextField = forwardRef<TextInputInstance, Props>(
           }}
         />
         {hint ? (
-          <Text
-            accessibilityLiveRegion={error ? "polite" : "none"}
-            style={[
-              styles.hint,
-              { color: error ? colors.destructive : colors.mutedForeground },
-            ]}
-          >
-            {hint}
-          </Text>
+          <View>
+            <Text
+              accessibilityLiveRegion={error ? "polite" : "none"}
+              style={[
+                styles.hint,
+                { color: error ? colors.destructive : colors.mutedForeground },
+              ]}
+            >
+              {hint}
+            </Text>
+            {hintAction ? (
+              <Text
+                accessibilityRole="link"
+                onPress={hintAction.onPress}
+                style={[
+                  styles.hint,
+                  styles.hintAction,
+                  { color: colors.linkPrimary },
+                ]}
+              >
+                {hintAction.title}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
       </View>
     );
@@ -274,6 +307,9 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  hintAction: {
+    alignSelf: "flex-start",
   },
 });
 
