@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
-import { useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 // The app does not check the length itself (the server rejects a short
 // password with `password:tooShort`); it only fills `{{minLength}}` in the
@@ -52,7 +52,12 @@ export default function SignUpScreen() {
   const { colors } = useTheme();
   const passwordRef = useRef<TextInputInstance>(null);
   const confirmRef = useRef<TextInputInstance>(null);
-  const [email, setEmail] = useState("");
+  // Sign-in's "Sign up" passes the address typed there; it only fills the
+  // field to start with, and stays editable.
+  const params = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(
+    typeof params.email === "string" ? params.email : "",
+  );
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);

@@ -18,6 +18,9 @@ import { useTheme, fontSize, spacing } from "../../theme";
  * Sign-in: the one-tap providers this build offers, then email (the web's
  * `/sign-in`), straight against Supabase Auth. After signing in, an account without a username goes on to choose one;
  * otherwise the modal closes. Password reset happens on the web.
+ *
+ * "Sign up" takes the address typed so far along, so someone who tried to
+ * sign in before having an account does not type it twice.
  */
 export default function SignInScreen() {
   const { t, i18n } = useTranslation();
@@ -122,7 +125,13 @@ export default function SignInScreen() {
           title={t("account.signIn.signUp")}
           variant="ghost"
           size="sm"
-          onPress={() => router.push("/sign-up")}
+          onPress={() =>
+            router.push(
+              email.trim()
+                ? { pathname: "/sign-up", params: { email: email.trim() } }
+                : "/sign-up",
+            )
+          }
         />
       </View>
     </ScrollView>
