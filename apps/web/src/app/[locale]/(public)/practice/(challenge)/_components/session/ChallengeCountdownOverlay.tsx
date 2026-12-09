@@ -8,23 +8,30 @@ type Props = {
 };
 
 /**
- * The "3 · 2 · 1 · START!" curtain drawn over a challenge session before the
- * first question. Hidden (renders nothing) unless a countdown is running.
+ * The "3 · 2 · 1 · START!" curtain over the board of a module whose question
+ * is asked on a board (coordinate quiz, quadrants). Place it inside a
+ * `relative` wrapper the board fills, so it covers the board and nothing else.
+ * Hidden (renders nothing) unless a countdown is running.
  *
- * `BoardOverlay` already emits `z-50`, so the `z-50` several call sites used to
- * pass alongside the backdrop filter was a no-op and is not reproduced here.
+ * Text questions show the count in the question's own slot instead
+ * (`ChallengeCountdownNumber`).
  *
- * @design **No `backdrop-blur`.** Hiding the question is
- * {@link ChallengeSessionVeil}'s job and it already clears that bar on its own;
- * a backdrop filter here only composed a second blur over the first. Splitting
- * one requirement across two components is what let them drift apart in the
- * first place — three of the seven sessions had leaned on this filter as their
- * only countdown veil, so tuning the veil silently did nothing for them.
+ * @design **The curtain hides nothing; the caller does.** The board under it
+ * carries no answer by itself: what would — the side to move, the target
+ * square's name, the board's coordinates — is left out by the caller until the
+ * count ends. So the curtain is only a wash for the number to read against,
+ * with no backdrop blur and no blur on the board beneath. A board whose
+ * question did live in its pixels would need the caller to withhold it the
+ * same way, not a stronger curtain.
  */
 export function ChallengeCountdownOverlay({ countdown, rounded }: Props) {
   return (
     <BoardOverlay isVisible={countdown !== null} rounded={rounded} data-testid="countdown-overlay">
-      <span className="text-8xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] animate-in zoom-in duration-300">
+      <span
+        key={countdown ?? undefined}
+        className="text-8xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] animate-in zoom-in duration-300"
+        aria-live="polite"
+      >
         {countdown !== null && (countdown > 0 ? countdown : 'START!')}
       </span>
     </BoardOverlay>

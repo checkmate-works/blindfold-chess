@@ -7,6 +7,7 @@ import { FaArrowRight } from 'react-icons/fa';
 import { MISTAKE_LIMIT } from '@/lib/challenge/constants';
 
 import { AwaitingServerInputLock } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
+import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { ChallengeStatusHeader } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeStatusHeader';
 
 import type { PieceType } from '../../../_lib/pieces';
@@ -59,29 +60,35 @@ export function SessionHeader({
         timeElapsed={timeElapsed}
       />
 
-      {/* Problem Header */}
+      {/* Problem Header. During the countdown the same row holds the count
+          instead, at the piece box's height, so nothing moves when the first
+          problem arrives. */}
       <AwaitingServerInputLock
         active={awaitingServer}
-        className="flex justify-between items-center pb-4 mb-4"
+        className="flex justify-between items-center min-h-14 pb-4 mb-4"
       >
-        <div className="flex items-center gap-6">
-          <div className="bg-primary/10 p-2 rounded-lg text-primary w-14 h-14 flex items-center justify-center border border-primary/20">
-            <ChessPiece type={currentProblem.piece} color="w" size={32} />
+        {countdown !== null ? (
+          <ChallengeCountdownNumber countdown={countdown} className="text-5xl mx-auto" />
+        ) : (
+          <div className="flex items-center gap-6">
+            <div className="bg-primary/10 p-2 rounded-lg text-primary w-14 h-14 flex items-center justify-center border border-primary/20">
+              <ChessPiece type={currentProblem.piece} color="w" size={32} />
+            </div>
+            <div className="flex items-center gap-4">
+              <div>
+                <div className="text-sm text-muted-foreground">{t('startSquare')}</div>
+                <div className="text-xl font-mono font-bold">{currentProblem.start}</div>
+              </div>
+              <div className="text-muted-foreground pt-4">
+                <FaArrowRight />
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground">{t('targetSquare')}</div>
+                <div className="text-xl font-mono font-bold">{currentProblem.end}</div>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div>
-              <div className="text-sm text-muted-foreground">{t('startSquare')}</div>
-              <div className="text-xl font-mono font-bold">{currentProblem.start}</div>
-            </div>
-            <div className="text-muted-foreground pt-4">
-              <FaArrowRight />
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground">{t('targetSquare')}</div>
-              <div className="text-xl font-mono font-bold">{currentProblem.end}</div>
-            </div>
-          </div>
-        </div>
+        )}
       </AwaitingServerInputLock>
     </>
   );

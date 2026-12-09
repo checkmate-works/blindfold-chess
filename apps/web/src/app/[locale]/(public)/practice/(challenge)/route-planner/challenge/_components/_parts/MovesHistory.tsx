@@ -4,8 +4,12 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { FaUndo } from 'react-icons/fa';
 
 type Props = {
-  start: string;
-  end: string;
+  /**
+   * The problem's squares, or `null` for both during the challenge countdown:
+   * the strip then keeps its frame and height but names no square.
+   */
+  start: string | null;
+  end: string | null;
   moves: string[];
   showFeedback: boolean;
   lastAnswerCorrect: boolean | null;
@@ -32,7 +36,7 @@ export function MovesHistory({
           : 'border-transparent bg-muted/50'
       }`}
     >
-      <span className="font-mono font-bold text-muted-foreground">{start}</span>
+      {start !== null && <span className="font-mono font-bold text-muted-foreground">{start}</span>}
       {moves.map((move, i) => {
         const isFinalTarget = showFeedback && i === moves.length - 1 && move === end;
         return (
@@ -61,7 +65,7 @@ export function MovesHistory({
         </button>
       )}
 
-      {!showFeedback && (
+      {!showFeedback && end !== null && (
         <div className="flex items-center ml-2">
           <span className="text-muted-foreground mx-1">&rarr;</span>
           <span className="font-mono font-bold text-muted-foreground">{end}</span>

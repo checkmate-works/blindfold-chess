@@ -51,7 +51,6 @@ export function BoardSymmetryTrainingPlaying({
             onRankToggle={onRankToggle}
             onBackspace={onBackspace}
             inputLocked={isDisabled}
-            inputDimmed={isProcessing}
           />
         </div>
       </div>

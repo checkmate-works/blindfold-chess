@@ -4,6 +4,7 @@ import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { ArrowKeyAnswer } from '@/app/[locale]/(public)/practice/_components/ArrowKeyAnswer';
 
 import type { MoveQuestion } from '../_lib/types';
@@ -20,6 +21,12 @@ type Props = {
    * has the between-questions pause.
    */
   disabled: boolean;
+  /**
+   * The challenge's pre-run countdown. While set, the count stands where the
+   * question will appear and the question is not rendered; training leaves
+   * it out.
+   */
+  countdown?: number | null;
 };
 
 /**
@@ -38,28 +45,35 @@ export function LegalMovesQuestionPanel({
   onAnswer,
   getQuestion,
   disabled,
+  countdown = null,
 }: Props) {
   const t = useTranslations('practice.legalMoves');
 
   return (
     <>
       <div className="mb-8 min-h-[160px] flex flex-col items-center justify-center">
-        <div
-          className={`text-lg font-bold mb-6 transition-colors duration-200 ${
-            lastAnswer
-              ? lastAnswer.correct
-                ? 'text-success'
-                : 'text-destructive'
-              : 'text-foreground'
-          }`}
-        >
-          {getQuestion(currentQuestion.from, currentQuestion.to)
-            .replace('{from}', currentQuestion.from)
-            .replace('{to}', currentQuestion.to)}
-        </div>
-        <div className="select-none">
-          <ChessPiece type={currentQuestion.piece} color="w" size={72} />
-        </div>
+        {countdown !== null ? (
+          <ChallengeCountdownNumber countdown={countdown} className="text-7xl" />
+        ) : (
+          <>
+            <div
+              className={`text-lg font-bold mb-6 transition-colors duration-200 ${
+                lastAnswer
+                  ? lastAnswer.correct
+                    ? 'text-success'
+                    : 'text-destructive'
+                  : 'text-foreground'
+              }`}
+            >
+              {getQuestion(currentQuestion.from, currentQuestion.to)
+                .replace('{from}', currentQuestion.from)
+                .replace('{to}', currentQuestion.to)}
+            </div>
+            <div className="select-none">
+              <ChessPiece type={currentQuestion.piece} color="w" size={72} />
+            </div>
+          </>
+        )}
       </div>
 
       <ArrowKeyAnswer

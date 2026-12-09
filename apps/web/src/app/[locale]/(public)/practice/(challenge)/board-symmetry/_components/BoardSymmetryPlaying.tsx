@@ -61,7 +61,6 @@ export function BoardSymmetryPlaying({
   return (
     <div className="max-w-md mx-auto">
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={onTogglePause}
         className="pt-2 text-center"
@@ -87,7 +86,7 @@ export function BoardSymmetryPlaying({
           onRankToggle={onRankToggle}
           onBackspace={onBackspace}
           inputLocked={isDisabled}
-          inputDimmed={isProcessing || isPaused}
+          countdown={countdown}
         />
 
         <ScoreCounter correct={correctCount} incorrect={incorrectCount} className="mt-8" />
