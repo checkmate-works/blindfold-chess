@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   useLocalSearchParams,
@@ -51,6 +45,7 @@ import {
 } from "../../../../features/puzzle/components/AttemptHistoryPanel";
 import { SolutionReplay } from "../../../../features/puzzle/components/SolutionReplay";
 import { savePuzzleResult } from "../../../../features/puzzle/puzzles-api";
+import { useContentWidth } from "../../../../layout";
 import { routeNameBelow } from "../../../../navigation/route-below";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../../theme";
@@ -90,7 +85,7 @@ export default function PuzzleResult() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const auth = useAuth();
   const params = useLocalSearchParams<{
     id: string;

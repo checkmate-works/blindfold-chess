@@ -3,7 +3,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   type ScrollViewInstance,
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -25,6 +24,7 @@ import {
 } from "../../../../features/algebraic-notation/components";
 import { useQuestionLocale } from "../../../../features/algebraic-notation/hooks";
 import { serializeAnswers } from "../../../../features/algebraic-notation/lib/result-params";
+import { useContentSize } from "../../../../layout";
 import { answerHaptics } from "../../../../lib/haptics";
 import { useTheme, fontSize, spacing } from "../../../../theme";
 
@@ -66,7 +66,7 @@ export default function AlgebraicNotationSession() {
   // Each pick in order, for the result's problem details: `onComplete`
   // carries only the totals.
   const answers = useRef<{ questionId: number; selected: string }[]>([]);
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useContentSize();
   const boardMaxSize = Math.min(width, height * BOARD_HEIGHT_SHARE);
 
   const handleComplete = useCallback(

@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type ScrollViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -55,6 +54,7 @@ import {
 import { SideMark } from "../../../features/game-history/SideMark";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { useAutoReplay } from "../../../features/recall/hooks/useAutoReplay";
+import { useContentWidth } from "../../../layout";
 import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
@@ -129,7 +129,7 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   // The board is only looked at here, so it keeps the column's margins
   // rather than reaching out to a played-on board's narrow ones.
   const boardSize = useChessBoardSize(width - spacing.md * 2);
