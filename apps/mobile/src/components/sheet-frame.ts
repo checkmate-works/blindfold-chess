@@ -55,6 +55,35 @@ export type SheetFrame = {
 export const CENTRED_SHEET_WIDTH_RATIO = 0.9;
 
 /**
+ * How far (points) a reported content width may exceed the window's and
+ * still count as the sheet's: layout rounds to the pixel grid, so a sheet as
+ * wide as the window can come back a hair wider than `useWindowDimensions`.
+ */
+const WIDTH_ROUNDING_TOLERANCE = 1;
+
+/**
+ * The sheet's width from a width its content reported in `onLayout`, or
+ * `null` when the report is not the sheet's width yet.
+ *
+ * @description
+ * The first layout of the content inside the native sheet is not the
+ * sheet's: measured on both platforms, iOS first reports a width of 0, and
+ * Android first reports the content's own unconstrained width, wider than
+ * the window. The next report is the sheet's real width (580pt for the iPad
+ * form card, 640dp for an Android tablet's sheet). So 0 and anything wider
+ * than the window are thrown away; a width within the rounding tolerance of
+ * the window's is taken as the window's.
+ */
+export function measuredSheetWidth(
+  reported: number,
+  windowWidth: number,
+): number | null {
+  if (reported <= 0) return null;
+  if (reported > windowWidth + WIDTH_ROUNDING_TOLERANCE) return null;
+  return Math.min(reported, windowWidth);
+}
+
+/**
  * How the OS placed a sheet whose content is `sheetWidth` wide in a window
  * `windowWidth` wide: `centred` only on iOS with a measured width under
  * `CENTRED_SHEET_WIDTH_RATIO` of the window's, `bottom` otherwise. A width

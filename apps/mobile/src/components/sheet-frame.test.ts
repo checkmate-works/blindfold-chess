@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { sheetPlacement } from "./sheet-frame";
+import { measuredSheetWidth, sheetPlacement } from "./sheet-frame";
+
+describe("measuredSheetWidth", () => {
+  it("throws away the zero width iOS reports before the sheet is laid out", () => {
+    expect(measuredSheetWidth(0, 1180)).toBeNull();
+  });
+
+  it("throws away the unconstrained width Android reports before the sheet is laid out", () => {
+    expect(measuredSheetWidth(2400, 1280)).toBeNull();
+  });
+
+  it("takes the width of a sheet narrower than the window", () => {
+    expect(measuredSheetWidth(580, 820)).toBe(580);
+  });
+
+  it("takes a sheet a rounding wider than the window as the window's width", () => {
+    expect(measuredSheetWidth(411.43, 411.42857)).toBe(411.42857);
+  });
+});
 
 describe("sheetPlacement", () => {
   it.each([
