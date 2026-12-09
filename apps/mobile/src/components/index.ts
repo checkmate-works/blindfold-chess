@@ -75,6 +75,7 @@ export { InfoButton } from "./InfoButton";
 export { SelectRow, StepperRow, SwitchRow, TimePickerRow } from "./SettingRows";
 export type { MinuteInterval } from "./SettingRows";
 export { FieldHeader, TextField, fieldControlStyle } from "./TextField";
+export { FormError } from "./FormError";
 export { Snackbar } from "./Snackbar";
 export {
   SkeletonBlock,

@@ -1,5 +1,12 @@
-import { forwardRef, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { forwardRef, useEffect, useState } from "react";
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import type { TextInputInstance, TextInputProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
@@ -84,7 +91,10 @@ export type TextFieldHintAction = {
  * `panelBorder` around panels, so a field still reads as something to type
  * into when it sits on a white panel. While focused the border turns
  * `colors.primary`; `error` wins over focus and keeps it `destructive`, so
- * the mistake stays visible while it is being fixed. The caller's own
+ * the mistake stays visible while it is being fixed. An error's hint is
+ * announced when it appears: Android through the hint's live region, iOS,
+ * which has no live regions, by telling VoiceOver directly. A form's error
+ * that no one field owns is a `FormError` instead. The caller's own
  * `onFocus` / `onBlur` still run, and the ref is forwarded to the
  * `TextInput`.
  */
@@ -107,6 +117,12 @@ export const TextField = forwardRef<TextInputInstance, Props>(
   ) {
     const { colors } = useTheme();
     const [focused, setFocused] = useState(false);
+    const errorMessage = error && hint ? hint : null;
+    useEffect(() => {
+      if (errorMessage !== null && Platform.OS === "ios") {
+        AccessibilityInfo.announceForAccessibility(errorMessage);
+      }
+    }, [errorMessage]);
     const borderColor = error
       ? colors.destructive
       : focused
