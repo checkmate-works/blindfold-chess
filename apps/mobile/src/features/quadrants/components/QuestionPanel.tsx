@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
   QuadrantId,
@@ -10,6 +10,7 @@ import {
   STATIC_BOARD_RADIUS,
   TurnIndicator,
 } from "../../../components";
+import { useContentWidth } from "../../../layout";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { QuadrantBoard } from "./QuadrantBoard";
 
@@ -54,9 +55,9 @@ export function QuestionPanel({
 }: QuestionPanelProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { width: screenWidth } = useWindowDimensions();
+  const columnWidth = useContentWidth();
   const radius =
-    Math.min(screenWidth, PLAY_BOARD_MAX_SIZE) < screenWidth
+    Math.min(columnWidth, PLAY_BOARD_MAX_SIZE) < columnWidth
       ? STATIC_BOARD_RADIUS
       : 0;
   const countingDown = countdown !== null;

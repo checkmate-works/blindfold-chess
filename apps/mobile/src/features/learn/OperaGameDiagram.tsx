@@ -1,11 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -16,6 +10,7 @@ import {
 import { OPERA_GAME_MOVES } from "@blindfold-chess/features/learn-diagrams/opera-game";
 import { Button, StaticBoard } from "../../components";
 import { useFenSquares } from "../../components/use-fen-squares";
+import { useFontScale } from "../../layout";
 import {
   borderRadius,
   fontSize,
@@ -63,7 +58,7 @@ export function OperaGameDiagram() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   const [scoreOpen, setScoreOpen] = useState(false);
   const { ply, playing, goTo, togglePlay } = useAutoReplay(LAST_PLY, 0);
   const positions = useMemo(() => {

@@ -11,7 +11,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -20,6 +19,7 @@ import { SvgXml } from "react-native-svg";
 import { ExternalTextLink } from "../../components/ExternalLink";
 import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
+import { useContentWidth, useFontScale } from "../../layout";
 import { WEB_ORIGIN, openExternalUrl } from "../../lib/web-pages";
 import { openTab } from "../dojo/stage-target";
 
@@ -216,7 +216,7 @@ function LinkedImage({
   href: string;
 }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const openLink = useOpenLink();
   const xml = LEARN_IMAGES[src];
   if (!xml) {
@@ -264,7 +264,8 @@ function LinkedImage({
 
 function Block({ block, first }: { block: MdBlock; first?: boolean }) {
   const { colors } = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const width = useContentWidth();
+  const fontScale = useFontScale();
   const body = { color: colors.foreground };
 
   switch (block.type) {
