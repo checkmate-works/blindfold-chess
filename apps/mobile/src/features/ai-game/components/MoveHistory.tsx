@@ -1,10 +1,4 @@
-import {
-  Pressable,
-  View,
-  Text,
-  StyleSheet,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -12,6 +6,8 @@ import {
 } from "@blindfold-chess/features/chess-core/fen";
 import { formatMovesToPgn } from "@blindfold-chess/features/chess-core/pgn-format";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
+
+import { useFontScale } from "../../../layout";
 import {
   useTheme,
   fontSize,
@@ -66,7 +62,7 @@ export function MoveHistory({
 }: MoveHistoryProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
 
   if (moves.length === 0) {
     return (
