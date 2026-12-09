@@ -57,9 +57,24 @@ export const DOJO_JOURNEY_TARGET = "dojo-journey";
  *
  * Home's `tabs` and `account` pages have no target on purpose: what they
  * point to is the tab bar (the `account` page's mypage is its last tab),
- * which is at the bottom of the window, exactly where the help sheet sits,
- * and a hole under the sheet would point at nothing. The pages' texts name
- * the tabs instead.
+ * and the tab bar cannot be a target. It is the OS's own (`NativeTabs`),
+ * not a React Native view, so there is nothing to register and nothing
+ * React Native can measure for the hole.
+ *
+ * Where the bar sits is the OS's choice too, not the app's. Checked on
+ * iPadOS 26.5 and Android 16: at the bottom on phones and on an Android
+ * tablet (a Pixel Tablet, 1280×800dp, keeps the bottom bar), and as a pill
+ * at the top centre, on the header's row, in a wide iPad window (an iPad
+ * Air 11 full screen in either orientation; an iPad window about 660pt
+ * wide is compact and keeps the bottom bar). So these two pages point at
+ * the tabs by name ("the My Page tab") and never say where on the screen
+ * they are ("the tabs below" would be wrong on an iPad); a test holds
+ * every untargeted page to that in every language.
+ *
+ * Should a text ever need to differ with the bar's position, choose it
+ * here, in this file's data (a page per placement, say), not with a branch
+ * in the sheet or the spotlight: the placement is a fact about the window,
+ * and the components stay free of it.
  */
 export const SCREEN_TOUR_TARGETS: {
   [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
