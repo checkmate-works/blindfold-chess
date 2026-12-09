@@ -90,6 +90,7 @@ vi.mock("../../../navigation/tab-icons", () => ({
     practice: { sf: {}, material: "" },
     dojo: { sf: {}, material: "" },
     play: { sf: {}, material: "" },
+    mypage: { sf: {}, material: "" },
   },
 }));
 vi.mock("../DeviceFrame", () => ({

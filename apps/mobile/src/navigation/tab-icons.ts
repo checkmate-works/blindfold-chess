@@ -14,9 +14,10 @@ export type TabIcon = {
 /**
  * Each bottom tab's icon, read by the tab bar (`app/(tabs)/_layout.tsx`) and
  * by anything that stands for a tab elsewhere (the introduction's slides,
- * whose answers are the Play, Practice and Learn tabs). The tab bar is drawn
- * by the OS, so its icons cannot be reused as components; keeping the names
- * in one table is what keeps the two pictures the same on both platforms.
+ * whose answers are the Dojo, Play, Practice and Mypage tabs). The tab bar
+ * is drawn by the OS, so its icons cannot be reused as components; keeping
+ * the names in one table is what keeps the two pictures the same on both
+ * platforms.
  */
 export const TAB_ICONS = {
   home: {
@@ -36,8 +37,8 @@ export const TAB_ICONS = {
     sf: { default: "dumbbell", selected: "dumbbell.fill" },
     material: "dumbbell",
   },
-  learn: {
-    sf: { default: "book", selected: "book.fill" },
-    material: "book-open-variant",
+  mypage: {
+    sf: { default: "person", selected: "person.fill" },
+    material: "account-outline",
   },
 } as const satisfies Record<string, TabIcon>;

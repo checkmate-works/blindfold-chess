@@ -84,14 +84,20 @@ function RootLayoutContent() {
  *   setup at `play/ai-game`, articles under `learn/`, the dojo's ranks,
  *   guides, exams and requirements) are pushed here, above the tabs, so the
  *   tab bar hides on them and one detail can be opened from any tab.
+ * - `learn/index` — the learn contents (the guides and articles by rank).
+ *   Learn is not a tab: the contents are the dojo's "Learn" stage, so they
+ *   are pushed here from the dojo tab's last row and from a rank's "Learn"
+ *   cell, like any other detail.
  * - `(session)` — timed sessions, results and training runs, presented as a
  *   full-screen modal. It has no swipe to dismiss, so a timed run cannot be
  *   abandoned by an accidental edge swipe; its screens close it with
  *   `useCloseSession`.
- * - The account's pages — mypage, settings, help & about, My Records, its
- *   full results list and the user's ranks — are detail screens too, pushed
- *   here. They
- *   are places to browse that lead on to other screens (My Records' "Take
+ * - The account's pages. Mypage itself is a tab (`(tabs)/mypage`, still at
+ *   `/mypage`); the pages it opens — settings, help & about, My Records, its
+ *   full results list and the user's ranks — are detail screens, pushed
+ *   here rather than on the mypage tab's stack, so the tab bar hides on
+ *   them as on every other detail, and the `(session)` modal can close onto
+ *   them (`closeAndPush("/records")`). They are places to browse that lead on to other screens (My Records' "Take
  *   the Challenge" opens a setup), and only a screen on this stack can do
  *   that and still come back with the back button: a root-stack screen
  *   pushed from inside a modal opens under the modal on iOS, so the modal
@@ -143,6 +149,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen name="dojo/requirements/[rank]" options={{ title: "" }} />
         {/* The guide names its rank in the title, set by the screen. */}
         <Stack.Screen name="dojo/guides/[rank]" options={{ title: "" }} />
+        <Stack.Screen
+          name="learn/index"
+          options={{ title: t("learn.title") }}
+        />
         <Stack.Screen name="learn/[slug]" options={{ title: "" }} />
         <Stack.Screen
           name="learn/glossary/index"
@@ -155,7 +165,6 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         {/* Named after the announcement, set by the screen. */}
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
-        <Stack.Screen name="mypage" options={{ title: t("mypage.title") }} />
         <Stack.Screen name="settings" options={{ title: t("tabs.settings") }} />
         <Stack.Screen name="about" options={{ title: t("about.title") }} />
         <Stack.Screen

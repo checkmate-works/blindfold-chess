@@ -10,7 +10,7 @@ import { TAB_ICONS } from "../../navigation/tab-icons";
 import { useTheme } from "../../theme";
 
 /**
- * The bottom tabs: Home, Dojo, Play, Practice, Learn.
+ * The bottom tabs: Home, Dojo, Play, Practice, Mypage.
  *
  * @description
  * The tab bar is the OS's own (`NativeTabs`, a `UITabBarController` on iOS
@@ -27,8 +27,23 @@ import { useTheme } from "../../theme";
  * compete with it.
  *
  * Five is the most the iOS bar shows before folding the rest into a "More"
- * tab, so settings is not a tab: the person icon in the home header opens
- * mypage, and settings is a row there.
+ * tab, so making mypage a tab meant giving one up, and Learn is the one
+ * folded into the dojo. Its contents are the guides and articles by rank,
+ * in ladder order: what each rank's "Learn" stage holds. They are opened
+ * from the dojo (its last row and a rank's "Learn" cell) as a root-stack
+ * screen, and a guide or article is reached directly from the dojo's next
+ * step, a rank's screen and a practice setup's related articles, so all
+ * that is lost is one tap on the contents. The other ways to five were
+ * turned down: dropping home would leave the introduction and its tour
+ * with nowhere to land, and "what to do now" with no first screen; merging
+ * play into practice would mean rebuilding the practice list; and melting
+ * mypage into home would crowd home, which leads with the one thing to do
+ * now. Mypage is last, and holds the account, settings and Help & About.
+ *
+ * The web is not copied here: it keeps Learn as its own item and opens
+ * mypage from the avatar menu, but it has no five-tab limit, and the app
+ * ports the web's features, not its look.
+ *
  * The dojo sits next to home because the rank ladder is the app's spine —
  * every practice module the home screen suggests is a step on it. Play is in
  * the middle, the easiest tab to reach with a thumb: the home screen no
@@ -152,14 +167,14 @@ export default function TabsLayout() {
           }
         />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="learn">
-        <NativeTabs.Trigger.Label>{t("tabs.learn")}</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="mypage">
+        <NativeTabs.Trigger.Label>{t("tabs.mypage")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={TAB_ICONS.learn.sf}
+          sf={TAB_ICONS.mypage.sf}
           src={
             <NativeTabs.Trigger.VectorIcon
               family={MaterialCommunityIcons}
-              name={TAB_ICONS.learn.material}
+              name={TAB_ICONS.mypage.material}
             />
           }
         />

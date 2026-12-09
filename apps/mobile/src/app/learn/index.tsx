@@ -1,14 +1,17 @@
-import { TabScrollView } from "../../../components";
-import { GUIDE_RANKS } from "../../../features/guides/content";
-import { LearnToc } from "../../../features/learn/LearnToc";
-import { LEARN_ARTICLES } from "../../../features/learn/generated/articles";
-import { learnToc } from "../../../features/learn/learn-toc";
+import { TabScrollView } from "../../components";
+import { GUIDE_RANKS } from "../../features/guides/content";
+import { LearnToc } from "../../features/learn/LearnToc";
+import { LEARN_ARTICLES } from "../../features/learn/generated/articles";
+import { learnToc } from "../../features/learn/learn-toc";
 
 /**
- * The learn tab: a table of contents by rank, in ladder order, then the
- * columns. Guides and articles ship with the app (see
- * `scripts/bundle-guides.ts` and `scripts/bundle-learn-content.ts`), so the
- * tab works offline.
+ * The learn contents: a table of contents by rank, in ladder order, then
+ * the columns. It is a root-stack screen, not a tab: the contents are what
+ * each rank's "Learn" stage holds, so the dojo opens them, from the dojo
+ * tab's last row and from a rank's "Learn" cell. Guides and articles ship
+ * with the app (see `scripts/bundle-guides.ts` and
+ * `scripts/bundle-learn-content.ts`), so the screen works offline. It
+ * scrolls in a `TabScrollView`, which root-stack screens use as well.
  *
  * @description
  * A rank's section opens with its guide (教本), the reading that is the
@@ -26,7 +29,7 @@ import { learnToc } from "../../../features/learn/learn-toc";
  * is held back from the first release, so nothing links to it. A guide's
  * term links still open a single term's sheet.
  */
-export default function LearnTab() {
+export default function LearnContentsScreen() {
   return (
     <TabScrollView>
       <LearnToc toc={learnToc(GUIDE_RANKS, LEARN_ARTICLES)} />
