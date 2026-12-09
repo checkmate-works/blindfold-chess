@@ -8,6 +8,8 @@
  * what they measure before passing it in.
  */
 
+import type { SheetPlacement } from "../../../components/sheet-frame";
+
 /** A rectangle in window coordinates (points). */
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -44,6 +46,55 @@ export function obscuredHeight(
   bottomInset: number,
 ): number {
   return sheetContentHeight + bottomInset + SHEET_CHROME_ALLOWANCE;
+}
+
+/**
+ * How tall a strip of the window, from its bottom edge up, a centred sheet
+ * covers: everything from the window's bottom edge to the sheet's top edge.
+ *
+ * @description
+ * A centred sheet (the iPad's form card) lies in the middle of the window,
+ * not on its bottom edge, and its position cannot be measured from React
+ * Native (`measureInWindow` reports (0, 0) inside a sheet). It sits at the
+ * exact centre, though, as tall as its content: on an iPad at 1180pt with a
+ * 235pt card the top edge was measured at y 472–473, against
+ * (1180 − 235) / 2 = 472.5. So its top edge is `(windowHeight −
+ * sheetContentHeight) / 2`, and the strip from there down is
+ * `(windowHeight + sheetContentHeight) / 2`.
+ *
+ * The strip includes the band of window under the card, which the card does
+ * not cover. `holeFor` reads only where the strip's top edge is, so it
+ * points at nothing below the card; the stage's lift by this much moves a
+ * footer target above the card, where a hole can show it.
+ */
+export function centredObscuredHeight(
+  windowHeight: number,
+  sheetContentHeight: number,
+): number {
+  return (windowHeight + sheetContentHeight) / 2;
+}
+
+/**
+ * The strip of the window, from its bottom edge to the sheet's top edge,
+ * that the help sheet covers, for the way the OS placed it: `obscuredHeight`
+ * for a sheet on the bottom edge, `centredObscuredHeight` for the centred
+ * card. The only place the spotlight tells the two placements apart; the
+ * lift and `holeFor` take the result as it comes.
+ */
+export function obscuredFor({
+  placement,
+  sheetContentHeight,
+  bottomInset,
+  windowHeight,
+}: {
+  placement: SheetPlacement;
+  sheetContentHeight: number;
+  bottomInset: number;
+  windowHeight: number;
+}): number {
+  return placement === "centred"
+    ? centredObscuredHeight(windowHeight, sheetContentHeight)
+    : obscuredHeight(sheetContentHeight, bottomInset);
 }
 
 /**
