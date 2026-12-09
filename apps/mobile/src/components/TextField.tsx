@@ -39,7 +39,19 @@ type Props = TextInputProps & {
   note?: TextFieldNote;
   /** Shown under the field; red when `error`. */
   hint?: string;
+  /**
+   * A link at the end of the hint, at the hint's own size: a fix the user
+   * may take ("Use gmail.com" after "Did you mean …@gmail.com?"). Drawn
+   * only with a `hint`.
+   */
+  hintAction?: TextFieldHintAction;
   error?: boolean;
+};
+
+/** A link that follows the hint as words in its sentence, not a button. */
+export type TextFieldHintAction = {
+  title: string;
+  onPress: () => void;
 };
 
 /**
@@ -50,7 +62,10 @@ type Props = TextInputProps & {
  * horizontal with 16pt text and an 8pt corner; the description, the note
  * and the hint are 13pt. The description says what the value is for and
  * sits above the field, where it is read before typing; the hint says what
- * may be typed and sits below, where an error replaces it.
+ * may be typed and sits below, where an error replaces it. A
+ * `hintAction` follows the hint as a `linkPrimary` link at the same 13pt,
+ * so an offered fix reads as part of the sentence instead of as a second
+ * button competing with the form's own.
  *
  * In a form whose fields are not all required, each says which it is with
  * a pill after the label (`requirement`): soft red for required, as
@@ -79,6 +94,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(
       description,
       note,
       hint,
+      hintAction,
       error = false,
       style,
       onFocus,
@@ -141,6 +157,18 @@ export const TextField = forwardRef<TextInputInstance, Props>(
             ]}
           >
             {hint}
+            {hintAction ? (
+              <>
+                {" "}
+                <Text
+                  accessibilityRole="link"
+                  onPress={hintAction.onPress}
+                  style={{ color: colors.linkPrimary }}
+                >
+                  {hintAction.title}
+                </Text>
+              </>
+            ) : null}
           </Text>
         ) : null}
       </View>
