@@ -2,6 +2,7 @@
 
 import type { ActiveField } from '@blindfold-chess/features/diagonal-quiz';
 
+import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { AlgebraicKeyboardHint } from '@/app/[locale]/(public)/practice/_components/KeyboardHint';
 
 import { ChessCoordinateKeypad } from './ChessCoordinateKeypad';
@@ -57,6 +58,12 @@ type Props = {
    */
   diagonalResult: 'correct' | 'incorrect' | null;
   antiDiagonalResult: 'correct' | 'incorrect' | null;
+  /**
+   * The challenge's pre-run countdown. While set, the count stands where the
+   * square will appear, at the square's size, and the square is not rendered;
+   * training leaves it out.
+   */
+  countdown?: number | null;
 };
 
 /**
@@ -76,11 +83,18 @@ export function DiagonalAnswerPanel({
   labels,
   diagonalResult,
   antiDiagonalResult,
+  countdown = null,
 }: Props) {
   return (
     <>
       <div className="mb-6">
-        <div className="text-6xl font-bold text-foreground mb-4 select-none">{currentSquare}</div>
+        {countdown !== null ? (
+          <div className="mb-4">
+            <ChallengeCountdownNumber countdown={countdown} />
+          </div>
+        ) : (
+          <div className="text-6xl font-bold text-foreground mb-4 select-none">{currentSquare}</div>
+        )}
 
         {srResultText && (
           <p className="sr-only" role="status">

@@ -161,8 +161,8 @@ export function ProblemBody({
   return (
     <div ref={containerRef} className="space-y-4">
       <MovesHistory
-        start={currentProblem.start}
-        end={currentProblem.end}
+        start={countdown === null ? currentProblem.start : null}
+        end={countdown === null ? currentProblem.end : null}
         moves={moves}
         showFeedback={showFeedback}
         lastAnswerCorrect={effectiveLastAnswer}

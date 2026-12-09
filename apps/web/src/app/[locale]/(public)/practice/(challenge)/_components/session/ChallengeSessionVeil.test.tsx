@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ChallengeSessionVeil } from './ChallengeSessionVeil';
@@ -6,7 +6,7 @@ import { ChallengeSessionVeil } from './ChallengeSessionVeil';
 vi.mock('@/i18n/use-safe-translations');
 
 /**
- * These assertions encode the three properties the veil was consolidated to
+ * These assertions encode the properties the veil was consolidated to
  * guarantee. Each one had already regressed independently across the seven
  * hand-rolled copies this component replaced, so they are pinned rather than
  * left to review.
@@ -17,7 +17,7 @@ describe('ChallengeSessionVeil', () => {
 
   it('does not animate the veil, so it cannot outlive the curtain that unmounts in one frame', () => {
     const { container } = render(
-      <ChallengeSessionVeil countdown={2} isPaused={false}>
+      <ChallengeSessionVeil isPaused>
         <p>content</p>
       </ChallengeSessionVeil>
     );
@@ -27,18 +27,12 @@ describe('ChallengeSessionVeil', () => {
     expect(veilOf(container).className).not.toMatch(/transition|duration/);
   });
 
-  // The countdown is the one that looks decorative and is not: the first
-  // question is already mounted behind it, so a legible question during
-  // "3 · 2 · 1" is a head start on a timed run. Both curtains hide to the same
-  // bar, and all three parts are load-bearing — dropping any one of them puts
-  // the question back on screen.
-  it.each([
-    ['counting down', 3, false],
-    ['paused', null, true],
-    ['paused mid-countdown', 1, true],
-  ])('hides the question while %s', (_label, countdown, isPaused) => {
+  // A stopped timer over a readable question is free study time. All three
+  // parts are load-bearing — dropping any one of them puts the question back
+  // on screen.
+  it('hides the question while paused', () => {
     const { container } = render(
-      <ChallengeSessionVeil countdown={countdown} isPaused={isPaused}>
+      <ChallengeSessionVeil isPaused>
         <p>content</p>
       </ChallengeSessionVeil>
     );
@@ -48,26 +42,15 @@ describe('ChallengeSessionVeil', () => {
     expect(veilOf(container).className).toContain('opacity-50');
   });
 
-  it('leaves the content unveiled once neither curtain is up', () => {
+  // The pre-run countdown is not this veil's job any more: the question is
+  // not rendered until it ends, so the session around it stays legible.
+  it('leaves the content unveiled while not paused', () => {
     const { container } = render(
-      <ChallengeSessionVeil countdown={null} isPaused={false}>
+      <ChallengeSessionVeil isPaused={false}>
         <p>content</p>
       </ChallengeSessionVeil>
     );
 
     expect(veilOf(container).className).toBe('');
-  });
-
-  it('lets the countdown curtain blur nothing of its own', () => {
-    render(
-      <ChallengeSessionVeil countdown={0} isPaused={false}>
-        <p>content</p>
-      </ChallengeSessionVeil>
-    );
-
-    // Hiding is the veil's single responsibility. A backdrop filter here splits
-    // it across two components, which is how three sessions ended up relying on
-    // this one instead of the veil and drifting out of sync with it.
-    expect(screen.getByTestId('countdown-overlay').className).not.toContain('backdrop-blur');
   });
 });

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { BoardSymmetryProblem } from '@blindfold-chess/features/board-symmetry';
 
+import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { AlgebraicKeyboardHint } from '@/app/[locale]/(public)/practice/_components/KeyboardHint';
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
 import { SectionTitle } from '@/app/[locale]/_components';
@@ -25,18 +26,18 @@ type Props = {
   onRankToggle: (rank: string) => void;
   onBackspace: () => void;
   /**
-   * Stops accepting input: unbinds the physical keyboard and greys out the
-   * hint. Challenge mode also counts the countdown and the pause overlay as
-   * locking; training only has the between-questions grading pause.
+   * Stops accepting input: unbinds the physical keyboard, greys out the hint,
+   * and dims the on-screen pad and swallows its taps. Challenge mode also
+   * counts the countdown and the pause overlay as locking; training only has
+   * the between-questions grading pause.
    */
   inputLocked: boolean;
   /**
-   * Dims the on-screen coordinate pad and swallows its taps. Deliberately a
-   * separate flag from `inputLocked`: during the challenge countdown the pad
-   * is already hidden behind the countdown overlay, so it is left undimmed to
-   * avoid stacking two treatments on the same pixels.
+   * The challenge's pre-run countdown. While set, the count stands where
+   * `square → answer` will appear, the sentence keeps only its line, and
+   * neither names the square; training leaves it out.
    */
-  inputDimmed: boolean;
+  countdown?: number | null;
 };
 
 /**
@@ -59,7 +60,7 @@ export function BoardSymmetryQuestionPanel({
   onRankToggle,
   onBackspace,
   inputLocked,
-  inputDimmed,
+  countdown = null,
 }: Props) {
   const t = useTranslations('practice.boardSymmetry');
 
@@ -80,23 +81,31 @@ export function BoardSymmetryQuestionPanel({
   return (
     <>
       <SectionTitle className="mb-4">
-        {t('question', {
-          // practice.boardSymmetry.types.<SymmetryType>: practice.boardSymmetry.types.horizontal, practice.boardSymmetry.types.vertical, practice.boardSymmetry.types.point (SYMMETRY_TYPES)
-          type: t(`types.${problem.type}`),
-          square: problem.square,
-        })}
+        {countdown !== null
+          ? ' '
+          : t('question', {
+              // practice.boardSymmetry.types.<SymmetryType>: practice.boardSymmetry.types.horizontal, practice.boardSymmetry.types.vertical, practice.boardSymmetry.types.point (SYMMETRY_TYPES)
+              type: t(`types.${problem.type}`),
+              square: problem.square,
+            })}
       </SectionTitle>
 
       {statusHeader}
 
       <div className="mb-6">
-        <div className="flex items-center justify-center gap-4 text-6xl font-bold text-foreground mb-4 font-mono select-none">
-          {problem.square}
-          <span className="text-muted-foreground">→</span>
-          <span className={`min-w-[2ch] ${feedbackColor}`}>
-            {selectedFile && selectedRank ? `${selectedFile}${selectedRank}` : '?'}
-          </span>
-        </div>
+        {countdown !== null ? (
+          <div className="mb-4">
+            <ChallengeCountdownNumber countdown={countdown} />
+          </div>
+        ) : (
+          <div className="flex items-center justify-center gap-4 text-6xl font-bold text-foreground mb-4 font-mono select-none">
+            {problem.square}
+            <span className="text-muted-foreground">→</span>
+            <span className={`min-w-[2ch] ${feedbackColor}`}>
+              {selectedFile && selectedRank ? `${selectedFile}${selectedRank}` : '?'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* No negative inset: both callers lay this panel out edge-to-edge, so the
@@ -109,7 +118,7 @@ export function BoardSymmetryQuestionPanel({
           selectedRanks={selectedRank ? new Set([selectedRank]) : new Set()}
           onFileToggle={onFileToggle}
           onRankToggle={onRankToggle}
-          className={`max-w-md mx-auto ${inputDimmed ? 'pointer-events-none opacity-50' : ''}`}
+          className={`max-w-md mx-auto ${inputLocked ? 'pointer-events-none opacity-50' : ''}`}
         />
         <AlgebraicKeyboardHint disabled={inputLocked} />
       </div>
