@@ -3,6 +3,7 @@ import {
   CorrectIcon,
   IncorrectIcon,
   SideMarkerIcon,
+  TrophyIcon,
   WarningIcon,
 } from "@blindfold-chess/icons";
 import type { SideMarkerSide } from "@blindfold-chess/icons";
@@ -15,7 +16,7 @@ import { useTheme } from "../theme";
 /**
  * The `@blindfold-chess/icons` icons whose colour is their meaning (a
  * verdict's green or red, a side's light or dark disc), painted in the
- * theme's colours: the web's `ToneIcons`. They replace emoji (✅❌⚠🎉⚪⚫,
+ * theme's colours: the web's `ToneIcons`. They replace emoji (✅❌⚠🎉🏆⚪⚫,
  * ○●), which the system draws in its own colours and its own size.
  *
  * Each is hidden from screen readers: the words beside it say the same.
@@ -54,6 +55,20 @@ export function CelebrationMark({ size = 20, style }: MarkProps) {
         color={colors.celebrationCone}
         secondaryColor={colors.celebrationConfetti}
         tertiaryColor={colors.celebrationStreamer}
+      />
+    </Hidden>
+  );
+}
+
+/** 🏆: a gold cup on a deeper gold foot. */
+export function TrophyMark({ size = 20, style }: MarkProps) {
+  const { colors } = useTheme();
+  return (
+    <Hidden style={style}>
+      <TrophyIcon
+        size={size}
+        color={colors.podiumGold}
+        secondaryColor={colors.podiumGoldDeep}
       />
     </Hidden>
   );
