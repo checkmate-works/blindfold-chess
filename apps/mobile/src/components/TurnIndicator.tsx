@@ -3,16 +3,6 @@ import type { ResolvedBoardOrientation } from "@blindfold-chess/types";
 
 import { fontSize, fontWeight, spacing, useTheme } from "../theme";
 
-/**
- * The web's side dot in its own Tailwind greys: white, or `gray-800`
- * (`gray-700` in dark mode), ringed in `gray-800` (`gray-600`). Neither
- * platform has a theme token for them.
- */
-const WEB_DOT = {
-  light: { black: "#1f2937", border: "#1f2937" },
-  dark: { black: "#374151", border: "#4b5563" },
-} as const;
-
 type TurnIndicatorProps = {
   /** The side the board is seen from, which is the side to move. */
   side: ResolvedBoardOrientation;
@@ -29,13 +19,11 @@ type TurnIndicatorProps = {
    */
   hidden?: boolean;
   /**
-   * How the dot is painted. `"theme"` takes the theme's side colours
-   * (`sideWhite` / `sideBlack`, ringed in the foreground), which keep White
-   * light and Black dark in both themes, with the dot and
-   * the words 4pt apart. `"web"` copies the web's greys and its `gap-2`
-   * (8pt). The two modules that draw this row were ported at different
-   * times and each kept its own, so the variant holds both until the look
-   * is settled for every module at once.
+   * How far the dot stands from the words: `"theme"` 4pt, `"web"` the web's
+   * `gap-2` (8pt). The two modules that draw this row were ported at
+   * different times and each kept its own spacing, so the variant holds
+   * both until the spacing is settled for every module at once. The dot
+   * itself is the same in both.
    */
   variant?: "theme" | "web";
 };
@@ -52,22 +40,15 @@ export function TurnIndicator({
   hidden = false,
   variant = "theme",
 }: TurnIndicatorProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const white = side === "white";
-  const web = WEB_DOT[isDark ? "dark" : "light"];
-  const dot =
-    variant === "web"
-      ? {
-          backgroundColor: white ? "#ffffff" : web.black,
-          borderColor: web.border,
-        }
-      : {
-          // Not the card and text colours: in dark mode the card is dark
-          // and the text light, so White's dot came out dark and Black's
-          // light, the opposite of the side named beside it.
-          backgroundColor: white ? colors.sideWhite : colors.sideBlack,
-          borderColor: colors.foreground,
-        };
+  const dot = {
+    // The theme's side colours, not the card and text colours: in dark mode
+    // the card is dark and the text light, so White's dot came out dark and
+    // Black's light, the opposite of the side named beside it.
+    backgroundColor: white ? colors.sideWhite : colors.sideBlack,
+    borderColor: colors.foreground,
+  };
 
   return (
     <View
