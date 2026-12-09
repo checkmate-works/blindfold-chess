@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import type { ScrollViewInstance, StyleProp, ViewStyle } from "react-native";
 
+import { contentColumn } from "../layout";
 import { spacing } from "../theme";
 
 type Props = {
@@ -19,6 +20,12 @@ type Props = {
  * the content (translucent on iOS 18, Liquid Glass on iOS 26), so a plain
  * scroll view would end with its last row behind it. Android lays the
  * content out above its opaque bar, so the prop is a no-op there.
+ *
+ * The scroll view spans the window, so it scrolls from anywhere on it and
+ * its indicator sits at the window's edge; its content is the column of
+ * `contentColumn`, capped at `CONTENT_MAX_WIDTH` (640) and centred, so a
+ * tab on a tablet or a wide window reads as a column. On a phone the
+ * column is the full width and nothing changes.
  */
 export function TabScrollView({ children, contentContainerStyle, ref }: Props) {
   return (
@@ -26,7 +33,11 @@ export function TabScrollView({ children, contentContainerStyle, ref }: Props) {
       ref={ref}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.scroll}
-      contentContainerStyle={[styles.content, contentContainerStyle]}
+      contentContainerStyle={[
+        styles.content,
+        contentColumn,
+        contentContainerStyle,
+      ]}
     >
       {children}
     </ScrollView>
