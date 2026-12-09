@@ -1693,20 +1693,6 @@
         "title": "Caminho até a faixa preta",
         "body": "Todas as faixas em ordem. Toque em uma linha para ver o que aquela faixa ensina e o que ela pede."
       }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de começar",
-        "body": "De cima para baixo, esta tela mostra como jogar com um exemplo, as configurações e os guias relacionados. Quando estiver pronto, comece pelos botões de baixo."
-      },
-      "training": {
-        "title": "Treinamento",
-        "body": "Pratique no seu ritmo, sem limite de tempo. O × no topo encerra quando você quiser. É um bom lugar para começar."
-      },
-      "challenge": {
-        "title": "Desafio",
-        "body": "Veja quantas respostas você acerta em 60 segundos. A sessão termina no terceiro erro."
-      }
     }
   },
   "puzzleHelp": {

@@ -32,7 +32,7 @@ import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
  * Home lists no practices and no AI game: the next-rank card already points
  * at the next practice, and the play tab sits in the middle of the tab bar,
  * with a badge counting the games left in progress. Replaying the
- * introduction lives in settings.
+ * introduction lives on Help & About (mypage).
  *
  * The introduction, read to its last slide, lands here with the home
  * tour up (`useOnboardingTour`, `SCREEN_TOURS.home`): what the top card is,
