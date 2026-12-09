@@ -54,11 +54,12 @@ function stageValue({ stage, done, total }: StageCount, t: TFunction): string {
  * read out as the stage's name followed by its value ("Learn 2 / 5").
  *
  * Every cell is a link, on every rank: pressing it opens where
- * `stageTarget` says that stage leads (the learn tab's list of guides, the
- * practice list narrowed to the rank, the rank's requirements screen).
- * Learn and practice are tabs, and how a tab is reached depends on where
- * the cells sit, so `openTab` picks the call when the cell is pressed.
- * The requirements screen is a root-stack screen of its own and is pushed.
+ * `stageTarget` says that stage leads (the learn index's list of guides,
+ * the practice list narrowed to the rank, the rank's requirements screen).
+ * Practice is a tab, and how a tab is reached depends on where the cells
+ * sit, so `openTab` picks the call when the cell is pressed. The learn
+ * index and the requirements screen are root-stack screens and are pushed,
+ * so Back returns to the screen the cell was on.
  * A held cell is filled with
  * the belt's `tintPressed`; nothing else about it changes, as with every
  * pressable surface of the app.
@@ -98,9 +99,9 @@ export function RankStageProgress({
         const value = stageValue(count, t);
         const target = stageTarget(count.stage, journey);
         const open = () =>
-          count.stage === "exam"
-            ? router.push(target)
-            : openTab(router, target);
+          count.stage === "practice"
+            ? openTab(router, target)
+            : router.push(target);
         return (
           <Fragment key={count.stage}>
             {index > 0 && (

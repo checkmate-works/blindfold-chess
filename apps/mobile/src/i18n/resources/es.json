@@ -30,7 +30,7 @@
     "play": "Jugar",
     "practice": "Práctica",
     "settings": "Ajustes",
-    "learn": "Aprender",
+    "mypage": "Mi página",
     "dojo": "Dojo"
   },
   "home": {
@@ -1061,12 +1061,13 @@
     "completed": "¡Revisión de Partida Completada!"
   },
   "learn": {
+    "title": "Aprender",
     "sampleGame": "Reproducir la partida de ejemplo",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",
     "toContents": "Volver al índice de Aprender",
     "guide": "Guía",
-    "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
+    "description": "Guías de cada rango, artículos y columnas",
     "columns": "Columnas",
     "guidePagesRead": "{{done}} de {{total}} páginas leídas",
     "practiceThis": "Practica esto",
@@ -1669,11 +1670,11 @@
       },
       "tabs": {
         "title": "Las pestañas de abajo",
-        "body": "Dojo muestra el camino al cinturón negro, Práctica reúne todos los ejercicios, Jugar inicia una partida contra la IA y Aprender contiene las guías."
+        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",
-        "body": "El icono de persona de arriba a la derecha abre Mi página. Allí están tus registros, los ajustes y la ayuda, y desde allí puedes volver a ver esta introducción."
+        "body": "La pestaña Mi página, abajo, reúne tus registros, los ajustes y la ayuda. Desde allí también puedes volver a ver esta introducción."
       }
     },
     "dojo": {

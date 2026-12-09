@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { isKnownProfileVisibility } from "../auth/account";
-import { useAccountRecovery } from "../auth/use-account-recovery";
-import { refreshAccount, useAuth } from "../auth/use-auth";
+import { isKnownProfileVisibility } from "../../../auth/account";
+import { useAccountRecovery } from "../../../auth/use-account-recovery";
+import { refreshAccount, useAuth } from "../../../auth/use-auth";
 import {
   Button,
   Card,
@@ -14,33 +14,41 @@ import {
   ListSection,
   SkeletonListSection,
   TabScrollView,
-} from "../components";
-import { AvatarPicker } from "../features/account/AvatarPicker";
+} from "../../../components";
+import { AvatarPicker } from "../../../features/account/AvatarPicker";
 import {
   PROFILE_LIST_ICON_SIZE,
   ProfileHeading,
   ProfileHeadingSkeleton,
-} from "../features/account/ProfileHeading";
-import { ProfileVisibilitySheet } from "../features/account/ProfileVisibilitySheet";
-import { RecordCtaCard } from "../features/account/RecordCtaCard";
-import { sampleExpActivity } from "../features/activity/activity-sample";
+} from "../../../features/account/ProfileHeading";
+import { ProfileVisibilitySheet } from "../../../features/account/ProfileVisibilitySheet";
+import { RecordCtaCard } from "../../../features/account/RecordCtaCard";
+import { sampleExpActivity } from "../../../features/activity/activity-sample";
 import {
   ExpActivitySection,
   ExpActivitySectionPreview,
   ExpActivitySectionSkeleton,
-} from "../features/activity/ExpActivitySection";
-import { openWebPage, openWebPageInApp } from "../lib/web-pages";
-import { fontSize, fontWeight, spacing, useTheme } from "../theme";
+} from "../../../features/activity/ExpActivitySection";
+import { openWebPage, openWebPageInApp } from "../../../lib/web-pages";
+import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 
 /** The made-up Exp of the sample a guest sees under the sign-up card. */
 const PREVIEW_TOTAL_EXP = 2480;
 
 /**
- * Mypage, opened from the person icon at the right of the home header and
- * pushed on the root stack (the web's `/mypage`, in the mahjong app's
- * shape). It is a hub whose rows lead on — to My Records and from there to
- * a challenge — so it is a pushed page rather than a modal, and the back
- * button retraces the way.
+ * Mypage, the last bottom tab (the web's `/mypage`, in the mahjong app's
+ * shape). The route sits in the `(tabs)` group, which the URL leaves out,
+ * so it is still `/mypage`; its stack is a `TabStack`, so its header is the
+ * large left-aligned title every tab's entry screen has. It is a hub whose
+ * rows lead on — to My Records and from there to a challenge, to the
+ * ranks, settings and Help & About — and those pages are pushed on the
+ * root stack, above the tabs, not on this tab's stack: the tab bar hides on
+ * them as on every other detail, and the back button comes back here.
+ *
+ * What a guest sees is decided in `MypageBody`, and the tab is there for
+ * everyone: it is never hidden from a guest or swapped for a sign-in
+ * screen, because settings and Help & About, which a guest needs too, are
+ * reached only from here.
  *
  * @description
  * - A player with an account and a username sees the heading — username,
@@ -52,13 +60,15 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   My Records (the web mypage's link of that name) and their own
  *   leaderboard ranks (the web home's "Your Rankings").
  * - A guest, or a player who has not chosen a username yet, sees the page
- *   they would get, faded, with the sign-up card laid over it
- *   (`GuestPreview`).
- * - Settings and Help & About are the last two rows, for everyone. Settings
- *   used to be the gear in the home header; the header now has one entry,
- *   here, as in the mahjong app. Help & About (the tutorial replay, the contact,
- *   legal and license pages) has its own page rather than a
- *   section in settings, so settings holds only what the player sets.
+ *   they would get, faded, with the sign-up card (or, for the latter, the
+ *   username card) laid over it (`GuestPreview`), then the settings and
+ *   Help & About rows.
+ * - A build without accounts shows only the settings and Help & About rows.
+ * - Settings and Help & About are the last two rows, for everyone: this tab
+ *   is the one way into them, as in the mahjong app. Help & About (the
+ *   tutorial replay, the contact, legal and license pages) has its own page
+ *   rather than a section in settings, so settings holds only what the
+ *   player sets.
  *   Sign-in and sign-up open in the account modal over this page and close
  *   back onto it.
  *

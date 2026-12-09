@@ -81,7 +81,12 @@ export default function LearnArticleScreen() {
           icon="list-outline"
           size="lg"
           testID="learn-to-contents"
-          onPress={() => router.dismissTo("/(tabs)/learn")}
+          // The contents are a root-stack screen, opened from the dojo. When
+          // they are under this article, this pops back to them; when they
+          // are not (an article reached from a guide's link or a practice's
+          // setup), `dismissTo` opens them instead, so the way to the
+          // contents is there however the article was reached.
+          onPress={() => router.dismissTo("/learn")}
         />
       </BottomBar>
     </Screen>

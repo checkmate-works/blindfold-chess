@@ -11,8 +11,10 @@ import type { SheetPage } from "./PagedSheet";
  * tour up, so the player is not dropped from a guided slide onto a screen
  * that explains nothing.
  *
- * - `home` opens only from the introduction: the home header's one slot is
- *   the way into mypage, so there is no "?" to open it again.
+ * - `home` opens only from the introduction. The home header's right side
+ *   is left empty, as the play and practice tabs' are, so there is no "?"
+ *   on home; a player sees the tour again by replaying the introduction
+ *   from Help & About (a row of the mypage tab), which lands here with it.
  * - `dojo` opens from the "?" in the dojo tab's header.
  */
 export const SCREEN_TOURS = {
@@ -24,8 +26,6 @@ export type ScreenTour = keyof typeof SCREEN_TOURS;
 
 /** Home's top card, the next rank to aim for. */
 export const HOME_GOAL_TARGET = "home-goal";
-/** Home's header button into mypage. */
-export const HOME_ACCOUNT_TARGET = "home-account";
 /** The dojo's belt ladder at the top. */
 export const DOJO_LADDER_TARGET = "dojo-ladder";
 /** The dojo's card for the next rank, with its stages. */
@@ -55,16 +55,17 @@ export const DOJO_JOURNEY_TARGET = "dojo-journey";
  * A page whose id no mounted view has registered simply opens as a plain
  * page with no lift and no hole.
  *
- * Home's `tabs` page has no target on purpose: the tab bar is at the bottom
- * of the window, exactly where the help sheet sits, and a hole under the
- * sheet would point at nothing. The page's text names the tabs instead.
+ * Home's `tabs` and `account` pages have no target on purpose: what they
+ * point to is the tab bar (the `account` page's mypage is its last tab),
+ * which is at the bottom of the window, exactly where the help sheet sits,
+ * and a hole under the sheet would point at nothing. The pages' texts name
+ * the tabs instead.
  */
 export const SCREEN_TOUR_TARGETS: {
   [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
 } = {
   home: {
     goal: HOME_GOAL_TARGET,
-    account: HOME_ACCOUNT_TARGET,
   },
   dojo: {
     ladder: DOJO_LADDER_TARGET,
