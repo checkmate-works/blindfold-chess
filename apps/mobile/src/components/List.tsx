@@ -1,13 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
 import {
@@ -17,6 +11,7 @@ import {
   borderRadius,
   type ThemeColors,
 } from "../theme";
+import { useContentWidth, useFontScale } from "../layout";
 import { CardCaption } from "./CardCaption";
 import { EXTERNAL_LINK_ICON } from "./external-link-icon";
 import { SectionTitle } from "./SectionTitle";
@@ -170,7 +165,8 @@ export function ListRow({
   testID,
 }: ListRowProps) {
   const { colors } = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const width = useContentWidth();
+  const fontScale = useFontScale();
   const stackedValue = fontScale >= 1.3 || width < 360;
   const shownAccessory = accessory ?? (onPress ? "chevron" : "none");
 

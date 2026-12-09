@@ -1,5 +1,6 @@
 import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
-import type { ReactNode } from "react";
+import { presentationSizing } from "@expo/ui/swift-ui/modifiers";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
@@ -7,9 +8,15 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type LayoutChangeEvent,
 } from "react-native";
 
 import { useTheme, fontSize, fontWeight, spacing } from "../theme";
+import {
+  measuredSheetWidth,
+  sheetPlacement,
+  type SheetFrame,
+} from "./sheet-frame";
 
 /**
  * The tall sheet's height, as a share of the screen, and the cap on a sheet
@@ -17,6 +24,54 @@ import { useTheme, fontSize, fontWeight, spacing } from "../theme";
  * reads as a layer laid over the screen for a moment.
  */
 const TALL_HEIGHT_RATIO = 0.85;
+
+/**
+ * On iOS, the form presentation sized to its content's height only: the
+ * iPad's centred card in a regular-width window, the usual sheet on the
+ * bottom edge everywhere else. Built once, as the modifiers are handed to
+ * the native sheet on every render.
+ */
+const SHEET_MODIFIERS =
+  Platform.OS === "ios"
+    ? [
+        presentationSizing("form", {
+          fitted: { horizontal: false, vertical: true },
+        }),
+      ]
+    : undefined;
+
+/**
+ * `RNHostView` sizes the sheet to its content's height and leaves the width
+ * to the sheet. A constant because `matchContents` is read once, on mount: a
+ * new object on a later render mounts the host view again.
+ */
+const MATCH_CONTENT_HEIGHT = { vertical: true } as const;
+
+/** The width of the sheet being rendered; `null` outside any `BottomSheet`. */
+const SheetWidthContext = createContext<number | null>(null);
+
+/**
+ * The width of the sheet this is rendered in. Call it only below a
+ * BottomSheet.
+ *
+ * @description
+ * A sheet can be narrower than the window (the iPad's 580pt card, an
+ * Android tablet's 640dp sheet), so content that sizes itself by width
+ * (pages side by side in a pager) takes this, not the window's width. It is
+ * the window's width until the sheet has been laid out, then the width the
+ * sheet's content was measured at.
+ *
+ * @throws When called outside a `BottomSheet`: there is no sheet to measure,
+ * and the window's width would be wrong on exactly the screens this exists
+ * for.
+ */
+export function useSheetWidth(): number {
+  const width = useContext(SheetWidthContext);
+  if (width === null) {
+    throw new Error("useSheetWidth is called outside a BottomSheet");
+  }
+  return width;
+}
 
 type BottomSheetProps = {
   visible: boolean;
@@ -36,11 +91,14 @@ type BottomSheetProps = {
   /** Pinned under the scrolling body (e.g. a primary button). */
   footer?: ReactNode;
   /**
-   * The height of the sheet's React Native content, each time it is laid
-   * out: the part of the screen the sheet covers, short of the OS's own
-   * margins. The help spotlight reads it to lift a target above the sheet.
+   * The size of the sheet's React Native content and how the OS placed the
+   * sheet, each time the content is laid out at the sheet's real width (the
+   * first layouts, before the sheet has its width, are not reported). The
+   * height is the part of the screen the sheet covers, short of the OS's own
+   * margins. The help spotlight reads it to keep its target clear of the
+   * sheet.
    */
-  onContentHeight?: (height: number) => void;
+  onFrame?: (frame: SheetFrame) => void;
   /**
    * The body reaches the sheet's sides instead of sitting inside its side
    * margin, for content that brings its own: a pager whose pages slide in
@@ -71,10 +129,42 @@ type BottomSheetProps = {
  *
  * The React Native content goes into the native sheet through `RNHostView`.
  * Sized to its content, `matchContents` hands the content's Yoga height to
- * the sheet; on iOS a fractional detent does not pass its height down to the
- * content (it lays out at full height and the footer falls off the sheet),
- * so the tall sheet also sizes from its content, which fixes its own height.
- * On Android the tall sheet is full screen and the content fills it.
+ * the sheet and only the height: the width comes from the sheet. On iOS a
+ * fractional detent does not pass its height down to the content (it lays
+ * out at full height and the footer falls off the sheet), so the tall sheet
+ * also sizes from its content, which fixes its own height. On Android the
+ * tall sheet is full screen and the content fills it.
+ *
+ * **A sheet in a wide window.** In a regular-width iPad window (an iPad Air
+ * 11" at 820 x 1180pt, full screen) a plain `.sheet` becomes a page sheet
+ * that covers nearly the whole window, and the height asked for with
+ * `.presentationDetents([.height])` is ignored, so a short sheet's content
+ * floats in a mostly empty page. On iOS the sheet is therefore presented as
+ * a form sized to its content's height alone (`presentationSizing("form",
+ * { fitted: { horizontal: false, vertical: true } })`): on such an iPad that
+ * is a card in the exact middle of the window, 580pt wide and exactly as
+ * tall as the content; in a compact window (an iPhone, an iPad window of
+ * about 660pt, Split View) it is the usual sheet on the bottom edge.
+ * `presentationSizing` needs iOS 18; earlier versions ignore it and an iPad
+ * shows the page sheet as before, which is accepted rather than worked
+ * around. On an Android tablet (1280 x 800dp) the Material sheet is 640dp
+ * wide, centred on the bottom edge, with no modifier. A patch to `@expo/ui`
+ * and a centred dialog of our own were both considered and dropped: the
+ * modifier was enough, and a dialog of our own would have to rebuild the
+ * backdrop, the blocking of touches behind it and the screen reader's
+ * confinement that the native sheet already gives.
+ *
+ * **Content is laid out at the sheet's width, not the window's.** Since a
+ * sheet can be narrower than the window, nothing inside it takes the
+ * window's width: the content's own width is measured on layout and handed
+ * down through `useSheetWidth`. The first layout cannot be trusted (iOS
+ * reports a width of 0, Android the content's unconstrained width, wider
+ * than the window; the next one is the real 580pt or 640dp), so such reports
+ * are dropped (`measuredSheetWidth`) and the window's width stands in until a
+ * real one arrives. Where the sheet sits cannot be measured: `measureInWindow`
+ * on any view inside it returns (0, 0), the origin of its host view. Its
+ * placement is worked out from its width instead (`sheetPlacement`) and
+ * reported with its size through `onFrame`.
  *
  * A sheet may be closed in the same step as its screen is left (a button
  * in it that sets `visible` to false and navigates away). On Android,
@@ -118,13 +208,35 @@ export function BottomSheet({
   title,
   size = "content",
   footer,
-  onContentHeight,
+  onFrame,
   edgeToEdge = false,
   children,
 }: BottomSheetProps) {
   const { colors } = useTheme();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const sizesFromContent = Platform.OS === "ios" || size === "content";
+  // The last width the content reported, kept raw so that a window that has
+  // since narrowed (a rotation) falls back to its own width until the sheet
+  // is laid out again.
+  const [reportedWidth, setReportedWidth] = useState(0);
+  const sheetWidth =
+    measuredSheetWidth(reportedWidth, windowWidth) ?? windowWidth;
+
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setReportedWidth(width);
+    const measured = measuredSheetWidth(width, windowWidth);
+    if (measured === null || !onFrame) return;
+    onFrame({
+      width: measured,
+      height,
+      placement: sheetPlacement({
+        os: Platform.OS,
+        sheetWidth: measured,
+        windowWidth,
+      }),
+    });
+  };
 
   return (
     <NativeBottomSheet
@@ -133,20 +245,16 @@ export function BottomSheet({
       snapPoints={sizesFromContent ? undefined : ["full"]}
       contentPadding={0}
       containerColor={colors.card}
+      modifiers={SHEET_MODIFIERS}
     >
-      <RNHostView matchContents={sizesFromContent}>
+      <RNHostView
+        matchContents={sizesFromContent ? MATCH_CONTENT_HEIGHT : false}
+      >
         <View
           accessibilityViewIsModal
-          onLayout={
-            onContentHeight
-              ? (event) => onContentHeight(event.nativeEvent.layout.height)
-              : undefined
-          }
+          onLayout={onLayout}
           style={[
             styles.sheet,
-            // Sized to its content, the width is measured as fit-content too
-            // and paragraphs would run sideways without wrapping.
-            { width: windowWidth },
             size === "content"
               ? { maxHeight: windowHeight * TALL_HEIGHT_RATIO }
               : sizesFromContent
@@ -154,21 +262,23 @@ export function BottomSheet({
                 : styles.fill,
           ]}
         >
-          {title ? (
-            <Text
-              accessibilityRole="header"
-              style={[styles.title, { color: colors.foreground }]}
+          <SheetWidthContext.Provider value={sheetWidth}>
+            {title ? (
+              <Text
+                accessibilityRole="header"
+                style={[styles.title, { color: colors.foreground }]}
+              >
+                {title}
+              </Text>
+            ) : null}
+            <ScrollView
+              style={size === "content" ? styles.bodyContent : styles.fill}
+              contentContainerStyle={edgeToEdge ? undefined : styles.body}
             >
-              {title}
-            </Text>
-          ) : null}
-          <ScrollView
-            style={size === "content" ? styles.bodyContent : styles.fill}
-            contentContainerStyle={edgeToEdge ? undefined : styles.body}
-          >
-            {children}
-          </ScrollView>
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+              {children}
+            </ScrollView>
+            {footer ? <View style={styles.footer}>{footer}</View> : null}
+          </SheetWidthContext.Provider>
         </View>
       </RNHostView>
     </NativeBottomSheet>

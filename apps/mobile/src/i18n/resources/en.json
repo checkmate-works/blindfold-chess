@@ -1669,12 +1669,12 @@
         "body": "The top of Home shows the rank to aim for next and what to do now to get there. When in doubt, start from its button."
       },
       "tabs": {
-        "title": "The tabs below",
+        "title": "The tabs",
         "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."
       },
       "account": {
         "title": "My Page",
-        "body": "The My Page tab at the bottom holds your records, the settings and the help. You can watch this introduction again from there too."
+        "body": "The My Page tab holds your records, the settings and the help. You can watch this introduction again from there too."
       }
     },
     "dojo": {

@@ -9,6 +9,7 @@ import {
   ListSection,
   OptionsField,
   PracticeListIcon,
+  Screen,
   SkeletonListRow,
 } from "../components";
 import { MOBILE_PRACTICE_MODULES } from "../navigation/practice-modules";
@@ -82,60 +83,62 @@ export default function RanksScreen() {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await load(period);
-            setRefreshing(false);
-          }}
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await load(period);
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        {/* ownRanks.periods.{all-time,weekly,monthly} */}
+        <OptionsField
+          label={t("ownRanks.period")}
+          options={RANK_PERIODS}
+          value={period}
+          onChange={setPeriod}
+          formatOption={(p) => t(`ownRanks.periods.${p}`)}
         />
-      }
-    >
-      {/* ownRanks.periods.{all-time,weekly,monthly} */}
-      <OptionsField
-        label={t("ownRanks.period")}
-        options={RANK_PERIODS}
-        value={period}
-        onChange={setPeriod}
-        formatOption={(p) => t(`ownRanks.periods.${p}`)}
-      />
-      <ListSection footer={t("ownRanks.note")}>
-        {failed ? (
-          <ListRow title={t("records.loadFailed")} />
-        ) : ranks === null ? (
-          [0, 1, 2].map((i) => (
-            <SkeletonListRow key={i} index={i} leadingSize={LIST_ICON_SIZE} />
-          ))
-        ) : ranks.length === 0 ? (
-          <ListRow title={t("ownRanks.empty")} />
-        ) : (
-          ranks.map((rank) => {
-            const path = leaderboardPath(
-              period,
-              rank.module,
-              rank.key,
-              rank.rank,
-            );
-            return (
-              <ListRow
-                key={`${rank.module}/${rank.key}`}
-                title={titleOf(rank)}
-                leading={<PracticeListIcon module={rank.module} />}
-                value={t("ownRanks.rank", { rank: rank.rank })}
-                accessory={path ? "external" : "none"}
-                onPress={
-                  path ? () => openWebPage(path, i18n.language) : undefined
-                }
-              />
-            );
-          })
-        )}
-      </ListSection>
-    </ScrollView>
+        <ListSection footer={t("ownRanks.note")}>
+          {failed ? (
+            <ListRow title={t("records.loadFailed")} />
+          ) : ranks === null ? (
+            [0, 1, 2].map((i) => (
+              <SkeletonListRow key={i} index={i} leadingSize={LIST_ICON_SIZE} />
+            ))
+          ) : ranks.length === 0 ? (
+            <ListRow title={t("ownRanks.empty")} />
+          ) : (
+            ranks.map((rank) => {
+              const path = leaderboardPath(
+                period,
+                rank.module,
+                rank.key,
+                rank.rank,
+              );
+              return (
+                <ListRow
+                  key={`${rank.module}/${rank.key}`}
+                  title={titleOf(rank)}
+                  leading={<PracticeListIcon module={rank.module} />}
+                  value={t("ownRanks.rank", { rank: rank.rank })}
+                  accessory={path ? "external" : "none"}
+                  onPress={
+                    path ? () => openWebPage(path, i18n.language) : undefined
+                  }
+                />
+              );
+            })
+          )}
+        </ListSection>
+      </ScrollView>
+    </Screen>
   );
 }
 

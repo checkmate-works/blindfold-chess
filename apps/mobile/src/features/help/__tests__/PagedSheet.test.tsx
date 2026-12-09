@@ -11,12 +11,19 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { SheetFrame } from "../../../components/sheet-frame";
 import { PagedSheet, type SheetPage } from "../PagedSheet";
 import { useFrameLoop } from "../use-frame-loop";
 
-const WIDTH = 390;
+// The iPad's form card. No window size is mocked: the pages take the
+// sheet's width, which can be narrower than the window.
+const SHEET_WIDTH = 580;
+let sheetWidth = SHEET_WIDTH;
+
+// What the sheet reports once laid out; a test may change the placement.
+let reportedFrame: SheetFrame;
 
 type ScrollEvent = { nativeEvent: { contentOffset: { x: number } } };
 
@@ -26,25 +33,41 @@ type ScrollEvent = { nativeEvent: { contentOffset: { x: number } } };
 let sendScroll: ((event: ScrollEvent) => void) | undefined;
 const swipeTo = (page: number) =>
   act(() =>
-    sendScroll?.({ nativeEvent: { contentOffset: { x: page * WIDTH } } }),
+    sendScroll?.({
+      nativeEvent: { contentOffset: { x: page * SHEET_WIDTH } },
+    }),
   );
 
+// Every `scrollTo` the pager was asked for, in order.
+const scrolledTo: number[] = [];
+
 vi.mock("react-native", () => ({
-  useWindowDimensions: () => ({ width: WIDTH, height: 844, fontScale: 1 }),
   AccessibilityInfo: { sendAccessibilityEvent: vi.fn() },
   View: ({
     children,
     testID,
     accessibilityElementsHidden,
+    style,
   }: {
     children?: ReactNode;
     testID?: string;
     accessibilityElementsHidden?: boolean;
-  }) => (
-    <div data-testid={testID} aria-hidden={accessibilityElementsHidden}>
-      {children}
-    </div>
-  ),
+    style?: unknown;
+  }) => {
+    // The width the style array ends up with, as React Native flattens it.
+    const { width } = Object.assign({}, ...[style].flat()) as {
+      width?: number;
+    };
+    return (
+      <div
+        data-testid={testID}
+        data-width={width}
+        aria-hidden={accessibilityElementsHidden}
+      >
+        {children}
+      </div>
+    );
+  },
   Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   ScrollView: ({
     children,
@@ -57,7 +80,10 @@ vi.mock("react-native", () => ({
   }) => {
     sendScroll = onScroll;
     useImperativeHandle(ref, () => ({
-      scrollTo: ({ x }) => onScroll({ nativeEvent: { contentOffset: { x } } }),
+      scrollTo: ({ x }) => {
+        scrolledTo.push(x);
+        onScroll({ nativeEvent: { contentOffset: { x } } });
+      },
     }));
     return <div>{children}</div>;
   },
@@ -75,19 +101,20 @@ vi.mock("../../../theme", () => ({
 const spotlight = vi.hoisted(() => vi.fn());
 vi.mock("../spotlight", () => ({ useSpotlightRequest: spotlight }));
 vi.mock("../../../components/BottomSheet", () => ({
+  useSheetWidth: () => sheetWidth,
   BottomSheet: ({
     visible,
     children,
     footer,
-    onContentHeight,
+    onFrame,
   }: {
     visible: boolean;
     children: ReactNode;
     footer: ReactNode;
-    onContentHeight: (height: number) => void;
+    onFrame: (frame: SheetFrame) => void;
   }) => {
-    // The height a laid-out sheet reports, which the spotlight waits for.
-    useEffect(() => onContentHeight(400), [onContentHeight]);
+    // The frame a laid-out sheet reports, which the spotlight waits for.
+    useEffect(() => onFrame(reportedFrame), [onFrame]);
     return visible ? (
       <div>
         {children}
@@ -106,6 +133,12 @@ vi.mock("../../../components/Button", () => ({
     <button onClick={onPress}>{title}</button>
   ),
 }));
+
+beforeEach(() => {
+  sheetWidth = SHEET_WIDTH;
+  reportedFrame = { width: SHEET_WIDTH, height: 400, placement: "bottom" };
+  scrolledTo.length = 0;
+});
 
 afterEach(() => {
   cleanup();
@@ -161,6 +194,7 @@ describe("help sheet", () => {
     expect(lastSpotlight()).toEqual({
       targetId: "first",
       sheetContentHeight: 400,
+      sheetPlacement: "bottom",
     });
     swipeTo(1);
     expect(lastSpotlight()).toBeNull();
@@ -168,7 +202,41 @@ describe("help sheet", () => {
     expect(lastSpotlight()).toEqual({
       targetId: "third",
       sheetContentHeight: 400,
+      sheetPlacement: "bottom",
     });
+  });
+
+  it("tells the spotlight when the sheet is the centred card", () => {
+    reportedFrame = { width: SHEET_WIDTH, height: 235, placement: "centred" };
+    render(<PagedSheet pages={pages} visible onClose={vi.fn()} />);
+    expect(lastSpotlight()).toEqual({
+      targetId: "first",
+      sheetContentHeight: 235,
+      sheetPlacement: "centred",
+    });
+  });
+
+  it("lays every page out at the sheet's width and turns by it", () => {
+    render(<PagedSheet pages={pages} visible onClose={vi.fn()} />);
+    for (const page of [0, 1, 2]) {
+      expect(screen.getByTestId(`help-sheet-page-${page}`).dataset.width).toBe(
+        String(SHEET_WIDTH),
+      );
+    }
+    scrolledTo.length = 0;
+    click("next");
+    expect(scrolledTo).toEqual([SHEET_WIDTH]);
+    expect(dots()).toBe("2/3");
+  });
+
+  it("puts the pager back on the page shown when the sheet's width changes", () => {
+    const view = render(<PagedSheet pages={pages} visible onClose={vi.fn()} />);
+    click("next");
+    scrolledTo.length = 0;
+    sheetWidth = 640;
+    view.rerender(<PagedSheet pages={pages} visible onClose={vi.fn()} />);
+    expect(scrolledTo).toEqual([640]);
+    expect(dots()).toBe("2/3");
   });
 
   it("keeps the pages it does not show away from the screen reader", () => {

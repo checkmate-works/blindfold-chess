@@ -11,7 +11,7 @@ import {
   suggestEmailDomain,
 } from "@blindfold-chess/features/account";
 
-import { Button, FormError, TextField } from "../../components";
+import { Button, FormError, Screen, TextField } from "../../components";
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 import {
   OAuthButtons,
@@ -146,114 +146,116 @@ export default function SignUpScreen() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      keyboardDismissMode="on-drag"
-    >
-      <OAuthButtons mode="signUp" />
-      <OAuthDivider />
-      <TextField
-        label={t("account.signUp.emailLabel")}
-        value={email}
-        onChangeText={(text) => {
-          setEmail(text);
-          setSuggestion(null);
-          setError(null);
-        }}
-        onBlur={showSuggestion}
-        hint={
-          suggestion
-            ? t("account.signUp.emailSuggestion", { email: suggestion })
-            : undefined
-        }
-        hintAction={
-          suggestion
-            ? {
-                title: t("account.signUp.useEmailSuggestion", {
-                  domain: suggestion.slice(suggestion.lastIndexOf("@") + 1),
-                }),
-                onPress: () => {
-                  setEmail(suggestion);
-                  setSuggestion(null);
-                  setSuggestedFor(suggestion);
-                },
-              }
-            : undefined
-        }
-        placeholder={t("account.signUp.emailPlaceholder")}
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => passwordRef.current?.focus()}
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="username"
-      />
-      <TextField
-        label={t("account.signUp.passwordLabel")}
-        ref={passwordRef}
-        value={password}
-        onChangeText={(text) => {
-          setPassword(text);
-          setError(null);
-        }}
-        hint={passwordError ?? undefined}
-        error={passwordError !== null}
-        placeholder={t("account.signUp.passwordPlaceholder", {
-          minLength: MIN_PASSWORD_LENGTH,
-        })}
-        autoCapitalize="none"
-        autoCorrect={false}
-        secureTextEntry
-        autoComplete="new-password"
-        textContentType="newPassword"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => confirmRef.current?.focus()}
-      />
-      <TextField
-        label={t("account.signUp.confirmPasswordLabel")}
-        ref={confirmRef}
-        value={confirm}
-        onChangeText={(text) => {
-          setConfirm(text);
-          setError(null);
-        }}
-        hint={confirmError ?? undefined}
-        error={confirmError !== null}
-        placeholder={t("account.signUp.confirmPasswordPlaceholder")}
-        autoCapitalize="none"
-        autoCorrect={false}
-        secureTextEntry
-        autoComplete="new-password"
-        textContentType="newPassword"
-        returnKeyType="done"
-        onSubmitEditing={handleSubmit}
-      />
-      {formError !== null && <FormError message={formError} />}
-      <Button
-        title={t("account.signUp.emailSignUp")}
-        onPress={handleSubmit}
-        loading={busy}
-        disabled={!email.trim() || !password || !confirm}
-        size="lg"
-        fullWidth
-      />
-      <View style={styles.switchRow}>
-        <Text style={{ color: colors.mutedForeground }}>
-          {t("account.signUp.alreadyHaveAccount")}
-        </Text>
-        <Button
-          title={t("account.signUp.signIn")}
-          variant="ghost"
-          size="sm"
-          onPress={toSignIn}
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+      >
+        <OAuthButtons mode="signUp" />
+        <OAuthDivider />
+        <TextField
+          label={t("account.signUp.emailLabel")}
+          value={email}
+          onChangeText={(text) => {
+            setEmail(text);
+            setSuggestion(null);
+            setError(null);
+          }}
+          onBlur={showSuggestion}
+          hint={
+            suggestion
+              ? t("account.signUp.emailSuggestion", { email: suggestion })
+              : undefined
+          }
+          hintAction={
+            suggestion
+              ? {
+                  title: t("account.signUp.useEmailSuggestion", {
+                    domain: suggestion.slice(suggestion.lastIndexOf("@") + 1),
+                  }),
+                  onPress: () => {
+                    setEmail(suggestion);
+                    setSuggestion(null);
+                    setSuggestedFor(suggestion);
+                  },
+                }
+              : undefined
+          }
+          placeholder={t("account.signUp.emailPlaceholder")}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="username"
         />
-      </View>
-    </ScrollView>
+        <TextField
+          label={t("account.signUp.passwordLabel")}
+          ref={passwordRef}
+          value={password}
+          onChangeText={(text) => {
+            setPassword(text);
+            setError(null);
+          }}
+          hint={passwordError ?? undefined}
+          error={passwordError !== null}
+          placeholder={t("account.signUp.passwordPlaceholder", {
+            minLength: MIN_PASSWORD_LENGTH,
+          })}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => confirmRef.current?.focus()}
+        />
+        <TextField
+          label={t("account.signUp.confirmPasswordLabel")}
+          ref={confirmRef}
+          value={confirm}
+          onChangeText={(text) => {
+            setConfirm(text);
+            setError(null);
+          }}
+          hint={confirmError ?? undefined}
+          error={confirmError !== null}
+          placeholder={t("account.signUp.confirmPasswordPlaceholder")}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="done"
+          onSubmitEditing={handleSubmit}
+        />
+        {formError !== null && <FormError message={formError} />}
+        <Button
+          title={t("account.signUp.emailSignUp")}
+          onPress={handleSubmit}
+          loading={busy}
+          disabled={!email.trim() || !password || !confirm}
+          size="lg"
+          fullWidth
+        />
+        <View style={styles.switchRow}>
+          <Text style={{ color: colors.mutedForeground }}>
+            {t("account.signUp.alreadyHaveAccount")}
+          </Text>
+          <Button
+            title={t("account.signUp.signIn")}
+            variant="ghost"
+            size="sm"
+            onPress={toSignIn}
+          />
+        </View>
+      </ScrollView>
+    </Screen>
   );
 }
 

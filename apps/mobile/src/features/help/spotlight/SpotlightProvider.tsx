@@ -17,9 +17,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { SheetPlacement } from "../../../components/sheet-frame";
 import {
   holeFor,
-  obscuredHeight,
+  obscuredFor,
   sameRect,
   type Rect,
   type Size,
@@ -29,6 +30,12 @@ import {
 export type SpotlightRequest = {
   targetId: string;
   sheetContentHeight: number;
+  /**
+   * How the OS placed the sheet (`SheetFrame.placement`): on the bottom
+   * edge, or as the iPad's card in the middle of the window. Decides how
+   * much of the window the sheet covers (`obscuredFor`).
+   */
+  sheetPlacement: SheetPlacement;
 };
 
 /**
@@ -171,7 +178,9 @@ function sameRequest(
 ): boolean {
   if (a === null || b === null) return a === b;
   return (
-    a.targetId === b.targetId && a.sheetContentHeight === b.sheetContentHeight
+    a.targetId === b.targetId &&
+    a.sheetContentHeight === b.sheetContentHeight &&
+    a.sheetPlacement === b.sheetPlacement
   );
 }
 
@@ -184,8 +193,9 @@ function sameRequest(
  * @description
  * **Lift, not transform.** A target in a screen's footer is always under
  * the help sheet, so while a page points at one, the stage adds a bottom
- * padding as tall as the strip the sheet covers (`lift`,
- * `obscuredHeight`). That moves the footer above the sheet the way keyboard
+ * padding as tall as the strip the sheet covers (`lift`, `obscuredFor`:
+ * from the window's bottom edge to the sheet's top edge, whether the sheet
+ * rests on that edge or is the iPad's card in the middle). That moves the footer above the sheet the way keyboard
  * avoidance does: as layout, so `measureInWindow` reads the target where it
  * is drawn, and a `ScrollView` above it only gets shorter instead of being
  * cut. A `translateY` was rejected: whether a running transform shows up in
@@ -193,7 +203,7 @@ function sameRequest(
  * slide under the header.
  *
  * **Measure once at rest.** Every trigger — the request changing (a page
- * turn, the sheet's height), the lift, a target's or the stage's
+ * turn, the sheet's height or placement), the lift, a target's or the stage's
  * `onLayout`, the window's size, the keyboard showing or hiding — hides the
  * hole and starts measuring again: once per frame, the target, the stage
  * and the scrim itself are measured, and two frames in a row that agree
@@ -210,8 +220,8 @@ function sameRequest(
  * sight withdraws its registrations, see `useSpotlightTarget`), does not
  * fit between the top of the stage and the top of the sheet (`holeFor`), or
  * never comes to rest, the request is marked and gets neither lift nor hole
- * until its target or sheet height changes, or a target or stage is
- * registered or withdrawn while it is open.
+ * until its target, sheet height or sheet placement changes, or a target
+ * or stage is registered or withdrawn while it is open.
  *
  * **A target in a `ScrollView` is scrolled to once.** A target registered
  * with its `scrollView` that has come to rest outside the band is scrolled
@@ -238,7 +248,8 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   // lift is decided again when a screen leaves or returns under it.
   const [registrations, setRegistrations] = useState(0);
   // The request marked as unshowable. `request` keeps its identity until its
-  // target or sheet height changes, so a new request clears the mark.
+  // target, sheet height or sheet placement changes, so a new request clears
+  // the mark.
   const [unshowable, setUnshowable] = useState<SpotlightRequest | null>(null);
   const blocked = request !== null && unshowable === request;
 
@@ -317,8 +328,15 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
       setLift(0);
       return;
     }
-    setLift(obscuredHeight(request.sheetContentHeight, insets.bottom));
-  }, [request, blocked, insets.bottom, registrations]);
+    setLift(
+      obscuredFor({
+        placement: request.sheetPlacement,
+        sheetContentHeight: request.sheetContentHeight,
+        bottomInset: insets.bottom,
+        windowHeight,
+      }),
+    );
+  }, [request, blocked, insets.bottom, windowHeight, registrations]);
 
   // The hole: hidden on every trigger, placed once the target is at rest.
   useEffect(() => {
@@ -521,23 +539,26 @@ export function useSpotlightStage({
 }
 
 /**
- * What the open help page points at: the target's id and the height of the
- * sheet's React Native content. `null` when the page has no target or the
+ * What the open help page points at: the target's id, and the height of the
+ * sheet's React Native content and how the OS placed the sheet. `null` when the page has no target or the
  * sheet is closed. The request is withdrawn when the caller unmounts.
  */
 export function useSpotlightRequest(request: SpotlightRequest | null): void {
   const registry = useContext(RegistryContext);
   const targetId = request?.targetId;
   const sheetContentHeight = request?.sheetContentHeight;
+  const sheetPlacement = request?.sheetPlacement;
 
   useEffect(() => {
     if (!registry) return;
     registry.setRequest(
-      targetId === undefined || sheetContentHeight === undefined
+      targetId === undefined ||
+        sheetContentHeight === undefined ||
+        sheetPlacement === undefined
         ? null
-        : { targetId, sheetContentHeight },
+        : { targetId, sheetContentHeight, sheetPlacement },
     );
-  }, [registry, targetId, sheetContentHeight]);
+  }, [registry, targetId, sheetContentHeight, sheetPlacement]);
 
   useEffect(() => () => registry?.setRequest(null), [registry]);
 }
