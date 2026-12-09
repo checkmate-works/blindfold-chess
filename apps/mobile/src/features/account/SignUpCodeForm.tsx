@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, TextField } from "../../components";
@@ -70,6 +70,12 @@ type Props = {
  * the first look, and read as a suggestion that the address was wrong.
  * Changing the address goes back to the sign-up form rather than editing it
  * here, because a new address needs a new registration.
+ *
+ * The confirmation email also offers a link that confirms in the browser and
+ * tells the user to sign in from the app afterwards. That confirmation uses
+ * the code up, so a user who took the link and came back here cannot finish
+ * with the code: the last row ("Confirmed with the email link? Sign in")
+ * is their way out, and stays even though most users never need it.
  */
 export function SignUpCodeForm({
   email,
@@ -215,17 +221,17 @@ export function SignUpCodeForm({
           onPress={onChangeEmail}
         />
       </Card>
-      <Text
-        style={[styles.small, styles.center, { color: colors.mutedForeground }]}
-      >
-        {t("account.confirmCode.linkFallback")}
-      </Text>
-      <Button
-        title={t("account.signUp.signIn")}
-        variant="ghost"
-        size="sm"
-        onPress={onSignIn}
-      />
+      <View style={styles.signInRow}>
+        <Text style={[styles.small, { color: colors.mutedForeground }]}>
+          {t("account.confirmCode.linkFallback")}
+        </Text>
+        <Button
+          title={t("account.signUp.signIn")}
+          variant="ghost"
+          size="sm"
+          onPress={onSignIn}
+        />
+      </View>
     </ScrollView>
   );
 }
@@ -257,7 +263,10 @@ const styles = StyleSheet.create({
   small: {
     fontSize: fontSize.sm,
   },
-  center: {
-    textAlign: "center",
+  signInRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
   },
 });

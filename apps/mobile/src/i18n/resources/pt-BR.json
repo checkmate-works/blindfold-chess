@@ -1225,7 +1225,7 @@
       "rateLimited": "Muitas tentativas. Tente novamente mais tarde.",
       "resend": "Reenviar código",
       "resent": "Enviamos um novo código.",
-      "linkFallback": "Se você confirmou pelo link do e-mail, entre na sua conta."
+      "linkFallback": "Confirmou pelo link do e-mail?"
     },
     "setupUsername": {
       "title": "Crie sua Conta",

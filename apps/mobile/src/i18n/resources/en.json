@@ -1225,7 +1225,7 @@
       "rateLimited": "Too many attempts. Please try again later.",
       "resend": "Resend code",
       "resent": "We've sent a new code.",
-      "linkFallback": "If you confirmed with the link in the email, sign in instead."
+      "linkFallback": "Confirmed with the email link?"
     },
     "setupUsername": {
       "title": "Create Your Account",
