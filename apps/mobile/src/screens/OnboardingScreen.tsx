@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
@@ -18,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { BottomBar } from "../components/BottomBar";
 import { Button } from "../components/Button";
 import { PageDots } from "../components/PageDots";
+import { Screen } from "../components/Screen";
 import { DeviceFrame } from "../features/onboarding/DeviceFrame";
 import { SlidePreview } from "../features/onboarding/SlidePreview";
 import {
@@ -25,6 +25,7 @@ import {
   type OnboardingExit,
   type OnboardingSlide,
 } from "../features/onboarding/slides";
+import { useContentWidth } from "../layout";
 import { TAB_ICONS, type TabIcon } from "../navigation/tab-icons";
 import { fontWeight, spacing, touchTarget, useTheme } from "../theme";
 
@@ -120,10 +121,13 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
   const leaving = useRef(false);
   const pager = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const columnWidth = useContentWidth();
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const width = windowWidth - insets.left - insets.right;
+  // One page of the pager: the content column `Screen` lays the slides out
+  // in, less the side insets it pads. The pager pages by this width, so it
+  // has to be the pager's own width, known before the first layout.
+  const width = columnWidth - insets.left - insets.right;
   const isLast = page === slides.length - 1;
   const endsWithAccount = slides[slides.length - 1] === "account";
 
@@ -174,17 +178,9 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
   };
 
   return (
-    <View
-      style={[
-        styles.screen,
-        {
-          backgroundColor: colors.page,
-          paddingTop: insets.top,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-        },
-      ]}
-    >
+    // The bottom edge is left out: `BottomBar` pads the home indicator in
+    // its own colour.
+    <Screen edges={["top", "left", "right"]}>
       <View style={styles.top}>
         {!isLast && (
           <Button
@@ -316,12 +312,11 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
           )}
         </View>
       </BottomBar>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   top: {
     // Kept on a slide with no text action too, so the slides do not move.
     minHeight: touchTarget.actionSize,

@@ -108,6 +108,9 @@ vi.mock("../../../components/PageDots", () => ({
     accessibilityLabel: string;
   }) => <div data-testid={testID} aria-label={accessibilityLabel} />,
 }));
+vi.mock("../../../components/Screen", () => ({
+  Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
 vi.mock("../../../components/BottomBar", () => ({
   BottomBar: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
