@@ -3,7 +3,8 @@ import { useContext, useLayoutEffect, useRef } from "react";
 import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { describe, expect, it, vi } from "vitest";
 
-import { obscuredHeight } from "../geometry";
+import type { SheetPlacement } from "../../../../components/sheet-frame";
+import { centredObscuredHeight, obscuredHeight } from "../geometry";
 import {
   SpotContext,
   SpotlightProvider,
@@ -59,21 +60,26 @@ function LiftProbe() {
 }
 
 /** An open help page pointing at `TARGET`. */
-function OpenPage() {
+function OpenPage({ placement = "bottom" }: { placement?: SheetPlacement }) {
   useSpotlightRequest({
     targetId: TARGET,
     sheetContentHeight: SHEET_HEIGHT,
+    sheetPlacement: placement,
   });
   return null;
 }
 
-function renderScreens(below: boolean, onTop?: boolean) {
+function renderScreens(
+  below: boolean,
+  onTop?: boolean,
+  placement?: SheetPlacement,
+) {
   const tree = (b: boolean, t?: boolean) => (
     <SpotlightProvider>
       <SetupScreen enabled={b} name="below" />
       {t !== undefined && <SetupScreen enabled={t} name="top" />}
       <LiftProbe />
-      <OpenPage />
+      <OpenPage placement={placement} />
     </SpotlightProvider>
   );
   const view = render(tree(below, onTop));
@@ -114,6 +120,13 @@ describe("spotlight registration", () => {
     act(() => screens.update(true));
     expect(screens.lift("provider")).toBe(String(LIFTED));
     expect(screens.lift("below")).toBe(String(LIFTED));
+  });
+
+  it("lifts the stage above a centred card, which covers the window from its middle down", () => {
+    const screens = renderScreens(true, undefined, "centred");
+    const lifted = String(centredObscuredHeight(844, SHEET_HEIGHT));
+    expect(screens.lift("provider")).toBe(lifted);
+    expect(screens.lift("below")).toBe(lifted);
   });
 });
 

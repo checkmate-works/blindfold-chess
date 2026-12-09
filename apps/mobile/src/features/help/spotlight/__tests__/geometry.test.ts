@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   HOLE_PADDING,
   SHEET_CHROME_ALLOWANCE,
+  centredObscuredHeight,
   holeCornerRadius,
   holeFor,
+  obscuredFor,
   obscuredHeight,
   sameRect,
   scrimPath,
@@ -27,6 +29,51 @@ function hole(target: Rect, obscured = 300) {
 describe("obscuredHeight", () => {
   it("covers the sheet's content, the bottom inset and the OS's chrome", () => {
     expect(obscuredHeight(300, 34)).toBe(300 + 34 + SHEET_CHROME_ALLOWANCE);
+  });
+});
+
+describe("obscuredFor", () => {
+  it("takes a sheet on the bottom edge by its content, the inset and the chrome", () => {
+    expect(
+      obscuredFor({
+        placement: "bottom",
+        sheetContentHeight: 300,
+        bottomInset: 34,
+        windowHeight: 800,
+      }),
+    ).toBe(obscuredHeight(300, 34));
+  });
+
+  // An iPad Air 11" upright (820 × 1180pt) with a 235pt form card, whose
+  // top edge was measured at y 472.5: the middle of the window.
+  const IPAD = { width: 820, height: 1180 };
+  const iPadStage: Rect = { x: 0, y: 100, width: 820, height: 1080 };
+  const centred = obscuredFor({
+    placement: "centred",
+    sheetContentHeight: 235,
+    bottomInset: 20,
+    windowHeight: IPAD.height,
+  });
+  const iPadHole = (target: Rect) =>
+    holeFor({
+      target,
+      stage: iPadStage,
+      windowWidth: IPAD.width,
+      windowHeight: IPAD.height,
+      obscured: centred,
+    });
+
+  it("takes a centred card to cover the window from its bottom edge to the card's top edge", () => {
+    expect(centred).toBe(707.5);
+    expect(centred).toBe(centredObscuredHeight(IPAD.height, 235));
+  });
+
+  it("shows a target above a centred card", () => {
+    expect(iPadHole({ x: 20, y: 118, width: 400, height: 95 })).not.toBeNull();
+  });
+
+  it("shows no target that a centred card lies over", () => {
+    expect(iPadHole({ x: 20, y: 400, width: 400, height: 200 })).toBeNull();
   });
 });
 
