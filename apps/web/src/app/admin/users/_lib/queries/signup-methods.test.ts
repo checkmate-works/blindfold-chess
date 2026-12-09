@@ -9,7 +9,6 @@ import {
   makeUser,
   mockAdminUsersDb,
   mockDrizzleOrm,
-  mockSubscriptionConstants,
   setupFilterMock,
 } from '../__test-helpers__/admin-users-mocks';
 import { EMPTY_ADMIN_USER_FILTERS } from '../filters';
@@ -17,7 +16,6 @@ import { aggregateSignupMethodStats, getSignupMethod } from './signup-methods';
 
 vi.mock('@/lib/db', () => mockAdminUsersDb());
 vi.mock('drizzle-orm', () => mockDrizzleOrm());
-vi.mock('@/lib/billing/subscription-constants', () => mockSubscriptionConstants());
 
 // Loaded once at module scope rather than inside each `it`: pulling this
 // graph costs a few hundred milliseconds, and inside a test body that cost is
