@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, TextField } from "../../components";
+import { Button, Card, FormError, TextField } from "../../components";
 import { supabase } from "../../auth/supabase-client";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 import { confirmSignUpCode } from "./sign-up-confirmation";
@@ -47,7 +47,9 @@ type Props = {
  * here: the code is used up, so the form carries on signed in.
  *
  * Supabase answers a wrong code and an expired one with the same error
- * (`otp_expired`), so the screen cannot tell them apart either. "Resend"
+ * (`otp_expired`), so the screen cannot tell them apart either. That error
+ * is the code field's, shown under it; a rate limit or any other failure is
+ * the form's `FormError` above the button. Editing the code clears either. "Resend"
  * calls Supabase Auth directly, which applies the project's per-address send
  * interval; the user metadata set at sign-up stays on the user, so the new
  * email carries a code too.
@@ -89,7 +91,11 @@ export function SignUpCodeForm({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // `field`: the code field's error, under it; otherwise the form's.
+  const [error, setError] = useState<{
+    message: string;
+    field: boolean;
+  } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleSubmit = async () => {
@@ -107,10 +113,14 @@ export function SignUpCodeForm({
       setBusy(false);
       setError(
         result.code === "otp_expired"
-          ? t("account.confirmCode.invalidCode")
-          : result.code === "over_request_rate_limit"
-            ? t("account.confirmCode.rateLimited")
-            : t("account.confirmCode.error"),
+          ? { message: t("account.confirmCode.invalidCode"), field: true }
+          : {
+              message:
+                result.code === "over_request_rate_limit"
+                  ? t("account.confirmCode.rateLimited")
+                  : t("account.confirmCode.error"),
+              field: false,
+            },
       );
       return;
     }
@@ -129,12 +139,14 @@ export function SignUpCodeForm({
     });
     setResending(false);
     if (resendError) {
-      setError(
-        resendError.code === "over_email_send_rate_limit" ||
+      setError({
+        message:
+          resendError.code === "over_email_send_rate_limit" ||
           resendError.code === "over_request_rate_limit"
-          ? t("account.confirmCode.rateLimited")
-          : t("account.confirmCode.error"),
-      );
+            ? t("account.confirmCode.rateLimited")
+            : t("account.confirmCode.error"),
+        field: false,
+      });
       return;
     }
     setCode("");
@@ -163,7 +175,12 @@ export function SignUpCodeForm({
       <TextField
         label={t("account.confirmCode.codeLabel")}
         value={code}
-        onChangeText={(text) => setCode(text.replace(/\D/g, ""))}
+        onChangeText={(text) => {
+          setCode(text.replace(/\D/g, ""));
+          setError(null);
+        }}
+        hint={error?.field ? error.message : undefined}
+        error={error?.field === true}
         maxLength={MAX_CODE_LENGTH}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
@@ -173,15 +190,7 @@ export function SignUpCodeForm({
         onSubmitEditing={handleSubmit}
         testID="sign-up-code"
       />
-      {error && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={[styles.small, { color: colors.destructive }]}
-        >
-          {error}
-        </Text>
-      )}
+      {error !== null && !error.field && <FormError message={error.message} />}
       {notice && (
         <Text
           accessibilityLiveRegion="polite"

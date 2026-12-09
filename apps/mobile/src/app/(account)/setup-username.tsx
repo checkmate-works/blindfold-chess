@@ -15,6 +15,7 @@ import {
 import {
   Button,
   FieldHeader,
+  FormError,
   SegmentedControl,
   TextField,
 } from "../../components";
@@ -37,13 +38,15 @@ const ERROR_KEYS: Record<string, string> = {
   invalid_country: "invalidCountry",
 };
 
-type FormError = {
-  field: "username" | "displayName" | "country";
+type SetupError = {
+  /** `null`: no one field owns it (a failed request), the form's. */
+  field: "username" | "displayName" | "country" | null;
   message: string;
 };
 
 /** The field a server error code is about. */
-function fieldOf(code: string): FormError["field"] {
+function fieldOf(code: string): SetupError["field"] {
+  if (!(code in ERROR_KEYS)) return null;
   if (code.startsWith("display_name_")) return "displayName";
   if (code === "invalid_country") return "country";
   return "username";
@@ -87,7 +90,9 @@ function fieldOf(code: string): FormError["field"] {
  *
  * As on the web, a button under the username fills in a random `player_…`
  * name to start from (`expo-crypto` supplies the bytes: React Native has no
- * Web Crypto). A rejection is shown under the field it is about.
+ * Web Crypto). A rejection is shown under the field it is about; a failure
+ * no field owns (the request failed) is the form's `FormError` above the
+ * button.
  */
 export default function SetupUsernameScreen() {
   const { t } = useTranslation();
@@ -98,11 +103,12 @@ export default function SetupUsernameScreen() {
   const [country, setCountry] = useState<CountryCode | null>(null);
   const [visibility, setVisibility] = useState<ProfileVisibility>("public");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<FormError | null>(null);
+  const [error, setError] = useState<SetupError | null>(null);
   const usernameError = error?.field === "username" ? error.message : null;
   const displayNameError =
     error?.field === "displayName" ? error.message : null;
   const countryError = error?.field === "country" ? error.message : null;
+  const formError = error?.field === null ? error.message : null;
 
   const handleGenerate = () => {
     setUsername(generateUsername(Crypto.getRandomBytes));
@@ -250,6 +256,7 @@ export default function SetupUsernameScreen() {
           testIDPrefix="profile-visibility-"
         />
       </View>
+      {formError !== null && <FormError message={formError} />}
       <Button
         title={t("account.setupUsername.submit")}
         onPress={handleSubmit}

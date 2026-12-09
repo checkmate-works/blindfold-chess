@@ -4,7 +4,12 @@ import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Button, EXTERNAL_LINK_ICON, TextField } from "../../components";
+import {
+  Button,
+  EXTERNAL_LINK_ICON,
+  FormError,
+  TextField,
+} from "../../components";
 import { supabase } from "../../auth/supabase-client";
 import {
   OAuthButtons,
@@ -12,7 +17,7 @@ import {
 } from "../../features/account/OAuthButtons";
 import { useFinishSignIn } from "../../features/account/use-finish-sign-in";
 import { openWebPage } from "../../lib/web-pages";
-import { useTheme, fontSize, spacing } from "../../theme";
+import { useTheme, spacing } from "../../theme";
 
 /**
  * Sign-in: the one-tap providers this build offers, then email (the web's
@@ -21,6 +26,12 @@ import { useTheme, fontSize, spacing } from "../../theme";
  *
  * "Sign up" takes the address typed so far along, so someone who tried to
  * sign in before having an account does not type it twice.
+ *
+ * A failed sign-in is the form's `FormError` above the button, not an
+ * error on a field: Supabase answers a wrong address and a wrong password
+ * alike, so the screen cannot say which field is wrong (and should not,
+ * or it would tell which addresses have accounts). Editing either field
+ * clears it.
  */
 export default function SignInScreen() {
   const { t, i18n } = useTranslation();
@@ -66,7 +77,10 @@ export default function SignInScreen() {
       <TextField
         label={t("account.signIn.emailLabel")}
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(text) => {
+          setEmail(text);
+          setError(null);
+        }}
         placeholder={t("account.signIn.emailPlaceholder")}
         autoCapitalize="none"
         autoCorrect={false}
@@ -82,7 +96,10 @@ export default function SignInScreen() {
         label={t("account.signIn.passwordLabel")}
         ref={passwordRef}
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(text) => {
+          setPassword(text);
+          setError(null);
+        }}
         placeholder={t("account.signIn.passwordPlaceholder")}
         autoCapitalize="none"
         autoCorrect={false}
@@ -93,15 +110,7 @@ export default function SignInScreen() {
         onSubmitEditing={handleSubmit}
         testID="sign-in-password"
       />
-      {error && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={[styles.error, { color: colors.destructive }]}
-        >
-          {error}
-        </Text>
-      )}
+      {error !== null && <FormError message={error} />}
       <Button
         title={t("account.signIn.emailSignIn")}
         onPress={handleSubmit}
@@ -142,9 +151,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.md,
-  },
-  error: {
-    fontSize: fontSize.sm,
   },
   switchRow: {
     flexDirection: "row",
