@@ -209,6 +209,14 @@ export const chessColors = {
   boardHighlight: "#ffff00",
   boardHighlightCorrect: "#22c55e",
   boardHighlightIncorrect: "#ef4444",
+  /**
+   * Text laid over the board itself (the coordinate quiz's target name, the
+   * countdown before a timed session). White in both modes, with a dark
+   * shadow behind it: the board's squares do not change with the mode, so a
+   * mode colour such as `primaryForeground` (near-black in dark mode) would
+   * vanish on the dark squares. The web draws the same text `text-white`.
+   */
+  boardOverlayText: "#ffffff",
 } as const;
 
 /**
