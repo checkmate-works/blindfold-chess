@@ -30,7 +30,7 @@
     "play": "Play",
     "practice": "Practice",
     "settings": "Settings",
-    "learn": "Learn",
+    "mypage": "My Page",
     "dojo": "Dojo"
   },
   "home": {
@@ -1061,12 +1061,13 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "title": "Learn",
     "sampleGame": "Replay the sample game",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
     "toContents": "Back to Learn contents",
     "guide": "Guide",
-    "description": "Educational articles and guides to improve your chess understanding",
+    "description": "Guides for each rank, articles and columns",
     "columns": "Columns",
     "guidePagesRead": "{{done}} of {{total}} pages read",
     "practiceThis": "Practice this",
@@ -1669,11 +1670,11 @@
       },
       "tabs": {
         "title": "The tabs below",
-        "body": "Dojo shows the road to black belt, Practice lists every exercise, Play starts a game against the AI, and Learn holds the guides."
+        "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."
       },
       "account": {
         "title": "My Page",
-        "body": "The person icon at the top right opens My Page. Your records, the settings and the help are there, and you can watch this introduction again from it."
+        "body": "The My Page tab at the bottom holds your records, the settings and the help. You can watch this introduction again from there too."
       }
     },
     "dojo": {

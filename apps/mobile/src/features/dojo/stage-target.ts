@@ -6,9 +6,10 @@ import type {
 import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 
 /**
- * The learn tab, whose first section lists every guide with how far it is
- * read. A tab, so it is switched to ({@link openTab})
- * rather than pushed over the current screen.
+ * The learn index, a screen of the root stack whose first section lists
+ * every guide with how far it is read. It is not a tab, so it is pushed:
+ * Back returns to the screen it was opened from (the home tab, the dojo
+ * tab or a rank's screen).
  */
 export const GUIDE_LIST_HREF: Href = "/learn";
 
@@ -48,7 +49,7 @@ export function rankDetailHref(rank: RankSlug): Href {
  * going straight to the one next thing is the next-step button's job
  * (`nextStepOf`), and a cell doing the same would only repeat it.
  *
- * - **Learn** opens the learn tab, where the guides are listed with how
+ * - **Learn** opens the learn index, where the guides are listed with how
  *   far each is read and each opens at its first unread page. The stage
  *   can span two guides (5kyu reads the unranked guide and its own), so
  *   there is no single guide to open.
@@ -62,11 +63,12 @@ export function rankDetailHref(rank: RankSlug): Href {
  *   requirement's screen instead would hide which ones are already passed,
  *   and on a rank of several requirements would choose one for the player.
  *
- * Practice and learn are tabs and the requirements screen sits on the root
- * stack; `RankStageProgress` opens the tabs with `openTab` (`navigate`
- * from inside the tabs, `dismissTo` from a root-stack screen such as the
- * rank screen, where `navigate` would stack a second set of tabs) and
- * pushes the requirements screen.
+ * Practice is the only stage that leads to a tab. The learn index and the
+ * requirements screen sit on the root stack. `RankStageProgress` opens the
+ * practice tab with `openTab` (`navigate` from inside the tabs, `dismissTo`
+ * from a root-stack screen such as the rank screen, where `navigate` would
+ * stack a second set of tabs) and pushes the other two, so Back leads to
+ * where the cell was pressed.
  */
 export function stageTarget(stage: JourneyStage, journey: RankJourney): Href {
   switch (stage) {
@@ -80,7 +82,8 @@ export function stageTarget(stage: JourneyStage, journey: RankJourney): Href {
 }
 
 /**
- * Opens the tab at `href` from wherever the stage cells are.
+ * Opens the tab at `href` from wherever the stage cells are. Of the stages,
+ * only practice leads to a tab.
  *
  * @description
  * The cells sit both inside the tabs (the home and dojo tabs) and above
