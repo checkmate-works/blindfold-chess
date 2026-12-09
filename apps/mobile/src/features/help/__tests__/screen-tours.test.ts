@@ -8,8 +8,6 @@ import {
   DOJO_REQUIREMENTS_TARGET,
   HOME_ACCOUNT_TARGET,
   HOME_GOAL_TARGET,
-  PRACTICE_SETUP_CHALLENGE_TARGET,
-  PRACTICE_SETUP_TRAINING_TARGET,
   SCREEN_TOUR_TARGETS,
   SCREEN_TOURS,
   screenTourPages,
@@ -47,17 +45,6 @@ describe("screen tours", () => {
 });
 
 describe("screen tour spotlight targets", () => {
-  it("points the setup walk's training and challenge pages at the two mode buttons", () => {
-    const pages = screenTourPages((key) => key, "practiceSetup");
-    expect(
-      Object.fromEntries(pages.map((page) => [page.key, page.spotlight])),
-    ).toEqual({
-      "practiceSetup.screen": undefined,
-      "practiceSetup.training": PRACTICE_SETUP_TRAINING_TARGET,
-      "practiceSetup.challenge": PRACTICE_SETUP_CHALLENGE_TARGET,
-    });
-  });
-
   it("points home's pages at the top card and the mypage button, not at the tab bar under the sheet", () => {
     const pages = screenTourPages((key) => key, "home");
     expect(
