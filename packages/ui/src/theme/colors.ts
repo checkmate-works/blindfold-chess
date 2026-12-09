@@ -210,6 +210,21 @@ export const chessColors = {
   boardHighlightCorrect: "#22c55e",
   boardHighlightIncorrect: "#ef4444",
   /**
+   * The square a board points the player to (a quiz's target, the square
+   * just filled in a help picture, the rank being read), laid over the
+   * square at partial opacity. The brand's blue in both modes, not
+   * `primary`: the board does not change with the mode, and dark mode's
+   * `primary` is a warm white that washed the square out instead of
+   * marking it.
+   */
+  boardFocus: "#3893E8",
+  /**
+   * A mark drawn on a square (the knight tour's cross on a visited square).
+   * Light mode's text colour in both modes, for the same reason: dark
+   * mode's light `foreground` faded into the light squares.
+   */
+  boardMark: "#3d3d3d",
+  /**
    * Text laid over the board itself (the coordinate quiz's target name, the
    * countdown before a timed session). White in both modes, with a dark
    * shadow behind it: the board's squares do not change with the mode, so a

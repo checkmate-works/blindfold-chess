@@ -66,13 +66,13 @@ export function KnightTourBoard({
   horizontalInset = boardSideInset * 2,
 }: KnightTourBoardProps) {
   const { width: screenWidth } = useWindowDimensions();
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
   const boardSize = Math.min(screenWidth - horizontalInset, MAX_BOARD_SIZE);
   const squareSize = boardSize / 8;
   const tappable = useMemo(() => new Set(tappableSquares), [tappableSquares]);
-  const crossColor = withAlpha(colors.foreground, 0.5);
+  const crossColor = withAlpha(chessColors.boardMark, 0.5);
 
   return (
     <View style={[styles.board, { width: boardSize, height: boardSize }]}>
