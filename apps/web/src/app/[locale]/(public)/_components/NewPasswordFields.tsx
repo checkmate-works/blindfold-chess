@@ -14,6 +14,12 @@ type Props = {
     confirmPassword: string;
     confirmPasswordPlaceholder: string;
   };
+  /**
+   * The rejection each field owns, shown under it: a password rule under
+   * the password, a mismatch under the confirmation. The ids the form's
+   * errors name are `password` and `confirmPassword`.
+   */
+  errors?: { password?: string | null; confirmPassword?: string | null };
 };
 
 /**
@@ -32,6 +38,7 @@ export function NewPasswordFields({
   confirmPassword,
   onConfirmPasswordChange,
   labels,
+  errors = {},
 }: Props) {
   return (
     <>
@@ -44,6 +51,7 @@ export function NewPasswordFields({
         autoComplete="new-password"
         minLength={MIN_PASSWORD_LENGTH}
         placeholder={labels.passwordPlaceholder}
+        error={errors.password ?? null}
       />
 
       <AuthField
@@ -55,6 +63,7 @@ export function NewPasswordFields({
         autoComplete="new-password"
         minLength={MIN_PASSWORD_LENGTH}
         placeholder={labels.confirmPasswordPlaceholder}
+        error={errors.confirmPassword ?? null}
       />
     </>
   );

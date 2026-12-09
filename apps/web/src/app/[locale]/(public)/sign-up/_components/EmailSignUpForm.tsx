@@ -13,7 +13,10 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { getPasswordValidationError, resolvePasswordSubmitError } from '@/lib/validations/password';
 
 import { NewPasswordFields } from '@/app/[locale]/(public)/_components/NewPasswordFields';
-import { useAuthSubmit } from '@/app/[locale]/(public)/_hooks/use-auth-submit';
+import {
+  type AuthSubmitError,
+  useAuthSubmit,
+} from '@/app/[locale]/(public)/_hooks/use-auth-submit';
 
 import { signUp } from '../_actions/signUp';
 
@@ -35,17 +38,29 @@ export function EmailSignUpForm({ next }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const { error, isLoading, handleSubmit } = useAuthSubmit({
+  // A password rule is the password field's error, a mismatch the
+  // confirmation's; a rate limit or any other failure is the form's.
+  const { error, fieldError, clearError, isLoading, handleSubmit } = useAuthSubmit({
     action: () => signUp(email, password, next),
     validate: () => {
-      if (password !== confirmPassword) return t('passwordMismatch');
+      if (password !== confirmPassword) {
+        return { field: 'confirmPassword', message: t('passwordMismatch') };
+      }
       const passwordError = getPasswordValidationError(password);
-      if (passwordError) return tPassword(passwordError, { minLength: MIN_PASSWORD_LENGTH });
+      if (passwordError) {
+        return {
+          field: 'password',
+          message: tPassword(passwordError, { minLength: MIN_PASSWORD_LENGTH }),
+        };
+      }
       return null;
     },
     resolveError: (e) =>
-      resolvePasswordSubmitError(e, {
-        onPasswordError: (key) => tPassword(key, { minLength: MIN_PASSWORD_LENGTH }),
+      resolvePasswordSubmitError<AuthSubmitError>(e, {
+        onPasswordError: (key) => ({
+          field: 'password',
+          message: tPassword(key, { minLength: MIN_PASSWORD_LENGTH }),
+        }),
         onRateLimited: () => t('rateLimited'),
         onOther: () => t('emailSignUpError'),
       }),
@@ -61,16 +76,29 @@ export function EmailSignUpForm({ next }: Props) {
         type="email"
         label={t('emailLabel')}
         value={email}
-        onChange={setEmail}
+        onChange={(value) => {
+          setEmail(value);
+          clearError();
+        }}
         autoComplete="email"
         placeholder={t('emailPlaceholder')}
       />
 
       <NewPasswordFields
         password={password}
-        onPasswordChange={setPassword}
+        onPasswordChange={(value) => {
+          setPassword(value);
+          clearError();
+        }}
         confirmPassword={confirmPassword}
-        onConfirmPasswordChange={setConfirmPassword}
+        onConfirmPasswordChange={(value) => {
+          setConfirmPassword(value);
+          clearError();
+        }}
+        errors={{
+          password: fieldError('password'),
+          confirmPassword: fieldError('confirmPassword'),
+        }}
         labels={{
           password: t('passwordLabel'),
           passwordPlaceholder: t('passwordPlaceholder'),

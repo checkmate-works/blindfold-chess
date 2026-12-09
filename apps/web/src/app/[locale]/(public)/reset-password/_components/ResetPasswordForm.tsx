@@ -13,7 +13,10 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { resolvePasswordSubmitError } from '@/lib/validations/password';
 
 import { NewPasswordFields } from '@/app/[locale]/(public)/_components/NewPasswordFields';
-import { useAuthSubmit } from '@/app/[locale]/(public)/_hooks/use-auth-submit';
+import {
+  type AuthSubmitError,
+  useAuthSubmit,
+} from '@/app/[locale]/(public)/_hooks/use-auth-submit';
 
 import { resetPassword } from '../_actions/resetPassword';
 
@@ -37,12 +40,20 @@ export function ResetPasswordForm({ afterSignUp = false }: { afterSignUp?: boole
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const { error, isLoading, handleSubmit } = useAuthSubmit({
+  // A password rule is the password field's error, a mismatch the
+  // confirmation's; a rate limit or any other failure is the form's.
+  const { error, fieldError, clearError, isLoading, handleSubmit } = useAuthSubmit({
     action: () => resetPassword(password),
-    validate: () => (password !== confirmPassword ? t('passwordMismatch') : null),
+    validate: () =>
+      password !== confirmPassword
+        ? { field: 'confirmPassword', message: t('passwordMismatch') }
+        : null,
     resolveError: (e) =>
-      resolvePasswordSubmitError(e, {
-        onPasswordError: (key) => tPassword(key, { minLength: MIN_PASSWORD_LENGTH }),
+      resolvePasswordSubmitError<AuthSubmitError>(e, {
+        onPasswordError: (key) => ({
+          field: 'password',
+          message: tPassword(key, { minLength: MIN_PASSWORD_LENGTH }),
+        }),
         onRateLimited: () => t('rateLimited'),
         onOther: () => t('error'),
       }),
@@ -59,9 +70,19 @@ export function ResetPasswordForm({ afterSignUp = false }: { afterSignUp?: boole
     <AuthFormLayout onSubmit={handleSubmit} error={error}>
       <NewPasswordFields
         password={password}
-        onPasswordChange={setPassword}
+        onPasswordChange={(value) => {
+          setPassword(value);
+          clearError();
+        }}
         confirmPassword={confirmPassword}
-        onConfirmPasswordChange={setConfirmPassword}
+        onConfirmPasswordChange={(value) => {
+          setConfirmPassword(value);
+          clearError();
+        }}
+        errors={{
+          password: fieldError('password'),
+          confirmPassword: fieldError('confirmPassword'),
+        }}
         labels={{
           password: t('passwordLabel'),
           passwordPlaceholder: t('passwordPlaceholder'),

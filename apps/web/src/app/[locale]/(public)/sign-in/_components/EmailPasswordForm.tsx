@@ -28,7 +28,9 @@ export function EmailPasswordForm({ next }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const { error, isLoading, handleSubmit } = useAuthSubmit<{ destination: string }>({
+  // A failed sign-in stays in the banner: "those credentials don't match"
+  // names neither field. Editing either clears it.
+  const { error, clearError, isLoading, handleSubmit } = useAuthSubmit<{ destination: string }>({
     action: () => signIn(email, password, next),
     resolveError: (e) => (e === 'rateLimited' ? t('rateLimited') : t('emailSignInError')),
     onSuccess: (result) => {
@@ -48,7 +50,10 @@ export function EmailPasswordForm({ next }: Props) {
         type="email"
         label={t('emailLabel')}
         value={email}
-        onChange={setEmail}
+        onChange={(value) => {
+          setEmail(value);
+          clearError();
+        }}
         autoComplete="email"
         placeholder={t('emailPlaceholder')}
       />
@@ -58,7 +63,10 @@ export function EmailPasswordForm({ next }: Props) {
         type="password"
         label={t('passwordLabel')}
         value={password}
-        onChange={setPassword}
+        onChange={(value) => {
+          setPassword(value);
+          clearError();
+        }}
         autoComplete="current-password"
         placeholder={t('passwordPlaceholder')}
       />

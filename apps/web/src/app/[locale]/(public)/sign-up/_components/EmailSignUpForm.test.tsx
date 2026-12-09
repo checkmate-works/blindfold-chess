@@ -235,4 +235,51 @@ describe('EmailSignUpForm', () => {
 
     resolveSignUp!({ success: true });
   });
+
+  describe('where each error is shown', () => {
+    it('puts a mismatch under the confirmation field, not in the banner', async () => {
+      render(<EmailSignUpForm />);
+
+      fillAndSubmit({ password: 'password123', confirmPassword: 'differentpassword' });
+
+      const confirm = await screen.findByLabelText('confirmPasswordLabel');
+      await waitFor(() => expect(confirm).toHaveAttribute('aria-invalid', 'true'));
+      expect(confirm).toHaveAccessibleDescription('passwordMismatch');
+      expect(screen.getByLabelText('passwordLabel')).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('puts a password rule the server rejected under the password field', async () => {
+      mockSignUp.mockResolvedValue({ error: 'password:weak' });
+      render(<EmailSignUpForm />);
+
+      fillAndSubmit({ password: 'validpassword123' });
+
+      const password = screen.getByLabelText('passwordLabel');
+      await waitFor(() => expect(password).toHaveAccessibleDescription('weak'));
+    });
+
+    it('keeps a rate limit in the banner, on no field', async () => {
+      mockSignUp.mockResolvedValue({ error: 'rateLimited' });
+      render(<EmailSignUpForm />);
+
+      fillAndSubmit({ password: 'validpassword123' });
+
+      await screen.findByText('rateLimited');
+      expect(screen.getByLabelText('passwordLabel')).not.toHaveAttribute('aria-invalid');
+      expect(screen.getByLabelText('confirmPasswordLabel')).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('clears the error once a field is edited', async () => {
+      render(<EmailSignUpForm />);
+
+      fillAndSubmit({ password: 'password123', confirmPassword: 'differentpassword' });
+      await screen.findByText('passwordMismatch');
+
+      fireEvent.change(screen.getByLabelText('confirmPasswordLabel'), {
+        target: { value: 'password123' },
+      });
+
+      expect(screen.queryByText('passwordMismatch')).not.toBeInTheDocument();
+    });
+  });
 });
