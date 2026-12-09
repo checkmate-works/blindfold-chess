@@ -1669,12 +1669,12 @@
         "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
       },
       "tabs": {
-        "title": "As abas de baixo",
+        "title": "As abas",
         "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
       },
       "account": {
         "title": "Minha página",
-        "body": "A aba Minha página, embaixo, reúne seus registros, as configurações e a ajuda. Por ela você também pode rever esta introdução."
+        "body": "A aba Minha página reúne seus registros, as configurações e a ajuda. Por ela você também pode rever esta introdução."
       }
     },
     "dojo": {

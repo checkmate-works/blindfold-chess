@@ -1669,12 +1669,12 @@
         "body": "En la parte superior de Inicio verás el rango al que aspirar y qué hacer ahora para conseguirlo. Si dudas, empieza por su botón."
       },
       "tabs": {
-        "title": "Las pestañas de abajo",
+        "title": "Las pestañas",
         "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",
-        "body": "La pestaña Mi página, abajo, reúne tus registros, los ajustes y la ayuda. Desde allí también puedes volver a ver esta introducción."
+        "body": "La pestaña Mi página reúne tus registros, los ajustes y la ayuda. Desde allí también puedes volver a ver esta introducción."
       }
     },
     "dojo": {
