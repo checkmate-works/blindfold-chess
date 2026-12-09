@@ -36,7 +36,9 @@ export function MovesHistory({
           : 'border-transparent bg-muted/50'
       }`}
     >
-      {start !== null && <span className="font-mono font-bold text-muted-foreground">{start}</span>}
+      {/* Without a square the strip still holds one line of its text, so
+          its height does not change when the first problem arrives. */}
+      <span className="font-mono font-bold text-muted-foreground">{start ?? ' '}</span>
       {moves.map((move, i) => {
         const isFinalTarget = showFeedback && i === moves.length - 1 && move === end;
         return (

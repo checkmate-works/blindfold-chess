@@ -65,10 +65,13 @@ export function SessionHeader({
           problem arrives. */}
       <AwaitingServerInputLock
         active={awaitingServer}
-        className="flex justify-between items-center min-h-14 pb-4 mb-4"
+        className="flex justify-between items-center pb-4 mb-4"
       >
         {countdown !== null ? (
-          <ChallengeCountdownNumber countdown={countdown} className="text-5xl mx-auto" />
+          // `h-14`: the piece box's height, the tallest thing in the row.
+          <div className="h-14 mx-auto flex items-center">
+            <ChallengeCountdownNumber countdown={countdown} className="text-5xl" />
+          </div>
         ) : (
           <div className="flex items-center gap-6">
             <div className="bg-primary/10 p-2 rounded-lg text-primary w-14 h-14 flex items-center justify-center border border-primary/20">
