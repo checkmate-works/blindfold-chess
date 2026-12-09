@@ -1,39 +1,18 @@
-import { useIsFocused, useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-
-import { HOME_ACCOUNT_TARGET } from "../../../features/help/screen-tours";
-import { useSpotlightTarget } from "../../../features/help/spotlight";
-import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
 import { TabStack } from "../../../navigation/stack-options";
 
 /**
- * The home tab's stack. Its header carries the person icon into mypage
- * (`app/mypage.tsx`, pushed on the root stack), the one entry to the
- * account, the user's records and settings, as in the mahjong app. Settings has no tab of its own and is
- * reached from mypage.
+ * The home tab's stack. The account, the user's records, settings and
+ * Help & About are reached from the mypage tab, so the header carries
+ * nothing at its right, as the play and practice tabs' headers do.
+ *
+ * @description
+ * The empty right side is deliberate; nothing is waiting to fill it:
+ * - No bell for announcements. Announcements have no unread state, so a
+ *   bell would have nothing to mark; they are in the home body instead
+ *   (`HomeAnnouncements`: the latest three and a row into the full list).
+ * - No "?" for the home tour. The tour is shown from the introduction, and
+ *   a player sees it again by replaying the introduction from Help & About.
  */
 export default function Layout() {
-  return <TabStack titleKey="tabs.home" headerRight={() => <MypageButton />} />;
-}
-
-/**
- * The person icon. The home tour's mypage page points at it, so it is
- * registered as that page's spotlight target while home is in front.
- */
-function MypageButton() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const target = useSpotlightTarget(HOME_ACCOUNT_TARGET, {
-    enabled: useIsFocused(),
-    aboveStage: true,
-  });
-  return (
-    <HeaderIconButton
-      icon="person-circle-outline"
-      accessibilityLabel={t("mypage.title")}
-      onPress={() => router.push("/mypage")}
-      testID="home-mypage"
-      spotlightTarget={target}
-    />
-  );
+  return <TabStack titleKey="tabs.home" />;
 }

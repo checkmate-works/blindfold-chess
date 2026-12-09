@@ -30,17 +30,15 @@ import { fontWeight, spacing, touchTarget, useTheme } from "../theme";
 
 /**
  * The picture over each slide's heading: the tab the slide is about, drawn
- * as the tab bar draws it. Mypage has no tab, so the account slide gets the
- * person of the home header's way into it.
+ * as the tab bar draws it, from the same table (`TAB_ICONS`) so the two
+ * cannot drift apart. The account slide is about the mypage tab, where the
+ * account lives.
  */
 const SLIDE_ICONS: Readonly<Record<OnboardingSlide, TabIcon>> = {
   practice: TAB_ICONS.practice,
   dojo: TAB_ICONS.dojo,
   play: TAB_ICONS.play,
-  account: {
-    sf: { default: "person", selected: "person.fill" },
-    material: "account-outline",
-  },
+  account: TAB_ICONS.mypage,
 };
 
 const ICON_SIZE = 26;
