@@ -130,8 +130,8 @@ function skillLevelOf(value: number): SkillLevel {
  *
  * A new game comes with its setup's choices as route params (`playerColor`,
  * `skillLevel`, `gamePrefs`, and `startingFen` for a game from a guide's
- * position; the onboarding's first game sends no `gamePrefs` and plays
- * under the global preferences). A game picked up
+ * position; a game sent without `gamePrefs` plays under the global
+ * preferences). A game picked up
  * from the history comes as `resume`, the saved game's id, and everything
  * else is read from the device, so the game continues from the position,
  * the operation record and the settings it was left with.
@@ -250,8 +250,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const { gameId, playerColor, skillLevel } = setup;
   const start = setup;
   // "Play again" reveals the setup screen under the modal, which still holds
-  // this game's settings. A game resumed from the play tab, the saved games
-  // or the onboarding has no setup underneath, so the setup is opened over
+  // this game's settings. A game resumed from the play tab or the saved
+  // games has no setup underneath, so the setup is opened over
   // whatever is (`closeOnto`); it is also the fallback with nothing below.
   const { closeOnto, closeToMenu } = useCloseSession("/play/ai-game");
   const closeToSetup = () => closeOnto("play/ai-game/index", "/play/ai-game");

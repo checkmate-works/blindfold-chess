@@ -1694,20 +1694,6 @@
         "title": "Camino al cinturón negro",
         "body": "Todos los rangos en orden. Toca una fila para ver qué enseña ese rango y qué pide."
       }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de empezar",
-        "body": "De arriba abajo, esta pantalla muestra cómo se juega con un ejemplo, los ajustes y las guías relacionadas. Cuando estés listo, empieza con los botones de abajo."
-      },
-      "training": {
-        "title": "Entrenamiento",
-        "body": "Practica a tu ritmo, sin límite de tiempo. La × de arriba lo termina cuando quieras. Es un buen lugar para empezar."
-      },
-      "challenge": {
-        "title": "Desafío",
-        "body": "Comprueba cuántas respuestas aciertas en 60 segundos. La sesión termina al tercer error."
-      }
     }
   },
   "puzzleHelp": {

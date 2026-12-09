@@ -151,6 +151,20 @@ export default function SignUpScreen() {
             ? t("account.signUp.emailSuggestion", { email: suggestion })
             : undefined
         }
+        hintAction={
+          suggestion
+            ? {
+                title: t("account.signUp.useEmailSuggestion", {
+                  domain: suggestion.slice(suggestion.lastIndexOf("@") + 1),
+                }),
+                onPress: () => {
+                  setEmail(suggestion);
+                  setSuggestion(null);
+                  setSuggestedFor(suggestion);
+                },
+              }
+            : undefined
+        }
         placeholder={t("account.signUp.emailPlaceholder")}
         autoCapitalize="none"
         autoCorrect={false}
@@ -161,21 +175,6 @@ export default function SignUpScreen() {
         keyboardType="email-address"
         textContentType="username"
       />
-      {suggestion && (
-        <Button
-          title={t("account.signUp.useEmailSuggestion", {
-            domain: suggestion.slice(suggestion.lastIndexOf("@") + 1),
-          })}
-          variant="outline"
-          size="sm"
-          onPress={() => {
-            setEmail(suggestion);
-            setSuggestion(null);
-            setSuggestedFor(suggestion);
-          }}
-          style={styles.suggestion}
-        />
-      )}
       <TextField
         label={t("account.signUp.passwordLabel")}
         ref={passwordRef}
@@ -246,9 +245,6 @@ const styles = StyleSheet.create({
   },
   error: {
     fontSize: fontSize.sm,
-  },
-  suggestion: {
-    alignSelf: "flex-start",
   },
   switchRow: {
     flexDirection: "row",

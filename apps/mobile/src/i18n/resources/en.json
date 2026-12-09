@@ -1694,20 +1694,6 @@
         "title": "Road to black belt",
         "body": "Every rank in order. Tap a row to see what that rank teaches and what it asks for."
       }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Before you start",
-        "body": "From the top, this screen shows how to play with an example, the settings, and the related guides. When you are ready, start from the buttons at the bottom."
-      },
-      "training": {
-        "title": "Training",
-        "body": "Practice at your own pace with no time limit. The × at the top ends it whenever you like. It is a good place to start."
-      },
-      "challenge": {
-        "title": "Challenge",
-        "body": "See how many you can get right in 60 seconds. The run ends at your third mistake."
-      }
     }
   },
   "puzzleHelp": {

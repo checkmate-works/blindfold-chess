@@ -15,8 +15,7 @@ import {
  * untimed training. The web page lists no articles, but the diagonals
  * article is the drill's subject, so the app links it; the ? in the header
  * keeps the web tutorial's two pages on what a diagonal and an
- * anti-diagonal are. It is the one setup whose help points at its
- * Training and Challenge buttons with the spotlight (`spotlightHelp`).
+ * anti-diagonal are.
  */
 export default function DiagonalQuizSetup() {
   const router = useRouter();
@@ -28,7 +27,6 @@ export default function DiagonalQuizSetup() {
       onStart={() => router.push("/practice/diagonal-quiz/session")}
       onStartTraining={() => router.push("/practice/diagonal-quiz/training")}
       helpVisuals={DIAGONAL_QUIZ_HELP_VISUALS}
-      spotlightHelp
     >
       <HowToPlaySection
         title={t("moduleHelp.diagonalQuiz.howToPlay.title")}
