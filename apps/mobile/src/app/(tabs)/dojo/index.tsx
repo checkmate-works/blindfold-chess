@@ -11,6 +11,7 @@ import {
 import {
   CelebrationMark,
   DoneMark,
+  ListIcon,
   ListRow,
   ListSection,
 } from "../../../components";
@@ -63,6 +64,17 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * report carries what the server grades, so their rows open the AI-game
  * setup.
  *
+ * After the list of ranks, a section of one row opens the learn index
+ * (`learn/index`: the guides by rank, the articles and the columns), pushed
+ * on the root stack so Back returns here. The index is not a tab: iOS folds
+ * a tab bar of more than five tabs into "More", so the five are home, dojo,
+ * play, practice and My Page, and the learn index is what the dojo's learn
+ * stage reads, in rank order. The guides themselves open directly from the
+ * next-step button, a rank's screen and a practice setup's related
+ * articles, so a tab of its own would save only the one tap to the index.
+ * The row sits at the end of the tab rather than in the header, whose one
+ * button is the tour's "?".
+ *
  * @flow
  * 1. A requirement row of the next goal opens that module's setup (where
  *    the challenge starts), the rank's exam, or the AI-game setup
@@ -73,6 +85,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  *    when it is out of sight. The list of ranks is lit up by one row, the
  *    next rank's (1dan's once all are earned): the whole list never fits
  *    above the sheet.
+ * 4. The learn row opens the learn index of guides and articles; the learn
+ *    stage cell of the next goal opens it too
  */
 export default function DojoTab() {
   const { t } = useTranslation();
@@ -187,6 +201,16 @@ export default function DojoTab() {
               row
             );
           })}
+        </ListSection>
+
+        <ListSection>
+          <ListRow
+            testID="dojo-learn"
+            leading={<ListIcon ionicon="book-outline" />}
+            title={t("learn.title")}
+            subtitle={t("learn.description")}
+            onPress={() => router.push("/learn")}
+          />
         </ListSection>
       </TabTourScrollView>
       <ScreenTourSheet
