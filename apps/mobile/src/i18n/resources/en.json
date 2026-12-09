@@ -1216,6 +1216,7 @@
       "title": "Enter Confirmation Code",
       "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
       "changeEmail": "Change email address",
+      "noEmailTitle": "Didn’t get the email?",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",

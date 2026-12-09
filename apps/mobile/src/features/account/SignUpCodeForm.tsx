@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button, TextField } from "../../components";
+import { Button, Card, TextField } from "../../components";
 import { supabase } from "../../auth/supabase-client";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 import { confirmSignUpCode } from "./sign-up-confirmation";
@@ -53,13 +53,21 @@ type Props = {
  * email carries a code too.
  *
  * The address the code went to stands on a line of its own, larger than the
- * text around it, with "Change email address" right under it. A mistyped
- * address is the usual reason no code arrives, and nothing else tells the
- * user so: the send succeeds and the email bounces later, out of the app's
- * sight (and an address that is already registered gets no email at all,
- * with the same answer, so that sign-up does not reveal which addresses
- * have accounts). Inside a sentence, a one-letter slip in the part before
- * the @ was easy to read past; on its own line it is what the eye lands on.
+ * text around it. A mistyped address is the usual reason no code arrives,
+ * and nothing else tells the user so: the send succeeds and the email
+ * bounces later, out of the app's sight (and an address that is already
+ * registered gets no email at all, with the same answer, so that sign-up
+ * does not reveal which addresses have accounts). Inside a sentence, a
+ * one-letter slip in the part before the @ was easy to read past; on its own
+ * line it is what the eye lands on, so the user can spot the slip without a
+ * button pointing at it.
+ *
+ * Everything for "the email has not come" sits in one panel under the
+ * Confirm button, headed "Didn't get the email?": the spam-folder hint,
+ * "Resend code", and "Change email address" last, as a plain text button.
+ * Most users get the code and never need any of it; an outlined "Change
+ * email address" right under the address competed with the code field for
+ * the first look, and read as a suggestion that the address was wrong.
  * Changing the address goes back to the sign-up form rather than editing it
  * here, because a new address needs a new registration.
  */
@@ -146,17 +154,6 @@ export function SignUpCodeForm({
       >
         {email}
       </Text>
-      <Button
-        title={t("account.confirmCode.changeEmail")}
-        variant="outline"
-        size="sm"
-        icon="create-outline"
-        onPress={onChangeEmail}
-        style={styles.changeEmail}
-      />
-      <Text style={[styles.body, { color: colors.mutedForeground }]}>
-        {t("account.confirmCode.checkSpam")}
-      </Text>
       <TextField
         label={t("account.confirmCode.codeLabel")}
         value={code}
@@ -195,13 +192,29 @@ export function SignUpCodeForm({
         size="lg"
         fullWidth
       />
-      <Button
-        title={t("account.confirmCode.resend")}
-        variant="ghost"
-        size="sm"
-        onPress={handleResend}
-        loading={resending}
-      />
+      <Card style={styles.helpCard}>
+        <Text style={[styles.helpTitle, { color: colors.foreground }]}>
+          {t("account.confirmCode.noEmailTitle")}
+        </Text>
+        <Text style={[styles.small, { color: colors.mutedForeground }]}>
+          {t("account.confirmCode.checkSpam")}
+        </Text>
+        <Button
+          title={t("account.confirmCode.resend")}
+          variant="outline"
+          size="sm"
+          icon="refresh"
+          onPress={handleResend}
+          loading={resending}
+          fullWidth
+        />
+        <Button
+          title={t("account.confirmCode.changeEmail")}
+          variant="ghost"
+          size="sm"
+          onPress={onChangeEmail}
+        />
+      </Card>
       <Text
         style={[styles.small, styles.center, { color: colors.mutedForeground }]}
       >
@@ -234,8 +247,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
   },
-  changeEmail: {
-    alignSelf: "flex-start",
+  helpCard: {
+    gap: spacing.sm,
+  },
+  helpTitle: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
   },
   small: {
     fontSize: fontSize.sm,

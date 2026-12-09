@@ -1216,6 +1216,7 @@
       "title": "Digite o Código de Confirmação",
       "description": "Enviamos um código de confirmação para este endereço. Digite-o para concluir o cadastro.",
       "changeEmail": "Alterar e-mail",
+      "noEmailTitle": "Não recebeu o e-mail?",
       "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico.",
       "codeLabel": "Código de confirmação",
       "submit": "Confirmar",
