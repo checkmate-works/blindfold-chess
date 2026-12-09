@@ -23,9 +23,11 @@ const APP_DIR = join(__dirname, "..", "..", "app");
 
 /**
  * The components that frame a screen. `Screen` and `TabScrollView` apply
- * the column; the `Practice*Screen` parts are built on `Screen`, and
- * `TabTourScrollView` is `TabScrollView` inside the help tour's spotlight
- * stage, used by the tab pages that have a tour.
+ * the column; the `Practice*Screen` parts and `OnboardingScreen` are built
+ * on `Screen` (the introduction's sideways pager pages by the column's
+ * width, not the window's), and `TabTourScrollView` is `TabScrollView`
+ * inside the help tour's spotlight stage, used by the tab pages that have a
+ * tour.
  */
 const FRAMES = [
   "Screen",
@@ -35,6 +37,7 @@ const FRAMES = [
   "PracticeSessionScreen",
   "PracticeTrainingScreen",
   "PracticeResultScreen",
+  "OnboardingScreen",
 ] as const;
 
 /**
@@ -50,10 +53,6 @@ const FRAMELESS_ROUTES: Record<string, string> = {
     "A form sheet sized to its content: the OS sets the sheet's width (on " +
     "iPad a card narrower than the window), and Screen's flex: 1 would " +
     "have no height to fill in a sheet as tall as its content.",
-  "onboarding.tsx":
-    "OnboardingScreen draws the whole window itself: it paints the page, " +
-    "pads the safe-area insets and sizes its sideways pager to the width " +
-    "it has, which a column around it would not match.",
 };
 
 /** Route files: `.tsx` under `app/`, without layouts and `+` special files. */
