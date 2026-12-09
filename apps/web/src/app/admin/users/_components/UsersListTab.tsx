@@ -55,7 +55,6 @@ export async function UsersListTab({
     totalPages,
     totalCount,
     profileMap,
-    subscriptionMap,
     banReasonMap,
     signupPlatformMap,
     timeZoneCountryMap,
@@ -69,8 +68,6 @@ export async function UsersListTab({
   const streakNames = buildStreakBucketNames(t);
 
   const rowLabels = {
-    premium: t('usersTable.premium'),
-    free: t('usersTable.free'),
     anonymous: t('usersTable.anonymous'),
     deleted: t('usersTable.deleted'),
     banned: t('usersTable.banned'),
@@ -128,7 +125,6 @@ export async function UsersListTab({
           t('usersTable.email'),
           t('usersTable.username'),
           t('usersTable.tzCountry'),
-          t('usersTable.plan'),
           t('usersTable.status'),
           t('usersTable.signupMethod'),
           t('usersTable.signupPlatform'),
@@ -143,7 +139,6 @@ export async function UsersListTab({
             user={user}
             profile={profileMap.get(user.id)}
             filters={filters}
-            hasSubscription={subscriptionMap.has(user.id)}
             banReason={banReasonMap.get(user.id) ?? null}
             signupMethod={getSignupMethod(user)}
             signupPlatform={signupPlatformMap.get(user.id) ?? null}

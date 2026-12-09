@@ -32,7 +32,7 @@ export const JP_US_JP_PROFILES = [
 ];
 
 /**
- * Module factories for the three `vi.mock` calls every test of the
+ * Module factories for the two `vi.mock` calls every test of the
  * `users-list.ts` queries (`fetchUsersPageData` and the `fetch*Stats`
  * wrappers) needs. `vi.mock` itself has to be called in the test file —
  * vitest hoists it per file — so each file carries
@@ -40,7 +40,6 @@ export const JP_US_JP_PROFILES = [
  * ```ts
  * vi.mock('@/lib/db', () => mockAdminUsersDb());
  * vi.mock('drizzle-orm', () => mockDrizzleOrm());
- * vi.mock('@/lib/billing/subscription-constants', () => mockSubscriptionConstants());
  * ```
  *
  * (arrow-wrapped: `vi.mock` is hoisted above the imports, so a bare
@@ -76,7 +75,6 @@ export async function mockAdminUsersDb() {
     },
     profiles: { id: 'id', $inferSelect: {} },
     userRoles: { userId: 'userId', role: 'role' },
-    subscriptions: { userId: 'userId', status: 'status' },
     moderationActions: {
       targetId: 'targetId',
       reason: 'reason',
@@ -97,11 +95,6 @@ export function mockDrizzleOrm() {
     eq: (a: unknown, b: unknown) => [a, b],
     inArray: (col: unknown, vals: unknown) => [col, vals],
   };
-}
-
-/** See {@link mockAdminUsersDb}. */
-export function mockSubscriptionConstants() {
-  return { BENEFIT_ACTIVE_STATUSES: ['active'] };
 }
 
 type MockUserShape = Record<string, unknown> & { id: string };
