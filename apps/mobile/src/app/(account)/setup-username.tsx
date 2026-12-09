@@ -16,6 +16,7 @@ import {
   Button,
   FieldHeader,
   FormError,
+  Screen,
   SegmentedControl,
   TextField,
 } from "../../components";
@@ -145,127 +146,132 @@ export default function SetupUsernameScreen() {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      keyboardDismissMode="on-drag"
-    >
-      <View style={styles.group}>
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+      >
+        <View style={styles.group}>
+          <TextField
+            label={t("account.setupUsername.usernameLabel")}
+            requirement={{
+              kind: "required",
+              text: t("account.setupUsername.required"),
+            }}
+            description={t("account.setupUsername.usernameDescription")}
+            note={{
+              text: t("account.setupUsername.cannotChange"),
+              icon: "lock-closed",
+              tone: "warning",
+            }}
+            value={username}
+            onChangeText={(text) => {
+              setUsername(text.toLowerCase());
+              if (usernameError !== null) setError(null);
+            }}
+            placeholder={t("account.setupUsername.usernamePlaceholder")}
+            maxLength={USERNAME_MAX_LENGTH}
+            autoCapitalize="none"
+            autoCorrect={false}
+            hint={usernameError ?? t("account.setupUsername.usernameHint")}
+            error={usernameError !== null}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => displayNameRef.current?.focus()}
+            testID="username-input"
+          />
+          <Button
+            title={t("account.setupUsername.generateUsername")}
+            onPress={handleGenerate}
+            variant="ghost"
+            size="sm"
+            icon="shuffle"
+            disabled={busy}
+            style={styles.generate}
+            testID="generate-username"
+          />
+        </View>
         <TextField
-          label={t("account.setupUsername.usernameLabel")}
+          ref={displayNameRef}
+          label={t("account.setupUsername.displayNameLabel")}
           requirement={{
-            kind: "required",
-            text: t("account.setupUsername.required"),
+            kind: "optional",
+            text: t("account.setupUsername.optional"),
           }}
-          description={t("account.setupUsername.usernameDescription")}
+          description={t("account.setupUsername.displayNameDescription")}
           note={{
-            text: t("account.setupUsername.cannotChange"),
-            icon: "lock-closed",
-            tone: "warning",
-          }}
-          value={username}
-          onChangeText={(text) => {
-            setUsername(text.toLowerCase());
-            if (usernameError !== null) setError(null);
-          }}
-          placeholder={t("account.setupUsername.usernamePlaceholder")}
-          maxLength={USERNAME_MAX_LENGTH}
-          autoCapitalize="none"
-          autoCorrect={false}
-          hint={usernameError ?? t("account.setupUsername.usernameHint")}
-          error={usernameError !== null}
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => displayNameRef.current?.focus()}
-          testID="username-input"
-        />
-        <Button
-          title={t("account.setupUsername.generateUsername")}
-          onPress={handleGenerate}
-          variant="ghost"
-          size="sm"
-          icon="shuffle"
-          disabled={busy}
-          style={styles.generate}
-          testID="generate-username"
-        />
-      </View>
-      <TextField
-        ref={displayNameRef}
-        label={t("account.setupUsername.displayNameLabel")}
-        requirement={{
-          kind: "optional",
-          text: t("account.setupUsername.optional"),
-        }}
-        description={t("account.setupUsername.displayNameDescription")}
-        note={{
-          text: t("account.setupUsername.displayNameCanChange"),
-          icon: "create-outline",
-        }}
-        value={displayName}
-        onChangeText={(text) => {
-          setDisplayName(text);
-          if (displayNameError !== null) setError(null);
-        }}
-        placeholder={t("account.setupUsername.displayNamePlaceholder")}
-        maxLength={DISPLAY_NAME_MAX_LENGTH}
-        autoCorrect={false}
-        hint={displayNameError ?? undefined}
-        error={displayNameError !== null}
-        returnKeyType="done"
-        onSubmitEditing={handleSubmit}
-        testID="display-name-input"
-      />
-      <CountryField
-        label={t("account.setupUsername.countryLabel")}
-        requirement={{
-          kind: "optional",
-          text: t("account.setupUsername.optional"),
-        }}
-        description={t("account.setupUsername.countryDescription")}
-        note={{
-          text: t("account.setupUsername.countryCanChange"),
-          icon: "create-outline",
-        }}
-        value={country}
-        onChange={(code) => {
-          setCountry(code);
-          if (countryError !== null) setError(null);
-        }}
-        error={countryError ?? undefined}
-        disabled={busy}
-        testID="country-field"
-      />
-      <View style={styles.field}>
-        <FieldHeader
-          label={t("account.setupUsername.visibilityLabel")}
-          description={t("account.setupUsername.visibilityDescription")}
-          note={{
-            text: t("account.setupUsername.visibilityCanChange"),
+            text: t("account.setupUsername.displayNameCanChange"),
             icon: "create-outline",
           }}
+          value={displayName}
+          onChangeText={(text) => {
+            setDisplayName(text);
+            if (displayNameError !== null) setError(null);
+          }}
+          placeholder={t("account.setupUsername.displayNamePlaceholder")}
+          maxLength={DISPLAY_NAME_MAX_LENGTH}
+          autoCorrect={false}
+          hint={displayNameError ?? undefined}
+          error={displayNameError !== null}
+          returnKeyType="done"
+          onSubmitEditing={handleSubmit}
+          testID="display-name-input"
         />
-        <SegmentedControl
-          options={[
-            { value: "public", label: t("mypage.profileVisibility.public") },
-            { value: "private", label: t("mypage.profileVisibility.private") },
-          ]}
-          value={visibility}
-          onChange={setVisibility}
-          testIDPrefix="profile-visibility-"
+        <CountryField
+          label={t("account.setupUsername.countryLabel")}
+          requirement={{
+            kind: "optional",
+            text: t("account.setupUsername.optional"),
+          }}
+          description={t("account.setupUsername.countryDescription")}
+          note={{
+            text: t("account.setupUsername.countryCanChange"),
+            icon: "create-outline",
+          }}
+          value={country}
+          onChange={(code) => {
+            setCountry(code);
+            if (countryError !== null) setError(null);
+          }}
+          error={countryError ?? undefined}
+          disabled={busy}
+          testID="country-field"
         />
-      </View>
-      {formError !== null && <FormError message={formError} />}
-      <Button
-        title={t("account.setupUsername.submit")}
-        onPress={handleSubmit}
-        loading={busy}
-        disabled={username.trim().length < USERNAME_MIN_LENGTH}
-        size="lg"
-        fullWidth
-      />
-    </ScrollView>
+        <View style={styles.field}>
+          <FieldHeader
+            label={t("account.setupUsername.visibilityLabel")}
+            description={t("account.setupUsername.visibilityDescription")}
+            note={{
+              text: t("account.setupUsername.visibilityCanChange"),
+              icon: "create-outline",
+            }}
+          />
+          <SegmentedControl
+            options={[
+              { value: "public", label: t("mypage.profileVisibility.public") },
+              {
+                value: "private",
+                label: t("mypage.profileVisibility.private"),
+              },
+            ]}
+            value={visibility}
+            onChange={setVisibility}
+            testIDPrefix="profile-visibility-"
+          />
+        </View>
+        {formError !== null && <FormError message={formError} />}
+        <Button
+          title={t("account.setupUsername.submit")}
+          onPress={handleSubmit}
+          loading={busy}
+          disabled={username.trim().length < USERNAME_MIN_LENGTH}
+          size="lg"
+          fullWidth
+        />
+      </ScrollView>
+    </Screen>
   );
 }
 

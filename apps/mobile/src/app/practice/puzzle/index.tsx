@@ -9,6 +9,7 @@ import {
   BoardThumb,
   ListRow,
   ListSection,
+  Screen,
   SkeletonListSection,
 } from "../../../components";
 import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
@@ -79,7 +80,7 @@ export default function PuzzleList() {
       : [];
 
   return (
-    <>
+    <Screen edges={[]}>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
@@ -130,7 +131,7 @@ export default function PuzzleList() {
         )}
       </ScrollView>
       {help.sheet}
-    </>
+    </Screen>
   );
 }
 

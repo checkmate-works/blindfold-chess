@@ -25,6 +25,7 @@ import {
   FilterChips,
   ListRow,
   ListSection,
+  Screen,
   SkeletonListSection,
 } from "../components";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
@@ -207,40 +208,42 @@ export default function RecordsResultsScreen() {
   const reachedEnd = state !== null && state.page >= state.totalPages;
 
   return (
-    // A ScrollView rather than a FlatList: the rows sit inside one grouped
-    // panel (`ListSection`), and a page is 20 rows, so there is nothing to
-    // virtualise. The next page is asked for as the end comes near.
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}
-      scrollEventThrottle={200}
-      onScroll={({ nativeEvent }) => {
-        const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-        const fromEnd =
-          contentSize.height - layoutMeasurement.height - contentOffset.y;
-        if (fromEnd < END_REACHED_DISTANCE) void loadMore();
-      }}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await loadPage(1);
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      {header}
-      {body()}
-      {loadingMore ? (
-        <ActivityIndicator style={styles.footer} />
-      ) : reachedEnd && state.items.length > 0 ? (
-        <Text style={[styles.end, { color: colors.mutedForeground }]}>
-          {t("records.results.end")}
-        </Text>
-      ) : null}
-    </ScrollView>
+    <Screen edges={[]}>
+      {/* A ScrollView rather than a FlatList: the rows sit inside one grouped
+         panel (`ListSection`), and a page is 20 rows, so there is nothing to
+         virtualise. The next page is asked for as the end comes near. */}
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={200}
+        onScroll={({ nativeEvent }) => {
+          const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+          const fromEnd =
+            contentSize.height - layoutMeasurement.height - contentOffset.y;
+          if (fromEnd < END_REACHED_DISTANCE) void loadMore();
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await loadPage(1);
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        {header}
+        {body()}
+        {loadingMore ? (
+          <ActivityIndicator style={styles.footer} />
+        ) : reachedEnd && state.items.length > 0 ? (
+          <Text style={[styles.end, { color: colors.mutedForeground }]}>
+            {t("records.results.end")}
+          </Text>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }
 

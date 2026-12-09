@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Button, CelebrationMark } from "../../components";
+import { Button, CelebrationMark, Screen } from "../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 
 /**
@@ -28,27 +28,29 @@ export default function RegisteredScreen() {
   const { colors } = useTheme();
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <CelebrationMark size={HEADER_ICON_SIZE} />
-        <Text
-          style={[styles.title, { color: colors.foreground }]}
-          accessibilityRole="header"
-        >
-          {t("account.registered.heading")}
-        </Text>
-        <Text style={[styles.body, { color: colors.mutedForeground }]}>
-          {t("account.registered.body")}
-        </Text>
-      </View>
-      <Button
-        title={t("account.registered.done")}
-        size="lg"
-        fullWidth
-        onPress={() => navigation.getParent()?.goBack()}
-        testID="registered-done"
-      />
-    </ScrollView>
+    <Screen edges={[]}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <CelebrationMark size={HEADER_ICON_SIZE} />
+          <Text
+            style={[styles.title, { color: colors.foreground }]}
+            accessibilityRole="header"
+          >
+            {t("account.registered.heading")}
+          </Text>
+          <Text style={[styles.body, { color: colors.mutedForeground }]}>
+            {t("account.registered.body")}
+          </Text>
+        </View>
+        <Button
+          title={t("account.registered.done")}
+          size="lg"
+          fullWidth
+          onPress={() => navigation.getParent()?.goBack()}
+          testID="registered-done"
+        />
+      </ScrollView>
+    </Screen>
   );
 }
 

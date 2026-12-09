@@ -8,6 +8,7 @@ import {
   Button,
   EXTERNAL_LINK_ICON,
   FormError,
+  Screen,
   TextField,
 } from "../../components";
 import { supabase } from "../../auth/supabase-client";
@@ -66,84 +67,86 @@ export default function SignInScreen() {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      keyboardDismissMode="on-drag"
-    >
-      <OAuthButtons mode="signIn" />
-      <OAuthDivider />
-      <TextField
-        label={t("account.signIn.emailLabel")}
-        value={email}
-        onChangeText={(text) => {
-          setEmail(text);
-          setError(null);
-        }}
-        placeholder={t("account.signIn.emailPlaceholder")}
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => passwordRef.current?.focus()}
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="username"
-        testID="sign-in-email"
-      />
-      <TextField
-        label={t("account.signIn.passwordLabel")}
-        ref={passwordRef}
-        value={password}
-        onChangeText={(text) => {
-          setPassword(text);
-          setError(null);
-        }}
-        placeholder={t("account.signIn.passwordPlaceholder")}
-        autoCapitalize="none"
-        autoCorrect={false}
-        secureTextEntry
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="done"
-        onSubmitEditing={handleSubmit}
-        testID="sign-in-password"
-      />
-      {error !== null && <FormError message={error} />}
-      <Button
-        title={t("account.signIn.emailSignIn")}
-        onPress={handleSubmit}
-        loading={busy}
-        disabled={!email.trim() || !password}
-        size="lg"
-        fullWidth
-      />
-      <Button
-        title={t("account.signIn.forgotPassword")}
-        icon={EXTERNAL_LINK_ICON}
-        variant="ghost"
-        size="sm"
-        onPress={() => openWebPage("/forgot-password", i18n.language)}
-      />
-      <View style={styles.switchRow}>
-        <Text style={{ color: colors.mutedForeground }}>
-          {t("account.signIn.noAccount")}
-        </Text>
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+      >
+        <OAuthButtons mode="signIn" />
+        <OAuthDivider />
+        <TextField
+          label={t("account.signIn.emailLabel")}
+          value={email}
+          onChangeText={(text) => {
+            setEmail(text);
+            setError(null);
+          }}
+          placeholder={t("account.signIn.emailPlaceholder")}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="username"
+          testID="sign-in-email"
+        />
+        <TextField
+          label={t("account.signIn.passwordLabel")}
+          ref={passwordRef}
+          value={password}
+          onChangeText={(text) => {
+            setPassword(text);
+            setError(null);
+          }}
+          placeholder={t("account.signIn.passwordPlaceholder")}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="done"
+          onSubmitEditing={handleSubmit}
+          testID="sign-in-password"
+        />
+        {error !== null && <FormError message={error} />}
         <Button
-          title={t("account.signIn.signUp")}
+          title={t("account.signIn.emailSignIn")}
+          onPress={handleSubmit}
+          loading={busy}
+          disabled={!email.trim() || !password}
+          size="lg"
+          fullWidth
+        />
+        <Button
+          title={t("account.signIn.forgotPassword")}
+          icon={EXTERNAL_LINK_ICON}
           variant="ghost"
           size="sm"
-          onPress={() =>
-            router.push(
-              email.trim()
-                ? { pathname: "/sign-up", params: { email: email.trim() } }
-                : "/sign-up",
-            )
-          }
+          onPress={() => openWebPage("/forgot-password", i18n.language)}
         />
-      </View>
-    </ScrollView>
+        <View style={styles.switchRow}>
+          <Text style={{ color: colors.mutedForeground }}>
+            {t("account.signIn.noAccount")}
+          </Text>
+          <Button
+            title={t("account.signIn.signUp")}
+            variant="ghost"
+            size="sm"
+            onPress={() =>
+              router.push(
+                email.trim()
+                  ? { pathname: "/sign-up", params: { email: email.trim() } }
+                  : "/sign-up",
+              )
+            }
+          />
+        </View>
+      </ScrollView>
+    </Screen>
   );
 }
 

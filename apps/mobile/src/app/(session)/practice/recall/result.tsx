@@ -1,11 +1,5 @@
 import { useMemo } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { replayMoves } from "@blindfold-chess/features/chess-core";
@@ -35,6 +29,7 @@ import {
   positionOfEntry,
   type PlyOutcome,
 } from "../../../../features/recall/recall-state";
+import { useContentWidth } from "../../../../layout";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
@@ -98,7 +93,7 @@ export default function RecallResult() {
   // The step buttons span the board's width, not the screen's. The board
   // is only looked at here, so it keeps the column's own margins rather
   // than reaching out to a played-on board's narrow ones.
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const boardSize = useChessBoardSize(width - spacing.lg * 2);
   const outcomes = useMemo(() => plyOutcomes(log), [log]);
   const outcomeColor: Record<PlyOutcome, string> = {
