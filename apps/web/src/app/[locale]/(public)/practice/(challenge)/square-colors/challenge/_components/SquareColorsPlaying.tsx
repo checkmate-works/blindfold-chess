@@ -61,7 +61,6 @@ export function SquareColorsPlaying({
   return (
     <div className="max-w-md mx-auto">
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={onTogglePause}
         className="px-8 pt-8 text-center"
@@ -86,6 +85,7 @@ export function SquareColorsPlaying({
             onAnswer={onAnswer}
             boardTheme={boardTheme}
             disabled={inputDisabled}
+            countdown={countdown}
           />
         </AwaitingServerInputLock>
 

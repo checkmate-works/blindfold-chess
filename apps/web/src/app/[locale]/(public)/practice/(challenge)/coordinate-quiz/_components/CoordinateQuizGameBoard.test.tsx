@@ -42,3 +42,22 @@ describe('CoordinateQuizGameBoard target coordinate', () => {
     expect(screen.queryByText('e4')).toBeNull();
   });
 });
+
+describe('CoordinateQuizGameBoard countdown', () => {
+  // The board carries no coordinates, so only the side to move and the target
+  // would give the question away; both stay out while the count runs over the
+  // board.
+  it('leaves the side and the target out while counting down', () => {
+    renderBoard({ countdown: 1 });
+
+    expect(screen.getByTestId('countdown-overlay').textContent).toBe('1');
+    expect(screen.queryByText('e4')).toBeNull();
+    expect(screen.queryByText('whiteToMove')).toBeNull();
+  });
+
+  it('draws no blur of its own over the board', () => {
+    renderBoard({ countdown: 2 });
+
+    expect(screen.getByTestId('countdown-overlay').className).not.toContain('backdrop-blur');
+  });
+});

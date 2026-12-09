@@ -13,6 +13,7 @@ import type { Side } from '@blindfold-chess/types';
 
 import { getBoardThemeColors } from '@/lib/games/board-themes';
 
+import { ChallengeCountdownOverlay } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownOverlay';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 type Props = {
@@ -21,6 +22,12 @@ type Props = {
   onQuadrantClick: (id: QuadrantId) => void;
   disabled?: boolean;
   orientation?: Side;
+  /**
+   * The challenge's pre-run countdown. While set, the count stands over the
+   * board and the coordinates are left off: they are the only thing on the
+   * board that tells which side it is seen from. Training leaves it out.
+   */
+  countdown?: number | null;
 };
 
 /**
@@ -37,6 +44,7 @@ export default function QuadrantBoard({
   onQuadrantClick,
   disabled,
   orientation = 'white',
+  countdown = null,
 }: Props) {
   const { preferences, isLoaded } = useGamePreferences();
 
@@ -125,7 +133,7 @@ export default function QuadrantBoard({
     <div className="mx-auto w-full max-w-xs sm:max-w-sm relative group rounded-md overflow-hidden">
       <BoardLayout
         flipped={orientation === 'black'}
-        showCoordinates={preferences.showCoordinates}
+        showCoordinates={preferences.showCoordinates && countdown === null}
         themeColors={themeColors}
         renderSquare={renderSquare}
         squareProps={squareProps}
@@ -158,6 +166,8 @@ export default function QuadrantBoard({
         <div className={`absolute top-0 right-0 h-1/2 w-[3px] ${getSegmentColor(['tr'])}`} />
         <div className={`absolute bottom-0 right-0 h-1/2 w-[3px] ${getSegmentColor(['br'])}`} />
       </div>
+
+      <ChallengeCountdownOverlay countdown={countdown} />
     </div>
   );
 }

@@ -21,6 +21,8 @@ type Props = {
    * has the between-questions pause.
    */
   disabled: boolean;
+  /** The challenge's pre-run countdown, shown in the square's place. */
+  countdown?: number | null;
 };
 
 /**
@@ -39,12 +41,17 @@ export function SquareColorsQuestionPanel({
   onAnswer,
   boardTheme,
   disabled,
+  countdown = null,
 }: Props) {
   const t = useTranslations('practice.squareColors');
 
   return (
     <>
-      <SquareColorQuestionDisplay currentSquare={currentSquare} lastAnswer={lastAnswer} />
+      <SquareColorQuestionDisplay
+        currentSquare={currentSquare}
+        lastAnswer={lastAnswer}
+        countdown={countdown}
+      />
 
       <ArrowKeyAnswer
         disabled={disabled}

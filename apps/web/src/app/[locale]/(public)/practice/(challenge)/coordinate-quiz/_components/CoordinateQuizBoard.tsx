@@ -44,14 +44,14 @@ export function CoordinateQuizBoard({
 
   if (!isLoaded) {
     return (
-      <div className="inline-block w-full max-w-md">
+      <div className="block w-full max-w-md mx-auto">
         <BoardSkeleton />
       </div>
     );
   }
 
   return (
-    <div className="inline-block w-full max-w-md">
+    <div className="block w-full max-w-md mx-auto">
       <div className="relative w-full aspect-square overflow-hidden rounded-none sm:rounded-lg">
         {ranks.map((rank, rankIndex) => (
           <div key={rank} className="flex h-[12.5%]">

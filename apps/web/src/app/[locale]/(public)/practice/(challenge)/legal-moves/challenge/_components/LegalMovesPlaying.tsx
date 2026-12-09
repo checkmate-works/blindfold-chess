@@ -64,7 +64,6 @@ export function LegalMovesPlaying({
   return (
     <div>
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={onTogglePause}
         className="px-8 pt-8 text-center"
@@ -88,6 +87,7 @@ export function LegalMovesPlaying({
             onAnswer={onAnswer}
             getQuestion={getQuestion}
             disabled={inputDisabled}
+            countdown={countdown}
           />
         </AwaitingServerInputLock>
 
