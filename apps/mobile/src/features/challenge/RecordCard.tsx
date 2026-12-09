@@ -141,7 +141,7 @@ export function RecordCard({
         );
       })}
       <ListRow
-        leading={<ListIcon ionicon="trending-up" tint={colors.primary} />}
+        leading={<ListIcon ionicon="trending-up" tone="blue" />}
         title={t("challenge.recordCard.viewMyRecords")}
         onPress={() =>
           openRootScreen({ pathname: "/records", params: { menu: menuType } })
