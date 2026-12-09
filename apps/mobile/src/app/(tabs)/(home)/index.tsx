@@ -24,23 +24,24 @@ import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
  * towards the rank. Announcements come last: they are there to be noticed,
  * not acted on, and both they and the puzzle disappear when there is none.
  *
- * The player's username, rank, level and EXP are not repeated here: mypage,
- * behind the header's person icon, already heads with them.
+ * The player's username, rank, level and EXP are not repeated here: the
+ * mypage tab already heads with them.
  * `NextRankCard`'s contents belong to the dojo feature; this screen only
  * decides where it sits.
  *
  * Home lists no practices and no AI game: the next-rank card already points
  * at the next practice, and the play tab sits in the middle of the tab bar,
  * with a badge counting the games left in progress. Replaying the
- * introduction lives in settings.
+ * introduction lives in Help & About, a row of the mypage tab.
  *
  * The introduction, read to its last slide, lands here with the home
  * tour up (`useOnboardingTour`, `SCREEN_TOURS.home`): what the top card is,
- * what the tabs hold, where mypage is. The top card and the person icon are
- * lit up while their page is open (`SCREEN_TOUR_TARGETS.home`); the tab bar
- * is not, being under the sheet. That is the tour's only way in. The
- * header's one trailing slot is the person icon, and a "?" beside it would
- * put two icons where the other tabs have one or none.
+ * what the tabs hold, where mypage is. Only the top card is lit up while its
+ * page is open (`SCREEN_TOUR_TARGETS.home`); the tab bar, where the tabs and
+ * the mypage tab are, is not, being under the sheet. That is the tour's only
+ * way in: the header has no "?" (its right side is left empty, as the play
+ * and practice tabs' are), and the tour is seen again by replaying the
+ * introduction.
  */
 export default function HomeTab() {
   const tour = useOnboardingTour();
