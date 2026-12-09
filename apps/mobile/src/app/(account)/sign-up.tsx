@@ -11,14 +11,19 @@ import {
   suggestEmailDomain,
 } from "@blindfold-chess/features/account";
 
-import { Button, TextField } from "../../components";
+import { Button, FormError, TextField } from "../../components";
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 import {
   OAuthButtons,
   OAuthDivider,
 } from "../../features/account/OAuthButtons";
 import { SignUpCodeForm } from "../../features/account/SignUpCodeForm";
-import { useTheme, fontSize, spacing } from "../../theme";
+import {
+  PASSWORD_MISMATCH,
+  signUpErrorOf,
+  type SignUpError,
+} from "../../features/account/sign-up-error";
+import { useTheme, spacing } from "../../theme";
 
 /**
  * Sign-up. The one-tap providers come first: they finish inside the app,
@@ -45,6 +50,12 @@ import { useTheme, fontSize, spacing } from "../../theme";
  * address whose suggestion was never shown shows it first instead of
  * sending; once shown, the user may keep the address as typed (a rare real
  * domain can be one letter from a provider's), and the next tap sends it.
+ *
+ * A failure about one field is shown under that field, which gets the
+ * focus: a password the server's rules reject under the password, two
+ * passwords that differ under the confirmation. One no field owns (a rate
+ * limit, any other failure) is the form's `FormError` above the button.
+ * Editing a field clears the error, since the user is acting on it.
  */
 export default function SignUpScreen() {
   const { t } = useTranslation();
@@ -61,7 +72,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignUpError | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   // The address the suggestion was last worked out for, so submitting shows
@@ -82,11 +93,27 @@ export default function SignUpScreen() {
     return suggested !== null;
   };
 
+  /** Shows `failure`, focusing the field it is about. */
+  const fail = (failure: SignUpError) => {
+    setError(failure);
+    if (failure.field === "password") passwordRef.current?.focus();
+    if (failure.field === "confirm") confirmRef.current?.focus();
+  };
+  // The message of `error`, where it is shown. The keys it can hold are
+  // listed on `signUpErrorOf` and `PASSWORD_MISMATCH`.
+  const errorMessage = (field: SignUpError["field"]) =>
+    error?.field === field
+      ? t(error.key, { minLength: MIN_PASSWORD_LENGTH })
+      : null;
+  const passwordError = errorMessage("password");
+  const confirmError = errorMessage("confirm");
+  const formError = errorMessage(null);
+
   const handleSubmit = async () => {
     if (busy || !email.trim() || !password || !confirm) return;
     if (suggestedFor !== email.trim() && showSuggestion()) return;
     if (password !== confirm) {
-      setError(t("account.signUp.passwordMismatch"));
+      fail(PASSWORD_MISMATCH);
       return;
     }
     const address = email.trim();
@@ -104,18 +131,7 @@ export default function SignUpScreen() {
     }
     const code =
       typeof response === "string" ? response : await errorCodeOf(response);
-    // account.validation.password.{tooShort,missingLetter,missingDigit,weak}
-    if (code?.startsWith("password:")) {
-      setError(
-        t(`account.validation.password.${code.slice("password:".length)}`, {
-          minLength: MIN_PASSWORD_LENGTH,
-        }),
-      );
-    } else if (code === "rateLimited") {
-      setError(t("account.signUp.rateLimited"));
-    } else {
-      setError(t("account.signUp.emailSignUpError"));
-    }
+    fail(signUpErrorOf(code));
   };
 
   if (sentTo !== null) {
@@ -144,6 +160,7 @@ export default function SignUpScreen() {
         onChangeText={(text) => {
           setEmail(text);
           setSuggestion(null);
+          setError(null);
         }}
         onBlur={showSuggestion}
         hint={
@@ -179,7 +196,12 @@ export default function SignUpScreen() {
         label={t("account.signUp.passwordLabel")}
         ref={passwordRef}
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(text) => {
+          setPassword(text);
+          setError(null);
+        }}
+        hint={passwordError ?? undefined}
+        error={passwordError !== null}
         placeholder={t("account.signUp.passwordPlaceholder", {
           minLength: MIN_PASSWORD_LENGTH,
         })}
@@ -196,7 +218,12 @@ export default function SignUpScreen() {
         label={t("account.signUp.confirmPasswordLabel")}
         ref={confirmRef}
         value={confirm}
-        onChangeText={setConfirm}
+        onChangeText={(text) => {
+          setConfirm(text);
+          setError(null);
+        }}
+        hint={confirmError ?? undefined}
+        error={confirmError !== null}
         placeholder={t("account.signUp.confirmPasswordPlaceholder")}
         autoCapitalize="none"
         autoCorrect={false}
@@ -206,15 +233,7 @@ export default function SignUpScreen() {
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
       />
-      {error && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={[styles.error, { color: colors.destructive }]}
-        >
-          {error}
-        </Text>
-      )}
+      {formError !== null && <FormError message={formError} />}
       <Button
         title={t("account.signUp.emailSignUp")}
         onPress={handleSubmit}
@@ -242,9 +261,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.md,
-  },
-  error: {
-    fontSize: fontSize.sm,
   },
   switchRow: {
     flexDirection: "row",
