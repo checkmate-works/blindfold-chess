@@ -210,6 +210,15 @@ export const chessColors = {
   boardHighlightCorrect: "#22c55e",
   boardHighlightIncorrect: "#ef4444",
   /**
+   * The coordinate quiz's answer square once a question is answered:
+   * Tailwind's `green-500` with an inset `green-600` ring at half opacity.
+   * The same in both modes, as the squares around it are. The web darkens
+   * it to `green-700` in dark mode; the app keeps the board one picture in
+   * both modes instead.
+   */
+  boardTarget: "#22c55e",
+  boardTargetRing: "rgba(22, 163, 74, 0.5)",
+  /**
    * The square a board points the player to (a quiz's target, the square
    * just filled in a help picture, the rank being read), laid over the
    * square at partial opacity. The brand's blue in both modes, not
