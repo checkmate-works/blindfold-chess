@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { ListIcon, ListRow, ListSection } from "../../components";
-import { useTheme } from "../../theme";
 
 /**
  * The one way a signed-out player is invited to sign in around something
@@ -34,13 +33,12 @@ export function SignInRow({
   testID: string;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
 
   return (
     <ListSection>
       <ListRow
-        leading={<ListIcon ionicon={ionicon} tint={colors.primary} />}
+        leading={<ListIcon ionicon={ionicon} tone="blue" />}
         title={t("settings.account.signIn")}
         subtitle={benefit}
         onPress={() => router.push("/sign-in")}

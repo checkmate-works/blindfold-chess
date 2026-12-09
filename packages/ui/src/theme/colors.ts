@@ -209,6 +209,38 @@ export const chessColors = {
   boardHighlight: "#ffff00",
   boardHighlightCorrect: "#22c55e",
   boardHighlightIncorrect: "#ef4444",
+  /**
+   * The coordinate quiz's answer square once a question is answered:
+   * Tailwind's `green-500` with an inset `green-600` ring at half opacity.
+   * The same in both modes, as the squares around it are. The web darkens
+   * it to `green-700` in dark mode; the app keeps the board one picture in
+   * both modes instead.
+   */
+  boardTarget: "#22c55e",
+  boardTargetRing: "rgba(22, 163, 74, 0.5)",
+  /**
+   * The square a board points the player to (a quiz's target, the square
+   * just filled in a help picture, the rank being read), laid over the
+   * square at partial opacity. The brand's blue in both modes, not
+   * `primary`: the board does not change with the mode, and dark mode's
+   * `primary` is a warm white that washed the square out instead of
+   * marking it.
+   */
+  boardFocus: "#3893E8",
+  /**
+   * A mark drawn on a square (the knight tour's cross on a visited square).
+   * Light mode's text colour in both modes, for the same reason: dark
+   * mode's light `foreground` faded into the light squares.
+   */
+  boardMark: "#3d3d3d",
+  /**
+   * Text laid over the board itself (the coordinate quiz's target name, the
+   * countdown before a timed session). White in both modes, with a dark
+   * shadow behind it: the board's squares do not change with the mode, so a
+   * mode colour such as `primaryForeground` (near-black in dark mode) would
+   * vanish on the dark squares. The web draws the same text `text-white`.
+   */
+  boardOverlayText: "#ffffff",
 } as const;
 
 /**

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { spacing } from "../theme";
+import { chessColors, spacing } from "../theme";
 
 type BoardCountdownProps = {
   /**
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   text: {
-    color: "#ffffff",
+    color: chessColors.boardOverlayText,
     fontSize: 96,
     fontWeight: "900",
     textShadowColor: "rgba(0, 0, 0, 0.5)",

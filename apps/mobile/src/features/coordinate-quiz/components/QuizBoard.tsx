@@ -74,7 +74,7 @@ export function QuizBoard({
   onSquarePress,
   countdown = null,
 }: QuizBoardProps) {
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
   const countingDown = countdown !== null;
   const showingResult = question !== null && answeredSquare !== null;
   const highlights = useMemo(() => {
@@ -98,7 +98,10 @@ export function QuizBoard({
       {question && !showingResult && !countingDown && (
         <View style={styles.overlayContainer} pointerEvents="none">
           <Text
-            style={[styles.overlayText, { color: colors.primaryForeground }]}
+            style={[
+              styles.overlayText,
+              { color: chessColors.boardOverlayText },
+            ]}
           >
             {question.targetSquare}
           </Text>

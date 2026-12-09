@@ -13,17 +13,6 @@ import type { Square } from "../lib/types";
  */
 export type SquareHighlight = "correct" | "incorrect" | "target";
 
-/**
- * The web's `CoordinateQuizBoard` colours: `bg-success` / `bg-destructive`
- * for the pressed square, and Tailwind's `green-500` (`green-700` in dark
- * mode) with an inset `green-600/50` (`green-800/50`) ring for the target.
- * The target greens have no theme token on either platform.
- */
-const TARGET_COLORS = {
-  light: { fill: "#22c55e", ring: "rgba(22, 163, 74, 0.5)" },
-  dark: { fill: "#15803d", ring: "rgba(22, 101, 52, 0.5)" },
-} as const;
-
 type ChessBoardSquareProps = {
   square: Square;
   onPress: (square: Square) => void;
@@ -41,9 +30,8 @@ export const ChessBoardSquare = memo(function ChessBoardSquare({
   disabled,
   size,
 }: ChessBoardSquareProps) {
-  const { colors, isDark } = useTheme();
+  const { colors, chessColors } = useTheme();
   const theme = boardThemeColors[boardTheme];
-  const target = TARGET_COLORS[isDark ? "dark" : "light"];
 
   const backgroundColor =
     highlight === "correct"
@@ -51,7 +39,7 @@ export const ChessBoardSquare = memo(function ChessBoardSquare({
       : highlight === "incorrect"
         ? colors.destructive
         : highlight === "target"
-          ? target.fill
+          ? chessColors.boardTarget
           : computeSquareColor(square) === "light"
             ? theme.light
             : theme.dark;
@@ -67,7 +55,7 @@ export const ChessBoardSquare = memo(function ChessBoardSquare({
         { width: size, height: size, backgroundColor },
         highlight === "target" && {
           borderWidth: 2,
-          borderColor: target.ring,
+          borderColor: chessColors.boardTargetRing,
         },
       ]}
     />
