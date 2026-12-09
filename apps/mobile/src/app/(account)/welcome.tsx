@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 
-import { Button, ExternalTextLink, TrophyMark } from "../../components";
+import { Button, ExternalTextLink, Screen, TrophyMark } from "../../components";
 import { OAuthButtons } from "../../features/account/OAuthButtons";
 import { openWebPage } from "../../lib/web-pages";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
@@ -36,45 +36,47 @@ export default function WelcomeScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <TrophyMark size={HEADER_ICON_SIZE} />
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          {t("account.welcome.heading")}
-        </Text>
-        <Text style={[styles.body, { color: colors.mutedForeground }]}>
-          <Trans
-            i18nKey={
-              from === "game"
-                ? "account.welcome.bodyGame"
-                : "account.welcome.body"
-            }
-            components={{
-              web: (
-                <ExternalTextLink
-                  fontSize={fontSize.md}
-                  onPress={() => openWebPage("", i18n.language)}
-                />
-              ),
-            }}
-          />
-        </Text>
-      </View>
-      <OAuthButtons mode="signUp" />
-      <Button
-        title={t("account.welcome.signUpWithEmail")}
-        variant="outline"
-        size="lg"
-        fullWidth
-        onPress={() => router.push("/sign-up")}
-      />
-      <Button
-        title={t("account.welcome.later")}
-        variant="ghost"
-        size="sm"
-        onPress={() => navigation.getParent()?.goBack()}
-      />
-    </ScrollView>
+    <Screen edges={[]}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <TrophyMark size={HEADER_ICON_SIZE} />
+          <Text style={[styles.title, { color: colors.foreground }]}>
+            {t("account.welcome.heading")}
+          </Text>
+          <Text style={[styles.body, { color: colors.mutedForeground }]}>
+            <Trans
+              i18nKey={
+                from === "game"
+                  ? "account.welcome.bodyGame"
+                  : "account.welcome.body"
+              }
+              components={{
+                web: (
+                  <ExternalTextLink
+                    fontSize={fontSize.md}
+                    onPress={() => openWebPage("", i18n.language)}
+                  />
+                ),
+              }}
+            />
+          </Text>
+        </View>
+        <OAuthButtons mode="signUp" />
+        <Button
+          title={t("account.welcome.signUpWithEmail")}
+          variant="outline"
+          size="lg"
+          fullWidth
+          onPress={() => router.push("/sign-up")}
+        />
+        <Button
+          title={t("account.welcome.later")}
+          variant="ghost"
+          size="sm"
+          onPress={() => navigation.getParent()?.goBack()}
+        />
+      </ScrollView>
+    </Screen>
   );
 }
 
