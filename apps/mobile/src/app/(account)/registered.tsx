@@ -1,10 +1,8 @@
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "../../components";
-import { useAuth } from "../../auth/use-auth";
-import { MENTOR } from "../../features/onboarding/constants/mentor";
+import { Button, CelebrationMark } from "../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 
 /**
@@ -16,45 +14,29 @@ import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
  * only sign that the account now existed was its absence. Worse, the next
  * thing on screen was whatever that screen had to say for itself, so a
  * notice about something done before signing up read as the outcome of
- * signing up. This screen is the outcome: the name the account got, what
- * having it changes, and one button that closes the modal.
+ * signing up. This screen is the outcome: a party popper, what having the
+ * account changes, and one button that closes the modal. The username is
+ * not repeated here: the player typed it on the screen just before.
  *
  * What it promises is what `welcome` offered, now in the present tense. It
  * says nothing about the run played before registering, for the reason
  * `welcome` does not: that run was graded on the device and was never sent.
- *
- * The username is read from the account `setup-username` reloaded before
- * coming here; the line is left out if it is somehow not there, rather than
- * holding the screen back for it.
  */
 export default function RegisteredScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { colors } = useTheme();
-  const { account } = useAuth();
-  const username = account?.username;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.mentor}>
-        <Image
-          source={MENTOR.avatar}
-          style={[styles.avatar, { backgroundColor: colors.muted }]}
-        />
+      <View style={styles.header}>
+        <CelebrationMark size={HEADER_ICON_SIZE} />
         <Text
           style={[styles.title, { color: colors.foreground }]}
           accessibilityRole="header"
         >
           {t("account.registered.heading")}
         </Text>
-        {username ? (
-          <Text
-            style={[styles.username, { color: colors.foreground }]}
-            testID="registered-username"
-          >
-            {username}
-          </Text>
-        ) : null}
         <Text style={[styles.body, { color: colors.mutedForeground }]}>
           {t("account.registered.body")}
         </Text>
@@ -70,29 +52,22 @@ export default function RegisteredScreen() {
   );
 }
 
+/** The party popper's size: large enough to stand as the screen's picture. */
+const HEADER_ICON_SIZE = 72;
+
 const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.md,
   },
-  mentor: {
+  header: {
     alignItems: "center",
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-  },
   title: {
     fontSize: fontSize.xl,
     fontWeight: fontWeight.bold,
-    textAlign: "center",
-  },
-  username: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
     textAlign: "center",
   },
   body: {

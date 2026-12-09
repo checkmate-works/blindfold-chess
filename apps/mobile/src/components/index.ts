@@ -28,6 +28,7 @@ export {
   CorrectMark,
   IncorrectMark,
   SideMark,
+  TrophyMark,
   WarningMark,
 } from "./ToneMarks";
 export { SegmentedControl } from "./SegmentedControl";
