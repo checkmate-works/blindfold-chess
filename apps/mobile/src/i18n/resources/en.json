@@ -1216,6 +1216,7 @@
       "title": "Enter Confirmation Code",
       "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
       "changeEmail": "Change email address",
+      "noEmailTitle": "Didn’t get the email?",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",
@@ -1224,7 +1225,7 @@
       "rateLimited": "Too many attempts. Please try again later.",
       "resend": "Resend code",
       "resent": "We've sent a new code.",
-      "linkFallback": "If you confirmed with the link in the email, sign in instead."
+      "linkFallback": "Confirmed with the email link?"
     },
     "setupUsername": {
       "title": "Create Your Account",

@@ -1216,6 +1216,7 @@
       "title": "Introduce el Código de Confirmación",
       "description": "Hemos enviado un código de confirmación a esta dirección. Introdúcelo para completar el registro.",
       "changeEmail": "Cambiar correo electrónico",
+      "noEmailTitle": "¿No te llegó el correo?",
       "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado.",
       "codeLabel": "Código de confirmación",
       "submit": "Confirmar",
@@ -1224,7 +1225,7 @@
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
       "resend": "Reenviar código",
       "resent": "Hemos enviado un código nuevo.",
-      "linkFallback": "Si confirmaste con el enlace del correo, inicia sesión."
+      "linkFallback": "¿Confirmaste con el enlace?"
     },
     "setupUsername": {
       "title": "Crea tu Cuenta",

@@ -7,7 +7,6 @@ import {
   createMockAdminClient,
   mockAdminUsersDb,
   mockDrizzleOrm,
-  mockSubscriptionConstants,
   setupFilterMock,
 } from '../__test-helpers__/admin-users-mocks';
 import { EMPTY_ADMIN_USER_FILTERS } from '../filters';
@@ -24,7 +23,6 @@ import { EMPTY_ADMIN_USER_FILTERS } from '../filters';
 
 vi.mock('@/lib/db', () => mockAdminUsersDb());
 vi.mock('drizzle-orm', () => mockDrizzleOrm());
-vi.mock('@/lib/billing/subscription-constants', () => mockSubscriptionConstants());
 // The page's practice-day countries come from a window query the mocked `db`
 // cannot run; these tests are about filtering and paging, not countries.
 vi.mock('./streak', async (importOriginal) => ({

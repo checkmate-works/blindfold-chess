@@ -36,7 +36,6 @@ type UserRowProps = {
   profile: Profile | undefined;
   /** Filters currently applied — carried over by the country flag's filter link. */
   filters: AdminUserFilters;
-  hasSubscription: boolean;
   banReason: string | null;
   signupMethod: SignupMethod;
   /** Where the member registered; null when it was not recorded. */
@@ -48,8 +47,6 @@ type UserRowProps = {
   /** Each platform's name, and the text for a member with none recorded. */
   platformLabels: PlatformNames;
   labels: {
-    premium: string;
-    free: string;
     anonymous: string;
     deleted: string;
     banned: string;
@@ -74,7 +71,6 @@ export function UserRow({
   user,
   profile,
   filters,
-  hasSubscription,
   banReason,
   signupMethod,
   signupPlatform,
@@ -130,11 +126,6 @@ export function UserRow({
             </span>
           )}
         </span>
-      </td>
-      <td className="px-4 py-3">
-        <AdminBadge variant={hasSubscription ? 'success' : 'neutral'}>
-          {hasSubscription ? labels.premium : labels.free}
-        </AdminBadge>
       </td>
       <td className="px-4 py-3">
         <StatusBadge
