@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, View, Text, StyleSheet, ScrollView } from "react-native";
+import { Alert, View, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
@@ -89,12 +89,14 @@ import {
   Button,
   ListSection,
   Screen,
+  SessionPanes,
+  SessionScreen,
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
-import { useTheme, boardBleed, fontSize, spacing } from "../../../../theme";
+import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
 
 /** Everything a session starts from: a new game's choices or a saved game. */
 type GameSetup = {
@@ -795,7 +797,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   };
 
   return (
-    <Screen
+    <SessionScreen
       edges={["bottom", "left", "right"]}
       style={{ paddingTop: insets.top }}
     >
@@ -870,14 +872,16 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           />
         </View>
       </SessionTopBar>
-      <ScrollView
-        scrollEnabled={!pieceHeld}
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.board}>
+      <SessionPanes
+        scroll={{
+          scrollEnabled: !pieceHeld,
+          style: styles.scrollView,
+          showsVerticalScrollIndicator: false,
+          keyboardShouldPersistTaps: "handled",
+        }}
+        style={styles.scrollContent}
+        boardStyle={styles.board}
+        board={
           <InlineBoard
             fen={game.currentFen}
             moves={game.moves}
@@ -903,15 +907,15 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             onDragActiveChange={setPieceHeld}
             coveredAction={positionCheckAction}
           />
-        </View>
-
+        }
+      >
         {/* The controls stay in place for the whole game, only disabled, as
             on the web: the keypad through the AI's turn (that the AI is
             working is said on the board and in the top row), and everything
             once the game is over, with the result laid over it. Taking them
             away moved what was below them on every move, and collapsed the
             screen at the end. */}
-        <View>
+        <View style={styles.controls}>
           <ButtonInput
             ref={inputRef}
             fen={game.currentFen}
@@ -986,7 +990,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             </View>
           )}
         </View>
-      </ScrollView>
+      </SessionPanes>
 
       {/* The moves stay off the screen while playing: a list always in view
           is the game written out, which blindfold play takes away. */}
@@ -1094,7 +1098,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           }}
         />
       )}
-    </Screen>
+    </SessionScreen>
   );
 }
 
@@ -1163,19 +1167,24 @@ const styles = StyleSheet.create({
   },
   // Tight on purpose: the board and the keypad have to fit
   // on a phone screen together, so the player never scrolls to enter a move.
+  // The side margins are the board's and the controls' own, not the
+  // column's: beside the board on a tablet (`SessionPanes`) this style is
+  // not applied, and the controls keep theirs.
   scrollContent: {
-    paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
     gap: spacing.sm,
   },
-  // The board reaches out of the column's margins to `boardSideInset`, so
-  // its squares are 44pt targets on a 375pt phone; the keypad keeps the
-  // wider margin. Raised as `InlineBoard` raises itself, for the hide badge
-  // that hangs over the gap to the keypad.
+  // The board's margin is the narrow `boardSideInset`, so its squares are
+  // 44pt targets on a 375pt phone; the keypad keeps the wider margin.
+  // Raised as `InlineBoard` raises itself, for the hide badge that hangs
+  // over the gap to the keypad.
   board: {
-    marginHorizontal: boardBleed,
+    marginHorizontal: boardSideInset,
     zIndex: 1,
+  },
+  controls: {
+    paddingHorizontal: spacing.lg,
   },
   retry: {
     marginTop: spacing.sm,

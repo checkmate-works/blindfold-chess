@@ -38,7 +38,7 @@ import type { PieceType, PieceColor } from "@blindfold-chess/icons";
 import type { Side, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
-import { useContentWidth } from "../../../layout";
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { pieceLiftedHaptics } from "../../../lib/haptics";
 import { boardSideInset, chessColors, fontSize } from "../../../theme";
@@ -117,7 +117,8 @@ const RANKS = DISPLAY_RANKS;
 /**
  * The width (and height) `ChessBoard` draws at: the screen's content
  * column (the window's width on a phone) less `boardSideInset` a side, at
- * most 400pt, and at most `maxSize`. Exported so a panel that stands in for
+ * most 400pt (a session's board pane sets its own limit in its place,
+ * `useBoardSizeLimit`), and at most `maxSize`. Exported so a panel that stands in for
  * the board takes exactly its place.
  *
  * The narrow inset is what makes a square a 44pt touch target on a 375pt
@@ -127,7 +128,8 @@ const RANKS = DISPLAY_RANKS;
  */
 export function useChessBoardSize(maxSize?: number): number {
   const columnWidth = useContentWidth();
-  return Math.min(columnWidth - boardSideInset * 2, 400, maxSize ?? Infinity);
+  const limit = useBoardSizeLimit(400);
+  return Math.min(columnWidth - boardSideInset * 2, limit, maxSize ?? Infinity);
 }
 
 /** `chessColors.boardHighlight` at the strength lichess tints a last move. */
