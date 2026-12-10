@@ -37,13 +37,6 @@ type Props = {
    * out side by side); wins over `wide`.
    */
   fullWindow?: boolean;
-  /**
-   * Drawn under the column, across the whole window: a `BottomBar`, whose
-   * band then reaches the window's sides on a tablet while its buttons keep
-   * to the column's width. Leave `"bottom"` out of `edges` with it, as the
-   * bar pads the home indicator itself.
-   */
-  footer?: ReactNode;
 };
 
 /**
@@ -74,7 +67,6 @@ export function Screen({
   style,
   wide = false,
   fullWindow = false,
-  footer,
 }: Props) {
   const { colors } = useTheme();
   const backgroundColor =
@@ -92,7 +84,6 @@ export function Screen({
       >
         {children}
       </SafeAreaView>
-      {footer}
     </View>
   );
 }
