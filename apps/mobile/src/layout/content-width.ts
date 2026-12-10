@@ -81,6 +81,19 @@ export function useContentWidth(): number {
 }
 
 /**
+ * The room the window leaves on each side of the content column: 0 on a
+ * phone, where the column is the window, and 0 inside a pane, whose sides
+ * are the pane's own. A part that sits in the column but whose backdrop
+ * should reach the window's sides (`BottomBar`'s band) extends by this
+ * much on each side.
+ */
+export function useContentColumnMargin(): number {
+  const { width } = useWindowDimensions();
+  const pane = useContext(PaneContext);
+  return pane ? 0 : Math.max(0, (width - contentWidthFor(width)) / 2);
+}
+
+/**
  * `width` as `useContentWidth()`, `height` the window's height. The height
  * is not capped: a column is narrow, not short.
  */

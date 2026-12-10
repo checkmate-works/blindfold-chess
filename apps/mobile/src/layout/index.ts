@@ -3,6 +3,7 @@ export {
   WIDE_CONTENT_MAX_WIDTH,
   contentColumn,
   contentWidthFor,
+  useContentColumnMargin,
   useContentSize,
   useContentWidth,
   wideContentColumn,

@@ -179,59 +179,8 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
 
   return (
     // The bottom edge is left out: `BottomBar` pads the home indicator in
-    // its own colour. The bar is the screen's footer, so on a tablet its
-    // band runs across the window under the column of slides.
-    <Screen
-      edges={["top", "left", "right"]}
-      footer={
-        <BottomBar style={styles.footer}>
-          <PageDots
-            testID="onboarding-progress"
-            count={slides.length}
-            index={page}
-            accessibilityLabel={t("onboarding.progress", {
-              current: page + 1,
-              total: slides.length,
-            })}
-          />
-          <View style={styles.actions}>
-            {isLast ? (
-              <Button
-                testID={
-                  endsWithAccount ? "onboarding-sign-up" : "onboarding-start"
-                }
-                title={t(
-                  endsWithAccount ? "onboarding.signUp" : "onboarding.start",
-                )}
-                size="lg"
-                fullWidth
-                disabled={isLeaving}
-                onPress={() => void exit(endsWithAccount ? "sign-up" : "home")}
-              />
-            ) : (
-              <Button
-                testID="onboarding-next"
-                title={t("onboarding.next")}
-                size="lg"
-                fullWidth
-                disabled={isLeaving}
-                onPress={() => goTo(page + 1)}
-              />
-            )}
-            {guest && (
-              <Button
-                testID="onboarding-sign-in"
-                title={t("onboarding.signIn")}
-                variant="ghost"
-                size="sm"
-                disabled={isLeaving}
-                onPress={() => void exit("sign-in")}
-              />
-            )}
-          </View>
-        </BottomBar>
-      }
-    >
+    // its own colour.
+    <Screen edges={["top", "left", "right"]}>
       <View style={styles.top}>
         {!isLast && (
           <Button
@@ -316,6 +265,53 @@ export function OnboardingScreen({ guest, onExit }: OnboardingScreenProps) {
           </View>
         ))}
       </ScrollView>
+
+      <BottomBar style={styles.footer}>
+        <PageDots
+          testID="onboarding-progress"
+          count={slides.length}
+          index={page}
+          accessibilityLabel={t("onboarding.progress", {
+            current: page + 1,
+            total: slides.length,
+          })}
+        />
+        <View style={styles.actions}>
+          {isLast ? (
+            <Button
+              testID={
+                endsWithAccount ? "onboarding-sign-up" : "onboarding-start"
+              }
+              title={t(
+                endsWithAccount ? "onboarding.signUp" : "onboarding.start",
+              )}
+              size="lg"
+              fullWidth
+              disabled={isLeaving}
+              onPress={() => void exit(endsWithAccount ? "sign-up" : "home")}
+            />
+          ) : (
+            <Button
+              testID="onboarding-next"
+              title={t("onboarding.next")}
+              size="lg"
+              fullWidth
+              disabled={isLeaving}
+              onPress={() => goTo(page + 1)}
+            />
+          )}
+          {guest && (
+            <Button
+              testID="onboarding-sign-in"
+              title={t("onboarding.signIn")}
+              variant="ghost"
+              size="sm"
+              disabled={isLeaving}
+              onPress={() => void exit("sign-in")}
+            />
+          )}
+        </View>
+      </BottomBar>
     </Screen>
   );
 }
