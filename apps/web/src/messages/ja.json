@@ -3927,14 +3927,16 @@
       "description": "AIに目隠しチェスで勝てるようになるためのカリキュラムを用意しています。",
       "playCta": "AIと対局する"
     },
-    "helpTour": {
-      "title": "使い方がわからないときは？",
-      "demoTitle": "最新のアクティビティ",
-      "demoHint": "? を押すと、その画面の使い方が表示されます",
-      "label": "ヘルプ",
-      "demoTourTitle": "ヘルプツアー",
-      "demoTourText": "このように、その画面の使い方をその場で案内します",
-      "note": "? がない画面もあります"
+    "appInstall": {
+      "title": {
+        "ios": "iPhone アプリでも練習できます",
+        "android": "Android アプリでも練習できます",
+        "other": "スマートフォンアプリでも練習できます"
+      },
+      "description": "アプリなら、ホーム画面からすぐに練習を始められます。",
+      "androidCta": "Android 版の先行登録へ",
+      "androidNote": "Android 版は現在テスト配信中です。先行登録するとインストールできます。",
+      "sameAccount": "アプリには、いま登録したアカウントでログインできます。"
     },
     "joinAnnouncement": {
       "title": "参加をタイムラインでお知らせしますか？",

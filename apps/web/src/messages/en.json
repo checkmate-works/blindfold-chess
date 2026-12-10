@@ -3927,14 +3927,16 @@
       "description": "A curriculum designed to get you winning blindfold games against the AI.",
       "playCta": "Play against the AI"
     },
-    "helpTour": {
-      "title": "Not sure how to use a screen?",
-      "demoTitle": "Latest Activity",
-      "demoHint": "Press ? to see how that screen works",
-      "label": "Help",
-      "demoTourTitle": "Help tour",
-      "demoTourText": "Like this, you get a walkthrough of the screen right where you are",
-      "note": "Some screens don't have a ?"
+    "appInstall": {
+      "title": {
+        "ios": "Practice on the iPhone app too",
+        "android": "Practice on the Android app too",
+        "other": "Practice on the phone app too"
+      },
+      "description": "With the app, practice is one tap away from your home screen.",
+      "androidCta": "Get early access on Android",
+      "androidNote": "The Android app is in testing. Sign up for early access to install it.",
+      "sameAccount": "Sign in to the app with the account you just created."
     },
     "joinAnnouncement": {
       "title": "Let everyone know you've arrived?",
