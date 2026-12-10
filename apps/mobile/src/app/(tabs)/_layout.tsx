@@ -33,7 +33,10 @@ import { useTheme } from "../../theme";
  * standard look for a wide window and nothing in the app breaks under them,
  * while a sidebar changes how every screen is laid out (a column beside the
  * content rather than a bar over it), which would be a design of its own,
- * not a tab-bar option.
+ * not a tab-bar option. Tried on an iPad Air 11 (iPadOS 26.5, on its side):
+ * the sidebar opens over the screen and the content does not move aside,
+ * so it covers the filter chips and the left column of a two-column list
+ * until it is closed.
  *
  * The selected tab is ink (`colors.foreground`), unselected labels are
  * muted, and Android's selection pill is the neutral `colors.muted`. Colour
