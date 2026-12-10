@@ -3572,12 +3572,12 @@
       "email_change": "Cambia tu correo electrónico"
     },
     "description": {
-      "signup": "Pulsa el botón para completar tu registro.",
+      "signup": "Pulsa el botón para terminar de confirmar tu correo electrónico. Después elegirás tu nombre de usuario y los demás datos para completar el registro.",
       "recovery": "Pulsa el botón para continuar y elegir una nueva contraseña.",
       "email_change": "Pulsa el botón para confirmar tu nuevo correo electrónico."
     },
     "button": {
-      "signup": "Completar registro",
+      "signup": "Confirmar",
       "recovery": "Continuar para establecer la contraseña",
       "email_change": "Confirmar el cambio"
     },

@@ -15,7 +15,7 @@ import { FaCheck } from 'react-icons/fa';
 
 import { APPLE_SIGN_IN_ENABLED } from '@/lib/apple/sign-in-enabled';
 
-import { Divider, PageLayout } from '@/app/[locale]/_components';
+import { Divider, PageLayout, SignUpPageTitle } from '@/app/[locale]/_components';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 
@@ -43,14 +43,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
 
   return (
     <PageLayout
-      title={
-        <>
-          {t('title')}
-          <span className="ml-2 inline-flex items-center rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success align-middle">
-            {t('freeBadge')}
-          </span>
-        </>
-      }
+      title={<SignUpPageTitle title={t('title')} badge={t('freeBadge')} />}
       locale={locale}
       breadcrumb={[{ label: t('title') }]}
     >

@@ -3572,12 +3572,12 @@
       "email_change": "Altere seu e-mail"
     },
     "description": {
-      "signup": "Toque no botão para concluir seu cadastro.",
+      "signup": "Toque no botão para concluir a confirmação do seu e-mail. Em seguida, você escolherá seu nome de usuário e os demais dados para concluir o cadastro.",
       "recovery": "Toque no botão para continuar e escolher uma nova senha.",
       "email_change": "Toque no botão para confirmar seu novo e-mail."
     },
     "button": {
-      "signup": "Concluir cadastro",
+      "signup": "Confirmar",
       "recovery": "Continuar para definir a senha",
       "email_change": "Confirmar a alteração"
     },
