@@ -53,11 +53,13 @@ vi.mock('./JoinAnnouncementStep', () => ({
     answer,
     onAnswered,
     onNext,
+    onEditProfile,
   }: {
     member: SocialAuthorProfile;
     answer: 'posted' | 'declined' | null;
     onAnswered: (answer: 'posted' | 'declined') => void;
     onNext: () => void;
+    onEditProfile: () => void;
   }) => (
     <div data-testid="step-announcement">
       <span data-testid="announcement-avatar">{member.avatarUrl ?? '(none)'}</span>
@@ -71,6 +73,9 @@ vi.mock('./JoinAnnouncementStep', () => ({
         }}
       >
         answer-post
+      </button>
+      <button type="button" onClick={onEditProfile}>
+        edit-profile
       </button>
     </div>
   ),
@@ -176,6 +181,20 @@ describe('OnboardingWizard', () => {
     click('nav.back');
     expect(indicator()).toBe('1/4');
     expect(screen.getByTestId('step-profile')).toBeInTheDocument();
+  });
+
+  it('returns to the profile step when the announcement step asks for an avatar', () => {
+    renderWizard(true);
+
+    click('skip-profile');
+    click('edit-profile');
+    expect(indicator()).toBe('1/4');
+    expect(screen.getByTestId('step-profile')).toBeInTheDocument();
+
+    // Uploading there shows on the preview when the member comes back.
+    click('upload-avatar');
+    click('skip-profile');
+    expect(screen.getByTestId('announcement-avatar').textContent).toBe('https://cdn/new.png');
   });
 
   it('previews the avatar the member just uploaded', () => {

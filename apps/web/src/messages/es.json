@@ -3941,6 +3941,8 @@
     "joinAnnouncement": {
       "title": "¿Avisamos a todos de que has llegado?",
       "previewLabel": "Vista previa",
+      "avatarHint": "Con un avatar, tu tarjeta destaca más en la línea de tiempo.",
+      "setAvatar": "Elegir un avatar",
       "retentionNote": "Se muestra en la línea de tiempo durante {days} días y luego desaparece automáticamente",
       "deleteNote": "Puedes eliminarla cuando quieras desde el menú ⋯ de la tarjeta",
       "post": "Publicar en la línea de tiempo",

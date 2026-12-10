@@ -149,6 +149,7 @@ export function OnboardingWizard({
           answer={announcement}
           onAnswered={setAnnouncement}
           onNext={goNext}
+          onEditProfile={() => setStepIndex(steps.indexOf('profile'))}
         />
       )}
       {step === 'appInstall' && appSlide}
