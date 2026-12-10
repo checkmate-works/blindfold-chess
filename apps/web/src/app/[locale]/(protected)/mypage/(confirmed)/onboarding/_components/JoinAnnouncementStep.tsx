@@ -42,9 +42,10 @@ type Props = {
  * A card with the default silhouette draws less attention on the feed, so
  * while the question is open and no avatar is set, a hint under the preview
  * offers a way back to the profile step. The question is not withheld from
- * such members instead: this wizard is the only place it is asked, so a
- * member it skipped would silently never be announced, and the preview
- * already lets them judge the bare card for themselves.
+ * such members instead: a member it skipped would silently go unannounced
+ * (the profile page asks again only within a week of joining, and only after
+ * a saved change), and the preview already lets them judge the bare card for
+ * themselves.
  */
 export function JoinAnnouncementStep({
   locale,

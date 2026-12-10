@@ -3,6 +3,10 @@
  *
  * @description
  * Form for editing the signed-in user's public profile (display name, bio, chess accounts), linked to the public profile and the account page.
+ *
+ * Within `JOIN_ANNOUNCEMENT_REASK_DAYS` of joining, a member who never answered
+ * the onboarding's arrival-announcement question (参加告知) is asked it again
+ * after their first saved change here (`JoinAnnouncementPrompt`).
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -11,6 +15,8 @@ import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 
 import { getAuthenticatedUser } from '@/lib/auth';
+import { isWithinJoinAnnouncementReaskWindow } from '@/lib/feed-items/member-joined';
+import { hasJoinAnnouncementDecision } from '@/lib/feed-items/member-joined-mutations';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
 
 import { Divider, PageLayout } from '@/app/[locale]/_components';
@@ -43,6 +49,13 @@ export default async function ProfilePage({ params }: Props) {
     notFound();
   }
 
+  // Checked only inside the window, so long-standing members cost no query.
+  // They hold a `not_offered` row anyway; the window is what keeps a late
+  // "signed up" card from being offered.
+  const askJoinAnnouncement =
+    isWithinJoinAnnouncementReaskWindow(profile.createdAt, new Date()) &&
+    !(await hasJoinAnnouncementDecision(user.id));
+
   return (
     <PageLayout
       title={t('title')}
@@ -59,7 +72,7 @@ export default async function ProfilePage({ params }: Props) {
         </Link>
       </div>
 
-      <ProfileForm locale={locale} profile={profile} />
+      <ProfileForm locale={locale} profile={profile} askJoinAnnouncement={askJoinAnnouncement} />
 
       <Divider />
 
