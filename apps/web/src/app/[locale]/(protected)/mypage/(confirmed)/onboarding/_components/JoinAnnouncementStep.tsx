@@ -9,7 +9,7 @@ import { MEMBER_JOINED_RETENTION_DAYS } from '@/lib/feed-items/member-joined';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import { MemberJoinedCardPreview } from '@/app/[locale]/(public)/(home)/_components/MemberJoinedCard';
-import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
+import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { decideJoinAnnouncement } from '../_actions/decideJoinAnnouncement';
 import { StepHeading } from './StepHeading';
@@ -88,13 +88,13 @@ export function JoinAnnouncementStep({
           justNowLabel={tSquares('justNow')}
         />
         {!answer && !member.avatarUrl && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t('avatarHint')}{' '}
             <button
               type="button"
               onClick={onEditProfile}
               disabled={isBusy}
-              className={`${TEXT_LINK_CLASSES} disabled:opacity-50`}
+              className={`${TEXT_LINK_MUTED_CLASSES} disabled:opacity-50`}
             >
               {t('setAvatar')}
             </button>
