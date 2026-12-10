@@ -12,6 +12,7 @@ import {
   type ThemeColors,
 } from "../theme";
 import { useContentWidth, useFontScale } from "../layout";
+import { collectionRows, useCollectionColumns } from "./CollectionGrid";
 import { CardCaption } from "./CardCaption";
 import { EXTERNAL_LINK_ICON } from "./external-link-icon";
 import { SectionTitle } from "./SectionTitle";
@@ -26,6 +27,13 @@ type ListSectionProps = {
   eyebrow?: string;
   /** Explanatory text under the group. */
   footer?: string;
+  /**
+   * The rows are the items of a collection (puzzles, saved games) rather
+   * than a menu or a form: in a regular window they fill two columns on the
+   * panel, in reading order, split by a vertical separator. Give it on a
+   * screen whose column is wide (`Screen` with `wide`).
+   */
+  collection?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -40,7 +48,9 @@ type ListSectionProps = {
  * are split by a 1px `rowSeparator` spanning the panel's full width (a full
  * 1px rather than a hairline, which vanishes on white on some devices).
  * Separators are inserted between the children here so rows do not need to
- * know whether they are last.
+ * know whether they are last. With `collection` the same panel holds its
+ * rows two abreast in a regular window; one panel rather than two side by
+ * side, so the list stays one list with one heading and one footer.
  *
  * `eyebrow` is for a list that sits among cards rather than among other
  * lists: home stacks its next-rank and daily-puzzle cards, which caption
@@ -54,11 +64,39 @@ export function ListSection({
   title,
   eyebrow,
   footer,
+  collection = false,
   children,
   style,
 }: ListSectionProps) {
   const { colors } = useTheme();
-  const rows = Children.toArray(children).filter(isValidElement);
+  const collectionColumnCount = useCollectionColumns();
+  const columns = collection ? collectionColumnCount : 1;
+  const items = Children.toArray(children).filter(isValidElement);
+  const columnSeparator = (
+    <View
+      style={[styles.columnSeparator, { backgroundColor: colors.rowSeparator }]}
+    />
+  );
+  // One row of the panel per item, or per pair of items side by side.
+  const rows =
+    columns === 1
+      ? items
+      : collectionRows(items, columns).map((cells) => (
+          <View key={cells[0]?.key} style={styles.cells}>
+            {cells.map((cell, index) => (
+              <Fragment key={cell.key}>
+                {index > 0 && columnSeparator}
+                <View style={styles.cell}>{cell}</View>
+              </Fragment>
+            ))}
+            {cells.length < columns && (
+              <>
+                {columnSeparator}
+                <View style={styles.cell} />
+              </>
+            )}
+          </View>
+        ));
 
   return (
     <View style={style}>
@@ -370,6 +408,20 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
+  },
+  cells: {
+    flexDirection: "row",
+  },
+  // `minWidth: 0` lets a half shrink below its content's width, so a long
+  // title wraps inside it. The row inside is centred when its neighbour is
+  // the taller of the two.
+  cell: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
+  },
+  columnSeparator: {
+    width: 1,
   },
   footer: {
     marginTop: spacing.xs + 2,

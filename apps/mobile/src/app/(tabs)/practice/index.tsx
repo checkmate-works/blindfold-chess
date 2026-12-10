@@ -128,7 +128,7 @@ export default function PracticeIndex() {
 
   return (
     <>
-      <TabScrollView>
+      <TabScrollView wide>
         <RankSheet
           slug={sheetRank}
           lastSlug={lastSheetRank}

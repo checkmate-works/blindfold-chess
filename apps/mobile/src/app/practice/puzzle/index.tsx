@@ -80,7 +80,7 @@ export default function PuzzleList() {
       : [];
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} wide>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
@@ -102,6 +102,7 @@ export default function PuzzleList() {
               footer={t("puzzle.moreOnWeb")}
               rows={FEATURED_SKELETON_ROWS}
               subtitle
+              collection
               leadingSize={BOARD_THUMB_SIZE}
             />
           </>
@@ -120,6 +121,7 @@ export default function PuzzleList() {
             <ListSection
               title={t("puzzle.featured")}
               footer={t("puzzle.moreOnWeb")}
+              collection
             >
               {featured.length > 0 ? (
                 featured.map((p) => row(p))
