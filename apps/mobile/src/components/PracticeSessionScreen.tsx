@@ -1,4 +1,6 @@
 import { Screen } from "./Screen";
+import { SessionPanes } from "./SessionPanes";
+import { SessionScreen } from "./SessionScreen";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { useNavigation } from "expo-router";
@@ -54,7 +56,24 @@ type PracticeSessionScreenProps = {
   countdownInBody?: boolean;
   /** Tightens the score footer's spacing where the body already pads itself. */
   footerStyle?: StyleProp<ViewStyle>;
-  children: ReactNode;
+  /**
+   * The session's board, for a session that has one. The frame then lays
+   * the session out with `SessionPanes`: on a phone the board sits between
+   * `lead` and `children` under the top row, as it would as a child; on a
+   * tablet on its side it takes the left of the window, and the top row,
+   * `lead`, `children` and the score stand beside it. Without it the
+   * session is one column whatever the window.
+   */
+  board?: ReactNode;
+  /** With `board`: what stands above the board on a phone (whose turn it is). */
+  lead?: ReactNode;
+  /**
+   * With `board`: the style of an element around `lead` and the board on a
+   * phone (`SessionPanes`' `bodyStyle`): the padding or centring the
+   * session's body had as one block.
+   */
+  bodyStyle?: StyleProp<ViewStyle>;
+  children?: ReactNode;
 };
 
 /**
@@ -83,6 +102,9 @@ export function PracticeSessionScreen({
   headerShown = false,
   countdownInBody = false,
   footerStyle,
+  board,
+  lead,
+  bodyStyle,
   children,
 }: PracticeSessionScreenProps) {
   // The header's × is registered with the stack (`moduleSessionScreens`),
@@ -102,42 +124,52 @@ export function PracticeSessionScreen({
   // (Expo SDK 58, iPhone 17 simulator), so the close button, hearts and clock
   // sat under the status bar. Under a stack header the header clears it.
   const insets = useSafeAreaInsets();
+  const Frame = board ? SessionScreen : Screen;
+  const timerRow = (
+    <View style={styles.timerRow}>
+      <View style={styles.leading}>
+        {!headerShown && <SessionCloseButton confirm recorded={recorded} />}
+        {lives && (
+          <LivesIndicator remaining={lives.remaining} max={lives.max} />
+        )}
+      </View>
+      <View style={styles.spacer} />
+      <QuizTimer timeRemaining={timeRemaining} progress={progress} size={50} />
+    </View>
+  );
+  const score = (
+    <ScoreFooter
+      correctCount={correctCount}
+      incorrectCount={incorrectCount}
+      style={footerStyle}
+    />
+  );
   return (
-    <Screen
+    <Frame
       edges={["bottom", "left", "right"]}
       style={{ paddingTop: headerShown ? 0 : insets.top }}
     >
       {!countdownInBody && <CountdownOverlay countdown={countdown} />}
 
-      {(countdown === null || countdownInBody) && (
-        <>
-          <View style={styles.timerRow}>
-            <View style={styles.leading}>
-              {!headerShown && (
-                <SessionCloseButton confirm recorded={recorded} />
-              )}
-              {lives && (
-                <LivesIndicator remaining={lives.remaining} max={lives.max} />
-              )}
-            </View>
-            <View style={styles.spacer} />
-            <QuizTimer
-              timeRemaining={timeRemaining}
-              progress={progress}
-              size={50}
-            />
-          </View>
-
-          {children}
-
-          <ScoreFooter
-            correctCount={correctCount}
-            incorrectCount={incorrectCount}
-            style={footerStyle}
-          />
-        </>
-      )}
-    </Screen>
+      {(countdown === null || countdownInBody) &&
+        (board ? (
+          <SessionPanes
+            board={board}
+            bodyStyle={bodyStyle}
+            top={timerRow}
+            lead={lead}
+          >
+            {children}
+            {score}
+          </SessionPanes>
+        ) : (
+          <>
+            {timerRow}
+            {children}
+            {score}
+          </>
+        ))}
+    </Frame>
   );
 }
 

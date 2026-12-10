@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
@@ -19,11 +18,20 @@ import {
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
 
-import { BottomBar, ModeButtonRow, Screen } from "../../../../components";
+import {
+  BottomBar,
+  ModeButtonRow,
+  Screen,
+  SessionPanes,
+  SessionScreen,
+} from "../../../../components";
 import {
   BoardTools,
-  FenBoardEditor,
   FenDisplay,
+  FenEditorBoard,
+  FenEditorMode,
+  FenEditorPalette,
+  useFenEditorPiece,
   useFlipHeaderButton,
 } from "../../../../features/fen/components";
 import {
@@ -51,6 +59,14 @@ import { useTheme, spacing, fontSize } from "../../../../theme";
  * are, so there is no progress bar and Submit or Skip goes straight to the
  * result. The stack header carries the module's name and the ×, which
  * leaves the run.
+ *
+ * The scrolling parts go to `SessionPanes`: on a tablet on its side the
+ * board has a pane of its own and the tools, both palettes and the line
+ * between them stand beside it, where only they scroll. The FEN stays
+ * above both panes, across the window, and its hairline then follows the
+ * controls' scrolling. The picked palette piece is kept here
+ * (`useFenEditorPiece`) because the palettes and the board are no longer
+ * one component, and so that it survives the window turning.
  *
  * The web's skip and quit links under Submit are not ported as links: a
  * grey underlined line reads as a web page. Skip is an answer, so it is the
@@ -110,6 +126,7 @@ export default function FenSession() {
     originalPosition?.isBlackToMove ?? false,
   );
   useFlipHeaderButton(toggleFlipped);
+  const [piece, setPiece] = useFenEditorPiece();
 
   // A submitted problem is the end of the run: there is no next one, and
   // the result screen shows this one.
@@ -134,7 +151,7 @@ export default function FenSession() {
 
   return (
     // The footer pads the home indicator itself (`BottomBar`).
-    <Screen edges={["left", "right"]}>
+    <SessionScreen edges={["left", "right"]}>
       <View
         testID="fen-pinned"
         style={[
@@ -147,41 +164,65 @@ export default function FenSession() {
         </Text>
         <FenDisplay fen={originalPosition.fen} />
       </View>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-      >
-        <View style={styles.board}>
-          <View style={styles.toolsRow}>
-            <BoardTools
-              boardEmpty={isBoardEmpty(recreatedPosition)}
-              onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-            />
+      <SessionPanes
+        scroll={{ onScroll, scrollEventThrottle: 16 }}
+        style={styles.content}
+        lead={
+          <View style={styles.lead}>
+            <View style={styles.toolsRow}>
+              <BoardTools
+                boardEmpty={isBoardEmpty(recreatedPosition)}
+                onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
+              />
+            </View>
+            <View style={styles.palette}>
+              <FenEditorPalette
+                position="top"
+                flipped={flipped}
+                selected={piece}
+                onSelect={setPiece}
+              />
+            </View>
           </View>
-          <FenBoardEditor
+        }
+        board={
+          <FenEditorBoard
             fen={recreatedPosition}
             onFenChange={session.setRecreatedPosition}
             flipped={flipped}
+            selected={piece}
+          />
+        }
+        boardStyle={styles.board}
+        footer={
+          <BottomBar>
+            <ModeButtonRow
+              secondary={{
+                title: t("common.skip"),
+                icon: "play-skip-forward",
+                onPress: session.skip,
+                testID: "skip",
+              }}
+              primary={{
+                title: t("fen.session.submit"),
+                onPress: session.submit,
+                testID: "submit",
+              }}
+            />
+          </BottomBar>
+        }
+      >
+        <View style={styles.below}>
+          <FenEditorMode selected={piece} />
+          <FenEditorPalette
+            position="bottom"
+            flipped={flipped}
+            selected={piece}
+            onSelect={setPiece}
           />
         </View>
-      </ScrollView>
-      <BottomBar>
-        <ModeButtonRow
-          secondary={{
-            title: t("common.skip"),
-            icon: "play-skip-forward",
-            onPress: session.skip,
-            testID: "skip",
-          }}
-          primary={{
-            title: t("fen.session.submit"),
-            onPress: session.submit,
-            testID: "submit",
-          }}
-        />
-      </BottomBar>
-    </Screen>
+      </SessionPanes>
+    </SessionScreen>
   );
 }
 
@@ -194,20 +235,39 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  // The web's `gap-6` column.
+  // The scrolling column. The parts in it pad themselves to the column's
+  // margin, since side by side they stand in the controls pane, which pads
+  // nothing at its sides.
   content: {
-    padding: spacing.lg,
     paddingTop: spacing.md,
-    gap: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  // The tools over the upper palette, and the web's `gap-4` under it.
+  lead: {
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  // Centres a palette at its own width, so that it can reach out of the
+  // margins (`FenEditorPalette`).
+  palette: {
+    alignItems: "center",
+  },
+  // The web's `gap-4` between the board and the line under it.
+  board: {
+    marginBottom: spacing.md,
+  },
+  // The line saying what a tap does, and the lower palette `gap-4` under it.
+  below: {
+    paddingHorizontal: spacing.lg,
+    alignItems: "center",
+    gap: spacing.md,
   },
   // The web's `text-lg text-muted-foreground mb-3`, a step smaller here
   // since it stays on the screen with the FEN.
   prompt: {
     fontSize: fontSize.sm,
     marginBottom: spacing.xs,
-  },
-  board: {
-    gap: spacing.sm,
   },
   // `flex justify-end mb-2` over the board.
   toolsRow: {

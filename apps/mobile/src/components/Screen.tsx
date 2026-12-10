@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Edge } from "react-native-safe-area-context";
 
-import { contentColumn } from "../layout";
+import { contentColumn, wideContentColumn } from "../layout";
 import { useTheme } from "../theme";
 
 type Props = {
@@ -24,6 +24,26 @@ type Props = {
    * the column.
    */
   style?: StyleProp<ViewStyle>;
+  /**
+   * The screen holds a collection laid out in columns (`CollectionGrid`,
+   * `ListSection` with `collection`): its column grows to
+   * `WIDE_CONTENT_MAX_WIDTH` (960) so that two columns each have a phone's
+   * width. Not for a screen of running text or a form.
+   */
+  wide?: boolean;
+  /**
+   * The children take the whole window, with no column. Only for a frame
+   * that divides the window itself (`SessionScreen`, for a session laid
+   * out side by side); wins over `wide`.
+   */
+  fullWindow?: boolean;
+  /**
+   * Drawn under the column, across the whole window: a `BottomBar`, whose
+   * band then reaches the window's sides on a tablet while its buttons keep
+   * to the column's width. Leave `"bottom"` out of `edges` with it, as the
+   * bar pads the home indicator itself.
+   */
+  footer?: ReactNode;
 };
 
 /**
@@ -48,18 +68,31 @@ type Props = {
  * the cap — moving `style` to the outer element would break the callers
  * that lay out their children with it.
  */
-export function Screen({ children, edges, style }: Props) {
+export function Screen({
+  children,
+  edges,
+  style,
+  wide = false,
+  fullWindow = false,
+  footer,
+}: Props) {
   const { colors } = useTheme();
   const backgroundColor =
     StyleSheet.flatten(style)?.backgroundColor ?? colors.page;
   return (
     <View style={[styles.window, { backgroundColor }]}>
       <SafeAreaView
-        style={[styles.column, contentColumn, { backgroundColor }, style]}
+        style={[
+          styles.column,
+          !fullWindow && (wide ? wideContentColumn : contentColumn),
+          { backgroundColor },
+          style,
+        ]}
         edges={edges}
       >
         {children}
       </SafeAreaView>
+      {footer}
     </View>
   );
 }

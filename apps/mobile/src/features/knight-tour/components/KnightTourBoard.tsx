@@ -6,7 +6,7 @@ import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
-import { useContentWidth } from "../../../layout";
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import {
   boardSideInset,
@@ -64,7 +64,10 @@ export function KnightTourBoard({
   const { chessColors } = useTheme();
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
-  const boardSize = Math.min(columnWidth - horizontalInset, MAX_BOARD_SIZE);
+  const boardSize = Math.min(
+    columnWidth - horizontalInset,
+    useBoardSizeLimit(MAX_BOARD_SIZE),
+  );
   const squareSize = boardSize / 8;
   const tappable = useMemo(() => new Set(tappableSquares), [tappableSquares]);
   const crossColor = withAlpha(chessColors.boardMark, 0.5);

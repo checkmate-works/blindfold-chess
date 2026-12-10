@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 
 import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
@@ -17,7 +17,10 @@ import { isBoardOrientation } from "@blindfold-chess/types";
 
 import { PracticeTrainingScreen } from "../../../../components";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-import { QuestionPanel } from "../../../../features/quadrants/components";
+import {
+  QuestionBoard,
+  QuestionLead,
+} from "../../../../features/quadrants/components";
 import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
 
@@ -70,23 +73,22 @@ export default function QuadrantsTraining() {
         pathname: "/practice/quadrants/session",
         params: { orientation },
       }}
-    >
-      <View style={styles.body}>
-        {currentQuestion && (
-          <QuestionPanel
-            question={currentQuestion}
-            correctQuadrant={
-              answered ? getCorrectQuadrant(answered.question.square) : null
-            }
-            wrongQuadrant={
-              answered && !answered.correct ? answered.userAnswerData : null
-            }
-            onAnswer={onAnswer}
-            disabled={showResult}
-          />
-        )}
-      </View>
-    </PracticeTrainingScreen>
+      bodyStyle={styles.body}
+      lead={<QuestionLead question={currentQuestion} />}
+      board={
+        <QuestionBoard
+          question={currentQuestion}
+          correctQuadrant={
+            answered ? getCorrectQuadrant(answered.question.square) : null
+          }
+          wrongQuadrant={
+            answered && !answered.correct ? answered.userAnswerData : null
+          }
+          onAnswer={onAnswer}
+          disabled={showResult}
+        />
+      }
+    />
   );
 }
 

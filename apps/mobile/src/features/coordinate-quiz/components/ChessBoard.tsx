@@ -3,7 +3,7 @@ import { View, StyleSheet } from "react-native";
 import { coordinatesToSquare } from "@blindfold-chess/features/coordinate-quiz";
 import type { ResolvedBoardOrientation } from "@blindfold-chess/types";
 
-import { useContentWidth } from "../../../layout";
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { borderRadius } from "../../../theme";
 import type { Square } from "../lib/types";
@@ -34,7 +34,7 @@ export function ChessBoard({
 }: ChessBoardProps) {
   const columnWidth = useContentWidth();
   const { preferences } = useGamePreferences();
-  const boardSize = Math.min(columnWidth, MAX_BOARD_SIZE);
+  const boardSize = Math.min(columnWidth, useBoardSizeLimit(MAX_BOARD_SIZE));
   const squareSize = boardSize / 8;
   const rounded = boardSize < columnWidth;
 

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { contentColumn } from "../layout";
 import { useTheme, spacing, fontSize } from "../theme";
 
 /**
@@ -32,6 +33,15 @@ type BottomBarProps = {
  * safe area (`<Screen edges={[...]}>` without `"bottom"`). Padded by the
  * screen instead, the inset showed as a strip of page grey under a white
  * bar, and the bar's own padding under the buttons came on top of it.
+ *
+ * The bar is two elements: the band, which paints the colour and the rule
+ * across whatever holds it, and inside it the content, kept to the content
+ * column (`contentColumn`, 640 at most, centred). Inside a screen's column
+ * the two are the same width and nothing shows. Handed to `Screen` as its
+ * `footer`, the band runs the whole width of a tablet's window while the
+ * buttons stay as wide as the column above them: a bar drawn inside the
+ * column there ends 640 points across, as a box with the page showing on
+ * either side.
  */
 export function BottomBar({ children, style }: BottomBarProps) {
   const { colors } = useTheme();
@@ -39,16 +49,15 @@ export function BottomBar({ children, style }: BottomBarProps) {
   return (
     <View
       style={[
-        styles.bar,
+        styles.band,
         {
           backgroundColor: colors.card,
           borderTopColor: colors.panelBorder,
           paddingBottom: Math.max(insets.bottom, BAR_PADDING),
         },
-        style,
       ]}
     >
-      {children}
+      <View style={[contentColumn, styles.content, style]}>{children}</View>
     </View>
   );
 }
@@ -88,9 +97,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     textAlign: "center",
   },
-  bar: {
+  band: {
+    borderTopWidth: 1,
+  },
+  content: {
     paddingHorizontal: spacing.lg,
     paddingTop: BAR_PADDING,
-    borderTopWidth: 1,
   },
 });

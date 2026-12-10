@@ -1,12 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -21,7 +14,12 @@ import {
   type SessionState,
 } from "@blindfold-chess/features/puzzle";
 
-import { Screen, Snackbar } from "../../../../components";
+import {
+  Screen,
+  SessionPanes,
+  SessionScreen,
+  Snackbar,
+} from "../../../../components";
 import {
   ButtonInput,
   type ButtonInputHandle,
@@ -44,7 +42,7 @@ import {
 import { answerHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
-import { boardBleed, spacing, useTheme } from "../../../../theme";
+import { boardSideInset, spacing, useTheme } from "../../../../theme";
 
 /** How long "Correct! 🎉" stays up before the result replaces the session. */
 const SOLVED_PAUSE_MS = 900;
@@ -119,6 +117,12 @@ const SOLVED_PAUSE_MS = 900;
  * exam's puzzle instead of fetching one, offers neither "Hint" nor "Show
  * answer" (the exam is to find it), and hands the player's own moves to
  * the result screen, which sends them for grading.
+ *
+ * The parts are handed to `SessionPanes`: on a tablet on its side the
+ * board has the left of the window to itself, and the reply row, the
+ * keypad and the snackbar are in the pane beside it. The side margins are
+ * therefore each part's own and not the column's, whose style is not
+ * applied there, and the rows are spaced by their own top margins.
  */
 export default function PuzzleSession() {
   const { t } = useTranslation();
@@ -421,24 +425,29 @@ function PuzzleSolver({
 
   return (
     // The scrolling column pads the home indicator itself.
-    <Screen edges={[]}>
+    <SessionScreen edges={[]}>
       <View style={styles.body}>
-        <ScrollView
-          style={styles.body}
-          contentContainerStyle={[styles.content, { paddingBottom }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          scrollEnabled={!pieceHeld}
-        >
-          <OpponentReplyStrip
-            opponentColor={playerIsBlack ? "w" : "b"}
-            move={lastReply?.san ?? null}
-            replyCount={lastReply?.count ?? 0}
-            done={session.playerMoves.length}
-            total={total}
-          />
-
-          <View style={styles.board}>
+        <SessionPanes
+          scroll={{
+            style: styles.body,
+            showsVerticalScrollIndicator: false,
+            keyboardShouldPersistTaps: "handled",
+            scrollEnabled: !pieceHeld,
+          }}
+          style={[styles.content, { paddingBottom }]}
+          boardStyle={styles.board}
+          lead={
+            <View style={styles.lead}>
+              <OpponentReplyStrip
+                opponentColor={playerIsBlack ? "w" : "b"}
+                move={lastReply?.san ?? null}
+                replyCount={lastReply?.count ?? 0}
+                done={session.playerMoves.length}
+                total={total}
+              />
+            </View>
+          }
+          board={
             <PuzzleBoard
               fen={session.currentFen}
               piecesFen={puzzle.fen}
@@ -455,40 +464,45 @@ function PuzzleSolver({
               onDragActiveChange={setPieceHeld}
               solved={solved}
             />
+          }
+          // Over the scrolling column's bottom edge, so a named move is
+          // read without scrolling to it; beside the board it is under the
+          // keypad, where the move was typed.
+          footer={
+            notice && (
+              <Snackbar
+                key={notice.count}
+                message={
+                  notice.kind === "hint"
+                    ? t("puzzle.session.hintPlayed", { move: notice.san })
+                    : t("puzzle.session.incorrectMove", { move: notice.san })
+                }
+                actionLabel={
+                  notice.typed ? t("buttonInput.action.restore") : undefined
+                }
+                onAction={() => inputRef.current?.clear()}
+                // Only its own: one still fading out as the next one comes
+                // in must not take the new snackbar with it.
+                onDismiss={() => {
+                  const { count } = notice;
+                  setNotice((prev) => (prev?.count === count ? null : prev));
+                }}
+              />
+            )
+          }
+        >
+          <View style={styles.controls}>
+            <ButtonInput
+              ref={inputRef}
+              fen={session.currentFen}
+              onSubmit={(san) => handleSubmit(san, true)}
+              onEdit={() => setNotice(null)}
+              disabled={solved}
+            />
           </View>
-
-          <ButtonInput
-            ref={inputRef}
-            fen={session.currentFen}
-            onSubmit={(san) => handleSubmit(san, true)}
-            onEdit={() => setNotice(null)}
-            disabled={solved}
-          />
-        </ScrollView>
-        {/* Over the scrolling column, so a named move is read without
-            scrolling to it. */}
-        {notice && (
-          <Snackbar
-            key={notice.count}
-            message={
-              notice.kind === "hint"
-                ? t("puzzle.session.hintPlayed", { move: notice.san })
-                : t("puzzle.session.incorrectMove", { move: notice.san })
-            }
-            actionLabel={
-              notice.typed ? t("buttonInput.action.restore") : undefined
-            }
-            onAction={() => inputRef.current?.clear()}
-            // Only its own: one still fading out as the next one comes in
-            // must not take the new snackbar with it.
-            onDismiss={() => {
-              const { count } = notice;
-              setNotice((prev) => (prev?.count === count ? null : prev));
-            }}
-          />
-        )}
+        </SessionPanes>
       </View>
-    </Screen>
+    </SessionScreen>
   );
 }
 
@@ -510,16 +524,22 @@ const styles = StyleSheet.create({
   },
   // The AI game's spacing: the board and the keypad fit one phone screen.
   content: {
-    paddingHorizontal: spacing.lg,
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
-    gap: CONTENT_GAP,
   },
-  // Out of the column's margins to `boardSideInset`, as the AI game's
-  // board. Raised as the AI game's is, for the hide badge that hangs over
-  // the gap to the keypad.
+  lead: {
+    paddingHorizontal: spacing.lg,
+  },
+  // The narrow `boardSideInset` margin, as the AI game's board. Raised as
+  // the AI game's is, for the hide badge that hangs over the gap to the
+  // keypad.
   board: {
-    marginHorizontal: boardBleed,
+    marginHorizontal: boardSideInset,
+    marginTop: CONTENT_GAP,
     zIndex: 1,
+  },
+  controls: {
+    paddingHorizontal: spacing.lg,
+    marginTop: CONTENT_GAP,
   },
 });

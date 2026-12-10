@@ -54,6 +54,7 @@ export function FeaturedPositionsSection() {
         title={t("positionMemory.list.featured")}
         footer={t("positionMemory.list.moreOnWeb")}
         rows={SKELETON_ROWS}
+        collection
         leadingSize={BOARD_THUMB_SIZE}
       />
     );
@@ -63,6 +64,7 @@ export function FeaturedPositionsSection() {
     <ListSection
       title={t("positionMemory.list.featured")}
       footer={t("positionMemory.list.moreOnWeb")}
+      collection
     >
       {data === "failed" ? (
         <ListRow title={t("positionMemory.list.loadFailed")} />

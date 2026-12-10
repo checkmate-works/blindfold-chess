@@ -52,41 +52,134 @@ const KEY_SIZE = touchTarget.minSize;
  *
  * Only piece placement is edited: the side to move, castling and the other
  * FEN fields are kept from `fen`, because the drill scores placement alone.
+ *
+ * This is the four parts below in one column, for a screen that keeps the
+ * editor together. A session that gives its board a pane of its own places
+ * the parts itself and holds the picked piece with `useFenEditorPiece`.
  */
 export function FenBoardEditor({
   fen,
   onFenChange,
   flipped,
 }: FenBoardEditorProps) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const [selected, setSelected] = useState<PalettePiece | null>("K");
-
-  const white = { pieces: WHITE_PIECES, label: t("fen.session.whitePieces") };
-  const black = { pieces: BLACK_PIECES, label: t("fen.session.blackPieces") };
-  const [top, bottom] = flipped ? [white, black] : [black, white];
+  const [selected, setSelected] = useFenEditorPiece();
 
   return (
     <View style={styles.container}>
-      <Palette {...top} selected={selected} onSelect={setSelected} />
-      <FenBoard
-        fen={fen}
+      <FenEditorPalette
+        position="top"
         flipped={flipped}
-        onSquarePress={(square) =>
-          onFenChange(applyBoardTap(fen, square, selected))
-        }
-        maxSize={448}
+        selected={selected}
+        onSelect={setSelected}
       />
-      <Text
-        style={[styles.mode, { color: colors.mutedForeground }]}
-        accessibilityLiveRegion="polite"
-      >
-        {selected === null
-          ? t("fen.session.removePieceMode")
-          : `${t("fen.session.placingPiece")} ${t(`fen.pieceNames.${selected}`)}`}
-      </Text>
-      <Palette {...bottom} selected={selected} onSelect={setSelected} />
+      <FenEditorBoard
+        fen={fen}
+        onFenChange={onFenChange}
+        flipped={flipped}
+        selected={selected}
+      />
+      <FenEditorMode selected={selected} />
+      <FenEditorPalette
+        position="bottom"
+        flipped={flipped}
+        selected={selected}
+        onSelect={setSelected}
+      />
     </View>
+  );
+}
+
+/** The piece every tapped square takes, or null for the × that removes one. */
+type EditorPiece = PalettePiece | null;
+
+/**
+ * The picked palette piece of one recreation board, starting on the white
+ * king as the web's editor does. Kept by the screen rather than by a part
+ * of the editor: the parts are drawn in different places of the session's
+ * frame, and the frame remounts them when the window turns.
+ */
+export function useFenEditorPiece() {
+  return useState<EditorPiece>("K");
+}
+
+type FenEditorPaletteProps = {
+  /** Which of the two palettes: the one above the board or the one below. */
+  position: "top" | "bottom";
+  /** The board's orientation: the near side's palette is the bottom one. */
+  flipped: boolean;
+  selected: EditorPiece;
+  onSelect: (piece: EditorPiece) => void;
+};
+
+/**
+ * One side's pieces to pick from, with a × that removes pieces: Black's
+ * above the board and White's below, swapped when the board is flipped, as
+ * the web's `EditableChessBoard` has them.
+ */
+export function FenEditorPalette({
+  position,
+  flipped,
+  selected,
+  onSelect,
+}: FenEditorPaletteProps) {
+  const { t } = useTranslation();
+  const white = (position === "bottom") !== flipped;
+  return (
+    <Palette
+      pieces={white ? WHITE_PIECES : BLACK_PIECES}
+      label={
+        white ? t("fen.session.whitePieces") : t("fen.session.blackPieces")
+      }
+      selected={selected}
+      onSelect={onSelect}
+    />
+  );
+}
+
+type FenEditorBoardProps = {
+  fen: string;
+  onFenChange: (fen: string) => void;
+  /** Orientation; the screen's flip button owns it. */
+  flipped: boolean;
+  selected: EditorPiece;
+};
+
+/**
+ * The board the position is rebuilt on: every tapped square takes the
+ * picked piece (or loses its piece, with the × picked), and a square that
+ * already holds the picked piece is emptied.
+ */
+export function FenEditorBoard({
+  fen,
+  onFenChange,
+  flipped,
+  selected,
+}: FenEditorBoardProps) {
+  return (
+    <FenBoard
+      fen={fen}
+      flipped={flipped}
+      onSquarePress={(square) =>
+        onFenChange(applyBoardTap(fen, square, selected))
+      }
+      maxSize={448}
+    />
+  );
+}
+
+/** The line under the board saying what a tap on a square does now. */
+export function FenEditorMode({ selected }: { selected: EditorPiece }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Text
+      style={[styles.mode, { color: colors.mutedForeground }]}
+      accessibilityLiveRegion="polite"
+    >
+      {selected === null
+        ? t("fen.session.removePieceMode")
+        : `${t("fen.session.placingPiece")} ${t(`fen.pieceNames.${selected}`)}`}
+    </Text>
   );
 }
 

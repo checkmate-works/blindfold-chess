@@ -102,7 +102,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - Setup and result screens: `components/PracticeSetupScreen.tsx`,
   `components/PracticeResultScreen.tsx`
 - Wide windows (tablets, split screens, iPad windows):
-  `layout/content-width.ts`; sheets: `components/BottomSheet.tsx`
+  `layout/content-width.ts`, then `layout/layout-class.ts` (compact or
+  regular) and `layout/session-arrangement.ts`; two-column collections:
+  `components/CollectionGrid.tsx`; a session's board beside its controls:
+  `components/SessionPanes.tsx`; sheets: `components/BottomSheet.tsx`
 - Server access: data only through `/api/mobile/v1/*` (`callMobileApi` in
   `auth/api-client.ts`); Supabase is auth only (`auth/supabase-client.ts`);
   the server side is `apps/web/src/lib/mobile-api/`

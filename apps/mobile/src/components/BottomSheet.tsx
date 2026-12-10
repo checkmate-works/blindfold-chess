@@ -1,6 +1,15 @@
 import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
 import { presentationSizing } from "@expo/ui/swift-ui/modifiers";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useFocusEffect } from "expo-router";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Platform,
   ScrollView,
@@ -75,7 +84,10 @@ export function useSheetWidth(): number {
 
 type BottomSheetProps = {
   visible: boolean;
-  /** A tap on the backdrop, a drag down, or the Android back button. */
+  /**
+   * A tap on the backdrop, a drag down, the Android back button, or another
+   * screen coming up over the one the sheet was opened on.
+   */
   onClose: () => void;
   /** Heading in the sheet's top row. */
   title?: string;
@@ -175,6 +187,18 @@ type BottomSheetProps = {
  * a finished hide does. Carry it to the next `@expo/ui` version until
  * upstream catches the failure itself.
  *
+ * **A sheet does not outlive its screen's turn in front.** When another
+ * screen takes the focus while the sheet is up (a link from outside the app,
+ * a notification's tap: nothing on the screen itself can be reached past the
+ * sheet's backdrop), the sheet asks to be closed through `onClose`. On iOS
+ * the sheet would otherwise stay on top of the new screen with no way to put
+ * it down: its screen's views leave the window once covered, and a SwiftUI
+ * sheet whose presenter is off screen ignores `isPresented` turning false,
+ * so the sheet's own close button, the backdrop and the drag all do nothing.
+ * It is closed for good rather than brought back on return, as presenting a
+ * sheet while the screen above its own is still sliding away attaches it to
+ * a view the OS is moving.
+ *
  * The sheet leaves room for the home indicator and the navigation bar
  * itself, so adding `useSafeAreaInsets().bottom` would double it. It also
  * moves out of the keyboard's way itself.
@@ -221,6 +245,16 @@ export function BottomSheet({
   const [reportedWidth, setReportedWidth] = useState(0);
   const sheetWidth =
     measuredSheetWidth(reportedWidth, windowWidth) ?? windowWidth;
+
+  // Read through a ref, so that the blur handler below is registered once
+  // and not on every render that hands in a new `onClose`.
+  const closeIfUp = useRef<() => void>(() => {});
+  useEffect(() => {
+    closeIfUp.current = () => {
+      if (visible) onClose();
+    };
+  }, [visible, onClose]);
+  useFocusEffect(useCallback(() => () => closeIfUp.current(), []));
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;

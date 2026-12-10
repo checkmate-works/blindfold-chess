@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import { BottomBar, BottomBarCaption } from "./BottomBar";
 import { Button } from "./Button";
 import { Screen } from "./Screen";
+import { SessionPanes } from "./SessionPanes";
+import { SessionScreen } from "./SessionScreen";
 import { ScoreFooter } from "./ScoreFooter";
 import { SessionCloseButton } from "../navigation/SessionCloseButton";
 import { postScreenNotice } from "../navigation/screen-notice";
@@ -43,7 +46,22 @@ type PracticeTrainingScreenProps = {
    * header's × still leaves, and the score is back with the next question.
    */
   feedbackAction?: ReactNode;
-  children: ReactNode;
+  /**
+   * The training's board, for a module that has one: as
+   * `PracticeSessionScreen`'s `board`. On a phone it sits between `lead`
+   * and `children`; on a tablet on its side it takes the left of the
+   * window and everything else stands beside it.
+   */
+  board?: ReactNode;
+  /** With `board`: what stands above the board on a phone. */
+  lead?: ReactNode;
+  /**
+   * With `board`: the style of an element around `lead` and the board on a
+   * phone (`SessionPanes`' `bodyStyle`): the padding or centring the
+   * session's body had as one block.
+   */
+  bodyStyle?: StyleProp<ViewStyle>;
+  children?: ReactNode;
 };
 
 /**
@@ -75,6 +93,9 @@ export function PracticeTrainingScreen({
   onEnd,
   challengeHref,
   feedbackAction,
+  board,
+  lead,
+  bodyStyle,
   children,
 }: PracticeTrainingScreenProps) {
   const { t } = useTranslation();
@@ -105,53 +126,75 @@ export function PracticeTrainingScreen({
     );
   }
 
+  const Frame = board ? SessionScreen : Screen;
+  // With a board, everything under it on a phone is the controls pane's
+  // content on a tablet on its side.
+  const arrange = (rest: ReactNode, bar: ReactNode) =>
+    board ? (
+      <SessionPanes
+        board={board}
+        bodyStyle={bodyStyle}
+        lead={lead}
+        footer={bar}
+      >
+        {rest}
+      </SessionPanes>
+    ) : (
+      <>
+        {rest}
+        {bar}
+      </>
+    );
+
   if (feedbackAction) {
     return (
-      <Screen edges={[]}>
-        {children}
-        <BottomBar>{feedbackAction}</BottomBar>
-      </Screen>
+      <Frame edges={[]}>
+        {arrange(children, <BottomBar>{feedbackAction}</BottomBar>)}
+      </Frame>
     );
   }
 
   return (
-    <Screen edges={[]}>
-      {children}
+    <Frame edges={[]}>
+      {arrange(
+        <>
+          {children}
 
-      {onSkip && (
-        <View style={styles.skip}>
-          <Button
-            title={t("common.skip")}
-            icon="play-skip-forward"
-            onPress={onSkip}
-            variant="ghost"
-            testID="training-skip"
+          {onSkip && (
+            <View style={styles.skip}>
+              <Button
+                title={t("common.skip")}
+                icon="play-skip-forward"
+                onPress={onSkip}
+                variant="ghost"
+                testID="training-skip"
+              />
+            </View>
+          )}
+
+          <ScoreFooter
+            correctCount={correctCount}
+            incorrectCount={incorrectCount}
+            style={onSkip ? styles.scoreAfterSkip : undefined}
           />
-        </View>
+        </>,
+        // The same bar, caption and button size as the setup screen's
+        // footer, so the switch to the scored mode sits where that screen's
+        // Challenge button did. One button, not a pair: training's own way
+        // out is the header's ×.
+        <BottomBar>
+          <BottomBarCaption>{t("common.readyForChallenge")}</BottomBarCaption>
+          <Button
+            title={t("common.goToChallenge")}
+            onPress={() => router.replace(challengeHref)}
+            icon="play"
+            size="lg"
+            fullWidth
+            testID="training-go-to-challenge"
+          />
+        </BottomBar>,
       )}
-
-      <ScoreFooter
-        correctCount={correctCount}
-        incorrectCount={incorrectCount}
-        style={onSkip ? styles.scoreAfterSkip : undefined}
-      />
-
-      {/* The same bar, caption and button size as the setup screen's
-          footer, so the switch to the scored mode sits where that screen's
-          Challenge button did. One button, not a pair: training's own way
-          out is the header's ×. */}
-      <BottomBar>
-        <BottomBarCaption>{t("common.readyForChallenge")}</BottomBarCaption>
-        <Button
-          title={t("common.goToChallenge")}
-          onPress={() => router.replace(challengeHref)}
-          icon="play"
-          size="lg"
-          fullWidth
-          testID="training-go-to-challenge"
-        />
-      </BottomBar>
-    </Screen>
+    </Frame>
   );
 }
 

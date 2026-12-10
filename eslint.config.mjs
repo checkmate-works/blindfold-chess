@@ -8,6 +8,7 @@ import { chessJsBan } from "@blindfold-chess/eslint-config/chess-js-ban";
 import { directHapticsBan } from "@blindfold-chess/eslint-config/direct-haptics-ban";
 import { streakPaidCouplingBan } from "@blindfold-chess/eslint-config/streak-paid-coupling-ban";
 import { directLinkingBan } from "@blindfold-chess/eslint-config/direct-linking-ban";
+import { layoutClassBan } from "@blindfold-chess/eslint-config/layout-class-ban";
 import { windowSizeBan } from "@blindfold-chess/eslint-config/window-size-ban";
 
 /** @type {import("eslint").Linter.Config} */
@@ -38,6 +39,7 @@ export default [
     ...streakPaidCouplingBan("apps/web/"),
     ...directLinkingBan("apps/mobile/"),
     ...windowSizeBan("apps/mobile/"),
+    ...layoutClassBan("apps/mobile/"),
     // The root scripts run under Node, not in a browser or a bundler. Only the
     // two globals they use are declared, so that lint-staged (which lints
     // them from this config on commit) does not report `no-undef`.

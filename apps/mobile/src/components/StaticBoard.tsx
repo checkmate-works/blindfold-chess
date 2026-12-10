@@ -5,7 +5,7 @@ import type { Square } from "@blindfold-chess/types";
 import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
-import { useContentWidth } from "../layout";
+import { useBoardSizeLimit, useContentWidth } from "../layout";
 import { useGamePreferences } from "../lib/game-preferences";
 import { fontWeight } from "../theme";
 
@@ -86,7 +86,7 @@ type StaticBoardProps = {
  * with `renderOverlay`.
  */
 export function StaticBoard({
-  maxSize,
+  maxSize: ownMaxSize,
   horizontalInset,
   coordinateFontSize = 10,
   squareTint,
@@ -98,6 +98,9 @@ export function StaticBoard({
   testID,
 }: StaticBoardProps) {
   const columnWidth = useContentWidth();
+  // In a session's board pane the pane's limit stands in for the caller's
+  // (`useBoardSizeLimit`), so every board built on this one fills the pane.
+  const maxSize = useBoardSizeLimit(ownMaxSize);
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
   const [measuredWidth, setMeasuredWidth] = useState(0);

@@ -10,7 +10,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
-import { useContentWidth } from "../../../layout";
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing, fontSize } from "../../../theme";
 
@@ -63,7 +63,10 @@ export function FenBoard({
 }: FenBoardProps) {
   const { preferences } = useGamePreferences();
   const columnWidth = useContentWidth();
-  const boardSize = Math.min(columnWidth - horizontalInset, maxSize);
+  const boardSize = Math.min(
+    columnWidth - horizontalInset,
+    useBoardSizeLimit(maxSize),
+  );
   const coordinates = showCoordinates ?? preferences.showCoordinates;
   const squareSize = boardSize / 8;
   const theme = boardThemeColors[preferences.boardTheme];

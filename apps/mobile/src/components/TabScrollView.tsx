@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import type { ScrollViewInstance, StyleProp, ViewStyle } from "react-native";
 
-import { contentColumn } from "../layout";
+import { contentColumn, wideContentColumn } from "../layout";
 import { spacing } from "../theme";
 
 type Props = {
@@ -10,6 +10,11 @@ type Props = {
   contentContainerStyle?: StyleProp<ViewStyle>;
   /** The scroll view, for a screen that scrolls it (a help spotlight's target). */
   ref?: Ref<ScrollViewInstance>;
+  /**
+   * The tab holds a collection laid out in columns (`CollectionGrid`): its
+   * column grows to `WIDE_CONTENT_MAX_WIDTH` (960), as `Screen`'s does.
+   */
+  wide?: boolean;
 };
 
 /**
@@ -27,7 +32,12 @@ type Props = {
  * tab on a tablet or a wide window reads as a column. On a phone the
  * column is the full width and nothing changes.
  */
-export function TabScrollView({ children, contentContainerStyle, ref }: Props) {
+export function TabScrollView({
+  children,
+  contentContainerStyle,
+  ref,
+  wide = false,
+}: Props) {
   return (
     <ScrollView
       ref={ref}
@@ -35,7 +45,7 @@ export function TabScrollView({ children, contentContainerStyle, ref }: Props) {
       style={styles.scroll}
       contentContainerStyle={[
         styles.content,
-        contentColumn,
+        wide ? wideContentColumn : contentColumn,
         contentContainerStyle,
       ]}
     >

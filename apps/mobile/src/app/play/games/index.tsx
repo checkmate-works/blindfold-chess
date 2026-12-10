@@ -18,9 +18,10 @@ export default function SavedGamesScreen() {
   const { t } = useTranslation();
   const { games, reload } = useSavedGames();
   return (
-    <Screen edges={["bottom"]}>
+    <Screen edges={["bottom"]} wide>
       <ScrollView contentContainerStyle={styles.content}>
         <ListSection
+          collection
           footer={`${t("gameHistory.note", { max: MAX_SAVED_GAMES })} ${t("gameHistory.deleteHint")}`}
         >
           {games === null ? (
