@@ -149,14 +149,16 @@ function CoordinateQuizSession({
       lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
-    >
-      <View style={styles.body}>
+      bodyStyle={styles.body}
+      lead={
         <View style={styles.turnRow}>
           <QuizTurnIndicator
             question={currentQuestion}
             hidden={countdown !== null}
           />
         </View>
+      }
+      board={
         <QuizBoard
           question={currentQuestion}
           answeredSquare={showFeedback ? answeredSquare : null}
@@ -164,8 +166,8 @@ function CoordinateQuizSession({
           onSquarePress={onSquarePress}
           countdown={countdown}
         />
-      </View>
-    </PracticeSessionScreen>
+      }
+    />
   );
 }
 

@@ -15,3 +15,11 @@ export {
   useLayoutClass,
 } from "./layout-class";
 export type { LayoutClass } from "./layout-class";
+export { PaneContext, useBoardSizeLimit } from "./pane";
+export type { Pane } from "./pane";
+export {
+  sessionArrangementFor,
+  sessionControlsWidthFor,
+  useSessionArrangement,
+} from "./session-arrangement";
+export type { SessionArrangement } from "./session-arrangement";

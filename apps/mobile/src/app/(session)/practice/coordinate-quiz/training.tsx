@@ -73,19 +73,21 @@ export default function CoordinateQuizTraining() {
         pathname: "/practice/coordinate-quiz/session",
         params: { orientation },
       }}
-    >
-      <View style={styles.body}>
+      bodyStyle={styles.body}
+      lead={
         <View style={styles.turnRow}>
           <QuizTurnIndicator question={currentQuestion} />
         </View>
+      }
+      board={
         <QuizBoard
           question={currentQuestion}
           answeredSquare={answered?.userAnswerData ?? null}
           answerCorrect={answered?.correct ?? false}
           onSquarePress={onSquarePress}
         />
-      </View>
-    </PracticeTrainingScreen>
+      }
+    />
   );
 }
 

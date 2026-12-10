@@ -31,6 +31,12 @@ type Props = {
    * width. Not for a screen of running text or a form.
    */
   wide?: boolean;
+  /**
+   * The children take the whole window, with no column. Only for a frame
+   * that divides the window itself (`SessionScreen`, for a session laid
+   * out side by side); wins over `wide`.
+   */
+  fullWindow?: boolean;
 };
 
 /**
@@ -55,7 +61,13 @@ type Props = {
  * the cap — moving `style` to the outer element would break the callers
  * that lay out their children with it.
  */
-export function Screen({ children, edges, style, wide = false }: Props) {
+export function Screen({
+  children,
+  edges,
+  style,
+  wide = false,
+  fullWindow = false,
+}: Props) {
   const { colors } = useTheme();
   const backgroundColor =
     StyleSheet.flatten(style)?.backgroundColor ?? colors.page;
@@ -64,7 +76,7 @@ export function Screen({ children, edges, style, wide = false }: Props) {
       <SafeAreaView
         style={[
           styles.column,
-          wide ? wideContentColumn : contentColumn,
+          !fullWindow && (wide ? wideContentColumn : contentColumn),
           { backgroundColor },
           style,
         ]}

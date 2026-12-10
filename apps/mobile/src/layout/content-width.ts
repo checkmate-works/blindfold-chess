@@ -38,15 +38,18 @@
  * 600dp or more, and iPadOS 26 deprecates an app's request to run only full
  * screen. So no orientation is fixed or configured here. What the layout
  * promises is that tab screens, lists and sheets hold up in landscape; a
- * practice session in a landscape window has not been measured, so it is
- * not promised.
+ * practice session in a landscape window is arranged side by side
+ * (`session-arrangement.ts`).
  *
  * Every hook here derives from `useWindowDimensions`, which subscribes to
  * the window: a resize, a split-screen change, a fold or a rotation
  * re-renders the caller. That is why there is no provider or context.
  */
+import { useContext } from "react";
 import { useWindowDimensions } from "react-native";
 import type { ViewStyle } from "react-native";
+
+import { PaneContext } from "./pane";
 
 /** The widest a screen's content column grows, in points / dp. */
 export const CONTENT_MAX_WIDTH = 640;
@@ -67,10 +70,14 @@ export function contentWidthFor(windowWidth: number): number {
   return Math.min(windowWidth, CONTENT_MAX_WIDTH);
 }
 
-/** The width a screen's content column has in the current window. */
+/**
+ * The width the caller's content gets: the screen's content column in the
+ * current window, or the pane's width inside a pane (`pane.ts`).
+ */
 export function useContentWidth(): number {
   const { width } = useWindowDimensions();
-  return contentWidthFor(width);
+  const pane = useContext(PaneContext);
+  return pane?.width ?? contentWidthFor(width);
 }
 
 /**
@@ -78,8 +85,8 @@ export function useContentWidth(): number {
  * is not capped: a column is narrow, not short.
  */
 export function useContentSize(): { width: number; height: number } {
-  const { width, height } = useWindowDimensions();
-  return { width: contentWidthFor(width), height };
+  const { height } = useWindowDimensions();
+  return { width: useContentWidth(), height };
 }
 
 /**
