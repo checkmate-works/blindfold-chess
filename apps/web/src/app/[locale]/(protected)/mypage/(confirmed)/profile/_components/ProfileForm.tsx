@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { Button, TextInput, Textarea } from '@/app/_components';
 import { CountrySelect } from '@/app/_components/CountrySelect';
 
@@ -24,8 +26,14 @@ import { FormField } from './profile-form/FormField';
  * `JoinAnnouncementPrompt`, previewing the card with what was just saved.
  * Once per visit: closing it without answering leaves the question for a
  * later visit rather than reopening it on every further save.
+ *
+ * Posting takes the member to the home timeline, where the card now sits —
+ * unless the form still holds unsaved edits (an avatar change opens the
+ * dialog without saving the fields), which leaving would silently discard;
+ * the page has no unsaved-changes guard. Declining stays on the page.
  */
 export function ProfileForm({ locale, profile, askJoinAnnouncement }: ProfileFormProps) {
+  const router = useRouter();
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
   const [canPrompt, setCanPrompt] = useState(askJoinAnnouncement);
   const [prompt, setPrompt] = useState<{ open: boolean; saved: ProfileFields | null }>({
@@ -39,10 +47,15 @@ export function ProfileForm({ locale, profile, askJoinAnnouncement }: ProfileFor
     setPrompt({ open: true, saved });
   };
 
-  const { t, fields, setField, error, isSubmitting, handleSubmit } = useProfileForm(
-    profile,
-    offerAnnouncement
-  );
+  const { t, fields, setField, error, isSubmitting, handleSubmit, hasUnsavedChanges } =
+    useProfileForm(profile, offerAnnouncement);
+
+  const handleAnswered = (announced: boolean) => {
+    setPrompt((current) => ({ ...current, open: false }));
+    if (announced && !hasUnsavedChanges) {
+      router.push(`/${locale}`);
+    }
+  };
 
   const handleAvatarChange = (url: string | null) => {
     setAvatarUrl(url);
@@ -249,7 +262,7 @@ export function ProfileForm({ locale, profile, askJoinAnnouncement }: ProfileFor
         <JoinAnnouncementPrompt
           isOpen={prompt.open}
           onClose={() => setPrompt((current) => ({ ...current, open: false }))}
-          onAnswered={() => setPrompt((current) => ({ ...current, open: false }))}
+          onAnswered={handleAnswered}
           locale={locale}
           member={{
             username: profile.username,

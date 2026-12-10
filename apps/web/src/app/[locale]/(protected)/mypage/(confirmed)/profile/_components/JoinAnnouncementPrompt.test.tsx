@@ -37,7 +37,7 @@ const member: SocialAuthorProfile = {
 
 function renderPrompt() {
   const onClose = vi.fn<() => void>();
-  const onAnswered = vi.fn<() => void>();
+  const onAnswered = vi.fn<(announced: boolean) => void>();
   render(
     <JoinAnnouncementPrompt
       isOpen
@@ -73,7 +73,7 @@ describe('JoinAnnouncementPrompt', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'post' }));
 
-    await waitFor(() => expect(onAnswered).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onAnswered).toHaveBeenCalledWith(true));
     expect(mockDecide).toHaveBeenCalledWith({ announce: true });
     expect(mockShowToast).toHaveBeenCalledWith('postedMessage', 'success');
   });
@@ -84,9 +84,20 @@ describe('JoinAnnouncementPrompt', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'decline' }));
 
-    await waitFor(() => expect(onAnswered).toHaveBeenCalledTimes(1));
+    // Reported as posted, so the page treats it as a post.
+    await waitFor(() => expect(onAnswered).toHaveBeenCalledWith(true));
     expect(mockDecide).toHaveBeenCalledWith({ announce: false });
     expect(mockShowToast).toHaveBeenCalledWith('postedMessage', 'success');
+  });
+
+  it('declines, reports it and stops asking', async () => {
+    mockDecide.mockResolvedValue({ success: true, outcome: 'declined' });
+    const { onAnswered } = renderPrompt();
+
+    fireEvent.click(screen.getByRole('button', { name: 'decline' }));
+
+    await waitFor(() => expect(onAnswered).toHaveBeenCalledWith(false));
+    expect(mockShowToast).toHaveBeenCalledWith('declinedMessage', 'success');
   });
 
   it('keeps asking and shows the error when the action fails', async () => {

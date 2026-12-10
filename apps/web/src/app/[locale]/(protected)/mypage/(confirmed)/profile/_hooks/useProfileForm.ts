@@ -140,5 +140,7 @@ export function useProfileForm(profile: Profile, onChangesSaved?: (saved: Profil
     error,
     isSubmitting,
     handleSubmit,
+    /** Whether the form holds edits that have not been saved. */
+    hasUnsavedChanges: !sameFields(normalizeFields(fields), storedFields.current),
   };
 }

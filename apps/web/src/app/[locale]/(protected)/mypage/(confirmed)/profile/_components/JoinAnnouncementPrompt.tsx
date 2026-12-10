@@ -18,8 +18,11 @@ type Props = {
   isOpen: boolean;
   /** Closed without answering: the question stays open for a later save. */
   onClose: () => void;
-  /** Answered (either way): the page stops asking. */
-  onAnswered: () => void;
+  /**
+   * Answered: the page stops asking. `announced` is what is on record, which
+   * may differ from the button pressed when another tab answered first.
+   */
+  onAnswered: (announced: boolean) => void;
   locale: string;
   /** The card's subject, as just saved. */
   member: SocialAuthorProfile;
@@ -56,11 +59,9 @@ export function JoinAnnouncementPrompt({ isOpen, onClose, onAnswered, locale, me
     }
     // What is on record, not the button pressed: another tab may have
     // answered first.
-    showToast(
-      result.outcome === 'announced' ? t('postedMessage') : t('declinedMessage'),
-      'success'
-    );
-    onAnswered();
+    const announced = result.outcome === 'announced';
+    showToast(announced ? t('postedMessage') : t('declinedMessage'), 'success');
+    onAnswered(announced);
   };
 
   const isBusy = pending !== null;

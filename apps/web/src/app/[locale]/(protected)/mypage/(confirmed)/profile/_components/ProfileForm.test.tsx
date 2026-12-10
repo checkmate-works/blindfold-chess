@@ -14,8 +14,9 @@ vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
   useToast: () => ({ showToast: vi.fn() }),
 }));
 
+const mockPush = vi.fn();
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), push: mockPush }),
 }));
 
 const mockUpdateProfile = vi.fn();
@@ -40,10 +41,12 @@ vi.mock('./JoinAnnouncementPrompt', () => ({
   JoinAnnouncementPrompt: ({
     isOpen,
     onClose,
+    onAnswered,
     member,
   }: {
     isOpen: boolean;
     onClose: () => void;
+    onAnswered: (announced: boolean) => void;
     member: SocialAuthorProfile;
   }) =>
     isOpen ? (
@@ -52,6 +55,12 @@ vi.mock('./JoinAnnouncementPrompt', () => ({
         <span data-testid="prompt-avatar">{member.avatarUrl ?? '(none)'}</span>
         <button type="button" onClick={onClose}>
           close-prompt
+        </button>
+        <button type="button" onClick={() => onAnswered(true)}>
+          answer-post
+        </button>
+        <button type="button" onClick={() => onAnswered(false)}>
+          answer-decline
         </button>
       </div>
     ) : null,
@@ -95,6 +104,7 @@ describe('ProfileForm — arrival announcement asked again', () => {
   beforeEach(() => {
     mockUpdateProfile.mockReset();
     mockUpdateProfile.mockResolvedValue({ success: true });
+    mockPush.mockReset();
   });
 
   it('asks after a save that changed a field, previewing the saved name', async () => {
@@ -143,6 +153,49 @@ describe('ProfileForm — arrival announcement asked again', () => {
     mockUpdateProfile.mockClear();
     await saveDisplayName('Alice C');
     expect(prompt()).toBeNull();
+  });
+
+  it('goes to the home timeline after posting', async () => {
+    renderForm(true);
+
+    await saveDisplayName('Alice B');
+    await waitFor(() => expect(prompt()).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'answer-post' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/en');
+    expect(prompt()).toBeNull();
+  });
+
+  it('stays on the page after declining', async () => {
+    renderForm(true);
+
+    await saveDisplayName('Alice B');
+    await waitFor(() => expect(prompt()).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'answer-decline' }));
+
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(prompt()).toBeNull();
+  });
+
+  it('stays on the page after posting when the form holds unsaved edits', () => {
+    renderForm(true);
+
+    // Typed but not saved, then the avatar change opens the dialog.
+    fireEvent.change(displayNameInput(), { target: { value: 'Alice (draft)' } });
+    fireEvent.click(screen.getByRole('button', { name: 'upload-avatar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'answer-post' }));
+
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(displayNameInput().value).toBe('Alice (draft)');
+  });
+
+  it('goes to the timeline after posting from an avatar change with nothing unsaved', () => {
+    renderForm(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload-avatar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'answer-post' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/en');
   });
 
   it('never asks when the question is not open for this member', async () => {
