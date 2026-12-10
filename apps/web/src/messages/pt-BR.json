@@ -3941,6 +3941,8 @@
     "joinAnnouncement": {
       "title": "Avisar a todos que você chegou?",
       "previewLabel": "Prévia",
+      "avatarHint": "Com um avatar, seu cartão chama mais atenção na linha do tempo.",
+      "setAvatar": "Definir um avatar",
       "retentionNote": "Fica na linha do tempo por {days} dias e depois some automaticamente",
       "deleteNote": "Você pode excluí-lo quando quiser pelo menu ⋯ do cartão",
       "post": "Publicar na linha do tempo",

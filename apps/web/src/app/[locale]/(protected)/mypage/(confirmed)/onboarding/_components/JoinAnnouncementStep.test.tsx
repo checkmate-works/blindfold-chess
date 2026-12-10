@@ -30,26 +30,31 @@ vi.mock('@/i18n/use-safe-translations', () => ({
 const member: SocialAuthorProfile = {
   username: 'alice',
   displayName: 'Alice',
-  avatarUrl: null,
+  avatarUrl: 'https://cdn/alice.png',
   country: 'JP',
   flair: null,
 };
 
 type Answer = Parameters<typeof JoinAnnouncementStep>[0]['answer'];
 
-function renderStep({ answer = null }: { answer?: Answer } = {}) {
+function renderStep({
+  answer = null,
+  avatarUrl = member.avatarUrl,
+}: { answer?: Answer; avatarUrl?: string | null } = {}) {
   const onAnswered = vi.fn<(answer: NonNullable<Answer>) => void>();
   const onNext = vi.fn<() => void>();
+  const onEditProfile = vi.fn<() => void>();
   render(
     <JoinAnnouncementStep
       locale="en"
-      member={member}
+      member={{ ...member, avatarUrl }}
       answer={answer}
       onAnswered={onAnswered}
       onNext={onNext}
+      onEditProfile={onEditProfile}
     />
   );
-  return { onAnswered, onNext };
+  return { onAnswered, onNext, onEditProfile };
 }
 
 function deferred<T>() {
@@ -155,6 +160,27 @@ describe('JoinAnnouncementStep', () => {
 
     expect(screen.getByText('declinedMessage')).toBeInTheDocument();
     expect(screen.queryByText('postedMessage')).toBeNull();
+  });
+
+  it('offers a way back to set an avatar while the card has none', () => {
+    const { onEditProfile } = renderStep({ avatarUrl: null });
+
+    expect(screen.getByText('avatarHint', { exact: false })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'setAvatar' }));
+    expect(onEditProfile).toHaveBeenCalledTimes(1);
+    // The question is still asked: the hint does not stand in for it.
+    expect(postButton()).toBeInTheDocument();
+    expect(declineButton()).toBeInTheDocument();
+  });
+
+  it('leaves the avatar hint out when the card has an avatar', () => {
+    renderStep();
+    expect(screen.queryByRole('button', { name: 'setAvatar' })).toBeNull();
+  });
+
+  it('drops the avatar hint once answered, even without an avatar', () => {
+    renderStep({ avatarUrl: null, answer: 'declined' });
+    expect(screen.queryByRole('button', { name: 'setAvatar' })).toBeNull();
   });
 
   it('disables both buttons while the answer is in flight', async () => {

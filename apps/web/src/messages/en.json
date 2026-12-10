@@ -3941,6 +3941,8 @@
     "joinAnnouncement": {
       "title": "Let everyone know you've arrived?",
       "previewLabel": "Preview",
+      "avatarHint": "A card with an avatar stands out more on the timeline.",
+      "setAvatar": "Set an avatar",
       "retentionNote": "Stays on the timeline for {days} days, then disappears automatically",
       "deleteNote": "You can delete it any time from the ⋯ menu on the card",
       "post": "Post to the timeline",
