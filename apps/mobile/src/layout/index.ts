@@ -1,9 +1,17 @@
 export {
   CONTENT_MAX_WIDTH,
+  WIDE_CONTENT_MAX_WIDTH,
   contentColumn,
   contentWidthFor,
   useContentSize,
   useContentWidth,
+  wideContentColumn,
 } from "./content-width";
 export { useFontScale } from "./use-font-scale";
 export { useMeasuredWidth } from "./use-measured-width";
+export {
+  REGULAR_MIN_WIDTH,
+  layoutClassFor,
+  useLayoutClass,
+} from "./layout-class";
+export type { LayoutClass } from "./layout-class";

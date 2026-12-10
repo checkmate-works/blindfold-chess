@@ -16,16 +16,12 @@
  * an iPad app in a window or a split screen (a tablet with a phone-sized
  * window), and it invites the same per-screen branches.
  *
- * **There is no compact / regular size class.** The content column below is
- * a single style — `maxWidth: CONTENT_MAX_WIDTH`, centred — that needs no
- * branch: on a window narrower than the cap it is simply full width. No
- * part needs a class today (a sheet measures itself, the tab bar is the
- * operating system's, and no copy refers to where things are on screen),
- * and code without a caller is not kept. When a part does need one, add it
- * here as one pure function of the window's width with its boundary at 600
- * (Android's tablet threshold, 600dp smallest width, which iPads in full
- * screen also exceed), derived from `useWindowDimensions` so it updates on
- * resize, rotation and split screen like the hooks below.
+ * **The column needs no size class.** It is a single style —
+ * `maxWidth: CONTENT_MAX_WIDTH`, centred — that needs no branch: on a
+ * window narrower than the cap it is simply full width. The parts that do
+ * arrange themselves differently on a wide window (a collection in two
+ * columns, a practice session with its board beside its controls) read the
+ * window's class from `layout-class.ts`, and only they do.
  *
  * **Why 640.** It is the maximum width Material 3 gives a bottom sheet (as
  * measured on Android), and it sits beside iOS's inset form cards (about
@@ -54,6 +50,17 @@ import type { ViewStyle } from "react-native";
 
 /** The widest a screen's content column grows, in points / dp. */
 export const CONTENT_MAX_WIDTH = 640;
+
+/**
+ * The widest the column of a screen that holds a collection grows: room
+ * for two columns of items, each about as wide as a large phone's one
+ * (480 less the gap and the padding). An iPad in portrait (820 wide) stays
+ * under it and uses its whole width; in landscape the column is centred.
+ * Only screens whose content is laid out in columns take it (`Screen` and
+ * `TabScrollView` with `wide`): running text across 960 is too long a line
+ * to read.
+ */
+export const WIDE_CONTENT_MAX_WIDTH = 960;
 
 /** The content column's width in a window `windowWidth` wide. */
 export function contentWidthFor(windowWidth: number): number {
@@ -84,4 +91,10 @@ export const contentColumn: ViewStyle = {
   width: "100%",
   maxWidth: CONTENT_MAX_WIDTH,
   alignSelf: "center",
+};
+
+/** `contentColumn` for a screen that holds a collection. */
+export const wideContentColumn: ViewStyle = {
+  ...contentColumn,
+  maxWidth: WIDE_CONTENT_MAX_WIDTH,
 };

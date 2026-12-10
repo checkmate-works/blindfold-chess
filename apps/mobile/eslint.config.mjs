@@ -2,6 +2,7 @@ import { reactConfig } from "@blindfold-chess/eslint-config/react";
 import { chessJsBan } from "@blindfold-chess/eslint-config/chess-js-ban";
 import { directHapticsBan } from "@blindfold-chess/eslint-config/direct-haptics-ban";
 import { directLinkingBan } from "@blindfold-chess/eslint-config/direct-linking-ban";
+import { layoutClassBan } from "@blindfold-chess/eslint-config/layout-class-ban";
 import { windowSizeBan } from "@blindfold-chess/eslint-config/window-size-ban";
 
 /** @type {import("eslint").Linter.Config} */
@@ -11,6 +12,7 @@ export default [
   ...directHapticsBan(),
   ...directLinkingBan(),
   ...windowSizeBan(),
+  ...layoutClassBan(),
   {
     files: ["index.js", "polyfill.js"],
     languageOptions: {

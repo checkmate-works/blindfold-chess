@@ -35,6 +35,7 @@ import { directLinkingBan } from "../direct-linking-ban.js";
 import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
+import { layoutClassBan } from "../layout-class-ban.js";
 import { windowSizeBan } from "../window-size-ban.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -146,6 +147,15 @@ export const o = Dimensions;
 const RN_WINDOW_SIZE_AND_LINKING = `import { Linking, useWindowDimensions } from "react-native";
 export const p = [Linking, useWindowDimensions];
 `;
+const LAYOUT_CLASS = `import { useContentWidth, useLayoutClass } from "../../layout";
+export const lc = [useContentWidth, useLayoutClass];
+`;
+const LAYOUT_CLASS_DEEP = `import { layoutClassFor } from "../layout/layout-class";
+export const ld = layoutClassFor;
+`;
+const LAYOUT_WITHOUT_CLASS = `import { useContentWidth } from "../../layout";
+export const lw = useContentWidth;
+`;
 const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
@@ -254,6 +264,14 @@ const CASES = {
     ["src/features/__tests__/a.test.ts", RN_DIMENSIONS, []],
     // Only those files: a neighbour of the spotlight provider is not exempt.
     ["src/features/help/spotlight/a.tsx", RN_WINDOW_DIMENSIONS, ["ban/window-size"]],
+    // The layout class: only src/layout/, the shared parts of
+    // src/components/ and tests read it (see layout-class-ban.js).
+    ["src/features/x/a.tsx", LAYOUT_CLASS, ["ban/layout-class"]],
+    ["src/app/a.tsx", LAYOUT_CLASS_DEEP, ["ban/layout-class"]],
+    ["src/features/x/a.tsx", LAYOUT_WITHOUT_CLASS, []],
+    ["src/components/a.tsx", LAYOUT_CLASS_DEEP, []],
+    ["src/layout/a.ts", LAYOUT_CLASS_DEEP, []],
+    ["src/features/x/a.test.tsx", LAYOUT_CLASS, []],
     // Every mobile ban in one file reports every one.
     [
       "src/a.ts",
@@ -304,6 +322,7 @@ const DISABLE_CASES = {
     ["src/a.ts", EXPO_HAPTICS, "ban/direct-haptics"],
     ["src/a.ts", RN_LINKING, "ban/direct-linking"],
     ["src/a.ts", RN_DIMENSIONS, "ban/window-size"],
+    ["src/a.ts", LAYOUT_CLASS_DEEP, "ban/layout-class"],
   ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
@@ -379,6 +398,7 @@ describe("ban modules", () => {
     "ban/streak-paid-coupling": streakPaidCouplingBan,
     "ban/direct-linking": directLinkingBan,
     "ban/window-size": windowSizeBan,
+    "ban/layout-class": layoutClassBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {
