@@ -1,5 +1,11 @@
 export { FenBoard } from "./FenBoard";
-export { FenBoardEditor } from "./FenBoardEditor";
+export {
+  FenBoardEditor,
+  FenEditorBoard,
+  FenEditorMode,
+  FenEditorPalette,
+  useFenEditorPiece,
+} from "./FenBoardEditor";
 export {
   ProblemRecreationSections,
   RecreationBoard,
