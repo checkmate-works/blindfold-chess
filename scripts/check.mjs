@@ -7,7 +7,9 @@
  *                                      then the PostgreSQL tests
  *   node scripts/check.mjs changed     the same for the packages this branch
  *                                      changed and the packages depending on them
- *   node scripts/check.mjs merge-gate  `all`, but only when HEAD is `main`
+ *   node scripts/check.mjs push-gate   `all`, when a push updates `main` on the
+ *                                      remote (the `pre-push` hook, which feeds
+ *                                      it git's ref lines on stdin)
  *
  * The modes take no further arguments on purpose. Claude Code's permission
  * list allows `pnpm check:all` and `pnpm check:changed` by exact match so that an agent can run it
@@ -17,9 +19,9 @@
  *
  * Results come from Turborepo's cache where the inputs are unchanged, and
  * the cache is shared between the main checkout and its worktrees. That is
- * what makes the merge gate affordable: a branch that already passed
- * `check:all` on top of the current `main` merges to an identical tree, and
- * the gate replays every task from cache in seconds.
+ * what makes the push gate affordable: a `main` whose tree already passed
+ * `check:all` (on the branch before it was merged, or on an earlier push
+ * attempt) replays every task from cache in seconds.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -49,7 +51,10 @@ function localDatabasePort() {
 }
 const LOCAL_SUPABASE_DB_PORT = localDatabasePort();
 
-/** The branch whose merges are checked in full before they are recorded. */
+/**
+ * The branch that deploys when it is pushed, and so is checked in full
+ * before a push updates it. Work branches are diffed against it too.
+ */
 const GATED_BRANCH = "main";
 
 const TURBO_TASKS = ["lint", "typecheck", "test"];
@@ -100,7 +105,7 @@ function localDatabaseIsUp() {
 /**
  * Runs the PostgreSQL tests when the local Supabase is listening, and says
  * so when it is not: "everything passed" has to name what did not run.
- * They are not required, because the stack is not always up where a merge
+ * They are not required, because the stack is not always up where a push
  * happens and the gate must not push people towards `--no-verify`.
  */
 async function runDatabaseTests() {
@@ -237,7 +242,7 @@ function packagesInScope(filters) {
  * The comparison is against the merge base, not the tip of `main`:
  * `[main]` would also select everything `main` gained since the branch
  * was cut, which on an old branch is most of the repository. How the
- * branch combines with those newer commits is the merge gate's question.
+ * branch combines with those newer commits is the push gate's question.
  */
 async function checkChanged() {
   const base = git(["merge-base", GATED_BRANCH, "HEAD"]);
@@ -293,21 +298,69 @@ async function checkChanged() {
     if (!database.ok) return report(false, notes);
   }
   notes.push(
-    `not checked here: the other packages, and this branch combined with newer ${GATED_BRANCH} (pnpm check:all, and the merge gate, cover both)`,
+    `not checked here: the other packages, and this branch combined with newer ${GATED_BRANCH} (pnpm check:all, and the push gate, cover both)`,
   );
   return report(turboOk, notes);
 }
 
-async function mergeGate() {
-  const branch = git(["symbolic-ref", "--short", "-q", "HEAD"]);
-  if (branch !== GATED_BRANCH) return true;
+const NO_COMMIT = /^0+$/;
+
+/**
+ * The gate in front of a deploy. A push of `main` to the remote is what
+ * releases (Vercel builds production from it), so that is where the full
+ * check runs; merges into the local `main` are left free, because they are
+ * frequent and several of them usually go out in one push.
+ *
+ * Git hands `pre-push` one line per ref on stdin:
+ * `<local ref> <local sha> <remote ref> <remote sha>`. Only a line whose
+ * remote ref is `main`, and which sends a commit the remote does not
+ * already have there, is gated; a deletion carries an all-zero local sha.
+ *
+ * The check runs on this checkout's working tree, not on the pushed commit
+ * itself: building a separate tree would need its own `node_modules`. So
+ * the push is refused unless the working tree is exactly that commit (HEAD
+ * is it and `git status` is empty, untracked files included, since Turborepo
+ * hashes those and tests can read them). Pushing `main` from a clean main
+ * checkout, the usual way, always meets this.
+ */
+async function pushGate() {
+  const input = readFileSync(0, "utf8");
+  const pushed = input
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/))
+    .filter(
+      ([, localSha, remoteRef, remoteSha]) =>
+        remoteRef === `refs/heads/${GATED_BRANCH}` &&
+        localSha &&
+        !NO_COMMIT.test(localSha) &&
+        localSha !== remoteSha,
+    )
+    .map(([, localSha]) => localSha);
+  if (pushed.length === 0) return true;
+
+  const sha = pushed[0];
+  const head = git(["rev-parse", "HEAD"]);
+  const dirty = git(["status", "--porcelain"]);
+  if (head !== sha || dirty !== "") {
+    console.error(
+      [
+        `Push to ${GATED_BRANCH} refused: the check runs on this working tree, and it is not the commit being pushed.`,
+        head !== sha
+          ? `  HEAD is ${head?.slice(0, 9)}, the push sends ${sha.slice(0, 9)}.`
+          : `  The working tree has changes or untracked files:\n${dirty}`,
+        `  Push from a checkout of ${GATED_BRANCH} with a clean working tree.`,
+      ].join("\n"),
+    );
+    return false;
+  }
+
   console.log(
-    `Merging into ${GATED_BRANCH}: checking the merged tree in full before the commit is recorded.`,
+    `Pushing ${GATED_BRANCH} (${sha.slice(0, 9)}): checking it in full before it deploys.`,
   );
   return checkAll();
 }
 
-const modes = { all: checkAll, changed: checkChanged, "merge-gate": mergeGate };
+const modes = { all: checkAll, changed: checkChanged, "push-gate": pushGate };
 const [mode, ...extra] = process.argv.slice(2);
 if (!Object.hasOwn(modes, mode) || extra.length > 0) {
   console.error(
