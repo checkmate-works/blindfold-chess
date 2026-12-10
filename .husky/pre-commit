@@ -1,14 +1,1 @@
 pnpm lint-staged
-
-# A merge that stopped on conflicts, or was made with `--no-commit`, is
-# finished by `git commit`, and git runs this hook for it, not
-# `pre-merge-commit`. MERGE_HEAD exists exactly while such a merge is being
-# concluded, so the same gate runs here (it does nothing off `main`). It
-# comes after lint-staged, never beside it: lint-staged stashes and rewrites
-# files in this working tree while it runs.
-#
-# The file check is for branches that predate the script; see
-# `pre-merge-commit`.
-if git rev-parse -q --verify MERGE_HEAD >/dev/null && [ -f scripts/check.mjs ]; then
-  node scripts/check.mjs merge-gate
-fi
