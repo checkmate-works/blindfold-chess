@@ -76,10 +76,6 @@ vi.mock('./JoinAnnouncementStep', () => ({
   ),
 }));
 
-vi.mock('./HelpTourStep', () => ({
-  HelpTourStep: () => <div data-testid="step-help-tour" />,
-}));
-
 vi.mock('./StepIndicator', () => ({
   StepIndicator: ({ count, currentStepIndex }: { count: number; currentStepIndex: number }) => (
     <div data-testid="step-indicator">
@@ -105,6 +101,7 @@ function renderWizard(canAnnounce: boolean) {
       member={member}
       currentBio={null}
       canAnnounce={canAnnounce}
+      appSlide={<div data-testid="step-app-install" />}
       beltSlide={<div data-testid="step-belt" />}
     />
   );
@@ -121,7 +118,7 @@ describe('OnboardingWizard', () => {
     mockSaveProfile.mockResolvedValue({ success: true });
   });
 
-  it('runs profile → announcement → help tour → belt when the question is open', async () => {
+  it('runs profile → announcement → app install → belt when the question is open', async () => {
     renderWizard(true);
 
     expect(indicator()).toBe('1/4');
@@ -136,7 +133,7 @@ describe('OnboardingWizard', () => {
 
     click('answer-post');
     expect(indicator()).toBe('3/4');
-    expect(screen.getByTestId('step-help-tour')).toBeInTheDocument();
+    expect(screen.getByTestId('step-app-install')).toBeInTheDocument();
 
     click('nav.next');
     expect(indicator()).toBe('4/4');
@@ -153,7 +150,7 @@ describe('OnboardingWizard', () => {
 
     click('skip-profile');
     expect(indicator()).toBe('2/3');
-    expect(screen.getByTestId('step-help-tour')).toBeInTheDocument();
+    expect(screen.getByTestId('step-app-install')).toBeInTheDocument();
     expect(screen.queryByTestId('step-announcement')).toBeNull();
   });
 

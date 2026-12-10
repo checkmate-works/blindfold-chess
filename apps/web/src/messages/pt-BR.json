@@ -3927,14 +3927,16 @@
       "description": "Um currículo feito para você vencer partidas às cegas contra a IA.",
       "playCta": "Jogar contra a IA"
     },
-    "helpTour": {
-      "title": "Não sabe como usar uma tela?",
-      "demoTitle": "Atividade Recente",
-      "demoHint": "Toque em ? para ver como aquela tela funciona",
-      "label": "Ajuda",
-      "demoTourTitle": "Tour de ajuda",
-      "demoTourText": "Assim guiamos você pela tela na hora",
-      "note": "Algumas telas não têm ?"
+    "appInstall": {
+      "title": {
+        "ios": "Pratique também no app para iPhone",
+        "android": "Pratique também no app para Android",
+        "other": "Pratique também no app para celular"
+      },
+      "description": "Com o app, a prática fica a um toque da sua tela inicial.",
+      "androidCta": "Acesso antecipado no Android",
+      "androidNote": "O app para Android está em fase de testes. Inscreva-se no acesso antecipado para instalá-lo.",
+      "sameAccount": "Entre no app com a conta que você acabou de criar."
     },
     "joinAnnouncement": {
       "title": "Avisar a todos que você chegou?",

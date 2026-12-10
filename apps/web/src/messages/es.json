@@ -3927,14 +3927,16 @@
       "description": "Un plan de estudios diseñado para que ganes partidas a ciegas contra la IA.",
       "playCta": "Jugar contra la IA"
     },
-    "helpTour": {
-      "title": "¿No sabes cómo usar una pantalla?",
-      "demoTitle": "Actividad Reciente",
-      "demoHint": "Pulsa ? para ver cómo funciona esa pantalla",
-      "label": "Ayuda",
-      "demoTourTitle": "Recorrido de ayuda",
-      "demoTourText": "Así te guiamos por la pantalla en el momento",
-      "note": "Algunas pantallas no tienen ?"
+    "appInstall": {
+      "title": {
+        "ios": "Practica también con la app para iPhone",
+        "android": "Practica también con la app para Android",
+        "other": "Practica también con la app para móvil"
+      },
+      "description": "Con la app, la práctica está a un toque desde tu pantalla de inicio.",
+      "androidCta": "Acceso anticipado en Android",
+      "androidNote": "La app para Android está en fase de pruebas. Regístrate para el acceso anticipado e instálala.",
+      "sameAccount": "Inicia sesión en la app con la cuenta que acabas de crear."
     },
     "joinAnnouncement": {
       "title": "¿Avisamos a todos de que has llegado?",
