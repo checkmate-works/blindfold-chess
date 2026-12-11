@@ -78,7 +78,8 @@
   },
   "dependencies": {
     "@blindfold-chess/types": "workspace:*",
-    "chess.js": "^1.4.0"
+    "chess.js": "^1.4.0",
+    "email-domain-suggestion": "^0.1.0"
   },
   "devDependencies": {
     "@blindfold-chess/eslint-config": "workspace:*",
