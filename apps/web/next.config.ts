@@ -366,8 +366,19 @@ const nextConfig: NextConfig = {
   // it explicitly to bundle the directory into the Vercel Function
   // artifact for the route handler. Without this, `readFile` would 404
   // at runtime even though the file exists at build time.
+  //
+  // The key is a glob, so the route is written with `*`, not `[file]`:
+  // brackets are a character class, and `/api/engines/maia/[file]` matched
+  // no route. That went unnoticed while Turbopack traced the directory on
+  // its own from the `process.cwd()` path in load-maia-model.ts; that path
+  // now carries `turbopackIgnore` (the reason is beside it), which leaves
+  // this entry as the only thing that ships the model. To check after a
+  // change here: `next build`, then look for the .onnx file in
+  // `.next/server/app/api/engines/maia/[file]/route.js.nft.json`. Do it in
+  // the main checkout: through a worktree's `engines` symlink the glob
+  // finds nothing.
   outputFileTracingIncludes: {
-    '/api/engines/maia/[file]': ['./engines/maia/**/*'],
+    '/api/engines/maia/*': ['./engines/maia/**/*'],
   },
 };
 
