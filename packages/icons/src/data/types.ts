@@ -84,6 +84,11 @@ export type TonedLayer =
       tone: "main";
       paint: "fill" | "stroke" | "both";
       strokeWidth?: string;
+      /**
+       * `evenodd` cuts an inner subpath out of the outer one (the heart in
+       * the supporter badge's shield), so a hole needs no second colour.
+       */
+      fillRule?: "nonzero" | "evenodd";
     }
   | { d: string; tone: "second"; paint: "fill" }
   | { d: string; tone: "third"; paint: "stroke"; strokeWidth?: string };

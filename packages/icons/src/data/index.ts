@@ -39,4 +39,10 @@ export type {
   TonedIconSvgData,
   TonedLayer,
 } from "./types";
+export {
+  SUPPORTER_BADGE_SHAPES,
+  isSupporterBadgeShape,
+  supporterBadgeData,
+} from "./supporter-badge";
+export type { SupporterBadgeShape } from "./supporter-badge";
 export { undoData } from "./undo";

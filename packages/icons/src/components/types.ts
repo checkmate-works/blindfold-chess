@@ -2,6 +2,7 @@ import type { MedalRank } from "../data/awards";
 import type { PieceType } from "../data/chess-pieces";
 import type { SideMarkerSide } from "../data/marks";
 import type { PracticeIconName } from "../data/practice";
+import type { SupporterBadgeShape } from "../data/supporter-badge";
 import type { PieceColor, RatingFaceLevel } from "../data/types";
 
 export type SpinnerIconProps = {
@@ -80,4 +81,11 @@ export type MedalIconProps = TonedIconProps & {
 
 export type SideMarkerIconProps = TonedIconProps & {
   side: SideMarkerSide;
+};
+
+export type SupporterBadgeIconProps = Omit<
+  TonedIconProps,
+  "secondaryColor" | "tertiaryColor"
+> & {
+  shape: SupporterBadgeShape;
 };

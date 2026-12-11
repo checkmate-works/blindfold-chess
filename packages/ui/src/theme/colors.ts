@@ -77,6 +77,19 @@ export const lightColors = {
   // `accentOrange` because the darker one read as red-brown at 14px.
   streakFlame: "#f97316",
   streakFlameCore: "#fcd34d",
+  // The supporter badge's colours (サポーターバッジ): the supporter picks
+  // one, and any of them paints any badge shape. Vivid so the small badge
+  // reads beside a name. The badge is decorative (it carries an accessible
+  // name), so these are not held to a contrast ratio. Dark mode lifts each a
+  // step so it does not sink into the warm dark page.
+  supporterBadgeGold: "#e6b422",
+  supporterBadgeSilver: "#a3a7ad",
+  supporterBadgeBronze: "#c17f3f",
+  supporterBadgeRed: "#e5484d",
+  supporterBadgePink: "#ec4899",
+  supporterBadgePurple: "#9333ea",
+  supporterBadgeBlue: "#3893E8",
+  supporterBadgeGreen: "#16a34a",
   // The party popper (`CelebrationIcon`, the 🎉 it replaces): an amber
   // cone, pink confetti and blue streamers. Decorative like the flame.
   celebrationCone: "#f59e0b",
@@ -178,6 +191,14 @@ export const darkColors = {
   // it glows rather than sits dark on the warm near-black page.
   streakFlame: "#fb923c",
   streakFlameCore: "#fde68a",
+  supporterBadgeGold: "#f0c44d",
+  supporterBadgeSilver: "#c9ccd1",
+  supporterBadgeBronze: "#d39257",
+  supporterBadgeRed: "#f87171",
+  supporterBadgePink: "#f472b6",
+  supporterBadgePurple: "#c084fc",
+  supporterBadgeBlue: "#60a5fa",
+  supporterBadgeGreen: "#4ade80",
   celebrationCone: "#fbbf24",
   celebrationConfetti: "#f472b6",
   celebrationStreamer: "#8ec5f5",
