@@ -153,9 +153,17 @@ export function UserAvatar({
     );
   }
 
+  // In the inline layout with a profile link, the chips sit inside that
+  // link, so the badge cannot be a link of its own there.
+  const badgeLinks = !(layout === 'inline' && profileHref);
   const flairAndCountry = (
     <>
-      <SupporterBadge shape={supporterBadgeShape} color={supporterBadgeColor} className="ml-1" />
+      <SupporterBadge
+        shape={supporterBadgeShape}
+        color={supporterBadgeColor}
+        className="ml-1"
+        linkToSupport={badgeLinks}
+      />
       {flair && <span className="ml-1 text-xs leading-none text-muted-foreground">{flair}</span>}
       {country && <span className="ml-1 text-xs leading-none">{countryCodeToFlag(country)}</span>}
     </>
