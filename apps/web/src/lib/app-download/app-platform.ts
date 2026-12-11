@@ -33,3 +33,21 @@ export function detectAppPlatform(userAgent: string | null | undefined): AppPlat
   }
   return 'other';
 }
+
+/**
+ * Tell the platform in the browser, where the one case the server cannot see
+ * is visible: iPadOS Safari sends a desktop Mac User-Agent, and only touch
+ * support (`maxTouchPoints > 1`, which no Mac reports) gives it away. The
+ * same test as the app install banner's bootstrap script.
+ *
+ * @param nav - `window.navigator`, or the two fields of it this reads
+ */
+export function detectBrowserAppPlatform(
+  nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'>,
+): AppPlatform {
+  const platform = detectAppPlatform(nav.userAgent);
+  if (platform === 'other' && /Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) {
+    return 'ios';
+  }
+  return platform;
+}

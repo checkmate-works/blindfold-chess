@@ -8,15 +8,16 @@ import {
   currentTimeZone,
   streakSummary,
 } from '@blindfold-chess/features/streak';
-import { StreakIcon } from '@blindfold-chess/icons';
 
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { getStreakNote } from '@/app/[locale]/_actions/getStreakNote';
+import { StreakFlameButton } from '@/app/[locale]/_components/streak/StreakFlameButton';
 
 /**
  * The streak (連続練習日数) beside the title of My Page's activity card:
- * a flame and "3-day streak · best 10 days".
+ * a flame and "3-day streak · best 10 days". The flame opens the
+ * invitation to the app's daily reminder (`StreakFlameButton`).
  *
  * Which figures appear is `streakSummary`'s decision, shared with the app:
  * nothing below two days, nothing for a member who turned the streak off,
@@ -53,11 +54,7 @@ export function StreakSummaryLine() {
 
   return (
     <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-      <StreakIcon
-        size={14}
-        aria-hidden="true"
-        className="shrink-0 text-streak-flame fill-streak-flame-core"
-      />
+      <StreakFlameButton />
       {parts.join(' · ')}
     </span>
   );
