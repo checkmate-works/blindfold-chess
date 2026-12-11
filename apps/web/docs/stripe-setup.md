@@ -2,7 +2,7 @@
 
 Steps to configure the Stripe Dashboard for supporting Blindfold Chess: monthly
 support of any whole-dollar amount from $1 to $500 a month, and one-time support
-of any amount, both started from the support page (`/support`). Support is optional and unlocks
+of any amount from $1, both started from the support page (`/support`). Support is optional and unlocks
 nothing; every feature is free for everyone.
 
 ## Prerequisites
@@ -34,7 +34,7 @@ variable. The lookup keys are the same in test and live mode.
 | Price                | Type      | Amount                        | Lookup key             |
 | -------------------- | --------- | ----------------------------- | ---------------------- |
 | Monthly, per $1      | Recurring | $1.00 / month                 | `support_monthly_usd`  |
-| One-time, any amount | One-off   | Customer chooses ($1 to $500) | `support_one_time_usd` |
+| One-time, any amount | One-off   | Customer chooses ($1 or more) | `support_one_time_usd` |
 
 Monthly support is the $1 Price taken as many times as the supporter's amount:
 $7 a month is a subscription to that Price with quantity 7. The supporter picks
@@ -60,7 +60,9 @@ support uses that option, so the amount is entered on Stripe's Checkout page.
    - **Currency**: `USD`
    - **Suggested amount**: `$10.00`
    - **Minimum**: `$1.00`
-   - **Maximum**: `$500.00`
+   - **Maximum**: leave empty. One-time support has no upper limit: a mistyped
+     amount is charged once and shown on Stripe's page before paying, unlike
+     monthly support, whose $500 cap bounds what a mistake bills every month.
    - **Lookup key**: `support_one_time_usd`
 5. Save. Check that both Prices are **active** and carry exactly the lookup key
    in the table: a missing or misspelled key makes Checkout for that kind fail.
@@ -76,9 +78,26 @@ stripe prices create --product=prod_... --currency=usd --unit-amount=100 \
   -d "recurring[interval]=month" --lookup-key=support_monthly_usd
 stripe prices create --product=prod_... --currency=usd \
   -d "custom_unit_amount[enabled]=true" -d "custom_unit_amount[preset]=1000" \
-  -d "custom_unit_amount[minimum]=100" -d "custom_unit_amount[maximum]=50000" \
-  --lookup-key=support_one_time_usd
+  -d "custom_unit_amount[minimum]=100" --lookup-key=support_one_time_usd
 ```
+
+### Changing the One-Time Price's Limits
+
+Stripe does not let a Price's amount settings change after it is created. To
+change the minimum, maximum or suggested amount, create a new one-time Price
+with the new settings and move the lookup key to it in the same call, then
+archive the old Price:
+
+```bash
+stripe prices create --product=prod_... --currency=usd \
+  -d "custom_unit_amount[enabled]=true" -d "custom_unit_amount[preset]=1000" \
+  -d "custom_unit_amount[minimum]=100" --lookup-key=support_one_time_usd \
+  -d "transfer_lookup_key=true"
+stripe prices update price_OLD... --active=false
+```
+
+A running server keeps the Price ID it resolved for the key until it restarts
+(see Troubleshooting), so the change reaches Checkout with the next deployment.
 
 ### Production Environment
 
@@ -256,7 +275,7 @@ There is no Price ID variable: Prices are found by lookup key (section 2).
 - [ ] Webhook is received and a record is created in the `subscriptions` table
 - [ ] Monthly support is displayed on `/mypage/subscription`, and `/support` shows
       "manage your support" instead of the tiers
-- [ ] "Support once" opens Stripe Checkout with an amount field (default $10, $1 to $500)
+- [ ] "Support once" opens Stripe Checkout with an amount field (default $10, $1 or more)
 - [ ] One-time payment completes and returns to `/support?status=thanks` with the thank-you message
 - [ ] Canceling a Checkout returns to `/support`
 - [ ] "Manage your support" redirects to the Customer Portal

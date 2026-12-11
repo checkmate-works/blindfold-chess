@@ -47,11 +47,12 @@ export const MONTHLY_SUPPORT_PRESETS = [1, 5, 10, 50] as const;
 export const MIN_MONTHLY_SUPPORT_USD = 1;
 
 /**
- * The largest monthly amount, in whole US dollars. The same cap as the
- * one-time Price's maximum in Stripe, so neither kind of support takes more
- * than the other in one go; it also bounds the quantity a mistyped amount
- * (an extra zero) can reach before the visitor sees the total on Stripe's
- * page.
+ * The largest monthly amount, in whole US dollars. It bounds what a
+ * mistyped amount (an extra zero) can bill every month before the supporter
+ * notices, and the customer portal's quantity limit is set to the same
+ * number. One-time support has no maximum of its own (the Stripe Price sets
+ * only a minimum): a mistake there is charged once, and a supporter who wants
+ * to give a larger sum in one go is not turned away.
  */
 export const MAX_MONTHLY_SUPPORT_USD = 500;
 
