@@ -5936,6 +5936,8 @@
     "monthly": {
       "heading": "毎月支援する",
       "perMonth": "/ 月",
+      "customLabel": "その他の金額",
+      "amountHint": "{min}〜{max} の1ドル単位で入力できます。",
       "start": "毎月 {amount} で支援する",
       "supporting": "毎月の支援をいただいています。ありがとうございます。",
       "manage": "支援内容を管理する"

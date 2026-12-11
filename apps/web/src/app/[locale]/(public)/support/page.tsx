@@ -14,14 +14,15 @@
  * page. A lichess-style perk, such as a month of AI reviews for a one-time
  * payment, was considered and rejected for that reason.
  *
- * ## Monthly is a fixed set of tiers; one-time is any amount
- * Monthly support is one of the fixed `MONTHLY_SUPPORT_TIERS`, each its own
- * recurring Stripe Price found by lookup key. A fixed Price is what lets a
- * supporter change their amount themselves in the Stripe customer portal, and
- * Stripe's pay-what-you-want Prices cannot recur. One-time support is a single
- * pay-what-you-want Price, so the amount is entered on Stripe's Checkout page
- * and this page has no amount field, validation or currency handling of its
- * own.
+ * ## Both kinds take any amount
+ * Monthly support is any whole number of dollars from $1 to $500: the page
+ * offers $1, $5, $10 and $50 as one-press choices and a field for any other
+ * amount, and Checkout bills it as a $1 recurring Price taken that many
+ * times (`support-options.ts` has why: the quantity is what the supporter
+ * changes in the Stripe customer portal, and Stripe's pay-what-you-want
+ * Prices cannot recur). One-time support is a single pay-what-you-want
+ * Price, so its amount is entered on Stripe's Checkout page and this page has
+ * no field for it.
  *
  * Both kinds require signing in, so a guest pressing either button goes to
  * sign-in first and comes back here. A public form that takes small card
@@ -30,7 +31,7 @@
  *
  * @flow
  * - Intro: what the site costs and that support is voluntary
- * - Monthly: pick a tier ($5 by default) and start Checkout, or, for a
+ * - Monthly: pick or type an amount ($5 by default) and start Checkout, or, for a
  *   current monthly supporter, a link to manage their support instead
  * - One-time: one button; the amount is chosen on Stripe's page
  * - Notes: payment processor and currency, how to change or stop, refunds

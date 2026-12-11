@@ -4,56 +4,87 @@
  *
  * Support buys nothing: no feature, limit or badge depends on whether, how
  * much, or how often someone has paid. These values only choose which Stripe
- * Price a Checkout session charges.
+ * Price a Checkout session charges, and how many times.
  *
  * This module must stay free of `server-only` and of the Stripe SDK: the
- * support page is a Client Component that renders the same tier list and
+ * support page is a Client Component that renders the same amount choices and
  * hands a {@link SupportChoice} to the Checkout Server Action.
  *
- * ## Why monthly support is a fixed set of tiers
- * Each tier is its own recurring Stripe Price. A fixed Price is what lets a
- * supporter change their amount themselves through the Stripe customer
- * portal's "update plan" screen, and Stripe's pay-what-you-want Prices
- * (`custom_unit_amount`) cannot be used for recurring billing at all.
- * Inline `price_data` on the Checkout session was rejected for the same
- * reason: the portal cannot switch a subscription between ad-hoc prices.
+ * ## Why monthly support is one $1 Price times a quantity
+ * Monthly support is any whole number of dollars a month, entered on the
+ * support page, and Stripe bills it as a single recurring $1 Price with that
+ * number as the subscription's quantity. The quantity is what lets a
+ * supporter change their amount themselves later: the Stripe customer
+ * portal's "update quantities" option edits it, with no screen of our own.
+ * Three alternatives were rejected:
+ * - Stripe's pay-what-you-want Prices (`custom_unit_amount`) cannot be used
+ *   for recurring billing at all.
+ * - Inline `price_data` with the entered amount creates a new Price per
+ *   Checkout, and the portal can switch a subscription only between the
+ *   Prices listed in its catalog, so changing the amount would mean
+ *   cancelling and subscribing again.
+ * - A fixed set of tier Prices ($1, $5, $10, $50) was the first version. It
+ *   worked with the portal's plan switching but offered only four amounts,
+ *   where GitHub Sponsors-style support lets the supporter pick any amount.
  *
- * The Prices are found by lookup key rather than by Price ID. Keeping five
- * Price IDs in environment variables would mean five values to set, per
- * environment, that silently differ between test and live mode; a lookup key
- * is the same string everywhere and is attached to the right Price once in the
- * Stripe dashboard.
+ * The cost is that the amount is a whole number of dollars: a quantity
+ * cannot be fractional. A subscription created on the old $1 tier Price is a
+ * quantity of 1 on the same Price, so it carries over unchanged.
+ *
+ * The Prices are found by lookup key rather than by Price ID. A Price ID in an
+ * environment variable is a value to set per environment that silently
+ * differs between test and live mode; a lookup key is the same string
+ * everywhere and is attached to the right Price once in the Stripe dashboard.
  */
-
-/** Monthly support amounts, in whole US dollars per month. */
-export const MONTHLY_SUPPORT_TIERS = [1, 5, 10, 50] as const;
-
-export type MonthlySupportTier = (typeof MONTHLY_SUPPORT_TIERS)[number];
 
 /**
- * What the user picked on the support page. One-time support carries no
- * amount: the user enters it on Stripe's own Checkout page.
+ * The amounts the support page offers as one-press choices, in whole US
+ * dollars per month. Any other amount in the allowed range can be typed in.
  */
-export type SupportChoice = { kind: 'monthly'; tier: MonthlySupportTier } | { kind: 'oneTime' };
+export const MONTHLY_SUPPORT_PRESETS = [1, 5, 10, 50] as const;
+
+/** The smallest monthly amount, in whole US dollars. */
+export const MIN_MONTHLY_SUPPORT_USD = 1;
 
 /**
- * Narrows an untrusted value to one of {@link MONTHLY_SUPPORT_TIERS}. Server
- * Action arguments arrive from the client and are not checked by TypeScript
- * at runtime, so the action validates the tier with this before using it.
+ * The largest monthly amount, in whole US dollars. The same cap as the
+ * one-time Price's maximum in Stripe, so neither kind of support takes more
+ * than the other in one go; it also bounds the quantity a mistyped amount
+ * (an extra zero) can reach before the visitor sees the total on Stripe's
+ * page.
  */
-export function isMonthlySupportTier(value: unknown): value is MonthlySupportTier {
-  return (MONTHLY_SUPPORT_TIERS as readonly unknown[]).includes(value);
+export const MAX_MONTHLY_SUPPORT_USD = 500;
+
+/**
+ * What the user picked on the support page. Monthly support carries its
+ * amount in whole US dollars; one-time support carries none, because the
+ * user enters it on Stripe's own Checkout page.
+ */
+export type SupportChoice = { kind: 'monthly'; amountUsd: number } | { kind: 'oneTime' };
+
+/**
+ * Whether a value is an allowed monthly amount: a whole number of US dollars
+ * from {@link MIN_MONTHLY_SUPPORT_USD} to {@link MAX_MONTHLY_SUPPORT_USD}.
+ * Server Action arguments arrive from the client and are not checked by
+ * TypeScript at runtime, so the action validates the amount with this before
+ * it becomes a Stripe quantity.
+ */
+export function isMonthlySupportAmount(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_MONTHLY_SUPPORT_USD &&
+    value <= MAX_MONTHLY_SUPPORT_USD
+  );
 }
 
 /**
- * The Stripe Price lookup key for a monthly tier, e.g. `support_monthly_usd_5`.
- * The Stripe dashboard must carry a recurring USD Price with exactly this key
- * for every tier; the format is pinned by a test because changing it silently
- * breaks Checkout until the dashboard is edited to match.
+ * The Stripe Price lookup key for monthly support: a recurring USD Price of
+ * $1.00 a month, which a subscription takes as many times as the supporter's
+ * amount. The format is pinned by a test because changing it silently breaks
+ * Checkout until the dashboard is edited to match.
  */
-export function monthlySupportLookupKey(tier: MonthlySupportTier): string {
-  return `support_monthly_usd_${tier}`;
-}
+export const MONTHLY_SUPPORT_LOOKUP_KEY = 'support_monthly_usd';
 
 /**
  * The Stripe Price lookup key for one-time support.

@@ -66,7 +66,7 @@ vi.mock('@/config', () => ({
 
 const { createSupportCheckout } = await import('./createSupportCheckout');
 
-const MONTHLY_5 = { kind: 'monthly', tier: 5 } as const;
+const MONTHLY_5 = { kind: 'monthly', amountUsd: 5 } as const;
 const ONE_TIME = { kind: 'oneTime' } as const;
 
 describe('createSupportCheckout', () => {
@@ -124,23 +124,18 @@ describe('createSupportCheckout', () => {
     }
   );
 
-  it.each([
-    [1, 'support_monthly_usd_1'],
-    [5, 'support_monthly_usd_5'],
-    [10, 'support_monthly_usd_10'],
-    [50, 'support_monthly_usd_50'],
-  ] as const)(
-    'opens a subscription Checkout for the $%d tier with the Price named %s',
-    async (tier, lookupKey) => {
-      await expect(createSupportCheckout('en', { kind: 'monthly', tier })).rejects.toThrow(
+  it.each([1, 7, 50, 500])(
+    'opens a subscription Checkout for $%d a month as that many of the $1 Price',
+    async (amountUsd) => {
+      await expect(createSupportCheckout('en', { kind: 'monthly', amountUsd })).rejects.toThrow(
         'NEXT_REDIRECT'
       );
 
-      expect(mockResolvePriceIdByLookupKey).toHaveBeenCalledWith(lookupKey);
+      expect(mockResolvePriceIdByLookupKey).toHaveBeenCalledWith('support_monthly_usd');
       const params = mockSessionsCreate.mock.calls[0][0];
       expect(params.mode).toBe('subscription');
       expect(params.customer).toBe('cus_test_123');
-      expect(params.line_items).toEqual([{ price: 'price_test_123', quantity: 1 }]);
+      expect(params.line_items).toEqual([{ price: 'price_test_123', quantity: amountUsd }]);
       expect(params.subscription_data).toEqual({ metadata: { supabaseUserId: 'user-123' } });
       expect(params.payment_intent_data).toBeUndefined();
     }
@@ -169,10 +164,13 @@ describe('createSupportCheckout', () => {
   );
 
   it.each([
-    ['an unknown kind', { kind: 'yearly', tier: 5 }],
-    ['a tier that is not offered', { kind: 'monthly', tier: 7 }],
-    ['a tier sent as a string', { kind: 'monthly', tier: '5' }],
-    ['a missing tier', { kind: 'monthly' }],
+    ['an unknown kind', { kind: 'yearly', amountUsd: 5 }],
+    ['an amount below $1', { kind: 'monthly', amountUsd: 0 }],
+    ['an amount above $500', { kind: 'monthly', amountUsd: 501 }],
+    ['a fractional amount', { kind: 'monthly', amountUsd: 7.5 }],
+    ['an amount sent as a string', { kind: 'monthly', amountUsd: '5' }],
+    ['a missing amount', { kind: 'monthly' }],
+    ['the old tier field', { kind: 'monthly', tier: 5 }],
     ['null', null],
     ['a bare string', 'oneTime'],
   ])('rejects %s as invalidChoice before touching Stripe', async (_label, choice) => {

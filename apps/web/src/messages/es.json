@@ -5936,6 +5936,8 @@
     "monthly": {
       "heading": "Apoyar cada mes",
       "perMonth": "/ mes",
+      "customLabel": "Otra cantidad",
+      "amountHint": "Cualquier cantidad en dólares enteros de {min} a {max}.",
       "start": "Apoyar con {amount} al mes",
       "supporting": "Nos apoyas cada mes. Gracias.",
       "manage": "Gestionar tu apoyo"

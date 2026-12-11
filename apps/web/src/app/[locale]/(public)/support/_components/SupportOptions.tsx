@@ -8,8 +8,13 @@ import { unstable_rethrow, useRouter } from 'next/navigation';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { withReturnPath } from '@/lib/auth-return-path';
-import type { MonthlySupportTier, SupportChoice } from '@/lib/billing/support-options';
-import { MONTHLY_SUPPORT_TIERS } from '@/lib/billing/support-options';
+import type { SupportChoice } from '@/lib/billing/support-options';
+import {
+  MAX_MONTHLY_SUPPORT_USD,
+  MIN_MONTHLY_SUPPORT_USD,
+  MONTHLY_SUPPORT_PRESETS,
+  isMonthlySupportAmount,
+} from '@/lib/billing/support-options';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { createSupportCheckout } from '@/app/[locale]/(protected)/mypage/(confirmed)/subscription/_actions/createSupportCheckout';
@@ -23,7 +28,18 @@ type Props = {
 };
 
 /** Preselected so that one press starts the most common monthly amount. */
-const DEFAULT_MONTHLY_TIER: MonthlySupportTier = 5;
+const DEFAULT_MONTHLY_AMOUNT_USD = 5;
+
+/**
+ * The monthly amount the visitor's input names, or null when it names none
+ * the action would accept. Only plain digits count: `Number()` alone would
+ * also read `1e2`, ` 5 ` or `0x10` as numbers.
+ */
+function parseMonthlyAmount(text: string): number | null {
+  if (!/^\d+$/.test(text)) return null;
+  const amount = Number(text);
+  return isMonthlySupportAmount(amount) ? amount : null;
+}
 
 /**
  * Amounts are whole US dollars and every locale shows them as `$5`: Stripe
@@ -58,9 +74,18 @@ const PRIMARY_BUTTON_CLASS =
  * picker is replaced by a link to manage that support. One-time support is
  * offered either way: paying once is never a duplicate of a subscription.
  *
- * The tier picker is a native radio group, so arrow keys move between tiers
+ * The monthly amount is any whole number of dollars in the allowed range
+ * (`support-options.ts` explains why it is a quantity of a $1 Price). The
+ * common amounts are a native radio group, so arrow keys move between them
  * and screen readers announce it as one choice; the radios are visually
- * hidden and their labels carry the visible style and focus ring.
+ * hidden and their labels carry the visible style and focus ring. Below it,
+ * a text field takes any other amount. Both edit the same value: pressing a
+ * preset writes it into the field, and typing a preset's amount checks that
+ * preset. The field is `inputMode="numeric"` text rather than
+ * `type="number"`, which would accept decimals and exponents and change the
+ * value on a scroll over it. While the field names no allowed amount the
+ * start button is disabled, and the range hint under the field turns into
+ * an error.
  *
  * ## When Checkout does not start
  * A failed start shows one `role="alert"` line under the button that was
@@ -77,10 +102,14 @@ export function SupportOptions({ locale }: Props) {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const [isMonthlySupporter, setIsMonthlySupporter] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<MonthlySupportTier>(DEFAULT_MONTHLY_TIER);
+  const [monthlyAmountText, setMonthlyAmountText] = useState(String(DEFAULT_MONTHLY_AMOUNT_USD));
   const [isStarting, setIsStarting] = useState(false);
   const [failure, setFailure] = useState<CheckoutFailure | null>(null);
   const monthlyHeadingId = useId();
+  const monthlyAmountInputId = useId();
+  const monthlyAmountHintId = useId();
+  const monthlyAmount = parseMonthlyAmount(monthlyAmountText);
+  const showsAmountError = monthlyAmountText !== '' && monthlyAmount === null;
   const oneTimeHeadingId = useId();
 
   useEffect(() => {
@@ -205,31 +234,68 @@ export function SupportOptions({ locale }: Props) {
             <fieldset>
               <legend className="sr-only">{t('monthly.heading')}</legend>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {MONTHLY_SUPPORT_TIERS.map((tier) => (
-                  <label key={tier} className="block cursor-pointer">
+                {MONTHLY_SUPPORT_PRESETS.map((preset) => (
+                  <label key={preset} className="block cursor-pointer">
                     <input
                       type="radio"
-                      name="monthly-support-tier"
-                      value={tier}
-                      checked={selectedTier === tier}
-                      onChange={() => setSelectedTier(tier)}
+                      name="monthly-support-amount"
+                      value={preset}
+                      checked={monthlyAmount === preset}
+                      onChange={() => setMonthlyAmountText(String(preset))}
                       className="peer sr-only"
                     />
                     <span className="flex items-baseline justify-center gap-1 rounded-lg border border-border px-4 py-2.5 transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2">
-                      <span className="text-lg font-bold">{formatUsd(tier)}</span>
+                      <span className="text-lg font-bold">{formatUsd(preset)}</span>
                       <span className="text-xs text-muted-foreground">{t('monthly.perMonth')}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </fieldset>
+            <div>
+              <label htmlFor={monthlyAmountInputId} className="text-sm font-medium">
+                {t('monthly.customLabel')}
+              </label>
+              <div className="mt-1.5 flex items-center gap-2">
+                <span className="text-lg font-bold" aria-hidden="true">
+                  $
+                </span>
+                <input
+                  id={monthlyAmountInputId}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={monthlyAmountText}
+                  onChange={(event) => setMonthlyAmountText(event.target.value.trim())}
+                  aria-invalid={showsAmountError}
+                  aria-describedby={monthlyAmountHintId}
+                  className="w-28 rounded-lg border border-border bg-card px-3 py-2 text-lg font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-invalid:border-destructive"
+                />
+                <span className="text-sm text-muted-foreground">{t('monthly.perMonth')}</span>
+              </div>
+              <p
+                id={monthlyAmountHintId}
+                className={`mt-1.5 text-xs ${showsAmountError ? 'text-destructive' : 'text-muted-foreground'}`}
+              >
+                {t('monthly.amountHint', {
+                  min: formatUsd(MIN_MONTHLY_SUPPORT_USD),
+                  max: formatUsd(MAX_MONTHLY_SUPPORT_USD),
+                })}
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => startCheckout({ kind: 'monthly', tier: selectedTier })}
-              disabled={isStarting}
+              onClick={() => {
+                if (monthlyAmount !== null) {
+                  void startCheckout({ kind: 'monthly', amountUsd: monthlyAmount });
+                }
+              }}
+              disabled={isStarting || monthlyAmount === null}
               className={PRIMARY_BUTTON_CLASS}
             >
-              {t('monthly.start', { amount: formatUsd(selectedTier) })}
+              {monthlyAmount === null
+                ? t('monthly.heading')
+                : t('monthly.start', { amount: formatUsd(monthlyAmount) })}
             </button>
             {failureMessage('monthly')}
           </div>

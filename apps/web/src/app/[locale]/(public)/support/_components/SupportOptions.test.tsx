@@ -96,3 +96,57 @@ describe('SupportOptions when Checkout does not start', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 });
+
+describe('SupportOptions monthly amount', () => {
+  beforeEach(() => {
+    vi.mocked(createSupportCheckout).mockReset();
+    vi.mocked(createSupportCheckout).mockReturnValue(new Promise(() => {}));
+  });
+
+  function amountField() {
+    return within(monthlyCard()).getByRole('textbox', { name: 'monthly.customLabel' });
+  }
+
+  function startButton() {
+    return within(monthlyCard()).getByRole('button', { name: /^monthly\.(start|heading)$/ });
+  }
+
+  it('starts with $5 chosen, in the preset and in the field', () => {
+    render(<SupportOptions locale="en" />);
+
+    expect(within(monthlyCard()).getByRole('radio', { name: /^\$5(?!\d)/ })).toBeChecked();
+    expect(amountField()).toHaveValue('5');
+  });
+
+  it('sends a typed amount that is not a preset as the monthly amount', async () => {
+    render(<SupportOptions locale="en" />);
+
+    fireEvent.change(amountField(), { target: { value: '7' } });
+    expect(within(monthlyCard()).queryByRole('radio', { checked: true })).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(startButton());
+    });
+
+    expect(createSupportCheckout).toHaveBeenCalledWith('en', { kind: 'monthly', amountUsd: 7 });
+  });
+
+  it('writes a pressed preset into the field', () => {
+    render(<SupportOptions locale="en" />);
+
+    fireEvent.click(within(monthlyCard()).getByRole('radio', { name: /^\$50(?!\d)/ }));
+
+    expect(amountField()).toHaveValue('50');
+  });
+
+  it.each(['0', '501', '7.5', '1e2', 'abc', ''])(
+    'disables the start button for %p, which is not a whole amount from $1 to $500',
+    (value) => {
+      render(<SupportOptions locale="en" />);
+
+      fireEvent.change(amountField(), { target: { value } });
+
+      expect(startButton()).toBeDisabled();
+      expect(amountField()).toHaveAttribute('aria-invalid', value === '' ? 'false' : 'true');
+    }
+  );
+});

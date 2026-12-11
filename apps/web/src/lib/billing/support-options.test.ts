@@ -1,41 +1,60 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  MONTHLY_SUPPORT_TIERS,
+  MAX_MONTHLY_SUPPORT_USD,
+  MIN_MONTHLY_SUPPORT_USD,
+  MONTHLY_SUPPORT_LOOKUP_KEY,
+  MONTHLY_SUPPORT_PRESETS,
   ONE_TIME_SUPPORT_LOOKUP_KEY,
-  isMonthlySupportTier,
-  monthlySupportLookupKey,
+  isMonthlySupportAmount,
 } from './support-options';
 
-describe('MONTHLY_SUPPORT_TIERS', () => {
+describe('MONTHLY_SUPPORT_PRESETS', () => {
   it('offers $1, $5, $10 and $50 a month, in ascending order', () => {
-    expect(MONTHLY_SUPPORT_TIERS).toEqual([1, 5, 10, 50]);
-  });
-});
-
-describe('isMonthlySupportTier', () => {
-  it.each(MONTHLY_SUPPORT_TIERS)('accepts the offered tier %d', (tier) => {
-    expect(isMonthlySupportTier(tier)).toBe(true);
+    expect(MONTHLY_SUPPORT_PRESETS).toEqual([1, 5, 10, 50]);
   });
 
-  it.each([0, 2, 100, -5, 5.5, Number.NaN, '5', null, undefined, {}])(
-    'rejects %p, which is not an offered tier',
-    (value) => {
-      expect(isMonthlySupportTier(value)).toBe(false);
+  it.each(MONTHLY_SUPPORT_PRESETS)(
+    'offers only amounts the action accepts, such as $%d',
+    (preset) => {
+      expect(isMonthlySupportAmount(preset)).toBe(true);
     }
   );
+});
+
+describe('isMonthlySupportAmount', () => {
+  it.each([MIN_MONTHLY_SUPPORT_USD, 7, 123, MAX_MONTHLY_SUPPORT_USD])(
+    'accepts the whole-dollar amount %d',
+    (amount) => {
+      expect(isMonthlySupportAmount(amount)).toBe(true);
+    }
+  );
+
+  it.each([
+    0,
+    -5,
+    MAX_MONTHLY_SUPPORT_USD + 1,
+    5.5,
+    Number.NaN,
+    Infinity,
+    '5',
+    null,
+    undefined,
+    {},
+  ])('rejects %p, which is not a whole-dollar amount from $1 to $500', (value) => {
+    expect(isMonthlySupportAmount(value)).toBe(false);
+  });
+
+  it('allows $1 to $500 a month', () => {
+    expect([MIN_MONTHLY_SUPPORT_USD, MAX_MONTHLY_SUPPORT_USD]).toEqual([1, 500]);
+  });
 });
 
 describe('Stripe Price lookup keys', () => {
   // These strings must match the lookup keys set on the Prices in the Stripe
   // dashboard. Changing one here without changing it there breaks Checkout.
-  it.each([
-    [1, 'support_monthly_usd_1'],
-    [5, 'support_monthly_usd_5'],
-    [10, 'support_monthly_usd_10'],
-    [50, 'support_monthly_usd_50'],
-  ] as const)('names the $%d monthly Price %s', (tier, key) => {
-    expect(monthlySupportLookupKey(tier)).toBe(key);
+  it('names the $1 monthly Price support_monthly_usd', () => {
+    expect(MONTHLY_SUPPORT_LOOKUP_KEY).toBe('support_monthly_usd');
   });
 
   it('names the one-time Price support_one_time_usd', () => {

@@ -5936,6 +5936,8 @@
     "monthly": {
       "heading": "Support monthly",
       "perMonth": "/ month",
+      "customLabel": "Other amount",
+      "amountHint": "Any whole-dollar amount from {min} to {max}.",
       "start": "Support {amount} a month",
       "supporting": "You are supporting monthly. Thank you.",
       "manage": "Manage your support"

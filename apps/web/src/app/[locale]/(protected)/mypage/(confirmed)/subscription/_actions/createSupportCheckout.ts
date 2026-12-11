@@ -13,9 +13,9 @@ import { getOrCreateStripeCustomerId } from '@/lib/billing/stripe-customer';
 import { hasBillingSubscriptionUncached } from '@/lib/billing/subscription';
 import type { SupportChoice } from '@/lib/billing/support-options';
 import {
+  MONTHLY_SUPPORT_LOOKUP_KEY,
   ONE_TIME_SUPPORT_LOOKUP_KEY,
-  isMonthlySupportTier,
-  monthlySupportLookupKey,
+  isMonthlySupportAmount,
 } from '@/lib/billing/support-options';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -32,12 +32,12 @@ function parseSupportChoice(value: unknown): SupportChoice | null {
   if (typeof value !== 'object' || value === null) {
     return null;
   }
-  const choice = value as { kind?: unknown; tier?: unknown };
+  const choice = value as { kind?: unknown; amountUsd?: unknown };
   if (choice.kind === 'oneTime') {
     return { kind: 'oneTime' };
   }
-  if (choice.kind === 'monthly' && isMonthlySupportTier(choice.tier)) {
-    return { kind: 'monthly', tier: choice.tier };
+  if (choice.kind === 'monthly' && isMonthlySupportAmount(choice.amountUsd)) {
+    return { kind: 'monthly', amountUsd: choice.amountUsd };
   }
   return null;
 }
@@ -64,8 +64,8 @@ function parseSupportChoice(value: unknown): SupportChoice | null {
  * page, which shows a past_due row. Stripe does not stop one customer from
  * subscribing twice, so without this check a stale tab, a double submit, or
  * a direct POST opens a second subscription and bills the user twice; a
- * supporter who wants a different amount changes their plan in the customer
- * portal instead. The check reads the database directly rather than through
+ * supporter who wants a different amount changes the quantity in the
+ * customer portal instead. The check reads the database directly rather than through
  * the cached `hasActiveSubscription`: the cache lags a fresh purchase by up
  * to a minute and answers `false` on failure, and a payment decision can
  * afford neither. If the check itself fails, the Checkout is refused -- better
@@ -123,9 +123,7 @@ export async function createSupportCheckout(
   }
 
   const lookupKey =
-    validChoice.kind === 'monthly'
-      ? monthlySupportLookupKey(validChoice.tier)
-      : ONE_TIME_SUPPORT_LOOKUP_KEY;
+    validChoice.kind === 'monthly' ? MONTHLY_SUPPORT_LOOKUP_KEY : ONE_TIME_SUPPORT_LOOKUP_KEY;
   let priceId: string;
   try {
     priceId = await resolvePriceIdByLookupKey(lookupKey);
@@ -136,10 +134,14 @@ export async function createSupportCheckout(
 
   // `{CHECKOUT_SESSION_ID}` is a literal Stripe substitutes on redirect. The
   // return route mirrors a subscription before the user reaches the
-  // subscription page, so they cannot land ahead of the webhook.
+  // subscription page, so they cannot land ahead of the webhook. Monthly
+  // support is the $1 Price taken `amountUsd` times; one-time support is one
+  // pay-what-you-want Price, which Stripe allows only at quantity 1.
   const sharedParams = {
     customer: stripeCustomerId,
-    line_items: [{ price: priceId, quantity: 1 }],
+    line_items: [
+      { price: priceId, quantity: validChoice.kind === 'monthly' ? validChoice.amountUsd : 1 },
+    ],
     success_url: `${SITE_URL}/api/stripe/checkout/return?locale=${locale}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/${locale}/support`,
   } satisfies Stripe.Checkout.SessionCreateParams;
