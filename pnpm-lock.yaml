@@ -499,6 +499,9 @@ importers:
       chess.js:
         specifier: ^1.4.0
         version: 1.4.0
+      email-domain-suggestion:
+        specifier: ^0.1.0
+        version: 0.1.0
     devDependencies:
       '@blindfold-chess/eslint-config':
         specifier: workspace:*
@@ -4993,6 +4996,10 @@ packages:
 
   electron-to-chromium@1.5.396:
     resolution: {integrity: sha512-yHiw2Y3C3H9U6TMbOfoWK/BPreiOPXRfTWPBwQBoZG6/8TB6eOPnsy5oaRYuatR7Fw2SJ4kKforgufeo7fq0EQ==}
+
+  email-domain-suggestion@0.1.0:
+    resolution: {integrity: sha512-CMOxsuMwOdE09OsnV9b99xuCnH4e/SYTVBhFAW7JKw7oE5xaAE9558SmTu3x8F9919eKSYrJohvdlRAG3qYwsw==}
+    engines: {node: '>=22'}
 
   emoji-mart@5.6.0:
     resolution: {integrity: sha512-eJp3QRe79pjwa+duv+n7+5YsNhRcMl812EcFVwrnRvYKoNPoQb5qxU8DG6Bgwji0akHdp6D4Ln6tYLG58MFSow==}
@@ -12879,6 +12886,8 @@ snapshots:
   ee-first@1.1.1: {}
 
   electron-to-chromium@1.5.396: {}
+
+  email-domain-suggestion@0.1.0: {}
 
   emoji-mart@5.6.0: {}
 
