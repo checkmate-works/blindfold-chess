@@ -20,7 +20,12 @@ export const nextJsConfig = [
     rules: {
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs["core-web-vitals"].rules,
-      ...reactHooksPlugin.configs.recommended.rules,
+      // Named one by one rather than spread from the plugin's `recommended`
+      // set: from v6 that set also turns on every React Compiler rule
+      // (`refs`, `purity`, `immutability`, ...), which report hundreds of
+      // places in code that does not run under the compiler.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
     },
   },
   {
