@@ -12,6 +12,6 @@
  * only ever written by code in this module, so an observer would be a
  * general-purpose mechanism watching for a change whose only sources already
  * know how to announce it — and it would also fire for the unrelated
- * `data-ads-hidden` / theme attributes on the same element.
+ * theme attributes on the same element.
  */
 export const CONSENT_CHANGED_EVENT = 'blindfold-chess:consent-changed';

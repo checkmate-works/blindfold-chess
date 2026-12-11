@@ -1,7 +1,11 @@
 /**
  * AI game review — domain types (plain module, importable from client
- * components, the DB schema, and `"use server"` files alike; keep it free of
- * `server-only` and runtime dependencies).
+ * components and the DB schema alike; keep it free of `server-only` and
+ * runtime dependencies).
+ *
+ * Reviews are no longer generated; these types describe the rows already
+ * stored, which are still served (see `./queries`). The job types remain
+ * because the `game_ai_review_jobs` columns are typed with them.
  *
  * ## Who writes what — the engine/LLM separation, in the type system
  *
@@ -100,51 +104,18 @@ export type AiReview = {
 };
 
 /**
- * Whether a given viewer may generate this game's review, and on what terms —
- * the one value both the page (which renders the generate button or no AI
- * Review offer at all) and the Server Action (which accepts or refuses)
- * branch on.
- *
- * - `allowed` is the game's author holding a subscription, which is what pays
- *   for the LLM call.
- * - `blocked` carries why not. `not_owner` / `game_not_eligible` are about
- *   the (game, viewer) pair and never change by paying — a third party cannot
- *   buy the right to publish an assessment of someone else's game, and a
- *   3-ply game has nothing to coach; both are resolved by the pure
- *   `canGenerateAiReview`. `subscription_required` is the right person on the
- *   right game with no subscription.
- */
-export type AiReviewGenerationState =
-  | { kind: 'allowed' }
-  | { kind: 'blocked'; reason: 'not_owner' | 'game_not_eligible' | 'subscription_required' };
-
-/**
- * The generation states worth rendering something for. A blocked viewer is
- * offered nothing at all — not even an explanation — so the UI takes this
- * narrowed type and `null` for "no offer", rather than a fourth branch it
- * would have to remember never to render.
- */
-export type AiReviewGenerationOffer = Exclude<AiReviewGenerationState, { kind: 'blocked' }>;
-
-/**
  * Lifecycle of a `game_ai_review_jobs` row. `pending` is accepted but not
  * yet picked up; `processing` is claimed by a worker; `done` / `failed` are
- * terminal.
+ * terminal. Generation is retired, so stored rows are history and no new
+ * status is ever written.
  */
 export const AI_REVIEW_JOB_STATUSES = ['pending', 'processing', 'done', 'failed'] as const;
 export type AiReviewJobStatus = (typeof AI_REVIEW_JOB_STATUSES)[number];
 
-/** The job the author is waiting on, as the page and the action describe it. */
-export type PendingAiReviewJob = {
-  id: string;
-  /** The language the review will be written in. */
-  locale: string;
-};
-
 /**
- * Error codes the generation flow can surface to the UI (mapped to i18n
- * messages under `sharedGames.aiReview.errors`). A closed union so that a
- * new failure mode cannot ship without a message in every locale.
+ * Error codes the retired generation flow recorded on a `failed` job row
+ * (`game_ai_review_jobs.error`). Kept to type that column; nothing displays
+ * the code.
  */
 export type AiReviewError =
   | 'not_authenticated'
@@ -156,24 +127,3 @@ export type AiReviewError =
   | 'rate_limited'
   | 'llm_error'
   | 'unexpected_error';
-
-/**
- * What `requestAiReviewAction` answers. `ready` is the cache hit — the review
- * already exists and is returned in full; `queued` is the accepted request
- * whose result arrives by notification and by polling `getAiReviewJobStatusAction`.
- */
-export type RequestAiReviewResponse =
-  | { success: true; status: 'ready'; review: AiReview }
-  | { success: true; status: 'queued'; job: PendingAiReviewJob }
-  | { success: false; error: AiReviewError };
-
-/**
- * One poll of a job the viewer requested. `pending` covers both the queued
- * and the in-worker states — the client has no use for the difference.
- * `not_found` is also what a job belonging to someone else returns.
- */
-export type AiReviewJobStatusResponse =
-  | { status: 'pending' }
-  | { status: 'done'; review: AiReview }
-  | { status: 'failed'; error: AiReviewError }
-  | { status: 'not_found' };

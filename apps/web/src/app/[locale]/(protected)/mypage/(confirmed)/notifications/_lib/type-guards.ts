@@ -183,26 +183,6 @@ export function isAchievementGrantedMetadata(m: unknown): m is AchievementGrante
   );
 }
 
-export type BenefitGrantMetadata = {
-  grantType: string;
-  benefitType: string;
-  durationDays: number;
-  expiresAt: string;
-  reason: string | null;
-};
-
-export function isBenefitGrantMetadata(m: unknown): m is BenefitGrantMetadata {
-  if (typeof m !== 'object' || m === null) return false;
-  const r = m as Record<string, unknown>;
-  return (
-    typeof r.grantType === 'string' &&
-    typeof r.benefitType === 'string' &&
-    typeof r.durationDays === 'number' &&
-    typeof r.expiresAt === 'string' &&
-    (r.reason === null || typeof r.reason === 'string')
-  );
-}
-
 /**
  * Metadata persisted with a `rank_grant` notification — emitted only from
  * the admin /admin/users/[id] → grantRank flow (manual rank remediation;

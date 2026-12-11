@@ -78,20 +78,6 @@ type RankSeed = {
 export const ALL_RANK_SLUGS = RANK_SLUGS;
 
 /**
- * The `level` at which the dan tier begins (1dan = 110; kyū ranks are ≤50).
- *
- * Holding any rank at or above this level carries the dan perk: permanent
- * ad-free browsing (see `hasDanTierRank` / `hasAdFreeEntitlement`). Defined
- * as a level threshold rather than a slug list so future dan ranks (2dan,
- * 3dan, …) inherit the perk without code changes — they will all seed with
- * `level >= 110` per the numbering scheme above.
- *
- * `user_ranks` is INSERT-only (ranks are never revoked), so crossing this
- * threshold is a one-way, permanent entitlement.
- */
-export const DAN_TIER_MIN_LEVEL = 110;
-
-/**
  * The belt colour of each rank by name, as the `ranks.color` column stores it
  * and the grant result (`GrantedRank.color`) carries it. The hex of each
  * colour comes from the shared `BELT_COLOR_HEX` (see {@link BELT_COLOR_HEX}).

@@ -10,7 +10,7 @@ export const adminUserId = 'admin-00000000-0000-0000-0000-000000000001';
 export type AdminImageRouteDbSpies = {
   /** Rows for the admin check's `user_roles` lookup. */
   userRoleRows: Mock<() => unknown[]>;
-  /** Rows for the route's own record lookup (the creative, the article). */
+  /** Rows for the route's own record lookup (the article). */
   resourceRows: Mock<() => unknown[]>;
 };
 
@@ -20,9 +20,9 @@ export type AdminImageRouteDbSpies = {
  * own spy so the admin check never consumes the rows queued for the record
  * lookup.
  *
- * The ad-creative and article-image suites had each written this double,
- * the Sharp stub below and the caller wrapper out in full, differing only in
- * the name of the record spy. The spies arrive behind a thunk because
+ * Kept apart from the route tests so an admin image route's suite does not
+ * write this double, the Sharp stub below and the caller wrapper out in
+ * full. The spies arrive behind a thunk because
  * `vi.mock` factories run while the test module's own top-level `const
  * mockX = vi.fn()` bindings are still in their temporal dead zone.
  */

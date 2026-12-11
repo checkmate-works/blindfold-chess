@@ -5,14 +5,11 @@ import { isSupportedLocale } from '@/i18n/supported-locale';
 import * as Sentry from '@sentry/nextjs';
 import type Stripe from 'stripe';
 
-import { ADS_HIDDEN_COOKIE_NAME, adsHiddenCookieOptions } from '@/lib/ads/ads-hidden-cookie';
-import { refreshAdsHiddenCookieOnResponse } from '@/lib/ads/ads-hidden-cookie-writer';
 import { authenticateAndGuardApi } from '@/lib/auth';
 import { withReturnPath } from '@/lib/auth-return-path';
 import { getStripe } from '@/lib/billing/stripe';
 import { getStripeCustomerId } from '@/lib/billing/stripe-customer';
 import { upsertSubscriptionMirror } from '@/lib/billing/stripe-webhook-handlers';
-import { isSubscriptionActive } from '@/lib/billing/subscription-constants';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -25,8 +22,8 @@ import { captureError } from '@/lib/sentry/capture-error';
  * a user who arrived before the webhook saw "no active subscription" next to
  * a "your subscription is now active" banner. This route closes that gap: it
  * fetches the Checkout Session Stripe named in the URL, mirrors its
- * subscription itself, sets the ad-hide cookie, and only then sends the user
- * on to the subscription page. The webhook still arrives and writes the same
+ * subscription itself, and only then sends the user on to the subscription
+ * page. The webhook still arrives and writes the same
  * row (`upsertSubscriptionMirror` is shared), so nothing depends on this
  * route having run.
  *
@@ -39,17 +36,6 @@ import { captureError } from '@/lib/sentry/capture-error';
  * therefore requires the session's `customer` to be the Stripe customer
  * recorded for the signed-in user, and answers 403 otherwise.
  *
- * ## Why the cookie is set to '1' directly on success
- *
- * `upsertSubscriptionMirror` expires the user's entitlement tag with
- * `expire: 60`, which lets the cached `false` be served for up to a minute
- * while it revalidates in the background. Recomputing the cookie through the
- * cache right after the write could therefore still read the pre-purchase
- * answer. The subscription that was just mirrored is the entitlement, so when
- * its status is benefit-active the cookie is written from that fact, the way
- * the dan-promotion path does; only when it is not (an `incomplete` first
- * payment, say) does the route fall back to the cached computation.
- *
  * ## Failure handling
  *
  * Every failure to talk to Stripe or to the database still redirects to the
@@ -58,6 +44,19 @@ import { captureError } from '@/lib/sentry/capture-error';
  * is shown only when this route has confirmed a completed session with a
  * subscription, so a user who lands without that sees the page's own state
  * rather than a claim the page cannot yet back up.
+ *
+ * ## One-time support
+ *
+ * A one-time support Checkout (`mode: 'payment'`) comes back through the same
+ * route, because the Checkout action uses one `success_url` for both kinds.
+ * Once the ownership check has passed, a completed and paid session goes to
+ * the support page with `status=thanks`; anything else (still processing, or
+ * not completed) goes to the plain support page, so the thank-you is shown
+ * only for a payment Stripe has confirmed. Nothing is mirrored for a one-time
+ * payment: the app keeps no record of it, because no feature reads one --
+ * Stripe is the ledger. Requests that never reach the session (signed out, no
+ * or malformed session id, Stripe unreachable) still go to the subscription
+ * page, as the route cannot tell which kind of Checkout they came from.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -65,6 +64,7 @@ export async function GET(request: Request) {
   const locale = localeParam && isSupportedLocale(localeParam) ? localeParam : DEFAULT_LOCALE;
   const subscriptionPagePath = `/${locale}/mypage/subscription`;
   const subscriptionPage = new URL(subscriptionPagePath, request.url);
+  const supportPagePath = `/${locale}/support`;
 
   const guard = await authenticateAndGuardApi(RATE_LIMITS.checkoutReturn);
   if ('response' in guard) {
@@ -106,6 +106,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
+  if (session.mode === 'payment') {
+    const paid = session.status === 'complete' && session.payment_status === 'paid';
+    return NextResponse.redirect(
+      new URL(paid ? `${supportPagePath}?status=thanks` : supportPagePath, request.url)
+    );
+  }
+
   const subscription =
     session.status === 'complete' &&
     session.mode === 'subscription' &&
@@ -125,22 +132,6 @@ export async function GET(request: Request) {
     await upsertSubscriptionMirror(user.id, subscription);
   } catch (error) {
     captureError(error, '[stripe/checkout/return] failed to mirror the subscription');
-    await refreshCookieBestEffort(success, user.id);
-    return success;
-  }
-
-  if (isSubscriptionActive(subscription)) {
-    success.cookies.set(ADS_HIDDEN_COOKIE_NAME, '1', adsHiddenCookieOptions());
-  } else {
-    await refreshCookieBestEffort(success, user.id);
   }
   return success;
-}
-
-async function refreshCookieBestEffort(response: NextResponse, userId: string): Promise<void> {
-  try {
-    await refreshAdsHiddenCookieOnResponse(response, userId);
-  } catch (error) {
-    captureError(error, '[stripe/checkout/return] failed to refresh the ads-hidden cookie');
-  }
 }

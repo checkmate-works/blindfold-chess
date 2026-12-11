@@ -1,7 +1,6 @@
 /**
  * Magic-byte verification for uploaded images — the single implementation
- * shared by every upload path (post images, avatars, admin article images,
- * admin ad creatives).
+ * shared by every upload path (post images, avatars, admin article images).
  *
  * @design Why one implementation
  *

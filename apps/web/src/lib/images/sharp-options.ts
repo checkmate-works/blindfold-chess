@@ -2,7 +2,7 @@
  * Constructor options for every `sharp(input, ...)` call in the app, and the
  * pixel budget behind them.
  *
- * Four upload paths — post images, article images, ad creatives, avatars — each
+ * Several upload paths — post images, article images, avatars — each
  * wrote `{ failOn: 'error', pages: 1, limitInputPixels: 50_000_000 }` out by
  * hand, and named the pixel cap three different ways: an inline literal, a
  * route-local `ARTICLE_IMAGE_MAX_INPUT_PIXELS`, and an import of the

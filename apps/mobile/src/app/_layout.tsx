@@ -167,6 +167,7 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
         <Stack.Screen name="settings" options={{ title: t("tabs.settings") }} />
         <Stack.Screen name="about" options={{ title: t("about.title") }} />
+        <Stack.Screen name="support" options={{ title: t("support.title") }} />
         <Stack.Screen
           name="licenses/index"
           options={{ title: t("licenses.title") }}

@@ -181,7 +181,7 @@ describe('NotificationItem', () => {
       const { container } = render(
         <NotificationItem
           notification={createNotification({
-            type: 'benefit_grant',
+            type: 'announcement',
             actor: null,
             metadata: null,
           })}

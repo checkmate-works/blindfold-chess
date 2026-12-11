@@ -4,6 +4,8 @@
 # `github` is the organization's GitHub Sponsors profile
 # (https://github.com/sponsors/checkmate-works).
 #
-# A `custom` entry for the site's own support page belongs here only once
-# that page is live in production; until then the link would lead to a 404.
+# `custom` points at the site's own support page (monthly and one-time
+# support through Stripe). The path has no locale on purpose: the site
+# redirects it to the visitor's language.
 github: checkmate-works
+custom: ['https://www.blindfold-chess.online/support']

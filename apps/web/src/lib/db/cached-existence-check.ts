@@ -6,18 +6,18 @@ const ENTITLEMENT_REVALIDATE_SECONDS = 60;
 /**
  * A cached, fail-closed "does this user hold X?" check.
  *
- * The three entitlement reads behind the ad-free decision — an active
- * subscription, an active grant, a dan-tier rank — are the same three
- * decisions wearing different queries, and each was spelled out in full:
+ * An entitlement read (today, the active-subscription check) needs the same
+ * behaviour whatever its query, and spelling it out in full at each call site
+ * is how it drifts:
  *
- * - a failure is caught and answers `false`, so a database problem shows ads
- *   rather than handing out a perk nobody paid for;
+ * - a failure is caught and answers `false`, so a database problem withholds
+ *   the perk rather than handing out one nobody paid for;
  * - the answer is cached under a tag its writers expire, not by time alone,
  *   and the tag is derived from the call's arguments so that a writer for one
  *   user expires that user's answer and nobody else's;
  * - `revalidate` bounds how long a stale `true` can outlive a revocation.
  *
- * None of that is visible in a call site. Writing the fourth one by hand is
+ * None of that is visible in a call site. Writing another one by hand is
  * where the fail-closed `catch` gets dropped, and a check that throws instead
  * of answering `false` fails *open*.
  *

@@ -35,6 +35,8 @@ describe('Storage image validation boundary', () => {
     'article_images_update_admin',
     'ad_creatives_insert_admin',
     'ad_creatives_update_admin',
+    'ad_creatives_select_public',
+    'ad_creatives_delete_admin',
   ])('withdraws the previously deployed %s policy', (name) => {
     expect(sql).toContain(`DROP POLICY IF EXISTS "${name}" ON storage.objects;`);
   });

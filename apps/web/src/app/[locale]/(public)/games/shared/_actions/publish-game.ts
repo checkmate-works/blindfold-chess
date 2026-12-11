@@ -5,7 +5,7 @@ import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 import { getOptionalUser, userHasProfile } from '@/lib/auth';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { publishGame } from '@/lib/db/games-write';
-import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import type { EngineConfig } from '@/lib/engines';
 import { deriveGameColumns, validatePublishSnapshot } from '@/lib/games/publish-game';
 import type {
@@ -110,9 +110,7 @@ export async function publishGameAction(
     // a real author: an account-less (or provisional) publisher has no user to
     // grant a rank to. Such a game starts counting once its author claims it
     // via the manage token — `claimSharedGameAction` re-evaluates on claim.
-    const grantedRanks = authorId
-      ? await evaluateRanksAndRefreshEntitlements(authorId, 'game publish')
-      : [];
+    const grantedRanks = authorId ? await evaluateRanksAfterCreate(authorId, 'game publish') : [];
 
     return {
       success: true,

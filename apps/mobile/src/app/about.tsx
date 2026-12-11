@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import { ListRow, ListSection, TabScrollView } from "../components";
 import { TutorialSection } from "../features/about/TutorialSection";
-import { openWebPageInApp } from "../lib/web-pages";
-import { useTheme } from "../theme";
+import { openWebPage } from "../lib/web-pages";
 
-/** The web pages the info section opens in the in-app browser, in display order. */
+/** The web pages the info section opens in the system browser, in display order. */
 const INFO_PAGES = [
   { key: "contact", path: "/contact" },
   { key: "terms", path: "/terms" },
@@ -22,9 +21,11 @@ const INFO_PAGES = [
  * Pushed on the root stack from mypage, beside the settings row. None of
  * these rows changes how the app behaves — they are ways to learn the app
  * and read about it — so they sit apart from settings, which keeps only
- * what the player sets. The web pages open in the in-app browser, so the
- * player never leaves the app; the licenses are a native screen, since the
- * web's page lists what the web bundles rather than what the app ships.
+ * what the player sets. The web pages open in the system browser, like
+ * every web app page the app links to, since the site's tab bar and footer
+ * link to the web's payment page (`openWebPage` gives the reasons); the
+ * licenses are a native screen, since the web's page lists what the web
+ * bundles rather than what the app ships.
  *
  * The web's FAQ is deliberately not linked here. Each answer the app needs
  * is given where its question comes up instead — how Exp is earned beside
@@ -36,7 +37,6 @@ const INFO_PAGES = [
 export default function AboutScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
 
   return (
     <TabScrollView>
@@ -53,9 +53,7 @@ export default function AboutScreen() {
             key={key}
             title={t(`about.info.${key}`)}
             accessory="external"
-            onPress={() =>
-              openWebPageInApp(path, i18n.language, colors.linkPrimary)
-            }
+            onPress={() => openWebPage(path, i18n.language)}
             testID={`about-${key}`}
           />
         ))}

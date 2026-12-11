@@ -118,6 +118,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`
 - Onboarding: `screens/OnboardingScreen.tsx`
+- Support (consumable in-app purchases, iOS only), and adding an amount:
+  `features/support/support-products.ts`, then
+  `features/support/use-support-purchase.ts`
 - Settings: `lib/game-preferences/GamePreferencesProvider.tsx` (global, and
   the AI game's per-game override); per module
   `lib/persistent-settings/useAsyncStorageSettings.ts`

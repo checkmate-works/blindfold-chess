@@ -26,16 +26,6 @@ const mockGrantChallengeExp = vi.fn().mockResolvedValue({
   levelUp: false,
 });
 
-// Cuts the request-layer cookie chain (next/headers, billing, grants) out of
-// this DB-focused test; the helper itself is unit-tested in
-// `@/lib/ads/ads-hidden-cookie-writer.test.ts`.
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
-  refreshAdsHiddenCookieOnDanPromotion: vi.fn(),
-}));
-
-// rank-grant-flow.ts (the actual dependency of save-challenge-result.ts) is
-// left unmocked and calls straight through to this mock, then to the
-// ads-hidden-cookie-writer mock above.
 vi.mock('./rank-evaluation', () => ({
   evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanksAfterCreate(...args),
 }));

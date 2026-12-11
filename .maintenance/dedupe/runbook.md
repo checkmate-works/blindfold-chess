@@ -38,11 +38,11 @@ then stop. However, `preflight` may rewrite the ledger with reconciliation resul
 (e.g. `git checkout -- .maintenance/dedupe/ledger.json`) and return the working tree to its
 state before `preflight`.
 
-| mode | Meaning | What a human does next |
-| --- | --- | --- |
-| `blocked` | An unmerged nightly PR is open | Review that PR and merge or close it |
+| mode        | Meaning                                | What a human does next                                                                              |
+| ----------- | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `blocked`   | An unmerged nightly PR is open         | Review that PR and merge or close it                                                                |
 | `suspended` | Two nightly PRs in a row were declined | Check why they were declined, revise the config, then run `resume` on a working branch and merge it |
-| `noop` | No backlog and nothing to scan | Nothing |
+| `noop`      | No backlog and nothing to scan         | Nothing                                                                                             |
 
 Stacking another run on top of an unmerged PR would implement the same items twice, because the
 ledger rides in the PR. Repeated declines show that the proposals are off target; until a human
@@ -81,7 +81,7 @@ In every mode, check candidates against the ledger before adding them.
    particular, do not re-propose `declined` (rejected by a human), `needs-decision` (awaiting a
    human decision) or `done` (adopted) items.
 2. Add only new items with `add --title ... --lens <1-5> --priority <high|medium|low>
-   --locations "path:line,path:line" --plan ... --impact ...`.
+--locations "path:line,path:line" --plan ... --impact ...`.
 3. Add the following items with `--status needs-decision --reason "<reason>"`. They are not
    implemented automatically.
    - Items touching places covered by `restricted` in `config.json`
@@ -123,8 +123,8 @@ Do not fix bugs found during implementation; add them with `add-finding`.
    automatically; the next `preflight` feeds how a human closed them (not planned / completed /
    approve label) back into the ledger.
 4. `record-run --mode <mode> --gates <pass|baseline-same|fail> --agents <number of scan agents>
-   --reverted <number of reverted items> --issues-created <number of issues created>
-   --notes "<one line>"`. `--gates` is `pass` if everything passed, `baseline-same` if there are
+--reverted <number of reverted items> --issues-created <number of issues created>
+--notes "<one line>"`. `--gates` is `pass` if everything passed, `baseline-same` if there are
    failures but they match the baseline, and `fail` if new failures remain.
 5. Commit `.maintenance/dedupe/ledger.json` and `.maintenance/dedupe/runs.jsonl` in one commit
    (example subject: `chore(maintenance): update the dedupe ledger`).

@@ -24,8 +24,8 @@ type SeedArticle = {
  *   ordering have something to show.
  * - The last has no Japanese variant, so `/ja/articles/<slug>` falls back to
  *   the English row and shows the "not translated" notice.
- * - Each body is several sections long, so the native ad card below it sits
- *   where a reader reaches it after scrolling, as it does in production.
+ * - Each body is several sections long, so the detail page has a realistic
+ *   amount to scroll through.
  *
  * Slugs carry a `seed-` prefix, like the seed usernames, so a re-run's delete
  * cannot reach an article written by hand in the local admin.
@@ -160,8 +160,7 @@ This article has no Japanese translation yet, which is what the seed uses it for
  * Reseeds the published articles (`/articles`, `/articles/[slug]`).
  *
  * Without this the index shows its empty state and there is no detail page
- * to open, so the article ad slot — which renders below the list and below
- * the body — cannot be looked at locally.
+ * to open locally.
  *
  * Re-runnable: the previous seed rows are hard-deleted first, matched on the
  * seed slugs, then every locale variant is inserted as `published` with a

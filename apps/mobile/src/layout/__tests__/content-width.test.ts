@@ -12,7 +12,11 @@ import {
   useMeasuredWidth,
 } from "..";
 
-const windowSize = vi.hoisted(() => ({ width: 390, height: 844, fontScale: 1 }));
+const windowSize = vi.hoisted(() => ({
+  width: 390,
+  height: 844,
+  fontScale: 1,
+}));
 
 vi.mock("react-native", () => ({
   useWindowDimensions: () => ({ ...windowSize }),

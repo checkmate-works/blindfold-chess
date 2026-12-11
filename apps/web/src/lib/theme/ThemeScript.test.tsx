@@ -1,9 +1,6 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AdHideBootstrapScript } from '@/lib/ads/AdHideBootstrapScript';
-import { ADS_HIDDEN_COOKIE_NAME } from '@/lib/ads/ads-hidden-cookie';
-
 import { ThemeScript } from './ThemeScript';
 import { THEME_STORAGE_KEY } from './constants';
 
@@ -57,22 +54,6 @@ describe('inline bootstrap scripts: structural invariant', () => {
     const body = script.innerHTML;
     expect(body).toContain(THEME_STORAGE_KEY);
     expect(body).toContain('localStorage');
-  });
-
-  it('AdHideBootstrapScript renders exactly one inline <script> with ad-hide bootstrap content', () => {
-    const { container } = render(<AdHideBootstrapScript />);
-    const scripts = container.querySelectorAll('script');
-    expect(scripts).toHaveLength(1);
-
-    const script = scripts[0];
-    expect(script.hasAttribute('async')).toBe(false);
-    expect(script.hasAttribute('src')).toBe(false);
-    expect(script.getAttribute('onload')).toBeNull();
-    expect(script.getAttribute('onerror')).toBeNull();
-
-    const body = script.innerHTML;
-    expect(body).toContain(ADS_HIDDEN_COOKIE_NAME);
-    expect(body).toContain('document.cookie');
   });
 });
 

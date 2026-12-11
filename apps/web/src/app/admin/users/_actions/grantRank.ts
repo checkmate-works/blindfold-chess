@@ -2,7 +2,6 @@
 
 import { eq } from 'drizzle-orm';
 
-import { expireRankStatus } from '@/lib/cache-expire';
 import { db, ranks, userRanks } from '@/lib/db';
 import { ALL_RANK_SLUGS, isMukyuSlug } from '@/lib/db/data/ranks';
 import type { RankSlug } from '@/lib/db/data/ranks';
@@ -45,8 +44,7 @@ type GrantRankError =
  *
  * Writes the same `user_ranks` row `checkAndGrantRanks` would have written
  * (idempotent via the `uq_user_rank` constraint), plus a `moderation_actions`
- * audit row recording who granted it, to whom, and why — mirroring the
- * `insertAdminGrant` pattern used by `/admin/grants`.
+ * audit row recording who granted it, to whom, and why.
  */
 export async function grantRank(
   targetUserId: string,
@@ -105,7 +103,6 @@ export async function grantRank(
 
   // No revalidatePath: the admin user page is dynamic, and `GrantRankButton`
   // calls `router.refresh()` on success.
-  expireRankStatus(targetUserId);
 
   // The recipient has no way to notice a manually-granted rank otherwise —
   // it doesn't go through the normal challenge/game-publish flow that shows

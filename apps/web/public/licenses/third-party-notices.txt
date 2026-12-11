@@ -529,6 +529,7 @@ limitations under the License.
 @tiptap/extension-bubble-menu@3.35.1 (MIT)
 @tiptap/extension-code@3.35.1 (MIT)
 @tiptap/extension-code-block@3.35.1 (MIT)
+@tiptap/extension-document@3.35.1 (MIT)
 @tiptap/extension-floating-menu@3.35.1 (MIT)
 @tiptap/extension-hard-break@3.35.1 (MIT)
 @tiptap/extension-heading@3.35.1 (MIT)

@@ -100,7 +100,7 @@ describe('cancelAllActiveSubscriptions', () => {
 
     // `hasActiveSubscription` serves its answer from a per-user cache, so a
     // mirror write that leaves the tag alone keeps the banned or deleted user
-    // ad-free until the cache's own lifetime runs out. The expiry has to come
+    // subscribed until the cache's own lifetime runs out. The expiry has to come
     // after the write, or a read in between re-caches the old `true`.
     expect(revalidateTag).toHaveBeenCalledWith(subscriptionStatusTag(testUserId), { expire: 60 });
     expect(mockUpdateWhere.mock.invocationCallOrder[0]).toBeLessThan(

@@ -10,8 +10,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { resolveNativeThumbCreatives } from '@/lib/ads/ad';
-import { POSITION_MEMORY_RESULT_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { getExpInfoBySource } from '@/lib/db/get-exp-info-by-source';
 import { getPositionLikeMeta } from '@/lib/positions/like-queries';
@@ -89,25 +87,14 @@ export default async function PositionResultPage({ params, searchParams }: Props
   const currentUser = await getOptionalUser();
   const likeMeta = position ? await getPositionLikeMeta(position.id, currentUser?.id) : undefined;
 
-  // Both reads are skipped when the position is gone: this page tolerates a
-  // missing or soft-deleted one (unlike the puzzle result page, which 404s),
-  // and with nothing to rank against there is no grid — and therefore no cell
-  // for an ad either.
-  const [nextPositions, nativeAdCreatives] = position
-    ? await Promise.all([
-        loadNextPositions(position, 'memory'),
-        resolveNativeThumbCreatives(
-          POSITION_MEMORY_RESULT_NATIVE_AD_SLOT,
-          currentUser?.id ?? null,
-          locale
-        ),
-      ])
-    : [[], []];
+  // Skipped when the position is gone: this page tolerates a missing or
+  // soft-deleted one (unlike the puzzle result page, which 404s), and with
+  // nothing to rank against there is no grid.
+  const nextPositions = position ? await loadNextPositions(position, 'memory') : [];
 
   const nextPositionsSection = position ? (
     <NextPositionsSection
       positions={nextPositions}
-      nativeAdCreatives={nativeAdCreatives}
       locale={locale}
       basePath="/practice/position-memory"
       labels={{ sectionTitle: t('nextProblems') }}

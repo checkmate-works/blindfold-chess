@@ -430,25 +430,10 @@ ALTER TABLE "featured_memory_positions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "featured_memory_positions" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
--- user_grants
--- =============================================================================
-ALTER TABLE "user_grants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "user_grants" FORCE ROW LEVEL SECURITY;
-
--- =============================================================================
 -- announcements
 -- =============================================================================
 ALTER TABLE "announcements" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "announcements" FORCE ROW LEVEL SECURITY;
-
--- =============================================================================
--- ad_creatives
--- =============================================================================
-ALTER TABLE "ad_creatives" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "ad_creatives" FORCE ROW LEVEL SECURITY;
-
-ALTER TABLE "ad_creative_translations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "ad_creative_translations" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
 -- articles

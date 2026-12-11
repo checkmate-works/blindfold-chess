@@ -5,9 +5,6 @@ import { getStartingFen } from '@blindfold-chess/features/chess-core';
 import { gameUsedNotablePlaySettings } from '@blindfold-chess/features/game-record';
 import type { Side } from '@blindfold-chess/types';
 
-import { resolveAiReviewGenerationState } from '@/lib/ai-review/entitlement';
-import { findLiveAiReviewJob } from '@/lib/ai-review/jobs';
-import { isLlmConfigured } from '@/lib/ai-review/openai';
 import { PRINCIPLE_GLOSSARY_SLUGS } from '@/lib/ai-review/principles';
 import { getAiReviewForViewer } from '@/lib/ai-review/queries';
 import { getOptionalUser } from '@/lib/auth';
@@ -73,40 +70,24 @@ export async function SharedGameDetailView({ locale, id, highlightCommentId, ori
   // the derived opening, the advice comments (per-move) plus the viewer's
   // profile (enables posting and rendering their own comment optimistically),
   // and the social/AI-review payload.
-  const [
-    opening,
-    comments,
-    currentUser,
-    likeMeta,
-    gameChunks,
-    availableChunks,
-    aiReview,
-    aiReviewAccess,
-    liveReviewJob,
-  ] = await Promise.all([
-    // Opening is derived from the moves (see detectGameOpening); null for
-    // custom-start games or lines outside the master. Rendered (with the
-    // player colour) inside GameReview, above the stats block.
-    detectGameOpening({ moves: game.moves, startingFen: game.startingFen }),
-    listGameComments(game.id, user?.id),
-    user ? getCommentUserProfile(user.id) : Promise.resolve(null),
-    getLikeMeta(GAME_LIKE_TARGET, game.id, user?.id),
-    listGameChunks(game.id),
-    // Published catalog + the viewer's own drafts, so a chunk just authored
-    // from a position on this very board can be linked back to it without a
-    // publish round-trip. See `linkableChunkPredicate`.
-    getLinkableChunkOptionsForViewer(user?.id ?? null),
-    // The game's AI coach review — this locale's, else the author's own
-    // (see getAiReviewForViewer). Null = the tab offers generation.
-    getAiReviewForViewer(game.id, locale),
-    // Resolved alongside the review rather than after it: the answer decides
-    // what the tab offers, and making it wait on the review's round-trip
-    // would serialize two independent reads.
-    resolveAiReviewGenerationState(game, user?.id ?? null),
-    // A generation already accepted for this game: the author's tab shows the
-    // "accepted" notice instead of the button until it lands (see GameReview).
-    findLiveAiReviewJob(game.id),
-  ]);
+  const [opening, comments, currentUser, likeMeta, gameChunks, availableChunks, aiReview] =
+    await Promise.all([
+      // Opening is derived from the moves (see detectGameOpening); null for
+      // custom-start games or lines outside the master. Rendered (with the
+      // player colour) inside GameReview, above the stats block.
+      detectGameOpening({ moves: game.moves, startingFen: game.startingFen }),
+      listGameComments(game.id, user?.id),
+      user ? getCommentUserProfile(user.id) : Promise.resolve(null),
+      getLikeMeta(GAME_LIKE_TARGET, game.id, user?.id),
+      listGameChunks(game.id),
+      // Published catalog + the viewer's own drafts, so a chunk just authored
+      // from a position on this very board can be linked back to it without a
+      // publish round-trip. See `linkableChunkPredicate`.
+      getLinkableChunkOptionsForViewer(user?.id ?? null),
+      // The game's AI coach review — this locale's, else the oldest in any
+      // language (see getAiReviewForViewer). Null = no review, and no tab.
+      getAiReviewForViewer(game.id, locale),
+    ]);
 
   // Whether to offer the "as played" GIF — shared with the pre-publish teaser
   // on the result screen, so the two never disagree about which variant exists.
@@ -119,24 +100,15 @@ export async function SharedGameDetailView({ locale, id, highlightCommentId, ori
     gameUsedNotablePlaySettings(game.playSettings, game.playSettingsLog);
   const hasPlayedVariant = hasPlayedGifVariant(game);
 
-  // The AI Review tab exists only when the viewer has something to read or
-  // something to do: a review already generated for this locale, or the offer
-  // to generate one. The offer is a subscribed author's alone (see
-  // resolveAiReviewGenerationState), and does not exist where no LLM key is
-  // configured. Every other viewer — an author without a subscription
-  // included — would get a tab whose entire content is an explanation of why
-  // it is empty, so they get no tab instead; the pricing page is where the
-  // feature is advertised.
-  const generationOffer =
-    isLlmConfigured() && aiReviewAccess.kind !== 'blocked' ? aiReviewAccess : null;
-  const showAiReview = aiReview != null || generationOffer != null;
-
+  // The AI Review tab exists only when the game has a review to read. Reviews
+  // are no longer generated, so a game without one never will have one, and a
+  // tab whose entire content is "nothing here" is worse than no tab.
+  //
   // The principles a review links are glossary terms; embed every one's
   // preview (twenty small records) so the links open the shared modal with
-  // no client fetch — including for a review generated on this page after
-  // load, whose principles nobody can predict. Skipped when no review can
-  // appear, like the guides skip it for pages without term links.
-  const [principleTerms, viewDetailsLabel] = showAiReview
+  // no client fetch. Skipped when there is no review, like the guides skip it
+  // for pages without term links.
+  const [principleTerms, viewDetailsLabel] = aiReview
     ? await Promise.all([
         resolveTermPreviews(PRINCIPLE_GLOSSARY_SLUGS, locale),
         getTranslations({ locale, namespace: 'glossary' }).then((tg) =>
@@ -178,17 +150,7 @@ export async function SharedGameDetailView({ locale, id, highlightCommentId, ori
             statsHeader={
               <GameOutcomeLabel key="outcome" result={game.result} playerColor={game.playerColor} />
             }
-            aiReview={
-              showAiReview
-                ? {
-                    initial: aiReview,
-                    generation: generationOffer,
-                    // The job is the author's; a reader with no offer is
-                    // never told one is in flight.
-                    pendingJob: generationOffer ? liveReviewJob : null,
-                  }
-                : undefined
-            }
+            aiReview={aiReview ?? undefined}
             social={{
               mode: 'live',
               // Real auth state — distinct from `currentUser` (the comment

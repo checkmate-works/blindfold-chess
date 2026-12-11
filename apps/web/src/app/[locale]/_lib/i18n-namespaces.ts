@@ -50,8 +50,6 @@ export const NAMESPACE_CLASSIFICATION = {
   androidBeta: 'server',
   emailLink: 'server',
   // Mypage sub-pages rendered as Server Components (getTranslations only).
-  MypageBenefits: 'server',
-  MypageBenefitHistory: 'server',
   MypageProblems: 'server',
   MypageProblemsIndex: 'server',
   MypagePuzzles: 'server',
@@ -134,10 +132,6 @@ export const NAMESPACE_CLASSIFICATION = {
   forgotPassword: 'client',
   guides: 'client',
   home: 'client',
-  // Ad-card chrome. Its own namespace rather than a corner of `home`: every
-  // subtree that shows a native ad has to ship it, and the whole home
-  // dictionary is a steep price for three words of disclosure.
-  nativeAd: 'client',
   interview: 'client',
   largeDownloadConsent: 'client',
   leaderboard: 'client',
@@ -168,7 +162,6 @@ export const NAMESPACE_CLASSIFICATION = {
   postVideoAttachment: 'client',
   recall: 'client',
   practice: 'client',
-  pricing: 'client',
   profile: 'client',
   publicProfile: 'client',
   rankAchievement: 'client',
@@ -179,6 +172,7 @@ export const NAMESPACE_CLASSIFICATION = {
   sharedGames: 'client',
   signIn: 'client',
   signUp: 'client',
+  support: 'client',
   toast: 'client',
   topics: 'client',
   unsavedChanges: 'client',

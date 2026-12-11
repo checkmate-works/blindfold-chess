@@ -120,7 +120,8 @@
           "project": "blindfold-chess-mobile"
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-iap"
     ],
     "extra": {
       "eas": {

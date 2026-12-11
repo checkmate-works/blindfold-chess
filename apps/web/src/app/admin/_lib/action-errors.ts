@@ -1,8 +1,6 @@
 import type { ActionResult } from '@/lib/action-types';
 import { MODERATION_REASON_MAX_LENGTH } from '@/lib/moderation/validate-reason';
 
-import { MAX_GRANT_DURATION_DAYS } from '../grants/_lib/validation';
-
 /**
  * English text for every error code an admin Server Action can return.
  *
@@ -24,22 +22,6 @@ const ADMIN_ERROR_MESSAGES = {
   // reason — see `validateModerationReason`.
   reasonRequired: 'Reason is required.',
   reasonTooLong: `Reason must be ${MODERATION_REASON_MAX_LENGTH} characters or fewer.`,
-
-  // Benefit grants (/admin/grants).
-  userIdRequired: 'User ID is required.',
-  invalidUserId: 'User ID must be a UUID.',
-  benefitTypeRequired: 'Benefit type is required.',
-  unknownBenefitType: 'Unknown benefit type.',
-  invalidDuration: 'Duration must be a positive number of days.',
-  durationTooLong: `Duration must not exceed ${MAX_GRANT_DURATION_DAYS} days (10 years).`,
-  noUsersSelected: 'No users selected.',
-  grantIdRequired: 'Grant ID is required.',
-  grantNotFound: 'That grant no longer exists.',
-  alreadyRevoked: 'That grant has already been revoked.',
-  failedToCreateGrant: 'Failed to create grant.',
-  failedToCreateBulkGrants: 'Failed to create bulk grants.',
-  failedToRevokeGrant: 'Failed to revoke grant.',
-  failedToSearchUsers: 'Failed to search users.',
 
   // Users and moderation (/admin/users).
   cannotBanSelf: 'You cannot ban yourself.',
@@ -84,8 +66,8 @@ const MESSAGES_BY_CODE: Record<string, string | undefined> = ADMIN_ERROR_MESSAGE
  * The sentence to show an admin for an error an action returned.
  *
  * Unknown input is handed back unchanged, which is what lets the admin hooks
- * apply this unconditionally: the actions still returning prose (ads,
- * articles, announcements) pass through untouched, and converting one
+ * apply this unconditionally: the actions still returning prose (articles,
+ * announcements) pass through untouched, and converting one
  * of them is a matter of adding its codes above with no change at the call
  * site. Applying it in the hooks rather than per button is deliberate — the
  * per-component mapping it replaces was missing from three of the five

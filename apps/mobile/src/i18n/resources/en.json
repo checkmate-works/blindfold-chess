@@ -1758,5 +1758,15 @@
     "openFailedMessage": "Open this address in your browser:\n{{url}}",
     "copyLink": "Copy Link",
     "close": "Close"
+  },
+  "support": {
+    "title": "Support the app",
+    "intro1": "Blindfold Chess is free, with every feature and no ads.",
+    "intro2": "Support is voluntary. It does not change what you can use.",
+    "amounts": "Support once",
+    "unavailable": "Support is not available right now. Please try again later.",
+    "thanks": "Thank you for your support.",
+    "pending": "Waiting for approval. The purchase completes once it is approved.",
+    "failed": "The purchase could not be completed."
   }
 }

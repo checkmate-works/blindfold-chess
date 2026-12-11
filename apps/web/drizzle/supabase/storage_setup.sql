@@ -117,37 +117,18 @@ DROP POLICY IF EXISTS "post_images_delete_own" ON storage.objects;
 -- No UPDATE policy: post images are immutable once uploaded.
 
 -- =============================================================================
--- Ad Creatives Storage Bucket Setup
+-- Ad Creatives Storage Bucket (withdrawn)
 -- =============================================================================
--- Public bucket for admin-uploaded ad creative images (e.g. the in-feed
--- native card avatar). Mirrors the article-images posture: public read so
--- image URLs resolve without auth, admin-only write. file_size_limit: 5MB,
--- allowed_mime_types: JPEG, PNG, WebP. SVG is intentionally excluded (SVG can
--- embed <script> / event handlers and would execute when navigated to on the
--- *.supabase.co origin — see article-images note above).
-
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES ('ad-creatives', 'ad-creatives', true, 5242880, ARRAY['image/jpeg', 'image/png', 'image/webp'])
-ON CONFLICT (id) DO UPDATE SET
-  public = EXCLUDED.public,
-  file_size_limit = EXCLUDED.file_size_limit,
-  allowed_mime_types = EXCLUDED.allowed_mime_types;
-
--- Allow anyone to read ad creative images (public bucket)
+-- The `ad-creatives` bucket held admin-uploaded images for the self-served
+-- ads, which were removed together with the admin screen that uploaded them.
+-- Nothing reads or writes the bucket any more, so every policy on it is
+-- dropped here. The bucket row itself is not deleted from SQL: Storage refuses
+-- to drop a bucket that still holds objects, and emptying it is an operator
+-- step in the dashboard. These drops stay so a database that had the
+-- policies installed converges to having none.
 DROP POLICY IF EXISTS "ad_creatives_select_public" ON storage.objects;
-CREATE POLICY "ad_creatives_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'ad-creatives');
-
--- Uploads and replacements require the validating admin API.
 DROP POLICY IF EXISTS "ad_creatives_insert_admin" ON storage.objects;
-
--- Withdraw the legacy direct-update policy too.
 DROP POLICY IF EXISTS "ad_creatives_update_admin" ON storage.objects;
-
--- No DELETE policy: the admin API removes ad creative images with the service-role
--- client after its own admin check, so an admin's session needs no direct
--- path to the bucket. The DROP withdraws the one earlier deploys created.
 DROP POLICY IF EXISTS "ad_creatives_delete_admin" ON storage.objects;
 
 -- =============================================================================

@@ -20,8 +20,8 @@ vi.mock('@/lib/db', async () => ({ ...(await actualDbSchema()), db: {} }));
 vi.mock('@/lib/dojo/exam', () => ({
   submitExamProblem: (...args: unknown[]) => mockSubmitExamProblem(...args),
 }));
-vi.mock('@/lib/db/rank-grant-flow', () => ({
-  evaluateRanksAndRefreshEntitlements: (...args: unknown[]) => mockEvaluateRanks(...args),
+vi.mock('@/lib/db/rank-evaluation', () => ({
+  evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanks(...args),
 }));
 
 const USER_ID = 'user-00000000-0000-0000-0000-000000000001';

@@ -68,10 +68,6 @@ task loads only its own:
   `src/lib/db/rank-evaluation.ts`; definitions in `src/lib/db/data/ranks.ts`
 - Moderation and audit log: `@design` TSDoc on `moderationActions` in
   `src/lib/db/schema/moderation.ts`
-- User grants (権限付与), ad-free sources: TSDoc of
-  `src/lib/users/user-grants.ts` and on `userGrants` in
-  `src/lib/db/schema/grants.ts`; `src/lib/ads/ad-free-entitlement.ts` is the
-  single ad-free decision
 - Kata / repertoire naming: `src/lib/repertoires/CLAUDE.md`
 - Articles and the Tiptap editor: `src/app/admin/articles/CLAUDE.md`
 - Game operation audit record (peeks / undos): module TSDoc of

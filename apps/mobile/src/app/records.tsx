@@ -83,7 +83,6 @@ const PIECE_OF: Readonly<Record<string, PieceType | null>> =
  * Pull to refresh reads everything again; it is also read again whenever
  * the screen comes back into view. The web's help tour is not ported: each
  * section is labelled, and the web's tour only says what the labels do.
- * Nor is the web's grid of related practices, which carries an ad slot.
  */
 export default function RecordsScreen() {
   const { t, i18n } = useTranslation();

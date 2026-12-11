@@ -40,7 +40,7 @@ const STATIC_PAGES = [
   '/dojo/ranks',
   '/dojo',
   '/dojo/guides',
-  '/pricing',
+  '/support',
   '/affiliate-disclosure',
   '/licenses',
   '/topics',

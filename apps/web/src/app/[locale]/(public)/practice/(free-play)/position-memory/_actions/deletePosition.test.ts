@@ -15,8 +15,6 @@ vi.mock('@/lib/db', () => positionDeleteMocks.db());
 
 vi.mock('@/lib/security/rate-limit');
 
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => positionDeleteMocks.adsHiddenCookieWriter());
-
 const TEST_USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const OTHER_USER_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 const TEST_POSITION_ID = 'cccccccc-cccc-cccc-cccc-cccccccccccc';

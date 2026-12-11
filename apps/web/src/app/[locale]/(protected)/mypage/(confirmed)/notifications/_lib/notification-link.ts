@@ -208,9 +208,6 @@ export function buildNotificationLink(
     case 'achievement_granted':
       return currentUsername ? `/u/${currentUsername}/achievements` : null;
 
-    case 'benefit_grant':
-      return '/mypage/benefits';
-
     case 'rank_grant':
       return isRankGrantMetadata(notification.metadata)
         ? `/dojo/ranks/${notification.metadata.rankSlug}`

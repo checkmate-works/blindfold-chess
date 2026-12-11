@@ -29,7 +29,6 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { AI_REVIEW_GENERATIONS_PER_DAY } from '@/lib/ai-review/limits';
 import { countRows } from '@/lib/db/list-query';
 
 import { db, rateLimitEvents } from '../db';
@@ -92,12 +91,6 @@ export const RATE_LIMITS = {
    */
   deleteAvatar: { action: 'delete_avatar', maxAttempts: 10, windowMs: 600_000 },
   uploadArticleImage: { action: 'upload_article_image', maxAttempts: 20, windowMs: 600_000 },
-  /**
-   * Per-user limit for ad-creative image uploads (avatar / thumbnail).
-   * Same budget as `uploadArticleImage` (both admin-only) but its own
-   * bucket, so ad and article uploads don't drain each other's counter.
-   */
-  uploadAdImage: { action: 'upload_ad_image', maxAttempts: 20, windowMs: 600_000 },
   /**
    * Per-user limit for post image uploads. Same window as
    * `uploadArticleImage` (10 minutes) but lower max because post images
@@ -182,24 +175,6 @@ export const RATE_LIMITS = {
    * and only bounds how fast a script can probe for the answer.
    */
   dojoExam: { action: 'dojo_exam', maxAttempts: 60, windowMs: 3_600_000 },
-  /**
-   * Per-user limit for AI review requests — the abuse backstop behind the
-   * subscription requirement. Results are cached per (game, locale), so
-   * repeat views are free; this counts accepted generation requests only. No
-   * system-wide counter backs it up: the daily ceiling on LLM spend is
-   * (subscribers × this number), so it stays small.
-   *
-   * {@link AI_REVIEW_GENERATIONS_PER_DAY} lets a subscriber review more than
-   * one game in a sitting without one account becoming an unbounded stream
-   * of LLM calls. A slot is consumed just before the job is accepted, so a
-   * refused request (cache hit, missing key, no subscription) costs nothing;
-   * a job that fails after acceptance does consume its slot.
-   */
-  generateAiReview: {
-    action: 'generate_ai_review',
-    maxAttempts: AI_REVIEW_GENERATIONS_PER_DAY,
-    windowMs: 86_400_000,
-  },
   /** Per-user limit for posting advice comments on a shared game. Matches createReply. */
   createGameComment: { action: 'create_game_comment', maxAttempts: 20, windowMs: 3_600_000 },
   /** Per-user limit for editing one's own shared-game comment. Matches editPost. */

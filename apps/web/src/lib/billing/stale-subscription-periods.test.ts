@@ -93,14 +93,14 @@ describe('reportStaleSubscriptionPeriods', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('asks only for benefit-granting rows whose period ended before the grace cutoff', async () => {
+  it('asks only for active rows whose period ended before the grace cutoff', async () => {
     await reportStaleSubscriptionPeriods(NOW);
 
     const where = render(state.where);
-    // Both halves matter: the status list is what makes a row a live
-    // entitlement, and the cutoff is what separates a lost webhook from a
+    // Both halves matter: the status list is what makes a row read as a live
+    // subscription, and the cutoff is what separates a lost webhook from a
     // renewal still in flight. A query missing either would report rows that
-    // grant nothing, or rows that are about to heal.
+    // already read as ended, or rows that are about to heal.
     expect(where).toContain(`"subscriptions"."status" in ('active', 'trialing')`);
     expect(where).toContain(`"subscriptions"."current_period_end" < '${CUTOFF.toISOString()}'`);
   });

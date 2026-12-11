@@ -789,10 +789,6 @@
         "question": "正しい手を送信したのに \"Invalid move\" と表示されます。",
         "answer": "ナイトやルークなど2つある駒がどちらも同じマス目に動ける位置にある場合、 Ngf3 や Rad8 のようにどちらの駒を動かすか明示的に指定する必要があります。リーガルムーブを表示する<settingsLink>設定</settingsLink>が可能なので、適宜利用してください。"
       },
-      "ads": {
-        "question": "なぜ広告が掲載されているのですか？",
-        "answer": "本サービスは無料で提供していますが、サーバーやドメインの維持費がかかります。広告収入でこれらの費用を賄っています。また、アフィリエイトプログラムを通じた収益も運営費に充てられています。詳しくは<affiliateLink>アフィリエイト・ポリシー</affiliateLink>をご覧ください。"
-      },
       "chessEngine": {
         "question": "AIは具体的に何のチェスエンジンを利用しているのですか？",
         "answer": "用途に応じて2種類のエンジンを切り替えられます。標準はStockfish 17.1（Lite Single-threaded版）です。よりヒューマンライクな指し手を体験したい場合はMaia 3（maia3_simplified）を選択できます — onnxruntime-web経由でブラウザ上で推論し、GPL-3.0ライセンスで公開されているモデルを使用しています。"
@@ -2281,11 +2277,6 @@
       }
     }
   },
-  "nativeAd": {
-    "avatarLabel": "広告",
-    "sponsorName": "おすすめの書籍",
-    "disclosure": "広告"
-  },
   "gamesPage": {
     "tabs": {
       "label": "ゲーム",
@@ -2576,7 +2567,6 @@
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
-        "perk": "黒帯は広告表示が免除される特典があります。",
         "signUpBody": "登録すると、ログイン中にこのような対局で勝利したときに黒帯に昇格します。"
       },
       "guestPromotion": {
@@ -2846,11 +2836,6 @@
     "aiReview": {
       "tab": "AIレビュー",
       "disclaimer": "Stockfishの解析に基づいてAIが生成したレビューです（モデル: {model}）。誤りを含む可能性があります。",
-      "notGenerated": "AIレビューはまだ生成されていません。",
-      "generateButton": "AIレビューを生成",
-      "analyzing": "Stockfishで解析中… ({done}/{total} 局面)",
-      "cancel": "キャンセル",
-      "retry": "もう一度試す",
       "bestMoveLabel": "最善手",
       "sections": {
         "summary": "ゲーム総評",
@@ -2870,33 +2855,8 @@
         "mistake": "悪手",
         "blunder": "大悪手"
       },
-      "errors": {
-        "not_authenticated": "サインインしてから再度お試しください。",
-        "invalid_input": "解析データが不正でした。もう一度お試しください。",
-        "not_found": "このゲームは利用できなくなりました。",
-        "not_owner": "AIレビューを生成できるのは対局者本人だけです。",
-        "game_not_eligible": "このゲームは短すぎるか長すぎるため、自動レビューの対象外です。",
-        "rate_limited": "本日のAIレビュー生成回数の上限に達しました。明日以降にお試しください。",
-        "llm_error": "AIコーチがレビューを生成できませんでした。時間をおいてお試しください。",
-        "unexpected_error": "エラーが発生しました。時間をおいてお試しください。",
-        "analysis_failed": "エンジン解析に失敗しました。ページを再読み込みしてお試しください。",
-        "subscription_required": "AIレビューの生成にはサブスクリプションが必要です。"
-      },
       "languageNote": "このレビューは{language}で書かれています。",
-      "confirm": {
-        "title": "AIレビューを生成しますか？",
-        "message": "※ 生成したレビューは全員に公開され、あとから削除できません。",
-        "languageLabel": "レビューの言語",
-        "languageHelp": "1つのゲームにつきレビューは1件です。ここで選んだ言語で、どの言語の閲覧者にも表示されます。",
-        "submit": "生成する",
-        "cancel": "キャンセル"
-      },
-      "principleLabel": "原則",
-      "submitting": "レビューを受け付けています…",
-      "queued": {
-        "title": "AIレビューを受け付けました",
-        "body": "AIコーチがレビューを執筆中です。通常1〜2分で完成し、完了するとお知らせ（通知）でご案内します。このページを離れても構いません。"
-      }
+      "principleLabel": "原則"
     },
     "discussion": {
       "wholeGame": "全体",
@@ -3175,9 +3135,6 @@
     "analyticsPrivacyPolicy": "Google Analyticsによって収集されたデータは、Googleのプライバシーポリシーに基づいて管理されます。詳細については、以下をご覧ください:",
     "googlePrivacyPolicyLink": "Googleプライバシーポリシー",
     "analyticsConsent": "Google Analyticsは、Cookie同意バナーで同意いただいた場合にのみ読み込まれます。同意しない場合は一切読み込まれず、分析用Cookieも設定されません。選択はページ下部の「Cookie設定」からいつでも変更できます。",
-    "advertisingTitle": "広告について",
-    "advertisingDescription": "当サイトの広告およびアフィリエイト枠は、当サイト自身が配信しています。どの広告を表示するかは掲載先のページによって決まり、閲覧者に関する情報に基づいて選ばれることはありません。第三者の広告ネットワークは動作しておらず、プロファイリングも行わず、広告用Cookieも設定しません。アフィリエイトリンクをクリックした場合、そのクリックを計上するために掲載枠の識別子がアフィリエイトネットワークに渡されることがあります。",
-    "advertisingLearnMore": "アフィリエイトリンクの詳細については、以下をご覧ください:",
     "localStorageTitle": "ローカルストレージの使用",
     "localStorageDescription": "当サイトでは、以下の目的でブラウザのローカルストレージを使用しています:",
     "localStorageItem1": "ゲームの進行状況やユーザー設定の保存",
@@ -3200,7 +3157,7 @@
     "cookieDetailsDescription": "当サイトでは、以下の種類のCookieを使用しています:",
     "cookieDetailsItem1": "必須Cookie — Cookie同意の記録に使用",
     "cookieDetailsItem2": "分析用Cookie — アクセス解析に使用(Google Analytics)",
-    "cookieDetailsItem3": "機能Cookie — 表示言語、閉じたお知らせ、広告非表示プランの状態の保持に使用",
+    "cookieDetailsItem3": "機能Cookie — 表示言語と閉じたお知らせの保持に使用",
     "cookieDetailsNote": "同意が必要なのは分析用Cookieのみで、Cookie同意バナーから同意または拒否を選択できます。選択はページ下部の「Cookie設定」からいつでも変更できます。",
     "dataRetentionTitle": "データの保持",
     "dataRetentionDescription": "データの保持期間は種類によって異なります:",
@@ -3975,8 +3932,7 @@
       "viewExpLeaderboard": "Exp ランキングを見る",
       "accountTitle": "アカウント",
       "accountSettingsTitle": "アカウント設定",
-      "subscriptionTitle": "サブスクリプション",
-      "benefitsTitle": "特典",
+      "subscriptionTitle": "毎月の支援",
       "practiceTitle": "練習",
       "myPositionMemory": "ポジションの記憶",
       "myPuzzles": "パズル"
@@ -4037,45 +3993,6 @@
       "unknown": "その他"
     },
     "takeChallenge": "チャレンジする"
-  },
-  "MypageBenefits": {
-    "title": "特典",
-    "sectionTitle": "広告非表示特典",
-    "breadcrumbMypage": "マイページ",
-    "adFree": {
-      "statusActive": "広告非表示が有効です",
-      "statusInactive": "現在広告非表示は有効ではありません",
-      "activeUntil": "{date}まで",
-      "activeIndefinitely": "永年有効（期限なし）",
-      "sourceSubscription": "サブスクリプション",
-      "learnHowToEarn": "広告非表示特典の獲得方法を見る",
-      "viewFullHistory": "すべての履歴を見る",
-      "grantPeriod": "{startDate} 〜 {endDate}",
-      "grantStatusActive": "有効",
-      "grantStatusUpcoming": "開始前",
-      "grantStatusExpired": "終了",
-      "tableSourceHeader": "ソース",
-      "tablePeriodHeader": "期間",
-      "tableStatusHeader": "ステータス"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "運営からの付与",
-      "topic_post": "トピック投稿による付与",
-      "position_creation": "問題投稿による付与"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "特典履歴",
-    "sectionTitle": "付与された特典",
-    "breadcrumbMypage": "マイページ",
-    "breadcrumbBenefits": "特典",
-    "showing": "{total}件中 {from}-{to}件を表示",
-    "empty": "付与された特典はありません。",
-    "grantPeriod": "{startDate} 〜 {endDate}",
-    "statusActive": "有効",
-    "statusUpcoming": "開始前",
-    "statusExpired": "終了",
-    "statusRevoked": "取り消し"
   },
   "MypageLikes": {
     "title": "いいねした投稿",
@@ -4188,12 +4105,6 @@
     "memoryForkedMessage": "{actor} があなたのポジション記憶をフォークしました",
     "achievementSingleMessage": "{name} を獲得しました",
     "achievementMultipleMessage": "{count}件のアチーブメントを獲得しました",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "トピックの投稿のお礼として、{days}日間の広告非表示特典が付与されました",
-        "default": "{days}日間の広告非表示特典が付与されました"
-      }
-    },
     "rankGrantMessage": {
       "default": "{rankName}が付与されました"
     },
@@ -4969,92 +4880,6 @@
         "publishedConfirmMessage": "この記事は公開状態です。修正が記事に即座に反映されますがよろしいですか？",
         "publishedConfirmConfirm": "保存する",
         "publishedConfirmCancel": "キャンセル"
-      }
-    },
-    "ads": "広告",
-    "adsManagement": {
-      "title": "広告管理",
-      "slot": "スロット",
-      "surfaces": "掲載面",
-      "href": "リンク URL",
-      "hrefHint": "ネットワークから受け取った URL を、clickref を付けずにそのまま貼ってください（Awin の管理画面がサンプルの clickref を付けて渡してくることがあり、そのままだとこの creative の計測が潰れます）。この creative を識別する clickref は描画時に自動で付与され、Awin のレポートで creative 別にクリックを分解できます。",
-      "hrefNotSet": "URL 未設定",
-      "hrefNotSetHint": "シードのプレースホルダ URL のままです。実際のリンク先に差し替えてから有効化してください。",
-      "isActive": "有効",
-      "actions": "操作",
-      "edit": "編集",
-      "creativeId": "クリエイティブ ID",
-      "copyId": "クリエイティブ ID をコピー",
-      "copiedId": "コピーしました",
-      "save": "保存",
-      "cancel": "キャンセル",
-      "saving": "保存中...",
-      "active": "有効",
-      "inactive": "無効",
-      "noCreatives": "クリエイティブがありません。",
-      "creatives": "クリエイティブ",
-      "manage": "管理",
-      "newCreative": "新規クリエイティブ",
-      "createTitle": "広告クリエイティブの作成",
-      "slotPlaceholder": "例: native-ad",
-      "hrefPlaceholder": "https://example.com",
-      "create": "作成",
-      "creating": "作成中...",
-      "kind": "種別",
-      "summary": "概要",
-      "editTitle": "広告クリエイティブの編集",
-      "avatar": "アバター",
-      "avatarAlt": "アバターの代替テキスト",
-      "avatarUpload": "画像をアップロード",
-      "avatarUploading": "アップロード中...",
-      "avatarHintCreate": "先に保存すると、編集画面でアバターをアップロードできます。",
-      "cardTitle": "タイトル",
-      "cardDescription": "説明",
-      "cardCopyHint": "各言語のコピーを入力してください。英語は必須で、未入力の言語ではこの英語が表示されます。",
-      "thumbDescriptionHint": "保存形式の都合で必須ですが、次のパズルのグリッドでは描画されません（あのタイルはサムネイルと1行のタイトルのみ）。読者の目に触れないので内容は何でも構いません。",
-      "reorderHint": "ドラッグで並べ替え。",
-      "thumbnail": "サムネイル",
-      "thumbnailFen": "盤面（FEN）",
-      "thumbnailFenPlaceholder": "FEN文字列",
-      "thumbnailImageUpload": "画像をアップロード",
-      "thumbnailImageUploading": "アップロード中...",
-      "thumbnailImageHintCreate": "先に保存してから、編集画面でサムネイル画像をアップロードしてください。",
-      "thumbnailAlt": "サムネイルの代替テキスト",
-      "tileIcon": "タイルの絵文字",
-      "tileIconHint": "タイトルの前に表示する絵文字を1つ。練習グリッドのタイルはすべて絵文字を持つので、これがないとそのタイルだけが周囲から浮きます。",
-      "preview": "プレビュー",
-      "previewCaption": "プレビューは英語のコピーです。「広告」ラベルとスポンサー名は描画時に閲覧者ごとにローカライズされます。",
-      "thumbnailImageOverride": "上書き画像（任意）",
-      "thumbnailImageRemove": "画像を削除",
-      "linksTitle": "タイトル別リンク",
-      "linksIntro": "英語タイトルが同じクリエイティブは、スロットが違っても同じものの広告です。ここでリンクを一度設定するとそのすべてに反映され、有効・無効もまとめて切り替えられます。",
-      "linksMixed": "リンクが不一致",
-      "linksApply": "{count} 件に適用",
-      "linksApplied": "{count} 件のクリエイティブを更新しました。",
-      "linksActiveCount": "{active} / {total} 件が有効",
-      "linksActivate": "{count} 件をまとめて有効化",
-      "linksDeactivate": "{count} 件をまとめて無効化",
-      "linksActivateBlocked": "先にリンクを設定してください。プレースホルダ URL のままのクリエイティブがあります。"
-    },
-    "grants": {
-      "title": "特典付与",
-      "navLabel": "特典付与",
-      "noGrantsFound": "特典が見つかりません",
-      "showing": "全 {total} 件中 {from}–{to} 件を表示",
-      "columns": {
-        "user": "ユーザー",
-        "benefit": "特典",
-        "grantType": "付与種別",
-        "reason": "理由",
-        "period": "期間",
-        "status": "状態",
-        "actions": "操作"
-      },
-      "status": {
-        "revoked": "取消済み",
-        "expired": "期限切れ",
-        "upcoming": "開始前",
-        "active": "有効"
       }
     },
     "achievements": {
@@ -6102,43 +5927,57 @@
       "weak": "パスワードが脆弱です。より強力なパスワードを選択してください。"
     }
   },
-  "pricing": {
-    "title": "料金プラン",
-    "description": "あなたに合ったプランをお選びください",
-    "subtitle": "Blindfold Chess を支援して、広告なしの体験をお楽しみください",
-    "freePlan": {
-      "name": "フリー",
-      "price": "$0",
-      "feature1": "AIレビューを除く全機能"
+  "support": {
+    "title": "Blindfold Chess を支援する",
+    "pageTitle": "サポート",
+    "heading": "{siteName}を支援する",
+    "description": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。毎月、または一度だけ支援できます。",
+    "intro1": "{siteName}は、すべての機能を無料・広告なしで提供しています。",
+    "intro2": "サーバーや開発の費用は、支援してくださる方々によって支えられています。",
+    "intro3": "支援は任意です。支援の有無で使える機能は変わりません。",
+    "monthly": {
+      "heading": "毎月支援する",
+      "perMonth": "/ 月",
+      "customLabel": "その他の金額",
+      "amountHint": "{min}〜{max} の1ドル単位で入力できます。",
+      "start": "毎月 {amount} で支援する",
+      "supporting": "毎月の支援をいただいています。ありがとうございます。",
+      "manage": "支援内容を管理する"
     },
-    "adFreePlan": {
-      "name": "広告なし",
-      "price": "$1",
-      "priceUnit": "/ 月",
-      "feature1": "サービス内の全機能",
-      "feature2": "すべての広告を非表示",
-      "feature3": "AIレビュー（1 日 {limit} 回まで）"
+    "oneTime": {
+      "heading": "一度だけ支援する",
+      "description": "金額は次の画面で入力できます。",
+      "button": "一度だけ支援する"
     },
-    "currentPlan": "現在のプラン",
-    "subscribe": "登録する",
-    "managePlan": "プランを管理"
+    "thanks": "ご支援ありがとうございます。",
+    "error": {
+      "generic": "お支払いの画面を開けませんでした。少し待ってからもう一度お試しください。",
+      "rateLimited": "試行回数が上限に達しました。しばらく待ってからもう一度お試しください。"
+    },
+    "notes": {
+      "payment": "お支払いは Stripe で安全に処理されます。金額は米ドルです。",
+      "monthlyChange": "毎月の支援は、マイページからいつでも金額の変更・停止ができます。",
+      "refund": "支援は寄付金控除の対象ではありません。お支払い後の返金は原則として行っていません。誤ってお支払いの場合は<contact>お問い合わせ</contact>ください。"
+    }
   },
   "MypageSubscription": {
-    "title": "サブスクリプション",
-    "sectionTitle": "現在のプラン",
+    "title": "毎月の支援",
+    "sectionTitle": "支援の状況",
     "breadcrumbMypage": "マイページ",
-    "successMessage": "サブスクリプションが有効になりました！広告が非表示になります。",
-    "noSubscription": "有効なサブスクリプションがありません",
-    "noSubscriptionDescription": "サブスクリプションに登録して、広告を非表示にしましょう。",
-    "viewPlans": "プランを見る",
-    "adFreePlan": "広告なしプラン",
+    "successMessage": "毎月の支援を開始しました。ありがとうございます。",
+    "noSubscription": "毎月の支援はしていません",
+    "noSubscriptionDescription": "Blindfold Chess は支援によって運営されています。",
+    "viewSupportOptions": "支援について見る",
+    "supporterPlan": "サポーター",
     "statusActive": "有効",
-    "statusCanceling": "解約予定",
+    "statusCanceling": "停止予定",
     "statusInactive": "無効",
-    "cancelingNote": "サブスクリプションは解約済みです。",
-    "accessUntil": "{date} まで広告なしでご利用いただけます",
+    "cancelingNote": "毎月の支援は停止の手続き済みです。",
+    "endsOn": "{date} に終了します",
+    "monthlyAmount": "毎月の支援額",
+    "amountPerMonth": "{amount} / 月",
     "nextBilling": "次回請求日",
-    "manageSubscription": "サブスクリプションを管理"
+    "manageSupport": "支援内容を管理する"
   },
   "MypageAccount": {
     "title": "アカウント",
@@ -6262,8 +6101,6 @@
       "criteria": "合格基準",
       "requirements": "合格条件",
       "achieved": "達成済み",
-      "benefits": "特典",
-      "benefitsAdFree": "サービス内の広告が非表示になります。",
       "criteriaDescriptions": {
         "mukyu": "目隠しチェスの簡単なトレーニングを始める準備ができていること。",
         "5kyu": "代数記法（例：e4、Bg7）から、該当するチェスボード上のマスを正しく特定できること。",
@@ -6377,7 +6214,8 @@
   "MobileTabBar": {
     "games": "ゲーム一覧",
     "practice": "練習",
-    "topics": "トピック"
+    "topics": "トピック",
+    "support": "支援"
   },
   "dojo": {
     "pageTitle": "道場",
@@ -6885,6 +6723,7 @@
   "Footer": {
     "resources": "リソース",
     "support": "サポート",
+    "supportUs": "支援する",
     "legal": "法的情報",
     "app": "アプリ"
   },

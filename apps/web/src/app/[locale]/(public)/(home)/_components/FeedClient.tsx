@@ -1,17 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import type { NativeAdView } from '@/lib/ads/ad';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { getFeed } from '../_actions/getFeed';
 import type { FeedScope } from '../_actions/getFeed';
-import { buildDisplayItems } from '../_lib/feed-display';
-import type { DisplayItem, FeedItem, FeedResponse } from '../_lib/types';
+import type { FeedItem, FeedResponse } from '../_lib/types';
 import { FeedCard } from './FeedCard';
 import { FeedSkeleton } from './FeedSkeleton';
 
@@ -44,16 +40,6 @@ type Props = {
    */
   loadMoreLabel: string;
   justNowLabel: string;
-  showAds?: boolean;
-  /**
-   * Admin-configured native-ad creatives for the in-feed slot, resolved
-   * server-side (active + in-schedule, priority-ordered). Each ad slot is
-   * filled by the next creative (rotating `adIndex % n`). An empty list
-   * suppresses the slots entirely: a native card is the only thing that can
-   * fill one, so an ad row with nothing to put in it would be a blank row
-   * carrying a divider.
-   */
-  nativeAdCreatives?: NativeAdView[];
   /**
    * Item layout. `'feed'` (default) renders a continuous divider list
    * (`border-b` between items) — the home feed. `'card'` renders each item as
@@ -144,7 +130,7 @@ const EMPTY_PAGE_LIMIT = 2;
  * Forty is four pages of the home feed's ten items. It follows Google Search's
  * continuous scrolling, which loaded four pages of results automatically on
  * mobile and then showed a "More results" button (six pages on desktop). Feed
- * cards are much taller than a search-result row and ads are interleaved, so
+ * cards are much taller than a search-result row, so
  * the mobile figure fits better than the desktop one. Google withdrew
  * continuous scrolling altogether in June 2024 and went back to numbered
  * pages, citing no significant gain in user satisfaction rather than any
@@ -164,8 +150,6 @@ export function FeedClient({
   showMoreLabel,
   loadMoreLabel,
   justNowLabel,
-  showAds = false,
-  nativeAdCreatives,
   scope = 'home',
   fetchPage,
   variant = 'feed',
@@ -182,15 +166,6 @@ export function FeedClient({
   const [autoLoadPaused, setAutoLoadPaused] = useState(false);
   const autoLoadEnabled = !autoLoadPaused && items.length < AUTO_LOAD_ITEM_LIMIT;
 
-  const adCreatives = useMemo(
-    () => (showAds ? (nativeAdCreatives ?? []) : []),
-    [showAds, nativeAdCreatives]
-  );
-  const displayItems = useMemo(
-    () => buildDisplayItems(items, adCreatives.length > 0),
-    [items, adCreatives]
-  );
-
   // In `card` layout each item is a self-contained bordered card spaced by the
   // container's `space-y-3`; in `feed` layout items share a continuous list and
   // are separated by a `border-b` divider on their wrapper.
@@ -199,51 +174,6 @@ export function FeedClient({
   const removeItem = useCallback((itemId: string) => {
     setItems((prev) => prev.filter((i) => i.id !== itemId));
   }, []);
-
-  const renderDisplayItem = useCallback(
-    (index: number, displayItem: DisplayItem) => {
-      if (displayItem.type === 'ad') {
-        // Ad rows exist only when the pool is non-empty (see `displayItems`),
-        // so the modulo always lands on a creative. The `bfc_ads_hidden`
-        // no-flash CSS hide rides on `.ad-slot-wrapper`, which `NativeAdCard`
-        // owns; it takes the row divider classes via `className` so the whole
-        // row collapses with it.
-        const creative = adCreatives[displayItem.adIndex % adCreatives.length];
-        return (
-          <NativeAdCard
-            key={`ad-${index}`}
-            creative={creative}
-            locale={locale}
-            variant={variant}
-            className={itemWrapperClass}
-          />
-        );
-      }
-      return (
-        <div key={displayItem.item.id} className={itemWrapperClass}>
-          <FeedCard
-            item={displayItem.item}
-            locale={locale}
-            showMoreLabel={showMoreLabel}
-            justNowLabel={justNowLabel}
-            variant={variant}
-            actionSize={actionSize}
-            onRemove={removeItem}
-          />
-        </div>
-      );
-    },
-    [
-      locale,
-      showMoreLabel,
-      justNowLabel,
-      variant,
-      actionSize,
-      itemWrapperClass,
-      adCreatives,
-      removeItem,
-    ]
-  );
 
   const loadMore = useCallback(async () => {
     if (!cursor || isLoadingRef.current) return;
@@ -293,7 +223,19 @@ export function FeedClient({
 
   return (
     <div className={variant === 'card' ? 'space-y-3' : undefined} {...rest}>
-      {displayItems.map((displayItem, index) => renderDisplayItem(index, displayItem))}
+      {items.map((item) => (
+        <div key={item.id} className={itemWrapperClass}>
+          <FeedCard
+            item={item}
+            locale={locale}
+            showMoreLabel={showMoreLabel}
+            justNowLabel={justNowLabel}
+            variant={variant}
+            actionSize={actionSize}
+            onRemove={removeItem}
+          />
+        </div>
+      ))}
       {isLoading && <FeedSkeleton />}
       {cursor && !isLoading && autoLoadEnabled && <div ref={sentinelRef} />}
       {cursor && !isLoading && !autoLoadEnabled && (

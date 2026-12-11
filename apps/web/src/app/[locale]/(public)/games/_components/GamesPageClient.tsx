@@ -9,7 +9,6 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { BeltIcon } from '@blindfold-chess/icons';
 import { FaExclamationTriangle, FaPlus } from 'react-icons/fa';
 
-import type { NativeTileView } from '@/lib/ads/ad';
 import type { GameSortOption, SortDirection } from '@/lib/games/saved-game-types';
 
 import { BeltRankBadge } from '@/app/[locale]/(public)/dojo/_components/BeltRankBadge';
@@ -29,10 +28,9 @@ const GAMES_PAGE_MAX_COUNT = 20;
 
 type Props = {
   locale: Locale;
-  nativeAdCreatives?: readonly NativeTileView[];
 };
 
-export function GamesPageClient({ locale, nativeAdCreatives }: Props) {
+export function GamesPageClient({ locale }: Props) {
   const t = useTranslations('home.gameList');
   const tRanks = useTranslations('ranks');
   const [sortBy, setSortBy] = useState<GameSortOption>('lastPlayed');
@@ -140,12 +138,7 @@ export function GamesPageClient({ locale, nativeAdCreatives }: Props) {
       ) : (
         <>
           <div data-tour-id="games-list">
-            <GameList
-              games={displayGames}
-              locale={locale}
-              onDeleteGame={handleDeleteGame}
-              nativeAdCreatives={nativeAdCreatives}
-            />
+            <GameList games={displayGames} locale={locale} onDeleteGame={handleDeleteGame} />
           </div>
           <div className="mt-4 text-right">
             <Link

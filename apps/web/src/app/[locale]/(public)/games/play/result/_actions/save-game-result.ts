@@ -4,7 +4,7 @@ import type { ExpInfo, GameExpEngine, GameExpOutcome } from '@blindfold-chess/fe
 
 import { authenticateAndGuard } from '@/lib/auth';
 import type { GrantedRank } from '@/lib/db/data/ranks';
-import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { saveAiGameResult } from '@/lib/db/save-game-result';
 import { parseAiGameResultReport } from '@/lib/games/ai-game-result-input';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -78,7 +78,7 @@ export async function saveGameResult(
       activityTimeZone: timeZone,
     });
     const grantedRanks = recordedGameWin
-      ? await evaluateRanksAndRefreshEntitlements(user.id, 'AI game result')
+      ? await evaluateRanksAfterCreate(user.id, 'AI game result')
       : [];
 
     return { success: true, exp, grantedRanks };

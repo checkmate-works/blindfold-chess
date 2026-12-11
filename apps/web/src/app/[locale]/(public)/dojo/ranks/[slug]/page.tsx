@@ -26,8 +26,6 @@ import type { ServerTranslator } from '@/i18n/translator';
 import { FaLightbulb } from 'react-icons/fa';
 import { HiArrowRight } from 'react-icons/hi2';
 
-import { getNativeAdCreatives } from '@/lib/ads/ad';
-import { DOJO_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { truncateContent } from '@/lib/content/truncate-content';
 import { ALL_RANK_SLUGS, isMukyuSlug } from '@/lib/db/data/ranks';
 import type { RankSlug } from '@/lib/db/data/ranks';
@@ -35,7 +33,6 @@ import { getValidatedRank } from '@/lib/dojo/rank-queries';
 import { buildGuidePath, getRankGuide, paragraphToPlainText } from '@/lib/guides';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -158,11 +155,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RankDetailPage({ params }: Props) {
   const { locale, slug } = await params;
 
-  const [t, tDojo, tGuides, [nativeAd]] = await Promise.all([
+  const [t, tDojo, tGuides] = await Promise.all([
     getTranslations({ locale, namespace: 'ranks' }),
     getTranslations({ locale, namespace: 'dojo' }),
     getTranslations({ locale, namespace: 'guides' }),
-    getNativeAdCreatives(DOJO_NATIVE_AD_SLOT, locale),
   ]);
   const guidesPages = tGuides.raw('pages') as Record<string, unknown>;
 
@@ -261,8 +257,6 @@ export default async function RankDetailPage({ params }: Props) {
           />
         </div>
 
-        {nativeAd && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
-
         <RankNavigation locale={locale} slug={slug} t={t} />
       </PageLayout>
     );
@@ -329,24 +323,6 @@ export default async function RankDetailPage({ params }: Props) {
           items={buildRequirementItems(requirements, locale, t)}
         />
       </div>
-
-      {/* Benefits — dan-tier only (ad-free entitlement). Placed last so the
-          layout up through Requirements stays identical across every rank
-          page; this is the only section that varies by rank. Hardcoded to
-          1dan rather than driven by rank data: today only 1dan carries a
-          benefit, and `hasDanTierRank` is intentionally derived from
-          `user_ranks`, not materialized (ranks are never revoked, so the
-          perk needs no grant row; `hasAdFreeEntitlement` in
-          src/lib/ads/ad-free-entitlement.ts ORs it with the other sources).
-          Add a data-driven benefits list if a second rank ever needs one. */}
-      {rankSlug === '1dan' && (
-        <div className="space-y-2">
-          <SectionTitle>{t('detail.benefits')}</SectionTitle>
-          <p className="text-emerald-600 dark:text-emerald-400">{t('detail.benefitsAdFree')}</p>
-        </div>
-      )}
-
-      {nativeAd && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
 
       <RankNavigation locale={locale} slug={rankSlug} t={t} />
     </PageLayout>

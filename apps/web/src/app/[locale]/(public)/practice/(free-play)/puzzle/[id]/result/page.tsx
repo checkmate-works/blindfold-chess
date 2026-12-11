@@ -12,8 +12,6 @@ import { notFound } from 'next/navigation';
 
 import { eq } from 'drizzle-orm';
 
-import { resolveNativeThumbCreatives } from '@/lib/ads/ad';
-import { PUZZLE_RESULT_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { db, puzzleSolutions } from '@/lib/db';
 import { getPositionLikeMeta } from '@/lib/positions/like-queries';
@@ -85,9 +83,7 @@ export default async function PuzzleResultPage({ params, searchParams }: Props) 
 
   const currentUser = await getOptionalUser();
 
-  // The thumb pool is empty for an ad-free reader, which puts the grid back
-  // to four puzzles.
-  const [solutions, expInfo, likeMeta, nextPuzzles, nativeAdCreatives] = await Promise.all([
+  const [solutions, expInfo, likeMeta, nextPuzzles] = await Promise.all([
     db
       .select({ solutionMoves: puzzleSolutions.solutionMoves })
       .from(puzzleSolutions)
@@ -95,7 +91,6 @@ export default async function PuzzleResultPage({ params, searchParams }: Props) 
     resolveExpInfoFromGrantParam(resolvedSearchParams, 'practice_result'),
     getPositionLikeMeta(position.id, currentUser?.id),
     loadNextPositions(position, 'puzzle'),
-    resolveNativeThumbCreatives(PUZZLE_RESULT_NATIVE_AD_SLOT, currentUser?.id ?? null, locale),
   ]);
 
   const solutionMoveLists = solutions.map((s) => s.solutionMoves);
@@ -104,7 +99,6 @@ export default async function PuzzleResultPage({ params, searchParams }: Props) 
   const nextPuzzlesSection = (
     <NextPositionsSection
       positions={nextPuzzles}
-      nativeAdCreatives={nativeAdCreatives}
       locale={locale}
       basePath="/practice/puzzle"
       labels={{

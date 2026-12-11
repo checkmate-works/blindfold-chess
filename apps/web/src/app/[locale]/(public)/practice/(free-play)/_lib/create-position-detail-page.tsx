@@ -6,8 +6,6 @@ import { notFound } from 'next/navigation';
 
 import { FiEdit2, FiGitBranch } from 'react-icons/fi';
 
-import { resolveNativeThumbCreatives } from '@/lib/ads/ad';
-import type { AdSlot } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { loadNextPositions } from '@/lib/positions/next-positions';
 import type { getPositionWithProfileById } from '@/lib/positions/queries';
@@ -65,8 +63,6 @@ export interface PositionDetailPageOptions {
    * route passes the loader its other pages share, so the request-scoped
    * `cache()` keeps it to one read. */
   loadRow: (id: string) => Promise<DetailRow | null>;
-  /** Native-ad slot feeding the "other positions" grid. */
-  nativeAdSlot: AdSlot;
   /** Whether the piece summary names the side to move. */
   showSideToMove: boolean;
   /** `ForkProvenanceNote` wording for a parent of another kind. */
@@ -100,7 +96,7 @@ export interface PositionDetailPageOptions {
  * related tags with the edit-request link, the author header with its
  * edit/fork/delete menu, engagement, the "other positions" grid and the
  * comment thread. What differs — how the reader starts (a memorize form, or a
- * solve button with alternatives), the fork menu's extras, labels, ad slot and
+ * solve button with alternatives), the fork menu's extras, labels and
  * comment wiring — is injected via {@link PositionDetailPageOptions}.
  *
  * The concrete `page.tsx` keeps its TSDoc and `export const dynamic`
@@ -114,7 +110,6 @@ export function createPositionDetailPage(
   const { slug, namespace, positionType } = route;
   const {
     loadRow,
-    nativeAdSlot,
     showSideToMove,
     crossTypeLabels,
     extraForkMenuItems,
@@ -188,12 +183,8 @@ export function createPositionDetailPage(
     // The same grid the result screen carries, ranked the same way (this
     // author first, then the newest) and scoped to this catalog: a position
     // of the other kind offered here would be a different task under the same
-    // heading. The thumb pool is empty for an ad-free reader, which puts the
-    // grid back to four positions.
-    const [otherPositions, nativeAdCreatives] = await Promise.all([
-      loadNextPositions(position, positionType),
-      resolveNativeThumbCreatives(nativeAdSlot, currentUser?.id ?? null, locale),
-    ]);
+    // heading.
+    const otherPositions = await loadNextPositions(position, positionType);
 
     const forkedFromNote = (
       <ForkProvenanceNote
@@ -285,7 +276,6 @@ export function createPositionDetailPage(
                 desktop it is beside them, under the actions. */}
             <NextPositionsSection
               positions={otherPositions}
-              nativeAdCreatives={nativeAdCreatives}
               locale={locale}
               basePath={`/practice/${slug}`}
               labels={nextPositionsLabels(t)}

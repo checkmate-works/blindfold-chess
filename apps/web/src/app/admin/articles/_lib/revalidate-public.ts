@@ -41,9 +41,7 @@ export function revalidatePublicArticlePages(...slugs: (string | null | undefine
  * previous one.
  *
  * Both halves are needed on every path, and the pair was written out at each
- * of the three mutations. Following the precedent of `revalidateAdCreatives`,
- * which exists because hand-rolling its pair had already produced partial
- * coverage.
+ * of the three mutations, which had already produced partial coverage.
  */
 export function revalidateArticles(...slugs: (string | null | undefined)[]): void {
   revalidateTag(ARTICLES_CACHE_TAG, { expire: 60 });

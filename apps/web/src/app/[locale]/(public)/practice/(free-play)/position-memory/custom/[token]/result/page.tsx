@@ -10,9 +10,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { resolveNativeThumbCreatives } from '@/lib/ads/ad';
-import { POSITION_MEMORY_RESULT_NATIVE_AD_SLOT } from '@/lib/ads/registry';
-import { getOptionalUser } from '@/lib/auth';
 import { loadNextPositions } from '@/lib/positions/next-positions';
 
 import { Breadcrumb } from '@/app/[locale]/_components/Breadcrumb';
@@ -79,21 +76,7 @@ export default async function CustomPositionResultPage({ params }: Props) {
   // Again and Back to list, with nothing to go on to, and a reader who has
   // just rebuilt a board somebody handed them has no other way into the
   // catalog.
-  //
-  // It shares the saved-position result screen's ad pool rather than taking
-  // its own: same catalog, same moment in it. The two axes the thumb pools
-  // split on (see `POSITION_MEMORY_RESULT_NATIVE_AD_SLOT`) both read the same
-  // here, and whether a DB row backed the run is not something a creative
-  // would be written differently for.
-  const currentUser = await getOptionalUser();
-  const [nextPositions, nativeAdCreatives] = await Promise.all([
-    loadNextPositions(null, 'memory'),
-    resolveNativeThumbCreatives(
-      POSITION_MEMORY_RESULT_NATIVE_AD_SLOT,
-      currentUser?.id ?? null,
-      locale
-    ),
-  ]);
+  const nextPositions = await loadNextPositions(null, 'memory');
 
   return (
     // Fallback covers the soft-navigation gap between loading.tsx resolving and
@@ -109,7 +92,6 @@ export default async function CustomPositionResultPage({ params }: Props) {
         nextPositions={
           <NextPositionsSection
             positions={nextPositions}
-            nativeAdCreatives={nativeAdCreatives}
             locale={locale}
             basePath="/practice/position-memory"
             labels={{ sectionTitle: t('nextProblems') }}

@@ -1,11 +1,9 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
-import { AD_HIDE_BOOTSTRAP_SCRIPT } from '@/lib/ads/ad-hide-bootstrap-script';
 import { APP_INSTALL_BOOTSTRAP_SCRIPT } from '@/lib/app-install-banner/app-install-banner-script';
 import { CONSENT_BOOTSTRAP_SCRIPT } from '@/lib/consent/consent-bootstrap-script';
 import {
-  AD_HIDE_BOOTSTRAP_HASH,
   ANNOUNCEMENT_DISMISS_HASH,
   APP_INSTALL_BOOTSTRAP_HASH,
   CONSENT_BOOTSTRAP_HASH,
@@ -35,7 +33,6 @@ describe('inline script CSP hashes', () => {
   it.each([
     ['theme bootstrap (prod)', THEME_BOOTSTRAP_SCRIPT_PROD, THEME_BOOTSTRAP_HASH_PROD],
     ['theme bootstrap (dev)', THEME_BOOTSTRAP_SCRIPT_DEV, THEME_BOOTSTRAP_HASH_DEV],
-    ['ad-hide bootstrap', AD_HIDE_BOOTSTRAP_SCRIPT, AD_HIDE_BOOTSTRAP_HASH],
     ['consent bootstrap', CONSENT_BOOTSTRAP_SCRIPT, CONSENT_BOOTSTRAP_HASH],
     ['app install banner bootstrap', APP_INSTALL_BOOTSTRAP_SCRIPT, APP_INSTALL_BOOTSTRAP_HASH],
     ['announcement dismiss', ANNOUNCEMENT_DISMISS_SCRIPT, ANNOUNCEMENT_DISMISS_HASH],

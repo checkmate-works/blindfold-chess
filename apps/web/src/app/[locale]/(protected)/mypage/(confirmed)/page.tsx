@@ -11,7 +11,7 @@
  * - Activity card: the Exp heatmap, with the streak (連続練習日数) on its title line
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
- * - Account section: Account settings (email, login methods), Subscription, Benefits
+ * - Account section: Account settings (email, login methods), Monthly support
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -27,7 +27,6 @@ import {
   FaComments,
   FaCreditCard,
   FaDumbbell,
-  FaGift,
   FaHeart,
   FaLock,
   FaPen,
@@ -274,12 +273,6 @@ export default async function MypagePage({ params }: Props) {
               href="/mypage/subscription"
               label={t('dashboard.subscriptionTitle')}
               icon={<FaCreditCard className={CARD_ICON_CLASSES} aria-hidden="true" />}
-            />
-            <ChallengeCard
-              locale={locale}
-              href="/mypage/benefits"
-              label={t('dashboard.benefitsTitle')}
-              icon={<FaGift className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
           </div>
         </DashboardSection>

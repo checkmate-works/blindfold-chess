@@ -8,7 +8,6 @@ import {
   getPositionTypeFromMetadata,
   isAchievementGrantedMetadata,
   isAnnouncementMetadata,
-  isBenefitGrantMetadata,
   isPositionForkedMetadata,
   isPositionMetadata,
   isRankGrantMetadata,
@@ -122,28 +121,6 @@ export function buildNotificationMessage(
     case 'announcement':
       if (isAnnouncementMetadata(notification.metadata)) {
         return t('announcementMessage', { title: truncateContent(notification.metadata.title) });
-      }
-      return t('unknownNotification');
-    case 'benefit_grant':
-      if (isBenefitGrantMetadata(notification.metadata)) {
-        if (notification.metadata.reason) {
-          return notification.metadata.reason;
-        }
-        // Lookup order: benefitType+grantType (most specific) →
-        // benefitType default → unknownNotification. Falling back to a
-        // generic "ad-free benefit" string is deliberately avoided so
-        // that adding a new benefitType forces an explicit i18n entry
-        // instead of silently showing the wrong benefit name.
-        const { benefitType, grantType, durationDays } = notification.metadata;
-        const specificKey = `benefitGrantMessage.${benefitType}.${grantType}`;
-        if (t.has(specificKey)) {
-          return t(specificKey, { days: durationDays });
-        }
-        const benefitDefaultKey = `benefitGrantMessage.${benefitType}.default`;
-        if (t.has(benefitDefaultKey)) {
-          return t(benefitDefaultKey, { days: durationDays });
-        }
-        return t('unknownNotification');
       }
       return t('unknownNotification');
     case 'rank_grant':

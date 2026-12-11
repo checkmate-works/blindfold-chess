@@ -62,7 +62,7 @@ export async function deletePostAdmin(
   // (e.g., updating the reason). The soft-delete update itself becomes a
   // no-op write in that case; the audit log written inside the same
   // transaction is what changes.
-  await deletePostCore(postId, post.userId, {
+  await deletePostCore(postId, {
     requireNotDeleted: false,
     insideTransaction: async (tx) => {
       await logModerationAction(tx, {

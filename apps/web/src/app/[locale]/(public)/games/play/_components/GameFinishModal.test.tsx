@@ -120,23 +120,21 @@ describe('GameFinishModal — guest promotion view', () => {
     });
   }
 
-  it('pitches 1dan as the black belt with the sign-up promise and the perk', () => {
+  it('pitches 1dan as the black belt with its title and sign-up promise', () => {
     renderGuest();
 
     expect(screen.getByText(DAN_TITLE)).toBeInTheDocument();
     expect(screen.getByText(jaMessages.play.finishModal.dan.signUpBody)).toBeInTheDocument();
-    expect(screen.getByText(jaMessages.play.finishModal.dan.perk)).toBeInTheDocument();
     expect(screen.queryByText(GUEST_1KYU_TITLE)).not.toBeInTheDocument();
   });
 
-  it('pitches 1kyu with its one-line sign-up promise (no perk line)', () => {
+  it('pitches 1kyu with its title and one-line sign-up promise', () => {
     renderGuest({ guestPromotionRankSlug: '1kyu' });
 
     expect(screen.getByText(GUEST_1KYU_TITLE)).toBeInTheDocument();
     expect(
       screen.getByText(jaMessages.play.finishModal.guestPromotion.body1kyu)
     ).toBeInTheDocument();
-    expect(screen.queryByText(jaMessages.play.finishModal.dan.perk)).not.toBeInTheDocument();
   });
 
   it('offers sign-up above the cards, with anonymous sharing as a separate option', () => {
