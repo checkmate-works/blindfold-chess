@@ -4,6 +4,7 @@ import 'server-only';
 import type Stripe from 'stripe';
 
 import { getStripe } from '@/lib/billing/stripe';
+import { recordSupporter } from '@/lib/billing/supporter-record';
 import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, stripeCustomers, subscriptions } from '@/lib/db';
 
@@ -93,29 +94,40 @@ export async function upsertSubscriptionMirror(
 }
 
 /**
- * Mirror the subscription a `checkout.session.completed` event created.
- * Like `handleSubscriptionUpdated`, it
- * re-fetches the subscription from Stripe rather than trusting the payload.
- * A session with no customer, or one whose customer is not in
- * `stripe_customers`, is reported to Sentry and acknowledged rather than
- * thrown, because no redelivery could make it succeed.
+ * Handle a `checkout.session.completed` event: mirror the subscription a
+ * monthly Checkout created, and, for monthly and paid one-time Checkouts
+ * alike, record that the customer has supported the site
+ * (`recordSupporter`), which lets them choose a supporter badge.
  *
- * Any session that is not a subscription is acknowledged and ignored. That
- * includes one-time support (`mode: 'payment'`), which is deliberately not
- * recorded in the database: nothing in the app reads a past one-time payment,
- * since support unlocks nothing, and Stripe already keeps the ledger. Start
- * recording them only when a feature that reads the record exists.
+ * Like `handleSubscriptionUpdated`, it re-fetches the subscription from
+ * Stripe rather than trusting the payload. A session with no customer, or
+ * one whose customer is not in `stripe_customers`, is reported to Sentry and
+ * acknowledged rather than thrown, because no redelivery could make it
+ * succeed.
+ *
+ * A one-time payment is recorded only as that date: the amount and the
+ * payment itself stay in Stripe, which is the ledger. It counts only once
+ * `payment_status` is `paid`; support Checkout takes cards, which are paid
+ * by the time the session completes. Any other session (setup mode, an
+ * unpaid payment) is acknowledged and ignored.
  */
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  if (session.mode !== 'subscription' || !session.subscription) return;
+  const isMonthly = session.mode === 'subscription' && !!session.subscription;
+  const isPaidOneTime = session.mode === 'payment' && session.payment_status === 'paid';
+  if (!isMonthly && !isPaidOneTime) return;
 
-  const subscriptionId =
-    typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+  const subscriptionId = !session.subscription
+    ? null
+    : typeof session.subscription === 'string'
+      ? session.subscription
+      : session.subscription.id;
+  const subscription =
+    isMonthly && subscriptionId ? await getStripe().subscriptions.retrieve(subscriptionId) : null;
+  const what = subscriptionId ? `subscription: ${subscriptionId}` : 'one-time payment';
 
   if (!session.customer) {
     Sentry.captureMessage(
-      `checkout.session.completed: session ${session.id} has no customer (subscription: ${subscriptionId})`,
+      `checkout.session.completed: session ${session.id} has no customer (${what})`,
       'error'
     );
     return;
@@ -138,13 +150,16 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) 
     // and acknowledge the event, the same way `handleSubscriptionUpdated`
     // treats an unknown customer.
     Sentry.captureMessage(
-      `checkout.session.completed: no stripe_customers record for customer ${customerId} (session: ${session.id}, subscription: ${subscriptionId}). Manual intervention required.`,
+      `checkout.session.completed: no stripe_customers record for customer ${customerId} (session: ${session.id}, ${what}). Manual intervention required.`,
       'error'
     );
     return;
   }
 
-  await upsertSubscriptionMirror(customerRecord.userId, subscription);
+  if (subscription) {
+    await upsertSubscriptionMirror(customerRecord.userId, subscription);
+  }
+  await recordSupporter(customerRecord.userId);
 }
 
 /**

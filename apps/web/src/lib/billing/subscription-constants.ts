@@ -5,7 +5,10 @@
  * A monthly subscription is a way to support the site, not a plan that buys
  * features. No permission, limit or feature may depend on whether a user is
  * subscribed: a reward in return would turn support into a purchase and
- * change what it means. The status lists here answer only the questions the
+ * change what it means. (The supporter badge a member may wear beside their
+ * name is not such a reward: it changes how the name looks, not what the
+ * member can do, and it is decided by `profiles.supporter_since`, not by
+ * a subscription's status.) The status lists here answer only the questions the
  * billing code itself has — whether starting another monthly Checkout would
  * bill the user twice, what /mypage shows, which subscriptions to cancel when
  * an account is deleted or banned, and which rows the lost-webhook audit
