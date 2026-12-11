@@ -1,8 +1,8 @@
 # Stripe Setup Guide
 
 Steps to configure the Stripe Dashboard for supporting Blindfold Chess: monthly
-support at $1, $5, $10 or $50 a month, and one-time support of any amount, both
-started from the support page (`/support`). Support is optional and unlocks
+support of any whole-dollar amount from $1 to $500 a month, and one-time support
+of any amount, both started from the support page (`/support`). Support is optional and unlocks
 nothing; every feature is free for everyone.
 
 ## Prerequisites
@@ -27,20 +27,19 @@ nothing; every feature is free for everyone.
 ## 2. Creating the Product & Prices
 
 Support is optional and buys nothing: every feature is free for everyone.
-Stripe holds one Product with five Prices. The app finds each Price by its
+Stripe holds one Product with two Prices. The app finds each Price by its
 **lookup key**, not by its Price ID, so no Price ID goes into an environment
 variable. The lookup keys are the same in test and live mode.
 
-| Price                | Type      | Amount                        | Lookup key               |
-| -------------------- | --------- | ----------------------------- | ------------------------ |
-| Monthly $1           | Recurring | $1.00 / month                 | `support_monthly_usd_1`  |
-| Monthly $5           | Recurring | $5.00 / month                 | `support_monthly_usd_5`  |
-| Monthly $10          | Recurring | $10.00 / month                | `support_monthly_usd_10` |
-| Monthly $50          | Recurring | $50.00 / month                | `support_monthly_usd_50` |
-| One-time, any amount | One-off   | Customer chooses ($1 to $500) | `support_one_time_usd`   |
+| Price                | Type      | Amount                        | Lookup key             |
+| -------------------- | --------- | ----------------------------- | ---------------------- |
+| Monthly, per $1      | Recurring | $1.00 / month                 | `support_monthly_usd`  |
+| One-time, any amount | One-off   | Customer chooses ($1 to $500) | `support_one_time_usd` |
 
-Monthly support is a fixed set of Prices because a supporter changes their
-amount in the Customer Portal by switching between them (section 4); Stripe's
+Monthly support is the $1 Price taken as many times as the supporter's amount:
+$7 a month is a subscription to that Price with quantity 7. The supporter picks
+or types the amount on the support page ($1 to $500, whole dollars), and later
+changes it by changing the quantity in the Customer Portal (section 4). Stripe's
 customer-chooses-price option cannot be used for recurring Prices. One-time
 support uses that option, so the amount is entered on Stripe's Checkout page.
 
@@ -50,13 +49,12 @@ support uses that option, so the amount is entered on Stripe's Checkout page.
 2. Configure the Product:
    - **Name**: `Blindfold Chess Support`
    - **Description**: `Optional support for Blindfold Chess` (optional)
-3. Add the four monthly Prices, one at a time:
+3. Add the monthly Price:
    - **Pricing model**: Standard pricing
-   - **Price**: `$1.00`, `$5.00`, `$10.00`, `$50.00`
+   - **Price**: `$1.00`
    - **Billing period**: `Monthly`
    - **Currency**: `USD`
-   - **Lookup key** (under _Advanced_): `support_monthly_usd_1`, `support_monthly_usd_5`,
-     `support_monthly_usd_10`, `support_monthly_usd_50` respectively
+   - **Lookup key** (under _Advanced_): `support_monthly_usd`
 4. Add the one-time Price:
    - **Pricing model**: Customer chooses price
    - **Currency**: `USD`
@@ -64,8 +62,23 @@ support uses that option, so the amount is entered on Stripe's Checkout page.
    - **Minimum**: `$1.00`
    - **Maximum**: `$500.00`
    - **Lookup key**: `support_one_time_usd`
-5. Save. Check that every Price is **active** and carries exactly the lookup key
-   in the table: a missing or misspelled key makes Checkout for that choice fail.
+5. Save. Check that both Prices are **active** and carry exactly the lookup key
+   in the table: a missing or misspelled key makes Checkout for that kind fail.
+
+With the Stripe CLI logged in to the test account, the same can be created from
+a terminal:
+
+```bash
+stripe products create --name="Blindfold Chess Support" \
+  --description="Optional support for Blindfold Chess"
+# prod_... from the output:
+stripe prices create --product=prod_... --currency=usd --unit-amount=100 \
+  -d "recurring[interval]=month" --lookup-key=support_monthly_usd
+stripe prices create --product=prod_... --currency=usd \
+  -d "custom_unit_amount[enabled]=true" -d "custom_unit_amount[preset]=1000" \
+  -d "custom_unit_amount[minimum]=100" -d "custom_unit_amount[maximum]=50000" \
+  --lookup-key=support_one_time_usd
+```
 
 ### Production Environment
 
@@ -75,16 +88,21 @@ be copied into Vercel environment variables.
 ### Migrating an Environment That Has the Old $1 Supporter Plan
 
 Environments set up before support replaced the paid plan already have a $1
-monthly Price, and existing supporters are subscribed to it. **Do not create a
-new $1 Price there.** Instead:
+monthly Price, and existing supporters are subscribed to it at quantity 1,
+which is exactly $1 a month under the new model. **Do not create a new $1
+Price there.** Instead:
 
 1. Open the existing $1 monthly Price and set its **Lookup key** to
-   `support_monthly_usd_1`.
+   `support_monthly_usd`.
 2. Optionally rename the Product to `Blindfold Chess Support` and update its
    description.
-3. Add the `$5`, `$10` and `$50` monthly Prices and the one-time Price to the
-   same Product, as in the test steps above.
+3. Add the one-time Price to the same Product, as in the test steps above.
 4. Remove `STRIPE_PRICE_ID` from the environment variables; it is no longer read.
+
+An environment that was set up with the earlier four monthly tier Prices
+(`support_monthly_usd_1`, `_5`, `_10`, `_50`) moves the same way: give the $1
+tier Price the `support_monthly_usd` key and archive the other three. Nobody
+had subscribed to them in production.
 
 > **Deploy order**: finish the lookup keys in both test and live mode
 > **before** deploying the code that reads them. Until a lookup key exists,
@@ -156,13 +174,18 @@ stripe trigger customer.subscription.deleted
 
 ### Subscriptions > Subscription updates
 
-- **Switching plans**: Enabled. Add the `Blindfold Chess Support` Product and select
-  the four monthly Prices ($1, $5, $10, $50). This is how a supporter changes their
-  monthly amount; the app has no screen of its own for it. Leave the one-time Price
-  out: it is not recurring.
-- **Proration behavior** (for plan switches): `None`. The new amount applies from
-  the next billing date.
-- **Plan quantities**: Disabled
+- **Products**: add the `Blindfold Chess Support` Product with only its monthly
+  Price (`$1.00 / month`). The portal changes quantities only for subscription
+  items whose Price is in this list. Leave the one-time Price out: it is not
+  recurring.
+- **Switching plans**: Disabled. There is one monthly Price, so there is nothing
+  to switch to.
+- **Plan quantities** (update quantities): Enabled, with a maximum of `500` if the
+  Dashboard offers a limit. This is how a supporter changes their monthly amount:
+  the quantity is the number of dollars a month. The app has no screen of its own
+  for it.
+- **Proration behavior**: `None`. The new amount applies from the next billing
+  date.
 
 ### Payment methods
 
@@ -200,12 +223,13 @@ There is no Price ID variable: Prices are found by lookup key (section 2).
 
 ### Test Environment Verification
 
-- [ ] The Product has the four monthly Prices and the one-time Price, each with its lookup key
+- [ ] The Product has the $1 monthly Price and the one-time Price, each with its lookup key
 - [ ] Environment variables are correctly set in `.env.local`
 - [ ] Local webhooks are being forwarded via `stripe listen`
 - [ ] The support page (`/support`) displays correctly, with $5 preselected
 - [ ] `/pricing` redirects permanently to `/support`
-- [ ] Each monthly tier ($1, $5, $10, $50) opens Stripe Checkout at that amount
+- [ ] Each preset ($1, $5, $10, $50) and a typed amount (for example $7) opens Stripe
+      Checkout at that amount a month; `0`, `501` and `7.5` keep the button disabled
 - [ ] Monthly payment completes with test card (`4242 4242 4242 4242`) and returns to
       `/mypage/subscription?status=success`
 - [ ] Webhook is received and a record is created in the `subscriptions` table
@@ -215,7 +239,7 @@ There is no Price ID variable: Prices are found by lookup key (section 2).
 - [ ] One-time payment completes and returns to `/support?status=thanks` with the thank-you message
 - [ ] Canceling a Checkout returns to `/support`
 - [ ] "Manage your support" redirects to the Customer Portal
-- [ ] Switching to another monthly amount in the Customer Portal updates the subscription
+- [ ] Changing the quantity in the Customer Portal changes the monthly amount
 - [ ] Canceling via Customer Portal sets `cancel_at` to the period-end timestamp
 - [ ] Scheduled cancellation is displayed correctly
 
@@ -231,10 +255,10 @@ Expiration date: any future date, CVC: any 3 digits
 
 ### Production Migration Checklist
 
-- [ ] Production Product and all five Prices exist, each with its lookup key, before deploying
+- [ ] Production Product and both Prices exist, each with its lookup key, before deploying
 - [ ] Production Webhook endpoint has been registered
 - [ ] Customer Portal has been configured (terms of service and privacy policy links,
-      switching between the four monthly Prices)
+      quantity changes on the monthly Price)
 - [ ] Production environment variables have been set in Vercel
   - [ ] `STRIPE_SECRET_KEY` (sk*live*...)
   - [ ] `STRIPE_WEBHOOK_SECRET` (whsec\_...)
