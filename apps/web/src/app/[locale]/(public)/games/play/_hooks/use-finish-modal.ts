@@ -44,6 +44,7 @@ export function useFinishModal({
     if (finishAutoOpenedRef.current || isInitializing) return;
     if (isFinished && !isFinishedView) {
       finishAutoOpenedRef.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setAutoOpenPending(true);
     }
   }, [isFinished, isFinishedView, isInitializing]);

@@ -287,6 +287,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   );
   useEffect(() => {
     if (start.resumed || playSettings || !preferencesLoaded) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setPlaySettings(playSettingsOf(preferences));
   }, [start.resumed, playSettings, preferencesLoaded, preferences]);
   const [playSettingsLog, setPlaySettingsLog] = useState(start.playSettingsLog);
@@ -1131,6 +1132,7 @@ function useOneSheetAtATime<T extends string>(wanted: T | null): T | null {
     if (wanted === shown) return;
     if (shown !== null) {
       swapping.current = wanted !== null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setShown(null);
       return;
     }

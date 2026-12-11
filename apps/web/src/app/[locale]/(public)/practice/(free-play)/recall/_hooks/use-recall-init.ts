@@ -72,6 +72,7 @@ export function useRecallInit({
       const result = validateMoveSequence(fen, moves);
       const validMoves = result.validMoves;
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setOriginalMoves(validMoves);
 
       if (initialOffset > 0 && initialOffset <= validMoves.length) {

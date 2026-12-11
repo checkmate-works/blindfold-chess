@@ -26,6 +26,12 @@ export const nextJsConfig = [
       // places in code that does not run under the compiler.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
+      // An effect that sets state as soon as it runs renders the component
+      // twice and shows one frame of the old state in between; resetting or
+      // deriving state this way has also overwritten a value another code
+      // path had just set. Derive the value while rendering, reset with a
+      // `key`, or set it in the event handler that caused the change.
+      "react-hooks/set-state-in-effect": "error",
     },
   },
   {

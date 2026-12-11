@@ -59,6 +59,7 @@ export function useLike(target: LikeTarget): UseLike {
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setLoading(true);
     void fetchLikeState(targetRef.current, signedIn).then((result) => {
       if (cancelled) return;

@@ -39,6 +39,7 @@ export function useSharedGameLink({ locale, gameId }: Params): Result {
   const [sharedPublishedId, setSharedPublishedId] = useState<string | null>(null);
   useEffect(() => {
     if (!gameId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSharedPublishedId(getSharedGame(gameId)?.publishedId ?? null);
   }, [gameId]);
 

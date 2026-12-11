@@ -16,6 +16,7 @@ export function useStorageAvailability(): StorageAvailability | null {
   const [availability, setAvailability] = useState<StorageAvailability | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setAvailability(detectStorageAvailability());
   }, []);
 

@@ -48,6 +48,7 @@ export function NotificationBadge() {
   // after username setup) and sign-out both flow through here, so the badge
   // follows the session instead of holding the value it mounted with.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setUnreadCount(unreadNotificationCount);
   }, [unreadNotificationCount]);
 

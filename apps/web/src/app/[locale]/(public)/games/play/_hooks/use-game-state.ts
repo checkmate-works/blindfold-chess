@@ -116,6 +116,7 @@ export function useGameState({
       }
       if (loadedGameData.moves.length > 0) {
         setMovesTo(loadedGameData.moves);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
         setLastMove(loadedGameData.lastMove);
       }
       if (loadedGameData.gameStatus !== 'in_progress') {
@@ -173,6 +174,7 @@ export function useGameState({
       playerResult: newPlayerResult,
     } = derivedGameState;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setIsPlayerTurn(newIsPlayerTurn);
     setGameStatus(newGameStatus);
     setPlayerResult(newPlayerResult);

@@ -105,6 +105,7 @@ export function BaseTopicPostCard({
 
   useEffect(() => {
     if (showInlineExpanded) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setIsClamped(false);
       return;
     }

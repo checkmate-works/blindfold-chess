@@ -221,6 +221,7 @@ export default function PositionMemorySession() {
 
   useEffect(() => {
     if (!clockRunning) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSecondsLeft(memorizeSeconds);
     const startedAt = Date.now();
     const timer = setInterval(() => {

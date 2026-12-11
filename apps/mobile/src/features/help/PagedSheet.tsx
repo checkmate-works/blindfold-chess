@@ -140,6 +140,7 @@ export function PagedSheet({
   // there (`SheetPager`).
   useEffect(() => {
     if (!visible) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setIndex(initialIndex);
     setOpenedAt(initialIndex);
     // eslint-disable-next-line react-hooks/exhaustive-deps
