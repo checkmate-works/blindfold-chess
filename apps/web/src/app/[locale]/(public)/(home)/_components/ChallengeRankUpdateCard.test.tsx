@@ -99,6 +99,8 @@ function createData(overrides: Partial<ChallengeRankUpdateData> = {}): Challenge
       avatarUrl: null,
       country: null,
       flair: null,
+      supporterBadgeShape: null,
+      supporterBadgeColor: null,
     },
     likeMeta: { likeCount: 0, likedByMe: false },
     ...overrides,
@@ -205,6 +207,8 @@ describe('ChallengeRankUpdateCard', () => {
         avatarUrl: null,
         country: null,
         flair: null,
+        supporterBadgeShape: null,
+        supporterBadgeColor: null,
       },
     });
 

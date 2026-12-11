@@ -144,6 +144,8 @@ export function OpCard({
             size="md"
             flair={author?.flair}
             country={author?.country}
+            supporterBadgeShape={author?.supporterBadgeShape}
+            supporterBadgeColor={author?.supporterBadgeColor}
           >
             <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
               <time dateTime={createdAt.toISOString()}>

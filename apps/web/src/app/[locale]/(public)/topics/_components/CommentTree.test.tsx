@@ -63,6 +63,8 @@ function makeRoot(id: string): CommentTreeNode {
       displayName: `User ${id}`,
       avatarUrl: null,
       flair: null,
+      supporterBadgeShape: null,
+      supporterBadgeColor: null,
       country: null,
     },
     replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },

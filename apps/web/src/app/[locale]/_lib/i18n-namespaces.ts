@@ -173,6 +173,7 @@ export const NAMESPACE_CLASSIFICATION = {
   signIn: 'client',
   signUp: 'client',
   support: 'client',
+  supporterBadge: 'client',
   toast: 'client',
   topics: 'client',
   unsavedChanges: 'client',

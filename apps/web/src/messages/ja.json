@@ -5958,6 +5958,38 @@
       "payment": "お支払いは Stripe で安全に処理されます。金額は米ドルです。",
       "monthlyChange": "毎月の支援は、マイページからいつでも金額の変更・停止ができます。",
       "refund": "支援は寄付金控除の対象ではありません。お支払い後の返金は原則として行っていません。誤ってお支払いの場合は<contact>お問い合わせ</contact>ください。"
+    },
+    "badge": {
+      "heading": "サポーターバッジ",
+      "descriptionEligible": "ご支援ありがとうございます。表示名の横に付けるバッジを選べます。形と色は自由に組み合わせられます。変わるのは名前の見た目だけです。",
+      "descriptionLocked": "月額・単発を問わず一度でも支援してくださった方は、表示名の横に付けるバッジを選べます。",
+      "previewName": "あなたの名前",
+      "shapeLegend": "形",
+      "colorLegend": "色",
+      "wear": "このバッジを付ける",
+      "update": "バッジを変更する",
+      "remove": "バッジを外す",
+      "saved": "バッジを保存しました。",
+      "removed": "バッジを外しました。",
+      "error": "保存できませんでした。しばらくしてからもう一度お試しください。",
+      "shapes": {
+        "heart": "ハート",
+        "star": "星",
+        "crown": "王冠",
+        "gem": "宝石",
+        "sparkle": "きらめき",
+        "shield": "盾"
+      },
+      "colors": {
+        "gold": "金",
+        "silver": "銀",
+        "bronze": "銅",
+        "red": "赤",
+        "pink": "ピンク",
+        "purple": "紫",
+        "blue": "青",
+        "green": "緑"
+      }
     }
   },
   "MypageSubscription": {
@@ -6761,5 +6793,8 @@
   "StreakReminder": {
     "title": "今日の練習",
     "body": "数分だけでも、盤を思い浮かべてみませんか。"
+  },
+  "supporterBadge": {
+    "label": "サポーター"
   }
 }

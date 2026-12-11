@@ -7,8 +7,9 @@ import {
   profiles,
   topicPosts,
 } from '@/lib/db';
-import type { Profile, TopicPost, TopicPostRating } from '@/lib/db';
+import type { TopicPost, TopicPostRating } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
+import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { PostWithReplyMeta, ProfilePostWithReplyMeta, TopicPostWithAuthor } from './shared';
 import { groupUniqueRepliers } from './unique-repliers';
@@ -94,7 +95,7 @@ export async function attachPostMeta(
 export async function attachProfilePostMeta(
   results: {
     post: TopicPost;
-    author: Pick<Profile, 'username' | 'displayName' | 'avatarUrl' | 'flair' | 'country'> | null;
+    author: SocialAuthorProfile | null;
     rating: Pick<TopicPostRating, 'preferenceRating' | 'proficiencyRating'> | null;
     openingName: string | null;
     openingFen: string | null;

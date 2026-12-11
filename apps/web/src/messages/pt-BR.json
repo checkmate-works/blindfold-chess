@@ -5958,6 +5958,38 @@
       "payment": "Os pagamentos são processados com segurança pela Stripe, em dólares americanos.",
       "monthlyChange": "Você pode alterar o valor ou parar o apoio mensal a qualquer momento em Minha Página.",
       "refund": "O apoio não é dedutível de impostos. Em geral, os pagamentos não são reembolsáveis; <contact>fale conosco</contact> se pagou por engano."
+    },
+    "badge": {
+      "heading": "Selo de apoiador",
+      "descriptionEligible": "Obrigado pelo seu apoio. Escolha um selo para mostrar ao lado do seu nome: qualquer forma em qualquer cor. Só muda a aparência do seu nome.",
+      "descriptionLocked": "Quem já apoiou o site, mensalmente ou uma vez, pode escolher um selo para mostrar ao lado do nome.",
+      "previewName": "Seu nome",
+      "shapeLegend": "Forma",
+      "colorLegend": "Cor",
+      "wear": "Usar este selo",
+      "update": "Alterar selo",
+      "remove": "Remover selo",
+      "saved": "Selo salvo.",
+      "removed": "Selo removido.",
+      "error": "Não foi possível salvar. Tente novamente em instantes.",
+      "shapes": {
+        "heart": "Coração",
+        "star": "Estrela",
+        "crown": "Coroa",
+        "gem": "Gema",
+        "sparkle": "Brilho",
+        "shield": "Escudo"
+      },
+      "colors": {
+        "gold": "Ouro",
+        "silver": "Prata",
+        "bronze": "Bronze",
+        "red": "Vermelho",
+        "pink": "Rosa",
+        "purple": "Roxo",
+        "blue": "Azul",
+        "green": "Verde"
+      }
     }
   },
   "MypageSubscription": {
@@ -6761,5 +6793,8 @@
   "StreakReminder": {
     "title": "Prática de hoje",
     "body": "Alguns minutos bastam. Que tal imaginar o tabuleiro por um momento?"
+  },
+  "supporterBadge": {
+    "label": "Apoiador"
   }
 }

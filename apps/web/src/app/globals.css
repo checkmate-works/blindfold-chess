@@ -76,6 +76,14 @@
   --color-medal-ribbon: var(--color-medal-ribbon);
   --color-streak-flame: var(--color-streak-flame);
   --color-streak-flame-core: var(--color-streak-flame-core);
+  --color-supporter-badge-gold: var(--color-supporter-badge-gold);
+  --color-supporter-badge-silver: var(--color-supporter-badge-silver);
+  --color-supporter-badge-bronze: var(--color-supporter-badge-bronze);
+  --color-supporter-badge-red: var(--color-supporter-badge-red);
+  --color-supporter-badge-pink: var(--color-supporter-badge-pink);
+  --color-supporter-badge-purple: var(--color-supporter-badge-purple);
+  --color-supporter-badge-blue: var(--color-supporter-badge-blue);
+  --color-supporter-badge-green: var(--color-supporter-badge-green);
   --color-celebration-cone: var(--color-celebration-cone);
   --color-celebration-confetti: var(--color-celebration-confetti);
   --color-celebration-streamer: var(--color-celebration-streamer);
