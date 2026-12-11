@@ -9,6 +9,7 @@ import {
   BoardThumb,
   ListRow,
   ListSection,
+  Screen,
   SkeletonListSection,
 } from "../../../components";
 import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
@@ -79,7 +80,7 @@ export default function PuzzleList() {
       : [];
 
   return (
-    <>
+    <Screen edges={[]} wide>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
@@ -101,6 +102,7 @@ export default function PuzzleList() {
               footer={t("puzzle.moreOnWeb")}
               rows={FEATURED_SKELETON_ROWS}
               subtitle
+              collection
               leadingSize={BOARD_THUMB_SIZE}
             />
           </>
@@ -119,6 +121,7 @@ export default function PuzzleList() {
             <ListSection
               title={t("puzzle.featured")}
               footer={t("puzzle.moreOnWeb")}
+              collection
             >
               {featured.length > 0 ? (
                 featured.map((p) => row(p))
@@ -130,7 +133,7 @@ export default function PuzzleList() {
         )}
       </ScrollView>
       {help.sheet}
-    </>
+    </Screen>
   );
 }
 

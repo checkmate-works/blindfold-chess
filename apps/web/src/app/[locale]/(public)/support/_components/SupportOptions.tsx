@@ -86,6 +86,7 @@ export function SupportOptions({ locale }: Props) {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setIsMonthlySupporter(false);
       return;
     }

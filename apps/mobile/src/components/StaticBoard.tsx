@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { isLightSquare } from "@blindfold-chess/features/common";
 import type { Square } from "@blindfold-chess/types";
 import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
+import { useBoardSizeLimit, useContentWidth } from "../layout";
 import { useGamePreferences } from "../lib/game-preferences";
 import { fontWeight } from "../theme";
 
@@ -21,8 +22,8 @@ type StaticBoardProps = {
   /** The widest the board gets, in points. */
   maxSize: number;
   /**
-   * Where the available width comes from. Given, the board is the screen's
-   * width less this much, so its size is known on the first frame. Left
+   * Where the available width comes from. Given, the board is the width of
+   * the screen's content column less this much, so its size is known on the first frame. Left
    * out, the board fills its container, which it can only know after the
    * first layout, so the squares are drawn from the second frame on.
    */
@@ -85,7 +86,7 @@ type StaticBoardProps = {
  * with `renderOverlay`.
  */
 export function StaticBoard({
-  maxSize,
+  maxSize: ownMaxSize,
   horizontalInset,
   coordinateFontSize = 10,
   squareTint,
@@ -96,7 +97,10 @@ export function StaticBoard({
   radius = STATIC_BOARD_RADIUS,
   testID,
 }: StaticBoardProps) {
-  const { width: screenWidth } = useWindowDimensions();
+  const columnWidth = useContentWidth();
+  // In a session's board pane the pane's limit stands in for the caller's
+  // (`useBoardSizeLimit`), so every board built on this one fills the pane.
+  const maxSize = useBoardSizeLimit(ownMaxSize);
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
   const [measuredWidth, setMeasuredWidth] = useState(0);
@@ -104,7 +108,7 @@ export function StaticBoard({
   const fixedSize =
     horizontalInset === undefined
       ? null
-      : Math.min(screenWidth - horizontalInset, maxSize);
+      : Math.min(columnWidth - horizontalInset, maxSize);
   const boardSize = fixedSize ?? measuredWidth;
   const squareSize = boardSize / 8;
   const labelStyle = { fontSize: coordinateFontSize };

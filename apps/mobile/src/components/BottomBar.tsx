@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { contentColumn, useContentColumnMargin } from "../layout";
 import { useTheme, spacing, fontSize } from "../theme";
 
 /**
@@ -32,23 +33,38 @@ type BottomBarProps = {
  * safe area (`<Screen edges={[...]}>` without `"bottom"`). Padded by the
  * screen instead, the inset showed as a strip of page grey under a white
  * bar, and the bar's own padding under the buttons came on top of it.
+ *
+ * **In a wide window the band reaches the window's sides.** A screen's
+ * content sits in a column (640 at most, centred), and a bar that ended
+ * with the column showed on a tablet as a box 640 points across with the
+ * page on either side of it. The bar is therefore two elements: the band,
+ * which paints the colour and the rule and reaches out of the column by the
+ * margin the window leaves on each side of it, and inside it the content,
+ * kept to the column, so the buttons stay as wide as what is above them.
+ * On a phone the column is the window and nothing changes. The margin is
+ * worked out for the 640 column: in a wider column (`Screen`'s `wide`) the
+ * band reaches past the window's edge, where it is not seen. In a pane
+ * (the controls beside a session's board) the bar stays inside the pane.
+ * It is for a screen's column only: inside anything narrower that is not a
+ * pane (a sheet) the band would reach out of it.
  */
 export function BottomBar({ children, style }: BottomBarProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reach = useContentColumnMargin();
   return (
     <View
       style={[
-        styles.bar,
+        styles.band,
         {
           backgroundColor: colors.card,
           borderTopColor: colors.panelBorder,
           paddingBottom: Math.max(insets.bottom, BAR_PADDING),
+          marginHorizontal: -reach,
         },
-        style,
       ]}
     >
-      {children}
+      <View style={[contentColumn, styles.content, style]}>{children}</View>
     </View>
   );
 }
@@ -88,9 +104,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     textAlign: "center",
   },
-  bar: {
+  band: {
+    borderTopWidth: 1,
+  },
+  content: {
     paddingHorizontal: spacing.lg,
     paddingTop: BAR_PADDING,
-    borderTopWidth: 1,
   },
 });

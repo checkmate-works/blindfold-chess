@@ -9,6 +9,10 @@ import {
   type OperationTotals,
   type PlaySettingsChangeEntry,
 } from "@blindfold-chess/features/game-record";
+import {
+  PLAYER_RESULTS,
+  type PlayerResult,
+} from "@blindfold-chess/features/ai-game";
 import type { Side } from "@blindfold-chess/types";
 
 /**
@@ -27,7 +31,7 @@ export type SavedGame = {
   playerColor: Side;
   skillLevel: number;
   /** Absent while the game is in progress. */
-  result?: "win" | "loss" | "draw";
+  result?: PlayerResult;
   /** SAN moves from the start position (or `startingFen`). */
   moves: string[];
   startingFen?: string;
@@ -102,9 +106,7 @@ function isSavedGame(value: unknown): value is SavedGame {
     (v.playerColor === "white" || v.playerColor === "black") &&
     typeof v.skillLevel === "number" &&
     (v.result === undefined ||
-      v.result === "win" ||
-      v.result === "loss" ||
-      v.result === "draw") &&
+      (PLAYER_RESULTS as readonly unknown[]).includes(v.result)) &&
     Array.isArray(v.moves) &&
     v.moves.every((m) => typeof m === "string") &&
     (v.startingFen === undefined || typeof v.startingFen === "string") &&

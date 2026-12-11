@@ -45,14 +45,26 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {},
-    "typecheck": {},
+    // No package has a "transit" script, so this task runs nothing. It exists
+    // for the hash: a task's cache key covers its own package's files and the
+    // keys of the tasks it depends on, not the sources of the workspace
+    // packages it imports. Without this chain, editing packages/features left
+    // the keys of web's lint, typecheck and test unchanged, and they were
+    // replayed from cache as passing against code they had never seen.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "lint": {
+      "dependsOn": ["transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
     "test": {
-      "passThroughEnv": [
-        "POSTGRES_URL",
-        "POSTGRES_URL_NON_POOLING",
-        "DATABASE_URL"
-      ]
+      "dependsOn": ["transit"]
+    },
+    "test:db": {
+      "cache": false
     },
     "test:watch": {
       "cache": false,

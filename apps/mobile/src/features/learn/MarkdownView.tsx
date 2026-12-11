@@ -11,7 +11,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -20,7 +19,8 @@ import { SvgXml } from "react-native-svg";
 import { ExternalTextLink } from "../../components/ExternalLink";
 import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
-import { openExternalUrl } from "../../lib/web-pages";
+import { useContentWidth, useFontScale } from "../../layout";
+import { WEB_ORIGIN, openExternalUrl } from "../../lib/web-pages";
 import { openTab } from "../dojo/stage-target";
 
 import {
@@ -33,6 +33,7 @@ import {
   touchTarget,
 } from "../../theme";
 import { LEARN_IMAGES } from "./generated/images";
+import { linkTarget } from "./link-target";
 import { parseMarkdown } from "./markdown";
 import type { MdBlock, MdInline } from "./markdown";
 
@@ -48,8 +49,9 @@ function svgAspect(xml: string): number {
 /**
  * Renders a learn article's or an announcement's markdown with native text
  * (see `markdown.ts` for the subset). Links into the app (`/learn/…`,
- * `/practice/…`, `/announcements/…`) navigate inside it; other links open
- * in the browser. The figures are the web's
+ * `/practice/…`, `/announcements/…`) navigate inside it; other sites, and
+ * the web app's other pages written as a path (`/en/android-beta`), open in
+ * the browser (`link-target.ts`). The figures are the web's
  * SVGs, bundled. Shared learning demos are rendered as native controls.
  */
 export function MarkdownView({ source }: { source: string }) {
@@ -66,18 +68,33 @@ export function MarkdownView({ source }: { source: string }) {
 function useOpenLink() {
   const router = useRouter();
   return (href: string) => {
-    if (/^\/(learn|practice|play)(\?|$)/.test(href)) {
-      // A tab itself (the bare list, maybe narrowed by a query). The view
-      // sits on root-stack screens (an article, an announcement), where a
-      // push would stack a second set of tabs; `openTab` pops back to the
-      // tabs underneath and switches to it.
-      openTab(router, href as Href);
-    } else if (/^\/(learn|practice|play|announcements)(\/|$)/.test(href)) {
-      router.push(href as Href);
-    } else if (/^https?:\/\//.test(href)) {
-      openExternalUrl(href);
+    const target = linkTarget(href);
+    switch (target.kind) {
+      case "tab":
+        // The view sits on root-stack screens (an article, an
+        // announcement), where a push would stack a second set of tabs;
+        // `openTab` pops back to the tabs underneath and switches to it.
+        openTab(router, target.path as Href);
+        return;
+      case "screen":
+        router.push(target.path as Href);
+        return;
+      case "external":
+        openExternalUrl(target.url);
+        return;
+      case "web":
+        openExternalUrl(`${WEB_ORIGIN}${target.path}`);
+        return;
+      case "none":
+        return;
     }
   };
+}
+
+/** A link that opens the browser, and so carries the external mark. */
+function leavesApp(href: string): boolean {
+  const { kind } = linkTarget(href);
+  return kind === "external" || kind === "web";
 }
 
 /**
@@ -139,9 +156,13 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
               </Text>
             );
           case "link":
-            // A link to another site leaves the app, so it carries the
-            // external mark; a link to one of the app's screens does not.
-            if (/^https?:\/\//.test(node.href)) {
+            // A link that opens the browser leaves the app, so it carries
+            // the external mark; a link to one of the app's screens does
+            // not, and one the app cannot open reads as its plain words.
+            if (linkTarget(node.href).kind === "none") {
+              return <Inline key={i} nodes={node.children} />;
+            }
+            if (leavesApp(node.href)) {
               return (
                 <ExternalTextLink
                   key={i}
@@ -195,7 +216,7 @@ function LinkedImage({
   href: string;
 }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const openLink = useOpenLink();
   const xml = LEARN_IMAGES[src];
   if (!xml) {
@@ -227,7 +248,7 @@ function LinkedImage({
         ]}
       >
         <SvgXml xml={xml} width={imageWidth} height={imageHeight} />
-        {/^https?:\/\//.test(href) ? (
+        {leavesApp(href) ? (
           <Ionicons
             name={EXTERNAL_LINK_ICON}
             size={fontSize.md}
@@ -243,7 +264,8 @@ function LinkedImage({
 
 function Block({ block, first }: { block: MdBlock; first?: boolean }) {
   const { colors } = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const width = useContentWidth();
+  const fontScale = useFontScale();
   const body = { color: colors.foreground };
 
   switch (block.type) {

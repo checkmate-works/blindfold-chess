@@ -24,9 +24,8 @@ const GameReplayModal = dynamic(() => import('./GameReplayModal').then((m) => m.
  *
  * `AttachedGameCard` MUST only ever be rendered for attachments whose
  * parent topic_post is non-soft-deleted. The visibility rule is enforced
- * by (a) the RLS SELECT policy on `post_game_pgn_attachments`, (b) the
- * application-layer query that filters `topic_posts.deleted_at IS NULL`,
- * and (c) this contract — three independent layers of defense.
+ * by the application-layer query that filters `topic_posts.deleted_at IS
+ * NULL` and by this contract; client roles cannot read the table at all.
  *
  * @design Bundle split
  *

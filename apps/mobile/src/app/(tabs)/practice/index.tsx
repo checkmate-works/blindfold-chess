@@ -90,6 +90,7 @@ export default function PracticeIndex() {
   useEffect(() => {
     if (rankParam === undefined) return;
     if (isRankSlug(rankParam) && FILTER_RANKS.includes(rankParam)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setSelected(rankParam);
       router.setParams({ rank: undefined });
     }
@@ -128,7 +129,7 @@ export default function PracticeIndex() {
 
   return (
     <>
-      <TabScrollView>
+      <TabScrollView wide>
         <RankSheet
           slug={sheetRank}
           lastSlug={lastSheetRank}

@@ -2,10 +2,10 @@
 
 import type { ReactNode } from 'react';
 
-import { BoardOverlay } from '@/app/_components';
 import type { Square } from '@blindfold-chess/types';
 
 import { OrientationIndicator } from '@/app/[locale]/(public)/practice/(challenge)/_components/OrientationIndicator';
+import { ChallengeCountdownOverlay } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownOverlay';
 
 import type { CoordinateQuestion } from '../_lib/types';
 import { CoordinateQuizBoard } from './CoordinateQuizBoard';
@@ -30,7 +30,14 @@ type Props = {
 /**
  * Shared game board section for coordinate quiz (training & challenge).
  * Renders orientation indicator, board, target square overlay, and countdown overlay.
- * Obscures the orientation indicator and board when `isObscured` or `countdown` is active.
+ *
+ * During the countdown the side to move and the target square are not
+ * rendered (the indicator's row keeps its height) and the count stands over
+ * the board, which carries no coordinates and so tells nothing by itself.
+ * `isObscured` (pause) blurs the indicator and the board instead, since there
+ * the question is already on screen. Neither blur transitions: the curtains
+ * mount and unmount in one frame, and a blur easing out after them reads as
+ * the board settling into place.
  */
 export function CoordinateQuizGameBoard({
   currentQuestion,
@@ -42,34 +49,22 @@ export function CoordinateQuizGameBoard({
   isObscured = false,
   boardOverlay,
 }: Props) {
-  const shouldBlur = isObscured || countdown !== null;
-
   return (
     <>
       {/* Orientation indicator */}
       <div
-        className={`mb-4 flex items-center justify-center gap-2 transition-all duration-300 ${shouldBlur ? 'blur-md opacity-50' : ''}`}
+        className={`mb-4 flex items-center justify-center gap-2 min-h-5 ${isObscured ? 'blur-md opacity-50' : ''}`}
       >
-        <OrientationIndicator orientation={currentQuestion?.orientation} />
+        {countdown === null && <OrientationIndicator orientation={currentQuestion?.orientation} />}
       </div>
 
       <div className="relative overflow-hidden rounded-none sm:rounded-lg">
-        {/* Countdown Overlay */}
-        <BoardOverlay
-          isVisible={countdown !== null}
-          rounded="rounded-none sm:rounded-lg"
-          className="backdrop-blur-md z-50"
-          data-testid="countdown-overlay"
-        >
-          <span className="text-8xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] animate-in zoom-in duration-300">
-            {countdown !== null && (countdown > 0 ? countdown : 'START!')}
-          </span>
-        </BoardOverlay>
+        <ChallengeCountdownOverlay countdown={countdown} rounded="rounded-none sm:rounded-lg" />
 
         {/* Board-scoped overlay slot (e.g. challenge pause screen) */}
         {boardOverlay}
 
-        <div className={`transition-all duration-300 ${shouldBlur ? 'blur-sm' : ''}`}>
+        <div className={isObscured ? 'blur-sm' : ''}>
           <CoordinateQuizBoard
             orientation={currentQuestion?.orientation || 'white'}
             onSquareClick={onSquareClick}

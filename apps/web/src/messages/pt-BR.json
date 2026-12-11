@@ -3341,7 +3341,7 @@
   "androidBeta": {
     "title": "Acesso antecipado ao aplicativo para Android",
     "description": "Como começar a usar o aplicativo para Android antes do lançamento oficial.",
-    "intro": "Antes do lançamento oficial, o aplicativo para Android está disponível no Google Play para quem se inscreve no acesso antecipado. Não é preciso enviar feedback: basta instalar e usar normalmente.",
+    "intro": "Antes do lançamento oficial, o aplicativo para Android está disponível no Google Play para quem se inscreve no acesso antecipado. Basta instalar e usar normalmente.",
     "dataNote": "Seu progresso fica salvo na sua conta, então é sincronizado com o site e continua com você depois do lançamento oficial. Isso vale tanto para uma conta que você já tem quanto para uma criada no aplicativo.",
     "whyNotStore": "Até o lançamento oficial, abrir a página do Google Play não basta para instalar o aplicativo. Siga os quatro passos abaixo, na ordem.",
     "step1Title": "Entre na sua conta do Google",
@@ -3349,6 +3349,7 @@
     "step1Link": "Fazer login no Google",
     "step2Title": "Participe do Grupo do Google do acesso antecipado",
     "step2Body": "Abra a página do grupo e toque no botão “Participar do grupo”, logo abaixo do nome do grupo. Se aparecer uma tela de confirmação, toque em “Participar do grupo” nela também.",
+    "step2Aside": "O nome do grupo diz “Testers” (testadores), mas não é preciso enviar feedback.",
     "step2Note": "Mesmo com login feito, a página diz que você não tem permissão para acessar este conteúdo até participar do grupo. Isso é normal: toque em “Participar do grupo” mesmo assim.",
     "step2ImageAlt": "Página do Grupo do Google em inglês, com o botão “Join group” (“Participar do grupo”) destacado em vermelho abaixo do nome do grupo e, mais abaixo, a mensagem “You don't have permission to access this content” (“Você não tem permissão para acessar este conteúdo”).",
     "step2ImageCaption": "A página do grupo, em inglês. O botão destacado em vermelho é “Join group” (“Participar do grupo”).",
@@ -3528,12 +3529,12 @@
       "email_change": "Altere seu e-mail"
     },
     "description": {
-      "signup": "Toque no botão para concluir seu cadastro.",
+      "signup": "Toque no botão para concluir a confirmação do seu e-mail. Em seguida, você escolherá seu nome de usuário e os demais dados para concluir o cadastro.",
       "recovery": "Toque no botão para continuar e escolher uma nova senha.",
       "email_change": "Toque no botão para confirmar seu novo e-mail."
     },
     "button": {
-      "signup": "Concluir cadastro",
+      "signup": "Confirmar",
       "recovery": "Continuar para definir a senha",
       "email_change": "Confirmar a alteração"
     },
@@ -3883,18 +3884,22 @@
       "description": "Um currículo feito para você vencer partidas às cegas contra a IA.",
       "playCta": "Jogar contra a IA"
     },
-    "helpTour": {
-      "title": "Não sabe como usar uma tela?",
-      "demoTitle": "Atividade Recente",
-      "demoHint": "Toque em ? para ver como aquela tela funciona",
-      "label": "Ajuda",
-      "demoTourTitle": "Tour de ajuda",
-      "demoTourText": "Assim guiamos você pela tela na hora",
-      "note": "Algumas telas não têm ?"
+    "appInstall": {
+      "title": {
+        "ios": "Pratique também no app para iPhone",
+        "android": "Pratique também no app para Android",
+        "other": "Pratique também no app para celular"
+      },
+      "description": "Com o app, a prática fica a um toque da sua tela inicial.",
+      "androidCta": "Acesso antecipado no Android",
+      "androidNote": "O app para Android está em fase de testes. Inscreva-se no acesso antecipado para instalá-lo.",
+      "sameAccount": "Entre no app com a conta que você acabou de criar."
     },
     "joinAnnouncement": {
       "title": "Avisar a todos que você chegou?",
       "previewLabel": "Prévia",
+      "avatarHint": "Com um avatar, seu cartão chama mais atenção na linha do tempo.",
+      "setAvatar": "Definir um avatar",
       "retentionNote": "Fica na linha do tempo por {days} dias e depois some automaticamente",
       "deleteNote": "Você pode excluí-lo quando quiser pelo menu ⋯ do cartão",
       "post": "Publicar na linha do tempo",
@@ -4401,7 +4406,6 @@
       "username": "Nome de usuário",
       "filterByStatus": "Status",
       "allStatuses": "Todos",
-      "plan": "Plano",
       "premium": "Premium",
       "free": "Gratuito",
       "viewSubscriptions": "Assinaturas",
@@ -4415,10 +4419,16 @@
       "providerEmail": "E-mail",
       "providerUnknown": "Desconhecido",
       "signupPlatform": "Plataforma de Cadastro",
+      "tzCountry": "País (TZ)",
+      "tzCountryNow": "Agora em {country}",
+      "declaredCountryUnseen": "≠ declarado",
+      "declaredCountryUnseenTitle": "Declarou {country}, mas nunca praticou em um fuso horário desse país",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Não registrado",
+      "filterByPlatform": "Plataforma de Cadastro",
+      "allPlatforms": "Todas",
       "copyUserId": "Copiar ID do usuário",
       "copyUserIdSuccess": "Copiado",
       "columnId": "ID",
@@ -4431,6 +4441,10 @@
         "basicInfo": "Informações básicas",
         "accountId": "ID da conta",
         "country": "País",
+        "tzCountry": "País pelo fuso horário",
+        "tzCountryNow": "agora em {country}",
+        "tzCountryNone": "O fuso horário não tem país",
+        "declaredCountryUnseen": "Nunca praticou neste país",
         "role": "Função",
         "rankSection": "Rank",
         "currentRank": "Rank atual",
@@ -4461,7 +4475,14 @@
         "reminder": "Lembrete",
         "off": "Desligado",
         "lastRemindedOn": "Último lembrete para",
-        "pushDevices": "Dispositivos push"
+        "pushDevices": "Dispositivos push",
+        "practiceLocations": "Locais de prática",
+        "practiceLocationDays": "{days} dias · {from} – {to}",
+        "removedChallengeResultsSection": "Resultados de desafio anulados",
+        "noRemovedChallengeResults": "Nenhum resultado de desafio anulado",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafio anulado} other {# resultados de desafio anulados}}",
+        "removedAt": "Anulado em",
+        "viewRemovedChallengeResults": "Abrir nos resultados de desafio"
       }
     },
     "stats": {
@@ -4471,7 +4492,14 @@
       "usersByLevelHelp": "O nível só é ganho ao concluir práticas e partidas contra a IA, então esta é uma distribuição de uso. Usuários Lv0 salvaram um resultado mas ainda não alcançaram 100 Exp; o grupo sem Exp nunca salvou um.",
       "usersBySignupMethod": "Usuários por Método de Cadastro",
       "noData": "Sem dados disponíveis",
-      "jumpTo": "Ir para",
+      "chartTabs": "Gráficos",
+      "tabs": {
+        "country": "País",
+        "rank": "Graduação",
+        "level": "Nível",
+        "streak": "Sequência",
+        "signupMethod": "Método de Cadastro"
+      },
       "users": "usuários",
       "unknownCountry": "Desconhecido",
       "rankNames": {

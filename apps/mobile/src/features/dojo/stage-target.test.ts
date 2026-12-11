@@ -10,7 +10,6 @@ import type {
 } from "@blindfold-chess/features/dojo-ranks";
 
 import {
-  GUIDE_LIST_HREF,
   openTab,
   practiceListHref,
   rankDetailHref,
@@ -41,7 +40,7 @@ function journey(rank: EarnedRankSlug, input: Partial<JourneyInput> = {}) {
 
 describe("stageTarget", () => {
   describe("learn", () => {
-    it("opens the learn tab's list of guides, read or not", () => {
+    it("opens the learn index's list of guides, read or not", () => {
       const expected = "/learn";
       expect(stageTarget("learn", journey("5kyu"))).toEqual(expected);
       expect(
@@ -129,8 +128,9 @@ describe("openTab", () => {
 
   it("switches the tab with navigate from inside the tabs, where dismissTo is dropped", () => {
     const router = fakeRouter(false);
-    openTab(router, GUIDE_LIST_HREF);
-    expect(router.navigate).toHaveBeenCalledWith(GUIDE_LIST_HREF);
+    const href = practiceListHref("5kyu");
+    openTab(router, href);
+    expect(router.navigate).toHaveBeenCalledWith(href);
     expect(router.dismissTo).not.toHaveBeenCalled();
   });
 

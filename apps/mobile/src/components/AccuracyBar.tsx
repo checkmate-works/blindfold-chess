@@ -46,8 +46,18 @@ export function AccuracyBar({ correct, total }: AccuracyBarProps) {
   const mistakes = useResultMistakes();
   const incorrect = Math.max(total - correct, 0);
   const segments = [
-    { key: "correct", value: correct, color: colors.success },
-    { key: "incorrect", value: incorrect, color: colors.destructive },
+    {
+      key: "correct",
+      value: correct,
+      color: colors.success,
+      label: colors.successForeground,
+    },
+    {
+      key: "incorrect",
+      value: incorrect,
+      color: colors.destructive,
+      label: colors.destructiveForeground,
+    },
   ].filter((segment) => segment.value > 0);
 
   const incorrectLabel = `${t("practiceResult.incorrect")}: ${incorrect}`;
@@ -76,7 +86,7 @@ export function AccuracyBar({ correct, total }: AccuracyBarProps) {
             ]}
           >
             <Text
-              style={[styles.count, { color: colors.primaryForeground }]}
+              style={[styles.count, { color: segment.label }]}
               numberOfLines={1}
               maxFontSizeMultiplier={COUNT_MAX_FONT_SCALE}
             >

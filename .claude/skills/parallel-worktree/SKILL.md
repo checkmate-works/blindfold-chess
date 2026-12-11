@@ -67,21 +67,25 @@ Include, verbatim in substance:
   checkout's dev data), never `pnpm build`, never `git stash`
   (`refs/stash` is shared across worktrees), never push.
 - Tests: run only file-scoped tests for the code you touched
-  (`pnpm --filter <pkg> exec vitest run <paths>`). NEVER run the full
-  `apps/web` suite: its integration tests fall back to connecting to
-  `127.0.0.1:55322` even without env vars and insert/delete fixed
-  fixture ids in the shared DB — two concurrent runs collide.
-  Full-suite verification is the coordinator's job (Step 3).
+  (`pnpm --filter <pkg> exec vitest run <paths>`). Do not run
+  `pnpm check:changed`, `pnpm check:all` or a whole package's suite:
+  the `apps/web` suite alone keeps about four cores busy for over
+  five minutes, and three subagents doing that at once starve each
+  other into timeouts. Package-wide verification is the
+  coordinator's job (Step 3).
 - Commit incrementally on the worktree's branch; report the branch
   name, a summary of the diff, and any judgment calls made.
 
 ## Step 3 — Coordinator duties after subagents return
 
-- **Serial verification, one worktree at a time**: `pnpm lint`,
-  `pnpm typecheck`, and the full test suites (`pnpm test`) — never
-  two at once, for the DB and pooler reasons above. A single `pnpm
-build` can eat nearly the whole ~97-slot local pooler budget by
-  itself.
+- **Serial verification, one worktree at a time**: `pnpm check:changed`
+  in each worktree (lint, typecheck and test for the packages that
+  branch touched and their dependents) — never two at once, for the
+  CPU reason above. The PostgreSQL tests it ends with (`web test:db`)
+  take a machine-wide lock, so they queue rather than collide, but a
+  single `pnpm build` can still eat nearly the whole ~97-slot local
+  pooler budget by itself. The branches are checked together, in
+  full, when they are merged into `main` (root `CLAUDE.md`, Checks).
 - Review each diff; relay the subagents' judgment calls and any
   failures to the user. Fix-ups can go back to the same subagent via
   SendMessage, or be done directly in its worktree.

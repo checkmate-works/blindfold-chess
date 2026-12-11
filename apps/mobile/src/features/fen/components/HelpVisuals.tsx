@@ -70,11 +70,11 @@ function Picture({ children }: { children: ReactNode }) {
  * as FEN writes them; then the whole position at once before it starts over.
  */
 function RankByRank() {
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
   const frame = useFrameLoop(RANK_FRAMES);
   const row = frame < 8 ? frame : undefined;
   const rank = row === undefined ? null : String(8 - row);
-  const tint = withAlpha(colors.primary, 0.3);
+  const tint = withAlpha(chessColors.boardFocus, 0.3);
 
   return (
     <Picture>
@@ -94,9 +94,9 @@ function RankByRank() {
  * marked as it lands.
  */
 function Rebuild() {
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
   const frame = TUTORIAL_FRAMES[useFrameLoop(REBUILD_FRAMES)];
-  const tint = withAlpha(colors.primary, 0.3);
+  const tint = withAlpha(chessColors.boardFocus, 0.3);
 
   return (
     <Picture>

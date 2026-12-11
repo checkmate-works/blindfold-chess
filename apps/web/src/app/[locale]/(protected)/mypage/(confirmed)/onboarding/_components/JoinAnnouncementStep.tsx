@@ -9,6 +9,7 @@ import { MEMBER_JOINED_RETENTION_DAYS } from '@/lib/feed-items/member-joined';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import { MemberJoinedCardPreview } from '@/app/[locale]/(public)/(home)/_components/MemberJoinedCard';
+import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { decideJoinAnnouncement } from '../_actions/decideJoinAnnouncement';
 import { StepHeading } from './StepHeading';
@@ -25,6 +26,8 @@ type Props = {
   onAnswered: (answer: JoinAnnouncementAnswer) => void;
   /** Advance to the next step (after answering, or when revisiting an answered step). */
   onNext: () => void;
+  /** Return to the profile step, to set an avatar before answering. */
+  onEditProfile: () => void;
 };
 
 /**
@@ -34,8 +37,24 @@ type Props = {
  *
  * The answer is final (one-shot — see `join_announcement_decisions`),
  * so going back to this step shows what was chosen rather than asking again.
+ *
+ * @design A hint for a card without an avatar, not a condition
+ * A card with the default silhouette draws less attention on the feed, so
+ * while the question is open and no avatar is set, a hint under the preview
+ * offers a way back to the profile step. The question is not withheld from
+ * such members instead: a member it skipped would silently go unannounced
+ * (the profile page asks again only within a week of joining, and only after
+ * a saved change), and the preview already lets them judge the bare card for
+ * themselves.
  */
-export function JoinAnnouncementStep({ locale, member, answer, onAnswered, onNext }: Props) {
+export function JoinAnnouncementStep({
+  locale,
+  member,
+  answer,
+  onAnswered,
+  onNext,
+  onEditProfile,
+}: Props) {
   const t = useTranslations('onboardingWizard.joinAnnouncement');
   const tSquares = useTranslations('topics.squares');
   const [pending, setPending] = useState<boolean | null>(null);
@@ -69,6 +88,19 @@ export function JoinAnnouncementStep({ locale, member, answer, onAnswered, onNex
           locale={locale}
           justNowLabel={tSquares('justNow')}
         />
+        {!answer && !member.avatarUrl && (
+          <p className="text-xs text-muted-foreground">
+            {t('avatarHint')}{' '}
+            <button
+              type="button"
+              onClick={onEditProfile}
+              disabled={isBusy}
+              className={`${TEXT_LINK_MUTED_CLASSES} disabled:opacity-50`}
+            >
+              {t('setAvatar')}
+            </button>
+          </p>
+        )}
       </div>
 
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">

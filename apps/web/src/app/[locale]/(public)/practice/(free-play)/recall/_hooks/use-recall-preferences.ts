@@ -111,6 +111,7 @@ export function useRecallPreferences({
     seededRef.current = true;
     const perGame = loadState.status === 'loaded' ? loadState.game.gamePreferences : undefined;
     const merged = mergePerGamePreferences(globalPreferences, perGame);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setPreferences(merged);
     setInitialPlaySettings(toGamePlaySettings(merged));
   }, [isHydrated, gameId, loadState, globalPreferences]);

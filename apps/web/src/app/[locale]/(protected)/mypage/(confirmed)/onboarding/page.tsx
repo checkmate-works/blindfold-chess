@@ -5,8 +5,9 @@
  * Post-registration onboarding shown right after a user completes 本登録 on
  * setup-username. A single wizard: (1) profile (avatar/country/bio),
  * (2) arrival announcement — whether to post a "〇〇 joined" card to the home
- * feed, previewed first (new members only, answered once), (3) help-tour
- * explainer, (4) belt ranks with links to the ranks page and an AI game.
+ * feed, previewed first (new members only, answered once), (3) the native
+ * app for the member's device — App Store on iOS, the Android testers page on
+ * Android, both with a QR code elsewhere, (4) belt ranks with links to the ranks page and an AI game.
  * Optional throughout.
  *
  * @flow
@@ -18,8 +19,10 @@
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
+import { detectAppPlatform } from '@/lib/app-download/app-platform';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { hasJoinAnnouncementDecision } from '@/lib/feed-items/member-joined-mutations';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
@@ -29,6 +32,7 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
 
 import { OnboardingWizard } from './_components';
+import { AppInstallSlide } from './_components/AppInstallSlide';
 import { BeltRanksSlide } from './_components/BeltRanksSlide';
 
 type Props = LocalePageProps;
@@ -49,10 +53,14 @@ export default async function OnboardingPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'onboardingWizard' });
 
   const user = await getAuthenticatedUser();
-  const [profile, hasDecided] = await Promise.all([
+  const [profile, hasDecided, requestHeaders] = await Promise.all([
     getViewerProfile(user.id),
     hasJoinAnnouncementDecision(user.id),
+    headers(),
   ]);
+  // The page is per-member and dynamic already, so reading the User-Agent here
+  // costs no static rendering.
+  const platform = detectAppPlatform(requestHeaders.get('user-agent'));
 
   if (!profile) {
     notFound();
@@ -71,6 +79,7 @@ export default async function OnboardingPage({ params }: Props) {
         }}
         currentBio={profile.bio}
         canAnnounce={!hasDecided}
+        appSlide={<AppInstallSlide locale={locale} platform={platform} />}
         beltSlide={<BeltRanksSlide locale={locale} />}
       />
     </PageLayout>

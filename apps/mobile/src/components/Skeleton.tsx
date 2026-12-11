@@ -191,6 +191,7 @@ export function SkeletonListSection({
   subtitle = false,
   leadingSize,
   footer,
+  collection,
   style,
   children,
 }: {
@@ -203,11 +204,19 @@ export function SkeletonListSection({
   leadingSize?: number;
   /** The section's real footer, when it does not depend on the rows. */
   footer?: string;
+  /** The real section's `collection`, so the placeholder has its columns. */
+  collection?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
   return (
-    <ListSection title={title} eyebrow={eyebrow} footer={footer} style={style}>
+    <ListSection
+      title={title}
+      eyebrow={eyebrow}
+      footer={footer}
+      collection={collection}
+      style={style}
+    >
       {Array.from({ length: rows }, (_, i) => (
         <SkeletonListRow
           key={i}

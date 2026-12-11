@@ -1,4 +1,11 @@
-import { type LocalDate, computeStreak } from '@blindfold-chess/features/streak';
+import {
+  type LocalDate,
+  RECENT_PRACTICE_DAYS,
+  type TimeZoneCountrySummary,
+  type TimeZoneDays,
+  computeStreak,
+  summarizeTimeZoneCountries,
+} from '@blindfold-chess/features/streak';
 import { type SQL, count, eq, inArray, sql } from 'drizzle-orm';
 import 'server-only';
 
@@ -76,6 +83,59 @@ export async function fetchStreakSnapshots(
   );
 }
 
+/**
+ * Where each listed member's practice days place them, from the time zone
+ * their device reported with each day. Members with no practice day are
+ * absent from the map.
+ *
+ * This is the clock a device follows, not a verified location, but unlike the
+ * country on the profile it is not something the member types in.
+ */
+export async function fetchTimeZoneCountries(
+  userIds: readonly string[],
+  executor: DbTxOrDb = db
+): Promise<Map<string, TimeZoneCountrySummary>> {
+  if (userIds.length === 0) return new Map();
+
+  const d = userActivityDays;
+  const ranked = executor.$with('ranked').as(
+    executor
+      .select({
+        userId: d.userId,
+        timeZone: d.timeZone,
+        localDate: d.localDate,
+        recency:
+          sql<number>`row_number() OVER (PARTITION BY ${d.userId} ORDER BY ${d.localDate} DESC)`.as(
+            'recency'
+          ),
+      })
+      .from(d)
+      .where(inArray(d.userId, [...userIds]))
+  );
+  const rows = await executor
+    .with(ranked)
+    .select({
+      userId: ranked.userId,
+      timeZone: ranked.timeZone,
+      days: sql<number>`count(*)::int`,
+      recentDays: sql<number>`(count(*) FILTER (WHERE ${ranked.recency} <= ${RECENT_PRACTICE_DAYS}))::int`,
+      firstDate: sql<LocalDate>`to_char(min(${ranked.localDate}), 'YYYY-MM-DD')`,
+      lastDate: sql<LocalDate>`to_char(max(${ranked.localDate}), 'YYYY-MM-DD')`,
+    })
+    .from(ranked)
+    .groupBy(ranked.userId, ranked.timeZone);
+
+  const zonesByUser = new Map<string, TimeZoneDays[]>();
+  for (const { userId, ...zone } of rows) {
+    const zones = zonesByUser.get(userId);
+    if (zones) zones.push(zone);
+    else zonesByUser.set(userId, [zone]);
+  }
+  return new Map(
+    [...zonesByUser].map(([userId, zones]) => [userId, summarizeTimeZoneCountries(zones)])
+  );
+}
+
 /** A member's stored streak settings, as the sending job reads them. */
 export type StreakPreferencesSnapshot = {
   displayEnabled: boolean;
@@ -94,11 +154,13 @@ export type UserStreakDetail = {
   preferences: StreakPreferencesSnapshot | null;
   /** Devices registered for push; a reminder needs at least one. */
   pushDeviceCount: number;
+  /** Null when the member has never practised. */
+  countries: TimeZoneCountrySummary | null;
 };
 
 /** Everything the user-detail page shows about one member's streak and reminder. */
 export async function fetchUserStreakDetail(userId: string): Promise<UserStreakDetail> {
-  const [snapshots, [preferences], [devices]] = await Promise.all([
+  const [snapshots, [preferences], [devices], countries] = await Promise.all([
     fetchStreakSnapshots([userId]),
     db
       .select({
@@ -114,12 +176,14 @@ export async function fetchUserStreakDetail(userId: string): Promise<UserStreakD
       .where(eq(userStreakPreferences.userId, userId))
       .limit(1),
     db.select({ count: count() }).from(pushTokens).where(eq(pushTokens.userId, userId)),
+    fetchTimeZoneCountries([userId]),
   ]);
 
   return {
     snapshot: snapshots.get(userId) ?? null,
     preferences: preferences ?? null,
     pushDeviceCount: devices?.count ?? 0,
+    countries: countries.get(userId) ?? null,
   };
 }
 

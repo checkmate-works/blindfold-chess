@@ -724,11 +724,8 @@ export const postImageAttachments = pgTable(
      * Unique on storage_path. Two purposes:
      *   1. Logical uniqueness — every storage_path embeds a random UUID, so
      *      a duplicate row would be a bug.
-     *   2. RLS SELECT policy lookup — the `post_images_select_public` storage
-     *      policy joins `storage.objects.name` to `storage_path` to gate
-     *      reads on a non-soft-deleted parent post; without this index,
-     *      every public-bucket read would trigger a sequential scan over
-     *      this table.
+     *   2. Lookup by path — removal and the orphan reaper find the row
+     *      for a Storage object by `storage_path`.
      */
     uniqueIndex('idx_post_image_attachments_storage_path').on(table.storagePath),
   ]
@@ -788,8 +785,8 @@ export type NewPostImageAttachment = typeof postImageAttachments.$inferInsert;
  * @design FK to topic_posts (CASCADE)
  *
  * Hard delete of the parent post cascades the attachment row. Soft delete
- * (`deleted_at` set on `topic_posts`) leaves the row in place; the RLS
- * SELECT policy gates reads on `deleted_at IS NULL` for defense in depth.
+ * (`deleted_at` set on `topic_posts`) leaves the row in place; the server's
+ * reads filter on the parent's `deleted_at IS NULL`.
  */
 export const postFenAttachments = pgTable(
   'post_fen_attachments',

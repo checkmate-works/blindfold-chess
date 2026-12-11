@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { createFetchWithTimeout } from '@/lib/http/fetch-with-timeout';
+
 import { signAppleClientSecret } from './client-secret';
 import type { AppleSignInConfig } from './config';
 
@@ -10,6 +12,8 @@ const CLIENT_SECRET_TTL_SECONDS = 300;
 
 /** Abort a call to Apple after this long, so a hung request cannot stall a deletion. */
 const REQUEST_TIMEOUT_MS = 10_000;
+
+const fetchWithTimeout = createFetchWithTimeout(REQUEST_TIMEOUT_MS);
 
 /**
  * The client secret for one request to Apple's token API. Apple accepts one
@@ -48,11 +52,10 @@ export class AppleGrantRejectedError extends Error {
 }
 
 async function postToApple(path: string, body: Record<string, string>): Promise<Response> {
-  return fetch(`${APPLE_ORIGIN}${path}`, {
+  return fetchWithTimeout(`${APPLE_ORIGIN}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(body),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 }
 

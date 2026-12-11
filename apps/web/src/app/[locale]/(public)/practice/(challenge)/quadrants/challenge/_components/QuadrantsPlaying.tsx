@@ -71,7 +71,6 @@ export function QuadrantsPlaying({
   return (
     <div className="max-w-2xl mx-auto">
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={onTogglePause}
         className="px-6 pt-6 text-center space-y-4"
@@ -89,18 +88,22 @@ export function QuadrantsPlaying({
           />
         </div>
 
-        {/* Content */}
+        {/* Content. During the countdown the side and the question keep
+            their rows' height but say nothing, and the count stands over the
+            board, so nothing moves when the first question arrives. */}
         <div className="space-y-4">
           {/* Orientation Indicator */}
-          <div className="flex justify-center">
-            <div className="flex items-center gap-2">
-              <OrientationIndicator orientation={currentQuestion.orientation} />
-            </div>
+          <div className="flex justify-center min-h-5">
+            {countdown === null && (
+              <div className="flex items-center gap-2">
+                <OrientationIndicator orientation={currentQuestion.orientation} />
+              </div>
+            )}
           </div>
 
           {/* Question */}
           <div className="text-2xl font-bold text-foreground">
-            {t('question', { square: currentQuestion.square })}
+            {countdown !== null ? ' ' : t('question', { square: currentQuestion.square })}
           </div>
 
           {/* Quadrant Board */}
@@ -112,6 +115,7 @@ export function QuadrantsPlaying({
                 onQuadrantClick={handleAnswer}
                 disabled={showFeedback || countdown !== null || isPaused}
                 orientation={currentQuestion.orientation}
+                countdown={countdown}
               />
             </div>
           </div>

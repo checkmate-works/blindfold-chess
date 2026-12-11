@@ -107,6 +107,7 @@ function LegalMovesChallengeSession({ locale, selectedPiece, attemptId, remote }
   // Clear module-specific feedback state when hook feedback ends
   useEffect(() => {
     if (!showFeedback) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLastAnswer(null);
     }
   }, [showFeedback]);

@@ -1,0 +1,12 @@
+# A push that updates `main` on the remote deploys it, so `main` is checked
+# in full here (lint, typecheck, test), and not when it is merged into
+# locally: merges are frequent and several usually go out in one push. The
+# script reads git's ref lines from stdin and returns at once for any push
+# that does not send new commits to `main`.
+#
+# The hook file in use can come from another checkout than the one pushing
+# (`core.hooksPath` may point at the main checkout), so a checkout that
+# predates the script is let through instead of failing on a missing file.
+if [ -f scripts/check.mjs ] && grep -q push-gate scripts/check.mjs; then
+  node scripts/check.mjs push-gate
+fi

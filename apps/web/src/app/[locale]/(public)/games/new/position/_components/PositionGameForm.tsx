@@ -103,6 +103,7 @@ export function PositionGameForm({ locale, maiaAccess }: Props) {
 
     if (sideToMove) {
       skipNextColorReset();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setColor(pieceColorToSide(sideToMove));
       setFlipped(sideToMove === 'b');
     }

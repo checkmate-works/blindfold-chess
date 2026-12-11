@@ -30,7 +30,7 @@
     "play": "Jogar",
     "practice": "Prática",
     "settings": "Configurações",
-    "learn": "Aprender",
+    "mypage": "Minha página",
     "dojo": "Dojo"
   },
   "home": {
@@ -1061,12 +1061,13 @@
     "completed": "Revisão da Partida Concluída!"
   },
   "learn": {
+    "title": "Aprender",
     "sampleGame": "Reproduzir a partida de exemplo",
     "previousArticle": "Artigo anterior",
     "nextArticle": "Próximo artigo",
     "toContents": "Voltar ao índice de Aprender",
     "guide": "Guia",
-    "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
+    "description": "Guias de cada faixa, artigos e colunas",
     "columns": "Colunas",
     "guidePagesRead": "{{done}} de {{total}} páginas lidas",
     "practiceThis": "Pratique isto",
@@ -1216,6 +1217,7 @@
       "title": "Digite o Código de Confirmação",
       "description": "Enviamos um código de confirmação para este endereço. Digite-o para concluir o cadastro.",
       "changeEmail": "Alterar e-mail",
+      "noEmailTitle": "Não recebeu o e-mail?",
       "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico.",
       "codeLabel": "Código de confirmação",
       "submit": "Confirmar",
@@ -1224,7 +1226,7 @@
       "rateLimited": "Muitas tentativas. Tente novamente mais tarde.",
       "resend": "Reenviar código",
       "resent": "Enviamos um novo código.",
-      "linkFallback": "Se você confirmou pelo link do e-mail, entre na sua conta."
+      "linkFallback": "Confirmou pelo link do e-mail?"
     },
     "setupUsername": {
       "title": "Crie sua Conta",
@@ -1667,12 +1669,12 @@
         "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
       },
       "tabs": {
-        "title": "As abas de baixo",
-        "body": "Dojo mostra o caminho até a faixa preta, Prática reúne todos os exercícios, Jogar inicia uma partida contra a IA e Aprender guarda os guias."
+        "title": "As abas",
+        "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
       },
       "account": {
         "title": "Minha página",
-        "body": "O ícone de pessoa no canto superior direito abre a Minha página. Seus registros, as configurações e a ajuda ficam lá, e por ela você pode rever esta introdução."
+        "body": "A aba Minha página reúne seus registros, as configurações e a ajuda. Por ela você também pode rever esta introdução."
       }
     },
     "dojo": {
@@ -1691,20 +1693,6 @@
       "journey": {
         "title": "Caminho até a faixa preta",
         "body": "Todas as faixas em ordem. Toque em uma linha para ver o que aquela faixa ensina e o que ela pede."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de começar",
-        "body": "De cima para baixo, esta tela mostra como jogar com um exemplo, as configurações e os guias relacionados. Quando estiver pronto, comece pelos botões de baixo."
-      },
-      "training": {
-        "title": "Treinamento",
-        "body": "Pratique no seu ritmo, sem limite de tempo. O × no topo encerra quando você quiser. É um bom lugar para começar."
-      },
-      "challenge": {
-        "title": "Desafio",
-        "body": "Veja quantas respostas você acerta em 60 segundos. A sessão termina no terceiro erro."
       }
     }
   },

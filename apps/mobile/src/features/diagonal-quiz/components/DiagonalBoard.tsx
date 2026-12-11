@@ -38,7 +38,7 @@ export function DiagonalBoard({
   maxSize?: number;
   lines?: "both" | "diagonal" | "antiDiagonal";
 }) {
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
 
   const squareTint = useMemo(() => {
     const { diagonal, antiDiagonal } = getDiagonalSquares(square);
@@ -49,15 +49,15 @@ export function DiagonalBoard({
       lines === "diagonal" ? [] : antiDiagonal,
     );
     return (target: Square): string | null => {
-      if (target === square) return withAlpha(colors.primary, 0.5);
+      if (target === square) return withAlpha(chessColors.boardFocus, 0.5);
       const d = onDiagonal.has(target);
       const a = onAntiDiagonal.has(target);
-      if (d && a) return withAlpha(colors.primary, 0.3);
+      if (d && a) return withAlpha(chessColors.boardFocus, 0.3);
       if (d) return DIAGONAL_TINT;
       if (a) return ANTI_DIAGONAL_TINT;
       return null;
     };
-  }, [square, lines, colors.primary]);
+  }, [square, lines, chessColors.boardFocus]);
 
   return (
     <View style={[styles.container, { maxWidth: maxSize }]}>

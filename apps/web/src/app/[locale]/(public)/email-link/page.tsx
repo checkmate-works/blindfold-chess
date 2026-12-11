@@ -30,7 +30,7 @@ import {
   readEmailLinkType,
 } from '@/lib/users/email-link';
 
-import { PageLayout } from '@/app/[locale]/_components';
+import { PageLayout, SectionTitle, SignUpPageTitle } from '@/app/[locale]/_components';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
@@ -125,16 +125,38 @@ export default async function EmailLinkPage({ params, searchParams }: Props) {
     );
   }
 
+  const form = (
+    <EmailLinkForm
+      type={view.type}
+      idleLabel={t(`button.${view.type}`)}
+      loadingLabel={t('processing')}
+    />
+  );
+
+  // A sign-up link is one step of the email sign-up, so it wears that flow's
+  // title with the step as its section title, like the steps before and
+  // after it ("check your email", the username setup).
+  if (view.type === 'signup') {
+    const tSignUp = await getTranslations({ locale, namespace: 'signUp' });
+    return (
+      <PageLayout
+        title={<SignUpPageTitle title={tSignUp('title')} badge={tSignUp('freeBadge')} />}
+        locale={locale}
+        breadcrumb={[{ label: title }]}
+      >
+        <SectionTitle>{title}</SectionTitle>
+        <p className="text-foreground">{t('description.signup')}</p>
+        {form}
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout title={title} locale={locale} breadcrumb={[{ label: title }]}>
       <p className="mb-6 text-center text-sm text-muted-foreground">
         {t(`description.${view.type}`)}
       </p>
-      <EmailLinkForm
-        type={view.type}
-        idleLabel={t(`button.${view.type}`)}
-        loadingLabel={t('processing')}
-      />
+      {form}
     </PageLayout>
   );
 }

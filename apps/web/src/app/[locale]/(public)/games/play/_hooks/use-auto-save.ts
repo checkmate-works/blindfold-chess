@@ -166,6 +166,7 @@ export function useAutoSave({
   // while this hook instance stays mounted).
   useEffect(() => {
     if (gameId && gameId !== currentGameId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setCurrentGameId(gameId);
       currentGameIdRef.current = gameId;
     }

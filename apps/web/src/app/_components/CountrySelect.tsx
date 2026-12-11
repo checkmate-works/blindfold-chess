@@ -65,6 +65,7 @@ export function CountrySelect({
         searchInputRef.current?.focus();
       });
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setSearch('');
     }
   }, [isOpen]);

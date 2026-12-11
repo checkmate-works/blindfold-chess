@@ -1,11 +1,5 @@
 import { useCallback, useRef } from "react";
-import {
-  Text,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  type ScrollViewInstance,
-} from "react-native";
+import { Text, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 
@@ -17,23 +11,26 @@ import {
 } from "@blindfold-chess/features/algebraic-notation";
 import { useAlgebraicNotationSession } from "@blindfold-chess/features/algebraic-notation/client";
 
-import { BottomBar, Button, ProgressBar, Screen } from "../../../../components";
+import {
+  BottomBar,
+  Button,
+  ProgressBar,
+  SessionPanes,
+  SessionScreen,
+} from "../../../../components";
 import {
   AnswerFeedback,
   AnswerOptions,
   MoveBoard,
+  MoveReplayLink,
 } from "../../../../features/algebraic-notation/components";
-import { useQuestionLocale } from "../../../../features/algebraic-notation/hooks";
+import {
+  useMovePlayback,
+  useQuestionLocale,
+} from "../../../../features/algebraic-notation/hooks";
 import { serializeAnswers } from "../../../../features/algebraic-notation/lib/result-params";
 import { answerHaptics } from "../../../../lib/haptics";
 import { useTheme, fontSize, spacing } from "../../../../theme";
-
-/**
- * Share of the window's height the board may take, so the question, the
- * board with its replay link and both rows of choices fit above the footer
- * without scrolling.
- */
-const BOARD_HEIGHT_SHARE = 0.32;
 
 /**
  * The web's free-play session under the module's header (the × asks before
@@ -53,6 +50,12 @@ const BOARD_HEIGHT_SHARE = 0.32;
  * Untimed, so it does not use `PracticeSessionScreen` (whose frame is the
  * countdown, the clock and the running score). The body returns to the
  * top for each new question, as the web realigns its panel.
+ *
+ * The parts are handed to `SessionPanes`: on a tablet on its side the
+ * board stands alone on the left, and the progress, the question, the
+ * replay link, the choices and the verdict scroll beside it over Next.
+ * The side margins are therefore each part's own and not the column's,
+ * whose style is not applied there.
  */
 export default function AlgebraicNotationSession() {
   const { t } = useTranslation();
@@ -66,8 +69,6 @@ export default function AlgebraicNotationSession() {
   // Each pick in order, for the result's problem details: `onComplete`
   // carries only the totals.
   const answers = useRef<{ questionId: number; selected: string }[]>([]);
-  const { width, height } = useWindowDimensions();
-  const boardMaxSize = Math.min(width, height * BOARD_HEIGHT_SHARE);
 
   const handleComplete = useCallback(
     ({ score, total }: AlgebraicNotationResult) => {
@@ -97,6 +98,10 @@ export default function AlgebraicNotationSession() {
     onComplete: handleComplete,
   });
 
+  // Kept here rather than in the board: the replay link is drawn apart
+  // from it, and a turned window draws the board anew.
+  const playback = useMovePlayback(question.id);
+
   const handleSelect = (option: string) => {
     if (answered) return;
     answerHaptics(isCorrectAnswer(question, option));
@@ -119,66 +124,98 @@ export default function AlgebraicNotationSession() {
   };
 
   return (
-    <Screen edges={["left", "right"]}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        onContentSizeChange={handleContentSizeChange}
+    <SessionScreen edges={["left", "right"]}>
+      <SessionPanes
+        scroll={{
+          ref: scrollRef,
+          onContentSizeChange: handleContentSizeChange,
+        }}
+        style={styles.content}
+        boardStyle={styles.board}
+        lead={
+          <View style={styles.lead}>
+            <ProgressBar current={currentIndex + 1} total={total} />
+
+            <Text
+              style={[styles.description, { color: colors.mutedForeground }]}
+            >
+              {getQuestionDescription(question, locale)}
+            </Text>
+          </View>
+        }
+        board={
+          <MoveBoard
+            fenBefore={question.fenBefore}
+            fenAfter={question.fenAfter}
+            move={question.move}
+            phase={playback.phase}
+            onPlay={playback.play}
+          />
+        }
+        footer={
+          <BottomBar>
+            <Button
+              title={
+                isLastQuestion
+                  ? t("algebraicNotation.session.complete")
+                  : t("algebraicNotation.session.next")
+              }
+              onPress={handleNext}
+              disabled={!answered}
+              size="lg"
+              fullWidth
+              testID="algebraic-notation-next"
+            />
+          </BottomBar>
+        }
       >
-        <ProgressBar current={currentIndex + 1} total={total} />
+        <View style={styles.answer}>
+          <MoveReplayLink phase={playback.phase} onPlay={playback.play} />
 
-        <Text style={[styles.description, { color: colors.mutedForeground }]}>
-          {getQuestionDescription(question, locale)}
-        </Text>
+          <AnswerOptions
+            question={question}
+            selectedAnswer={selectedAnswer}
+            answered={answered}
+            onSelect={handleSelect}
+            compact
+          />
 
-        <MoveBoard
-          key={question.id}
-          fenBefore={question.fenBefore}
-          fenAfter={question.fenAfter}
-          move={question.move}
-          maxSize={boardMaxSize}
-        />
-
-        <AnswerOptions
-          question={question}
-          selectedAnswer={selectedAnswer}
-          answered={answered}
-          onSelect={handleSelect}
-          compact
-        />
-
-        {answered && (
-          <AnswerFeedback question={question} selectedAnswer={selectedAnswer} />
-        )}
-      </ScrollView>
-
-      <BottomBar>
-        <Button
-          title={
-            isLastQuestion
-              ? t("algebraicNotation.session.complete")
-              : t("algebraicNotation.session.next")
-          }
-          onPress={handleNext}
-          disabled={!answered}
-          size="lg"
-          fullWidth
-          testID="algebraic-notation-next"
-        />
-      </BottomBar>
-    </Screen>
+          {answered && (
+            <AnswerFeedback
+              question={question}
+              selectedAnswer={selectedAnswer}
+            />
+          )}
+        </View>
+      </SessionPanes>
+    </SessionScreen>
   );
 }
 
+/**
+ * The column's rhythm: `spacing.lg` around it and `spacing.md` between its
+ * rows, tighter than the web's `gap-6` so the question fits above the
+ * footer; the replay link sits `spacing.sm` under the board.
+ */
 const styles = StyleSheet.create({
-  // Tighter than the web's `gap-6`, so the question fits above the footer.
   content: {
-    padding: spacing.lg,
+    paddingVertical: spacing.lg,
+  },
+  lead: {
+    paddingHorizontal: spacing.lg,
     gap: spacing.md,
   },
   // `text-lg text-muted-foreground`.
   description: {
     fontSize: fontSize.lg,
     lineHeight: 26,
+  },
+  board: {
+    marginTop: spacing.md,
+  },
+  answer: {
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
   },
 });

@@ -30,7 +30,7 @@
     "play": "Jugar",
     "practice": "Práctica",
     "settings": "Ajustes",
-    "learn": "Aprender",
+    "mypage": "Mi página",
     "dojo": "Dojo"
   },
   "home": {
@@ -1061,12 +1061,13 @@
     "completed": "¡Revisión de Partida Completada!"
   },
   "learn": {
+    "title": "Aprender",
     "sampleGame": "Reproducir la partida de ejemplo",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",
     "toContents": "Volver al índice de Aprender",
     "guide": "Guía",
-    "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
+    "description": "Guías de cada rango, artículos y columnas",
     "columns": "Columnas",
     "guidePagesRead": "{{done}} de {{total}} páginas leídas",
     "practiceThis": "Practica esto",
@@ -1216,6 +1217,7 @@
       "title": "Introduce el Código de Confirmación",
       "description": "Hemos enviado un código de confirmación a esta dirección. Introdúcelo para completar el registro.",
       "changeEmail": "Cambiar correo electrónico",
+      "noEmailTitle": "¿No te llegó el correo?",
       "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado.",
       "codeLabel": "Código de confirmación",
       "submit": "Confirmar",
@@ -1224,7 +1226,7 @@
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
       "resend": "Reenviar código",
       "resent": "Hemos enviado un código nuevo.",
-      "linkFallback": "Si confirmaste con el enlace del correo, inicia sesión."
+      "linkFallback": "¿Confirmaste con el enlace?"
     },
     "setupUsername": {
       "title": "Crea tu Cuenta",
@@ -1667,12 +1669,12 @@
         "body": "En la parte superior de Inicio verás el rango al que aspirar y qué hacer ahora para conseguirlo. Si dudas, empieza por su botón."
       },
       "tabs": {
-        "title": "Las pestañas de abajo",
-        "body": "Dojo muestra el camino al cinturón negro, Práctica reúne todos los ejercicios, Jugar inicia una partida contra la IA y Aprender contiene las guías."
+        "title": "Las pestañas",
+        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",
-        "body": "El icono de persona de arriba a la derecha abre Mi página. Allí están tus registros, los ajustes y la ayuda, y desde allí puedes volver a ver esta introducción."
+        "body": "La pestaña Mi página reúne tus registros, los ajustes y la ayuda. Desde allí también puedes volver a ver esta introducción."
       }
     },
     "dojo": {
@@ -1691,20 +1693,6 @@
       "journey": {
         "title": "Camino al cinturón negro",
         "body": "Todos los rangos en orden. Toca una fila para ver qué enseña ese rango y qué pide."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de empezar",
-        "body": "De arriba abajo, esta pantalla muestra cómo se juega con un ejemplo, los ajustes y las guías relacionadas. Cuando estés listo, empieza con los botones de abajo."
-      },
-      "training": {
-        "title": "Entrenamiento",
-        "body": "Practica a tu ritmo, sin límite de tiempo. La × de arriba lo termina cuando quieras. Es un buen lugar para empezar."
-      },
-      "challenge": {
-        "title": "Desafío",
-        "body": "Comprueba cuántas respuestas aciertas en 60 segundos. La sesión termina al tercer error."
       }
     }
   },

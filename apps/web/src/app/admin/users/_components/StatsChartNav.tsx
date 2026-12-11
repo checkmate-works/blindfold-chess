@@ -31,8 +31,8 @@ const BarClickContext = createContext<BarClickHandler | null>(null);
 
 /**
  * Provides the chart inside it with a bar-click handler that opens the users
- * list filtered to the clicked bucket. The stats page's own status / provider
- * filters are carried along, so the list shows exactly the users the bar
+ * list filtered to the clicked bucket. The stats page's own status / provider /
+ * platform filters are carried along, so the list shows exactly the users the bar
  * counted and not the unfiltered population.
  *
  * The handler travels by context rather than `cloneElement`: this wrapper is
@@ -52,6 +52,7 @@ export function StatsChartNav({ type, children }: Props) {
       ...EMPTY_ADMIN_USER_FILTERS,
       statusFilter: searchParams.get('status') ?? '',
       providerFilter: searchParams.get('provider') ?? '',
+      platformFilter: searchParams.get('platform') ?? '',
     };
     filters[FILTER_FIELD[type]] = value;
     router.push(buildAdminUsersHref(filters, 1));

@@ -9,7 +9,6 @@ import {
   mockAdminUsersDb,
   mockDrizzleOrm,
   mockProfilesSelect,
-  mockSubscriptionConstants,
   setupFilterMock,
 } from '../__test-helpers__/admin-users-mocks';
 import { EMPTY_ADMIN_USER_FILTERS } from '../filters';
@@ -27,7 +26,12 @@ import { EMPTY_ADMIN_USER_FILTERS } from '../filters';
 
 vi.mock('@/lib/db', () => mockAdminUsersDb());
 vi.mock('drizzle-orm', () => mockDrizzleOrm());
-vi.mock('@/lib/billing/subscription-constants', () => mockSubscriptionConstants());
+// The page's practice-day countries come from a window query the mocked `db`
+// cannot run; these tests are about filtering and paging, not countries.
+vi.mock('./streak', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./streak')>()),
+  fetchTimeZoneCountries: async () => new Map(),
+}));
 
 // Loaded once at module scope rather than inside each `it`: pulling this
 // graph costs a few hundred milliseconds, and inside a test body that cost is
@@ -206,7 +210,6 @@ describe('fetchUsersPageData', () => {
     expect(result).toHaveProperty('totalCount');
     expect(result).toHaveProperty('profileMap');
     expect(result).toHaveProperty('roleMap');
-    expect(result).toHaveProperty('subscriptionMap');
     expect(result).toHaveProperty('banReasonMap');
   });
 });

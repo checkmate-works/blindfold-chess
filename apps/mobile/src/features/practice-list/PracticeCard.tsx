@@ -141,7 +141,11 @@ export function PracticeCard({
 }
 
 const styles = StyleSheet.create({
+  // `flexGrow` fills the cell when the card shares a row with a taller one
+  // (`CollectionGrid` in two columns), so the row's frames line up; in a
+  // single column there is no spare height and it does nothing.
   card: {
+    flexGrow: 1,
     borderWidth: 1,
     borderRadius: borderRadius.xl,
     paddingHorizontal: spacing.md,

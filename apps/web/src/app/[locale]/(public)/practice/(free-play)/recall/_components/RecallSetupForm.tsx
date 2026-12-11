@@ -73,6 +73,7 @@ export function RecallSetupForm() {
       const history = getPgnHistory(pgn, { verbose: true }) as { color: string }[];
       if (history.length > 0) {
         const lastMoveEntry = history[history.length - 1];
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
         setColor(lastMoveEntry.color === 'w' ? 'black' : 'white');
       } else {
         // No moves yet: the side to move in the setup FEN is the side the

@@ -20,8 +20,9 @@ type ScreenOptionsFn = Extract<
  * root stack presents `(account)` as `modal`, the iOS card sheet). Each is
  * a task that ends where it began — signing in closes the modal back onto
  * the screen that opened it (`useFinishSignIn`) — so it fits a modal. The
- * account's pages that lead elsewhere (mypage, settings, My Records, ranks)
- * are pushed on the root stack instead; see `app/_layout.tsx`.
+ * account's pages that lead elsewhere are not in it: mypage is a tab, and
+ * the pages it opens (settings, My Records, ranks) are pushed on the root
+ * stack; see `app/_layout.tsx`.
  *
  * Whichever screen opens the modal shows a × (`ModalCloseButton`) that
  * dismisses the whole modal; a screen pushed on top of it gets the OS back

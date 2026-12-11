@@ -236,6 +236,7 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 - `pnpm db:run-migrate` - Run migrations + Supabase SQL (auto-detects Supabase)
 - `pnpm db:studio` - Open Drizzle Studio (database GUI)
 - `pnpm test` - Run unit tests once (use `pnpm test:watch` for watch mode)
+- `pnpm test:db` - Run the `*.db.test.ts` files, which `pnpm test` leaves out, against the local Supabase Postgres (needs `pnpm supabase start`; fails when the database is unreachable)
 - `pnpm test:e2e` - Run E2E tests in headless mode (auto-starts dev server)
 - `pnpm capture-screenshots` - Capture practice page thumbnails for the practice menu
 
@@ -258,4 +259,4 @@ See [docs/practice-screenshots.md](docs/practice-screenshots.md) for details.
 
 ## License
 
-MIT
+AGPL-3.0-only, like the rest of the repository. See [License](../../README.md#license) in the root README for what it covers and what it does not.

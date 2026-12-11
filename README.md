@@ -77,6 +77,8 @@ From the root directory:
 - `pnpm build`: Build all apps for production
 - `pnpm lint`: Lint all apps
 - `pnpm test`: Run tests across the workspace
+- `pnpm check:changed`: Lint, typecheck and test the packages the current branch changed and the packages that depend on them
+- `pnpm check:all`: Lint, typecheck and test every package, then the PostgreSQL tests if the local Supabase is running (also run by a git hook before a push of `main`, which deploys)
 
 ### Web App Specific Commands
 

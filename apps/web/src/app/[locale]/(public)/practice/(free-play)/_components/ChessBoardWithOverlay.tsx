@@ -1,7 +1,7 @@
 import { ChessPiece, Square } from '@/app/_components';
 import type { Color } from '@blindfold-chess/features/chess-core';
-import { fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
-import { DISPLAY_RANKS, FILES, isLightSquare } from '@blindfold-chess/features/common';
+import { boardIndexToSquare, fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
+import { isLightSquare } from '@blindfold-chess/features/common';
 import type { SquareDiff, SquareStatus } from '@blindfold-chess/features/common';
 import type { PieceType } from '@blindfold-chess/types';
 
@@ -31,17 +31,8 @@ export function ChessBoardWithOverlay({
   const board = fenToBoardFlat(fen) as FenPieceChar[];
   const themeColors = getBoardThemeColors(boardTheme);
 
-  const getFileRank = (squareIndex: number) => {
-    const file = FILES[squareIndex % 8];
-    const rank = DISPLAY_RANKS[Math.floor(squareIndex / 8)];
-    return { file, rank };
-  };
-
-  const getSquareStatus = (file: string, rank: string): SquareStatus | undefined => {
-    const square = file + rank;
-    const diff = squareDifferences.find((d) => d.square === square);
-    return diff?.status;
-  };
+  const getSquareStatus = (square: string): SquareStatus | undefined =>
+    squareDifferences.find((d) => d.square === square)?.status;
 
   const renderPiece = (piece: FenPieceChar) => {
     if (!piece) return null;
@@ -76,8 +67,7 @@ export function ChessBoardWithOverlay({
 
             // IMPORTANT: Overlay must match the PIECE being displayed, not the square label
             // The piece comes from displayIndex, so we get its actual square coordinates
-            const pieceSquare = getFileRank(displayIndex);
-            const status = getSquareStatus(pieceSquare.file, pieceSquare.rank);
+            const status = getSquareStatus(boardIndexToSquare(displayIndex));
 
             return (
               <div key={squareIndex} className="relative">

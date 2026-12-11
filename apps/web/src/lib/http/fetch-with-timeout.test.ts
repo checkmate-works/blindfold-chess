@@ -57,4 +57,17 @@ describe('createFetchWithTimeout', () => {
 
     await expect(fetchWithTimeout('https://example.test')).resolves.toBe(response);
   });
+
+  it('wraps an injected fetch instead of the global one, deadline included', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('global fetch called')));
+    const injected = vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
+      Promise.resolve(new Response(init?.signal ? 'with deadline' : 'no deadline'))
+    );
+    const fetchWithTimeout = createFetchWithTimeout(DEADLINE_MS, injected as typeof fetch);
+
+    const response = await fetchWithTimeout('https://example.test');
+
+    expect(injected).toHaveBeenCalledOnce();
+    await expect(response.text()).resolves.toBe('with deadline');
+  });
 });

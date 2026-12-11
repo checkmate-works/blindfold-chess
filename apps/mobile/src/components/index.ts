@@ -19,6 +19,9 @@ export { ScoreFooter } from "./ScoreFooter";
 export { ResultSectionCaption } from "./ResultSectionCaption";
 export { SectionTitle } from "./SectionTitle";
 export { Screen } from "./Screen";
+export { SessionPanes } from "./SessionPanes";
+export { SessionScreen } from "./SessionScreen";
+export { CollectionGrid } from "./CollectionGrid";
 export { SquarePrompt, squarePromptLineHeight } from "./SquarePrompt";
 export { STATIC_BOARD_RADIUS, StaticBoard } from "./StaticBoard";
 export { BOARD_THUMB_SIZE, BoardThumb } from "./BoardThumb";
@@ -28,6 +31,7 @@ export {
   CorrectMark,
   IncorrectMark,
   SideMark,
+  TrophyMark,
   WarningMark,
 } from "./ToneMarks";
 export { SegmentedControl } from "./SegmentedControl";
@@ -74,6 +78,7 @@ export { InfoButton } from "./InfoButton";
 export { SelectRow, StepperRow, SwitchRow, TimePickerRow } from "./SettingRows";
 export type { MinuteInterval } from "./SettingRows";
 export { FieldHeader, TextField, fieldControlStyle } from "./TextField";
+export { FormError } from "./FormError";
 export { Snackbar } from "./Snackbar";
 export {
   SkeletonBlock,

@@ -31,6 +31,7 @@ export function AdminShell({ sidebar, children }: { sidebar: ReactNode; children
 
   // Auto-close the drawer after navigating to another admin page.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setOpen(false);
   }, [pathname]);
 

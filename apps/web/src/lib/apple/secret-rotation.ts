@@ -1,3 +1,4 @@
+import { createFetchWithTimeout } from '../http/fetch-with-timeout';
 import { type AppleSigningKey, signAppleClientSecret } from './client-secret';
 
 /**
@@ -52,7 +53,6 @@ async function assertAppleAcceptsSecret(
       client_id: servicesId,
       client_secret: secret,
     }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const body = (await response.json().catch(() => ({}))) as { error?: unknown };
   if (body.error === 'invalid_grant') return;
@@ -73,7 +73,6 @@ async function assertSupabaseUsesServicesId(
 ): Promise<void> {
   const response = await fetchImpl(`${SUPABASE_API}/v1/projects/${input.projectRef}/config/auth`, {
     headers: { authorization: `Bearer ${input.accessToken}` },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new RotationError(
@@ -104,7 +103,7 @@ async function assertSupabaseUsesServicesId(
 export async function rotateSupabaseAppleSecret(
   input: RotationInput
 ): Promise<{ expiresAt: Date }> {
-  const fetchImpl = input.fetchImpl ?? fetch;
+  const fetchImpl = createFetchWithTimeout(REQUEST_TIMEOUT_MS, input.fetchImpl);
   const now = input.now ?? new Date();
   const ttlSeconds = SUPABASE_APPLE_SECRET_TTL_DAYS * 24 * 60 * 60;
   const secret = signAppleClientSecret(input.key, input.servicesId, { now, ttlSeconds });
@@ -119,7 +118,6 @@ export async function rotateSupabaseAppleSecret(
       'content-type': 'application/json',
     },
     body: JSON.stringify({ external_apple_secret: secret }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new RotationError(

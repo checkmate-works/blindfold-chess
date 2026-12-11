@@ -7,7 +7,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
+import { PageLayout, SectionTitle, SignUpPageTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -35,14 +35,7 @@ export default async function VerifyEmailPage({ params, searchParams }: Props) {
 
   return (
     <PageLayout
-      title={
-        <>
-          {tSignUp('title')}
-          <span className="ml-2 inline-flex items-center rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success align-middle">
-            {tSignUp('freeBadge')}
-          </span>
-        </>
-      }
+      title={<SignUpPageTitle title={tSignUp('title')} badge={tSignUp('freeBadge')} />}
       locale={locale}
       breadcrumb={[{ label: t('breadcrumbSignUp'), href: '/sign-up' }, { label: t('title') }]}
     >

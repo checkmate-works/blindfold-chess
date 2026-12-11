@@ -1,16 +1,8 @@
+import type { TimeZoneCountrySummary } from '@blindfold-chess/features/streak';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
-import { BENEFIT_ACTIVE_STATUSES } from '@/lib/billing/subscription-constants';
-import {
-  db,
-  moderationActions,
-  profiles,
-  signupPlatforms,
-  subscriptions,
-  userRanks,
-  userRoles,
-} from '@/lib/db';
+import { db, moderationActions, profiles, userRanks, userRoles } from '@/lib/db';
 import type { Profile } from '@/lib/db/schema';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
@@ -18,11 +10,16 @@ import type { SignupPlatform } from '@/lib/users/signup-platform';
 import type { AdminUserFilters } from '../filters';
 import { type CountryStat, aggregateCountryStats } from './country-stats';
 import { type LevelStat, aggregateLevelStats } from './level-stats';
-import { fetchTotalExpByUser, getAllRanks, getFilteredPopulation } from './population';
+import {
+  fetchSignupPlatformByUser,
+  fetchTotalExpByUser,
+  getAllRanks,
+  getFilteredPopulation,
+} from './population';
 import { groupRankSlugsByUser } from './population-filter';
 import { type RankStat, aggregateRankStats } from './rank-stats';
 import { type SignupMethodStat, aggregateSignupMethodStats } from './signup-methods';
-import { fetchStreakSettingsCounts, fetchStreakSnapshots } from './streak';
+import { fetchStreakSettingsCounts, fetchStreakSnapshots, fetchTimeZoneCountries } from './streak';
 import { type StreakStats, aggregateStreakStats } from './streak-stats';
 
 export type UsersPageData = {
@@ -32,10 +29,11 @@ export type UsersPageData = {
   totalCount: number;
   profileMap: Map<string, Profile>;
   roleMap: Map<string, string>;
-  subscriptionMap: Map<string, string>;
   banReasonMap: Map<string, string | null>;
   /** Where each member on the page registered; absent when not recorded. */
   signupPlatformMap: Map<string, SignupPlatform>;
+  /** Where each member's practice days place them; absent for members who never practised. */
+  timeZoneCountryMap: Map<string, TimeZoneCountrySummary>;
 };
 
 export async function fetchUsersPageData(
@@ -50,6 +48,7 @@ export async function fetchUsersPageData(
     levelFilter,
     streakFilter,
     providerFilter,
+    platformFilter,
     usernameFilter,
   } = filters;
   let users: User[];
@@ -65,6 +64,7 @@ export async function fetchUsersPageData(
     levelFilter ||
     streakFilter ||
     providerFilter ||
+    platformFilter ||
     usernameFilter;
 
   if (hasFilter) {
@@ -113,30 +113,8 @@ export async function fetchUsersPageData(
       : [];
   const roleMap = new Map(roles.map((r) => [r.userId, r.role]));
 
-  // Same "grants subscriber benefits" rule as `isSubscriptionActive`, pushed
-  // into SQL so one query covers the whole page of users.
-  const userSubscriptions =
-    userIds.length > 0
-      ? await db
-          .select({ userId: subscriptions.userId, status: subscriptions.status })
-          .from(subscriptions)
-          .where(
-            and(
-              inArray(subscriptions.userId, userIds),
-              inArray(subscriptions.status, [...BENEFIT_ACTIVE_STATUSES])
-            )
-          )
-      : [];
-  const subscriptionMap = new Map(userSubscriptions.map((s) => [s.userId, s.status]));
-
-  const platformRows =
-    userIds.length > 0
-      ? await db
-          .select({ userId: signupPlatforms.userId, platform: signupPlatforms.platform })
-          .from(signupPlatforms)
-          .where(inArray(signupPlatforms.userId, userIds))
-      : [];
-  const signupPlatformMap = new Map(platformRows.map((r) => [r.userId, r.platform]));
+  const signupPlatformMap = await fetchSignupPlatformByUser(userIds);
+  const timeZoneCountryMap = await fetchTimeZoneCountries(userIds);
 
   const bannedUserIds = [...profileMap.values()].filter((p) => p.bannedAt != null).map((p) => p.id);
   const banReasonMap = new Map<string, string | null>();
@@ -171,9 +149,9 @@ export async function fetchUsersPageData(
     totalCount,
     profileMap,
     roleMap,
-    subscriptionMap,
     banReasonMap,
     signupPlatformMap,
+    timeZoneCountryMap,
   };
 }
 

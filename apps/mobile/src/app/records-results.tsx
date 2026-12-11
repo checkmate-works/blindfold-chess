@@ -15,6 +15,7 @@ import {
   PIECE_FILTER_MENUS,
 } from "@blindfold-chess/features/challenge-records";
 import { LEGAL_MOVES_PIECE_SELECTIONS } from "@blindfold-chess/features/legal-moves";
+import { BOARD_ORIENTATIONS } from "@blindfold-chess/types";
 import {
   CHALLENGE_MENU_TYPES,
   type ChallengeMenuType,
@@ -24,6 +25,7 @@ import {
   FilterChips,
   ListRow,
   ListSection,
+  Screen,
   SkeletonListSection,
 } from "../components";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
@@ -32,12 +34,11 @@ import { fetchRecordsResults } from "../features/records/records-api";
 import { fontSize, spacing, useTheme } from "../theme";
 
 const ALL = "all";
-const ORIENTATION_KEYS = ["white", "black", "random"] as const;
 /** How near the end, in points, the next page starts loading. */
 const END_REACHED_DISTANCE = 300;
 
 function keysOf(menu: ChallengeMenuType | null): readonly string[] {
-  if (menu && ORIENTATION_FILTER_MENUS.has(menu)) return ORIENTATION_KEYS;
+  if (menu && ORIENTATION_FILTER_MENUS.has(menu)) return BOARD_ORIENTATIONS;
   if (menu && PIECE_FILTER_MENUS.has(menu)) return LEGAL_MOVES_PIECE_SELECTIONS;
   return [];
 }
@@ -114,6 +115,7 @@ export default function RecordsResultsScreen() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setState(null);
     void loadPage(1);
   }, [loadPage]);
@@ -207,40 +209,42 @@ export default function RecordsResultsScreen() {
   const reachedEnd = state !== null && state.page >= state.totalPages;
 
   return (
-    // A ScrollView rather than a FlatList: the rows sit inside one grouped
-    // panel (`ListSection`), and a page is 20 rows, so there is nothing to
-    // virtualise. The next page is asked for as the end comes near.
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}
-      scrollEventThrottle={200}
-      onScroll={({ nativeEvent }) => {
-        const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-        const fromEnd =
-          contentSize.height - layoutMeasurement.height - contentOffset.y;
-        if (fromEnd < END_REACHED_DISTANCE) void loadMore();
-      }}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await loadPage(1);
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      {header}
-      {body()}
-      {loadingMore ? (
-        <ActivityIndicator style={styles.footer} />
-      ) : reachedEnd && state.items.length > 0 ? (
-        <Text style={[styles.end, { color: colors.mutedForeground }]}>
-          {t("records.results.end")}
-        </Text>
-      ) : null}
-    </ScrollView>
+    <Screen edges={[]}>
+      {/* A ScrollView rather than a FlatList: the rows sit inside one grouped
+         panel (`ListSection`), and a page is 20 rows, so there is nothing to
+         virtualise. The next page is asked for as the end comes near. */}
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={200}
+        onScroll={({ nativeEvent }) => {
+          const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+          const fromEnd =
+            contentSize.height - layoutMeasurement.height - contentOffset.y;
+          if (fromEnd < END_REACHED_DISTANCE) void loadMore();
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await loadPage(1);
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        {header}
+        {body()}
+        {loadingMore ? (
+          <ActivityIndicator style={styles.footer} />
+        ) : reachedEnd && state.items.length > 0 ? (
+          <Text style={[styles.end, { color: colors.mutedForeground }]}>
+            {t("records.results.end")}
+          </Text>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }
 

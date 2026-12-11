@@ -3341,7 +3341,7 @@
   "androidBeta": {
     "title": "Android app early access",
     "description": "How to start using the Android app before its public release.",
-    "intro": "Ahead of its public release, the Android app is available on Google Play to people who sign up for early access. No feedback is required: just install it and use it as usual.",
+    "intro": "Ahead of its public release, the Android app is available on Google Play to people who sign up for early access. Just install it and use it as usual.",
     "dataNote": "Your progress is saved to your account, so it syncs with the website and carries over to the public release. That holds for an account you already have and for one you create in the app.",
     "whyNotStore": "Until the public release, opening the app’s Google Play page is not enough to install it. Follow the four steps below, in order.",
     "step1Title": "Sign in to your Google account",
@@ -3349,6 +3349,7 @@
     "step1Link": "Sign in to Google",
     "step2Title": "Join the early-access Google Group",
     "step2Body": "Open the group's page and press the “Join group” button just below the group's name. If a confirmation screen appears, press “Join group” there too.",
+    "step2Aside": "The group's name says “Testers”, but no feedback is required.",
     "step2Note": "Even when you are signed in, the page says you don't have permission to access this content until you have joined. That is expected: press “Join group” anyway.",
     "step2ImageAlt": "The Google Group page, with the “Join group” button below the group's name outlined in red, and below it the message “You don't have permission to access this content”.",
     "step2ImageCaption": "The group's page. The button outlined in red is “Join group”.",
@@ -3528,12 +3529,12 @@
       "email_change": "Change your email address"
     },
     "description": {
-      "signup": "Press the button to complete your registration.",
+      "signup": "Press the button to finish confirming your email address. You will then choose a username and the rest to complete your registration.",
       "recovery": "Press the button to go on to choosing a new password.",
       "email_change": "Press the button to confirm your new email address."
     },
     "button": {
-      "signup": "Complete registration",
+      "signup": "Confirm",
       "recovery": "Continue to set a password",
       "email_change": "Confirm the change"
     },
@@ -3883,18 +3884,22 @@
       "description": "A curriculum designed to get you winning blindfold games against the AI.",
       "playCta": "Play against the AI"
     },
-    "helpTour": {
-      "title": "Not sure how to use a screen?",
-      "demoTitle": "Latest Activity",
-      "demoHint": "Press ? to see how that screen works",
-      "label": "Help",
-      "demoTourTitle": "Help tour",
-      "demoTourText": "Like this, you get a walkthrough of the screen right where you are",
-      "note": "Some screens don't have a ?"
+    "appInstall": {
+      "title": {
+        "ios": "Practice on the iPhone app too",
+        "android": "Practice on the Android app too",
+        "other": "Practice on the phone app too"
+      },
+      "description": "With the app, practice is one tap away from your home screen.",
+      "androidCta": "Get early access on Android",
+      "androidNote": "The Android app is in testing. Sign up for early access to install it.",
+      "sameAccount": "Sign in to the app with the account you just created."
     },
     "joinAnnouncement": {
       "title": "Let everyone know you've arrived?",
       "previewLabel": "Preview",
+      "avatarHint": "A card with an avatar stands out more on the timeline.",
+      "setAvatar": "Set an avatar",
       "retentionNote": "Stays on the timeline for {days} days, then disappears automatically",
       "deleteNote": "You can delete it any time from the ⋯ menu on the card",
       "post": "Post to the timeline",
@@ -4373,7 +4378,6 @@
       "username": "Username",
       "filterByStatus": "Status",
       "allStatuses": "All",
-      "plan": "Plan",
       "premium": "Premium",
       "free": "Free",
       "viewSubscriptions": "Subscriptions",
@@ -4387,10 +4391,16 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
+      "tzCountry": "TZ Country",
+      "tzCountryNow": "Now in {country}",
+      "declaredCountryUnseen": "≠ declared",
+      "declaredCountryUnseenTitle": "Declared {country}, but never practised in a time zone there",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Not recorded",
+      "filterByPlatform": "Signup Platform",
+      "allPlatforms": "All",
       "copyUserId": "Copy user ID",
       "copyUserIdSuccess": "Copied",
       "columnId": "ID",
@@ -4403,6 +4413,10 @@
         "basicInfo": "Basic Info",
         "accountId": "Account ID",
         "country": "Country",
+        "tzCountry": "Country by time zone",
+        "tzCountryNow": "now in {country}",
+        "tzCountryNone": "No country for this time zone",
+        "declaredCountryUnseen": "Never practised in this country",
         "role": "Role",
         "rankSection": "Rank",
         "currentRank": "Current Rank",
@@ -4433,7 +4447,14 @@
         "reminder": "Reminder",
         "off": "Off",
         "lastRemindedOn": "Last reminder sent for",
-        "pushDevices": "Push devices"
+        "pushDevices": "Push devices",
+        "practiceLocations": "Practice locations",
+        "practiceLocationDays": "{days} days · {from} – {to}",
+        "removedChallengeResultsSection": "Removed challenge results",
+        "noRemovedChallengeResults": "No challenge results removed",
+        "removedChallengeResultsBadge": "{count, plural, one {# removed challenge result} other {# removed challenge results}}",
+        "removedAt": "Removed at",
+        "viewRemovedChallengeResults": "Open in challenge results"
       }
     },
     "stats": {
@@ -4443,7 +4464,14 @@
       "usersByLevelHelp": "Level is earned only by completing practice and AI games, so this is a usage distribution. Lv0 users have saved a result but not yet reached 100 Exp; the no-Exp bucket has never saved one.",
       "usersBySignupMethod": "Users by Signup Method",
       "noData": "No data available",
-      "jumpTo": "Jump to",
+      "chartTabs": "Charts",
+      "tabs": {
+        "country": "Country",
+        "rank": "Rank",
+        "level": "Level",
+        "streak": "Streak",
+        "signupMethod": "Signup Method"
+      },
       "users": "users",
       "unknownCountry": "Unknown",
       "rankNames": {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScrollViewInstance } from "react-native";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
@@ -15,11 +15,21 @@ import {
 } from "@blindfold-chess/features/fen-practice/client";
 import { useCountdown } from "@blindfold-chess/features/practice-session";
 
-import { BottomBar, Button, QuizTimer, Screen } from "../../../../components";
+import {
+  BottomBar,
+  Button,
+  QuizTimer,
+  Screen,
+  SessionPanes,
+  SessionScreen,
+} from "../../../../components";
 import {
   BoardTools,
   FenBoard,
-  FenBoardEditor,
+  FenEditorBoard,
+  FenEditorMode,
+  FenEditorPalette,
+  useFenEditorPiece,
   useFlipHeaderButton,
 } from "../../../../features/fen/components";
 import {
@@ -41,6 +51,7 @@ import {
 } from "@blindfold-chess/features/position-memory";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
 import { parseIntParam } from "../../../../lib/route-params";
+import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import {
   useTheme,
@@ -111,6 +122,16 @@ import {
  * player's display mode) shows the memorize step as the piece list instead
  * of the board, as the web's text display mode does; the recreation is on
  * the board either way. A dojo exam ignores it.
+ *
+ * Both steps hand their parts to `SessionPanes`. On a tablet on its side
+ * the position to memorise (the board or the piece list, under the
+ * countdown) has the left of the window and the title, the clock and
+ * "I've Memorized" stand beside it; then the empty board has the left, and
+ * the tools, both palettes and the line between them are in the pane
+ * beside it, over the step's buttons. The side margins are therefore each
+ * part's own and not the column's, whose style is not applied there, and
+ * the picked palette piece is kept here (`useFenEditorPiece`), since the
+ * palettes and the board are no longer drawn in one place.
  */
 export default function PositionMemorySession() {
   const { t } = useTranslation();
@@ -200,6 +221,7 @@ export default function PositionMemorySession() {
 
   useEffect(() => {
     if (!clockRunning) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSecondsLeft(memorizeSeconds);
     const startedAt = Date.now();
     const timer = setInterval(() => {
@@ -220,6 +242,7 @@ export default function PositionMemorySession() {
     originalPosition?.isBlackToMove ?? false,
   );
   useFlipHeaderButton(toggleFlipped, phase === "recreate" && !memorizing);
+  const [piece, setPiece] = useFenEditorPiece();
 
   // Every phase change opens at the top of the column.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -234,14 +257,8 @@ export default function PositionMemorySession() {
     if (phase === "problem-result") finish();
   }, [phase, finish]);
 
-  // Hand the summary to the result screen once the session ends, replacing
-  // this route so "back" cannot re-enter a finished session. `session` is a
-  // new object every render, so the ref keeps the hand-off to a single
-  // navigation.
-  const handedOff = useRef(false);
-  useEffect(() => {
-    if (phase !== "result" || handedOff.current) return;
-    handedOff.current = true;
+  // Hand the summary to the result screen once the session ends.
+  useHandOffOnce(phase === "result", () => {
     const summary = summarizeFenSession(session);
     router.replace({
       pathname: "/practice/position-memory/result",
@@ -276,21 +293,7 @@ export default function PositionMemorySession() {
           : {}),
       },
     });
-  }, [
-    phase,
-    session,
-    positions.length,
-    router,
-    params.exam,
-    params.from,
-    params.problems,
-    params.seconds,
-    params.id,
-    displayMode,
-    examProblem,
-    backToGame,
-    startFen,
-  ]);
+  });
 
   // Blank while the hand-off to the result screen is in flight.
   if (!originalPosition || phase !== "recreate") {
@@ -320,30 +323,73 @@ export default function PositionMemorySession() {
         ]),
   ];
 
+  const footer = (
+    <BottomBar style={styles.footer}>
+      {!memorizing && secondaryActions.length > 0 && (
+        <View style={styles.secondaryActions}>
+          {secondaryActions.map((action) => (
+            <Button
+              key={action.testID}
+              title={action.title}
+              onPress={action.onPress}
+              variant="secondary"
+              style={styles.secondaryAction}
+              testID={action.testID}
+            />
+          ))}
+        </View>
+      )}
+      {memorizing ? (
+        <Button
+          title={t("positionMemory.session.memorized")}
+          onPress={() => setMemorizedIndex(currentProblemIndex)}
+          disabled={countdown !== null}
+          size="lg"
+          fullWidth
+          testID="memorized"
+        />
+      ) : (
+        <Button
+          title={t("fen.session.submit")}
+          onPress={session.submit}
+          size="lg"
+          fullWidth
+          testID="submit"
+        />
+      )}
+    </BottomBar>
+  );
+
   return (
     // The footer pads the home indicator itself (`BottomBar`).
-    <Screen edges={["left", "right"]}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
-        {memorizing && (
-          <>
-            <View style={styles.memorizeHeader}>
-              <Text
-                style={[
-                  styles.memorizeTitle,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {t("positionMemory.session.memorize")}
-              </Text>
-              <View style={styles.clock}>
-                <QuizTimer
-                  timeRemaining={secondsLeft}
-                  progress={secondsLeft / memorizeSeconds}
-                  size={50}
-                />
+    <SessionScreen edges={["left", "right"]}>
+      {memorizing ? (
+        <SessionPanes
+          scroll={{ ref: scrollRef }}
+          style={styles.content}
+          boardStyle={styles.memorizePosition}
+          lead={
+            <View style={styles.part}>
+              <View style={styles.memorizeHeader}>
+                <Text
+                  style={[
+                    styles.memorizeTitle,
+                    { color: colors.mutedForeground },
+                  ]}
+                >
+                  {t("positionMemory.session.memorize")}
+                </Text>
+                <View style={styles.clock}>
+                  <QuizTimer
+                    timeRemaining={secondsLeft}
+                    progress={secondsLeft / memorizeSeconds}
+                    size={50}
+                  />
+                </View>
               </View>
             </View>
-
+          }
+          board={
             <View
               style={displayMode === "text" ? styles.textPosition : undefined}
             >
@@ -372,76 +418,91 @@ export default function PositionMemorySession() {
                 </View>
               )}
             </View>
-          </>
-        )}
-
-        {!memorizing && (
-          <>
-            <View style={styles.tools}>
-              <BoardTools
-                boardEmpty={isBoardEmpty(recreatedPosition)}
-                onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
-                onLoadStart={
-                  startFen
-                    ? () => session.setRecreatedPosition(startFen)
-                    : undefined
-                }
-              />
+          }
+          footer={footer}
+        />
+      ) : (
+        <SessionPanes
+          scroll={{ ref: scrollRef }}
+          style={styles.content}
+          boardStyle={styles.editorBoard}
+          lead={
+            <View style={styles.part}>
+              <View style={styles.tools}>
+                <BoardTools
+                  boardEmpty={isBoardEmpty(recreatedPosition)}
+                  onClear={() => session.setRecreatedPosition(EMPTY_BOARD_FEN)}
+                  onLoadStart={
+                    startFen
+                      ? () => session.setRecreatedPosition(startFen)
+                      : undefined
+                  }
+                />
+              </View>
+              <View style={styles.upperPalette}>
+                <FenEditorPalette
+                  position="top"
+                  flipped={flipped}
+                  selected={piece}
+                  onSelect={setPiece}
+                />
+              </View>
             </View>
-
-            <FenBoardEditor
-              // A fresh editor per problem resets the palette to its default.
-              key={currentProblemIndex}
+          }
+          board={
+            <FenEditorBoard
               fen={recreatedPosition}
               onFenChange={session.setRecreatedPosition}
               flipped={flipped}
+              selected={piece}
             />
-          </>
-        )}
-      </ScrollView>
-      <BottomBar style={styles.footer}>
-        {!memorizing && secondaryActions.length > 0 && (
-          <View style={styles.secondaryActions}>
-            {secondaryActions.map((action) => (
-              <Button
-                key={action.testID}
-                title={action.title}
-                onPress={action.onPress}
-                variant="secondary"
-                style={styles.secondaryAction}
-                testID={action.testID}
-              />
-            ))}
+          }
+          footer={footer}
+        >
+          <View style={[styles.part, styles.underBoard]}>
+            <FenEditorMode selected={piece} />
+            <FenEditorPalette
+              position="bottom"
+              flipped={flipped}
+              selected={piece}
+              onSelect={setPiece}
+            />
           </View>
-        )}
-        {memorizing ? (
-          <Button
-            title={t("positionMemory.session.memorized")}
-            onPress={() => setMemorizedIndex(currentProblemIndex)}
-            disabled={countdown !== null}
-            size="lg"
-            fullWidth
-            testID="memorized"
-          />
-        ) : (
-          <Button
-            title={t("fen.session.submit")}
-            onPress={session.submit}
-            size="lg"
-            fullWidth
-            testID="submit"
-          />
-        )}
-      </BottomBar>
-    </Screen>
+        </SessionPanes>
+      )}
+    </SessionScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  // The web's `gap-6` column.
+  // The column's top and bottom margins. Its side margins are each part's
+  // own (`part`), and its rows are spaced by their own top margins: the
+  // web's `gap-6` between the step's rows, its `gap-4` inside the editor.
   content: {
-    padding: spacing.lg,
-    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+  },
+  part: {
+    paddingHorizontal: spacing.lg,
+  },
+  // The position's frame keeps the column's width, which is the width the
+  // countdown covers.
+  memorizePosition: {
+    paddingHorizontal: spacing.lg,
+    marginTop: spacing.lg,
+  },
+  // Centres a palette at its own width, so that it can reach out of the
+  // side margins as it is drawn to.
+  upperPalette: {
+    alignItems: "center",
+    marginTop: spacing.lg,
+  },
+  editorBoard: {
+    marginTop: spacing.md,
+  },
+  underBoard: {
+    alignItems: "center",
+    marginTop: spacing.md,
+    gap: spacing.md,
   },
   // `relative flex items-center justify-center min-h-[50px]`, the clock at the right.
   memorizeHeader: {

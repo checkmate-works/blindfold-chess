@@ -7,11 +7,14 @@ import {
 } from "@blindfold-chess/features/dojo-ranks";
 import { PRACTICE_MODULE_REGISTRY } from "@blindfold-chess/features/practice-registry";
 
-import { ListRow, ListSection } from "../../components";
+import { Button, ListRow, ListSection } from "../../components";
 import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
 
 import { GamePreferencesOverride } from "../../lib/game-preferences";
+import { CloseIconButton } from "../../navigation/CloseIconButton";
+import { HeaderIconButton } from "../../navigation/HeaderIconButton";
 import { MOBILE_PRACTICE_MODULES } from "../../navigation/practice-modules";
+import { SessionTopBar } from "../../navigation/SessionTopBar";
 import { spacing } from "../../theme";
 import { AvatarPicker } from "../account/AvatarPicker";
 import { ProfileHeading } from "../account/ProfileHeading";
@@ -101,21 +104,45 @@ const SAMPLE_BOARD_SIZE = 240;
 const BLINDFOLD: Partial<GamePreferences> = { boardVisibility: "never" };
 
 /**
- * An AI game in progress, played blind: whose turn it is, the panel that
- * stands where the board would be and carries the engine's reply, and the
- * keypad with the player's answer typed in.
+ * An AI game in progress, played blind, as the game screen lays it out: the
+ * top row (the ×, whose turn it is, and the moves, settings and game menu
+ * buttons; no flip, which a blind game does not offer), the panel that
+ * stands where the board would be, carrying the engine's reply and the
+ * position check, and the keypad with the player's answer typed in.
  */
 function PlayPreview() {
+  const { t } = useTranslation();
   return (
     <GamePreferencesOverride overrides={BLINDFOLD} onUpdate={noop}>
       <View style={styles.play}>
-        <View style={styles.gameInfo}>
-          <GameInfo
-            isPlayerTurn
-            isAiThinking={false}
-            gameStatus="in_progress"
-            skillLevel={SAMPLE_GAME.skillLevel}
-          />
+        <View style={styles.topBar}>
+          <SessionTopBar
+            close={<CloseIconButton onPress={noop} testID="preview-close" />}
+          >
+            <View style={styles.topRow}>
+              <GameInfo
+                isPlayerTurn
+                isAiThinking={false}
+                gameStatus="in_progress"
+                skillLevel={SAMPLE_GAME.skillLevel}
+              />
+              <HeaderIconButton
+                icon="list"
+                accessibilityLabel={t("aiGame.session.moves")}
+                onPress={noop}
+              />
+              <HeaderIconButton
+                icon="settings-outline"
+                accessibilityLabel={t("common.gameSettings")}
+                onPress={noop}
+              />
+              <HeaderIconButton
+                icon="ellipsis-horizontal"
+                accessibilityLabel={t("aiGame.session.gameMenu")}
+                onPress={noop}
+              />
+            </View>
+          </SessionTopBar>
         </View>
         <InlineBoard
           fen={SAMPLE_GAME.fen}
@@ -127,6 +154,15 @@ function PlayPreview() {
           thinking={false}
           announcedAiMove={SAMPLE_GAME.aiMove}
           maxSize={SAMPLE_BOARD_SIZE}
+          coveredAction={
+            <Button
+              title={t("aiGame.session.positionCheck")}
+              icon="grid-outline"
+              variant="outline"
+              size="sm"
+              onPress={noop}
+            />
+          }
         />
         <ButtonInput
           fen={SAMPLE_GAME.fen}
@@ -191,7 +227,16 @@ const styles = StyleSheet.create({
   play: {
     gap: spacing.md,
   },
-  gameInfo: {
+  // The game screen's top bar runs from the screen's edge with its own
+  // inset, where the frame's body is already inset.
+  topBar: {
+    marginHorizontal: -spacing.md,
+  },
+  // The game screen's `topRow`.
+  topRow: {
     flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "stretch",
+    gap: spacing.xs,
   },
 });

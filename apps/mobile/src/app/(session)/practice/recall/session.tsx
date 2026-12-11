@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -30,6 +30,8 @@ import {
   ProgressBar,
   Screen,
   SelectRow,
+  SessionPanes,
+  SessionScreen,
   Snackbar,
   SwitchRow,
 } from "../../../../components";
@@ -69,7 +71,8 @@ import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-import { boardBleed, spacing } from "../../../../theme";
+import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
+import { boardSideInset, spacing } from "../../../../theme";
 
 type Params = {
   pgn: string;
@@ -140,6 +143,12 @@ type Params = {
  * A wrong move is logged and can be tried again; after three on one move
  * "I don't know" turns into the primary "Show answer". The finished run
  * goes to the summary with the whole move log.
+ *
+ * The parts are handed to `SessionPanes`: on a tablet on its side the
+ * board has the left of the window to itself, and the row of the latest
+ * move, the keypad and the snackbar are in the pane beside it. The side
+ * margins are therefore each part's own and not the column's, whose style
+ * is not applied there, and the rows are spaced by their own top margins.
  */
 export default function RecallSession() {
   const params = useLocalSearchParams<Params>();
@@ -309,10 +318,7 @@ function RecallRun({
   ]);
 
   const complete = isRecallComplete(state);
-  const handedOff = useRef(false);
-  useEffect(() => {
-    if (!complete || handedOff.current) return;
-    handedOff.current = true;
+  useHandOffOnce(complete, () => {
     router.replace({
       pathname: "/practice/recall/result",
       params: {
@@ -323,7 +329,7 @@ function RecallRun({
         log: encodeRecallLog(state.log),
       },
     });
-  }, [complete, state.log, state.autoOpponent, router, params, playerColor]);
+  });
 
   if (complete) return <Screen edges={[]}>{null}</Screen>;
 
@@ -410,73 +416,81 @@ function RecallRun({
   return (
     // The scrolling content pads the home indicator itself, so a column
     // taller than the screen scrolls its last row clear of it.
-    <Screen edges={[]}>
+    <SessionScreen edges={[]}>
       <View style={styles.body}>
-        <View style={styles.body}>
-          <ScrollView
-            scrollEnabled={!pieceHeld}
-            style={styles.scrollView}
-            contentContainerStyle={[
-              styles.content,
-              {
-                paddingBottom: Math.max(insets.bottom, CONTENT_PADDING_BOTTOM),
-              },
-            ]}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <OpponentReplyStrip
-              opponentColor={shown?.side === "black" ? "b" : "w"}
-              move={shown?.move ?? null}
-              replyCount={shown?.replyCount ?? 0}
-              done={0}
-              total={null}
-              label={shown?.auto === false ? t("recall.lastMove") : undefined}
-            />
-
-            <View style={styles.board}>
-              <InlineBoard
-                fen={position.fen}
-                moves={played}
-                startingFen={startingFen}
-                playerColor={playerColor}
-                flipped={flipped}
-                revealed={revealed}
-                onReveal={() => setRevealed(true)}
-                onHide={hideBoard}
-                thinking={false}
-                announcedAiMove={null}
-                onMove={(san) => handleSubmit(san, false)}
-                movableColor={sideToMove}
-                onDragActiveChange={setPieceHeld}
+        <SessionPanes
+          scroll={{
+            scrollEnabled: !pieceHeld,
+            style: styles.scrollView,
+            showsVerticalScrollIndicator: false,
+            keyboardShouldPersistTaps: "handled",
+          }}
+          style={[
+            styles.content,
+            {
+              paddingBottom: Math.max(insets.bottom, CONTENT_PADDING_BOTTOM),
+            },
+          ]}
+          boardStyle={styles.board}
+          lead={
+            <View style={styles.lead}>
+              <OpponentReplyStrip
+                opponentColor={shown?.side === "black" ? "b" : "w"}
+                move={shown?.move ?? null}
+                replyCount={shown?.replyCount ?? 0}
+                done={0}
+                total={null}
+                label={shown?.auto === false ? t("recall.lastMove") : undefined}
               />
             </View>
-
+          }
+          board={
+            <InlineBoard
+              fen={position.fen}
+              moves={played}
+              startingFen={startingFen}
+              playerColor={playerColor}
+              flipped={flipped}
+              revealed={revealed}
+              onReveal={() => setRevealed(true)}
+              onHide={hideBoard}
+              thinking={false}
+              announcedAiMove={null}
+              onMove={(san) => handleSubmit(san, false)}
+              movableColor={sideToMove}
+              onDragActiveChange={setPieceHeld}
+            />
+          }
+          // Over the scrolling column's bottom edge, as the puzzle
+          // session's; beside the board it is under the keypad.
+          footer={
+            notice && (
+              <Snackbar
+                key={notice.count}
+                message={notice.message}
+                actionLabel={
+                  notice.typed ? t("buttonInput.action.restore") : undefined
+                }
+                onAction={() => inputRef.current?.clear()}
+                // Only its own: one still fading out as the next one comes
+                // in must not take the new snackbar with it.
+                onDismiss={() => {
+                  const { count } = notice;
+                  setNotice((prev) => (prev?.count === count ? null : prev));
+                }}
+              />
+            )
+          }
+        >
+          <View style={styles.controls}>
             <ButtonInput
               ref={inputRef}
               fen={position.fen}
               onSubmit={(san) => handleSubmit(san, true)}
               onEdit={() => setNotice(null)}
             />
-          </ScrollView>
-          {/* Over the scrolling column, as the puzzle session's. */}
-          {notice && (
-            <Snackbar
-              key={notice.count}
-              message={notice.message}
-              actionLabel={
-                notice.typed ? t("buttonInput.action.restore") : undefined
-              }
-              onAction={() => inputRef.current?.clear()}
-              // Only its own: one still fading out as the next one comes in
-              // must not take the new snackbar with it.
-              onDismiss={() => {
-                const { count } = notice;
-                setNotice((prev) => (prev?.count === count ? null : prev));
-              }}
-            />
-          )}
-        </View>
+          </View>
+        </SessionPanes>
       </View>
 
       <BottomSheet
@@ -518,7 +532,7 @@ function RecallRun({
           />
         )}
       </BottomSheet>
-    </Screen>
+    </SessionScreen>
   );
 }
 
@@ -535,10 +549,15 @@ const styles = StyleSheet.create({
   },
   // The AI game's spacing: the board and the keypad fit one phone screen.
   content: {
-    paddingHorizontal: spacing.lg,
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
-    gap: CONTENT_GAP,
+  },
+  lead: {
+    paddingHorizontal: spacing.lg,
+  },
+  controls: {
+    paddingHorizontal: spacing.lg,
+    marginTop: CONTENT_GAP,
   },
   // Wide enough for "120 / 120" and a short track beside it on a 375pt
   // phone, where the title has the room the four header buttons leave.
@@ -549,11 +568,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
-  // Out of the column's margins to `boardSideInset`, as the AI game's
-  // board. Raised as `InlineBoard` raises itself, for the hide badge that
-  // hangs over the gap to the keypad.
+  // The narrow `boardSideInset` margin, as the AI game's board. Raised as
+  // `InlineBoard` raises itself, for the hide badge that hangs over the
+  // gap to the keypad.
   board: {
-    marginHorizontal: boardBleed,
+    marginHorizontal: boardSideInset,
+    marginTop: CONTENT_GAP,
     zIndex: 1,
   },
   autoFillAll: {

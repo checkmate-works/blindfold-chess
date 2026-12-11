@@ -2,8 +2,10 @@ import type { User } from '@supabase/supabase-js';
 
 import { MUKYU_SLUG, resolveHighestRankSlug } from '@/lib/db/data/ranks';
 import type { Profile } from '@/lib/db/schema';
+import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import type { AdminUserFilters } from '../filters';
+import { signupPlatformBucketOf } from '../signup-platform-label';
 import { UNKNOWN_COUNTRY } from './country-stats';
 import { resolveLevelBucket } from './level-stats';
 import { getSignupMethod } from './signup-methods';
@@ -35,7 +37,9 @@ export function groupRankSlugsByUser(
  * anonymous user; `heldSlugs` is only consulted when a rank filter is set,
  * and `totalExp` (the user's `user_exp` row, `undefined` when they have
  * none) only when a level filter is set, and `currentStreak` (`undefined`
- * when they never practised) only when a streak filter is set.
+ * when they never practised) only when a streak filter is set, and
+ * `signupPlatform` (`undefined` when not recorded) only when a platform
+ * filter is set.
  */
 export function createPopulationFilter(
   filters: AdminUserFilters
@@ -44,7 +48,8 @@ export function createPopulationFilter(
   profile: Profile | undefined,
   heldSlugs: ReadonlySet<string> | undefined,
   totalExp?: number,
-  currentStreak?: number
+  currentStreak?: number,
+  signupPlatform?: SignupPlatform
 ) => boolean {
   const {
     statusFilter,
@@ -53,11 +58,12 @@ export function createPopulationFilter(
     levelFilter,
     streakFilter,
     providerFilter,
+    platformFilter,
     usernameFilter,
   } = filters;
   const normalizedSearchQuery = usernameFilter.trim().toLowerCase();
 
-  return (user, profile, held, totalExp, currentStreak) => {
+  return (user, profile, held, totalExp, currentStreak, signupPlatform) => {
     // Status filter
     switch (statusFilter) {
       case 'active':
@@ -112,6 +118,12 @@ export function createPopulationFilter(
     // Signup method (provider) filter
     if (providerFilter) {
       if (getSignupMethod(user) !== providerFilter) return false;
+    }
+
+    // Signup platform filter — a member with no recorded platform is in the
+    // `none` bucket, the one the list shows as "Not recorded".
+    if (platformFilter) {
+      if (signupPlatformBucketOf(signupPlatform) !== platformFilter) return false;
     }
 
     // Search filter — case-insensitive partial match on either

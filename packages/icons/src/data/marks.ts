@@ -1,3 +1,5 @@
+import type { PieceColor } from "@blindfold-chess/types";
+
 import type { TonedIconSvgData } from "./types";
 
 /**
@@ -106,7 +108,8 @@ export const celebrationData: TonedIconSvgData = {
   ],
 };
 
-export type SideMarkerSide = "w" | "b";
+/** The side a side marker shows, as a piece colour. */
+export type SideMarkerSide = PieceColor;
 
 const SIDE_DISC =
   "M12 4.5C16.1 4.5 19.5 7.9 19.5 12C19.5 16.1 16.1 19.5 12 19.5C7.9 19.5 4.5 16.1 4.5 12C4.5 7.9 7.9 4.5 12 4.5Z";

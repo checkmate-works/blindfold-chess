@@ -17,6 +17,7 @@ export function FAQClient({ items }: Props) {
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash && items.some((item) => item.id === hash)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setExpandedItems(new Set([hash]));
       // Defer scroll to allow the DOM to render the expanded content
       requestAnimationFrame(() => {

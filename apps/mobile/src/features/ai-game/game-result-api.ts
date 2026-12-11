@@ -1,3 +1,4 @@
+import type { PlayerResult } from "@blindfold-chess/features/ai-game";
 import { isExpInfo, type ExpInfo } from "@blindfold-chess/features/exp";
 
 import { readMobileJson } from "../../auth/read-mobile-json";
@@ -7,7 +8,7 @@ import type { RankEvidenceReport } from "./lib/rank-evidence";
 export type AiGameResultReport = {
   /** The saved game's UUID: the server grants once per id. */
   gameId: string;
-  result: "win" | "loss" | "draw";
+  result: PlayerResult;
   skillLevel: number;
   /** The player's own moves, one per operation log. */
   playerMoveCount: number;

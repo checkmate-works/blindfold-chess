@@ -5,6 +5,34 @@ pnpm + Turborepo: `apps/web` (Next.js), `apps/mobile` (Expo), shared code in
 loads when you work in that directory. A feature's Japanese name is greppable:
 its `page.tsx` or module TSDoc starts with `Feature Name (日本語名)`.
 
+## Checks
+
+- **Before a commit on a work branch: `pnpm check:changed`.** It runs lint,
+  typecheck and test for the packages the branch changed since it left
+  `main` and for the packages depending on them, each in full, and falls
+  back to everything when a root-level file such as the lockfile changed.
+  Not the bare `pnpm lint` / `typecheck` / `test`: the full `apps/web` suite
+  and typecheck take minutes each and are rarely what a commit needs.
+- **Merging into the local `main` runs no check.** Merge as often as the
+  work needs; `check:changed` on the branch is what stands behind it.
+- **Pushing `main` deploys, and a git hook runs `pnpm check:all` first**
+  (every package, then the PostgreSQL tests when the local Supabase is up).
+  Push from the main checkout with a clean working tree: the hook checks the
+  working tree and refuses the push when it is not exactly the commit being
+  sent. A tree that already passed is a replay from Turborepo's cache and
+  takes seconds, otherwise up to about nine minutes, so give the `git push`
+  command a timeout that long. A failure stops the push; fix it on a work
+  branch and merge again. An integration branch is handed over after
+  merging `main` into it and `pnpm check:all`, so that its problems surface
+  before they reach `main`.
+- Read the summary the scripts end with: it names what did not run (the
+  PostgreSQL tests when nothing listens on the local database port; build,
+  E2E and mutation tests always). Report that with the result.
+- `--no-verify` on a push of `main` skips the gate and needs the user's
+  yes, like the push itself.
+- Run a check and a `git commit` one after the other, never side by side:
+  lint-staged stashes and rewrites files in the working tree during a commit.
+
 ## Rules no check enforces
 
 Everything else that must hold is a lint rule or a test whose failure message

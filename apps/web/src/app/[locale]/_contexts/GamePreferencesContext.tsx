@@ -89,6 +89,7 @@ export function GamePreferencesProvider({ children }: { children: React.ReactNod
   // race we're closing.
   useEffect(() => {
     const loaded = loadStoredPreferences(defaultPreferences);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     if (loaded) setPreferences(loaded);
     // Align the SSR cookie hints with the just-loaded preferences so the
     // next navigation's SSR paint uses the correct skeleton shape.

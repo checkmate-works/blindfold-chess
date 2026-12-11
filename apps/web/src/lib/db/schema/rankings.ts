@@ -65,8 +65,8 @@ import { createdAtOnly, softDeleteTimestamp, updatedAtOnly } from './columns';
  *
  * A removed row stays in the table but appears in no read: every path that
  * reads `challenge_results` composes `liveChallengeResult()` (or spells
- * `deleted_at IS NULL` in raw SQL), and the RLS select policy hides it from
- * `anon` / `authenticated`. Who removed it and why is not stored on the row;
+ * `deleted_at IS NULL` in raw SQL); client roles cannot read the table at
+ * all. Who removed it and why is not stored on the row;
  * that lives in `moderation_actions`, following the repository's pattern of a
  * state flag plus an append-only event log. `deleted_by` / `reason` columns
  * would keep a second copy of the audit log to drift from it, and a physical

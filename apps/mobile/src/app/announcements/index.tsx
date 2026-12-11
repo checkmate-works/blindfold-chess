@@ -2,7 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection, SkeletonListSection } from "../../components";
+import {
+  ListRow,
+  ListSection,
+  Screen,
+  SkeletonListSection,
+} from "../../components";
 import { AnnouncementRow } from "../../features/announcements/AnnouncementRow";
 import {
   fetchAnnouncementPage,
@@ -30,6 +35,7 @@ export default function AnnouncementList() {
   }, [language]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     void loadFirst();
   }, [loadFirst]);
 
@@ -51,54 +57,56 @@ export default function AnnouncementList() {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await loadFirst();
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      {list === null ? (
-        <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />
-      ) : (
-        <ListSection>
-          {list === "failed" ? (
-            <ListRow title={t("announcements.loadFailed")} />
-          ) : list.items.length === 0 ? (
-            <ListRow title={t("announcements.empty")} />
-          ) : (
-            [
-              ...list.items.map((announcement) => (
-                <AnnouncementRow
-                  key={announcement.slug}
-                  announcement={announcement}
-                />
-              )),
-              list.page < list.totalPages ? (
-                <ListRow
-                  key="more"
-                  testID="announcements-more"
-                  title={
-                    loadingMore
-                      ? t("records.loading")
-                      : t("announcements.loadMore")
-                  }
-                  accessory="none"
-                  disabled={loadingMore}
-                  onPress={() => void loadMore(list)}
-                />
-              ) : null,
-            ]
-          )}
-        </ListSection>
-      )}
-    </ScrollView>
+    <Screen edges={[]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await loadFirst();
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        {list === null ? (
+          <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />
+        ) : (
+          <ListSection>
+            {list === "failed" ? (
+              <ListRow title={t("announcements.loadFailed")} />
+            ) : list.items.length === 0 ? (
+              <ListRow title={t("announcements.empty")} />
+            ) : (
+              [
+                ...list.items.map((announcement) => (
+                  <AnnouncementRow
+                    key={announcement.slug}
+                    announcement={announcement}
+                  />
+                )),
+                list.page < list.totalPages ? (
+                  <ListRow
+                    key="more"
+                    testID="announcements-more"
+                    title={
+                      loadingMore
+                        ? t("records.loading")
+                        : t("announcements.loadMore")
+                    }
+                    accessory="none"
+                    disabled={loadingMore}
+                    onPress={() => void loadMore(list)}
+                  />
+                ) : null,
+              ]
+            )}
+          </ListSection>
+        )}
+      </ScrollView>
+    </Screen>
   );
 }
 

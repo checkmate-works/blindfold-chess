@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { unstable_isUnrecognizedActionError as isUnrecognizedActionError } from 'next/navigation';
 
@@ -87,6 +87,19 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
    * so the EXP-grant Server Action is invoked at most once per solved run.
    */
   const savedRef = useRef(false);
+  /**
+   * The pending auto-navigate to /result, cancelled on unmount: a player who
+   * leaves the puzzle within the delay (a link, Back) must not be pulled to
+   * the result page of a puzzle they already left. The save itself is not
+   * cancelled, so the EXP grant and the reload-on-unknown-action still run.
+   */
+  const navigateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (navigateTimerRef.current) clearTimeout(navigateTimerRef.current);
+    },
+    []
+  );
 
   const finishSolve = useCallback(
     ({ solutionLine, attempts, playerMoveCount, peekCount, playerMoves }: FinishSolveArgs) => {
@@ -148,7 +161,8 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
           captureError(err, '[usePuzzleCompletion] savePuzzleResult');
         });
 
-      setTimeout(() => {
+      navigateTimerRef.current = setTimeout(() => {
+        navigateTimerRef.current = null;
         if (reloadingForNewDeployment) return;
         const finalUrl = expEventId
           ? `${baseUrl}?grant=${encodeURIComponent(expEventId)}`

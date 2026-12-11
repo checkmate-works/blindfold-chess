@@ -183,8 +183,7 @@ export type NewUserRank = typeof userRanks.$inferInsert;
  *
  * @design Writes go through the server's Drizzle connection only
  *
- * `authenticated` gets SELECT on its own rows and nothing else (RLS policy in
- * `drizzle/supabase/rls_policies.sql`, GRANT in `foreign_keys_and_grants.sql`).
+ * Client roles hold no privilege on it (`drizzle/supabase/foreign_keys_and_grants.sql`).
  * The FK to `auth.users` is defined in that custom SQL, like `user_ranks`.
  */
 export const dojoStepCompletions = pgTable(

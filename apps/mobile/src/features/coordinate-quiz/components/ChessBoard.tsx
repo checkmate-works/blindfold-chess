@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import { View, StyleSheet, useWindowDimensions } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { coordinatesToSquare } from "@blindfold-chess/features/coordinate-quiz";
 import type { ResolvedBoardOrientation } from "@blindfold-chess/types";
 
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { borderRadius } from "../../../theme";
 import type { Square } from "../lib/types";
@@ -10,9 +11,10 @@ import { ChessBoardSquare } from "./ChessBoardSquare";
 import type { SquareHighlight } from "./ChessBoardSquare";
 
 /**
- * The web board's `max-w-md`. A phone is narrower, so the board spans the
- * screen edge to edge with square corners, as the web's does below its `sm`
- * breakpoint; on a wider screen it stops here and rounds its corners.
+ * The web board's `max-w-md`. A phone's content column is narrower, so the
+ * board spans it edge to edge with square corners, as the web's does below
+ * its `sm` breakpoint; in a wider column it stops here and rounds its
+ * corners.
  */
 const MAX_BOARD_SIZE = 448;
 
@@ -30,11 +32,11 @@ export function ChessBoard({
   onSquarePress,
   disabled,
 }: ChessBoardProps) {
-  const { width: screenWidth } = useWindowDimensions();
+  const columnWidth = useContentWidth();
   const { preferences } = useGamePreferences();
-  const boardSize = Math.min(screenWidth, MAX_BOARD_SIZE);
+  const boardSize = Math.min(columnWidth, useBoardSizeLimit(MAX_BOARD_SIZE));
   const squareSize = boardSize / 8;
-  const rounded = boardSize < screenWidth;
+  const rounded = boardSize < columnWidth;
 
   const boardRows = useMemo(
     () =>

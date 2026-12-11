@@ -55,7 +55,8 @@
  * - Tables: `ranks` (admin-managed master data), `user_ranks` (INSERT-only
  *   achievement history, service role only) and `dojo_step_completions`
  *   (completed guide pages and passed exam problems, read by `exam_problem`)
- *   in `./schema/ranks.ts`; RLS in `drizzle/supabase/rls_policies.sql`.
+ *   in `./schema/ranks.ts`; client roles cannot reach them
+ *   (`drizzle/supabase/foreign_keys_and_grants.sql`).
  * - Exam problems: the problems and the grader are shared constants in
  *   `@blindfold-chess/features/dojo-journey`; `lib/dojo/exam.ts` grades and
  *   records a pass, `lib/dojo/step-completions.ts` reads and writes the

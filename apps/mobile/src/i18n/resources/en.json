@@ -30,7 +30,7 @@
     "play": "Play",
     "practice": "Practice",
     "settings": "Settings",
-    "learn": "Learn",
+    "mypage": "My Page",
     "dojo": "Dojo"
   },
   "home": {
@@ -1061,12 +1061,13 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "title": "Learn",
     "sampleGame": "Replay the sample game",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
     "toContents": "Back to Learn contents",
     "guide": "Guide",
-    "description": "Educational articles and guides to improve your chess understanding",
+    "description": "Guides for each rank, articles and columns",
     "columns": "Columns",
     "guidePagesRead": "{{done}} of {{total}} pages read",
     "practiceThis": "Practice this",
@@ -1216,6 +1217,7 @@
       "title": "Enter Confirmation Code",
       "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
       "changeEmail": "Change email address",
+      "noEmailTitle": "Didn’t get the email?",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",
@@ -1224,7 +1226,7 @@
       "rateLimited": "Too many attempts. Please try again later.",
       "resend": "Resend code",
       "resent": "We've sent a new code.",
-      "linkFallback": "If you confirmed with the link in the email, sign in instead."
+      "linkFallback": "Confirmed with the email link?"
     },
     "setupUsername": {
       "title": "Create Your Account",
@@ -1667,12 +1669,12 @@
         "body": "The top of Home shows the rank to aim for next and what to do now to get there. When in doubt, start from its button."
       },
       "tabs": {
-        "title": "The tabs below",
-        "body": "Dojo shows the road to black belt, Practice lists every exercise, Play starts a game against the AI, and Learn holds the guides."
+        "title": "The tabs",
+        "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."
       },
       "account": {
         "title": "My Page",
-        "body": "The person icon at the top right opens My Page. Your records, the settings and the help are there, and you can watch this introduction again from it."
+        "body": "The My Page tab holds your records, the settings and the help. You can watch this introduction again from there too."
       }
     },
     "dojo": {
@@ -1691,20 +1693,6 @@
       "journey": {
         "title": "Road to black belt",
         "body": "Every rank in order. Tap a row to see what that rank teaches and what it asks for."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Before you start",
-        "body": "From the top, this screen shows how to play with an example, the settings, and the related guides. When you are ready, start from the buttons at the bottom."
-      },
-      "training": {
-        "title": "Training",
-        "body": "Practice at your own pace with no time limit. The × at the top ends it whenever you like. It is a good place to start."
-      },
-      "challenge": {
-        "title": "Challenge",
-        "body": "See how many you can get right in 60 seconds. The run ends at your third mistake."
       }
     }
   },
