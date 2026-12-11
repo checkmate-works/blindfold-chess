@@ -158,6 +158,7 @@ export function useGameSession({ locale }: UseGameSessionOptions) {
   // point, so the prefix has genuinely shrunk — ratchet it down permanently
   // (it never grows back, even if play advances past the old length again).
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSetupPlies((prev) => (prev !== undefined && moves.length < prev ? moves.length : prev));
   }, [moves.length]);
 

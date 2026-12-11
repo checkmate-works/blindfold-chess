@@ -320,6 +320,7 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   // The lift: the sheet's covered strip while a request can be shown.
   useEffect(() => {
     if (request === null || blocked) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLift(0);
       return;
     }
@@ -340,6 +341,7 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
 
   // The hole: hidden on every trigger, placed once the target is at rest.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSpot(null);
     // A lift of 0 under a showable request means it has not been applied yet.
     if (request === null || blocked || lift === 0) return;

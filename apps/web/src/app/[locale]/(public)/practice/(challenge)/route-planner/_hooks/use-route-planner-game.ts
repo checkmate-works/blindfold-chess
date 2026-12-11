@@ -67,6 +67,7 @@ export function useRoutePlannerGame({ locale, allowedPieces, mode, stagedCoordin
   // Initialize first problem on mount
   useEffect(() => {
     if (!problem && gameState === 'playing') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       startNewProblem();
     }
   }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps

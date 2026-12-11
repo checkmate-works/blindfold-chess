@@ -87,6 +87,7 @@ export function ThemeProvider({ children, disableTransitionOnChange = false }: P
   useEffect(() => {
     const stored = readStoredTheme();
     const resolved = stored === 'system' ? getSystemTheme() : stored;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setThemeState(stored);
     setResolvedTheme(resolved);
     applyTheme(resolved);

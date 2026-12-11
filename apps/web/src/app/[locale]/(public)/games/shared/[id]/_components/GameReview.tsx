@@ -248,6 +248,7 @@ export function GameReview({
   });
   const generatedReview = generation.state.phase === 'done' ? generation.state.review : null;
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     if (generatedReview) setReview(generatedReview);
   }, [generatedReview]);
   // Stable identity: `?? []` fresh on every render would defeat the memos below.

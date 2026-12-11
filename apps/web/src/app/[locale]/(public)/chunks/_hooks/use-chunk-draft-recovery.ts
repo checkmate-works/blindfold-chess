@@ -73,6 +73,7 @@ export function useChunkDraftRecovery({
     board.setFlipped(draft.flipped);
     board.setUserFlipped(draft.userFlipped);
     form.applyDraft(draft);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setHydratedFromDraft(true);
     // The board/form hooks are stable for the lifetime of this component —
     // omit them from deps so a setter identity change doesn't re-hydrate

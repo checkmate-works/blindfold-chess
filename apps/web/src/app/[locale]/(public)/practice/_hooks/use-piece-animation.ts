@@ -93,6 +93,7 @@ export function usePieceAnimation({
       animationFrameRef.current = undefined;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setCurrentFen(initialFen);
     setShowPlayButton(!autoPlay);
     setAnimatingPiece(null);
@@ -184,6 +185,7 @@ export function usePieceAnimation({
   // Auto-play on mount if enabled
   useEffect(() => {
     if (autoPlay && !isAnimating && showPlayButton && moveDetails) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       animateMove();
     }
   }, [autoPlay, animateMove, isAnimating, showPlayButton, moveDetails]);

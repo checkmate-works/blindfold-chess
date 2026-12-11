@@ -17,6 +17,7 @@ export function GameSelector({ games, isProcessing, renderActions }: Props) {
   const [selectedGameIds, setSelectedGameIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSelectedGameIds((prev) => {
       const currentGameIds = new Set(games.map((g) => g.id));
       const filtered = new Set([...prev].filter((id) => currentGameIds.has(id)));

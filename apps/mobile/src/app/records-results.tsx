@@ -115,6 +115,7 @@ export default function RecordsResultsScreen() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setState(null);
     void loadPage(1);
   }, [loadPage]);

@@ -51,6 +51,7 @@ export function usePostImageAttachFlow({
     if (!pendingNav || isDirty) return;
     if (pendingNav.kind === 'push') router.push(pendingNav.path);
     else router.refresh();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setPendingNav(null);
   }, [pendingNav, isDirty, router]);
 

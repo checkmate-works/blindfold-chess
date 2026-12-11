@@ -34,6 +34,7 @@ export function RankAchievedBadge({ slug, label }: Props) {
 
   useEffect(() => {
     if (authLoading || !user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setIsAchieved(false);
       return;
     }

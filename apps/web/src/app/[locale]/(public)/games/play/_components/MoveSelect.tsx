@@ -34,6 +34,7 @@ export function MoveSelect({ fen, onSubmit, onChange, disabled, placeholder }: P
 
   // Reset selection when FEN changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSelectedMove('');
     setIsOpen(false);
   }, [fen]);

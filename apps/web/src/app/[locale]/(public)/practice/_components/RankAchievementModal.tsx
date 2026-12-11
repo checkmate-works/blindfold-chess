@@ -37,6 +37,7 @@ export function RankAchievementModal({ locale, grantedRanks: grantedOnPage }: Pr
   useEffect(() => {
     const stashed = takeGrantedRanks();
     if (stashed.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setGrantedRanks(stashed);
       setIsOpen(true);
     }
@@ -44,6 +45,7 @@ export function RankAchievementModal({ locale, grantedRanks: grantedOnPage }: Pr
 
   useEffect(() => {
     if (grantedOnPage && grantedOnPage.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setGrantedRanks(grantedOnPage);
       setIsOpen(true);
     }
