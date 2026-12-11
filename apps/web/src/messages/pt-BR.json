@@ -5929,8 +5929,10 @@
   },
   "support": {
     "title": "Apoie o Xadrez às Cegas",
+    "pageTitle": "Apoio",
+    "heading": "Apoie o {siteName}",
     "description": "O Xadrez às Cegas é gratuito para todos, com todos os recursos e sem anúncios. Apoie todo mês ou uma única vez.",
-    "intro1": "O Xadrez às Cegas é gratuito para todos, com todos os recursos e sem anúncios.",
+    "intro1": "O {siteName} é gratuito para todos, com todos os recursos e sem anúncios.",
     "intro2": "Os custos de servidores e desenvolvimento são cobertos por quem escolhe apoiá-lo.",
     "intro3": "O apoio é voluntário. Ele não muda o que você pode usar.",
     "monthly": {

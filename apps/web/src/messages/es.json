@@ -5929,8 +5929,10 @@
   },
   "support": {
     "title": "Apoya Ajedrez a Ciegas",
+    "pageTitle": "Apoyo",
+    "heading": "Apoya a {siteName}",
     "description": "Ajedrez a Ciegas es gratuito para todos, con todas las funciones y sin anuncios. Apóyalo cada mes o una sola vez.",
-    "intro1": "Ajedrez a Ciegas es gratuito para todos, con todas las funciones y sin anuncios.",
+    "intro1": "{siteName} es gratuito para todos, con todas las funciones y sin anuncios.",
     "intro2": "Los costes de servidores y desarrollo los cubren las personas que deciden apoyarlo.",
     "intro3": "El apoyo es voluntario. No cambia lo que puedes usar.",
     "monthly": {

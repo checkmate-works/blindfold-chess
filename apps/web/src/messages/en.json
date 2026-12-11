@@ -5929,8 +5929,10 @@
   },
   "support": {
     "title": "Support Blindfold Chess",
+    "pageTitle": "Support",
+    "heading": "Support {siteName}",
     "description": "Blindfold Chess is free for everyone, with every feature and no ads. Support it monthly or once.",
-    "intro1": "Blindfold Chess is free for everyone, with every feature and no ads.",
+    "intro1": "{siteName} is free for everyone, with every feature and no ads.",
     "intro2": "Server and development costs are covered by people who choose to support it.",
     "intro3": "Support is voluntary. It does not change what you can use.",
     "monthly": {

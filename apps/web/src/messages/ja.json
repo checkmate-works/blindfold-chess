@@ -5929,8 +5929,10 @@
   },
   "support": {
     "title": "Blindfold Chess を支援する",
+    "pageTitle": "サポート",
+    "heading": "{siteName}を支援する",
     "description": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。毎月、または一度だけ支援できます。",
-    "intro1": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。",
+    "intro1": "{siteName}は、すべての機能を無料・広告なしで提供しています。",
     "intro2": "サーバーや開発の費用は、支援してくださる方々によって支えられています。",
     "intro3": "支援は任意です。支援の有無で使える機能は変わりません。",
     "monthly": {

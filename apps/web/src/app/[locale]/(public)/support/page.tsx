@@ -5,6 +5,13 @@
  * Asks visitors to support the site, monthly or once, and starts the Stripe
  * Checkout for whichever they pick.
  *
+ * ## Titles
+ * The page title is the short section name ("Support"), and the section
+ * title under it names the service by its brand name (`metadata.siteName`,
+ * 心眼チェス / Shingan Chess), the name the header shows, as the other
+ * content pages do. The document `<title>` keeps `support.title`, written
+ * with the search-facing name, for search results.
+ *
  * ## Support is optional and buys nothing
  * Every feature is free for everyone. Support unlocks no feature, lifts no
  * limit and adds no badge, and no permission check reads whether someone
@@ -44,7 +51,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
 
-import { PageLayout } from '@/app/[locale]/_components';
+import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 
@@ -64,16 +71,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SupportPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'support' });
+  const tMetadata = await getTranslations({ locale, namespace: 'metadata' });
+  const siteName = tMetadata('siteName');
 
   return (
-    <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
-      <div className="mx-auto max-w-2xl space-y-6">
+    <PageLayout title={t('pageTitle')} locale={locale} breadcrumb={[{ label: t('pageTitle') }]}>
+      <SectionTitle>{t('heading', { siteName })}</SectionTitle>
+      <div className="mx-auto mt-6 max-w-2xl space-y-6">
         <Suspense fallback={null}>
           <SupportThanks />
         </Suspense>
 
         <div className="space-y-2 text-muted-foreground">
-          <p>{t('intro1')}</p>
+          <p>{t('intro1', { siteName })}</p>
           <p>{t('intro2')}</p>
           <p>{t('intro3')}</p>
         </div>
