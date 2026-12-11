@@ -5974,6 +5974,8 @@
     "statusInactive": "Inactivo",
     "cancelingNote": "Tu apoyo mensual está programado para finalizar.",
     "endsOn": "Finaliza el {date}",
+    "monthlyAmount": "Importe mensual",
+    "amountPerMonth": "{amount} / mes",
     "nextBilling": "Próxima fecha de facturación",
     "manageSupport": "Gestionar tu apoyo"
   },

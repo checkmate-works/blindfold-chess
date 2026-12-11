@@ -5974,6 +5974,8 @@
     "statusInactive": "Inactive",
     "cancelingNote": "Your monthly support is set to stop.",
     "endsOn": "Ends on {date}",
+    "monthlyAmount": "Monthly amount",
+    "amountPerMonth": "{amount} / month",
     "nextBilling": "Next billing date",
     "manageSupport": "Manage your support"
   },

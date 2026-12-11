@@ -2,7 +2,7 @@
 // schema slice — billing.
 //
 // Stripe customer linkage and subscription lifecycle state.
-import { index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { createdAtOnly, timestamps } from './columns';
 
@@ -71,9 +71,20 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  * @design stripePriceId for future multi-plan identification
  *
  * Stores the Stripe Price ID to identify which plan a subscription belongs to.
- * Monthly support comes in several fixed tiers, each its own Stripe Price, and
- * a supporter can move between them in the Stripe customer portal; the
- * column records which tier the subscription is on now.
+ * Monthly support is one $1 Price taken as many times as the supporter's
+ * amount, so every support subscription carries the same Price; the amount is
+ * in `amountMinor`.
+ *
+ * @design amountMinor and currency: what the subscription bills per period
+ *
+ * The Price's unit amount times the subscription item's quantity, in the
+ * currency's smallest unit (cents for USD), and the lowercase ISO currency
+ * code Stripe uses. Stored rather than derived from `stripePriceId` because
+ * the amount lives in the quantity, which the supporter changes in the
+ * customer portal; the mirror rewrites both on every subscription event, so
+ * they follow that change. Only /mypage reads them, to show the monthly
+ * amount. Nullable: rows written before the columns existed have no value
+ * until their next event, and the card then leaves the amount out.
  *
  * @design cancelAt timestamp
  *
@@ -96,6 +107,8 @@ export const subscriptions = pgTable(
     userId: uuid('user_id').notNull(), // references auth.users -- FK defined in custom SQL
     stripeSubscriptionId: varchar('stripe_subscription_id', { length: 255 }).unique().notNull(),
     stripePriceId: varchar('stripe_price_id', { length: 255 }).notNull(),
+    amountMinor: integer('amount_minor'),
+    currency: varchar('currency', { length: 3 }),
     status: varchar('status', { length: 50 }).notNull(), // Stripe subscription status
     cancelAt: timestamp('cancel_at', { withTimezone: true }),
     currentPeriodStart: timestamp('current_period_start', { withTimezone: true }).notNull(),

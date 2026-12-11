@@ -97,3 +97,20 @@ export const MONTHLY_SUPPORT_LOOKUP_KEY = 'support_monthly_usd';
  * server-side amount validation, for no gain over Stripe's screen.
  */
 export const ONE_TIME_SUPPORT_LOOKUP_KEY = 'support_one_time_usd';
+
+/**
+ * A subscription's per-period amount as the support pages write money: `$7`
+ * for whole dollars and `$7.50` otherwise, the same in every locale, because
+ * support is charged in US dollars whatever the visitor's language and the
+ * support page writes its amounts this way. A currency other than USD (none
+ * is sold today) falls back to the amount and the uppercase code, `12.00 EUR`,
+ * rather than guessing a symbol.
+ *
+ * @param amountMinor - The amount in the currency's smallest unit (cents)
+ * @param currency - Stripe's lowercase ISO currency code
+ */
+export function formatSupportAmount(amountMinor: number, currency: string): string {
+  const major = amountMinor / 100;
+  const digits = Number.isInteger(major) ? major.toString() : major.toFixed(2);
+  return currency === 'usd' ? `$${digits}` : `${major.toFixed(2)} ${currency.toUpperCase()}`;
+}

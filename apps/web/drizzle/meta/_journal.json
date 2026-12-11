@@ -652,6 +652,13 @@
       "when": 1796681887094,
       "tag": "20261207221807_drop_ads_and_user_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796982431434,
+      "tag": "20261211094711_add_subscription_amount",
+      "breakpoints": true
     }
   ]
 }

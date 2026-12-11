@@ -39,8 +39,14 @@ export function toSubscriptionFields(subscription: Stripe.Subscription) {
     throw new Error(`Subscription ${subscription.id} has no items`);
   }
   const terminated = subscription.status === 'canceled';
+  // Monthly support is a $1 Price times a quantity, so the amount billed is
+  // the product of the two. A Price without a fixed unit amount (none is used
+  // for subscriptions today) leaves the amount unknown rather than wrong.
+  const unitAmount = item.price.unit_amount;
   return {
     stripePriceId: item.price.id,
+    amountMinor: unitAmount === null ? null : unitAmount * (item.quantity ?? 1),
+    currency: unitAmount === null ? null : item.price.currency,
     status: subscription.status,
     cancelAt:
       !terminated && subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,

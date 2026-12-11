@@ -6,6 +6,7 @@ import {
   MONTHLY_SUPPORT_LOOKUP_KEY,
   MONTHLY_SUPPORT_PRESETS,
   ONE_TIME_SUPPORT_LOOKUP_KEY,
+  formatSupportAmount,
   isMonthlySupportAmount,
 } from './support-options';
 
@@ -59,5 +60,16 @@ describe('Stripe Price lookup keys', () => {
 
   it('names the one-time Price support_one_time_usd', () => {
     expect(ONE_TIME_SUPPORT_LOOKUP_KEY).toBe('support_one_time_usd');
+  });
+});
+
+describe('formatSupportAmount', () => {
+  it.each([
+    [700, 'usd', '$7'],
+    [50000, 'usd', '$500'],
+    [750, 'usd', '$7.50'],
+    [1200, 'eur', '12.00 EUR'],
+  ])('writes %d minor units of %s as %s', (amountMinor, currency, expected) => {
+    expect(formatSupportAmount(amountMinor, currency)).toBe(expected);
   });
 });

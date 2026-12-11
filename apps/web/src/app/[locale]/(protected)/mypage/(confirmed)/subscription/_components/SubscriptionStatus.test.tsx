@@ -26,6 +26,8 @@ function buildSubscription(overrides: Partial<Subscription> = {}): Subscription 
     userId: 'user-1',
     stripeSubscriptionId: 'stripe_sub_1',
     stripePriceId: 'price_1',
+    amountMinor: 700,
+    currency: 'usd',
     status: 'active',
     cancelAt: null,
     currentPeriodStart: new Date('2026-04-01T00:00:00Z'),
@@ -173,6 +175,27 @@ describe('SubscriptionStatus', () => {
       expect(screen.queryByText('nextBilling')).not.toBeInTheDocument();
       expect(screen.queryByText('cancelingNote')).not.toBeInTheDocument();
       expect(screen.queryByText('manageSupport')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('monthly amount', () => {
+    it('shows the amount the subscription bills each month', () => {
+      render(<SubscriptionStatus subscription={buildSubscription()} locale="en" />);
+
+      expect(screen.getByText('monthlyAmount')).toBeInTheDocument();
+      expect(screen.getByText('amountPerMonth')).toBeInTheDocument();
+    });
+
+    it('leaves the amount out for a row written before the amount was recorded', () => {
+      render(
+        <SubscriptionStatus
+          subscription={buildSubscription({ amountMinor: null, currency: null })}
+          locale="en"
+        />
+      );
+
+      expect(screen.queryByText('monthlyAmount')).not.toBeInTheDocument();
+      expect(screen.getByText('nextBilling')).toBeInTheDocument();
     });
   });
 });

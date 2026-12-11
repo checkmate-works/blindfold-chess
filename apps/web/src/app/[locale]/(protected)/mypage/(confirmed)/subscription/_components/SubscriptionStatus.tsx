@@ -6,6 +6,7 @@ import {
   isCancellationScheduled,
   isSubscriptionActive,
 } from '@/lib/billing/subscription-constants';
+import { formatSupportAmount } from '@/lib/billing/support-options';
 import type { Subscription } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -63,6 +64,16 @@ export function SubscriptionStatus({ subscription, locale }: Props) {
       </div>
 
       <dl className="mt-4 space-y-2 text-sm">
+        {subscription.amountMinor !== null && subscription.currency !== null && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">{t('monthlyAmount')}</dt>
+            <dd className="font-medium">
+              {t('amountPerMonth', {
+                amount: formatSupportAmount(subscription.amountMinor, subscription.currency),
+              })}
+            </dd>
+          </div>
+        )}
         {isCanceling && (
           <div>
             <dt className="text-muted-foreground">{t('cancelingNote')}</dt>

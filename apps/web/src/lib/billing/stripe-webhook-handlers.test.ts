@@ -73,12 +73,16 @@ function createMockSubscription(
     priceId?: string;
     periodStart?: number;
     periodEnd?: number;
+    unitAmount?: number | null;
+    quantity?: number;
   }
 ): Stripe.Subscription {
   const {
     priceId = 'price_abc',
     periodStart = 1700000000,
     periodEnd = 1702592000,
+    unitAmount = 100,
+    quantity = 7,
     ...rest
   } = overrides ?? {};
 
@@ -89,7 +93,8 @@ function createMockSubscription(
     items: {
       data: [
         {
-          price: { id: priceId },
+          price: { id: priceId, unit_amount: unitAmount, currency: 'usd' },
+          quantity,
           current_period_start: periodStart,
           current_period_end: periodEnd,
         },
@@ -108,11 +113,25 @@ describe('toSubscriptionFields', () => {
 
     expect(fields).toEqual({
       stripePriceId: 'price_abc',
+      amountMinor: 700,
+      currency: 'usd',
       status: 'active',
       cancelAt: null,
       currentPeriodStart: new Date(1700000000 * 1000),
       currentPeriodEnd: new Date(1702592000 * 1000),
     });
+  });
+
+  it('records the monthly amount as the unit amount times the quantity', () => {
+    const fields = toSubscriptionFields(createMockSubscription({ unitAmount: 100, quantity: 42 }));
+    expect(fields.amountMinor).toBe(4200);
+    expect(fields.currency).toBe('usd');
+  });
+
+  it('leaves the amount unknown for a Price without a fixed unit amount', () => {
+    const fields = toSubscriptionFields(createMockSubscription({ unitAmount: null }));
+    expect(fields.amountMinor).toBeNull();
+    expect(fields.currency).toBeNull();
   });
 
   it('should handle trialing status', () => {

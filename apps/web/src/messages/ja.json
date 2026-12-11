@@ -5974,6 +5974,8 @@
     "statusInactive": "無効",
     "cancelingNote": "毎月の支援は停止の手続き済みです。",
     "endsOn": "{date} に終了します",
+    "monthlyAmount": "毎月の支援額",
+    "amountPerMonth": "{amount} / 月",
     "nextBilling": "次回請求日",
     "manageSupport": "支援内容を管理する"
   },
