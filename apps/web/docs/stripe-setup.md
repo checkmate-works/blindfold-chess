@@ -187,6 +187,27 @@ stripe trigger customer.subscription.deleted
 - **Proration behavior**: `None`. The new amount applies from the next billing
   date.
 
+The quantity limits can also be set from the Stripe CLI, which is how the test
+sandbox was configured (find the configuration ID with
+`stripe billing_portal configurations list`, and the Product and Price IDs with
+`stripe prices list --lookup-keys support_monthly_usd`):
+
+```bash
+stripe billing_portal configurations update bpc_... \
+  -d "features[subscription_update][enabled]=true" \
+  -d "features[subscription_update][default_allowed_updates][0]=quantity" \
+  -d "features[subscription_update][proration_behavior]=none" \
+  -d "features[subscription_update][products][0][product]=prod_..." \
+  -d "features[subscription_update][products][0][prices][0]=price_..." \
+  -d "features[subscription_update][products][0][adjustable_quantity][enabled]=true" \
+  -d "features[subscription_update][products][0][adjustable_quantity][minimum]=1" \
+  -d "features[subscription_update][products][0][adjustable_quantity][maximum]=500"
+```
+
+The portal then shows **Update plan** on the subscription, and the supporter
+sets the quantity there; the plan reads as `$1.00 / month` with the quantity
+beside it, and the total below it is the new monthly amount.
+
 ### Payment methods
 
 - **Update payment methods**: Enabled
