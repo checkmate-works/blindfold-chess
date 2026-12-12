@@ -144,6 +144,12 @@ Deployment guide for Vercel and Supabase: monorepo Root Directory configuration,
 
 See [docs/deployment.md](docs/deployment.md) for details.
 
+## Firewall
+
+Production is behind the Vercel Firewall, configured in Vercel rather than in this repository. Crawlers are rate-limited there because a fast crawl of uncached pages fills the database session pooler.
+
+See [docs/firewall.md](docs/firewall.md) for why each rule exists and how to read and change the live rules.
+
 ## Environment Variables
 
 Configuration for site URL, database connection, Google Analytics, cookie consent banner, Sentry error tracking, and contact form (Resend).
