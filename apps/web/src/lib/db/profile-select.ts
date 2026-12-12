@@ -31,6 +31,8 @@ export const SOCIAL_AUTHOR_COLUMNS = {
   ...AUTHOR_PROFILE_COLUMNS,
   flair: profiles.flair,
   country: profiles.country,
+  supporterBadgeShape: profiles.supporterBadgeShape,
+  supporterBadgeColor: profiles.supporterBadgeColor,
 } as const;
 
 /**
@@ -84,6 +86,8 @@ export const maskedSocialAuthorColumns = () => ({
   avatarUrl: presentableOrNull<string>(profiles.avatarUrl),
   flair: presentableOrNull<string>(profiles.flair),
   country: presentableOrNull<string>(profiles.country),
+  supporterBadgeShape: presentableOrNull<string>(profiles.supporterBadgeShape),
+  supporterBadgeColor: presentableOrNull<string>(profiles.supporterBadgeColor),
 });
 
 /** The raw-SQL spelling of {@link isPresentableProfile} against `profiles p`. */

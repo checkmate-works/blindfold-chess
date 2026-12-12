@@ -34,8 +34,8 @@ export type AuthorProfile = {
 export type IdentifiedAuthorProfile = AuthorProfile & { id: string };
 
 /**
- * {@link AuthorProfile} plus the two chips rendered beside the name: the
- * country flag and the flair emoji.
+ * {@link AuthorProfile} plus the chips rendered beside the name: the
+ * country flag, the flair emoji and the supporter badge.
  *
  * This is the type counterpart of `SOCIAL_AUTHOR_COLUMNS` in
  * `@/lib/db/profile-select`, the same way `AuthorProfile` pairs with
@@ -54,6 +54,13 @@ export type IdentifiedAuthorProfile = AuthorProfile & { id: string };
 export type SocialAuthorProfile = AuthorProfile & {
   country: string | null;
   flair: string | null;
+  /**
+   * The supporter badge (サポーターバッジ) as stored: a shape name and a
+   * colour name, both `null` when the author wears none. Rendered by
+   * `SupporterBadge`, which draws nothing for a pair it does not know.
+   */
+  supporterBadgeShape: string | null;
+  supporterBadgeColor: string | null;
 };
 
 /**
@@ -95,5 +102,7 @@ export function toSocialAuthorProfile(
     avatarUrl: author.avatarUrl,
     country: author.country,
     flair: author.flair,
+    supporterBadgeShape: author.supporterBadgeShape,
+    supporterBadgeColor: author.supporterBadgeColor,
   };
 }

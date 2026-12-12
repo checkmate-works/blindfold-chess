@@ -270,6 +270,8 @@ export function ProfileForm({ locale, profile, askJoinAnnouncement }: ProfileFor
             avatarUrl,
             country: cardFields.country || null,
             flair: cardFields.flair || null,
+            supporterBadgeShape: profile.supporterBadgeShape,
+            supporterBadgeColor: profile.supporterBadgeColor,
           }}
         />
       )}

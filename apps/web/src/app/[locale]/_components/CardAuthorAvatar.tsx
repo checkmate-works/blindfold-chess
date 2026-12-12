@@ -18,8 +18,8 @@ type Props = {
 };
 
 /**
- * The author slot of an activity card: a small avatar with the name, flair
- * and country chips, linked to the profile.
+ * The author slot of an activity card: a small avatar with the name, the
+ * supporter badge, flair and country chips, linked to the profile.
  *
  * Every card that renders one — the four home-feed cards, the rank-update
  * card, the topic post card — passed the same seven props, so a chip added
@@ -40,6 +40,8 @@ export function CardAuthorAvatar({ author, displayName, locale, linkToProfile = 
       size="sm"
       flair={author?.flair}
       country={author?.country}
+      supporterBadgeShape={author?.supporterBadgeShape}
+      supporterBadgeColor={author?.supporterBadgeColor}
     />
   );
 }

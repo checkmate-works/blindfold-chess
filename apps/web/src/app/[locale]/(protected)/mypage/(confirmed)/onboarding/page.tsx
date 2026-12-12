@@ -76,6 +76,8 @@ export default async function OnboardingPage({ params }: Props) {
           avatarUrl: profile.avatarUrl,
           country: profile.country,
           flair: profile.flair,
+          supporterBadgeShape: profile.supporterBadgeShape,
+          supporterBadgeColor: profile.supporterBadgeColor,
         }}
         currentBio={profile.bio}
         canAnnounce={!hasDecided}

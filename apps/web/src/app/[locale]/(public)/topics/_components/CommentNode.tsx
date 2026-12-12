@@ -186,6 +186,8 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
               locale={locale}
               flair={node.author?.flair}
               country={node.author?.country}
+              supporterBadgeShape={node.author?.supporterBadgeShape}
+              supporterBadgeColor={node.author?.supporterBadgeColor}
             >
               {/*
                 Wrap the timestamp in a block-level <div> so it lands below the

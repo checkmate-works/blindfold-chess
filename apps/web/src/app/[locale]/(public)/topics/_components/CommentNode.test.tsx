@@ -75,6 +75,8 @@ function makeNode(overrides: Partial<CommentTreeNode> & { id: string }): Comment
       displayName: 'Alice',
       avatarUrl: null,
       flair: null,
+      supporterBadgeShape: null,
+      supporterBadgeColor: null,
       country: null,
     },
     replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },

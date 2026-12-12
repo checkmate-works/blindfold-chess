@@ -33,6 +33,8 @@ const member: SocialAuthorProfile = {
   avatarUrl: null,
   country: 'JP',
   flair: null,
+  supporterBadgeShape: null,
+  supporterBadgeColor: null,
 };
 
 function renderPrompt() {

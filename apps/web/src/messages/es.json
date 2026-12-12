@@ -5958,6 +5958,38 @@
       "payment": "Los pagos los procesa Stripe de forma segura, en dólares estadounidenses.",
       "monthlyChange": "Puedes cambiar el importe o dejar el apoyo mensual en cualquier momento desde Mi Página.",
       "refund": "El apoyo no es deducible de impuestos. Por lo general, los pagos no son reembolsables; <contact>contáctanos</contact> si pagaste por error."
+    },
+    "badge": {
+      "heading": "Insignia de colaborador",
+      "descriptionEligible": "Gracias por tu apoyo. Elige una insignia para mostrar junto a tu nombre: cualquier forma en cualquier color. Solo cambia cómo se ve tu nombre.",
+      "descriptionLocked": "Quien haya apoyado el sitio, de forma mensual o puntual, puede elegir una insignia para mostrar junto a su nombre.",
+      "previewName": "Tu nombre",
+      "shapeLegend": "Forma",
+      "colorLegend": "Color",
+      "wear": "Usar esta insignia",
+      "update": "Cambiar insignia",
+      "remove": "Quitar insignia",
+      "saved": "Insignia guardada.",
+      "removed": "Insignia quitada.",
+      "error": "No se pudo guardar. Inténtalo de nuevo en un momento.",
+      "shapes": {
+        "heart": "Corazón",
+        "star": "Estrella",
+        "crown": "Corona",
+        "gem": "Gema",
+        "sparkle": "Destello",
+        "shield": "Escudo"
+      },
+      "colors": {
+        "gold": "Oro",
+        "silver": "Plata",
+        "bronze": "Bronce",
+        "red": "Rojo",
+        "pink": "Rosa",
+        "purple": "Morado",
+        "blue": "Azul",
+        "green": "Verde"
+      }
     }
   },
   "MypageSubscription": {
@@ -6761,5 +6793,8 @@
   "StreakReminder": {
     "title": "La práctica de hoy",
     "body": "Bastan unos minutos. ¿Imaginas el tablero un momento?"
+  },
+  "supporterBadge": {
+    "label": "Colaborador"
   }
 }

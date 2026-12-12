@@ -46,6 +46,8 @@ const loadProfileByUsername = (username: string) =>
           bio: profiles.bio,
           country: profiles.country,
           flair: profiles.flair,
+          supporterBadgeShape: profiles.supporterBadgeShape,
+          supporterBadgeColor: profiles.supporterBadgeColor,
           fideId: profiles.fideId,
           chesscomUsername: profiles.chesscomUsername,
           lichessUsername: profiles.lichessUsername,

@@ -16,6 +16,8 @@ type ProfileForIdentity = {
   avatarUrl: string | null;
   flair: string | null;
   country: string | null;
+  supporterBadgeShape: string | null;
+  supporterBadgeColor: string | null;
   bio: string | null;
   fideId: string | null;
   chesscomUsername: string | null;
@@ -82,6 +84,8 @@ export function ProfileIdentitySection({
         displayName={profile.displayName}
         flair={profile.flair}
         country={profile.country}
+        supporterBadgeShape={profile.supporterBadgeShape}
+        supporterBadgeColor={profile.supporterBadgeColor}
         locale={locale}
         action={
           isOwnProfile ? (

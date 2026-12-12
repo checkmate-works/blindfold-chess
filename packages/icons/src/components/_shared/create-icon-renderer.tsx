@@ -24,6 +24,7 @@ import type { SideMarkerSide } from "../../data/marks";
 import { getRatingFaceData } from "../../data/rating-faces";
 import { spinnerData } from "../../data/spinner";
 import { streakData } from "../../data/streak";
+import { supporterBadgeData } from "../../data/supporter-badge";
 import type {
   StrokeIconSvgData,
   SvgElement,
@@ -35,6 +36,7 @@ import type {
   ChessPieceIconProps,
   MedalIconProps,
   PracticeIconProps,
+  SupporterBadgeIconProps,
   RatingFaceIconProps,
   SpinnerIconProps,
   SideMarkerIconProps,
@@ -304,6 +306,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
                 fill={layer.paint === "stroke" ? "none" : color}
                 stroke={layer.paint === "fill" ? "none" : color}
                 strokeWidth={layer.strokeWidth}
+                fillRule={layer.fillRule}
               />
             );
           }
@@ -362,6 +365,17 @@ export function createIconRenderer(primitives: IconPrimitives) {
     return renderToned(sideMarkerData[side], rest);
   }
 
+  /**
+   * The badge a supporter wears beside their name, in the `shape` they
+   * picked; `color` is the badge colour they picked.
+   */
+  function SupporterBadgeIcon({
+    shape,
+    ...rest
+  }: SupporterBadgeIconProps & ContainerExtras) {
+    return renderToned(supporterBadgeData[shape], rest);
+  }
+
   const UndoIcon = createStrokeIcon(undoData, "UndoIcon");
   const FlagIcon = createStrokeIcon(flagData, "FlagIcon");
   const NewMemberIcon = createStrokeIcon(newMemberData, "NewMemberIcon");
@@ -408,6 +422,7 @@ export function createIconRenderer(primitives: IconPrimitives) {
     TrophyIcon,
     CelebrationIcon,
     SideMarkerIcon,
+    SupporterBadgeIcon,
     CorrectIcon,
     IncorrectIcon,
     WarningIcon,

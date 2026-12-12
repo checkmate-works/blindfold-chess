@@ -5958,6 +5958,38 @@
       "payment": "Payments are processed securely by Stripe, in US dollars.",
       "monthlyChange": "You can change the amount or stop monthly support at any time from My Page.",
       "refund": "Support is not tax-deductible. Payments are generally non-refundable; <contact>contact us</contact> if you paid by mistake."
+    },
+    "badge": {
+      "heading": "Supporter badge",
+      "descriptionEligible": "Thank you for supporting us. Choose a badge to show next to your name: any shape in any colour. It changes how your name looks, nothing else.",
+      "descriptionLocked": "Anyone who has supported the site, monthly or once, can choose a badge to show next to their name.",
+      "previewName": "Your name",
+      "shapeLegend": "Shape",
+      "colorLegend": "Colour",
+      "wear": "Wear this badge",
+      "update": "Update badge",
+      "remove": "Remove badge",
+      "saved": "Your badge is saved.",
+      "removed": "Your badge is removed.",
+      "error": "Could not save. Please try again shortly.",
+      "shapes": {
+        "heart": "Heart",
+        "star": "Star",
+        "crown": "Crown",
+        "gem": "Gem",
+        "sparkle": "Sparkle",
+        "shield": "Shield"
+      },
+      "colors": {
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze",
+        "red": "Red",
+        "pink": "Pink",
+        "purple": "Purple",
+        "blue": "Blue",
+        "green": "Green"
+      }
     }
   },
   "MypageSubscription": {
@@ -6761,5 +6793,8 @@
   "StreakReminder": {
     "title": "Today's practice",
     "body": "A few minutes is plenty. Picture the board for a moment?"
+  },
+  "supporterBadge": {
+    "label": "Supporter"
   }
 }

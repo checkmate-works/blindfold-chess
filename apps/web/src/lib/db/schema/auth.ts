@@ -94,6 +94,27 @@ export const profiles = pgTable(
      * `@/lib/users/profile-visibility`.
      */
     profileVisibility: varchar('profile_visibility', { length: 16 }).notNull().default('public'),
+    /**
+     * When this member first supported the site (a monthly subscription or
+     * a one-time payment), or `null` if they never have. It is what lets a
+     * member choose a supporter badge (サポーターバッジ): written by the
+     * Stripe webhook on a completed Checkout and never cleared, so the
+     * badge stays with someone who supported once, after a subscription
+     * ends too. Written only once, so a later payment leaves the date of
+     * the first.
+     */
+    supporterSince: timestamp('supporter_since', { withTimezone: true }),
+    /**
+     * The supporter badge shown beside this member's name: a shape
+     * (`SUPPORTER_BADGE_SHAPES` in `@blindfold-chess/icons`) and a colour
+     * (`SUPPORTER_BADGE_COLORS` in `@blindfold-chess/ui`), chosen freely
+     * and independently on /support. Both `null` means no badge, which is
+     * also every member's state until they pick one; the check keeps the
+     * two set or unset together. Stored as names, so retuning a colour or
+     * redrawing a shape changes nobody's choice.
+     */
+    supporterBadgeShape: varchar('supporter_badge_shape', { length: 16 }),
+    supporterBadgeColor: varchar('supporter_badge_color', { length: 16 }),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...createdAtOnly,
@@ -132,6 +153,10 @@ export const profiles = pgTable(
     check(
       'profiles_chk_profile_visibility',
       sql`${table.profileVisibility} IN ('public', 'private')`
+    ),
+    check(
+      'profiles_chk_supporter_badge',
+      sql`(${table.supporterBadgeShape} IS NULL) = (${table.supporterBadgeColor} IS NULL)`
     ),
   ]
 );

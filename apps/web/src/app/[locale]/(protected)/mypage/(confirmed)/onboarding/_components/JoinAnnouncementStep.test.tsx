@@ -33,6 +33,8 @@ const member: SocialAuthorProfile = {
   avatarUrl: 'https://cdn/alice.png',
   country: 'JP',
   flair: null,
+  supporterBadgeShape: null,
+  supporterBadgeColor: null,
 };
 
 type Answer = Parameters<typeof JoinAnnouncementStep>[0]['answer'];

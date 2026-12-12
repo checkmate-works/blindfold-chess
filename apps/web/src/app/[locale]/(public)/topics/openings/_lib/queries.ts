@@ -14,10 +14,11 @@ import {
   topicPostRatings,
   topicPosts,
 } from '@/lib/db';
-import type { Profile, TopicPost, TopicPostRating } from '@/lib/db';
+import type { TopicPost, TopicPostRating } from '@/lib/db';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
+import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import { buildProfilePostQuery } from '@/app/[locale]/(public)/topics/_lib/build-profile-post-query';
@@ -53,7 +54,7 @@ export {
 export type { OpeningWithChildren } from './opening-master-queries';
 
 export type OpeningPostWithAuthor = TopicPost & {
-  author: Pick<Profile, 'username' | 'displayName' | 'avatarUrl' | 'flair' | 'country'> | null;
+  author: SocialAuthorProfile | null;
   rating: Pick<TopicPostRating, 'preferenceRating' | 'proficiencyRating'> | null;
 };
 

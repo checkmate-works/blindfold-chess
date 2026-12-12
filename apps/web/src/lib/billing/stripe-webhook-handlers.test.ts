@@ -54,6 +54,11 @@ vi.mock('@/lib/billing/stripe', () => ({
   getStripe: () => mockStripe,
 }));
 
+const mockRecordSupporter = vi.fn();
+vi.mock('@/lib/billing/supporter-record', () => ({
+  recordSupporter: (...args: unknown[]) => mockRecordSupporter(...args),
+}));
+
 const mockCaptureMessage = vi.mocked(captureMessage);
 vi.mock('@sentry/nextjs');
 
@@ -276,19 +281,52 @@ describe('toSubscriptionFields', () => {
 // ── handleCheckoutCompleted ──────────────────────────────────────────
 
 describe('handleCheckoutCompleted', () => {
-  it('records nothing for a one-time support payment (payment mode) and completes normally', async () => {
-    // One-time support is not stored anywhere in the app; Stripe is the
-    // ledger. The event must still be acknowledged, not thrown, so Stripe
-    // does not keep redelivering it.
+  it('records a paid one-time support payment as support, without mirroring anything', async () => {
+    // The payment itself stays in Stripe, the ledger; the app keeps only the
+    // fact that the member has supported, which lets them pick a badge.
     const session = {
       mode: 'payment',
-      subscription: 'sub_123',
+      payment_status: 'paid',
+      subscription: null,
+      customer: 'cus_456',
     } as unknown as Stripe.Checkout.Session;
+    mockSelectLimit.mockResolvedValue([{ userId: 'user_789' }]);
 
     await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
 
     expect(vi.mocked(mockStripe.subscriptions.retrieve)).not.toHaveBeenCalled();
     expect(mockInsertValues).not.toHaveBeenCalled();
+    expect(mockRecordSupporter).toHaveBeenCalledWith('user_789');
+  });
+
+  it('does not record a one-time payment that is not paid yet', async () => {
+    const session = {
+      mode: 'payment',
+      payment_status: 'unpaid',
+      customer: 'cus_456',
+    } as unknown as Stripe.Checkout.Session;
+
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
+
+    expect(mockRecordSupporter).not.toHaveBeenCalled();
+  });
+
+  it('reports a paid one-time payment from an unknown customer and records nothing', async () => {
+    const session = {
+      id: 'cs_unknown',
+      mode: 'payment',
+      payment_status: 'paid',
+      customer: 'cus_unknown',
+    } as unknown as Stripe.Checkout.Session;
+    mockSelectLimit.mockResolvedValue([]);
+
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
+
+    expect(mockCaptureMessage).toHaveBeenCalledWith(
+      expect.stringContaining('(session: cs_unknown, one-time payment)'),
+      'error'
+    );
+    expect(mockRecordSupporter).not.toHaveBeenCalled();
   });
 
   it('should skip if session mode is setup', async () => {
@@ -487,6 +525,7 @@ describe('handleCheckoutCompleted', () => {
     );
     expect(mockOnConflictDoUpdate).toHaveBeenCalled();
     expect(revalidateTag).toHaveBeenCalledWith(subscriptionStatusTag('user_789'), { expire: 60 });
+    expect(mockRecordSupporter).toHaveBeenCalledWith('user_789');
   });
 
   it('should pass subscription ID as string to stripe.subscriptions.retrieve', async () => {
