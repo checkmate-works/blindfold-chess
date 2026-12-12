@@ -6788,7 +6788,21 @@
   },
   "Streak": {
     "note": "racha de {days} días",
-    "longest": "mejor: {days} días"
+    "longest": "mejor: {days} días",
+    "appModal": {
+      "open": "Sobre el recordatorio de la app",
+      "title": "Recibe un recordatorio diario para practicar",
+      "descriptionPhone": "La app para móvil puede recordarte practicar con una notificación push a la hora que elijas, para que no pierdas tu racha.",
+      "descriptionDesktop": "La app para móvil puede recordarte practicar con una notificación push a la hora que elijas, para que no pierdas tu racha. Instálala en tu teléfono.",
+      "scanHint": "Escanéalo con la cámara del teléfono para abrir la App Store",
+      "badgeAlt": "Descárgalo en el App Store",
+      "qrLabel": "Código QR que abre la página de la app en la App Store",
+      "androidTesters": "Apúntate para probar la app de Android",
+      "androidCta": "Únete a la beta de Android",
+      "alreadyInstalled": "¿Ya tienes la app?",
+      "openSettings": "Abre los ajustes de la app",
+      "sameAccount": "Inicia sesión en la app con la misma cuenta que usas aquí."
+    }
   },
   "StreakReminder": {
     "title": "La práctica de hoy",

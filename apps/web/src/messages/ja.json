@@ -6788,7 +6788,21 @@
   },
   "Streak": {
     "note": "{days}日連続",
-    "longest": "最長 {days}日"
+    "longest": "最長 {days}日",
+    "appModal": {
+      "open": "アプリのリマインダーについて",
+      "title": "毎日の練習をアプリでお知らせ",
+      "descriptionPhone": "スマホアプリなら、決まった時間にプッシュ通知で練習をお知らせします。連続記録を途切れさせずに続けられます。",
+      "descriptionDesktop": "スマホアプリなら、決まった時間にプッシュ通知で練習をお知らせします。連続記録を途切れさせずに続けられます。お使いのスマホでインストールしてください。",
+      "scanHint": "スマホのカメラで読み取ると App Store が開きます",
+      "badgeAlt": "App Store からダウンロード",
+      "qrLabel": "App Store のアプリのページを開く QR コード",
+      "androidTesters": "Android 版の先行登録を受け付けています",
+      "androidCta": "Android 版の先行登録へ",
+      "alreadyInstalled": "インストール済みの方は",
+      "openSettings": "アプリの設定を開く",
+      "sameAccount": "アプリには今のアカウントでそのままログインできます。"
+    }
   },
   "StreakReminder": {
     "title": "今日の練習",

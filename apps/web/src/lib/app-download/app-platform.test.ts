@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { detectAppPlatform } from './app-platform';
+import { detectAppPlatform, detectBrowserAppPlatform } from './app-platform';
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
@@ -34,5 +34,25 @@ describe('detectAppPlatform', () => {
   it('treats a missing User-Agent as other', () => {
     expect(detectAppPlatform(null)).toBe('other');
     expect(detectAppPlatform('')).toBe('other');
+  });
+});
+
+describe('detectBrowserAppPlatform', () => {
+  it('takes a Mac User-Agent with a touch screen for an iPad', () => {
+    expect(detectBrowserAppPlatform({ userAgent: MAC_SAFARI, maxTouchPoints: 5 })).toBe('ios');
+  });
+
+  it('leaves a real Mac, which reports no touch points, as other', () => {
+    expect(detectBrowserAppPlatform({ userAgent: MAC_SAFARI, maxTouchPoints: 0 })).toBe('other');
+    expect(detectBrowserAppPlatform({ userAgent: WINDOWS_CHROME, maxTouchPoints: 10 })).toBe(
+      'other'
+    );
+  });
+
+  it('agrees with the server-side check for phones', () => {
+    expect(detectBrowserAppPlatform({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5 })).toBe('ios');
+    expect(detectBrowserAppPlatform({ userAgent: ANDROID_CHROME, maxTouchPoints: 5 })).toBe(
+      'android'
+    );
   });
 });

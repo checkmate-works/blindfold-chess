@@ -6788,7 +6788,21 @@
   },
   "Streak": {
     "note": "sequência de {days} dias",
-    "longest": "melhor: {days} dias"
+    "longest": "melhor: {days} dias",
+    "appModal": {
+      "open": "Sobre o lembrete do app",
+      "title": "Receba um lembrete diário para praticar",
+      "descriptionPhone": "O app para celular pode lembrar você de praticar com uma notificação push no horário que escolher, para não perder sua sequência.",
+      "descriptionDesktop": "O app para celular pode lembrar você de praticar com uma notificação push no horário que escolher, para não perder sua sequência. Instale-o no seu celular.",
+      "scanHint": "Escaneie com a câmera do celular para abrir a App Store",
+      "badgeAlt": "Baixar na App Store",
+      "qrLabel": "Código QR que abre a página do app na App Store",
+      "androidTesters": "Inscreva-se para testar o app para Android",
+      "androidCta": "Participe do beta para Android",
+      "alreadyInstalled": "Já tem o app?",
+      "openSettings": "Abra as configurações do app",
+      "sameAccount": "Entre no app com a mesma conta que você usa aqui."
+    }
   },
   "StreakReminder": {
     "title": "Prática de hoje",

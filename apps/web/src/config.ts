@@ -92,6 +92,18 @@ export const ANDROID_TESTING_OPT_IN_URL = `https://play.google.com/apps/testing/
  * switch described above.
  */
 export const ANDROID_BETA_PATH = 'android-beta';
+/**
+ * Opens the native app's settings screen, where a member turns on the daily
+ * practice reminder. A custom-scheme link (the `scheme` in
+ * `apps/mobile/app.json`; Expo Router maps the path `settings` to the
+ * settings screen), because the app declares no Universal Links / App Links.
+ *
+ * It works only where the app is installed: on a phone without it, iOS
+ * Safari shows "the address is invalid" and Android does nothing. So it is
+ * offered only beside the install button, to members who say they already
+ * have the app, never as the main action.
+ */
+export const MOBILE_APP_SETTINGS_URL = 'blindfold-chess://settings';
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 /**
  * True under `next dev`, and for a production build served from this machine

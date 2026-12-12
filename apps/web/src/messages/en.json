@@ -6788,7 +6788,21 @@
   },
   "Streak": {
     "note": "{days}-day streak",
-    "longest": "best {days} days"
+    "longest": "best {days} days",
+    "appModal": {
+      "open": "About the app's reminder",
+      "title": "Get a daily practice reminder",
+      "descriptionPhone": "The mobile app can remind you to practise with a push notification at a time you choose, so your streak never slips.",
+      "descriptionDesktop": "The mobile app can remind you to practise with a push notification at a time you choose, so your streak never slips. Install it on your phone.",
+      "scanHint": "Scan with your phone's camera to open the App Store",
+      "badgeAlt": "Download on the App Store",
+      "qrLabel": "QR code that opens the app's App Store page",
+      "androidTesters": "Sign up to test the Android app",
+      "androidCta": "Join the Android beta",
+      "alreadyInstalled": "Already have the app?",
+      "openSettings": "Open the app's settings",
+      "sameAccount": "Sign in to the app with the account you use here."
+    }
   },
   "StreakReminder": {
     "title": "Today's practice",
