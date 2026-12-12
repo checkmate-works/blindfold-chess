@@ -210,6 +210,21 @@ ALTER TABLE "join_announcement_decisions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "join_announcement_decisions" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
+-- content_reports (server-side only; deny-by-default)
+-- =============================================================================
+-- RLS on with no policy, so a grant re-added by mistake still exposes no row.
+-- The app's Drizzle connection bypasses RLS, so this does not decide what a
+-- viewer may report; `loadReportTarget` does.
+ALTER TABLE "content_reports" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "content_reports" FORCE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- terms_acceptances (server-side only; deny-by-default)
+-- =============================================================================
+ALTER TABLE "terms_acceptances" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "terms_acceptances" FORCE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- stripe_customers
 -- =============================================================================
 ALTER TABLE "stripe_customers" ENABLE ROW LEVEL SECURITY;
@@ -642,3 +657,9 @@ DROP POLICY IF EXISTS "tags_select" ON "tags";
 
 ALTER TABLE "position_tags" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "position_tags_select" ON "position_tags";
+
+ALTER TABLE "report_resolution_claims" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "report_resolution_claims" FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE "report_notification_batches" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "report_notification_batches" FORCE ROW LEVEL SECURITY;

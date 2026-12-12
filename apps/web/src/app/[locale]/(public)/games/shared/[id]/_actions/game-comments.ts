@@ -13,11 +13,12 @@ import {
 import { getPublicGameAuthorId } from '@/lib/db/games-read';
 import { performEntityToggleLike } from '@/lib/db/like-actions';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
-import { validateContentValue } from '@/lib/validations/content';
+import { OBJECTIONABLE_CONTENT_ERROR, validateContentValue } from '@/lib/validations/content';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 export type AddGameCommentInput = {
@@ -40,13 +41,20 @@ export type DeleteGameCommentResponse = { success: true } | { success: false; er
 
 /**
  * Same body rule as topic posts (required, at most `MAX_CONTENT_LENGTH` once
- * trimmed). This surface folds both failure reasons into a single
- * `invalid_body` code: the form enforces the limit client-side, so the
- * distinction never reaches a user.
+ * trimmed, no blocked words). An empty or oversized body folds into a single
+ * `invalid_body` code: the form enforces both client-side, so the
+ * distinction never reaches a user. A blocked word is the exception — only
+ * the server knows the list, so it keeps its own code
+ * (`OBJECTIONABLE_CONTENT_ERROR`) and the thread can say why the comment
+ * was refused.
  */
-function normalizeBody(body: unknown): string | null {
+function normalizeBody(body: unknown): { body: string } | { error: string } {
   const result = validateContentValue(body);
-  return 'error' in result ? null : result.content;
+  if (!('error' in result)) return { body: result.content };
+  return {
+    error:
+      result.error === OBJECTIONABLE_CONTENT_ERROR ? OBJECTIONABLE_CONTENT_ERROR : 'invalid_body',
+  };
 }
 
 /**
@@ -78,12 +86,18 @@ export async function addGameCommentAction(
       parentId = input.parentId;
     }
 
-    const body = normalizeBody(input.body);
-    if (body === null) return { success: false, error: 'invalid_body' };
+    const normalized = normalizeBody(input.body);
+    if ('error' in normalized) return { success: false, error: normalized.error };
+    const { body } = normalized;
 
     const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.createGameComment);
     if ('error' in guardResult) return { success: false, error: guardResult.error };
     const { user } = guardResult;
+
+    // A comment is text other members read, so it needs acceptance of the
+    // current terms; checked before any lookup or write.
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return { success: false, ...termsError };
 
     // A reply must target a live comment on the same game; it inherits that
     // comment's ply (authoritative — the client-sent ply is ignored for replies).
@@ -168,17 +182,22 @@ export async function editGameCommentAction(
       return { success: false, error: 'invalid_input' };
     }
     const normalized = normalizeBody(body);
-    if (normalized === null) return { success: false, error: 'invalid_body' };
+    if ('error' in normalized) return { success: false, error: normalized.error };
 
     const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.editGameComment);
     if ('error' in guardResult) return { success: false, error: guardResult.error };
     const { user } = guardResult;
 
+    // Editing rewrites text other members read; comments written before
+    // the current terms carry no acceptance of them, so the edit is gated.
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return { success: false, ...termsError };
+
     const authorId = await getGameCommentAuthorId(commentId);
     if (authorId === undefined) return { success: false, error: 'not_found' };
     if (authorId !== user.id) return { success: false, error: 'forbidden' };
 
-    const result = await editGameComment(commentId, normalized);
+    const result = await editGameComment(commentId, normalized.body);
     if (!result) return { success: false, error: 'not_found' };
 
     return { success: true, updatedAt: result.updatedAt.toISOString() };

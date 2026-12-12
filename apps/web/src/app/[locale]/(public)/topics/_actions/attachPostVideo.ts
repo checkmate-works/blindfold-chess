@@ -4,6 +4,7 @@ import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
 import { db, postVideoAttachments } from '@/lib/db';
 import { parseYouTubeUrl } from '@/lib/games/youtube-validator';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
   SOURCE_URL_MAX_LENGTH,
   reasonToErrorKey,
@@ -90,6 +91,10 @@ export async function attachPostVideo(input: { postId: string; url: string }): P
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Adding an attachment publishes content other members see on the post.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   // Parent-post existence + ownership + not soft-deleted. Same posture
   // as `attachPostFen` — a soft-deleted post is reported as postNotFound.

@@ -10,8 +10,11 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 
 import { isValidGameTitle } from '@/lib/games/publish-constants';
 import { getSharedGameByPublishedId } from '@/lib/games/shared-game-store';
+import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
+import { TermsAcceptanceCheckbox } from '@/app/[locale]/_components/TermsAcceptanceCheckbox';
+import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -43,6 +46,10 @@ export function EditGameClient({
   locale,
 }: Props) {
   const t = useTranslations('sharedGames');
+  const common = useTranslations('Common');
+  const { user } = useAuth();
+  const needsConsent = !user;
+  const [accepted, setAccepted] = useState(false);
   const router = useRouter();
 
   const [ownership, setOwnership] = useState<Ownership>(isRegisteredOwner ? 'owner' : 'checking');
@@ -82,7 +89,7 @@ export function EditGameClient({
   }
 
   const trimmedTitle = title.trim();
-  const canSubmit = isValidGameTitle(trimmedTitle) && !submitting;
+  const canSubmit = isValidGameTitle(trimmedTitle) && !submitting && (!needsConsent || accepted);
 
   async function handleSubmit() {
     if (!canSubmit) return;
@@ -91,13 +98,18 @@ export function EditGameClient({
     const res = await updateSharedGameAction({
       gameId,
       title: trimmedTitle,
+      acceptedTermsVersion: accepted ? CURRENT_TERMS_VERSION : undefined,
       description: description.trim() || null,
       token: token ?? undefined,
     });
     if (!res.success) {
       setSubmitting(false);
       setError(
-        res.error === 'forbidden' ? t('detail.errors.forbidden') : t('detail.errors.generic')
+        res.error === TERMS_VERSION_MISMATCH_ERROR
+          ? common('termsConsent.outdated')
+          : res.error === 'forbidden'
+            ? t('detail.errors.forbidden')
+            : t('detail.errors.generic')
       );
       return;
     }
@@ -118,6 +130,9 @@ export function EditGameClient({
 
       {/* Both verdicts here (not yours to edit / unexpected failure) belong
           to the form, not to the title or description box. */}
+      {needsConsent && (
+        <TermsAcceptanceCheckbox checked={accepted} onChange={setAccepted} locale={locale} />
+      )}
       <FormErrorBanner message={error} />
 
       <Button

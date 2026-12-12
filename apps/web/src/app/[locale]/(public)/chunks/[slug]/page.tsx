@@ -9,11 +9,12 @@ import { getTranslations } from 'next-intl/server';
 
 import { BoardFrame } from '@/app/_components';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
-import { FiEdit2 } from 'react-icons/fi';
+import { FiEdit2, FiFlag } from 'react-icons/fi';
 
 import { getOptionalUser } from '@/lib/auth';
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
 import { getChunkBySlugWithProfile } from '@/lib/chunks/queries';
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
@@ -158,10 +159,11 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
           comments: commentCount,
         });
 
-  const [t, tChunks, tEditRequests] = await Promise.all([
+  const [t, tChunks, tEditRequests, tReport] = await Promise.all([
     getTranslations({ locale, namespace: 'topics.chunks' }),
     getTranslations({ locale, namespace: 'chunks' }),
     getTranslations({ locale, namespace: 'chunks.editRequests' }),
+    getTranslations({ locale, namespace: 'report' }),
   ]);
 
   const { status, isDraft, isOwner, calloutViewerState, showEditRequestCallout } =
@@ -316,7 +318,21 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
               />
               <ChunkDeleteButton chunkId={chunk.id} />
             </ActionsMenu>
-          ) : undefined
+          ) : (
+            // Anyone else may report the chunk, signed-out visitors included:
+            // the report page sends them to sign in and back.
+            <ActionsMenu
+              ariaLabel={tChunks('detail.moreActions')}
+              items={[
+                {
+                  key: 'report',
+                  label: tReport('entryLabel'),
+                  href: buildReportHref(locale, 'chunk', chunk.id, `/${locale}/chunks/${slug}`),
+                  icon: <FiFlag className="h-4 w-4" aria-hidden />,
+                },
+              ]}
+            />
+          )
         }
       />
 

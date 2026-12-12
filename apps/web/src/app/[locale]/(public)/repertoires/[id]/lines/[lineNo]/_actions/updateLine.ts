@@ -2,6 +2,7 @@
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { updateRepertoireLine } from '@/lib/repertoires/mutations';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -19,6 +20,9 @@ export async function updateLine(input: {
 }): Promise<ActionResult> {
   const guard = await authenticateAndGuard(RATE_LIMITS.updateRepertoireLine);
   if ('error' in guard) return { error: guard.error };
+  // A course's lines are shown to other members, so editing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(guard.user.id);
+  if (termsError) return termsError;
   const result = await updateRepertoireLine({
     repertoireId: input.repertoireId,
     lineNo: input.lineNo,

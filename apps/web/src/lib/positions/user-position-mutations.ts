@@ -8,6 +8,7 @@ import type { GrantedRank } from '@/lib/db/data/ranks';
 import { diffFields } from '@/lib/db/diff-fields';
 import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import type { DbTx } from '@/lib/db/types';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
   notifyFollowersOfNewPosition,
   notifyPositionForked,
@@ -180,6 +181,10 @@ export async function createPositionEntry(params: {
   }
   const { user } = guardResult;
 
+  // Positions are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   const validationError = params.validate(user.id);
   if (validationError) {
     return { error: validationError };
@@ -319,6 +324,10 @@ export async function updatePositionEntry(params: {
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Positions are shown to other members, so writing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   const validationError = params.validate(user.id);
   if (validationError) {

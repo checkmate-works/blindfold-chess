@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { createNotification } from '@/lib/notifications/notification';
 import { checkRateLimit } from '@/lib/security/rate-limit';
@@ -19,6 +21,8 @@ const mockInsertReturning = vi.fn();
 const mockInsertValues = vi.fn();
 
 vi.mock('@/lib/moderation/block');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/users/activity-log');
 
@@ -193,6 +197,22 @@ describe('createReplyBase', () => {
     });
   });
 
+  describe('terms acceptance', () => {
+    it('refuses a member who has not accepted the current terms before looking up the post', async () => {
+      mockSignedInUser(testUserId);
+      setupParentPostExists();
+      requireCurrentTermsAcceptance.mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await createReplyBase(baseParams);
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+      expect(mockSelectFromWhere).not.toHaveBeenCalled();
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+  });
+
   describe('parent post existence check', () => {
     it('should return postNotFound when no matching post exists', async () => {
       mockSignedInUser(testUserId);
@@ -252,6 +272,15 @@ describe('createReplyBase', () => {
         formData: makeFormData('a'.repeat(2001)),
       });
       expect(result).toEqual({ error: 'contentTooLong' });
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+
+    it('should return moderation.inappropriateContent for a body with a blocked word', async () => {
+      const result = await createReplyBase({
+        ...baseParams,
+        formData: makeFormData('you are a retard'),
+      });
+      expect(result).toEqual({ error: 'moderation.inappropriateContent' });
       expect(mockInsertValues).not.toHaveBeenCalled();
     });
 

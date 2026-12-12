@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -19,6 +21,10 @@ const mockInsertValues = vi.fn();
 const mockInsertReturning = vi.fn();
 const mockGetChunkBySlug = vi.fn();
 const mockSelectProfile = vi.fn();
+
+// Terms acceptance defaults to accepted; the refusal case below drives the
+// gate inside the shared create-post core.
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/moderation/block');
 
@@ -82,6 +88,30 @@ describe('createChunkPost', () => {
 
       const result = await createChunkPost('en', testSlug, {}, makeFormData('hello'));
       expect(result).toEqual({ error: 'profileRequired' });
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('terms acceptance', () => {
+    it('refuses a member who has not accepted the current terms and inserts nothing', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+      mockIsUserBanned.mockResolvedValue(false);
+      requireCurrentTermsAcceptance.mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await createChunkPost('en', testSlug, {}, makeFormData('hello'));
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+
+    it('refuses a body with a blocked word and inserts nothing', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+      mockIsUserBanned.mockResolvedValue(false);
+
+      const result = await createChunkPost('en', testSlug, {}, makeFormData('what a retard'));
+      expect(result).toEqual({ error: 'moderation.inappropriateContent' });
       expect(mockInsertValues).not.toHaveBeenCalled();
     });
   });

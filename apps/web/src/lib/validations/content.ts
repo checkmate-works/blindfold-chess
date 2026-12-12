@@ -1,6 +1,17 @@
+import { containsObjectionableText } from '@/lib/content/objectionable-text';
+
 export const MAX_CONTENT_LENGTH = 2000;
 
-export type ContentValidationError = 'contentRequired' | 'contentTooLong';
+/**
+ * Returned when a body contains a word from the conversation block list.
+ * The value is a dotted key so the post forms resolve it straight from the
+ * shared `moderation` messages; surfaces outside that scope (shared-game
+ * comments) map it to their own key.
+ */
+export const OBJECTIONABLE_CONTENT_ERROR = 'moderation.inappropriateContent';
+
+export type ContentValidationError =
+  'contentRequired' | 'contentTooLong' | typeof OBJECTIONABLE_CONTENT_ERROR;
 
 export type ContentValidationResult = { error: ContentValidationError } | { content: string };
 
@@ -14,6 +25,12 @@ export type ContentValidationResult = { error: ContentValidationError } | { cont
  * that would have fit — `"a".repeat(1998) + "     "` is 2003 characters as
  * typed and 1998 once trimmed — and did so on some surfaces but not others
  * while each of them carried its own copy of this check.
+ *
+ * Because every conversation body (posts, replies, shared-game comments,
+ * on create and on edit) goes through here, this is also where the block
+ * list is applied: a body containing a blocked word is refused with
+ * `OBJECTIONABLE_CONTENT_ERROR` before anything is stored. It runs after
+ * the length checks so an empty or oversized body keeps its own error.
  */
 export function validateContentValue(value: unknown): ContentValidationResult {
   const trimmed = typeof value === 'string' ? value.trim() : '';
@@ -24,6 +41,10 @@ export function validateContentValue(value: unknown): ContentValidationResult {
 
   if (trimmed.length > MAX_CONTENT_LENGTH) {
     return { error: 'contentTooLong' };
+  }
+
+  if (containsObjectionableText(trimmed)) {
+    return { error: OBJECTIONABLE_CONTENT_ERROR };
   }
 
   return { content: trimmed };

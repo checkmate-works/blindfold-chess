@@ -5,6 +5,8 @@ import {
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
 const mockSelectLimit = vi.fn();
 const mockInsertReturning = vi.fn();
@@ -20,6 +22,8 @@ const mockIsUniqueViolation = vi.fn();
 vi.mock('@/lib/moderation/block');
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/users/activity-log', () => ({
   logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
@@ -155,6 +159,22 @@ describe('submitEditRequestEntry', () => {
     });
 
     expect(result).toEqual({ error: 'profileRequired' });
+    expect(mockSelectLimit).not.toHaveBeenCalled();
+    expect(mockInsertValues).not.toHaveBeenCalled();
+  });
+
+  it('refuses a proposer who has not accepted the current terms and writes nothing', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+
+    const result = await submitEditRequestEntry({
+      chunkId: CHUNK_ID,
+      payload: { proposedTitle: 'Kingside fianchetto' },
+    });
+
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(PROPOSER_ID);
     expect(mockSelectLimit).not.toHaveBeenCalled();
     expect(mockInsertValues).not.toHaveBeenCalled();
   });
@@ -308,6 +328,24 @@ describe('acceptEditRequestEntry', () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OWNER_ID } });
   });
 
+  it('refuses acceptance before changing the request or public content', async () => {
+    mockGetEditRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      chunkId: CHUNK_ID,
+      proposerId: PROPOSER_ID,
+      status: 'pending',
+    });
+    mockDraftChunk();
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(await acceptEditRequestEntry(REQUEST_ID)).toEqual({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    expect(mockTxUpdateChunkEditRequests).not.toHaveBeenCalled();
+    expect(mockTxUpdateChunks).not.toHaveBeenCalled();
+  });
+
   it('rejects when the caller is not the chunk owner', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OTHER_USER_ID } });
     mockGetEditRequestById.mockResolvedValue({
@@ -325,6 +363,8 @@ describe('acceptEditRequestEntry', () => {
     expect(result).toEqual({ error: 'unauthorized' });
     expect(mockTxUpdateChunkEditRequests).not.toHaveBeenCalled();
     expect(mockTxUpdateChunks).not.toHaveBeenCalled();
+    // Resolving a suggestion publishes no text of the resolver's own.
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 
   it('rejects when the request is already resolved', async () => {

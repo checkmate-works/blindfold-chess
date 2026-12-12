@@ -36,6 +36,17 @@
     "operaGame": {
       "title": "The Opera Game (Morphy, 1858)",
       "hint": "Tap any move to see that position on a board."
+    },
+    "termsConsent": {
+      "title": "Our Terms of Service have been updated",
+      "body": "The Terms now spell out the rules for posts, comments, and other content you share. Objectionable content and abusive behavior are not tolerated. Please review and agree to keep using your account.",
+      "termsLink": "Read the Terms of Service",
+      "agree": "Agree and continue",
+      "agreeing": "Saving…",
+      "signOut": "Sign out",
+      "error": "Your agreement could not be saved. Please try again.",
+      "outdated": "The Terms of Service were updated again while this page was open. Reload the page to read the current version.",
+      "checkbox": "I agree to the Terms of Service (version {version})."
     }
   },
   "Repertoires": {
@@ -2758,6 +2769,9 @@
       "collapseAriaLabel": "Collapse replies",
       "expandAriaLabel": "Expand replies",
       "deletedComment": "This comment was deleted",
+      "report": "Report",
+      "reportedNotice": "You reported this. It is hidden while we review it.",
+      "showReported": "Show",
       "confirmDeleteTitle": "Delete this comment?",
       "confirmDeleteBody": "This can't be undone.",
       "confirmDelete": "Delete",
@@ -2769,7 +2783,9 @@
         "forbidden": "You don't have permission to do that.",
         "notFound": "This comment no longer exists.",
         "generic": "Could not post your comment. Please try again.",
-        "blocked": "You can't interact with this user."
+        "blocked": "You can't interact with this user.",
+        "termsRequired": "Agree to the current Terms of Service before posting. Reload the page to review them.",
+        "inappropriate": "This text contains language that is not allowed here. Please edit it and try again."
       }
     },
     "create": {
@@ -3163,7 +3179,7 @@
     "dataRetentionDescription": "Data retention periods vary by type:",
     "dataRetentionItem1": "Google Analytics data is retained for 14 months",
     "dataRetentionItem2": "Game data stored in your browser's localStorage is retained on your device until you clear your browser data",
-    "dataRetentionItem3": "Account information and associated game data are retained on our servers until you delete your account",
+    "dataRetentionItem3": "Account data is retained until account deletion under our deletion process. Content you explicitly publish is stored on our servers. Report evidence and moderation records may remain after content or account deletion where necessary to investigate abuse. We review the need to retain this evidence; contact us to request erasure.",
     "changesTitle": "Changes to Privacy Policy",
     "changesDescription": "The Site may update this Privacy Policy as needed. Updated Privacy Policy will take effect from the time it is posted on this page. Please check this page regularly."
   },
@@ -3194,7 +3210,7 @@
     "accountRegistrationItem2": "The operator is not responsible for any damage caused by unauthorized use of your account by third parties.",
     "dataHandlingTitle": "Data Handling (Important)",
     "dataHandlingWarning": "Data storage depends on your account status.",
-    "dataHandlingDescription": "For guest users (without an account), the Service stores game data and settings in your browser's local storage. This data is not persisted on a server-side database, but exists only in your device's browser. Therefore, guest data may be lost in the following situations:",
+    "dataHandlingDescription": "For guest users (without an account), game records and settings are stored in the browser on your device. If you explicitly publish a shared game, its content is saved on our servers. The following situations may cause the data stored only in your browser to be lost:",
     "dataHandlingItem1": "When you clear your browser's browsing history or site data",
     "dataHandlingItem2": "When you uninstall or reinstall your browser",
     "dataHandlingItem3": "When storage capacity limits are exceeded",
@@ -3217,6 +3233,18 @@
     "prohibitedActivitiesItem2": "Activities that place excessive load on the Service",
     "prohibitedActivitiesItem3": "Exploring or exploiting vulnerabilities in the Service",
     "prohibitedActivitiesItem4": "Other activities that violate laws or public order and morals",
+    "userContentTitle": "User Content and Conduct",
+    "userContentDescription": "The Service lets you publish content that other users can see, such as posts, comments, puzzles, and your profile. There is no tolerance for objectionable content or abusive users. You must not post, upload, or share any of the following:",
+    "userContentItem1": "Harassment, bullying, threats, or personal attacks against any person",
+    "userContentItem2": "Hate speech or discrimination based on race, ethnicity, nationality, religion, gender, sexual orientation, disability, or age",
+    "userContentItem3": "Sexually explicit or pornographic material",
+    "userContentItem4": "Content that depicts or encourages violence, self-harm, or illegal acts",
+    "userContentItem5": "Spam, advertising, or repeated unwanted posts",
+    "userContentItem6": "Another person's private information, or impersonation of another person",
+    "userContentItem7": "Content that infringes someone else's copyright or other rights",
+    "userContentReporting": "You can report content or a user with the Report link shown with the content, or through the contact form. We review reports within 24 hours.",
+    "userContentEnforcement": "We may remove content that violates these Terms and suspend the account that posted it, without prior notice.",
+    "userContentBlocking": "You can block another user from their profile page. A blocked user can no longer interact with you, and their content is left out of your lists and feeds.",
     "intellectualPropertyTitle": "Intellectual Property",
     "intellectualPropertyDescription": "Intellectual property rights in content, designs, logos, software, etc. included in the Service belong to the operator or licensors. Users may not reproduce, reprint, or modify these without permission.",
     "disclaimerTitle": "Disclaimer",
@@ -4708,6 +4736,9 @@
       "deleteModalDeleting": "Deleting...",
       "deleteModalReasonRequired": "Reason is required"
     },
+    "reports": {
+      "navLabel": "Reports"
+    },
     "announcements": "Announcements",
     "announcementsTable": {
       "title": "Announcements",
@@ -5060,6 +5091,9 @@
     "expandAriaLabel": "Expand thread",
     "replyButton": "Reply",
     "moreActions": "More actions",
+    "report": "Report",
+    "reportedNotice": "You reported this. It is hidden while we review it.",
+    "showReported": "Show",
     "sortByLabel": "Sort by",
     "joinConversation": "Join the conversation",
     "loadMoreComments": {
@@ -6783,8 +6817,60 @@
       "submit": "Submit"
     }
   },
+  "report": {
+    "title": "Report",
+    "description": "Tell us what is wrong. Your report goes to the moderators. The person you report is not told who reported them.",
+    "targetLabel": {
+      "topic_post": "Post or comment",
+      "game_comment": "Comment on a game",
+      "user": "User profile",
+      "chunk": "Chunk",
+      "position": "Puzzle or position"
+    },
+    "preview": {
+      "empty": "(no text)"
+    },
+    "reasonLegend": "What is the problem?",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassment or bullying",
+      "hate": "Hate speech or discrimination",
+      "sexual": "Sexual content",
+      "violence": "Violence, self-harm, or illegal activity",
+      "privacy": "Private information or impersonation",
+      "other": "Something else"
+    },
+    "detailsLabel": "Details (optional)",
+    "detailsPlaceholder": "Anything that helps us understand the problem",
+    "submit": "Send report",
+    "submitting": "Sending…",
+    "cancel": "Cancel",
+    "entryLabel": "Report",
+    "success": {
+      "title": "Report sent",
+      "body": "Thank you. We review reports within 24 hours.",
+      "hiddenNote": "Until we finish, this post or comment is collapsed for you where it appears in a thread.",
+      "blockPrompt": "If you don't want to see anything from @{username}, you can also block them.",
+      "blockLink": "Block this user",
+      "back": "Go back"
+    },
+    "unavailable": "This content is no longer available, so it cannot be reported.",
+    "ownContent": "You cannot report your own content.",
+    "profileRequired": "Finish registration to send a report.",
+    "profileRequiredLink": "Finish registration",
+    "errors": {
+      "detailsRequired": "Please describe the problem.",
+      "detailsTooLong": "Details must be 1000 characters or fewer.",
+      "rateLimited": "You have sent too many reports today. Please try again tomorrow, or use the contact form.",
+      "targetNotFound": "This content is no longer available.",
+      "cannotReportOwnContent": "You cannot report your own content.",
+      "generic": "The report could not be sent. Please try again."
+    }
+  },
   "moderation": {
-    "blocked": "You can't interact with this user."
+    "blocked": "You can't interact with this user.",
+    "termsAcceptanceRequired": "Agree to the current Terms of Service before posting. Reload the page to review them.",
+    "inappropriateContent": "This text contains language that is not allowed here. Please edit it and try again."
   },
   "Streak": {
     "note": "{days}-day streak",

@@ -10,6 +10,7 @@ import {
   EDIT_REQUEST_TERMINAL_STATUS,
   type ResolveEditRequestParams,
 } from '@/lib/edit-requests/shared';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -83,6 +84,10 @@ export async function submitEditRequestEntry(params: {
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // The suggested text is shown to the chunk's owner, so it needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   if (!params.chunkId) {
     return { error: 'notFound' };
@@ -217,6 +222,11 @@ async function resolveEditRequest(
   // workshop state. Withdrawals stay legal regardless.
   if (params.action !== 'withdraw' && chunk.status !== 'draft') {
     return { error: 'chunkNotDraft' };
+  }
+
+  if (params.action === 'accept') {
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return termsError;
   }
 
   const now = new Date();

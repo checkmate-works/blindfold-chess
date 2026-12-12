@@ -8,6 +8,7 @@ import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
+import { countOpenReportedTargets } from '@/lib/moderation/reports/queue';
 import { ThemeProvider, ThemeScript } from '@/lib/theme';
 
 import { ToastProvider } from '@/app/[locale]/_contexts/ToastContext';
@@ -38,7 +39,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // each page repeats the call, for the reason in `requireAdminPage`'s TSDoc.
   await requireAdminPage();
 
-  const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
+  const [t, openReportedTargets] = await Promise.all([
+    getTranslations({ locale: 'en', namespace: 'Admin' }),
+    countOpenReportedTargets(),
+  ]);
 
   // Sidebar nav: grouped for scannability. Item labels come from i18n (resolved
   // here on the server); group headings are plain English by the admin
@@ -49,6 +53,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     {
       heading: 'Users & Moderation',
       links: [
+        // First in the group, with the number of targets waiting: reports are
+        // to be looked at within 24 hours, so the count is visible from every
+        // admin page rather than only on the queue.
+        {
+          href: '/admin/reports',
+          label:
+            openReportedTargets > 0
+              ? `${t('reports.navLabel')} (${openReportedTargets})`
+              : t('reports.navLabel'),
+        },
         { href: '/admin/users', label: t('users') },
         { href: '/admin/users/stats', label: t('userStats') },
         { href: '/admin/challenge-results', label: t('challengeResults.navLabel') },

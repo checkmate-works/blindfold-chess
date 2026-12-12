@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { profileCacheTag } from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
@@ -24,6 +26,8 @@ vi.mock('@/lib/supabase/server');
 vi.mock('@/lib/moderation/ban');
 
 vi.mock('@/lib/security/rate-limit');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -77,6 +81,23 @@ describe('updateProfile', () => {
       const result = await updateProfile({ displayName: 'ValidName' });
 
       expect(result).toEqual({ success: true });
+    });
+  });
+
+  describe('terms acceptance', () => {
+    it('refuses a member who has not accepted the current terms and writes nothing', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+      mockIsUserBanned.mockResolvedValue(false);
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await updateProfile({ displayName: 'ValidName' });
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+      expect(mockSelectWhere).not.toHaveBeenCalled();
+      expect(mockWhere).not.toHaveBeenCalled();
     });
   });
 

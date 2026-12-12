@@ -8,6 +8,8 @@ import {
 } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { feedItems, positionContentRevisions } from '@/lib/db/schema';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
 /**
  * Unit tests for the shared position CRUD cores. Mirrors the mock harness of
@@ -34,6 +36,8 @@ const mockEvaluateRanksAfterCreate = vi.fn();
 const mockLogActivityEvent = vi.fn();
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/db/rank-evaluation', () => ({
   evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanksAfterCreate(...args),
@@ -706,5 +710,45 @@ describe('deletePositionEntry', () => {
     // Soft-delete leaves the row as the durable record — no activity log.
     expect(mockLogActivityEvent).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe('terms acceptance', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+  });
+
+  it.each([
+    [
+      'createPositionEntry',
+      async () => (await import('./user-position-mutations')).createPositionEntry(baseCreateParams),
+    ],
+    [
+      'updatePositionEntry',
+      async () => (await import('./user-position-mutations')).updatePositionEntry(baseUpdateParams),
+    ],
+  ])(
+    '%s refuses a member who has not accepted the current terms and writes nothing',
+    async (_name, run) => {
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await run();
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(TEST_USER_ID);
+      expect(mockSelectLimit).not.toHaveBeenCalled();
+      expect(mockInsertReturning).not.toHaveBeenCalled();
+      expect(mockTxUpdateWhere).not.toHaveBeenCalled();
+    }
+  );
+
+  it('deletePositionEntry does not ask for the current terms, since deleting publishes nothing', async () => {
+    const { deletePositionEntry } = await import('./user-position-mutations');
+    await deletePositionEntry(baseDeleteParams);
+
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 });

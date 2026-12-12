@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
-import { MAX_CONTENT_LENGTH } from '@/lib/validations/content';
+import { MAX_CONTENT_LENGTH, OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 import { parseRating, validateOpeningPostContent } from './opening-post-input';
 
@@ -81,5 +81,25 @@ describe('validateOpeningPostContent', () => {
         'attachment'
       )
     ).toEqual({ error: 'contentTooLong' });
+  });
+
+  // A rating or an attachment only stands in for an empty body; it must not
+  // turn a refused body into an accepted empty one.
+  it('refuses a body with a blocked word even when a rating is provided', () => {
+    expect(
+      validateOpeningPostContent(
+        formDataOf({ content: 'what a retard', preferenceRating: '3' }),
+        'attachment'
+      )
+    ).toEqual({ error: OBJECTIONABLE_CONTENT_ERROR });
+  });
+
+  it('refuses a body with a blocked word even when an attachment is provided', () => {
+    expect(
+      validateOpeningPostContent(
+        formDataOf({ content: 'what a retard', attachmentFen: '8/8/8/8/8/8/8/8 w - - 0 1' }),
+        'attachmentFen'
+      )
+    ).toEqual({ error: OBJECTIONABLE_CONTENT_ERROR });
   });
 });

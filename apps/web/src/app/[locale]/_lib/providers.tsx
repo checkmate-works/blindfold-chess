@@ -9,6 +9,7 @@ import { IntlThemeShell } from '@/app/_components/IntlThemeShell';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { HistoryTraversalRecovery } from '../_components/HistoryTraversalRecovery';
+import { TermsConsentPrompt } from '../_components/TermsConsentPrompt';
 import { ToastContainer } from '../_components/ToastContainer';
 import { AuthProvider } from '../_contexts/AuthContext';
 import { ToastProvider } from '../_contexts/ToastContext';
@@ -27,6 +28,7 @@ export function Providers({ children, locale, messages }: Props) {
           <AuthProvider>
             <ToastProvider>
               {children}
+              <TermsConsentPrompt />
               <Suspense>
                 <ToastContainer />
                 {/* Inside the guard provider on purpose — its layout

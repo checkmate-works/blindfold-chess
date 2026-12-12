@@ -5,7 +5,9 @@ import { useMemo, useState } from 'react';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import type { GameCommentItem } from '@/lib/db/game-comments';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { MODERATION_BLOCKED_ERROR } from '@/lib/moderation/blocked-error';
+import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 import {
   addGameCommentAction,
@@ -48,6 +50,10 @@ export function useGameCommentThread({
     if (code === 'forbidden') return t('errors.forbidden');
     if (code === 'not_found') return t('errors.notFound');
     if (code === MODERATION_BLOCKED_ERROR) return t('errors.blocked');
+    // The shared `moderation` messages are not loaded on the games pages, so
+    // the two moderation codes map to this thread's own keys.
+    if (code === TERMS_ACCEPTANCE_REQUIRED_ERROR) return t('errors.termsRequired');
+    if (code === OBJECTIONABLE_CONTENT_ERROR) return t('errors.inappropriate');
     return t('errors.generic');
   };
 

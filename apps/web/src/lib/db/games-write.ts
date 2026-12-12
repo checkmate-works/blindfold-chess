@@ -38,6 +38,7 @@ export async function publishGame(params: {
   authorId: string | null;
   game: ValidatedGame;
   columns: GameColumns;
+  acceptedTermsVersion?: string;
 }): Promise<PublishGameResult> {
   const { authorId, game, columns } = params;
 
@@ -53,7 +54,14 @@ export async function publishGame(params: {
     let manageToken: string | undefined;
     if (!authorId) {
       const { token, tokenHash } = generateManageToken();
-      await tx.insert(gameTokens).values({ gameId: row.id, tokenHash });
+      await tx
+        .insert(gameTokens)
+        .values({
+          gameId: row.id,
+          tokenHash,
+          termsVersion: params.acceptedTermsVersion,
+          termsAcceptedAt: new Date(),
+        });
       manageToken = token;
     } else {
       // Surface the publish on the home timeline. Account-less games have no
@@ -108,12 +116,21 @@ export async function softDeleteSharedGame(gameId: string): Promise<void> {
 /** Update an owner-editable field set (title / description). */
 export async function updateSharedGameFields(
   gameId: string,
-  fields: { title: string; description: string | null }
+  fields: { title: string; description: string | null },
+  acceptedTermsVersion?: string
 ): Promise<void> {
-  await db
-    .update(games)
-    .set({ title: fields.title, description: fields.description })
-    .where(eq(games.id, gameId));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(games)
+      .set({ title: fields.title, description: fields.description })
+      .where(eq(games.id, gameId));
+    if (acceptedTermsVersion) {
+      await tx
+        .update(gameTokens)
+        .set({ termsVersion: acceptedTermsVersion, termsAcceptedAt: new Date() })
+        .where(eq(gameTokens.gameId, gameId));
+    }
+  });
 }
 
 /**

@@ -11,9 +11,12 @@ import { LocalStorageGameRepository } from '@/lib/games/local-storage-repository
 import { isValidGameTitle } from '@/lib/games/publish-constants';
 import type { Game } from '@/lib/games/saved-game-types';
 import { recordSharedGame } from '@/lib/games/shared-game-store';
+import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 
 import { stashGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
+import { TermsAcceptanceCheckbox } from '@/app/[locale]/_components/TermsAcceptanceCheckbox';
+import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { publishGameAction } from '../../_actions/publish-game';
@@ -33,6 +36,10 @@ function engineLabel(game: Game): string {
 
 export function PublishGameClient({ locale }: Props) {
   const t = useTranslations('sharedGames');
+  const common = useTranslations('Common');
+  const { hasProfile } = useAuth();
+  const needsConsent = !hasProfile;
+  const [accepted, setAccepted] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const gameId = searchParams.get('gameId');
@@ -82,7 +89,7 @@ export function PublishGameClient({ locale }: Props) {
   }
   const result = game.status; // narrowed to win | loss | draw
   const trimmedTitle = title.trim();
-  const canSubmit = isValidGameTitle(trimmedTitle) && !submitting;
+  const canSubmit = isValidGameTitle(trimmedTitle) && !submitting && (!needsConsent || accepted);
 
   async function handleSubmit() {
     if (!canSubmit) return;
@@ -91,6 +98,7 @@ export function PublishGameClient({ locale }: Props) {
     try {
       const res = await publishGameAction({
         title: trimmedTitle,
+        acceptedTermsVersion: accepted ? CURRENT_TERMS_VERSION : undefined,
         description: description.trim() || null,
         moves: game.moves,
         startingFen: game.startingFen ?? null,
@@ -107,7 +115,11 @@ export function PublishGameClient({ locale }: Props) {
 
       if (!res.success) {
         setError(
-          res.error === 'rateLimited' ? t('new.errors.rateLimited') : t('new.errors.generic')
+          res.error === TERMS_VERSION_MISMATCH_ERROR
+            ? common('termsConsent.outdated')
+            : res.error === 'rateLimited'
+              ? t('new.errors.rateLimited')
+              : t('new.errors.generic')
         );
         setSubmitting(false);
         return;
@@ -147,6 +159,9 @@ export function PublishGameClient({ locale }: Props) {
 
       {/* Both verdicts here (rate limit / unexpected failure) belong to the
           form, not to the title or description box. */}
+      {needsConsent && (
+        <TermsAcceptanceCheckbox checked={accepted} onChange={setAccepted} locale={locale} />
+      )}
       <FormErrorBanner message={error} />
 
       <Button

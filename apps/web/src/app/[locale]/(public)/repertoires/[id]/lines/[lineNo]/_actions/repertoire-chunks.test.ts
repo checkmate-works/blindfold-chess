@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateGuardAndRequireProfile as mockAuthenticateAndGuard } from '@/lib/__mocks__/auth';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
 const mockGetLineForViewer = vi.fn();
 const mockGetForDelete = vi.fn();
@@ -14,6 +16,8 @@ vi.mock('@/lib/notifications/repertoire-chunk-link-notification', () => ({
 }));
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/repertoires/queries', () => ({
   getRepertoireLineForViewer: (...args: unknown[]) => mockGetLineForViewer(...args),
@@ -191,6 +195,25 @@ describe('addRepertoireChunkAction', () => {
     expect(mockNotifyOwner).not.toHaveBeenCalled();
   });
 
+  it('refuses a member who has not accepted the current terms, without inserting', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+
+    const result = await addRepertoireChunkAction({
+      repertoireId: REPERTOIRE_ID,
+      lineNo: 1,
+      ply: 2,
+      chunkId: CHUNK_ID,
+    });
+
+    expect(result).toEqual({ success: false, error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(CALLER);
+    expect(mockGetLineForViewer).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
+    expect(mockNotifyOwner).not.toHaveBeenCalled();
+  });
+
   it('never reaches the line lookup when auth fails', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
 
@@ -229,6 +252,8 @@ describe('deleteRepertoireChunkAction', () => {
 
     expect(result).toEqual({ success: true });
     expect(mockDelete).toHaveBeenCalledWith(LINK_ID);
+    // Removing a link publishes nothing, so it works without the current terms.
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 
   it("allows the repertoire's registered owner (even for someone else's link)", async () => {

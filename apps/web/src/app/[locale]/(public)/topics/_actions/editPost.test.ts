@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { formDataOf } from '@/lib/__test-support__/form-data';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -36,6 +38,8 @@ vi.mock('@/lib/db', async () => ({
 }));
 
 vi.mock('@/lib/moderation/ban');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/security/rate-limit');
 
@@ -110,6 +114,38 @@ describe('editPost', () => {
 
     const result = await editPost(testPostId, 'en', makeFormData('hello'));
     expect(result).toEqual({ error: 'alreadyDeleted' });
+    expect(mockUpdateSetWhere).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member who has not accepted the current terms before reading the post', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+    mockIsUserBanned.mockResolvedValue(false);
+    requireCurrentTermsAcceptance.mockResolvedValueOnce({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+
+    const result = await editPost(testPostId, 'en', makeFormData('hello'));
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(testUserId);
+    expect(mockSelectFromWhereLimit).not.toHaveBeenCalled();
+    expect(mockUpdateSetWhere).not.toHaveBeenCalled();
+  });
+
+  it('refuses an edit that introduces a blocked word', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+    mockIsUserBanned.mockResolvedValue(false);
+    mockSelectFromWhereLimit.mockResolvedValueOnce([
+      {
+        id: testPostId,
+        userId: testUserId,
+        topicType: 'opening',
+        topicKey: 'sicilian-defense',
+        content: 'original',
+        isSpoiler: false,
+        deletedAt: null,
+      },
+    ]);
+
+    const result = await editPost(testPostId, 'en', makeFormData('what a retard'));
+    expect(result).toEqual({ error: 'moderation.inappropriateContent' });
     expect(mockUpdateSetWhere).not.toHaveBeenCalled();
   });
 

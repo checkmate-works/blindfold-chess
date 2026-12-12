@@ -7,6 +7,7 @@ import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { db, topicPosts } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -100,6 +101,12 @@ async function insertReply(
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // A reply is text other members read, so it needs acceptance of the
+  // current terms. Checked before any other validation or write, and here
+  // in the shared core so every create-reply wrapper is covered.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   // Determine parentId, rootPostId, and which post governs reply permission.
   const targetResult = await resolveReplyTarget(targetId, postId, { topicType, topicKey });

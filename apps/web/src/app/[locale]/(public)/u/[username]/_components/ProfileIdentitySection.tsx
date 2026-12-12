@@ -1,8 +1,9 @@
 import { Link } from '@/i18n/routing';
-import { FiEdit2, FiLock, FiSlash } from 'react-icons/fi';
+import { FiEdit2, FiFlag, FiLock, FiSlash } from 'react-icons/fi';
 
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
+import type { ActionsMenuItem } from '@/app/[locale]/_components/ActionsMenu';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -43,6 +44,12 @@ type Props = {
   restricted?: boolean;
   followerCount: number;
   followingCount: number;
+  /**
+   * The "report this profile" menu entry, label and href built on the server.
+   * Shown on someone else's profile to everyone, signed-out visitors
+   * included (the report page sends them to sign in and back).
+   */
+  report: { label: string; href: string };
   labels: {
     editProfile: string;
     /** The owner's menu item into Settings > Privacy (profile visibility). */
@@ -74,8 +81,30 @@ export function ProfileIdentitySection({
   restricted = false,
   followerCount,
   followingCount,
+  report,
   labels,
 }: Props) {
+  // Blocking needs an account, so a signed-out visitor's menu holds only the
+  // report entry.
+  const viewerMenuItems: ActionsMenuItem[] = [
+    ...(isAuthenticated
+      ? [
+          {
+            key: 'block',
+            label: viewerHasBlocked ? labels.unblock : labels.block,
+            href: `/${locale}/u/${profile.username}/block`,
+            icon: <FiSlash className="h-4 w-4" aria-hidden />,
+          },
+        ]
+      : []),
+    {
+      key: 'report',
+      label: report.label,
+      href: report.href,
+      icon: <FiFlag className="h-4 w-4" aria-hidden />,
+    },
+  ];
+
   return (
     <>
       <ProfileHeader
@@ -127,19 +156,7 @@ export function ProfileIdentitySection({
                   isAuthenticated={isAuthenticated}
                 />
               )}
-              {isAuthenticated && (
-                <ActionsMenu
-                  ariaLabel={labels.moreActions}
-                  items={[
-                    {
-                      key: 'block',
-                      label: viewerHasBlocked ? labels.unblock : labels.block,
-                      href: `/${locale}/u/${profile.username}/block`,
-                      icon: <FiSlash className="h-4 w-4" aria-hidden />,
-                    },
-                  ]}
-                />
-              )}
+              <ActionsMenu ariaLabel={labels.moreActions} items={viewerMenuItems} />
             </>
           )
         }

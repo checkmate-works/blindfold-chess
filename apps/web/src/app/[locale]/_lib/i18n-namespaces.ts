@@ -83,6 +83,16 @@ export const NAMESPACE_CLASSIFICATION = {
   articles: 'server',
   banned: 'server',
   gamesPage: 'server',
+  // report: the copy of the report page (target labels, reasons, form,
+  // completion screen, errors). The page is a Server Component that resolves
+  // these strings with `getTranslations` and hands its client form only the
+  // strings it renders as props, so no client file calls
+  // `useTranslations('report')` and the sitewide dictionary does not carry a
+  // page that few visitors open. The "Report" entry links and the collapsed
+  // "you reported this" notices in threads use `topics.*` and
+  // `sharedGames.comments.*`, which already reach the client.
+  report: 'server',
+
   // The practice reminder push, written by the reminder job on the server in
   // each device's language; no screen shows it.
   StreakReminder: 'server',

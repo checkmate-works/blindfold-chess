@@ -6,9 +6,16 @@ import {
   Pressable,
   StyleSheet,
   View,
+  Text,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
+
+import { BottomSheet } from "../../components/BottomSheet";
+import { Button } from "../../components/Button";
+import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
+import { openWebPage } from "../../lib/web-pages";
+import { acceptTermsVersion, readTermsAcceptance } from "./terms-acceptance";
 
 import { refreshAccount } from "../../auth/use-auth";
 import { useTheme } from "../../theme";
@@ -40,11 +47,19 @@ export function AvatarPicker({
 }: {
   avatarUrl: string | null | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
+  const [termsVersion, setTermsVersion] = useState<string | null>(null);
 
   const showError = (code: string) => {
+    if (
+      code === "moderation.termsAcceptanceRequired" ||
+      code === "termsVersionMismatch"
+    ) {
+      Alert.alert(t("mypage.avatar.terms.outdated"));
+      return;
+    }
     // mypage.avatar.errors.{offline,rateLimited,tooLarge,invalidFile,banned,generic}
     Alert.alert(t(`mypage.avatar.errors.${ERROR_KEYS[code] ?? "generic"}`));
   };
@@ -66,8 +81,30 @@ export function AvatarPicker({
 
   const choose = () =>
     void run(async () => {
+      const terms = await readTermsAcceptance();
+      if ("error" in terms) return terms.error;
+      if (!terms.accepted) {
+        setTermsVersion(terms.currentVersion);
+        return "cancelled";
+      }
       const result = await pickAndUploadAvatar();
       return "error" in result ? result.error : null;
+    });
+
+  const agree = () =>
+    void run(async () => {
+      if (!termsVersion) return "cancelled";
+      const error = await acceptTermsVersion(termsVersion);
+      if (error) {
+        if (error === "termsVersionMismatch") {
+          const latest = await readTermsAcceptance();
+          if (!("error" in latest)) setTermsVersion(latest.currentVersion);
+        }
+        return error;
+      }
+      setTermsVersion(null);
+      Alert.alert(t("mypage.avatar.terms.ready"));
+      return "cancelled";
     });
 
   const remove = () => void run(removeAvatar);
@@ -92,52 +129,83 @@ export function AvatarPicker({
   };
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={t(
-        avatarUrl ? "mypage.avatar.change" : "mypage.avatar.add",
-      )}
-      accessibilityState={{ busy }}
-      testID="mypage-avatar"
-    >
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.circle,
-            { backgroundColor: pressed ? colors.muted : colors.background },
-          ]}
-        >
-          {avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={styles.image} />
-          ) : (
-            <Ionicons
-              name="person"
-              size={SIZE * 0.55}
-              color={colors.mutedForeground}
-            />
-          )}
-          {busy ? (
-            <View style={[styles.overlay, { backgroundColor: colors.page }]}>
-              <ActivityIndicator />
-            </View>
-          ) : (
-            <View
-              style={[
-                styles.badge,
-                { backgroundColor: colors.primary, borderColor: colors.page },
-              ]}
-            >
+    <>
+      <Pressable
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={t(
+          avatarUrl ? "mypage.avatar.change" : "mypage.avatar.add",
+        )}
+        accessibilityState={{ busy }}
+        testID="mypage-avatar"
+      >
+        {({ pressed }) => (
+          <View
+            style={[
+              styles.circle,
+              { backgroundColor: pressed ? colors.muted : colors.background },
+            ]}
+          >
+            {avatarUrl ? (
+              <Image source={{ uri: avatarUrl }} style={styles.image} />
+            ) : (
               <Ionicons
-                name={avatarUrl ? "pencil" : "add"}
-                size={12}
-                color={colors.primaryForeground}
+                name="person"
+                size={SIZE * 0.55}
+                color={colors.mutedForeground}
               />
-            </View>
-          )}
+            )}
+            {busy ? (
+              <View style={[styles.overlay, { backgroundColor: colors.page }]}>
+                <ActivityIndicator />
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: colors.primary, borderColor: colors.page },
+                ]}
+              >
+                <Ionicons
+                  name={avatarUrl ? "pencil" : "add"}
+                  size={12}
+                  color={colors.primaryForeground}
+                />
+              </View>
+            )}
+          </View>
+        )}
+      </Pressable>
+      <BottomSheet
+        visible={termsVersion !== null}
+        onClose={() => {
+          if (!busy) setTermsVersion(null);
+        }}
+      >
+        <View style={{ gap: 12, paddingVertical: 12 }}>
+          <Text style={{ color: colors.foreground }}>
+            {t("mypage.avatar.terms.message", { version: termsVersion })}
+          </Text>
+          <Button
+            title={t("mypage.avatar.terms.read")}
+            variant="ghost"
+            icon={EXTERNAL_LINK_ICON}
+            onPress={() => openWebPage("/terms", i18n.language)}
+          />
+          <Button
+            title={t("mypage.avatar.terms.agree")}
+            onPress={agree}
+            disabled={busy}
+          />
+          <Button
+            title={t("common.cancel")}
+            variant="ghost"
+            onPress={() => setTermsVersion(null)}
+            disabled={busy}
+          />
         </View>
-      )}
-    </Pressable>
+      </BottomSheet>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 import { parseImageUpload } from '@/lib/images/parse-upload';
 import { ALLOWED_IMAGE_MIME_TYPES, AVATAR_MAX_FILE_SIZE } from '@/lib/images/policy';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileError,
@@ -17,11 +18,19 @@ import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
  * same processing (`replaceAvatar`) and the same per-user rate limit. Error
  * codes are the web route's (`file_required`, `invalid_file_type`,
  * `file_too_large`, `upload_failed`); the body is `{ avatarUrl }`.
+ *
+ * Like the web route, it answers 403 `TERMS_ACCEPTANCE_REQUIRED_ERROR` until the
+ * user has accepted the current terms, before reading the upload.
  */
 export async function POST(request: Request) {
   return withMobileErrors('avatar', async () => {
     const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.uploadAvatar });
     if (!auth.ok) return auth.response;
+
+    // The avatar is shown to other members, so setting it needs the current
+    // terms. Clearing it (DELETE) publishes nothing and stays ungated.
+    const termsError = await requireCurrentTermsAcceptance(auth.user.id);
+    if (termsError) return mobileError(termsError.error, 403);
 
     const upload = await parseImageUpload(request, {
       allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,

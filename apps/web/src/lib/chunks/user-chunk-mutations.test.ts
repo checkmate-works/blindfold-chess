@@ -6,6 +6,8 @@ import {
   authenticateAndGuard as mockAuthenticateAndGuard,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
 const mockSelectLimit = vi.fn();
 const mockInsertReturning = vi.fn();
@@ -25,6 +27,8 @@ const mockIsUniqueViolation = vi.fn();
 const mockLinkNewChunkToGameMove = vi.fn();
 
 vi.mock('@/lib/auth');
+
+vi.mock('@/lib/legal/terms-acceptance');
 
 vi.mock('@/lib/users/activity-log', () => ({
   logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
@@ -1195,5 +1199,42 @@ describe('publishChunkEntry', () => {
 
     expect(await publishChunkEntry(TEST_CHUNK_ID)).toEqual({ error: 'signInRequired' });
     expect(mockSelectLimit).not.toHaveBeenCalled();
+  });
+});
+
+describe('terms acceptance', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+  });
+
+  it.each([
+    ['createChunkEntry', () => createChunkEntry(baseCreateInput)],
+    ['updateChunkEntry', () => updateChunkEntry(TEST_CHUNK_ID, baseCreateInput)],
+    ['publishChunkEntry', () => publishChunkEntry(TEST_CHUNK_ID)],
+  ])(
+    '%s refuses a member who has not accepted the current terms and writes nothing',
+    async (_name, run) => {
+      vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+        error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+      });
+
+      const result = await run();
+
+      expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+      expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(TEST_USER_ID);
+      expect(mockSelectLimit).not.toHaveBeenCalled();
+      expect(mockFindChunkBySlug).not.toHaveBeenCalled();
+      expect(mockInsertReturning).not.toHaveBeenCalled();
+      expect(mockUpdateWhere).not.toHaveBeenCalled();
+      expect(mockTxUpdateWhere).not.toHaveBeenCalled();
+    }
+  );
+
+  it('deleteChunkEntry does not ask for the current terms, since deleting publishes nothing', async () => {
+    mockSelectLimit.mockResolvedValue([]);
+
+    await deleteChunkEntry(TEST_CHUNK_ID);
+
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 });

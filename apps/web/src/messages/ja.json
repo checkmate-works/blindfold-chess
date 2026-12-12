@@ -36,6 +36,17 @@
     "operaGame": {
       "title": "オペラ座の一局(モーフィ, 1858年)",
       "hint": "手をタップすると、その局面を盤面で確認できます。"
+    },
+    "termsConsent": {
+      "title": "利用規約を更新しました",
+      "body": "投稿、コメント、その他の公開コンテンツに関するルールを利用規約に明記しました。不適切なコンテンツや迷惑行為は認められません。内容をご確認のうえ、同意してご利用を続けてください。",
+      "termsLink": "利用規約を読む",
+      "agree": "同意して続ける",
+      "agreeing": "保存中…",
+      "signOut": "ログアウト",
+      "error": "同意を保存できませんでした。もう一度お試しください。",
+      "outdated": "このページを開いている間に利用規約が更新されました。ページを再読み込みして、最新の内容をご確認ください。",
+      "checkbox": "利用規約（{version} 版）に同意します。"
     }
   },
   "Repertoires": {
@@ -2758,6 +2769,9 @@
       "collapseAriaLabel": "返信を折りたたむ",
       "expandAriaLabel": "返信を展開する",
       "deletedComment": "このコメントは削除されました",
+      "report": "通報する",
+      "reportedNotice": "通報済みです。確認が終わるまで非表示にしています。",
+      "showReported": "表示する",
       "confirmDeleteTitle": "このコメントを削除しますか？",
       "confirmDeleteBody": "この操作は取り消せません。",
       "confirmDelete": "削除する",
@@ -2769,7 +2783,9 @@
         "forbidden": "この操作を行う権限がありません。",
         "notFound": "このコメントは存在しません。",
         "generic": "コメントを投稿できませんでした。もう一度お試しください。",
-        "blocked": "このユーザーとはやり取りできません。"
+        "blocked": "このユーザーとはやり取りできません。",
+        "termsRequired": "投稿するには、現在の利用規約への同意が必要です。ページを再読み込みして内容をご確認ください。",
+        "inappropriate": "使用できない表現が含まれています。内容を修正してもう一度お試しください。"
       }
     },
     "create": {
@@ -3163,7 +3179,7 @@
     "dataRetentionDescription": "データの保持期間は種類によって異なります:",
     "dataRetentionItem1": "Google Analyticsのデータは14ヶ月間保持されます",
     "dataRetentionItem2": "ゲストユーザーとしてブラウザのlocalStorageに保存されるゲームデータは、ユーザーがブラウザデータを削除するまで端末上に保持されます",
-    "dataRetentionItem3": "アカウント登録を行ったユーザーのゲームデータ等については、アカウントを削除（退会）するまでサーバー上に保持されます",
+    "dataRetentionItem3": "アカウントのデータは、退会時に所定の削除手順に従って削除されるまで保持されます。明示的に公開したコンテンツはサーバーに保存されます。不正利用の調査に必要な通報の証拠やモデレーション記録は、コンテンツの削除や退会後も保持する場合があります。証拠を保持する必要性を見直し、消去のご依頼はお問い合わせ窓口で受け付けます。",
     "changesTitle": "プライバシーポリシーの変更",
     "changesDescription": "当サイトは、必要に応じて本プライバシーポリシーを変更することがあります。変更後のプライバシーポリシーは、本ページに掲載した時点で効力を生じるものとします。定期的に本ページをご確認ください。"
   },
@@ -3194,7 +3210,7 @@
     "accountRegistrationItem2": "第三者によるアカウントの不正使用によって生じた損害について、運営者は一切の責任を負いません。",
     "dataHandlingTitle": "データの取り扱いについて(重要)",
     "dataHandlingWarning": "データの保存場所はアカウントの有無によって異なります。",
-    "dataHandlingDescription": "アカウント未登録のゲストユーザーの場合、ゲームデータや設定などの情報はブラウザのローカルストレージに保存されます。これらのデータはサーバーサイドに永続化されているわけではなく、お使いのデバイスのブラウザ上にのみ存在します。そのため、以下のような場合にデータが消失する可能性があります:",
+    "dataHandlingDescription": "アカウント未登録のゲストユーザーの対局記録や設定は、お使いの端末のブラウザに保存されます。ただし、共有対局を明示的に公開した場合、その内容はサーバーにも保存されます。ブラウザにのみ保存されているデータは、以下の場合に消失する可能性があります:",
     "dataHandlingItem1": "ブラウザの閲覧履歴やサイトデータを削除した場合",
     "dataHandlingItem2": "ブラウザを削除・再インストールした場合",
     "dataHandlingItem3": "保存領域の上限を超えた場合",
@@ -3217,6 +3233,18 @@
     "prohibitedActivitiesItem2": "本サービスに過度な負荷をかける行為",
     "prohibitedActivitiesItem3": "本サービスの脆弱性を探索・悪用する行為",
     "prohibitedActivitiesItem4": "その他、法令に違反する行為または公序良俗に反する行為",
+    "userContentTitle": "投稿コンテンツと利用者の行為",
+    "userContentDescription": "本サービスでは、投稿、コメント、問題、プロフィールなど、他のユーザーの目に触れるコンテンツを公開できます。不適切なコンテンツおよび他のユーザーへの迷惑行為は一切認めません。以下に該当するものを投稿、アップロード、共有してはなりません:",
+    "userContentItem1": "特定の個人に対する嫌がらせ、いじめ、脅迫、人格攻撃",
+    "userContentItem2": "人種、民族、国籍、宗教、性別、性的指向、障害、年齢などに基づく差別的な表現やヘイトスピーチ",
+    "userContentItem3": "性的に露骨な表現やわいせつな内容",
+    "userContentItem4": "暴力、自傷行為、違法行為を描写または助長する内容",
+    "userContentItem5": "スパム、宣伝、繰り返しの迷惑な投稿",
+    "userContentItem6": "他人の個人情報の公開、他人へのなりすまし",
+    "userContentItem7": "第三者の著作権その他の権利を侵害する内容",
+    "userContentReporting": "各コンテンツに表示される「通報」リンク、またはお問い合わせフォームから、コンテンツやユーザーを通報できます。運営者は通報を 24 時間以内に確認します。",
+    "userContentEnforcement": "運営者は、本規約に違反するコンテンツを削除し、投稿したアカウントの利用を事前の通知なく停止することがあります。",
+    "userContentBlocking": "他のユーザーは、そのユーザーのプロフィールページからブロックできます。ブロックした相手はあなたとやり取りできなくなり、相手のコンテンツはあなたの一覧やフィードに表示されなくなります。",
     "intellectualPropertyTitle": "知的財産権",
     "intellectualPropertyDescription": "本サービスに含まれるコンテンツ、デザイン、ロゴ、ソフトウェアなどの知的財産権は、運営者またはライセンサーに帰属します。ユーザーは、これらを無断で複製、転載、改変することはできません。",
     "disclaimerTitle": "免責事項",
@@ -4708,6 +4736,9 @@
       "deleteModalDeleting": "削除中...",
       "deleteModalReasonRequired": "理由は必須です"
     },
+    "reports": {
+      "navLabel": "Reports"
+    },
     "announcements": "Announcements",
     "announcementsTable": {
       "title": "Announcements",
@@ -5060,6 +5091,9 @@
     "expandAriaLabel": "スレッドを展開",
     "replyButton": "返信",
     "moreActions": "その他の操作",
+    "report": "通報する",
+    "reportedNotice": "通報済みです。確認が終わるまで非表示にしています。",
+    "showReported": "表示する",
     "sortByLabel": "並び替え",
     "joinConversation": "コメントする",
     "loadMoreComments": {
@@ -6783,8 +6817,60 @@
       "submit": "送信"
     }
   },
+  "report": {
+    "title": "通報",
+    "description": "問題の内容をお知らせください。通報は運営に届きます。通報された相手に、誰が通報したかは伝わりません。",
+    "targetLabel": {
+      "topic_post": "投稿・コメント",
+      "game_comment": "対局へのコメント",
+      "user": "ユーザーのプロフィール",
+      "chunk": "チャンク",
+      "position": "問題・局面"
+    },
+    "preview": {
+      "empty": "（本文なし）"
+    },
+    "reasonLegend": "どのような問題ですか？",
+    "reasons": {
+      "spam": "スパム・宣伝",
+      "harassment": "嫌がらせ・いじめ",
+      "hate": "差別・ヘイトスピーチ",
+      "sexual": "性的な内容",
+      "violence": "暴力・自傷・違法行為",
+      "privacy": "個人情報の公開・なりすまし",
+      "other": "その他"
+    },
+    "detailsLabel": "詳細（任意）",
+    "detailsPlaceholder": "状況が分かる情報があればお書きください",
+    "submit": "通報する",
+    "submitting": "送信中…",
+    "cancel": "キャンセル",
+    "entryLabel": "通報する",
+    "success": {
+      "title": "通報を受け付けました",
+      "body": "ご協力ありがとうございます。通報は 24 時間以内に確認します。",
+      "hiddenNote": "確認が終わるまで、この投稿・コメントはスレッド上で折りたたんで表示します。",
+      "blockPrompt": "@{username} さんのコンテンツを今後見たくない場合は、ブロックもできます。",
+      "blockLink": "このユーザーをブロックする",
+      "back": "元のページに戻る"
+    },
+    "unavailable": "このコンテンツは既に表示されていないため、通報できません。",
+    "ownContent": "自分のコンテンツは通報できません。",
+    "profileRequired": "通報するには本登録を完了してください。",
+    "profileRequiredLink": "本登録を完了する",
+    "errors": {
+      "detailsRequired": "問題の内容を入力してください。",
+      "detailsTooLong": "詳細は 1000 文字以内で入力してください。",
+      "rateLimited": "本日の通報の上限に達しました。明日もう一度お試しいただくか、お問い合わせフォームをご利用ください。",
+      "targetNotFound": "このコンテンツは既に表示されていません。",
+      "cannotReportOwnContent": "自分のコンテンツは通報できません。",
+      "generic": "通報を送信できませんでした。もう一度お試しください。"
+    }
+  },
   "moderation": {
-    "blocked": "このユーザーとはやり取りできません。"
+    "blocked": "このユーザーとはやり取りできません。",
+    "termsAcceptanceRequired": "投稿するには、現在の利用規約への同意が必要です。ページを再読み込みして内容をご確認ください。",
+    "inappropriateContent": "使用できない表現が含まれています。内容を修正してもう一度お試しください。"
   },
   "Streak": {
     "note": "{days}日連続",

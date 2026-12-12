@@ -144,6 +144,13 @@
         "invalidFile": "No se pudo usar esta foto. Prueba con otra.",
         "banned": "Tu cuenta no puede cambiar la foto de perfil.",
         "generic": "No se pudo guardar tu foto de perfil. Inténtalo de nuevo."
+      },
+      "terms": {
+        "message": "Antes de subir una foto de perfil, acepta los Términos de servicio (versión {{version}}). Otros usuarios pueden ver tu foto en el sitio web.",
+        "read": "Leer los Términos de servicio",
+        "agree": "Aceptar",
+        "outdated": "Los términos han cambiado. Revisa la versión actual e inténtalo de nuevo.",
+        "ready": "Aceptación guardada. Toca de nuevo tu foto de perfil para elegir una imagen."
       }
     },
     "activity": {

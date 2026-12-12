@@ -8,6 +8,7 @@ import {
   pgnAttachmentConstraintErrorKey,
   pgnAttachmentErrorKey,
 } from '@/lib/games/build-pgn-attachment-values';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { loadAuthoredPost } from '@/lib/topic-posts';
 
@@ -59,6 +60,10 @@ export async function attachPostPgn(
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // Adding an attachment publishes content other members see on the post.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   const lookup = await loadAuthoredPost(postId, user.id);
   if ('error' in lookup) {

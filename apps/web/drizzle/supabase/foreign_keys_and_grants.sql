@@ -328,6 +328,26 @@ SELECT public.ensure_auth_users_fk('apple_refresh_tokens', 'apple_refresh_tokens
 SELECT public.ensure_auth_users_fk('signup_platforms', 'signup_platforms_user_id_fkey', 'user_id', 'CASCADE');
 
 -- =============================================================================
+-- content_reports (members' reports to the moderators — server only)
+-- =============================================================================
+
+-- FK constraints: reporter_id / target_author_id / resolved_by → auth.users(id)
+-- ON DELETE SET NULL. A report is a moderation record and outlives the people
+-- in it, like moderation_actions: deleting an account keeps its reports (and
+-- the reports about it) and removes only the link to that person.
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_reporter_id_fkey', 'reporter_id', 'SET NULL');
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_target_author_id_fkey', 'target_author_id', 'SET NULL');
+SELECT public.ensure_auth_users_fk('content_reports', 'content_reports_resolved_by_fkey', 'resolved_by', 'SET NULL');
+
+-- =============================================================================
+-- terms_acceptances (which terms version each member accepted — server only)
+-- =============================================================================
+
+-- FK constraint: terms_acceptances.user_id → auth.users(id) ON DELETE CASCADE
+-- An acceptance means nothing once the member is gone.
+SELECT public.ensure_auth_users_fk('terms_acceptances', 'terms_acceptances_user_id_fkey', 'user_id', 'CASCADE');
+
+-- =============================================================================
 -- user_activity_days (the days a member practised — server only)
 -- =============================================================================
 

@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
 
 import { DELETE, POST } from './route';
 
+vi.mock('@/lib/legal/terms-acceptance');
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/users/avatar-update', () => ({
   replaceAvatar: vi.fn(),
@@ -88,6 +91,18 @@ describe('POST /api/mobile/v1/avatar', () => {
     expect(await response.json()).toEqual({ error: 'invalid_file_type' });
   });
 
+  it('refuses with 403 and stores nothing until the current terms are accepted', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+    const response = await POST(uploadRequest(imageFile(PNG_BYTES, 'image/png')));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith('user-1');
+    expect(replaceAvatar).not.toHaveBeenCalled();
+  });
+
   it('answers 500 when storage fails', async () => {
     vi.mocked(replaceAvatar).mockResolvedValue({ error: 'upload_failed' });
     const response = await POST(uploadRequest(imageFile(PNG_BYTES, 'image/png')));
@@ -110,5 +125,13 @@ describe('DELETE /api/mobile/v1/avatar', () => {
     expect(authorizeMobileRequest).toHaveBeenCalledWith(expect.any(Request), {
       rateLimit: RATE_LIMITS.deleteAvatar,
     });
+  });
+
+  it('does not ask for the current terms, since clearing the avatar publishes nothing', async () => {
+    const response = await DELETE(
+      new Request('https://example.test/api/mobile/v1/avatar', { method: 'DELETE' })
+    );
+    expect(response.status).toBe(200);
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 });

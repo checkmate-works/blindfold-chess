@@ -1,10 +1,12 @@
 'use server';
 
 import type { User } from '@supabase/supabase-js';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 import { discardSessionOfMissingUser, getOptionalUser } from '@/lib/auth';
-import { db, profiles } from '@/lib/db';
+import { contentReports, db, profiles } from '@/lib/db';
+import { hasAcceptedCurrentTerms } from '@/lib/legal/terms-acceptance';
+import { reportTargetKey } from '@/lib/moderation/reports/types';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { getUnreadCount as getUnreadNotificationCount } from '@/app/[locale]/(protected)/mypage/(confirmed)/notifications/_lib/queries';
@@ -42,7 +44,39 @@ export type SessionUser = {
    * never be able to fail the auth resolution it now rides on.
    */
   unreadNotificationCount: number;
+  /**
+   * True only for a registered member (`hasProfile`) with no acceptance of
+   * the current terms version; drives the consent prompt.
+   *
+   * The prompt is guidance, not the gate. `false` whenever the read fails, so
+   * a database hiccup never puts an un-dismissable prompt in front of a member
+   * who has accepted; what actually stops an unaccepted member from
+   * publishing is the server-side check on each write path
+   * (`requireCurrentTermsAcceptance`). `false` for anonymous and provisional
+   * viewers, who accept the terms when they register.
+   */
+  termsAcceptanceRequired: boolean;
+  /**
+   * `reportTargetKey`s of the viewer's own open reports, newest first, at
+   * most {@link OPEN_REPORT_KEYS_LIMIT}. The client folds those posts,
+   * replies and game comments away for the reporter until the report is
+   * resolved, so what they reported disappears from their view at once.
+   *
+   * Carried on the session read rather than filtered out of each list query:
+   * open reports per member are few (new reports are capped per day and the
+   * moderators resolve them), so the set is small enough to ride along, and
+   * folding on the client also works on statically rendered pages. Filtering
+   * the list queries instead would touch every query and drift from their
+   * cached counts. A member with more than the limit of open reports sees the
+   * oldest ones unfolded.
+   *
+   * Empty for anonymous and provisional viewers, and whenever the read fails.
+   */
+  openReportKeys: string[];
 };
+
+/** Most open reports carried on the session; see {@link SessionUser.openReportKeys}. */
+const OPEN_REPORT_KEYS_LIMIT = 100;
 
 /**
  * Returns the currently-authenticated Supabase user, or `null` for anonymous
@@ -70,7 +104,14 @@ export async function getSessionUser(): Promise<SessionUser> {
     user = await getOptionalUser();
   } catch (error) {
     captureError(error, '[getSessionUser] failed to resolve the session user');
-    return { user: null, hasProfile: false, profile: null, unreadNotificationCount: 0 };
+    return {
+      user: null,
+      hasProfile: false,
+      profile: null,
+      unreadNotificationCount: 0,
+      termsAcceptanceRequired: false,
+      openReportKeys: [],
+    };
   }
 
   // Whether this signed-in user has completed registration (has a profile row).
@@ -80,13 +121,16 @@ export async function getSessionUser(): Promise<SessionUser> {
   let hasProfile = false;
   let profile: SessionUser['profile'] = null;
   let unreadNotificationCount = 0;
+  let termsAcceptanceRequired = false;
+  let openReportKeys: string[] = [];
   if (user) {
-    // The two reads are issued together rather than one after the other: the
-    // bell count lives here to spare the header a request, so it must not
-    // turn a single round-trip into a two-query waterfall. `allSettled` keeps
-    // them independent — each result is coerced separately below, and neither
-    // rejection can escape into the auth resolution the provider waits on.
-    const [profileResult, unreadResult] = await Promise.allSettled([
+    // The reads are issued together rather than one after the other: the
+    // bell count, the terms state and the open reports live here to spare the
+    // client requests, so they must not turn a single round-trip into a
+    // waterfall. `allSettled` keeps them independent — each result is coerced
+    // separately below, and no rejection can escape into the auth resolution
+    // the provider waits on.
+    const [profileResult, unreadResult, termsResult, openReportsResult] = await Promise.allSettled([
       db
         .select({
           id: profiles.id,
@@ -101,6 +145,15 @@ export async function getSessionUser(): Promise<SessionUser> {
       // a profile guard. Their count is 0 in practice: nothing addresses a
       // notification to a user who has not finished registration.
       getUnreadNotificationCount(user.id),
+      // Issued for provisional viewers too, so it can run alongside the
+      // profile lookup; the result is ignored below unless there is a profile.
+      hasAcceptedCurrentTerms(user.id),
+      db
+        .select({ targetType: contentReports.targetType, targetId: contentReports.targetId })
+        .from(contentReports)
+        .where(and(eq(contentReports.reporterId, user.id), eq(contentReports.status, 'open')))
+        .orderBy(desc(contentReports.createdAt))
+        .limit(OPEN_REPORT_KEYS_LIMIT),
     ]);
 
     const row = profileResult.status === 'fulfilled' ? profileResult.value[0] : undefined;
@@ -109,6 +162,14 @@ export async function getSessionUser(): Promise<SessionUser> {
       ? { avatarUrl: row.avatarUrl ?? null, displayName: row.displayName ?? null }
       : null;
     unreadNotificationCount = unreadResult.status === 'fulfilled' ? unreadResult.value : 0;
+    termsAcceptanceRequired =
+      hasProfile && termsResult.status === 'fulfilled' && termsResult.value === false;
+    openReportKeys =
+      hasProfile && openReportsResult.status === 'fulfilled'
+        ? openReportsResult.value.map((report) =>
+            reportTargetKey(report.targetType, report.targetId)
+          )
+        : [];
   }
 
   if (!user) {
@@ -125,5 +186,12 @@ export async function getSessionUser(): Promise<SessionUser> {
     }
   }
 
-  return { user, hasProfile, profile, unreadNotificationCount };
+  return {
+    user,
+    hasProfile,
+    profile,
+    unreadNotificationCount,
+    termsAcceptanceRequired,
+    openReportKeys,
+  };
 }

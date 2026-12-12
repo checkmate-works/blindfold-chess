@@ -94,16 +94,14 @@ export async function listMobileNotifications(
     rows.map((row) => row.slug),
     locale
   );
-  const items = rows.map(
-    (row): MobileNotification => ({
-      id: row.id,
-      kind: 'announcement',
-      slug: row.slug,
-      title: titles.get(row.slug) ?? row.title,
-      createdAt: row.createdAt.toISOString(),
-      read: row.isRead,
-    })
-  );
+  const items = rows.map((row): MobileNotification => ({
+    id: row.id,
+    kind: 'announcement',
+    slug: row.slug,
+    title: titles.get(row.slug) ?? row.title,
+    createdAt: row.createdAt.toISOString(),
+    read: row.isRead,
+  }));
   return { items, page: currentPage, totalPages: Math.max(1, totalPages), unreadCount };
 }
 

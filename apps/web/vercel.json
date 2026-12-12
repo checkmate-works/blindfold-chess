@@ -21,6 +21,10 @@
       "schedule": "0 7 * * *"
     },
     {
+      "path": "/api/cron/notify-content-reports",
+      "schedule": "0 * * * *"
+    },
+    {
       "path": "/api/cron/streak-reminders",
       "schedule": "*/15 * * * *"
     }

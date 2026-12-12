@@ -14,6 +14,8 @@ import type {
   PreferenceChangeLogEntry,
   UndoneMoveLog,
 } from '@/lib/games/saved-game-types';
+import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned } from '@/lib/moderation/ban';
 import { notifyFollowersOfNewGame } from '@/lib/notifications/notification';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
@@ -23,6 +25,7 @@ import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreference
 
 export type PublishGameActionInput = {
   title: string;
+  acceptedTermsVersion?: string;
   description?: string | null;
   moves: string[];
   startingFen?: string | null;
@@ -84,6 +87,16 @@ export async function publishGameAction(
     // page. They get a manage token like any account-less author instead.
     const authorId = user && (await userHasProfile(user.id)) ? user.id : null;
 
+    // The title and description go into the public catalog, so a member must
+    // have accepted the current terms. Account-less authors explicitly accept the displayed version;
+    // the private manage-token row records it with the publication.
+    if (authorId) {
+      const termsError = await requireCurrentTermsAcceptance(authorId);
+      if (termsError) return { success: false, ...termsError };
+    } else if (input.acceptedTermsVersion !== CURRENT_TERMS_VERSION) {
+      return { success: false, error: TERMS_VERSION_MISMATCH_ERROR };
+    }
+
     const validated = validatePublishSnapshot(input);
     if (!validated.ok) {
       return { success: false, error: validated.error };
@@ -92,6 +105,7 @@ export async function publishGameAction(
     const columns = deriveGameColumns(validated.game);
     const { id, manageToken } = await publishGame({
       authorId,
+      acceptedTermsVersion: authorId ? undefined : CURRENT_TERMS_VERSION,
       game: validated.game,
       columns,
     });

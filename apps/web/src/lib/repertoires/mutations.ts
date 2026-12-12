@@ -18,6 +18,8 @@ import {
 } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import type { DbTx } from '@/lib/db/types';
+import type { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { isValidUUID } from '@/lib/validations/uuid';
 
@@ -301,7 +303,12 @@ export async function deleteRepertoireLine(params: {
 }
 
 export type SaveArrangementResult =
-  { ok: true } | { ok: false; error: 'unauthorized' | 'notFound' | ArrangementError };
+  | { ok: true }
+  | {
+      ok: false;
+      error:
+        'unauthorized' | 'notFound' | ArrangementError | typeof TERMS_ACCEPTANCE_REQUIRED_ERROR;
+    };
 
 /**
  * Owner-only: commit the whole arrangement of a repertoire's lines — their
@@ -329,6 +336,12 @@ export type SaveArrangementResult =
  * Step 4 last because the composite FK is NO ACTION, not SET NULL (see the
  * schema): a chapter still referenced by any row cannot be deleted, and step 3
  * is what empties it.
+ *
+ * Terms acceptance is required only when the save creates a chapter or
+ * renames one, because a chapter name is text other members see on the
+ * course. Moving lines, reordering or deleting chapters publishes nothing new,
+ * so a member who has not accepted the current terms can still tidy a course.
+ * The check runs before the transaction, so a refused save writes nothing.
  */
 export async function saveRepertoireArrangement(params: {
   repertoireId: string;
@@ -344,7 +357,7 @@ export async function saveRepertoireArrangement(params: {
       .from(repertoireLines)
       .where(liveLinesOf(params.repertoireId)),
     db
-      .select({ id: repertoireChapters.id })
+      .select({ id: repertoireChapters.id, name: repertoireChapters.name })
       .from(repertoireChapters)
       .where(eq(repertoireChapters.repertoireId, params.repertoireId)),
   ]);
@@ -361,6 +374,17 @@ export async function saveRepertoireArrangement(params: {
   const removedChapterIds = liveChapters
     .map((row) => row.id)
     .filter((id) => !keptChapterKeys.has(id));
+
+  const storedNameById = new Map(liveChapters.map((row) => [row.id, row.name]));
+  const writesChapterName = resolved.chapters.some(
+    (chapter) =>
+      chapter.key.startsWith(NEW_CHAPTER_KEY_PREFIX) ||
+      storedNameById.get(chapter.key) !== chapter.name
+  );
+  if (writesChapterName) {
+    const termsError = await requireCurrentTermsAcceptance(params.viewerId);
+    if (termsError) return { ok: false, ...termsError };
+  }
 
   await db.transaction(async (tx) => {
     // 1. New chapters. Their ids are generated here, never accepted from the
@@ -651,6 +675,10 @@ export async function createRepertoireEntry(
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
 
+  // Courses are shown to other members, so writing or publishing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   const validated = validateRepertoireImport(input);
   if (!validated.ok) return { error: validated.error };
   const { name, side, phase, description, visibility, startingFen, lines, annotations } =
@@ -744,6 +772,10 @@ export async function publishRepertoireEntry(id: string): Promise<PublishReperto
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
 
+  // Courses are shown to other members, so writing or publishing one needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
+
   const ownerError = await assertRepertoireOwner(id, user.id);
   if (ownerError) return { error: ownerError };
 
@@ -790,6 +822,16 @@ export async function changeRepertoireVisibility(params: {
   const guard = await authenticateAndGuard(RATE_LIMITS.changeRepertoireVisibility);
   if ('error' in guard) return { error: guard.error };
   const { user } = guard;
+
+  // Showing a course to other members needs the current terms, so moving it
+  // to `public` or `followers_only` is gated. Moving it to `private` is not:
+  // it takes the course out of other members' sight and publishes nothing,
+  // and a member who has not accepted new terms must still be able to
+  // withdraw what they published under the old ones.
+  if (params.target !== 'private') {
+    const termsError = await requireCurrentTermsAcceptance(user.id);
+    if (termsError) return termsError;
+  }
 
   const ownerError = await assertRepertoireOwner(params.repertoireId, user.id);
   if (ownerError) return { error: ownerError };

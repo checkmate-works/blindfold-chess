@@ -19,6 +19,7 @@ import {
   jsonb,
   pgTable,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -212,6 +213,8 @@ export const gameTokens = pgTable('game_tokens', {
     .references(() => games.id, { onDelete: 'cascade' }),
   /** Hash of the client-held secret (raw token is never stored). */
   tokenHash: text('token_hash').notNull(),
+  termsVersion: varchar('terms_version', { length: 20 }),
+  termsAcceptedAt: timestamp('terms_accepted_at', { withTimezone: true }),
   ...createdAtOnly,
 });
 

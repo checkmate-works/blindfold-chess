@@ -291,6 +291,26 @@ export const RATE_LIMITS = {
     windowMs: 3_600_000,
   },
   /**
+   * Every content-report submission, counted before anything else is checked
+   * — invalid targets, duplicates and over-quota attempts included.
+   *
+   * This is NOT the report quota. The promise of at most 20 new reports per
+   * member per 24 hours (`REPORTS_PER_DAY`) is counted by the report
+   * submission itself, under a per-reporter lock in the same transaction as
+   * the insert, because this limiter counts and records in separate
+   * statements and concurrent calls can overshoot it. This one exists for the
+   * paths that quota never counts: a request for a target that does not
+   * exist, or one already reported, still reads the target, and without a
+   * limit those reads could be repeated at will.
+   */
+  submitContentReportRequest: {
+    action: 'submit_content_report_request',
+    maxAttempts: 60,
+    windowMs: 3_600_000,
+  },
+  /** Accepting the current terms of service, from the consent prompt or the mobile API. */
+  acceptTerms: { action: 'accept_terms', maxAttempts: 10, windowMs: 3_600_000 },
+  /**
    * Per-user limit for the position owner's accept/reject and the
    * proposer's withdraw. Mirrors `resolveChunkEditRequest` (30/hour).
    */

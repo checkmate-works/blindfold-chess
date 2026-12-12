@@ -8,6 +8,7 @@ import { expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles } from '@/lib/db';
 import { diffFields } from '@/lib/db/diff-fields';
+import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
@@ -36,6 +37,10 @@ export async function updateProfile(input: UpdateProfileInput): Promise<UpdatePr
     return { error: guardResult.error };
   }
   const { user } = guardResult;
+
+  // The profile is shown to other members, so it needs the current terms.
+  const termsError = await requireCurrentTermsAcceptance(user.id);
+  if (termsError) return termsError;
 
   const validated = validateProfileInput(input, { isLameName });
   if (!validated.ok) {

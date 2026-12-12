@@ -13,6 +13,16 @@ vi.mock('@/i18n/use-safe-translations');
 
 vi.mock('@/i18n/routing');
 
+vi.mock('@/app/[locale]/_hooks/use-current-path-as-next', () => ({
+  useCurrentPathAsNext: () => '/en/practice/puzzle/pos-1',
+}));
+
+// The viewer's open reports, as `ReportedContentGate` reads them from the session.
+let mockReportedTargetKeys: ReadonlySet<string> = new Set();
+vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
+  useAuth: () => ({ reportedTargetKeys: mockReportedTargetKeys }),
+}));
+
 vi.mock('@/app/[locale]/(public)/topics/_components/LikeButton', () => ({
   LikeButton: () => <div data-testid="like-button" />,
 }));
@@ -475,5 +485,77 @@ describe('CommentNode', () => {
       replyGroups: [],
     });
     expect(screen.queryByTestId('delete-button')).toBeNull();
+  });
+
+  describe('reporting', () => {
+    afterEach(() => {
+      mockReportedTargetKeys = new Set();
+    });
+
+    function reportLink() {
+      return screen
+        .queryAllByRole('menuitem', { hidden: true })
+        .find((link) => link.textContent === 'report');
+    }
+
+    it("offers a report link on someone else's comment, pointing at the report page", () => {
+      renderNode({ node: makeNode({ id: 'a', userId: 'user-1' }), replyGroups: [] });
+
+      const href = reportLink()?.getAttribute('href');
+      expect(href).toBe('/en/report?type=topic_post&id=a&next=%2Fen%2Fpractice%2Fpuzzle%2Fpos-1');
+    });
+
+    it('offers the report link to a signed-out viewer too', () => {
+      renderNode({
+        node: makeNode({ id: 'a' }),
+        currentUserId: undefined,
+        canReply: false,
+        replyGroups: [],
+      });
+
+      expect(reportLink()).toBeDefined();
+    });
+
+    it("does not offer to report the viewer's own comment", () => {
+      renderNode({
+        node: makeNode({ id: 'a', userId: 'viewer-1' }),
+        currentUserId: 'viewer-1',
+        replyGroups: [],
+      });
+
+      expect(reportLink()).toBeUndefined();
+    });
+
+    it('does not offer to report a deleted comment', () => {
+      renderNode({
+        node: makeNode({ id: 'a', deletedAt: new Date('2026-01-02T00:00:00Z') }),
+        replyGroups: [],
+      });
+
+      expect(reportLink()).toBeUndefined();
+    });
+
+    it('collapses a comment the viewer has an open report on, until they choose to show it', () => {
+      mockReportedTargetKeys = new Set(['topic_post:a']);
+      renderNode({ node: makeNode({ id: 'a', content: 'reported body' }), replyGroups: [] });
+
+      expect(screen.queryByText('reported body')).toBeNull();
+      expect(screen.getByText('reportedNotice')).toBeDefined();
+
+      fireEvent.click(screen.getByRole('button', { name: 'showReported' }));
+      expect(screen.getByText('reported body')).toBeDefined();
+    });
+
+    it('leaves replies visible under a reported root', () => {
+      mockReportedTargetKeys = new Set(['topic_post:a']);
+      const reply = makeNode({ id: 'r1', content: 'innocent reply' });
+      renderNode({
+        node: makeNode({ id: 'a', content: 'reported body' }),
+        replyGroups: [{ first: reply, deeper: [] }],
+      });
+
+      expect(screen.queryByText('reported body')).toBeNull();
+      expect(screen.getByText('innocent reply')).toBeDefined();
+    });
   });
 });
