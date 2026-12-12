@@ -47,6 +47,7 @@ export function OwnerActions({ gameId, isRegisteredOwner, locale }: Props) {
   useEffect(() => {
     const found = getSharedGameByPublishedId(gameId);
     if (found) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLocalGameId(found.localGameId);
       setToken(found.record.manageToken ?? null);
     }

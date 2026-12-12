@@ -21,8 +21,7 @@ vi.mock('@/lib/db', async () => ({
 vi.mock('@/lib/supabase/server');
 
 // Dynamic import so the `vi.mock` calls above are hoisted ahead of the
-// route module's transitive imports (it pulls `@/lib/ads/ads-hidden-cookie`
-// which references `@/config` — harmless but keeps the pattern uniform).
+// route module's transitive imports.
 const { POST } = await import('./route');
 
 const mockUserId = 'user-00000000-0000-0000-0000-000000000001';

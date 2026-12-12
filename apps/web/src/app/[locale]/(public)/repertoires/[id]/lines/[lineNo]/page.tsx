@@ -256,7 +256,7 @@ export default async function RepertoireLineDetailPage({ params, searchParams }:
           shared-game detail pages. Attributed to the line's own timestamps. */}
       <PositionAuthorHeader
         profile={profile}
-        displayName={resolveAuthorName(profile, { fallback: tCommon('deletedUser') })}
+        displayName={resolveAuthorName(profile, { fallback: tCommon('anonymousUser') })}
         createdByLabel={t('detail.createdBy')}
         locale={locale}
         createdAt={line.createdAt}

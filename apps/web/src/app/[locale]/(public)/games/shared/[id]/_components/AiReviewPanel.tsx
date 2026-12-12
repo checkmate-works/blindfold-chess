@@ -1,48 +1,28 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { SUPPORTED_LOCALES } from '@/config';
 import { LOCALE_LABELS } from '@/i18n/locale-labels';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { FaRobot } from 'react-icons/fa';
 
-import type { AiReview, AiReviewGenerationOffer } from '@/lib/ai-review/types';
+import type { AiReview } from '@/lib/ai-review/types';
 import { MOVE_JUDGMENTS } from '@/lib/games/analysis/types';
 import type { MoveJudgment } from '@/lib/games/analysis/types';
 import { MoveJudgmentBadge } from '@/lib/games/evaluation';
 
-import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
-import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import type { AiReviewGenerationState } from '../_hooks/use-ai-review-generation';
 import { ReviewMomentCard } from './ReviewMomentCard';
 
 type Props = {
+  /** The page's language, to decide whether the review needs labelling. */
   locale: Locale;
   /**
-   * The review the page holds: the server-resolved one, or the one generated
-   * during this session (the page owns the generation and keeps its result
-   * across this panel's unmounts — see `GameReview`).
-   *
-   * Null when no review exists yet — in which case this panel is mounted only
-   * for a viewer with a `generation` offer (see `SharedGameDetailView`).
+   * The game's stored review. Reviews are no longer generated, so this panel
+   * only ever renders one that already exists — the page mounts it only when
+   * there is one (see `SharedGameDetailView`).
    */
-  review: AiReview | null;
-  /**
-   * What this viewer may do about generating a review, or null when they may
-   * do nothing — a reader of someone else's review, or a deployment with no
-   * LLM key. Null renders no generation UI at all, not a locked one.
-   */
-  generation: AiReviewGenerationOffer | null;
-  /**
-   * Where the page's generation run is (`useAiReviewGeneration`, owned by the
-   * page so a sweep or a queued job outlives a tab switch) and its controls.
-   */
-  generationState: AiReviewGenerationState;
-  onStart: (locale: string) => void;
-  onCancel: () => void;
+  review: AiReview;
   /**
    * Jump the replay board to the position after the given ply — the board that
    * carries both that move's grade badge and the engine arrow for what the
@@ -52,164 +32,15 @@ type Props = {
 };
 
 /**
- * The AI Review tab body: renders the review, or the generation flow (CTA →
- * Stockfish progress → accepted notice → result/error). The generation itself
- * belongs to the page; this panel only renders its state.
+ * The AI Review tab body: renders a stored review. Read-only — generating new
+ * reviews has been retired; the reviews already written stay published.
  *
  * Review prose is ALWAYS rendered as plain text nodes — never markdown,
  * never HTML — so nothing an LLM emits can become markup. The numbers and
  * moves beside the prose come from `review.moments` (server-derived engine
  * facts), joined by ply; see `@/lib/ai-review/types` for the split.
  */
-export function AiReviewPanel({
-  locale,
-  review,
-  generation,
-  generationState: state,
-  onStart,
-  onCancel,
-  onJumpToPly,
-}: Props) {
-  const t = useTranslations('sharedGames');
-  const [confirming, setConfirming] = useState(false);
-  // The page's language is the obvious default; the picker exists because this
-  // one review is what every visitor will read, whatever page they came from.
-  const [targetLocale, setTargetLocale] = useState<Locale>(locale);
-  const languageSelectId = useId();
-
-  if (review) {
-    return <ReviewBody review={review} viewerLocale={locale} onJumpToPly={onJumpToPly} />;
-  }
-
-  // No review and nothing this viewer can do about it. The page keeps the tab
-  // out of their reach, so this is the stale-page case, not a normal one.
-  if (generation === null) {
-    return <p className="py-6 text-sm text-muted-foreground">{t('aiReview.notGenerated')}</p>;
-  }
-
-  // A job the server already holds (or one accepted moments ago) — the author
-  // may have reloaded, switched tabs or come back from elsewhere; the notice is
-  // the same in every case and the page's polling swaps it for the review.
-  if (state.phase === 'queued') {
-    return (
-      <div className="space-y-3 py-6 text-center" role="status">
-        <div className="flex justify-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <FaRobot className="h-5 w-5" />
-          </span>
-        </div>
-        <p className="font-medium text-foreground">{t('aiReview.queued.title')}</p>
-        <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-          {t('aiReview.queued.body')}
-        </p>
-      </div>
-    );
-  }
-
-  if (state.phase === 'analyzing') {
-    const percent = Math.round((state.done / state.total) * 100);
-    return (
-      <div className="space-y-4 py-6">
-        <p className="text-sm text-foreground">
-          {t('aiReview.analyzing', { done: state.done, total: state.total })}
-        </p>
-        <div
-          className="h-2 w-full overflow-hidden rounded-full bg-muted"
-          role="progressbar"
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="h-full bg-primary transition-all" style={{ width: `${percent}%` }} />
-        </div>
-        <button type="button" onClick={onCancel} className={`text-sm ${TEXT_LINK_MUTED_CLASSES}`}>
-          {t('aiReview.cancel')}
-        </button>
-      </div>
-    );
-  }
-
-  if (state.phase === 'submitting') {
-    return (
-      <div className="flex items-center justify-center gap-3 py-6">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <p className="text-sm text-foreground">{t('aiReview.submitting')}</p>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <div className="space-y-4 py-6 text-center">
-        <div className="flex justify-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <FaRobot className="h-5 w-5" />
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">{t('aiReview.notGenerated')}</p>
-        {state.phase === 'error' && (
-          <p className="text-sm text-destructive" role="alert">
-            {/* sharedGames.aiReview.errors.<AiReviewError>: sharedGames.aiReview.errors.not_authenticated, sharedGames.aiReview.errors.invalid_input, sharedGames.aiReview.errors.not_found, sharedGames.aiReview.errors.not_owner, sharedGames.aiReview.errors.game_not_eligible, sharedGames.aiReview.errors.subscription_required, sharedGames.aiReview.errors.rate_limited, sharedGames.aiReview.errors.llm_error, sharedGames.aiReview.errors.unexpected_error */}
-            {t(`aiReview.errors.${state.error}`)}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          {state.phase === 'error' ? t('aiReview.retry') : t('aiReview.generateButton')}
-        </button>
-      </div>
-
-      {/* Generation publishes something the author cannot take back, spends a
-          slot of their daily budget, and fixes the review's
-          language — all from one click, so it asks first. */}
-      <ConfirmationModal
-        isOpen={confirming}
-        title={t('aiReview.confirm.title')}
-        message={t('aiReview.confirm.message')}
-        confirmText={t('aiReview.confirm.submit')}
-        cancelText={t('aiReview.confirm.cancel')}
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => {
-          setConfirming(false);
-          onStart(targetLocale);
-        }}
-      >
-        <div className="mt-4 space-y-1">
-          <label htmlFor={languageSelectId} className="block text-sm font-medium text-foreground">
-            {t('aiReview.confirm.languageLabel')}
-          </label>
-          <select
-            id={languageSelectId}
-            value={targetLocale}
-            onChange={(event) => setTargetLocale(event.target.value as Locale)}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-          >
-            {SUPPORTED_LOCALES.map((supported) => (
-              <option key={supported} value={supported}>
-                {LOCALE_LABELS[supported]}
-              </option>
-            ))}
-          </select>
-          <p className="text-xs text-muted-foreground">{t('aiReview.confirm.languageHelp')}</p>
-        </div>
-      </ConfirmationModal>
-    </>
-  );
-}
-
-function ReviewBody({
-  review,
-  viewerLocale,
-  onJumpToPly,
-}: {
-  review: AiReview;
-  /** The page's language, to decide whether the review needs labelling. */
-  viewerLocale: Locale;
-  onJumpToPly: (ply: number) => void;
-}) {
+export function AiReviewPanel({ locale, review, onJumpToPly }: Props) {
   const t = useTranslations('sharedGames');
   const momentsByPly = useMemo(
     () => new Map(review.moments.map((m) => [m.ply, m])),
@@ -259,7 +90,7 @@ function ReviewBody({
   // A game has one review, in the language its author chose — so a viewer
   // reading in another language gets it anyway, and is told which it is.
   const reviewLanguage =
-    review.locale === viewerLocale
+    review.locale === locale
       ? null
       : // A row written before a locale was retired would have no label; show
         // the raw tag rather than "undefined".

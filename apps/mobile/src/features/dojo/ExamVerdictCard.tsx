@@ -85,12 +85,14 @@ export function ExamVerdictCard({
   const [mode, setMode] = useState<"record" | "practice" | undefined>();
   useEffect(() => {
     if (mode !== undefined || !authResolved) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setMode(examRunMode({ exam, signedIn, accountLoaded, highest }));
   }, [mode, authResolved, exam, signedIn, accountLoaded, highest]);
 
   useEffect(() => {
     if (mode === undefined) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setOutcome(undefined);
     void runExamProblem({ exam, kind, problem, answer, mode }).then(
       (result) => {

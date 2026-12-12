@@ -9,7 +9,13 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
  * clause's intent by checking which predicates it carries, then filters these
  * rows the way the database would.
  */
-type Row = { id: string; username: string; deletedAt: Date | null; bannedAt: Date | null };
+type Row = {
+  id: string;
+  username: string;
+  deletedAt: Date | null;
+  bannedAt: Date | null;
+  profileVisibility: 'public' | 'private';
+};
 let rows: Row[] = [];
 const whereClauses: string[] = [];
 
@@ -52,9 +58,21 @@ const { getProfileByUsername, findLiveProfileIdByUsername, getBlockTargetByUsern
 
 beforeEach(() => {
   rows = [
-    { id: 'live', username: 'alice', deletedAt: null, bannedAt: null },
-    { id: 'banned', username: 'mallory', deletedAt: null, bannedAt: new Date() },
-    { id: 'deleted', username: 'gone', deletedAt: new Date(), bannedAt: null },
+    { id: 'live', username: 'alice', deletedAt: null, bannedAt: null, profileVisibility: 'public' },
+    {
+      id: 'banned',
+      username: 'mallory',
+      deletedAt: null,
+      bannedAt: new Date(),
+      profileVisibility: 'public',
+    },
+    {
+      id: 'deleted',
+      username: 'gone',
+      deletedAt: new Date(),
+      bannedAt: null,
+      profileVisibility: 'public',
+    },
   ];
   whereClauses.length = 0;
 });

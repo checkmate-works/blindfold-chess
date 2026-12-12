@@ -18,6 +18,10 @@
  *   create content for others.
  * - game_publish_win: user must have published minCount won engine games played
  *   under a blindfold constraint (see {@link GamePublishWinRequirement}).
+ *   Despite the name, a signed-in win now meets it without publishing: the
+ *   game's result report is graded instead (`dojo-journey/game-win.ts` in
+ *   `@blindfold-chess/features`). Publishing still counts, and the type
+ *   names keep `publish` because the seeded rank requirements store them.
  * - game_publish_win_hidden_board: like game_publish_win, but stricter — the
  *   board must stay hidden for the whole game (not just at the start) and
  *   peeking is capped (see {@link GamePublishWinHiddenBoardRequirement}).
@@ -72,20 +76,6 @@ type RankSeed = {
  * @see {@link MUKYU_SLUG} for the business logic rationale.
  */
 export const ALL_RANK_SLUGS = RANK_SLUGS;
-
-/**
- * The `level` at which the dan tier begins (1dan = 110; kyū ranks are ≤50).
- *
- * Holding any rank at or above this level carries the dan perk: permanent
- * ad-free browsing (see `hasDanTierRank` / `hasAdFreeEntitlement`). Defined
- * as a level threshold rather than a slug list so future dan ranks (2dan,
- * 3dan, …) inherit the perk without code changes — they will all seed with
- * `level >= 110` per the numbering scheme above.
- *
- * `user_ranks` is INSERT-only (ranks are never revoked), so crossing this
- * threshold is a one-way, permanent entitlement.
- */
-export const DAN_TIER_MIN_LEVEL = 110;
 
 /**
  * The belt colour of each rank by name, as the `ranks.color` column stores it

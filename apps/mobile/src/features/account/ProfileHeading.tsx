@@ -1,3 +1,4 @@
+import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -26,10 +27,11 @@ export const PROFILE_LIST_ICON_SIZE = 32;
  * guest sample, the introduction's account slide).
  *
  * @description
- * `footer` is a `ListRow` laid across the card's bottom edge under a
- * separator, as the last row of a `ListSection` is: the web profile link,
- * which shows the username and avatar of this card to other players, so it
- * sits with them rather than among the rows into the player's own records.
+ * `footer` is one or more `ListRow`s laid across the card's bottom edge,
+ * each under a separator, as the last rows of a `ListSection` are: who may
+ * see the profile, and the web profile link, which shows the username and
+ * avatar of this card to other players. They sit with the name and picture
+ * they are about rather than among the rows into the player's own records.
  * The card itself takes no tap, since the avatar is already the button
  * that changes the picture.
  */
@@ -47,6 +49,7 @@ export function ProfileHeading({
   footer?: ReactNode;
 }) {
   const { colors } = useTheme();
+  const footerRows = Children.toArray(footer).filter(isValidElement);
   return (
     <Card style={styles.heading}>
       <View style={styles.identity}>
@@ -69,12 +72,19 @@ export function ProfileHeading({
         </View>
       </View>
       <LevelProgress totalExp={totalExp} />
-      {footer ? (
+      {footerRows.length > 0 ? (
         <View style={styles.cardFooter}>
-          <View
-            style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
-          />
-          {footer}
+          {footerRows.map((row, index) => (
+            <Fragment key={row.key ?? index}>
+              <View
+                style={[
+                  styles.separator,
+                  { backgroundColor: colors.rowSeparator },
+                ]}
+              />
+              {row}
+            </Fragment>
+          ))}
         </View>
       ) : null}
     </Card>
@@ -83,7 +93,7 @@ export function ProfileHeading({
 
 /**
  * The heading card's placeholder: the avatar's circle, the name, the level
- * bar and the web profile row.
+ * bar and the two footer rows (profile visibility, web profile).
  */
 export function ProfileHeadingSkeleton() {
   const { colors } = useTheme();
@@ -113,6 +123,10 @@ export function ProfileHeadingSkeleton() {
           style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
         />
         <SkeletonListRow index={2} leadingSize={PROFILE_LIST_ICON_SIZE} />
+        <View
+          style={[styles.separator, { backgroundColor: colors.rowSeparator }]}
+        />
+        <SkeletonListRow index={3} leadingSize={PROFILE_LIST_ICON_SIZE} />
       </View>
     </Card>
   );

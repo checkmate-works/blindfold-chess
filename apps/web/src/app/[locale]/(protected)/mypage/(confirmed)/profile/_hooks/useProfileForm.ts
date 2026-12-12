@@ -1,7 +1,7 @@
 'use client';
 
 import type { SubmitEvent } from 'react';
-import { useReducer, useState } from 'react';
+import { useReducer, useRef, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -47,18 +47,35 @@ function initFields(profile: Profile): ProfileFields {
   };
 }
 
+/** The fields as `updateProfile` stores them, for telling whether a save changed anything. */
+function normalizeFields(fields: ProfileFields): ProfileFields {
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, value]) => [key, value.trim()])
+  ) as ProfileFields;
+}
+
+function sameFields(a: ProfileFields, b: ProfileFields): boolean {
+  return (Object.keys(a) as (keyof ProfileFields)[]).every((key) => a[key] === b[key]);
+}
+
 /**
  * Owns the profile form state (reducer) and submission flow (validation,
  * the `updateProfile` Server Action, toast notification, server error
  * mapping).
+ *
+ * `onChangesSaved` is called after a save that changed at least one field
+ * from what was stored before it, with the fields as saved. A save that
+ * changed nothing does not call it.
  */
-export function useProfileForm(profile: Profile) {
+export function useProfileForm(profile: Profile, onChangesSaved?: (saved: ProfileFields) => void) {
   const t = useTranslations('profile');
   const router = useRouter();
   const { showToast } = useToast();
   const [fields, dispatch] = useReducer(fieldsReducer, profile, initFields);
   const [error, setError] = useState<ProfileFormError>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // What the server holds, as of the last successful save (or the page load).
+  const storedFields = useRef(normalizeFields(initFields(profile)));
 
   const setField = (field: keyof ProfileFields) => (value: string) => {
     dispatch({ type: 'SET_FIELD', field, value });
@@ -104,6 +121,12 @@ export function useProfileForm(profile: Profile) {
       showToast(t('profileUpdated'), 'success');
       router.refresh();
       setIsSubmitting(false);
+      const saved = normalizeFields(fields);
+      const changed = !sameFields(saved, storedFields.current);
+      storedFields.current = saved;
+      if (changed) {
+        onChangesSaved?.(saved);
+      }
     } catch {
       setError({ message: t('error') });
       setIsSubmitting(false);
@@ -117,5 +140,7 @@ export function useProfileForm(profile: Profile) {
     error,
     isSubmitting,
     handleSubmit,
+    /** Whether the form holds edits that have not been saved. */
+    hasUnsavedChanges: !sameFields(normalizeFields(fields), storedFields.current),
   };
 }

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { BottomSheet } from "../../components/BottomSheet";
 import { Button } from "../../components/Button";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
-import { openWebPageInApp } from "../../lib/web-pages";
+import { openWebPage } from "../../lib/web-pages";
 import { acceptTermsVersion, readTermsAcceptance } from "./terms-acceptance";
 
 import { refreshAccount } from "../../auth/use-auth";
@@ -190,7 +190,7 @@ export function AvatarPicker({
             title={t("mypage.avatar.terms.read")}
             variant="ghost"
             icon={EXTERNAL_LINK_ICON}
-            onPress={() => openWebPageInApp("/terms", i18n.language)}
+            onPress={() => openWebPage("/terms", i18n.language)}
           />
           <Button
             title={t("mypage.avatar.terms.agree")}

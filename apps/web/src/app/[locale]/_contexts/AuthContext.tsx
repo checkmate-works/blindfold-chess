@@ -16,8 +16,6 @@ import { useRouter } from 'next/navigation';
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 
-import { syncAdsHiddenAttribute } from '@/lib/ads/sync-ads-hidden-attribute';
-
 import { type SessionUser, getSessionUser } from '@/app/[locale]/_actions/getSessionUser';
 
 type AuthContextValue = {
@@ -185,7 +183,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (cancelled) return;
 
-      syncAdsHiddenAttribute();
       setHasProfile(serverStatus.hasProfile);
       setProfile(serverStatus.profile);
       setUnreadNotificationCount(serverStatus.unreadNotificationCount);

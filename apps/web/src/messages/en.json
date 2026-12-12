@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(deleted user)",
     "anonymousUser": "Anonymous",
     "lastUpdated": "Last Updated: {date}",
     "pagination": {
@@ -612,7 +611,9 @@
     "privacy": {
       "description": "Control what other people can see about your activity.",
       "hideFromLeaderboard": "Hide me from leaderboards",
-      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately."
+      "hideFromLeaderboardHelp": "You will no longer appear on any leaderboard (challenges and Exp, all periods), and your own rank display is hidden too. You are also excluded from future monthly leaderboard badges. Badges you already earned and past feed posts remain. Takes effect immediately.",
+      "privateProfile": "Make my profile private",
+      "privateProfileHelp": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change."
     },
     "game": {
       "title": "Board Settings",
@@ -769,7 +770,7 @@
       "description": "Turned-off types will no longer send you notifications.",
       "types": {
         "new_position": "New problem posts",
-        "new_chunk_draft": "New chunk drafts",
+        "new_chunk_draft": "New chunks wanting feedback",
         "chunk_published": "Chunk published",
         "new_game": "New games",
         "new_comment_on_topic": "Comments on your posts",
@@ -798,10 +799,6 @@
       "invalidMove": {
         "question": "I entered a correct move but got \"Invalid move\" error.",
         "answer": "When two pieces of the same type (like knights or rooks) can move to the same square, you need to specify which piece to move explicitly, such as Ngf3 or Rad8. You can enable the legal moves display in <settingsLink>settings</settingsLink> to help with this."
-      },
-      "ads": {
-        "question": "Why are there advertisements on this site?",
-        "answer": "This service is provided free of charge, but maintaining servers and domains incurs costs. Ad revenue helps cover these expenses. Additionally, revenue from affiliate programs is also used to cover operating costs. For more information, please see our <affiliateLink>Affiliate Disclosure</affiliateLink>."
       },
       "chessEngine": {
         "question": "What chess engine does the AI use?",
@@ -2118,7 +2115,7 @@
       "help": {
         "label": "Help"
       },
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "deletedChunk": "(removed chunk)",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
@@ -2183,7 +2180,7 @@
       "breadcrumb": "Edit history",
       "empty": "No edits recorded yet.",
       "legacyEditNotice": "This was edited before detailed history tracking began.",
-      "deletedEditor": "(deleted user)",
+      "anonymousEditor": "Anonymous",
       "justNow": "just now",
       "emptyValue": "(empty)",
       "fields": {
@@ -2290,11 +2287,6 @@
         "description": "Topics like openings and new puzzles show up in the feed. Leaderboard top-rank changes appear too, but feed entries of this kind are kept for one month — older ones are removed."
       }
     }
-  },
-  "nativeAd": {
-    "avatarLabel": "Ad",
-    "sponsorName": "Recommended Reading",
-    "disclosure": "Ad"
   },
   "gamesPage": {
     "tabs": {
@@ -2586,7 +2578,6 @@
       },
       "dan": {
         "title": "You have met the conditions for the black belt (1st Dan)",
-        "perk": "Black belt holders are exempt from ads.",
         "signUpBody": "Sign up, and a win like this one played while signed in promotes you to the black belt."
       },
       "guestPromotion": {
@@ -2861,11 +2852,6 @@
     "aiReview": {
       "tab": "AI Review",
       "disclaimer": "AI-generated review based on Stockfish analysis (model: {model}). It may contain mistakes.",
-      "notGenerated": "No AI review has been generated for this game yet.",
-      "generateButton": "Generate AI review",
-      "analyzing": "Analyzing with Stockfish… ({done}/{total} positions)",
-      "cancel": "Cancel",
-      "retry": "Try again",
       "bestMoveLabel": "Best move",
       "sections": {
         "summary": "Game summary",
@@ -2885,33 +2871,8 @@
         "mistake": "Mistake",
         "blunder": "Blunder"
       },
-      "errors": {
-        "not_authenticated": "Please sign in and try again.",
-        "invalid_input": "The analysis data was invalid. Please try again.",
-        "not_found": "This game is no longer available.",
-        "not_owner": "Only the player who published this game can generate its AI review.",
-        "game_not_eligible": "This game is too short or too long for an automatic review.",
-        "rate_limited": "You've reached today's AI review limit. Please try again tomorrow.",
-        "llm_error": "The AI coach couldn't produce a review. Please try again later.",
-        "unexpected_error": "Something went wrong. Please try again later.",
-        "analysis_failed": "The engine analysis failed. Please reload the page and try again.",
-        "subscription_required": "Generating an AI review requires a subscription."
-      },
       "languageNote": "This review is written in {language}.",
-      "confirm": {
-        "title": "Generate an AI review?",
-        "message": "Note: the review becomes visible to everyone and cannot be deleted afterwards.",
-        "languageLabel": "Review language",
-        "languageHelp": "A game has one review. It is shown to every visitor in the language you pick here.",
-        "submit": "Generate",
-        "cancel": "Cancel"
-      },
-      "principleLabel": "Principle",
-      "submitting": "Submitting your request…",
-      "queued": {
-        "title": "AI review requested",
-        "body": "The AI coach is writing your review. It usually takes a minute or two — you will get a notification when it is ready, so feel free to leave this page."
-      }
+      "principleLabel": "Principle"
     },
     "discussion": {
       "wholeGame": "Whole game",
@@ -3190,9 +3151,6 @@
     "analyticsPrivacyPolicy": "Data collected by Google Analytics is managed according to Google's Privacy Policy. For details, please see:",
     "googlePrivacyPolicyLink": "Google Privacy Policy",
     "analyticsConsent": "Google Analytics is only loaded after you agree through the cookie banner. If you decline, it is never loaded and no analytics cookies are set. You can change your choice at any time from “Cookie settings” in the footer.",
-    "advertisingTitle": "Advertising",
-    "advertisingDescription": "The Site serves its own advertising and affiliate placements. Which one appears is decided by the page it appears on, not by anything known about you: no third-party advertising network runs on this site, no profile is built, and no advertising cookies are set. Following an affiliate link may pass an identifier for the placement to the merchant's affiliate network so that the click can be credited.",
-    "advertisingLearnMore": "For details on affiliate links, please see:",
     "localStorageTitle": "Use of Local Storage",
     "localStorageDescription": "The Site uses browser local storage for the following purposes:",
     "localStorageItem1": "Saving game progress and user settings",
@@ -3215,7 +3173,7 @@
     "cookieDetailsDescription": "The following types of cookies are used on the Site:",
     "cookieDetailsItem1": "Essential cookies — Used for recording cookie consent",
     "cookieDetailsItem2": "Analytics cookies — Used for access analysis (Google Analytics)",
-    "cookieDetailsItem3": "Functional cookies — Used to remember your language, dismissed announcements, and whether your plan hides ads",
+    "cookieDetailsItem3": "Functional cookies — Used to remember your language and dismissed announcements",
     "cookieDetailsNote": "Analytics cookies are the only ones that require your consent, and the cookie banner is where you give or refuse it. You can change your choice at any time from “Cookie settings” in the footer.",
     "dataRetentionTitle": "Data Retention",
     "dataRetentionDescription": "Data retention periods vary by type:",
@@ -3262,7 +3220,7 @@
     "accountDeletionTitle": "Account Deletion and Content Handling",
     "accountDeletionDescription": "When you delete your account, your data is handled as described below. Please review this before using account features.",
     "accountDeletionItem1": "Personal information associated with your account (such as your display name, profile details, and avatar image) is deleted or anonymised when you delete your account.",
-    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as a deleted user).",
+    "accountDeletionItem2": "Content you have shared publicly — such as forum posts, comments, submitted positions and puzzles, chunks, and kata (opening repertoires) — may remain available on the Service after you delete your account, with its authorship anonymised (shown as \"Anonymous\").",
     "accountDeletionItem3": "If you would like specific content you created to be removed, please contact us and we will address it individually.",
     "userResponsibilitiesTitle": "User Responsibilities",
     "userResponsibilitiesDescription": "When using the Service, please understand the following:",
@@ -3394,7 +3352,44 @@
   "appDownload": {
     "badgeAlt": "Download on the App Store",
     "qrLabel": "QR code that opens the app's page on the App Store",
-    "androidComingSoon": "An Android version is in the works"
+    "androidTesters": "Get early access to the Android app",
+    "banner": {
+      "regionLabel": "Get the app",
+      "dismiss": "Close",
+      "ios": {
+        "subtitle": "Available on the App Store",
+        "cta": "Get"
+      },
+      "android": {
+        "subtitle": "Android early access",
+        "cta": "Details"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android app early access",
+    "description": "How to start using the Android app before its public release.",
+    "intro": "Ahead of its public release, the Android app is available on Google Play to people who sign up for early access. Just install it and use it as usual.",
+    "dataNote": "Your progress is saved to your account, so it syncs with the website and carries over to the public release. That holds for an account you already have and for one you create in the app.",
+    "whyNotStore": "Until the public release, opening the app’s Google Play page is not enough to install it. Follow the four steps below, in order.",
+    "step1Title": "Sign in to your Google account",
+    "step1Body": "In your browser, sign in with the same Google account you use for Google Play on your Android device. If you are not signed in, you cannot join the group in the next step. Use this account for all the remaining steps.",
+    "step1Link": "Sign in to Google",
+    "step2Title": "Join the early-access Google Group",
+    "step2Body": "Open the group's page and press the “Join group” button just below the group's name. If a confirmation screen appears, press “Join group” there too.",
+    "step2Aside": "The group's name says “Testers”, but no feedback is required.",
+    "step2Note": "Even when you are signed in, the page says you don't have permission to access this content until you have joined. That is expected: press “Join group” anyway.",
+    "step2ImageAlt": "The Google Group page, with the “Join group” button below the group's name outlined in red, and below it the message “You don't have permission to access this content”.",
+    "step2ImageCaption": "The group's page. The button outlined in red is “Join group”.",
+    "step2Link": "Open the Google Group",
+    "step3Title": "Sign up on Google Play",
+    "step3Body": "Open the sign-up page and press Google Play’s “Become a tester” button. The page is not available until you have finished step 2.",
+    "step3Link": "Open the sign-up page",
+    "step4Title": "Install from Google Play",
+    "step4Body": "Once your registration has taken effect you can install the app from Google Play. This can take a few minutes.",
+    "step4Link": "Open Google Play",
+    "iosNote": "On an iPhone, you can install the app from the App Store.",
+    "iosLink": "Open the App Store"
   },
   "landing": {
     "tagline": "Blindfold Chess Community",
@@ -3562,12 +3557,12 @@
       "email_change": "Change your email address"
     },
     "description": {
-      "signup": "Press the button to complete your registration.",
+      "signup": "Press the button to finish confirming your email address. You will then choose a username and the rest to complete your registration.",
       "recovery": "Press the button to go on to choosing a new password.",
       "email_change": "Press the button to confirm your new email address."
     },
     "button": {
-      "signup": "Complete registration",
+      "signup": "Confirm",
       "recovery": "Continue to set a password",
       "email_change": "Confirm the change"
     },
@@ -3829,7 +3824,7 @@
       "suggestCta": "Suggest an edit",
       "signInToSuggest": "Sign in to suggest an edit.",
       "formHint": "Edit only what you'd like to change. Identical-to-current submissions are rejected automatically.",
-      "deletedProposer": "(deleted user)",
+      "anonymousProposer": "Anonymous",
       "proposerComment": "Reason from the proposer",
       "justNow": "just now",
       "status": {
@@ -3917,18 +3912,22 @@
       "description": "A curriculum designed to get you winning blindfold games against the AI.",
       "playCta": "Play against the AI"
     },
-    "helpTour": {
-      "title": "Not sure how to use a screen?",
-      "demoTitle": "Latest Activity",
-      "demoHint": "Press ? to see how that screen works",
-      "label": "Help",
-      "demoTourTitle": "Help tour",
-      "demoTourText": "Like this, you get a walkthrough of the screen right where you are",
-      "note": "Some screens don't have a ?"
+    "appInstall": {
+      "title": {
+        "ios": "Practice on the iPhone app too",
+        "android": "Practice on the Android app too",
+        "other": "Practice on the phone app too"
+      },
+      "description": "With the app, practice is one tap away from your home screen.",
+      "androidCta": "Get early access on Android",
+      "androidNote": "The Android app is in testing. Sign up for early access to install it.",
+      "sameAccount": "Sign in to the app with the account you just created."
     },
     "joinAnnouncement": {
       "title": "Let everyone know you've arrived?",
       "previewLabel": "Preview",
+      "avatarHint": "A card with an avatar stands out more on the timeline.",
+      "setAvatar": "Set an avatar",
       "retentionNote": "Stays on the timeline for {days} days, then disappears automatically",
       "deleteNote": "You can delete it any time from the ⋯ menu on the card",
       "post": "Post to the timeline",
@@ -3961,8 +3960,7 @@
       "viewExpLeaderboard": "View Exp Leaderboard",
       "accountTitle": "Account",
       "accountSettingsTitle": "Account Settings",
-      "subscriptionTitle": "Subscription",
-      "benefitsTitle": "Benefits",
+      "subscriptionTitle": "Monthly support",
       "practiceTitle": "Practice",
       "myPositionMemory": "Position Memory",
       "myPuzzles": "Puzzles"
@@ -4023,45 +4021,6 @@
       "unknown": "Other"
     },
     "takeChallenge": "Take the Challenge"
-  },
-  "MypageBenefits": {
-    "title": "Benefits",
-    "sectionTitle": "Ad-Free Benefits",
-    "breadcrumbMypage": "My Page",
-    "adFree": {
-      "statusActive": "Ad-free is active",
-      "statusInactive": "Ad-free is not currently active",
-      "activeUntil": "until {date}",
-      "activeIndefinitely": "Permanent — no expiry date",
-      "sourceSubscription": "Subscription",
-      "learnHowToEarn": "Learn how to earn ad-free benefits",
-      "viewFullHistory": "View full history",
-      "grantPeriod": "{startDate} – {endDate}",
-      "grantStatusActive": "Active",
-      "grantStatusUpcoming": "Upcoming",
-      "grantStatusExpired": "Expired",
-      "tableSourceHeader": "Source",
-      "tablePeriodHeader": "Period",
-      "tableStatusHeader": "Status"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "Granted by staff",
-      "topic_post": "Granted for topic post",
-      "position_creation": "Granted for position submission"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "Benefit History",
-    "sectionTitle": "Your benefit grants",
-    "breadcrumbMypage": "My Page",
-    "breadcrumbBenefits": "Benefits",
-    "showing": "Showing {from}-{to} of {total}",
-    "empty": "No benefit grants found.",
-    "grantPeriod": "{startDate} – {endDate}",
-    "statusActive": "Active",
-    "statusUpcoming": "Upcoming",
-    "statusExpired": "Expired",
-    "statusRevoked": "Revoked"
   },
   "MypageLikes": {
     "title": "Liked Posts",
@@ -4164,7 +4123,7 @@
     "repertoireChunkLinkedMessage": "{actor} linked a chunk to a position in your Kata",
     "chunkEditRequestSubmittedMessage": "{actor} suggested an edit to your chunk",
     "chunkEditRequestAcceptedMessage": "{actor} accepted your edit suggestion",
-    "newChunkDraftMessage": "{actor} posted a chunk draft",
+    "newChunkDraftMessage": "{actor} posted a chunk that wants feedback",
     "chunkPublishedMessage": "{actor} published a chunk",
     "newGameMessage": "{actor} shared a game",
     "newPositionMemoryMessage": "{actor} created a new position memory problem",
@@ -4174,12 +4133,6 @@
     "memoryForkedMessage": "{actor} forked your position memory",
     "achievementSingleMessage": "You earned {name}",
     "achievementMultipleMessage": "You earned {count} achievements",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "Thank you for your topic post — you've received {days} days of ad-free benefit",
-        "default": "You received {days} days of ad-free benefit"
-      }
-    },
     "rankGrantMessage": {
       "default": "You were granted the {rankName} rank"
     },
@@ -4453,7 +4406,6 @@
       "username": "Username",
       "filterByStatus": "Status",
       "allStatuses": "All",
-      "plan": "Plan",
       "premium": "Premium",
       "free": "Free",
       "viewSubscriptions": "Subscriptions",
@@ -4467,10 +4419,16 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
+      "tzCountry": "TZ Country",
+      "tzCountryNow": "Now in {country}",
+      "declaredCountryUnseen": "≠ declared",
+      "declaredCountryUnseenTitle": "Declared {country}, but never practised in a time zone there",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Not recorded",
+      "filterByPlatform": "Signup Platform",
+      "allPlatforms": "All",
       "copyUserId": "Copy user ID",
       "copyUserIdSuccess": "Copied",
       "columnId": "ID",
@@ -4483,6 +4441,10 @@
         "basicInfo": "Basic Info",
         "accountId": "Account ID",
         "country": "Country",
+        "tzCountry": "Country by time zone",
+        "tzCountryNow": "now in {country}",
+        "tzCountryNone": "No country for this time zone",
+        "declaredCountryUnseen": "Never practised in this country",
         "role": "Role",
         "rankSection": "Rank",
         "currentRank": "Current Rank",
@@ -4499,7 +4461,28 @@
         "modReason": "Reason",
         "modActor": "Actor",
         "modDate": "Date",
-        "adminActions": "Admin Actions"
+        "adminActions": "Admin Actions",
+        "streakSection": "Streak & Reminder",
+        "currentStreak": "Current streak",
+        "longestStreak": "Longest streak",
+        "lastPracticeDate": "Last practice day",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# day} other {# days}} on record)",
+        "neverPractised": "Never practised",
+        "streakToday": "Counted as of",
+        "streakDisplay": "Streak display",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "reminder": "Reminder",
+        "off": "Off",
+        "lastRemindedOn": "Last reminder sent for",
+        "pushDevices": "Push devices",
+        "practiceLocations": "Practice locations",
+        "practiceLocationDays": "{days} days · {from} – {to}",
+        "removedChallengeResultsSection": "Removed challenge results",
+        "noRemovedChallengeResults": "No challenge results removed",
+        "removedChallengeResultsBadge": "{count, plural, one {# removed challenge result} other {# removed challenge results}}",
+        "removedAt": "Removed at",
+        "viewRemovedChallengeResults": "Open in challenge results"
       }
     },
     "stats": {
@@ -4509,7 +4492,14 @@
       "usersByLevelHelp": "Level is earned only by completing practice and AI games, so this is a usage distribution. Lv0 users have saved a result but not yet reached 100 Exp; the no-Exp bucket has never saved one.",
       "usersBySignupMethod": "Users by Signup Method",
       "noData": "No data available",
-      "jumpTo": "Jump to",
+      "chartTabs": "Charts",
+      "tabs": {
+        "country": "Country",
+        "rank": "Rank",
+        "level": "Level",
+        "streak": "Streak",
+        "signupMethod": "Signup Method"
+      },
       "users": "users",
       "unknownCountry": "Unknown",
       "rankNames": {
@@ -4529,13 +4519,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Users by Current Streak",
+      "usersByStreakHelp": "Each member's streak is counted against today in the time zone saved with their reminder, else the zone of their latest practice day. Members who never practised are in the None band.",
+      "streakSummary": {
+        "activeStreaks": "Active streaks",
+        "practisedToday": "Practised today",
+        "reminderEnabled": "Reminder on",
+        "reminderWithoutDevice": "Reminder on, no device",
+        "displayDisabled": "Streak hidden"
+      },
+      "streakBuckets": {
+        "0": "None",
+        "1": "1 day",
+        "2": "2 days",
+        "3-6": "3–6 days",
+        "7-13": "7–13 days",
+        "14-29": "14–29 days",
+        "30plus": "30+ days"
       }
     },
     "filters": {
       "clearAll": "Clear all",
       "country": "Country",
       "rank": "Rank",
-      "level": "Level"
+      "level": "Level",
+      "streak": "Current streak"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {
@@ -4904,92 +4913,6 @@
         "publishedConfirmCancel": "Cancel"
       }
     },
-    "ads": "Ads",
-    "adsManagement": {
-      "title": "Ads Management",
-      "slot": "Slot",
-      "surfaces": "Where it appears",
-      "href": "Link URL",
-      "hrefHint": "Paste the URL exactly as the network gave it, with no clickref on it — Awin's UI hands out a sample one that would swallow this creative's attribution. A clickref identifying this creative is appended automatically at render time, so Awin's reports break clicks down per creative.",
-      "hrefNotSet": "URL not set",
-      "hrefNotSetHint": "This creative still links to the placeholder URL from the seed. Replace it with the real destination before activating.",
-      "isActive": "Active",
-      "actions": "Actions",
-      "edit": "Edit",
-      "creativeId": "Creative ID",
-      "copyId": "Copy creative ID",
-      "copiedId": "Copied",
-      "save": "Save",
-      "cancel": "Cancel",
-      "saving": "Saving...",
-      "active": "Active",
-      "inactive": "Inactive",
-      "noCreatives": "No creatives found.",
-      "creatives": "Creatives",
-      "manage": "Manage",
-      "newCreative": "New creative",
-      "createTitle": "Create Ad Creative",
-      "slotPlaceholder": "e.g. native-ad",
-      "hrefPlaceholder": "https://example.com",
-      "create": "Create",
-      "creating": "Creating...",
-      "kind": "Kind",
-      "summary": "Summary",
-      "editTitle": "Edit Ad Creative",
-      "avatar": "Avatar",
-      "avatarAlt": "Avatar Alt Text",
-      "avatarUpload": "Upload image",
-      "avatarUploading": "Uploading...",
-      "avatarHintCreate": "Save first, then upload an avatar on the edit screen.",
-      "cardTitle": "Title",
-      "cardDescription": "Description",
-      "cardCopyHint": "Write the copy for each language. English is required and is what a visitor sees when their language is left blank.",
-      "thumbDescriptionHint": "Required by the storage format, but not rendered in the next-puzzles grid — that tile is a thumbnail and one line of title. Anything will do; no reader sees it.",
-      "reorderHint": "Drag to reorder.",
-      "thumbnail": "Thumbnail",
-      "thumbnailFen": "Board position (FEN)",
-      "thumbnailFenPlaceholder": "FEN string",
-      "thumbnailImageUpload": "Upload image",
-      "thumbnailImageUploading": "Uploading...",
-      "thumbnailImageHintCreate": "Save first, then upload a thumbnail image on the edit screen.",
-      "thumbnailAlt": "Thumbnail alt text",
-      "tileIcon": "Tile emoji",
-      "tileIconHint": "One emoji, shown before the title. Every tile in the practice grid carries one, so a tile without it is the only thing on the page that looks unlike the rest.",
-      "preview": "Preview",
-      "previewCaption": "The English copy is previewed. The “Ad” label and sponsor name are localized per viewer at render time.",
-      "thumbnailImageOverride": "Override image (optional)",
-      "thumbnailImageRemove": "Remove image",
-      "linksTitle": "Links by title",
-      "linksIntro": "Creatives with the same English title advertise the same thing across slots. Set its link here once and every one of them gets it, then switch them all on or off together.",
-      "linksMixed": "Links differ",
-      "linksApply": "Apply to {count}",
-      "linksApplied": "Creatives updated: {count}",
-      "linksActiveCount": "{active} / {total} active",
-      "linksActivate": "Activate all {count}",
-      "linksDeactivate": "Deactivate all {count}",
-      "linksActivateBlocked": "Set the link first: some of these creatives still point at the placeholder URL."
-    },
-    "grants": {
-      "title": "Grants",
-      "navLabel": "Grants",
-      "noGrantsFound": "No grants found",
-      "showing": "Showing {from}–{to} of {total} grants",
-      "columns": {
-        "user": "User",
-        "benefit": "Benefit",
-        "grantType": "Grant Type",
-        "reason": "Reason",
-        "period": "Period",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "status": {
-        "revoked": "Revoked",
-        "expired": "Expired",
-        "upcoming": "Upcoming",
-        "active": "Active"
-      }
-    },
     "achievements": {
       "title": "Achievements",
       "navLabel": "Achievements",
@@ -5034,6 +4957,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "This profile is private. Only you can see it, and your posts show their author as \"Anonymous\".",
+    "visibilitySettingsLink": "Change visibility",
     "title": "{displayName}'s Profile",
     "pageTitle": "Profile",
     "defaultDescription": "{displayName}'s profile on Blindfold Chess",
@@ -6036,43 +5961,89 @@
       "weak": "Password is too weak. Please choose a stronger password."
     }
   },
-  "pricing": {
-    "title": "Pricing",
-    "description": "Choose the plan that's right for you",
-    "subtitle": "Support Blindfold Chess and enjoy an ad-free experience",
-    "freePlan": {
-      "name": "Free",
-      "price": "$0",
-      "feature1": "Every feature except AI review"
+  "support": {
+    "title": "Support Blindfold Chess",
+    "pageTitle": "Support",
+    "heading": "Support {siteName}",
+    "description": "Blindfold Chess is free for everyone, with every feature and no ads. Support it monthly or once.",
+    "intro1": "{siteName} is free for everyone, with every feature and no ads.",
+    "intro2": "Server and development costs are covered by people who choose to support it.",
+    "intro3": "Support is voluntary. It does not change what you can use.",
+    "monthly": {
+      "heading": "Support monthly",
+      "perMonth": "/ month",
+      "customLabel": "Other amount",
+      "amountHint": "Any whole-dollar amount from {min} to {max}.",
+      "start": "Support {amount} a month",
+      "supporting": "You are supporting monthly. Thank you.",
+      "manage": "Manage your support"
     },
-    "adFreePlan": {
-      "name": "Ad-Free",
-      "price": "$1",
-      "priceUnit": "/ month",
-      "feature1": "All features",
-      "feature2": "Hide all advertisements",
-      "feature3": "AI review ({limit, plural, one {# generation} other {# generations}} per day)"
+    "oneTime": {
+      "heading": "Support once",
+      "description": "You choose the amount on the next screen.",
+      "button": "Support once"
     },
-    "currentPlan": "Current plan",
-    "subscribe": "Subscribe",
-    "managePlan": "Manage plan"
+    "thanks": "Thank you for your support.",
+    "error": {
+      "generic": "Couldn't start the payment. Please try again in a moment.",
+      "rateLimited": "Too many attempts. Please wait a while and try again."
+    },
+    "notes": {
+      "payment": "Payments are processed securely by Stripe, in US dollars.",
+      "monthlyChange": "You can change the amount or stop monthly support at any time from My Page.",
+      "refund": "Support is not tax-deductible. Payments are generally non-refundable; <contact>contact us</contact> if you paid by mistake."
+    },
+    "badge": {
+      "heading": "Supporter badge",
+      "descriptionEligible": "Thank you for supporting us. Choose a badge to show next to your name: any shape in any colour. It changes how your name looks, nothing else.",
+      "descriptionLocked": "Anyone who has supported the site, monthly or once, can choose a badge to show next to their name.",
+      "previewName": "Your name",
+      "shapeLegend": "Shape",
+      "colorLegend": "Colour",
+      "wear": "Wear this badge",
+      "update": "Update badge",
+      "remove": "Remove badge",
+      "saved": "Your badge is saved.",
+      "removed": "Your badge is removed.",
+      "error": "Could not save. Please try again shortly.",
+      "shapes": {
+        "heart": "Heart",
+        "star": "Star",
+        "crown": "Crown",
+        "gem": "Gem",
+        "sparkle": "Sparkle",
+        "shield": "Shield"
+      },
+      "colors": {
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze",
+        "red": "Red",
+        "pink": "Pink",
+        "purple": "Purple",
+        "blue": "Blue",
+        "green": "Green"
+      }
+    }
   },
   "MypageSubscription": {
-    "title": "Subscription",
-    "sectionTitle": "Current Plan",
+    "title": "Monthly support",
+    "sectionTitle": "Your support",
     "breadcrumbMypage": "My Page",
-    "successMessage": "Your subscription is now active! Ads have been removed.",
-    "noSubscription": "No active subscription",
-    "noSubscriptionDescription": "Subscribe to remove ads and support Blindfold Chess.",
-    "viewPlans": "View plans",
-    "adFreePlan": "Ad-Free Plan",
+    "successMessage": "Your monthly support has started. Thank you.",
+    "noSubscription": "No monthly support",
+    "noSubscriptionDescription": "Blindfold Chess runs on support from its users.",
+    "viewSupportOptions": "See how to support",
+    "supporterPlan": "Supporter",
     "statusActive": "Active",
-    "statusCanceling": "Canceling",
+    "statusCanceling": "Stopping",
     "statusInactive": "Inactive",
-    "cancelingNote": "Your subscription has been cancelled.",
-    "accessUntil": "Ad-free access until {date}",
+    "cancelingNote": "Your monthly support is set to stop.",
+    "endsOn": "Ends on {date}",
+    "monthlyAmount": "Monthly amount",
+    "amountPerMonth": "{amount} / month",
     "nextBilling": "Next billing date",
-    "manageSubscription": "Manage subscription"
+    "manageSupport": "Manage your support"
   },
   "MypageAccount": {
     "title": "Account",
@@ -6196,8 +6167,6 @@
       "criteria": "Criteria",
       "requirements": "Requirements",
       "achieved": "Achieved",
-      "benefits": "Benefits",
-      "benefitsAdFree": "Ads across the site are hidden.",
       "criteriaDescriptions": {
         "mukyu": "Ready to begin simple blindfold chess training.",
         "5kyu": "Ability to correctly identify the square on the chess board from algebraic notation (e.g., e4, Bg7).",
@@ -6311,7 +6280,8 @@
   "MobileTabBar": {
     "games": "Games",
     "practice": "Practice",
-    "topics": "Topics"
+    "topics": "Topics",
+    "support": "Support"
   },
   "dojo": {
     "pageTitle": "Dojo",
@@ -6819,6 +6789,7 @@
   "Footer": {
     "resources": "Resources",
     "support": "Support",
+    "supportUs": "Support",
     "legal": "Legal",
     "app": "App"
   },
@@ -6903,10 +6874,27 @@
   },
   "Streak": {
     "note": "{days}-day streak",
-    "longest": "best {days} days"
+    "longest": "best {days} days",
+    "appModal": {
+      "open": "About the app's reminder",
+      "title": "Get a daily practice reminder",
+      "descriptionPhone": "The mobile app can remind you to practise with a push notification at a time you choose, so your streak never slips.",
+      "descriptionDesktop": "The mobile app can remind you to practise with a push notification at a time you choose, so your streak never slips. Install it on your phone.",
+      "scanHint": "Scan with your phone's camera to open the App Store",
+      "badgeAlt": "Download on the App Store",
+      "qrLabel": "QR code that opens the app's App Store page",
+      "androidTesters": "Sign up to test the Android app",
+      "androidCta": "Join the Android beta",
+      "alreadyInstalled": "Already have the app?",
+      "openSettings": "Open the app's settings",
+      "sameAccount": "Sign in to the app with the account you use here."
+    }
   },
   "StreakReminder": {
     "title": "Today's practice",
     "body": "A few minutes is plenty. Picture the board for a moment?"
+  },
+  "supporterBadge": {
+    "label": "Supporter"
   }
 }

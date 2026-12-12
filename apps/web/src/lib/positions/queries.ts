@@ -12,8 +12,8 @@ import {
   featuredMemoryPositions,
   featuredPuzzles,
   likes,
-  liveProfileJoinOn,
   positions,
+  presentableProfileJoinOn,
   profiles,
   topicPosts,
 } from '@/lib/db';
@@ -190,7 +190,7 @@ export async function listPositionsWithProfile({
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(positions)
-    .leftJoin(profiles, liveProfileJoinOn(positions.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
     .$dynamic();
   return runPaginatedSelect(query, {
     where,
@@ -227,7 +227,7 @@ export const getPositionWithProfileById = cache(async (options: GetPositionByIdO
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(positions)
-    .leftJoin(profiles, liveProfileJoinOn(positions.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
     .where(and(...buildByIdConditions(options)))
     .limit(1);
 

@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { NativeTileView } from '@/lib/ads/ad';
 import { createMockGames } from '@/lib/games/__test-support__/game-fixture';
 
 import { GameList } from './GameList';
@@ -10,36 +9,12 @@ vi.mock('./GameListItem', () => ({
   GameListItem: ({ game }: { game: { id: string } }) => <li data-testid="game-row">{game.id}</li>,
 }));
 
-vi.mock('@/app/[locale]/_components/NativeAdTile', () => ({
-  NativeAdTile: ({ creative }: { creative: NativeTileView }) => (
-    <li data-testid="ad-row">{creative.title}</li>
-  ),
-}));
-
-const creative = { title: 'Master games' } as NativeTileView;
-
 describe('GameList', () => {
-  it('interleaves ad rows as list items of the same <ul>', () => {
-    render(
-      <GameList
-        games={createMockGames(6)}
-        locale="en"
-        onDeleteGame={vi.fn()}
-        nativeAdCreatives={[creative]}
-      />
-    );
-
-    const rows = screen.getByRole('list').children;
-    expect(rows).toHaveLength(8);
-    expect(rows[0]).toHaveAttribute('data-testid', 'ad-row');
-    expect(rows[0].tagName).toBe('LI');
-    expect(rows[6]).toHaveAttribute('data-testid', 'ad-row');
-  });
-
-  it('renders only the games when the pool is empty', () => {
+  it('renders every game as a list item of one <ul>', () => {
     render(<GameList games={createMockGames(6)} locale="en" onDeleteGame={vi.fn()} />);
 
-    expect(screen.queryByTestId('ad-row')).toBeNull();
+    const rows = screen.getByRole('list').children;
+    expect(rows).toHaveLength(6);
     expect(screen.getAllByTestId('game-row')).toHaveLength(6);
   });
 });

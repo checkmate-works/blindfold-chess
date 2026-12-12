@@ -32,6 +32,20 @@ export const lightColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "#ffedd5",
   cautionSoftForeground: "#9a3412",
+  // A list row's leading tile in colour (the mobile app's `ListIcon`
+  // tones): the glyph in the accent on a pale tile of it, never a solid
+  // fill, which reads as a button. Blue is the brand's, for what the app
+  // itself teaches or drills (a practice, a rank's guide); purple is for
+  // the articles beside them. Not `primary`: dark mode's primary is a warm
+  // white, which drew these tiles as grey as the plain ones.
+  accentBlue: "#3893E8",
+  accentBlueSoft: "#e6f1fc",
+  // The articles' tile, a greyed lavender rather than `accentPurple`: the
+  // saturated purple stood out ahead of the guide's blue tile above it,
+  // where an article should read as further reading beside the guide.
+  // Dark mode keeps `accentPurple`'s values, which sit quietly there.
+  listIconPurple: "#9a85d1",
+  listIconPurpleSoft: "#f1eefa",
   accentPurple: "#9333ea",
   accentPurpleSoft: "#f3e8ff",
   accentOrange: "#ea580c",
@@ -63,6 +77,19 @@ export const lightColors = {
   // `accentOrange` because the darker one read as red-brown at 14px.
   streakFlame: "#f97316",
   streakFlameCore: "#fcd34d",
+  // The supporter badge's colours (サポーターバッジ): the supporter picks
+  // one, and any of them paints any badge shape. Vivid so the small badge
+  // reads beside a name. The badge is decorative (it carries an accessible
+  // name), so these are not held to a contrast ratio. Dark mode lifts each a
+  // step so it does not sink into the warm dark page.
+  supporterBadgeGold: "#e6b422",
+  supporterBadgeSilver: "#a3a7ad",
+  supporterBadgeBronze: "#c17f3f",
+  supporterBadgeRed: "#e5484d",
+  supporterBadgePink: "#ec4899",
+  supporterBadgePurple: "#9333ea",
+  supporterBadgeBlue: "#3893E8",
+  supporterBadgeGreen: "#16a34a",
   // The party popper (`CelebrationIcon`, the 🎉 it replaces): an amber
   // cone, pink confetti and blue streamers. Decorative like the flame.
   celebrationCone: "#f59e0b",
@@ -137,6 +164,13 @@ export const darkColors = {
   cautionForeground: "#ffffff",
   cautionSoft: "rgba(249, 115, 22, 0.15)",
   cautionSoftForeground: "#fdba74",
+  // `linkPrimary`'s soft blue, the brand's hue at dark mode's brightness.
+  // The tile is a deep blue laid thin, as `accentPurpleSoft` is: the soft
+  // blue itself laid thin turned grey on the warm dark card.
+  accentBlue: "#8ec5f5",
+  accentBlueSoft: "rgba(37, 99, 235, 0.28)",
+  listIconPurple: "#c084fc",
+  listIconPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentPurple: "#c084fc",
   accentPurpleSoft: "rgba(88, 28, 135, 0.3)",
   accentOrange: "#fb923c",
@@ -157,6 +191,14 @@ export const darkColors = {
   // it glows rather than sits dark on the warm near-black page.
   streakFlame: "#fb923c",
   streakFlameCore: "#fde68a",
+  supporterBadgeGold: "#f0c44d",
+  supporterBadgeSilver: "#c9ccd1",
+  supporterBadgeBronze: "#d39257",
+  supporterBadgeRed: "#f87171",
+  supporterBadgePink: "#f472b6",
+  supporterBadgePurple: "#c084fc",
+  supporterBadgeBlue: "#60a5fa",
+  supporterBadgeGreen: "#4ade80",
   celebrationCone: "#fbbf24",
   celebrationConfetti: "#f472b6",
   celebrationStreamer: "#8ec5f5",
@@ -188,6 +230,38 @@ export const chessColors = {
   boardHighlight: "#ffff00",
   boardHighlightCorrect: "#22c55e",
   boardHighlightIncorrect: "#ef4444",
+  /**
+   * The coordinate quiz's answer square once a question is answered:
+   * Tailwind's `green-500` with an inset `green-600` ring at half opacity.
+   * The same in both modes, as the squares around it are. The web darkens
+   * it to `green-700` in dark mode; the app keeps the board one picture in
+   * both modes instead.
+   */
+  boardTarget: "#22c55e",
+  boardTargetRing: "rgba(22, 163, 74, 0.5)",
+  /**
+   * The square a board points the player to (a quiz's target, the square
+   * just filled in a help picture, the rank being read), laid over the
+   * square at partial opacity. The brand's blue in both modes, not
+   * `primary`: the board does not change with the mode, and dark mode's
+   * `primary` is a warm white that washed the square out instead of
+   * marking it.
+   */
+  boardFocus: "#3893E8",
+  /**
+   * A mark drawn on a square (the knight tour's cross on a visited square).
+   * Light mode's text colour in both modes, for the same reason: dark
+   * mode's light `foreground` faded into the light squares.
+   */
+  boardMark: "#3d3d3d",
+  /**
+   * Text laid over the board itself (the coordinate quiz's target name, the
+   * countdown before a timed session). White in both modes, with a dark
+   * shadow behind it: the board's squares do not change with the mode, so a
+   * mode colour such as `primaryForeground` (near-black in dark mode) would
+   * vanish on the dark squares. The web draws the same text `text-white`.
+   */
+  boardOverlayText: "#ffffff",
 } as const;
 
 /**

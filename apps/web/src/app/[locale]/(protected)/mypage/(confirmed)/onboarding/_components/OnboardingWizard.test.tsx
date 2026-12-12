@@ -53,11 +53,13 @@ vi.mock('./JoinAnnouncementStep', () => ({
     answer,
     onAnswered,
     onNext,
+    onEditProfile,
   }: {
     member: SocialAuthorProfile;
     answer: 'posted' | 'declined' | null;
     onAnswered: (answer: 'posted' | 'declined') => void;
     onNext: () => void;
+    onEditProfile: () => void;
   }) => (
     <div data-testid="step-announcement">
       <span data-testid="announcement-avatar">{member.avatarUrl ?? '(none)'}</span>
@@ -72,12 +74,11 @@ vi.mock('./JoinAnnouncementStep', () => ({
       >
         answer-post
       </button>
+      <button type="button" onClick={onEditProfile}>
+        edit-profile
+      </button>
     </div>
   ),
-}));
-
-vi.mock('./HelpTourStep', () => ({
-  HelpTourStep: () => <div data-testid="step-help-tour" />,
 }));
 
 vi.mock('./StepIndicator', () => ({
@@ -96,6 +97,8 @@ const member: SocialAuthorProfile = {
   avatarUrl: null,
   country: 'JP',
   flair: null,
+  supporterBadgeShape: null,
+  supporterBadgeColor: null,
 };
 
 function renderWizard(canAnnounce: boolean) {
@@ -105,6 +108,7 @@ function renderWizard(canAnnounce: boolean) {
       member={member}
       currentBio={null}
       canAnnounce={canAnnounce}
+      appSlide={<div data-testid="step-app-install" />}
       beltSlide={<div data-testid="step-belt" />}
     />
   );
@@ -121,7 +125,7 @@ describe('OnboardingWizard', () => {
     mockSaveProfile.mockResolvedValue({ success: true });
   });
 
-  it('runs profile → announcement → help tour → belt when the question is open', async () => {
+  it('runs profile → announcement → app install → belt when the question is open', async () => {
     renderWizard(true);
 
     expect(indicator()).toBe('1/4');
@@ -136,7 +140,7 @@ describe('OnboardingWizard', () => {
 
     click('answer-post');
     expect(indicator()).toBe('3/4');
-    expect(screen.getByTestId('step-help-tour')).toBeInTheDocument();
+    expect(screen.getByTestId('step-app-install')).toBeInTheDocument();
 
     click('nav.next');
     expect(indicator()).toBe('4/4');
@@ -153,7 +157,7 @@ describe('OnboardingWizard', () => {
 
     click('skip-profile');
     expect(indicator()).toBe('2/3');
-    expect(screen.getByTestId('step-help-tour')).toBeInTheDocument();
+    expect(screen.getByTestId('step-app-install')).toBeInTheDocument();
     expect(screen.queryByTestId('step-announcement')).toBeNull();
   });
 
@@ -179,6 +183,20 @@ describe('OnboardingWizard', () => {
     click('nav.back');
     expect(indicator()).toBe('1/4');
     expect(screen.getByTestId('step-profile')).toBeInTheDocument();
+  });
+
+  it('returns to the profile step when the announcement step asks for an avatar', () => {
+    renderWizard(true);
+
+    click('skip-profile');
+    click('edit-profile');
+    expect(indicator()).toBe('1/4');
+    expect(screen.getByTestId('step-profile')).toBeInTheDocument();
+
+    // Uploading there shows on the preview when the member comes back.
+    click('upload-avatar');
+    click('skip-profile');
+    expect(screen.getByTestId('announcement-avatar').textContent).toBe('https://cdn/new.png');
   });
 
   it('previews the avatar the member just uploaded', () => {

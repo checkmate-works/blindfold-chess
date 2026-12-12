@@ -5,7 +5,6 @@ import {
   View,
   Text,
   StyleSheet,
-  useWindowDimensions,
   type ViewInstance,
 } from "react-native";
 import {
@@ -39,6 +38,7 @@ import type { PieceType, PieceColor } from "@blindfold-chess/icons";
 import type { Side, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { pieceLiftedHaptics } from "../../../lib/haptics";
 import { boardSideInset, chessColors, fontSize } from "../../../theme";
@@ -85,8 +85,8 @@ type ChessBoardProps = {
    */
   finishedView?: "revealed" | "asPlayed";
   /**
-   * Caps the board's width below the default (the screen less 24pt a side),
-   * for a board drawn inside a padded panel.
+   * Caps the board's width below the default (the content column less 24pt
+   * a side), for a board drawn inside a padded panel.
    */
   maxSize?: number;
   /**
@@ -115,9 +115,11 @@ type ChessBoardProps = {
 const RANKS = DISPLAY_RANKS;
 
 /**
- * The width (and height) `ChessBoard` draws at: the screen less
- * `boardSideInset` a side, at most 400pt, and at most `maxSize`. Exported
- * so a panel that stands in for the board takes exactly its place.
+ * The width (and height) `ChessBoard` draws at: the screen's content
+ * column (the window's width on a phone) less `boardSideInset` a side, at
+ * most 400pt (a session's board pane sets its own limit in its place,
+ * `useBoardSizeLimit`), and at most `maxSize`. Exported so a panel that stands in for
+ * the board takes exactly its place.
  *
  * The narrow inset is what makes a square a 44pt touch target on a 375pt
  * phone; a host whose column is padded wider lets the board out with
@@ -125,8 +127,9 @@ const RANKS = DISPLAY_RANKS;
  * caps itself with `maxSize` instead.
  */
 export function useChessBoardSize(maxSize?: number): number {
-  const { width: screenWidth } = useWindowDimensions();
-  return Math.min(screenWidth - boardSideInset * 2, 400, maxSize ?? Infinity);
+  const columnWidth = useContentWidth();
+  const limit = useBoardSizeLimit(400);
+  return Math.min(columnWidth - boardSideInset * 2, limit, maxSize ?? Infinity);
 }
 
 /** `chessColors.boardHighlight` at the strength lichess tints a last move. */

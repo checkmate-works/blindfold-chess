@@ -130,7 +130,7 @@ export function OpCard({
   const currentPath = useCurrentPathAsNext();
   const wasEdited = localUpdatedAt.getTime() > createdAt.getTime();
 
-  const authorName = resolveAuthorName(author, { fallback: tCommon('deletedUser') });
+  const authorName = resolveAuthorName(author, { fallback: tCommon('anonymousUser') });
   const profileHref = buildProfileHref(author);
 
   return (
@@ -148,6 +148,8 @@ export function OpCard({
             size="md"
             flair={author?.flair}
             country={author?.country}
+            supporterBadgeShape={author?.supporterBadgeShape}
+            supporterBadgeColor={author?.supporterBadgeColor}
           >
             <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
               <time dateTime={createdAt.toISOString()}>

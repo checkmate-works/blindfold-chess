@@ -3,8 +3,6 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { resolveNativeAds } from '@/lib/ads/ad';
-import { FEED_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { JsonLd, generateWebApplicationSchema } from '@/lib/seo/jsonld';
 
@@ -36,8 +34,7 @@ import { getFeedData } from './_lib/queries';
  * @design SSR + streaming
  * The page shell (title, JSON-LD, VsAiCard — a client component fed from
  * localStorage that needs zero server data) renders as soon as translations
- * resolve. The feed — the slow part: auth + feed query + ad-entitlement
- * check — lives in the async `HomeFeed` child behind `<Suspense>`, so the
+ * resolve. The feed — the slow part: auth + feed query — lives in the async `HomeFeed` child behind `<Suspense>`, so the
  * "Resume game" card paints without waiting on it. `loading.tsx` still
  * covers the whole route during navigation; this boundary is what lets the
  * shell replace it early instead of arriving together with the feed.
@@ -64,14 +61,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function HomeFeed({ locale }: { locale: Locale }) {
   const user = await getOptionalUser();
-  const [initialFeed, { showAds, creatives: nativeAdCreatives }, tTopics, tSquares, tPagination] =
-    await Promise.all([
-      getFeedData({ limit: INITIAL_FEED_SIZE, currentUserId: user?.id }),
-      resolveNativeAds(FEED_NATIVE_AD_SLOT, user?.id ?? null, locale),
-      getTranslations({ locale, namespace: 'topics' }),
-      getTranslations({ locale, namespace: 'topics.squares' }),
-      getTranslations({ locale, namespace: 'Common.pagination' }),
-    ]);
+  const [initialFeed, tTopics, tSquares, tPagination] = await Promise.all([
+    getFeedData({ limit: INITIAL_FEED_SIZE, currentUserId: user?.id }),
+    getTranslations({ locale, namespace: 'topics' }),
+    getTranslations({ locale, namespace: 'topics.squares' }),
+    getTranslations({ locale, namespace: 'Common.pagination' }),
+  ]);
 
   return (
     /* initialItems: SSR'd into FeedClient — see FeedClient prop TSDoc for the SSR invariant. */
@@ -82,8 +77,6 @@ async function HomeFeed({ locale }: { locale: Locale }) {
       showMoreLabel={tTopics('showMore')}
       loadMoreLabel={tPagination('loadMore')}
       justNowLabel={tSquares('justNow')}
-      showAds={showAds}
-      nativeAdCreatives={nativeAdCreatives}
       data-tour-id="home-feed"
     />
   );

@@ -90,6 +90,7 @@ vi.mock("../../../navigation/tab-icons", () => ({
     practice: { sf: {}, material: "" },
     dojo: { sf: {}, material: "" },
     play: { sf: {}, material: "" },
+    mypage: { sf: {}, material: "" },
   },
 }));
 vi.mock("../DeviceFrame", () => ({
@@ -106,6 +107,9 @@ vi.mock("../../../components/PageDots", () => ({
     testID: string;
     accessibilityLabel: string;
   }) => <div data-testid={testID} aria-label={accessibilityLabel} />,
+}));
+vi.mock("../../../components/Screen", () => ({
+  Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../../components/BottomBar", () => ({
   BottomBar: ({ children }: { children: ReactNode }) => <div>{children}</div>,

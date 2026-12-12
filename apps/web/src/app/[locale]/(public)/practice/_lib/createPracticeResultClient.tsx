@@ -65,18 +65,8 @@ export type ResultClientProps = {
    */
   recordSection?: ReactNode;
   /**
-   * The screen's native ad card, rendered by the result page Server Component
-   * for the same reason `signUpBanner` is: the creative pool is a server read,
-   * and keeping it there leaves the query and its result out of this client
-   * bundle. Both result-page factories supply it, so every practice module
-   * gets the placement without a per-module change.
-   */
-  nativeAd?: ReactNode;
-  /**
-   * The other modules in this one's band, with their own native tile,
-   * rendered by the result page Server Component. Placed last, under the
-   * leaderboard — see `PRACTICE_RESULT_RELATED_NATIVE_AD_SLOT` for why not
-   * above it.
+   * The other modules in this one's band, rendered by the result page Server
+   * Component. Placed last, under the leaderboard.
    */
   relatedPractice?: ReactNode;
 };
@@ -226,7 +216,7 @@ export function formatAverageTimePerAnswer(ctx: ResultContext): string {
  * - Building try-again and settings URLs with extra params
  * - Rendering PracticeResultPage with breadcrumbs
  * - Rendering PracticeComplete with labels, scoreStats, averageTime
- * - Rendering LeaderboardPreview and ad banners
+ * - Rendering LeaderboardPreview
  */
 export function createPracticeResultClient(config: ResultClientConfig) {
   const {
@@ -258,7 +248,6 @@ export function createPracticeResultClient(config: ResultClientConfig) {
     leaderboardPeriod,
     expInfo = null,
     signUpBanner,
-    nativeAd,
     recordSection,
     relatedPractice,
   }: ResultClientProps) {
@@ -370,7 +359,6 @@ export function createPracticeResultClient(config: ResultClientConfig) {
             label: tPractice('doOtherPractice'),
           }}
           afterExp={authSlotContent}
-          nativeAd={nativeAd}
           {...extraProps}
         >
           {renderChildren ? renderChildren(ctx) : undefined}

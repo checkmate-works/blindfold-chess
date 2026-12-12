@@ -27,8 +27,7 @@ type SeedChunk = {
  * card that no published chunk ever renders.
  *
  * Nine, so the page (20 per page, `DEFAULT_PAGE_SIZE`) holds them all in one
- * window with two native ad slots on it, and the Published tab alone still
- * has more entries than the ad interval.
+ * window.
  *
  * The FENs are patterns rather than legal positions — most have no kings.
  * That is the point of a chunk and is why `validateChunkMutationData` checks

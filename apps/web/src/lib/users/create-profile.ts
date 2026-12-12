@@ -10,6 +10,7 @@ import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
 import { recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { checkDisplayName, readCountry } from '@/lib/users/profile-text-rules';
+import { type ProfileVisibility, isProfileVisibility } from '@/lib/users/profile-visibility';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 export type CreateProfileInput = {
@@ -21,6 +22,16 @@ export type CreateProfileInput = {
    * which the app does not have.
    */
   country?: string;
+  /**
+   * `public` or `private`, optional; left out, the column's default
+   * (`public`) applies. Only the app asks for it here: a member who registers
+   * in the app may not know the web exists, let alone that it shows their
+   * name. It goes into the same insert, so a member who chose private is
+   * never public in between. The web asks nothing, being the site that shows
+   * the name. An unknown value is `invalid_profile_visibility` rather than a
+   * silent `public`, which would expose someone who asked not to be.
+   */
+  profileVisibility?: string;
   /**
    * The terms version the registration screen showed and the member ticked
    * their agreement to. Absent when the client showed no terms (app builds
@@ -111,6 +122,14 @@ export async function createProfileForUser(
     return { error: 'invalid_country' };
   }
 
+  let profileVisibility: ProfileVisibility | undefined;
+  if (input.profileVisibility !== undefined) {
+    if (!isProfileVisibility(input.profileVisibility)) {
+      return { error: 'invalid_profile_visibility' };
+    }
+    profileVisibility = input.profileVisibility;
+  }
+
   // Check if profile already exists (prevent double creation)
   if (await userHasProfile(userId)) {
     return { error: 'username_already_set' };
@@ -127,6 +146,7 @@ export async function createProfileForUser(
         username,
         displayName,
         ...(country.country ? { country: country.country } : {}),
+        ...(profileVisibility ? { profileVisibility } : {}),
       });
       if (platform) {
         await tx.insert(signupPlatforms).values({ userId, platform });

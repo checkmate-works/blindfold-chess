@@ -1,11 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Svg, { Line, Circle } from "react-native-svg";
 import {
   squareToFileIndex,
@@ -330,17 +324,12 @@ function Example({ slug }: { slug: MobilePracticeModule["slug"] }) {
  * It is laid on a pale band of the player's board colour (`cardGround`), so
  * every card's example sits on the same ground, the way tiles sit on a
  * table's felt. Boards and tiles on it are edged with the panels' hairline.
- *
- * @param style - Laid over the band's own style, for a caller that sets its
- *   size (the onboarding chat's practice cards give it a fixed width beside
- *   their text). The practice tab leaves it out, so the band fills its card.
+ * The band fills its card.
  */
 export function PracticeCardVisual({
   slug,
-  style,
 }: {
   slug: MobilePracticeModule["slug"];
-  style?: StyleProp<ViewStyle>;
 }) {
   const { colors, isDark } = useTheme();
   const { preferences } = useGamePreferences();
@@ -355,7 +344,7 @@ export function PracticeCardVisual({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       aria-hidden
-      style={[styles.band, { backgroundColor: ground }, style]}
+      style={[styles.band, { backgroundColor: ground }]}
     >
       <Example slug={slug} />
     </View>

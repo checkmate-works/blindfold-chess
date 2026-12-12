@@ -54,6 +54,11 @@ vi.mock('@/lib/billing/stripe', () => ({
   getStripe: () => mockStripe,
 }));
 
+const mockRecordSupporter = vi.fn();
+vi.mock('@/lib/billing/supporter-record', () => ({
+  recordSupporter: (...args: unknown[]) => mockRecordSupporter(...args),
+}));
+
 const mockCaptureMessage = vi.mocked(captureMessage);
 vi.mock('@sentry/nextjs');
 
@@ -73,12 +78,16 @@ function createMockSubscription(
     priceId?: string;
     periodStart?: number;
     periodEnd?: number;
+    unitAmount?: number | null;
+    quantity?: number;
   }
 ): Stripe.Subscription {
   const {
     priceId = 'price_abc',
     periodStart = 1700000000,
     periodEnd = 1702592000,
+    unitAmount = 100,
+    quantity = 7,
     ...rest
   } = overrides ?? {};
 
@@ -89,7 +98,8 @@ function createMockSubscription(
     items: {
       data: [
         {
-          price: { id: priceId },
+          price: { id: priceId, unit_amount: unitAmount, currency: 'usd' },
+          quantity,
           current_period_start: periodStart,
           current_period_end: periodEnd,
         },
@@ -108,11 +118,25 @@ describe('toSubscriptionFields', () => {
 
     expect(fields).toEqual({
       stripePriceId: 'price_abc',
+      amountMinor: 700,
+      currency: 'usd',
       status: 'active',
       cancelAt: null,
       currentPeriodStart: new Date(1700000000 * 1000),
       currentPeriodEnd: new Date(1702592000 * 1000),
     });
+  });
+
+  it('records the monthly amount as the unit amount times the quantity', () => {
+    const fields = toSubscriptionFields(createMockSubscription({ unitAmount: 100, quantity: 42 }));
+    expect(fields.amountMinor).toBe(4200);
+    expect(fields.currency).toBe('usd');
+  });
+
+  it('leaves the amount unknown for a Price without a fixed unit amount', () => {
+    const fields = toSubscriptionFields(createMockSubscription({ unitAmount: null }));
+    expect(fields.amountMinor).toBeNull();
+    expect(fields.currency).toBeNull();
   });
 
   it('should handle trialing status', () => {
@@ -257,16 +281,52 @@ describe('toSubscriptionFields', () => {
 // ── handleCheckoutCompleted ──────────────────────────────────────────
 
 describe('handleCheckoutCompleted', () => {
-  it('should skip if session mode is not subscription', async () => {
+  it('records a paid one-time support payment as support, without mirroring anything', async () => {
+    // The payment itself stays in Stripe, the ledger; the app keeps only the
+    // fact that the member has supported, which lets them pick a badge.
     const session = {
       mode: 'payment',
-      subscription: 'sub_123',
+      payment_status: 'paid',
+      subscription: null,
+      customer: 'cus_456',
     } as unknown as Stripe.Checkout.Session;
+    mockSelectLimit.mockResolvedValue([{ userId: 'user_789' }]);
 
-    await handleCheckoutCompleted(session);
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
 
     expect(vi.mocked(mockStripe.subscriptions.retrieve)).not.toHaveBeenCalled();
     expect(mockInsertValues).not.toHaveBeenCalled();
+    expect(mockRecordSupporter).toHaveBeenCalledWith('user_789');
+  });
+
+  it('does not record a one-time payment that is not paid yet', async () => {
+    const session = {
+      mode: 'payment',
+      payment_status: 'unpaid',
+      customer: 'cus_456',
+    } as unknown as Stripe.Checkout.Session;
+
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
+
+    expect(mockRecordSupporter).not.toHaveBeenCalled();
+  });
+
+  it('reports a paid one-time payment from an unknown customer and records nothing', async () => {
+    const session = {
+      id: 'cs_unknown',
+      mode: 'payment',
+      payment_status: 'paid',
+      customer: 'cus_unknown',
+    } as unknown as Stripe.Checkout.Session;
+    mockSelectLimit.mockResolvedValue([]);
+
+    await expect(handleCheckoutCompleted(session)).resolves.toBeUndefined();
+
+    expect(mockCaptureMessage).toHaveBeenCalledWith(
+      expect.stringContaining('(session: cs_unknown, one-time payment)'),
+      'error'
+    );
+    expect(mockRecordSupporter).not.toHaveBeenCalled();
   });
 
   it('should skip if session mode is setup', async () => {
@@ -465,6 +525,7 @@ describe('handleCheckoutCompleted', () => {
     );
     expect(mockOnConflictDoUpdate).toHaveBeenCalled();
     expect(revalidateTag).toHaveBeenCalledWith(subscriptionStatusTag('user_789'), { expire: 60 });
+    expect(mockRecordSupporter).toHaveBeenCalledWith('user_789');
   });
 
   it('should pass subscription ID as string to stripe.subscriptions.retrieve', async () => {

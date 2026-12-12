@@ -40,6 +40,7 @@ export function useMovePlayback({
 
   // Handle underlying initialization on prop change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     resetPlayback();
   }, [resetPlayback]);
 

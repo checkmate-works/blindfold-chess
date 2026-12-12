@@ -92,13 +92,13 @@ function PieceList() {
 
 /** The empty board filled piece by piece, the square just filled marked. */
 function PlacePieces() {
-  const { colors } = useTheme();
+  const { chessColors } = useTheme();
   const frame = useFrameLoop([
     BLANK_MS,
     ...REBUILD.map((_, i) => (i === REBUILD.length - 1 ? HOLD_MS : PLACE_MS)),
   ]);
   const step = frame === 0 ? null : REBUILD[frame - 1];
-  const tint = withAlpha(colors.primary, 0.3);
+  const tint = withAlpha(chessColors.boardFocus, 0.3);
   return (
     <Picture>
       <FenBoard

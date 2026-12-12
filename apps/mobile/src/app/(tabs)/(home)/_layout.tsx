@@ -1,29 +1,21 @@
-import { useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-
-import { HeaderIconButton } from "../../../navigation/HeaderIconButton";
+import { NotificationBell } from "../../../features/notifications/NotificationBell";
 import { TabStack } from "../../../navigation/stack-options";
 
 /**
- * The home tab's stack. Its header carries the person icon into mypage
- * (`app/mypage.tsx`, pushed on the root stack), the one entry to the
- * account, the user's records and settings, as in the mahjong app. Settings has no tab of its own and is
- * reached from mypage.
+ * The home tab's stack. Its header's trailing slot holds the notification
+ * bell (`NotificationBell`) for a signed-in player; the account, records,
+ * settings and Help & About are reached from the mypage tab.
+ *
+ * @description
+ * - The bell, not the announcements section, carries what is unread: an
+ *   announcement sent as a notification has a read state per player, while
+ *   the home body's announcements (`HomeAnnouncements`, the latest three and
+ *   a row into the full list) are the same for everyone.
+ * - No "?" for the home tour. The tour is shown from the introduction, and
+ *   a player sees it again by replaying the introduction from Help & About.
  */
 export default function Layout() {
-  const { t } = useTranslation();
-  const router = useRouter();
   return (
-    <TabStack
-      titleKey="tabs.home"
-      headerRight={() => (
-        <HeaderIconButton
-          icon="person-circle-outline"
-          accessibilityLabel={t("mypage.title")}
-          onPress={() => router.push("/mypage")}
-          testID="home-mypage"
-        />
-      )}
-    />
+    <TabStack titleKey="tabs.home" headerRight={() => <NotificationBell />} />
   );
 }

@@ -58,14 +58,4 @@ export const positionDeleteMocks = {
       },
     };
   },
-
-  /**
-   * Cuts the request-layer cookie chain (next/headers, billing, grants) that
-   * the shared position-mutation lib pulls in via its dan-promotion cookie
-   * refresh; the helper itself is unit-tested in
-   * `@/lib/ads/ads-hidden-cookie-writer.test.ts`.
-   */
-  adsHiddenCookieWriter: () => ({
-    refreshAdsHiddenCookieOnDanPromotion: vi.fn(),
-  }),
 };

@@ -1,20 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { proxy } from '../src/proxy';
 
 const mockUpdateSession = vi.fn();
-const mockRefreshAdsHiddenCookieOnResponse = vi.fn();
 
 vi.mock('@/lib/supabase/proxy', () => ({
   updateSession: (...args: unknown[]) => mockUpdateSession(...args),
-}));
-
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
-  refreshAdsHiddenCookieOnResponse: (...args: unknown[]) =>
-    mockRefreshAdsHiddenCookieOnResponse(...args),
 }));
 
 vi.mock('@sentry/nextjs', () => ({
@@ -28,7 +21,6 @@ function createRequest(path: string, headers?: Record<string, string>): NextRequ
 describe('proxy', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockRefreshAdsHiddenCookieOnResponse.mockResolvedValue(undefined);
   });
 
   describe('authenticated user accessing sign-in page', () => {
@@ -47,7 +39,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: NextResponse.next(),
         authenticated: true,
-        userId: 'user-123',
       });
 
       const result = await proxy(createRequest(path));
@@ -61,7 +52,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: true,
-        userId: 'user-123',
       });
 
       const request = createRequest('/en/games/play');
@@ -75,7 +65,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: true,
-        userId: 'user-123',
       });
 
       const request = createRequest('/en/mypage');
@@ -91,7 +80,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/en/sign-in');
@@ -105,7 +93,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/ja/sign-in');
@@ -121,7 +108,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/en/mypage');
@@ -136,7 +122,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/ja/mypage');
@@ -151,7 +136,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/en/mypage');
@@ -168,7 +152,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/en/games/play');
@@ -182,7 +165,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: true,
-        userId: 'user-123',
       });
 
       const request = createRequest('/ja/practice');
@@ -235,7 +217,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const result = await proxy(createRequest('/', { 'accept-language': 'ja' }));
@@ -249,7 +230,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: true,
-        userId: 'user-123',
       });
 
       for (const path of ['/admin/users', '/auth/callback', '/g/abc123']) {
@@ -298,7 +278,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/admin');
@@ -312,7 +291,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/admin/users');
@@ -326,7 +304,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/Admin');
@@ -340,7 +317,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/ADMIN/users');
@@ -354,7 +330,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: true,
-        userId: 'user-123',
       });
 
       const request = createRequest('/admin');
@@ -370,7 +345,6 @@ describe('proxy', () => {
       mockUpdateSession.mockResolvedValue({
         response: mockResponse,
         authenticated: false,
-        userId: null,
       });
 
       const request = createRequest('/en/games/play');
@@ -386,105 +360,6 @@ describe('proxy', () => {
       expect(passedRequest).toBe(request);
       expect(options?.requestHeaders?.get('x-pathname')).toBe('/en/games/play');
       expect(options?.requestHeaders?.get('x-nonce')).toBeNull();
-    });
-  });
-
-  describe('ads-hidden cookie refresh on /mypage/subscription', () => {
-    it('should refresh the ads-hidden cookie for an authenticated user on /en/mypage/subscription', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: true,
-        userId: 'user-123',
-      });
-
-      const request = createRequest('/en/mypage/subscription');
-      const result = await proxy(request);
-
-      expect(result).toBe(mockResponse);
-      expect(mockRefreshAdsHiddenCookieOnResponse).toHaveBeenCalledWith(mockResponse, 'user-123');
-    });
-
-    it('should refresh the ads-hidden cookie on the Stripe-success landing /en/mypage/subscription?status=success', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: true,
-        userId: 'user-123',
-      });
-
-      const request = createRequest('/en/mypage/subscription?status=success');
-      const result = await proxy(request);
-
-      expect(result).toBe(mockResponse);
-      expect(mockRefreshAdsHiddenCookieOnResponse).toHaveBeenCalledWith(mockResponse, 'user-123');
-    });
-
-    it('should refresh the ads-hidden cookie on /ja/mypage/subscription (locale-agnostic)', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: true,
-        userId: 'user-456',
-      });
-
-      const request = createRequest('/ja/mypage/subscription');
-      await proxy(request);
-
-      expect(mockRefreshAdsHiddenCookieOnResponse).toHaveBeenCalledWith(mockResponse, 'user-456');
-    });
-
-    it('should NOT call the cookie refresh on other authenticated pages', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: true,
-        userId: 'user-123',
-      });
-
-      const request = createRequest('/en/mypage');
-      await proxy(request);
-
-      expect(mockRefreshAdsHiddenCookieOnResponse).not.toHaveBeenCalled();
-    });
-
-    it('should NOT call the cookie refresh when an unauthenticated visitor is redirected away from /en/mypage/subscription', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: false,
-        userId: null,
-      });
-
-      const request = createRequest('/en/mypage/subscription');
-      const result = await proxy(request);
-
-      // Unauthenticated users are redirected to sign-in before the cookie
-      // refresh has a chance to run (auth-required guard kicks in first).
-      expect(result.status).toBe(307);
-      expect(mockRefreshAdsHiddenCookieOnResponse).not.toHaveBeenCalled();
-    });
-
-    it('should swallow errors from the cookie refresh so the page still renders', async () => {
-      const mockResponse = NextResponse.next();
-      mockUpdateSession.mockResolvedValue({
-        response: mockResponse,
-        authenticated: true,
-        userId: 'user-123',
-      });
-      const refreshError = new Error('DB hiccup');
-      mockRefreshAdsHiddenCookieOnResponse.mockRejectedValue(refreshError);
-      const captureSpy = vi.mocked(Sentry.captureException);
-
-      const request = createRequest('/en/mypage/subscription');
-      const result = await proxy(request);
-
-      expect(result).toBe(mockResponse);
-      // The swallowed error must still surface to Sentry so the regression is
-      // observable; otherwise a silent DB outage could mask itself as a
-      // working-but-stale ads-hidden cookie indefinitely.
-      expect(captureSpy).toHaveBeenCalledWith(refreshError);
-      expect(captureSpy).toHaveBeenCalledWith(expect.any(Error));
     });
   });
 });

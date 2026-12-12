@@ -14,7 +14,7 @@ import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
-import { findLiveProfileIdByUsername } from '../_lib/queries';
+import { findPresentableProfileIdByUsername } from '../_lib/queries';
 
 type ToggleFollowResult = { following: boolean } | { error: string };
 
@@ -30,7 +30,7 @@ export async function toggleFollow(
   }
   const { user } = guardResult;
 
-  const targetProfileId = await findLiveProfileIdByUsername(targetUsername);
+  const targetProfileId = await findPresentableProfileIdByUsername(targetUsername);
 
   if (!targetProfileId) {
     return { error: 'userNotFound' };

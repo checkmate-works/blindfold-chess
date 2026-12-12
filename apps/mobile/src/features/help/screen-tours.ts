@@ -11,26 +11,34 @@ import type { SheetPage } from "./PagedSheet";
  * tour up, so the player is not dropped from a guided slide onto a screen
  * that explains nothing.
  *
- * - `home` opens only from the introduction: the home header's one slot is
- *   the way into mypage, so there is no "?" to open it again.
+ * - `home` opens only from the introduction. The home header's right side
+ *   is left empty, as the play and practice tabs' are, so there is no "?"
+ *   on home; a player sees the tour again by replaying the introduction
+ *   from Help & About (a row of the mypage tab), which lands here with it.
  * - `dojo` opens from the "?" in the dojo tab's header.
- * - `practiceSetup` is the walk through a practice setup screen (the
- *   screen, then its two modes), at the head of its help sheet only on a
- *   setup opened with `?help=tour`; the module's own help pages follow it.
- *   The introduction used to open a setup that way; nothing does now.
  */
 export const SCREEN_TOURS = {
   home: ["goal", "tabs", "account"],
   dojo: ["ladder", "goal", "requirements", "journey"],
-  practiceSetup: ["screen", "training", "challenge"],
 } as const;
 
 export type ScreenTour = keyof typeof SCREEN_TOURS;
 
-/** The setup screen's Training button, as a spotlight target. */
-export const PRACTICE_SETUP_TRAINING_TARGET = "practice-setup-training";
-/** The setup screen's Challenge button, as a spotlight target. */
-export const PRACTICE_SETUP_CHALLENGE_TARGET = "practice-setup-challenge";
+/** Home's top card, the next rank to aim for. */
+export const HOME_GOAL_TARGET = "home-goal";
+/** The dojo's belt ladder at the top. */
+export const DOJO_LADDER_TARGET = "dojo-ladder";
+/** The dojo's card for the next rank, with its stages. */
+export const DOJO_GOAL_TARGET = "dojo-goal";
+/** The dojo's list of the next rank's requirements. */
+export const DOJO_REQUIREMENTS_TARGET = "dojo-requirements";
+/**
+ * One row of the dojo's list of ranks: the next rank's, or 1dan's once
+ * every rank is earned. The whole list is taller than the room above the
+ * help sheet on any phone, so the page points at the row the player is
+ * most likely to open.
+ */
+export const DOJO_JOURNEY_TARGET = "dojo-journey";
 
 /**
  * The part of the screen each tour page points at, as a spotlight target
@@ -42,21 +50,43 @@ export const PRACTICE_SETUP_CHALLENGE_TARGET = "practice-setup-challenge";
  * `data-tour-id`, so a target can live anywhere in the screen, even deep in
  * a module's own `children` (a piece selector), and be reached later
  * without threading refs through. The ids name the screen's part
- * (`practice-setup-training`), not the web's ids.
+ * (`dojo-ladder`), not the web's ids.
  *
  * A page whose id no mounted view has registered simply opens as a plain
- * page with no lift and no hole. So listing a page here changes nothing on
- * a screen that does not register the target: today only the diagonal
- * quiz's setup does (`PracticeSetupScreen`'s `spotlightHelp`), and every
- * other module's setup, the AI game's and the home and dojo tours look as
- * they did.
+ * page with no lift and no hole.
+ *
+ * Home's `tabs` and `account` pages have no target on purpose: what they
+ * point to is the tab bar (the `account` page's mypage is its last tab),
+ * and the tab bar cannot be a target. It is the OS's own (`NativeTabs`),
+ * not a React Native view, so there is nothing to register and nothing
+ * React Native can measure for the hole.
+ *
+ * Where the bar sits is the OS's choice too, not the app's. Checked on
+ * iPadOS 26.5 and Android 16: at the bottom on phones and on an Android
+ * tablet (a Pixel Tablet, 1280×800dp, keeps the bottom bar), and as a pill
+ * at the top centre, on the header's row, in a wide iPad window (an iPad
+ * Air 11 full screen in either orientation; an iPad window about 660pt
+ * wide is compact and keeps the bottom bar). So these two pages point at
+ * the tabs by name ("the My Page tab") and never say where on the screen
+ * they are ("the tabs below" would be wrong on an iPad); a test holds
+ * every untargeted page to that in every language.
+ *
+ * Should a text ever need to differ with the bar's position, choose it
+ * here, in this file's data (a page per placement, say), not with a branch
+ * in the sheet or the spotlight: the placement is a fact about the window,
+ * and the components stay free of it.
  */
 export const SCREEN_TOUR_TARGETS: {
   [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
 } = {
-  practiceSetup: {
-    training: PRACTICE_SETUP_TRAINING_TARGET,
-    challenge: PRACTICE_SETUP_CHALLENGE_TARGET,
+  home: {
+    goal: HOME_GOAL_TARGET,
+  },
+  dojo: {
+    ladder: DOJO_LADDER_TARGET,
+    goal: DOJO_GOAL_TARGET,
+    requirements: DOJO_REQUIREMENTS_TARGET,
+    journey: DOJO_JOURNEY_TARGET,
   },
 };
 
@@ -65,8 +95,7 @@ export const SCREEN_TOUR_TARGETS: {
  * `SCREEN_TOUR_TARGETS` carries its target as `spotlight`; the others have
  * no `spotlight` key at all.
  * tour.home.goal, tour.home.tabs, tour.home.account,
- * tour.dojo.ladder, tour.dojo.goal, tour.dojo.requirements, tour.dojo.journey,
- * tour.practiceSetup.screen, tour.practiceSetup.training, tour.practiceSetup.challenge
+ * tour.dojo.ladder, tour.dojo.goal, tour.dojo.requirements, tour.dojo.journey
  * (each with .title and .body)
  */
 export function screenTourPages(

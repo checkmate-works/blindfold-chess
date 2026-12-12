@@ -25,6 +25,7 @@ export function useLoadGame(gameId: string | null): LoadGameState {
 
   useEffect(() => {
     if (!gameId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setState({ status: 'error', error: 'missing-id' });
       return;
     }

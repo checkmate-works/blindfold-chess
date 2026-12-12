@@ -1,0 +1,3 @@
+ALTER TABLE "profiles" ADD COLUMN "profile_visibility" varchar(16) DEFAULT 'public' NOT NULL;--> statement-breakpoint
+CREATE INDEX "idx_profiles_unpresentable" ON "profiles" USING btree ("id") WHERE "profiles"."deleted_at" IS NOT NULL OR "profiles"."profile_visibility" <> 'public';--> statement-breakpoint
+ALTER TABLE "profiles" ADD CONSTRAINT "profiles_chk_profile_visibility" CHECK ("profiles"."profile_visibility" IN ('public', 'private'));

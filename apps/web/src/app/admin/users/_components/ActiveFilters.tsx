@@ -9,11 +9,15 @@ type Props = {
   countryFilter: string;
   rankFilter: string;
   levelFilter: string;
+  streakFilter: string;
   providerFilter: string;
+  platformFilter: string;
   usernameFilter: string;
   rankNames: Record<string, string>;
   levelNames: Record<string, string>;
+  streakNames: Record<string, string>;
   providerNames: Record<string, string>;
+  platformNames: Record<string, string>;
   labels: {
     clearAll: string;
     active: string;
@@ -22,6 +26,8 @@ type Props = {
     deleted: string;
     usernameOrEmailLabel: string;
     levelLabel: string;
+    streakLabel: string;
+    platformLabel: string;
   };
 };
 
@@ -37,11 +43,15 @@ export function ActiveFilters({
   countryFilter,
   rankFilter,
   levelFilter,
+  streakFilter,
   providerFilter,
+  platformFilter,
   usernameFilter,
   rankNames,
   levelNames,
+  streakNames,
   providerNames,
+  platformNames,
   labels,
 }: Props) {
   const [, setParams] = useQueryStates({
@@ -49,16 +59,27 @@ export function ActiveFilters({
     country: parseAsString.withDefault(''),
     rank: parseAsString.withDefault(''),
     level: parseAsString.withDefault(''),
+    streak: parseAsString.withDefault(''),
     provider: parseAsString.withDefault(''),
+    platform: parseAsString.withDefault(''),
     username: parseAsString.withDefault(''),
     page: parseAsInteger.withDefault(1),
   });
 
   const hasAnyFilter =
-    statusFilter || countryFilter || rankFilter || levelFilter || providerFilter || usernameFilter;
+    statusFilter ||
+    countryFilter ||
+    rankFilter ||
+    levelFilter ||
+    streakFilter ||
+    providerFilter ||
+    platformFilter ||
+    usernameFilter;
   if (!hasAnyFilter) return null;
 
-  const clearOne = (key: 'status' | 'country' | 'rank' | 'level' | 'provider' | 'username') => {
+  const clearOne = (
+    key: 'status' | 'country' | 'rank' | 'level' | 'streak' | 'provider' | 'platform' | 'username'
+  ) => {
     setParams({ [key]: null, page: null }, { history: 'push', shallow: false });
   };
 
@@ -69,7 +90,9 @@ export function ActiveFilters({
         country: null,
         rank: null,
         level: null,
+        streak: null,
         provider: null,
+        platform: null,
         username: null,
         page: null,
       },
@@ -100,10 +123,24 @@ export function ActiveFilters({
         />
       )}
 
+      {streakFilter && (
+        <FilterBadge
+          label={`${labels.streakLabel}: ${streakNames[streakFilter] ?? streakFilter}`}
+          onRemove={() => clearOne('streak')}
+        />
+      )}
+
       {providerFilter && (
         <FilterBadge
           label={providerNames[providerFilter] ?? providerFilter}
           onRemove={() => clearOne('provider')}
+        />
+      )}
+
+      {platformFilter && (
+        <FilterBadge
+          label={`${labels.platformLabel}: ${platformNames[platformFilter] ?? platformFilter}`}
+          onRemove={() => clearOne('platform')}
         />
       )}
 

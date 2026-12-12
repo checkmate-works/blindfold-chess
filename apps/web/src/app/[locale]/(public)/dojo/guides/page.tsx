@@ -6,6 +6,11 @@
  * currently only rank guides exist, but the section layout is an array so
  * future additions (columns, tactics, etc.) can be added without refactoring.
  *
+ * Code says "guide" (`buildGuidePath`, `guides.*` message keys), but every
+ * Japanese string for this feature says 教本, never ガイド: the generic ガイド
+ * is taken by unrelated features (getting started, articles, the manual,
+ * `/learn`), and the dojo's books should not read as one more of them.
+ *
  * @flow
  * 1. Render a section header describing the guides hub.
  * 2. Iterate over the `sections` array and render each section component.
@@ -18,13 +23,10 @@ import Link from 'next/link';
 import { SITE_URL, SUPPORTED_LOCALES } from '@/config';
 import enMessages from '@/messages/en.json';
 
-import { getNativeAdCreatives } from '@/lib/ads/ad';
-import { DOJO_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { buildGuidePath, enumerateGuideRoutes } from '@/lib/guides';
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
 import { PageLayout } from '@/app/[locale]/_components';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
@@ -44,11 +46,10 @@ const sections = [{ id: 'rankGuides', Component: RankGuidesSection }] as const;
 
 export default async function GuidesTopPage({ params }: LocalePageProps) {
   const { locale } = await params;
-  const [t, tRanks, tDojo, [nativeAd]] = await Promise.all([
+  const [t, tRanks, tDojo] = await Promise.all([
     getTranslations({ locale, namespace: 'guides' }),
     getTranslations({ locale, namespace: 'ranks' }),
     getTranslations({ locale, namespace: 'dojo' }),
-    getNativeAdCreatives(DOJO_NATIVE_AD_SLOT, locale),
   ]);
 
   // Build an ItemList of rank roots from the canonical i18n source so the
@@ -72,8 +73,6 @@ export default async function GuidesTopPage({ params }: LocalePageProps) {
             <Component key={id} locale={locale} />
           ))}
         </div>
-
-        {nativeAd && <NativeAdCard creative={nativeAd} locale={locale} variant="card" />}
 
         {/* Reciprocal link back to the Dojo hub — beyond the breadcrumb in
             GuidePageFooter below, this gives a visible way back for readers

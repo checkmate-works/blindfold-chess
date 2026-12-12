@@ -37,17 +37,9 @@ vi.mock('@/lib/supabase/proxy', () => ({
       const init = options.requestHeaders
         ? { request: { headers: options.requestHeaders } }
         : undefined;
-      return { response: NextResponse.next(init), authenticated: mockAuthenticated, userId: null };
+      return { response: NextResponse.next(init), authenticated: mockAuthenticated };
     }
   ),
-}));
-
-// `computeAdsHiddenValueForUser` is `server-only`; vitest will choke on the
-// import unless we either silence `server-only` or mock the module entirely.
-// We mock the compute step so the ads-hidden-cookie writer pulled in by
-// proxy.ts does not transitively pull `server-only` into the test runtime.
-vi.mock('@/lib/ads/ads-hidden-cookie-compute', () => ({
-  computeAdsHiddenValueForUser: vi.fn(async () => null),
 }));
 
 vi.mock('@sentry/nextjs');
@@ -291,7 +283,7 @@ describe('proxy', () => {
  * exclusion is pinned here rather than trusted to the regex by eye.
  */
 describe('proxy matcher', () => {
-  it.each(['/api/health', '/api/csp-report', '/api/cron/ai-review-jobs'])(
+  it.each(['/api/health', '/api/csp-report', '/api/cron/reap-old-feed-items'])(
     'does not run for route handler %s',
     (url) => {
       expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);

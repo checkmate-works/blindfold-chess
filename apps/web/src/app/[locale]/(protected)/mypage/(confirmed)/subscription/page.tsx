@@ -1,8 +1,8 @@
 /**
- * Subscription (サブスクリプション, `/mypage/subscription`)
+ * Monthly support (毎月の支援, `/mypage/subscription`)
  *
  * @description
- * Shows the signed-in user's subscription status and management actions, with a success banner after checkout.
+ * Shows the signed-in user's monthly support (a Stripe subscription) and opens the customer portal to change the amount or stop it, with a thank-you banner after checkout.
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -35,13 +35,9 @@ export default async function SubscriptionPage({ params, searchParams }: Props) 
   const user = await getAuthenticatedUser();
   const subscription = await getUserSubscription(user.id);
 
-  // The `bfc_ads_hidden` cookie is refreshed by the request proxy
-  // (`apps/web/src/proxy.ts`) on every navigation to this path, so a lapsed
-  // subscription is reflected before render; Server Components like this one
-  // cannot call `cookies().set()` during render. `status=success` is set only
-  // by the Checkout return route (`/api/stripe/checkout/return`), which has
-  // already mirrored the new subscription, so the banner and the card below
-  // agree on the user's state.
+  // `status=success` is set only by the Checkout return route
+  // (`/api/stripe/checkout/return`), which has already mirrored the new
+  // subscription, so the banner and the card below agree on the user's state.
   const showSuccessMessage = sp.status === 'success';
 
   return (

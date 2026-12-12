@@ -1,8 +1,15 @@
 import { and, count, desc, inArray, isNull, max } from 'drizzle-orm';
 
-import { AUTHOR_PROFILE_COLUMNS, db, liveProfileJoinOn, profiles, topicPosts } from '@/lib/db';
-import type { Profile, TopicPost, TopicPostRating } from '@/lib/db';
+import {
+  AUTHOR_PROFILE_COLUMNS,
+  db,
+  presentableProfileJoinOn,
+  profiles,
+  topicPosts,
+} from '@/lib/db';
+import type { TopicPost, TopicPostRating } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
+import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { PostWithReplyMeta, ProfilePostWithReplyMeta, TopicPostWithAuthor } from './shared';
 import { groupUniqueRepliers } from './unique-repliers';
@@ -45,7 +52,7 @@ export async function attachPostMeta(
         createdAt: topicPosts.createdAt,
       })
       .from(topicPosts)
-      .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+      .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
       .where(and(inArray(topicPosts.rootPostId, postIds), isNull(topicPosts.deletedAt)))
       .orderBy(desc(topicPosts.createdAt)),
     // Batch queries 3 and 4: like counts and liked-by-me per post.
@@ -88,7 +95,7 @@ export async function attachPostMeta(
 export async function attachProfilePostMeta(
   results: {
     post: TopicPost;
-    author: Pick<Profile, 'username' | 'displayName' | 'avatarUrl' | 'flair' | 'country'> | null;
+    author: SocialAuthorProfile | null;
     rating: Pick<TopicPostRating, 'preferenceRating' | 'proficiencyRating'> | null;
     openingName: string | null;
     openingFen: string | null;

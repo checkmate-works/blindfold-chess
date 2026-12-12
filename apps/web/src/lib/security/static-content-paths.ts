@@ -44,6 +44,7 @@ import { SUPPORTED_LOCALES } from '@/config';
  */
 const STATIC_CONTENT_NAMESPACES = [
   'affiliate-disclosure',
+  'android-beta',
   'announcements',
   'articles',
   'company',
@@ -61,8 +62,8 @@ const STATIC_CONTENT_NAMESPACES = [
   'manual',
   'practice',
   'preferences',
-  'pricing',
   'privacy',
+  'support',
   'terms',
 ] as const;
 

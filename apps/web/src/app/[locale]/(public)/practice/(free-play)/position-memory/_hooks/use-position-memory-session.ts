@@ -65,6 +65,7 @@ export function usePositionMemorySession({
 
   useEffect(() => {
     if (hasMounted) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setHasMounted(true);
 
     if (presetPositions && presetPositions.length > 0) {

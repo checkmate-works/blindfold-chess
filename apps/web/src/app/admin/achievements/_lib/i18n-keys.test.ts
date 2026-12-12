@@ -63,35 +63,8 @@ const REQUIRED_ACHIEVEMENT_KEYS = [
   'Admin.achievements.detail.columns.metadata',
 ];
 
-// Keys referenced by apps/web/src/app/admin/grants/page.tsx after the
-// hardcoded-English → t(...) migration, plus the sidebar link.
-const REQUIRED_GRANTS_KEYS = [
-  'Admin.grants.navLabel',
-  'Admin.grants.title',
-  'Admin.grants.noGrantsFound',
-  'Admin.grants.showing',
-  'Admin.grants.columns.user',
-  'Admin.grants.columns.benefit',
-  'Admin.grants.columns.grantType',
-  'Admin.grants.columns.reason',
-  'Admin.grants.columns.period',
-  'Admin.grants.columns.status',
-  'Admin.grants.columns.actions',
-  'Admin.grants.status.revoked',
-  'Admin.grants.status.expired',
-  'Admin.grants.status.active',
-];
-
 describe('Admin.achievements i18n keys', () => {
   it.each(REQUIRED_ACHIEVEMENT_KEYS)('en.json defines %s', (path) => {
-    const value = getAt(en, path);
-    expect(value, `${path} must be a non-empty string in en.json`).toBeTypeOf('string');
-    expect((value as string).length).toBeGreaterThan(0);
-  });
-});
-
-describe('Admin.grants i18n keys (after migration to t(...))', () => {
-  it.each(REQUIRED_GRANTS_KEYS)('en.json defines %s', (path) => {
     const value = getAt(en, path);
     expect(value, `${path} must be a non-empty string in en.json`).toBeTypeOf('string');
     expect((value as string).length).toBeGreaterThan(0);

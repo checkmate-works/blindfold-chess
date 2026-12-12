@@ -11,9 +11,9 @@ import { useTranslation } from "react-i18next";
 
 import {
   BottomBar,
-  ListSection,
   ModeButtonRow,
   Screen,
+  SectionTitle,
 } from "../../../components";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
@@ -25,7 +25,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * under its cover of the side to move and the pieces as text, opened by
  * "Show Board" on it (not counted as a peek here, as on the web; see
  * `useDetailBoard`), "About This Puzzle" with the author's description
- * under it, and the footer's two actions side by side: "Start solving" (primary) and
+ * under it (running text under its heading, on no panel: a `ListSection`
+ * panel holds rows, not prose), and the footer's two actions side by side: "Start solving" (primary) and
  * "Memorize only", the web's "Just memorize this position" under a label
  * short enough to stay on one line beside it. It pushes
  * `practice/puzzle/memorize`, where the display mode and the memorization
@@ -74,13 +75,16 @@ export default function PuzzleDetail() {
           <ScrollView contentContainerStyle={styles.content}>
             {detailBoard.board}
             {loaded.description ? (
-              <ListSection title={t("puzzle.detail.descriptionSection")}>
+              <View>
+                <SectionTitle style={styles.descriptionTitle}>
+                  {t("puzzle.detail.descriptionSection")}
+                </SectionTitle>
                 <Text
                   style={[styles.description, { color: colors.foreground }]}
                 >
                   {loaded.description}
                 </Text>
-              </ListSection>
+              </View>
             ) : null}
           </ScrollView>
           <BottomBar>
@@ -124,9 +128,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.lg,
   },
+  descriptionTitle: {
+    marginBottom: 12,
+  },
   description: {
     fontSize: fontSize.md,
     lineHeight: 22,
-    padding: spacing.md,
   },
 });

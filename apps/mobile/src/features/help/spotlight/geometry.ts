@@ -8,6 +8,8 @@
  * what they measure before passing it in.
  */
 
+import type { SheetPlacement } from "../../../components/sheet-frame";
+
 /** A rectangle in window coordinates (points). */
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -47,6 +49,55 @@ export function obscuredHeight(
 }
 
 /**
+ * How tall a strip of the window, from its bottom edge up, a centred sheet
+ * covers: everything from the window's bottom edge to the sheet's top edge.
+ *
+ * @description
+ * A centred sheet (the iPad's form card) lies in the middle of the window,
+ * not on its bottom edge, and its position cannot be measured from React
+ * Native (`measureInWindow` reports (0, 0) inside a sheet). It sits at the
+ * exact centre, though, as tall as its content: on an iPad at 1180pt with a
+ * 235pt card the top edge was measured at y 472–473, against
+ * (1180 − 235) / 2 = 472.5. So its top edge is `(windowHeight −
+ * sheetContentHeight) / 2`, and the strip from there down is
+ * `(windowHeight + sheetContentHeight) / 2`.
+ *
+ * The strip includes the band of window under the card, which the card does
+ * not cover. `holeFor` reads only where the strip's top edge is, so it
+ * points at nothing below the card; the stage's lift by this much moves a
+ * footer target above the card, where a hole can show it.
+ */
+export function centredObscuredHeight(
+  windowHeight: number,
+  sheetContentHeight: number,
+): number {
+  return (windowHeight + sheetContentHeight) / 2;
+}
+
+/**
+ * The strip of the window, from its bottom edge to the sheet's top edge,
+ * that the help sheet covers, for the way the OS placed it: `obscuredHeight`
+ * for a sheet on the bottom edge, `centredObscuredHeight` for the centred
+ * card. The only place the spotlight tells the two placements apart; the
+ * lift and `holeFor` take the result as it comes.
+ */
+export function obscuredFor({
+  placement,
+  sheetContentHeight,
+  bottomInset,
+  windowHeight,
+}: {
+  placement: SheetPlacement;
+  sheetContentHeight: number;
+  bottomInset: number;
+  windowHeight: number;
+}): number {
+  return placement === "centred"
+    ? centredObscuredHeight(windowHeight, sheetContentHeight)
+    : obscuredHeight(sheetContentHeight, bottomInset);
+}
+
+/**
  * The hole to cut for `target`, or `null` when the target cannot be shown.
  *
  * @description
@@ -62,6 +113,10 @@ export function obscuredHeight(
  * no room left for the target, and a hole half under the sheet would point
  * at nothing; the page's text alone is better. An empty target (zero width
  * or height, not laid out yet) gets no hole either.
+ *
+ * A target in the native header (`aboveStage`, a header button) lies above
+ * the stage by its nature, so for it the band starts at the top of the
+ * window instead; the sheet still bounds it from below.
  */
 export function holeFor({
   target,
@@ -69,16 +124,18 @@ export function holeFor({
   windowWidth,
   windowHeight,
   obscured,
+  aboveStage = false,
 }: {
   target: Rect;
   stage: Rect;
   windowWidth: number;
   windowHeight: number;
   obscured: number;
+  aboveStage?: boolean;
 }): Rect | null {
   if (target.width <= 0 || target.height <= 0) return null;
 
-  const bandTop = stage.y;
+  const bandTop = aboveStage ? 0 : stage.y;
   const bandBottom = windowHeight - obscured;
   if (target.y < bandTop - BAND_TOLERANCE) return null;
   if (target.y + target.height > bandBottom + BAND_TOLERANCE) return null;

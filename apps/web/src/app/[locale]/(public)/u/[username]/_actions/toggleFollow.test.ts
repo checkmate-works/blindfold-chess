@@ -46,6 +46,7 @@ vi.mock('@/lib/db', () => ({
       where: mockDeleteWhere,
     }),
   },
+  isPresentableProfile: () => 'presentable',
   profiles: {
     id: 'id',
     username: 'username',

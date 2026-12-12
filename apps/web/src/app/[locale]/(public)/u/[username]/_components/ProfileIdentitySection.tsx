@@ -1,5 +1,5 @@
 import { Link } from '@/i18n/routing';
-import { FiEdit2, FiFlag, FiSlash } from 'react-icons/fi';
+import { FiEdit2, FiFlag, FiLock, FiSlash } from 'react-icons/fi';
 
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
@@ -17,6 +17,8 @@ type ProfileForIdentity = {
   avatarUrl: string | null;
   flair: string | null;
   country: string | null;
+  supporterBadgeShape: string | null;
+  supporterBadgeColor: string | null;
   bio: string | null;
   fideId: string | null;
   chesscomUsername: string | null;
@@ -50,6 +52,8 @@ type Props = {
   report: { label: string; href: string };
   labels: {
     editProfile: string;
+    /** The owner's menu item into Settings > Privacy (profile visibility). */
+    visibilitySettings: string;
     followsYou: string;
     followingCount: string;
     followers: string;
@@ -109,6 +113,8 @@ export function ProfileIdentitySection({
         displayName={profile.displayName}
         flair={profile.flair}
         country={profile.country}
+        supporterBadgeShape={profile.supporterBadgeShape}
+        supporterBadgeColor={profile.supporterBadgeColor}
         locale={locale}
         action={
           isOwnProfile ? (
@@ -120,6 +126,12 @@ export function ProfileIdentitySection({
                   label: labels.editProfile,
                   href: `/${locale}/mypage/profile`,
                   icon: <FiEdit2 className="h-4 w-4" aria-hidden />,
+                },
+                {
+                  key: 'visibility',
+                  label: labels.visibilitySettings,
+                  href: `/${locale}/preferences?tab=privacy`,
+                  icon: <FiLock className="h-4 w-4" aria-hidden />,
                 },
               ]}
             />

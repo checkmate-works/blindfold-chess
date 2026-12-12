@@ -8,7 +8,6 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import { saveOnboardingProfile } from '../_actions/saveOnboardingProfile';
-import { HelpTourStep } from './HelpTourStep';
 import { type JoinAnnouncementAnswer, JoinAnnouncementStep } from './JoinAnnouncementStep';
 import { ProfileStep } from './ProfileStep';
 import { StepIndicator } from './StepIndicator';
@@ -25,13 +24,19 @@ type Props = {
    */
   canAnnounce: boolean;
   /**
+   * Native-app invitation for the member's device, server-rendered and
+   * injected so it can read the request's User-Agent and reuse the server-only
+   * App Store panel.
+   */
+  appSlide: ReactNode;
+  /**
    * Final slide, server-rendered and injected so it can reuse the
    * getting-started belt-ranks section (RSC) from this client wizard.
    */
   beltSlide: ReactNode;
 };
 
-type StepKey = 'profile' | 'joinAnnouncement' | 'helpTour' | 'belt';
+type StepKey = 'profile' | 'joinAnnouncement' | 'appInstall' | 'belt';
 
 /**
  * Post-registration onboarding wizard (一体型ウィザード).
@@ -40,7 +45,8 @@ type StepKey = 'profile' | 'joinAnnouncement' | 'helpTour' | 'belt';
  * persisted by this wizard when it leaves step 1); (2) the arrival
  * announcement — a preview of the "〇〇 joined" home-feed card with post /
  * don't-post buttons, shown only while the question is open; (3) the
- * help-tour explainer; (4) the belt-ranks slide, which carries its own exit
+ * native-app invitation for the member's iOS or Android device; (4) the
+ * belt-ranks slide, which carries its own exit
  * links instead of the shared nav. Step state is client-side; the URL does
  * not change.
  *
@@ -48,13 +54,20 @@ type StepKey = 'profile' | 'joinAnnouncement' | 'helpTour' | 'belt';
  * announcement does not renumber the steps under the member's feet; going
  * back to it shows the answer instead of the buttons.
  */
-export function OnboardingWizard({ locale, member, currentBio, canAnnounce, beltSlide }: Props) {
+export function OnboardingWizard({
+  locale,
+  member,
+  currentBio,
+  canAnnounce,
+  appSlide,
+  beltSlide,
+}: Props) {
   const t = useTranslations('onboardingWizard');
 
   const [steps] = useState<StepKey[]>(() =>
     canAnnounce
-      ? ['profile', 'joinAnnouncement', 'helpTour', 'belt']
-      : ['profile', 'helpTour', 'belt']
+      ? ['profile', 'joinAnnouncement', 'appInstall', 'belt']
+      : ['profile', 'appInstall', 'belt']
   );
   const [stepIndex, setStepIndex] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState(member.avatarUrl);
@@ -111,7 +124,7 @@ export function OnboardingWizard({ locale, member, currentBio, canAnnounce, belt
   // The announcement step answers with its own buttons, and the last slide
   // (belt ranks) carries its own exit links, so the shared next button is shown
   // only on the other steps.
-  const showSharedNext = step === 'profile' || step === 'helpTour';
+  const showSharedNext = step === 'profile' || step === 'appInstall';
 
   return (
     <div className="space-y-8">
@@ -136,9 +149,10 @@ export function OnboardingWizard({ locale, member, currentBio, canAnnounce, belt
           answer={announcement}
           onAnswered={setAnnouncement}
           onNext={goNext}
+          onEditProfile={() => setStepIndex(steps.indexOf('profile'))}
         />
       )}
-      {step === 'helpTour' && <HelpTourStep />}
+      {step === 'appInstall' && appSlide}
       {step === 'belt' && beltSlide}
 
       {error && <p className="text-sm text-destructive">{error}</p>}

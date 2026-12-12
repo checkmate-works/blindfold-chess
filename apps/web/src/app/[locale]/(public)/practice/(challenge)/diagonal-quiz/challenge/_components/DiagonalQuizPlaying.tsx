@@ -97,13 +97,17 @@ export function DiagonalQuizPlaying({
   return (
     <div className="max-w-md mx-auto">
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={onTogglePause}
         className="pt-2 text-center"
       >
+        {/* The sentence names the square, so the countdown keeps only its
+            line (a non-breaking space) and nothing below moves when it
+            arrives. */}
         <AwaitingServerInputLock active={awaitingServer}>
-          <SectionTitle className="mb-4">{t('question', { square: currentSquare })}</SectionTitle>
+          <SectionTitle className="mb-4">
+            {countdown !== null ? ' ' : t('question', { square: currentSquare })}
+          </SectionTitle>
         </AwaitingServerInputLock>
 
         <ChallengeStatusHeader
@@ -139,6 +143,7 @@ export function DiagonalQuizPlaying({
           }}
           diagonalResult={diagonalResult}
           antiDiagonalResult={antiDiagonalResult}
+          countdown={countdown}
         />
 
         {showStats && (

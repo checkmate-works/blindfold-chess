@@ -8,7 +8,6 @@ import { captureError } from '@/lib/sentry/capture-error';
 const mockSessionsRetrieve = vi.fn();
 const mockGetStripeCustomerId = vi.fn();
 const mockUpsert = vi.fn();
-const mockRefreshCookie = vi.fn();
 const mockCaptureMessage = vi.mocked(captureMessage);
 
 vi.mock('@/lib/auth');
@@ -25,10 +24,6 @@ vi.mock('@/lib/billing/stripe-customer', () => ({
 
 vi.mock('@/lib/billing/stripe-webhook-handlers', () => ({
   upsertSubscriptionMirror: (...args: unknown[]) => mockUpsert(...args),
-}));
-
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
-  refreshAdsHiddenCookieOnResponse: (...args: unknown[]) => mockRefreshCookie(...args),
 }));
 
 // The route reads `RATE_LIMITS.checkoutReturn`; the shared mock re-exports
@@ -76,11 +71,10 @@ beforeEach(() => {
   mockGetStripeCustomerId.mockResolvedValue('cus_own');
   mockSessionsRetrieve.mockResolvedValue(completedSession());
   mockUpsert.mockResolvedValue(undefined);
-  mockRefreshCookie.mockResolvedValue(undefined);
 });
 
 describe('GET /api/stripe/checkout/return', () => {
-  it('mirrors the subscription, sets the ad-hide cookie and lands on the success page', async () => {
+  it('mirrors the subscription and lands on the success page', async () => {
     const response = await get('?locale=ja&session_id=cs_test_1');
 
     expect(mockSessionsRetrieve).toHaveBeenCalledWith('cs_test_1', { expand: ['subscription'] });
@@ -92,10 +86,6 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(response.headers.get('location')).toBe(
       'https://app.example.com/ja/mypage/subscription?status=success'
     );
-    expect(response.headers.get('set-cookie')).toMatch(/^bfc_ads_hidden=1;/);
-    // The cookie came from the subscription just mirrored, not from the
-    // cache that may still hold the pre-purchase answer.
-    expect(mockRefreshCookie).not.toHaveBeenCalled();
   });
 
   it('refuses a session whose customer is not the signed-in user with 403 and mirrors nothing', async () => {
@@ -183,18 +173,6 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(mockUpsert).not.toHaveBeenCalled();
   });
 
-  it('falls back to the cached cookie computation when the mirrored subscription is not yet benefit-active', async () => {
-    mockSessionsRetrieve.mockResolvedValue(
-      completedSession({ subscription: { id: 'sub_1', status: 'incomplete' } })
-    );
-
-    const response = await get('?locale=en&session_id=cs_test_1');
-
-    expect(mockUpsert).toHaveBeenCalledTimes(1);
-    expect(mockRefreshCookie).toHaveBeenCalledWith(expect.anything(), 'user-1');
-    expect(response.headers.get('set-cookie')).toBeNull();
-  });
-
   it('still lands on the page when Stripe cannot be reached, leaving the webhook to mirror', async () => {
     mockSessionsRetrieve.mockRejectedValue(new Error('stripe down'));
 
@@ -205,7 +183,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
 
-  it('still lands on the success page when the mirror write fails, with the cookie recomputed', async () => {
+  it('still lands on the success page when the mirror write fails', async () => {
     mockUpsert.mockRejectedValue(new Error('db down'));
 
     const response = await get('?locale=en&session_id=cs_test_1');
@@ -214,22 +192,55 @@ describe('GET /api/stripe/checkout/return', () => {
       'https://app.example.com/en/mypage/subscription?status=success'
     );
     expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
-    expect(mockRefreshCookie).toHaveBeenCalledWith(expect.anything(), 'user-1');
   });
 
-  it('still lands on the success page when the cookie recompute fails, and reports it', async () => {
-    mockSessionsRetrieve.mockResolvedValue(
-      completedSession({ subscription: { id: 'sub_1', status: 'incomplete' } })
-    );
-    const refreshError = new Error('cookie compute failed');
-    mockRefreshCookie.mockRejectedValue(refreshError);
+  describe('one-time support (payment mode)', () => {
+    function paymentSession(overrides: Record<string, unknown> = {}) {
+      return completedSession({
+        mode: 'payment',
+        subscription: null,
+        payment_status: 'paid',
+        ...overrides,
+      });
+    }
 
-    const response = await get('?locale=en&session_id=cs_test_1');
+    it('lands a completed, paid one-time payment on the support thank-you page and mirrors nothing', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession());
 
-    expect(response.headers.get('location')).toBe(
-      'https://app.example.com/en/mypage/subscription?status=success'
-    );
-    expect(vi.mocked(captureError)).toHaveBeenCalledWith(refreshError, expect.any(String));
+      const response = await get('?locale=ja&session_id=cs_test_1');
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get('location')).toBe(
+        'https://app.example.com/ja/support?status=thanks'
+      );
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it('shows no thanks for a completed one-time payment Stripe has not confirmed as paid', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ payment_status: 'unpaid' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.headers.get('location')).toBe('https://app.example.com/en/support');
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it('shows no thanks for a one-time payment session that has not completed', async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ status: 'open' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.headers.get('location')).toBe('https://app.example.com/en/support');
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it("refuses someone else's one-time payment session with 403 before choosing a page", async () => {
+      mockSessionsRetrieve.mockResolvedValue(paymentSession({ customer: 'cus_someone_else' }));
+
+      const response = await get('?locale=en&session_id=cs_test_1');
+
+      expect(response.status).toBe(403);
+    });
   });
 
   it('falls back to the default locale for an unsupported locale parameter', async () => {

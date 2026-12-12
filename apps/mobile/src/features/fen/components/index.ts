@@ -1,5 +1,11 @@
 export { FenBoard } from "./FenBoard";
-export { FenBoardEditor } from "./FenBoardEditor";
+export {
+  FenBoardEditor,
+  FenEditorBoard,
+  FenEditorMode,
+  FenEditorPalette,
+  useFenEditorPiece,
+} from "./FenBoardEditor";
 export {
   ProblemRecreationSections,
   RecreationBoard,
@@ -10,4 +16,4 @@ export {
 export type { PieceCounts } from "./RecreationResult";
 export { FenProblemPicker } from "./FenProblemPicker";
 export { FEN_HELP_VISUALS } from "./HelpVisuals";
-export { BoardTools, FenDisplay } from "./SessionParts";
+export { BoardTools, FenDisplay, useFlipHeaderButton } from "./SessionParts";

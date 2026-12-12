@@ -15,7 +15,7 @@
  * Each problem is solved and recorded on its own, as the step key
  * `exam:<rank>:<problem>` in `dojo_step_completions`. This function never
  * touches `user_ranks`: the caller runs the usual rank evaluation afterwards
- * (`evaluateRanksAfterCreate` or `evaluateRanksAndRefreshEntitlements`), and
+ * (`evaluateRanksAfterCreate`), and
  * once every problem of the exam is recorded, the `exam_problem` evaluator
  * lets `checkAndGrantRanks` grant the rank like any other. Doing the problems
  * singly means no progress state has to span screens (each one reuses an

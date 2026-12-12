@@ -5,9 +5,10 @@
 // the `app_role` enum, and per-user role assignments. The FK to `auth.users`
 // is defined in Supabase-side SQL (not Drizzle) — that's why `userId` columns
 // elsewhere are marked `.notNull()` without a `.references()` clause.
-import { isNotNull } from 'drizzle-orm';
+import { isNotNull, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   pgEnum,
   pgTable,
@@ -59,9 +60,10 @@ export const profiles = pgTable(
      * the leaderboard entry — and was narrowed on purpose. Hiding the profile
      * forces a decision about the author name and profile link already attached
      * to every published kata / game / topic the user has posted; the
-     * leaderboard-only cut needs no such decision, so it ships independently and
-     * the harder question stays open. Profile hiding is NOT implemented here;
-     * do not extend this flag to cover it without revisiting that question.
+     * leaderboard-only cut needs no such decision, so it ships independently.
+     * Profile hiding came later as its own column, `profile_visibility`, which
+     * answers that question by anonymising the author; the two stay separate
+     * settings (a private member is still ranked, anonymously).
      *
      * @design Current value only, no history
      * List queries, own-rank lookups, `challenge_rank_update` feed creation, and
@@ -85,6 +87,34 @@ export const profiles = pgTable(
      * on its own.
      */
     hiddenFromLeaderboard: boolean('hidden_from_leaderboard').notNull().default(false),
+    /**
+     * Who may see this member's identity: `public` or `private`
+     * (privacy setting, /preferences?tab=privacy). The meaning of each value,
+     * and why the column is a varchar, is on `ProfileVisibility` in
+     * `@/lib/users/profile-visibility`.
+     */
+    profileVisibility: varchar('profile_visibility', { length: 16 }).notNull().default('public'),
+    /**
+     * When this member first supported the site (a monthly subscription or
+     * a one-time payment), or `null` if they never have. It is what lets a
+     * member choose a supporter badge (サポーターバッジ): written by the
+     * Stripe webhook on a completed Checkout and never cleared, so the
+     * badge stays with someone who supported once, after a subscription
+     * ends too. Written only once, so a later payment leaves the date of
+     * the first.
+     */
+    supporterSince: timestamp('supporter_since', { withTimezone: true }),
+    /**
+     * The supporter badge shown beside this member's name: a shape
+     * (`SUPPORTER_BADGE_SHAPES` in `@blindfold-chess/icons`) and a colour
+     * (`SUPPORTER_BADGE_COLORS` in `@blindfold-chess/ui`), chosen freely
+     * and independently on /support. Both `null` means no badge, which is
+     * also every member's state until they pick one; the check keeps the
+     * two set or unset together. Stored as names, so retuning a colour or
+     * redrawing a shape changes nobody's choice.
+     */
+    supporterBadgeShape: varchar('supporter_badge_shape', { length: 16 }),
+    supporterBadgeColor: varchar('supporter_badge_color', { length: 16 }),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...createdAtOnly,
@@ -111,6 +141,23 @@ export const profiles = pgTable(
      * shared helper.
      */
     index('idx_profiles_deleted').on(table.id).where(isNotNull(table.deletedAt)),
+    /**
+     * Profiles whose identity is not shown to others: deleted or not public.
+     * The rare side again, for the same reason as `idx_profiles_deleted` —
+     * `profilePresentable()` (`src/lib/db/profile-not-deleted.ts`) probes it
+     * as a `NOT EXISTS` instead of joining the common side.
+     */
+    index('idx_profiles_unpresentable')
+      .on(table.id)
+      .where(sql`${table.deletedAt} IS NOT NULL OR ${table.profileVisibility} <> 'public'`),
+    check(
+      'profiles_chk_profile_visibility',
+      sql`${table.profileVisibility} IN ('public', 'private')`
+    ),
+    check(
+      'profiles_chk_supporter_badge',
+      sql`(${table.supporterBadgeShape} IS NULL) = (${table.supporterBadgeColor} IS NULL)`
+    ),
   ]
 );
 
@@ -203,10 +250,10 @@ export type AppleRefreshToken = typeof appleRefreshTokens.$inferSelect;
  * app build from before the platform header also writes none.
  *
  * @design Its own table, not a column on `profiles`
- * `profiles` is readable column-for-column by `anon` through PostgREST, and
+ * Everything on `profiles` is meant to be shown on the profile page, and
  * which device a member signed up on is not public. Like
- * `join_announcement_decisions`, this table has no client privileges; only
- * the server's Drizzle connection reads it. varchar rather than pgEnum, like
+ * `join_announcement_decisions`, only the server's Drizzle connection reads
+ * it. varchar rather than pgEnum, like
  * `feed_items.entity_type`. The FK to `auth.users` is `ON DELETE CASCADE`,
  * defined in `drizzle/supabase/foreign_keys_and_grants.sql`.
  */

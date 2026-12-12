@@ -147,7 +147,7 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
   } = data;
 
   const tCommon = await getTranslations({ locale, namespace: 'Common' });
-  const displayName = resolveAuthorName(profile, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(profile, { fallback: tCommon('anonymousUser') });
 
   const activeTab: ChunkTab =
     tab && TAB_VALUES.includes(tab as ChunkTab)

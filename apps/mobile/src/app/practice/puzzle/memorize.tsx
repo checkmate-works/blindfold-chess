@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
@@ -10,6 +10,7 @@ import { MemorizeSettingsSection } from "../../../features/position-memory/Memor
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { BoardAccordion } from "../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../features/puzzle/components/PiecesInfo";
+import { useContentWidth } from "../../../layout";
 import { spacing } from "../../../theme";
 
 /**
@@ -29,7 +30,7 @@ import { spacing } from "../../../theme";
 export default function PuzzleMemorizeSetup() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const { fen } = useLocalSearchParams<{ fen: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
   const position = fen ?? "";

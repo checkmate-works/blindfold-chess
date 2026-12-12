@@ -4,23 +4,11 @@ import 'server-only';
 import type Stripe from 'stripe';
 
 import { getStripe } from '@/lib/billing/stripe';
+import { recordSupporter } from '@/lib/billing/supporter-record';
 import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, stripeCustomers, subscriptions } from '@/lib/db';
 
 /**
- * @note `bfc_ads_hidden` cookie is NOT updated here.
- *
- * Webhook handlers run in a Stripe → server HTTP session, with no access to
- * the user's browser cookie jar. The no-flash ad-hide cookie (see
- * `@/lib/ads/ads-hidden-cookie.ts`) is instead written by the Checkout
- * return route (`/api/stripe/checkout/return`, the `success_url`) on the
- * redirect that lands a freshly-paid user on `/mypage/subscription`, and
- * refreshed on later visits to that page by the request proxy
- * (`apps/web/src/proxy.ts`). Subscription lifecycle
- * webhooks (`customer.subscription.updated`, `customer.subscription.deleted`)
- * still expire the affected user's `subscriptionStatusTag` below, so the
- * next visit recomputes entitlement from fresh DB state.
- *
  * @note Every handler must be safe to run twice for the same event.
  *
  * The route skips an event id it has already recorded as processed
@@ -52,8 +40,14 @@ export function toSubscriptionFields(subscription: Stripe.Subscription) {
     throw new Error(`Subscription ${subscription.id} has no items`);
   }
   const terminated = subscription.status === 'canceled';
+  // Monthly support is a $1 Price times a quantity, so the amount billed is
+  // the product of the two. A Price without a fixed unit amount (none is used
+  // for subscriptions today) leaves the amount unknown rather than wrong.
+  const unitAmount = item.price.unit_amount;
   return {
     stripePriceId: item.price.id,
+    amountMinor: unitAmount === null ? null : unitAmount * (item.quantity ?? 1),
+    currency: unitAmount === null ? null : item.price.currency,
     status: subscription.status,
     cancelAt:
       !terminated && subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
@@ -65,7 +59,7 @@ export function toSubscriptionFields(subscription: Stripe.Subscription) {
 /**
  * Write a subscription's current state to the mirror row for `userId`,
  * creating the row if this is the first time the subscription is seen, and
- * expire that user's cached entitlement.
+ * expire that user's cached subscription status.
  *
  * Shared by every path that learns about a subscription from Stripe: the
  * `checkout.session.completed` webhook, the recovery branch of
@@ -100,23 +94,40 @@ export async function upsertSubscriptionMirror(
 }
 
 /**
- * Mirror the subscription a `checkout.session.completed` event created.
- * Ignores non-subscription sessions. Like `handleSubscriptionUpdated`, it
- * re-fetches the subscription from Stripe rather than trusting the payload.
- * A session with no customer, or one whose customer is not in
- * `stripe_customers`, is reported to Sentry and acknowledged rather than
- * thrown, because no redelivery could make it succeed.
+ * Handle a `checkout.session.completed` event: mirror the subscription a
+ * monthly Checkout created, and, for monthly and paid one-time Checkouts
+ * alike, record that the customer has supported the site
+ * (`recordSupporter`), which lets them choose a supporter badge.
+ *
+ * Like `handleSubscriptionUpdated`, it re-fetches the subscription from
+ * Stripe rather than trusting the payload. A session with no customer, or
+ * one whose customer is not in `stripe_customers`, is reported to Sentry and
+ * acknowledged rather than thrown, because no redelivery could make it
+ * succeed.
+ *
+ * A one-time payment is recorded only as that date: the amount and the
+ * payment itself stay in Stripe, which is the ledger. It counts only once
+ * `payment_status` is `paid`; support Checkout takes cards, which are paid
+ * by the time the session completes. Any other session (setup mode, an
+ * unpaid payment) is acknowledged and ignored.
  */
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  if (session.mode !== 'subscription' || !session.subscription) return;
+  const isMonthly = session.mode === 'subscription' && !!session.subscription;
+  const isPaidOneTime = session.mode === 'payment' && session.payment_status === 'paid';
+  if (!isMonthly && !isPaidOneTime) return;
 
-  const subscriptionId =
-    typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+  const subscriptionId = !session.subscription
+    ? null
+    : typeof session.subscription === 'string'
+      ? session.subscription
+      : session.subscription.id;
+  const subscription =
+    isMonthly && subscriptionId ? await getStripe().subscriptions.retrieve(subscriptionId) : null;
+  const what = subscriptionId ? `subscription: ${subscriptionId}` : 'one-time payment';
 
   if (!session.customer) {
     Sentry.captureMessage(
-      `checkout.session.completed: session ${session.id} has no customer (subscription: ${subscriptionId})`,
+      `checkout.session.completed: session ${session.id} has no customer (${what})`,
       'error'
     );
     return;
@@ -139,13 +150,16 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) 
     // and acknowledge the event, the same way `handleSubscriptionUpdated`
     // treats an unknown customer.
     Sentry.captureMessage(
-      `checkout.session.completed: no stripe_customers record for customer ${customerId} (session: ${session.id}, subscription: ${subscriptionId}). Manual intervention required.`,
+      `checkout.session.completed: no stripe_customers record for customer ${customerId} (session: ${session.id}, ${what}). Manual intervention required.`,
       'error'
     );
     return;
   }
 
-  await upsertSubscriptionMirror(customerRecord.userId, subscription);
+  if (subscription) {
+    await upsertSubscriptionMirror(customerRecord.userId, subscription);
+  }
+  await recordSupporter(customerRecord.userId);
 }
 
 /**
@@ -156,8 +170,9 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session) 
  * may describe a subscription that a `customer.subscription.deleted` event
  * has since terminated -- and if the delivery of that `updated` event was
  * slow or retried, it can arrive after the `deleted` one was processed.
- * Writing the payload would then flip the row back to `active` and the
- * subscriber would keep their benefits with nothing left to revoke them.
+ * Writing the payload would then flip the row back to `active` for good: the
+ * user would be refused a new monthly subscription and shown one that no
+ * longer exists, with no later event left to correct the row.
  * Fetching the subscription from Stripe at processing time makes every write
  * reflect the state Stripe holds now, whatever order the events took.
  */

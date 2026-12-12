@@ -7,7 +7,6 @@ import {
   generateCspNonce,
 } from './csp';
 import {
-  AD_HIDE_BOOTSTRAP_HASH,
   ANNOUNCEMENT_DISMISS_HASH,
   CONSENT_BOOTSTRAP_HASH,
   THEME_BOOTSTRAP_HASH_DEV,
@@ -44,16 +43,15 @@ describe('buildCspHeader', () => {
   });
 
   it('embeds the hash sources for the constant inline bootstrap scripts (prod set)', () => {
-    // The theme / ad-hide / consent / announcement-dismiss bootstrap scripts
+    // The theme / consent / announcement-dismiss bootstrap scripts
     // carry no nonce (a `headers()` read to fetch one would force dynamic
     // rendering), so the nonce policy must allow them by hash or every page
-    // view logs four script-src violations.
+    // view logs three script-src violations.
     const header = buildCspHeader(
       { mode: 'per-request-nonce', nonce: 'abc' },
       { isDevelopment: false }
     );
     expect(header).toContain(`'${THEME_BOOTSTRAP_HASH_PROD}'`);
-    expect(header).toContain(`'${AD_HIDE_BOOTSTRAP_HASH}'`);
     expect(header).toContain(`'${CONSENT_BOOTSTRAP_HASH}'`);
     expect(header).toContain(`'${ANNOUNCEMENT_DISMISS_HASH}'`);
     expect(header).not.toContain(`'${THEME_BOOTSTRAP_HASH_DEV}'`);

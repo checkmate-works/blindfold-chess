@@ -67,6 +67,7 @@ export function SolutionReplay({
   useEffect(() => {
     if (!playing) return;
     if (step >= positions.length - 1) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setPlaying(false);
       setPlayed(true);
       return;

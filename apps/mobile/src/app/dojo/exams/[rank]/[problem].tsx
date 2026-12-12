@@ -1,9 +1,4 @@
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
@@ -18,6 +13,7 @@ import { BottomBar, Button, ListSection, Screen } from "../../../../components";
 import { ExamPatternList } from "../../../../features/dojo/ExamPatternList";
 import { BoardAccordion } from "../../../../features/puzzle/components/BoardAccordion";
 import { PiecesInfo } from "../../../../features/puzzle/components/PiecesInfo";
+import { useContentWidth } from "../../../../layout";
 import { fontSize, spacing, useTheme } from "../../../../theme";
 
 /**
@@ -41,7 +37,7 @@ export default function DojoExamProblemScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const params = useLocalSearchParams<{ rank: string; problem: string }>();
   const rank = examRankOf(params.rank);
   const kind = examProblemKindFromSegment(params.problem);

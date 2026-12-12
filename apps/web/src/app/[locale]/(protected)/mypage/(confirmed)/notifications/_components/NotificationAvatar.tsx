@@ -1,6 +1,6 @@
 import type { IconType } from 'react-icons';
 import { GiBlackBelt } from 'react-icons/gi';
-import { HiGift, HiMegaphone, HiSparkles, HiTrophy } from 'react-icons/hi2';
+import { HiMegaphone, HiSparkles, HiTrophy } from 'react-icons/hi2';
 
 import { buildProfileHref } from '@/lib/users/author-profile';
 
@@ -20,7 +20,6 @@ const ICON_WRAPPER_CLASS =
 /** System notification types that render a fixed icon instead of an actor avatar. */
 const SYSTEM_ICONS: Record<string, IconType> = {
   achievement_granted: HiTrophy,
-  benefit_grant: HiGift,
   rank_grant: GiBlackBelt,
   announcement: HiMegaphone,
   ai_review_ready: HiSparkles,
@@ -36,7 +35,8 @@ const SYSTEM_ICONS: Record<string, IconType> = {
  * avatar is the one place the viewer can reach the person behind it.
  *
  * Rendered as a sibling of the row link, never inside it: an `<a>` cannot
- * nest another `<a>`, and the row is one. A deleted actor has no profile
+ * nest another `<a>`, and the row is one. An actor who may not be shown
+ * (deleted or private) has no profile
  * to link to, so `buildProfileHref` returns `null` and the avatar renders
  * unlinked with a `?` placeholder.
  */
@@ -56,7 +56,7 @@ export function NotificationAvatar({ notification, actorName, locale }: Props) {
     <UserAvatar
       profileHref={buildProfileHref(actor)}
       avatarUrl={actor?.avatarUrl}
-      displayName={actorName || '?'}
+      displayName={actor ? actorName : '?'}
       locale={locale}
       size="md"
       showName={false}

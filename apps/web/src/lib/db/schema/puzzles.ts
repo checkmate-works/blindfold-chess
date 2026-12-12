@@ -102,8 +102,8 @@ export type NewPuzzleSolution = typeof puzzleSolutions.$inferInsert;
  *
  * @design No `featured_by` column, no `updated_at`
  * Who featured what (and the unfeature history) lives in
- * `moderation_actions` (`feature_puzzle` / `unfeature_puzzle`), mirroring
- * the user_grants decision to keep admin attribution in the audit table.
+ * `moderation_actions` (`feature_puzzle` / `unfeature_puzzle`), keeping
+ * admin attribution in the audit table.
  * Rows are insert/delete only, so there is nothing for `updated_at` to
  * track; `featured_at` doubles as the row's creation timestamp.
  *

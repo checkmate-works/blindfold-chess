@@ -57,14 +57,6 @@ vi.mock('@/lib/db', async () => ({
 
 vi.mock('@/lib/security/rate-limit');
 
-// Cuts the request-layer cookie chain (next/headers, billing, grants) that
-// the shared position-mutation lib pulls in via its dan-promotion cookie
-// refresh; the helper itself is unit-tested in
-// `@/lib/ads/ads-hidden-cookie-writer.test.ts`.
-vi.mock('@/lib/ads/ads-hidden-cookie-writer', () => ({
-  refreshAdsHiddenCookieOnDanPromotion: vi.fn(),
-}));
-
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const TEST_USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const OTHER_USER_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
@@ -74,7 +66,7 @@ describe('updatePosition', () => {
   // Warm the heavy server-action module graph once, before any test's
   // `beforeEach` runs. Each test dynamically `await import('./updatePosition')`,
   // and the first cold import pulls in the whole `user-position-mutations`
-  // dependency tree (notifications, points, rank-grant-flow, tag writes, …).
+  // dependency tree (notifications, points, rank evaluation, tag writes, …).
   // Under full-suite parallel load that cold import can exceed the default 5s
   // test timeout: the first test is marked timed-out while its async body keeps
   // running, then — after the next test's `beforeEach` reset the auth mock back

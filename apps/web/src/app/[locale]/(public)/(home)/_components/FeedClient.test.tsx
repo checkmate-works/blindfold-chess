@@ -1,8 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AD_INTERVAL } from '@/lib/ads/placement';
-
 import { getFeed } from '../_actions/getFeed';
 import type { FeedItem } from '../_lib/types';
 import { FeedClient } from './FeedClient';
@@ -50,18 +48,6 @@ vi.mock('./FeedSkeleton', () => ({
   FeedSkeleton: () => <div data-testid="feed-skeleton">Loading...</div>,
 }));
 
-// NativeAdCard pulls in i18n/board-preference context we don't need here.
-// We care about wrapper structure, not ad content, so a trivial stub suffices.
-vi.mock('@/app/[locale]/_components/NativeAdCard', () => ({
-  // Mirror the real component's wrapper contract: it owns `ad-slot-wrapper`
-  // and merges the caller's `className` (the feed's row divider) into it.
-  NativeAdCard: ({ className }: { className?: string }) => (
-    <div className={`ad-slot-wrapper${className ? ` ${className}` : ''}`} data-testid="ad-slot">
-      ad
-    </div>
-  ),
-}));
-
 // --- Helpers ---
 
 const defaultProps = {
@@ -70,19 +56,6 @@ const defaultProps = {
   showMoreLabel: 'Show more',
   loadMoreLabel: 'Load more',
   justNowLabel: 'Just now',
-  showAds: true,
-  // At least one creative must be present for ad slots to be inserted.
-  nativeAdCreatives: [
-    {
-      id: 'creative-1',
-      href: 'https://example.com',
-      avatarImagePath: null,
-      avatarAlt: 'Ad',
-      title: 'Ad title',
-      description: 'Ad description',
-      thumbnail: { fen: 'startpos' },
-    },
-  ],
 };
 
 function makeTopicPostItem(id: string): FeedItem {
@@ -98,8 +71,8 @@ function makeTopicPostItem(id: string): FeedItem {
 
 /**
  * The sentinel is the bare `<div>` the observer watches — the only
- * attribute-less, empty child of the feed root (item wrappers and ad slots
- * all carry a className). Its presence is what proves auto-loading is on
+ * attribute-less, empty child of the feed root (item wrappers all carry a
+ * className). Its presence is what proves auto-loading is on
  * or off, and the check has to scan every child rather than just the
  * trailing one: the manual button renders after the sentinel, so a version
  * that wrongly kept both would still show the button last.
@@ -174,8 +147,6 @@ describe('FeedClient', () => {
 
   describe('visually-last item border', () => {
     it('strips border-bottom only from the true last item (not the last SSR item when more follow)', () => {
-      // With showAds=true, 3 initial items produce the leading ad slot plus
-      // 3 feed cards; the visually-last item is the last feed card.
       const initialItems = [makeTopicPostItem('a'), makeTopicPostItem('b'), makeTopicPostItem('c')];
       const { container } = render(
         <FeedClient
@@ -189,8 +160,7 @@ describe('FeedClient', () => {
       const wrappers = Array.from(
         container.querySelectorAll<HTMLElement>('div.border-b.border-border')
       );
-      // 1 leading ad wrapper + 3 feed wrappers.
-      expect(wrappers.length).toBe(4);
+      expect(wrappers.length).toBe(3);
 
       // Only the final wrapper should have `last:border-b-0` effectively applied;
       // that class is written on every wrapper but only matches the last child.
@@ -214,8 +184,7 @@ describe('FeedClient', () => {
       const wrappers = Array.from(
         container.querySelectorAll<HTMLElement>('div.border-b.border-border')
       );
-      // 1 leading ad wrapper + 3 feed wrappers.
-      expect(wrappers.length).toBe(4);
+      expect(wrappers.length).toBe(3);
 
       const lastWrapper = wrappers[wrappers.length - 1];
       // `last:border-b-0` only takes effect when the element truly is
@@ -251,8 +220,7 @@ describe('FeedClient', () => {
       const wrappersBefore = Array.from(
         container.querySelectorAll<HTMLElement>('div.border-b.border-border')
       );
-      // 1 leading ad wrapper + 2 feed wrappers.
-      expect(wrappersBefore.length).toBe(3);
+      expect(wrappersBefore.length).toBe(2);
 
       await act(async () => {
         triggerIntersection();
@@ -268,8 +236,7 @@ describe('FeedClient', () => {
       const wrappersAfter = Array.from(
         container.querySelectorAll<HTMLElement>('div.border-b.border-border')
       );
-      // 1 leading ad wrapper + 4 feed wrappers.
-      expect(wrappersAfter.length).toBe(5);
+      expect(wrappersAfter.length).toBe(4);
 
       const allShareOneParent = new Set(wrappersAfter.map((el) => el.parentElement)).size;
       expect(allShareOneParent).toBe(1);
@@ -378,42 +345,6 @@ describe('FeedClient', () => {
     });
   });
 
-  describe('leading ad slot', () => {
-    it('renders the ad wrapper as the first block, sharing the per-item wrapper pattern, and never as the last block of an AD_INTERVAL-sized page', () => {
-      // Render exactly AD_INTERVAL items with showAds=true -> the slot that
-      // precedes item AD_INTERVAL + 1 does not exist until that item loads,
-      // so with initialCursor=null the last DOM child is a feed card, not an
-      // ad, and the leading slot is the only one on the page.
-      const initialItems = Array.from({ length: AD_INTERVAL }, (_, i) =>
-        makeTopicPostItem(`ad-edge-${i}`)
-      );
-      const { container } = render(
-        <FeedClient {...defaultProps} initialItems={initialItems} initialCursor={null} />
-      );
-
-      const wrappers = Array.from(
-        container.querySelectorAll<HTMLElement>('div.border-b.border-border')
-      );
-      // 1 ad wrapper + AD_INTERVAL feed wrappers.
-      expect(wrappers.length).toBe(AD_INTERVAL + 1);
-
-      const firstWrapper = wrappers[0];
-      expect(firstWrapper.matches(':first-child')).toBe(true);
-      // The mocked NativeAdCard owns its wrapper (as the real one does), so the
-      // wrapper element itself is the ad slot.
-      expect(firstWrapper.dataset.testid).toBe('ad-slot');
-      // The ad row shares the divider so it reads as one more feed row.
-      expect(firstWrapper.className).toContain('border-b');
-
-      const lastWrapper = wrappers[wrappers.length - 1];
-      expect(lastWrapper.matches(':last-child')).toBe(true);
-      expect(
-        lastWrapper.querySelector(`[data-testid="feed-card-ad-edge-${AD_INTERVAL - 1}"]`)
-      ).not.toBeNull();
-      expect(lastWrapper.dataset.testid).not.toBe('ad-slot');
-    });
-  });
-
   describe('empty feed', () => {
     it('renders no border/divider and no crash when initialItems is empty and no cursor', () => {
       const { container } = render(
@@ -427,40 +358,11 @@ describe('FeedClient', () => {
     });
   });
 
-  describe('no ad row when ad_creatives has no eligible rows', () => {
-    it('renders the feed with no ad row at all, not an empty one', () => {
-      // A native card is the only thing that can fill an ad row, so with
-      // nativeAdCreatives empty (mirrors an empty ad_creatives table) the
-      // leading slot must not be emitted — an emitted-but-unfilled row would
-      // be a blank row carrying the feed's divider.
-      const initialItems = Array.from({ length: 10 }, (_, i) => makeTopicPostItem(`noad-${i}`));
-      const { container } = render(
-        <FeedClient
-          {...defaultProps}
-          nativeAdCreatives={[]}
-          initialItems={initialItems}
-          initialCursor={null}
-        />
-      );
-
-      expect(screen.queryByTestId('ad-slot')).toBeNull();
-
-      // 10 feed wrappers and nothing else: no leftover divider-bearing row.
-      const wrappers = Array.from(
-        container.querySelectorAll<HTMLElement>('div.border-b.border-border')
-      );
-      expect(wrappers.length).toBe(10);
-      expect(container.querySelector('.ad-slot-wrapper')).toBeNull();
-    });
-  });
-
   describe('boundary: exactly one item', () => {
     it('renders a single wrapper that is both first and last, with last:border-b-0 applicable', () => {
-      // Ads off, otherwise the leading ad slot would be the first wrapper.
       const { container } = render(
         <FeedClient
           {...defaultProps}
-          showAds={false}
           initialItems={[makeTopicPostItem('solo')]}
           initialCursor={null}
         />

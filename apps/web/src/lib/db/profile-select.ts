@@ -1,4 +1,4 @@
-import { type SQL, and, eq, isNull } from 'drizzle-orm';
+import { type SQL, and, eq, isNull, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 import { profiles } from './schema';
@@ -31,15 +31,65 @@ export const SOCIAL_AUTHOR_COLUMNS = {
   ...AUTHOR_PROFILE_COLUMNS,
   flair: profiles.flair,
   country: profiles.country,
+  supporterBadgeShape: profiles.supporterBadgeShape,
+  supporterBadgeColor: profiles.supporterBadgeColor,
 } as const;
 
 /**
- * Join condition for attaching the author's profile to a content row while
- * excluding soft-deleted accounts. Use with a LEFT JOIN so content by deleted
- * authors still surfaces (with a null profile):
+ * The profile is one whose identity may be shown to others: not soft-deleted
+ * and set to `public` (`ProfileVisibility` in `@/lib/users/profile-visibility`
+ * says what the other values hide and why the test ignores the viewer).
  *
- * `.leftJoin(profiles, liveProfileJoinOn(chunks.userId))`
+ * For a query that already has `profiles` joined and must drop the rows it
+ * cannot name (a list of people). Content that should survive with an
+ * anonymous author uses {@link presentableProfileJoinOn} instead.
  */
-export function liveProfileJoinOn(ownerColumn: AnyPgColumn): SQL {
-  return and(eq(ownerColumn, profiles.id), isNull(profiles.deletedAt)) as SQL;
+export function isPresentableProfile(): SQL {
+  return and(isNull(profiles.deletedAt), eq(profiles.profileVisibility, 'public')) as SQL;
 }
+
+/**
+ * Join condition for attaching the author's profile to a content row, leaving
+ * it `null` when the author may not be shown — a deleted account or a private
+ * one ({@link isPresentableProfile}). Use with a LEFT JOIN so the content still
+ * surfaces, drawn with the anonymous author:
+ *
+ * `.leftJoin(profiles, presentableProfileJoinOn(chunks.userId))`
+ *
+ * Formerly `presentableProfileJoinOn`, which excluded deleted accounts only.
+ */
+export function presentableProfileJoinOn(ownerColumn: AnyPgColumn): SQL {
+  return and(eq(ownerColumn, profiles.id), isPresentableProfile()) as SQL;
+}
+
+/**
+ * Selects `column` only when the joined profile may be shown
+ * ({@link isPresentableProfile}), `NULL` otherwise.
+ *
+ * For rows that must keep their place even when their person may not be named
+ * — a leaderboard keeps a private player's rank and score — and so join
+ * `profiles` unconditionally instead of through
+ * {@link presentableProfileJoinOn}. The caller draws a null `username` as the
+ * anonymous player, unlinked.
+ */
+export function presentableOrNull<T>(column: AnyPgColumn): SQL<T | null> {
+  return sql<T | null>`case when ${isPresentableProfile()} then ${column} end`;
+}
+
+/**
+ * {@link SOCIAL_AUTHOR_COLUMNS}, each through {@link presentableOrNull}. A
+ * function rather than a constant so importing this module builds no SQL.
+ */
+export const maskedSocialAuthorColumns = () => ({
+  username: presentableOrNull<string>(profiles.username),
+  displayName: presentableOrNull<string>(profiles.displayName),
+  avatarUrl: presentableOrNull<string>(profiles.avatarUrl),
+  flair: presentableOrNull<string>(profiles.flair),
+  country: presentableOrNull<string>(profiles.country),
+  supporterBadgeShape: presentableOrNull<string>(profiles.supporterBadgeShape),
+  supporterBadgeColor: presentableOrNull<string>(profiles.supporterBadgeColor),
+});
+
+/** The raw-SQL spelling of {@link isPresentableProfile} against `profiles p`. */
+export const presentableProfilePSql = (): SQL =>
+  sql.raw("(p.deleted_at IS NULL AND p.profile_visibility = 'public')");

@@ -5,10 +5,9 @@
  *
  * `AttachedVideoCard` MUST only ever be rendered for attachments whose
  * parent `topic_post` is non-soft-deleted. The visibility rule is
- * enforced by (a) the RLS SELECT policy on `post_video_attachments`,
- * (b) the application-layer query that filters
- * `topic_posts.deleted_at IS NULL`, and (c) this contract — three
- * layers of defense, mirroring `AttachedEmbedCard`.
+ * enforced by the application-layer query that filters
+ * `topic_posts.deleted_at IS NULL` and by this contract, mirroring
+ * `AttachedEmbedCard`.
  *
  * @design iframe `src` reconstruction (issue #75 H-6)
  *

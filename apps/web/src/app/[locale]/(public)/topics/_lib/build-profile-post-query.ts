@@ -4,7 +4,7 @@ import {
   SOCIAL_AUTHOR_COLUMNS,
   chessOpenings,
   db,
-  liveProfileJoinOn,
+  presentableProfileJoinOn,
   profiles,
   topicPostRatings,
   topicPosts,
@@ -27,7 +27,7 @@ export function buildProfilePostQuery() {
       openingFen: chessOpenings.fen,
     })
     .from(topicPosts)
-    .leftJoin(profiles, liveProfileJoinOn(topicPosts.userId))
+    .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
     .leftJoin(topicPostRatings, eq(topicPosts.id, topicPostRatings.postId))
     .leftJoin(chessOpenings, eq(topicPosts.topicKey, chessOpenings.slug))
     .$dynamic();

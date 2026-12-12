@@ -38,13 +38,18 @@ export const NAMESPACE_CLASSIFICATION = {
   landing: 'server',
   licenses: 'server',
   // Read only by getTranslations in a Server Component: the App Store panel
-  // (`AppDownloadPanel`) and the email-link landing page, which hands its
-  // form the button labels as props.
+  // (`AppDownloadPanel`), the app install banner, and the email-link landing
+  // page, which hands its form the button labels as props. The banner's
+  // client half (its close button) receives its copy as props from the
+  // banner's Server Component, as the consent banner does, so the sitewide
+  // client dictionary does not grow.
   appDownload: 'server',
+  // Temporary namespace for the Android testers page (`/android-beta`), read
+  // only by that page through getTranslations. Kept separate so that page
+  // and its copy are deleted as one piece when the app is released publicly.
+  androidBeta: 'server',
   emailLink: 'server',
   // Mypage sub-pages rendered as Server Components (getTranslations only).
-  MypageBenefits: 'server',
-  MypageBenefitHistory: 'server',
   MypageProblems: 'server',
   MypageProblemsIndex: 'server',
   MypagePuzzles: 'server',
@@ -100,7 +105,7 @@ export const NAMESPACE_CLASSIFICATION = {
   learn: 'client',
   Achievements: 'client',
   AuthStatusDisplay: 'client',
-  // Common: deletedUser (feed/comment cards) and pagination
+  // Common: anonymousUser (feed/comment cards) and pagination
   // (LeaderboardDetailContent) are read via useTranslations in Client
   // Components.
   Common: 'client',
@@ -137,10 +142,6 @@ export const NAMESPACE_CLASSIFICATION = {
   forgotPassword: 'client',
   guides: 'client',
   home: 'client',
-  // Ad-card chrome. Its own namespace rather than a corner of `home`: every
-  // subtree that shows a native ad has to ship it, and the whole home
-  // dictionary is a steep price for three words of disclosure.
-  nativeAd: 'client',
   interview: 'client',
   largeDownloadConsent: 'client',
   leaderboard: 'client',
@@ -171,7 +172,6 @@ export const NAMESPACE_CLASSIFICATION = {
   postVideoAttachment: 'client',
   recall: 'client',
   practice: 'client',
-  pricing: 'client',
   profile: 'client',
   publicProfile: 'client',
   rankAchievement: 'client',
@@ -182,6 +182,8 @@ export const NAMESPACE_CLASSIFICATION = {
   sharedGames: 'client',
   signIn: 'client',
   signUp: 'client',
+  support: 'client',
+  supporterBadge: 'client',
   toast: 'client',
   topics: 'client',
   unsavedChanges: 'client',

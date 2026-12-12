@@ -3,7 +3,13 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Button, ListRow, ListSection, TabScrollView } from "../components";
+import {
+  Button,
+  FormError,
+  ListRow,
+  ListSection,
+  TabScrollView,
+} from "../components";
 import { deleteOwnAccount } from "../auth/account";
 import { signOut, useAuth } from "../auth/use-auth";
 import { clearPushRegistration } from "../features/streak/push-registration-store";
@@ -156,14 +162,7 @@ export default function DeleteAccountScreen() {
         </View>
       </ListSection>
       <View style={styles.action}>
-        {error !== null && (
-          <Text
-            style={[styles.error, { color: colors.destructive }]}
-            accessibilityLiveRegion="polite"
-          >
-            {error}
-          </Text>
-        )}
+        {error !== null && <FormError message={error} />}
         <Button
           title={t("deleteAccount.submit")}
           onPress={handlePress}
@@ -205,9 +204,5 @@ const styles = StyleSheet.create({
   action: {
     paddingTop: spacing.sm,
     gap: spacing.md,
-  },
-  error: {
-    fontSize: fontSize.sm,
-    lineHeight: 20,
   },
 });

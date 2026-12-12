@@ -6,7 +6,7 @@ import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/
 import { db, feedItems, positionContentRevisions, positions } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { diffFields } from '@/lib/db/diff-fields';
-import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import type { DbTx } from '@/lib/db/types';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
@@ -273,10 +273,7 @@ export async function createPositionEntry(params: {
   // idempotent and harmless, and removing it would mean reworking how the
   // post screens receive `grantedRanks`. Best-effort by design — see
   // evaluateRanksAfterCreate.
-  const grantedRanks: GrantedRank[] = await evaluateRanksAndRefreshEntitlements(
-    user.id,
-    'position create'
-  );
+  const grantedRanks: GrantedRank[] = await evaluateRanksAfterCreate(user.id, 'position create');
 
   return {
     success: true,

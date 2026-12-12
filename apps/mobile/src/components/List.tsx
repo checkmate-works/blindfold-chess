@@ -1,16 +1,18 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
-import { useTheme, fontWeight, spacing, borderRadius } from "../theme";
+import {
+  useTheme,
+  fontWeight,
+  spacing,
+  borderRadius,
+  type ThemeColors,
+} from "../theme";
+import { useContentWidth, useFontScale } from "../layout";
+import { collectionRows, useCollectionColumns } from "./CollectionGrid";
 import { CardCaption } from "./CardCaption";
 import { EXTERNAL_LINK_ICON } from "./external-link-icon";
 import { SectionTitle } from "./SectionTitle";
@@ -25,6 +27,13 @@ type ListSectionProps = {
   eyebrow?: string;
   /** Explanatory text under the group. */
   footer?: string;
+  /**
+   * The rows are the items of a collection (puzzles, saved games) rather
+   * than a menu or a form: in a regular window they fill two columns on the
+   * panel, in reading order, split by a vertical separator. Give it on a
+   * screen whose column is wide (`Screen` with `wide`).
+   */
+  collection?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,7 +48,9 @@ type ListSectionProps = {
  * are split by a 1px `rowSeparator` spanning the panel's full width (a full
  * 1px rather than a hairline, which vanishes on white on some devices).
  * Separators are inserted between the children here so rows do not need to
- * know whether they are last.
+ * know whether they are last. With `collection` the same panel holds its
+ * rows two abreast in a regular window; one panel rather than two side by
+ * side, so the list stays one list with one heading and one footer.
  *
  * `eyebrow` is for a list that sits among cards rather than among other
  * lists: home stacks its next-rank and daily-puzzle cards, which caption
@@ -53,11 +64,39 @@ export function ListSection({
   title,
   eyebrow,
   footer,
+  collection = false,
   children,
   style,
 }: ListSectionProps) {
   const { colors } = useTheme();
-  const rows = Children.toArray(children).filter(isValidElement);
+  const collectionColumnCount = useCollectionColumns();
+  const columns = collection ? collectionColumnCount : 1;
+  const items = Children.toArray(children).filter(isValidElement);
+  const columnSeparator = (
+    <View
+      style={[styles.columnSeparator, { backgroundColor: colors.rowSeparator }]}
+    />
+  );
+  // One row of the panel per item, or per pair of items side by side.
+  const rows =
+    columns === 1
+      ? items
+      : collectionRows(items, columns).map((cells) => (
+          <View key={cells[0]?.key} style={styles.cells}>
+            {cells.map((cell, index) => (
+              <Fragment key={cell.key}>
+                {index > 0 && columnSeparator}
+                <View style={styles.cell}>{cell}</View>
+              </Fragment>
+            ))}
+            {cells.length < columns && (
+              <>
+                {columnSeparator}
+                <View style={styles.cell} />
+              </>
+            )}
+          </View>
+        ));
 
   return (
     <View style={style}>
@@ -164,7 +203,8 @@ export function ListRow({
   testID,
 }: ListRowProps) {
   const { colors } = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const width = useContentWidth();
+  const fontScale = useFontScale();
   const stackedValue = fontScale >= 1.3 || width < 360;
   const shownAccessory = accessory ?? (onPress ? "chevron" : "none");
 
@@ -272,11 +312,44 @@ export function ListRow({
 type ListIconProps = {
   /** An Ionicons name for the tile's icon. */
   ionicon?: keyof typeof Ionicons.glyphMap;
-  /** Tile color; defaults to the theme's secondary surface. */
+  /**
+   * The tile's colour. `neutral` (the default) is a grey tile with a
+   * text-coloured glyph, for settings and the like. `blue` and `purple` are
+   * a pale tile of the accent with the glyph in it, never a solid fill,
+   * which would read as a button: blue for what the app teaches or drills
+   * (a practice, a rank's guide), purple for the articles beside them.
+   * A picture passed as `children` takes its colour from
+   * `useListIconGlyph`.
+   */
+  tone?: ListIconTone;
+  /**
+   * A solid tile colour with a white glyph, in place of `tone`: for a tile
+   * that marks a state (a won game, a record) rather than a kind of row.
+   */
   tint?: string;
   /** A picture of its own instead (a chess piece icon), about 20pt. */
   children?: ReactNode;
 };
+
+export type ListIconTone = "neutral" | "blue" | "purple";
+
+/** The fill and glyph colours of each `ListIconTone`. */
+function toneColors(tone: ListIconTone, colors: ThemeColors) {
+  switch (tone) {
+    case "blue":
+      return { fill: colors.accentBlueSoft, glyph: colors.accentBlue };
+    case "purple":
+      return { fill: colors.listIconPurpleSoft, glyph: colors.listIconPurple };
+    case "neutral":
+      return { fill: colors.secondary, glyph: colors.foreground };
+  }
+}
+
+/** The glyph colour of `tone`, for a picture drawn as `ListIcon`'s children. */
+export function useListIconGlyph(tone: ListIconTone): string {
+  const { colors } = useTheme();
+  return toneColors(tone, colors).glyph;
+}
 
 /**
  * `ListIcon`'s side, in points, for a placeholder or an empty slot that
@@ -285,11 +358,19 @@ type ListIconProps = {
 export const LIST_ICON_SIZE = 32;
 
 /** The rounded square tile at the leading edge of a list row. */
-export function ListIcon({ ionicon, tint, children }: ListIconProps) {
+export function ListIcon({
+  ionicon,
+  tone = "neutral",
+  tint,
+  children,
+}: ListIconProps) {
   const { colors } = useTheme();
+  const { fill, glyph } = tint
+    ? { fill: tint, glyph: "#ffffff" }
+    : toneColors(tone, colors);
   return (
     <View
-      style={[styles.icon, { backgroundColor: tint ?? colors.secondary }]}
+      style={[styles.icon, { backgroundColor: fill }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -301,7 +382,7 @@ export function ListIcon({ ionicon, tint, children }: ListIconProps) {
           importantForAccessibility="no"
           name={ionicon}
           size={18}
-          color={tint ? "#ffffff" : colors.foreground}
+          color={glyph}
         />
       ) : null}
     </View>
@@ -327,6 +408,20 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
+  },
+  cells: {
+    flexDirection: "row",
+  },
+  // `minWidth: 0` lets a half shrink below its content's width, so a long
+  // title wraps inside it. The row inside is centred when its neighbour is
+  // the taller of the two.
+  cell: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
+  },
+  columnSeparator: {
+    width: 1,
   },
   footer: {
     marginTop: spacing.xs + 2,

@@ -2,7 +2,7 @@
 // schema slice — billing.
 //
 // Stripe customer linkage and subscription lifecycle state.
-import { index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { createdAtOnly, timestamps } from './columns';
 
@@ -39,7 +39,21 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  *
  * @description
  * Mirrors Stripe subscription state in the local DB. Updated by Webhook
- * events and queried to determine ad visibility per user.
+ * events (and by the Checkout return route and the cancellation helper).
+ *
+ * The rows grant nothing: supporting the site unlocks no feature, so no
+ * permission check reads this table. It is kept for the jobs the billing code
+ * cannot do without it:
+ * - refusing a second monthly Checkout, which Stripe would otherwise let
+ *   through as a double charge;
+ * - showing the user their current support plan on /mypage;
+ * - finding the subscriptions to cancel when an account is deleted or banned,
+ *   so billing never outlives the account;
+ * - auditing for lost webhooks, by comparing each active row's status with
+ *   its billing period.
+ *
+ * One-time support payments are not stored here or anywhere else in the app;
+ * Stripe is their ledger.
  *
  * @design status is varchar, not pgEnum
  *
@@ -57,7 +71,20 @@ export type NewStripeCustomer = typeof stripeCustomers.$inferInsert;
  * @design stripePriceId for future multi-plan identification
  *
  * Stores the Stripe Price ID to identify which plan a subscription belongs to.
- * Enables future expansion (e.g., $1/month ad-free + $5/month premium).
+ * Monthly support is one $1 Price taken as many times as the supporter's
+ * amount, so every support subscription carries the same Price; the amount is
+ * in `amountMinor`.
+ *
+ * @design amountMinor and currency: what the subscription bills per period
+ *
+ * The Price's unit amount times the subscription item's quantity, in the
+ * currency's smallest unit (cents for USD), and the lowercase ISO currency
+ * code Stripe uses. Stored rather than derived from `stripePriceId` because
+ * the amount lives in the quantity, which the supporter changes in the
+ * customer portal; the mirror rewrites both on every subscription event, so
+ * they follow that change. Only /mypage reads them, to show the monthly
+ * amount. Nullable: rows written before the columns existed have no value
+ * until their next event, and the card then leaves the amount out.
  *
  * @design cancelAt timestamp
  *
@@ -80,6 +107,8 @@ export const subscriptions = pgTable(
     userId: uuid('user_id').notNull(), // references auth.users -- FK defined in custom SQL
     stripeSubscriptionId: varchar('stripe_subscription_id', { length: 255 }).unique().notNull(),
     stripePriceId: varchar('stripe_price_id', { length: 255 }).notNull(),
+    amountMinor: integer('amount_minor'),
+    currency: varchar('currency', { length: 3 }),
     status: varchar('status', { length: 50 }).notNull(), // Stripe subscription status
     cancelAt: timestamp('cancel_at', { withTimezone: true }),
     currentPeriodStart: timestamp('current_period_start', { withTimezone: true }).notNull(),

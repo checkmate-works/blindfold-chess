@@ -37,7 +37,6 @@ export const NOTIFICATION_TYPES = [
   'position_edit_request_submitted',
   'position_edit_request_accepted',
   'announcement',
-  'benefit_grant',
   'rank_grant',
   'achievement_granted',
   'ai_review_ready',

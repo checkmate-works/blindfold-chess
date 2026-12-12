@@ -201,7 +201,6 @@ function RoutePlannerChallengeRun({
   return (
     <div className="min-h-screen max-w-2xl mx-auto">
       <ChallengeSessionVeil
-        countdown={countdown}
         isPaused={isPaused}
         onTogglePause={togglePause}
         className="pt-2 space-y-6"

@@ -15,7 +15,7 @@ import type { AuthorProfile } from '@/lib/users/author-profile';
 
 import { db } from './index';
 import { getLikeMetaMap } from './like-queries';
-import { AUTHOR_PROFILE_COLUMNS, liveProfileJoinOn } from './profile-select';
+import { AUTHOR_PROFILE_COLUMNS, presentableProfileJoinOn } from './profile-select';
 import { gameComments, profiles } from './schema';
 import type { DbTxOrDb } from './types';
 
@@ -62,7 +62,7 @@ export async function listGameComments(
       authorAvatarUrl: profiles.avatarUrl,
     })
     .from(gameComments)
-    .leftJoin(profiles, liveProfileJoinOn(gameComments.authorId))
+    .leftJoin(profiles, presentableProfileJoinOn(gameComments.authorId))
     .where(eq(gameComments.gameId, gameId))
     .orderBy(asc(gameComments.id));
 

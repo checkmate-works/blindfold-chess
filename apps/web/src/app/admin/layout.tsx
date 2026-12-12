@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { NavigationGuardProvider } from 'next-navigation-guard';
 import { Inter } from 'next/font/google';
-import Image from 'next/image';
 
+import { BrandLogo } from '@/app/_components';
 import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -91,11 +91,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     },
     {
       heading: 'Economy',
-      links: [
-        { href: '/admin/grants', label: t('grants.navLabel') },
-        { href: '/admin/subscriptions', label: t('subscriptions') },
-        { href: '/admin/ads', label: t('ads') },
-      ],
+      links: [{ href: '/admin/subscriptions', label: t('subscriptions') }],
     },
     // Achievements has no natural group yet — keep it standalone at the bottom.
     { links: [{ href: '/admin/achievements', label: t('achievements.navLabel') }] },
@@ -114,7 +110,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             sidebar={
               <>
                 <div className="text-lg font-semibold mb-6 flex items-center gap-2">
-                  <Image src="/logo.png" alt="Blindfold Chess Logo" width={32} height={32} />
+                  <BrandLogo alt="Blindfold Chess Logo" size={32} />
                   {t('title')}
                 </div>
                 <AdminSidebarNav groups={navGroups} />

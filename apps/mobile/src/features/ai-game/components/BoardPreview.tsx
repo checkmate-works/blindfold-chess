@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
 import type { Side } from "@blindfold-chess/types";
 
+import { useContentWidth } from "../../../layout";
 import { GamePreferencesOverride } from "../../../lib/game-preferences";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";
 import { ChessBoard } from "./ChessBoard";
@@ -21,8 +22,8 @@ const PREVIEW_LAST_MOVE = { from: "e7", to: "e6" };
 const PREVIEW_MAX_SIZE = 280;
 
 /**
- * What lies between the screen's edge and the board on a setup screen, on
- * both sides together: the scroll content's padding, the panel's 1px border
+ * What lies between the edge of the screen's content column and the board
+ * on a setup screen, on both sides together: the scroll content's padding, the panel's 1px border
  * and this block's own padding.
  */
 const PREVIEW_HORIZONTAL_INSET = (spacing.lg + 1 + spacing.md) * 2;
@@ -58,7 +59,7 @@ type Props = {
 export function BoardPreview({ preferences, playerColor, startingFen }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
 
   return (
     <View style={styles.block} testID="board-preview">

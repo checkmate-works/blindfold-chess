@@ -35,6 +35,8 @@ const baseProps = {
     displayName: 'Magnus',
     avatarUrl: null,
     flair: null,
+    supporterBadgeShape: null,
+    supporterBadgeColor: null,
     country: null,
   },
   locale: 'en',

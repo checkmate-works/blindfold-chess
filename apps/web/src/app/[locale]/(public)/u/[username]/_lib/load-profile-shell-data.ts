@@ -7,7 +7,7 @@ import { type UserAchievementGroup, getUserAchievementGroups } from '@/lib/db/ac
 import type { RankSlug } from '@/lib/db/data/ranks';
 import { countGamesByAuthorId } from '@/lib/db/games-read';
 import { countRows } from '@/lib/db/list-query';
-import { profileNotDeleted } from '@/lib/db/profile-not-deleted';
+import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
 import { hasBlocked } from '@/lib/moderation/block';
@@ -74,7 +74,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
   ] = await Promise.all([
     countRows(
       userFollows,
-      and(eq(userFollows.followingId, profileId), profileNotDeleted(userFollows.followerId))
+      and(eq(userFollows.followingId, profileId), profilePresentable(userFollows.followerId))
     ),
     getPostCountByUserId(profileId),
     getUserAchievementGroups(profileId),
@@ -175,7 +175,7 @@ export async function loadProfileShellData({
   const followingCountPromise = isOwnProfile
     ? countRows(
         userFollows,
-        and(eq(userFollows.followerId, profileId), profileNotDeleted(userFollows.followingId))
+        and(eq(userFollows.followerId, profileId), profilePresentable(userFollows.followingId))
       )
     : Promise.resolve(0);
 

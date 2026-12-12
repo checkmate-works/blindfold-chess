@@ -30,6 +30,8 @@ function isSnapshot(v: unknown): v is MobileAccount {
     typeof r.banned === "boolean" &&
     (r.hiddenFromLeaderboard === undefined ||
       typeof r.hiddenFromLeaderboard === "boolean") &&
+    (r.profileVisibility === undefined ||
+      typeof r.profileVisibility === "string") &&
     (r.avatarUrl === undefined ||
       r.avatarUrl === null ||
       typeof r.avatarUrl === "string") &&

@@ -1,17 +1,12 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { memo, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  useWindowDimensions,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { isLightSquare } from "@blindfold-chess/features/common";
 import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import {
   boardSideInset,
@@ -37,7 +32,7 @@ type KnightTourBoardProps = {
   /** Number each visited square instead of crossing it out (result screen). */
   showMoveNumbers?: boolean;
   /**
-   * Width taken off the screen's for the board's size: the padding of
+   * Width taken off the content column's for the board's size: the padding of
    * everything around it. Defaults to `boardSideInset` on both sides, the
    * played-on board's margin that makes each square a 44pt target on a
    * 375pt phone; a host padded wider lets the board out with `boardBleed`
@@ -65,14 +60,17 @@ export function KnightTourBoard({
   showMoveNumbers = false,
   horizontalInset = boardSideInset * 2,
 }: KnightTourBoardProps) {
-  const { width: screenWidth } = useWindowDimensions();
-  const { colors } = useTheme();
+  const columnWidth = useContentWidth();
+  const { chessColors } = useTheme();
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
-  const boardSize = Math.min(screenWidth - horizontalInset, MAX_BOARD_SIZE);
+  const boardSize = Math.min(
+    columnWidth - horizontalInset,
+    useBoardSizeLimit(MAX_BOARD_SIZE),
+  );
   const squareSize = boardSize / 8;
   const tappable = useMemo(() => new Set(tappableSquares), [tappableSquares]);
-  const crossColor = withAlpha(colors.foreground, 0.5);
+  const crossColor = withAlpha(chessColors.boardMark, 0.5);
 
   return (
     <View style={[styles.board, { width: boardSize, height: boardSize }]}>

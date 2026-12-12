@@ -7,6 +7,7 @@ import type {
   PracticeIconProps,
   RatingFaceIconProps,
   SideMarkerIconProps,
+  SupporterBadgeIconProps,
   SpinnerIconProps,
   StreakIconProps,
   StrokeIconProps,
@@ -60,6 +61,9 @@ export const UndoIcon = factory.UndoIcon as (
 export const FlagIcon = factory.FlagIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.FlagIcon>;
+export const NewMemberIcon = factory.NewMemberIcon as (
+  props: WebStrokeIconProps,
+) => ReturnType<typeof factory.NewMemberIcon>;
 export const LichessLogoIcon = factory.LichessLogoIcon as (
   props: WebStrokeIconProps,
 ) => ReturnType<typeof factory.LichessLogoIcon>;
@@ -100,7 +104,19 @@ export const IncorrectIcon = factory.IncorrectIcon as (
 export const WarningIcon = factory.WarningIcon as (
   props: WebTonedIconProps,
 ) => ReturnType<typeof factory.WarningIcon>;
+export const SupporterBadgeIcon = factory.SupporterBadgeIcon as (
+  props: SupporterBadgeIconProps &
+    Omit<
+      WebTonedIconProps,
+      keyof SupporterBadgeIconProps | "secondaryColor" | "tertiaryColor"
+    >,
+) => ReturnType<typeof factory.SupporterBadgeIcon>;
 export { PRACTICE_ICON_NAMES, isPracticeIconName } from "../../data/practice";
+export {
+  SUPPORTER_BADGE_SHAPES,
+  isSupporterBadgeShape,
+} from "../../data/supporter-badge";
+export type { SupporterBadgeShape } from "../../data/supporter-badge";
 export type { PracticeIconName } from "../../data/practice";
 
 export type {
@@ -110,6 +126,7 @@ export type {
   PracticeIconProps,
   RatingFaceIconProps,
   SideMarkerIconProps,
+  SupporterBadgeIconProps,
   SpinnerIconProps,
   StreakIconProps,
   StrokeIconProps,

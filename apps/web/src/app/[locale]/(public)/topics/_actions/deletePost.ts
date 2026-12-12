@@ -5,7 +5,7 @@ import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { createClient as createSupabaseSessionClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { loadAuthoredPost } from '@/lib/topic-posts';
 import {
   deletePostCore,
@@ -28,13 +28,19 @@ export async function deletePost(postId: string, locale: string): Promise<Delete
     return { error: lookup.error };
   }
 
-  const supabase = await createSupabaseSessionClient();
-  await purgePostImageAttachmentsFromStorage(postId, supabase, 'deletePost');
+  // The service-role client, not the author's session: no client role may
+  // delete from the post-images bucket, so that an author cannot remove the
+  // bytes of a live post directly through the Storage API, skipping the ban
+  // and rate-limit guard above and leaving attachment rows that point at
+  // nothing. The paths come from the attachment rows of a post this action
+  // has just confirmed the caller wrote, so the authorization the policy used
+  // to give is done here.
+  await purgePostImageAttachmentsFromStorage(postId, createAdminClient(), 'deletePost');
 
   // `requireNotDeleted: true` makes the soft-delete idempotent: a stale
   // tab that re-submits the action lands on a no-op write rather than
   // re-stamping `deletedAt`.
-  await deletePostCore(postId, user.id, { requireNotDeleted: true });
+  await deletePostCore(postId, { requireNotDeleted: true });
 
   return { success: true };
 }

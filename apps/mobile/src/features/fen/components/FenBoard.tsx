@@ -1,11 +1,5 @@
 import { memo, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  useWindowDimensions,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import {
   fenToBoardFlat,
   squareToBoardIndex,
@@ -16,6 +10,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
+import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing, fontSize } from "../../../theme";
 
@@ -24,11 +19,15 @@ type FenBoardProps = {
   flipped?: boolean;
   /** Tapping a square calls this; omitted, the board is read-only. */
   onSquarePress?: (square: string) => void;
-  /** Largest edge in points; the board also never exceeds the screen width. */
+  /**
+   * Largest edge in points; the board also never exceeds the width of the
+   * screen's content column.
+   */
   maxSize?: number;
   /**
-   * Width taken off the screen width before sizing, for a board inside a
-   * padded panel. Defaults to the screen's own 24pt padding on both sides.
+   * Width taken off the content column's width before sizing, for a board
+   * inside a padded panel. Defaults to the screen's own 24pt padding on both
+   * sides.
    */
   horizontalInset?: number;
   /**
@@ -63,8 +62,11 @@ export function FenBoard({
   showCoordinates,
 }: FenBoardProps) {
   const { preferences } = useGamePreferences();
-  const { width: screenWidth } = useWindowDimensions();
-  const boardSize = Math.min(screenWidth - horizontalInset, maxSize);
+  const columnWidth = useContentWidth();
+  const boardSize = Math.min(
+    columnWidth - horizontalInset,
+    useBoardSizeLimit(maxSize),
+  );
   const coordinates = showCoordinates ?? preferences.showCoordinates;
   const squareSize = boardSize / 8;
   const theme = boardThemeColors[preferences.boardTheme];

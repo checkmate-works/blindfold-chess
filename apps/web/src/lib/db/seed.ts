@@ -4,11 +4,11 @@
  * Seeding strategy:
  * - Master data (glossary) → onConflictDoUpdate (upsert)
  *   Overwritten with the latest code data on every deploy. Code is the source of truth.
- * - Initial data (ad_creatives) → insert-only per row, keyed on a fixed id
+ * - Initial data (achievements) → insert-only per row, keyed on a fixed key
  *   A row is written the first time its id is missing and never again, so a
- *   creative added to the seed later still lands on the next deploy, while
- *   the DB is the source of truth for every row that already exists.
- *   Values modified via admin UI are never overwritten.
+ *   row added to the seed later still lands on the next deploy, while the DB
+ *   is the source of truth for every row that already exists. Values
+ *   modified via an admin UI are never overwritten.
  *
  * This distinction mirrors the seed() (always update) vs seed_once() (first-time only)
  * pattern from Rails' seed-fu gem. In the Drizzle / Prisma / RedwoodJS community,
@@ -21,7 +21,6 @@
 import { setDefaultResultOrder } from 'node:dns';
 
 import { seedAchievements } from './seed/achievements';
-import { seedAds } from './seed/ads';
 import { seedArticleCategories } from './seed/article-categories';
 import { seedGlossaryTerms } from './seed/glossary';
 import { seedChessOpenings } from './seed/openings';
@@ -40,7 +39,6 @@ async function seed() {
   await seedChessOpenings();
   await seedRanks();
   await seedAchievements();
-  await seedAds();
 
   console.log('Seeding complete.');
 }

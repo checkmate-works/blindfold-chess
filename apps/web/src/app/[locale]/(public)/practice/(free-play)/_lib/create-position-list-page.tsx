@@ -5,9 +5,6 @@ import { Link } from '@/i18n/routing';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 import { FaPlus } from 'react-icons/fa';
 
-import { resolveNativeAds } from '@/lib/ads/ad';
-import { withRepeatingNativeAds } from '@/lib/ads/placement';
-import type { AdSlot as AdSlotId } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
@@ -20,7 +17,6 @@ import { buildPaginationHref } from '@/app/[locale]/(public)/topics/_lib/paginat
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import { HelpTourButton, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import type { HelpStep } from '@/app/[locale]/_components';
-import { NativeAdCard } from '@/app/[locale]/_components/NativeAdCard';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
@@ -56,12 +52,6 @@ export interface PositionListPageConfig {
   /** When set, the overview help step appends a tutorial link pointing at this
    * path (without locale prefix, e.g. `'practice/position-memory/tutorial'`). */
   tutorialPath?: string;
-  /**
-   * When set, a native ad card (same shell as the list cards) is interleaved
-   * into the list from this `native_card` slot's active creatives. Omit to
-   * render no ad at all — this is the page's only placement.
-   */
-  nativeAdSlot?: AdSlotId;
 }
 
 /**
@@ -73,7 +63,6 @@ export interface PositionListPageConfig {
  */
 export function createPositionListPage(config: PositionListPageConfig) {
   const { slug, namespace, positionType, replyMetaType, sortTranslationKey, tutorialPath } = config;
-  const { nativeAdSlot } = config;
   const basePath = `/practice/${slug}`;
   const canonicalPath = `practice/${slug}`;
   const tourIdPrefix = `${slug}-list`;
@@ -120,22 +109,15 @@ export function createPositionListPage(config: PositionListPageConfig) {
     });
 
     const positionIds = rows.map((r) => r.position.id);
-    const [likeMetaMap, replyMetaMap, resolvedNativeAds] = await Promise.all([
+    const [likeMetaMap, replyMetaMap] = await Promise.all([
       getPositionLikeMetaMap(positionIds, currentUser?.id),
       getReplyMetaMap(replyMetaType, positionIds),
-      nativeAdSlot ? resolveNativeAds(nativeAdSlot, currentUser?.id ?? null, locale) : null,
     ]);
 
     const buildHref = (p: number) => buildPaginationHref(locale, basePath, p, sortBy);
 
     const justNowLabel = t('justNow');
-    const authorFallbackLabel = tCommon('deletedUser');
-
-    // In-list native ads (opt-in per page via `nativeAdSlot`). Server-gated
-    // on entitlement by `resolveNativeAds` — ad-free users get an empty pool,
-    // which places no cards; the component-owned `.ad-slot-wrapper` CSS-hide
-    // is the un-forgettable second layer.
-    const nativeAdCreatives = resolvedNativeAds?.creatives ?? [];
+    const authorFallbackLabel = tCommon('anonymousUser');
 
     // Help-tour steps: explain what the module is and — only when the create
     // CTA is rendered (signed-in users) — point at it. When `tutorialPath` is
@@ -202,27 +184,21 @@ export function createPositionListPage(config: PositionListPageConfig) {
           <p className="text-muted-foreground text-center py-8">{t('list.empty')}</p>
         ) : (
           <div className="space-y-3">
-            {withRepeatingNativeAds(
-              rows.map(({ position, profile }) => (
-                <PositionListCard
-                  key={position.id}
-                  position={position}
-                  profile={profile}
-                  likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
-                  replyMeta={replyMetaMap.get(position.id) ?? EMPTY_REPLY_META}
-                  detailHref={`${basePath}/${position.id}`}
-                  i18nNamespace={namespace}
-                  toggleLikeAction={toggleLike}
-                  justNowLabel={justNowLabel}
-                  authorFallbackLabel={authorFallbackLabel}
-                  locale={locale}
-                />
-              )),
-              nativeAdCreatives,
-              (creative, key) => (
-                <NativeAdCard key={key} creative={creative} locale={locale} variant="card" />
-              )
-            )}
+            {rows.map(({ position, profile }) => (
+              <PositionListCard
+                key={position.id}
+                position={position}
+                profile={profile}
+                likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
+                replyMeta={replyMetaMap.get(position.id) ?? EMPTY_REPLY_META}
+                detailHref={`${basePath}/${position.id}`}
+                i18nNamespace={namespace}
+                toggleLikeAction={toggleLike}
+                justNowLabel={justNowLabel}
+                authorFallbackLabel={authorFallbackLabel}
+                locale={locale}
+              />
+            ))}
           </div>
         )}
 

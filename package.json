@@ -2,6 +2,7 @@
   "name": "blindfold-chess-monorepo",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.13.1",
   "engines": {
     "node": ">=24.0.0 <25"
@@ -12,6 +13,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "check:all": "node scripts/check.mjs all",
+    "check:changed": "node scripts/check.mjs changed",
     "mutation": "pnpm --filter @blindfold-chess/features run mutation",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "supabase": "pnpm --filter web exec supabase",

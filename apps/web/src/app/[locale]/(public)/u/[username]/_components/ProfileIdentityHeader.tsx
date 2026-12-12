@@ -54,6 +54,7 @@ export async function ProfileIdentityHeader({ viewer, shell, locale, restricted 
       }}
       labels={{
         editProfile: t('editProfile'),
+        visibilitySettings: t('visibilitySettingsLink'),
         followsYou: t('followsYou'),
         followingCount: t('followingCount'),
         followers: t('followers'),

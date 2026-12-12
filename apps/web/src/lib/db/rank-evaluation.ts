@@ -55,7 +55,8 @@
  * - Tables: `ranks` (admin-managed master data), `user_ranks` (INSERT-only
  *   achievement history, service role only) and `dojo_step_completions`
  *   (completed guide pages and passed exam problems, read by `exam_problem`)
- *   in `./schema/ranks.ts`; RLS in `drizzle/supabase/rls_policies.sql`.
+ *   in `./schema/ranks.ts`; client roles cannot reach them
+ *   (`drizzle/supabase/foreign_keys_and_grants.sql`).
  * - Exam problems: the problems and the grader are shared constants in
  *   `@blindfold-chess/features/dojo-journey`; `lib/dojo/exam.ts` grades and
  *   records a pass, `lib/dojo/step-completions.ts` reads and writes the
@@ -67,14 +68,13 @@
  * - Evaluation: this module. `checkAndGrantRanks` runs every evaluator;
  *   `evaluateRanksAfterCreate` wraps it for the triggers.
  * - Triggers: every rank-relevant write calls
- *   `evaluateRanksAndRefreshEntitlements` (`./rank-grant-flow.ts`, which also
- *   refreshes the dan-tier ad-free cookie): `save-challenge-result.ts`,
+ *   `evaluateRanksAfterCreate`: `save-challenge-result.ts`,
  *   `games/shared/_actions/publish-game.ts`,
  *   `games/shared/[id]/_actions/claim-shared-game.ts`, the web's exam
  *   Server Action and the web's AI-game result action (`saveGameResult`,
  *   when the win recorded a `game:` step key); the mobile exam route
  *   (`api/mobile/v1/dojo/exams/...`) and the mobile game result route
- *   (`api/mobile/v1/games/results`) call `evaluateRanksAfterCreate` directly. `lib/positions/user-position-mutations.ts`
+ *   (`api/mobile/v1/games/results`). `lib/positions/user-position-mutations.ts`
  *   still evaluates after a post although no requirement counts posts any
  *   more — the evaluation is idempotent and harmless, and removing it would
  *   mean reworking how the post screens pass `grantedRanks` along.
@@ -382,9 +382,7 @@ export async function checkAndGrantRanks(userId: string): Promise<GrantedRank[]>
 
 /**
  * Best-effort rank evaluation for the tail of a write that may earn a rank
- * (every trigger listed in the module header reaches it, most through
- * `evaluateRanksAndRefreshEntitlements`). Rank
- * evaluation is supplementary and must not fail the write, so failures are
+ * (every trigger listed in the module header calls it). Rank evaluation is supplementary and must not fail the write, so failures are
  * swallowed after being reported (console + Sentry). Call AFTER the write
  * commits so the fresh row is visible to the evaluators (e.g. the
  * `exam:<rank>:<problem>` step an `exam_problem` requirement looks for).

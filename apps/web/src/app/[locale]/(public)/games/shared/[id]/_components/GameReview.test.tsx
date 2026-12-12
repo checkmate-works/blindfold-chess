@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
@@ -148,11 +148,9 @@ vi.mock('./PlaySettingsIndicator', () => ({
 
 // Pulls in next-intl routing (Link); its own behaviour is covered by
 // AiReviewPanel.test.tsx. Props are recorded so the page's half of the
-// contract — what it hands the panel back after the panel has been unmounted
-// and re-created — can be asserted here.
+// contract — which review it hands the panel — can be asserted here.
 type AiPanelProps = {
   review: unknown;
-  generationState: unknown;
 };
 let aiPanelProps: AiPanelProps | null = null;
 vi.mock('./AiReviewPanel', () => ({
@@ -160,13 +158,6 @@ vi.mock('./AiReviewPanel', () => ({
     aiPanelProps = props;
     return <div data-testid="ai-review-panel" />;
   },
-}));
-
-// The Stockfish sweep + job polling live in the page (see GameReview); the
-// tests drive its state directly.
-let mockGenerationState: { phase: string; review?: unknown } = { phase: 'idle' };
-vi.mock('../_hooks/use-ai-review-generation', () => ({
-  useAiReviewGeneration: () => ({ state: mockGenerationState, start: vi.fn(), cancel: vi.fn() }),
 }));
 
 type ReplayProps = Parameters<typeof GameReview>[0];
@@ -214,7 +205,6 @@ function baseProps(overrides: Partial<ReplayProps> = {}): ReplayProps {
 }
 
 beforeEach(() => {
-  mockGenerationState = { phase: 'idle' };
   mockMoves = ['e4', 'e5', 'Nf3'];
   mockNav = {
     currentPosition: -2,
@@ -344,11 +334,17 @@ describe('GameReview — overview tabs on a move position', () => {
   // The whole point of the tab row: the Summary and the AI Review describe the
   // game, not a position, so stepping onto a move must not strand them on the
   // opening board (it used to replace the entire block with the move's thread).
+  const STORED_REVIEW = {
+    moments: [],
+    content: { momentComments: [] },
+    createdAt: '2026-08-16T00:00:00.000Z',
+  } as unknown as NonNullable<ReplayProps['aiReview']>;
+
   const onMove = (overrides: Partial<LiveSocial> = {}) => {
     mockStats = { totalMoves: 3 };
     mockNav.currentPosition = 0;
     return baseProps({
-      aiReview: { initial: null, generation: { kind: 'allowed' }, pendingJob: null },
+      aiReview: STORED_REVIEW,
       social: liveSocial({
         isAuthenticated: true,
         comments: [{ id: 'c1', ply: 1, deletedAt: null } as LiveSocial['comments'][number]],
@@ -386,31 +382,18 @@ describe('GameReview — overview tabs on a move position', () => {
   });
 
   // The tab row renders one panel at a time, so leaving the AI Review tab
-  // destroys the panel and everything it knows. A review generated in this
-  // session exists nowhere on the server prop until the next server render, so
-  // the page has to hand its own copy back — otherwise the author returns to
-  // the tab and is asked to generate the review they just paid for.
-  it('hands a review generated in this session back to the panel after a tab switch', () => {
-    const generated = {
-      moments: [],
-      content: { momentComments: [] },
-      createdAt: '2026-08-16T00:00:00.000Z',
-    } as unknown as NonNullable<ReplayProps['aiReview']>['initial'];
-    const props = onMove();
-    const { rerender } = render(<GameReview {...props} />);
+  // destroys the panel; coming back must show the same stored review again.
+  it('hands the stored review to the panel again after a tab switch', () => {
+    render(<GameReview {...onMove()} />);
 
     fireEvent.click(screen.getByRole('tab', { name: 'aiReview.tab' }));
-    expect(aiPanelProps?.review).toBeNull();
-
-    // The page's generation run finishes — the hook reports `done`.
-    mockGenerationState = { phase: 'done', review: generated };
-    act(() => rerender(<GameReview {...props} />));
+    expect(aiPanelProps?.review).toBe(STORED_REVIEW);
 
     fireEvent.click(screen.getByRole('tab', { name: 'overview.summaryTab' }));
     expect(screen.queryByTestId('ai-review-panel')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'aiReview.tab' }));
 
-    expect(aiPanelProps?.review).toBe(generated);
+    expect(aiPanelProps?.review).toBe(STORED_REVIEW);
   });
 
   // The tab is React state, so leaving the page (a glossary term from a review
@@ -462,13 +445,9 @@ describe('GameReview — AI review grade on the board', () => {
   const withMoment = (ply: number) =>
     baseProps({
       aiReview: {
-        initial: {
-          moments: [{ ply, judgment: 'blunder' }],
-          content: { momentComments: [] },
-        } as unknown as NonNullable<ReplayProps['aiReview']>['initial'],
-        generation: null,
-        pendingJob: null,
-      },
+        moments: [{ ply, judgment: 'blunder' }],
+        content: { momentComments: [] },
+      } as unknown as NonNullable<ReplayProps['aiReview']>,
     });
 
   it('marks the graded move on the square it landed on', () => {
@@ -505,7 +484,7 @@ describe('GameReview — AI review grade on the board', () => {
       momentComments: [{ ply: 1, explanation: 'Hung the knight.', lesson: 'Count first.' }],
     },
     createdAt: '2026-08-14T00:00:00.000Z',
-  } as unknown as NonNullable<ReplayProps['aiReview']>['initial'];
+  } as unknown as NonNullable<ReplayProps['aiReview']>;
 
   const onReviewedMove = (position: number) => {
     mockStats = { totalMoves: 3 };
@@ -515,7 +494,7 @@ describe('GameReview — AI review grade on the board', () => {
         isAuthenticated: true,
         comments: [{ id: 'c1', ply: position, deletedAt: null } as LiveSocial['comments'][number]],
       }),
-      aiReview: { initial: REVIEWED, generation: null, pendingJob: null },
+      aiReview: REVIEWED,
     });
   };
 

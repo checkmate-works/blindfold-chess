@@ -86,12 +86,6 @@ vi.mock('@/lib/db', async () => {
       metadata: 'metadata',
       ipAddress: 'ip_address',
     },
-    userGrants: {
-      id: 'id',
-      sourceType: 'source_type',
-      sourceId: 'source_id',
-      revokedAt: 'revoked_at',
-    },
   };
 });
 

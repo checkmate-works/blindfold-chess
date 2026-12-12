@@ -22,7 +22,8 @@ type ArticleSectionProps = {
  * open each article in the app's learn screen. The rows read the articles'
  * own titles and excerpts, the way the learn tab lists them, so a practice
  * needs no strings of its own for them, and a row draws the article's piece
- * from `ARTICLE_PIECES` where it has one. An article the app does not ship
+ * from `ARTICLE_PIECES` where it has one. Its tile is `ListIcon`'s purple
+ * tone, as the learn tab draws an article. An article the app does not ship
  * is left out, and with none left the section is not drawn.
  *
  * A free-play result shows the same rows inside the session modal, so a row
@@ -49,7 +50,10 @@ function ArticleSection({
           <ListRow
             key={article.slug}
             leading={
-              <ListIcon ionicon={LEARN_CATEGORY_ICONS[article.category]}>
+              <ListIcon
+                ionicon={LEARN_CATEGORY_ICONS[article.category]}
+                tone="purple"
+              >
                 {piece && (
                   <ChessPieceIcon type={piece} color="w" size={PIECE_SIZE} />
                 )}

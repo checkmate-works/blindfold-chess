@@ -3,7 +3,6 @@
 import type { User } from '@supabase/supabase-js';
 import { and, desc, eq } from 'drizzle-orm';
 
-import { writeAdsHiddenCookieForUser } from '@/lib/ads/ads-hidden-cookie-writer';
 import { discardSessionOfMissingUser, getOptionalUser } from '@/lib/auth';
 import { contentReports, db, profiles } from '@/lib/db';
 import { hasAcceptedCurrentTerms } from '@/lib/legal/terms-acceptance';
@@ -98,19 +97,6 @@ const OPEN_REPORT_KEYS_LIMIT = 100;
  *
  * @sideEffect Removes the session cookie when it names a user that no longer
  * exists (see `discardSessionOfMissingUser` in `@/lib/auth`).
- *
- * @sideEffect Also refreshes the `bfc_ads_hidden` cookie from the user's
- * current ad-free entitlement. This is how cancelled subscriptions stop
- * hiding ads without waiting for the cookie's 7-day TTL to expire: the
- * underlying entitlement queries (`hasActiveSubscription`, `hasActiveGrant`)
- * are tag-cached with `revalidate: 60`, so at most 60 s after a Stripe
- * webhook (`customer.subscription.deleted`) or admin `revokeGrant`, the next
- * `getSessionUser()` call recomputes the entitlement and rewrites the
- * cookie. The cookie refresh is wrapped in its own try/catch so a DB
- * hiccup never breaks the auth path (AuthProvider correctness depends on
- * this function always resolving). Cookie-writer failures are intentionally
- * NOT sent to Sentry — entitlement queries already log at a lower layer via
- * `console.warn`, and a DB blip here is cosmetic rather than an auth signal.
  */
 export async function getSessionUser(): Promise<SessionUser> {
   let user: User | null = null;
@@ -198,14 +184,6 @@ export async function getSessionUser(): Promise<SessionUser> {
     } catch (error) {
       captureError(error, '[getSessionUser] failed to discard the session of a missing user');
     }
-  }
-
-  try {
-    await writeAdsHiddenCookieForUser(user);
-  } catch {
-    // Cookie refresh must never fail the auth check. A transient DB error
-    // here leaves the cookie in its previous state; it will self-correct
-    // on the next page load. The cookie's 7-day TTL also bounds the lag.
   }
 
   return {

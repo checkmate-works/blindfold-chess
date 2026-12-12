@@ -52,6 +52,7 @@ export function PublishGameClient({ locale }: Props) {
 
   useEffect(() => {
     if (!gameId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLoad({ status: 'error', kind: 'missing-id' });
       return;
     }

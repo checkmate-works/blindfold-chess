@@ -34,6 +34,7 @@ through the exclusion criteria of phase 1.
 
    Reflect phase 1's exclusions (generated code, vendored code, dependencies, lock files,
    migrations) in ignore to match the repository
+
 2. The generated `jscpd-report.json` contains code fragments for each duplicate pair and can
    get large, so **do not read it whole**. Use jq to reduce it to the location info of roughly
    the top 20 by token count:
@@ -43,6 +44,7 @@ through the exclusion criteria of phase 1.
      "\(.firstFile.name):\(.firstFile.start) <=> \(.secondFile.name):\(.secondFile.start) (\(.lines)L/\(.tokens)tok)"' \
      <scratchpad>/jscpd-report.json
    ```
+
 3. If `npx` is not on PATH (volta / nvm etc. may not be on a non-interactive shell's PATH),
    retry **once** through the user's shell initialization (equivalent of `~/.zshrc`)
    (e.g. `$SHELL -lic '<the command above>'`). If it is still unavailable, or the download or
@@ -135,8 +137,8 @@ time the same question comes up.
 
 Present the following table and **stop**. Do not change code at this point.
 
-| # | Priority | Location | Duplication | Plan | Impact |
-|---|---|---|---|---|---|
+| #   | Priority | Location | Duplication | Plan | Impact |
+| --- | -------- | -------- | ----------- | ---- | ------ |
 
 - **Location** in `path/to/file.py:123` form (make it clickable)
 - **Plan** in one line ("extract a shared function into `X`", "converge on the type in `Y`",
@@ -246,7 +248,7 @@ nightly runs. Below, `ledger.py` is short for `python3 .maintenance/dedupe/ledge
    next nightly run does not repeat the full inventory; a run with a narrowed scope did not look
    at everything and is not recorded)
 6. **Record the run and commit**: `ledger.py record-run --mode manual --gates <value>
-   --agents <number of scan agents> --reverted <number of reverted items> --notes "<note>"`.
+--agents <number of scan agents> --reverted <number of reverted items> --notes "<note>"`.
    `--gates` is `pass` when everything passed, `baseline-same` when there are failures but the
    same as the baseline, and `fail` when new failures remain. Put the updates of `ledger.json`
    and `runs.jsonl` into one commit at the end, and attach the `ledger.py render trend` table to
@@ -266,7 +268,7 @@ copied into the target repository (`procedure.md` = the body of this document,
 the schedule every time the skill changes.
 
 1. Check with `python3 <this skill's directory>/scripts/nightly_setup.py --repo <target>
-   --check-only` that it can be deployed (writes nothing)
+--check-only` that it can be deployed (writes nothing)
 2. Run the same command without `--check-only` to deploy (to specify gates, use
    `--gates "a,b"`; to refresh the copies, `--update`). Follow the "remaining steps" it prints
 3. Check the gates, exclusions and `restricted` in `.maintenance/dedupe/config.json`. They

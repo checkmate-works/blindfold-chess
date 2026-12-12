@@ -63,6 +63,7 @@ export function EditGameClient({
     if (isRegisteredOwner) return;
     const found = getSharedGameByPublishedId(gameId);
     if (found?.record.manageToken) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setToken(found.record.manageToken);
       setOwnership('owner');
     } else {

@@ -9,6 +9,12 @@ type Props = {
   children?: ReactNode;
   /** Ask before leaving; see `SessionCloseButton`. Defaults to true. */
   confirm?: boolean;
+  /**
+   * Drawn in place of the working × (`SessionCloseButton`). For a sample of
+   * a session screen outside the session modal, such as the introduction's:
+   * the working one closes the modal and takes over Android's back button.
+   */
+  close?: ReactNode;
 };
 
 /**
@@ -17,10 +23,10 @@ type Props = {
  * that do not render inside `PracticeSessionScreen` (which has this row
  * built in).
  */
-export function SessionTopBar({ children, confirm = true }: Props) {
+export function SessionTopBar({ children, confirm = true, close }: Props) {
   return (
     <View style={styles.row}>
-      <SessionCloseButton confirm={confirm} />
+      {close ?? <SessionCloseButton confirm={confirm} />}
       <View style={styles.trailing}>{children}</View>
     </View>
   );

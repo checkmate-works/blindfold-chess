@@ -642,29 +642,36 @@
     {
       "idx": 91,
       "version": "7",
-      "when": 1796516088818,
-      "tag": "20261206001448_create_content_reports_and_terms_acceptances",
+      "when": 1796527778359,
+      "tag": "20261206032938_add_profile_visibility",
       "breakpoints": true
     },
     {
       "idx": 92,
       "version": "7",
-      "when": 1796555020359,
-      "tag": "20261206110340_anonymous_game_terms_consent",
+      "when": 1796681887094,
+      "tag": "20261207221807_drop_ads_and_user_grants",
       "breakpoints": true
     },
     {
       "idx": 93,
       "version": "7",
-      "when": 1796555206864,
-      "tag": "20261206110646_report_resolution_claims",
+      "when": 1796982431434,
+      "tag": "20261211094711_add_subscription_amount",
       "breakpoints": true
     },
     {
       "idx": 94,
       "version": "7",
-      "when": 1796555381635,
-      "tag": "20261206110941_report_notification_batches",
+      "when": 1797028320510,
+      "tag": "20261211223200_add_supporter_badge",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797040877952,
+      "tag": "20261212020117_create_content_reports_and_terms_acceptances",
       "breakpoints": true
     }
   ]

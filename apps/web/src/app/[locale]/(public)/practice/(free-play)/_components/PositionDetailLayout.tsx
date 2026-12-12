@@ -27,6 +27,10 @@ type Props = {
   /**
    * The comments, under `children` in the left column on a desktop and
    * after `aside` on a phone. Without `aside`, under `children`.
+   *
+   * Passed as sibling blocks (title, composer, sort control, thread), not
+   * one box, so its cell spaces them with `space-y-6` as the single-column
+   * flow does; without it they sit flush against each other.
    */
   discussion?: ReactNode;
   /** Breadcrumb items rendered at the bottom of the panel. */
@@ -99,7 +103,9 @@ export function PositionDetailLayout({
           <div className="min-w-0 space-y-6 lg:col-start-3 lg:row-span-2 lg:row-start-1">
             {aside}
           </div>
-          <div className="min-w-0 lg:col-span-2 lg:col-start-1 lg:row-start-2">{discussion}</div>
+          <div className="min-w-0 space-y-6 lg:col-span-2 lg:col-start-1 lg:row-start-2">
+            {discussion}
+          </div>
         </div>
       )}
     </PageLayout>

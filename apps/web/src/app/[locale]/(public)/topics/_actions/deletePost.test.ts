@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
-import { storageClientMock } from '@/lib/supabase/__test-support__/storage-client-mock';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
 import { deletePost } from './deletePost';
@@ -11,12 +10,16 @@ import { deletePost } from './deletePost';
 const mockSelectFromWhereLimit = vi.fn();
 const mockUpdateSetWhere = vi.fn();
 const mockTxUpdateSetWhere = vi.fn();
+const mockImageRows = vi.fn((): unknown[] => []);
+const mockAdminRemove = vi.fn().mockResolvedValue({ error: null });
 
 vi.mock('@/lib/users/activity-log');
 
-vi.mock('@/lib/supabase/server', () =>
-  storageClientMock(() => ({ remove: vi.fn().mockResolvedValue({ error: null }) }))
-);
+vi.mock('@/lib/supabase/server');
+
+vi.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({ storage: { from: () => ({ remove: mockAdminRemove }) } }),
+}));
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -31,7 +34,7 @@ vi.mock('@/lib/db', async () => ({
           const result: PromiseLike<unknown[]> & {
             limit: (n?: number) => Promise<unknown[]>;
           } = {
-            then: (resolve, reject) => Promise.resolve([]).then(resolve, reject),
+            then: (resolve, reject) => Promise.resolve(mockImageRows()).then(resolve, reject),
             limit: () => mockSelectFromWhereLimit(),
           };
           return result;
@@ -141,6 +144,26 @@ describe('deletePost', () => {
     const result = await deletePost(testPostId, 'en');
     expect(result).toEqual({ success: true });
     expect(mockTxUpdateSetWhere).toHaveBeenCalled();
+  });
+
+  it('removes the image bytes with the service-role client, not the author session', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
+    mockIsUserBanned.mockResolvedValue(false);
+    mockSelectFromWhereLimit.mockResolvedValue([
+      {
+        id: testPostId,
+        userId: testUserId,
+        topicType: 'opening',
+        topicKey: 'sicilian-defense',
+        deletedAt: null,
+      },
+    ]);
+    mockImageRows.mockReturnValueOnce([{ storagePath: 'u/p/leaf.webp' }]);
+
+    const result = await deletePost(testPostId, 'en');
+
+    expect(result).toEqual({ success: true });
+    expect(mockAdminRemove).toHaveBeenCalledWith(['u/p/leaf.webp']);
   });
 
   it('should not log an activity event on successful deletion (soft-delete row is the record)', async () => {

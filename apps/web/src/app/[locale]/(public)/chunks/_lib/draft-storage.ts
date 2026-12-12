@@ -33,6 +33,11 @@ export const CHUNK_DRAFT_STORAGE_KEY = 'blindfold_chess_chunk_draft';
  * `annotations` carries the same `BoardAnnotations` shape persisted by
  * the create / edit actions, so the preview client can render the
  * arrows + circles overlay without re-parsing.
+ *
+ * This unsaved, browser-local payload is the only chunk "draft" the authoring
+ * screens mean. It is not a saved chunk whose `status` is `draft`: that one
+ * is already public and is labelled 提案募集中 / "Feedback wanted", as the
+ * `status` TSDoc on the `chunks` table explains.
  */
 export type ChunkDraftV1 = {
   version: 1;

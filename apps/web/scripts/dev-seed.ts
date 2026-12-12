@@ -154,14 +154,13 @@ async function main() {
   }
   // Chunks are the other half of what the /topics timeline shows (a chunk is
   // a feed entity in its own right, not a post), and their own catalog page
-  // carries a native ad slot that an empty table renders nothing into.
+  // renders nothing at all from an empty table.
   console.log('dev-seed: seeding chunks...');
   for (const chunk of await reseedChunks(db, puzzleOwners)) {
     console.log(`  ${chunk.slug.padEnd(32)} → ${chunk.status}`);
   }
 
-  // The public game gallery. Same owners as the rest of the UGC; eight games
-  // so the list carries its ad slot twice.
+  // The public game gallery. Same owners as the rest of the UGC.
   console.log('dev-seed: seeding shared games...');
   for (const game of await reseedSharedGames(db, puzzleOwners)) {
     console.log(`  ${game.title.padEnd(40)} → ${game.result}`);

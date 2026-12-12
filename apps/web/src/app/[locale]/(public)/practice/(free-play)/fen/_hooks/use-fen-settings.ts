@@ -42,6 +42,7 @@ export function useFenSettings() {
     const error = settings.useCustomFen ? validateCustomFenInput(settings.customFenInput) : null;
 
     if (!error) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setCustomFenError(null);
     } else if (error.kind === 'tooMany') {
       setCustomFenError(t('tooManyFens', { max: error.max }));

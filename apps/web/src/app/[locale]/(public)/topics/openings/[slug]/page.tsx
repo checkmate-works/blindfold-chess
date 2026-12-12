@@ -13,7 +13,6 @@ import { notFound } from 'next/navigation';
 import { BoardFrame } from '@/app/_components';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
-import { TOPIC_DETAIL_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 import { paginateItems } from '@/lib/pagination';
 import type { RepertoireSort } from '@/lib/repertoires/queries';
@@ -143,15 +142,10 @@ async function OpeningDetailContent({ params, searchParams }: Props) {
   // OpeningPostCard is a client component and `getAttachmentsForPosts`
   // is server-only. The OpeningPostCard composes this with the
   // optional rating display in its `extraContent` slot.
-  const { attachments, fallbackVideoTitle, nativeAdCreatives } = await loadPostListRenderData({
+  const { attachments, fallbackVideoTitle } = await loadPostListRenderData({
     postIds: posts.map((p) => p.id),
     locale,
-    userId: user?.id ?? null,
-    adSlot: TOPIC_DETAIL_NATIVE_AD_SLOT,
   });
-  // Server-gated: an ad-free reader gets an empty pool, and the layout places
-  // no cards from one. The `.ad-slot-wrapper` CSS hide that `NativeAdCard`
-  // owns is the second layer, for the first paint.
 
   const buildHref = (p: number) =>
     buildPaginationHref(locale, `/topics/openings/${slug}`, p, sortBy);
@@ -250,7 +244,6 @@ async function OpeningDetailContent({ params, searchParams }: Props) {
       }
       communitySection={isRepertoiresTab ? repertoiresSection : communitySection}
       hasPosts={posts.length > 0}
-      nativeAdCreatives={nativeAdCreatives}
       postCards={posts.map((post) => {
         const att = attachments.get(post.id);
         return (

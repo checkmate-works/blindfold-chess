@@ -105,6 +105,7 @@ function CoordinateQuizChallengeSession({ locale, settings, attemptId, remote }:
   // Clear lastClickedSquare when feedback ends
   useEffect(() => {
     if (!showFeedback) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLastClickedSquare(null);
     }
   }, [showFeedback]);

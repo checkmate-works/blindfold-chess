@@ -9,12 +9,18 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Keyboard, useWindowDimensions, type ViewInstance } from "react-native";
+import {
+  Keyboard,
+  useWindowDimensions,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { SheetPlacement } from "../../../components/sheet-frame";
 import {
   holeFor,
-  obscuredHeight,
+  obscuredFor,
   sameRect,
   type Rect,
   type Size,
@@ -24,6 +30,12 @@ import {
 export type SpotlightRequest = {
   targetId: string;
   sheetContentHeight: number;
+  /**
+   * How the OS placed the sheet (`SheetFrame.placement`): on the bottom
+   * edge, or as the iPad's card in the middle of the window. Decides how
+   * much of the window the sheet covers (`obscuredFor`).
+   */
+  sheetPlacement: SheetPlacement;
 };
 
 /**
@@ -33,9 +45,19 @@ export type SpotlightRequest = {
 export type Spot = { hole: Rect; window: Size };
 
 type ViewRef = RefObject<ViewInstance | null>;
+type ScrollViewRef = RefObject<ScrollViewInstance | null>;
+
+/** A registered target: its view and how it is reached. */
+type TargetEntry = {
+  ref: ViewRef;
+  /** The scroll view the target sits in, scrolled to bring it into view. */
+  scrollView?: ScrollViewRef;
+  /** The target is in the native header, above the stage. */
+  aboveStage: boolean;
+};
 
 type Registry = {
-  registerTarget: (id: string, ref: ViewRef) => () => void;
+  registerTarget: (id: string, entry: TargetEntry) => () => void;
   registerStage: (ref: ViewRef) => () => void;
   targetLaidOut: (id: string) => void;
   stageLaidOut: () => void;
@@ -53,6 +75,12 @@ type Measurement = { target: Rect; stage: Rect; scrim: Rect };
  * never settles falls back to the plain sheet without a long blank wait.
  */
 const MAX_MEASURE_FRAMES = 40;
+
+/**
+ * How far below the top of its scroll view a target is scrolled to (points):
+ * enough for the hole's padding and its ring to stay clear of the header.
+ */
+const SCROLL_MARGIN = 16;
 
 /** The stable half of the provider: registration, triggers, the request. */
 const RegistryContext = createContext<Registry | null>(null);
@@ -78,6 +106,49 @@ function latest(refs: readonly ViewRef[] | undefined): ViewInstance | null {
     if (view) return view;
   }
   return null;
+}
+
+/** `latest` for targets: the entry whose view is mounted, with that view. */
+function latestTarget(
+  entries: readonly TargetEntry[] | undefined,
+): (TargetEntry & { view: ViewInstance }) | null {
+  if (!entries) return null;
+  for (let i = entries.length - 1; i >= 0; i -= 1) {
+    const view = entries[i].ref.current;
+    if (view) return { ...entries[i], view };
+  }
+  return null;
+}
+
+/**
+ * Scrolls `scrollView` so that `view`, somewhere in its content, sits
+ * `SCROLL_MARGIN` below its top (or as near as the content's end allows).
+ * `false` when the two cannot be measured against each other.
+ *
+ * The scroll is not animated. It happens while the hole is hidden, so the
+ * jump is not seen as one, and an animated scroll starts a frame or two
+ * after `scrollTo`: the measuring loop would read two equal frames before
+ * it began, take the target as at rest where it was, and give the page up.
+ */
+function scrollIntoView(
+  view: ViewInstance,
+  scrollView: ScrollViewInstance | null,
+): Promise<boolean> {
+  const content = scrollView?.getInnerViewRef();
+  if (!scrollView || !content) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    view.measureLayout(
+      content,
+      (_x, y) => {
+        scrollView.scrollTo({
+          y: Math.max(0, y - SCROLL_MARGIN),
+          animated: false,
+        });
+        resolve(true);
+      },
+      () => resolve(false),
+    );
+  });
 }
 
 function measure(view: ViewInstance | null): Promise<Rect | null> {
@@ -107,7 +178,9 @@ function sameRequest(
 ): boolean {
   if (a === null || b === null) return a === b;
   return (
-    a.targetId === b.targetId && a.sheetContentHeight === b.sheetContentHeight
+    a.targetId === b.targetId &&
+    a.sheetContentHeight === b.sheetContentHeight &&
+    a.sheetPlacement === b.sheetPlacement
   );
 }
 
@@ -120,8 +193,9 @@ function sameRequest(
  * @description
  * **Lift, not transform.** A target in a screen's footer is always under
  * the help sheet, so while a page points at one, the stage adds a bottom
- * padding as tall as the strip the sheet covers (`lift`,
- * `obscuredHeight`). That moves the footer above the sheet the way keyboard
+ * padding as tall as the strip the sheet covers (`lift`, `obscuredFor`:
+ * from the window's bottom edge to the sheet's top edge, whether the sheet
+ * rests on that edge or is the iPad's card in the middle). That moves the footer above the sheet the way keyboard
  * avoidance does: as layout, so `measureInWindow` reads the target where it
  * is drawn, and a `ScrollView` above it only gets shorter instead of being
  * cut. A `translateY` was rejected: whether a running transform shows up in
@@ -129,7 +203,7 @@ function sameRequest(
  * slide under the header.
  *
  * **Measure once at rest.** Every trigger — the request changing (a page
- * turn, the sheet's height), the lift, a target's or the stage's
+ * turn, the sheet's height or placement), the lift, a target's or the stage's
  * `onLayout`, the window's size, the keyboard showing or hiding — hides the
  * hole and starts measuring again: once per frame, the target, the stage
  * and the scrim itself are measured, and two frames in a row that agree
@@ -146,14 +220,19 @@ function sameRequest(
  * sight withdraws its registrations, see `useSpotlightTarget`), does not
  * fit between the top of the stage and the top of the sheet (`holeFor`), or
  * never comes to rest, the request is marked and gets neither lift nor hole
- * until its target or sheet height changes, or a target or stage is
- * registered or withdrawn while it is open.
+ * until its target, sheet height or sheet placement changes, or a target
+ * or stage is registered or withdrawn while it is open.
  *
- * **Not handled: a target inside a `ScrollView`.** Nothing scrolls a target
- * into view; such a target is simply shown or not by the rule above. A
- * screen whose target can be scrolled out of the band should, once the lift
- * is applied, `scrollTo` the target into the band before measuring — that
- * step belongs here when a target first needs it.
+ * **A target in a `ScrollView` is scrolled to once.** A target registered
+ * with its `scrollView` that has come to rest outside the band is scrolled
+ * to the top of its scroll view (`SCROLL_MARGIN` below it), and the
+ * measuring starts over with a fresh frame budget; only if it still does
+ * not fit is the page given up. A target already in the band is left where
+ * it is, so a page about the top of a screen does not move it. The scroll
+ * is not undone when the page turns or the sheet closes: the player is
+ * left looking at what was last explained. The stage's lift shortens the
+ * scroll view, which is what lets a row near the end of the content be
+ * scrolled above the sheet at all.
  *
  * Outside the provider, every hook is inert (`lift` 0, registration
  * ignored), so a screen or a test without it still renders.
@@ -169,11 +248,12 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   // lift is decided again when a screen leaves or returns under it.
   const [registrations, setRegistrations] = useState(0);
   // The request marked as unshowable. `request` keeps its identity until its
-  // target or sheet height changes, so a new request clears the mark.
+  // target, sheet height or sheet placement changes, so a new request clears
+  // the mark.
   const [unshowable, setUnshowable] = useState<SpotlightRequest | null>(null);
   const blocked = request !== null && unshowable === request;
 
-  const targetsRef = useRef(new Map<string, ViewRef[]>());
+  const targetsRef = useRef(new Map<string, TargetEntry[]>());
   const stagesRef = useRef<ViewRef[]>([]);
   const scrimRef = useRef<ViewInstance | null>(null);
   // The request as the stable callbacks see it, to ignore triggers while
@@ -194,12 +274,12 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
       setRegistrations((n) => n + 1);
     };
     return {
-      registerTarget: (id, ref) => {
+      registerTarget: (id, entry) => {
         const targets = targetsRef.current;
-        targets.set(id, [...(targets.get(id) ?? []), ref]);
+        targets.set(id, [...(targets.get(id) ?? []), entry]);
         registrationsChanged(requestRef.current?.targetId === id);
         return () => {
-          const rest = (targets.get(id) ?? []).filter((r) => r !== ref);
+          const rest = (targets.get(id) ?? []).filter((e) => e !== entry);
           if (rest.length > 0) targets.set(id, rest);
           else targets.delete(id);
           registrationsChanged(requestRef.current?.targetId === id);
@@ -240,19 +320,28 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
   // The lift: the sheet's covered strip while a request can be shown.
   useEffect(() => {
     if (request === null || blocked) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setLift(0);
       return;
     }
-    if (latest(targetsRef.current.get(request.targetId)) === null) {
+    if (latestTarget(targetsRef.current.get(request.targetId)) === null) {
       setUnshowable(request);
       setLift(0);
       return;
     }
-    setLift(obscuredHeight(request.sheetContentHeight, insets.bottom));
-  }, [request, blocked, insets.bottom, registrations]);
+    setLift(
+      obscuredFor({
+        placement: request.sheetPlacement,
+        sheetContentHeight: request.sheetContentHeight,
+        bottomInset: insets.bottom,
+        windowHeight,
+      }),
+    );
+  }, [request, blocked, insets.bottom, windowHeight, registrations]);
 
   // The hole: hidden on every trigger, placed once the target is at rest.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSpot(null);
     // A lift of 0 under a showable request means it has not been applied yet.
     if (request === null || blocked || lift === 0) return;
@@ -261,10 +350,13 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
     let frame = 0;
     let previous: Measurement | null = null;
     let handle = 0;
+    let scrolled = false;
 
     const measureAll = async (): Promise<Measurement | null> => {
       const [target, stage, scrim] = await Promise.all([
-        measure(latest(targetsRef.current.get(request.targetId))),
+        measure(
+          latestTarget(targetsRef.current.get(request.targetId))?.view ?? null,
+        ),
         measure(latest(stagesRef.current)),
         measure(scrimRef.current),
       ]);
@@ -278,21 +370,41 @@ export function SpotlightProvider({ children }: { children: ReactNode }) {
           frame += 1;
           if (current && previous && settled(previous, current)) {
             const { scrim } = current;
+            const entry = latestTarget(
+              targetsRef.current.get(request.targetId),
+            );
             const hole = holeFor({
               target: relativeTo(current.target, scrim),
               stage: relativeTo(current.stage, scrim),
               windowWidth: scrim.width,
               windowHeight: scrim.height,
               obscured: lift,
+              aboveStage: entry?.aboveStage ?? false,
             });
             if (hole) {
               setSpot({
                 hole,
                 window: { width: scrim.width, height: scrim.height },
               });
-            } else {
-              setUnshowable(request);
+              return;
             }
+            if (!scrolled && entry?.scrollView) {
+              scrolled = true;
+              void scrollIntoView(entry.view, entry.scrollView.current).then(
+                (moved) => {
+                  if (cancelled) return;
+                  if (!moved) {
+                    setUnshowable(request);
+                    return;
+                  }
+                  frame = 0;
+                  previous = null;
+                  step();
+                },
+              );
+              return;
+            }
+            setUnshowable(request);
             return;
           }
           previous = current;
@@ -340,6 +452,21 @@ export type SpotlightRegistrationOptions = {
   enabled?: boolean;
 };
 
+/** What `useSpotlightTarget` takes beyond `enabled`. */
+export type SpotlightTargetOptions = SpotlightRegistrationOptions & {
+  /**
+   * The scroll view the target sits in. Given, a target that rests outside
+   * the band is scrolled into it before the page gives up (see
+   * `SpotlightProvider`).
+   */
+  scrollView?: ScrollViewRef;
+  /**
+   * The target is in the native header (a header button), above the stage,
+   * where a target in the screen's body would be hidden; see `holeFor`.
+   */
+  aboveStage?: boolean;
+};
+
 /**
  * Registers the view `ref` is attached to as the target `id` while the
  * calling component is mounted and `enabled`. Spread both onto the target
@@ -360,7 +487,11 @@ export type SpotlightRegistrationOptions = {
  */
 export function useSpotlightTarget(
   id: string,
-  { enabled = true }: SpotlightRegistrationOptions = {},
+  {
+    enabled = true,
+    scrollView,
+    aboveStage = false,
+  }: SpotlightTargetOptions = {},
 ): {
   ref: RefObject<ViewInstance | null>;
   onLayout: () => void;
@@ -368,8 +499,11 @@ export function useSpotlightTarget(
   const registry = useContext(RegistryContext);
   const ref = useRef<ViewInstance | null>(null);
   useEffect(
-    () => (enabled ? registry?.registerTarget(id, ref) : undefined),
-    [registry, id, enabled],
+    () =>
+      enabled
+        ? registry?.registerTarget(id, { ref, scrollView, aboveStage })
+        : undefined,
+    [registry, id, enabled, scrollView, aboveStage],
   );
   const onLayout = useCallback(() => {
     if (enabled) registry?.targetLaidOut(id);
@@ -407,23 +541,26 @@ export function useSpotlightStage({
 }
 
 /**
- * What the open help page points at: the target's id and the height of the
- * sheet's React Native content. `null` when the page has no target or the
+ * What the open help page points at: the target's id, and the height of the
+ * sheet's React Native content and how the OS placed the sheet. `null` when the page has no target or the
  * sheet is closed. The request is withdrawn when the caller unmounts.
  */
 export function useSpotlightRequest(request: SpotlightRequest | null): void {
   const registry = useContext(RegistryContext);
   const targetId = request?.targetId;
   const sheetContentHeight = request?.sheetContentHeight;
+  const sheetPlacement = request?.sheetPlacement;
 
   useEffect(() => {
     if (!registry) return;
     registry.setRequest(
-      targetId === undefined || sheetContentHeight === undefined
+      targetId === undefined ||
+        sheetContentHeight === undefined ||
+        sheetPlacement === undefined
         ? null
-        : { targetId, sheetContentHeight },
+        : { targetId, sheetContentHeight, sheetPlacement },
     );
-  }, [registry, targetId, sheetContentHeight]);
+  }, [registry, targetId, sheetContentHeight, sheetPlacement]);
 
   useEffect(() => () => registry?.setRequest(null), [registry]);
 }

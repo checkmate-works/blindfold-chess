@@ -30,7 +30,7 @@
     "play": "Jogar",
     "practice": "Prática",
     "settings": "Configurações",
-    "learn": "Aprender",
+    "mypage": "Minha página",
     "dojo": "Dojo"
   },
   "home": {
@@ -53,6 +53,15 @@
     "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
     "notFound": "Este anúncio não está mais disponível."
+  },
+  "notifications": {
+    "title": "Notificações",
+    "bell": "Notificações",
+    "bellUnread": "Notificações, não lidas",
+    "unread": "Não lida",
+    "empty": "Ainda não há notificações.",
+    "loadFailed": "Não foi possível carregar as notificações. Puxe para tentar novamente.",
+    "markAllRead": "Marcar todas como lidas"
   },
   "recordCta": {
     "signUpButton": "Cadastre-se grátis",
@@ -100,6 +109,15 @@
     "loadFailed": "Não foi possível carregar sua conta.",
     "retry": "Tentar novamente",
     "webProfile": "Ver seu perfil no site",
+    "profileVisibility": {
+      "row": "Visibilidade do perfil",
+      "public": "Público",
+      "private": "Privado",
+      "title": "Visibilidade do perfil",
+      "makePrivate": "Tornar meu perfil privado",
+      "help": "Ninguém além de você poderá abrir sua página de perfil, e seu nome aparecerá como “Anônimo” em tudo o que você publicou — publicações, partidas, problemas, katas — e nos rankings (inclusive quando você mesmo vê). Sua atividade deixa de aparecer na linha do tempo inicial, seus seguidores não são avisados de novas publicações e ninguém pode começar a seguir você. O conteúdo que você publicou continua público. Em algumas páginas, o nome do autor pode levar um tempo para mudar.",
+      "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."
+    },
     "suspended": {
       "title": "Sua conta está suspensa",
       "message": "Você pode continuar praticando e jogando contra a IA, mas nada é adicionado aos seus registros, à sua Exp nem aos rankings. Se achar que é um engano, entre em contato conosco.",
@@ -208,9 +226,7 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduza de memória os lances de uma partida",
-      "opponentAuto": "Adversário: automático",
-      "opponentManual": "Adversário: manual"
+      "description": "Reproduza de memória os lances de uma partida"
     },
     "puzzle": {
       "title": "Problemas",
@@ -500,6 +516,7 @@
       "startGame": "Começar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nível {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Sua própria combinação dos Ajustes do nível",
@@ -954,7 +971,6 @@
     "session": {
       "memorize": "Memorize a posição",
       "memorized": "Já memorizei",
-      "recreate": "Recriar",
       "viewAgain": "Ver novamente",
       "showAnswer": "Ver resposta"
     },
@@ -1014,7 +1030,8 @@
       "nextMove": "Próximo movimento",
       "goToEnd": "Ir para o fim",
       "play": "Reproduzir",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "replayTitle": "Replay da partida"
     },
     "help": {
       "input": {
@@ -1049,6 +1066,7 @@
     "incorrectMoveError": "{{movePrefix}} não é {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} está correto",
     "skippedMoveMessage": "A resposta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jogada",
     "pgnInput": {
       "placeholder": "Cole sua notação PGN aqui...\n\nExemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Limpar PGN",
@@ -1059,12 +1077,13 @@
     "completed": "Revisão da Partida Concluída!"
   },
   "learn": {
+    "title": "Aprender",
     "sampleGame": "Reproduzir a partida de exemplo",
     "previousArticle": "Artigo anterior",
     "nextArticle": "Próximo artigo",
     "toContents": "Voltar ao índice de Aprender",
     "guide": "Guia",
-    "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
+    "description": "Guias de cada faixa, artigos e colunas",
     "columns": "Colunas",
     "guidePagesRead": "{{done}} de {{total}} páginas lidas",
     "practiceThis": "Pratique isto",
@@ -1206,11 +1225,15 @@
       "googleOAuth": "Cadastrar-se com Google",
       "orDivider": "ou",
       "authError": "Erro de cadastro. Por favor, tente novamente.",
-      "appleOAuth": "Cadastrar-se com a Apple"
+      "appleOAuth": "Cadastrar-se com a Apple",
+      "emailSuggestion": "Você quis dizer {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Digite o Código de Confirmação",
-      "description": "Enviamos um código de confirmação para {{email}}. Digite-o para concluir o cadastro.",
+      "description": "Enviamos um código de confirmação para este endereço. Digite-o para concluir o cadastro.",
+      "changeEmail": "Alterar e-mail",
+      "noEmailTitle": "Não recebeu o e-mail?",
       "checkSpam": "Se não encontrar o e-mail, verifique sua pasta de spam ou lixo eletrônico.",
       "codeLabel": "Código de confirmação",
       "submit": "Confirmar",
@@ -1219,7 +1242,7 @@
       "rateLimited": "Muitas tentativas. Tente novamente mais tarde.",
       "resend": "Reenviar código",
       "resent": "Enviamos um novo código.",
-      "linkFallback": "Se você confirmou pelo link do e-mail, entre na sua conta."
+      "linkFallback": "Confirmou pelo link do e-mail?"
     },
     "setupUsername": {
       "title": "Crie sua Conta",
@@ -1251,7 +1274,10 @@
       "displayNamePlaceholder": "ex., João Xadrez",
       "countryLabel": "País",
       "countryDescription": "Aparece como bandeira no seu perfil.",
-      "countryCanChange": "Você pode alterar depois."
+      "countryCanChange": "Você pode alterar depois.",
+      "visibilityLabel": "Visibilidade do perfil",
+      "visibilityDescription": "Sua conta é a mesma do site. Se for público, seu nome de usuário e seu nome de exibição aparecem na sua página de perfil e nos rankings do site. Se for privado, ninguém além de você vê sua página de perfil e você aparece como “Anônimo” nos rankings e nas publicações.",
+      "visibilityCanChange": "Você pode alterar depois em Minha página."
     },
     "validation": {
       "password": {
@@ -1435,6 +1461,8 @@
       "correct": "Correto!",
       "incorrectMove": "{{move}} está incorreto. Tente novamente.",
       "showAnswer": "Ver resposta",
+      "showAnswerConfirmTitle": "Ver a resposta?",
+      "showAnswerConfirmMessage": "Você para de resolver e vê a solução inteira. Este problema não rende EXP.",
       "showBoard": "Mostrar Tabuleiro",
       "flipBoard": "Inverter Tabuleiro",
       "whitePlayed": "Brancas jogam {{move}}",
@@ -1657,12 +1685,12 @@
         "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
       },
       "tabs": {
-        "title": "As abas de baixo",
-        "body": "Dojo mostra o caminho até a faixa preta, Prática reúne todos os exercícios, Jogar inicia uma partida contra a IA e Aprender guarda os guias."
+        "title": "As abas",
+        "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
       },
       "account": {
         "title": "Minha página",
-        "body": "O ícone de pessoa no canto superior direito abre a Minha página. Seus registros, as configurações e a ajuda ficam lá, e por ela você pode rever esta introdução."
+        "body": "A aba Minha página reúne seus registros, as configurações e a ajuda. Por ela você também pode rever esta introdução."
       }
     },
     "dojo": {
@@ -1681,20 +1709,6 @@
       "journey": {
         "title": "Caminho até a faixa preta",
         "body": "Todas as faixas em ordem. Toque em uma linha para ver o que aquela faixa ensina e o que ela pede."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de começar",
-        "body": "De cima para baixo, esta tela mostra como jogar com um exemplo, as configurações e os guias relacionados. Quando estiver pronto, comece pelos botões de baixo."
-      },
-      "training": {
-        "title": "Treinamento",
-        "body": "Pratique no seu ritmo, sem limite de tempo. O × no topo encerra quando você quiser. É um bom lugar para começar."
-      },
-      "challenge": {
-        "title": "Desafio",
-        "body": "Veja quantas respostas você acerta em 60 segundos. A sessão termina no terceiro erro."
       }
     }
   },
@@ -1717,7 +1731,7 @@
     },
     "answer": {
       "title": "Dicas, respostas e \"Só memorizar\"",
-      "body": "Travou? \"Dica\" joga só o próximo lance por você, e você continua resolvendo a partir dali. Lances jogados por uma dica não rendem EXP. \"Ver resposta\" para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
+      "body": "Travou? A lâmpada no canto superior direito (\"Dica\") joga só o próximo lance por você, e você continua resolvendo a partir dali. Se errar o mesmo lance algumas vezes, a lâmpada se destaca. Lances jogados por uma dica não rendem EXP. A bandeira (\"Ver resposta\") para de resolver e mostra a solução inteira. Na página de um problema, \"Só memorizar\" pula a resolução: você memoriza a posição e a monta de novo, como na memória de posições."
     }
   },
   "positionMemoryHelp": {
@@ -1760,5 +1774,15 @@
     "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
     "copyLink": "Copiar link",
     "close": "Fechar"
+  },
+  "support": {
+    "title": "Apoiar o app",
+    "intro1": "O Blindfold Chess é gratuito, com todos os recursos e sem anúncios.",
+    "intro2": "O apoio é voluntário. Ele não muda o que você pode usar.",
+    "amounts": "Apoiar uma vez",
+    "unavailable": "O apoio não está disponível no momento. Tente novamente mais tarde.",
+    "thanks": "Obrigado pelo seu apoio.",
+    "pending": "Aguardando aprovação. A compra será concluída quando for aprovada.",
+    "failed": "Não foi possível concluir a compra."
   }
 }

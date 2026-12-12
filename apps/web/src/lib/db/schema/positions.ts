@@ -46,8 +46,7 @@ import { glossaryTerms } from './glossary';
  *
  * Immutability in this schema is reserved for:
  * - Append-only audit / history tables: `moderation_actions`,
- *   `user_activity_log`, `user_ranks`, `user_achievements`, `exp_events`,
- *   `user_grants`
+ *   `user_activity_log`, `user_ranks`, `user_achievements`, `exp_events`
  * - Infrequently-mutated master data: `ranks`, `achievements`
  *
  * Junction tables (e.g. `position_tags`) also omit `updated_at` by

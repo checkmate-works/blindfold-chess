@@ -372,4 +372,4 @@ written down, are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
-MIT
+AGPL-3.0-only, like the rest of the repository. See [License](../../README.md#license) in the root README for what it covers and what it does not.

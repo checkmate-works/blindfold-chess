@@ -10,6 +10,8 @@ import { buildLevelBucketNames } from '../_lib/level-names';
 import type { ProviderNames } from '../_lib/provider-filter';
 import { fetchUsersPageData, getSignupMethod } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
+import type { PlatformNames } from '../_lib/signup-platform-label';
+import { buildStreakBucketNames } from '../_lib/streak-names';
 import { ActiveFilters } from './ActiveFilters';
 import { UserRow } from './UserRow';
 
@@ -27,25 +29,35 @@ export async function UsersListTab({
   page,
   filters,
   providerNames,
+  platformNames,
   t,
 }: {
   adminClient: AdminClient;
   page: number;
   filters: AdminUserFilters;
   providerNames: ProviderNames;
+  platformNames: PlatformNames;
   t: Translator;
 }) {
-  const { statusFilter, countryFilter, rankFilter, levelFilter, providerFilter, usernameFilter } =
-    filters;
+  const {
+    statusFilter,
+    countryFilter,
+    rankFilter,
+    levelFilter,
+    streakFilter,
+    providerFilter,
+    platformFilter,
+    usernameFilter,
+  } = filters;
   const {
     users,
     currentPage,
     totalPages,
     totalCount,
     profileMap,
-    subscriptionMap,
     banReasonMap,
     signupPlatformMap,
+    timeZoneCountryMap,
   } = await fetchUsersPageData(adminClient, page, filters);
 
   const buildHref = (p: number) => buildAdminUsersHref(filters, p);
@@ -53,10 +65,9 @@ export async function UsersListTab({
 
   const rankNames = buildRankNames(t);
   const levelNames = buildLevelBucketNames(t);
+  const streakNames = buildStreakBucketNames(t);
 
   const rowLabels = {
-    premium: t('usersTable.premium'),
-    free: t('usersTable.free'),
     anonymous: t('usersTable.anonymous'),
     deleted: t('usersTable.deleted'),
     banned: t('usersTable.banned'),
@@ -68,13 +79,9 @@ export async function UsersListTab({
     hideEmail: t('usersTable.hideEmail'),
     filterByCountry: t('usersTable.filterByCountry'),
     ...providerNames,
-  };
-
-  const platformLabels = {
-    web: t('usersTable.platformWeb'),
-    ios: t('usersTable.platformIos'),
-    android: t('usersTable.platformAndroid'),
-    notRecorded: t('usersTable.platformNotRecorded'),
+    declaredCountryUnseen: t('usersTable.declaredCountryUnseen'),
+    declaredCountryUnseenTitle: (country: string) =>
+      t('usersTable.declaredCountryUnseenTitle', { country }),
   };
 
   return (
@@ -84,11 +91,15 @@ export async function UsersListTab({
         countryFilter={countryFilter}
         rankFilter={rankFilter}
         levelFilter={levelFilter}
+        streakFilter={streakFilter}
         providerFilter={providerFilter}
+        platformFilter={platformFilter}
         usernameFilter={usernameFilter}
         rankNames={rankNames}
         levelNames={levelNames}
+        streakNames={streakNames}
         providerNames={providerNames}
+        platformNames={platformNames}
         labels={{
           clearAll: t('filters.clearAll'),
           active: t('usersTable.active'),
@@ -97,6 +108,8 @@ export async function UsersListTab({
           deleted: t('usersTable.deleted'),
           usernameOrEmailLabel: t('usersTable.usernameOrEmailLabel'),
           levelLabel: t('filters.level'),
+          streakLabel: t('filters.streak'),
+          platformLabel: t('usersTable.signupPlatform'),
         }}
       />
 
@@ -111,7 +124,7 @@ export async function UsersListTab({
           t('usersTable.columnId'),
           t('usersTable.email'),
           t('usersTable.username'),
-          t('usersTable.plan'),
+          t('usersTable.tzCountry'),
           t('usersTable.status'),
           t('usersTable.signupMethod'),
           t('usersTable.signupPlatform'),
@@ -126,11 +139,12 @@ export async function UsersListTab({
             user={user}
             profile={profileMap.get(user.id)}
             filters={filters}
-            hasSubscription={subscriptionMap.has(user.id)}
             banReason={banReasonMap.get(user.id) ?? null}
             signupMethod={getSignupMethod(user)}
             signupPlatform={signupPlatformMap.get(user.id) ?? null}
-            platformLabels={platformLabels}
+            timeZoneCountry={timeZoneCountryMap.get(user.id)}
+            nowInCountry={(country) => t('usersTable.tzCountryNow', { country })}
+            platformLabels={platformNames}
             labels={rowLabels}
           />
         )}

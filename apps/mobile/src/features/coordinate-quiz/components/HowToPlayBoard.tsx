@@ -22,13 +22,13 @@ const DEMO_SQUARE = "e4";
  * the description asks for instead of leaving it to the words.
  */
 export function HowToPlayBoard() {
-  const { isDark } = useTheme();
+  const { chessColors } = useTheme();
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
   const answered = useDemoAnswerLoop();
 
-  // ChessBoardSquare's target green (Tailwind green-500 / green-700).
-  const answerColor = isDark ? "#15803d" : "#22c55e";
+  // ChessBoardSquare's target green.
+  const answerColor = chessColors.boardTarget;
 
   return (
     <View

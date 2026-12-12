@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 
 import { useQuadrantsSession } from "@blindfold-chess/features/quadrants/client";
@@ -12,7 +12,10 @@ import {
 import { isBoardOrientation } from "@blindfold-chess/types";
 
 import { PracticeSessionScreen } from "../../../../components";
-import { QuestionPanel } from "../../../../features/quadrants/components";
+import {
+  QuestionBoard,
+  QuestionLead,
+} from "../../../../features/quadrants/components";
 import { answerHaptics } from "../../../../lib/haptics";
 import { serializePracticeStatsParams } from "../../../../lib/practice-result-params";
 import { spacing } from "../../../../theme";
@@ -69,20 +72,19 @@ export default function QuadrantsSession() {
       lives={challengeLives(incorrectCount)}
       headerShown
       countdownInBody
-    >
-      <View style={styles.body}>
-        {currentQuestion && (
-          <QuestionPanel
-            question={currentQuestion}
-            correctQuadrant={correctQuadrant}
-            wrongQuadrant={wrongQuadrant}
-            onAnswer={handleAnswer}
-            disabled={showFeedback}
-            countdown={countdown}
-          />
-        )}
-      </View>
-    </PracticeSessionScreen>
+      bodyStyle={styles.body}
+      lead={<QuestionLead question={currentQuestion} countdown={countdown} />}
+      board={
+        <QuestionBoard
+          question={currentQuestion}
+          correctQuadrant={correctQuadrant}
+          wrongQuadrant={wrongQuadrant}
+          onAnswer={handleAnswer}
+          disabled={showFeedback}
+          countdown={countdown}
+        />
+      }
+    />
   );
 }
 

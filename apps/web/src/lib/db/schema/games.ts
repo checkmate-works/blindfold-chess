@@ -332,14 +332,19 @@ export type GameChunk = typeof gameChunks.$inferSelect;
 export type NewGameChunk = typeof gameChunks.$inferInsert;
 
 /**
- * Game AI Reviews — cached LLM coach commentary on a shared game.
+ * Game AI Reviews — LLM coach commentary on a shared game.
  *
  * @description
  * One review per (game, locale): the game snapshot is immutable, so its
- * review is generated once and served from here forever — the cache IS the
- * cost control (the LLM is only ever paid once per game+locale). Generated
- * from a browser-side Stockfish sweep whose numbers the server re-derives
- * (see `@/lib/games/analysis`), then narrated by the LLM (`@/lib/ai-review`).
+ * review was generated once and is served from here forever. Each was built
+ * from a browser-side Stockfish sweep whose numbers the server re-derived
+ * (see `@/lib/games/analysis`), then narrated by an LLM.
+ *
+ * @design Read-only since generation was retired
+ * Generating reviews was retired in 2026-12 (unused, and the paid plan's only
+ * benefit, which the support model dropped). Nothing inserts here any more;
+ * the existing rows are published content and keep being served by
+ * `@/lib/ai-review/queries`, so the table stays.
  *
  * @design content / moments split (engine vs LLM authorship)
  * `moments` holds the server-derived engine facts (evals, cp loss, best
@@ -393,7 +398,15 @@ export type GameAiReviewRecord = typeof gameAiReviews.$inferSelect;
 export type NewGameAiReviewRecord = typeof gameAiReviews.$inferInsert;
 
 /**
- * AI review generation jobs — the queue behind the asynchronous coach review.
+ * AI review generation jobs — the queue that was behind the asynchronous
+ * coach review.
+ *
+ * @design No writer since generation was retired
+ * Generating reviews was retired in 2026-12, and with it the action that
+ * enqueued these rows, the worker that processed them and the cron that swept
+ * stale ones. Nothing writes here any more; the table is kept for its
+ * existing rows. The design notes below describe how it worked while it had
+ * writers.
  *
  * @design Why a job row at all
  * Generation is a browser-side Stockfish sweep followed by a server-side LLM

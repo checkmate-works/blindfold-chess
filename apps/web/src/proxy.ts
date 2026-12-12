@@ -5,7 +5,6 @@ import { needsLocalePrefix } from '@/i18n/locale-path';
 import { negotiateLocale } from '@/i18n/negotiate-locale';
 import { findSupportedLocale } from '@/i18n/supported-locale';
 
-import { refreshAdsHiddenCookieOnResponse } from '@/lib/ads/ads-hidden-cookie-writer';
 import { returnTargetFor, withReturnPath } from '@/lib/auth-return-path';
 import { embedLangNeedsCollapse, isCdnCacheableEmbedRequest } from '@/lib/games/embed-cdn-cache';
 import {
@@ -17,7 +16,6 @@ import {
 } from '@/lib/security/csp';
 import { isFramablePath } from '@/lib/security/framing';
 import { isStaticContentPath } from '@/lib/security/static-content-paths';
-import { captureError } from '@/lib/sentry/capture-error';
 import { updateSession } from '@/lib/supabase/proxy';
 
 const BLOCKED_PATHS = [
@@ -36,17 +34,6 @@ const BLOCKED_PATHS = [
 
 const AUTH_REQUIRED_PATHS = ['/mypage'];
 const ADMIN_PATH = '/admin';
-// Path (after the locale segment) for which the proxy refreshes the
-// `bfc_ads_hidden` cookie on the outgoing response. Kept narrow on purpose:
-// ordinary authenticated page loads are already covered by `getSessionUser()`
-// (called from `AuthProvider`), so we only need to handle the few entry
-// points that DON'T go through the auth provider mount — chiefly the Stripe
-// Billing Portal's `return_url`, which lands here after a cancellation or
-// reactivation the webhook has just mirrored, so the cookie must reflect the
-// change before the page renders. (The Checkout `success_url` used to land
-// here too; it now goes through `/api/stripe/checkout/return`, which sets
-// the cookie itself.)
-const ADS_COOKIE_REFRESH_PATH = '/mypage/subscription';
 
 function isBlockedPath(pathname: string): boolean {
   return BLOCKED_PATHS.some(
@@ -98,11 +85,6 @@ function isAdminPath(pathname: string): boolean {
  */
 function isForwardedServerActionRequest(request: NextRequest): boolean {
   return request.headers.has('next-action') && request.headers.get('x-action-forwarded') === '1';
-}
-
-function isAdsCookieRefreshPath(pathname: string): boolean {
-  const pattern = new RegExp(`^/[^/]+${ADS_COOKIE_REFRESH_PATH}(/.*)?$`);
-  return pattern.test(pathname);
 }
 
 /**
@@ -238,7 +220,7 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  const { response, authenticated, userId } = await updateSession(request, { requestHeaders });
+  const { response, authenticated } = await updateSession(request, { requestHeaders });
 
   // Return 404 for unauthenticated admin access to hide admin panel existence
   if (isAdminPath(pathname) && !authenticated) {
@@ -279,26 +261,6 @@ export async function proxy(request: NextRequest) {
   // (the header link bounced straight back to `?next=`), and `/mypage` looped
   // forever between the layout's redirect to `/sign-in?next=/mypage` and this
   // one sending it back.
-
-  // Refresh the `bfc_ads_hidden` cookie on the response when the user is
-  // navigating to `/mypage/subscription` (including the Billing Portal's
-  // `return_url`).
-  // Server Components cannot mutate cookies during render under Next.js 16,
-  // so the previous in-page `refreshAdsHiddenCookie()` Server Action call
-  // has been moved here. See `@/lib/ads/ads-hidden-cookie-writer.ts` for the
-  // overall design rationale.
-  //
-  // A transient failure (DB blip, Supabase outage) is isolated so the page
-  // still renders: the cookie is left at its previous value, which
-  // self-corrects on the next visit. The error is reported to Sentry so the
-  // regression is observable.
-  if (isAdsCookieRefreshPath(pathname)) {
-    try {
-      await refreshAdsHiddenCookieOnResponse(response, userId);
-    } catch (error) {
-      captureError(error, '[proxy] failed to refresh the ads-hidden cookie');
-    }
-  }
 
   return applyCspHeaders(response, scriptPolicy, pathname);
 }

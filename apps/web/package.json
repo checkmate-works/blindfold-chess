@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check:i18n": "tsx ./scripts/check-i18n-namespaces.ts && tsx ./scripts/check-i18n-scopes.ts",
     "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "copy-stockfish": "tsx scripts/copy-stockfish.ts",

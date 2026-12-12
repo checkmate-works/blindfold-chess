@@ -19,14 +19,16 @@ export type DecideJoinAnnouncementResult = ActionResult<
 >;
 
 /**
- * Answer the onboarding arrival-announcement step: `announce: true` posts the
- * "〇〇 joined" card to the home feed, `false` declines. Either answer is
- * final — see `decideJoinAnnouncement` in `@/lib/feed-items/member-joined-mutations`.
- * An answer that arrives after the question was already closed is not an
- * error: the step has nothing left to ask, so it gets the recorded outcome.
+ * Answer the arrival-announcement question — the onboarding step, or the
+ * same question asked again on the profile page (`JoinAnnouncementPrompt`):
+ * `announce: true` posts the "〇〇 joined" card to the home feed, `false`
+ * declines. Either answer is final — see `decideJoinAnnouncement` in
+ * `@/lib/feed-items/member-joined-mutations`. An answer that arrives after the
+ * question was already closed is not an error: there is nothing left to ask,
+ * so it gets the recorded outcome.
  *
  * No revalidation: the home feed is a dynamic route that re-queries on the
- * next visit, and the wizard owns the step's state on the client.
+ * next visit, and each caller owns the question's state on the client.
  */
 export async function decideJoinAnnouncement(input: {
   announce: boolean;

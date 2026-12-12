@@ -9,6 +9,7 @@ import {
   FaDumbbell,
   FaEnvelope,
   FaGraduationCap,
+  FaHeart,
   FaList,
   FaNewspaper,
   FaQuestionCircle,
@@ -65,5 +66,7 @@ export const getIcon = (iconName: NavigationIconName): ReactElement => {
       return <FaBookOpen className="h-5 w-5" />;
     case 'dojo':
       return <GiBlackBelt className="h-5 w-5" />;
+    case 'support':
+      return <FaHeart className="h-5 w-5" />;
   }
 };

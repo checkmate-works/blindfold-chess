@@ -15,10 +15,9 @@ import { BoardReviewModal } from './BoardReviewModal';
  *
  * `AttachedFenCard` MUST only ever be rendered for attachments whose
  * parent `topic_post` is non-soft-deleted. The visibility rule is
- * enforced by (a) the RLS SELECT policy on `post_fen_attachments`,
- * (b) the application-layer query that filters
- * `topic_posts.deleted_at IS NULL`, and (c) this contract — three
- * layers of defense, mirroring the other attached-card renderers.
+ * enforced by the application-layer query that filters
+ * `topic_posts.deleted_at IS NULL` and by this contract, mirroring the
+ * other attached-card renderers.
  *
  * @design FEN is rendered statically
  *

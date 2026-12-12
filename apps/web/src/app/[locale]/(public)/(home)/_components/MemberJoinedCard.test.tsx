@@ -86,6 +86,8 @@ function makeData(overrides: Partial<MemberJoinedFeedData> = {}): MemberJoinedFe
       avatarUrl: null,
       country: 'JP',
       flair: null,
+      supporterBadgeShape: null,
+      supporterBadgeColor: null,
     },
     likeMeta: { likeCount: 2, likedByMe: false },
     isMine: false,

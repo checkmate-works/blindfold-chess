@@ -71,6 +71,7 @@ export function ResultClient({
     if (!gameId) return;
     const publishedId = getSharedGame(gameId)?.publishedId;
     if (publishedId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setRedirecting(true);
       router.replace(`/${locale}/games/shared/${publishedId}`);
     }

@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { useFontScale } from "../../../layout";
 import {
   borderRadius,
   fontSize,
@@ -16,7 +17,11 @@ import type {
   AttemptStatus,
 } from "@blindfold-chess/features/puzzle";
 
-/** The web's `CircleMarker`: ○ for White, ● for Black. */
+/**
+ * The web's `CircleMarker`: ○ for White, ● for Black, in the theme's side
+ * colours. Not transparent and the text colour: in dark mode the text is a
+ * light grey, so Black's disc came out light and White's dark.
+ */
 export function SideMarker({ black }: { black: boolean }) {
   const { colors } = useTheme();
   return (
@@ -25,7 +30,7 @@ export function SideMarker({ black }: { black: boolean }) {
         styles.marker,
         {
           borderColor: colors.foreground,
-          backgroundColor: black ? colors.foreground : "transparent",
+          backgroundColor: black ? colors.sideBlack : colors.sideWhite,
         },
       ]}
     />
@@ -44,7 +49,7 @@ const NUMBER_COLUMN_WIDTH = 40;
  * every row and the header on the same column edge.
  */
 export function useMoveNumberColumnWidth(): number {
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   return NUMBER_COLUMN_WIDTH * Math.max(fontScale, 1);
 }
 

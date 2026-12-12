@@ -88,7 +88,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
   const player = {
     profile: playerProfile,
     displayName: playerProfile
-      ? resolveAuthorName(playerProfile, { fallback: tCommon('deletedUser') })
+      ? resolveAuthorName(playerProfile, { fallback: tCommon('anonymousUser') })
       : tCommon('anonymousUser'),
   };
 

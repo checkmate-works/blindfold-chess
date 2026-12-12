@@ -3,8 +3,6 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { resolveNativeAds } from '@/lib/ads/ad';
-import { FEED_NATIVE_AD_SLOT } from '@/lib/ads/registry';
 import { getOptionalUser } from '@/lib/auth';
 
 import { FeedClient } from '@/app/[locale]/(public)/(home)/_components/FeedClient';
@@ -48,14 +46,11 @@ async function TopicsContent({ params }: Props) {
   const tPagination = await getTranslations({ locale, namespace: 'Common.pagination' });
   const user = await getOptionalUser();
 
-  const [initialFeed, { showAds, creatives: nativeAdCreatives }] = await Promise.all([
-    getFeedData({
-      limit: INITIAL_FEED_SIZE,
-      currentUserId: user?.id,
-      entityTypes: TOPICS_FEED_ENTITY_TYPES,
-    }),
-    resolveNativeAds(FEED_NATIVE_AD_SLOT, user?.id ?? null, locale),
-  ]);
+  const initialFeed = await getFeedData({
+    limit: INITIAL_FEED_SIZE,
+    currentUserId: user?.id,
+    entityTypes: TOPICS_FEED_ENTITY_TYPES,
+  });
 
   return (
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
@@ -75,8 +70,6 @@ async function TopicsContent({ params }: Props) {
           showMoreLabel={t('showMore')}
           loadMoreLabel={tPagination('loadMore')}
           justNowLabel={tSquares('justNow')}
-          showAds={showAds}
-          nativeAdCreatives={nativeAdCreatives}
           scope="topics"
           variant="card"
         />

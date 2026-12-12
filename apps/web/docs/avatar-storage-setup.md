@@ -1,6 +1,6 @@
 # Avatar Storage Setup
 
-Profile avatar images are stored in Supabase Storage using a dedicated `avatars` bucket with Row Level Security (RLS) policies. Users can upload, update, and delete their own avatar images, while avatars are publicly readable.
+Profile avatar images are stored in Supabase Storage using a dedicated `avatars` bucket. Avatars are publicly readable through their URLs. Every upload, replacement and removal goes through the web app's API with the service-role client, so client roles hold no policy on the bucket.
 
 ## Prerequisites
 
@@ -10,18 +10,9 @@ Profile avatar images are stored in Supabase Storage using a dedicated `avatars`
 
 ### 1. Apply Storage Configuration
 
-The `storage_avatars.sql` file creates the `avatars` bucket and its RLS policies. It is automatically applied by `pnpm db:run-migrate` in Supabase environments during deployment.
+`drizzle/supabase/storage_setup.sql` creates the `avatars` bucket and drops the policies earlier deployments installed on it. It is automatically applied by `pnpm db:run-migrate` in Supabase environments during deployment.
 
-To apply manually, copy the contents of `drizzle/supabase/storage_avatars.sql` and run it in the Supabase Dashboard > **SQL Editor**.
-
-The SQL creates:
-
-- **`avatars` bucket** (public) — Avatar URLs are accessible without authentication
-- **4 RLS policies** on `storage.objects`:
-  - `avatars_insert_own` — Authenticated users can upload to their own folder
-  - `avatars_update_own` — Authenticated users can update their own files
-  - `avatars_delete_own` — Authenticated users can delete their own files
-  - `avatars_select_public` — Anyone can read avatars
+The SQL creates the **`avatars` bucket** (public): avatar URLs are accessible without authentication. It creates no policy on `storage.objects` for the bucket; why each one was withdrawn is in the SQL comments.
 
 ### 2. Verify
 
@@ -29,11 +20,11 @@ The SQL creates:
 
 - Check Supabase Dashboard > **Storage** for the `avatars` bucket
 - Verify the bucket is set to **Public**
-- Verify RLS policies exist on `storage.objects` (Supabase Dashboard > **Authentication** > **Policies** > `storage.objects`)
+- Verify no policy on `storage.objects` names the `avatars` bucket (Supabase Dashboard > **Authentication** > **Policies** > `storage.objects`)
 
 ## Idempotency
 
-The SQL is convergent-idempotent — safe to run multiple times. Re-running will update the bucket settings and recreate policies to match the expected definitions, correcting any drift.
+The SQL is convergent-idempotent — safe to run multiple times. Re-running will update the bucket settings and drop withdrawn policies, correcting any drift.
 
 ## Environment Variables
 

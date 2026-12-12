@@ -51,6 +51,8 @@ export const banPlugin = {
     "direct-haptics": builtinRules.get("no-restricted-imports"),
     "streak-paid-coupling": builtinRules.get("no-restricted-imports"),
     "direct-linking": builtinRules.get("no-restricted-imports"),
+    "window-size": builtinRules.get("no-restricted-imports"),
+    "layout-class": builtinRules.get("no-restricted-imports"),
   },
 };
 

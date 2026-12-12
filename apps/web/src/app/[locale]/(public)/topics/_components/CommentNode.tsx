@@ -97,7 +97,7 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
   const [localUpdatedAt, setLocalUpdatedAt] = useState<Date>(new Date(node.updatedAt));
 
   const isDeleted = node.deletedAt !== null;
-  const displayName = resolveAuthorName(node.author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(node.author, { fallback: tCommon('anonymousUser') });
   const profileHref = buildProfileHref(node.author);
 
   // Tombstones never run spoiler / like / reply / delete affordances — those
@@ -194,6 +194,8 @@ export function CommentNode({ node, replyGroups, flatReplies, replyToDisplayName
               locale={locale}
               flair={node.author?.flair}
               country={node.author?.country}
+              supporterBadgeShape={node.author?.supporterBadgeShape}
+              supporterBadgeColor={node.author?.supporterBadgeColor}
             >
               {/*
                 Wrap the timestamp in a block-level <div> so it lands below the

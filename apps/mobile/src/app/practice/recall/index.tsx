@@ -8,6 +8,7 @@ import {
   ListRow,
   ListSection,
   PracticeSetupScreen,
+  SwitchRow,
 } from "../../../components";
 import { ColorSelector } from "../../../features/recall/components/ColorSelector";
 import { RECALL_HELP_VISUALS } from "../../../features/recall/components/HelpVisuals";
@@ -34,9 +35,15 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * move until the player picks a side themselves, and Start stays off while
  * the PGN does not read. The web's other PGN sources (a Lichess URL, the
  * site's saved games) are not offered; the sample game stands in for
- * trying it without a PGN at hand. "Auto-fill opponent's moves" is a
- * switch in the session, as on the web, rather than a setting here; the
- * session remembers where it was left (`RecallSettings.autoOpponent`).
+ * trying it without a PGN at hand.
+ *
+ * "Auto-fill opponent's moves" is a switch under the colour, which it goes
+ * with: the colour says which side is recalled, the switch whether the
+ * other side's moves are entered too. The web has it only in the session;
+ * the app's session has room for it only behind the header's gear, where
+ * a player does not find it, so it is set here and the gear is for a
+ * change of mind mid-run. Either writes `RecallSettings.autoOpponent`,
+ * which every recall starts with, one opened from a game included.
  */
 export default function RecallSetup() {
   const { t } = useTranslation();
@@ -111,6 +118,12 @@ export default function RecallSetup() {
             }}
           />
         </View>
+        <SwitchRow
+          label={t("recall.autoOpponentMoves")}
+          value={settings.autoOpponent}
+          onChange={(autoOpponent) => updateSettings({ autoOpponent })}
+          testID="recall-setup-auto-opponent"
+        />
       </ListSection>
     </PracticeSetupScreen>
   );

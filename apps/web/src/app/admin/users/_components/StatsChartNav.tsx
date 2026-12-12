@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { EMPTY_ADMIN_USER_FILTERS, buildAdminUsersHref } from '../_lib/filters';
 
-type ChartFilterKey = 'country' | 'rank' | 'level' | 'provider';
+type ChartFilterKey = 'country' | 'rank' | 'level' | 'streak' | 'provider';
 
 type Props = {
   type: ChartFilterKey;
@@ -16,11 +16,12 @@ type Props = {
 
 const FILTER_FIELD: Record<
   ChartFilterKey,
-  'countryFilter' | 'rankFilter' | 'levelFilter' | 'providerFilter'
+  'countryFilter' | 'rankFilter' | 'levelFilter' | 'streakFilter' | 'providerFilter'
 > = {
   country: 'countryFilter',
   rank: 'rankFilter',
   level: 'levelFilter',
+  streak: 'streakFilter',
   provider: 'providerFilter',
 };
 
@@ -30,8 +31,8 @@ const BarClickContext = createContext<BarClickHandler | null>(null);
 
 /**
  * Provides the chart inside it with a bar-click handler that opens the users
- * list filtered to the clicked bucket. The stats page's own status / provider
- * filters are carried along, so the list shows exactly the users the bar
+ * list filtered to the clicked bucket. The stats page's own status / provider /
+ * platform filters are carried along, so the list shows exactly the users the bar
  * counted and not the unfiltered population.
  *
  * The handler travels by context rather than `cloneElement`: this wrapper is
@@ -51,6 +52,7 @@ export function StatsChartNav({ type, children }: Props) {
       ...EMPTY_ADMIN_USER_FILTERS,
       statusFilter: searchParams.get('status') ?? '',
       providerFilter: searchParams.get('provider') ?? '',
+      platformFilter: searchParams.get('platform') ?? '',
     };
     filters[FILTER_FIELD[type]] = value;
     router.push(buildAdminUsersHref(filters, 1));

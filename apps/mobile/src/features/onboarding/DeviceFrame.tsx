@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
+import { useContentWidth } from "../../layout";
 import { fontWeight, spacing, useTheme } from "../../theme";
 
 /** The frame's line. It draws a phone's bezel, so it is thicker than a panel's 1px border. */
@@ -20,7 +21,8 @@ const CORNER = 32;
  * of the slot, rather than giving the bottom a 0 width: where sides of
  * different widths meet, the top corners' line breaks.
  *
- * The contents are laid out at the device's real width and then scaled to
+ * The contents are laid out at the width a real screen's content column
+ * has on this device (the window's width on a phone) and then scaled to
  * the frame's inner width. Laid out at the frame's width instead, parts
  * would wrap as on a narrower phone and the sample would not look like the
  * screen it stands for. The scale is a `transform` about the top left, which
@@ -49,10 +51,10 @@ export function DeviceFrame({
   readonly children: ReactNode;
 }) {
   const { colors } = useTheme();
-  const { width: screenWidth } = useWindowDimensions();
+  const columnWidth = useContentWidth();
   const innerWidth = width - 2 * BEZEL;
   const scale =
-    innerWidth > 0 && screenWidth > 0 ? innerWidth / screenWidth : 0;
+    innerWidth > 0 && columnWidth > 0 ? innerWidth / columnWidth : 0;
   return (
     <View
       style={styles.clip}
@@ -70,7 +72,7 @@ export function DeviceFrame({
           <View
             style={[
               styles.screen,
-              { width: screenWidth, transform: [{ scale }] },
+              { width: columnWidth, transform: [{ scale }] },
             ]}
           >
             <View style={styles.header}>

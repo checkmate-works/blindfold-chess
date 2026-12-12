@@ -18,6 +18,7 @@ export { ProseArticle } from './ProseArticle';
 export { PaginationNavView, type PaginationNavLabels } from './PaginationNavView';
 export { ScrollToHashOnMount } from './ScrollToHashOnMount';
 export { SectionTitle } from './SectionTitle';
+export { SignUpPageTitle } from './SignUpPageTitle';
 export { Skeleton } from './Skeleton';
 export { UserAvatar } from './UserAvatar';
 export { UserCard } from './UserCard';

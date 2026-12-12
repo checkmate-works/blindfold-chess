@@ -42,6 +42,7 @@ export function useGameList(sortBy: GameSortOption, sortDirection: SortDirection
   }, [sortBy, sortDirection]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     loadGames();
 
     // Listen for same-tab game update notifications via custom event

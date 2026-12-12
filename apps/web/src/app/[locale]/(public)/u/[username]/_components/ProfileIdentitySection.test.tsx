@@ -39,6 +39,8 @@ function renderSection(overrides: Partial<ComponentProps<typeof ProfileIdentityS
         xUsername: null,
         instagramUsername: null,
         youtubeHandle: null,
+        supporterBadgeShape: null,
+        supporterBadgeColor: null,
       }}
       locale="en"
       isOwnProfile={false}
@@ -51,6 +53,7 @@ function renderSection(overrides: Partial<ComponentProps<typeof ProfileIdentityS
       report={{ label: 'Report', href: REPORT_HREF }}
       labels={{
         editProfile: 'Edit profile',
+        visibilitySettings: 'Visibility settings',
         followsYou: 'Follows you',
         followingCount: 'following',
         followers: 'followers',

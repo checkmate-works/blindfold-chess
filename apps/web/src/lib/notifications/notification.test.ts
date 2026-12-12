@@ -90,6 +90,8 @@ vi.mock('@/lib/sentry/capture-error');
 vi.mock('drizzle-orm', () => ({
   and: (...args: unknown[]) => args,
   or: (...args: unknown[]) => args,
+  // `profilePresentable` (the fan-out's private-actor filter) is a raw fragment.
+  sql: () => 'sql',
   eq: (a: unknown, b: unknown) => [a, b],
   gte: (a: unknown, b: unknown) => [a, b],
   // Tagged so the supersede assertions below can pull the type list back out

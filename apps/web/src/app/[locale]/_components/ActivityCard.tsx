@@ -59,8 +59,7 @@ type Props = {
    * same destination — otherwise the card is reachable by pointer only.
    * Usually that is the permalink Link in the `permalink` slot, which
    * carries the semantic <a href> for SEO and a11y; a card with no
-   * permalink (e.g. `NativeAdCard`) must put the anchor on its title
-   * instead.
+   * permalink must put the anchor on its title instead.
    *
    * Pass `null`/`undefined` for cards with no whole-card destination
    * (e.g. a position-feed entry whose detail page does not exist yet).

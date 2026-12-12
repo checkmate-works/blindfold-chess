@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   HOLE_PADDING,
   SHEET_CHROME_ALLOWANCE,
+  centredObscuredHeight,
   holeCornerRadius,
   holeFor,
+  obscuredFor,
   obscuredHeight,
   sameRect,
   scrimPath,
@@ -27,6 +29,51 @@ function hole(target: Rect, obscured = 300) {
 describe("obscuredHeight", () => {
   it("covers the sheet's content, the bottom inset and the OS's chrome", () => {
     expect(obscuredHeight(300, 34)).toBe(300 + 34 + SHEET_CHROME_ALLOWANCE);
+  });
+});
+
+describe("obscuredFor", () => {
+  it("takes a sheet on the bottom edge by its content, the inset and the chrome", () => {
+    expect(
+      obscuredFor({
+        placement: "bottom",
+        sheetContentHeight: 300,
+        bottomInset: 34,
+        windowHeight: 800,
+      }),
+    ).toBe(obscuredHeight(300, 34));
+  });
+
+  // An iPad Air 11" upright (820 × 1180pt) with a 235pt form card, whose
+  // top edge was measured at y 472.5: the middle of the window.
+  const IPAD = { width: 820, height: 1180 };
+  const iPadStage: Rect = { x: 0, y: 100, width: 820, height: 1080 };
+  const centred = obscuredFor({
+    placement: "centred",
+    sheetContentHeight: 235,
+    bottomInset: 20,
+    windowHeight: IPAD.height,
+  });
+  const iPadHole = (target: Rect) =>
+    holeFor({
+      target,
+      stage: iPadStage,
+      windowWidth: IPAD.width,
+      windowHeight: IPAD.height,
+      obscured: centred,
+    });
+
+  it("takes a centred card to cover the window from its bottom edge to the card's top edge", () => {
+    expect(centred).toBe(707.5);
+    expect(centred).toBe(centredObscuredHeight(IPAD.height, 235));
+  });
+
+  it("shows a target above a centred card", () => {
+    expect(iPadHole({ x: 20, y: 118, width: 400, height: 95 })).not.toBeNull();
+  });
+
+  it("shows no target that a centred card lies over", () => {
+    expect(iPadHole({ x: 20, y: 400, width: 400, height: 200 })).toBeNull();
   });
 });
 
@@ -68,6 +115,21 @@ describe("holeFor", () => {
 
   it("returns no hole when the target sits above the top of its screen", () => {
     expect(hole({ x: 20, y: 90, width: 100, height: 48 })).toBeNull();
+  });
+
+  it("returns a hole for a header button above the screen when it is marked aboveStage", () => {
+    const button = { x: 340, y: 50, width: 44, height: 44 };
+    expect(hole(button)).toBeNull();
+    expect(
+      holeFor({
+        target: button,
+        stage: STAGE,
+        windowWidth: WINDOW.width,
+        windowHeight: WINDOW.height,
+        obscured: 300,
+        aboveStage: true,
+      }),
+    ).not.toBeNull();
   });
 
   it("returns no hole for a target that has no size yet", () => {

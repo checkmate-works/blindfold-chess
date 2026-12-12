@@ -32,7 +32,10 @@ vi.mock('@/lib/db', async () => {
   return {
     ...(await actualDbSchema()),
     db: mockDb,
-    liveProfileJoinOn: vi.fn((ownerColumn: unknown) => ['liveProfileJoinOn', ownerColumn]),
+    presentableProfileJoinOn: vi.fn((ownerColumn: unknown) => [
+      'presentableProfileJoinOn',
+      ownerColumn,
+    ]),
   };
 });
 

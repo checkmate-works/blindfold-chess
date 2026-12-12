@@ -62,8 +62,7 @@ export function recordConsent(decision: ConsentDecision): void {
  * `data-consent` is not a React prop, so after either one it is gone: the
  * CSS hide rule stops matching, the banner is back, and `GoogleScripts` reads
  * "no answer" — while the cookie is exactly where it was. The cookie is what
- * this reads back. Same failure and same remedy as `data-ads-hidden`, whose
- * `syncAdsHiddenAttribute` re-asserts from its cookie for the same reason.
+ * this reads back.
  *
  * Listeners are told only when the attribute actually changed, so on an
  * ordinary page load, where the bootstrap already did the work, this is one

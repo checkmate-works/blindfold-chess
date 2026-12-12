@@ -94,7 +94,7 @@ export function BaseTopicPostCard({
   // can't see the full text.
   const [isClamped, setIsClamped] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement>(null);
-  const displayName = resolveAuthorName(author, { fallback: tCommon('deletedUser') });
+  const displayName = resolveAuthorName(author, { fallback: tCommon('anonymousUser') });
   const hasContent = content.length > 0;
   const contentPreview = truncateContent(content);
   const showSpoilerOverlay = isSpoiler && !isRevealed;
@@ -105,6 +105,7 @@ export function BaseTopicPostCard({
 
   useEffect(() => {
     if (showInlineExpanded) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setIsClamped(false);
       return;
     }

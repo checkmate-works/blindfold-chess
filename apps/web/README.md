@@ -71,9 +71,9 @@ Open [http://chess.localhost:3100](http://chess.localhost:3100) with your browse
 
 ## Local Development
 
-The Supabase local stack, the keys to copy into `.env.local`, and the database
-migration workflow (`pnpm db:run-migrate`, never `drizzle-kit push`) are in
-[docs/local-development.md](docs/local-development.md).
+Why the local ports and the dev server's host differ from the defaults, and
+the database migration workflow (`pnpm db:run-migrate`, never
+`drizzle-kit push`), are in [docs/local-development.md](docs/local-development.md).
 
 ### Google OAuth Setup (for Google Sign-In)
 
@@ -126,6 +126,7 @@ This is intentionally separate from `pnpm db:seed`, which seeds master data (ran
 - **Supabase Studio**: http://127.0.0.1:55323
 - **Mailpit (email testing)**: http://127.0.0.1:55324
 - **PostgreSQL**: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`
+- **API**: http://127.0.0.1:55321
 
 These are this project's own `553xx` ports, not the Supabase CLI defaults, so
 it can run next to another local Supabase project. A `.env.local` written
@@ -182,19 +183,11 @@ Profile avatar image upload using Supabase Storage. Requires a storage bucket wi
 
 See [docs/avatar-storage-setup.md](docs/avatar-storage-setup.md) for setup instructions.
 
-## Subscription / Billing
+## Support / Billing
 
-Stripe-based subscription billing ($1/month ad-free plan). Covers API keys, Product/Price creation, Webhook setup, Customer Portal, and environment variables.
+Stripe-based support payments from the support page (`/support`): monthly support at $1, $5, $10 or $50 a month, and one-time support of any amount. Support is optional and unlocks nothing. The setup guide covers API keys, the Product and its lookup-keyed Prices, Webhook setup, the Customer Portal (including switching between monthly amounts), and environment variables.
 
 See [docs/stripe-setup.md](docs/stripe-setup.md) for setup instructions.
-
-## Ads (first-party native cards)
-
-Self-served affiliate creatives, managed at `/admin/ads`. The design is
-documented in TSDoc next to the code; start at `src/lib/ads/registry.ts`
-(slots) and the `adCreatives` table in
-`src/lib/db/schema/notifications.ts` (data model), then `NativeAdCard`
-under `src/app/[locale]/_components/` (rendering).
 
 ## Cron Jobs
 
@@ -256,12 +249,9 @@ Standard scripts (`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm tes
 - `pnpm db:run-migrate` - Run migrations + Supabase SQL (auto-detects Supabase)
 - `pnpm db:studio` - Open Drizzle Studio (database GUI)
 - `pnpm test` - Run unit tests once (use `pnpm test:watch` for watch mode)
+- `pnpm test:db` - Run the `*.db.test.ts` files, which `pnpm test` leaves out, against the local Supabase Postgres (needs `pnpm supabase start`; fails when the database is unreachable)
 - `pnpm test:e2e` - Run E2E tests in headless mode (auto-starts dev server)
 - `pnpm capture-screenshots` - Capture practice page thumbnails for the practice menu
-
-## Data Backfill
-
-- `scripts/backfill-feed-items.sql` - Backfill `feed_items` from existing `topic_posts` for the home timeline. Run manually in Supabase SQL Editor after deploying the `feed_items` table migration. Idempotent (safe to run multiple times).
 
 ## Tech Stack
 
@@ -280,12 +270,6 @@ Thumbnail screenshots for the practice menu page, including capture setup, scrip
 
 See [docs/practice-screenshots.md](docs/practice-screenshots.md) for details.
 
-## Release Process
-
-Automates release note generation, git tagging, and SQL output using the Claude Code `/web-release-notes` skill.
-
-See [docs/release-process.md](docs/release-process.md) for details.
-
 ## License
 
-MIT
+AGPL-3.0-only, like the rest of the repository. See [License](../../README.md#license) in the root README for what it covers and what it does not.

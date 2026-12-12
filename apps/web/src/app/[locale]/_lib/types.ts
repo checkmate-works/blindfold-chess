@@ -28,7 +28,8 @@ export type NavigationIconName =
   | 'settings'
   | 'ranks'
   | 'guides'
-  | 'dojo';
+  | 'dojo'
+  | 'support';
 
 export interface NavigationItem {
   id: string;

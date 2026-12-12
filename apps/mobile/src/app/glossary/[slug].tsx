@@ -1,18 +1,12 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { GLOSSARY_TERMS } from "../../features/glossary/generated/terms";
 import { termText } from "../../features/glossary/types";
+import { useContentSize } from "../../layout";
 import {
   useTheme,
   borderRadius,
@@ -53,7 +47,10 @@ export default function GlossaryTermSheet() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { height: windowHeight } = useWindowDimensions();
+  // Only the window's height is read, to cap the body. The width is the
+  // sheet's: the OS sizes a form sheet (on iPad it is a card narrower than
+  // the window), and the content lays out at whatever width it is given.
+  const { height: windowHeight } = useContentSize();
   const term = GLOSSARY_TERMS.find((entry) => entry.slug === slug);
 
   if (!term) return null;

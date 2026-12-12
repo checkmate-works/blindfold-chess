@@ -11,7 +11,7 @@ import { renderBoardSvg } from '@/lib/board-svg/render-board-svg';
 import { getGameById } from '@/lib/db/games-read';
 import { playSettingsToThumbnailDisplay } from '@/lib/games/play-settings-thumbnail';
 import { loadOgFonts } from '@/lib/og/load-og-fonts';
-import { resolveNullableAuthorName } from '@/lib/users/display-name';
+import { resolveAuthorName } from '@/lib/users/display-name';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -81,10 +81,7 @@ export default async function Image({ params }: Props) {
     buildGameOgDescription({ locale, game }),
   ]);
 
-  const authorName = resolveNullableAuthorName(
-    { authorId: game.authorId, profile: author },
-    { anonymous: tCommon('anonymousUser'), deleted: tCommon('deletedUser') }
-  );
+  const authorName = resolveAuthorName(author, { fallback: tCommon('anonymousUser') });
   const blindfoldDisplay = playSettingsToThumbnailDisplay(game.playSettings, game.playerColor);
   const siteName = (await getTranslations({ locale, namespace: 'metadata' }))('siteName');
 

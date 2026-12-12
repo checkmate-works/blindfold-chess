@@ -33,7 +33,7 @@ export default function PositionMemoryList() {
   }, [navigation, openHelp]);
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} wide>
       <ScrollView contentContainerStyle={styles.content}>
         <FeaturedPositionsSection />
         <PracticeArticlesSection menuType="position_memory" placement="setup" />

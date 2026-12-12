@@ -1,7 +1,7 @@
 'use server';
 
 import { authenticateAndGuard } from '@/lib/auth';
-import { evaluateRanksAndRefreshEntitlements } from '@/lib/db/rank-grant-flow';
+import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { submitExamProblem } from '@/lib/dojo/exam';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -31,8 +31,8 @@ import type { SubmitExamAnswerResult } from '../_lib/types';
  * problem list show how many are done. The rank itself is not granted here:
  * once every problem of the exam is on record, the ordinary rank evaluation
  * (`checkAndGrantRanks`, reached through
- * `evaluateRanksAndRefreshEntitlements`) grants it like any other rank, so
- * the promotion modal and the dan-tier ad-free refresh need nothing new.
+ * `evaluateRanksAfterCreate`) grants it like any other rank, so
+ * the promotion modal needs nothing new.
  * The evaluation runs only after a recorded pass — a fail or an unrecorded
  * pass cannot change any rank.
  *
@@ -52,8 +52,6 @@ export async function submitExamAnswer(
   if (result.status === 'unknownExam') return { error: 'unknownExam' };
 
   const { passed, accuracy, recorded } = result;
-  const grantedRanks = recorded
-    ? await evaluateRanksAndRefreshEntitlements(guard.user.id, 'dojo exam')
-    : [];
+  const grantedRanks = recorded ? await evaluateRanksAfterCreate(guard.user.id, 'dojo exam') : [];
   return { success: true, passed, accuracy, recorded, grantedRanks };
 }

@@ -39,6 +39,7 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
   // Also show toggle when node is selected via keyboard
   useEffect(() => {
     if (selected && !isPlaceholder) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setShowToggle(true);
     } else if (!selected) {
       setShowToggle(false);

@@ -30,7 +30,7 @@
     "play": "Play",
     "practice": "Practice",
     "settings": "Settings",
-    "learn": "Learn",
+    "mypage": "My Page",
     "dojo": "Dojo"
   },
   "home": {
@@ -53,6 +53,15 @@
     "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
     "notFound": "This announcement is no longer available."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, unread",
+    "unread": "Unread",
+    "empty": "No notifications yet.",
+    "loadFailed": "Could not load notifications. Pull to retry.",
+    "markAllRead": "Mark all as read"
   },
   "recordCta": {
     "signUpButton": "Sign up free",
@@ -100,6 +109,15 @@
     "loadFailed": "Couldn't load your account.",
     "retry": "Try again",
     "webProfile": "View your profile on the website",
+    "profileVisibility": {
+      "row": "Profile visibility",
+      "public": "Public",
+      "private": "Private",
+      "title": "Profile visibility",
+      "makePrivate": "Make my profile private",
+      "help": "Nobody else can open your profile page, and your name is shown as \"Anonymous\" on everything you have posted — topic posts, games, problems, kata — and on leaderboards (including when you look yourself). Your activity no longer appears on the home timeline, your followers are not notified of new posts, and nobody can start following you. The content you posted stays public. On some pages the author name may take a little while to change.",
+      "failed": "Couldn't change the setting. Check your connection and try again."
+    },
     "suspended": {
       "title": "Your account is suspended",
       "message": "You can keep practicing and playing against the AI, but nothing is added to your records, Exp or the leaderboards. If you think this is a mistake, please contact us.",
@@ -208,9 +226,7 @@
     },
     "recall": {
       "title": "Recall",
-      "description": "Replay a game's moves from memory",
-      "opponentAuto": "Opponent: auto",
-      "opponentManual": "Opponent: manual"
+      "description": "Replay a game's moves from memory"
     },
     "puzzle": {
       "title": "Puzzles",
@@ -500,6 +516,7 @@
       "startGame": "Start Game",
       "opponent": "Opponent",
       "levelWithElo": "Level {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Lv {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Custom",
         "customDescription": "Your own combination of the Level settings",
@@ -954,7 +971,6 @@
     "session": {
       "memorize": "Memorize the Position",
       "memorized": "I've Memorized",
-      "recreate": "Recreate",
       "viewAgain": "View Again",
       "showAnswer": "Show Answer"
     },
@@ -1014,7 +1030,8 @@
       "nextMove": "Next move",
       "goToEnd": "Go to end",
       "play": "Play",
-      "pause": "Pause"
+      "pause": "Pause",
+      "replayTitle": "Game Replay"
     },
     "help": {
       "input": {
@@ -1049,6 +1066,7 @@
     "incorrectMoveError": "{{movePrefix}} {{move}} is incorrect",
     "correctMoveMessage": "{{movePrefix}} {{move}} is correct",
     "skippedMoveMessage": "The answer was {{movePrefix}} {{move}}",
+    "lastMove": "Last move",
     "pgnInput": {
       "placeholder": "Paste your PGN notation here...\n\nExample:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Clear PGN",
@@ -1059,12 +1077,13 @@
     "completed": "Game Review Completed!"
   },
   "learn": {
+    "title": "Learn",
     "sampleGame": "Replay the sample game",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
     "toContents": "Back to Learn contents",
     "guide": "Guide",
-    "description": "Educational articles and guides to improve your chess understanding",
+    "description": "Guides for each rank, articles and columns",
     "columns": "Columns",
     "guidePagesRead": "{{done}} of {{total}} pages read",
     "practiceThis": "Practice this",
@@ -1206,11 +1225,15 @@
       "googleOAuth": "Register with Google",
       "orDivider": "or",
       "authError": "Registration failed. Please try again.",
-      "appleOAuth": "Sign up with Apple"
+      "appleOAuth": "Sign up with Apple",
+      "emailSuggestion": "Did you mean {{email}}?",
+      "useEmailSuggestion": "Use {{domain}}"
     },
     "confirmCode": {
       "title": "Enter Confirmation Code",
-      "description": "We've sent a confirmation code to {{email}}. Enter it to finish signing up.",
+      "description": "We've sent a confirmation code to this address. Enter it to finish signing up.",
+      "changeEmail": "Change email address",
+      "noEmailTitle": "Didn’t get the email?",
       "checkSpam": "If you can’t find the email, please check your spam or junk folder.",
       "codeLabel": "Confirmation code",
       "submit": "Confirm",
@@ -1219,7 +1242,7 @@
       "rateLimited": "Too many attempts. Please try again later.",
       "resend": "Resend code",
       "resent": "We've sent a new code.",
-      "linkFallback": "If you confirmed with the link in the email, sign in instead."
+      "linkFallback": "Confirmed with the email link?"
     },
     "setupUsername": {
       "title": "Create Your Account",
@@ -1251,7 +1274,10 @@
       "displayNamePlaceholder": "e.g., John Chess",
       "countryLabel": "Country",
       "countryDescription": "Shown as a flag on your profile.",
-      "countryCanChange": "You can change it later."
+      "countryCanChange": "You can change it later.",
+      "visibilityLabel": "Profile visibility",
+      "visibilityDescription": "Your account is shared with the website. Public shows your username and display name on your profile page and on the leaderboards there. Private hides your profile page from everyone else and shows you as \"Anonymous\" on leaderboards and posts.",
+      "visibilityCanChange": "You can change it later in My Page."
     },
     "validation": {
       "password": {
@@ -1435,6 +1461,8 @@
       "correct": "Correct!",
       "incorrectMove": "{{move}} is incorrect. Try again.",
       "showAnswer": "Show answer",
+      "showAnswerConfirmTitle": "Show the answer?",
+      "showAnswerConfirmMessage": "You stop solving and see the whole solution. This puzzle earns no EXP.",
       "showBoard": "Show Board",
       "flipBoard": "Flip Board",
       "whitePlayed": "White plays {{move}}",
@@ -1657,12 +1685,12 @@
         "body": "The top of Home shows the rank to aim for next and what to do now to get there. When in doubt, start from its button."
       },
       "tabs": {
-        "title": "The tabs below",
-        "body": "Dojo shows the road to black belt, Practice lists every exercise, Play starts a game against the AI, and Learn holds the guides."
+        "title": "The tabs",
+        "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."
       },
       "account": {
         "title": "My Page",
-        "body": "The person icon at the top right opens My Page. Your records, the settings and the help are there, and you can watch this introduction again from it."
+        "body": "The My Page tab holds your records, the settings and the help. You can watch this introduction again from there too."
       }
     },
     "dojo": {
@@ -1681,20 +1709,6 @@
       "journey": {
         "title": "Road to black belt",
         "body": "Every rank in order. Tap a row to see what that rank teaches and what it asks for."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Before you start",
-        "body": "From the top, this screen shows how to play with an example, the settings, and the related guides. When you are ready, start from the buttons at the bottom."
-      },
-      "training": {
-        "title": "Training",
-        "body": "Practice at your own pace with no time limit. The × at the top ends it whenever you like. It is a good place to start."
-      },
-      "challenge": {
-        "title": "Challenge",
-        "body": "See how many you can get right in 60 seconds. The run ends at your third mistake."
       }
     }
   },
@@ -1717,7 +1731,7 @@
     },
     "answer": {
       "title": "Hints, answers and \"Memorize only\"",
-      "body": "Stuck? \"Hint\" plays just the next move for you, and you solve on from there. Moves a hint played earn no EXP. \"Show answer\" stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
+      "body": "Stuck? The light bulb at the top right (\"Hint\") plays just the next move for you, and you solve on from there. Get the same move wrong a few times and the bulb stands out. Moves a hint played earn no EXP. The flag (\"Show answer\") stops solving and plays out the whole solution. On a puzzle's page, \"Memorize only\" skips the solving: you memorize the position and set it up again, as in position memory."
     }
   },
   "positionMemoryHelp": {
@@ -1760,5 +1774,15 @@
     "openFailedMessage": "Open this address in your browser:\n{{url}}",
     "copyLink": "Copy Link",
     "close": "Close"
+  },
+  "support": {
+    "title": "Support the app",
+    "intro1": "Blindfold Chess is free, with every feature and no ads.",
+    "intro2": "Support is voluntary. It does not change what you can use.",
+    "amounts": "Support once",
+    "unavailable": "Support is not available right now. Please try again later.",
+    "thanks": "Thank you for your support.",
+    "pending": "Waiting for approval. The purchase completes once it is approved.",
+    "failed": "The purchase could not be completed."
   }
 }

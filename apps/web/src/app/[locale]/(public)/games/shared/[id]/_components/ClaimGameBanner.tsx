@@ -57,6 +57,7 @@ export function ClaimGameBanner({ gameId, isAuthorless, locale }: Props) {
   useEffect(() => {
     const found = getSharedGameByPublishedId(gameId);
     if (found?.record.manageToken) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setClaimEntry({ localGameId: found.localGameId, token: found.record.manageToken });
     }
   }, [gameId]);

@@ -29,7 +29,7 @@ type Props = {
  *     <PagePanel>
  *       <PracticeComplete .../>           // heading + accuracy bar + action buttons + related cards
  *       [<LeaderboardPreview />]          // most modules
- *       [ad slots / sign-up banner]
+ *       [sign-up banner]
  *       <Divider />
  *       <Breadcrumb />
  *     </PagePanel>

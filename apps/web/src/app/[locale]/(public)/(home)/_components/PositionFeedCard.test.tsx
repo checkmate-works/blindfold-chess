@@ -52,6 +52,8 @@ function createPositionFeedData(overrides: Partial<PositionFeedData> = {}): Posi
       avatarUrl: null,
       country: null,
       flair: null,
+      supporterBadgeShape: null,
+      supporterBadgeColor: null,
     },
     likeMeta: {
       likeCount: 0,

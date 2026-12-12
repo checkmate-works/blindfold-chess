@@ -234,6 +234,18 @@ const nextConfig: NextConfig = {
         destination: '/:locale/mypage',
         permanent: true,
       },
+      // Pricing page replaced by the support page (added 2026-12-04).
+      // The paid plan that unlocked AI review generation was retired: every
+      // feature is free, and paying is optional support with no perks, so
+      // there are no plans left to price. /pricing is linked from outside
+      // the site and was listed in the sitemap, so it lands on /support,
+      // the page that took over its job of taking payments.
+      // Safe to remove after 6 months if Search Console shows no traffic.
+      {
+        source: '/:locale/pricing',
+        destination: '/:locale/support',
+        permanent: true,
+      },
       // Puzzle / position-memory suggestions URL migration (added 2026-07-20).
       // The sub-page was renamed from /edit-requests to /suggestions: it only
       // ever handled chunk-tag suggestions from other users, and the old name
@@ -354,8 +366,19 @@ const nextConfig: NextConfig = {
   // it explicitly to bundle the directory into the Vercel Function
   // artifact for the route handler. Without this, `readFile` would 404
   // at runtime even though the file exists at build time.
+  //
+  // The key is a glob, so the route is written with `*`, not `[file]`:
+  // brackets are a character class, and `/api/engines/maia/[file]` matched
+  // no route. That went unnoticed while Turbopack traced the directory on
+  // its own from the `process.cwd()` path in load-maia-model.ts; that path
+  // now carries `turbopackIgnore` (the reason is beside it), which leaves
+  // this entry as the only thing that ships the model. To check after a
+  // change here: `next build`, then look for the .onnx file in
+  // `.next/server/app/api/engines/maia/[file]/route.js.nft.json`. Do it in
+  // the main checkout: through a worktree's `engines` symlink the glob
+  // finds nothing.
   outputFileTracingIncludes: {
-    '/api/engines/maia/[file]': ['./engines/maia/**/*'],
+    '/api/engines/maia/*': ['./engines/maia/**/*'],
   },
 };
 

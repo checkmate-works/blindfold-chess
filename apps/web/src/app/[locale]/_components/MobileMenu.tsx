@@ -20,6 +20,7 @@ export function MobileMenu({ title, items }: Props) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setMounted(true);
   }, []);
 

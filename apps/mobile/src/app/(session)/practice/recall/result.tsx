@@ -1,19 +1,18 @@
 import { useMemo } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { replayMoves } from "@blindfold-chess/features/chess-core";
 import { computeRecallStats } from "@blindfold-chess/features/recall";
 import { SIDES, type Side } from "@blindfold-chess/types";
 
-import { BottomBar, ModeButtonRow, Screen } from "../../../../components";
+import {
+  BottomBar,
+  ModeButtonRow,
+  ResultSectionCaption,
+  Screen,
+} from "../../../../components";
+import { accuracyStatLine } from "../../../../features/fen/components";
 import {
   ChessBoard,
   MoveHistory,
@@ -30,6 +29,7 @@ import {
   positionOfEntry,
   type PlyOutcome,
 } from "../../../../features/recall/recall-state";
+import { useContentWidth } from "../../../../layout";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
@@ -43,10 +43,15 @@ import {
 
 /**
  * The recall summary (the web's `RecallSummary`, shown there under the
- * finished board): the recall rate with the first-try / stumbled /
- * couldn't-recall bar and the wrong-try count, then the game's board with
+ * finished board), laid out as position memory's result: the recall rate
+ * headed like its accuracy, over the same bar split first-try / stumbled /
+ * couldn't-recall, the wrong-try count where it notes extra pieces, and the
+ * exact figures in its small stat line (the web leads with a large centred
+ * "Recall rate: x% (a/b)" instead). Then the game's board, headed as
+ * position memory's boards are (the web's has no heading), with
  * the web's step buttons under it, "By Move" — one marker per move and per
- * wrong try — and the moves, each dotted in the bar's colour for how it
+ * wrong try — and the moves, headed as position memory's boards are, with
+ * an icon for each list; each move is dotted in the bar's colour for how it
  * went. The recall is over, so the board is drawn with every piece, as the
  * web's finished board is revealed by default, and opens on the final
  * position; a marker or a move steps it to that point, where the web opens
@@ -88,7 +93,7 @@ export default function RecallResult() {
   // The step buttons span the board's width, not the screen's. The board
   // is only looked at here, so it keeps the column's own margins rather
   // than reaching out to a played-on board's narrow ones.
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const boardSize = useChessBoardSize(width - spacing.lg * 2);
   const outcomes = useMemo(() => plyOutcomes(log), [log]);
   const outcomeColor: Record<PlyOutcome, string> = {
@@ -97,6 +102,8 @@ export default function RecallResult() {
     missed: colors.destructive,
     auto: withAlpha(colors.mutedForeground, 0.4),
   };
+  // The wrong-try marker's colour in "By Move" (`RecallMoveStrip`).
+  const wrongTryColor = withAlpha(colors.destructive, 0.7);
 
   const restart = () =>
     router.replace({
@@ -112,90 +119,101 @@ export default function RecallResult() {
   return (
     <Screen edges={[]}>
       <ScrollView contentContainerStyle={styles.content}>
-        {stats.total === 0 ? (
-          <Text style={[styles.rate, { color: colors.foreground }]}>
-            {t("recall.completed")}
-          </Text>
-        ) : (
-          <View style={styles.report}>
-            <Text style={[styles.rate, { color: colors.foreground }]}>
-              {t("recall.summary.rateLabel")}:{" "}
-              {(stats.recallRate * 100).toFixed(1)}% ({stats.recalled}/
-              {stats.total})
+        <View>
+          <ResultSectionCaption>
+            {t("recall.summary.rateLabel")}
+          </ResultSectionCaption>
+          {stats.total === 0 ? (
+            <Text style={[styles.completed, { color: colors.mutedForeground }]}>
+              {t("recall.completed")}
             </Text>
-            <SegmentedBar
-              total={stats.total}
-              segments={[
-                {
-                  key: "nailed",
-                  value: stats.nailed,
-                  color: colors.success,
-                  label: t("recall.summary.nailed"),
-                },
-                {
-                  key: "struggled",
-                  value: stats.struggled,
-                  color: colors.warning,
-                  label: t("recall.summary.struggled"),
-                },
-                {
-                  key: "missed",
-                  value: stats.missed,
-                  color: colors.destructive,
-                  label: t("recall.summary.missed"),
-                },
-              ]}
-            />
-            {stats.mistakes > 0 && (
+          ) : (
+            <>
+              <SegmentedBar
+                total={stats.total}
+                segments={[
+                  {
+                    key: "nailed",
+                    value: stats.nailed,
+                    color: colors.success,
+                    label: t("recall.summary.nailed"),
+                  },
+                  {
+                    key: "struggled",
+                    value: stats.struggled,
+                    color: colors.warning,
+                    label: t("recall.summary.struggled"),
+                  },
+                  {
+                    key: "missed",
+                    value: stats.missed,
+                    color: colors.destructive,
+                    label: t("recall.summary.missed"),
+                  },
+                ]}
+              />
+              {stats.mistakes > 0 && (
+                <View style={styles.mistakesRow}>
+                  <View
+                    style={[
+                      styles.mistakesSwatch,
+                      { backgroundColor: wrongTryColor },
+                    ]}
+                  />
+                  <Text
+                    style={[styles.mistakes, { color: colors.mutedForeground }]}
+                  >
+                    {t("recall.summary.mistakes", { count: stats.mistakes })}
+                  </Text>
+                </View>
+              )}
               <Text
-                style={[styles.mistakes, { color: colors.mutedForeground }]}
+                style={[styles.statLine, { color: colors.mutedForeground }]}
+                testID="result-score"
               >
-                {t("recall.summary.mistakes", { count: stats.mistakes })}
+                {accuracyStatLine(
+                  t("recall.summary.rateLabel"),
+                  stats.recallRate * 100,
+                  stats.recalled,
+                  stats.total,
+                )}
               </Text>
-            )}
-          </View>
-        )}
+            </>
+          )}
+        </View>
 
         {shown && (
-          <View style={styles.board}>
-            <ChessBoard
-              fen={shown.fen}
-              flipped={playerColor === "black"}
-              lastMove={shown.lastMove ?? null}
-              maxSize={boardSize}
-            />
-            <View style={{ width: boardSize }}>
-              <MoveNavigation
-                ply={ply}
-                lastPly={lastPly}
-                onChange={setPly}
-                playback={{ playing, onToggle: togglePlay }}
+          <View>
+            <ResultSectionCaption>
+              {t("recall.summary.replayTitle")}
+            </ResultSectionCaption>
+            <View style={styles.board}>
+              <ChessBoard
+                fen={shown.fen}
+                flipped={playerColor === "black"}
+                lastMove={shown.lastMove ?? null}
+                maxSize={boardSize}
               />
+              <View style={{ width: boardSize }}>
+                <MoveNavigation
+                  ply={ply}
+                  lastPly={lastPly}
+                  onChange={setPly}
+                  playback={{ playing, onToggle: togglePlay }}
+                />
+              </View>
             </View>
           </View>
         )}
 
         {log.length > 0 && (
-          <View style={styles.review}>
-            <View style={styles.reviewHeader}>
-              <View style={styles.reviewTitleRow}>
-                <Ionicons
-                  name="list"
-                  size={16}
-                  color={colors.mutedForeground}
-                />
-                <Text
-                  style={[styles.reviewTitle, { color: colors.foreground }]}
-                >
-                  {t("recall.summary.reviewTitle")}
-                </Text>
-              </View>
-              <Text
-                style={[styles.reviewHint, { color: colors.mutedForeground }]}
-              >
-                {t("recall.summary.reviewHint")}
-              </Text>
-            </View>
+          <View>
+            <ResultSectionCaption
+              icon="list"
+              hint={t("recall.summary.reviewHint")}
+            >
+              {t("recall.summary.reviewTitle")}
+            </ResultSectionCaption>
             <RecallMoveStrip
               log={log}
               onEntryPress={(index) => setPly(positionOfEntry(log, index))}
@@ -204,17 +222,10 @@ export default function RecallResult() {
         )}
 
         {game && game.moves.length > 0 && (
-          <View style={styles.review}>
-            <View style={styles.reviewTitleRow}>
-              <Ionicons
-                name="document-text-outline"
-                size={16}
-                color={colors.mutedForeground}
-              />
-              <Text style={[styles.reviewTitle, { color: colors.foreground }]}>
-                {t("recall.moves")}
-              </Text>
-            </View>
+          <View>
+            <ResultSectionCaption icon="document-text-outline">
+              {t("recall.moves")}
+            </ResultSectionCaption>
             <MoveHistory
               moves={game.moves}
               startingFen={game.startingFen}
@@ -276,48 +287,44 @@ export default function RecallResult() {
 }
 
 const styles = StyleSheet.create({
+  // `PracticeResultScreen`'s padding, with position memory's `gap-6`
+  // between the parts.
   content: {
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: spacing.lg,
   },
-  report: {
-    alignItems: "center",
-    gap: 12,
-  },
-  // The recall rate over the bar: `text-xl font-bold`, centred.
-  rate: {
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.bold,
+  completed: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
     textAlign: "center",
   },
+  // Position memory's extra-pieces line: a swatch and a note under the
+  // legend, for a count the bar has no segment for.
+  mistakesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm + 4,
+  },
+  mistakesSwatch: {
+    width: 12,
+    height: 12,
+    borderRadius: 4,
+    flexShrink: 0,
+  },
   mistakes: {
+    flexShrink: 1,
     fontSize: fontSize.xs,
+  },
+  // Position memory's stat line under its bar.
+  statLine: {
+    marginTop: spacing.md,
+    fontSize: fontSize.sm,
+    textAlign: "center",
+    fontVariant: ["tabular-nums"],
   },
   board: {
     alignItems: "center",
     gap: 12,
-  },
-  review: {
-    gap: spacing.sm,
-  },
-  reviewHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  reviewTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-  },
-  reviewTitle: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-  },
-  reviewHint: {
-    fontSize: fontSize.xs,
-    flexShrink: 1,
-    textAlign: "right",
   },
 });

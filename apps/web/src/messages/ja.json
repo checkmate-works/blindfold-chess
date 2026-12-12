@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(退会したユーザー)",
     "anonymousUser": "匿名ユーザー",
     "lastUpdated": "最終更新日: {date}",
     "pagination": {
@@ -612,7 +611,9 @@
     "privacy": {
       "description": "自分の活動をどこまで公開するかを設定します。",
       "hideFromLeaderboard": "ランキングに表示しない",
-      "hideFromLeaderboardHelp": "すべてのランキング（チャレンジ・Exp、全期間）に表示されなくなり、自分の順位表示も非表示になります。今後の月間ランキングバッジの対象からも除外されます。すでに獲得したバッジや過去のフィード投稿はそのまま残ります。設定は即時反映されます。"
+      "hideFromLeaderboardHelp": "すべてのランキング（チャレンジ・Exp、全期間）に表示されなくなり、自分の順位表示も非表示になります。今後の月間ランキングバッジの対象からも除外されます。すでに獲得したバッジや過去のフィード投稿はそのまま残ります。設定は即時反映されます。",
+      "privateProfile": "プロフィールを非公開にする",
+      "privateProfileHelp": "自分以外はプロフィールページを開けなくなり、投稿・対局・問題・型などの作者名とランキング上の名前が「匿名ユーザー」と表示されます（自分が見ても同じです）。ホームのタイムラインには表示されず、フォロワーへの新着通知も送られず、新たにフォローされることもありません。投稿したコンテンツ自体は公開されたままです。作者名の切り替わりは、ページによって反映まで時間がかかることがあります。"
     },
     "game": {
       "title": "ボード設定",
@@ -769,7 +770,7 @@
       "description": "オフにした種類の通知は届かなくなります。",
       "types": {
         "new_position": "問題の新規投稿",
-        "new_chunk_draft": "チャンク下書きの追加",
+        "new_chunk_draft": "提案募集中のチャンクの追加",
         "chunk_published": "チャンクの公開",
         "new_game": "対局の公開",
         "new_comment_on_topic": "投稿へのコメント",
@@ -798,10 +799,6 @@
       "invalidMove": {
         "question": "正しい手を送信したのに \"Invalid move\" と表示されます。",
         "answer": "ナイトやルークなど2つある駒がどちらも同じマス目に動ける位置にある場合、 Ngf3 や Rad8 のようにどちらの駒を動かすか明示的に指定する必要があります。リーガルムーブを表示する<settingsLink>設定</settingsLink>が可能なので、適宜利用してください。"
-      },
-      "ads": {
-        "question": "なぜ広告が掲載されているのですか？",
-        "answer": "本サービスは無料で提供していますが、サーバーやドメインの維持費がかかります。広告収入でこれらの費用を賄っています。また、アフィリエイトプログラムを通じた収益も運営費に充てられています。詳しくは<affiliateLink>アフィリエイト・ポリシー</affiliateLink>をご覧ください。"
       },
       "chessEngine": {
         "question": "AIは具体的に何のチェスエンジンを利用しているのですか？",
@@ -2118,7 +2115,7 @@
       "help": {
         "label": "ヘルプ"
       },
-      "deletedProposer": "(退会したユーザー)",
+      "anonymousProposer": "匿名ユーザー",
       "deletedChunk": "(削除されたチャンク)",
       "proposerComment": "提案者からの理由",
       "justNow": "たった今",
@@ -2183,7 +2180,7 @@
       "breadcrumb": "編集履歴",
       "empty": "まだ編集はありません。",
       "legacyEditNotice": "詳細な編集履歴の記録が始まる前に編集されました。",
-      "deletedEditor": "(退会したユーザー)",
+      "anonymousEditor": "匿名ユーザー",
       "justNow": "たった今",
       "emptyValue": "(空)",
       "fields": {
@@ -2290,11 +2287,6 @@
         "description": "オープニングなどのトピックや新しいパズルの問題がフィードとして表示されます。リーダーボード上位の入れ替わりも表示されますが、この種のフィードの表示期間は1ヶ月で、それ以前のものは消えます。"
       }
     }
-  },
-  "nativeAd": {
-    "avatarLabel": "広告",
-    "sponsorName": "おすすめの書籍",
-    "disclosure": "広告"
   },
   "gamesPage": {
     "tabs": {
@@ -2586,7 +2578,6 @@
       },
       "dan": {
         "title": "黒帯（初段）の取得条件を満たしました",
-        "perk": "黒帯は広告表示が免除される特典があります。",
         "signUpBody": "登録すると、ログイン中にこのような対局で勝利したときに黒帯に昇格します。"
       },
       "guestPromotion": {
@@ -2861,11 +2852,6 @@
     "aiReview": {
       "tab": "AIレビュー",
       "disclaimer": "Stockfishの解析に基づいてAIが生成したレビューです（モデル: {model}）。誤りを含む可能性があります。",
-      "notGenerated": "AIレビューはまだ生成されていません。",
-      "generateButton": "AIレビューを生成",
-      "analyzing": "Stockfishで解析中… ({done}/{total} 局面)",
-      "cancel": "キャンセル",
-      "retry": "もう一度試す",
       "bestMoveLabel": "最善手",
       "sections": {
         "summary": "ゲーム総評",
@@ -2885,33 +2871,8 @@
         "mistake": "悪手",
         "blunder": "大悪手"
       },
-      "errors": {
-        "not_authenticated": "サインインしてから再度お試しください。",
-        "invalid_input": "解析データが不正でした。もう一度お試しください。",
-        "not_found": "このゲームは利用できなくなりました。",
-        "not_owner": "AIレビューを生成できるのは対局者本人だけです。",
-        "game_not_eligible": "このゲームは短すぎるか長すぎるため、自動レビューの対象外です。",
-        "rate_limited": "本日のAIレビュー生成回数の上限に達しました。明日以降にお試しください。",
-        "llm_error": "AIコーチがレビューを生成できませんでした。時間をおいてお試しください。",
-        "unexpected_error": "エラーが発生しました。時間をおいてお試しください。",
-        "analysis_failed": "エンジン解析に失敗しました。ページを再読み込みしてお試しください。",
-        "subscription_required": "AIレビューの生成にはサブスクリプションが必要です。"
-      },
       "languageNote": "このレビューは{language}で書かれています。",
-      "confirm": {
-        "title": "AIレビューを生成しますか？",
-        "message": "※ 生成したレビューは全員に公開され、あとから削除できません。",
-        "languageLabel": "レビューの言語",
-        "languageHelp": "1つのゲームにつきレビューは1件です。ここで選んだ言語で、どの言語の閲覧者にも表示されます。",
-        "submit": "生成する",
-        "cancel": "キャンセル"
-      },
-      "principleLabel": "原則",
-      "submitting": "レビューを受け付けています…",
-      "queued": {
-        "title": "AIレビューを受け付けました",
-        "body": "AIコーチがレビューを執筆中です。通常1〜2分で完成し、完了するとお知らせ（通知）でご案内します。このページを離れても構いません。"
-      }
+      "principleLabel": "原則"
     },
     "discussion": {
       "wholeGame": "全体",
@@ -2957,7 +2918,7 @@
     },
     "settings": "設定",
     "help": {
-      "label": "感想戦の使い方",
+      "label": "棋譜再現の使い方",
       "input": {
         "title": "手を入力",
         "description": "終了した対局の手を、記憶を頼りに順番に入力してください。正解するとひとつ先の手へ進みます。"
@@ -2999,7 +2960,7 @@
     "correctMove": "正解！",
     "incorrectMove": "違う手です。もう一度試してください。",
     "moveNumber": "{number}手目",
-    "completed": "感想戦完了！",
+    "completed": "棋譜再現完了！",
     "completedMessage": "全ての手を正しく再現できました！",
     "progress": "進捗: {current} / {total} 手",
     "showBoard": "ボードを表示",
@@ -3190,9 +3151,6 @@
     "analyticsPrivacyPolicy": "Google Analyticsによって収集されたデータは、Googleのプライバシーポリシーに基づいて管理されます。詳細については、以下をご覧ください:",
     "googlePrivacyPolicyLink": "Googleプライバシーポリシー",
     "analyticsConsent": "Google Analyticsは、Cookie同意バナーで同意いただいた場合にのみ読み込まれます。同意しない場合は一切読み込まれず、分析用Cookieも設定されません。選択はページ下部の「Cookie設定」からいつでも変更できます。",
-    "advertisingTitle": "広告について",
-    "advertisingDescription": "当サイトの広告およびアフィリエイト枠は、当サイト自身が配信しています。どの広告を表示するかは掲載先のページによって決まり、閲覧者に関する情報に基づいて選ばれることはありません。第三者の広告ネットワークは動作しておらず、プロファイリングも行わず、広告用Cookieも設定しません。アフィリエイトリンクをクリックした場合、そのクリックを計上するために掲載枠の識別子がアフィリエイトネットワークに渡されることがあります。",
-    "advertisingLearnMore": "アフィリエイトリンクの詳細については、以下をご覧ください:",
     "localStorageTitle": "ローカルストレージの使用",
     "localStorageDescription": "当サイトでは、以下の目的でブラウザのローカルストレージを使用しています:",
     "localStorageItem1": "ゲームの進行状況やユーザー設定の保存",
@@ -3215,7 +3173,7 @@
     "cookieDetailsDescription": "当サイトでは、以下の種類のCookieを使用しています:",
     "cookieDetailsItem1": "必須Cookie — Cookie同意の記録に使用",
     "cookieDetailsItem2": "分析用Cookie — アクセス解析に使用(Google Analytics)",
-    "cookieDetailsItem3": "機能Cookie — 表示言語、閉じたお知らせ、広告非表示プランの状態の保持に使用",
+    "cookieDetailsItem3": "機能Cookie — 表示言語と閉じたお知らせの保持に使用",
     "cookieDetailsNote": "同意が必要なのは分析用Cookieのみで、Cookie同意バナーから同意または拒否を選択できます。選択はページ下部の「Cookie設定」からいつでも変更できます。",
     "dataRetentionTitle": "データの保持",
     "dataRetentionDescription": "データの保持期間は種類によって異なります:",
@@ -3262,7 +3220,7 @@
     "accountDeletionTitle": "退会とコンテンツの取り扱い",
     "accountDeletionDescription": "退会（アカウント削除）時のデータの取り扱いは以下のとおりです。アカウント機能をご利用の前にご確認ください。",
     "accountDeletionItem1": "表示名・プロフィール情報・アバター画像など、アカウントに紐づく個人情報は、退会時に削除または匿名化されます。",
-    "accountDeletionItem2": "フォーラムへの投稿・コメント・投稿した局面やパズル・チャンク・型（レパートリー）など、あなたが公開したコンテンツは、退会後も投稿者を匿名化した状態（「退会したユーザー」と表示）でサービス上に残る場合があります。",
+    "accountDeletionItem2": "フォーラムへの投稿・コメント・投稿した局面やパズル・チャンク・型（レパートリー）など、あなたが公開したコンテンツは、退会後も投稿者を匿名化した状態（「匿名ユーザー」と表示）でサービス上に残る場合があります。",
     "accountDeletionItem3": "あなたが作成した特定のコンテンツの削除をご希望の場合は、お問い合わせください。個別に対応いたします。",
     "userResponsibilitiesTitle": "ユーザーの責任",
     "userResponsibilitiesDescription": "本サービスをご利用いただくにあたり、以下の点についてご理解ください:",
@@ -3394,7 +3352,44 @@
   "appDownload": {
     "badgeAlt": "App Store からダウンロード",
     "qrLabel": "App Store のアプリのページを開く QR コード",
-    "androidComingSoon": "Android 版は準備中です"
+    "androidTesters": "Android 版の先行登録を受け付けています",
+    "banner": {
+      "regionLabel": "アプリのご案内",
+      "dismiss": "閉じる",
+      "ios": {
+        "subtitle": "App Store で配信中",
+        "cta": "入手"
+      },
+      "android": {
+        "subtitle": "Android 版の先行登録受付中",
+        "cta": "詳しく"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Android 版の先行登録",
+    "description": "Android 版アプリを正式公開前に使い始める手順をご案内します。",
+    "intro": "Android 版アプリは正式公開に先立ち、先行登録した方に Google Play で配信しています。インストールして、ふだんどおりお使いください。",
+    "dataNote": "記録はアカウントに保存されるので、Web 版と同期され、正式公開後もそのまま引き継がれます。今お持ちのアカウントでも、アプリで新しく作ったアカウントでも同じです。",
+    "whyNotStore": "正式公開までは、Google Play のページを開くだけではインストールできません。下の 4 つの手順を順番に行ってください。",
+    "step1Title": "Google アカウントでログインする",
+    "step1Body": "ブラウザで、Android 端末の Google Play と同じ Google アカウントにログインします。ログインしていないと、次の手順でグループに参加できません。以降の手順もこのアカウントで行ってください。",
+    "step1Link": "Google にログインする",
+    "step2Title": "先行登録用の Google グループに参加する",
+    "step2Body": "グループのページを開き、グループ名のすぐ下にある「グループに参加」ボタンを押します。確認の画面が表示されたら、そこでも「グループに参加」を押します。",
+    "step2Aside": "※ グループ名に「Testers」（テスター）とありますが、フィードバックは必須ではありません。",
+    "step2Note": "ログインしていても、参加するまではページに「このコンテンツにアクセスする権限がありません」と表示されます。これは正常です。気にせず「グループに参加」を押してください。",
+    "step2ImageAlt": "英語で表示した Google グループのページ。グループ名の下の「Join group」（グループに参加）ボタンが赤枠で囲まれ、その下に「You don't have permission to access this content」（このコンテンツにアクセスする権限がありません）と表示されている。",
+    "step2ImageCaption": "英語で表示したグループのページ。赤枠が「Join group」（グループに参加）ボタンです。",
+    "step2Link": "Google グループを開く",
+    "step3Title": "Google Play で先行登録する",
+    "step3Body": "登録のページを開き、Google Play の「テスターになる」ボタンを押します。手順 2 を終えていないと、このページは表示されません。",
+    "step3Link": "登録のページを開く",
+    "step4Title": "Google Play からインストールする",
+    "step4Body": "登録が反映されると、Google Play からインストールできます。反映には数分かかることがあります。",
+    "step4Link": "Google Play を開く",
+    "iosNote": "iPhone をお使いの方は、App Store からインストールできます。",
+    "iosLink": "App Store を開く"
   },
   "landing": {
     "tagline": "目隠しチェスSNS",
@@ -3562,12 +3557,12 @@
       "email_change": "メールアドレスの変更"
     },
     "description": {
-      "signup": "ボタンを押すと、登録を確定します。",
+      "signup": "ボタンを押すと、メールアドレスの確認が完了します。続けて、ユーザー名などを入力して本登録を済ませてください。",
       "recovery": "ボタンを押すと、新しいパスワードを決める画面に進みます。",
       "email_change": "ボタンを押すと、メールアドレスの変更を確定します。"
     },
     "button": {
-      "signup": "登録を確定する",
+      "signup": "確認する",
       "recovery": "パスワードの設定に進む",
       "email_change": "変更を確定する"
     },
@@ -3829,7 +3824,7 @@
       "suggestCta": "編集を提案する",
       "signInToSuggest": "編集を提案するにはサインインしてください。",
       "formHint": "変更したい箇所のみを編集してください。現在の内容と完全に同じ提案は自動的に拒否されます。",
-      "deletedProposer": "(退会したユーザー)",
+      "anonymousProposer": "匿名ユーザー",
       "proposerComment": "提案者からの説明",
       "justNow": "たった今",
       "status": {
@@ -3917,18 +3912,22 @@
       "description": "AIに目隠しチェスで勝てるようになるためのカリキュラムを用意しています。",
       "playCta": "AIと対局する"
     },
-    "helpTour": {
-      "title": "使い方がわからないときは？",
-      "demoTitle": "最新のアクティビティ",
-      "demoHint": "? を押すと、その画面の使い方が表示されます",
-      "label": "ヘルプ",
-      "demoTourTitle": "ヘルプツアー",
-      "demoTourText": "このように、その画面の使い方をその場で案内します",
-      "note": "? がない画面もあります"
+    "appInstall": {
+      "title": {
+        "ios": "iPhone アプリでも練習できます",
+        "android": "Android アプリでも練習できます",
+        "other": "スマートフォンアプリでも練習できます"
+      },
+      "description": "アプリなら、ホーム画面からすぐに練習を始められます。",
+      "androidCta": "Android 版の先行登録へ",
+      "androidNote": "Android 版は現在テスト配信中です。先行登録するとインストールできます。",
+      "sameAccount": "アプリには、いま登録したアカウントでログインできます。"
     },
     "joinAnnouncement": {
       "title": "参加をタイムラインでお知らせしますか？",
       "previewLabel": "プレビュー",
+      "avatarHint": "アバターを設定すると、タイムラインで目に留まりやすくなります。",
+      "setAvatar": "アバターを設定する",
       "retentionNote": "タイムラインには{days}日間表示され、その後は自動で消えます",
       "deleteNote": "投稿後はカードの「⋯」メニューからいつでも削除できます",
       "post": "タイムラインに投稿する",
@@ -3961,8 +3960,7 @@
       "viewExpLeaderboard": "Exp ランキングを見る",
       "accountTitle": "アカウント",
       "accountSettingsTitle": "アカウント設定",
-      "subscriptionTitle": "サブスクリプション",
-      "benefitsTitle": "特典",
+      "subscriptionTitle": "毎月の支援",
       "practiceTitle": "練習",
       "myPositionMemory": "ポジションの記憶",
       "myPuzzles": "パズル"
@@ -4023,45 +4021,6 @@
       "unknown": "その他"
     },
     "takeChallenge": "チャレンジする"
-  },
-  "MypageBenefits": {
-    "title": "特典",
-    "sectionTitle": "広告非表示特典",
-    "breadcrumbMypage": "マイページ",
-    "adFree": {
-      "statusActive": "広告非表示が有効です",
-      "statusInactive": "現在広告非表示は有効ではありません",
-      "activeUntil": "{date}まで",
-      "activeIndefinitely": "永年有効（期限なし）",
-      "sourceSubscription": "サブスクリプション",
-      "learnHowToEarn": "広告非表示特典の獲得方法を見る",
-      "viewFullHistory": "すべての履歴を見る",
-      "grantPeriod": "{startDate} 〜 {endDate}",
-      "grantStatusActive": "有効",
-      "grantStatusUpcoming": "開始前",
-      "grantStatusExpired": "終了",
-      "tableSourceHeader": "ソース",
-      "tablePeriodHeader": "期間",
-      "tableStatusHeader": "ステータス"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "運営からの付与",
-      "topic_post": "トピック投稿による付与",
-      "position_creation": "問題投稿による付与"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "特典履歴",
-    "sectionTitle": "付与された特典",
-    "breadcrumbMypage": "マイページ",
-    "breadcrumbBenefits": "特典",
-    "showing": "{total}件中 {from}-{to}件を表示",
-    "empty": "付与された特典はありません。",
-    "grantPeriod": "{startDate} 〜 {endDate}",
-    "statusActive": "有効",
-    "statusUpcoming": "開始前",
-    "statusExpired": "終了",
-    "statusRevoked": "取り消し"
   },
   "MypageLikes": {
     "title": "いいねした投稿",
@@ -4164,7 +4123,7 @@
     "repertoireChunkLinkedMessage": "{actor} さんがあなたの型の局面にチャンクを紐づけました",
     "chunkEditRequestSubmittedMessage": "{actor} さんがあなたのチャンクに編集リクエストを送信しました",
     "chunkEditRequestAcceptedMessage": "{actor} さんがあなたの編集リクエストを採用しました",
-    "newChunkDraftMessage": "{actor} さんがチャンクの下書きを投稿しました",
+    "newChunkDraftMessage": "{actor} さんが提案募集中のチャンクを投稿しました",
     "chunkPublishedMessage": "{actor} さんがチャンクを公開しました",
     "newGameMessage": "{actor} さんが対局を公開しました",
     "newPositionMemoryMessage": "{actor} がポジション記憶の問題を作成しました",
@@ -4174,12 +4133,6 @@
     "memoryForkedMessage": "{actor} があなたのポジション記憶をフォークしました",
     "achievementSingleMessage": "{name} を獲得しました",
     "achievementMultipleMessage": "{count}件のアチーブメントを獲得しました",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "トピックの投稿のお礼として、{days}日間の広告非表示特典が付与されました",
-        "default": "{days}日間の広告非表示特典が付与されました"
-      }
-    },
     "rankGrantMessage": {
       "default": "{rankName}が付与されました"
     },
@@ -4453,7 +4406,6 @@
       "username": "Username",
       "filterByStatus": "Status",
       "allStatuses": "All",
-      "plan": "プラン",
       "premium": "Premium",
       "free": "Free",
       "viewSubscriptions": "サブスクリプション",
@@ -4467,10 +4419,16 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
+      "tzCountry": "TZの国",
+      "tzCountryNow": "現在 {country}",
+      "declaredCountryUnseen": "申告と不一致",
+      "declaredCountryUnseenTitle": "{country} と申告しているが、その国のタイムゾーンで一度も練習していない",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Not recorded",
+      "filterByPlatform": "Signup Platform",
+      "allPlatforms": "All",
       "copyUserId": "ユーザーIDをコピー",
       "copyUserIdSuccess": "コピーしました",
       "columnId": "ID",
@@ -4483,6 +4441,10 @@
         "basicInfo": "基本情報",
         "accountId": "アカウントID",
         "country": "国",
+        "tzCountry": "タイムゾーンの国",
+        "tzCountryNow": "現在 {country}",
+        "tzCountryNone": "タイムゾーンに国がない",
+        "declaredCountryUnseen": "この国での練習記録なし",
         "role": "ロール",
         "rankSection": "段級位",
         "currentRank": "現在の段級位",
@@ -4499,7 +4461,28 @@
         "modReason": "理由",
         "modActor": "実行者",
         "modDate": "日時",
-        "adminActions": "管理操作"
+        "adminActions": "管理操作",
+        "streakSection": "ストリークとリマインダー",
+        "currentStreak": "現在のストリーク",
+        "longestStreak": "最長ストリーク",
+        "lastPracticeDate": "最後に練習した日",
+        "lastPracticeDateValue": "{date}（記録 {days} 日）",
+        "neverPractised": "練習の記録なし",
+        "streakToday": "基準日",
+        "streakDisplay": "ストリークの表示",
+        "shown": "表示",
+        "hidden": "非表示",
+        "reminder": "リマインダー",
+        "off": "OFF",
+        "lastRemindedOn": "最後に送った日",
+        "pushDevices": "プッシュ端末数",
+        "practiceLocations": "練習した場所",
+        "practiceLocationDays": "{days}日 · {from} – {to}",
+        "removedChallengeResultsSection": "無効化されたチャレンジ記録",
+        "noRemovedChallengeResults": "無効化されたチャレンジ記録はありません",
+        "removedChallengeResultsBadge": "{count, plural, other {チャレンジ記録 # 件を無効化}}",
+        "removedAt": "無効化日時",
+        "viewRemovedChallengeResults": "チャレンジ記録一覧で開く"
       }
     },
     "stats": {
@@ -4509,7 +4492,14 @@
       "usersByLevelHelp": "レベルは練習と AI 対局の完了で上がるため、これは利用頻度の分布です。Lv0 は結果を保存したが 100 Exp 未満のユーザー、「Exp なし」は一度も結果を保存していないユーザーです。",
       "usersBySignupMethod": "Users by Signup Method",
       "noData": "データがありません",
-      "jumpTo": "移動",
+      "chartTabs": "グラフ",
+      "tabs": {
+        "country": "国",
+        "rank": "ランク",
+        "level": "レベル",
+        "streak": "ストリーク",
+        "signupMethod": "登録方法"
+      },
       "users": "人",
       "unknownCountry": "不明",
       "rankNames": {
@@ -4529,13 +4519,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "現在のストリーク別ユーザー数",
+      "usersByStreakHelp": "ストリークは、リマインダーに保存されたタイムゾーン（無ければ最後に練習した日のタイムゾーン）での「今日」を基準に数えています。一度も練習していないユーザーは「なし」に入ります。",
+      "streakSummary": {
+        "activeStreaks": "ストリーク継続中",
+        "practisedToday": "今日練習した",
+        "reminderEnabled": "リマインダー ON",
+        "reminderWithoutDevice": "ON だが端末なし",
+        "displayDisabled": "ストリーク非表示"
+      },
+      "streakBuckets": {
+        "0": "なし",
+        "1": "1日",
+        "2": "2日",
+        "3-6": "3–6日",
+        "7-13": "7–13日",
+        "14-29": "14–29日",
+        "30plus": "30日以上"
       }
     },
     "filters": {
       "clearAll": "すべてクリア",
       "country": "国",
       "rank": "ランク",
-      "level": "レベル"
+      "level": "レベル",
+      "streak": "現在のストリーク"
     },
     "subscriptions": "Subscriptions",
     "subscriptionsTable": {
@@ -4904,92 +4913,6 @@
         "publishedConfirmCancel": "キャンセル"
       }
     },
-    "ads": "広告",
-    "adsManagement": {
-      "title": "広告管理",
-      "slot": "スロット",
-      "surfaces": "掲載面",
-      "href": "リンク URL",
-      "hrefHint": "ネットワークから受け取った URL を、clickref を付けずにそのまま貼ってください（Awin の管理画面がサンプルの clickref を付けて渡してくることがあり、そのままだとこの creative の計測が潰れます）。この creative を識別する clickref は描画時に自動で付与され、Awin のレポートで creative 別にクリックを分解できます。",
-      "hrefNotSet": "URL 未設定",
-      "hrefNotSetHint": "シードのプレースホルダ URL のままです。実際のリンク先に差し替えてから有効化してください。",
-      "isActive": "有効",
-      "actions": "操作",
-      "edit": "編集",
-      "creativeId": "クリエイティブ ID",
-      "copyId": "クリエイティブ ID をコピー",
-      "copiedId": "コピーしました",
-      "save": "保存",
-      "cancel": "キャンセル",
-      "saving": "保存中...",
-      "active": "有効",
-      "inactive": "無効",
-      "noCreatives": "クリエイティブがありません。",
-      "creatives": "クリエイティブ",
-      "manage": "管理",
-      "newCreative": "新規クリエイティブ",
-      "createTitle": "広告クリエイティブの作成",
-      "slotPlaceholder": "例: native-ad",
-      "hrefPlaceholder": "https://example.com",
-      "create": "作成",
-      "creating": "作成中...",
-      "kind": "種別",
-      "summary": "概要",
-      "editTitle": "広告クリエイティブの編集",
-      "avatar": "アバター",
-      "avatarAlt": "アバターの代替テキスト",
-      "avatarUpload": "画像をアップロード",
-      "avatarUploading": "アップロード中...",
-      "avatarHintCreate": "先に保存すると、編集画面でアバターをアップロードできます。",
-      "cardTitle": "タイトル",
-      "cardDescription": "説明",
-      "cardCopyHint": "各言語のコピーを入力してください。英語は必須で、未入力の言語ではこの英語が表示されます。",
-      "thumbDescriptionHint": "保存形式の都合で必須ですが、次のパズルのグリッドでは描画されません（あのタイルはサムネイルと1行のタイトルのみ）。読者の目に触れないので内容は何でも構いません。",
-      "reorderHint": "ドラッグで並べ替え。",
-      "thumbnail": "サムネイル",
-      "thumbnailFen": "盤面（FEN）",
-      "thumbnailFenPlaceholder": "FEN文字列",
-      "thumbnailImageUpload": "画像をアップロード",
-      "thumbnailImageUploading": "アップロード中...",
-      "thumbnailImageHintCreate": "先に保存してから、編集画面でサムネイル画像をアップロードしてください。",
-      "thumbnailAlt": "サムネイルの代替テキスト",
-      "tileIcon": "タイルの絵文字",
-      "tileIconHint": "タイトルの前に表示する絵文字を1つ。練習グリッドのタイルはすべて絵文字を持つので、これがないとそのタイルだけが周囲から浮きます。",
-      "preview": "プレビュー",
-      "previewCaption": "プレビューは英語のコピーです。「広告」ラベルとスポンサー名は描画時に閲覧者ごとにローカライズされます。",
-      "thumbnailImageOverride": "上書き画像（任意）",
-      "thumbnailImageRemove": "画像を削除",
-      "linksTitle": "タイトル別リンク",
-      "linksIntro": "英語タイトルが同じクリエイティブは、スロットが違っても同じものの広告です。ここでリンクを一度設定するとそのすべてに反映され、有効・無効もまとめて切り替えられます。",
-      "linksMixed": "リンクが不一致",
-      "linksApply": "{count} 件に適用",
-      "linksApplied": "{count} 件のクリエイティブを更新しました。",
-      "linksActiveCount": "{active} / {total} 件が有効",
-      "linksActivate": "{count} 件をまとめて有効化",
-      "linksDeactivate": "{count} 件をまとめて無効化",
-      "linksActivateBlocked": "先にリンクを設定してください。プレースホルダ URL のままのクリエイティブがあります。"
-    },
-    "grants": {
-      "title": "特典付与",
-      "navLabel": "特典付与",
-      "noGrantsFound": "特典が見つかりません",
-      "showing": "全 {total} 件中 {from}–{to} 件を表示",
-      "columns": {
-        "user": "ユーザー",
-        "benefit": "特典",
-        "grantType": "付与種別",
-        "reason": "理由",
-        "period": "期間",
-        "status": "状態",
-        "actions": "操作"
-      },
-      "status": {
-        "revoked": "取消済み",
-        "expired": "期限切れ",
-        "upcoming": "開始前",
-        "active": "有効"
-      }
-    },
     "achievements": {
       "title": "実績",
       "navLabel": "実績",
@@ -5034,6 +4957,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "このプロフィールは非公開です。あなた以外には表示されず、投稿などの作者名は「匿名ユーザー」と表示されます。",
+    "visibilitySettingsLink": "公開範囲を変更",
     "title": "{displayName}のプロフィール",
     "pageTitle": "プロフィール",
     "defaultDescription": "{displayName}のBlindfold Chessプロフィール",
@@ -6036,43 +5961,89 @@
       "weak": "パスワードが脆弱です。より強力なパスワードを選択してください。"
     }
   },
-  "pricing": {
-    "title": "料金プラン",
-    "description": "あなたに合ったプランをお選びください",
-    "subtitle": "Blindfold Chess を支援して、広告なしの体験をお楽しみください",
-    "freePlan": {
-      "name": "フリー",
-      "price": "$0",
-      "feature1": "AIレビューを除く全機能"
+  "support": {
+    "title": "Blindfold Chess を支援する",
+    "pageTitle": "サポート",
+    "heading": "{siteName}を支援する",
+    "description": "Blindfold Chess は、すべての機能を無料・広告なしで提供しています。毎月、または一度だけ支援できます。",
+    "intro1": "{siteName}は、すべての機能を無料・広告なしで提供しています。",
+    "intro2": "サーバーや開発の費用は、支援してくださる方々によって支えられています。",
+    "intro3": "支援は任意です。支援の有無で使える機能は変わりません。",
+    "monthly": {
+      "heading": "毎月支援する",
+      "perMonth": "/ 月",
+      "customLabel": "その他の金額",
+      "amountHint": "{min}〜{max} の1ドル単位で入力できます。",
+      "start": "毎月 {amount} で支援する",
+      "supporting": "毎月の支援をいただいています。ありがとうございます。",
+      "manage": "支援内容を管理する"
     },
-    "adFreePlan": {
-      "name": "広告なし",
-      "price": "$1",
-      "priceUnit": "/ 月",
-      "feature1": "サービス内の全機能",
-      "feature2": "すべての広告を非表示",
-      "feature3": "AIレビュー（1 日 {limit} 回まで）"
+    "oneTime": {
+      "heading": "一度だけ支援する",
+      "description": "金額は次の画面で入力できます。",
+      "button": "一度だけ支援する"
     },
-    "currentPlan": "現在のプラン",
-    "subscribe": "登録する",
-    "managePlan": "プランを管理"
+    "thanks": "ご支援ありがとうございます。",
+    "error": {
+      "generic": "お支払いの画面を開けませんでした。少し待ってからもう一度お試しください。",
+      "rateLimited": "試行回数が上限に達しました。しばらく待ってからもう一度お試しください。"
+    },
+    "notes": {
+      "payment": "お支払いは Stripe で安全に処理されます。金額は米ドルです。",
+      "monthlyChange": "毎月の支援は、マイページからいつでも金額の変更・停止ができます。",
+      "refund": "支援は寄付金控除の対象ではありません。お支払い後の返金は原則として行っていません。誤ってお支払いの場合は<contact>お問い合わせ</contact>ください。"
+    },
+    "badge": {
+      "heading": "サポーターバッジ",
+      "descriptionEligible": "ご支援ありがとうございます。表示名の横に付けるバッジを選べます。形と色は自由に組み合わせられます。変わるのは名前の見た目だけです。",
+      "descriptionLocked": "月額・単発を問わず一度でも支援してくださった方は、表示名の横に付けるバッジを選べます。",
+      "previewName": "あなたの名前",
+      "shapeLegend": "形",
+      "colorLegend": "色",
+      "wear": "このバッジを付ける",
+      "update": "バッジを変更する",
+      "remove": "バッジを外す",
+      "saved": "バッジを保存しました。",
+      "removed": "バッジを外しました。",
+      "error": "保存できませんでした。しばらくしてからもう一度お試しください。",
+      "shapes": {
+        "heart": "ハート",
+        "star": "星",
+        "crown": "王冠",
+        "gem": "宝石",
+        "sparkle": "きらめき",
+        "shield": "盾"
+      },
+      "colors": {
+        "gold": "金",
+        "silver": "銀",
+        "bronze": "銅",
+        "red": "赤",
+        "pink": "ピンク",
+        "purple": "紫",
+        "blue": "青",
+        "green": "緑"
+      }
+    }
   },
   "MypageSubscription": {
-    "title": "サブスクリプション",
-    "sectionTitle": "現在のプラン",
+    "title": "毎月の支援",
+    "sectionTitle": "支援の状況",
     "breadcrumbMypage": "マイページ",
-    "successMessage": "サブスクリプションが有効になりました！広告が非表示になります。",
-    "noSubscription": "有効なサブスクリプションがありません",
-    "noSubscriptionDescription": "サブスクリプションに登録して、広告を非表示にしましょう。",
-    "viewPlans": "プランを見る",
-    "adFreePlan": "広告なしプラン",
+    "successMessage": "毎月の支援を開始しました。ありがとうございます。",
+    "noSubscription": "毎月の支援はしていません",
+    "noSubscriptionDescription": "Blindfold Chess は支援によって運営されています。",
+    "viewSupportOptions": "支援について見る",
+    "supporterPlan": "サポーター",
     "statusActive": "有効",
-    "statusCanceling": "解約予定",
+    "statusCanceling": "停止予定",
     "statusInactive": "無効",
-    "cancelingNote": "サブスクリプションは解約済みです。",
-    "accessUntil": "{date} まで広告なしでご利用いただけます",
+    "cancelingNote": "毎月の支援は停止の手続き済みです。",
+    "endsOn": "{date} に終了します",
+    "monthlyAmount": "毎月の支援額",
+    "amountPerMonth": "{amount} / 月",
     "nextBilling": "次回請求日",
-    "manageSubscription": "サブスクリプションを管理"
+    "manageSupport": "支援内容を管理する"
   },
   "MypageAccount": {
     "title": "アカウント",
@@ -6196,8 +6167,6 @@
       "criteria": "合格基準",
       "requirements": "合格条件",
       "achieved": "達成済み",
-      "benefits": "特典",
-      "benefitsAdFree": "サービス内の広告が非表示になります。",
       "criteriaDescriptions": {
         "mukyu": "目隠しチェスの簡単なトレーニングを始める準備ができていること。",
         "5kyu": "代数記法（例：e4、Bg7）から、該当するチェスボード上のマスを正しく特定できること。",
@@ -6311,7 +6280,8 @@
   "MobileTabBar": {
     "games": "ゲーム一覧",
     "practice": "練習",
-    "topics": "トピック"
+    "topics": "トピック",
+    "support": "支援"
   },
   "dojo": {
     "pageTitle": "道場",
@@ -6819,6 +6789,7 @@
   "Footer": {
     "resources": "リソース",
     "support": "サポート",
+    "supportUs": "支援する",
     "legal": "法的情報",
     "app": "アプリ"
   },
@@ -6903,10 +6874,27 @@
   },
   "Streak": {
     "note": "{days}日連続",
-    "longest": "最長 {days}日"
+    "longest": "最長 {days}日",
+    "appModal": {
+      "open": "アプリのリマインダーについて",
+      "title": "毎日の練習をアプリでお知らせ",
+      "descriptionPhone": "スマホアプリなら、決まった時間にプッシュ通知で練習をお知らせします。連続記録を途切れさせずに続けられます。",
+      "descriptionDesktop": "スマホアプリなら、決まった時間にプッシュ通知で練習をお知らせします。連続記録を途切れさせずに続けられます。お使いのスマホでインストールしてください。",
+      "scanHint": "スマホのカメラで読み取ると App Store が開きます",
+      "badgeAlt": "App Store からダウンロード",
+      "qrLabel": "App Store のアプリのページを開く QR コード",
+      "androidTesters": "Android 版の先行登録を受け付けています",
+      "androidCta": "Android 版の先行登録へ",
+      "alreadyInstalled": "インストール済みの方は",
+      "openSettings": "アプリの設定を開く",
+      "sameAccount": "アプリには今のアカウントでそのままログインできます。"
+    }
   },
   "StreakReminder": {
     "title": "今日の練習",
     "body": "数分だけでも、盤を思い浮かべてみませんか。"
+  },
+  "supporterBadge": {
+    "label": "サポーター"
   }
 }

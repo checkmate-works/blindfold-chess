@@ -1,6 +1,5 @@
 {
   "Common": {
-    "deletedUser": "(usuario eliminado)",
     "anonymousUser": "Anónimo",
     "lastUpdated": "Última actualización: {date}",
     "pagination": {
@@ -612,7 +611,9 @@
     "privacy": {
       "description": "Controla qué pueden ver los demás sobre tu actividad.",
       "hideFromLeaderboard": "Ocultarme de la clasificación",
-      "hideFromLeaderboardHelp": "Dejarás de aparecer en todas las clasificaciones (desafíos y Exp, todos los períodos) y tu propia posición también quedará oculta. Además, quedarás excluido de las futuras insignias mensuales de clasificación. Las insignias ya obtenidas y las publicaciones anteriores del feed se conservan. Se aplica de inmediato."
+      "hideFromLeaderboardHelp": "Dejarás de aparecer en todas las clasificaciones (desafíos y Exp, todos los períodos) y tu propia posición también quedará oculta. Además, quedarás excluido de las futuras insignias mensuales de clasificación. Las insignias ya obtenidas y las publicaciones anteriores del feed se conservan. Se aplica de inmediato.",
+      "privateProfile": "Hacer privado mi perfil",
+      "privateProfileHelp": "Nadie más podrá abrir tu página de perfil, y tu nombre se mostrará como «Anónimo» en todo lo que hayas publicado —publicaciones, partidas, problemas, katas— y en las clasificaciones (también cuando lo veas tú). Tu actividad deja de aparecer en la cronología de inicio, tus seguidores no reciben avisos de tus nuevas publicaciones y nadie puede empezar a seguirte. El contenido que publicaste sigue siendo público. En algunas páginas el nombre del autor puede tardar un poco en cambiar."
     },
     "game": {
       "title": "Configuración del Tablero",
@@ -769,7 +770,7 @@
       "description": "Los tipos desactivados dejarán de enviarte notificaciones.",
       "types": {
         "new_position": "Nuevas publicaciones de problemas",
-        "new_chunk_draft": "Nuevos borradores de chunk",
+        "new_chunk_draft": "Nuevos chunks que buscan sugerencias",
         "chunk_published": "Chunk publicado",
         "new_game": "Nuevas partidas",
         "new_comment_on_topic": "Comentarios en tus publicaciones",
@@ -798,10 +799,6 @@
       "invalidMove": {
         "question": "Introduje un movimiento correcto pero obtuve el error \"Movimiento inválido\".",
         "answer": "Cuando dos piezas del mismo tipo (como caballos o torres) pueden moverse a la misma casilla, necesitas especificar cuál pieza mover explícitamente, como Cgf3 o Tad8. Puedes activar la visualización de movimientos legales en la <settingsLink>configuración</settingsLink> para ayudarte con esto."
-      },
-      "ads": {
-        "question": "¿Por qué hay anuncios en este sitio?",
-        "answer": "Este servicio se proporciona de forma gratuita, pero mantener servidores y dominios tiene costos. Los ingresos publicitarios ayudan a cubrir estos gastos. Además, los ingresos de programas de afiliados también se utilizan para cubrir los costos operativos. Para más información, consulta nuestra <affiliateLink>Divulgación de Afiliados</affiliateLink>."
       },
       "chessEngine": {
         "question": "¿Qué motor de ajedrez usa la IA?",
@@ -2118,7 +2115,7 @@
       "help": {
         "label": "Ayuda"
       },
-      "deletedProposer": "(usuario eliminado)",
+      "anonymousProposer": "Anónimo",
       "deletedChunk": "(chunk eliminado)",
       "proposerComment": "Motivo del proponente",
       "justNow": "ahora mismo",
@@ -2183,7 +2180,7 @@
       "breadcrumb": "Historial de ediciones",
       "empty": "Aún no hay ediciones registradas.",
       "legacyEditNotice": "Esto se editó antes de que comenzara el seguimiento detallado del historial.",
-      "deletedEditor": "(usuario eliminado)",
+      "anonymousEditor": "Anónimo",
       "justNow": "ahora mismo",
       "emptyValue": "(vacío)",
       "fields": {
@@ -2290,11 +2287,6 @@
         "description": "En la cronología aparecen temas como aperturas y nuevos puzles. También se muestran los cambios en lo más alto de la clasificación, pero las entradas de este tipo se conservan un mes — las más antiguas se eliminan."
       }
     }
-  },
-  "nativeAd": {
-    "avatarLabel": "Ad",
-    "sponsorName": "Lectura recomendada",
-    "disclosure": "Anuncio"
   },
   "gamesPage": {
     "tabs": {
@@ -2586,7 +2578,6 @@
       },
       "dan": {
         "title": "Has cumplido las condiciones para el cinturón negro (1.er Dan)",
-        "perk": "Los poseedores del cinturón negro están exentos de anuncios.",
         "signUpBody": "Regístrate y, cuando ganes una partida así con la sesión iniciada, ascenderás al cinturón negro."
       },
       "guestPromotion": {
@@ -2861,11 +2852,6 @@
     "aiReview": {
       "tab": "Revisión IA",
       "disclaimer": "Revisión generada por IA a partir del análisis de Stockfish (modelo: {model}). Puede contener errores.",
-      "notGenerated": "Todavía no se ha generado una revisión IA de esta partida.",
-      "generateButton": "Generar revisión IA",
-      "analyzing": "Analizando con Stockfish… ({done}/{total} posiciones)",
-      "cancel": "Cancelar",
-      "retry": "Intentar de nuevo",
       "bestMoveLabel": "Mejor jugada",
       "sections": {
         "summary": "Resumen de la partida",
@@ -2885,33 +2871,8 @@
         "mistake": "Error",
         "blunder": "Error grave"
       },
-      "errors": {
-        "not_authenticated": "Inicia sesión e inténtalo de nuevo.",
-        "invalid_input": "Los datos del análisis no eran válidos. Inténtalo de nuevo.",
-        "not_found": "Esta partida ya no está disponible.",
-        "not_owner": "Solo quien publicó esta partida puede generar su revisión IA.",
-        "game_not_eligible": "Esta partida es demasiado corta o demasiado larga para una revisión automática.",
-        "rate_limited": "Has alcanzado el límite diario de revisiones IA. Inténtalo mañana.",
-        "llm_error": "El entrenador IA no pudo generar la revisión. Inténtalo más tarde.",
-        "unexpected_error": "Algo salió mal. Inténtalo más tarde.",
-        "analysis_failed": "El análisis del motor falló. Recarga la página e inténtalo de nuevo.",
-        "subscription_required": "Generar una revisión IA requiere una suscripción."
-      },
       "languageNote": "Esta revisión está escrita en {language}.",
-      "confirm": {
-        "title": "¿Generar una revisión IA?",
-        "message": "Nota: la revisión será visible para todos y no se podrá eliminar después.",
-        "languageLabel": "Idioma de la revisión",
-        "languageHelp": "Cada partida tiene una sola revisión. Se mostrará a todos los visitantes en el idioma que elijas aquí.",
-        "submit": "Generar",
-        "cancel": "Cancelar"
-      },
-      "principleLabel": "Principio",
-      "submitting": "Enviando tu solicitud…",
-      "queued": {
-        "title": "Revisión IA solicitada",
-        "body": "El entrenador IA está escribiendo tu revisión. Suele tardar uno o dos minutos; recibirás una notificación cuando esté lista, así que puedes salir de esta página."
-      }
+      "principleLabel": "Principio"
     },
     "discussion": {
       "wholeGame": "Toda la partida",
@@ -3190,9 +3151,6 @@
     "analyticsPrivacyPolicy": "Los datos recopilados por Google Analytics se gestionan según la Política de Privacidad de Google. Para más detalles, consulta:",
     "googlePrivacyPolicyLink": "Política de Privacidad de Google",
     "analyticsConsent": "Google Analytics solo se carga después de que des tu consentimiento en el banner de cookies. Si lo rechazas, nunca se carga y no se instala ninguna cookie analítica. Puedes cambiar tu elección en cualquier momento desde «Configuración de cookies» en el pie de página.",
-    "advertisingTitle": "Publicidad",
-    "advertisingDescription": "El Sitio sirve por sí mismo sus espacios publicitarios y de afiliados. Cuál se muestra lo decide la página en la que aparece, no la información sobre ti: en este sitio no funciona ninguna red publicitaria de terceros, no se elabora ningún perfil y no se instalan cookies publicitarias. Al seguir un enlace de afiliado, puede transmitirse a la red de afiliados del comerciante un identificador del espacio para que el clic pueda atribuirse.",
-    "advertisingLearnMore": "Para más información sobre los enlaces de afiliados, consulta:",
     "localStorageTitle": "Uso del Almacenamiento Local",
     "localStorageDescription": "El Sitio utiliza el almacenamiento local del navegador para los siguientes propósitos:",
     "localStorageItem1": "Guardar el progreso del juego y la configuración del usuario",
@@ -3215,7 +3173,7 @@
     "cookieDetailsDescription": "Los siguientes tipos de cookies se utilizan en el Sitio:",
     "cookieDetailsItem1": "Cookies esenciales — Utilizadas para registrar el consentimiento de cookies",
     "cookieDetailsItem2": "Cookies analíticas — Utilizadas para análisis de acceso (Google Analytics)",
-    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma, los avisos descartados y si tu plan oculta los anuncios",
+    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma y los avisos descartados",
     "cookieDetailsNote": "Las cookies analíticas son las únicas que requieren tu consentimiento, y el banner de cookies es donde lo das o lo rechazas. Puedes cambiar tu elección en cualquier momento desde «Configuración de cookies» en el pie de página.",
     "dataRetentionTitle": "Retención de Datos",
     "dataRetentionDescription": "Los períodos de retención de datos varían según el tipo:",
@@ -3262,7 +3220,7 @@
     "accountDeletionTitle": "Eliminación de cuenta y tratamiento del contenido",
     "accountDeletionDescription": "Cuando eliminas tu cuenta, tus datos se tratan como se describe a continuación. Revísalo antes de usar las funciones de cuenta.",
     "accountDeletionItem1": "La información personal asociada a tu cuenta (como tu nombre visible, los datos de tu perfil y tu imagen de avatar) se elimina o se anonimiza al eliminar la cuenta.",
-    "accountDeletionItem2": "El contenido que hayas compartido públicamente —como publicaciones del foro, comentarios, posiciones y problemas enviados, chunks y katas (repertorios de apertura)— puede permanecer disponible en el Servicio tras eliminar tu cuenta, con su autoría anonimizada (mostrada como usuario eliminado).",
+    "accountDeletionItem2": "El contenido que hayas compartido públicamente —como publicaciones del foro, comentarios, posiciones y problemas enviados, chunks y katas (repertorios de apertura)— puede permanecer disponible en el Servicio tras eliminar tu cuenta, con su autoría anonimizada (mostrada como «Anónimo»).",
     "accountDeletionItem3": "Si deseas que se elimine algún contenido concreto que hayas creado, contáctanos y lo gestionaremos de forma individual.",
     "userResponsibilitiesTitle": "Responsabilidades del Usuario",
     "userResponsibilitiesDescription": "Al usar el Servicio, por favor ten en cuenta lo siguiente:",
@@ -3394,7 +3352,44 @@
   "appDownload": {
     "badgeAlt": "Descárgalo en el App Store",
     "qrLabel": "Código QR que abre la página de la aplicación en el App Store",
-    "androidComingSoon": "La versión para Android está en preparación"
+    "androidTesters": "Acceso anticipado a la aplicación para Android",
+    "banner": {
+      "regionLabel": "Consigue la aplicación",
+      "dismiss": "Cerrar",
+      "ios": {
+        "subtitle": "Disponible en el App Store",
+        "cta": "Obtener"
+      },
+      "android": {
+        "subtitle": "Acceso anticipado en Android",
+        "cta": "Detalles"
+      }
+    }
+  },
+  "androidBeta": {
+    "title": "Acceso anticipado a la aplicación para Android",
+    "description": "Cómo empezar a usar la aplicación para Android antes de su lanzamiento oficial.",
+    "intro": "Antes de su lanzamiento oficial, la aplicación para Android está disponible en Google Play para quienes se registran en el acceso anticipado. Solo instálala y úsala con normalidad.",
+    "dataNote": "Tu progreso se guarda en tu cuenta, así que se sincroniza con la web y se conserva tras el lanzamiento oficial. Vale tanto para una cuenta que ya tengas como para una que crees en la aplicación.",
+    "whyNotStore": "Hasta el lanzamiento oficial, no basta con abrir la página de Google Play para instalar la aplicación. Sigue los cuatro pasos a continuación, en orden.",
+    "step1Title": "Inicia sesión con tu cuenta de Google",
+    "step1Body": "En el navegador, inicia sesión con la misma cuenta de Google que usas para Google Play en tu dispositivo Android. Si no has iniciado sesión, no podrás unirte al grupo en el siguiente paso. Usa esta cuenta en todos los pasos siguientes.",
+    "step1Link": "Iniciar sesión en Google",
+    "step2Title": "Únete al Grupo de Google del acceso anticipado",
+    "step2Body": "Abre la página del grupo y pulsa el botón «Unirse al grupo», justo debajo del nombre del grupo. Si aparece una pantalla de confirmación, pulsa también allí «Unirse al grupo».",
+    "step2Aside": "El nombre del grupo dice «Testers» (probadores), pero no hace falta enviar comentarios.",
+    "step2Note": "Aunque hayas iniciado sesión, la página indica que no tienes permiso para acceder a este contenido hasta que te unas. Es lo normal: pulsa «Unirse al grupo» de todos modos.",
+    "step2ImageAlt": "Página del Grupo de Google en inglés, con el botón «Join group» («Unirse al grupo») marcado en rojo debajo del nombre del grupo y, más abajo, el mensaje «You don't have permission to access this content» («No tienes permiso para acceder a este contenido»).",
+    "step2ImageCaption": "La página del grupo, en inglés. El botón marcado en rojo es «Join group» («Unirse al grupo»).",
+    "step2Link": "Abrir el Grupo de Google",
+    "step3Title": "Regístrate en Google Play",
+    "step3Body": "Abre la página de registro y pulsa el botón de Google Play para hacerte tester. La página no está disponible hasta que hayas completado el paso 2.",
+    "step3Link": "Abrir la página de registro",
+    "step4Title": "Instala desde Google Play",
+    "step4Body": "Una vez que tu registro se haya hecho efectivo, podrás instalar la aplicación desde Google Play. Esto puede tardar unos minutos.",
+    "step4Link": "Abrir Google Play",
+    "iosNote": "En un iPhone, puedes instalar la aplicación desde el App Store.",
+    "iosLink": "Abrir el App Store"
   },
   "landing": {
     "tagline": "Comunidad de Ajedrez a Ciegas",
@@ -3562,12 +3557,12 @@
       "email_change": "Cambia tu correo electrónico"
     },
     "description": {
-      "signup": "Pulsa el botón para completar tu registro.",
+      "signup": "Pulsa el botón para terminar de confirmar tu correo electrónico. Después elegirás tu nombre de usuario y los demás datos para completar el registro.",
       "recovery": "Pulsa el botón para continuar y elegir una nueva contraseña.",
       "email_change": "Pulsa el botón para confirmar tu nuevo correo electrónico."
     },
     "button": {
-      "signup": "Completar registro",
+      "signup": "Confirmar",
       "recovery": "Continuar para establecer la contraseña",
       "email_change": "Confirmar el cambio"
     },
@@ -3829,7 +3824,7 @@
       "suggestCta": "Sugerir una edición",
       "signInToSuggest": "Inicia sesión para sugerir una edición.",
       "formHint": "Edita solo lo que quieras cambiar. Los envíos idénticos a los valores actuales se rechazan automáticamente.",
-      "deletedProposer": "(usuario eliminado)",
+      "anonymousProposer": "Anónimo",
       "proposerComment": "Motivo del autor de la sugerencia",
       "justNow": "ahora mismo",
       "status": {
@@ -3917,18 +3912,22 @@
       "description": "Un plan de estudios diseñado para que ganes partidas a ciegas contra la IA.",
       "playCta": "Jugar contra la IA"
     },
-    "helpTour": {
-      "title": "¿No sabes cómo usar una pantalla?",
-      "demoTitle": "Actividad Reciente",
-      "demoHint": "Pulsa ? para ver cómo funciona esa pantalla",
-      "label": "Ayuda",
-      "demoTourTitle": "Recorrido de ayuda",
-      "demoTourText": "Así te guiamos por la pantalla en el momento",
-      "note": "Algunas pantallas no tienen ?"
+    "appInstall": {
+      "title": {
+        "ios": "Practica también con la app para iPhone",
+        "android": "Practica también con la app para Android",
+        "other": "Practica también con la app para móvil"
+      },
+      "description": "Con la app, la práctica está a un toque desde tu pantalla de inicio.",
+      "androidCta": "Acceso anticipado en Android",
+      "androidNote": "La app para Android está en fase de pruebas. Regístrate para el acceso anticipado e instálala.",
+      "sameAccount": "Inicia sesión en la app con la cuenta que acabas de crear."
     },
     "joinAnnouncement": {
       "title": "¿Avisamos a todos de que has llegado?",
       "previewLabel": "Vista previa",
+      "avatarHint": "Con un avatar, tu tarjeta destaca más en la línea de tiempo.",
+      "setAvatar": "Elegir un avatar",
       "retentionNote": "Se muestra en la línea de tiempo durante {days} días y luego desaparece automáticamente",
       "deleteNote": "Puedes eliminarla cuando quieras desde el menú ⋯ de la tarjeta",
       "post": "Publicar en la línea de tiempo",
@@ -3961,8 +3960,7 @@
       "viewExpLeaderboard": "Ver Clasificación de Exp",
       "accountTitle": "Cuenta",
       "accountSettingsTitle": "Ajustes de la Cuenta",
-      "subscriptionTitle": "Suscripción",
-      "benefitsTitle": "Beneficios",
+      "subscriptionTitle": "Apoyo mensual",
       "practiceTitle": "Práctica",
       "myPositionMemory": "Memoria de Posición",
       "myPuzzles": "Puzzles"
@@ -4023,45 +4021,6 @@
       "unknown": "Otro"
     },
     "takeChallenge": "Hacer el desafío"
-  },
-  "MypageBenefits": {
-    "title": "Beneficios",
-    "sectionTitle": "Beneficios sin anuncios",
-    "breadcrumbMypage": "Mi Página",
-    "adFree": {
-      "statusActive": "Modo sin anuncios activo",
-      "statusInactive": "El modo sin anuncios no está activo actualmente",
-      "activeUntil": "hasta {date}",
-      "activeIndefinitely": "Permanente: sin fecha de caducidad",
-      "sourceSubscription": "Suscripción",
-      "learnHowToEarn": "Aprende cómo obtener beneficios sin anuncios",
-      "viewFullHistory": "Ver historial completo",
-      "grantPeriod": "{startDate} – {endDate}",
-      "grantStatusActive": "Activa",
-      "grantStatusUpcoming": "Próxima",
-      "grantStatusExpired": "Expirada",
-      "tableSourceHeader": "Fuente",
-      "tablePeriodHeader": "Período",
-      "tableStatusHeader": "Estado"
-    },
-    "grantTypeLabel": {
-      "admin_manual": "Concedido por el equipo",
-      "topic_post": "Concedido por publicación de tema",
-      "position_creation": "Concedido por envío de posición"
-    }
-  },
-  "MypageBenefitHistory": {
-    "title": "Historial de beneficios",
-    "sectionTitle": "Tus concesiones de beneficios",
-    "breadcrumbMypage": "Mi Página",
-    "breadcrumbBenefits": "Beneficios",
-    "showing": "Mostrando {from}-{to} de {total}",
-    "empty": "No se encontraron concesiones de beneficios.",
-    "grantPeriod": "{startDate} – {endDate}",
-    "statusActive": "Activa",
-    "statusUpcoming": "Próxima",
-    "statusExpired": "Expirada",
-    "statusRevoked": "Revocada"
   },
   "MypageLikes": {
     "title": "Publicaciones que te Gustan",
@@ -4164,7 +4123,7 @@
     "repertoireChunkLinkedMessage": "{actor} vinculó un chunk a una posición de tu Kata",
     "chunkEditRequestSubmittedMessage": "{actor} sugirió una edición para tu chunk",
     "chunkEditRequestAcceptedMessage": "{actor} aceptó tu sugerencia de edición",
-    "newChunkDraftMessage": "{actor} publicó un borrador de chunk",
+    "newChunkDraftMessage": "{actor} publicó un chunk que busca sugerencias",
     "chunkPublishedMessage": "{actor} publicó un chunk",
     "newGameMessage": "{actor} compartió una partida",
     "newPositionMemoryMessage": "{actor} creó un nuevo problema de memoria de posición",
@@ -4174,12 +4133,6 @@
     "memoryForkedMessage": "{actor} bifurcó tu memoria de posición",
     "achievementSingleMessage": "Obtuviste {name}",
     "achievementMultipleMessage": "Obtuviste {count} logros",
-    "benefitGrantMessage": {
-      "ad_free": {
-        "topic_post": "Gracias por tu publicación de tema — recibiste {days} días de beneficio sin anuncios",
-        "default": "Recibiste {days} días de beneficio sin anuncios"
-      }
-    },
     "rankGrantMessage": {
       "default": "Se te otorgó el rango {rankName}"
     },
@@ -4453,7 +4406,6 @@
       "username": "Nombre de usuario",
       "filterByStatus": "Estado",
       "allStatuses": "Todos",
-      "plan": "Plan",
       "premium": "Premium",
       "free": "Gratuito",
       "viewSubscriptions": "Suscripciones",
@@ -4467,10 +4419,16 @@
       "providerEmail": "Correo electrónico",
       "providerUnknown": "Desconocido",
       "signupPlatform": "Plataforma de registro",
+      "tzCountry": "País (TZ)",
+      "tzCountryNow": "Ahora en {country}",
+      "declaredCountryUnseen": "≠ declarado",
+      "declaredCountryUnseenTitle": "Declaró {country}, pero nunca practicó en una zona horaria de ese país",
       "platformWeb": "Web",
       "platformIos": "iOS",
       "platformAndroid": "Android",
       "platformNotRecorded": "Sin registrar",
+      "filterByPlatform": "Plataforma de registro",
+      "allPlatforms": "Todas",
       "copyUserId": "Copiar ID de usuario",
       "copyUserIdSuccess": "Copiado",
       "columnId": "ID",
@@ -4483,6 +4441,10 @@
         "basicInfo": "Información básica",
         "accountId": "ID de cuenta",
         "country": "País",
+        "tzCountry": "País por zona horaria",
+        "tzCountryNow": "ahora en {country}",
+        "tzCountryNone": "La zona horaria no tiene país",
+        "declaredCountryUnseen": "Nunca practicó en este país",
         "role": "Rol",
         "rankSection": "Rango",
         "currentRank": "Rango actual",
@@ -4499,7 +4461,28 @@
         "modReason": "Motivo",
         "modActor": "Autor",
         "modDate": "Fecha",
-        "adminActions": "Acciones de administrador"
+        "adminActions": "Acciones de administrador",
+        "streakSection": "Racha y recordatorio",
+        "currentStreak": "Racha actual",
+        "longestStreak": "Racha más larga",
+        "lastPracticeDate": "Último día de práctica",
+        "lastPracticeDateValue": "{date} ({days, plural, one {# día} other {# días}} registrados)",
+        "neverPractised": "Nunca practicó",
+        "streakToday": "Contada al",
+        "streakDisplay": "Mostrar racha",
+        "shown": "Visible",
+        "hidden": "Oculta",
+        "reminder": "Recordatorio",
+        "off": "Desactivado",
+        "lastRemindedOn": "Último recordatorio para",
+        "pushDevices": "Dispositivos push",
+        "practiceLocations": "Lugares de práctica",
+        "practiceLocationDays": "{days} días · {from} – {to}",
+        "removedChallengeResultsSection": "Resultados de desafío anulados",
+        "noRemovedChallengeResults": "No hay resultados de desafío anulados",
+        "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafío anulado} other {# resultados de desafío anulados}}",
+        "removedAt": "Anulado el",
+        "viewRemovedChallengeResults": "Abrir en resultados de desafío"
       }
     },
     "stats": {
@@ -4509,7 +4492,14 @@
       "usersByLevelHelp": "El nivel solo se gana completando prácticas y partidas contra la IA, así que esta es una distribución de uso. Los usuarios de Lv0 han guardado un resultado pero aún no alcanzan 100 Exp; el grupo sin Exp nunca ha guardado uno.",
       "usersBySignupMethod": "Usuarios por método de registro",
       "noData": "Sin datos disponibles",
-      "jumpTo": "Ir a",
+      "chartTabs": "Gráficos",
+      "tabs": {
+        "country": "País",
+        "rank": "Rango",
+        "level": "Nivel",
+        "streak": "Racha",
+        "signupMethod": "Método de registro"
+      },
       "users": "usuarios",
       "unknownCountry": "Desconocido",
       "rankNames": {
@@ -4529,13 +4519,32 @@
         "10-19": "Lv 10–19",
         "20-49": "Lv 20–49",
         "50plus": "Lv 50+"
+      },
+      "usersByStreak": "Usuarios por racha actual",
+      "usersByStreakHelp": "La racha de cada miembro se cuenta respecto a hoy en la zona horaria guardada con su recordatorio o, si no hay, la de su último día de práctica. Quienes nunca practicaron están en el grupo Ninguna.",
+      "streakSummary": {
+        "activeStreaks": "Rachas activas",
+        "practisedToday": "Practicaron hoy",
+        "reminderEnabled": "Recordatorio activo",
+        "reminderWithoutDevice": "Recordatorio sin dispositivo",
+        "displayDisabled": "Racha oculta"
+      },
+      "streakBuckets": {
+        "0": "Ninguna",
+        "1": "1 día",
+        "2": "2 días",
+        "3-6": "3–6 días",
+        "7-13": "7–13 días",
+        "14-29": "14–29 días",
+        "30plus": "30+ días"
       }
     },
     "filters": {
       "clearAll": "Borrar todo",
       "country": "País",
       "rank": "Rango",
-      "level": "Nivel"
+      "level": "Nivel",
+      "streak": "Racha actual"
     },
     "subscriptions": "Suscripciones",
     "subscriptionsTable": {
@@ -4904,92 +4913,6 @@
         "publishedConfirmCancel": "Cancelar"
       }
     },
-    "ads": "Anuncios",
-    "adsManagement": {
-      "title": "Gestión de Anuncios",
-      "slot": "Espacio",
-      "surfaces": "Dónde aparece",
-      "href": "URL del Enlace",
-      "hrefHint": "Pega la URL tal como te la dio la red, sin ningún clickref: la interfaz de Awin entrega uno de muestra que se tragaría la atribución de este creativo. Al renderizar se añade automáticamente un clickref que identifica este creativo, de modo que los informes de Awin desglosan los clics por creativo.",
-      "hrefNotSet": "URL sin definir",
-      "hrefNotSetHint": "Este creativo todavía apunta a la URL de marcador de posición del seed. Sustitúyela por el destino real antes de activarlo.",
-      "isActive": "Activo",
-      "actions": "Acciones",
-      "edit": "Editar",
-      "creativeId": "ID del creativo",
-      "copyId": "Copiar el ID del creativo",
-      "copiedId": "Copiado",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "saving": "Guardando...",
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "noCreatives": "No se encontraron creativos.",
-      "creatives": "Creativos",
-      "manage": "Gestionar",
-      "newCreative": "Nuevo creativo",
-      "createTitle": "Crear creativo de anuncio",
-      "slotPlaceholder": "ej. native-ad",
-      "hrefPlaceholder": "https://ejemplo.com",
-      "create": "Crear",
-      "creating": "Creando...",
-      "kind": "Tipo",
-      "summary": "Resumen",
-      "editTitle": "Editar creativo de anuncio",
-      "avatar": "Avatar",
-      "avatarAlt": "Texto alternativo del avatar",
-      "avatarUpload": "Subir imagen",
-      "avatarUploading": "Subiendo...",
-      "avatarHintCreate": "Guarda primero y luego sube un avatar en la pantalla de edición.",
-      "cardTitle": "Título",
-      "cardDescription": "Descripción",
-      "cardCopyHint": "Escribe el texto para cada idioma. El inglés es obligatorio y es lo que ve quien navega en un idioma que dejaste vacío.",
-      "thumbDescriptionHint": "Obligatorio por el formato de almacenamiento, pero no se muestra en la cuadrícula de siguientes puzzles: esa tarjeta es una miniatura y una línea de título. Nadie lo lee.",
-      "reorderHint": "Arrastra para reordenar.",
-      "thumbnail": "Miniatura",
-      "thumbnailFen": "Posición del tablero (FEN)",
-      "thumbnailFenPlaceholder": "Cadena FEN",
-      "thumbnailImageUpload": "Subir imagen",
-      "thumbnailImageUploading": "Subiendo...",
-      "thumbnailImageHintCreate": "Guarda primero y luego sube una imagen de miniatura en la pantalla de edición.",
-      "thumbnailAlt": "Texto alternativo de la miniatura",
-      "tileIcon": "Emoji del mosaico",
-      "tileIconHint": "Un emoji, mostrado antes del título. Todos los mosaicos de la cuadrícula de práctica llevan uno, así que un mosaico sin él es lo único de la página que no se parece al resto.",
-      "preview": "Vista previa",
-      "previewCaption": "La vista previa muestra el texto en inglés. La etiqueta “Anuncio” y el nombre del patrocinador se localizan para cada visitante al renderizar.",
-      "thumbnailImageOverride": "Imagen de reemplazo (opcional)",
-      "thumbnailImageRemove": "Eliminar imagen",
-      "linksTitle": "Enlaces por título",
-      "linksIntro": "Las creatividades con el mismo título en inglés anuncian lo mismo en distintos espacios. Define aquí su enlace una vez y se aplicará a todas; después puedes activarlas o desactivarlas juntas.",
-      "linksMixed": "Enlaces distintos",
-      "linksApply": "Aplicar a {count}",
-      "linksApplied": "Creatividades actualizadas: {count}",
-      "linksActiveCount": "{active} / {total} activas",
-      "linksActivate": "Activar las {count}",
-      "linksDeactivate": "Desactivar las {count}",
-      "linksActivateBlocked": "Define primero el enlace: algunas de estas creatividades aún apuntan a la URL de marcador de posición."
-    },
-    "grants": {
-      "title": "Concesiones",
-      "navLabel": "Concesiones",
-      "noGrantsFound": "No se encontraron concesiones",
-      "showing": "Mostrando {from}–{to} de {total} concesiones",
-      "columns": {
-        "user": "Usuario",
-        "benefit": "Beneficio",
-        "grantType": "Tipo de concesión",
-        "reason": "Motivo",
-        "period": "Periodo",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
-      "status": {
-        "revoked": "Revocada",
-        "expired": "Expirada",
-        "upcoming": "Próxima",
-        "active": "Activa"
-      }
-    },
     "achievements": {
       "title": "Logros",
       "navLabel": "Logros",
@@ -5034,6 +4957,8 @@
     }
   },
   "publicProfile": {
+    "privateNotice": "Este perfil es privado. Solo tú puedes verlo, y tus publicaciones muestran como autor «Anónimo».",
+    "visibilitySettingsLink": "Cambiar la visibilidad",
     "title": "Perfil de {displayName}",
     "pageTitle": "Perfil",
     "defaultDescription": "Perfil de {displayName} en Ajedrez a Ciegas",
@@ -6036,43 +5961,89 @@
       "weak": "La contraseña es demasiado débil. Por favor, elige una contraseña más segura."
     }
   },
-  "pricing": {
-    "title": "Precios",
-    "description": "Elige el plan adecuado para ti",
-    "subtitle": "Apoya Ajedrez a Ciegas y disfruta de una experiencia sin anuncios",
-    "freePlan": {
-      "name": "Gratuito",
-      "price": "$0",
-      "feature1": "Todas las funciones excepto la revisión IA"
+  "support": {
+    "title": "Apoya Ajedrez a Ciegas",
+    "pageTitle": "Apoyo",
+    "heading": "Apoya a {siteName}",
+    "description": "Ajedrez a Ciegas es gratuito para todos, con todas las funciones y sin anuncios. Apóyalo cada mes o una sola vez.",
+    "intro1": "{siteName} es gratuito para todos, con todas las funciones y sin anuncios.",
+    "intro2": "Los costes de servidores y desarrollo los cubren las personas que deciden apoyarlo.",
+    "intro3": "El apoyo es voluntario. No cambia lo que puedes usar.",
+    "monthly": {
+      "heading": "Apoyar cada mes",
+      "perMonth": "/ mes",
+      "customLabel": "Otra cantidad",
+      "amountHint": "Cualquier cantidad en dólares enteros de {min} a {max}.",
+      "start": "Apoyar con {amount} al mes",
+      "supporting": "Nos apoyas cada mes. Gracias.",
+      "manage": "Gestionar tu apoyo"
     },
-    "adFreePlan": {
-      "name": "Sin Anuncios",
-      "price": "$1",
-      "priceUnit": "/ mes",
-      "feature1": "Todas las funciones",
-      "feature2": "Ocultar todos los anuncios",
-      "feature3": "Revisión IA ({limit, plural, one {# generación} other {# generaciones}} al día)"
+    "oneTime": {
+      "heading": "Apoyar una vez",
+      "description": "Eliges el importe en la siguiente pantalla.",
+      "button": "Apoyar una vez"
     },
-    "currentPlan": "Plan actual",
-    "subscribe": "Suscribirse",
-    "managePlan": "Gestionar plan"
+    "thanks": "Gracias por tu apoyo.",
+    "error": {
+      "generic": "No se pudo iniciar el pago. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiados intentos. Espera un poco e inténtalo de nuevo."
+    },
+    "notes": {
+      "payment": "Los pagos los procesa Stripe de forma segura, en dólares estadounidenses.",
+      "monthlyChange": "Puedes cambiar el importe o dejar el apoyo mensual en cualquier momento desde Mi Página.",
+      "refund": "El apoyo no es deducible de impuestos. Por lo general, los pagos no son reembolsables; <contact>contáctanos</contact> si pagaste por error."
+    },
+    "badge": {
+      "heading": "Insignia de colaborador",
+      "descriptionEligible": "Gracias por tu apoyo. Elige una insignia para mostrar junto a tu nombre: cualquier forma en cualquier color. Solo cambia cómo se ve tu nombre.",
+      "descriptionLocked": "Quien haya apoyado el sitio, de forma mensual o puntual, puede elegir una insignia para mostrar junto a su nombre.",
+      "previewName": "Tu nombre",
+      "shapeLegend": "Forma",
+      "colorLegend": "Color",
+      "wear": "Usar esta insignia",
+      "update": "Cambiar insignia",
+      "remove": "Quitar insignia",
+      "saved": "Insignia guardada.",
+      "removed": "Insignia quitada.",
+      "error": "No se pudo guardar. Inténtalo de nuevo en un momento.",
+      "shapes": {
+        "heart": "Corazón",
+        "star": "Estrella",
+        "crown": "Corona",
+        "gem": "Gema",
+        "sparkle": "Destello",
+        "shield": "Escudo"
+      },
+      "colors": {
+        "gold": "Oro",
+        "silver": "Plata",
+        "bronze": "Bronce",
+        "red": "Rojo",
+        "pink": "Rosa",
+        "purple": "Morado",
+        "blue": "Azul",
+        "green": "Verde"
+      }
+    }
   },
   "MypageSubscription": {
-    "title": "Suscripción",
-    "sectionTitle": "Plan actual",
+    "title": "Apoyo mensual",
+    "sectionTitle": "Tu apoyo",
     "breadcrumbMypage": "Mi Página",
-    "successMessage": "¡Tu suscripción está activa! Los anuncios han sido eliminados.",
-    "noSubscription": "Sin suscripción activa",
-    "noSubscriptionDescription": "Suscríbete para eliminar los anuncios y apoyar Ajedrez a Ciegas.",
-    "viewPlans": "Ver planes",
-    "adFreePlan": "Plan Sin Anuncios",
+    "successMessage": "Tu apoyo mensual ha comenzado. Gracias.",
+    "noSubscription": "Sin apoyo mensual",
+    "noSubscriptionDescription": "Ajedrez a Ciegas se mantiene gracias al apoyo de sus usuarios.",
+    "viewSupportOptions": "Ver cómo apoyar",
+    "supporterPlan": "Colaborador",
     "statusActive": "Activo",
-    "statusCanceling": "Cancelando",
+    "statusCanceling": "Finalizando",
     "statusInactive": "Inactivo",
-    "cancelingNote": "Tu suscripción ha sido cancelada.",
-    "accessUntil": "Acceso sin anuncios hasta {date}",
+    "cancelingNote": "Tu apoyo mensual está programado para finalizar.",
+    "endsOn": "Finaliza el {date}",
+    "monthlyAmount": "Importe mensual",
+    "amountPerMonth": "{amount} / mes",
     "nextBilling": "Próxima fecha de facturación",
-    "manageSubscription": "Gestionar suscripción"
+    "manageSupport": "Gestionar tu apoyo"
   },
   "MypageAccount": {
     "title": "Cuenta",
@@ -6196,8 +6167,6 @@
       "criteria": "Criterios",
       "requirements": "Requisitos",
       "achieved": "Conseguido",
-      "benefits": "Beneficios",
-      "benefitsAdFree": "Los anuncios en todo el sitio quedan ocultos.",
       "criteriaDescriptions": {
         "mukyu": "Listo para comenzar el entrenamiento básico de ajedrez a ciegas.",
         "5kyu": "Capacidad de identificar correctamente la casilla en el tablero de ajedrez a partir de la notación algebraica (ej., e4, Ag7).",
@@ -6311,7 +6280,8 @@
   "MobileTabBar": {
     "games": "Partidas",
     "practice": "Práctica",
-    "topics": "Temas"
+    "topics": "Temas",
+    "support": "Apoyar"
   },
   "dojo": {
     "pageTitle": "Dojo",
@@ -6819,6 +6789,7 @@
   "Footer": {
     "resources": "Recursos",
     "support": "Soporte",
+    "supportUs": "Apoyar",
     "legal": "Legal",
     "app": "Aplicación"
   },
@@ -6903,10 +6874,27 @@
   },
   "Streak": {
     "note": "racha de {days} días",
-    "longest": "mejor: {days} días"
+    "longest": "mejor: {days} días",
+    "appModal": {
+      "open": "Sobre el recordatorio de la app",
+      "title": "Recibe un recordatorio diario para practicar",
+      "descriptionPhone": "La app para móvil puede recordarte practicar con una notificación push a la hora que elijas, para que no pierdas tu racha.",
+      "descriptionDesktop": "La app para móvil puede recordarte practicar con una notificación push a la hora que elijas, para que no pierdas tu racha. Instálala en tu teléfono.",
+      "scanHint": "Escanéalo con la cámara del teléfono para abrir la App Store",
+      "badgeAlt": "Descárgalo en el App Store",
+      "qrLabel": "Código QR que abre la página de la app en la App Store",
+      "androidTesters": "Apúntate para probar la app de Android",
+      "androidCta": "Únete a la beta de Android",
+      "alreadyInstalled": "¿Ya tienes la app?",
+      "openSettings": "Abre los ajustes de la app",
+      "sameAccount": "Inicia sesión en la app con la misma cuenta que usas aquí."
+    }
   },
   "StreakReminder": {
     "title": "La práctica de hoy",
     "body": "Bastan unos minutos. ¿Imaginas el tablero un momento?"
+  },
+  "supporterBadge": {
+    "label": "Colaborador"
   }
 }

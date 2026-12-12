@@ -74,6 +74,7 @@ export function useMoveSuggestions({ enabled = true, onSelect }: UseMoveSuggesti
   // Clear suggestions when disabled - using effect is necessary here for external data sync
   useEffect(() => {
     if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setSuggestions([]);
       setShowSuggestions(false);
     }

@@ -1,8 +1,9 @@
 // Note: Using standard next/link instead of @/i18n/routing Link
 // to avoid DYNAMIC_SERVER_USAGE errors in production.
 // Server Components should use standard Link with explicit locale in href.
-import Image from 'next/image';
 import Link from 'next/link';
+
+import { BrandLogo } from '@/app/_components';
 
 import { JsonLd, generateBreadcrumbListSchema } from '@/lib/seo/jsonld';
 import type { BreadcrumbItem } from '@/lib/seo/jsonld/breadcrumb';
@@ -57,13 +58,7 @@ export function BreadcrumbContent({
               href={`/${locale}`}
               className="flex items-center hover:opacity-70 transition-opacity"
             >
-              <Image
-                src="/logo.png"
-                alt={brandName}
-                width={24}
-                height={24}
-                className="rounded-sm"
-              />
+              <BrandLogo alt={brandName} size={24} />
             </Link>
           </li>
 

@@ -30,7 +30,7 @@
     "play": "Jugar",
     "practice": "Práctica",
     "settings": "Ajustes",
-    "learn": "Aprender",
+    "mypage": "Mi página",
     "dojo": "Dojo"
   },
   "home": {
@@ -53,6 +53,15 @@
     "loadMore": "Mostrar más",
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
     "notFound": "Este anuncio ya no está disponible."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "bell": "Notificaciones",
+    "bellUnread": "Notificaciones, sin leer",
+    "unread": "Sin leer",
+    "empty": "Aún no hay notificaciones.",
+    "loadFailed": "No se pudieron cargar las notificaciones. Desliza hacia abajo para reintentar.",
+    "markAllRead": "Marcar todo como leído"
   },
   "recordCta": {
     "signUpButton": "Regístrate gratis",
@@ -100,6 +109,15 @@
     "loadFailed": "No se pudo cargar tu cuenta.",
     "retry": "Reintentar",
     "webProfile": "Ver tu perfil en el sitio web",
+    "profileVisibility": {
+      "row": "Visibilidad del perfil",
+      "public": "Público",
+      "private": "Privado",
+      "title": "Visibilidad del perfil",
+      "makePrivate": "Hacer privado mi perfil",
+      "help": "Nadie más podrá abrir tu página de perfil, y tu nombre se mostrará como «Anónimo» en todo lo que hayas publicado —publicaciones, partidas, problemas, katas— y en las clasificaciones (también cuando lo veas tú). Tu actividad deja de aparecer en la cronología de inicio, tus seguidores no reciben avisos de tus nuevas publicaciones y nadie puede empezar a seguirte. El contenido que publicaste sigue siendo público. En algunas páginas el nombre del autor puede tardar un poco en cambiar.",
+      "failed": "No se pudo cambiar el ajuste. Comprueba tu conexión e inténtalo de nuevo."
+    },
     "suspended": {
       "title": "Tu cuenta está suspendida",
       "message": "Puedes seguir practicando y jugando contra la IA, pero nada se añade a tus registros, tu Exp ni las clasificaciones. Si crees que es un error, ponte en contacto con nosotros.",
@@ -208,9 +226,7 @@
     },
     "recall": {
       "title": "Recordar partida",
-      "description": "Reproduce de memoria las jugadas de una partida",
-      "opponentAuto": "Rival: automático",
-      "opponentManual": "Rival: manual"
+      "description": "Reproduce de memoria las jugadas de una partida"
     },
     "puzzle": {
       "title": "Problemas",
@@ -500,6 +516,7 @@
       "startGame": "Empezar partida",
       "opponent": "Oponente",
       "levelWithElo": "Nivel {{level}} ({{elo}} ELO)",
+      "levelWithEloShort": "Nv. {{level}} · {{elo}}",
       "difficulty": {
         "custom": "Personalizado",
         "customDescription": "Tu propia combinación de los Ajustes del nivel",
@@ -954,7 +971,6 @@
     "session": {
       "memorize": "Memoriza la posición",
       "memorized": "Ya la memoricé",
-      "recreate": "Recrear",
       "viewAgain": "Ver de nuevo",
       "showAnswer": "Ver respuesta"
     },
@@ -1014,7 +1030,8 @@
       "nextMove": "Movimiento siguiente",
       "goToEnd": "Ir al final",
       "play": "Reproducir",
-      "pause": "Pausa"
+      "pause": "Pausa",
+      "replayTitle": "Repetición de la partida"
     },
     "help": {
       "input": {
@@ -1049,6 +1066,7 @@
     "incorrectMoveError": "{{movePrefix}} no es {{move}}",
     "correctMoveMessage": "{{movePrefix}} {{move}} es correcto",
     "skippedMoveMessage": "La respuesta era {{movePrefix}} {{move}}",
+    "lastMove": "Última jugada",
     "pgnInput": {
       "placeholder": "Pega tu notación PGN aquí...\n\nEjemplo:\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
       "clear": "Borrar PGN",
@@ -1059,12 +1077,13 @@
     "completed": "¡Revisión de Partida Completada!"
   },
   "learn": {
+    "title": "Aprender",
     "sampleGame": "Reproducir la partida de ejemplo",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",
     "toContents": "Volver al índice de Aprender",
     "guide": "Guía",
-    "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
+    "description": "Guías de cada rango, artículos y columnas",
     "columns": "Columnas",
     "guidePagesRead": "{{done}} de {{total}} páginas leídas",
     "practiceThis": "Practica esto",
@@ -1206,11 +1225,15 @@
       "googleOAuth": "Registrarse con Google",
       "orDivider": "o",
       "authError": "Error de registro. Por favor, inténtalo de nuevo.",
-      "appleOAuth": "Registrarse con Apple"
+      "appleOAuth": "Registrarse con Apple",
+      "emailSuggestion": "¿Quisiste decir {{email}}?",
+      "useEmailSuggestion": "Usar {{domain}}"
     },
     "confirmCode": {
       "title": "Introduce el Código de Confirmación",
-      "description": "Hemos enviado un código de confirmación a {{email}}. Introdúcelo para completar el registro.",
+      "description": "Hemos enviado un código de confirmación a esta dirección. Introdúcelo para completar el registro.",
+      "changeEmail": "Cambiar correo electrónico",
+      "noEmailTitle": "¿No te llegó el correo?",
       "checkSpam": "Si no encuentras el correo, revisa tu carpeta de spam o correo no deseado.",
       "codeLabel": "Código de confirmación",
       "submit": "Confirmar",
@@ -1219,7 +1242,7 @@
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
       "resend": "Reenviar código",
       "resent": "Hemos enviado un código nuevo.",
-      "linkFallback": "Si confirmaste con el enlace del correo, inicia sesión."
+      "linkFallback": "¿Confirmaste con el enlace?"
     },
     "setupUsername": {
       "title": "Crea tu Cuenta",
@@ -1251,7 +1274,10 @@
       "displayNamePlaceholder": "ej., Juan Ajedrez",
       "countryLabel": "País",
       "countryDescription": "Se muestra como bandera en tu perfil.",
-      "countryCanChange": "Puedes cambiarlo más tarde."
+      "countryCanChange": "Puedes cambiarlo más tarde.",
+      "visibilityLabel": "Visibilidad del perfil",
+      "visibilityDescription": "Tu cuenta es la misma que en el sitio web. Si es público, tu nombre de usuario y tu nombre para mostrar aparecen en tu página de perfil y en las clasificaciones del sitio. Si es privado, nadie más puede ver tu página de perfil y apareces como «Anónimo» en las clasificaciones y publicaciones.",
+      "visibilityCanChange": "Puedes cambiarlo más tarde en Mi página."
     },
     "validation": {
       "password": {
@@ -1435,6 +1461,8 @@
       "correct": "¡Correcto!",
       "incorrectMove": "{{move}} es incorrecto. Inténtalo de nuevo.",
       "showAnswer": "Ver respuesta",
+      "showAnswerConfirmTitle": "¿Ver la respuesta?",
+      "showAnswerConfirmMessage": "Dejas de resolver y ves la solución completa. Este problema no da EXP.",
       "showBoard": "Mostrar Tablero",
       "flipBoard": "Voltear Tablero",
       "whitePlayed": "Blancas juegan {{move}}",
@@ -1657,12 +1685,12 @@
         "body": "En la parte superior de Inicio verás el rango al que aspirar y qué hacer ahora para conseguirlo. Si dudas, empieza por su botón."
       },
       "tabs": {
-        "title": "Las pestañas de abajo",
-        "body": "Dojo muestra el camino al cinturón negro, Práctica reúne todos los ejercicios, Jugar inicia una partida contra la IA y Aprender contiene las guías."
+        "title": "Las pestañas",
+        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",
-        "body": "El icono de persona de arriba a la derecha abre Mi página. Allí están tus registros, los ajustes y la ayuda, y desde allí puedes volver a ver esta introducción."
+        "body": "La pestaña Mi página reúne tus registros, los ajustes y la ayuda. Desde allí también puedes volver a ver esta introducción."
       }
     },
     "dojo": {
@@ -1681,20 +1709,6 @@
       "journey": {
         "title": "Camino al cinturón negro",
         "body": "Todos los rangos en orden. Toca una fila para ver qué enseña ese rango y qué pide."
-      }
-    },
-    "practiceSetup": {
-      "screen": {
-        "title": "Antes de empezar",
-        "body": "De arriba abajo, esta pantalla muestra cómo se juega con un ejemplo, los ajustes y las guías relacionadas. Cuando estés listo, empieza con los botones de abajo."
-      },
-      "training": {
-        "title": "Entrenamiento",
-        "body": "Practica a tu ritmo, sin límite de tiempo. La × de arriba lo termina cuando quieras. Es un buen lugar para empezar."
-      },
-      "challenge": {
-        "title": "Desafío",
-        "body": "Comprueba cuántas respuestas aciertas en 60 segundos. La sesión termina al tercer error."
       }
     }
   },
@@ -1717,7 +1731,7 @@
     },
     "answer": {
       "title": "Pistas, respuestas y \"Solo memorizar\"",
-      "body": "¿Atascado? \"Pista\" juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Las jugadas de una pista no dan EXP. \"Ver respuesta\" deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
+      "body": "¿Atascado? La bombilla de arriba a la derecha (\"Pista\") juega solo la siguiente jugada por ti, y sigues resolviendo desde ahí. Si fallas la misma jugada varias veces, la bombilla se destaca. Las jugadas de una pista no dan EXP. La bandera (\"Ver respuesta\") deja de resolver y muestra la solución completa. En la página de un problema, \"Solo memorizar\" omite la resolución: memorizas la posición y la vuelves a colocar, como en la memoria de posiciones."
     }
   },
   "positionMemoryHelp": {
@@ -1760,5 +1774,15 @@
     "openFailedMessage": "Abre esta dirección en tu navegador:\n{{url}}",
     "copyLink": "Copiar enlace",
     "close": "Cerrar"
+  },
+  "support": {
+    "title": "Apoyar la app",
+    "intro1": "Blindfold Chess es gratis, con todas las funciones y sin anuncios.",
+    "intro2": "El apoyo es voluntario. No cambia lo que puedes usar.",
+    "amounts": "Apoyar una vez",
+    "unavailable": "El apoyo no está disponible en este momento. Inténtalo de nuevo más tarde.",
+    "thanks": "Gracias por tu apoyo.",
+    "pending": "Pendiente de aprobación. La compra se completará cuando se apruebe.",
+    "failed": "No se pudo completar la compra."
   }
 }
