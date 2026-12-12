@@ -13,8 +13,18 @@ import 'server-only';
  * Intentionally NOT under `public/`: the file must not be served as a
  * static asset, otherwise the auth gate in the route handler is
  * trivially bypassable.
+ *
+ * `turbopackIgnore` keeps Turbopack from following this path at build
+ * time. Followed, a path built on `process.cwd()` makes Turbopack read the
+ * directory, and it aborts the whole build when the directory is a symlink
+ * that leaves the project: in a Claude Code worktree `engines/` is one, to
+ * the main checkout (`worktree.symlinkDirectories` in
+ * `.claude/settings.json`), so no `next build` ran there, `pnpm
+ * bundle-licenses` included. The price is that Turbopack no longer adds
+ * the model to the function's files by itself; the
+ * `outputFileTracingIncludes` entry is now the only thing that does.
  */
-const MAIA_MODEL_DIR = path.join(process.cwd(), 'engines', 'maia');
+const MAIA_MODEL_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'engines', 'maia');
 
 /**
  * Reads a Maia model file off disk and returns its bytes, or `null`
