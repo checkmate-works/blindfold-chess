@@ -17,10 +17,9 @@ import { submitContentReport } from '@/lib/moderation/reports/submit';
  * core (`submitContentReport`), so the request-rate limit, the daily quota,
  * the duplicate rule and the visibility check are the web's.
  *
- * The app does not call this yet. It exists so that the screens which will
- * show other members' content in the app can add in-app reporting without
- * the server being reworked; those screens still need their own report UI.
- * No rate limit is passed to `authorizeMobileRequest`: the core charges its
+ * The app calls it from a row of its in-app challenge leaderboard, with
+ * `targetType: 'user'` and the `userId` the row names; that row is the only
+ * other-member content the app shows. No rate limit is passed to `authorizeMobileRequest`: the core charges its
  * own, counting every request.
  *
  * - 403 `profileRequired` — the account has no profile yet (not registered).

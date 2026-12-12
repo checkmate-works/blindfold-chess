@@ -50,7 +50,8 @@ export async function isBlockedBetween(a: string, b: string): Promise<boolean> {
 /**
  * Everyone the viewer has blocked, plus everyone who has blocked the viewer —
  * the ids whose authored rows the viewer's signed-in lists and feeds leave
- * out.
+ * out. The app's leaderboard (`loadMobileLeaderboardPage`) drops ranking rows
+ * by this same set, leaving ranks and the total count as they are.
  *
  * One query for the whole set. A list read needs the verdict for every row it
  * is about to return, and {@link isBlockedBetween} answers for one pair, so
