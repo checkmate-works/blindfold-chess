@@ -1362,7 +1362,6 @@
     }
   },
   "ownRanks": {
-    "title": "Seus Rankings",
     "period": "Período",
     "periods": {
       "all-time": "Todo o período",
@@ -1370,8 +1369,7 @@
       "monthly": "Este mês"
     },
     "rank": "#{{rank}}",
-    "empty": "Ainda não há desafios registrados.",
-    "note": "Sua posição em cada ranking de desafios. Toque em uma linha para abrir o ranking completo no site."
+    "empty": "Ainda não há desafios registrados."
   },
   "leaderboard": {
     "title": "Rankings",
