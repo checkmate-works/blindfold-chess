@@ -1,0 +1,250 @@
+import { useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import {
+  BottomSheet,
+  Button,
+  ListIcon,
+  ListRow,
+  ListSection,
+} from "../../components";
+import { openWebPage } from "../../lib/web-pages";
+import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
+import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
+import { reportPlayer } from "./moderation-api";
+import {
+  moderationErrorKey,
+  reportDetailsProblem,
+  type ModerationErrorKey,
+} from "./moderation-errors";
+import { EMPTY_REPORT_DRAFT, ReportForm, type ReportDraft } from "./ReportForm";
+
+export type PlayerActionsSheetProps = {
+  /** The member the sheet is about; `null` while it is closed. */
+  player: ModeratedPlayer | null;
+  /** The sheet asks to be closed: set `player` to `null`. */
+  onClose: () => void;
+  /** A block landed (from the sheet, or an Undo of an unblock). */
+  onBlocked: (userId: string) => void;
+  /** A block was taken back by its Undo. */
+  onUnblocked: (userId: string) => void;
+};
+
+/**
+ * - `actions` — Report and Block.
+ * - `report` — the report form.
+ * - `sent` — the report went; the offer to block too, and the contact page.
+ */
+type Step = "actions" | "report" | "sent";
+
+/** Everything the sheet holds for one opening, reset when it opens again. */
+type SheetState = {
+  step: Step;
+  draft: ReportDraft;
+  reportError: ModerationErrorKey | null;
+  sending: boolean;
+  blocking: boolean;
+};
+
+const INITIAL_STATE: SheetState = {
+  step: "actions",
+  draft: EMPTY_REPORT_DRAFT,
+  reportError: null,
+  sending: false,
+  blocking: false,
+};
+
+/**
+ * Report or block another member: the sheet behind the "⋯" button on a
+ * leaderboard row.
+ *
+ * @description
+ * The app has no profile pages, so a leaderboard row is the only place a
+ * member meets another, and the entry is a visible button on the row rather
+ * than a tap or a long press on the whole row, so that a player and an App
+ * Store reviewer find it without looking for it. The sheet, titled with the
+ * member's name, offers two rows:
+ *
+ * - **Report** turns the same sheet into a form: one of seven reasons (the
+ *   web's), details that `other` requires, at most 1000 characters. It goes
+ *   to `POST /reports` as `targetType: "user"`. Once sent (also when the
+ *   server already had the report), the sheet thanks the player, says
+ *   reports are reviewed within 24 hours, offers to block the member too,
+ *   and links to the contact page in the browser, so the published contact
+ *   App Store Guideline 1.2 asks for can be reached from the very screen
+ *   that shows other members.
+ * - **Block** runs at once, without asking: Undo can take it back, and an
+ *   action Undo can take back runs straight away with its Undo in the
+ *   notice. The sheet closes and the screen's `ModerationSnackbar` says
+ *   "Blocked <name>." with Undo. A failure closes it too and shows the
+ *   failure there, where a snackbar can be seen (under the sheet it could
+ *   not). Unblocking for good is on the blocked members screen.
+ *
+ * Nothing in the sheet navigates within the app: the sheet closes itself
+ * when its screen loses the focus, and on iOS a root-stack screen pushed
+ * from inside a modal opens under it. Opening the browser is not a
+ * navigation and leaves the sheet up.
+ *
+ * The screen renders `ModerationSnackbar` as the last child of its outermost
+ * view; the sheet posts its notices there.
+ */
+export function PlayerActionsSheet({
+  player,
+  onClose,
+  onBlocked,
+  onUnblocked,
+}: PlayerActionsSheetProps) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+
+  // The member stays on the sheet while it slides away after `player` turns
+  // null; a new opening starts again from the actions.
+  const [openedFor, setOpenedFor] = useState(player);
+  const [shown, setShown] = useState(player);
+  const [state, setState] = useState(INITIAL_STATE);
+  if (player !== openedFor) {
+    setOpenedFor(player);
+    if (player) {
+      setShown(player);
+      setState(INITIAL_STATE);
+    }
+  }
+  const update = (patch: Partial<SheetState>) =>
+    setState((s) => ({ ...s, ...patch }));
+
+  const block = async () => {
+    if (!shown || state.blocking) return;
+    update({ blocking: true });
+    await blockWithUndo(shown, { onBlocked, onUnblocked });
+    onClose();
+  };
+
+  const submitReport = async () => {
+    if (!shown || !state.draft.reason || state.sending) return;
+    const { reason, details } = state.draft;
+    const problem = reportDetailsProblem(reason, details);
+    if (problem) {
+      update({ reportError: moderationErrorKey(problem) });
+      return;
+    }
+    // The error box goes as the attempt starts, so a repeated failure is
+    // announced again when it comes back.
+    update({ sending: true, reportError: null });
+    const result = await reportPlayer(
+      shown.userId,
+      reason,
+      details.trim() || undefined,
+    );
+    if ("error" in result) {
+      update({ sending: false, reportError: moderationErrorKey(result.error) });
+    } else {
+      update({ sending: false, step: "sent" });
+    }
+  };
+
+  const name = shown?.name ?? "";
+  const title =
+    state.step === "actions"
+      ? name
+      : state.step === "report"
+        ? t("moderation.report.title", { name })
+        : t("moderation.report.sentTitle");
+
+  const blockSpinner = state.blocking ? (
+    <ActivityIndicator color={colors.primary} />
+  ) : undefined;
+
+  return (
+    <BottomSheet
+      visible={player !== null}
+      onClose={onClose}
+      title={title}
+      footer={
+        state.step === "report" ? (
+          <Button
+            title={t("moderation.report.submit")}
+            onPress={() => void submitReport()}
+            disabled={!state.draft.reason}
+            loading={state.sending}
+            fullWidth
+            testID="report-submit"
+          />
+        ) : state.step === "sent" ? (
+          <Button
+            title={t("moderation.report.close")}
+            onPress={onClose}
+            variant="outline"
+            fullWidth
+            testID="report-close"
+          />
+        ) : undefined
+      }
+    >
+      {state.step === "actions" && (
+        <ListSection>
+          <ListRow
+            title={t("moderation.report.action")}
+            leading={<ListIcon ionicon="flag" />}
+            onPress={() => update({ step: "report" })}
+            disabled={state.blocking}
+            testID="player-actions-report"
+          />
+          <ListRow
+            title={t("moderation.block.action")}
+            subtitle={t("moderation.block.description")}
+            leading={<ListIcon ionicon="ban" tint={feedbackColors.error} />}
+            accessory="none"
+            trailing={blockSpinner}
+            onPress={() => void block()}
+            disabled={state.blocking}
+            testID="player-actions-block"
+          />
+        </ListSection>
+      )}
+      {state.step === "report" && (
+        <ReportForm
+          draft={state.draft}
+          onChange={(draft) => update({ draft, reportError: null })}
+          error={state.reportError}
+        />
+      )}
+      {state.step === "sent" && (
+        <View style={styles.sent}>
+          <Text style={[styles.sentBody, { color: colors.foreground }]}>
+            {t("moderation.report.sentBody")}
+          </Text>
+          <ListSection>
+            <ListRow
+              title={t("moderation.report.blockToo")}
+              subtitle={t("moderation.block.description")}
+              leading={<ListIcon ionicon="ban" tint={feedbackColors.error} />}
+              accessory="none"
+              trailing={blockSpinner}
+              onPress={() => void block()}
+              disabled={state.blocking}
+              testID="report-sent-block"
+            />
+            <ListRow
+              title={t("moderation.report.contact")}
+              leading={<ListIcon ionicon="mail" />}
+              accessory="external"
+              onPress={() => openWebPage("/contact", i18n.language)}
+              testID="report-sent-contact"
+            />
+          </ListSection>
+        </View>
+      )}
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  sent: {
+    gap: spacing.lg,
+  },
+  sentBody: {
+    fontSize: fontSize.md,
+    lineHeight: 22,
+  },
+});
