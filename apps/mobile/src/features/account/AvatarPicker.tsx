@@ -28,9 +28,11 @@ const ERROR_KEYS: Record<string, string> = {
 /**
  * The account's avatar at the head of mypage, and the way to change it: a
  * tap offers choosing a photo, and removing the current one when there is
- * one. The photo is the user's own and is shown only to them in the app;
- * other players see it on the web, where reporting and blocking live (see
- * "The app shows no other user" in apps/mobile/CLAUDE.md).
+ * one. The photo is the user's own and the app shows it only to them: the
+ * app shows other members by name only, on the challenge leaderboards,
+ * because nothing checks an avatar when it is uploaded (see "Other members
+ * appear in one place, by name only" in apps/mobile/CLAUDE.md). Other
+ * players see it on the web.
  *
  * `avatarUrl` is the account's; a change is saved straight away and the
  * account re-read, so the picture shown is always the stored one.

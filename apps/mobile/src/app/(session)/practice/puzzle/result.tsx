@@ -73,7 +73,8 @@ function parseJson<T>(value: string | undefined, fallback: T): T {
  * sign-in prompt. "Try Again" goes back to the puzzle's page, as on the
  * web; "Back to Puzzles" to the list. The two sit side by side in
  * `ModeButtonRow`, as on every practice result. The web's author, next puzzles and
- * Lichess analysis are not ported (the app shows no other user).
+ * Lichess analysis are not ported: the app shows other members only by name,
+ * on the challenge leaderboards, and no other member's content.
  *
  * A dojo exam run (`exam` param) leads with the verdict on the player's
  * moves (`ExamVerdictCard`), earns no free-play EXP (the exam records its

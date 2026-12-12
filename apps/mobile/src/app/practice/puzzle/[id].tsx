@@ -34,7 +34,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * (`from=puzzle`), so the position is recreated without being solved. The
  * web's new game from here is not ported (a game in the app starts from the
  * standard position), and its author, likes, other puzzles and comments are
- * not either: the app shows no other user's content.
+ * not either: the app shows no other member's content (other members
+ * appear only by name, on the challenge leaderboards).
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();

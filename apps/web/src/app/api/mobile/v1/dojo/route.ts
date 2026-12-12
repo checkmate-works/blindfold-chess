@@ -24,7 +24,8 @@ export const dynamic = 'force-dynamic';
  * here. `completedSteps` are the user's `dojo_step_completions` keys: the
  * guide pages they have read and the exam problems they have passed (the
  * `exam:` keys an `exam_problem` requirement is judged by). Only the user's
- * own rows (the app shows no other user).
+ * own rows: the app shows other members only by name, on the challenge
+ * leaderboards, which read through their own endpoint (`leaderboard/entries`).
  */
 export async function GET(request: Request) {
   return withMobileErrors('dojo', async () => {
