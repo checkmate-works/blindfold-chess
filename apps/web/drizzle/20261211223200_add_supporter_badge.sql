@@ -3,9 +3,8 @@ ALTER TABLE "profiles" ADD COLUMN "supporter_badge_shape" varchar(16);--> statem
 ALTER TABLE "profiles" ADD COLUMN "supporter_badge_color" varchar(16);--> statement-breakpoint
 ALTER TABLE "profiles" ADD CONSTRAINT "profiles_chk_supporter_badge" CHECK (("profiles"."supporter_badge_shape" IS NULL) = ("profiles"."supporter_badge_color" IS NULL));--> statement-breakpoint
 -- Members who already support monthly become eligible for a badge from the
--- date of their first subscription. One-time payments made before this
--- column existed were never recorded, so those supporters are filled in
--- from Stripe separately.
+-- date of their first subscription. One-time payments were not recorded
+-- before this column existed; none had been made when it was added.
 UPDATE "profiles" AS p
 SET "supporter_since" = s.first_supported
 FROM (
