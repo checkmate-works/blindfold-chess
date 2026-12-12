@@ -90,8 +90,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ],
     },
     {
-      heading: 'Economy',
-      links: [{ href: '/admin/subscriptions', label: t('subscriptions') }],
+      heading: 'Support',
+      links: [{ href: '/admin/supporters', label: t('supporters') }],
     },
     // Achievements has no natural group yet — keep it standalone at the bottom.
     { links: [{ href: '/admin/achievements', label: t('achievements.navLabel') }] },

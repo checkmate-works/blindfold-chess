@@ -4418,7 +4418,7 @@
       "allStatuses": "All",
       "premium": "Premium",
       "free": "Free",
-      "viewSubscriptions": "Subscriptions",
+      "viewSupport": "Monthly support",
       "deleted": "Deleted",
       "signupMethod": "Signup Method",
       "filterByProvider": "Signup Method",
@@ -4556,9 +4556,9 @@
       "level": "Level",
       "streak": "Current streak"
     },
-    "subscriptions": "Subscriptions",
-    "subscriptionsTable": {
-      "title": "Subscriptions",
+    "supporters": "Monthly supporters",
+    "supportersTable": {
+      "title": "Monthly supporters",
       "username": "Username",
       "subscriptionId": "Subscription ID",
       "priceId": "Price ID",
@@ -4567,7 +4567,7 @@
       "periodStart": "Period Start",
       "periodEnd": "Period End",
       "createdAt": "Created At",
-      "noSubscriptionsFound": "No subscriptions found.",
+      "noSupportersFound": "No monthly supporters found.",
       "filterByStatus": "Status",
       "allStatuses": "All",
       "active": "Active",

@@ -425,10 +425,10 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
                 {t('usersTable.viewActivity')}
               </Link>
               <Link
-                href={`/admin/subscriptions?user=${authUser.id}`}
+                href={`/admin/supporters?user=${authUser.id}`}
                 className="rounded border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
               >
-                {t('usersTable.viewSubscriptions')}
+                {t('usersTable.viewSupport')}
               </Link>
             </>
           )}

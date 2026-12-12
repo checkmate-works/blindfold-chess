@@ -1,8 +1,13 @@
 /**
- * Admin Subscriptions (管理画面 サブスクリプション管理, `/admin/subscriptions`)
+ * Admin Supporters (管理画面 月額サポーター, `/admin/supporters`)
  *
  * @description
- * Paginated table of Stripe subscriptions filterable by user and status.
+ * Paginated table of monthly supporters, filterable by user and status. Each
+ * row is one Stripe subscription from the `subscriptions` mirror: monthly
+ * support is billed as a Stripe subscription, which is why the table and its
+ * columns keep Stripe's name while the page is named for what it means here.
+ * One-time support payments are not stored by the app and do not appear;
+ * Stripe is their ledger.
  */
 import { getTranslations } from 'next-intl/server';
 
@@ -46,7 +51,7 @@ function statusBadgeVariant(status: string): AdminBadgeVariant {
   }
 }
 
-export default async function AdminSubscriptionsPage({
+export default async function AdminSupportersPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -106,49 +111,49 @@ export default async function AdminSubscriptionsPage({
       }
     : null;
 
-  const buildHref = buildAdminListHref('/admin/subscriptions', {
+  const buildHref = buildAdminListHref('/admin/supporters', {
     status: statusFilter,
     user: userFilter,
   });
 
   return (
-    <AdminPageLayout breadcrumbs={[{ label: t('subscriptionsTable.title') }]}>
+    <AdminPageLayout breadcrumbs={[{ label: t('supportersTable.title') }]}>
       <div className="mb-6 flex gap-4">
         <UserCombobox
           initialUser={initialUser}
           currentStatus={statusFilter}
           labels={{
-            searchUser: t('subscriptionsTable.searchUser'),
-            noResults: t('subscriptionsTable.noResults'),
-            clearFilter: t('subscriptionsTable.clearFilter'),
+            searchUser: t('supportersTable.searchUser'),
+            noResults: t('supportersTable.noResults'),
+            clearFilter: t('supportersTable.clearFilter'),
           }}
         />
         <SubscriptionStatusFilter
           labels={{
-            filterByStatus: t('subscriptionsTable.filterByStatus'),
-            allStatuses: t('subscriptionsTable.allStatuses'),
-            active: t('subscriptionsTable.active'),
-            trialing: t('subscriptionsTable.trialing'),
-            pastDue: t('subscriptionsTable.pastDue'),
-            canceled: t('subscriptionsTable.canceled'),
-            unpaid: t('subscriptionsTable.unpaid'),
+            filterByStatus: t('supportersTable.filterByStatus'),
+            allStatuses: t('supportersTable.allStatuses'),
+            active: t('supportersTable.active'),
+            trialing: t('supportersTable.trialing'),
+            pastDue: t('supportersTable.pastDue'),
+            canceled: t('supportersTable.canceled'),
+            unpaid: t('supportersTable.unpaid'),
           }}
         />
       </div>
 
       <AdminDataTable
         headers={[
-          t('subscriptionsTable.username'),
-          t('subscriptionsTable.subscriptionId'),
-          t('subscriptionsTable.priceId'),
-          t('subscriptionsTable.status'),
-          t('subscriptionsTable.cancelAt'),
-          t('subscriptionsTable.periodStart'),
-          t('subscriptionsTable.periodEnd'),
-          t('subscriptionsTable.createdAt'),
+          t('supportersTable.username'),
+          t('supportersTable.subscriptionId'),
+          t('supportersTable.priceId'),
+          t('supportersTable.status'),
+          t('supportersTable.cancelAt'),
+          t('supportersTable.periodStart'),
+          t('supportersTable.periodEnd'),
+          t('supportersTable.createdAt'),
         ]}
         items={subscriptionRows}
-        emptyMessage={t('subscriptionsTable.noSubscriptionsFound')}
+        emptyMessage={t('supportersTable.noSupportersFound')}
         renderRow={(sub) => {
           const profile = profileMap.get(sub.userId);
 
