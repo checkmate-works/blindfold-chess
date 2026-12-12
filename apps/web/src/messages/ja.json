@@ -4418,7 +4418,7 @@
       "allStatuses": "All",
       "premium": "Premium",
       "free": "Free",
-      "viewSubscriptions": "サブスクリプション",
+      "viewSupport": "月額の寄付",
       "deleted": "退会済み",
       "signupMethod": "Signup Method",
       "filterByProvider": "Signup Method",
@@ -4556,9 +4556,9 @@
       "level": "レベル",
       "streak": "現在のストリーク"
     },
-    "subscriptions": "Subscriptions",
-    "subscriptionsTable": {
-      "title": "サブスクリプション",
+    "supporters": "Monthly supporters",
+    "supportersTable": {
+      "title": "Monthly supporters",
       "username": "ユーザー名",
       "subscriptionId": "Subscription ID",
       "priceId": "Price ID",
@@ -4567,7 +4567,7 @@
       "periodStart": "期間開始",
       "periodEnd": "期間終了",
       "createdAt": "作成日時",
-      "noSubscriptionsFound": "サブスクリプションが見つかりません。",
+      "noSupportersFound": "月額のサポーターが見つかりません。",
       "filterByStatus": "ステータス",
       "allStatuses": "すべて",
       "active": "アクティブ",

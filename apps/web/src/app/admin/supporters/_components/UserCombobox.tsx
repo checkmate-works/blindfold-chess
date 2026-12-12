@@ -36,7 +36,7 @@ export function UserCombobox({ initialUser, currentStatus, labels }: UserCombobo
     if (userId) params.set('user', userId);
     if (currentStatus) params.set('status', currentStatus);
     const qs = params.toString();
-    return qs ? `/admin/subscriptions?${qs}` : '/admin/subscriptions';
+    return qs ? `/admin/supporters?${qs}` : '/admin/supporters';
   }
 
   async function fetchUsers(query: string) {

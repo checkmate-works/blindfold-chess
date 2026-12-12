@@ -4418,7 +4418,7 @@
       "allStatuses": "Todos",
       "premium": "Premium",
       "free": "Gratuito",
-      "viewSubscriptions": "Suscripciones",
+      "viewSupport": "Apoyo mensual",
       "deleted": "Eliminado",
       "signupMethod": "Método de registro",
       "filterByProvider": "Método de registro",
@@ -4556,9 +4556,9 @@
       "level": "Nivel",
       "streak": "Racha actual"
     },
-    "subscriptions": "Suscripciones",
-    "subscriptionsTable": {
-      "title": "Suscripciones",
+    "supporters": "Donantes mensuales",
+    "supportersTable": {
+      "title": "Donantes mensuales",
       "username": "Nombre de usuario",
       "subscriptionId": "ID de Suscripción",
       "priceId": "ID de Precio",
@@ -4567,7 +4567,7 @@
       "periodStart": "Inicio del Período",
       "periodEnd": "Fin del Período",
       "createdAt": "Fecha de Creación",
-      "noSubscriptionsFound": "No se encontraron suscripciones.",
+      "noSupportersFound": "No se encontraron donantes mensuales.",
       "filterByStatus": "Estado",
       "allStatuses": "Todos",
       "active": "Activo",
