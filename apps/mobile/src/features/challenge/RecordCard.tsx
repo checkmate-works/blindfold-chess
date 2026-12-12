@@ -14,15 +14,16 @@ import {
   useTheme,
   withAlpha,
 } from "../../theme";
-import { openWebPage } from "../../lib/web-pages";
-import { leaderboardPath } from "../records/leaderboard-path";
 import type { ChallengeResultSummary } from "./challenge-api";
 
 type RecordCardProps = {
   record: ChallengeResultSummary["record"];
   /** The registry menu, which My Records opens on. */
   menuType: string;
-  /** The run's leaderboard, whose web page each placement row opens. */
+  /**
+   * The run's leaderboard within the module, which each placement row
+   * opens; without it the rows only show the rank.
+   */
   leaderboardKey?: string;
   placements: ChallengeResultSummary["placements"];
 };
@@ -43,10 +44,10 @@ type RecordCardProps = {
  * (`deriveRecordView`), so the badge rule is decided in one place.
  *
  * Under them, one row per period the player is ranked in ("Leaderboard ·
- * This week — 9th"), each opening that board on the web. The web's result
- * page shows a preview of the board itself, other players included; the
- * app shows no other user, so it has only the player's own number and the
- * way out to the board.
+ * This week — 9th"), each opening that board for that period in the app's
+ * leaderboard screen, as the web's result page previews the board. The card
+ * is drawn inside the `(session)` modal too, so the board opens through
+ * `useOpenRootScreen`, which closes the modal first there.
  */
 export function RecordCard({
   record,
@@ -54,7 +55,7 @@ export function RecordCard({
   leaderboardKey,
   placements,
 }: RecordCardProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const openRootScreen = useOpenRootScreen();
 
@@ -121,25 +122,26 @@ export function RecordCard({
         title={t("challenge.recordCard.previousBest")}
         value={formatScore(record.previousBestScore)}
       />
-      {placements.map(({ period, rank }) => {
-        const path =
-          leaderboardKey === undefined
-            ? undefined
-            : leaderboardPath(period, menuType, leaderboardKey, rank);
-        return (
-          <ListRow
-            key={period}
-            // ownRanks.periods.{all-time,weekly,monthly}
-            title={t("challenge.recordCard.placement", {
-              period: t(`ownRanks.periods.${period}`),
-            })}
-            value={t("ownRanks.rank", { rank })}
-            accessory={path ? "external" : "none"}
-            onPress={path ? () => openWebPage(path, i18n.language) : undefined}
-            testID={`record-placement-${period}`}
-          />
-        );
-      })}
+      {placements.map(({ period, rank }) => (
+        <ListRow
+          key={period}
+          // ownRanks.periods.{all-time,weekly,monthly}
+          title={t("challenge.recordCard.placement", {
+            period: t(`ownRanks.periods.${period}`),
+          })}
+          value={t("ownRanks.rank", { rank })}
+          onPress={
+            leaderboardKey === undefined
+              ? undefined
+              : () =>
+                  openRootScreen({
+                    pathname: "/leaderboard/[module]/[key]",
+                    params: { module: menuType, key: leaderboardKey, period },
+                  })
+          }
+          testID={`record-placement-${period}`}
+        />
+      ))}
       <ListRow
         leading={<ListIcon ionicon="trending-up" tone="blue" />}
         title={t("challenge.recordCard.viewMyRecords")}
