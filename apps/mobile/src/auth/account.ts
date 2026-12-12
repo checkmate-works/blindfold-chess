@@ -54,12 +54,16 @@ export async function fetchAccount(): Promise<
  * then uses the username for it; a null country is left out and stays
  * unset. The visibility is always sent, so the profile is created with the
  * player's choice rather than made public first and changed after.
+ * `acceptedTermsVersion` is the terms version the form showed and the player
+ * agreed to, recorded as their explicit acceptance; null (the version could
+ * not be read) is left out, and the server records the acceptance as deemed.
  */
 export async function submitUsername(
   username: string,
   displayName: string,
   country: string | null,
   profileVisibility: ProfileVisibility,
+  acceptedTermsVersion: string | null,
 ): Promise<string | null> {
   const response = await callMobileApi("/username", {
     method: "POST",
@@ -68,6 +72,7 @@ export async function submitUsername(
       ...(displayName ? { displayName } : {}),
       ...(country ? { country } : {}),
       profileVisibility,
+      ...(acceptedTermsVersion ? { acceptedTermsVersion } : {}),
     },
   });
   return failureCodeOf(response);
