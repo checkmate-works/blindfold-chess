@@ -6114,9 +6114,7 @@
       "tryChallenge": "条件を達成しよう",
       "showMore": "もっと見る",
       "pageOf": "{total}ページ中{current}ページ目",
-      "mukyuRequirements": [
-        "代数記法を理解していること"
-      ],
+      "mukyuRequirements": ["代数記法を理解していること"],
       "mukyuRelatedLinks": {
         "learnArticle": "詳しくは以下の記事をみてください。",
         "practiceLink": "簡単な演習を以下で行うこともできます。",

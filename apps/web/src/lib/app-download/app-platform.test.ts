@@ -44,11 +44,15 @@ describe('detectBrowserAppPlatform', () => {
 
   it('leaves a real Mac, which reports no touch points, as other', () => {
     expect(detectBrowserAppPlatform({ userAgent: MAC_SAFARI, maxTouchPoints: 0 })).toBe('other');
-    expect(detectBrowserAppPlatform({ userAgent: WINDOWS_CHROME, maxTouchPoints: 10 })).toBe('other');
+    expect(detectBrowserAppPlatform({ userAgent: WINDOWS_CHROME, maxTouchPoints: 10 })).toBe(
+      'other'
+    );
   });
 
   it('agrees with the server-side check for phones', () => {
     expect(detectBrowserAppPlatform({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5 })).toBe('ios');
-    expect(detectBrowserAppPlatform({ userAgent: ANDROID_CHROME, maxTouchPoints: 5 })).toBe('android');
+    expect(detectBrowserAppPlatform({ userAgent: ANDROID_CHROME, maxTouchPoints: 5 })).toBe(
+      'android'
+    );
   });
 });

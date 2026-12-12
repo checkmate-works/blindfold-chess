@@ -43,7 +43,7 @@ export function detectAppPlatform(userAgent: string | null | undefined): AppPlat
  * @param nav - `window.navigator`, or the two fields of it this reads
  */
 export function detectBrowserAppPlatform(
-  nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'>,
+  nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'>
 ): AppPlatform {
   const platform = detectAppPlatform(nav.userAgent);
   if (platform === 'other' && /Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) {

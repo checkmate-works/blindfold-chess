@@ -6114,9 +6114,7 @@
       "tryChallenge": "Meet the requirements",
       "showMore": "Show more",
       "pageOf": "Page {current} of {total}",
-      "mukyuRequirements": [
-        "Understanding of algebraic notation"
-      ],
+      "mukyuRequirements": ["Understanding of algebraic notation"],
       "mukyuRelatedLinks": {
         "learnArticle": "For more details, refer to the following article.",
         "practiceLink": "You can also practice with a simple exercise.",

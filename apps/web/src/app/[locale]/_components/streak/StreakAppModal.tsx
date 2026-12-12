@@ -4,7 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { InfoModal } from '@/app/_components/InfoModal';
-import { ANDROID_BETA_PATH, DEFAULT_LOCALE, MOBILE_APP_SETTINGS_URL, iosAppStoreUrl } from '@/config';
+import {
+  ANDROID_BETA_PATH,
+  DEFAULT_LOCALE,
+  MOBILE_APP_SETTINGS_URL,
+  iosAppStoreUrl,
+} from '@/config';
 import { isSupportedLocale } from '@/i18n/supported-locale';
 import { useSafeLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
