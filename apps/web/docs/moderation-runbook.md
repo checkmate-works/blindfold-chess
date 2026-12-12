@@ -12,7 +12,8 @@ reasons live in TSDoc next to the code: `contentReports` in
 1. A signed-in member opens **Report** on a post or reply, a comment on a
    shared game, a profile, a chunk or a position. The link goes to
    `/{locale}/report?type=…&id=…`; signed-out visitors are sent to sign in
-   first (or can use `/contact`).
+   first (or can use `/contact`). In the mobile app, a member reports another
+   member from that member's row on a challenge leaderboard (⋯ → Report).
 2. The report is stored in `content_reports` with a snapshot of the content
    as it was at that moment. For the reporter, a reported post, reply or
    game comment is folded away while the report is open. Nobody else's view
@@ -281,28 +282,44 @@ reports.
 - **Shared games and repertoires cannot be reported**, because there is no
   moderator delete for them. Report the owner's profile instead, or use
   `/contact`.
-- **There is no mobile API for blocking.** Blocking is decided together with
-  which lists exclude blocked members, so it belongs to the design of the
-  mobile app's social features.
 
-## Before the mobile app shows other users' content
+## What the mobile app shows of other members
 
-The web has the report and block flows, and the server has
-`/api/mobile/v1/reports`. Every member, the app's included, accepts the terms
-at registration (see "Revising the terms of service"). That is not
-enough for the app stores, which require reporting and blocking **inside the
-app**. Before the mobile app displays any content written by other members:
+The app shows other members in one place only: the challenge leaderboards.
+Everything else it shows is the member's own or curated by the operator.
+Each kind of content it shows has a check when it is written and an action
+for after a report; a kind with no check is not shown in the app at all,
+because the app stores accept other users' content in an app only where it
+is filtered, and reports alone do not count as filtering.
 
-- [ ] In-app screens for reporting and blocking.
-- [ ] Blocks applied in every mobile read path that lists other members'
-      content (a mobile block API does not exist yet).
-- [ ] A visible path from the app to the contact page.
-- [ ] A filtering method for **every** content type and **every** language
-      the app will show. The blocked-word list covers only conversation text
-      and is mostly English; images, profiles and titles currently rely on
-      reports. Do not show a content type in the app until it has one.
-- [ ] Walk through this runbook again with the moderator: the 24-hour
-      review, the five actions, the email and its fallbacks.
+| Kind                                       | Check when written                                                                                                                                                                           | After a report       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Username                                   | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                            | Ban                  |
+| Display name                               | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports | Reset profile        |
+| Avatar, bio, flair, external account names | None                                                                                                                                                                                         | Not shown in the app |
+
+- **Where members report and block:** on a leaderboard row, ⋯ opens Report
+  (`POST /api/mobile/v1/reports`, target type `user`) and Block
+  (`/api/mobile/v1/blocks`). The blocked members are listed under My Page,
+  where a block is lifted. The leaderboard screen also links to the contact
+  page.
+- **What a block does:** the two members drop out of each other's leaderboard
+  rows in the app, whichever of them blocked. Ranks and counts do not change,
+  since the boards are the same for everyone, and the web leaderboards are
+  not affected.
+- **Who sees the leaderboards in the app:** only registered members who are
+  not suspended. A signed-out player can neither report nor block, so the
+  leaderboards are closed to them.
+- **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
+  banning a member whose username is the problem takes it out of the app at
+  once. A display name is cleared by Reset profile.
+
+To show a new kind of content or a new screen with other members in the app,
+in this order: add a row to this table, build the check it names, and only
+then add the field to `MobileLeaderboardPlayer` (or the type of the new
+endpoint) and the screen. A new screen also needs the three things the
+leaderboards have: closed to signed-out players, the viewer's blocks
+removed, and Report and Block on each member.
 
 ### Funding and UGC
 
@@ -310,7 +327,9 @@ app**. Before the mobile app displays any content written by other members:
 requires safeguards against monetization encouraging objectionable
 user behavior; this is not limited to creator payouts. Current payments do not
 buy UGC posting, exposure, ranking or favorable moderation, and there is no
-payment mechanism that rewards objectionable content.
+payment mechanism that rewards objectionable content. The leaderboards, on
+the web and in the app, show no supporter badge, and a payment changes
+neither a rank nor how a member is shown.
 
 No new paid features are planned. The intended funding model is voluntary
 support without paid access, digital benefits or UGC privileges. Ad removal and
