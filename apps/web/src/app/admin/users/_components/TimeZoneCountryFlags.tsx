@@ -17,8 +17,15 @@ type Props = {
  * "lives in Japan, practising in the US now". Renders nothing for a member
  * with no country (never practised, or only in zones such as `Etc/UTC`).
  */
+/** Whether {@link TimeZoneCountryFlags} draws anything for this summary. */
+export function hasTimeZoneCountry(
+  summary: TimeZoneCountrySummary | undefined
+): summary is TimeZoneCountrySummary {
+  return Boolean(summary && (summary.primary || summary.latest));
+}
+
 export function TimeZoneCountryFlags({ summary, nowLabel, withNames = false }: Props) {
-  if (!summary || (!summary.primary && !summary.latest)) return null;
+  if (!hasTimeZoneCountry(summary)) return null;
   const { primary, latest } = summary;
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">

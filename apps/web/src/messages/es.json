@@ -4429,7 +4429,6 @@
       "providerEmail": "Correo electrónico",
       "providerUnknown": "Desconocido",
       "signupPlatform": "Plataforma de registro",
-      "tzCountry": "País (TZ)",
       "tzCountryNow": "Ahora en {country}",
       "declaredCountryUnseen": "≠ declarado",
       "declaredCountryUnseenTitle": "Declaró {country}, pero nunca practicó en una zona horaria de ese país",

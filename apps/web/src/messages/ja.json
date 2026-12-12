@@ -4429,7 +4429,6 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
-      "tzCountry": "TZの国",
       "tzCountryNow": "現在 {country}",
       "declaredCountryUnseen": "申告と不一致",
       "declaredCountryUnseenTitle": "{country} と申告しているが、その国のタイムゾーンで一度も練習していない",

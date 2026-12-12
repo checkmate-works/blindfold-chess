@@ -4457,7 +4457,6 @@
       "providerEmail": "E-mail",
       "providerUnknown": "Desconhecido",
       "signupPlatform": "Plataforma de Cadastro",
-      "tzCountry": "País (TZ)",
       "tzCountryNow": "Agora em {country}",
       "declaredCountryUnseen": "≠ declarado",
       "declaredCountryUnseenTitle": "Declarou {country}, mas nunca praticou em um fuso horário desse país",
