@@ -55,6 +55,37 @@ export type MobileAnnouncement = {
   publishedAt: string;
 };
 
+/**
+ * One in-app notification the app shows. Only announcements that the
+ * operators published with "send notification" on reach the app: every other
+ * notification the web lists starts from another user (a follow, a like, a
+ * reply), and the app shows no other user. A rank grant is announced in the
+ * app by its own rank-up sheet.
+ */
+export type MobileNotification = {
+  id: string;
+  kind: "announcement";
+  /** The announcement it opens (`GET /announcements/<slug>`). */
+  slug: string;
+  /** The announcement's title in the reader's locale, by the list's rule. */
+  title: string;
+  /** ISO 8601: when the notification was sent. */
+  createdAt: string;
+  read: boolean;
+};
+
+export type MobileNotificationPage = {
+  items: MobileNotification[];
+  /** The page returned, 1-based; a page past the end is clamped to the last. */
+  page: number;
+  /** At least 1, so an empty list is one empty page. */
+  totalPages: number;
+  unreadCount: number;
+};
+
+/** `GET /notifications/unread-count` and `POST /notifications/read`. */
+export type MobileUnreadNotificationCount = { unreadCount: number };
+
 /** The viewer's like and the total, as the server counts them. */
 export type MobileLikeState = { liked: boolean; likeCount: number };
 

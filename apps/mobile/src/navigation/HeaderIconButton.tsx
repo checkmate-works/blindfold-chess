@@ -5,6 +5,7 @@ import {
   Animated,
   Pressable,
   StyleSheet,
+  View,
   type ViewInstance,
 } from "react-native";
 
@@ -20,6 +21,12 @@ type Props = {
    * game's rank goal, met by the settings chosen). See the component.
    */
   active?: boolean;
+  /**
+   * Something new waits behind the button (unread notifications): a dot at
+   * the glyph's top trailing corner. The caller's `accessibilityLabel` says
+   * so too, since the dot is not read out.
+   */
+  badge?: boolean;
   /**
    * Registers this button as a help spotlight target
    * (`useSpotlightTarget`'s result, registered with `aboveStage`).
@@ -46,6 +53,13 @@ const POP_MS = 140;
  * the colour, as iOS's own outline-to-fill toggles do, so the state reads
  * without telling the colours apart.
  *
+ * A `badge` is a dot in `colors.destructive`, without a number: the OS's own
+ * mark for something unread (an app icon's badge, Mail's unread dot) is red,
+ * and the web's notification bell is red too. A number is left out because
+ * the player only needs to know that there is something to open. The play
+ * tab's grey badge is a different thing — a reminder of a paused game, not
+ * news.
+ *
  * Turning active while on screen pops the glyph once (it grows and settles
  * back), so a setting changed below that brings the state about is seen to.
  * Being active from the first render does not pop, nor does turning
@@ -59,6 +73,7 @@ export function HeaderIconButton({
   onPress,
   testID,
   active = false,
+  badge = false,
   spotlightTarget,
 }: Props) {
   const { colors } = useTheme();
@@ -109,6 +124,12 @@ export function HeaderIconButton({
           size={24}
           color={active ? colors.success : colors.foreground}
         />
+        {badge ? (
+          <View
+            testID={testID ? `${testID}-badge` : undefined}
+            style={[styles.badge, { backgroundColor: colors.destructive }]}
+          />
+        ) : null}
       </Animated.View>
     </Pressable>
   );
@@ -121,5 +142,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.button,
     alignItems: "center",
     justifyContent: "center",
+  },
+  badge: {
+    position: "absolute",
+    top: 1,
+    right: 0,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
   },
 });
