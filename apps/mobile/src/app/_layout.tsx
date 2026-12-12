@@ -94,7 +94,8 @@ function RootLayoutContent() {
  *   `useCloseSession`.
  * - The account's pages. Mypage itself is a tab (`(tabs)/mypage`, still at
  *   `/mypage`); the pages it opens — settings, help & about, My Records, its
- *   full results list and the user's ranks — are detail screens, pushed
+ *   full results list, the leaderboards and each board, and the blocked
+ *   members — are detail screens, pushed
  *   here rather than on the mypage tab's stack, so the tab bar hides on
  *   them as on every other detail, and the `(session)` modal can close onto
  *   them (`closeAndPush("/records")`). They are places to browse that lead on to other screens (My Records' "Take
@@ -187,7 +188,20 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="records-results"
           options={{ title: t("records.results.title") }}
         />
-        <Stack.Screen name="ranks" options={{ title: t("ownRanks.title") }} />
+        <Stack.Screen
+          name="ranks"
+          options={{ title: t("leaderboard.title") }}
+        />
+        {/* The board's name is the title, set by the screen once it reads
+            its params. */}
+        <Stack.Screen
+          name="leaderboard/[module]/[key]"
+          options={{ title: "" }}
+        />
+        <Stack.Screen
+          name="blocked-players"
+          options={{ title: t("moderation.blockedPlayers.title") }}
+        />
         <Stack.Screen
           name="(account)"
           options={{ headerShown: false, presentation: "modal" }}
