@@ -58,8 +58,9 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   the dojo tab, as the web mypage leaves it out too) — then the EXP
  *   earned over the last week (`ExpActivitySection`, the web mypage's
  *   "Activity"), and rows into
- *   My Records (the web mypage's link of that name) and their own
- *   leaderboard ranks (the web home's "Your Rankings").
+ *   My Records (the web mypage's link of that name), the leaderboards
+ *   with their own ranks (the web home's "Your Rankings"), and the members
+ *   they have blocked.
  * - A guest, or a player who has not chosen a username yet, sees the page
  *   they would get, faded, with the sign-up card (or, for the latter, the
  *   username card) laid over it (`GuestPreview`), then the settings and
@@ -241,9 +242,18 @@ function MypageBody() {
             />
             <ListRow
               leading={<ListIcon ionicon="podium-outline" />}
-              title={t("ownRanks.title")}
+              title={t("leaderboard.title")}
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
+            />
+            {/* Where a block made from a leaderboard row is taken back.
+                Not shown to a suspended account, which the server refuses
+                on every endpoint behind it. */}
+            <ListRow
+              leading={<ListIcon ionicon="ban-outline" />}
+              title={t("moderation.blockedPlayers.title")}
+              onPress={() => router.push("/blocked-players")}
+              testID="mypage-blocked-players"
             />
           </ListSection>
         </>
@@ -254,11 +264,11 @@ function MypageBody() {
 
 /**
  * What a suspended account sees in place of the activity chart and the
- * records and ranks rows.
+ * records, ranks and blocked members rows.
  *
  * @description
  * The server refuses a suspended account on every mobile endpoint but
- * `/me` (403 `banned`), so the chart and the two pages behind the rows
+ * `/me` (403 `banned`), so the chart and the pages behind the rows
  * could only draw their "couldn't load" state with a retry that never
  * works, which reads as a fault of the app. Practice and AI games still
  * run, since they are graded on the device and open to a signed-out player
@@ -355,14 +365,14 @@ function GuestPreview() {
 /**
  * The signed-in page's placeholder: the heading card (the avatar's circle,
  * the name, the level bar, the web profile row), the activity panel, and
- * the records and ranks rows.
+ * the records, ranks and blocked members rows.
  */
 function MypageSkeleton() {
   return (
     <>
       <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
-      <SkeletonListSection rows={2} leadingSize={PROFILE_LIST_ICON_SIZE} />
+      <SkeletonListSection rows={3} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
   );
 }

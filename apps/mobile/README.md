@@ -277,6 +277,50 @@ The data the SDK collects is declared in `ios.privacyManifests` in
 user, not used for tracking). The App Store Connect privacy label must list
 the same three under Diagnostics; it is edited by hand in App Store Connect.
 
+## Store declarations
+
+App Store Connect and the Play Console each hold answers about the app that
+are typed in by hand and that no build or check compares with the code. They
+must match what the app actually does, so revisit them whenever a release
+changes what the app sends, stores or shows. The facts they rest on:
+
+- **Account:** the email address and sign-in (email, Apple or Google), the
+  username, the display name and the avatar (the app uploads one through
+  `/api/mobile/v1/avatar`).
+- **Records:** practice and challenge results, which the leaderboards rank.
+- **Reports:** a report filed in the app carries its reason and optional
+  free text, and the server stores a snapshot of what was reported.
+- **Diagnostics:** crash, performance and other diagnostic data sent to
+  Sentry, not linked to the user (see "Error reporting (Sentry)" above).
+- **No advertising and no tracking:** the app has no advertising or
+  analytics SDK, and `ios.privacyManifests` declares no tracking.
+- **Other members:** their usernames and display names appear on the
+  challenge leaderboards, and nowhere else. Report and Block are on each
+  member's row, the blocked members are listed on My Page, and the
+  leaderboard screen links to the contact page.
+
+Where each fact is declared (check whether it applies; do not copy an
+answer from this list):
+
+- App Store Connect, **App Privacy**: the data types (Contact Info, User
+  Content, Identifiers, Diagnostics, Gameplay Content and so on), whether
+  each is linked to the user, and whether any is used for tracking. The
+  Sentry three must agree with `ios.privacyManifests`.
+- App Store Connect, **Age Rating**: the User-Generated Content question,
+  since other members' names are shown and can be reported and blocked.
+- Play Console, **App content > Data safety**: the data collected and
+  shared, its purposes, and the account deletion URL (Data deletion), which
+  points at the web's account deletion page; the app also deletes an
+  account from Settings.
+- Play Console, **App content > Content rating**: the questionnaire's
+  questions about users interacting with or sharing content.
+- Play Console, **App content > Target audience and content**: the age
+  groups, which have to agree with the privacy policy's section on
+  children.
+
+A person makes the final call on every answer and enters it in the
+console; these notes only say what to look at.
+
 ## Shipping to TestFlight
 
 The EAS project is `@k0kishima/blindfold-chess` (`extra.eas.projectId` in

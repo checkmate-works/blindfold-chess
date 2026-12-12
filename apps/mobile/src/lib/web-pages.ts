@@ -17,9 +17,11 @@ function webPageUrl(path: string, locale: string): string {
  * @description
  * Every web app page the app links to opens here, for three reasons.
  *
- * Some pages show other users (the leaderboards, a public profile). A page
- * with other users' names or posts in it drawn inside the app would make
- * them the app's own user-generated content.
+ * Some pages show kinds of other members' content the app does not (a
+ * public profile with its avatar and bio, comments). Drawn inside the app,
+ * they would become the app's own user-generated content, which the app
+ * stores accept only where it can be filtered, reported and blocked; the
+ * app shows other members only by name, on its leaderboards.
  *
  * Some rely on the browser's own sign-in (password reset). On iOS the
  * in-app browser does not share Safari's cookies.

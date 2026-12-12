@@ -12,7 +12,9 @@ import { mobileError, mobileJson } from './response';
 /**
  * Likes in the app: the heart on a featured puzzle's result and on a public
  * announcement. Only the viewer's own state and the total go over the wire —
- * never who liked — so the app still shows no other user (apps/mobile/CLAUDE.md).
+ * never who liked — because the app shows other members only by name, on the
+ * challenge leaderboards ("Other members appear in one place, by name only"
+ * in apps/mobile/CLAUDE.md).
  */
 
 type Viewer = { ok: true; userId: string | undefined } | { ok: false; response: NextResponse };

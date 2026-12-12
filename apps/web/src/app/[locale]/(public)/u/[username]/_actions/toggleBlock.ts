@@ -1,13 +1,13 @@
 'use server';
 
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
-import { db, userBlocks, userFollows } from '@/lib/db';
+import { db, userBlocks } from '@/lib/db';
 import { toggleByInsert } from '@/lib/db/toggle-by-insert';
+import { logBlockChange, severFollowsBetween } from '@/lib/moderation/block-write';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { logActivityEvent } from '@/lib/users/activity-log';
 
 import { getBlockTargetByUsername } from '../_lib/queries';
 
@@ -44,25 +44,13 @@ export async function toggleBlock(
         .where(and(eq(userBlocks.blockerId, user.id), eq(userBlocks.blockedId, targetProfileId)))
   );
 
-  // Blocking severs the follow graph in BOTH directions: you no longer follow
-  // them, and they no longer follow you.
-  if (blocked) {
-    await db
-      .delete(userFollows)
-      .where(
-        or(
-          and(eq(userFollows.followerId, user.id), eq(userFollows.followingId, targetProfileId)),
-          and(eq(userFollows.followerId, targetProfileId), eq(userFollows.followingId, user.id))
-        )
-      );
-  }
-
-  logActivityEvent({
-    userId: user.id,
-    action: blocked ? 'block' : 'unblock',
-    targetType: 'user',
-    targetId: targetProfileId,
-  });
+  // The side effects are shared with the app's block API (`blockUser` /
+  // `unblockUser`) so the two cannot drift apart: a new block severs the
+  // follow graph in BOTH directions, and every change is logged. The toggle
+  // itself stays here, insert-first, because the web flips the state with one
+  // button.
+  if (blocked) await severFollowsBetween(user.id, targetProfileId);
+  logBlockChange(user.id, targetProfileId, blocked);
 
   // No revalidatePath: all three routes are dynamic, and `BlockActions` calls
   // `router.refresh()` on success for the page the user is actually on.

@@ -4,7 +4,11 @@ vi.mock("../../auth/api-client");
 
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
-import { fetchRecordsDashboard, fetchRecordsResults } from "./records-api";
+import {
+  fetchOwnRanks,
+  fetchRecordsDashboard,
+  fetchRecordsResults,
+} from "./records-api";
 
 const api = vi.mocked(callMobileApi);
 
@@ -131,5 +135,68 @@ describe("fetchRecordsResults", () => {
 
     await fetchRecordsResults({ page: 2, menu: null, key: "white" });
     expect(api).toHaveBeenLastCalledWith("/records/results?page=2");
+  });
+});
+
+describe("fetchOwnRanks", () => {
+  it("reads the ranks and every board, in the server's order", async () => {
+    api.mockResolvedValue(
+      json({
+        period: "weekly",
+        ranks: [{ module: "legal_moves", key: "knight", rank: 3 }],
+        boards: [
+          { module: "square_colors", key: "default" },
+          { module: "legal_moves", key: "knight" },
+        ],
+      }),
+    );
+
+    expect(await fetchOwnRanks("weekly")).toEqual({
+      ranks: [{ module: "legal_moves", key: "knight", rank: 3 }],
+      boards: [
+        { module: "square_colors", key: "default" },
+        { module: "legal_moves", key: "knight" },
+      ],
+    });
+    expect(api).toHaveBeenCalledWith("/leaderboard/ranks?period=weekly");
+  });
+
+  it("reads an older server's answer, which has no boards, as boards: null", async () => {
+    api.mockResolvedValue(
+      json({
+        period: "all-time",
+        ranks: [{ module: "square_colors", key: "default", rank: 12 }],
+      }),
+    );
+
+    expect(await fetchOwnRanks("all-time")).toEqual({
+      ranks: [{ module: "square_colors", key: "default", rank: 12 }],
+      boards: null,
+    });
+  });
+
+  it("drops malformed rows and boards rather than the whole answer", async () => {
+    api.mockResolvedValue(
+      json({
+        ranks: [
+          { module: "square_colors", key: "default", rank: "1" },
+          { module: "legal_moves", key: "rook", rank: 2 },
+        ],
+        boards: [
+          { module: "legal_moves" },
+          { module: "legal_moves", key: "rook" },
+        ],
+      }),
+    );
+
+    expect(await fetchOwnRanks("monthly")).toEqual({
+      ranks: [{ module: "legal_moves", key: "rook", rank: 2 }],
+      boards: [{ module: "legal_moves", key: "rook" }],
+    });
+  });
+
+  it("fails on an answer without ranks", async () => {
+    api.mockResolvedValue(json({ boards: [] }));
+    expect(await fetchOwnRanks("weekly")).toEqual({ error: "serverError" });
   });
 });
