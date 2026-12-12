@@ -2,7 +2,21 @@
  * Privacy Policy (プライバシーポリシー, `/privacy`)
  *
  * @description
- * Static privacy policy.
+ * Static privacy policy, covering the whole service: the website and the
+ * iOS / Android apps. The messages call the whole "the Service" and keep "the
+ * Site" for what holds on the website only (cookies, Google Analytics, local
+ * storage), since the app uses none of those.
+ *
+ * What other people can see of a member (profile, leaderboard rows), what a
+ * report or a block stores, and what the app sends (diagnostics, push token,
+ * time zone, platform) each has its own section, placed right after the
+ * personal data section. Revise them, and `LAST_UPDATED`, whenever what the
+ * app or the leaderboards expose changes. The terms of service are versioned
+ * separately (`CURRENT_TERMS_VERSION`), and a revision here leaves that
+ * version alone.
+ *
+ * The last-updated line stays at the bottom through `LastUpdated`, like the
+ * other legal pages, rather than under the title with a key of its own.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -18,7 +32,7 @@ import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 export const generateStaticParams = generateLocaleStaticParams;
 
 /** Date this policy was last revised (single source of truth, not per-locale). */
-const LAST_UPDATED = '2026-12-08';
+const LAST_UPDATED = '2026-12-12';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'privacy', path: 'privacy' });
@@ -34,6 +48,32 @@ export default async function PrivacyPage({ params }: Props) {
       <ProseArticle className="space-y-4">
         <SectionTitle>{t('title')}</SectionTitle>
         <p>{t('introduction')}</p>
+
+        <SectionTitle>{t('personalDataTitle')}</SectionTitle>
+        <p>{t('personalDataDescription')}</p>
+
+        <SectionTitle>{t('publicInfoTitle')}</SectionTitle>
+        <p>{t('publicInfoDescription')}</p>
+        <ul className="list-disc ml-6 space-y-2">
+          <li className="text-foreground/90 pl-2">{t('publicInfoItem1')}</li>
+          <li className="text-foreground/90 pl-2">{t('publicInfoItem2')}</li>
+          <li className="text-foreground/90 pl-2">{t('publicInfoItem3')}</li>
+        </ul>
+        <p>{t('publicInfoControls')}</p>
+
+        <SectionTitle>{t('moderationTitle')}</SectionTitle>
+        <p>{t('moderationDescription')}</p>
+
+        <SectionTitle>{t('mobileAppTitle')}</SectionTitle>
+        <p>{t('mobileAppDescription')}</p>
+        <ul className="list-disc ml-6 space-y-2">
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem1')}</li>
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem2')}</li>
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem3')}</li>
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem4')}</li>
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem5')}</li>
+          <li className="text-foreground/90 pl-2">{t('mobileAppItem6')}</li>
+        </ul>
 
         <SectionTitle>{t('cookiesTitle')}</SectionTitle>
         <p>{t('cookiesDescription')}</p>
@@ -66,9 +106,6 @@ export default async function PrivacyPage({ params }: Props) {
           <li className="text-foreground/90 pl-2">{t('localStorageItem3')}</li>
         </ul>
         <p>{t('localStorageNote')}</p>
-
-        <SectionTitle>{t('personalDataTitle')}</SectionTitle>
-        <p>{t('personalDataDescription')}</p>
 
         <SectionTitle>{t('thirdPartyLinksTitle')}</SectionTitle>
         <p>{t('thirdPartyLinksDescription')}</p>
