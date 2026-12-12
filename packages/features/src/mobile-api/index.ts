@@ -201,14 +201,113 @@ export type MobileOwnRank = {
   rank: number;
 };
 
+/** One challenge leaderboard: a registry module and a key within it. */
+export type MobileLeaderboardBoard = {
+  /** Registry module (`square_colors`, …). */
+  module: string;
+  /** The leaderboard within the module (`default`, `white`, `knight`, …). */
+  key: string;
+};
+
 /**
  * `GET /leaderboard/ranks`: the user's own place on every challenge board in
- * `period`. A board the user has no place on is left out.
+ * `period`. A board the user has no place on is left out of `ranks`.
+ *
+ * `boards` is every board there is, in display order, so the app can list
+ * the ones the user has no place on without keeping its own copy of the
+ * key table. It was added after `ranks`: an app built before it ignores it,
+ * and the app treats it as optional so it still reads an older server.
  */
 export type MobileLeaderboardRanksResponse = {
   period: LeaderboardPeriod;
   ranks: MobileOwnRank[];
+  boards?: MobileLeaderboardBoard[];
 };
+
+/**
+ * Another member as a leaderboard row names them, and everything the app is
+ * sent about another member.
+ *
+ * Only the two names. Both pass a check when they are written (the username
+ * rule and word filter at registration; the display-name checks wherever a
+ * display name is saved), which is what lets the app show them. An avatar,
+ * a bio, a flair or a linked account name has no such check, so none is a
+ * field here: adding one shows a kind of content in the app that nothing
+ * filters, which the app stores do not accept of an app showing
+ * user-generated content.
+ */
+export type MobileLeaderboardPlayer = {
+  /** What a report (`targetType: "user"`) and a block name the member by. */
+  userId: string;
+  username: string;
+  /** `null` when the member set none; the row then shows the username. */
+  displayName: string | null;
+};
+
+/** One row of a challenge leaderboard. */
+export type MobileLeaderboardEntry = {
+  /** 1-based over the whole board, shared by ties (`RANK()`). */
+  rank: number;
+  score: number;
+  incorrectAnswers: number;
+  /** Seconds. */
+  timeTaken: number;
+  /**
+   * `null` for a member whose profile is private: the row keeps its rank
+   * and score and is drawn anonymous, and carries no id, since there is
+   * nothing on it to report or block. Also `null` on the viewer's own row
+   * (`self`), which the app labels from the account it already holds.
+   */
+  player: MobileLeaderboardPlayer | null;
+  /** The row is the signed-in member's own. */
+  self: boolean;
+};
+
+/**
+ * `GET /leaderboard/entries?module=&key=&period=&page=`: one page of a
+ * challenge leaderboard as the signed-in member sees it.
+ *
+ * Members the viewer has blocked, and members who blocked the viewer, are
+ * left out of `entries`. Ranks stay the board's own and `totalCount` still
+ * counts everyone, so a page can hold fewer than `pageSize` rows: ask for
+ * the next page while `page * pageSize < totalCount`, not while a page
+ * comes back full.
+ */
+export type MobileLeaderboardPageResponse = {
+  period: LeaderboardPeriod;
+  module: string;
+  key: string;
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  entries: MobileLeaderboardEntry[];
+  /**
+   * The viewer's own row when it is not among `entries`; `null` when it is,
+   * or when the viewer has no place on this board.
+   */
+  viewerEntry: MobileLeaderboardEntry | null;
+  /** The viewer opted out of the leaderboards, so they have no row. */
+  viewerHidden: boolean;
+};
+
+/** A member the signed-in member has blocked. */
+export type MobileBlockedPlayer = {
+  userId: string;
+  /** `null` once the account is deleted or its profile made private. */
+  username: string | null;
+  displayName: string | null;
+  /** ISO 8601. */
+  blockedAt: string;
+};
+
+/** `GET /blocks`: the members the signed-in member has blocked, newest first. */
+export type MobileBlocksResponse = { blocks: MobileBlockedPlayer[] };
+
+/** `POST /blocks`. Blocking someone already blocked succeeds and changes nothing. */
+export type MobileBlockRequest = { userId: string };
+
+/** The answer to `POST /blocks` (`true`) and `DELETE /blocks/<userId>` (`false`). */
+export type MobileBlockResult = { blocked: boolean };
 
 /**
  * `POST /api/mobile/v1/reports`: report another member's content or profile
