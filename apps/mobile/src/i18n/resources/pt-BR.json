@@ -1456,8 +1456,7 @@
       "title": "Visibilidade no ranking",
       "show": "Mostrar-me nos rankings",
       "help": "Desativado, seu nome e sua posição deixam de aparecer em todos os rankings (desafios e Exp). Suas pontuações continuam sendo registradas e aparecem em Meus recordes. É a mesma configuração de Privacidade no site.",
-      "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente.",
-      "viewLeaderboards": "Ver os rankings no site"
+      "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."
     },
     "promoted": "Você foi promovido a {{rank}}!",
     "recordCard": {
