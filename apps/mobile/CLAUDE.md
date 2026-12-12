@@ -37,7 +37,7 @@ end).
   `theme/surface.ts`.
 - **One component per recurring part, its rules in its TSDoc:** `DoneMark`,
   `FilterChips`, `BottomSheet`, `BottomBar`, `Snackbar`, `AnswerPair`,
-  `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`,
+  `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`, `UnreadDot`,
   `ProgressBar`, `ProblemDetailsList`, `PracticeSetupScreen`,
   `PracticeResultScreen`, `PagedSheet` (every help), `FormError` (a form's
   error that no one field owns). Use it; don't draw your own.

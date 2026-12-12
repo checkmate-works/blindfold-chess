@@ -165,6 +165,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         {/* Named after the announcement, set by the screen. */}
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
+        <Stack.Screen
+          name="notifications"
+          options={{ title: t("notifications.title") }}
+        />
         <Stack.Screen name="settings" options={{ title: t("tabs.settings") }} />
         <Stack.Screen name="about" options={{ title: t("about.title") }} />
         <Stack.Screen name="support" options={{ title: t("support.title") }} />

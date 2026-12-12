@@ -39,8 +39,8 @@ import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
  * what the tabs hold, where mypage is. Only the top card is lit up while its
  * page is open (`SCREEN_TOUR_TARGETS.home`); the tab bar, where the tabs and
  * the mypage tab are, is not, being under the sheet. That is the tour's only
- * way in: the header has no "?" (its right side is left empty, as the play
- * and practice tabs' are), and the tour is seen again by replaying the
+ * way in: the header has no "?" (its trailing slot holds only the
+ * notification bell), and the tour is seen again by replaying the
  * introduction.
  */
 export default function HomeTab() {

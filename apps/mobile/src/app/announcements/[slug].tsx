@@ -7,8 +7,10 @@ import {
   View,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
 import {
   fetchAnnouncement,
@@ -16,6 +18,7 @@ import {
 } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
+import { markNotificationsRead } from "../../features/notifications/notifications-api";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
 /**
@@ -23,6 +26,11 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
  * and the body, rendered natively like a learn article, then the web's
  * heart with the total (signed out, a press opens the sign-in prompt). The
  * header shows the title the list passed while the body loads.
+ *
+ * Once the body is in, a signed-in reader's notification of it is marked
+ * read, however they came here (the notifications list, home's section or
+ * the full list), so the home bell's dot does not wait on something already
+ * read. A failed mark is left for the next opening.
  */
 export default function AnnouncementScreen() {
   const { slug, title } = useLocalSearchParams<{
@@ -35,6 +43,13 @@ export default function AnnouncementScreen() {
     `${slug ?? ""}\n${i18n.language}`,
     () => fetchAnnouncement(slug ?? "", i18n.language),
   );
+  const signedIn = useAuth().status === "signedIn";
+  const loadedSlug = loaded?.slug;
+  useEffect(() => {
+    if (signedIn && loadedSlug !== undefined) {
+      void markNotificationsRead({ slug: loadedSlug });
+    }
+  }, [signedIn, loadedSlug]);
 
   return (
     <Screen edges={["bottom"]}>

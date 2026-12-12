@@ -182,3 +182,24 @@ export async function getMobileAnnouncementVariantId(
   const row = pickByLocale(rows, locale);
   return row.publishedAt === null ? null : row.id;
 }
+
+/**
+ * Each of `slugs` that has a public published row, mapped to its title in
+ * the reader's locale by the list's rule. A slug with no public row (a
+ * draft, a members-only one, one taken down) is absent. Reads the cached
+ * listing rows, so it spends no connection of its own.
+ */
+export async function getMobileAnnouncementTitles(
+  slugs: readonly string[],
+  locale: string
+): Promise<Map<string, string>> {
+  const wanted = new Set(slugs);
+  const bySlug = new Map<string, AnnouncementListingRow[]>();
+  for (const row of await getPublicAnnouncementRows()) {
+    if (!wanted.has(row.slug)) continue;
+    const group = bySlug.get(row.slug);
+    if (group) group.push(row);
+    else bySlug.set(row.slug, [row]);
+  }
+  return new Map([...bySlug].map(([slug, group]) => [slug, pickByLocale(group, locale).title]));
+}

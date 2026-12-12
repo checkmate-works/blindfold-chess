@@ -54,6 +54,15 @@
     "loadFailed": "Could not load announcements. Pull to retry.",
     "notFound": "This announcement is no longer available."
   },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, unread",
+    "unread": "Unread",
+    "empty": "No notifications yet.",
+    "loadFailed": "Could not load notifications. Pull to retry.",
+    "markAllRead": "Mark all as read"
+  },
   "recordCta": {
     "signUpButton": "Sign up free",
     "signIn": "Already have an account? Sign in",

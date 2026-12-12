@@ -54,6 +54,15 @@
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
     "notFound": "Este anuncio ya no está disponible."
   },
+  "notifications": {
+    "title": "Notificaciones",
+    "bell": "Notificaciones",
+    "bellUnread": "Notificaciones, sin leer",
+    "unread": "Sin leer",
+    "empty": "Aún no hay notificaciones.",
+    "loadFailed": "No se pudieron cargar las notificaciones. Desliza hacia abajo para reintentar.",
+    "markAllRead": "Marcar todo como leído"
+  },
   "recordCta": {
     "signUpButton": "Regístrate gratis",
     "signIn": "¿Ya tienes una cuenta? Inicia sesión",
