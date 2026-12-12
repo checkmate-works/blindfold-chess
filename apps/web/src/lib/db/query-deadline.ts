@@ -141,6 +141,26 @@ let wedgedQueryHandler: WedgedQueryHandler | undefined;
  */
 const RETRYABLE_SQL = /^\s*select\b/i;
 
+/**
+ * How late a deadline may fire and still be retried. Past this, the deadline
+ * is rejected without a retry.
+ *
+ * A deadline timer that fires this late almost always ran on thaw: Fluid
+ * Compute suspended the instance while the query was pending, and the timer
+ * fired when a LATER request woke it. The request that issued the query has
+ * already ended, so a retry rescues nobody. It still costs something, though:
+ * the retry dispatcher in `./index.ts` rebuilds the pool first, which opens
+ * fresh connections against the pooler's client budget and retires the pool
+ * the waking request is using. In production (2026-11-29 to 2026-12-12) about
+ * a third of `db-deadline-retry` reports had a deadline overshoot above 30s,
+ * and every one of them rebuilt the pool for no caller.
+ *
+ * 30s is far above what a blocked event loop produces in this app, where a
+ * caller IS still waiting and the retry is worth having (overshoots of a few
+ * seconds). A caller that has waited the 10s deadline plus 30s more has left.
+ */
+export const STALE_DEADLINE_OVERSHOOT_MS = 30_000;
+
 export type DeadlineRetry = {
   /**
    * Re-dispatch the same `unsafe(...)` arguments, on a FRESH pool if one can
@@ -457,7 +477,10 @@ function wrapQuery<T extends PendingQuery>(
           // Guard on the actual re-dispatch text, not the describeSql label:
           // what matters for safety is the statement that would run again.
           const retryQuery =
-            retryArgs && deadlineRetry && RETRYABLE_SQL.test(String(retryArgs[0]))
+            retryArgs &&
+            deadlineRetry &&
+            RETRYABLE_SQL.test(String(retryArgs[0])) &&
+            overshootMs < STALE_DEADLINE_OVERSHOOT_MS
               ? safeDispatch(() => deadlineRetry?.dispatch(retryArgs))
               : undefined;
           if (!retryQuery) {
