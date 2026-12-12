@@ -112,8 +112,9 @@ function ResultLikeSkeleton({
 
 /**
  * The heart with its count under a piece of content — the web's
- * `LikeToggleButton`. The count is the total only; who liked is never shown
- * (the app shows no other user).
+ * `LikeToggleButton`. The count is the total only; who liked is never shown:
+ * the app shows other members only by name, on the challenge leaderboards,
+ * where each row carries Report and Block.
  */
 export function LikeToggle({
   target,

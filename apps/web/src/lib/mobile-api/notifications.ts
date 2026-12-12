@@ -18,10 +18,12 @@ import { getMobileAnnouncementTitles } from './announcements';
  * The app lists only `announcement` notifications, the ones an admin sends
  * by publishing an announcement with "send notification" on. That is an
  * allow-list on purpose: every other type the web lists is started by
- * another user (a follow, a like, a reply, a fork, an edit request) and the
- * app shows no other user, the rule that spares it App Store Guideline 1.2's
- * reporting and blocking. A type added to the web later stays off the app
- * until it is added here. `rank_grant` is left out because the app already
+ * another user (a follow, a like, a reply, a fork, an edit request), and the
+ * app shows another member only by name on a challenge leaderboard row, the
+ * one place that carries the reporting and blocking App Store Guideline 1.2
+ * asks for; a notification from a member would be a second, unfiltered
+ * place. A type added to the web later stays off the app until it is added
+ * here. `rank_grant` is left out because the app already
  * announces a new rank with its own rank-up sheet, and `achievement_granted`
  * and the AI-review results lead to pages the app does not have.
  *

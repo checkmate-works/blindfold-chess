@@ -28,7 +28,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * no panel: a `ListSection` panel holds rows, not prose), then the display mode (memorise from the board or from the piece list) and the
  * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. The web's author, likes, other problems, forks
- * and comments are not ported: the app shows no other user's content.
+ * and comments are not ported: the app shows no other member's content
+ * (other members appear only by name, on the challenge leaderboards).
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();

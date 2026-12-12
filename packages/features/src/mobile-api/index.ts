@@ -59,8 +59,9 @@ export type MobileAnnouncement = {
  * One in-app notification the app shows. Only announcements that the
  * operators published with "send notification" on reach the app: every other
  * notification the web lists starts from another user (a follow, a like, a
- * reply), and the app shows no other user. A rank grant is announced in the
- * app by its own rank-up sheet.
+ * reply), and the app shows other members only by name, on the challenge
+ * leaderboards, where each row carries Report and Block. A rank grant is
+ * announced in the app by its own rank-up sheet.
  */
 export type MobileNotification = {
   id: string;
