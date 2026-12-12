@@ -60,6 +60,7 @@ export { problemVerdict } from "./problem-details";
 export type { ProblemVerdict } from "./problem-details";
 export { LivesIndicator } from "./LivesIndicator";
 export { DoneMark } from "./DoneMark";
+export { UnreadDot } from "./UnreadDot";
 export { ExternalTextLink } from "./ExternalLink";
 export { EXTERNAL_LINK_ICON } from "./external-link-icon";
 export {

@@ -1,6 +1,6 @@
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -8,6 +8,7 @@ import {
   ListSection,
   Screen,
   SkeletonListSection,
+  UnreadDot,
 } from "../components";
 import { formatAnnouncementDate } from "../features/announcements/announcements-api";
 import {
@@ -17,7 +18,7 @@ import {
   type NotificationPage,
 } from "../features/notifications/notifications-api";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
-import { spacing, useTheme } from "../theme";
+import { spacing } from "../theme";
 
 /** Placeholder rows while the first page loads: about a screenful. */
 const LIST_SKELETON_ROWS = 6;
@@ -104,8 +105,7 @@ export default function NotificationsScreen() {
     });
   };
 
-  const hasUnread =
-    list !== null && list !== "failed" && list.unreadCount > 0;
+  const hasUnread = list !== null && list !== "failed" && list.unreadCount > 0;
 
   return (
     <Screen edges={[]}>
@@ -187,7 +187,6 @@ function NotificationRow({
   onPress: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const date = formatAnnouncementDate(notification.createdAt, i18n.language);
   return (
     <ListRow
@@ -196,10 +195,7 @@ function NotificationRow({
       subtitle={date}
       trailing={
         notification.read ? undefined : (
-          <View
-            testID={`notification-${notification.id}-unread`}
-            style={[styles.unreadDot, { backgroundColor: colors.destructive }]}
-          />
+          <UnreadDot testID={`notification-${notification.id}-unread`} />
         )
       }
       accessibilityLabel={
@@ -215,10 +211,5 @@ function NotificationRow({
 const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
-  },
-  unreadDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
   },
 });

@@ -5,10 +5,10 @@ import {
   Animated,
   Pressable,
   StyleSheet,
-  View,
   type ViewInstance,
 } from "react-native";
 
+import { UnreadDot } from "../components/UnreadDot";
 import { useTheme, touchTarget, borderRadius } from "../theme";
 
 type Props = {
@@ -53,12 +53,9 @@ const POP_MS = 140;
  * the colour, as iOS's own outline-to-fill toggles do, so the state reads
  * without telling the colours apart.
  *
- * A `badge` is a dot in `colors.destructive`, without a number: the OS's own
- * mark for something unread (an app icon's badge, Mail's unread dot) is red,
- * and the web's notification bell is red too. A number is left out because
- * the player only needs to know that there is something to open. The play
- * tab's grey badge is a different thing — a reminder of a paused game, not
- * news.
+ * A `badge` is the app's `UnreadDot`, without a number: the player only
+ * needs to know that there is something to open. The play tab's grey badge
+ * is a different thing — a reminder of a paused game, not news.
  *
  * Turning active while on screen pops the glyph once (it grows and settles
  * back), so a setting changed below that brings the state about is seen to.
@@ -125,9 +122,9 @@ export function HeaderIconButton({
           color={active ? colors.success : colors.foreground}
         />
         {badge ? (
-          <View
+          <UnreadDot
             testID={testID ? `${testID}-badge` : undefined}
-            style={[styles.badge, { backgroundColor: colors.destructive }]}
+            style={styles.badge}
           />
         ) : null}
       </Animated.View>
@@ -147,8 +144,5 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 1,
     right: 0,
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
   },
 });
