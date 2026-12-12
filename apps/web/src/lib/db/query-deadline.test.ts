@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   QueryDeadlineError,
+  STALE_DEADLINE_OVERSHOOT_MS,
   isPoolerAtCapacity,
   resetInflightRegistryForTests,
   setCapacityRetry,
@@ -389,6 +390,44 @@ describe('withQueryDeadline', () => {
         deadlineOvershootMs: 0,
         retryOvershootMs: 300_000,
       });
+    });
+
+    it('does not retry a deadline that fired on thaw, long after its caller left', async () => {
+      // The instance was suspended with the query pending; its deadline fires
+      // when a later request wakes it, well past the stale threshold.
+      let now = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const dispatch = vi.fn(() => neverSettles());
+      const report = vi.fn();
+      setDeadlineRetry({ dispatch, report });
+      const db = withQueryDeadline(fakeClient());
+
+      const settled = expect(db.unsafe('select 1') as Promise<unknown>).rejects.toSatisfy(
+        (error) =>
+          error instanceof QueryDeadlineError &&
+          error.diagnostics.overshootMs === STALE_DEADLINE_OVERSHOOT_MS
+      );
+      now = 10_000 + STALE_DEADLINE_OVERSHOOT_MS;
+      await vi.advanceTimersByTimeAsync(10_000);
+      await settled;
+
+      expect(dispatch).not.toHaveBeenCalled();
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it('still retries a deadline that fired a few seconds late, with its caller waiting', async () => {
+      let now = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const dispatch = vi.fn(() => resolvesWith([{ ok: true }]));
+      setDeadlineRetry({ dispatch, report: vi.fn() });
+      const db = withQueryDeadline(fakeClient());
+
+      const result = (db.unsafe('select 1') as Promise<unknown>).then((rows) => rows);
+      now = 10_000 + STALE_DEADLINE_OVERSHOOT_MS - 1;
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      await expect(result).resolves.toEqual([{ ok: true }]);
+      expect(dispatch).toHaveBeenCalledTimes(1);
     });
 
     it('never retries a write', async () => {
