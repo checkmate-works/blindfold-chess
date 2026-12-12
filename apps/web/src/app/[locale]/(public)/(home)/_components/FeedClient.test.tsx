@@ -1,6 +1,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as Sentry from '@sentry/nextjs';
+
 import { getFeed } from '../_actions/getFeed';
 import type { FeedItem } from '../_lib/types';
 import { FeedClient } from './FeedClient';
@@ -42,6 +44,10 @@ vi.mock('./FeedCard', () => ({
   FeedCard: ({ item }: { item: FeedItem }) => (
     <div data-testid={`feed-card-${item.id}`}>{item.entityType}</div>
   ),
+}));
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException: vi.fn(),
 }));
 
 vi.mock('./FeedSkeleton', () => ({
@@ -465,6 +471,69 @@ describe('FeedClient', () => {
       // scrolling picks up where it left off.
       expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
       expect(feedSentinel(container)).toBeTruthy();
+    });
+  });
+
+  describe('a page that fails to load', () => {
+    // On a phone a request dies far more often than on a desktop: the
+    // connection drops, the tab is resumed from the background, or a tab kept
+    // open across a deploy calls a Server Action that no longer exists.
+    const failure = new TypeError('Failed to fetch');
+
+    it('hands the reader the button instead of stopping silently', async () => {
+      vi.mocked(getFeed).mockRejectedValueOnce(failure);
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        triggerIntersection();
+      });
+
+      expect(await screen.findByRole('button', { name: 'Load more' })).toBeInTheDocument();
+      // No sentinel: the reader is offline as often as not, and a sentinel back
+      // inside the root margin would re-fire straight away into the same error.
+      expect(feedSentinel(container)).toBeNull();
+      expect(vi.mocked(Sentry.captureException)).toHaveBeenCalledWith(failure, expect.anything());
+    });
+
+    it('retries the same page from the button and resumes auto-loading on the sentinel now in the DOM', async () => {
+      vi.mocked(getFeed)
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce({
+          items: [makeTopicPostItem('after-retry')],
+          nextCursor: '2025-01-15T07:00:00.000Z',
+        });
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        triggerIntersection();
+      });
+      const button = await screen.findByRole('button', { name: 'Load more' });
+      await act(async () => {
+        button.click();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-card-after-retry')).toBeInTheDocument();
+      });
+      expect(vi.mocked(getFeed)).toHaveBeenNthCalledWith(
+        2,
+        '2025-01-15T09:00:00.000Z',
+        undefined,
+        'home'
+      );
+
+      // The sentinel is re-created after every load, and the observer must be
+      // on the one actually rendered; an observer left on a detached element
+      // never fires again.
+      const sentinel = feedSentinel(container);
+      expect(sentinel).toBeTruthy();
+      expect(observeMock).toHaveBeenLastCalledWith(sentinel);
     });
   });
 

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import * as Sentry from '@sentry/nextjs';
+
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
@@ -34,8 +36,9 @@ type Props = {
   showMoreLabel: string;
   /**
    * Label for the manual "load the next page" button, shown once auto-loading
-   * has stopped — after too many empty pages ({@link EMPTY_PAGE_LIMIT}) or once
-   * the list is full enough ({@link AUTO_LOAD_ITEM_LIMIT}). Distinct
+   * has stopped — after too many empty pages ({@link EMPTY_PAGE_LIMIT}), after a
+   * page fails to load, or once the list is full enough
+   * ({@link AUTO_LOAD_ITEM_LIMIT}). Distinct
    * from `showMoreLabel`, which expands a truncated post body inside a card.
    */
   loadMoreLabel: string;
@@ -198,15 +201,34 @@ export function FeedClient({
         emptyStreakRef.current = 0;
         setAutoLoadPaused(false);
       }
+    } catch (error) {
+      // A failed page hands the reader the button instead of retrying on its
+      // own. The sentinel comes back inside the observer's root margin, so an
+      // automatic retry would re-fire at once and, while the reader is
+      // offline, loop without end. Phones hit this far more than desktops: a
+      // request dies when the connection drops or the tab is resumed from the
+      // background, and a tab kept open across a deploy calls a Server Action
+      // that no longer exists. The cursor is unchanged, so pressing the button
+      // retries the same page, and a page that renders something resumes
+      // auto-loading as usual.
+      setAutoLoadPaused(true);
+      Sentry.captureException(error, { tags: { feature: 'feed', phase: 'load-more' } });
     } finally {
       isLoadingRef.current = false;
       setIsLoading(false);
     }
   }, [cursor, scope, fetchPage]);
 
+  // `isLoading` is a dependency although the callback never reads it: the
+  // sentinel unmounts while a page loads and comes back as a NEW element, and
+  // an observer only ever watches the element it was given, so the effect has
+  // to re-run whenever a load ends. Relying on the cursor changing was not
+  // enough: a load that threw left the cursor as it was, the observer stayed
+  // on the detached old sentinel, and auto-loading stopped for good with no
+  // button either — what readers on phones ran into.
   useEffect(() => {
     const el = sentinelRef.current;
-    if (!el || !cursor || !autoLoadEnabled) return;
+    if (!el || !cursor || !autoLoadEnabled || isLoading) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -219,7 +241,7 @@ export function FeedClient({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cursor, loadMore, autoLoadEnabled]);
+  }, [cursor, loadMore, autoLoadEnabled, isLoading]);
 
   return (
     <div className={variant === 'card' ? 'space-y-3' : undefined} {...rest}>
