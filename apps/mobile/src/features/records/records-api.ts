@@ -3,7 +3,10 @@ import {
   LEADERBOARD_PERIODS,
   type LeaderboardPeriod,
 } from "@blindfold-chess/features/challenge-records";
-import type { MobileOwnRank } from "@blindfold-chess/features/mobile-api";
+import type {
+  MobileLeaderboardBoard,
+  MobileOwnRank,
+} from "@blindfold-chess/features/mobile-api";
 import {
   CHALLENGE_MENU_TYPES,
   MODULE_TO_SLUG,
@@ -26,21 +29,57 @@ export type RankPeriod = LeaderboardPeriod;
 /** One of the user's own leaderboard positions. */
 export type OwnRank = MobileOwnRank;
 
+/** One challenge leaderboard, named by its registry module and key. */
+export type LeaderboardBoard = MobileLeaderboardBoard;
+
+/** What `fetchOwnRanks` reads of one period. */
+export type OwnRanks = {
+  /** The boards the user has a place on in the period. */
+  ranks: OwnRank[];
+  /**
+   * Every board there is, in display order; `null` from a server that does
+   * not send the list yet.
+   */
+  boards: LeaderboardBoard[] | null;
+};
+
+function isBoard(value: unknown): value is LeaderboardBoard {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as LeaderboardBoard).module === "string" &&
+    typeof (value as LeaderboardBoard).key === "string"
+  );
+}
+
+function isOwnRank(value: unknown): value is OwnRank {
+  return isBoard(value) && typeof (value as OwnRank).rank === "number";
+}
+
+/**
+ * The user's own places on the challenge leaderboards in `period`
+ * (`GET /leaderboard/ranks`), and the list of every board.
+ *
+ * @description
+ * `boards` came to the response after `ranks`, so both sides of the change
+ * keep working: a server that does not send it yet is read with
+ * `boards: null`, and the ranks screen then lists only the boards the user
+ * is ranked on, as it did before; an app built before `boards` reads only
+ * `ranks` and ignores the field. Nothing forces an update of the app either
+ * way. A malformed row is dropped rather than failing the whole answer: the
+ * rows are the user's own numbers, and the rest are still right.
+ */
 export async function fetchOwnRanks(
   period: RankPeriod,
-): Promise<OwnRank[] | MobileReadFailure> {
+): Promise<OwnRanks | MobileReadFailure> {
   const result = await readMobileJson(`/leaderboard/ranks?period=${period}`);
   if ("error" in result) return { error: result.error };
-  const body = result.body as { ranks?: unknown } | undefined;
+  const body = result.body as { ranks?: unknown; boards?: unknown } | undefined;
   if (!Array.isArray(body?.ranks)) return { error: "serverError" };
-  return body.ranks.filter(
-    (r): r is OwnRank =>
-      typeof r === "object" &&
-      r !== null &&
-      typeof (r as OwnRank).module === "string" &&
-      typeof (r as OwnRank).key === "string" &&
-      typeof (r as OwnRank).rank === "number",
-  );
+  return {
+    ranks: body.ranks.filter(isOwnRank),
+    boards: Array.isArray(body.boards) ? body.boards.filter(isBoard) : null,
+  };
 }
 
 /** The practice slug (`square-colors`) of a registry module, if any. */

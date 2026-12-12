@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -12,29 +12,34 @@ import {
   Screen,
   SkeletonListRow,
 } from "../components";
-import { MOBILE_PRACTICE_MODULES } from "../navigation/practice-modules";
+import { boardTitle } from "../features/leaderboard/leaderboard-route";
 import {
   RANK_PERIODS,
   fetchOwnRanks,
-  slugOfModule,
-  type OwnRank,
+  type OwnRanks,
   type RankPeriod,
 } from "../features/records/records-api";
-import { leaderboardPath } from "../features/records/leaderboard-path";
-import { openWebPage } from "../lib/web-pages";
 import { spacing } from "../theme";
 
 /**
- * The user's own rank on each challenge leaderboard, per period — the web
- * home's "Your Rankings", and all the app shows of the leaderboard. A row
- * of mypage, beside My Records. Other players' rows stay on the web: the
- * app shows no other user's name (see apps/mobile/CLAUDE.md), so each row
- * opens that leaderboard, for the same period, in the browser.
+ * Leaderboards (ランキング): every challenge leaderboard with the user's own
+ * rank on it in the chosen period, a row of mypage. Each row opens that
+ * board in the app (`app/leaderboard/[module]/[key].tsx`), for the same
+ * period.
+ *
+ * @description
+ * Every board is listed, a dash standing in for the rank on one the user
+ * has no place on, so a member without a recorded run (and an App Store
+ * reviewer's account) can still open the boards. The list of boards is the
+ * server's (`boards` of `GET /leaderboard/ranks`, in display order), so the
+ * app keeps no copy of the key table. From a server that does not send it
+ * yet, only the boards the user is ranked on are listed, as before.
  */
 export default function RanksScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const router = useRouter();
   const [period, setPeriod] = useState<RankPeriod>("all-time");
-  const [ranks, setRanks] = useState<OwnRank[] | null>(null);
+  const [ranks, setRanks] = useState<OwnRanks | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -72,15 +77,15 @@ export default function RanksScreen() {
     }, [load, period]),
   );
 
-  const titleOf = (rank: OwnRank) => {
-    const slug = slugOfModule(rank.module);
-    const module = MOBILE_PRACTICE_MODULES.find((m) => m.slug === slug);
-    const name = module ? t(`practice.${module.i18nKey}.title`) : rank.module;
-    // records.keys.{white,black,random,king,queen,rook,bishop,knight,pawn}
-    return rank.key === "default"
-      ? name
-      : `${name} · ${t(`records.keys.${rank.key}`, { defaultValue: rank.key })}`;
-  };
+  /** The rows: every board when the server lists them, else the ranked ones. */
+  const rows = ranks
+    ? (ranks.boards ?? ranks.ranks).map(({ module, key }) => ({
+        module,
+        key,
+        rank: ranks.ranks.find((r) => r.module === module && r.key === key)
+          ?.rank,
+      }))
+    : null;
 
   return (
     <Screen edges={[]}>
@@ -105,36 +110,35 @@ export default function RanksScreen() {
           onChange={setPeriod}
           formatOption={(p) => t(`ownRanks.periods.${p}`)}
         />
-        <ListSection footer={t("ownRanks.note")}>
+        <ListSection footer={t("leaderboard.listNote")}>
           {failed ? (
             <ListRow title={t("records.loadFailed")} />
-          ) : ranks === null ? (
+          ) : rows === null ? (
             [0, 1, 2].map((i) => (
               <SkeletonListRow key={i} index={i} leadingSize={LIST_ICON_SIZE} />
             ))
-          ) : ranks.length === 0 ? (
+          ) : rows.length === 0 ? (
             <ListRow title={t("ownRanks.empty")} />
           ) : (
-            ranks.map((rank) => {
-              const path = leaderboardPath(
-                period,
-                rank.module,
-                rank.key,
-                rank.rank,
-              );
-              return (
-                <ListRow
-                  key={`${rank.module}/${rank.key}`}
-                  title={titleOf(rank)}
-                  leading={<PracticeListIcon module={rank.module} />}
-                  value={t("ownRanks.rank", { rank: rank.rank })}
-                  accessory={path ? "external" : "none"}
-                  onPress={
-                    path ? () => openWebPage(path, i18n.language) : undefined
-                  }
-                />
-              );
-            })
+            rows.map(({ module, key, rank }) => (
+              <ListRow
+                key={`${module}/${key}`}
+                title={boardTitle(t, module, key)}
+                leading={<PracticeListIcon module={module} />}
+                value={
+                  rank === undefined
+                    ? t("leaderboard.noRank")
+                    : t("ownRanks.rank", { rank })
+                }
+                onPress={() =>
+                  router.push({
+                    pathname: "/leaderboard/[module]/[key]",
+                    params: { module, key, period },
+                  })
+                }
+                testID={`ranks-board-${module}-${key}`}
+              />
+            ))
           )}
         </ListSection>
       </ScrollView>
