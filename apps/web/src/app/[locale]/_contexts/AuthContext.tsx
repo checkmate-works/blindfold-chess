@@ -45,13 +45,6 @@ type AuthContextValue = {
    */
   isProvisional: boolean;
   /**
-   * The member must accept the current terms before going on; shows the
-   * consent prompt. Guidance only — `false` whenever the server could not
-   * tell — so the write paths' own check is what enforces it. Resolved and
-   * refreshed like `unreadNotificationCount`; cleared on sign-out.
-   */
-  termsAcceptanceRequired: boolean;
-  /**
    * `reportTargetKey`s of the viewer's own open reports, for folding what
    * they reported away from their view until it is resolved. Resolved and
    * refreshed like `unreadNotificationCount`; empty after sign-out. Kept as
@@ -70,7 +63,6 @@ const ANONYMOUS_SESSION: SessionUser = {
   hasProfile: false,
   profile: null,
   unreadNotificationCount: 0,
-  termsAcceptanceRequired: false,
   openReportKeys: [],
 };
 
@@ -115,7 +107,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [hasProfile, setHasProfile] = useState(false);
   const [profile, setProfile] = useState<SessionUser['profile']>(null);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
-  const [termsAcceptanceRequired, setTermsAcceptanceRequired] = useState(false);
   const [openReportKeys, setOpenReportKeys] = useState<string[]>([]);
   // We do not know the auth state until `getSessionUser()` resolves, so the
   // initial state is "loading". The layout no longer seeds `initialUser`
@@ -159,7 +150,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setHasProfile(status.hasProfile);
       setProfile(status.profile);
       setUnreadNotificationCount(status.unreadNotificationCount);
-      setTermsAcceptanceRequired(status.termsAcceptanceRequired);
       setOpenReportKeys(status.openReportKeys);
     } catch {
       // Keep the prior value on a transient failure.
@@ -186,7 +176,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setHasProfile(serverStatus.hasProfile);
       setProfile(serverStatus.profile);
       setUnreadNotificationCount(serverStatus.unreadNotificationCount);
-      setTermsAcceptanceRequired(serverStatus.termsAcceptanceRequired);
       setOpenReportKeys(serverStatus.openReportKeys);
 
       const serverUser = serverStatus.user;
@@ -244,7 +233,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setHasProfile(false);
           setProfile(null);
           setUnreadNotificationCount(0);
-          setTermsAcceptanceRequired(false);
           setOpenReportKeys([]);
         }
 
@@ -306,7 +294,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       hasProfile,
       profile,
       unreadNotificationCount,
-      termsAcceptanceRequired,
       reportedTargetKeys,
       isProvisional: user != null && !hasProfile,
       signOut,
@@ -319,7 +306,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       hasProfile,
       profile,
       unreadNotificationCount,
-      termsAcceptanceRequired,
       reportedTargetKeys,
       signOut,
       refreshUser,
