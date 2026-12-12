@@ -1373,6 +1373,72 @@
     "empty": "Aún no hay desafíos registrados.",
     "note": "Tu posición en cada clasificación de desafíos. Toca una fila para abrir la clasificación completa en el sitio web."
   },
+  "leaderboard": {
+    "title": "Clasificaciones",
+    "period": "Periodo",
+    "noRank": "—",
+    "you": "Tú",
+    "anonymous": "Jugador anónimo",
+    "empty": "Nadie tiene aún una puntuación en esta clasificación en este periodo.",
+    "loadFailed": "No se pudo cargar la clasificación.",
+    "loadMore": "Mostrar más",
+    "yourRow": "Tu posición",
+    "hiddenNote": "Tu configuración de privacidad te oculta de las clasificaciones, así que aquí no tienes fila.",
+    "incorrect": "{{count}} errores",
+    "actionsFor": "Denunciar o bloquear a {{name}}",
+    "note": "Los nombres son los que eligió cada usuario. Usa ⋯ en una fila para denunciar un nombre o bloquear a un usuario. Revisamos las denuncias en un plazo de 24 horas.",
+    "contact": "Contacto",
+    "listNote": "Toca una clasificación para ver la posición de cada jugador."
+  },
+  "moderation": {
+    "report": {
+      "action": "Denunciar",
+      "title": "Denunciar a {{name}}",
+      "description": "Tu denuncia llega a los moderadores. Al usuario denunciado no se le dice quién lo denunció.",
+      "reasonLegend": "¿Cuál es el problema?",
+      "reasons": {
+        "spam": "Spam o publicidad",
+        "harassment": "Acoso o intimidación",
+        "hate": "Discurso de odio o discriminación",
+        "sexual": "Contenido sexual",
+        "violence": "Violencia, autolesiones o actividades ilegales",
+        "privacy": "Información privada o suplantación de identidad",
+        "other": "Otro motivo"
+      },
+      "detailsLabel": "Detalles (opcional)",
+      "detailsRequiredLabel": "Detalles",
+      "submit": "Enviar denuncia",
+      "sentTitle": "Denuncia enviada",
+      "sentBody": "Gracias. Revisamos las denuncias en un plazo de 24 horas.",
+      "blockToo": "Bloquear a este usuario",
+      "close": "Cerrar",
+      "contact": "Contacto"
+    },
+    "block": {
+      "action": "Bloquear",
+      "description": "Tú y este usuario dejáis de aparecer en las clasificaciones del otro."
+    },
+    "blocked": "Has bloqueado a {{name}}.",
+    "unblocked": "Has desbloqueado a {{name}}.",
+    "undo": "Deshacer",
+    "errors": {
+      "rateLimited": "Has enviado demasiadas denuncias hoy. Inténtalo de nuevo mañana o usa el formulario de contacto.",
+      "targetNotFound": "Este usuario ya no está disponible.",
+      "cannotReportOwnContent": "No puedes denunciarte a ti mismo.",
+      "detailsRequired": "Describe el problema.",
+      "detailsTooLong": "Los detalles deben tener 1000 caracteres como máximo.",
+      "offline": "No tienes conexión. Comprueba tu conexión e inténtalo de nuevo.",
+      "userNotFound": "Este usuario ya no está disponible.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "blockedPlayers": {
+      "title": "Usuarios bloqueados",
+      "empty": "No has bloqueado a nadie.",
+      "unblock": "Desbloquear",
+      "unavailable": "Usuario ya no disponible",
+      "loadFailed": "No se pudo cargar la lista."
+    }
+  },
   "challenge": {
     "startFailed": "No se pudo iniciar un desafío registrado. Revisa tu conexión e inténtalo de nuevo.",
     "startRateLimited": "Demasiados desafíos iniciados. Espera un poco e inténtalo de nuevo.",

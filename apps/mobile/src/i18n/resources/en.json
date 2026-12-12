@@ -1373,6 +1373,72 @@
     "empty": "No recorded challenges yet.",
     "note": "Your rank on each challenge leaderboard. Tap a row to open the full leaderboard on the website."
   },
+  "leaderboard": {
+    "title": "Leaderboards",
+    "period": "Period",
+    "noRank": "—",
+    "you": "You",
+    "anonymous": "Anonymous player",
+    "empty": "No one has a score on this leaderboard in this period yet.",
+    "loadFailed": "Couldn't load the leaderboard.",
+    "loadMore": "Show more",
+    "yourRow": "Your rank",
+    "hiddenNote": "You are hidden from leaderboards by your privacy setting, so you have no row here.",
+    "incorrect": "{{count}} wrong",
+    "actionsFor": "Report or block {{name}}",
+    "note": "Names are the ones members chose. Use ⋯ on a row to report a name or block a member. We review reports within 24 hours.",
+    "contact": "Contact us",
+    "listNote": "Tap a leaderboard to see every player's rank."
+  },
+  "moderation": {
+    "report": {
+      "action": "Report",
+      "title": "Report {{name}}",
+      "description": "Your report goes to the moderators. The member you report is not told who reported them.",
+      "reasonLegend": "What is the problem?",
+      "reasons": {
+        "spam": "Spam or advertising",
+        "harassment": "Harassment or bullying",
+        "hate": "Hate speech or discrimination",
+        "sexual": "Sexual content",
+        "violence": "Violence, self-harm, or illegal activity",
+        "privacy": "Private information or impersonation",
+        "other": "Something else"
+      },
+      "detailsLabel": "Details (optional)",
+      "detailsRequiredLabel": "Details",
+      "submit": "Send report",
+      "sentTitle": "Report sent",
+      "sentBody": "Thank you. We review reports within 24 hours.",
+      "blockToo": "Block this member",
+      "close": "Close",
+      "contact": "Contact us"
+    },
+    "block": {
+      "action": "Block",
+      "description": "You and this member stop appearing on each other's leaderboards."
+    },
+    "blocked": "Blocked {{name}}.",
+    "unblocked": "Unblocked {{name}}.",
+    "undo": "Undo",
+    "errors": {
+      "rateLimited": "You have sent too many reports today. Please try again tomorrow, or use the contact form.",
+      "targetNotFound": "This member is no longer available.",
+      "cannotReportOwnContent": "You cannot report yourself.",
+      "detailsRequired": "Please describe the problem.",
+      "detailsTooLong": "Details must be 1000 characters or fewer.",
+      "offline": "You're offline. Check your connection and try again.",
+      "userNotFound": "This member is no longer available.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "blockedPlayers": {
+      "title": "Blocked members",
+      "empty": "You have not blocked anyone.",
+      "unblock": "Unblock",
+      "unavailable": "Member no longer available",
+      "loadFailed": "Couldn't load the list."
+    }
+  },
   "challenge": {
     "startFailed": "Could not start a recorded challenge. Check your connection and try again.",
     "startRateLimited": "Too many challenges started. Please wait a little and try again.",
