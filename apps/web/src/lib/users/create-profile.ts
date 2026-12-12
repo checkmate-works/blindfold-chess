@@ -8,7 +8,7 @@ import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles, signupPlatforms } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
-import { recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { recordDeemedTermsAcceptance, recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { checkDisplayName, readCountry } from '@/lib/users/profile-text-rules';
 import { type ProfileVisibility, isProfileVisibility } from '@/lib/users/profile-visibility';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
@@ -42,11 +42,14 @@ export type CreateProfileInput = {
 
 export type CreateProfileOptions = {
   /**
-   * Refuse to register without an acceptance of the current terms. The web
-   * sets it; the mobile route does not, because app builds already in the
-   * stores send no acceptance and must keep being able to register.
+   * What a registration without an agreement to the current terms gets.
+   * `refuse` (the web, whose form always asks) answers with an error;
+   * `deem` (the mobile route) registers and records a `deemed` acceptance,
+   * because app builds already in the stores show no agreement, and the
+   * terms, which the app links to, already say that using the service is
+   * agreement to them.
    */
-  requireTermsAcceptance: boolean;
+  withoutAcceptance: 'refuse' | 'deem';
 };
 
 /**
@@ -61,22 +64,20 @@ export type CreateProfileOptions = {
  * in `signup_platforms` for the admin pages; `null` (an app build that does
  * not say) records nothing rather than a guess.
  *
- * @design Registration is where the terms are first accepted
- * The version the screen showed (`acceptedTermsVersion`) is checked before
- * anything touches the database:
- *  - none sent, and `requireTermsAcceptance` → `terms_not_accepted`
- *  - a version other than {@link CURRENT_TERMS_VERSION} → with
- *    `requireTermsAcceptance`, `terms_version_mismatch` (a page loaded before
- *    a new version was deployed; the member reloads and reads the new one);
- *    without it, the profile is created and no acceptance is recorded, since
- *    recording a version the member never saw would be a false record
- *  - the current version → recorded in the same transaction as the profile,
- *    so a member never ends up with a profile and a lost acceptance, or an
- *    acceptance for a registration that failed on a taken username
- *
- * A member registered without an acceptance is asked on their next visit by
- * the consent prompt, and the write paths that publish content refuse until
- * they accept.
+ * @design Registration is where the terms are accepted, once
+ * Every registration ends with an acceptance of {@link CURRENT_TERMS_VERSION}
+ * on record, so no later screen has to ask. The version the screen showed
+ * (`acceptedTermsVersion`) is checked before anything touches the database:
+ *  - the current version → an `explicit` acceptance
+ *  - none sent → with `refuse`, `terms_not_accepted`; with `deem`, a `deemed`
+ *    acceptance
+ *  - another version (a screen loaded before a new version was deployed) →
+ *    with `refuse`, `terms_version_mismatch`, and the member reloads and
+ *    reads the new one; with `deem`, a `deemed` acceptance, never an
+ *    `explicit` one for a text the member did not see
+ * The acceptance is written in the same transaction as the profile, so a
+ * member never ends up with a profile and no acceptance, or an acceptance for
+ * a registration that failed on a taken username.
  */
 export async function createProfileForUser(
   userId: string,
@@ -85,12 +86,12 @@ export async function createProfileForUser(
   options: CreateProfileOptions
 ): Promise<ActionResult> {
   const acceptedTermsVersion = input.acceptedTermsVersion;
-  if (acceptedTermsVersion === undefined) {
-    if (options.requireTermsAcceptance) return { error: 'terms_not_accepted' };
-  } else if (acceptedTermsVersion !== CURRENT_TERMS_VERSION) {
-    if (options.requireTermsAcceptance) return { error: 'terms_version_mismatch' };
+  const acceptedExplicitly = acceptedTermsVersion === CURRENT_TERMS_VERSION;
+  if (!acceptedExplicitly && options.withoutAcceptance === 'refuse') {
+    return {
+      error: acceptedTermsVersion === undefined ? 'terms_not_accepted' : 'terms_version_mismatch',
+    };
   }
-  const recordsTermsAcceptance = acceptedTermsVersion === CURRENT_TERMS_VERSION;
 
   const username = input.username?.trim();
   if (!username) {
@@ -151,8 +152,10 @@ export async function createProfileForUser(
       if (platform) {
         await tx.insert(signupPlatforms).values({ userId, platform });
       }
-      if (recordsTermsAcceptance) {
+      if (acceptedExplicitly) {
         await recordTermsAcceptance(userId, acceptedTermsVersion, platform, tx);
+      } else {
+        await recordDeemedTermsAcceptance(userId, platform, tx);
       }
     });
   } catch (e) {

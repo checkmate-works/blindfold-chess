@@ -28,8 +28,12 @@ vi.mock('@/lib/db', async () => ({
   },
 }));
 
-const { hasAcceptedCurrentTerms, recordTermsAcceptance, requireCurrentTermsAcceptance } =
-  await import('./terms-acceptance');
+const {
+  hasAcceptedCurrentTerms,
+  recordDeemedTermsAcceptance,
+  recordTermsAcceptance,
+  requireCurrentTermsAcceptance,
+} = await import('./terms-acceptance');
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -56,6 +60,7 @@ describe('recordTermsAcceptance', () => {
       userId: 'user-1',
       termsVersion: CURRENT_TERMS_VERSION,
       platform: 'web',
+      method: 'explicit',
     });
     expect(mockOnConflictDoNothing).toHaveBeenCalled();
   });
@@ -80,8 +85,22 @@ describe('recordTermsAcceptance', () => {
       userId: 'user-1',
       termsVersion: CURRENT_TERMS_VERSION,
       platform: null,
+      method: 'explicit',
     });
     expect(mockInsertValues).not.toHaveBeenCalled();
+  });
+});
+
+describe('recordDeemedTermsAcceptance', () => {
+  it('records the current version as deemed, ignoring a repeat', async () => {
+    await recordDeemedTermsAcceptance('user-1', 'ios');
+    expect(mockInsertValues).toHaveBeenCalledWith({
+      userId: 'user-1',
+      termsVersion: CURRENT_TERMS_VERSION,
+      platform: 'ios',
+      method: 'deemed',
+    });
+    expect(mockOnConflictDoNothing).toHaveBeenCalled();
   });
 });
 

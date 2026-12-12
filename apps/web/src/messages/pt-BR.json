@@ -38,13 +38,7 @@
       "hint": "Toque em qualquer lance para ver essa posição em um tabuleiro."
     },
     "termsConsent": {
-      "title": "Atualizamos nossos Termos de Serviço",
-      "body": "Os Termos agora detalham as regras para publicações, comentários e outros conteúdos que você compartilha. Conteúdo impróprio e comportamento abusivo não são tolerados. Revise e aceite os Termos para continuar usando sua conta.",
       "termsLink": "Ler os Termos de Serviço",
-      "agree": "Aceitar e continuar",
-      "agreeing": "Salvando…",
-      "signOut": "Sair",
-      "error": "Não foi possível salvar sua aceitação. Tente novamente.",
       "outdated": "Os Termos de Serviço foram atualizados novamente enquanto esta página estava aberta. Recarregue a página para ler a versão atual.",
       "checkbox": "Aceito os Termos de Serviço (versão {version})."
     }
@@ -6869,7 +6863,7 @@
   },
   "moderation": {
     "blocked": "Você não pode interagir com este usuário.",
-    "termsAcceptanceRequired": "Aceite os Termos de Serviço vigentes antes de publicar. Recarregue a página para revisá-los.",
+    "termsAcceptanceRequired": "Não há registro da sua aceitação dos Termos de Serviço vigentes, por isso não é possível publicar. Entre em contato conosco.",
     "inappropriateContent": "Este texto contém expressões que não são permitidas aqui. Edite-o e tente novamente."
   },
   "Streak": {

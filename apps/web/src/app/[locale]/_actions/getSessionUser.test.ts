@@ -39,15 +39,12 @@ vi.mock('@/lib/db', async () => {
   };
 });
 
-vi.mock('@/lib/legal/terms-acceptance');
-
 // The unread-notification count that now rides along on the same round-trip.
 const mockUnreadCount = vi.fn<(userId: string) => Promise<number>>();
 vi.mock('@/app/[locale]/(protected)/mypage/(confirmed)/notifications/_lib/queries', () => ({
   getUnreadCount: (userId: string) => mockUnreadCount(userId),
 }));
 
-const { hasAcceptedCurrentTerms } = await import('@/lib/legal/terms-acceptance');
 const { getSessionUser } = await import('./getSessionUser');
 
 const mockUser = { id: 'user-123', email: 'u@example.com' } as unknown as User;
@@ -60,7 +57,6 @@ describe('getSessionUser', () => {
     ]);
     mockUnreadCount.mockResolvedValue(3);
     mockOpenReportRows.mockReturnValue([]);
-    vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(true);
   });
 
   describe('authenticated user', () => {
@@ -74,7 +70,6 @@ describe('getSessionUser', () => {
         hasProfile: true,
         profile: { avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
         unreadNotificationCount: 3,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
     });
@@ -93,7 +88,6 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 3,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
     });
@@ -110,7 +104,6 @@ describe('getSessionUser', () => {
         profile: { avatarUrl: 'https://example.com/a.png', displayName: 'Tester' },
         // No badge is the honest rendering of an unknown count.
         unreadNotificationCount: 0,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
     });
@@ -128,47 +121,8 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 3,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
-    });
-  });
-
-  describe('terms acceptance', () => {
-    beforeEach(() => {
-      mockGetUser.mockResolvedValue({ data: { user: mockUser } });
-    });
-
-    it('requires acceptance from a registered member who has not accepted the current terms', async () => {
-      vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(false);
-
-      const result = await getSessionUser();
-
-      expect(result.termsAcceptanceRequired).toBe(true);
-      expect(hasAcceptedCurrentTerms).toHaveBeenCalledWith('user-123');
-    });
-
-    it('does not require acceptance from a member who has accepted', async () => {
-      const result = await getSessionUser();
-      expect(result.termsAcceptanceRequired).toBe(false);
-    });
-
-    it('does not require acceptance from a provisional user, who accepts on registration', async () => {
-      mockProfileRows.mockReturnValue([]);
-      vi.mocked(hasAcceptedCurrentTerms).mockResolvedValue(false);
-
-      const result = await getSessionUser();
-
-      expect(result.termsAcceptanceRequired).toBe(false);
-    });
-
-    it('does not show the prompt when the acceptance read fails', async () => {
-      vi.mocked(hasAcceptedCurrentTerms).mockRejectedValue(new Error('read failed'));
-
-      const result = await getSessionUser();
-
-      expect(result.termsAcceptanceRequired).toBe(false);
-      expect(result.hasProfile).toBe(true);
     });
   });
 
@@ -270,7 +224,6 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 0,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
       // Nobody to count notifications for — the query must not be issued.
@@ -290,7 +243,6 @@ describe('getSessionUser', () => {
         hasProfile: false,
         profile: null,
         unreadNotificationCount: 0,
-        termsAcceptanceRequired: false,
         openReportKeys: [],
       });
       // An auth-resolution failure means a real signed-in user may

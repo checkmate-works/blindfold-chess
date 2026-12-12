@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userHasProfile as mockUserHasProfile } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
-import { recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { recordDeemedTermsAcceptance, recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 
 import { createProfileForUser } from './create-profile';
 
@@ -30,8 +30,8 @@ vi.mock('@/lib/db', async () => {
 });
 
 const USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const WEB = { requireTermsAcceptance: true };
-const MOBILE = { requireTermsAcceptance: false };
+const WEB = { withoutAcceptance: 'refuse' } as const;
+const MOBILE = { withoutAcceptance: 'deem' } as const;
 
 describe('createProfileForUser terms acceptance', () => {
   beforeEach(() => {
@@ -91,16 +91,17 @@ describe('createProfileForUser terms acceptance', () => {
     });
   });
 
-  describe('on mobile, where acceptance is optional', () => {
-    it('creates the profile without an acceptance and records none', async () => {
+  describe('on mobile, where a registration without an agreement is deemed to accept', () => {
+    it('records a deemed acceptance when the app sends none', async () => {
       const result = await createProfileForUser(USER_ID, { username: 'tester' }, 'ios', MOBILE);
 
       expect(result).toEqual({ success: true });
       expect(mockProfileInsertValues).toHaveBeenCalled();
       expect(recordTermsAcceptance).not.toHaveBeenCalled();
+      expect(recordDeemedTermsAcceptance).toHaveBeenCalledWith(USER_ID, 'ios', tx);
     });
 
-    it('creates the profile but records nothing for a version other than the current one', async () => {
+    it('records a deemed acceptance, never an explicit one, for a version other than the current one', async () => {
       const result = await createProfileForUser(
         USER_ID,
         { username: 'tester', acceptedTermsVersion: '2000-01-01' },
@@ -111,9 +112,10 @@ describe('createProfileForUser terms acceptance', () => {
       expect(result).toEqual({ success: true });
       expect(mockProfileInsertValues).toHaveBeenCalled();
       expect(recordTermsAcceptance).not.toHaveBeenCalled();
+      expect(recordDeemedTermsAcceptance).toHaveBeenCalledWith(USER_ID, 'ios', tx);
     });
 
-    it('records an acceptance of the current version with the profile', async () => {
+    it('records an explicit acceptance of the current version with the profile', async () => {
       const result = await createProfileForUser(
         USER_ID,
         { username: 'tester', acceptedTermsVersion: CURRENT_TERMS_VERSION },
@@ -128,6 +130,7 @@ describe('createProfileForUser terms acceptance', () => {
         'android',
         tx
       );
+      expect(recordDeemedTermsAcceptance).not.toHaveBeenCalled();
     });
   });
 });

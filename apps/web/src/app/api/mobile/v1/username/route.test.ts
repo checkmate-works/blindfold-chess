@@ -42,7 +42,7 @@ describe('POST /api/mobile/v1/username', () => {
         displayName: 'チェス太郎',
       },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -52,7 +52,7 @@ describe('POST /api/mobile/v1/username', () => {
       'user-1',
       { username: 'chess_player1', displayName: undefined, country: 'JP' },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -62,7 +62,7 @@ describe('POST /api/mobile/v1/username', () => {
       'user-1',
       { username: 'chess_player1', displayName: undefined, profileVisibility: 'private' },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -75,7 +75,7 @@ describe('POST /api/mobile/v1/username', () => {
         displayName: undefined,
       },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -90,7 +90,7 @@ describe('POST /api/mobile/v1/username', () => {
           displayName: undefined,
         },
         null,
-        { requireTermsAcceptance: false }
+        { withoutAcceptance: 'deem' }
       );
     }
   );
@@ -101,7 +101,7 @@ describe('POST /api/mobile/v1/username', () => {
       'user-1',
       { username: 'chess_player1', displayName: undefined, acceptedTermsVersion: '2026-12-06' },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -117,7 +117,7 @@ describe('POST /api/mobile/v1/username', () => {
       'user-1',
       { username: 'chess_player1', displayName: undefined },
       platform,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 
@@ -127,7 +127,7 @@ describe('POST /api/mobile/v1/username', () => {
       'user-1',
       { username: 'chess_player1', displayName: undefined },
       null,
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
   });
 

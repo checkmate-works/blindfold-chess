@@ -5,7 +5,6 @@ import { and, desc, eq } from 'drizzle-orm';
 
 import { discardSessionOfMissingUser, getOptionalUser } from '@/lib/auth';
 import { contentReports, db, profiles } from '@/lib/db';
-import { hasAcceptedCurrentTerms } from '@/lib/legal/terms-acceptance';
 import { reportTargetKey } from '@/lib/moderation/reports/types';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -44,18 +43,6 @@ export type SessionUser = {
    * never be able to fail the auth resolution it now rides on.
    */
   unreadNotificationCount: number;
-  /**
-   * True only for a registered member (`hasProfile`) with no acceptance of
-   * the current terms version; drives the consent prompt.
-   *
-   * The prompt is guidance, not the gate. `false` whenever the read fails, so
-   * a database hiccup never puts an un-dismissable prompt in front of a member
-   * who has accepted; what actually stops an unaccepted member from
-   * publishing is the server-side check on each write path
-   * (`requireCurrentTermsAcceptance`). `false` for anonymous and provisional
-   * viewers, who accept the terms when they register.
-   */
-  termsAcceptanceRequired: boolean;
   /**
    * `reportTargetKey`s of the viewer's own open reports, newest first, at
    * most {@link OPEN_REPORT_KEYS_LIMIT}. The client folds those posts,
@@ -109,7 +96,6 @@ export async function getSessionUser(): Promise<SessionUser> {
       hasProfile: false,
       profile: null,
       unreadNotificationCount: 0,
-      termsAcceptanceRequired: false,
       openReportKeys: [],
     };
   }
@@ -121,16 +107,15 @@ export async function getSessionUser(): Promise<SessionUser> {
   let hasProfile = false;
   let profile: SessionUser['profile'] = null;
   let unreadNotificationCount = 0;
-  let termsAcceptanceRequired = false;
   let openReportKeys: string[] = [];
   if (user) {
     // The reads are issued together rather than one after the other: the
-    // bell count, the terms state and the open reports live here to spare the
+    // bell count and the open reports live here to spare the
     // client requests, so they must not turn a single round-trip into a
     // waterfall. `allSettled` keeps them independent — each result is coerced
     // separately below, and no rejection can escape into the auth resolution
     // the provider waits on.
-    const [profileResult, unreadResult, termsResult, openReportsResult] = await Promise.allSettled([
+    const [profileResult, unreadResult, openReportsResult] = await Promise.allSettled([
       db
         .select({
           id: profiles.id,
@@ -145,9 +130,6 @@ export async function getSessionUser(): Promise<SessionUser> {
       // a profile guard. Their count is 0 in practice: nothing addresses a
       // notification to a user who has not finished registration.
       getUnreadNotificationCount(user.id),
-      // Issued for provisional viewers too, so it can run alongside the
-      // profile lookup; the result is ignored below unless there is a profile.
-      hasAcceptedCurrentTerms(user.id),
       db
         .select({ targetType: contentReports.targetType, targetId: contentReports.targetId })
         .from(contentReports)
@@ -162,8 +144,6 @@ export async function getSessionUser(): Promise<SessionUser> {
       ? { avatarUrl: row.avatarUrl ?? null, displayName: row.displayName ?? null }
       : null;
     unreadNotificationCount = unreadResult.status === 'fulfilled' ? unreadResult.value : 0;
-    termsAcceptanceRequired =
-      hasProfile && termsResult.status === 'fulfilled' && termsResult.value === false;
     openReportKeys =
       hasProfile && openReportsResult.status === 'fulfilled'
         ? openReportsResult.value.map((report) =>
@@ -191,7 +171,6 @@ export async function getSessionUser(): Promise<SessionUser> {
     hasProfile,
     profile,
     unreadNotificationCount,
-    termsAcceptanceRequired,
     openReportKeys,
   };
 }

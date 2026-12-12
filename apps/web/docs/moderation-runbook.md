@@ -225,23 +225,42 @@ maintenance; never remove an unresolved pending batch just because it is old.
    typo or rewording), raise `CURRENT_TERMS_VERSION` in
    `src/lib/legal/terms.ts` to the revision date. It is also the page's
    "last updated" date.
-3. After the deploy, every member who has not accepted the new version sees a
-   consent prompt on page load (accept or sign out), and every server path
-   that publishes text or images refuses them until they accept. Deleting,
-   reporting, blocking, making a Kata private, rearranging a Kata's lines
-   without creating or renaming a chapter, and account operations keep
-   working, so a member can still withdraw what they published. Making a Kata
-   public or followers-only is refused until they accept. The list of
-   gated and exempt paths is on `requireCurrentTermsAcceptance` in
-   `src/lib/legal/terms-acceptance.ts`.
+3. Raising the version leaves every member without an acceptance of it, and
+   every server path that publishes text or images refuses them until they
+   have one. No screen asks a registered member to accept today (registration
+   is where members accept), so the same change must also do one of these:
+   - add a screen that asks members to accept the new version (the web had
+     `TermsConsentPrompt` until every member had an acceptance; the app can
+     use `POST /api/mobile/v1/terms-acceptance`), or
+   - record a `deemed` acceptance of the new version for every member in a
+     migration, as `record_deemed_terms_acceptances` did. Announce the
+     revision and the date it takes effect (an announcement in the app and on
+     the web) before that deploy: the members did not read the new text, and
+     it binds them because they were told of it in advance.
+     While a member has no acceptance, deleting, reporting, blocking, making a
+     Kata private, rearranging a Kata's lines without creating or renaming a
+     chapter, and account operations keep working, so a member can still
+     withdraw what they published. The list of gated and exempt paths is on
+     `requireCurrentTermsAcceptance` in `src/lib/legal/terms-acceptance.ts`.
 
 Acceptances are recorded per version in `terms_acceptances`, which is the
-trail of who accepted what and when. Guest shared-game publication and edits
-require an explicit checkbox for the displayed version and record that version
-and acceptance time on the private `game_tokens` row in the publishing
-transaction. Claiming a guest game requires the signed-in member's current
-acceptance. Edit-request approval also requires the owner's current acceptance;
-rejection and withdrawal do not.
+trail of who accepted what and when, and how (`method`):
+
+- `explicit` — the member ticked the agreement: the web's registration form
+  (required there) and the app's registration form from the version that
+  shows the switch.
+- `deemed` — nobody asked. The terms say that using the service is
+  agreement to them, and the web and the app's About screen link to them.
+  Every member registered before acceptances began to be recorded got one
+  for version 2026-12-07 (decided 2026-12-12), and a member registering from
+  an app build without the switch gets one at registration.
+
+Asked who explicitly agreed, answer with the `explicit` rows only. Guest
+shared-game publication and edits require an explicit checkbox for the
+displayed version and record that version and acceptance time on the private
+`game_tokens` row in the publishing transaction. Claiming a guest game
+requires the signed-in member's current acceptance. Edit-request approval also
+requires the owner's current acceptance; rejection and withdrawal do not.
 
 ## The blocked-word list
 
@@ -268,12 +287,13 @@ reports.
 
 ## Before the mobile app shows other users' content
 
-The web has the report, block and consent flows, and the server has
-`/api/mobile/v1/reports` and `/api/mobile/v1/terms-acceptance`. That is not
+The web has the report and block flows, and the server has
+`/api/mobile/v1/reports`. Every member, the app's included, accepts the terms
+at registration (see "Revising the terms of service"). That is not
 enough for the app stores, which require reporting and blocking **inside the
 app**. Before the mobile app displays any content written by other members:
 
-- [ ] In-app screens for reporting, blocking and accepting the terms.
+- [ ] In-app screens for reporting and blocking.
 - [ ] Blocks applied in every mobile read path that lists other members'
       content (a mobile block API does not exist yet).
 - [ ] A visible path from the app to the contact page.
@@ -281,21 +301,8 @@ app**. Before the mobile app displays any content written by other members:
       the app will show. The blocked-word list covers only conversation text
       and is mostly English; images, profiles and titles currently rely on
       reports. Do not show a content type in the app until it has one.
-- [ ] Make terms acceptance required at mobile sign-up
-      (`/api/mobile/v1/username` accepts it but does not require it, because
-      released app versions do not send it) in the same release that adds the
-      consent screen.
 - [ ] Walk through this runbook again with the moderator: the 24-hour
       review, the five actions, the email and its fallbacks.
-
-### Avatar consent rollout
-
-The mobile avatar picker now offers versioned terms acceptance before opening
-the photo picker. Deploy that mobile release before enforcing the corresponding
-server gate for deployed users. Older app versions do not have this flow:
-provide an upgrade path or ask the member to accept on the Web. Never record
-acceptance on their behalf or bypass the gate. This avatar flow alone does not
-complete the in-app report/block requirements listed above.
 
 ### Funding and UGC
 

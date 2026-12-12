@@ -38,13 +38,7 @@
       "hint": "Tap any move to see that position on a board."
     },
     "termsConsent": {
-      "title": "Our Terms of Service have been updated",
-      "body": "The Terms now spell out the rules for posts, comments, and other content you share. Objectionable content and abusive behavior are not tolerated. Please review and agree to keep using your account.",
       "termsLink": "Read the Terms of Service",
-      "agree": "Agree and continue",
-      "agreeing": "Saving…",
-      "signOut": "Sign out",
-      "error": "Your agreement could not be saved. Please try again.",
       "outdated": "The Terms of Service were updated again while this page was open. Reload the page to read the current version.",
       "checkbox": "I agree to the Terms of Service (version {version})."
     }
@@ -6869,7 +6863,7 @@
   },
   "moderation": {
     "blocked": "You can't interact with this user.",
-    "termsAcceptanceRequired": "Agree to the current Terms of Service before posting. Reload the page to review them.",
+    "termsAcceptanceRequired": "Your agreement to the current Terms of Service is not on record, so this cannot be posted. Please contact us.",
     "inappropriateContent": "This text contains language that is not allowed here. Please edit it and try again."
   },
   "Streak": {

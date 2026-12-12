@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
@@ -18,11 +18,15 @@ import {
   FormError,
   Screen,
   SegmentedControl,
+  SwitchRow,
   TextField,
 } from "../../components";
+import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 import { submitUsername, type ProfileVisibility } from "../../auth/account";
 import { refreshAccount } from "../../auth/use-auth";
 import { CountryField } from "../../features/account/CountryField";
+import { readTermsAcceptance } from "../../features/account/terms-acceptance";
+import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 
 /** The server's error codes → `account.setupUsername.validation.*`. */
@@ -89,6 +93,18 @@ function fieldOf(code: string): SetupError["field"] {
  * lose what makes them worth reading. It has no Required or Optional pill:
  * both answers are complete, and one is always chosen.
  *
+ * Last of all, the terms of service: a link that opens them on the web and
+ * a switch to agree, which the Register button waits for, as the web's
+ * form waits for its checkbox. Google Play asks a member to accept the
+ * terms before they can create content others see, and the terms say that
+ * objectionable content is not tolerated, so the agreement is asked here,
+ * once, where every account begins. The version agreed to is the one read
+ * from the server when the screen opens (`readTermsAcceptance`) and goes
+ * with the names, so the server records an explicit acceptance of exactly
+ * that version. If it could not be read, the form still registers: the
+ * server records the acceptance as deemed, as for app builds that predate
+ * this switch.
+ *
  * As on the web, a button under the username fills in a random `player_…`
  * name to start from (`expo-crypto` supplies the bytes: React Native has no
  * Web Crypto). A rejection is shown under the field it is about; a failure
@@ -96,13 +112,15 @@ function fieldOf(code: string): SetupError["field"] {
  * button.
  */
 export default function SetupUsernameScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const displayNameRef = useRef<TextInputInstance>(null);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [country, setCountry] = useState<CountryCode | null>(null);
   const [visibility, setVisibility] = useState<ProfileVisibility>("public");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [termsVersion, setTermsVersion] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SetupError | null>(null);
   const usernameError = error?.field === "username" ? error.message : null;
@@ -111,13 +129,27 @@ export default function SetupUsernameScreen() {
   const countryError = error?.field === "country" ? error.message : null;
   const formError = error?.field === null ? error.message : null;
 
+  useEffect(() => {
+    let cancelled = false;
+    void readTermsAcceptance().then((terms) => {
+      if (!cancelled && !("error" in terms))
+        setTermsVersion(terms.currentVersion);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const canSubmit =
+    agreedToTerms && username.trim().length >= USERNAME_MIN_LENGTH;
+
   const handleGenerate = () => {
     setUsername(generateUsername(Crypto.getRandomBytes));
     setError(null);
   };
 
   const handleSubmit = async () => {
-    if (busy || username.trim().length < USERNAME_MIN_LENGTH) return;
+    if (busy || !canSubmit) return;
     setBusy(true);
     setError(null);
     const code = await submitUsername(
@@ -125,6 +157,7 @@ export default function SetupUsernameScreen() {
       displayName.trim(),
       country,
       visibility,
+      termsVersion,
     );
     if (code === null) {
       await refreshAccount();
@@ -261,12 +294,37 @@ export default function SetupUsernameScreen() {
             testIDPrefix="profile-visibility-"
           />
         </View>
+        <View style={styles.field}>
+          <FieldHeader
+            label={t("account.setupUsername.termsLabel")}
+            requirement={{
+              kind: "required",
+              text: t("account.setupUsername.required"),
+            }}
+            description={t("account.setupUsername.termsDescription")}
+          />
+          <Button
+            title={t("account.setupUsername.termsLink")}
+            onPress={() => openWebPage("/terms", i18n.language)}
+            variant="ghost"
+            size="sm"
+            icon={EXTERNAL_LINK_ICON}
+            style={styles.termsLink}
+            testID="read-terms"
+          />
+          <SwitchRow
+            label={t("account.setupUsername.termsAgree")}
+            value={agreedToTerms}
+            onChange={setAgreedToTerms}
+            testID="agree-to-terms"
+          />
+        </View>
         {formError !== null && <FormError message={formError} />}
         <Button
           title={t("account.setupUsername.submit")}
           onPress={handleSubmit}
           loading={busy}
-          disabled={username.trim().length < USERNAME_MIN_LENGTH}
+          disabled={!canSubmit}
           size="lg"
           fullWidth
         />
@@ -289,5 +347,8 @@ const styles = StyleSheet.create({
   },
   generate: {
     alignSelf: "flex-end",
+  },
+  termsLink: {
+    alignSelf: "flex-start",
   },
 });

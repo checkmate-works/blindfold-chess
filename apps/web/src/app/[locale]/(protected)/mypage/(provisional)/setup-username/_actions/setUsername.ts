@@ -27,5 +27,5 @@ export async function setUsername(input: SetUsernameInput): Promise<SetUsernameR
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  return createProfileForUser(guardResult.user.id, input, 'web', { requireTermsAcceptance: true });
+  return createProfileForUser(guardResult.user.id, input, 'web', { withoutAcceptance: 'refuse' });
 }

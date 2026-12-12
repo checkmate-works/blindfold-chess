@@ -144,13 +144,6 @@
         "invalidFile": "This photo could not be used. Try another one.",
         "banned": "Your account cannot change its profile picture.",
         "generic": "Could not save your profile picture. Please try again."
-      },
-      "terms": {
-        "message": "Before uploading a profile photo, agree to the Terms of Service (version {{version}}). Your photo is visible to other users on the website.",
-        "read": "Read the Terms of Service",
-        "agree": "Agree",
-        "outdated": "The terms have changed. Review the current terms and try again.",
-        "ready": "Agreement saved. Tap your profile photo again to choose an image."
       }
     },
     "activity": {
@@ -1277,7 +1270,11 @@
       "countryCanChange": "You can change it later.",
       "visibilityLabel": "Profile visibility",
       "visibilityDescription": "Your account is shared with the website. Public shows your username and display name on your profile page and on the leaderboards there. Private hides your profile page from everyone else and shows you as \"Anonymous\" on leaderboards and posts.",
-      "visibilityCanChange": "You can change it later in My Page."
+      "visibilityCanChange": "You can change it later in My Page.",
+      "termsLabel": "Terms of Service",
+      "termsDescription": "Please read the Terms of Service before you register. Objectionable content and abusive behavior are not tolerated.",
+      "termsLink": "Read the Terms of Service",
+      "termsAgree": "I agree to the Terms of Service"
     },
     "validation": {
       "password": {

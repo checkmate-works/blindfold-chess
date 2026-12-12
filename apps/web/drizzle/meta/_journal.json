@@ -673,6 +673,13 @@
       "when": 1797040877952,
       "tag": "20261212020117_create_content_reports_and_terms_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797043179221,
+      "tag": "20261212023939_record_deemed_terms_acceptances",
+      "breakpoints": true
     }
   ]
 }

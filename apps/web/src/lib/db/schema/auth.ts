@@ -287,6 +287,20 @@ export type SignupPlatformRow = typeof signupPlatforms.$inferSelect;
  * say). The FK to `auth.users` is `ON DELETE CASCADE`, defined in
  * `drizzle/supabase/foreign_keys_and_grants.sql`: an acceptance means nothing
  * once the member is gone.
+ *
+ * @design How the member accepted (`method`)
+ *  - `explicit`: the member ticked the agreement at registration (the web's
+ *    form, and the app from the version that shows it), or accepted on a
+ *    screen that showed this version.
+ *  - `deemed`: no one asked. The terms say that using the service is
+ *    agreement to them, and both the web and the app link to them, so a
+ *    member who registered without being asked is bound by them all the same.
+ *    Every member registered when acceptances began to be recorded got a
+ *    `deemed` row for that version (migration
+ *    `record_deemed_terms_acceptances`), and so does a member who registers
+ *    from an app build that predates the agreement on its form.
+ * The two are kept apart so the record never claims a tick that did not
+ * happen: asked who explicitly agreed, the answer is the `explicit` rows.
  */
 export const termsAcceptances = pgTable(
   'terms_acceptances',
@@ -296,9 +310,16 @@ export const termsAcceptances = pgTable(
     /** The `CURRENT_TERMS_VERSION` the member was shown, `YYYY-MM-DD`. */
     termsVersion: varchar('terms_version', { length: 20 }).notNull(),
     platform: varchar('platform', { length: 10 }).$type<'web' | 'ios' | 'android'>(),
+    method: varchar('method', { length: 10 }).$type<TermsAcceptanceMethod>().notNull(),
     ...createdAtOnly,
   },
-  (table) => [unique('uq_terms_acceptance_user_version').on(table.userId, table.termsVersion)]
+  (table) => [
+    unique('uq_terms_acceptance_user_version').on(table.userId, table.termsVersion),
+    check('terms_acceptances_chk_method', sql`${table.method} IN ('explicit', 'deemed')`),
+  ]
 );
+
+/** How a member accepted a version of the terms; see {@link termsAcceptances}. */
+export type TermsAcceptanceMethod = 'explicit' | 'deemed';
 
 export type TermsAcceptanceRow = typeof termsAcceptances.$inferSelect;

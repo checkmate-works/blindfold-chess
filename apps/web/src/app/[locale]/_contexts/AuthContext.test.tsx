@@ -53,7 +53,6 @@ vi.mock('@/app/[locale]/_actions/getSessionUser', () => ({
       hasProfile: user != null,
       profile: null,
       unreadNotificationCount: 0,
-      termsAcceptanceRequired: false,
       openReportKeys: [],
       ...mockSessionExtras(),
     };
@@ -632,7 +631,7 @@ describe('AuthContext', () => {
     });
   });
 
-  describe('terms acceptance and open reports', () => {
+  describe('open reports', () => {
     beforeEach(() => {
       mockGetUser.mockResolvedValue({ data: { user: seededUser } });
       mockGetSession.mockResolvedValue({
@@ -644,18 +643,16 @@ describe('AuthContext', () => {
       mockSessionExtras.mockReset().mockReturnValue({});
     });
 
-    it('starts with no prompt and no reported targets before the server answers', () => {
+    it('starts with no reported targets before the server answers', () => {
       mockGetSessionUser.mockReturnValue(new Promise(() => {}));
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
-      expect(result.current.termsAcceptanceRequired).toBe(false);
       expect(result.current.reportedTargetKeys.size).toBe(0);
     });
 
-    it('exposes the server-resolved terms state and open report keys as a set', async () => {
+    it('exposes the server-resolved open report keys as a set', async () => {
       mockSessionExtras.mockReturnValue({
-        termsAcceptanceRequired: true,
         openReportKeys: ['topic_post:p1', 'game_comment:c1'],
       });
 
@@ -664,38 +661,30 @@ describe('AuthContext', () => {
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);
       });
-      expect(result.current.termsAcceptanceRequired).toBe(true);
       expect(result.current.reportedTargetKeys.has('topic_post:p1')).toBe(true);
       expect(result.current.reportedTargetKeys.has('game_comment:c1')).toBe(true);
       expect(result.current.reportedTargetKeys.has('user:u1')).toBe(false);
     });
 
-    it('updates both on refreshUser, e.g. after accepting the terms or reporting', async () => {
-      mockSessionExtras.mockReturnValue({ termsAcceptanceRequired: true, openReportKeys: [] });
+    it('updates them on refreshUser, e.g. after reporting', async () => {
+      mockSessionExtras.mockReturnValue({ openReportKeys: [] });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
       await waitFor(() => {
-        expect(result.current.termsAcceptanceRequired).toBe(true);
+        expect(result.current.isLoading).toBe(false);
       });
 
-      mockSessionExtras.mockReturnValue({
-        termsAcceptanceRequired: false,
-        openReportKeys: ['user:u1'],
-      });
+      mockSessionExtras.mockReturnValue({ openReportKeys: ['user:u1'] });
       await act(async () => {
         await result.current.refreshUser();
       });
 
-      expect(result.current.termsAcceptanceRequired).toBe(false);
       expect(result.current.reportedTargetKeys.has('user:u1')).toBe(true);
     });
 
-    it('clears both on sign-out', async () => {
-      mockSessionExtras.mockReturnValue({
-        termsAcceptanceRequired: true,
-        openReportKeys: ['topic_post:p1'],
-      });
+    it('clears them on sign-out', async () => {
+      mockSessionExtras.mockReturnValue({ openReportKeys: ['topic_post:p1'] });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -707,7 +696,6 @@ describe('AuthContext', () => {
         callback('SIGNED_OUT', null);
       });
 
-      expect(result.current.termsAcceptanceRequired).toBe(false);
       expect(result.current.reportedTargetKeys.size).toBe(0);
     });
   });

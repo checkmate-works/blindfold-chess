@@ -144,13 +144,6 @@
         "invalidFile": "No se pudo usar esta foto. Prueba con otra.",
         "banned": "Tu cuenta no puede cambiar la foto de perfil.",
         "generic": "No se pudo guardar tu foto de perfil. Inténtalo de nuevo."
-      },
-      "terms": {
-        "message": "Antes de subir una foto de perfil, acepta los Términos de servicio (versión {{version}}). Otros usuarios pueden ver tu foto en el sitio web.",
-        "read": "Leer los Términos de servicio",
-        "agree": "Aceptar",
-        "outdated": "Los términos han cambiado. Revisa la versión actual e inténtalo de nuevo.",
-        "ready": "Aceptación guardada. Toca de nuevo tu foto de perfil para elegir una imagen."
       }
     },
     "activity": {
@@ -1277,7 +1270,11 @@
       "countryCanChange": "Puedes cambiarlo más tarde.",
       "visibilityLabel": "Visibilidad del perfil",
       "visibilityDescription": "Tu cuenta es la misma que en el sitio web. Si es público, tu nombre de usuario y tu nombre para mostrar aparecen en tu página de perfil y en las clasificaciones del sitio. Si es privado, nadie más puede ver tu página de perfil y apareces como «Anónimo» en las clasificaciones y publicaciones.",
-      "visibilityCanChange": "Puedes cambiarlo más tarde en Mi página."
+      "visibilityCanChange": "Puedes cambiarlo más tarde en Mi página.",
+      "termsLabel": "Términos de Servicio",
+      "termsDescription": "Lee los Términos de Servicio antes de registrarte. No se tolera el contenido inapropiado ni el comportamiento abusivo.",
+      "termsLink": "Leer los Términos de Servicio",
+      "termsAgree": "Acepto los Términos de Servicio"
     },
     "validation": {
       "password": {

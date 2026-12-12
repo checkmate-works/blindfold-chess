@@ -17,6 +17,7 @@ export const hasAcceptedCurrentTerms = vi.fn(async (_userId: string) => true);
 export const recordTermsAcceptance = vi.fn(
   async (..._args: unknown[]): Promise<'recorded' | 'versionMismatch'> => 'recorded'
 );
+export const recordDeemedTermsAcceptance = vi.fn(async (..._args: unknown[]) => undefined);
 export const requireCurrentTermsAcceptance = vi.fn(
   async (_userId: string): Promise<{ error: 'moderation.termsAcceptanceRequired' } | null> => null
 );

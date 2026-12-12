@@ -38,13 +38,7 @@
       "hint": "Toca cualquier jugada para ver esa posición en un tablero."
     },
     "termsConsent": {
-      "title": "Hemos actualizado nuestros Términos de Servicio",
-      "body": "Los Términos ahora detallan las normas para las publicaciones, los comentarios y el resto del contenido que compartes. No se toleran el contenido inapropiado ni el comportamiento abusivo. Revísalos y acéptalos para seguir usando tu cuenta.",
       "termsLink": "Leer los Términos de Servicio",
-      "agree": "Aceptar y continuar",
-      "agreeing": "Guardando…",
-      "signOut": "Cerrar sesión",
-      "error": "No se pudo guardar tu aceptación. Inténtalo de nuevo.",
       "outdated": "Los Términos de Servicio se actualizaron de nuevo mientras esta página estaba abierta. Recarga la página para leer la versión vigente.",
       "checkbox": "Acepto los Términos de servicio (versión {version})."
     }
@@ -6869,7 +6863,7 @@
   },
   "moderation": {
     "blocked": "No puedes interactuar con este usuario.",
-    "termsAcceptanceRequired": "Acepta los Términos de Servicio vigentes antes de publicar. Recarga la página para revisarlos.",
+    "termsAcceptanceRequired": "No consta tu aceptación de los Términos de Servicio vigentes, por lo que no se puede publicar. Ponte en contacto con nosotros.",
     "inappropriateContent": "Este texto contiene expresiones que no están permitidas aquí. Edítalo e inténtalo de nuevo."
   },
   "Streak": {
