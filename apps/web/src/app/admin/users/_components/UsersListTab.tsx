@@ -124,7 +124,6 @@ export async function UsersListTab({
           t('usersTable.columnId'),
           t('usersTable.email'),
           t('usersTable.username'),
-          t('usersTable.tzCountry'),
           t('usersTable.status'),
           t('usersTable.signupMethod'),
           t('usersTable.signupPlatform'),

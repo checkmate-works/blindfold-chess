@@ -21,7 +21,7 @@ import { CountryFilterFlag } from './CountryFilterFlag';
 import { SignupMethodIcon } from './SignupMethodIcon';
 import { SignupPlatformIcon } from './SignupPlatformIcon';
 import { StatusBadge } from './StatusBadge';
-import { TimeZoneCountryFlags } from './TimeZoneCountryFlags';
+import { TimeZoneCountryFlags, hasTimeZoneCountry } from './TimeZoneCountryFlags';
 
 type Profile = {
   id: string;
@@ -113,19 +113,22 @@ export function UserRow({
             label={labels.filterByCountry}
           />
         ) : null}
-      </td>
-      <td className="px-4 py-3">
-        <span className="inline-flex items-center gap-2">
-          <TimeZoneCountryFlags summary={timeZoneCountry} nowLabel={nowInCountry} />
-          {profile?.country && isDeclaredCountryUnseen(profile.country, timeZoneCountry) && (
-            <span
-              className="whitespace-nowrap"
-              title={labels.declaredCountryUnseenTitle(countryName(profile.country))}
-            >
-              <AdminBadge variant="warning">{labels.declaredCountryUnseen}</AdminBadge>
-            </span>
-          )}
-        </span>
+        {/* The country the device clock places them in, in parentheses after
+            the declared one (`🇯🇵 (🇰🇷)`), so the two read as a pair: a column
+            of its own was too wide for what is usually one more flag. */}
+        {hasTimeZoneCountry(timeZoneCountry) ? (
+          <span className="ml-1 inline-flex items-center text-muted-foreground">
+            (<TimeZoneCountryFlags summary={timeZoneCountry} nowLabel={nowInCountry} />)
+          </span>
+        ) : null}
+        {profile?.country && isDeclaredCountryUnseen(profile.country, timeZoneCountry) && (
+          <span
+            className="ml-2"
+            title={labels.declaredCountryUnseenTitle(countryName(profile.country))}
+          >
+            <AdminBadge variant="warning">{labels.declaredCountryUnseen}</AdminBadge>
+          </span>
+        )}
       </td>
       <td className="px-4 py-3">
         <StatusBadge

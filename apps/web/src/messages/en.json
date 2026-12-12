@@ -4429,7 +4429,6 @@
       "providerEmail": "Email",
       "providerUnknown": "Unknown",
       "signupPlatform": "Signup Platform",
-      "tzCountry": "TZ Country",
       "tzCountryNow": "Now in {country}",
       "declaredCountryUnseen": "≠ declared",
       "declaredCountryUnseenTitle": "Declared {country}, but never practised in a time zone there",
