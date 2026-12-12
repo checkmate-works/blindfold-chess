@@ -6,16 +6,20 @@
  * Google Play, and walking them through joining.
  *
  * The copy calls this early access, not testing: "tester" reads as a duty to report bugs or
- * send feedback, which nobody has. Installing and using the app is all that is asked. It also
- * says that the app uses the same account as the website, so progress syncs and carries over
- * to the public release, whether the account already exists or is created in the app. The
- * word "tester" remains only where Google's own pages put it on screen: the group's name
- * ("Shingan Chess Android Testers"), which a note under step 2 says asks for no feedback, and
- * Google Play's "Become a tester" button. The intro asks only for the install, so that
- * installing stays the one thing people take away. The page is deleted when the app is released
- * publicly; the full release switch (what to delete, what becomes a direct store link) is in
- * the TSDoc of the Android constants in `@/config`, and deleting `ANDROID_BETA_PATH` there
- * turns every link to this page into a compile error.
+ * send feedback, which nobody has. The intro leads with how little it takes (free, two quick
+ * steps), because the page is read by people already signed up to the website who are deciding
+ * whether it is worth the bother; it does not mention feedback at all, since a reader who has
+ * not met the word "tester" yet has no reason to wonder. Signing in to Google is left unsaid:
+ * the visitors are on an Android phone, where they already are. The word "tester" remains only
+ * where Google's own pages put it on screen (the group's name and Google Play's "Become a
+ * tester" button), and the step that sends people there says in a quiet aside that feedback is
+ * optional. "Optional", not "not required": the latter reads as feedback being unwelcome. What
+ * matters only once the app is installed (that
+ * progress syncs with the website and carries over to the public release) comes after the
+ * steps, so it does not lengthen the way to the install. The page is deleted when the app is
+ * released publicly; the full release switch (what to delete, what becomes a direct store link)
+ * is in the TSDoc of the Android constants in `@/config`, and deleting `ANDROID_BETA_PATH`
+ * there turns every link to this page into a compile error.
  *
  * A closed test's Google Play listing cannot be installed from by anyone who has not
  * registered, so the app install banner and the app download panel send Android visitors here
@@ -27,23 +31,23 @@
  * as one piece.
  *
  * @flow
- * 1. Sign in to Google in the browser, with the account used for Google Play. Signed out, the
- *    group page offers no way in but "contact the owners and managers".
- * 2. Join the testers' Google Group (`ANDROID_TESTERS_GROUP_URL`). Signed in but not yet a
+ * 1. Join the testers' Google Group (`ANDROID_TESTERS_GROUP_URL`). Signed in but not yet a
  *    member, the page shows the join button above a "you don't have permission to access this
- *    content" message, which reads as a dead end; the step's note and the annotated screenshot
- *    are there to get people past it.
- * 3. Opt in on Google Play's testing page (`ANDROID_TESTING_OPT_IN_URL`); Google shows that
- *    page only to members of the group, hence the order.
- * 4. Install from the Google Play listing (`ANDROID_PLAY_STORE_URL`).
+ *    content" message, which reads as a dead end; the step's body and the annotated screenshot
+ *    are there to get people past it. Signed out, the group page offers no way in at all, but
+ *    on the Android phones this page is shown to, the browser is signed in already.
+ * 2. Opt in on Google Play's testing page (`ANDROID_TESTING_OPT_IN_URL`), which then links to
+ *    the Google Play listing to install from. Google shows that page only to members of the
+ *    group, hence the order. The listing may not offer the install for a few minutes after the
+ *    opt-in; the page leaves that unsaid, to stay short.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
 
+import { Button } from '@/app/_components';
 import {
   ANDROID_BETA_PATH,
-  ANDROID_PLAY_STORE_URL,
   ANDROID_TESTERS_GROUP_URL,
   ANDROID_TESTING_OPT_IN_URL,
   iosAppStoreUrl,
@@ -51,7 +55,7 @@ import {
 
 import { PageLayout } from '@/app/[locale]/_components';
 import { ProseArticle } from '@/app/[locale]/_components/ProseArticle';
-import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
+import { FOCUS_RING_CLASSES, TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
@@ -67,9 +71,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** Google's own account page, which also shows which account the browser is signed in with. */
-const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/';
-
 /**
  * The Google Group page as a signed-in non-member sees it, cropped below Google's top bar (so
  * no account avatar), with the join button outlined in red. One English capture (`?hl=en`)
@@ -84,10 +85,8 @@ const GROUP_JOIN_SCREENSHOT = {
 type Step = {
   title: string;
   body: string;
-  /** A quiet aside under the body, less prominent than `note`. */
+  /** A quiet aside under the body. */
   aside?: string;
-  /** Emphasised: the point at which people give up. */
-  note?: string;
   screenshot?: { alt: string; caption: string };
   linkLabel: string;
   href: string;
@@ -110,36 +109,21 @@ export default async function AndroidBetaPage({ params }: Props) {
   // the button labels the copy quotes are the ones on screen.
   const inPageLanguage = (url: string) => `${url}?hl=${locale}`;
 
-  // Order matters: the group can be joined only when signed in, Google shows the opt-in page
-  // only to members of the testers' group, and the store listing offers the install only
-  // after the opt-in has taken effect.
+  // Order matters: Google shows the opt-in page only to members of the testers' group.
   const steps: Step[] = [
     {
       title: t('step1Title'),
       body: t('step1Body'),
+      screenshot: { alt: t('step1ImageAlt'), caption: t('step1ImageCaption') },
       linkLabel: t('step1Link'),
-      href: GOOGLE_SIGN_IN_URL,
+      href: inPageLanguage(ANDROID_TESTERS_GROUP_URL),
     },
     {
       title: t('step2Title'),
       body: t('step2Body'),
       aside: t('step2Aside'),
-      note: t('step2Note'),
-      screenshot: { alt: t('step2ImageAlt'), caption: t('step2ImageCaption') },
       linkLabel: t('step2Link'),
-      href: inPageLanguage(ANDROID_TESTERS_GROUP_URL),
-    },
-    {
-      title: t('step3Title'),
-      body: t('step3Body'),
-      linkLabel: t('step3Link'),
       href: inPageLanguage(ANDROID_TESTING_OPT_IN_URL),
-    },
-    {
-      title: t('step4Title'),
-      body: t('step4Body'),
-      linkLabel: t('step4Link'),
-      href: ANDROID_PLAY_STORE_URL,
     },
   ];
 
@@ -147,21 +131,12 @@ export default async function AndroidBetaPage({ params }: Props) {
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
       <ProseArticle className="space-y-4">
         <p>{t('intro')}</p>
-        <p>{t('dataNote')}</p>
-        <p>{t('whyNotStore')}</p>
 
-        {/* Numbered on screen: the copy refers to the steps by number ("step 1"). */}
-        <ol className="list-decimal ml-6 space-y-4 marker:font-semibold marker:text-foreground">
+        <ol className="list-decimal ml-6 space-y-6 marker:font-semibold marker:text-foreground">
           {steps.map((step) => (
             <li key={step.href}>
               <h2 className="mt-0 mb-1 text-base font-semibold text-foreground">{step.title}</h2>
               <p className="my-1">{step.body}</p>
-              {step.aside && <p className="my-1 text-sm text-muted-foreground">{step.aside}</p>}
-              {step.note && (
-                <p className="my-2 rounded-md border-l-4 border-primary bg-muted px-3 py-2 font-semibold text-foreground">
-                  {step.note}
-                </p>
-              )}
               {step.screenshot && (
                 <figure className="my-2 max-w-sm">
                   <Image
@@ -175,12 +150,28 @@ export default async function AndroidBetaPage({ params }: Props) {
                   </figcaption>
                 </figure>
               )}
-              <p className="my-1">
-                <ExternalLink href={step.href}>{step.linkLabel}</ExternalLink>
-              </p>
+              {/* A button, not a text link: it is the one thing to do in the step, and it
+                  should be findable without reading the step's text. `not-prose` keeps the
+                  prose styles' link underline and colour off it. */}
+              <div className="not-prose my-3">
+                <a
+                  href={step.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-block rounded-md ${FOCUS_RING_CLASSES}`}
+                >
+                  <Button asChild variant="primary" size="lg">
+                    {step.linkLabel}
+                  </Button>
+                </a>
+              </div>
+              {step.aside && <p className="my-1 text-sm text-muted-foreground">{step.aside}</p>}
             </li>
           ))}
         </ol>
+
+        <h2 className="mb-1 text-base font-semibold text-foreground">{t('afterTitle')}</h2>
+        <p className="mt-1">{t('dataNote')}</p>
 
         <p>
           {t('iosNote')} <ExternalLink href={iosAppStoreUrl(locale)}>{t('iosLink')}</ExternalLink>
