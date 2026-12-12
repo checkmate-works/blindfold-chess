@@ -1,8 +1,8 @@
 /**
  * The terms of service version, and the error codes of the consent flow.
  *
- * Plain values — no `server-only` — so the terms page, the consent prompt
- * and the mobile API all read the same constant.
+ * Plain values — no `server-only` — so the terms page, the registration
+ * forms and the mobile API all read the same constant.
  */
 
 /**
@@ -14,12 +14,18 @@
  * date separately invites updating one and forgetting the other.
  *
  * @design Raise it only when the meaning of the terms changes
- * Every member's recorded acceptance is per version, so raising this asks
- * every member to accept again (the consent prompt reappears, and the write
- * paths that publish content refuse until they do). Do that when a clause's
- * meaning changes — a new obligation, a new prohibition, a changed remedy —
- * and not for typo fixes, rewording that keeps the meaning, or translation
- * touch-ups.
+ * Every member's recorded acceptance is per version, so raising this leaves
+ * every member without an acceptance of the new one, and the write paths
+ * that publish content refuse them all (`requireCurrentTermsAcceptance`).
+ * Registration only records the version in force, so no screen asks a
+ * registered member today. Raising it therefore takes one of two things in
+ * the same change: a screen asking members to accept (the web's prompt was
+ * `TermsConsentPrompt`, removed once every member had an acceptance; the app
+ * has `POST /api/mobile/v1/terms-acceptance`), or a migration recording a
+ * `deemed` acceptance of the new version, after announcing the revision and
+ * the date it takes effect. Do either only when a clause's meaning changes —
+ * a new obligation, a new prohibition, a changed remedy — and not for typo
+ * fixes, rewording that keeps the meaning, or translation touch-ups.
  */
 export const CURRENT_TERMS_VERSION = '2026-12-07';
 

@@ -31,9 +31,11 @@ function readTermsVersion(body: unknown): unknown {
  * Answers for a banned account too, like `GET /me`: it only reads, and the
  * app can still show a banned member the terms they were held to.
  *
- * This route is the app's counterpart of the web's consent prompt
- * (`acceptTerms`), built before the app has a consent screen so that screen
- * needs no server work: both call the same `recordTermsAcceptance`.
+ * The app's registration form reads `currentVersion` here to show and send
+ * with the username (`POST /username`). `accepted` and the `POST` below are
+ * for asking a registered member again: nothing asks today, since every
+ * member leaves registration with an acceptance, but raising
+ * `CURRENT_TERMS_VERSION` needs a screen that does (see its TSDoc).
  */
 export async function GET(request: Request) {
   return withMobileErrors('terms-acceptance', async () => {

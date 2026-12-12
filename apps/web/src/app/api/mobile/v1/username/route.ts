@@ -34,13 +34,13 @@ function stringField(body: unknown, key: string): string | undefined {
  * where the member registered (`appPlatformOf`).
  *
  * `acceptedTermsVersion` is the terms version the app showed and the member
- * agreed to. Unlike the web, it is optional: when it is the current version
- * the acceptance is recorded with the profile; when it is absent or outdated
- * the profile is still created and no acceptance is recorded. App builds
- * already in the stores send no acceptance, so requiring it would break
- * their registration; the app creates no content other members see yet, and
- * the server-side terms gate on every publishing path still applies. Make it
- * required in the same release that adds a consent screen to the app.
+ * agreed to, recorded as an `explicit` acceptance. Unlike the web it is
+ * optional: absent or outdated, the profile is still created and a `deemed`
+ * acceptance is recorded (`withoutAcceptance: 'deem'`). App builds already
+ * in the stores show no agreement and must keep being able to register; the
+ * terms, linked from the app's About screen, say that using the service is
+ * agreement to them. Every member therefore leaves registration with an
+ * acceptance, and the publishing paths' terms check never stops one.
  */
 export async function POST(request: Request) {
   return withMobileErrors('username', async () => {
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         profileVisibility: stringField(body, 'profileVisibility'),
       },
       appPlatformOf(request),
-      { requireTermsAcceptance: false }
+      { withoutAcceptance: 'deem' }
     );
     if ('error' in result) return mobileError(result.error, 422);
     return mobileJson({ success: true });

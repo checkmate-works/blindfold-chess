@@ -26,7 +26,7 @@ export async function hasAcceptedCurrentTerms(userId: string): Promise<boolean> 
 }
 
 /**
- * Record that the member accepted the terms they were shown.
+ * Record that the member accepted the terms they were shown (`explicit`).
  *
  * @design The client sends the version it showed, and only that is recorded
  * `shownVersion` is the version the page or app screen displayed, sent back
@@ -51,9 +51,27 @@ export async function recordTermsAcceptance(
   if (shownVersion !== CURRENT_TERMS_VERSION) return 'versionMismatch';
   await (tx ?? db)
     .insert(termsAcceptances)
-    .values({ userId, termsVersion: CURRENT_TERMS_VERSION, platform })
+    .values({ userId, termsVersion: CURRENT_TERMS_VERSION, platform, method: 'explicit' })
     .onConflictDoNothing();
   return 'recorded';
+}
+
+/**
+ * Record that the member is bound by the current terms without having been
+ * asked: the terms say using the service is agreement to them, and the app
+ * links to them. For a registration from an app build whose form does not ask
+ * yet (see `method` on `termsAcceptances`). Never call it for a member who
+ * was shown an agreement and declined it.
+ */
+export async function recordDeemedTermsAcceptance(
+  userId: string,
+  platform: SignupPlatform | null,
+  tx?: DbTx
+): Promise<void> {
+  await (tx ?? db)
+    .insert(termsAcceptances)
+    .values({ userId, termsVersion: CURRENT_TERMS_VERSION, platform, method: 'deemed' })
+    .onConflictDoNothing();
 }
 
 /**
@@ -61,13 +79,13 @@ export async function recordTermsAcceptance(
  * accepted the current terms, `null` when they may proceed. Call it after
  * authentication and before any write.
  *
- * @design This is the guarantee; the consent prompt is only guidance
- * The prompt shown to logged-in members who have not accepted is skipped
- * whenever the session read fails, so it promises nothing. What keeps a
- * member who never accepted the current terms from putting text or images in
- * front of others is this check on every such write path. Existing content
- * has no acceptance behind it, and after a revision members have only
- * accepted the old version, so editing is gated as well as creating.
+ * @design A safety net, since every member has an acceptance
+ * Registration records one (`createProfileForUser`), and the members
+ * registered before acceptances were recorded got a `deemed` one, so a
+ * member normally never meets this refusal. It stays so that no path can put
+ * text or images in front of others for an account that somehow has none,
+ * and so that raising `CURRENT_TERMS_VERSION` cannot silently skip asking
+ * (see its TSDoc). Editing is gated as well as creating, for the same reason.
  *
  * @design Which paths call it
  * Every server path that creates, changes or publishes text or images other
