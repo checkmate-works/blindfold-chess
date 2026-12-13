@@ -286,6 +286,95 @@ describe('CreatePositionForm', () => {
     });
   });
 
+  describe('the hand-off slot after a save', () => {
+    /** A slot as a "Continue" leaves it: the server's content at revision 3. */
+    function writeContinuedSlot() {
+      writeSlot({
+        title: 'Server title',
+        description: 'Server description',
+        themeIds: [],
+        chunkIds: [],
+        draftId: DRAFT_ID,
+        draftRevision: 3,
+      });
+    }
+
+    async function saveDraftNow() {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
+      });
+    }
+
+    it('holds the saved content together with the revision the server returned', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      writeContinuedSlot();
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+
+      await saveDraftNow();
+
+      await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
+      const sent = vi.mocked(savePositionDraft).mock.calls[0]?.[0];
+      expect(sent?.payload).toMatchObject({ title: 'Edited title' });
+      expect(readSlot()).toMatchObject({
+        draftId: DRAFT_ID,
+        draftRevision: 4,
+        title: sent?.payload.title,
+        description: sent?.payload.description,
+        fen: sent?.payload.fen,
+        themeIds: sent?.payload.themeIds,
+        chunkIds: sent?.payload.chunkIds,
+      });
+    });
+
+    it('never pairs the content a "Back to edit" left with a newer revision, so a reload does not overwrite the newer save', async () => {
+      // Back from the preview (slot: revision 3), edit, autosave → revision 4.
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      writeContinuedSlot();
+      const first = render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      await saveDraftNow();
+      await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
+      expect(readSlot()?.title).toBe('Edited title');
+      first.unmount();
+
+      // Reload: the server holds the edit at revision 4.
+      vi.mocked(savePositionDraft).mockClear();
+      render(
+        <CreatePositionForm
+          draftSeed={makeSeed({ revision: 4, payload: makePayload({ title: 'Edited title' }) })}
+        />
+      );
+      await act(async () => {});
+
+      expect(titleInput().value).toBe('Edited title');
+      expect(savePositionDraft).not.toHaveBeenCalled();
+    });
+
+    it('pairs the revision with the edit made while its save was in flight, which is newer than what was sent', async () => {
+      let resolveSave: (value: unknown) => void = () => {};
+      vi.mocked(savePositionDraft).mockImplementationOnce(
+        () => new Promise((resolve) => (resolveSave = resolve)) as never
+      );
+      writeContinuedSlot();
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      await saveDraftNow();
+      await waitFor(() => expect(savePositionDraft).toHaveBeenCalledTimes(1));
+
+      fireEvent.change(titleInput(), { target: { value: 'Typed during the save' } });
+      await act(async () => {
+        resolveSave({ success: true, revision: 4 });
+      });
+
+      await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
+      expect(readSlot()?.title).toBe('Typed during the save');
+    });
+  });
+
   describe('the first "Save draft"', () => {
     it('creates the draft and puts its id in the URL', async () => {
       vi.mocked(createPositionDraft).mockResolvedValue({
