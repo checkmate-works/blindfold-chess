@@ -40,3 +40,4 @@ export * from './games';
 export * from './repertoires';
 export * from './streaks';
 export * from './push';
+export * from './position-drafts';
