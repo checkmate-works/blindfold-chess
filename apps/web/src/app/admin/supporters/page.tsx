@@ -14,11 +14,12 @@ import { getTranslations } from 'next-intl/server';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDate } from '@/app/admin/_lib/format';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import { db, profiles, subscriptions } from '@/lib/db';
+import { countRows } from '@/lib/db/list-query';
 import { getPaginationParams } from '@/lib/pagination';
 
 import { AdminBadge, type AdminBadgeVariant } from '../_components/AdminBadge';
@@ -72,15 +73,8 @@ export default async function AdminSupportersPage({
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   // Get total count
-  const [countResult] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(subscriptions)
-    .where(whereClause);
-  const { currentPage, totalPages, limit, offset } = getPaginationParams(
-    page,
-    countResult?.count ?? 0,
-    20
-  );
+  const totalCount = await countRows(subscriptions, whereClause);
+  const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount, 20);
 
   // Fetch paginated subscriptions
   const subscriptionRows = await db

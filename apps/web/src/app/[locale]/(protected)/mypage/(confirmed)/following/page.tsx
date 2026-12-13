@@ -6,11 +6,12 @@
  */
 import { getTranslations } from 'next-intl/server';
 
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { AUTHOR_PROFILE_COLUMNS, db, profiles, userFollows } from '@/lib/db';
+import { countRows } from '@/lib/db/list-query';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
@@ -46,12 +47,10 @@ export default async function FollowingPage({ params, searchParams }: Props) {
 
   const { page } = await searchParamsCache.parse(searchParams);
 
-  const [countResult] = await db
-    .select({ count: count() })
-    .from(userFollows)
-    .where(and(eq(userFollows.followerId, user.id), profilePresentable(userFollows.followingId)));
-
-  const totalCount = countResult.count;
+  const totalCount = await countRows(
+    userFollows,
+    and(eq(userFollows.followerId, user.id), profilePresentable(userFollows.followingId))
+  );
   const { currentPage, totalPages, offset } = resolvePagination(page, totalCount, PAGE_SIZE);
 
   const followingList = await db
