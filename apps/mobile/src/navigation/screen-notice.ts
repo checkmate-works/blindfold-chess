@@ -1,4 +1,8 @@
 import type { SavedGame } from "../features/game-history/game-history";
+import {
+  createExpiringNotice,
+  type PostedNotice,
+} from "../lib/expiring-notice";
 
 /**
  * A one-line notice handed from the screen that just went away (or the row
@@ -67,10 +71,7 @@ export type ScreenNoticeKind =
    */
   | { readonly kind: "accountSignedOut" };
 
-export type ScreenNotice = ScreenNoticeKind & {
-  /** When it was posted (`Date.now()`). */
-  readonly postedAt: number;
-};
+export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 
 /**
  * How long a posted notice waits for a screen to take it. Long enough to
@@ -79,44 +80,19 @@ export type ScreenNotice = ScreenNoticeKind & {
  */
 export const NOTICE_CLAIM_WINDOW_MS = 3000;
 
-let current: ScreenNotice | null = null;
-const listeners = new Set<() => void>();
-
-function emit() {
-  for (const listener of listeners) listener();
-}
+const store = createExpiringNotice<ScreenNoticeKind>(NOTICE_CLAIM_WINDOW_MS);
 
 /** Posts `notice`, replacing any notice not yet taken. */
-export function postScreenNotice(
-  notice: ScreenNoticeKind,
-  now = Date.now(),
-): void {
-  current = { ...notice, postedAt: now };
-  emit();
-}
+export const postScreenNotice = store.post;
 
 /** The notice waiting to be taken, if any. */
-export function getScreenNotice(): ScreenNotice | null {
-  return current;
-}
+export const getScreenNotice = store.get;
 
 /**
  * Takes the waiting notice off the store and returns it if it is still
  * fresh, or drops it and returns null if it is stale.
  */
-export function takeScreenNotice(now = Date.now()): ScreenNotice | null {
-  const notice = current;
-  if (!notice) return null;
-  current = null;
-  emit();
-  if (now - notice.postedAt > NOTICE_CLAIM_WINDOW_MS) return null;
-  return notice;
-}
+export const takeScreenNotice = store.take;
 
 /** For `useSyncExternalStore`. */
-export function subscribeScreenNotice(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const subscribeScreenNotice = store.subscribe;

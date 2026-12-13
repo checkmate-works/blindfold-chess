@@ -1,3 +1,7 @@
+import {
+  createExpiringNotice,
+  type PostedNotice,
+} from "../../lib/expiring-notice";
 import type { ModerationErrorKey } from "./moderation-errors";
 
 /**
@@ -14,9 +18,7 @@ export type ModerationNoticeKind =
     }
   | { readonly kind: "failed"; readonly errorKey: ModerationErrorKey };
 
-export type ModerationNotice = ModerationNoticeKind & {
-  readonly postedAt: number;
-};
+export type ModerationNotice = PostedNotice<ModerationNoticeKind>;
 
 /**
  * How long a notice waits for a `ModerationSnackbar` to take it. The block
@@ -26,12 +28,9 @@ export type ModerationNotice = ModerationNoticeKind & {
  */
 export const MODERATION_NOTICE_CLAIM_WINDOW_MS = 3000;
 
-let current: ModerationNotice | null = null;
-const listeners = new Set<() => void>();
-
-function emit() {
-  for (const listener of listeners) listener();
-}
+const store = createExpiringNotice<ModerationNoticeKind>(
+  MODERATION_NOTICE_CLAIM_WINDOW_MS,
+);
 
 /**
  * Hands a notice to the snackbar of the focused screen.
@@ -42,33 +41,11 @@ function emit() {
  * draws `ModerationSnackbar` along its own bottom instead. A newer notice
  * replaces one not yet taken.
  */
-export function postModerationNotice(
-  notice: ModerationNoticeKind,
-  now = Date.now(),
-): void {
-  current = { ...notice, postedAt: now };
-  emit();
-}
+export const postModerationNotice = store.post;
 
-export function getModerationNotice(): ModerationNotice | null {
-  return current;
-}
+export const getModerationNotice = store.get;
 
 /** Takes the pending notice, once; `null` when none, or when it is stale. */
-export function takeModerationNotice(
-  now = Date.now(),
-): ModerationNotice | null {
-  const notice = current;
-  if (!notice) return null;
-  current = null;
-  emit();
-  if (now - notice.postedAt > MODERATION_NOTICE_CLAIM_WINDOW_MS) return null;
-  return notice;
-}
+export const takeModerationNotice = store.take;
 
-export function subscribeModerationNotice(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const subscribeModerationNotice = store.subscribe;
