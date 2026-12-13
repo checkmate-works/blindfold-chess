@@ -275,22 +275,32 @@ export function FeedClient({
 
   // Scroll fallback: measure the sentinel directly on scroll and, when it is
   // within reach and the observer has still not reported it after
-  // `OBSERVER_GRACE_MS`, load the page itself.
+  // `OBSERVER_GRACE_MS`, load the page itself. This is a permanent part of
+  // auto-loading, not a stopgap: on some browsers the observer never fires
+  // for this sentinel at all.
   //
-  // On iPhone and iPad (iOS 27, Chrome) the home feed stopped after its first
-  // page: the sentinel was rendered and scrolled into view, yet no further
-  // page was requested and nothing was reported as failing. A plain test page
-  // on the same iOS version fired its observer normally, and the production
-  // page could not be inspected on a device, so the cause is not known. This
-  // keeps the feed loading regardless, and the report below records the
-  // device and the geometry the first time the observer is caught missing, so
-  // the cause can be pinned down and this removed once it is.
+  // Measured on production with Chrome 159 on an iPhone (iOS 27.2.1; an iPad
+  // on iOS 27.0.1 showed the same symptom): within the grace period the
+  // sentinel scrolled from 367px below the viewport to 181px from its top,
+  // well inside the 812px-tall viewport, and the observer had not fired once
+  // since the feed mounted, for that sentinel or any earlier one. Before this
+  // fallback existed the feed stopped after its first page there, with
+  // nothing reported as failing. Why the observer stays silent is not known:
+  // a standalone page with the same zero-height sentinel and `rootMargin`
+  // fired normally in the iOS 27 simulator's Safari, and Chrome on a device
+  // was not tried with it.
+  //
+  // The warning below is sent the first time per mount that the fallback has
+  // to step in, so Sentry counts which browsers and OS versions are affected
+  // (a repeat of the same message in one tab is dropped by Sentry's Dedupe
+  // integration, so the count is per page load, not per visit to the feed).
   //
   // Why it waits instead of loading at once: the observer delivers its
   // entries a frame or so after the scroll that brings the sentinel in, and a
   // fallback that loads on the same frame wins that race every time, so its
-  // report cannot tell a broken observer from one that was about to fire.
-  // After the grace period an unreported sentinel really is a miss.
+  // warning could not tell a broken observer from one that was about to fire.
+  // After the grace period an unreported sentinel really is a miss; where the
+  // observer works, the fallback never loads anything.
   //
   // Measured once per animation frame at most; `loadMore` itself ignores a
   // call while a page is in flight, so the observer and this never request
