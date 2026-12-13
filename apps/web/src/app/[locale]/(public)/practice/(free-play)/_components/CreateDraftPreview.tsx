@@ -3,9 +3,14 @@
 import type { ReactNode } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import {
+  type PositionDraftKind,
+  clearPendingPositionDraft,
+} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import { localizeActionError } from '@/lib/i18n/localize-action-error';
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { CreatePositionEntryResult } from '@/lib/positions/user-position-mutations';
 import type { ThemeOption } from '@/lib/themes/types';
 
@@ -14,6 +19,7 @@ import { stashGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted
 import { useDraftPreview } from '../_hooks/use-draft-preview';
 import { useResolvedDraftTags } from '../_hooks/use-resolved-draft-tags';
 import { DraftPreviewLayout, DraftPreviewSkeleton } from './DraftPreviewLayout';
+import { PositionDraftNotices } from './position-draft';
 
 /**
  * Rejections this screen has copy for. Everything else falls through as the
@@ -23,6 +29,18 @@ import { DraftPreviewLayout, DraftPreviewSkeleton } from './DraftPreviewLayout';
  */
 const CREATE_ERROR_CODES = new Set(['profileRequired']);
 
+/**
+ * Rejections of publishing a server draft, worded under
+ * `practice.positionDrafts.errors` because they are about the draft rather
+ * than the kind being created.
+ */
+const DRAFT_PUBLISH_ERROR_CODES = new Set(['notFound', 'draftTagsChanged', 'draftUnreadable']);
+
+/** What publishing a server draft answers: the create result, or a newer save. */
+export type PublishDraftResult =
+  | CreatePositionEntryResult
+  | { error: 'draftConflict'; currentRevision: number; currentUpdatedAt: string };
+
 /** The fields of a creation draft this frame reads itself. */
 type CreatableDraft = {
   fen: string;
@@ -31,6 +49,9 @@ type CreatableDraft = {
   themeIds?: string[];
   chunkIds?: string[];
   forkedFromId?: string;
+  /** The server draft the slot belongs to, when the author saved one. */
+  draftId?: string;
+  draftRevision?: number;
 };
 
 /** The create-action payload every position kind shares, built from the draft. */
@@ -66,7 +87,20 @@ type Props<TDraft extends CreatableDraft> = {
   create: (draft: TDraft, fields: CreateDraftFields) => Promise<CreatePositionEntryResult>;
   /** The draft body: a static board for position-memory, a replay for puzzles. */
   children: (draft: TDraft) => ReactNode;
-};
+} & (
+  | {
+      /**
+       * Publish the server draft the slot is attached to, from the content
+       * the server holds at `revision`. Used instead of `create` whenever the
+       * slot names a draft, so publishing also deletes the draft and a save
+       * made elsewhere since is caught as a conflict rather than overwritten.
+       */
+      publish: (link: { draftId: string; revision: number }) => Promise<PublishDraftResult>;
+      /** The draft kind, for forgetting the device's unsaved copy once published. */
+      draftKind: PositionDraftKind;
+    }
+  | { publish?: undefined; draftKind?: undefined }
+);
 
 /**
  * The last step of a create flow: show the stored draft read-only, then
@@ -91,15 +125,30 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
   availableChunks,
   create,
   children,
+  publish,
+  draftKind,
 }: Props<TDraft>) {
   const t = useTranslations(namespace);
+  const tDrafts = useTranslations('practice.positionDrafts');
 
-  const { draft, hydrated, pending, error, isBlocking, confirm, cancel, submit, leave } =
-    useDraftPreview<TDraft>({
-      readDraft,
-      fallbackPath,
-      submitErrorMessage: t('createError'),
-    });
+  const {
+    draft,
+    draftParam,
+    hydrated,
+    pending,
+    error,
+    isBlocking,
+    confirm,
+    cancel,
+    submit,
+    leave,
+  } = useDraftPreview<TDraft>({
+    readDraft,
+    fallbackPath,
+    submitErrorMessage: t('createError'),
+    // Only a flow that can publish drafts checks the slot against `?draft=`.
+    slotDraftId: publish ? (d) => d.draftId : undefined,
+  });
 
   const { selectedThemes, selectedChunks } = useResolvedDraftTags(
     draft,
@@ -111,22 +160,64 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
     return <DraftPreviewSkeleton stepIndicator={stepIndicator} />;
   }
 
+  // Tags deleted since the slot was written are not shown (the catalog no
+  // longer has them) and are not sent either: the create action refuses an
+  // unknown tag id, so sending the slot's ids as they are would fail the
+  // whole publish over a tag the author cannot even see. The author is told
+  // what was left out.
+  const droppedThemeIds = (draft.themeIds ?? []).filter(
+    (id) => !selectedThemes.some((theme) => theme.id === id)
+  );
+  const droppedChunkIds = (draft.chunkIds ?? []).filter(
+    (id) => !selectedChunks.some((chunk) => chunk.id === id)
+  );
+
+  const attached =
+    publish && draft.draftId !== undefined && draft.draftRevision !== undefined
+      ? { draftId: draft.draftId, revision: draft.draftRevision }
+      : null;
+
+  const localizeError = (result: { error: string }): string => {
+    if (result.error === 'draftConflict') {
+      // The preview holds no editable content to resolve a conflict with;
+      // the author goes back to the first step, which reopens the draft
+      // and offers the choice between the two versions.
+      return tDrafts('conflictTitle');
+    }
+    if (DRAFT_PUBLISH_ERROR_CODES.has(result.error)) {
+      return localizeActionError(result.error, tDrafts, DRAFT_PUBLISH_ERROR_CODES);
+    }
+    return localizeActionError(result.error, t, CREATE_ERROR_CODES);
+  };
+
   const handleCreate = () =>
     submit(async () => {
-      const result = await create(draft, {
-        fen: draft.fen,
-        title: draft.title,
-        description: draft.description || null,
-        themeIds: draft.themeIds,
-        chunkIds: draft.chunkIds,
-        forkedFromId: draft.forkedFromId ?? null,
-      });
+      const result: PublishDraftResult =
+        attached && publish
+          ? await publish(attached)
+          : await create(draft, {
+              fen: draft.fen,
+              title: draft.title,
+              description: draft.description || null,
+              themeIds:
+                draft.themeIds === undefined ? undefined : selectedThemes.map((theme) => theme.id),
+              chunkIds:
+                draft.chunkIds === undefined ? undefined : selectedChunks.map((chunk) => chunk.id),
+              forkedFromId: draft.forkedFromId ?? null,
+            });
       if ('error' in result) {
-        return { error: localizeActionError(result.error, t, CREATE_ERROR_CODES) };
+        return { error: localizeError(result) };
       }
 
       stashGrantedRanks(result.grantedRanks);
       clearDraft();
+      if (attached && draftKind) {
+        // The published draft is gone; a copy of it kept on this device
+        // after a failed save would otherwise be offered back forever.
+        await clearPendingPositionDraft(localStorageAdapter, draftKind, attached.draftId).catch(
+          () => {}
+        );
+      }
 
       return { path: `${detailBasePath}/${result.id}?toast=position_created` };
     });
@@ -143,9 +234,15 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
       submitLabel={t('createCta')}
       onSubmit={handleCreate}
       backLabel={t('backToEditCta')}
-      onBack={() => leave(backPath)}
+      // Back to the same draft: the first step reopens it from `?draft=`.
+      onBack={() =>
+        leave(
+          draftParam === null ? backPath : `${backPath}?draft=${encodeURIComponent(draftParam)}`
+        )
+      }
       guard={{ isBlocking, confirm, cancel }}
     >
+      <PositionDraftNotices references={{ droppedThemeIds, droppedChunkIds, forkSource: 'none' }} />
       {children(draft)}
     </DraftPreviewLayout>
   );
