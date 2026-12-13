@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { takeGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
@@ -29,6 +30,10 @@ vi.mock('@/i18n/use-safe-translations', () => ({
 const { mockCreatePuzzle } = vi.hoisted(() => ({ mockCreatePuzzle: vi.fn() }));
 vi.mock('../_actions/createPuzzle', () => ({
   createPuzzle: mockCreatePuzzle,
+}));
+
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft', () => ({
+  publishPositionDraft: vi.fn(),
 }));
 
 // PuzzleSolutionReplay is integration-tested via its own suite — stub to keep
@@ -92,8 +97,12 @@ beforeEach(() => {
   mockPush.mockReset();
   mockReplace.mockReset();
   mockCreatePuzzle.mockReset();
+  vi.mocked(publishPositionDraft).mockReset();
   sessionStorage.clear();
+  window.history.replaceState(null, '', '/practice/puzzle/new/preview');
 });
+
+const DRAFT_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('PuzzlePreviewClient', () => {
   describe('hydration', () => {
@@ -316,6 +325,38 @@ describe('PuzzlePreviewClient', () => {
       expect(screen.getByText('createError')).toBeInTheDocument();
       expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
       expect(mockPush).not.toHaveBeenCalled();
+    });
+  });
+  describe('a saved draft (?draft=)', () => {
+    it('publishes the puzzle through the draft, not by creating from the slot', async () => {
+      vi.mocked(publishPositionDraft).mockResolvedValue({ success: true, id: 'abc-123' } as never);
+      seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
+      window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
+      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+
+      await act(async () => {
+        fireEvent.click(await screen.findByRole('button', { name: 'createCta' }));
+      });
+
+      expect(publishPositionDraft).toHaveBeenCalledWith({
+        id: DRAFT_ID,
+        kind: 'puzzle',
+        baseRevision: 5,
+      });
+      expect(mockCreatePuzzle).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/abc-123?toast=position_created')
+      );
+    });
+
+    it('goes back to the solution step with the same ?draft=', async () => {
+      seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
+      window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
+      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+
+      fireEvent.click(await screen.findByRole('button', { name: 'backToEditCta' }));
+
+      expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
     });
   });
 });

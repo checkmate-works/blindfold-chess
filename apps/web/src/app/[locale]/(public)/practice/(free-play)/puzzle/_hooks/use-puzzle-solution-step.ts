@@ -26,7 +26,12 @@ type Options<T extends SolutionStepDraft> = {
    * solution step always requires a position-step visit first.
    */
   read: () => T | null;
-  missingDraftPath: string;
+  /**
+   * Where a missing draft bounces to. A function is called at bounce time,
+   * after `read`, so a caller can build the path from what `read` found in
+   * the URL (the create flow keeps `?draft=`).
+   */
+  missingDraftPath: string | (() => string);
   /** Persist the draft with the current moves/notes merged in. */
   write: (draft: T, moves: string[], notes: string[]) => boolean;
   /** The position step's route, pushed by `handleBack` after persisting. */
@@ -34,6 +39,23 @@ type Options<T extends SolutionStepDraft> = {
   /** Mirrors the position form's guest-gate escape hatch. */
   disableUnsavedGuard?: boolean;
   draftWriteFailedMessage: string;
+  /**
+   * Awaited before the draft is written and the step is left, by Back
+   * (`'back'`) and by `persistAndNavigate` (`'continue'`); resolving `false`
+   * cancels the move. The moves and notes written afterwards are the ones on
+   * screen when the move started, which is what `beforeNavigate` saw.
+   *
+   * The create flow passes its server draft's `flush` here. A draft row is
+   * created only by the author's first "Save draft"; after that it is saved
+   * five seconds after each change and again on every step move. The step
+   * move matters because a draft continued on another device must open with
+   * what was on screen when the author moved on, not with the last autosave;
+   * and a save that did not reach the server has to stop Continue, because
+   * the preview publishes the server's copy. Whether a failed save also stops
+   * Back is the caller's call. Omitted (the edit flow, an unattached create
+   * form), both moves write and navigate synchronously, as they always have.
+   */
+  beforeNavigate?: (move: 'back' | 'continue') => Promise<boolean>;
 };
 
 /**
@@ -50,6 +72,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   backPath,
   disableUnsavedGuard = false,
   draftWriteFailedMessage,
+  beforeNavigate,
 }: Options<T>) {
   const router = useRouter();
   const moveSubmitLabels = useMoveSubmitLabels();
@@ -59,6 +82,8 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   const [flipped, setFlipped] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // While `beforeNavigate` runs: the step's buttons wait for it.
+  const [navigating, setNavigating] = useState(false);
 
   const solution = usePuzzleSolutionMoves({ baseFen: draft?.fen ?? '', moveSubmitLabels });
 
@@ -79,7 +104,9 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     didHydrate.current = true;
     const d = readRef.current();
     if (!d) {
-      router.replace(missingDraftPath);
+      router.replace(
+        typeof missingDraftPath === 'function' ? missingDraftPath() : missingDraftPath
+      );
       return;
     }
     setDraft(d);
@@ -92,11 +119,11 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
-  const isDirty =
+  const solutionChanged =
     hydrated &&
-    !submitted &&
     (!stringArraysEqual(solution.moves, initialMovesRef.current) ||
       !stringArraysEqual(solution.notes, initialNotesRef.current));
+  const isDirty = !submitted && solutionChanged;
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
     isDirty: disableUnsavedGuard ? false : isDirty,
@@ -112,19 +139,40 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     router.push(path);
   }
 
-  /** Persist the current moves/notes into the draft, then navigate; on a
-   * failed write, surface the error and stay put. */
-  function persistAndNavigate(path: string) {
-    setError(null);
-    if (!draft || !write(draft, solution.moves, solution.notes)) {
+  function writeAndFinish(path: string, moves: string[], notes: string[]) {
+    if (!draft || !write(draft, moves, notes)) {
       setError(draftWriteFailedMessage);
       return;
     }
     finishNavigation(path);
   }
 
+  function navigate(path: string, move: 'back' | 'continue') {
+    setError(null);
+    const moves = solution.moves;
+    const notes = solution.notes;
+    if (!beforeNavigate) {
+      writeAndFinish(path, moves, notes);
+      return;
+    }
+    setNavigating(true);
+    void beforeNavigate(move).then(
+      (ok) => {
+        setNavigating(false);
+        if (ok) writeAndFinish(path, moves, notes);
+      },
+      () => setNavigating(false)
+    );
+  }
+
+  /** Persist the current moves/notes into the draft, then navigate; on a
+   * failed write, surface the error and stay put. */
+  function persistAndNavigate(path: string) {
+    navigate(path, 'continue');
+  }
+
   function handleBack() {
-    persistAndNavigate(backPath);
+    navigate(backPath, 'back');
   }
 
   return {
@@ -136,6 +184,12 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     solution,
     error,
     setError,
+    /** `true` while `beforeNavigate` runs. Always `false` without it. */
+    pending: navigating,
+    /** Whether the moves or notes differ from what the step hydrated with. */
+    solutionChanged,
+    /** Set right before this step's own navigation, which no guard should stop. */
+    submitted,
     isBlocking,
     confirmLeave: confirm,
     cancelLeave: cancel,

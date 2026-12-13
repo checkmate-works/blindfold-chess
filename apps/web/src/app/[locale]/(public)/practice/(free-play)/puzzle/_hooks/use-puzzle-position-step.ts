@@ -37,6 +37,23 @@ type Options = {
   /** Route pushed after a successful draft write. */
   nextPath: string;
   draftWriteFailedMessage: string;
+  /**
+   * Awaited after the step is validated (and any position-changed
+   * confirmation accepted) and before the hand-off slot is written;
+   * resolving `false` cancels the move and the form stays as it is.
+   *
+   * The create flow passes its server draft's `flush` here. A draft row is
+   * created only by the author's first "Save draft"; after that it is saved
+   * five seconds after each change and again on every step move. The step
+   * move matters because a draft continued on another device must open with
+   * what was on screen when the author moved on, not with the last autosave;
+   * and a save that did not reach the server has to stop the move, because
+   * the preview publishes the server's copy, so going on would publish an
+   * older revision without any error. Saying why it stopped is the caller's
+   * job. Omitted (the edit flow, an unattached create form), Continue writes
+   * the slot and navigates synchronously, as it always has.
+   */
+  beforeNavigate?: () => Promise<boolean>;
 };
 
 /**
@@ -54,6 +71,7 @@ export function usePuzzlePositionStep({
   writeDraft,
   nextPath,
   draftWriteFailedMessage,
+  beforeNavigate,
 }: Options) {
   const router = useRouter();
   // The field messages live beside the field labels, which
@@ -88,6 +106,20 @@ export function usePuzzlePositionStep({
   }
 
   function writeAndContinue(moves: string[], notes: string[]) {
+    if (!beforeNavigate) {
+      writeAndPush(moves, notes);
+      return;
+    }
+    void beforeNavigate().then(
+      (ok) => {
+        if (ok) writeAndPush(moves, notes);
+        else setPending(false);
+      },
+      () => setPending(false)
+    );
+  }
+
+  function writeAndPush(moves: string[], notes: string[]) {
     const ok = writeDraft(moves, notes);
     if (!ok) {
       setPending(false);
@@ -130,7 +162,14 @@ export function usePuzzlePositionStep({
   function confirmPositionChanged() {
     setPositionChangedOpen(false);
     setPending(true);
-    seedCarried([], [], board.trimmedFen);
+    if (beforeNavigate) {
+      // Rendered before `beforeNavigate` runs, so what it saves is the
+      // confirmed content (the new position with no solution), not the
+      // moves the author has just agreed to drop.
+      flushSync(() => seedCarried([], [], board.trimmedFen));
+    } else {
+      seedCarried([], [], board.trimmedFen);
+    }
     writeAndContinue([], []);
   }
 
