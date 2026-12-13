@@ -11,6 +11,7 @@
  * - Activity card: the Exp heatmap, with the streak (連続練習日数) on its title line
  * - Challenge section: Belt System, My Records
  * - Social section: Posts, Likes
+ * - Practice section: own Position Memory problems, Puzzles, and unpublished drafts
  * - Account section: Account settings (email, login methods), Monthly support
  */
 import type { Metadata } from 'next';
@@ -30,6 +31,7 @@ import {
   FaHeart,
   FaLock,
   FaPen,
+  FaRegEdit,
   FaRegFileAlt,
   FaTrophy,
   FaUser,
@@ -251,6 +253,12 @@ export default async function MypagePage({ params }: Props) {
               icon={
                 <PracticeIcon name="puzzle" size={24} className="text-primary" aria-hidden="true" />
               }
+            />
+            <ChallengeCard
+              locale={locale}
+              href="/mypage/drafts"
+              label={t('dashboard.myDrafts')}
+              icon={<FaRegEdit className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
           </div>
         </DashboardSection>
