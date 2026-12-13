@@ -9,6 +9,7 @@ import type {
   PositionDraftKind,
   PositionDraftSummary,
 } from '@blindfold-chess/features/position-draft';
+import { FiTrash2 } from 'react-icons/fi';
 
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 
@@ -59,9 +60,6 @@ const CONTINUE_PATH: Record<PositionDraftKind, string> = {
   puzzle: '/practice/puzzle/new',
   memory: '/practice/position-memory/new',
 };
-
-const ACTION_LINK_CLASSES =
-  'inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-colors';
 
 /**
  * The member's saved position drafts, newest first, each with a way back
@@ -155,14 +153,15 @@ function DraftRow({
 
   return (
     <li
-      className="flex gap-3 rounded-md border border-border p-3"
+      className="relative flex gap-3 rounded-md border border-border p-3"
       data-testid="draft-row"
       data-draft-id={draft.id}
     >
       <div className="h-16 w-16 shrink-0">
         {previewFen && <ThemedBoardThumbnail fen={previewFen} className="h-full w-full" />}
       </div>
-      <div className="min-w-0 flex-1 space-y-1">
+      {/* `pr-10` keeps the text clear of the delete button in the corner. */}
+      <div className="min-w-0 flex-1 space-y-1 pr-10">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{labels.kind[draft.kind]}</span>
           <time dateTime={draft.updatedAt}>{draft.updatedAtLabel}</time>
@@ -176,7 +175,19 @@ function DraftRow({
           after the format moves on. So the row offers no way into the editor,
           only the explicit, confirmed delete.
         */}
-        {draft.readable ? null : (
+        {draft.readable ? (
+          <div className="pt-1">
+            <Link
+              href={`${CONTINUE_PATH[draft.kind]}?draft=${encodeURIComponent(draft.id)}`}
+              locale={locale}
+              className="inline-block"
+            >
+              <Button asChild variant="primary" size="sm" className="min-h-11 sm:min-h-0">
+                {labels.continue}
+              </Button>
+            </Link>
+          </div>
+        ) : (
           <div className="space-y-1">
             <span className="inline-block rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground">
               {labels.unreadableBadge}
@@ -188,21 +199,23 @@ function DraftRow({
             </p>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {draft.readable && (
-            <Link
-              href={`${CONTINUE_PATH[draft.kind]}?draft=${encodeURIComponent(draft.id)}`}
-              locale={locale}
-              className={ACTION_LINK_CLASSES}
-            >
-              {labels.continue}
-            </Link>
-          )}
-          <Button type="button" variant="secondary" size="sm" onClick={onDelete}>
-            {labels.deleteDraft}
-          </Button>
-        </div>
       </div>
+      {/*
+        Delete sits apart from "Continue", in the top corner, as a quiet icon:
+        side by side in one row the two were a slip of the thumb apart on a
+        phone, and the destructive one was the larger. The button is a 44px
+        square, the touch target both platform guidelines ask for, and the
+        confirmation dialog still stands between a tap and the deletion.
+      */}
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={labels.deleteDraft}
+        title={labels.deleteDraft}
+        className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+      >
+        <FiTrash2 className="h-4 w-4" aria-hidden />
+      </button>
     </li>
   );
 }

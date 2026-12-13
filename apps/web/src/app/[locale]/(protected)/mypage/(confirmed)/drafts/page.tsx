@@ -25,7 +25,7 @@ import { getAuthenticatedUser } from '@/lib/auth';
 import { listPositionDraftsForUser } from '@/lib/position-drafts/store';
 
 import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
-import { PageLayout } from '@/app/[locale]/_components';
+import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
 
@@ -88,13 +88,16 @@ export default async function MyDraftsPage({ params }: LocalePageProps) {
       locale={locale}
       breadcrumb={[{ label: tMypage('title'), href: '/mypage' }, { label: t('title') }]}
     >
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {t('count', { count: summaries.length, limit: POSITION_DRAFTS_MAX_PER_USER })}
-        </p>
+      <div className="space-y-4">
+        <SectionTitle>{t('sectionTitle')}</SectionTitle>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm text-muted-foreground">{t('description')}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {t('count', { count: summaries.length, limit: POSITION_DRAFTS_MAX_PER_USER })}
+          </p>
+        </div>
+        <DraftList drafts={drafts} labels={labels} locale={locale} />
       </div>
-      <DraftList drafts={drafts} labels={labels} locale={locale} />
     </PageLayout>
   );
 }

@@ -8,6 +8,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { POSITION_DRAFTS_MAX_PER_USER } from '@blindfold-chess/features/position-draft';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
+import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import type { PositionDraftSync } from '../../_hooks/use-position-draft-sync';
 
@@ -36,23 +37,31 @@ type Props = {
  * The draft controls of a creation step: where the draft stands, "Save
  * draft", "Delete draft" once there is one, and a way to the drafts list.
  *
- * The status line is `aria-live="polite"`: autosave changes it without the
- * author doing anything, which a screen-reader user should hear about
- * without being interrupted. Reaching the per-user cap is shown with the
- * list link next to it, because deleting an old draft there is the only way
- * forward.
+ * A successful "Save draft" is confirmed with a toast, not a line in the
+ * bar: the bar sits under the form, and a sentence appearing there pushed
+ * the controls around and stayed after the moment it was about. The status
+ * line therefore never says "saved"; it carries only what is still going on
+ * or still wrong (saving, kept on this device, an error), which autosave can
+ * change without the author doing anything, so it is `aria-live="polite"`.
+ * Reaching the per-user cap is shown with the list link next to it, because
+ * deleting an old draft there is the only way forward.
  */
 export function PositionDraftSaveBar({ sync, canSave, listHref }: Props) {
   const t = useTranslations('practice.positionDrafts');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { showToast } = useToast();
+
+  const handleSave = async () => {
+    if (await sync.save()) {
+      showToast(t('statusSaved'), 'success');
+    }
+  };
 
   const statusText = (() => {
     switch (sync.status) {
       case 'saving':
         return t('statusSaving');
-      case 'saved':
-        return t('statusSaved');
       case 'pendingLocal':
         return t('statusPendingLocal');
       case 'error':
@@ -86,7 +95,7 @@ export function PositionDraftSaveBar({ sync, canSave, listHref }: Props) {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => void sync.save()}
+          onClick={() => void handleSave()}
           disabled={sync.status === 'saving' || sync.conflict !== null}
         >
           {t('saveDraft')}
