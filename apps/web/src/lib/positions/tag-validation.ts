@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { chunks, db, glossaryTerms } from '@/lib/db';
+import { UUID_RE } from '@/lib/validations/uuid';
 
 export type TagValidationError = 'invalidTheme' | 'invalidChunk';
 
@@ -12,6 +13,39 @@ export type DedupedTagIds = {
 
 export type TagValidationResult =
   { ok: true; deduped: DedupedTagIds } | { ok: false; error: TagValidationError };
+
+/**
+ * The ids among `ids` that can be attached as a theme tag: glossary terms
+ * with `is_theme = true`, the predicate of the RLS policy on
+ * `position_themes`. Shared by {@link validateAndDedupeTagIds} and
+ * {@link filterLiveTagIds} so the check that rejects a tag on publish and the
+ * one that drops it from a draft can never disagree.
+ */
+async function selectLiveThemeIds(ids: string[]): Promise<Set<string>> {
+  const rows = await db
+    .select({ id: glossaryTerms.id })
+    .from(glossaryTerms)
+    .where(and(inArray(glossaryTerms.id, ids), eq(glossaryTerms.isTheme, true)));
+  return new Set(rows.map((row) => row.id));
+}
+
+/**
+ * The ids among `ids` that can be attached as a chunk tag: chunks not
+ * soft-deleted (`deleted_at IS NULL`, the predicate of the RLS policy on
+ * `position_chunks`), and additionally published when `requirePublished`.
+ * Shared like {@link selectLiveThemeIds}.
+ */
+async function selectLiveChunkIds(ids: string[], requirePublished = false): Promise<Set<string>> {
+  const predicates: SQL[] = [inArray(chunks.id, ids), isNull(chunks.deletedAt)];
+  if (requirePublished) {
+    predicates.push(eq(chunks.status, 'published'));
+  }
+  const rows = await db
+    .select({ id: chunks.id })
+    .from(chunks)
+    .where(and(...predicates));
+  return new Set(rows.map((row) => row.id));
+}
 
 /**
  * Dedupe and re-assert user-supplied theme/chunk IDs against the
@@ -41,28 +75,47 @@ export async function validateAndDedupeTagIds(
   const chunkIds = input.chunkIds ? Array.from(new Set(input.chunkIds)) : undefined;
 
   if (themeIds && themeIds.length > 0) {
-    const valid = await db
-      .select({ id: glossaryTerms.id })
-      .from(glossaryTerms)
-      .where(and(inArray(glossaryTerms.id, themeIds), eq(glossaryTerms.isTheme, true)));
-    if (valid.length !== themeIds.length) {
+    const valid = await selectLiveThemeIds(themeIds);
+    if (valid.size !== themeIds.length) {
       return { ok: false, error: 'invalidTheme' };
     }
   }
 
   if (chunkIds && chunkIds.length > 0) {
-    const predicates: SQL[] = [inArray(chunks.id, chunkIds), isNull(chunks.deletedAt)];
-    if (options?.requirePublishedChunks) {
-      predicates.push(eq(chunks.status, 'published'));
-    }
-    const valid = await db
-      .select({ id: chunks.id })
-      .from(chunks)
-      .where(and(...predicates));
-    if (valid.length !== chunkIds.length) {
+    const valid = await selectLiveChunkIds(chunkIds, options?.requirePublishedChunks);
+    if (valid.size !== chunkIds.length) {
       return { ok: false, error: 'invalidChunk' };
     }
   }
 
   return { ok: true, deduped: { themeIds, chunkIds } };
+}
+
+/**
+ * Keep only the theme / chunk ids that could still be attached to a new
+ * position, in their input order and without duplicates. Where
+ * {@link validateAndDedupeTagIds} rejects the whole input over one dead id,
+ * this drops the dead ones — for a saved draft, whose tags may have been
+ * deleted (or the theme flag cleared) since the draft was written; the caller
+ * reports what was dropped to the author.
+ *
+ * The liveness predicates are the same functions the validation uses. An id
+ * that is not a UUID is dropped without a query: a draft payload may hold any
+ * string, and passing one to a uuid column would fail the whole statement.
+ */
+export async function filterLiveTagIds(input: {
+  themeIds: string[];
+  chunkIds: string[];
+}): Promise<{ themeIds: string[]; chunkIds: string[] }> {
+  const themeIds = Array.from(new Set(input.themeIds)).filter((id) => UUID_RE.test(id));
+  const chunkIds = Array.from(new Set(input.chunkIds)).filter((id) => UUID_RE.test(id));
+
+  const liveThemes = themeIds.length > 0 ? await selectLiveThemeIds(themeIds) : new Set<string>();
+  const liveChunks = chunkIds.length > 0 ? await selectLiveChunkIds(chunkIds) : new Set<string>();
+
+  // Postgres returns uuids in lower case; the regex accepts either case.
+  return {
+    themeIds: themeIds.filter((id) => liveThemes.has(id.toLowerCase())),
+    chunkIds: chunkIds.filter((id) => liveChunks.has(id.toLowerCase())),
+  };
 }
