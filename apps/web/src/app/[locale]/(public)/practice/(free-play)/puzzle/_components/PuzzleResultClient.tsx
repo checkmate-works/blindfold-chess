@@ -83,8 +83,10 @@ export function PuzzleResultClient({
 
   // Sends the EXP grant the session page could not: it stashes the save and
   // loads this page afresh when its own call hit a deployment that no longer
-  // knows the action (`usePuzzleCompletion` explains when). This page runs the
-  // current build, so the call goes through; on a grant, re-requesting the
+  // knows the action, or was answered by a Bot Protection challenge
+  // (`usePuzzleCompletion` explains both). This page was loaded as a document,
+  // so it runs the current build and has passed any challenge, and the call
+  // goes through; on a grant, re-requesting the
   // page with `?grant=` has the server render the EXP banner as it would
   // have on the normal path.
   useEffect(() => {
@@ -100,7 +102,7 @@ export function PuzzleResultClient({
         }
       })
       .catch((err) => {
-        captureError(err, '[PuzzleResultClient] savePuzzleResult (retry after deploy)');
+        captureError(err, '[PuzzleResultClient] savePuzzleResult (resend)');
       });
   }, [positionId, router]);
 

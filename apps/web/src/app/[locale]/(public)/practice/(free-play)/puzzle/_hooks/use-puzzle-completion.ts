@@ -17,6 +17,32 @@ import { writePendingPuzzleSave, writePuzzleResult } from '../_lib/puzzle-result
 
 const AUTO_NAVIGATE_DELAY_MS = 1000;
 
+/**
+ * The message Next.js throws from a Server Action call whose response is not
+ * an RSC payload and carries no text/plain error of its own
+ * (`server-action-reducer` in `next/dist`; Next.js exports no predicate for it).
+ */
+const UNEXPECTED_SERVER_RESPONSE = 'An unexpected response was received from the server.';
+
+/**
+ * Whether a Server Action call was answered by something other than the
+ * action: in production that is Vercel's Bot Protection, which answers a
+ * `fetch` it wants to challenge with an HTML 429 page instead of passing it
+ * through (seen 2026-12-10 on a puzzle solve: the action's POST and the
+ * page's RSC prefetches all got 429). The challenge is only solved by
+ * loading a document, which is why a retry from the same page cannot help
+ * and the save goes through the result page's full navigation instead.
+ *
+ * A platform HTML error page (a 5xx the function never answered with RSC)
+ * reads the same. If that function had already committed the save, the
+ * result page's resend grants the EXP a second time. That was accepted:
+ * the alternative drops the grant in the common case, the challenge, where
+ * the action never ran.
+ */
+function isUnexpectedServerResponse(err: unknown): boolean {
+  return err instanceof Error && err.message === UNEXPECTED_SERVER_RESPONSE;
+}
+
 type FinishSolveArgs = {
   /** Space-separated SAN of the locked solution line, persisted to sessionStorage. */
   solutionLine: string;
@@ -137,6 +163,11 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
       // id — so the save is stashed and the result page is loaded with a full
       // document navigation, which brings the new build's JavaScript; the
       // result page then sends the stashed save itself.
+      //
+      // A Bot Protection challenge is recovered the same way: the challenge
+      // only clears on a document load, so the full navigation that brings
+      // the new build also passes the challenge before the result page
+      // resends (see `isUnexpectedServerResponse`).
       const input = {
         playerMoveCount: playerMoveCount - countHintedMoves(attempts),
         incorrectAttempts,
@@ -144,7 +175,7 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
       };
       const timeZone = currentTimeZone();
       let expEventId: string | undefined;
-      let reloadingForNewDeployment = false;
+      let reloadingForResend = false;
       void savePuzzleResult(input, timeZone)
         .then((result) => {
           if (result.success && result.expEventId) {
@@ -152,8 +183,8 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
           }
         })
         .catch((err) => {
-          if (isUnrecognizedActionError(err)) {
-            reloadingForNewDeployment = true;
+          if (isUnrecognizedActionError(err) || isUnexpectedServerResponse(err)) {
+            reloadingForResend = true;
             writePendingPuzzleSave(positionId, { input, timeZone });
             window.location.assign(`/${locale}${baseUrl}`);
             return;
@@ -163,7 +194,7 @@ export function usePuzzleCompletion({ positionId, fen, onSolve }: Options): Retu
 
       navigateTimerRef.current = setTimeout(() => {
         navigateTimerRef.current = null;
-        if (reloadingForNewDeployment) return;
+        if (reloadingForResend) return;
         const finalUrl = expEventId
           ? `${baseUrl}?grant=${encodeURIComponent(expEventId)}`
           : baseUrl;
