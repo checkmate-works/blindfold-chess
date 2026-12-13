@@ -37,7 +37,10 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
  *   (`POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS`) after the last change, and right
  *   before moving to another step (`flush()`). Without the step-move save, a
  *   draft continued on another device would open with the previous step's
- *   content. At most one save is in flight; changes made while one is
+ *   content. `flush()` resolves whether the server took the content, and
+ *   the step move stops when it did not: the next step publishes the
+ *   server copy, so going on would publish an older revision without any
+ *   error. At most one save is in flight; changes made while one is
  *   running are sent together by one follow-up save.
  * - **Every successful save moves the baseline** (`ackKey`, the content the
  *   server last took). `isDirty` compares the editor against it, which is
@@ -120,8 +123,21 @@ export type PositionDraftSync = {
   isDirty: boolean;
   /** Save now; creates the draft when unlinked. Resolves `true` when the server took the content. */
   save(): Promise<boolean>;
-  /** Save pending changes before leaving the step. Never rejects; a failure is kept on the device. */
-  flush(): Promise<void>;
+  /**
+   * Save pending changes before leaving the step. Resolves `true` when the
+   * server holds what is on screen (or nothing is linked yet, so there is no
+   * server copy to fall behind), `false` when a linked save did not go
+   * through: kept on the device only, rate limited, refused, in conflict, or
+   * the draft is gone.
+   *
+   * The step-move caller must stop on `false`. The next step publishes the
+   * draft's server copy, so moving on with content the server never took
+   * would publish the older revision instead, and the publish itself would
+   * succeed, leaving the author no sign that their last edits were dropped.
+   * Never rejects; content that was not saved is still kept on the device
+   * and reflected in `status` as before.
+   */
+  flush(): Promise<boolean>;
   /** Delete the draft on the server and its copies on this device. */
   remove(): Promise<boolean>;
   conflict: PositionDraftConflict | null;
@@ -489,26 +505,32 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     return requestSave();
   }, [enabledRef, clearDebounce, requestSave]);
 
-  const flush = useCallback(async (): Promise<void> => {
-    if (!enabledRef.current) return;
+  const flush = useCallback(async (): Promise<boolean> => {
+    // A guest, or an unlinked form: there is no server copy for the next
+    // step to fall behind, so nothing stands in the way of moving on.
+    if (!enabledRef.current) return true;
     const current = linkRef.current;
     // Unlinked: leaving a step does not create a draft; only "Save draft" does.
-    if (current === null) return;
+    if (current === null) return true;
     clearDebounce();
     try {
       if (conflictRef.current !== null) {
         await keepOnDevice(payloadRef.current, current);
-        return;
+        return false;
       }
       if (
         inFlightRef.current === null &&
         positionDraftPayloadKey(payloadRef.current) === ackKeyRef.current
       ) {
-        return;
+        return true;
       }
-      await requestSave();
+      const ok = await requestSave();
+      // Judged on the baseline rather than on `ok` alone: what counts is that
+      // the server ended up with the content on screen now.
+      return ok && positionDraftPayloadKey(payloadRef.current) === ackKeyRef.current;
     } catch {
-      // `flush` sits in front of navigation; it must never block it.
+      // `flush` sits in front of navigation; it reports instead of rejecting.
+      return false;
     }
   }, [enabledRef, clearDebounce, keepOnDevice, payloadRef, requestSave]);
 
