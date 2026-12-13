@@ -434,6 +434,10 @@
       "title": "Mis Puzzles",
       "description": "Administra tus puzzles creados"
     },
+    "mypageDrafts": {
+      "title": "Borradores",
+      "description": "Puzzles y problemas de memoria de posición que aún no has publicado"
+    },
     "mypageFollowing": {
       "title": "Siguiendo",
       "description": "Usuarios que sigues"
@@ -2194,6 +2198,41 @@
         "piece_count": "No es una posición legal, así que no se puede copiar ni analizar: un bando tiene demasiadas piezas.",
         "opponent_in_check": "No es una posición legal, así que no se puede copiar ni analizar: el bando que no mueve está en jaque.",
         "illegal_position": "No es una posición legal, así que no se puede copiar ni analizar."
+      }
+    },
+    "positionDrafts": {
+      "saveDraft": "Guardar borrador",
+      "statusSaving": "Guardando…",
+      "statusSaved": "Borrador guardado",
+      "statusPendingLocal": "Guardado en este dispositivo. Se sincronizará cuando vuelvas a estar en línea.",
+      "statusError": "No se pudo guardar el borrador",
+      "listLink": "Borradores",
+      "deleteDraft": "Eliminar borrador",
+      "deleteConfirmTitle": "¿Eliminar este borrador?",
+      "deleteConfirmMessage": "Un borrador eliminado no se puede recuperar.",
+      "deleteConfirm": "Eliminar",
+      "deleteCancel": "Cancelar",
+      "limitReached": "Puedes guardar hasta {limit} borradores. Elimina uno que ya no necesites.",
+      "conflictTitle": "Este borrador se actualizó en otro dispositivo",
+      "conflictMessage": "Elige qué versión conservar. La otra se perderá.",
+      "conflictServerUpdatedAt": "Última actualización de la versión guardada: {date}",
+      "conflictKeepMine": "Conservar la versión de este dispositivo",
+      "conflictUseServer": "Cargar la versión guardada",
+      "droppedTags": "Se {count, plural, one {quitó # etiqueta que ya no existe} other {quitaron # etiquetas que ya no existen}}.",
+      "forkSourceUnavailable": "Este borrador no se puede publicar porque su origen se eliminó o ya no permite bifurcaciones.",
+      "unreadableTitle": "Este borrador no se puede abrir",
+      "unreadableNewerVersion": "Este borrador se guardó con una versión más reciente de la app. Actualiza la app para abrirlo.",
+      "unreadableInvalid": "No se pudo leer el borrador. Seguirá en tu lista hasta que lo elimines.",
+      "pendingNewBanner": "Un borrador que no se pudo guardar sigue en este dispositivo",
+      "pendingNewRestore": "Restaurar",
+      "pendingNewDiscard": "Descartar",
+      "errors": {
+        "notFound": "No se encontró este borrador. Es posible que ya se haya publicado o eliminado.",
+        "draftTagsChanged": "Algunas etiquetas cambiaron. Vuelve a cargar el borrador y revísalo de nuevo.",
+        "draftUnreadable": "Este borrador no se puede publicar.",
+        "draftNewerVersion": "Este borrador se actualizó con una versión más reciente de la app.",
+        "profileRequired": "Configura tu nombre de usuario para crear un puzzle",
+        "rateLimited": "Demasiados intentos. Inténtalo de nuevo más tarde."
       }
     }
   },
@@ -3966,7 +4005,8 @@
       "subscriptionTitle": "Apoyo mensual",
       "practiceTitle": "Práctica",
       "myPositionMemory": "Memoria de Posición",
-      "myPuzzles": "Puzzles"
+      "myPuzzles": "Puzzles",
+      "myDrafts": "Borradores"
     },
     "records": "Registros",
     "bestScore": "Mejor Puntuación",
@@ -4052,6 +4092,18 @@
     "breadcrumbMypage": "Mi Página",
     "breadcrumbProblems": "Mis Problemas",
     "editAction": "Editar"
+  },
+  "MypageDrafts": {
+    "title": "Borradores",
+    "description": "Puzzles y problemas de memoria de posición que aún no has publicado.",
+    "count": "{count} / {limit}",
+    "empty": "No hay borradores",
+    "kindPuzzle": "Puzzle",
+    "kindMemory": "Memoria de posición",
+    "untitled": "Sin título",
+    "updatedAt": "Actualizado: {date}",
+    "continue": "Continuar",
+    "unreadableBadge": "No se puede abrir"
   },
   "MypageProblemsIndex": {
     "title": "Mis Problemas",

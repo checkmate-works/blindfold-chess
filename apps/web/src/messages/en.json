@@ -434,6 +434,10 @@
       "title": "My Puzzles",
       "description": "Manage your created puzzles"
     },
+    "mypageDrafts": {
+      "title": "Drafts",
+      "description": "Puzzles and position-memory problems you have not published yet"
+    },
     "mypageFollowing": {
       "title": "Following",
       "description": "Users you are following"
@@ -2194,6 +2198,41 @@
         "piece_count": "Not a legal position, so it cannot be copied or analyzed: one side has too many pieces.",
         "opponent_in_check": "Not a legal position, so it cannot be copied or analyzed: the side not to move is in check.",
         "illegal_position": "Not a legal position, so it cannot be copied or analyzed."
+      }
+    },
+    "positionDrafts": {
+      "saveDraft": "Save draft",
+      "statusSaving": "Saving…",
+      "statusSaved": "Draft saved",
+      "statusPendingLocal": "Saved on this device. It will sync when you are back online.",
+      "statusError": "Could not save the draft",
+      "listLink": "Drafts",
+      "deleteDraft": "Delete draft",
+      "deleteConfirmTitle": "Delete this draft?",
+      "deleteConfirmMessage": "A deleted draft cannot be restored.",
+      "deleteConfirm": "Delete",
+      "deleteCancel": "Cancel",
+      "limitReached": "You can keep up to {limit} drafts. Delete one you no longer need.",
+      "conflictTitle": "This draft was updated on another device",
+      "conflictMessage": "Choose which version to keep. The other one will be lost.",
+      "conflictServerUpdatedAt": "Saved version last updated: {date}",
+      "conflictKeepMine": "Keep this device's version",
+      "conflictUseServer": "Load the saved version",
+      "droppedTags": "Removed {count, plural, one {# tag} other {# tags}} that no longer exist.",
+      "forkSourceUnavailable": "This draft cannot be published because its source was deleted or no longer allows forks.",
+      "unreadableTitle": "This draft cannot be opened",
+      "unreadableNewerVersion": "This draft was saved by a newer version of the app. Update the app to open it.",
+      "unreadableInvalid": "The draft could not be read. It stays in your list until you delete it.",
+      "pendingNewBanner": "A draft that could not be saved is still on this device",
+      "pendingNewRestore": "Restore",
+      "pendingNewDiscard": "Discard",
+      "errors": {
+        "notFound": "This draft was not found. It may already have been published or deleted.",
+        "draftTagsChanged": "Some tags changed. Reload the draft and check it again.",
+        "draftUnreadable": "This draft cannot be published.",
+        "draftNewerVersion": "This draft was updated by a newer version of the app.",
+        "profileRequired": "Please set up your username to create a puzzle",
+        "rateLimited": "Too many attempts. Try again later."
       }
     }
   },
@@ -3966,7 +4005,8 @@
       "subscriptionTitle": "Monthly support",
       "practiceTitle": "Practice",
       "myPositionMemory": "Position Memory",
-      "myPuzzles": "Puzzles"
+      "myPuzzles": "Puzzles",
+      "myDrafts": "Drafts"
     },
     "records": "Records",
     "bestScore": "Best Score",
@@ -4052,6 +4092,18 @@
     "breadcrumbMypage": "My Page",
     "breadcrumbProblems": "My Problems",
     "editAction": "Edit"
+  },
+  "MypageDrafts": {
+    "title": "Drafts",
+    "description": "Puzzles and position-memory problems you have not published yet.",
+    "count": "{count} / {limit}",
+    "empty": "No drafts",
+    "kindPuzzle": "Puzzle",
+    "kindMemory": "Position memory",
+    "untitled": "Untitled",
+    "updatedAt": "Updated {date}",
+    "continue": "Continue",
+    "unreadableBadge": "Cannot be opened"
   },
   "MypageProblemsIndex": {
     "title": "My Problems",
