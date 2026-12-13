@@ -2,6 +2,11 @@ import type { Locale } from "@blindfold-chess/types";
 
 import type { LeaderboardPeriod } from "../challenge-records/leaderboard-page";
 import type { ExpInfo } from "../exp/types";
+import type {
+  PositionDraftKind,
+  PositionDraftReferenceReport,
+  PositionDraftSummary,
+} from "../position-draft/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
 
@@ -382,4 +387,79 @@ export type MobilePushTokenRegistration = {
   platform: "ios" | "android";
   /** The app's language; pushes to this device are written in it. */
   locale: Locale;
+};
+
+/** One row of the position-draft list. */
+export type MobilePositionDraftSummary = PositionDraftSummary;
+
+/**
+ * The member's position drafts, with how many one member may keep, so the
+ * app can say when the list is full.
+ */
+export type MobilePositionDraftListResponse = {
+  drafts: MobilePositionDraftSummary[];
+  limit: number;
+};
+
+/**
+ * One position draft, and the `current` of a conflict. `payload` is
+ * the stored value as is, under `payloadVersion`: the app reads it with
+ * `readPositionDraftPayload`, which migrates an older version and reports a
+ * newer one as unreadable. `references` is `null` for a row the server could
+ * not read either, since its tags and fork source are unknown.
+ */
+export type MobilePositionDraft = {
+  id: string;
+  kind: PositionDraftKind;
+  revision: number;
+  payloadVersion: number;
+  payload: unknown;
+  /** ISO 8601. */
+  updatedAt: string;
+  references: PositionDraftReferenceReport | null;
+};
+
+/** Starts a position draft. */
+export type MobilePositionDraftCreateRequest = {
+  kind: PositionDraftKind;
+  payload: unknown;
+};
+
+/**
+ * Saves a position draft on top of `baseRevision`, the revision
+ * the edit started from. A stale base is answered with
+ * `MobilePositionDraftConflict`.
+ */
+export type MobilePositionDraftSaveRequest = {
+  baseRevision: number;
+  payload: unknown;
+};
+
+/** The answer to a successful create or save. */
+export type MobilePositionDraftSaveResponse = {
+  id: string;
+  revision: number;
+  /** ISO 8601. */
+  updatedAt: string;
+};
+
+/**
+ * A save or publish refused because the draft changed elsewhere since
+ * `baseRevision`; `current` is the server's copy, for the user to choose.
+ */
+export type MobilePositionDraftConflict = {
+  error: "draftConflict";
+  current: MobilePositionDraft;
+};
+
+/** Publishes a position draft as it is at `baseRevision`. */
+export type MobilePositionDraftPublishRequest = {
+  kind: PositionDraftKind;
+  baseRevision: number;
+};
+
+/** The answer to a publish: the new puzzle or position-memory problem. */
+export type MobilePositionDraftPublishResponse = {
+  positionId: string;
+  kind: PositionDraftKind;
 };
