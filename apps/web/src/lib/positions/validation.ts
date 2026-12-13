@@ -1,9 +1,20 @@
 import { validateFen, validateMoveSequence } from '@blindfold-chess/features/chess-core';
+import {
+  POSITION_DESCRIPTION_MAX_LENGTH,
+  POSITION_TITLE_MAX_LENGTH,
+  PUZZLE_NOTE_MAX_LENGTH,
+} from '@blindfold-chess/features/position-draft';
+import { MAX_SOLUTION_MOVES } from '@blindfold-chess/features/puzzle';
 
 import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 import { UUID_RE } from '@/lib/validations/uuid';
 
-export const PUZZLE_NOTE_MAX_LENGTH = 280;
+/**
+ * Re-exported from the shared position-draft limits so publishing and draft
+ * saving enforce one value: a draft never holds a note that saves but cannot
+ * be published.
+ */
+export { PUZZLE_NOTE_MAX_LENGTH };
 
 export type PositionMutationData = {
   fen: string;
@@ -34,6 +45,21 @@ export function validatePositionMutationData(data: PositionMutationData): string
     return 'Title is required';
   }
 
+  // The length limits are the ones draft saving enforces too, so a draft
+  // never holds content that saves but cannot be published. Without the
+  // title check a title over the `varchar(255)` column failed in the
+  // database instead of being reported to the author.
+  if (data.title.trim().length > POSITION_TITLE_MAX_LENGTH) {
+    return `Title must be ${POSITION_TITLE_MAX_LENGTH} characters or fewer`;
+  }
+
+  if (
+    data.description != null &&
+    data.description.trim().length > POSITION_DESCRIPTION_MAX_LENGTH
+  ) {
+    return `Description must be ${POSITION_DESCRIPTION_MAX_LENGTH} characters or fewer`;
+  }
+
   if (!data.userId || !data.userId.trim()) {
     return 'User ID is required';
   }
@@ -60,6 +86,10 @@ export function validatePuzzleMutationData(data: PuzzleMutationData): string | n
 
   if (!data.solutionMoves || data.solutionMoves.length === 0) {
     return 'Solution is required';
+  }
+
+  if (data.solutionMoves.length > MAX_SOLUTION_MOVES) {
+    return `Solution must be ${MAX_SOLUTION_MOVES} moves or fewer`;
   }
 
   const sanTokens = data.solutionMoves.map((m) => m.san);
