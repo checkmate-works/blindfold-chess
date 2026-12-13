@@ -4255,6 +4255,10 @@
     "editRequestRejected": "Sugerencia de edición rechazada",
     "editRequestWithdrawn": "Sugerencia de edición retirada",
     "chunkCreated": "Chunk creado",
+    "googleLinked": "Cuenta de Google añadida",
+    "appleLinked": "Cuenta de Apple añadida",
+    "emailChanged": "Tu dirección de correo ha sido cambiada",
+    "subscriptionStarted": "Tu apoyo mensual ha comenzado. Gracias.",
     "status": {
       "success": "Éxito",
       "error": "Error",
@@ -6085,7 +6089,6 @@
     "title": "Apoyo mensual",
     "sectionTitle": "Tu apoyo",
     "breadcrumbMypage": "Mi Página",
-    "successMessage": "Tu apoyo mensual ha comenzado. Gracias.",
     "noSubscription": "Sin apoyo mensual",
     "noSubscriptionDescription": "Ajedrez a Ciegas se mantiene gracias al apoyo de sus usuarios.",
     "viewSupportOptions": "Ver cómo apoyar",
@@ -6104,12 +6107,9 @@
     "title": "Cuenta",
     "breadcrumbMypage": "Mi Página",
     "notices": {
-      "linkedGoogle": "Cuenta de Google añadida.",
-      "linkedApple": "Cuenta de Apple añadida.",
       "linkDuplicate": "Esa cuenta de Google o Apple ya está vinculada a esta cuenta o a otra.",
       "linkFailed": "No se pudo añadir la cuenta. Inténtalo de nuevo.",
       "emailChangePending": "Confirmación recibida. Abre también el enlace del otro correo de confirmación para completar el cambio de correo.",
-      "emailChangeDone": "Tu dirección de correo ha sido cambiada.",
       "emailChangeLinkInvalid": "Este enlace de cambio de correo no es válido o ha caducado. Vuelve a iniciar el cambio."
     },
     "email": {

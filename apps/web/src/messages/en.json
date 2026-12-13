@@ -4255,6 +4255,10 @@
     "editRequestRejected": "Edit suggestion rejected",
     "editRequestWithdrawn": "Edit suggestion withdrawn",
     "chunkCreated": "Chunk created",
+    "googleLinked": "Google account added",
+    "appleLinked": "Apple account added",
+    "emailChanged": "Your email address has been changed",
+    "subscriptionStarted": "Your monthly support has started. Thank you.",
     "status": {
       "success": "Success",
       "error": "Error",
@@ -6085,7 +6089,6 @@
     "title": "Monthly support",
     "sectionTitle": "Your support",
     "breadcrumbMypage": "My Page",
-    "successMessage": "Your monthly support has started. Thank you.",
     "noSubscription": "No monthly support",
     "noSubscriptionDescription": "Blindfold Chess runs on support from its users.",
     "viewSupportOptions": "See how to support",
@@ -6104,12 +6107,9 @@
     "title": "Account",
     "breadcrumbMypage": "My Page",
     "notices": {
-      "linkedGoogle": "Google account added.",
-      "linkedApple": "Apple account added.",
       "linkDuplicate": "That Google or Apple account is already linked to this account or to another one.",
       "linkFailed": "The account could not be added. Please try again.",
       "emailChangePending": "Confirmation received. Open the link in the other confirmation email as well to complete the email change.",
-      "emailChangeDone": "Your email address has been changed.",
       "emailChangeLinkInvalid": "This email change link is invalid or has expired. Please start the change again."
     },
     "email": {

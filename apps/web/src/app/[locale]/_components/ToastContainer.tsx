@@ -17,7 +17,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { useToast } from '../_contexts/ToastContext';
 import { ToastItem } from './ToastItem';
 
-const TOAST_PARAM_CONFIG: Record<string, { messageKey: string; type: ToastType }> = {
+export const TOAST_PARAM_CONFIG: Record<string, { messageKey: string; type: ToastType }> = {
   login_success: { messageKey: 'loginSuccess', type: 'success' },
   logout_success: { messageKey: 'logoutSuccess', type: 'success' },
   already_logged_in: { messageKey: 'alreadyLoggedIn', type: 'info' },
@@ -45,6 +45,10 @@ const TOAST_PARAM_CONFIG: Record<string, { messageKey: string; type: ToastType }
   edit_request_submitted: { messageKey: 'editRequestSubmitted', type: 'success' },
   edit_request_accepted: { messageKey: 'editRequestAccepted', type: 'success' },
   edit_request_rejected: { messageKey: 'editRequestRejected', type: 'success' },
+  google_linked: { messageKey: 'googleLinked', type: 'success' },
+  apple_linked: { messageKey: 'appleLinked', type: 'success' },
+  email_changed: { messageKey: 'emailChanged', type: 'success' },
+  subscription_started: { messageKey: 'subscriptionStarted', type: 'success' },
 };
 
 type ToastContainerProps = {

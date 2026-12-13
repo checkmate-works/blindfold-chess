@@ -2,7 +2,7 @@
  * Monthly support (毎月の支援, `/mypage/subscription`)
  *
  * @description
- * Shows the signed-in user's monthly support (a Stripe subscription) and opens the customer portal to change the amount or stop it, with a thank-you banner after checkout.
+ * Shows the signed-in user's monthly support (a Stripe subscription) and opens the customer portal to change the amount or stop it. The thank-you after checkout is a toast raised by the Checkout return route (`?toast=subscription_started`).
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -27,18 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function SubscriptionPage({ params, searchParams }: Props) {
+export default async function SubscriptionPage({ params }: Props) {
   const { locale } = await params;
-  const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: 'MypageSubscription' });
 
   const user = await getAuthenticatedUser();
   const subscription = await getUserSubscription(user.id);
-
-  // `status=success` is set only by the Checkout return route
-  // (`/api/stripe/checkout/return`), which has already mirrored the new
-  // subscription, so the banner and the card below agree on the user's state.
-  const showSuccessMessage = sp.status === 'success';
 
   return (
     <PageLayout
@@ -48,12 +42,6 @@ export default async function SubscriptionPage({ params, searchParams }: Props) 
     >
       <SectionTitle>{t('sectionTitle')}</SectionTitle>
       <div className="space-y-6">
-        {showSuccessMessage && (
-          <div className="rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 p-4">
-            <p className="text-sm text-green-800 dark:text-green-200">{t('successMessage')}</p>
-          </div>
-        )}
-
         <SubscriptionStatus subscription={subscription} locale={locale} />
       </div>
     </PageLayout>

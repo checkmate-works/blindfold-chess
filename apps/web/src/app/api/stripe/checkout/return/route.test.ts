@@ -84,7 +84,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(mockUpsert).toHaveBeenCalledWith('user-1', { id: 'sub_1', status: 'active' });
     expect(response.status).toBe(307);
     expect(response.headers.get('location')).toBe(
-      'https://app.example.com/ja/mypage/subscription?status=success'
+      'https://app.example.com/ja/mypage/subscription?toast=subscription_started'
     );
   });
 
@@ -146,7 +146,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(mockSessionsRetrieve).not.toHaveBeenCalled();
   });
 
-  it('redirects to the subscription page without a success banner when no session id is given', async () => {
+  it('redirects to the subscription page without a success toast when no session id is given', async () => {
     const response = await get('?locale=en');
 
     expect(response.status).toBe(307);
@@ -162,7 +162,7 @@ describe('GET /api/stripe/checkout/return', () => {
     expect(mockSessionsRetrieve).not.toHaveBeenCalled();
   });
 
-  it('shows no success banner for a session that has not completed', async () => {
+  it('raises no success toast for a session that has not completed', async () => {
     mockSessionsRetrieve.mockResolvedValue(
       completedSession({ status: 'open', subscription: null })
     );
@@ -189,7 +189,7 @@ describe('GET /api/stripe/checkout/return', () => {
     const response = await get('?locale=en&session_id=cs_test_1');
 
     expect(response.headers.get('location')).toBe(
-      'https://app.example.com/en/mypage/subscription?status=success'
+      'https://app.example.com/en/mypage/subscription?toast=subscription_started'
     );
     expect(vi.mocked(captureError)).toHaveBeenCalledTimes(1);
   });
@@ -247,7 +247,7 @@ describe('GET /api/stripe/checkout/return', () => {
     const response = await get('?locale=..%2Fadmin&session_id=cs_test_1');
 
     expect(response.headers.get('location')).toBe(
-      'https://app.example.com/en/mypage/subscription?status=success'
+      'https://app.example.com/en/mypage/subscription?toast=subscription_started'
     );
   });
 });

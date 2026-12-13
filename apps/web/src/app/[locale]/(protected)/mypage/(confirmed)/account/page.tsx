@@ -34,11 +34,12 @@
  *
  * @flow
  * - Change email → two confirmation emails (old and new address) →
- *   `/auth/callback?type=email_change` → back here with `?notice=`
+ *   `/auth/callback?type=email_change` → back here with a toast when the change
+ *   is complete, or an inline `?notice=` for the next step or a failure
  * - Set / change password → recovery email → `/auth/callback?type=recovery` →
  *   `/reset-password`
  * - Add a Google account → Google → `/auth/callback?link=google` → back here
- *   with `?notice=`
+ *   with a toast, or an inline `?notice=` on failure
  * - Remove → confirmation dialog → toast
  * - Delete account (bottom link) → `/mypage/delete-account`
  */
@@ -90,7 +91,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
           role="status"
           className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm font-medium text-foreground"
         >
-          {/* MypageAccount.notices.<AccountPageNotice>: MypageAccount.notices.linkedGoogle, MypageAccount.notices.linkDuplicate, MypageAccount.notices.linkFailed, MypageAccount.notices.emailChangePending, MypageAccount.notices.emailChangeDone, MypageAccount.notices.emailChangeLinkInvalid (ACCOUNT_PAGE_NOTICES) */}
+          {/* MypageAccount.notices.<AccountPageNotice>: MypageAccount.notices.linkDuplicate, MypageAccount.notices.linkFailed, MypageAccount.notices.emailChangePending, MypageAccount.notices.emailChangeLinkInvalid (ACCOUNT_PAGE_NOTICES) */}
           {t(`notices.${notice}`)}
         </p>
       )}

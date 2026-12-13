@@ -4255,6 +4255,10 @@
     "editRequestRejected": "編集リクエストを却下しました",
     "editRequestWithdrawn": "編集リクエストを取り下げました",
     "chunkCreated": "チャンクを作成しました",
+    "googleLinked": "Google アカウントを追加しました",
+    "appleLinked": "Apple アカウントを追加しました",
+    "emailChanged": "メールアドレスを変更しました",
+    "subscriptionStarted": "毎月の支援を開始しました。ありがとうございます。",
     "status": {
       "success": "成功",
       "error": "エラー",
@@ -6085,7 +6089,6 @@
     "title": "毎月の支援",
     "sectionTitle": "支援の状況",
     "breadcrumbMypage": "マイページ",
-    "successMessage": "毎月の支援を開始しました。ありがとうございます。",
     "noSubscription": "毎月の支援はしていません",
     "noSubscriptionDescription": "Blindfold Chess は支援によって運営されています。",
     "viewSupportOptions": "支援について見る",
@@ -6104,12 +6107,9 @@
     "title": "アカウント",
     "breadcrumbMypage": "マイページ",
     "notices": {
-      "linkedGoogle": "Google アカウントを追加しました。",
-      "linkedApple": "Apple アカウントを追加しました。",
       "linkDuplicate": "その Google / Apple アカウントは、このアカウントまたは別のアカウントにすでに連携されています。",
       "linkFailed": "アカウントを追加できませんでした。もう一度お試しください。",
       "emailChangePending": "確認を受け付けました。もう 1 通の確認メールのリンクも開くと、メールアドレスの変更が完了します。",
-      "emailChangeDone": "メールアドレスを変更しました。",
       "emailChangeLinkInvalid": "メールアドレス変更のリンクが無効か、有効期限が切れています。もう一度変更を始めてください。"
     },
     "email": {

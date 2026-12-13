@@ -1,9 +1,12 @@
 import { StrictMode } from 'react';
 
+import en from '@/messages/en.json';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ToastContainer } from './ToastContainer';
+import { ACCOUNT_PAGE_TOASTS } from '@/lib/users/account-page-notice';
+
+import { TOAST_PARAM_CONFIG, ToastContainer } from './ToastContainer';
 
 const mockShowToast = vi.fn();
 const mockReplace = vi.fn();
@@ -101,4 +104,15 @@ describe('ToastContainer query-param toasts', () => {
     expect(mockShowToast).toHaveBeenCalledTimes(1);
     expect(window.location.search).toBe('');
   });
+});
+
+describe('TOAST_PARAM_CONFIG', () => {
+  it.each([...Object.values(ACCOUNT_PAGE_TOASTS), 'subscription_started'])(
+    '%s, sent by a redirect from another request, is a known key with a sentence',
+    (param) => {
+      const messageKey = TOAST_PARAM_CONFIG[param]?.messageKey;
+      expect(messageKey).toBeTruthy();
+      expect(en.toast[messageKey as keyof typeof en.toast]).toBeTruthy();
+    }
+  );
 });

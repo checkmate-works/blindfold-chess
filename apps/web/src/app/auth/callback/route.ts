@@ -13,11 +13,13 @@ import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import {
+  ACCOUNT_PAGE_TOASTS,
   LINK_RETURN_PARAM,
   type LinkReturnProvider,
   SIGN_IN_PROVIDER_APPLE,
   SIGN_IN_PROVIDER_PARAM,
   accountPageHref,
+  accountPageToastHref,
   readLinkReturnProvider,
 } from '@/lib/users/account-page-notice';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -154,7 +156,9 @@ async function handleEmailChangeOtp(
   }
   if (data.session) {
     logActivityEvent({ userId: data.session.user.id, action: 'change_email' });
-    return NextResponse.redirect(`${origin}${accountPageHref(locale, 'emailChangeDone')}`);
+    return NextResponse.redirect(
+      `${origin}${accountPageToastHref(locale, ACCOUNT_PAGE_TOASTS.emailChanged)}`
+    );
   }
   const pending = accountPageHref(locale, 'emailChangePending');
   if (await getOptionalUser()) {
@@ -322,7 +326,10 @@ async function handleLinkReturn(
     keepAppleRefreshToken(data.session);
   }
   return NextResponse.redirect(
-    `${origin}${accountPageHref(locale, provider === 'apple' ? 'linkedApple' : 'linkedGoogle')}`
+    `${origin}${accountPageToastHref(
+      locale,
+      provider === 'apple' ? ACCOUNT_PAGE_TOASTS.appleLinked : ACCOUNT_PAGE_TOASTS.googleLinked
+    )}`
   );
 }
 
