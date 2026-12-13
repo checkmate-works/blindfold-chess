@@ -8,6 +8,7 @@ import { Button, FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_c
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
+import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftPayload,
   readPendingPositionDraft,
@@ -269,6 +270,10 @@ export function CreatePositionForm({
     [router]
   );
 
+  // The slot fields on screen, readable from the save callback below (which
+  // is stable, so a plain closure would see the fields of an older render).
+  const currentSlotFieldsRef = useLatestRef(draftFields);
+
   const handleLinkChange = useCallback(
     (next: PositionDraftLink) => {
       latestLinkRef.current = next;
@@ -276,19 +281,40 @@ export function CreatePositionForm({
       // Keep the slot pointing at the draft, so a reload of either step
       // finds it. A slot of another draft is left alone; an unattached one
       // is this form's own only when the form did not open a draft.
+      //
+      // The new revision is never written next to the content the slot
+      // already held. That content is what a "Continue" handed to the
+      // preview, possibly several saves ago; reopening the draft takes the
+      // slot as "this device's content, based on `draftRevision`", so an
+      // old content paired with the newest revision would be saved over
+      // the newer server copy without a conflict. The content on screen
+      // goes in with the revision instead. It is the content this save
+      // sent, or, when the author kept typing while the request was in
+      // flight, a later edit of it on this same screen; never an older
+      // one. The later edit is safe to pair with the revision: reopening
+      // saves it on top of that revision, which only this form's own
+      // earlier content occupies, and a save from another device in the
+      // meantime has raised the server's revision, so it still conflicts.
+      // Pairing with exactly the sent content would need the sync hook to
+      // report it, which it does not.
       const slot = readDraft();
       if (
         slot !== null &&
         (slot.draftId === next.draftId || (slot.draftId === undefined && !openedSeed))
       ) {
-        writeDraft({ ...slot, draftId: next.draftId, draftRevision: next.revision });
+        writeDraft({
+          ...slot,
+          ...currentSlotFieldsRef.current(),
+          draftId: next.draftId,
+          draftRevision: next.revision,
+        });
       }
       if (urlDraftIdRef.current !== next.draftId) {
         urlDraftIdRef.current = next.draftId;
         replaceUrl(withDraftParam(FIRST_STEP_PATH, next.draftId));
       }
     },
-    [openedSeed, replaceUrl]
+    [openedSeed, replaceUrl, currentSlotFieldsRef]
   );
 
   const sync = usePositionDraftSync({
