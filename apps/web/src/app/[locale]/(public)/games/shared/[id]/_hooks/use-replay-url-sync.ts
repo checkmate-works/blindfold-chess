@@ -14,6 +14,31 @@ type Params = {
 };
 
 /**
+ * Rewrite the current history entry's URL so that the App Router hears of it.
+ *
+ * The state argument MUST be `null`, not `window.history.state`. The App
+ * Router patches `replaceState`, and a state that carries its own `__NA` key
+ * reads to that patch as one of the router's internal calls: it forwards the
+ * call and skips its own bookkeeping, so `useSearchParams()` and the router's
+ * canonical URL keep the previous URL while the address bar shows the new
+ * one. Given `null`, the patch copies the router's keys into the entry itself
+ * and records the URL. The navigation guard's stack index survives too: its
+ * own `replaceState` patch re-stamps it on every call, whatever state is
+ * passed.
+ *
+ * Passing the current state through is what this hook did at first, and
+ * `HistoryTraversalRecovery` read the resulting split as a back navigation the
+ * router had missed: every tab switch or board flip was reported as "url
+ * changed without popstate recovered" and answered with a `router.replace`,
+ * the server round-trip this hook exists to avoid. That made up 99 of 100
+ * consecutive reports of that message in production (Sentry
+ * BLINDFOLD-CHESS-WEB-5N, November to December 2026), on every browser.
+ */
+function replaceUrl(url: URL) {
+  window.history.replaceState(null, '', url);
+}
+
+/**
  * Mirror the replay's navigation state in the URL so the address bar tracks
  * the move on the board (`#<half-move>`, Lichess-style), the orientation
  * (`?color=white|black`) and the overview tab (`?tab=ai-review`), and a shared
@@ -50,7 +75,7 @@ export function useReplayUrlSync({
     const url = new URL(window.location.href);
     url.searchParams.delete('comment');
     url.hash = moveNumber > 0 ? String(moveNumber) : '';
-    window.history.replaceState(window.history.state, '', url);
+    replaceUrl(url);
   }, [currentPosition, notationMovesLength]);
 
   // Reflect the board orientation as `?color=white|black` once the viewer flips.
@@ -59,7 +84,7 @@ export function useReplayUrlSync({
     const orientationColor = effectiveFlipped ? 'black' : 'white';
     const url = new URL(window.location.href);
     url.searchParams.set('color', orientationColor);
-    window.history.replaceState(window.history.state, '', url);
+    replaceUrl(url);
   }, [effectiveFlipped]);
 
   // Reflect the overview tab as `?tab=` once it changes — by the viewer's click
@@ -70,6 +95,6 @@ export function useReplayUrlSync({
     if (!syncReadyRef.current) return;
     const url = new URL(window.location.href);
     url.searchParams.set(OVERVIEW_TAB_PARAM, overviewTabParamValue(overviewView));
-    window.history.replaceState(window.history.state, '', url);
+    replaceUrl(url);
   }, [overviewView]);
 }
