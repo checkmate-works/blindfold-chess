@@ -13,6 +13,7 @@ import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import type { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
 import { buildPageHref } from '@/lib/pagination';
+import { type PositionDraftSeed, loadPositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import { loadPositionCreateContext } from '@/lib/positions/create-page-context';
 import type { PositionKind } from '@/lib/positions/kind';
 import { getPositionById, getPositionWithProfileById } from '@/lib/positions/queries';
@@ -35,6 +36,7 @@ import { PositionListCard } from '../_components/PositionListCard';
 import { PositionEditRequestNewView } from '../_components/edit-request/PositionEditRequestNewView';
 import { PositionEditRequestsView } from '../_components/edit-request/PositionEditRequestsView';
 import { PositionHistoryView } from '../_components/history/PositionHistoryView';
+import { UnreadableDraftNotice } from '../_components/position-draft';
 import type { ForkPositionKind } from './fork-provenance';
 import { resolveForkProvenance } from './fork-provenance';
 import { loadForksPageData } from './load-forks-page-data';
@@ -412,6 +414,13 @@ export interface CreatePositionFormContext<TSeed> {
   /** Resolved search params, for feature-specific extras (e.g. the puzzle
    * page's `?solution=` SAN seed). */
   searchParams: Record<string, string | string[] | undefined>;
+  /**
+   * The member's saved draft when the page was opened with `?draft=<id>`.
+   * When present it owns the initial state of the form, so `forkSeed`,
+   * `injectedFen` and `injectedChunkIds` are all `undefined`: mixing a URL
+   * seed into a draft would change the draft behind the author's back.
+   */
+  draftSeed: PositionDraftSeed | undefined;
 }
 
 /**
@@ -467,36 +476,63 @@ export function createPositionCreatePage<TSeed extends ForkSeedProvenance>(
   async function Page({ params, searchParams }: LocaleSearchPageProps) {
     const { locale } = await params;
     const resolvedSearchParams = await searchParams;
-    const { from, fen: fenParam, chunk: chunkParam } = resolvedSearchParams;
+    const { from, fen: fenParam, chunk: chunkParam, draft: draftParam } = resolvedSearchParams;
     const user = await getOptionalUser();
     const t = await getTranslations({ locale, namespace });
     const tNav = await getTranslations({ locale, namespace: 'navigation' });
 
+    // `?draft=<id>` reopens a saved draft. A guest has no drafts, so for
+    // them the parameter is ignored and the plain form renders behind the
+    // sign-up gate. A draft that is missing, someone else's or of the other
+    // kind is a 404; one this build cannot read is explained in place of the
+    // form (it is never overwritten by an editor that does not understand it).
+    const draftLoad =
+      user && typeof draftParam === 'string'
+        ? await loadPositionDraftSeed(user.id, positionType, draftParam)
+        : undefined;
+    if (draftLoad?.status === 'notFound') notFound();
+    const draftSeed = draftLoad?.status === 'ok' ? draftLoad.seed : undefined;
+
     const { displayName, forkSeed, availableTags } = await loadPositionCreateContext({
       user,
-      from,
+      // A draft carries its own fork lineage; a stray `?from=` next to it
+      // must not seed anything.
+      from: draftLoad ? undefined : from,
       locale,
       loadForkSeed,
     });
 
     const injectedFen =
-      typeof fenParam === 'string' && validateFenStructure(fenParam).ok ? fenParam : undefined;
+      !draftLoad && typeof fenParam === 'string' && validateFenStructure(fenParam).ok
+        ? fenParam
+        : undefined;
 
     const injectedChunk =
-      typeof chunkParam === 'string'
+      !draftLoad && typeof chunkParam === 'string'
         ? availableTags.chunks.find((c) => c.slug === chunkParam || c.id === chunkParam)
         : undefined;
     const injectedChunkIds = injectedChunk ? [injectedChunk.id] : undefined;
 
-    const form = renderForm({
-      user,
-      displayName,
-      availableTags,
-      forkSeed,
-      injectedFen,
-      injectedChunkIds,
-      searchParams: resolvedSearchParams,
-    });
+    const form =
+      draftLoad?.status === 'unreadable' ? (
+        <UnreadableDraftNotice
+          id={draftLoad.id}
+          kind={positionType}
+          reason={draftLoad.reason}
+          listHref="/mypage/drafts"
+        />
+      ) : (
+        renderForm({
+          user,
+          displayName,
+          availableTags,
+          forkSeed,
+          injectedFen,
+          injectedChunkIds,
+          searchParams: resolvedSearchParams,
+          draftSeed,
+        })
+      );
 
     const listTitle = t(listTitleKey);
     const section = (
@@ -508,19 +544,29 @@ export function createPositionCreatePage<TSeed extends ForkSeedProvenance>(
 
     // Same slot, same component, same wording as the finished position's
     // detail page: a fork announces itself under the H1, whether it is
-    // already saved or still being authored.
-    const provenance = forkSeed
+    // already saved or still being authored. A draft forked from another
+    // position names its source the same way, looked up through the same
+    // loader as `?from=` so the source's visibility rules apply; when the
+    // server found the source unusable there is nothing to link to, and the
+    // form says why it cannot be published instead.
+    const draftForkedFromId = draftSeed?.payload.forkedFromId ?? null;
+    const provenanceSource: ForkSeedProvenance | null =
+      forkSeed ??
+      (user && draftForkedFromId !== null && draftSeed?.references.forkSource === 'ok'
+        ? await loadForkSeed({ sourceId: draftForkedFromId, currentUserId: user.id })
+        : null);
+    const provenance = provenanceSource
       ? resolveForkProvenance({
-          sourceId: forkSeed.sourceId,
-          sourceType: forkSeed.sourceType,
+          sourceId: provenanceSource.sourceId,
+          sourceType: provenanceSource.sourceType,
           pageType: positionType,
         })
       : null;
     const headerNote =
-      forkSeed && provenance ? (
+      provenanceSource && provenance ? (
         <ForkSourceLine
           label={t(provenance.isCrossType ? 'create.createdFrom' : 'create.forkedFrom')}
-          title={forkSeed.sourceTitle}
+          title={provenanceSource.sourceTitle}
           href={provenance.href}
         />
       ) : undefined;

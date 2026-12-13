@@ -1,13 +1,17 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { validateFenStructure } from '@blindfold-chess/features/chess-core';
+import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
-import type { EditorTab } from '../_lib/board-editor-constants';
+import { EMPTY_BOARD_FEN, type EditorTab } from '../_lib/board-editor-constants';
 import { buildDefaultPracticeTitle } from '../_lib/default-title';
 import { normalizeBaselineFen, toSortedIdKey } from '../_lib/dirty-baseline';
+import { readSideToMove } from '../_lib/fen-utils';
 import { resolveOptionsByIds } from '../_lib/resolve-options';
 import { useFenBoardEditor } from './use-fen-board-editor';
 import { useTagSelection } from './use-tag-selection';
@@ -51,12 +55,35 @@ type Options = {
   forkSeed?: CreateForkSeed;
   injectedFen?: string;
   injectedChunkIds?: string[];
+  /**
+   * A saved draft reopened with `?draft=<id>`. It seeds every shared field,
+   * fork lineage included; the page never passes it together with the other
+   * seeds.
+   */
+  draftSeed?: { payload: PositionDraftPayload };
 };
 
 /**
+ * How a draft's FEN text seeds the board editor. A draft keeps whatever was
+ * in the FEN box when it was saved, which may be half-typed text: only a
+ * structurally valid FEN may become the board itself; anything else
+ * is restored as text over an empty board so the author can finish typing.
+ */
+function boardSeedForDraftFen(fen: string): {
+  initialFen: string | undefined;
+  text: string | null;
+} {
+  const trimmed = fen.trim();
+  if (trimmed === '') return { initialFen: undefined, text: null };
+  if (validateFenStructure(trimmed).ok) return { initialFen: trimmed, text: null };
+  return { initialFen: undefined, text: fen };
+}
+
+/**
  * The board, tags, title and description of a create form, seeded from a
- * fork, an injected `?fen=` / `?chunk=`, or the default title, together with
- * the baseline the unsaved-changes guard compares them against.
+ * saved draft (`?draft=`), a fork, an injected `?fen=` / `?chunk=`, or the
+ * default title, together with the baseline the unsaved-changes guard
+ * compares them against while the form is not attached to a saved draft.
  *
  * The form starts pre-populated — a default title is always present, and a
  * fork seeds every field — so "dirty" means "differs from what the form was
@@ -77,30 +104,57 @@ export function usePositionCreateState({
   forkSeed,
   injectedFen,
   injectedChunkIds,
+  draftSeed,
 }: Options) {
+  // Every seed is read once, on mount: a later prop (the page re-rendering
+  // after the URL gained `?draft=<id>`) must not reset what is being edited.
+  const draftPayload = useRef(draftSeed?.payload).current;
+
   // Resolve seed tag IDs into option objects using the loaded catalog.
   // Computed once via useRef so option lookups don't repeat each render.
   const seededThemes = useRef<ThemeOption[]>(
-    forkSeed ? resolveOptionsByIds(forkSeed.themeIds, availableThemes) : []
+    draftPayload
+      ? resolveOptionsByIds(draftPayload.themeIds, availableThemes)
+      : forkSeed
+        ? resolveOptionsByIds(forkSeed.themeIds, availableThemes)
+        : []
   ).current;
   const seededChunks = useRef<ChunkOption[]>(
     resolveOptionsByIds(
-      [...(forkSeed?.chunkIds ?? []), ...(injectedChunkIds ?? [])],
+      draftPayload
+        ? draftPayload.chunkIds
+        : [...(forkSeed?.chunkIds ?? []), ...(injectedChunkIds ?? [])],
       availableChunks
     )
   ).current;
 
-  // A fork seeds the whole row; an injected `?fen=` seeds only the position.
-  const seededFen = forkSeed?.fen ?? injectedFen;
+  // A draft or a fork seeds the whole row; an injected `?fen=` seeds only
+  // the position.
+  const draftBoardSeed = useRef(
+    draftPayload ? boardSeedForDraftFen(draftPayload.fen) : null
+  ).current;
+  const seededFen = draftBoardSeed ? draftBoardSeed.initialFen : (forkSeed?.fen ?? injectedFen);
   const board = useFenBoardEditor({ initialFen: seededFen });
   const tags = useTagSelection({ initialThemes: seededThemes, initialChunks: seededChunks });
 
-  // When forking, the source's title carries over verbatim; otherwise the
+  // A draft's unfinished FEN text goes back into the FEN box (the editor
+  // can only start from a board-shaped FEN), before anything compares the
+  // content against what the server has.
+  const { setFenInput } = board;
+  useEffect(() => {
+    if (draftBoardSeed?.text != null) setFenInput(draftBoardSeed.text);
+  }, [draftBoardSeed, setFenInput]);
+
+  // A draft or a fork carries its title over verbatim; otherwise the
   // date-based default is used.
   const defaultTitleRef = useRef(
-    forkSeed ? forkSeed.title : buildDefaultPracticeTitle(titlePrefix, displayName)
+    draftPayload
+      ? draftPayload.title
+      : forkSeed
+        ? forkSeed.title
+        : buildDefaultPracticeTitle(titlePrefix, displayName)
   );
-  const defaultDescriptionRef = useRef(forkSeed?.description ?? '');
+  const defaultDescriptionRef = useRef(draftPayload?.description ?? forkSeed?.description ?? '');
   const initialThemeIdsRef = useRef(toSortedIdKey(seededThemes));
   const initialChunkIdsRef = useRef(toSortedIdKey(seededChunks));
 
@@ -110,9 +164,11 @@ export function usePositionCreateState({
   // survives a `/new?from=X` → next step → "Back to edit" round trip: later
   // visits to `/new` arrive WITHOUT `?from=`, so `forkSeed` is undefined and
   // only the draft remembers the source.
-  const [forkedFromId, setForkedFromId] = useState<string | undefined>(forkSeed?.sourceId);
+  const [forkedFromId, setForkedFromId] = useState<string | undefined>(
+    draftPayload ? (draftPayload.forkedFromId ?? undefined) : forkSeed?.sourceId
+  );
 
-  const seedFen = seededFen ?? '';
+  const seedFen = draftBoardSeed ? (draftBoardSeed.text ?? seededFen ?? '') : (seededFen ?? '');
 
   const fieldsChanged =
     title.trim() !== defaultTitleRef.current.trim() ||
@@ -150,6 +206,45 @@ export function usePositionCreateState({
     }
   }
 
+  /**
+   * Replace every shared field with a server draft's content: the device's
+   * newer copy of the draft, or content restored from a save that never
+   * reached the server. Unlike `applyDraft`, empty tags and a missing fork
+   * clear what is there, because the payload is the whole content, not a
+   * partial restore over defaults. Tags are resolved against the catalog
+   * like everywhere else; the editor's tab and orientation are left alone.
+   */
+  function applyPayload(payload: PositionDraftPayload) {
+    const seed = boardSeedForDraftFen(payload.fen);
+    board.setFenInput(seed.text ?? seed.initialFen ?? '');
+    board.setBoardFen(seed.initialFen ?? EMPTY_BOARD_FEN);
+    board.setSideToMove(seed.initialFen ? readSideToMove(seed.initialFen) : 'w');
+    setTitle(payload.title);
+    setDescription(payload.description);
+    tags.setSelectedThemes(resolveOptionsByIds(payload.themeIds, availableThemes));
+    tags.setSelectedChunks(resolveOptionsByIds(payload.chunkIds, availableChunks));
+    setForkedFromId(payload.forkedFromId ?? undefined);
+  }
+
+  /**
+   * The editor's current content as a server draft payload. `fen` is the
+   * FEN box's trimmed text, exactly what "continue" would validate, so a
+   * half-typed position is kept as typed. Each form adds what only it has
+   * (a puzzle's solution).
+   */
+  function contentPayload(solution: PositionDraftPayload['solution']): PositionDraftPayload {
+    return {
+      version: 1,
+      fen: board.trimmedFen,
+      title,
+      description,
+      themeIds: tags.selectedThemes.map((th) => th.id),
+      chunkIds: tags.selectedChunks.map((c) => c.id),
+      forkedFromId: forkedFromId ?? null,
+      solution,
+    };
+  }
+
   /** The shared fields of the draft to write when the form moves on. */
   function draftFields(): CommonCreateDraft {
     return {
@@ -174,13 +269,17 @@ export function usePositionCreateState({
     setForkedFromId,
     /** The position the form was seeded with, `''` when it started empty. */
     seedFen,
-    /** Whether a fork or an injected `?fen=` owns the initial state. */
-    seeded: Boolean(forkSeed || injectedFen),
+    /** The fork lineage the content carries, if any. */
+    forkedFromId,
+    /** Whether a draft, a fork or an injected `?fen=` owns the initial state. */
+    seeded: Boolean(draftPayload || forkSeed || injectedFen),
     defaultTitle: defaultTitleRef.current,
     defaultDescription: defaultDescriptionRef.current,
     /** Whether any shared field differs from the value it was seeded with. */
     fieldsChanged,
     applyDraft,
+    applyPayload,
+    contentPayload,
     draftFields,
   };
 }

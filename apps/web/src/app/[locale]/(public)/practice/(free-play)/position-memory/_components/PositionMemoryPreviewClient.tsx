@@ -6,6 +6,7 @@ import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { CreateDraftPreview } from '@/app/[locale]/(public)/practice/(free-play)/_components/CreateDraftPreview';
 
 import { createPosition } from '../_actions/createPosition';
@@ -29,6 +30,10 @@ type Props = {
  * statically. The board orientation is derived from the FEN's active color,
  * exactly as every downstream surface (detail peek, memorize, recreate)
  * renders it.
+ *
+ * A slot attached to a saved draft is published through the draft (the
+ * server publishes the content it holds and deletes the draft); an
+ * unattached slot is created from its own fields as before drafts existed.
  */
 export function PositionMemoryPreviewClient({ availableThemes, availableChunks }: Props) {
   return (
@@ -44,6 +49,10 @@ export function PositionMemoryPreviewClient({ availableThemes, availableChunks }
       availableThemes={availableThemes}
       availableChunks={availableChunks}
       create={(_draft, fields) => createPosition(fields)}
+      publish={(link) =>
+        publishPositionDraft({ id: link.draftId, kind: 'memory', baseRevision: link.revision })
+      }
+      draftKind="memory"
     >
       {(draft) => (
         <BoardFrame>
