@@ -154,6 +154,15 @@ const AUTO_LOAD_ITEM_LIMIT = 40;
  */
 const LOAD_AHEAD_PX = 400;
 
+/**
+ * How long the scroll fallback waits, once the sentinel is within reach, for
+ * the IntersectionObserver to report it before loading the page itself. Long
+ * enough to cover the observer's normal delivery delay of a frame or two
+ * with a wide margin, short enough that a reader on a device whose observer
+ * never fires waits only about half a second for the next page.
+ */
+const OBSERVER_GRACE_MS = 500;
+
 export function FeedClient({
   initialItems,
   initialCursor,
@@ -230,9 +239,15 @@ export function FeedClient({
   }, [cursor, scope, fetchPage]);
 
   /**
-   * Whether the IntersectionObserver has ever reported the sentinel in range
-   * on this mount; the scroll fallback reads it to tell a missed observer
-   * from a slow one.
+   * Whether the IntersectionObserver has reported the CURRENT sentinel in
+   * range. Reset whenever the observer is attached to a new sentinel, so the
+   * scroll fallback judges each page on its own.
+   */
+  const observerFiredForSentinelRef = useRef(false);
+  /**
+   * Whether the observer has reported any sentinel on this mount. Sent with
+   * the fallback's report: an observer that worked for page one and then went
+   * silent points somewhere else than one that never fired at all.
    */
   const observerHasFiredRef = useRef(false);
   /** The fallback reports to Sentry once per mount, not on every scroll. */
@@ -242,9 +257,11 @@ export function FeedClient({
     const el = sentinelRef.current;
     if (!el || !cursor || !autoLoadEnabled) return;
 
+    observerFiredForSentinelRef.current = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          observerFiredForSentinelRef.current = true;
           observerHasFiredRef.current = true;
           loadMore();
         }
@@ -256,8 +273,9 @@ export function FeedClient({
     return () => observer.disconnect();
   }, [cursor, loadMore, autoLoadEnabled]);
 
-  // Scroll fallback: measure the sentinel directly on scroll and load when it
-  // is within reach, whatever the observer did.
+  // Scroll fallback: measure the sentinel directly on scroll and, when it is
+  // within reach and the observer has still not reported it after
+  // `OBSERVER_GRACE_MS`, load the page itself.
   //
   // On iPhone and iPad (iOS 27, Chrome) the home feed stopped after its first
   // page: the sentinel was rendered and scrolled into view, yet no further
@@ -265,8 +283,14 @@ export function FeedClient({
   // on the same iOS version fired its observer normally, and the production
   // page could not be inspected on a device, so the cause is not known. This
   // keeps the feed loading regardless, and the report below records the
-  // device and the geometry the first time the fallback has to step in, so
+  // device and the geometry the first time the observer is caught missing, so
   // the cause can be pinned down and this removed once it is.
+  //
+  // Why it waits instead of loading at once: the observer delivers its
+  // entries a frame or so after the scroll that brings the sentinel in, and a
+  // fallback that loads on the same frame wins that race every time, so its
+  // report cannot tell a broken observer from one that was about to fire.
+  // After the grace period an unreported sentinel really is a miss.
   //
   // Measured once per animation frame at most; `loadMore` itself ignores a
   // call while a page is in flight, so the observer and this never request
@@ -276,11 +300,11 @@ export function FeedClient({
     if (!el || !cursor || !autoLoadEnabled) return;
 
     let frame = 0;
-    const check = () => {
-      frame = 0;
-      const top = el.getBoundingClientRect().top;
-      if (top - window.innerHeight > LOAD_AHEAD_PX) return;
-      if (!observerHasFiredRef.current && !fallbackReportedRef.current) {
+    let grace: ReturnType<typeof setTimeout> | undefined;
+    const rescue = (top: number) => {
+      grace = undefined;
+      if (observerFiredForSentinelRef.current) return;
+      if (!fallbackReportedRef.current) {
         fallbackReportedRef.current = true;
         Sentry.captureMessage(
           'feed observer missed the sentinel; scroll fallback loaded the page',
@@ -288,7 +312,10 @@ export function FeedClient({
             level: 'warning',
             tags: { feature: 'feed', phase: 'scroll-fallback' },
             extra: {
-              sentinelTop: Math.round(top),
+              graceMs: OBSERVER_GRACE_MS,
+              observerFiredEarlierOnThisMount: observerHasFiredRef.current,
+              sentinelTopWhenInReach: Math.round(top),
+              sentinelTopNow: Math.round(el.getBoundingClientRect().top),
               innerHeight: window.innerHeight,
               visualViewportHeight: window.visualViewport?.height,
               scrollY: Math.round(window.scrollY),
@@ -301,6 +328,13 @@ export function FeedClient({
       }
       void loadMore();
     };
+    const check = () => {
+      frame = 0;
+      if (grace !== undefined || observerFiredForSentinelRef.current) return;
+      const top = el.getBoundingClientRect().top;
+      if (top - window.innerHeight > LOAD_AHEAD_PX) return;
+      grace = setTimeout(() => rescue(top), OBSERVER_GRACE_MS);
+    };
     const onScroll = () => {
       if (frame === 0) frame = window.requestAnimationFrame(check);
     };
@@ -311,6 +345,7 @@ export function FeedClient({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame !== 0) window.cancelAnimationFrame(frame);
+      if (grace !== undefined) clearTimeout(grace);
     };
   }, [cursor, loadMore, autoLoadEnabled, items.length]);
 
