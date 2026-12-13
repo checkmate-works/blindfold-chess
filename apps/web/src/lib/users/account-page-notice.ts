@@ -6,13 +6,15 @@
  * confirming an email change (link in the email → `/auth/callback`) both
  * finish in a request the page never started, so the in-page toast cannot
  * report them — the page does not even learn that they failed. Instead
- * `/auth/callback` appends one of the keys below and the page renders the
- * matching sentence from `MypageAccount.notices.<key>`.
+ * `/auth/callback` appends a query to the account page URL.
  *
- * These are rendered inline rather than through the `?toast=` mechanism
- * because that toast disappears after three seconds, and "open the link in
- * the other email too" or "this Google account is already linked elsewhere"
- * must stay on screen until read.
+ * A plain completion ("Google account added", "email changed") goes through
+ * the app-wide `?toast=` param (`ACCOUNT_PAGE_TOASTS`), like every other
+ * completed save. A failure or a next step goes through `?notice=`
+ * (`ACCOUNT_PAGE_NOTICES`) and is rendered inline from
+ * `MypageAccount.notices.<key>`, because the toast disappears after three
+ * seconds, and "open the link in the other email too" or "this Google account
+ * is already linked elsewhere" must stay on screen until read.
  *
  * Operations that complete inside the page (unlink, sending an email) use
  * `showToast` and never go through here.
@@ -23,18 +25,12 @@ export const ACCOUNT_PAGE_PATH = '/mypage/account';
 const NOTICE_PARAM = 'notice';
 
 export const ACCOUNT_PAGE_NOTICES = [
-  /** A Google account was linked */
-  'linkedGoogle',
-  /** An Apple account was linked */
-  'linkedApple',
   /** The chosen Google / Apple account is already linked to this or another account */
   'linkDuplicate',
   /** The round-trip to the provider failed somewhere */
   'linkFailed',
   /** The first of the two email-change confirmation links was opened */
   'emailChangePending',
-  /** The email change is complete */
-  'emailChangeDone',
   /** The email-change link is invalid or expired */
   'emailChangeLinkInvalid',
 ] as const;
@@ -47,6 +43,26 @@ const noticeSet: ReadonlySet<string> = new Set(ACCOUNT_PAGE_NOTICES);
 export function accountPageHref(locale: string, notice?: AccountPageNotice): string {
   const path = `/${locale}${ACCOUNT_PAGE_PATH}`;
   return notice === undefined ? path : `${path}?${NOTICE_PARAM}=${notice}`;
+}
+
+/**
+ * `?toast=` keys for the completions above; each is an entry of the
+ * ToastContainer's param table, which shows and strips it.
+ */
+export const ACCOUNT_PAGE_TOASTS = {
+  /** A Google account was linked */
+  googleLinked: 'google_linked',
+  /** An Apple account was linked */
+  appleLinked: 'apple_linked',
+  /** The email change is complete */
+  emailChanged: 'email_changed',
+} as const;
+
+export type AccountPageToast = (typeof ACCOUNT_PAGE_TOASTS)[keyof typeof ACCOUNT_PAGE_TOASTS];
+
+/** The locale-prefixed account page URL that raises a completion toast. */
+export function accountPageToastHref(locale: string, toast: AccountPageToast): string {
+  return `/${locale}${ACCOUNT_PAGE_PATH}?toast=${toast}`;
 }
 
 /**

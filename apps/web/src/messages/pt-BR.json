@@ -4255,6 +4255,10 @@
     "editRequestRejected": "Sugestão de edição rejeitada",
     "editRequestWithdrawn": "Sugestão de edição retirada",
     "chunkCreated": "Chunk criado",
+    "googleLinked": "Conta do Google adicionada",
+    "appleLinked": "Conta Apple adicionada",
+    "emailChanged": "Seu endereço de e-mail foi alterado",
+    "subscriptionStarted": "Seu apoio mensal começou. Obrigado.",
     "status": {
       "success": "Sucesso",
       "error": "Erro",
@@ -6085,7 +6089,6 @@
     "title": "Apoio mensal",
     "sectionTitle": "Seu apoio",
     "breadcrumbMypage": "Minha Página",
-    "successMessage": "Seu apoio mensal começou. Obrigado.",
     "noSubscription": "Sem apoio mensal",
     "noSubscriptionDescription": "O Xadrez às Cegas é mantido pelo apoio dos seus usuários.",
     "viewSupportOptions": "Ver como apoiar",
@@ -6104,12 +6107,9 @@
     "title": "Conta",
     "breadcrumbMypage": "Minha Página",
     "notices": {
-      "linkedGoogle": "Conta do Google adicionada.",
-      "linkedApple": "Conta Apple adicionada.",
       "linkDuplicate": "Essa conta Google ou Apple já está vinculada a esta conta ou a outra.",
       "linkFailed": "Não foi possível adicionar a conta. Tente novamente.",
       "emailChangePending": "Confirmação recebida. Abra também o link do outro e-mail de confirmação para concluir a troca de e-mail.",
-      "emailChangeDone": "Seu endereço de e-mail foi alterado.",
       "emailChangeLinkInvalid": "Este link de troca de e-mail é inválido ou expirou. Inicie a troca novamente."
     },
     "email": {

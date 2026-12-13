@@ -40,8 +40,8 @@ import { captureError } from '@/lib/sentry/capture-error';
  *
  * Every failure to talk to Stripe or to the database still redirects to the
  * subscription page rather than showing an error: the payment has happened,
- * and the webhook will mirror it within seconds. The `status=success` banner
- * is shown only when this route has confirmed a completed session with a
+ * and the webhook will mirror it within seconds. The `toast=subscription_started`
+ * toast is raised only when this route has confirmed a completed session with a
  * subscription, so a user who lands without that sees the page's own state
  * rather than a claim the page cannot yet back up.
  *
@@ -125,7 +125,7 @@ export async function GET(request: Request) {
   }
 
   const success = NextResponse.redirect(
-    new URL(`${subscriptionPagePath}?status=success`, request.url)
+    new URL(`${subscriptionPagePath}?toast=subscription_started`, request.url)
   );
 
   try {

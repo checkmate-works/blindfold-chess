@@ -836,7 +836,7 @@ describe('Auth callback route', () => {
       );
     });
 
-    it('completes on the second link (session issued), records the change and lands with a done notice', async () => {
+    it('completes on the second link (session issued), records the change and lands with a completion toast', async () => {
       mockGetLocaleFromRequest.mockResolvedValue('ja');
       mockVerifyOtp.mockResolvedValue({
         error: null,
@@ -846,7 +846,7 @@ describe('Auth callback route', () => {
       await openEmailLink(new Request(url));
 
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/ja/mypage/account?notice=emailChangeDone'
+        'http://localhost:3000/ja/mypage/account?toast=email_changed'
       );
       expect(logActivityEvent).toHaveBeenCalledWith({ userId: mockUserId, action: 'change_email' });
     });
@@ -983,14 +983,14 @@ describe('Auth callback route', () => {
   });
 
   describe('Google link return (link=google)', () => {
-    it('exchanges the code, records link_identity (not login) and lands with a linked notice', async () => {
+    it('exchanges the code, records link_identity (not login) and lands with a linked toast', async () => {
       mockExchangeCodeForSession.mockResolvedValue(mockSuccessfulExchange());
 
       await GET(new Request('http://localhost:3000/auth/callback?link=google&code=abc'));
 
       expect(mockExchangeCodeForSession).toHaveBeenCalledWith('abc');
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/en/mypage/account?notice=linkedGoogle'
+        'http://localhost:3000/en/mypage/account?toast=google_linked'
       );
       expect(logActivityEvent).toHaveBeenCalledWith({
         userId: mockUserId,
@@ -1078,14 +1078,14 @@ describe('Auth callback route', () => {
       expect(mockRememberAppleRefreshToken).not.toHaveBeenCalled();
     });
 
-    it('keeps the token of an Apple link and lands with the Apple notice', async () => {
+    it('keeps the token of an Apple link and lands with the Apple toast', async () => {
       mockExchangeCodeForSession.mockResolvedValue(appleSession());
 
       await GET(new Request('http://localhost:3000/auth/callback?link=apple&code=abc'));
       await runAfterCallbacks();
 
       expect(mockRedirect).toHaveBeenCalledWith(
-        'http://localhost:3000/en/mypage/account?notice=linkedApple'
+        'http://localhost:3000/en/mypage/account?toast=apple_linked'
       );
       expect(logActivityEvent).toHaveBeenCalledWith({
         userId: mockUserId,
