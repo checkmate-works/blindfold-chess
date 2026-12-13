@@ -13,6 +13,7 @@ import type { SupporterBadge } from '@/lib/users/supporter-badge';
 
 import { SUPPORTER_BADGE_COLOR_CLASSES } from '@/app/[locale]/_components/SupporterBadge';
 import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
+import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import { getCurrentUserSupportStatus } from '../_actions/getCurrentUserSupportStatus';
 import { updateSupporterBadge } from '../_actions/updateSupporterBadge';
@@ -23,7 +24,7 @@ type Status =
   | { kind: 'locked' }
   | { kind: 'eligible'; saved: SupporterBadge | null };
 
-type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+type SaveState = 'idle' | 'saving' | 'error';
 
 /** Shared look of a selectable tile; the radio is visually hidden inside its label. */
 const TILE_CLASS =
@@ -36,7 +37,9 @@ const TILE_CLASS =
  * wear beside their display name: any shape in any colour, picked as two
  * independent radio groups, with a live preview of their name wearing it.
  * Saving writes both; "Remove" takes the badge off. Nothing else changes
- * with it: the badge is a thank-you, not a feature.
+ * with it: the badge is a thank-you, not a feature. A completed save is
+ * confirmed by a toast; only a failure stays as text under the buttons, so
+ * it is still there to read when the member looks back.
  *
  * The page is prerendered, so this starts as the locked view (the shapes
  * shown greyed, with a line saying who can choose one) and switches to the
@@ -48,6 +51,7 @@ const TILE_CLASS =
 export function SupporterBadgePicker() {
   const t = useTranslations('support');
   const { user, isLoading: authLoading, profile } = useAuth();
+  const { showToast } = useToast();
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [shape, setShape] = useState<SupporterBadgeShape>(SUPPORTER_BADGE_SHAPES[0]);
   const [color, setColor] = useState<SupporterBadgeColor>(DEFAULT_SUPPORTER_BADGE_COLOR);
@@ -94,7 +98,8 @@ export function SupporterBadgePicker() {
         return;
       }
       setStatus({ kind: 'eligible', saved: next });
-      setSaveState('saved');
+      setSaveState('idle');
+      showToast(next ? t('badge.saved') : t('badge.removed'), 'success');
     } catch (error) {
       setSaveState('error');
       captureError(error, '[SupporterBadgePicker] saving the badge failed');
@@ -205,12 +210,11 @@ export function SupporterBadgePicker() {
               {t('badge.remove')}
             </button>
           )}
-          <p role="status" className="min-h-5 text-sm">
-            {saveState === 'saved' && (
-              <span className="text-success">{saved ? t('badge.saved') : t('badge.removed')}</span>
-            )}
-            {saveState === 'error' && <span className="text-destructive">{t('badge.error')}</span>}
-          </p>
+          {saveState === 'error' && (
+            <p role="alert" className="text-sm text-destructive">
+              {t('badge.error')}
+            </p>
+          )}
         </div>
       )}
     </section>

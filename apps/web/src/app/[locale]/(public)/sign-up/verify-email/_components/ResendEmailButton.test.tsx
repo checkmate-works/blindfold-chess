@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ResendEmailButton } from './ResendEmailButton';
 
 const mockResendEmail = vi.fn();
+const mockShowToast = vi.fn();
+
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: mockShowToast }),
+}));
 
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations: () => (key: string, params?: Record<string, unknown>) => {
@@ -19,6 +24,7 @@ vi.mock('../_actions/resendEmail', () => ({
 describe('ResendEmailButton', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    mockShowToast.mockClear();
   });
 
   afterEach(() => {
@@ -43,7 +49,7 @@ describe('ResendEmailButton', () => {
     expect(mockResendEmail).toHaveBeenCalledWith('test@example.com');
   });
 
-  it('should show success message after successful resend', async () => {
+  it('should confirm a successful resend with a toast, not text under the button', async () => {
     mockResendEmail.mockResolvedValue({ success: true });
 
     render(<ResendEmailButton email="test@example.com" />);
@@ -52,7 +58,8 @@ describe('ResendEmailButton', () => {
       fireEvent.click(screen.getByRole('button', { name: 'resendButton' }));
     });
 
-    expect(screen.getByText('resendSuccess')).toBeInTheDocument();
+    expect(mockShowToast).toHaveBeenCalledWith('resendSuccess', 'success');
+    expect(screen.queryByText('resendSuccess')).not.toBeInTheDocument();
   });
 
   it('should show error message when resend fails', async () => {
