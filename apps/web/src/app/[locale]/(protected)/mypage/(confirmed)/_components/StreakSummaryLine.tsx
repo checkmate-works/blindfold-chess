@@ -12,12 +12,12 @@ import {
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { getStreakNote } from '@/app/[locale]/_actions/getStreakNote';
-import { StreakFlameButton } from '@/app/[locale]/_components/streak/StreakFlameButton';
+import { StreakButton } from '@/app/[locale]/_components/streak/StreakButton';
 
 /**
  * The streak (連続練習日数) beside the title of My Page's activity card:
- * a flame and "3-day streak · best 10 days". The flame opens the
- * invitation to the app's daily reminder (`StreakFlameButton`).
+ * a flame and "3-day streak · best 10 days". Flame and words together open
+ * the invitation to the app's daily reminder (`StreakButton`).
  *
  * Which figures appear is `streakSummary`'s decision, shared with the app:
  * nothing below two days, nothing for a member who turned the streak off,
@@ -53,9 +53,8 @@ export function StreakSummaryLine() {
   ].filter((part) => part !== null);
 
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-      <StreakFlameButton />
-      {parts.join(' · ')}
+    <span className="inline-flex text-xs font-normal">
+      <StreakButton>{parts.join(' · ')}</StreakButton>
     </span>
   );
 }

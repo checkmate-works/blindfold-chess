@@ -12,13 +12,13 @@ import {
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { getStreakNote } from '@/app/[locale]/_actions/getStreakNote';
-import { StreakFlameButton } from '@/app/[locale]/_components/streak/StreakFlameButton';
+import { StreakButton } from '@/app/[locale]/_components/streak/StreakButton';
 
 /**
  * The streak (連続練習日数) as a few quiet words beside the Exp label on a
  * result screen: "· 5-day streak", led by a flame (`StreakIcon`).
- * The flame opens the invitation to the app's daily reminder
- * (`StreakFlameButton`).
+ * Flame and words together open the invitation to the app's daily reminder
+ * (`StreakButton`).
  *
  * @design Says something only when there is something good to say
  *
@@ -53,9 +53,7 @@ export function StreakNote() {
   if (!streak || streak.current < STREAK_NOTE_MIN_DAYS) return null;
   return (
     <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-muted-foreground">
-      ·
-      <StreakFlameButton />
-      {t('note', { days: streak.current })}
+      ·<StreakButton>{t('note', { days: streak.current })}</StreakButton>
     </span>
   );
 }

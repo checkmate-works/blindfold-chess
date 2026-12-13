@@ -32,7 +32,7 @@ type Props = {
 };
 
 /**
- * The invitation behind the streak flame (ストリークのアプリ誘導): the native
+ * The invitation behind the streak (ストリークのアプリ誘導): the native
  * app can send a daily practice reminder as a push notification, which the
  * web cannot, so a member who cares about a streak is shown the way to it.
  *
@@ -47,7 +47,7 @@ type Props = {
  *
  * Told in the browser, not from the request: this opens on prerendered and
  * client-rendered pages alike, and only the browser can tell an iPad sending
- * a Mac User-Agent from a Mac. Loaded only when the flame is first tapped
+ * a Mac User-Agent from a Mac. Loaded only when the streak is first tapped
  * (`next/dynamic`, no SSR), which also keeps the QR encoder out of every
  * page's bundle.
  */
