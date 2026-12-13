@@ -12,6 +12,7 @@ import {
   clearPushRegistration,
   forgetPushRegistration,
 } from "../features/streak/push-registration-store";
+import { createListeners } from "../lib/listeners";
 
 /**
  * - `unavailable` — the build has no backend; the app runs signed-out only.
@@ -44,11 +45,11 @@ let state: AuthState = {
   accountConfirmed: false,
   accountError: false,
 };
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function setState(patch: Partial<AuthState>) {
   state = { ...state, ...patch };
-  for (const listener of listeners) listener();
+  listeners.notify();
 }
 
 let lastUserId: string | undefined;
@@ -190,13 +191,7 @@ supabase?.auth.onAuthStateChange((_event, session) => {
  * and non-React code (the challenge recorder) reads it too.
  */
 export function useAuth(): AuthState {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-  );
+  return useSyncExternalStore(listeners.subscribe, () => state);
 }
 
 export function getAuthState(): AuthState {

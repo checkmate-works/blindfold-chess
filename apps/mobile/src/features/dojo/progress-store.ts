@@ -38,6 +38,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isPlainObject } from "@blindfold-chess/features/common";
 
 import { readStoredJson } from "../../lib/json-storage";
+import { createListeners } from "../../lib/listeners";
 
 export const DOJO_PROGRESS_STORAGE_KEY = "DOJO_PROGRESS";
 
@@ -193,11 +194,7 @@ export function withGuestImported(
 
 let progress: DeviceProgress = EMPTY_DEVICE_PROGRESS;
 let loading: Promise<void> | undefined;
-const listeners = new Set<() => void>();
-
-function emit() {
-  for (const listener of listeners) listener();
-}
+const listeners = createListeners();
 
 /**
  * Reads the stored value once. Every caller waits on the same read, so an
@@ -209,7 +206,7 @@ function ensureLoaded(): Promise<void> {
     progress = parseDeviceProgress(
       await readStoredJson(DOJO_PROGRESS_STORAGE_KEY),
     );
-    emit();
+    listeners.notify();
   })();
   return loading;
 }
@@ -222,7 +219,7 @@ export async function updateDeviceProgress(
   const next = update(progress);
   if (next === progress) return progress;
   progress = next;
-  emit();
+  listeners.notify();
   try {
     await AsyncStorage.setItem(
       DOJO_PROGRESS_STORAGE_KEY,
@@ -256,11 +253,9 @@ export function markPendingStep(
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
+  const unsubscribe = listeners.subscribe(listener);
   void ensureLoaded();
-  return () => {
-    listeners.delete(listener);
-  };
+  return unsubscribe;
 }
 
 export function useDeviceProgress(): DeviceProgress {

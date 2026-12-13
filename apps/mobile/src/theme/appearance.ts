@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Appearance, type ColorSchemeName } from "react-native";
+import { createListeners } from "../lib/listeners";
 
 /**
  * The player's appearance choice: follow the OS, or always light, or always
@@ -13,7 +14,7 @@ export type AppearancePreference = (typeof APPEARANCE_PREFERENCES)[number];
 const STORAGE_KEY = "APPEARANCE_PREFERENCE";
 
 let preference: AppearancePreference = "system";
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function isAppearancePreference(value: unknown): value is AppearancePreference {
   return APPEARANCE_PREFERENCES.includes(value as AppearancePreference);
@@ -37,10 +38,6 @@ function applyToOS(value: AppearancePreference): void {
   }
 }
 
-function notify(): void {
-  for (const listener of listeners) listener();
-}
-
 /**
  * Reads the stored choice into memory and applies it. Called once at
  * startup, before the first screen is drawn. Anything that is not one of
@@ -51,14 +48,14 @@ export async function loadAppearancePreference(): Promise<void> {
   const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
   preference = isAppearancePreference(stored) ? stored : "system";
   applyToOS(preference);
-  notify();
+  listeners.notify();
 }
 
 /** Changes the appearance at once and keeps the choice on the device. */
 export function setAppearancePreference(value: AppearancePreference): void {
   preference = value;
   applyToOS(value);
-  notify();
+  listeners.notify();
   void AsyncStorage.setItem(STORAGE_KEY, value).catch(() => {});
 }
 
@@ -66,15 +63,10 @@ export function getAppearancePreference(): AppearancePreference {
   return preference;
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 /** The current choice, for the settings row and `ThemeProvider`. */
 export function useAppearancePreference(): AppearancePreference {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     getAppearancePreference,
     getAppearancePreference,
   );
