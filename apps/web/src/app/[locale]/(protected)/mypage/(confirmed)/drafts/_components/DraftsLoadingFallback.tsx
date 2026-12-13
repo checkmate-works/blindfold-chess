@@ -27,8 +27,8 @@ function DraftRowSkeleton() {
         <Skeleton className="h-4 w-32 rounded-md" />
         <Skeleton className="h-6 w-1/2 rounded-md" />
         <div className="flex items-center gap-2 pt-1">
-          <Skeleton className="h-6 w-20 rounded-md" />
-          <Skeleton className="h-9 w-28 rounded-md" />
+          <Skeleton className="h-[26px] w-20 rounded-md" />
+          <Skeleton className="h-[38px] w-28 rounded-md" />
         </div>
       </div>
     </div>
