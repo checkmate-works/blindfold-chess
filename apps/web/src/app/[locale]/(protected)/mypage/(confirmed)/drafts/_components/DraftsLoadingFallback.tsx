@@ -17,20 +17,21 @@ const HEADINGS_BY_LOCALE: Record<string, { title: string; sectionTitle: string }
 /**
  * One skeleton draft row, the shape of `DraftList`'s row: a bordered
  * `flex gap-3 p-3` box with a 64×64 board thumbnail, then the kind and
- * update time, the title, and the "Continue" / "Delete draft" buttons.
+ * update time, the title and the "Continue" button, with the delete icon in
+ * the top corner.
  */
 function DraftRowSkeleton() {
   return (
-    <div className="flex gap-3 rounded-md border border-border p-3">
+    <div className="relative flex gap-3 rounded-md border border-border p-3">
       <Skeleton className="h-16 w-16 shrink-0 rounded-sm" />
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1 pr-10">
         <Skeleton className="h-4 w-32 rounded-md" />
         <Skeleton className="h-6 w-1/2 rounded-md" />
-        <div className="flex items-center gap-2 pt-1">
-          <Skeleton className="h-[26px] w-20 rounded-md" />
-          <Skeleton className="h-[38px] w-28 rounded-md" />
+        <div className="pt-1">
+          <Skeleton className="h-11 w-28 rounded-md sm:h-9" />
         </div>
       </div>
+      <Skeleton className="absolute right-3 top-3 h-6 w-6 rounded-md" />
     </div>
   );
 }
