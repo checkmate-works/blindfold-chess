@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,6 +34,10 @@ function triggerIntersection() {
 }
 
 // --- Mocks ---
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException: vi.fn(),
+}));
 
 vi.mock('../_actions/getFeed', () => ({
   getFeed: vi.fn(),
@@ -463,6 +468,56 @@ describe('FeedClient', () => {
       });
       // Back to a live run: the button is gone and the sentinel is back, so
       // scrolling picks up where it left off.
+      expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+      expect(feedSentinel(container)).toBeTruthy();
+    });
+  });
+
+  describe('a page that fails to load', () => {
+    // A rejected page leaves the cursor unchanged, so nothing the observer
+    // effect depends on changes and the sentinel remounted after the loading
+    // skeleton is never observed again: scrolling silently stops loading.
+    it('hands over to the button and reports the failure', async () => {
+      const failure = new Error('An unexpected response was received from the server.');
+      vi.mocked(getFeed).mockRejectedValueOnce(failure);
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        triggerIntersection();
+      });
+
+      expect(await screen.findByRole('button', { name: 'Load more' })).toBeInTheDocument();
+      expect(feedSentinel(container)).toBeNull();
+      expect(vi.mocked(Sentry.captureException)).toHaveBeenCalledWith(failure, expect.anything());
+    });
+
+    it('retries the same cursor from the button and resumes auto-loading', async () => {
+      vi.mocked(getFeed)
+        .mockRejectedValueOnce(new TypeError('Load failed'))
+        .mockResolvedValueOnce({
+          items: [makeTopicPostItem('after-retry')],
+          nextCursor: '2025-01-15T07:00:00.000Z',
+        });
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        triggerIntersection();
+      });
+      const button = await screen.findByRole('button', { name: 'Load more' });
+      await act(async () => {
+        button.click();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-card-after-retry')).toBeInTheDocument();
+      });
+      expect(vi.mocked(getFeed).mock.calls[1]?.[0]).toBe('2025-01-15T09:00:00.000Z');
       expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
       expect(feedSentinel(container)).toBeTruthy();
     });

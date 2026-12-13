@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import * as Sentry from '@sentry/nextjs';
+
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
@@ -34,8 +36,9 @@ type Props = {
   showMoreLabel: string;
   /**
    * Label for the manual "load the next page" button, shown once auto-loading
-   * has stopped — after too many empty pages ({@link EMPTY_PAGE_LIMIT}) or once
-   * the list is full enough ({@link AUTO_LOAD_ITEM_LIMIT}). Distinct
+   * has stopped — after too many empty pages ({@link EMPTY_PAGE_LIMIT}), after
+   * a page fails to load, or once the list is full enough
+   * ({@link AUTO_LOAD_ITEM_LIMIT}). Distinct
    * from `showMoreLabel`, which expands a truncated post body inside a card.
    */
   loadMoreLabel: string;
@@ -198,6 +201,20 @@ export function FeedClient({
         emptyStreakRef.current = 0;
         setAutoLoadPaused(false);
       }
+    } catch (error) {
+      // A failed page hands over to the button instead of leaving the reader
+      // with nothing to do. The cursor stays where it was, so no state the
+      // observer effect depends on changes: it keeps watching the sentinel
+      // node that was unmounted while the page was loading, the new sentinel
+      // is never observed, and scrolling silently stops loading anything.
+      // Measured on production with one rejected request: three more scrolls
+      // to the bottom fetched nothing. Retrying automatically would not help
+      // either — a Vercel Bot Protection challenge, one cause of these
+      // failures, only clears on a document load, so a loop would just
+      // repeat the rejection. The button retries the same cursor on demand,
+      // and a page that then renders something resumes auto-loading.
+      setAutoLoadPaused(true);
+      Sentry.captureException(error, { tags: { feature: 'feed', phase: 'load-more' } });
     } finally {
       isLoadingRef.current = false;
       setIsLoading(false);
