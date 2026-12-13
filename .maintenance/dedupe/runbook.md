@@ -69,7 +69,9 @@ imported, reopened, vanished) for the final report.
 
 - `drain`: do not scan. Go to 4.
 - `full`: scan as in phase 1 of `procedure.md`. If you launch scan agents, launch at most
-  `caps.scanAgents` of them. If `measure` returned `seeds`, use them as lens 1 seeds.
+  `caps.scanAgents` of them, and include in each agent's instructions the candidates that step 1
+  of the check below shows are not to be re-proposed, as "known items not to report". If
+  `measure` returned `seeds`, use them as lens 1 seeds.
 - `incremental`: start only from the files listed in `scan.changedFilesPath`. The main agent
   itself checks whether the functions, types and rules added or changed there duplicate anything
   elsewhere in the repository (do not launch scan agents). Follow the exclusions and priorities
@@ -79,17 +81,30 @@ In every mode, check candidates against the ledger before adding them.
 
 1. Read `list --format compact`. Do not add anything that matches an existing item. In
    particular, do not re-propose `declined` (rejected by a human), `needs-decision` (awaiting a
-   human decision) or `done` (adopted) items.
-2. Add only new items with `add --title ... --lens <1-5> --priority <high|medium|low>
+   human decision) or `done` (adopted) items, or `active` decisions not to consolidate (`K-`).
+   `expired` decisions expired because the locations changed substantially, so review them: if
+   the conclusion is the same, run `set <K-ID> --status active`; if it changed, add the item.
+2. Before adding, the main agent checks the three points of "Check before listing in the table"
+   in phase 1 of `procedure.md` (does consolidating sprout flag arguments or conditionals, do
+   lines or locations really go down, is there a note saying not to share it). Do not add a
+   candidate that fails. An unattended run implements high and medium items without a human
+   looking at a table, so this is the gate in place of the table.
+3. Add only new items with `add --title ... --lens <1-5> --priority <high|medium|low>
 --locations "path:line,path:line" --plan ... --impact ...`.
-3. Add the following items with `--status needs-decision --reason "<reason>"`. They are not
+4. Of the candidates you did not add because of the exclusion criteria or the check in 2, keep
+   the confusing ones ("Decided not to consolidate" in phase 1 of `procedure.md`) with
+   `keep --title ... --locations "path:line,path:line" --reason "<why not to consolidate>"`, so
+   that the next full scan does not judge the same candidates again. Do not keep locations you
+   have not checked. The number of undecided clones in `measure` goes down because of these
+   decisions, so keeping them just to lower the number makes the number meaningless.
+5. Add the following items with `--status needs-decision --reason "<reason>"`. They are not
    implemented automatically.
    - Items touching places covered by `restricted` in `config.json`
    - Items whose consolidation would change behavior, or that involve dependency, schema or
      public API changes
-4. Do not fix findings other than duplication (suspected bugs, design concerns); add them with
+6. Do not fix findings other than duplication (suspected bugs, design concerns); add them with
    `add-finding --title ... --location path:line --note ...`.
-5. After scanning (except `drain`), run `set-scan --mode <full|incremental> --commit <base.sha>`.
+7. After scanning (except `drain`), run `set-scan --mode <full|incremental> --commit <base.sha>`.
 
 ## 4. Implementation
 
@@ -101,11 +116,19 @@ Proceed in the order returned by `pick`, one commit per item. For each item:
 
 1. Check `budget`. If `stop` is true, do not start a new item; go to 5.
 2. Before starting, confirm that the item's locations are still duplicated. If it is already
-   resolved or the locations are gone, run `set <ID> --status stale` and move on.
+   resolved or the locations are gone, run `set <ID> --status stale` and move on. If any of
+   the three points of "Check before listing in the table" in phase 1 of `procedure.md` fails
+   and there turn out to be no grounds for consolidation, run
+   `set <ID> --status withdrawn --reason "<the failed point and the grounds>"` and move on. Do
+   not use `declined`, since it was not a human's rejection (the cumulative declined count in the
+   trend table counts only human decisions).
 3. Fix it following the implementation rules of phase 2 of `procedure.md`. Do not change
    behavior. Run the gates and introduce no new failures compared with the baseline. If two
    attempts do not resolve it, revert the change.
-4. Once committed, run `set <ID> --status pr-open --commit <SHA> --branch <branch>`.
+4. Once committed, run `set <ID> --status pr-open --commit <SHA> --branch <branch>
+--sites-before <locations before consolidation> --sites-after <locations after consolidation>`.
+   Count the locations as the number of places where the same knowledge was implemented, before
+   and after consolidation (3 reimplementations moved into one function are 3 and 1).
 5. After a revert, run `set <ID> --attempt`. If the attempt count in the output has reached 2,
    hand it to a human with `set <ID> --status needs-decision --reason "<gist of the failure>"`.
 
@@ -148,6 +171,7 @@ merge. If pushing or creating the PR fails, do not persist; say so in the final 
   (amend, rebase, reset, etc.), pushes to any branch other than this run's branch
 - Editing `config.json`, `jscpd.json`, `ledger.py`, `procedure.md` or `runbook.md`
 - Hand-editing the ledger (`ledger.json`, `runs.jsonl`). Always go through `ledger.py`
+- Moving a `declined` item, or running `migrate`. Both rewrite a human's decision
 - Creating issues that `issue-candidates` did not return (do not create issues beyond the cap)
 - Adding or upgrading dependencies, or changing schemas or public APIs (make such items
   `needs-decision`)
@@ -157,11 +181,14 @@ merge. If pushing or creating the PR fails, do not persist; say so in the final 
 Write the following concisely.
 
 - The run mode (`mode`) and `reasons`
-- Implemented items (ID, commit hash, one-line summary), and items skipped by revert or `stop`
-- Added items and findings, and items set to `needs-decision` with their reasons
-- Reconciliation results (adopted, declined, imported, reopened, vanished)
-- Gate differences from the baseline, and the `measure` before / after (clones, duplicated
-  lines)
+- Implemented items (ID, commit hash, one-line summary, locations before and after
+  consolidation), and items skipped by revert or `stop`
+- Added items and findings, items set to `needs-decision` with their reasons, and withdrawn
+  items with their reasons
+- Decisions not to consolidate that you kept (ID, title, reason)
+- Reconciliation results (adopted, declined, imported, reopened, vanished, decisions expired)
+- Gate differences from the baseline, and the `measure` before / after (clones, undecided
+  clones, duplicated lines)
 - The `render trend` table
 - PR and issue URLs (or why they could not be created)
 - What a human needs to decide in the morning (PR review, `needs-decision` items, why the run

@@ -131,7 +131,41 @@ things worse.
 
 Among the exclusions, list the confusing ones in a few lines at the end of the list as
 "**Decided not to consolidate**" with reasons. This removes the cost of reconsidering the next
-time the same question comes up.
+time the same question comes up. In a repository that has a ledger, also record these in the
+ledger (step 4 of "Running manually in a repository that has a ledger" at the end). Listing them
+only in the table leaves them in the conversation alone, and the next full scan finds the same
+candidates and judges them again (a run on 2026-12-04 on a TS monorepo with about 73,000 lines
+of main code, which used 5 scan agents and about 520,000 tokens, spent most of its judgments on
+exactly this).
+
+### Check before listing in the table
+
+A scan agent's report is a list of candidates, not findings. Before listing anything in the
+table, the main agent reads the code at each candidate's locations and checks the following
+three points. A candidate that fails any one of them is not listed in the table; if it is
+confusing, move it to "Decided not to consolidate" at the end.
+
+1. **Does consolidating sprout flag arguments or conditionals?** Write out the branches,
+   arguments and pre/post-processing that exist on only one side, and think through what the
+   shared part would look like. If it needs a boolean argument or an `if (kind === ...)`, it
+   falls under the third exclusion (two different things)
+2. **Do lines or locations really go down?** Count in actual lines, including the extracted
+   function, type and imports and the changes on the calling side. Do not list an estimate such
+   as "about 3 fewer lines per file" as it is. Also count the locations before and after
+   consolidation here (e.g. 3 → 1) and attach the count to the plan
+3. **Is there a note saying not to share it?** Read the comments around the locations, the
+   header at the top of the file, JSDoc and design documents for statements such as
+   "deliberately kept separate" or "synchronized by hand". If there is one, do not list the
+   candidate unless you have grounds to overturn that decision, and cite the note as the reason
+   for not consolidating
+
+The candidates are dropped before approval because dropping them after approval wastes a human
+approval and a ledger record (on 2026-12-04, on a TS monorepo with about 73,000 lines of main
+code, 3 low-priority candidates from a scan agent on a cheap model were listed in the table
+after only a shallow check, and the check before implementation, after approval, found that all
+3 had "no grounds for consolidation" and dropped them). This check is not delegated to the scan
+agents for the same reason as "the main agent does verification and implementation" above:
+leaving it to a cheap model repeats the same shallowness.
 
 ### Output
 
@@ -142,7 +176,7 @@ Present the following table and **stop**. Do not change code at this point.
 
 - **Location** in `path/to/file.py:123` form (make it clickable)
 - **Plan** in one line ("extract a shared function into `X`", "converge on the type in `Y`",
-  etc.)
+  etc.), with the number of locations before and after consolidation (e.g. 3 → 1)
 - **Impact**: a rough count of files touched, and whether tests cover them
 
 Priority criteria:
@@ -195,7 +229,8 @@ target.
 ### Completion report
 
 - Implemented items / skipped items (including reverts and items over the cap) and why
-- Each commit's hash and a one-line summary
+- Each commit's hash and a one-line summary, and the number of locations before and after
+  consolidation (e.g. 3 → 1)
 - Test results (difference from the baseline. **If there are new failures, write them honestly
   together with the output**)
 - Only if phase 0 was run: the change in the number of clones detected by jscpd, **re-measured
@@ -230,30 +265,82 @@ nightly runs. Below, `ledger.py` is short for `python3 .maintenance/dedupe/ledge
      adopted ones
    - `mode` is for information only and does not stop manual work. `blocked` means a nightly PR
      is open, so tell the user before going on, to avoid implementing the same items as that PR
+   - Do not narrow the scan range by `mode`. If there is no argument (scope), scan the whole
+     repository even when `mode` is `incremental`. Scan only the diff (the list at
+     `scan.changedFilesPath`) when the user asked for the diff only. A full scan is not
+     exhaustive; each run leaves some things unseen. The 8 items that the full scan of sns on
+     2026-12-05 (`incremental`, 39 changed files) newly found (5 implemented, 11 locations
+     removed by consolidation) all had their locations neither in those 39 files nor in the same
+     directories. They were things the previous full scan had missed, and a diff-only scan
+     would have found none of them. Add candidates found outside the diff to the ledger like
+     any other. Unattended runs default to the diff because no human can choose the cost of
+     each night
    - If it fails (non-zero exit code), skip the records (steps 2, 5 and 6), go through phases
      0–2 only, and state in the completion report that nothing was recorded and why. Do not stop
      manual work for the sake of records
 2. **Measure (before)**: `ledger.py measure --label before`. The settings and version are pinned,
-   so the numbers compare with the nightly runs. The jscpd run of phase 0 is for finding
-   candidates and may run separately from this
+   so the numbers compare with the nightly runs. The returned `seeds` are the clones not yet
+   judged: pairs already handled in the ledger (where an item or a decision not to consolidate
+   has both files among its locations) are excluded, so they can serve as the seeds of lens 1 in
+   place of the phase 0 candidates. If you run phase 0 separately, pairs that were already judged
+   come back as candidates. For a run that scans only the diff, add
+   `--changed-since <scan.since returned by preflight>` (add the same value to `after` in
+   step 5)
 3. **Do not re-propose**: before phase 1, read `ledger.py list --format compact` and leave
-   `declined` (rejected by a human) and `done` (adopted) items out of the table
+   `declined` (rejected by a human) and `done` (adopted) items, and `active` decisions not to
+   consolidate (`K-`), out of the table. Review `expired` decisions: they expired because the
+   locations changed substantially after the decision (if the conclusion is the same, run
+   `ledger.py set <K-ID> --status active`; if it changed, list the item in the table). If you
+   launch scan agents, include the items of this list that are not to be listed in the table in
+   each agent's instructions as "known items not to report". If agents report known candidates
+   and the main agent drops them afterwards, the same judgment gets made twice, once in the scan
+   and once in the reconcile
 4. **Add to the ledger**: after presenting the inventory table, add only items not yet in the
-   ledger with `ledger.py add`. Add findings other than duplication (suspected bugs etc.) with
-   `ledger.py add-finding`
+   ledger with `ledger.py add`. Record each "decided not to consolidate" item at the end of the
+   table one by one with `ledger.py keep --title ... --locations "path:line,path:line"
+--reason "<why not to consolidate>"` (to overturn a decision, use
+   `ledger.py set <K-ID> --status expired --reason "<why it was overturned>"`). Do not record
+   locations you have not checked as a decision. The number of undecided clones in `measure`
+   goes down because of these decisions, so recording them just to lower the number makes the
+   number meaningless, the same as adding a jscpd exclusion.
+   Add findings other than duplication (suspected bugs etc.) with `ledger.py add-finding`.
+   Mark an item the human explicitly declined in the table with
+   `ledger.py set <ID> --status declined --reason "<the human's reason>"` (leave items that were
+   merely not chosen as `open`)
+
 5. **Record the implementation**: record approved and implemented items with
-   `ledger.py set <ID> --status pr-open --commit <SHA> --branch <branch>`.
-   After implementing, run `ledger.py measure --label after`. Only when the whole repository was
-   scanned, run `ledger.py set-scan --mode full --commit <base.sha returned by preflight>` (so the
-   next nightly run does not repeat the full inventory; a run with a narrowed scope did not look
-   at everything and is not recorded)
+   `ledger.py set <ID> --status pr-open --commit <SHA> --branch <branch>
+--sites-before <locations before consolidation> --sites-after <locations after consolidation>`.
+   Count the locations as the number of places where the same knowledge was implemented, before
+   and after consolidation (3 reimplementations moved into one function are 3 and 1). This is so
+   the effect of a resolution that shows up in neither jscpd nor the remaining items accumulates
+   in the "locations removed by consolidation" column of the trend table.
+   When you implement a `needs-decision` (awaiting a human decision) item that was approved in
+   the table, add `--reason "approved by a human in the table: <what was decided>"` to the same
+   `set` (it is refused without it. Do not route it through `open`: `open` is the state that
+   unattended runs may implement automatically, and it would leave no record of the approval).
+   Mark an item that you dropped in the check before implementation, after approval, because
+   there turned out to be no grounds for consolidation, with
+   `ledger.py set <ID> --status withdrawn --reason "<the failed point and the grounds>"`. Use
+   `declined` only when a human declined it. The cumulative declined count in the trend table is
+   read as "a signal to review the exclusions or `restricted`", so mixing in items you dropped
+   after your own check would give a false signal
+   After implementing, run `ledger.py measure --label after`. For a run that scanned the whole
+   repository, run `ledger.py set-scan --mode full --commit <base.sha returned by preflight>`; for
+   a run that scanned only the diff, run it the same way with `--mode incremental` (so the next
+   nightly run does not repeat an inventory of the same range). A run narrowed to a directory or
+   similar scope looked at neither the whole nor the diff and is not recorded
 6. **Record the run and commit**: `ledger.py record-run --mode manual --gates <value>
 --agents <number of scan agents> --reverted <number of reverted items> --notes "<note>"`.
    `--gates` is `pass` when everything passed, `baseline-same` when there are failures but the
-   same as the baseline, and `fail` when new failures remain. Put the updates of `ledger.json`
-   and `runs.jsonl` into one commit at the end, and attach the `ledger.py render trend` table to
-   the completion report. Commit even when no item was approved (the added items and the record
-   remain)
+   same as the baseline, and `fail` when new failures remain. The scan range is recorded from
+   the `set-scan` in step 5. For a run where you did not run `set-scan`, add
+   `--scan-mode scoped` (the scope was narrowed) or `--scan-mode none` (nothing was scanned and
+   only the remaining items were implemented) (it is refused without one, so that the "scan"
+   column of the trend table can tell these apart from full-scan runs). Put the updates of
+   `ledger.json` and `runs.jsonl` into one commit at the end, and attach the
+   `ledger.py render trend` table to the completion report. Commit even when no item was
+   approved (the added items and the record remain)
 
 Because the ledger line travels with the code, the next reconcile determines adoption by the
 `pr-open` line reaching the base branch, regardless of the merge method (merge commit, squash or
