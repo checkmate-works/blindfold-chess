@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
  * The solve handshake's EXP grant, and what happens when the grant's Server
- * Action is unknown to the deployment now serving the site: the save is
- * stashed for the result page and the result page is loaded as a fresh
- * document instead of a client-side push.
+ * Action is unknown to the deployment now serving the site or is answered by
+ * a Bot Protection challenge: the save is stashed for the result page and the
+ * result page is loaded as a fresh document instead of a client-side push.
  */
 import { UnrecognizedActionError } from 'next/dist/client/components/unrecognized-action-error';
 
@@ -140,6 +140,36 @@ describe('usePuzzleCompletion', () => {
     });
 
     expect(assign).toHaveBeenCalledWith('/en/practice/puzzle/p1/result');
+  });
+
+  it('stashes the save and reloads into the result page when a challenge answered the action', async () => {
+    vi.mocked(savePuzzleResult).mockRejectedValue(
+      new Error('An unexpected response was received from the server.')
+    );
+
+    solve();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(assign).toHaveBeenCalledWith('/en/practice/puzzle/p1/result');
+    expect(push).not.toHaveBeenCalled();
+    expect(takePendingPuzzleSave('p1')).toEqual({
+      input: { playerMoveCount: 1, incorrectAttempts: 0, peekCount: 2 },
+      timeZone: 'Europe/Stockholm',
+    });
+  });
+
+  it('does not resend when the server answered with its own error text', async () => {
+    vi.mocked(savePuzzleResult).mockRejectedValue(new Error('Body exceeded 1 MB limit.'));
+
+    solve();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(takePendingPuzzleSave('p1')).toBeNull();
   });
 
   it('does not stash anything for other failures', async () => {
