@@ -51,6 +51,7 @@
     "./locale": "./src/locale/index.ts",
     "./mobile-api": "./src/mobile-api/index.ts",
     "./openings": "./src/openings/index.ts",
+    "./position-draft": "./src/position-draft/index.ts",
     "./position-memory": "./src/position-memory/index.ts",
     "./practice-session": "./src/practice-session/index.ts",
     "./practice-articles": "./src/practice-articles/index.ts",
