@@ -23,6 +23,10 @@ vi.mock('@/i18n/routing', async () => {
 });
 
 vi.mock('@/i18n/use-safe-translations');
+// The draft save bar confirms a save with a toast.
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
 
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
