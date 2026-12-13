@@ -434,6 +434,10 @@
       "title": "Meus Puzzles",
       "description": "Gerencie seus puzzles criados"
     },
+    "mypageDrafts": {
+      "title": "Rascunhos",
+      "description": "Puzzles e problemas de memória de posição que você ainda não publicou"
+    },
     "mypageFollowing": {
       "title": "Seguindo",
       "description": "Usuários que você segue"
@@ -2194,6 +2198,41 @@
         "piece_count": "Não é uma posição legal, então não pode ser copiada nem analisada: um lado tem peças demais.",
         "opponent_in_check": "Não é uma posição legal, então não pode ser copiada nem analisada: o lado que não joga está em xeque.",
         "illegal_position": "Não é uma posição legal, então não pode ser copiada nem analisada."
+      }
+    },
+    "positionDrafts": {
+      "saveDraft": "Salvar rascunho",
+      "statusSaving": "Salvando…",
+      "statusSaved": "Rascunho salvo",
+      "statusPendingLocal": "Salvo neste dispositivo. Será sincronizado quando você voltar a ficar online.",
+      "statusError": "Não foi possível salvar o rascunho",
+      "listLink": "Rascunhos",
+      "deleteDraft": "Excluir rascunho",
+      "deleteConfirmTitle": "Excluir este rascunho?",
+      "deleteConfirmMessage": "Um rascunho excluído não pode ser recuperado.",
+      "deleteConfirm": "Excluir",
+      "deleteCancel": "Cancelar",
+      "limitReached": "Você pode manter até {limit} rascunhos. Exclua um de que não precisa mais.",
+      "conflictTitle": "Este rascunho foi atualizado em outro dispositivo",
+      "conflictMessage": "Escolha qual versão manter. A outra será perdida.",
+      "conflictServerUpdatedAt": "Última atualização da versão salva: {date}",
+      "conflictKeepMine": "Manter a versão deste dispositivo",
+      "conflictUseServer": "Carregar a versão salva",
+      "droppedTags": "{count, plural, one {Removida # tag que não existe mais} other {Removidas # tags que não existem mais}}.",
+      "forkSourceUnavailable": "Este rascunho não pode ser publicado porque a origem foi excluída ou não permite mais forks.",
+      "unreadableTitle": "Este rascunho não pode ser aberto",
+      "unreadableNewerVersion": "Este rascunho foi salvo por uma versão mais recente do app. Atualize o app para abri-lo.",
+      "unreadableInvalid": "Não foi possível ler o rascunho. Ele continua na sua lista até você excluí-lo.",
+      "pendingNewBanner": "Um rascunho que não pôde ser salvo ainda está neste dispositivo",
+      "pendingNewRestore": "Restaurar",
+      "pendingNewDiscard": "Descartar",
+      "errors": {
+        "notFound": "Este rascunho não foi encontrado. Ele pode já ter sido publicado ou excluído.",
+        "draftTagsChanged": "Algumas tags mudaram. Recarregue o rascunho e confira de novo.",
+        "draftUnreadable": "Este rascunho não pode ser publicado.",
+        "draftNewerVersion": "Este rascunho foi atualizado por uma versão mais recente do app.",
+        "profileRequired": "Configure seu nome de usuário para criar um puzzle",
+        "rateLimited": "Muitas tentativas. Tente novamente mais tarde."
       }
     }
   },
@@ -3966,7 +4005,8 @@
       "subscriptionTitle": "Apoio mensal",
       "practiceTitle": "Prática",
       "myPositionMemory": "Memória de Posição",
-      "myPuzzles": "Puzzles"
+      "myPuzzles": "Puzzles",
+      "myDrafts": "Rascunhos"
     },
     "records": "Registros",
     "bestScore": "Melhor Pontuação",
@@ -4052,6 +4092,18 @@
     "breadcrumbMypage": "Minha Página",
     "breadcrumbProblems": "Meus Problemas",
     "editAction": "Editar"
+  },
+  "MypageDrafts": {
+    "title": "Rascunhos",
+    "description": "Puzzles e problemas de memória de posição que você ainda não publicou.",
+    "count": "{count} / {limit}",
+    "empty": "Nenhum rascunho",
+    "kindPuzzle": "Puzzle",
+    "kindMemory": "Memória de posição",
+    "untitled": "Sem título",
+    "updatedAt": "Atualizado: {date}",
+    "continue": "Continuar",
+    "unreadableBadge": "Não pode ser aberto"
   },
   "MypageProblemsIndex": {
     "title": "Meus Problemas",

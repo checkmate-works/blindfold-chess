@@ -434,6 +434,10 @@
       "title": "マイパズル",
       "description": "作成したパズルの管理"
     },
+    "mypageDrafts": {
+      "title": "下書き",
+      "description": "作成途中のパズルとポジション記憶問題"
+    },
     "mypageFollowing": {
       "title": "フォロー中",
       "description": "フォロー中のユーザー"
@@ -2194,6 +2198,41 @@
         "piece_count": "正しい局面ではないため、コピー・解析できません（駒の数が多すぎます）。",
         "opponent_in_check": "正しい局面ではないため、コピー・解析できません（手番でない側がチェックされています）。",
         "illegal_position": "正しい局面ではないため、コピー・解析できません。"
+      }
+    },
+    "positionDrafts": {
+      "saveDraft": "下書き保存",
+      "statusSaving": "保存中…",
+      "statusSaved": "下書きを保存しました",
+      "statusPendingLocal": "この端末に保存しました。接続が戻ると同期します",
+      "statusError": "下書きを保存できませんでした",
+      "listLink": "下書き一覧",
+      "deleteDraft": "下書きを削除",
+      "deleteConfirmTitle": "下書きを削除しますか？",
+      "deleteConfirmMessage": "削除した下書きは元に戻せません。",
+      "deleteConfirm": "削除する",
+      "deleteCancel": "キャンセル",
+      "limitReached": "下書きは {limit} 件まで保存できます。不要な下書きを削除してください。",
+      "conflictTitle": "別の端末でこの下書きが更新されています",
+      "conflictMessage": "どちらの内容を残すか選んでください。選ばなかった方の内容は失われます。",
+      "conflictServerUpdatedAt": "保存済みの内容の更新日時: {date}",
+      "conflictKeepMine": "この端末の内容を残す",
+      "conflictUseServer": "保存済みの内容を読み込む",
+      "droppedTags": "削除されたタグ {count} 件を下書きから外しました。",
+      "forkSourceUnavailable": "フォーク元の問題が削除されたか、フォークが禁止されたため、この下書きは公開できません。",
+      "unreadableTitle": "この下書きは開けません",
+      "unreadableNewerVersion": "新しいバージョンのアプリで保存された下書きです。アプリを更新すると開けます。",
+      "unreadableInvalid": "下書きの内容を読み取れませんでした。削除するまで一覧に残ります。",
+      "pendingNewBanner": "保存できなかった下書きがこの端末に残っています",
+      "pendingNewRestore": "復元する",
+      "pendingNewDiscard": "破棄する",
+      "errors": {
+        "notFound": "この下書きは見つかりません。すでに公開または削除された可能性があります。",
+        "draftTagsChanged": "タグが変更されたため、内容を読み込み直してください。",
+        "draftUnreadable": "この下書きは公開できません。",
+        "draftNewerVersion": "新しいバージョンのアプリで更新された下書きです。",
+        "profileRequired": "パズルを作成するにはユーザー名の設定が必要です",
+        "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。"
       }
     }
   },
@@ -3966,7 +4005,8 @@
       "subscriptionTitle": "毎月の支援",
       "practiceTitle": "練習",
       "myPositionMemory": "ポジションの記憶",
-      "myPuzzles": "パズル"
+      "myPuzzles": "パズル",
+      "myDrafts": "下書き"
     },
     "records": "レコード",
     "bestScore": "最高スコア",
@@ -4052,6 +4092,18 @@
     "breadcrumbMypage": "マイページ",
     "breadcrumbProblems": "作成した問題",
     "editAction": "編集"
+  },
+  "MypageDrafts": {
+    "title": "下書き",
+    "description": "作成途中のパズルとポジション記憶問題です。",
+    "count": "{count} / {limit} 件",
+    "empty": "下書きはありません",
+    "kindPuzzle": "パズル",
+    "kindMemory": "ポジション記憶",
+    "untitled": "無題",
+    "updatedAt": "更新: {date}",
+    "continue": "続きを作る",
+    "unreadableBadge": "開けない下書き"
   },
   "MypageProblemsIndex": {
     "title": "作成した問題",
