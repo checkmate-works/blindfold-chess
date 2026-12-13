@@ -1,6 +1,7 @@
 import { MypageLoadingFallback } from '../_components/MypageLoadingFallback';
 import { MypageDashboardLoadingFallback } from '../mypage/(confirmed)/_components/MypageDashboardLoadingFallback';
 import { ChallengesLoadingFallback } from '../mypage/(confirmed)/challenges/_components/ChallengesLoadingFallback';
+import { DraftsLoadingFallback } from '../mypage/(confirmed)/drafts/_components/DraftsLoadingFallback';
 import { NotificationsLoadingFallback } from '../mypage/(confirmed)/notifications/_components/NotificationsLoadingFallback';
 import { ProfileLoadingFallback } from '../mypage/(confirmed)/profile/_components/ProfileLoadingFallback';
 
@@ -34,6 +35,10 @@ export function resolveLoadingFallback(pathname: string) {
     // always present and known synchronously, no await needed.
     const locale = pathname.split('/')[1] ?? 'en';
     return <NotificationsLoadingFallback locale={locale} />;
+  }
+  if (pathname.includes('/mypage/drafts')) {
+    const locale = pathname.split('/')[1] ?? 'en';
+    return <DraftsLoadingFallback locale={locale} />;
   }
   // Dashboard top exactly (`/<locale>/mypage`), not its sub-routes.
   if (/\/mypage\/?$/.test(pathname)) {
