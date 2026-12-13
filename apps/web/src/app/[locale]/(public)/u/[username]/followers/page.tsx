@@ -9,6 +9,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { getOptionalUser } from '@/lib/auth';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { PageLayout, UserCard } from '@/app/[locale]/_components';
@@ -16,7 +17,6 @@ import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
-import { pageSearchParamsCache } from '../_lib/page-search-params';
 import { getProfileByUsername } from '../_lib/queries';
 import { redirectIfBlockedFromProfile } from '../_lib/redirect-if-blocked';
 import { countVisibleFollowers, listVisibleFollowers } from './_lib/queries';

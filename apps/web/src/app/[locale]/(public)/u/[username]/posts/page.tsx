@@ -10,6 +10,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { TopicPostCard } from '@/app/[locale]/(public)/(home)/_components/TopicPostCard';
@@ -20,7 +21,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { ProfileShell } from '../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
 import { loadProfileArchiveContext } from '../_lib/load-archive-context';
-import { pageSearchParamsCache } from '../_lib/page-search-params';
 
 export const dynamic = 'force-dynamic';
 

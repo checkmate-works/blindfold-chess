@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { getAuthenticatedUser } from '@/lib/auth';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, getPaginationParams } from '@/lib/pagination';
 
 import { TopicPostCard } from '@/app/[locale]/(public)/(home)/_components/TopicPostCard';
@@ -32,10 +31,6 @@ type CreateTopicPostListPageConfig = {
  * identical apart from their queries, i18n namespace, and route path.
  */
 export function createMypageTopicPostListPage(config: CreateTopicPostListPageConfig) {
-  const searchParamsCache = createSearchParamsCache({
-    page: parseAsInteger.withDefault(1),
-  });
-
   function generateMetadata({ params }: LocaleSearchPageProps) {
     return createPageMetadata({
       params,
@@ -54,7 +49,7 @@ export function createMypageTopicPostListPage(config: CreateTopicPostListPageCon
 
     const user = await getAuthenticatedUser();
 
-    const { page } = await searchParamsCache.parse(searchParams);
+    const { page } = await pageSearchParamsCache.parse(searchParams);
 
     const totalCount = await config.loadCount(user.id);
     const { currentPage, totalPages, limit, offset } = getPaginationParams(

@@ -5,19 +5,15 @@ import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { utcDateKey } from '@blindfold-chess/features/exp';
 import { sql } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { db } from '@/lib/db';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { getPaginationParams } from '@/lib/pagination';
 
 import { AdminDataTable } from './AdminDataTable';
 import { AdminNewButton } from './AdminNewButton';
 import { AdminPageLayout } from './AdminPageLayout';
 import { AdminPaginationNav } from './AdminPaginationNav';
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type SlugGroup = {
   slug: string;
@@ -47,7 +43,7 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
   }) {
     await requireAdminPage();
 
-    const { page } = await searchParamsCache.parse(searchParams);
+    const { page } = await pageSearchParamsCache.parse(searchParams);
     const t = await getTranslations({ locale: 'en', namespace: config.translationNamespace });
 
     const [countResult] = await db.execute<{ count: number }>(sql`

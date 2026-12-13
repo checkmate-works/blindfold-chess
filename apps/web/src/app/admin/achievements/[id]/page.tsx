@@ -21,12 +21,12 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { adminPageSearchParamsCache } from '@/app/admin/_lib/admin-search-params';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { getAchievementDisplayName, getAchievementIconEmoji } from '@/lib/achievements/display';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { DEFAULT_PAGE_SIZE, getPageRange, getPaginationParams } from '@/lib/pagination';
 
 import { AdminDataTable } from '../../_components/AdminDataTable';
@@ -48,7 +48,7 @@ export default async function AdminAchievementDetailPage({
   await requireAdminPage();
 
   const { id } = await params;
-  const { page } = await adminPageSearchParamsCache.parse(searchParams);
+  const { page } = await pageSearchParamsCache.parse(searchParams);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   // Root-scoped translator so `getAchievementDisplayName` can resolve
   // full-path keys like `Achievements.monthlyLeaderboard.name`.

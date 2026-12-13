@@ -7,12 +7,12 @@
 import { getTranslations } from 'next-intl/server';
 
 import { and, desc, eq } from 'drizzle-orm';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { AUTHOR_PROFILE_COLUMNS, db, profiles, userFollows } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { PageLayout } from '@/app/[locale]/_components';
@@ -23,10 +23,6 @@ import type { LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 import { FollowingList } from './_components/FollowingList';
 
 const PAGE_SIZE = 10;
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = LocaleSearchPageProps;
 
@@ -45,7 +41,7 @@ export default async function FollowingPage({ params, searchParams }: Props) {
 
   const user = await getAuthenticatedUser();
 
-  const { page } = await searchParamsCache.parse(searchParams);
+  const { page } = await pageSearchParamsCache.parse(searchParams);
 
   const totalCount = await countRows(
     userFollows,

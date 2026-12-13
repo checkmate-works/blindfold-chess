@@ -1,13 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 import { FiEdit2 } from 'react-icons/fi';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { PORTABLE_ENGAGEMENT_NAMESPACE } from '@/lib/i18n/portable-engagement-namespace';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, getPaginationParams } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
@@ -45,10 +45,6 @@ export type MyProblemsPageConfig = {
   detailPathPrefix: string;
 };
 
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
-
 /**
  * Build the `{ generateMetadata, MyProblemsPage }` pair for a "My problems"
  * route from its discriminating spec. See {@link MyProblemsPageConfig}.
@@ -81,7 +77,7 @@ export function createMyProblemsPage(config: MyProblemsPageConfig) {
 
     const user = await getAuthenticatedUser();
 
-    const { page } = await searchParamsCache.parse(searchParams);
+    const { page } = await pageSearchParamsCache.parse(searchParams);
 
     const totalCount = await countPositions({ type: positionType, userId: user.id });
     const { currentPage, totalPages, limit, offset } = getPaginationParams(

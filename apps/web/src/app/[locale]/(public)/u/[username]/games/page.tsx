@@ -17,6 +17,7 @@ import {
   type ReplyMeta,
   getGameCommentMetaMap,
 } from '@/lib/db/reply-meta-queries';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
@@ -26,7 +27,6 @@ import { ProfileGames } from '../_components/ProfileGames';
 import { ProfileShell } from '../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../_lib/archive-metadata';
 import { loadProfileArchiveContext } from '../_lib/load-archive-context';
-import { pageSearchParamsCache } from '../_lib/page-search-params';
 
 export const dynamic = 'force-dynamic';
 
