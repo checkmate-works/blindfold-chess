@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getFeed } from '../_actions/getFeed';
 import type { FeedItem } from '../_lib/types';
@@ -37,6 +37,7 @@ function triggerIntersection() {
 
 vi.mock('@sentry/nextjs', () => ({
   captureException: vi.fn(),
+  captureMessage: vi.fn(),
 }));
 
 vi.mock('../_actions/getFeed', () => ({
@@ -520,6 +521,101 @@ describe('FeedClient', () => {
       expect(vi.mocked(getFeed).mock.calls[1]?.[0]).toBe('2025-01-15T09:00:00.000Z');
       expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
       expect(feedSentinel(container)).toBeTruthy();
+    });
+  });
+
+  describe('scroll fallback', () => {
+    // Places the sentinel `top` CSS pixels from the top of the viewport and
+    // fires a scroll, the way a reader reaching the bottom of the list would.
+    // jsdom has no layout, so the rectangle is stubbed on the element itself.
+    function scrollSentinelTo(container: HTMLElement, top: number) {
+      const sentinel = feedSentinel(container);
+      if (!sentinel) throw new Error('sentinel is not rendered');
+      sentinel.getBoundingClientRect = () => ({ top }) as DOMRect;
+      window.dispatchEvent(new Event('scroll'));
+    }
+
+    beforeEach(() => {
+      vi.mocked(getFeed).mockReset();
+      vi.mocked(Sentry.captureMessage).mockClear();
+      // Run the frame-throttled check at once instead of on the next frame.
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        cb(0);
+        return 1;
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('loads the next page when the sentinel scrolls into reach and the observer never fired, and reports it once', async () => {
+      vi.mocked(getFeed).mockResolvedValue({
+        items: [makeTopicPostItem('via-scroll')],
+        nextCursor: '2025-01-15T08:00:00.000Z',
+      });
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        scrollSentinelTo(container, window.innerHeight + 100);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-card-via-scroll')).toBeInTheDocument();
+      });
+      expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(Sentry.captureMessage)).toHaveBeenCalledTimes(1);
+
+      // A second rescue on the same mount loads again but does not report again.
+      await act(async () => {
+        scrollSentinelTo(container, window.innerHeight);
+      });
+      await waitFor(() => {
+        expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(2);
+      });
+      expect(vi.mocked(Sentry.captureMessage)).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not report when the observer has already been firing on this mount', async () => {
+      vi.mocked(getFeed).mockResolvedValue({
+        items: [makeTopicPostItem('next')],
+        nextCursor: '2025-01-15T08:00:00.000Z',
+      });
+
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        triggerIntersection();
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-card-next')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        scrollSentinelTo(container, 0);
+      });
+      await waitFor(() => {
+        expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(2);
+      });
+      expect(vi.mocked(Sentry.captureMessage)).not.toHaveBeenCalled();
+    });
+
+    it('does nothing while the sentinel is still further than the load-ahead distance', async () => {
+      const { container } = render(
+        <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
+      );
+
+      await act(async () => {
+        scrollSentinelTo(container, window.innerHeight + 401);
+      });
+
+      expect(vi.mocked(getFeed)).not.toHaveBeenCalled();
+      expect(vi.mocked(Sentry.captureMessage)).not.toHaveBeenCalled();
     });
   });
 
