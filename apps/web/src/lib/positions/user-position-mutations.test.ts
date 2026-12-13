@@ -752,3 +752,72 @@ describe('terms acceptance', () => {
     expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 });
+
+describe('createPositionEntryForUser', () => {
+  beforeEach(() => {
+    mockValidateAndDedupeTagIds.mockResolvedValue({
+      ok: true,
+      deduped: { themeIds: undefined, chunkIds: undefined },
+    });
+    mockInsertReturning.mockResolvedValue([{ id: TEST_POSITION_ID }]);
+    mockEvaluateRanksAfterCreate.mockResolvedValue([]);
+  });
+
+  const baseCoreParams = {
+    userId: TEST_USER_ID,
+    kind: 'memory' as const,
+    data: baseCreateParams.data,
+    validate: () => null,
+  };
+
+  it('creates the position for the given user without reading the cookie session', async () => {
+    const { createPositionEntryForUser } = await import('./user-position-mutations');
+    const result = await createPositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ success: true, id: TEST_POSITION_ID });
+    expect(mockAuthenticateAndGuard).not.toHaveBeenCalled();
+    expect(mockInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: TEST_USER_ID })
+    );
+  });
+
+  it('requires a profile itself, so every entry point that calls it inherits the check', async () => {
+    mockUserHasProfile.mockResolvedValueOnce(false);
+
+    const { createPositionEntryForUser } = await import('./user-position-mutations');
+    const result = await createPositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ error: 'profileRequired' });
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
+    expect(mockInsertReturning).not.toHaveBeenCalled();
+  });
+
+  it('requires the current terms itself', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+
+    const { createPositionEntryForUser } = await import('./user-position-mutations');
+    const result = await createPositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(mockInsertReturning).not.toHaveBeenCalled();
+  });
+
+  it('runs no notification or rank evaluation when applyExtraWrites throws and the creation rolls back', async () => {
+    const { createPositionEntryForUser } = await import('./user-position-mutations');
+    await expect(
+      createPositionEntryForUser({
+        ...baseCoreParams,
+        applyExtraWrites: async () => {
+          throw new Error('rolled back');
+        },
+      })
+    ).rejects.toThrow('rolled back');
+
+    expect(mockTxFeedInsertValues).not.toHaveBeenCalled();
+    expect(mockNotifyFollowersOfNewPosition).not.toHaveBeenCalled();
+    expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+    expect(mockEvaluateRanksAfterCreate).not.toHaveBeenCalled();
+  });
+});

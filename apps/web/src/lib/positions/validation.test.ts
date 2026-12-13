@@ -6,6 +6,7 @@ import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 import {
   PUZZLE_NOTE_MAX_LENGTH,
   normalizePuzzleMoves,
+  validatePositionMutationData,
   validatePuzzleMutationData,
 } from './validation';
 
@@ -70,6 +71,44 @@ describe('validatePuzzleMutationData', () => {
       })
     );
     expect(err).toBeNull();
+  });
+});
+
+describe('validatePositionMutationData length limits', () => {
+  const base = { fen: STARTING_FEN, title: 'Sample', description: null, userId: USER_ID };
+
+  it('accepts a title of exactly 255 characters', () => {
+    expect(validatePositionMutationData({ ...base, title: 'x'.repeat(255) })).toBeNull();
+  });
+
+  it('rejects a title over 255 characters instead of letting the column reject it', () => {
+    expect(validatePositionMutationData({ ...base, title: 'x'.repeat(256) })).toBe(
+      'Title must be 255 characters or fewer'
+    );
+  });
+
+  it('counts the title after trimming, as it is stored', () => {
+    expect(validatePositionMutationData({ ...base, title: `  ${'x'.repeat(255)}  ` })).toBeNull();
+  });
+
+  it('accepts a description of exactly 5000 characters', () => {
+    expect(validatePositionMutationData({ ...base, description: 'x'.repeat(5000) })).toBeNull();
+  });
+
+  it('rejects a description over 5000 characters', () => {
+    expect(validatePositionMutationData({ ...base, description: 'x'.repeat(5001) })).toBe(
+      'Description must be 5000 characters or fewer'
+    );
+  });
+});
+
+describe('validatePuzzleMutationData solution length', () => {
+  it('rejects a solution of more than 20 moves', () => {
+    const shuffle = ['Nf3', 'Nf6', 'Ng1', 'Ng8'];
+    const moves = Array.from({ length: 21 }, (_, i) => ({ san: shuffle[i % 4], note: null }));
+    expect(validatePuzzleMutationData(buildData({ solutionMoves: moves }))).toBe(
+      'Solution must be 20 moves or fewer'
+    );
   });
 });
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
-import { validateAndDedupeTagIds } from './tag-validation';
+import { filterLiveTagIds, validateAndDedupeTagIds } from './tag-validation';
 
 const mockThemeWhere = vi.fn();
 const mockChunkWhere = vi.fn();
@@ -85,5 +85,33 @@ describe('validateAndDedupeTagIds', () => {
       ok: true,
       deduped: { themeIds: ['t1', 't2'], chunkIds: ['c1'] },
     });
+  });
+});
+
+describe('filterLiveTagIds', () => {
+  const T1 = '11111111-1111-4111-8111-111111111111';
+  const T2 = '22222222-2222-4222-8222-222222222222';
+  const C1 = '33333333-3333-4333-8333-333333333333';
+  const C2 = '44444444-4444-4444-8444-444444444444';
+
+  it('keeps only live ids, in input order, without duplicates', async () => {
+    mockThemeWhere.mockResolvedValue([{ id: T1 }, { id: T2 }]);
+    mockChunkWhere.mockResolvedValue([{ id: C2 }]);
+    const result = await filterLiveTagIds({ themeIds: [T2, T1, T2], chunkIds: [C1, C2] });
+    expect(result).toEqual({ themeIds: [T2, T1], chunkIds: [C2] });
+  });
+
+  it('drops ids that are not UUIDs without querying them', async () => {
+    const result = await filterLiveTagIds({ themeIds: ['not-a-uuid'], chunkIds: ['x'] });
+    expect(result).toEqual({ themeIds: [], chunkIds: [] });
+    expect(mockThemeWhere).not.toHaveBeenCalled();
+    expect(mockChunkWhere).not.toHaveBeenCalled();
+  });
+
+  it('does not query for empty lists', async () => {
+    const result = await filterLiveTagIds({ themeIds: [], chunkIds: [] });
+    expect(result).toEqual({ themeIds: [], chunkIds: [] });
+    expect(mockThemeWhere).not.toHaveBeenCalled();
+    expect(mockChunkWhere).not.toHaveBeenCalled();
   });
 });
