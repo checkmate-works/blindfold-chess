@@ -16,6 +16,7 @@ import {
   repertoires,
   topicPosts,
 } from '@/lib/db';
+import { deletePositionDraftsForUser } from '@/lib/position-drafts/delete-for-user';
 import { deletePushTokensForUser } from '@/lib/push/tokens';
 import { captureError } from '@/lib/sentry/capture-error';
 import { deleteStreakSettings } from '@/lib/streak/preferences';
@@ -55,6 +56,7 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * | Soft delete      | the user's *draft* (unpublished) chunks                 | Retired immediately (this function)      |
  * | Revoke           | kept Sign in with Apple tokens (`apple_refresh_tokens`) | Revoked at Apple immediately (this fn)   |
  * | Physical delete  | push tokens, streak settings (the reminder's opt-in)    | Deleted immediately (this function)      |
+ * | Physical delete  | position drafts (`position_drafts`)                     | Deleted immediately (this function); FK `CASCADE` on purge |
  * | Keep (private)   | practice days (`user_activity_days`)                    | Deleted on purge (FK cascade)            |
  * | Keep (anonymise) | likes the user *gave* to others' content                | Kept; `user_id → NULL` on purge (FK)     |
  * | Keep public UGC  | games, comments, *published* chunks, posts, positions…  | Retained; author anonymised on purge     |
@@ -233,6 +235,10 @@ export async function cleanUpDeletedAccount(
     await deletePushTokensForUser(userId);
     await deleteStreakSettings(userId);
   });
+  // Not part of the result: a leftover draft is visible to nobody and the
+  // purge's cascade removes it. Deleted now because it is the member's private
+  // work in progress, which there is no reason to keep through the grace period.
+  await runCleanupStep(userId, 'delete position drafts', () => deletePositionDraftsForUser(userId));
   await removeAllAvatarFiles(adminClient, userId); // swallows its own failure
   return anonymised && draftsRetired && likesDeleted;
 }
