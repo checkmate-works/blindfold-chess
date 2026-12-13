@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +12,11 @@ vi.mock('@/i18n/routing', async () => {
   const { stableRouter } = await import('./__test-support__/stable-router');
   return {
     useRouter: () => stableRouter,
+    Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+      <a href={href} {...rest}>
+        {children}
+      </a>
+    ),
   };
 });
 
