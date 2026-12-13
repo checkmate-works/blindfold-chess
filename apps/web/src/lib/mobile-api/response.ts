@@ -17,7 +17,10 @@ const MOBILE_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   // X-App-Platform: the app names its OS on every request (`appPlatformOf`).
   'Access-Control-Allow-Headers': `Authorization, Content-Type, X-App-Platform, ${TIME_ZONE_HEADER}`,
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  // PUT: saving a position draft replaces its payload at a known revision,
+  // so `/position-drafts/[id]` takes PUT. Without it here the Expo web
+  // preview's preflight would refuse every draft save.
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
 } as const;
 
 export function mobileJson(body: unknown, init: { status?: number } = {}): NextResponse {
