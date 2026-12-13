@@ -146,6 +146,14 @@ const EMPTY_PAGE_LIMIT = 2;
  */
 const AUTO_LOAD_ITEM_LIMIT = 40;
 
+/**
+ * How close, in CSS pixels, the sentinel may come to the bottom of the
+ * viewport before the next page is requested. Shared by the
+ * IntersectionObserver (as its `rootMargin`) and the scroll fallback so both
+ * fire at the same point.
+ */
+const LOAD_AHEAD_PX = 400;
+
 export function FeedClient({
   initialItems,
   initialCursor,
@@ -221,6 +229,15 @@ export function FeedClient({
     }
   }, [cursor, scope, fetchPage]);
 
+  /**
+   * Whether the IntersectionObserver has ever reported the sentinel in range
+   * on this mount; the scroll fallback reads it to tell a missed observer
+   * from a slow one.
+   */
+  const observerHasFiredRef = useRef(false);
+  /** The fallback reports to Sentry once per mount, not on every scroll. */
+  const fallbackReportedRef = useRef(false);
+
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || !cursor || !autoLoadEnabled) return;
@@ -228,15 +245,74 @@ export function FeedClient({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          observerHasFiredRef.current = true;
           loadMore();
         }
       },
-      { rootMargin: '400px' }
+      { rootMargin: `${LOAD_AHEAD_PX}px` }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, [cursor, loadMore, autoLoadEnabled]);
+
+  // Scroll fallback: measure the sentinel directly on scroll and load when it
+  // is within reach, whatever the observer did.
+  //
+  // On iPhone and iPad (iOS 27, Chrome) the home feed stopped after its first
+  // page: the sentinel was rendered and scrolled into view, yet no further
+  // page was requested and nothing was reported as failing. A plain test page
+  // on the same iOS version fired its observer normally, and the production
+  // page could not be inspected on a device, so the cause is not known. This
+  // keeps the feed loading regardless, and the report below records the
+  // device and the geometry the first time the fallback has to step in, so
+  // the cause can be pinned down and this removed once it is.
+  //
+  // Measured once per animation frame at most; `loadMore` itself ignores a
+  // call while a page is in flight, so the observer and this never request
+  // the same page twice.
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !cursor || !autoLoadEnabled) return;
+
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const top = el.getBoundingClientRect().top;
+      if (top - window.innerHeight > LOAD_AHEAD_PX) return;
+      if (!observerHasFiredRef.current && !fallbackReportedRef.current) {
+        fallbackReportedRef.current = true;
+        Sentry.captureMessage(
+          'feed observer missed the sentinel; scroll fallback loaded the page',
+          {
+            level: 'warning',
+            tags: { feature: 'feed', phase: 'scroll-fallback' },
+            extra: {
+              sentinelTop: Math.round(top),
+              innerHeight: window.innerHeight,
+              visualViewportHeight: window.visualViewport?.height,
+              scrollY: Math.round(window.scrollY),
+              scrollHeight: document.documentElement.scrollHeight,
+              sentinelConnected: el.isConnected,
+              itemCount: items.length,
+            },
+          }
+        );
+      }
+      void loadMore();
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(check);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  }, [cursor, loadMore, autoLoadEnabled, items.length]);
 
   return (
     <div className={variant === 'card' ? 'space-y-3' : undefined} {...rest}>
