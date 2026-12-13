@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChunkOption } from '@/lib/chunks/types';
+import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
+
+import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
+import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
@@ -61,6 +66,16 @@ vi.mock('@/app/[locale]/_components/ConfirmationModal');
 
 vi.mock('@/app/_components');
 
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft', () => ({
+  createPositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft', () => ({
+  savePositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft', () => ({
+  deletePositionDraft: vi.fn(),
+}));
+
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const OTHER_VALID_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 
@@ -103,8 +118,43 @@ beforeEach(() => {
   mockSearchParamsGet.mockReset();
   mockSearchParamsGet.mockReturnValue(null);
   mockNavigationGuard.mockClear();
+  vi.mocked(createPositionDraft).mockReset();
+  vi.mocked(savePositionDraft).mockReset();
   sessionStorage.clear();
+  localStorage.clear();
 });
+
+const DRAFT_ID = '22222222-2222-4222-8222-222222222222';
+
+function makePayload(overrides: Partial<PositionDraftPayload> = {}): PositionDraftPayload {
+  return {
+    version: 1,
+    fen: VALID_FEN,
+    title: 'Server title',
+    description: 'Server description',
+    themeIds: [],
+    chunkIds: [],
+    forkedFromId: null,
+    solution: [{ san: 'Nf3', note: 'develop' }],
+    ...overrides,
+  };
+}
+
+function makeSeed(overrides: Partial<PositionDraftSeed> = {}): PositionDraftSeed {
+  return {
+    id: DRAFT_ID,
+    revision: 3,
+    updatedAt: '2026-12-13T00:00:00.000Z',
+    payload: makePayload(),
+    references: { droppedThemeIds: [], droppedChunkIds: [], forkSource: 'none' },
+    ...overrides,
+  };
+}
+
+function readSlot(): PuzzleDraftV1 | null {
+  const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+  return raw === null ? null : (JSON.parse(raw) as PuzzleDraftV1);
+}
 
 describe('CreatePuzzlePositionForm', () => {
   describe('Continue flow', () => {
@@ -494,6 +544,163 @@ describe('CreatePuzzlePositionForm', () => {
 
       fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'edited' } });
       expect(guardEnabled()).toBe(false);
+    });
+  });
+  describe('a saved draft (?draft=)', () => {
+    it("carries the draft's solution to the solution step with the draft link", async () => {
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).toBe('Server title');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      });
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`)
+      );
+      expect(readSlot()).toMatchObject({
+        title: 'Server title',
+        moves: ['Nf3'],
+        notes: ['develop'],
+        draftId: DRAFT_ID,
+        draftRevision: 3,
+      });
+      // Nothing changed, so moving on needed no save.
+      expect(savePositionDraft).not.toHaveBeenCalled();
+    });
+
+    it('saves an edited draft before moving on and hands the new revision over', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Edited title' } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      });
+
+      await waitFor(() => expect(mockPush).toHaveBeenCalled());
+      expect(savePositionDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: DRAFT_ID,
+          baseRevision: 3,
+          payload: expect.objectContaining({
+            title: 'Edited title',
+            solution: [{ san: 'Nf3', note: 'develop' }],
+          }),
+        })
+      );
+      // The save went out before the step was left.
+      expect(vi.mocked(savePositionDraft).mock.invocationCallOrder[0]).toBeLessThan(
+        mockPush.mock.invocationCallOrder[0]!
+      );
+      expect(readSlot()).toMatchObject({ title: 'Edited title', draftRevision: 4 });
+    });
+
+    it('stays on the step when the save did not reach the server, and says so', async () => {
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Edited title' } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      });
+
+      await waitFor(() => expect(savePositionDraft).toHaveBeenCalled());
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('statusError'));
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(readSlot()).toBeNull();
+      expect(screen.getByRole('button', { name: 'continueToSolution' })).toBeEnabled();
+    });
+
+    it('saves the cleared solution when the author confirms dropping it for a new position', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
+      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: OTHER_VALID_FEN } });
+
+      fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'positionChangedConfirmConfirm' }));
+      });
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`)
+      );
+      expect(savePositionDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payload: expect.objectContaining({ fen: OTHER_VALID_FEN, solution: [] }),
+        })
+      );
+      expect(readSlot()).toMatchObject({ fen: OTHER_VALID_FEN, moves: [], notes: [] });
+    });
+
+    it('blocks moving on when the fork source is unavailable and says why', async () => {
+      render(
+        <CreatePuzzlePositionForm
+          draftSeed={makeSeed({
+            payload: makePayload({ forkedFromId: FORK_SOURCE_ID }),
+            references: { droppedThemeIds: [], droppedChunkIds: [], forkSource: 'unavailable' },
+          })}
+        />
+      );
+      await act(async () => {});
+
+      const continueButton = screen.getByRole('button', { name: 'continueToSolution' });
+      expect(continueButton).toBeDisabled();
+      expect(screen.getAllByText('forkSourceUnavailable').length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: 'deleteDraft' })).toBeInTheDocument();
+    });
+
+    it('keeps ?draft= when stripping ?resumed=1', () => {
+      mockSearchParamsGet.mockImplementation((key: string) =>
+        key === 'resumed' ? '1' : key === 'draft' ? DRAFT_ID : null
+      );
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      expect(mockReplace).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}`);
+    });
+
+    it('hides the restored-slot banner once the work becomes a saved draft', async () => {
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      } as never);
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
+      render(<CreatePuzzlePositionForm />);
+      expect(screen.getByText('draftRestoredBanner')).toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
+      });
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}`)
+      );
+      expect(screen.queryByText('draftRestoredBanner')).not.toBeInTheDocument();
+      expect(readSlot()).toMatchObject({ draftId: DRAFT_ID, draftRevision: 1, moves: ['Nf3'] });
+    });
+
+    it('does not restore a slot that names a draft into a form opened without ?draft=', () => {
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify(makeDraft({ title: 'Slot title', draftId: DRAFT_ID, draftRevision: 3 }))
+      );
+      render(<CreatePuzzlePositionForm displayName="Alice" />);
+      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).not.toBe(
+        'Slot title'
+      );
+    });
+  });
+
+  describe('field limits', () => {
+    it('cuts the title at the stored limit', () => {
+      render(<CreatePuzzlePositionForm />);
+      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'x'.repeat(300) } });
+      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).toHaveLength(255);
     });
   });
 });

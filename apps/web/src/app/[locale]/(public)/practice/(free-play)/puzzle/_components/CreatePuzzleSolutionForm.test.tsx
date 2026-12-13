@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
@@ -50,6 +52,16 @@ vi.mock('@/app/[locale]/_components/MoveInputPanel', () => ({
 
 vi.mock('next-navigation-guard');
 
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft', () => ({
+  createPositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft', () => ({
+  savePositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft', () => ({
+  deletePositionDraft: vi.fn(),
+}));
+
 // The shared stubs, plus a board this suite drives.
 vi.mock('@/app/_components', async () => ({
   ...(await import('@/app/_components/__mocks__')),
@@ -90,8 +102,37 @@ function seedMoveValue(value: string) {
 beforeEach(() => {
   mockPush.mockReset();
   mockReplace.mockReset();
+  vi.mocked(savePositionDraft).mockReset();
   sessionStorage.clear();
+  localStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const DRAFT_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_DRAFT_ID = '33333333-3333-4333-8333-333333333333';
+
+/** Open the step as `/new/solution?draft=<id>` with a slot naming that draft. */
+function openAttached(overrides: Partial<PuzzleDraftV1> = {}) {
+  window.history.replaceState(null, '', `/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
+  sessionStorage.setItem(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify(makeDraft({ draftId: DRAFT_ID, draftRevision: 3, ...overrides }))
+  );
+  render(<CreatePuzzleSolutionForm />);
+}
+
+function enterMove(san: string) {
+  seedMoveValue(san);
+  fireEvent.click(screen.getByTestId('stub-submit'));
+}
+
+function readSlot(): PuzzleDraftV1 {
+  return JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)!) as PuzzleDraftV1;
+}
 
 describe('CreatePuzzleSolutionForm', () => {
   it('redirects to /new when no draft exists on mount', async () => {
@@ -260,5 +301,118 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
     expect(screen.queryByText('viewingHistory')).not.toBeInTheDocument();
     expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+  });
+  describe('a saved draft (?draft=)', () => {
+    it("sends the author back to the first step of the URL's draft when the slot names another", async () => {
+      window.history.replaceState(null, '', `/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify(makeDraft({ draftId: OTHER_DRAFT_ID, draftRevision: 1 }))
+      );
+      render(<CreatePuzzleSolutionForm />);
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}`)
+      );
+      expect(screen.queryByTestId('chess-board')).not.toBeInTheDocument();
+    });
+
+    it('does not take a slot that names a draft when the URL has no ?draft=', async () => {
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify(makeDraft({ draftId: DRAFT_ID, draftRevision: 3 }))
+      );
+      render(<CreatePuzzleSolutionForm />);
+
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new'));
+    });
+
+    it('autosaves a move added to the solution', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      openAttached({ moves: ['Nf3'], notes: ['develop'] });
+      await act(async () => {});
+
+      enterMove('e5');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+
+      await waitFor(() =>
+        expect(savePositionDraft).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: DRAFT_ID,
+            baseRevision: 3,
+            payload: expect.objectContaining({
+              solution: [
+                { san: 'Nf3', note: 'develop' },
+                { san: 'e5', note: '' },
+              ],
+            }),
+          })
+        )
+      );
+      // The slot follows the revision the server took, with the solution on screen.
+      await waitFor(() => expect(readSlot()).toMatchObject({ draftRevision: 4 }));
+      expect(readSlot().moves).toEqual(['Nf3', 'e5']);
+    });
+
+    it('saves before moving to the preview and carries ?draft= there', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      openAttached();
+      await act(async () => {});
+      enterMove('Nf3');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
+      });
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/preview?draft=${DRAFT_ID}`)
+      );
+      expect(vi.mocked(savePositionDraft).mock.invocationCallOrder[0]).toBeLessThan(
+        mockPush.mock.invocationCallOrder[0]!
+      );
+      expect(readSlot()).toMatchObject({ moves: ['Nf3'], draftId: DRAFT_ID, draftRevision: 4 });
+    });
+
+    it('stays on the step when the save did not reach the server, and says so', async () => {
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      openAttached();
+      await act(async () => {});
+      enterMove('Nf3');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
+      });
+
+      await waitFor(() => expect(savePositionDraft).toHaveBeenCalled());
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('statusError'));
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(readSlot().moves).toEqual([]);
+    });
+
+    it('still goes Back when the save failed, keeping the solution in the slot', async () => {
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      openAttached();
+      await act(async () => {});
+      enterMove('Nf3');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
+      });
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}&resumed=1`)
+      );
+      expect(savePositionDraft).toHaveBeenCalled();
+      expect(readSlot()).toMatchObject({ moves: ['Nf3'], draftId: DRAFT_ID });
+    });
+
+    it('shows the draft controls on the solution step', async () => {
+      openAttached();
+      await act(async () => {});
+      expect(screen.getByRole('button', { name: 'deleteDraft' })).toBeInTheDocument();
+    });
   });
 });
