@@ -4095,6 +4095,7 @@
   },
   "MypageDrafts": {
     "title": "下書き",
+    "sectionTitle": "作成途中の問題",
     "description": "作成途中のパズルとポジション記憶問題です。",
     "count": "{count} / {limit} 件",
     "empty": "下書きはありません",

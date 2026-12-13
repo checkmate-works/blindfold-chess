@@ -4095,6 +4095,7 @@
   },
   "MypageDrafts": {
     "title": "Borradores",
+    "sectionTitle": "Problemas en curso",
     "description": "Puzzles y problemas de memoria de posición que aún no has publicado.",
     "count": "{count} / {limit}",
     "empty": "No hay borradores",

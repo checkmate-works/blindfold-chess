@@ -4095,6 +4095,7 @@
   },
   "MypageDrafts": {
     "title": "Rascunhos",
+    "sectionTitle": "Problemas em andamento",
     "description": "Puzzles e problemas de memória de posição que você ainda não publicou.",
     "count": "{count} / {limit}",
     "empty": "Nenhum rascunho",
