@@ -10,6 +10,7 @@
  */
 import type { Square } from "@blindfold-chess/types";
 
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { DEFAULT_FEEDBACK_MS } from "../common/flash-policy";
 import {
@@ -17,7 +18,6 @@ import {
   generateSquareSequence,
   isPlainObject,
 } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { getSquareColor } from "./logic";
 import type { SquareColor } from "./types";
 
@@ -73,11 +73,5 @@ export const squareColorsChallengeDefinition: ChallengeModuleDefinition<
 
   minMeanThinkMs: MIN_MEAN_THINK_MS,
 
-  /**
-   * At the mean-thinking-time floor a run fits at most
-   * `60 s / MIN_MEAN_THINK_MS` answers (anything faster is refused anyway);
-   * 10 more keep an honest run near the floor from running out of questions.
-   */
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };

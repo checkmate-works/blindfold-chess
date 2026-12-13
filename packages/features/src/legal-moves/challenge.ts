@@ -8,10 +8,10 @@
  * records cannot drift apart. Pure (no React): it ships in the module's pure
  * barrel so server code can import it.
  */
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { DEFAULT_FEEDBACK_MS } from "../common/flash-policy";
 import type { RandomSource } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { generateBalancedMoveQuestions, isLegalMove } from "./logic";
 import type { MoveQuestion, PieceType } from "./types";
 
@@ -153,11 +153,5 @@ export const legalMovesChallengeDefinition: ChallengeModuleDefinition<
 
   minMeanThinkMs: MIN_MEAN_THINK_MS,
 
-  /**
-   * At the mean-thinking-time floor a run fits at most
-   * `60 s / MIN_MEAN_THINK_MS` answers (anything faster is refused anyway);
-   * 10 more keep an honest run near the floor from running out of questions.
-   */
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };
