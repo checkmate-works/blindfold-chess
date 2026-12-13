@@ -1,4 +1,5 @@
 import { validateFen } from '@blindfold-chess/features/chess-core';
+import { isStringArray } from '@blindfold-chess/features/common';
 
 import { readDraftSlot } from '@/lib/storage/session-draft';
 
@@ -13,10 +14,6 @@ export {
   clearDraftSlot as clearSessionDraft,
   writeDraftSlot as writeSessionDraft,
 } from '@/lib/storage/session-draft';
-
-export function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string');
-}
 
 /**
  * The fields every authoring draft carries: the schema version, the position

@@ -14,11 +14,7 @@ export type {
   UndoneMoveLog,
 } from "./types";
 export type { MoveInputMethod } from "./move-operation-log";
-export {
-  MOVE_INPUT_METHODS,
-  isMoveOperationLog,
-  isStringArray,
-} from "./move-operation-log";
+export { MOVE_INPUT_METHODS, isMoveOperationLog } from "./move-operation-log";
 export type { GameStats, MoveMarker } from "./compute-game-stats";
 export { computeGameStats, markerForLog } from "./compute-game-stats";
 export type { CastlingSide } from "./castling-notation";

@@ -1,12 +1,7 @@
-import { isPlainObject, isValidSquare } from '@blindfold-chess/features/common';
-import type { Square } from '@blindfold-chess/types';
+import { isPlainObject, isSquare } from '@blindfold-chess/features/common';
 
 import type { AnnotationColor, Arrow, BoardAnnotations, Circle } from './types';
 import { ANNOTATION_COLORS, EMPTY_BOARD_ANNOTATIONS, isEmptyBoardAnnotations } from './types';
-
-function isSquare(value: unknown): value is Square {
-  return typeof value === 'string' && isValidSquare(value);
-}
 
 function isColor(value: unknown): value is AnnotationColor {
   return typeof value === 'string' && (ANNOTATION_COLORS as readonly string[]).includes(value);

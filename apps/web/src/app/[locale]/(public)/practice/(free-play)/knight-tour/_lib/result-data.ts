@@ -1,9 +1,8 @@
 import {
-  type FieldGuard,
   isBoolean,
   isFiniteNumber,
   isPlainObject,
-  isValidSquare,
+  isSquare,
   parseEncodedJson,
   pickValidFields,
 } from '@blindfold-chess/features/common';
@@ -35,9 +34,6 @@ const DEFAULT_SETTINGS: KnightTourResultSettings = {
   startingSquare: 'a1',
   blindfoldMode: false,
 };
-
-const isSquare: FieldGuard<string> = (value): value is string =>
-  typeof value === 'string' && isValidSquare(value);
 
 const isVisitedEntry = (value: unknown): value is [string, number] =>
   Array.isArray(value) && value.length === 2 && isSquare(value[0]) && isFiniteNumber(value[1]);

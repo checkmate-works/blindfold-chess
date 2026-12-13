@@ -9,7 +9,7 @@
  * filled value, so the app treats a malformed response like a failed request.
  */
 
-import { isPlainObject } from "../common/utils";
+import { isPlainObject, isStringArray } from "../common/utils";
 
 /** The player's dojo record: ranks held, best challenge scores, completed step keys. */
 export type MobileDojoResponse = {
@@ -48,12 +48,6 @@ export type MobileDojoExamResponse = {
   grantedRanks: string[];
   highestRank: string | null;
 };
-
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === "string")
-  );
-}
 
 function isBestScore(
   value: unknown,

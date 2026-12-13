@@ -1,3 +1,4 @@
+import { isStringArray } from '@blindfold-chess/features/common';
 import type { PieceColor } from '@blindfold-chess/types';
 
 import type { EditorTab } from '../../_lib/board-editor-constants';
@@ -6,7 +7,6 @@ import {
   hasCommonDraftFields,
   hasOptionalDraftLink,
   hasOptionalTagFields,
-  isStringArray,
   readSessionDraft,
   writeSessionDraft,
 } from '../../_lib/session-draft-store';

@@ -1,4 +1,5 @@
-import { isMoveOperationLog, isStringArray } from "./move-operation-log";
+import { isStringArray } from "../common/utils";
+import { isMoveOperationLog } from "./move-operation-log";
 import type { UndoneMoveLog } from "./types";
 
 /**

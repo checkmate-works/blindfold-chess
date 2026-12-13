@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  MOVE_INPUT_METHODS,
-  isMoveOperationLog,
-  isStringArray,
-} from "./move-operation-log";
+import { isStringArray } from "../common/utils";
+import { MOVE_INPUT_METHODS, isMoveOperationLog } from "./move-operation-log";
 
 const MINIMAL = { inputMethod: "text", peekCount: 0, undoCount: 0 };
 

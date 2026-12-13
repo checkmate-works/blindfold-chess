@@ -17,6 +17,7 @@ import {
   type RandomSource,
   isPlainObject,
   isValidSquare,
+  isOneOf,
 } from "../common/utils";
 import { checkAnswer, generateSingleQuestion } from "./logic";
 import type { CoordinateQuestion } from "./types";
@@ -110,13 +111,6 @@ export function generateCoordinateTrainingBatch(
  * time stays far below it.
  */
 const MIN_MEAN_THINK_MS = 450;
-
-function isOneOf<T extends string>(
-  values: readonly T[],
-  raw: unknown,
-): raw is T {
-  return typeof raw === "string" && (values as readonly string[]).includes(raw);
-}
 
 export const coordinateQuizChallengeDefinition: ChallengeModuleDefinition<
   CoordinateQuizChallengeSettings,

@@ -1,3 +1,4 @@
+import { isOneOf } from '@blindfold-chess/features/common';
 import {
   PAWN_HIDE_MODES,
   PIECE_COLOR_MODES as PIECE_COLORS,
@@ -35,10 +36,6 @@ export const DEFAULT_PER_GAME_PREFERENCES: PerGamePreferences = {
   moveInputMode: 'text',
   aiReplyDuration: DEFAULT_AI_REPLY_DURATION,
 };
-
-function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
-  return typeof value === 'string' && (allowed as readonly string[]).includes(value);
-}
 
 /**
  * Normalize an arbitrary value into a complete, type-safe
@@ -90,12 +87,12 @@ export function normalisePerGamePreferences(
       typeof p.showOpponentPieces === 'boolean'
         ? p.showOpponentPieces
         : defaults.showOpponentPieces,
-    pieceShapeMode: isOneOf(p.pieceShapeMode, PIECE_SHAPE_MODES)
+    pieceShapeMode: isOneOf(PIECE_SHAPE_MODES, p.pieceShapeMode)
       ? p.pieceShapeMode
       : defaults.pieceShapeMode,
-    pieceColors: isOneOf(p.pieceColors, PIECE_COLORS) ? p.pieceColors : defaults.pieceColors,
-    pawnHideMode: isOneOf(p.pawnHideMode, PAWN_HIDE_MODES) ? p.pawnHideMode : defaults.pawnHideMode,
-    moveInputMode: isOneOf(p.moveInputMode, MOVE_INPUT_MODES)
+    pieceColors: isOneOf(PIECE_COLORS, p.pieceColors) ? p.pieceColors : defaults.pieceColors,
+    pawnHideMode: isOneOf(PAWN_HIDE_MODES, p.pawnHideMode) ? p.pawnHideMode : defaults.pawnHideMode,
+    moveInputMode: isOneOf(MOVE_INPUT_MODES, p.moveInputMode)
       ? p.moveInputMode
       : defaults.moveInputMode,
     aiReplyDuration: isAiReplyDuration(p.aiReplyDuration)
