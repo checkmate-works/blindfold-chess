@@ -535,7 +535,15 @@ describe('FeedClient', () => {
       window.dispatchEvent(new Event('scroll'));
     }
 
+    /** Lets the observer's grace period run out and the resulting page settle. */
+    async function passGracePeriod() {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+    }
+
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       vi.mocked(getFeed).mockReset();
       vi.mocked(Sentry.captureMessage).mockClear();
       // Run the frame-throttled check at once instead of on the next frame.
@@ -546,10 +554,11 @@ describe('FeedClient', () => {
     });
 
     afterEach(() => {
+      vi.useRealTimers();
       vi.restoreAllMocks();
     });
 
-    it('loads the next page when the sentinel scrolls into reach and the observer never fired, and reports it once', async () => {
+    it('waits for the observer, then loads and reports once when it never fires', async () => {
       vi.mocked(getFeed).mockResolvedValue({
         items: [makeTopicPostItem('via-scroll')],
         nextCursor: '2025-01-15T08:00:00.000Z',
@@ -562,10 +571,11 @@ describe('FeedClient', () => {
       await act(async () => {
         scrollSentinelTo(container, window.innerHeight + 100);
       });
+      // Within the grace period the observer still has its chance.
+      expect(vi.mocked(getFeed)).not.toHaveBeenCalled();
 
-      await waitFor(() => {
-        expect(screen.getByTestId('feed-card-via-scroll')).toBeInTheDocument();
-      });
+      await passGracePeriod();
+      expect(screen.getByTestId('feed-card-via-scroll')).toBeInTheDocument();
       expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(Sentry.captureMessage)).toHaveBeenCalledTimes(1);
 
@@ -573,35 +583,31 @@ describe('FeedClient', () => {
       await act(async () => {
         scrollSentinelTo(container, window.innerHeight);
       });
-      await waitFor(() => {
-        expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(2);
-      });
+      await passGracePeriod();
+      expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(2);
       expect(vi.mocked(Sentry.captureMessage)).toHaveBeenCalledTimes(1);
     });
 
-    it('does not report when the observer has already been firing on this mount', async () => {
-      vi.mocked(getFeed).mockResolvedValue({
-        items: [makeTopicPostItem('next')],
-        nextCursor: '2025-01-15T08:00:00.000Z',
-      });
+    it('stands down when the observer reports the sentinel within the grace period', async () => {
+      // The observer's page is still in flight when the grace period ends, so
+      // nothing has re-rendered the effect away: only the fallback's own
+      // "has the observer fired?" check keeps it from reporting a miss.
+      vi.mocked(getFeed).mockReturnValue(new Promise(() => {}));
 
       const { container } = render(
         <FeedClient {...defaultProps} initialCursor="2025-01-15T09:00:00.000Z" />
       );
 
       await act(async () => {
+        scrollSentinelTo(container, window.innerHeight + 100);
+      });
+      await act(async () => {
         triggerIntersection();
       });
-      await waitFor(() => {
-        expect(screen.getByTestId('feed-card-next')).toBeInTheDocument();
-      });
+      await passGracePeriod();
 
-      await act(async () => {
-        scrollSentinelTo(container, 0);
-      });
-      await waitFor(() => {
-        expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(2);
-      });
+      // One page, requested by the observer; the fallback neither loaded nor reported.
+      expect(vi.mocked(getFeed)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(Sentry.captureMessage)).not.toHaveBeenCalled();
     });
 
@@ -613,6 +619,7 @@ describe('FeedClient', () => {
       await act(async () => {
         scrollSentinelTo(container, window.innerHeight + 401);
       });
+      await passGracePeriod();
 
       expect(vi.mocked(getFeed)).not.toHaveBeenCalled();
       expect(vi.mocked(Sentry.captureMessage)).not.toHaveBeenCalled();
