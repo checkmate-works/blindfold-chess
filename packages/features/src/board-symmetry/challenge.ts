@@ -9,10 +9,10 @@
  */
 import { FILES, RANKS } from "@blindfold-chess/types";
 
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
 import { isPlainObject } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { checkSymmetryAnswer, generateProblem } from "./logic";
 import type { BoardSymmetryProblem } from "./types";
 
@@ -61,6 +61,5 @@ export const boardSymmetryChallengeDefinition: ChallengeModuleDefinition<
     checkSymmetryAnswer(answer.file, answer.rank, question).isCorrect,
   feedbackMs: (_settings, correct) => flashFeedbackDuration(correct),
   minMeanThinkMs: MIN_MEAN_THINK_MS,
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };

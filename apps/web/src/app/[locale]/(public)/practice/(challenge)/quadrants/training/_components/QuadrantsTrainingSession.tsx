@@ -2,7 +2,10 @@
 
 import { useCallback } from 'react';
 
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 import type {
   BoardOrientation,
   QuadrantId,
@@ -26,8 +29,6 @@ type Props = {
   orientation: BoardOrientation;
 };
 
-const BATCH_SIZE = 100;
-
 export default function QuadrantsTrainingSession({ locale, orientation }: Props) {
   const {
     currentQuestion,
@@ -38,8 +39,8 @@ export default function QuadrantsTrainingSession({ locale, orientation }: Props)
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<QuadrantQuestion, QuadrantId>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateQuadrantQuestionBatch(BATCH_SIZE, orientation),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () => generateQuadrantQuestionBatch(TRAINING_BATCH_SIZE, orientation),
     checkAnswer: (question, selectedQuadrant) =>
       checkQuadrantAnswer(question.square, selectedQuadrant),
     feedbackDelayMs: quadrantFeedbackDuration,

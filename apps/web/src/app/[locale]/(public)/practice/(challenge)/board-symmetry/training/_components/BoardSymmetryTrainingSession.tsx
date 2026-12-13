@@ -13,7 +13,10 @@ import type {
   SymmetryPick,
 } from '@blindfold-chess/features/board-symmetry';
 import { FEEDBACK_FLASH_MS, applyCoordinateBackspace } from '@blindfold-chess/features/common';
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
 import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
@@ -25,8 +28,6 @@ import { BoardSymmetryTrainingPlaying } from './BoardSymmetryTrainingPlaying';
 type Props = {
   locale: Locale;
 };
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed board-symmetry drill. The session flow — the problem list, the
@@ -55,7 +56,7 @@ export default function BoardSymmetryTrainingSession({ locale }: Props) {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<BoardSymmetryProblem, SymmetryAnswer>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: (size) => Array.from({ length: size }, () => generateProblem()),
     checkAnswer: (question, { file, rank }) => checkSymmetryAnswer(file, rank, question).isCorrect,
     feedbackDelayMs: (correct) =>

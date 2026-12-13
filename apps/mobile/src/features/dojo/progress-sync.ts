@@ -42,16 +42,17 @@ import {
   withGuestImported,
   withoutSettledSteps,
 } from "./progress-store";
+import { createListeners } from "../../lib/listeners";
 
 /** The server's record for one user, as last read. */
 export type ServerDojoProgress = DojoProgress & { readonly userId: string };
 
 let server: ServerDojoProgress | undefined;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function setServer(next: ServerDojoProgress | undefined) {
   server = next;
-  for (const listener of listeners) listener();
+  listeners.notify();
 }
 
 /** Where the last record read is kept between launches. */
@@ -170,15 +171,8 @@ export function getServerDojoProgress(): ServerDojoProgress | undefined {
   return server;
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 export function useServerDojoProgress(): ServerDojoProgress | undefined {
-  return useSyncExternalStore(subscribe, () => server);
+  return useSyncExternalStore(listeners.subscribe, () => server);
 }
 
 /** Forgets the record and any running sync. Tests only. */

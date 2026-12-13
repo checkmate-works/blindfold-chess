@@ -11,13 +11,14 @@
 import type { BoardOrientation, Square } from "@blindfold-chess/types";
 import { BOARD_ORIENTATIONS } from "@blindfold-chess/types";
 
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import {
   type RandomSource,
   isPlainObject,
   isValidSquare,
+  isOneOf,
 } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { checkAnswer, generateSingleQuestion } from "./logic";
 import type { CoordinateQuestion } from "./types";
 
@@ -111,13 +112,6 @@ export function generateCoordinateTrainingBatch(
  */
 const MIN_MEAN_THINK_MS = 450;
 
-function isOneOf<T extends string>(
-  values: readonly T[],
-  raw: unknown,
-): raw is T {
-  return typeof raw === "string" && (values as readonly string[]).includes(raw);
-}
-
 export const coordinateQuizChallengeDefinition: ChallengeModuleDefinition<
   CoordinateQuizChallengeSettings,
   CoordinateQuestion,
@@ -163,11 +157,5 @@ export const coordinateQuizChallengeDefinition: ChallengeModuleDefinition<
 
   minMeanThinkMs: MIN_MEAN_THINK_MS,
 
-  /**
-   * At the mean-thinking-time floor a run fits at most
-   * `60 s / MIN_MEAN_THINK_MS` answers (anything faster is refused anyway);
-   * 10 more keep an honest run near the floor from running out of questions.
-   */
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };

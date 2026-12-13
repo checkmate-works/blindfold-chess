@@ -3,20 +3,17 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 
 import type { ServerTranslator } from '@/i18n/translator';
-import { desc, sql } from 'drizzle-orm';
+import { desc } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { db } from '@/lib/db';
+import { countRows } from '@/lib/db/list-query';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { getPaginationParams } from '@/lib/pagination';
 
 import { AdminDataTable } from './AdminDataTable';
 import { AdminNewButton } from './AdminNewButton';
 import { AdminPaginationNav } from './AdminPaginationNav';
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type AdminListPageConfig<T> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,14 +32,11 @@ export function createAdminListPage<T>(config: AdminListPageConfig<T>) {
   }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
   }) {
-    const { page } = await searchParamsCache.parse(searchParams);
+    const { page } = await pageSearchParamsCache.parse(searchParams);
     const t = await getTranslations({ locale: 'en', namespace: config.translationNamespace });
 
-    const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(config.table);
-    const { currentPage, totalPages, limit, offset } = getPaginationParams(
-      page,
-      Number(countResult.count)
-    );
+    const totalCount = await countRows(config.table);
+    const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
 
     const items = (await db
       .select()

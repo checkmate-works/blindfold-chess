@@ -6,12 +6,12 @@ import { notFound, redirect } from 'next/navigation';
 
 import { validateFenStructure } from '@blindfold-chess/features/chess-core';
 import type { User } from '@supabase/supabase-js';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 
 import { getAuthenticatedUser, getOptionalUser } from '@/lib/auth';
 import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import type { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref } from '@/lib/pagination';
 import { type PositionDraftSeed, loadPositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import { loadPositionCreateContext } from '@/lib/positions/create-page-context';
@@ -203,10 +203,6 @@ export function createPositionHistoryPage(route: PositionRouteKind) {
 
 const FORKS_PAGE_SIZE = 20;
 
-const forksSearchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
-
 /**
  * Build the `generateMetadata` + `Page` pair for a position's forks listing
  * (`/practice/<slug>/[id]/forks`): a paginated list of every fork that
@@ -232,7 +228,7 @@ export function createPositionForksPage(route: PositionRouteKind) {
 
   async function Page({ params, searchParams }: IdSearchProps) {
     const { locale, id } = await params;
-    const { page } = await forksSearchParamsCache.parse(searchParams);
+    const { page } = await pageSearchParamsCache.parse(searchParams);
 
     const parent = await getPositionById({ id, type: positionType });
     if (!parent) notFound();

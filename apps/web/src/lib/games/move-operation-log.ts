@@ -8,5 +8,4 @@ export {
   MOVE_INPUT_METHODS,
   type MoveInputMethod,
   isMoveOperationLog,
-  isStringArray,
 } from '@blindfold-chess/features/game-record';

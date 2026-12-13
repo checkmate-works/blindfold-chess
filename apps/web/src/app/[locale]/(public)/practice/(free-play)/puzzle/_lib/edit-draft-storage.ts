@@ -1,8 +1,9 @@
+import { isStringArray } from '@blindfold-chess/features/common';
+
 import type { EditorTab, SideToMove } from '../../_lib/board-editor-constants';
 import {
   clearSessionDraft,
   hasCommonDraftFields,
-  isStringArray,
   readSessionDraft,
   writeSessionDraft,
 } from '../../_lib/session-draft-store';

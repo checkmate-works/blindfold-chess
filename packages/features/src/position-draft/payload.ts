@@ -1,3 +1,4 @@
+import { isPlainObject } from "../common/utils";
 import { MAX_SOLUTION_MOVES } from "../puzzle/limits";
 
 import {
@@ -65,10 +66,6 @@ const PAYLOAD_KEYS = [
 ] as const;
 
 const SOLUTION_MOVE_KEYS = ["san", "note"] as const;
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
 
 function hasExactlyKeys(
   obj: Record<string, unknown>,

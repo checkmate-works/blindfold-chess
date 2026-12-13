@@ -9,12 +9,12 @@ import { AdminExternalLink } from '@/app/admin/_components/AdminExternalLink';
 import { AdminListSummary } from '@/app/admin/_components/AdminListSummary';
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { AdminPaginationNav } from '@/app/admin/_components/AdminPaginationNav';
-import { adminPageSearchParamsCache } from '@/app/admin/_lib/admin-search-params';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { countChunks, listChunks } from '@/lib/chunks/queries';
 import { truncateContent } from '@/lib/content/truncate-content';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import { BoardThumbnail } from '@/lib/positions/ui/BoardThumbnail';
 
@@ -30,7 +30,7 @@ export default async function AdminChunksPage({
 }) {
   await requireAdminPage();
 
-  const { page } = await adminPageSearchParamsCache.parse(searchParams);
+  const { page } = await pageSearchParamsCache.parse(searchParams);
 
   const totalCount = await countChunks({});
 

@@ -3,7 +3,10 @@
 import { useCallback } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
 import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
@@ -20,8 +23,6 @@ type Props = {
   /** The `piece` the session is drilling, carried on into the challenge CTA. */
   selectedPiece: string;
 };
-
-const BATCH_SIZE = 100;
 
 export default function LegalMovesTrainingSession({
   locale,
@@ -41,8 +42,8 @@ export default function LegalMovesTrainingSession({
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<MoveQuestion, { userAnswer: boolean; isLegal: boolean }>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateBalancedMoveQuestions(BATCH_SIZE, selectedPieces),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () => generateBalancedMoveQuestions(TRAINING_BATCH_SIZE, selectedPieces),
     checkAnswer: (question, { userAnswer, isLegal }) => userAnswer === isLegal,
     feedbackDelayMs: 500,
   });

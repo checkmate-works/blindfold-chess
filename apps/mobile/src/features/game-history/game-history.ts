@@ -14,6 +14,7 @@ import {
   type PlayerResult,
 } from "@blindfold-chess/features/ai-game";
 import type { Side } from "@blindfold-chess/types";
+import { createListeners } from "../../lib/listeners";
 
 /**
  * One game against the engine, as kept on the device. It is written after
@@ -237,7 +238,7 @@ export function lastLoadedSavedGames(): SavedGame[] | null {
   return lastLoaded;
 }
 
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 /**
  * Calls `listener` after every write to the saved games, for a view that
@@ -246,10 +247,7 @@ const listeners = new Set<() => void>();
  * lists, `useSavedGames`). Returns the unsubscribe function.
  */
 export function subscribeToSavedGames(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return listeners.subscribe(listener);
 }
 
 /**
@@ -266,7 +264,7 @@ function enqueueWrite(
   const run = async () => {
     const games = await loadSavedGames();
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(update(games)));
-    for (const listener of listeners) listener();
+    listeners.notify();
   };
   // A failed write must not stop the ones queued behind it.
   writes = writes.then(run, run);

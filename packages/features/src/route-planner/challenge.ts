@@ -9,10 +9,10 @@
  */
 import type { Square } from "@blindfold-chess/types";
 
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
 import { isPlainObject, isValidSquare } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { evaluateAttempt } from "./attempt";
 import { generateProblem } from "./generate";
 import type { RoutePlannerPieceType, RoutePlannerProblem } from "./types";
@@ -117,6 +117,5 @@ export const routePlannerChallengeDefinition: ChallengeModuleDefinition<
   },
   feedbackMs: (_settings, correct) => flashFeedbackDuration(correct),
   minMeanThinkMs: MIN_MEAN_THINK_MS,
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };

@@ -2,7 +2,10 @@ import { useCallback } from "react";
 import { StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 import {
   checkQuadrantAnswer,
   generateQuadrantQuestionBatch,
@@ -23,8 +26,6 @@ import {
 } from "../../../../features/quadrants/components";
 import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed quadrants drill: no clock and no lives, from the side picked on
@@ -47,8 +48,9 @@ export default function QuadrantsTraining() {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<QuadrantQuestion, QuadrantId>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateQuadrantQuestionBatch(BATCH_SIZE, orientation),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () =>
+      generateQuadrantQuestionBatch(TRAINING_BATCH_SIZE, orientation),
     checkAnswer: (question, selectedQuadrant) =>
       checkQuadrantAnswer(question.square, selectedQuadrant),
     feedbackDelayMs: quadrantFeedbackDuration,

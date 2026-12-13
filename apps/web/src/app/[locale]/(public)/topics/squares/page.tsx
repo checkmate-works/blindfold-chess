@@ -9,10 +9,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
-
 import { getOptionalUser } from '@/lib/auth';
 import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, getPaginationParams } from '@/lib/pagination';
 
 import { TopicCardSkeleton } from '@/app/[locale]/(public)/topics/_components/TopicCardSkeleton';
@@ -30,10 +29,6 @@ import { getPostCountAcrossSquares, getPostsAcrossSquaresPaginated } from './_li
 
 export const dynamic = 'force-dynamic';
 
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({
     params,
@@ -45,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function SquaresContent({ params, searchParams }: Props) {
   const { locale } = await params;
   const [{ page }, t] = await Promise.all([
-    searchParamsCache.parse(searchParams),
+    pageSearchParamsCache.parse(searchParams),
     getTranslations({ locale, namespace: 'topics' }),
   ]);
   const [user, totalCount] = await Promise.all([getOptionalUser(), getPostCountAcrossSquares()]);

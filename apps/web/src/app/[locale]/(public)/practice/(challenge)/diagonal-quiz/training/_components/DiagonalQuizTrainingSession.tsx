@@ -9,7 +9,10 @@ import {
   isValidDiagonalAnswer,
   normalizeDiagonal,
 } from '@blindfold-chess/features/diagonal-quiz';
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 import type { Square } from '@blindfold-chess/types';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
@@ -22,8 +25,6 @@ import { DiagonalQuizTrainingPlaying } from './DiagonalQuizTrainingPlaying';
 type Props = {
   locale: Locale;
 };
-
-const BATCH_SIZE = 100;
 
 export default function DiagonalQuizTrainingSession({ locale }: Props) {
   const {
@@ -38,8 +39,9 @@ export default function DiagonalQuizTrainingSession({ locale }: Props) {
     handleNextAfterSkip,
     handleNextAfterIncorrect,
   } = useBatchTrainingSession<Square, { diagonalAnswer: string; antiDiagonalAnswer: string }>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateSquareSequence(BATCH_SIZE, Math.random, EXCLUDED_QUIZ_SQUARES),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () =>
+      generateSquareSequence(TRAINING_BATCH_SIZE, Math.random, EXCLUDED_QUIZ_SQUARES),
     checkAnswer: (square, { diagonalAnswer, antiDiagonalAnswer }) => {
       const { diagonal, antiDiagonal } = getDiagonals(square);
 

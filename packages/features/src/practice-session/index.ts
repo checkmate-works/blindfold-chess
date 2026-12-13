@@ -1,6 +1,9 @@
 "use client";
 
-export { useBatchTrainingSession } from "./use-batch-training-session";
+export {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "./use-batch-training-session";
 export { useBufferedQuestions } from "./use-buffered-questions";
 export type { UseBufferedQuestionsOptions } from "./use-buffered-questions";
 export type {

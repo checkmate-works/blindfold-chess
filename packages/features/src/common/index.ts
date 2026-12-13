@@ -45,7 +45,10 @@ export {
   generateRandomSquare,
   generateSquareSequence,
   shuffleArray,
+  isOneOf,
   isPlainObject,
+  isSquare,
+  isStringArray,
 } from "./utils";
 export type { DisplayPieceType } from "./piece-glyphs";
 export {

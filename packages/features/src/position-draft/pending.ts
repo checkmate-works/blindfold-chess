@@ -1,4 +1,5 @@
 import type { PersistentStorage } from "../common/persistent-storage";
+import { isPlainObject } from "../common/utils";
 
 import { readPositionDraftPayload } from "./payload";
 import {
@@ -32,10 +33,6 @@ export function pendingPositionDraftKey(
   return draftId === null
     ? `${KEY_PREFIX}new_${kind}`
     : `${KEY_PREFIX}${draftId}`;
-}
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 /**

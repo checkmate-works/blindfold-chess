@@ -5,6 +5,7 @@ import {
   PIECE_SHAPE_MODES,
 } from "@blindfold-chess/types";
 
+import { isOneOf } from "../common/utils";
 import type { GamePreferences } from "./types";
 import {
   BUTTON_INPUT_PIECE_LABELS,
@@ -14,15 +15,6 @@ import {
   isBoardVisibility,
   legacyToBoardVisibility,
 } from "./values";
-
-function isOneOf<T extends string>(
-  values: readonly T[],
-  value: unknown,
-): value is T {
-  return (
-    typeof value === "string" && (values as readonly string[]).includes(value)
-  );
-}
 
 /**
  * Validate and sanitise a parsed stored preferences payload.

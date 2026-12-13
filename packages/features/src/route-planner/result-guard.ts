@@ -1,11 +1,8 @@
 import type { Square } from "@blindfold-chess/types";
 
 import { isBoolean } from "../common/pick-valid-fields";
-import { isPlainObject, isValidSquare } from "../common/utils";
+import { isPlainObject, isSquare } from "../common/utils";
 import { ROUTE_PLANNER_PIECES, type RoutePlannerProblemResult } from "./types";
-
-const isSquare = (value: unknown): value is Square =>
-  typeof value === "string" && isValidSquare(value);
 
 const isSquarePath = (value: unknown): value is Square[] =>
   Array.isArray(value) && value.every(isSquare);

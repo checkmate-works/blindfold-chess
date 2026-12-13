@@ -7,11 +7,11 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
-import { createSearchParamsCache, parseAsInteger } from 'nuqs/server';
 import { FiSettings } from 'react-icons/fi';
 
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getMutedNotificationTypes } from '@/lib/notifications/mutes';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, clampPage } from '@/lib/pagination';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
 
@@ -22,10 +22,6 @@ import type { LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 
 import { MarkAllReadButton, NotificationItem } from './_components';
 import { getNotifications, getUnreadCount } from './_lib/queries';
-
-const searchParamsCache = createSearchParamsCache({
-  page: parseAsInteger.withDefault(1),
-});
 
 type Props = LocaleSearchPageProps;
 
@@ -43,7 +39,7 @@ export default async function NotificationsPage({ params, searchParams }: Props)
   const t = await getTranslations({ locale, namespace: 'MypageNotifications' });
 
   const user = await getAuthenticatedUser();
-  const { page } = await searchParamsCache.parse(searchParams);
+  const { page } = await pageSearchParamsCache.parse(searchParams);
   const [[{ items, totalPages }, unreadCount, mutedTypes], profile] = await Promise.all([
     Promise.all([
       getNotifications(user.id, page),

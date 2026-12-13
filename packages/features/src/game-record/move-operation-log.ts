@@ -1,4 +1,5 @@
 import type { MoveSquares } from "../board-display/types";
+import { isStringArray } from "../common/utils";
 import type { MoveOperationLog } from "./types";
 
 /**
@@ -25,11 +26,6 @@ export const MOVE_INPUT_METHODS = [
 ] as const;
 
 export type MoveInputMethod = (typeof MOVE_INPUT_METHODS)[number];
-
-/** Shape guard for a `string[]` slot on an untrusted record. */
-export function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((s) => typeof s === "string");
-}
 
 /** Shape guard for one {@link MoveOperationLog.invalidAttemptSquares} slot. */
 function isAttemptSquaresSlot(value: unknown): value is MoveSquares | null {

@@ -9,7 +9,10 @@ import {
   legalMovesPiecesForSelection,
   type LegalMovesPieceSelection,
 } from "@blindfold-chess/features/legal-moves";
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 
 import { PracticeTrainingScreen } from "../../../../components";
 import { useCloseSession } from "../../../../navigation/use-close-session";
@@ -21,8 +24,6 @@ import type {
 import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { spacing } from "../../../../theme";
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed legal-moves drill: the same question panel as the timed session,
@@ -47,9 +48,9 @@ export default function LegalMovesTraining() {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<MoveQuestion, boolean>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: () =>
-      generateBalancedMoveQuestions(BATCH_SIZE, selectedPieces),
+      generateBalancedMoveQuestions(TRAINING_BATCH_SIZE, selectedPieces),
     checkAnswer: (question, userAnswer) =>
       userAnswer === isLegalMove(question.from, question.to, question.piece),
     feedbackDelayMs: 500,

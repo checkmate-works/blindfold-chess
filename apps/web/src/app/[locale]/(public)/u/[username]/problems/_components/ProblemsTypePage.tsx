@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
 
@@ -10,7 +11,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { ProfileShell } from '../../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../../_lib/archive-metadata';
 import { loadProfileArchiveContext, resolveProfileViewer } from '../../_lib/load-archive-context';
-import { pageSearchParamsCache } from '../../_lib/page-search-params';
 import { loadProblemsPageData } from '../_lib/load-problems-page-data';
 import { ProblemPositionList } from './ProblemPositionList';
 import { ProblemTypeTabs } from './ProblemTypeTabs';

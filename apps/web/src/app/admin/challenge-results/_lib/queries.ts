@@ -26,6 +26,7 @@ import {
   profiles,
 } from '@/lib/db';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
+import { countRows } from '@/lib/db/list-query';
 import { getPaginationParams } from '@/lib/pagination';
 
 /**
@@ -173,8 +174,7 @@ export async function getChallengeResultListPage(
 
   const where = buildWhere(filters);
 
-  const [countRow] = await db.select({ count: count() }).from(challengeResults).where(where);
-  const totalCount = Number(countRow?.count ?? 0);
+  const totalCount = await countRows(challengeResults, where);
   const { currentPage, totalPages, limit, offset } = getPaginationParams(requestedPage, totalCount);
 
   const results = await db

@@ -6,13 +6,13 @@ import { AdminDataTable } from '@/app/admin/_components/AdminDataTable';
 import { AdminListSummary } from '@/app/admin/_components/AdminListSummary';
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { AdminPaginationNav } from '@/app/admin/_components/AdminPaginationNav';
-import { adminPageSearchParamsCache } from '@/app/admin/_lib/admin-search-params';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import type { Position } from '@/lib/db';
+import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import { countPositions, listPositions } from '@/lib/positions/queries';
 import type { PositionType } from '@/lib/positions/types';
@@ -51,7 +51,7 @@ export async function PositionsListPage({
   renderRowAction,
   searchParams,
 }: PositionsListPageProps) {
-  const { page } = await adminPageSearchParamsCache.parse(searchParams);
+  const { page } = await pageSearchParamsCache.parse(searchParams);
 
   const totalCount = await countPositions({ type });
 

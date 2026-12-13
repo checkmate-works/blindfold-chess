@@ -3,7 +3,10 @@
 import { useCallback } from 'react';
 
 import { generateSquareSequence } from '@blindfold-chess/features/common';
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 import type { SquareColor } from '@blindfold-chess/features/square-colors';
 import { getSquareColor } from '@blindfold-chess/features/square-colors';
 
@@ -19,8 +22,6 @@ type Props = {
   locale: Locale;
 };
 
-const BATCH_SIZE = 100;
-
 export default function SquareColorsTrainingSession({ locale }: Props) {
   const { preferences, isLoaded } = useGamePreferences();
 
@@ -33,8 +34,8 @@ export default function SquareColorsTrainingSession({ locale }: Props) {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<string, SquareColor>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateSquareSequence(BATCH_SIZE),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () => generateSquareSequence(TRAINING_BATCH_SIZE),
     checkAnswer: (square, selectedColor) => selectedColor === getSquareColor(square),
     feedbackDelayMs: 500,
   });

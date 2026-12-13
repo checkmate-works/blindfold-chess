@@ -9,10 +9,10 @@
  */
 import type { Square } from "@blindfold-chess/types";
 
+import { maxQuestionsFor } from "../challenge-attempt/max-questions";
 import type { ChallengeModuleDefinition } from "../challenge-attempt/types";
 import { flashFeedbackDuration } from "../common/flash-policy";
 import { generateSquareSequence, isPlainObject } from "../common/utils";
-import { CHALLENGE_TIME_LIMIT } from "../practice-registry/challenge-rules";
 import { EXCLUDED_QUIZ_SQUARES, scoreDiagonalAnswer } from "./logic";
 
 /** The diagonal quiz has no variants: every run plays the same leaderboard. */
@@ -67,6 +67,5 @@ export const diagonalQuizChallengeDefinition: ChallengeModuleDefinition<
       .isCorrect,
   feedbackMs: (_settings, correct) => flashFeedbackDuration(correct),
   minMeanThinkMs: MIN_MEAN_THINK_MS,
-  maxQuestions:
-    Math.ceil((CHALLENGE_TIME_LIMIT * 1000) / MIN_MEAN_THINK_MS) + 10,
+  maxQuestions: maxQuestionsFor(MIN_MEAN_THINK_MS),
 };

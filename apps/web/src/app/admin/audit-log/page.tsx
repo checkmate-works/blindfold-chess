@@ -11,11 +11,12 @@ import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { findPurgedUserIds } from '@/app/admin/_lib/find-purged-user-ids';
 import { formatDateTime } from '@/app/admin/_lib/format';
 import { resolveUserFilter } from '@/app/admin/_lib/resolve-user-filter';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import { db, moderationActions, profiles } from '@/lib/db';
+import { countRows } from '@/lib/db/list-query';
 import type { ModerationActionType } from '@/lib/moderation/audit';
 import { getPaginationParams } from '@/lib/pagination';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -88,14 +89,8 @@ export default async function AdminAuditLogPage({
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   // Get total count for pagination
-  const [countResult] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(moderationActions)
-    .where(whereClause);
-  const { currentPage, totalPages, limit, offset } = getPaginationParams(
-    page,
-    Number(countResult.count)
-  );
+  const totalCount = await countRows(moderationActions, whereClause);
+  const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
 
   // Fetch logs for current page
   const logs =

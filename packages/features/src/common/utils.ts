@@ -179,3 +179,28 @@ export function isPlainObject(
 ): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** Whether `value` is an array whose every element is a string. */
+export function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === "string")
+  );
+}
+
+/**
+ * Whether `value` is one of the string literals in `values`, narrowing an
+ * untrusted value to the union the list declares.
+ */
+export function isOneOf<T extends string>(
+  values: readonly T[],
+  value: unknown,
+): value is T {
+  return (
+    typeof value === "string" && (values as readonly string[]).includes(value)
+  );
+}
+
+/** Whether an untrusted `value` is a square name (`a1` to `h8`). */
+export function isSquare(value: unknown): value is Square {
+  return typeof value === "string" && isValidSquare(value);
+}

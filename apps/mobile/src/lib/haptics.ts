@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
+import { createListeners } from "./listeners";
 
 /**
  * Every vibration the app makes, one function per thing that happened, and
@@ -85,11 +86,7 @@ const LIFT: Pattern = {
 const STORAGE_KEY = "HAPTICS_ENABLED";
 
 let enabled = true;
-const listeners = new Set<() => void>();
-
-function notify(): void {
-  for (const listener of listeners) listener();
-}
+const listeners = createListeners();
 
 /**
  * Reads the stored switch into memory. Called once at startup, before the
@@ -101,13 +98,13 @@ function notify(): void {
 export async function loadHapticsPreference(): Promise<void> {
   const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
   enabled = stored !== "false";
-  notify();
+  listeners.notify();
 }
 
 /** Turns every vibration on or off and keeps the choice on the device. */
 export function setHapticsEnabled(value: boolean): void {
   enabled = value;
-  notify();
+  listeners.notify();
   void AsyncStorage.setItem(STORAGE_KEY, String(value)).catch(() => {});
 }
 
@@ -115,14 +112,13 @@ export function isHapticsEnabled(): boolean {
   return enabled;
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 /** The switch's current value, for the settings row. */
 export function useHapticsEnabled(): boolean {
-  return useSyncExternalStore(subscribe, isHapticsEnabled, isHapticsEnabled);
+  return useSyncExternalStore(
+    listeners.subscribe,
+    isHapticsEnabled,
+    isHapticsEnabled,
+  );
 }
 
 /**
