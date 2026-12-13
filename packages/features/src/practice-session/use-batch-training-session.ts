@@ -65,13 +65,20 @@ export type UseBatchTrainingSessionReturn<TQuestion, TAnswerData> = {
 };
 
 /**
+ * Questions per generated batch of an untimed training drill: the hook's
+ * default `batchSize`, and the count the callers' generators are asked for.
+ * Another batch is appended when the player reaches the end of one.
+ */
+export const TRAINING_BATCH_SIZE = 100;
+
+/**
  * Untimed, endless drill over a pre-generated question list. Unlike
  * `useTimedSession` there is no countdown, clock or end condition: the
  * caller decides when to stop. `currentQuestion` is `null` until the first
  * batch has been generated in the mount effect.
  */
 export function useBatchTrainingSession<TQuestion, TAnswerData>({
-  batchSize = 100,
+  batchSize = TRAINING_BATCH_SIZE,
   generateBatch,
   checkAnswer,
   feedbackDelayMs = 500,

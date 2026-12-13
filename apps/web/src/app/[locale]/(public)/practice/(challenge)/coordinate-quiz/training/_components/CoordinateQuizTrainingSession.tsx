@@ -6,7 +6,10 @@ import {
   COORDINATE_QUIZ_FEEDBACK_MS,
   generateCoordinateTrainingBatch,
 } from '@blindfold-chess/features/coordinate-quiz';
-import { useBatchTrainingSession } from '@blindfold-chess/features/practice-session';
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from '@blindfold-chess/features/practice-session';
 import type { Square } from '@blindfold-chess/types';
 
 import { useTrainingSessionShell } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-training-session-shell';
@@ -22,8 +25,6 @@ type Props = {
   locale: Locale;
   boardOrientation: string;
 };
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed coordinate quiz. The session flow — the question list, the
@@ -49,7 +50,7 @@ export default function CoordinateQuizTrainingSession({
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<CoordinateQuestion, Square>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: (size) => generateCoordinateTrainingBatch(boardOrientation, size),
     checkAnswer: (question, square) => checkAnswer(square, question.targetSquare),
     feedbackDelayMs: COORDINATE_QUIZ_FEEDBACK_MS,

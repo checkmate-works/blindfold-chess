@@ -13,7 +13,10 @@ import {
   scoreDiagonalAnswer,
 } from "@blindfold-chess/features/diagonal-quiz";
 import { useDiagonalInput } from "@blindfold-chess/features/diagonal-quiz/client";
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 import type { Square } from "@blindfold-chess/types";
 
 import { Button, PracticeTrainingScreen } from "../../../../components";
@@ -24,8 +27,6 @@ import {
 } from "../../../../features/diagonal-quiz/components";
 import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
-
-const BATCH_SIZE = 100;
 
 type DiagonalAnswer = { diagonalAnswer: string; antiDiagonalAnswer: string };
 
@@ -52,9 +53,13 @@ export default function DiagonalQuizTraining() {
     handleNextAfterSkip,
     handleNextAfterIncorrect,
   } = useBatchTrainingSession<Square, DiagonalAnswer>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: () =>
-      generateSquareSequence(BATCH_SIZE, Math.random, EXCLUDED_QUIZ_SQUARES),
+      generateSquareSequence(
+        TRAINING_BATCH_SIZE,
+        Math.random,
+        EXCLUDED_QUIZ_SQUARES,
+      ),
     checkAnswer: (square, { diagonalAnswer, antiDiagonalAnswer }) =>
       scoreDiagonalAnswer(square, diagonalAnswer, antiDiagonalAnswer).isCorrect,
     feedbackDelayMs: (isCorrect) =>

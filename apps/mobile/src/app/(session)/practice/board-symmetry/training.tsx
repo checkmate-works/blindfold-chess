@@ -11,15 +11,16 @@ import type {
   SymmetryPick,
 } from "@blindfold-chess/features/board-symmetry";
 import { FEEDBACK_FLASH_MS } from "@blindfold-chess/features/common";
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 
 import { PracticeTrainingScreen } from "../../../../components";
 import { QuestionPanel } from "../../../../features/board-symmetry/components";
 import { answerHaptics } from "../../../../lib/haptics";
 import { spacing } from "../../../../theme";
 import { useCloseSession } from "../../../../navigation/use-close-session";
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed board-symmetry drill (the web's `/board-symmetry/training`): the
@@ -48,7 +49,7 @@ export default function BoardSymmetryTraining() {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<BoardSymmetryProblem, SymmetryAnswer>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: (size) =>
       Array.from({ length: size }, () => generateProblem()),
     checkAnswer: (problem, { file, rank }) =>

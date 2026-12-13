@@ -2,7 +2,10 @@ import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { generateSquareSequence } from "@blindfold-chess/features/common";
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 import { getSquareColor } from "@blindfold-chess/features/square-colors";
 
 import { PracticeTrainingScreen } from "../../../../components";
@@ -12,8 +15,6 @@ import type { SquareColor } from "../../../../features/square-colors/lib/types";
 import { answerHaptics } from "../../../../lib/haptics";
 import { useGamePreferences } from "../../../../lib/game-preferences";
 import { spacing } from "../../../../theme";
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed square-colours drill. Like the web training screen, the answer
@@ -32,8 +33,8 @@ export default function SquareColorsTraining() {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<string, SquareColor>({
-    batchSize: BATCH_SIZE,
-    generateBatch: () => generateSquareSequence(BATCH_SIZE),
+    batchSize: TRAINING_BATCH_SIZE,
+    generateBatch: () => generateSquareSequence(TRAINING_BATCH_SIZE),
     checkAnswer: (square, selectedColor) =>
       selectedColor === getSquareColor(square),
     feedbackDelayMs: 500,

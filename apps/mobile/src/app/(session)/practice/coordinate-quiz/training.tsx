@@ -6,7 +6,10 @@ import {
   checkAnswer,
   generateCoordinateTrainingBatch,
 } from "@blindfold-chess/features/coordinate-quiz";
-import { useBatchTrainingSession } from "@blindfold-chess/features/practice-session";
+import {
+  TRAINING_BATCH_SIZE,
+  useBatchTrainingSession,
+} from "@blindfold-chess/features/practice-session";
 import type { Square } from "@blindfold-chess/types";
 
 import { PracticeTrainingScreen } from "../../../../components";
@@ -23,8 +26,6 @@ import { answerHaptics } from "../../../../lib/haptics";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { spacing } from "../../../../theme";
-
-const BATCH_SIZE = 100;
 
 /**
  * Untimed coordinate quiz: the session's board and target, with no clock
@@ -48,7 +49,7 @@ export default function CoordinateQuizTraining() {
     incorrectCount,
     handleAnswer,
   } = useBatchTrainingSession<CoordinateQuestion, Square>({
-    batchSize: BATCH_SIZE,
+    batchSize: TRAINING_BATCH_SIZE,
     generateBatch: (size) => generateCoordinateTrainingBatch(orientation, size),
     checkAnswer: (question, square) =>
       checkAnswer(square, question.targetSquare),
