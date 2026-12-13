@@ -209,6 +209,33 @@ export const RATE_LIMITS = {
   createPuzzle: { action: 'create_puzzle', maxAttempts: 10, windowMs: 3_600_000 },
   updatePuzzle: { action: 'update_puzzle', maxAttempts: 20, windowMs: 3_600_000 },
   deletePuzzle: { action: 'delete_puzzle', maxAttempts: 10, windowMs: 3_600_000 },
+  /**
+   * Starting a private position draft (puzzle / position-memory). Looser than
+   * `createPosition` because a draft is private scratch space, not a post;
+   * the per-user row cap on drafts is the real bound on how many exist.
+   */
+  createPositionDraft: {
+    action: 'create_position_draft',
+    maxAttempts: 30,
+    windowMs: 3_600_000,
+  },
+  /**
+   * Saving a position draft. Far looser than the create limits for the same
+   * reason as `saveRepertoireShapes`: the editor autosaves (debounced) while
+   * the author works, so one sitting on one draft legitimately costs dozens
+   * of writes, and refusing them would lose work silently.
+   */
+  savePositionDraft: {
+    action: 'save_position_draft',
+    maxAttempts: 300,
+    windowMs: 3_600_000,
+  },
+  /** Discarding a position draft from the list or the editor. */
+  deletePositionDraft: {
+    action: 'delete_position_draft',
+    maxAttempts: 60,
+    windowMs: 3_600_000,
+  },
   createChunk: { action: 'create_chunk', maxAttempts: 10, windowMs: 3_600_000 },
   updateChunk: { action: 'update_chunk', maxAttempts: 20, windowMs: 3_600_000 },
   deleteChunk: { action: 'delete_chunk', maxAttempts: 10, windowMs: 3_600_000 },

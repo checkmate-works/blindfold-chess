@@ -136,6 +136,35 @@ describe('draft-storage', () => {
     });
   });
 
+  describe('server draft link (draftId / draftRevision)', () => {
+    it('preserves the link to a server draft on round-trip', () => {
+      const draft = makeDraft({
+        draftId: '22222222-2222-2222-2222-222222222222',
+        draftRevision: 3,
+      });
+      expect(writeDraft(draft)).toBe(true);
+      expect(readDraft()).toEqual(draft);
+    });
+
+    it('hydrates a slot written before server drafts existed', () => {
+      expect(writeDraft(makeDraft())).toBe(true);
+      const recovered = readDraft();
+      expect(recovered?.draftId).toBeUndefined();
+      expect(recovered?.draftRevision).toBeUndefined();
+    });
+
+    it.each([
+      ['a non-string draftId', { draftId: 7 }],
+      ['a zero draftRevision', { draftRevision: 0 }],
+      ['a fractional draftRevision', { draftRevision: 1.5 }],
+      ['a string draftRevision', { draftRevision: '2' }],
+    ])('drops the slot when it carries %s', (_label, extra) => {
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ ...makeDraft(), ...extra }));
+      expect(readDraft()).toBeNull();
+      expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+    });
+  });
+
   describe('writeDraft (failures)', () => {
     it('returns false when sessionStorage.setItem throws', () => {
       const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

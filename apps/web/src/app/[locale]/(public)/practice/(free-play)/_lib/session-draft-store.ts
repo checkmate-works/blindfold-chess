@@ -60,6 +60,28 @@ export function hasOptionalTagFields(v: Record<string, unknown>): boolean {
 }
 
 /**
+ * The link a *creation* hand-off slot may carry to a server-side position
+ * draft (a `position_drafts` row): the row's id and the revision this tab
+ * last saw.
+ *
+ * Both are optional so that a slot written before server drafts existed, or
+ * by a guest who never saves one, still reads unchanged — adding optional
+ * fields keeps every existing reader (including hooks the edit flow shares)
+ * working, where reshaping the slot would not. A present-but-malformed value
+ * fails: `draftId` must be a string and `draftRevision` a positive integer.
+ * The id itself is re-validated by the server on every save.
+ */
+export function hasOptionalDraftLink(v: Record<string, unknown>): boolean {
+  return (
+    (v.draftId === undefined || typeof v.draftId === 'string') &&
+    (v.draftRevision === undefined ||
+      (typeof v.draftRevision === 'number' &&
+        Number.isInteger(v.draftRevision) &&
+        v.draftRevision > 0))
+  );
+}
+
+/**
  * Read a schema-versioned draft from one sessionStorage slot, per
  * `readDraftSlot`'s contract, additionally treating a stored FEN that fails
  * `validateFen` as corrupt (the slot is cleared). Move-sequence validity is

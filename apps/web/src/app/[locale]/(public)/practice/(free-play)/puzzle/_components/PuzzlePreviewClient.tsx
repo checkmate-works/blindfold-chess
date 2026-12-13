@@ -8,6 +8,7 @@ import type { ChunkOption } from '@/lib/chunks/types';
 import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { CreateDraftPreview } from '@/app/[locale]/(public)/practice/(free-play)/_components/CreateDraftPreview';
 
 import { createPuzzle } from '../_actions/createPuzzle';
@@ -24,6 +25,15 @@ type Props = {
   availableChunks: ChunkOption[];
 };
 
+/**
+ * Read-only preview of a puzzle (title, description, tags, solution replay)
+ * shown after the solution step, and the publish.
+ *
+ * A slot attached to a saved draft is published through the draft (the
+ * server publishes the content it holds and deletes the draft); an
+ * unattached slot is created from its own fields as before drafts existed.
+ * "Back to edit" keeps the page's `?draft=`.
+ */
 export function PuzzlePreviewClient({ availableThemes, availableChunks }: Props) {
   return (
     <CreateDraftPreview<PuzzleDraftV1>
@@ -41,6 +51,10 @@ export function PuzzlePreviewClient({ availableThemes, availableChunks }: Props)
       create={(draft, fields) =>
         createPuzzle({ ...fields, solutionMoves: draftToSolutionMoves(draft) })
       }
+      publish={(link) =>
+        publishPositionDraft({ id: link.draftId, kind: 'puzzle', baseRevision: link.revision })
+      }
+      draftKind="puzzle"
     >
       {(draft) => <PuzzleDraftReplay draft={draft} />}
     </CreateDraftPreview>

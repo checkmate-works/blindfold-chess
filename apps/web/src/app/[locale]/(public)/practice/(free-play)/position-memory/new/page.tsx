@@ -2,7 +2,8 @@
  * New Position Memory Problem (問題を作成, `/practice/position-memory/new`)
  *
  * @description
- * Form for creating a position-memory problem, optionally seeded from a fork or a `?fen=` query.
+ * Form for creating a position-memory problem, optionally seeded from a fork or a `?fen=` query,
+ * or reopening the member's saved draft with `?draft=<id>`.
  */
 import { loadPositionForkSeed } from '@/lib/positions/fork';
 
@@ -15,7 +16,15 @@ import { CreatePositionForm } from '../_components/CreatePositionForm';
 
 const { generateMetadata, Page } = createPositionCreatePage(POSITION_MEMORY_ROUTE, {
   loadForkSeed: loadPositionForkSeed,
-  renderForm: ({ user, displayName, availableTags, forkSeed, injectedFen, injectedChunkIds }) => (
+  renderForm: ({
+    user,
+    displayName,
+    availableTags,
+    forkSeed,
+    injectedFen,
+    injectedChunkIds,
+    draftSeed,
+  }) => (
     <CreatePositionForm
       displayName={displayName}
       disableUnsavedGuard={!user}
@@ -24,6 +33,7 @@ const { generateMetadata, Page } = createPositionCreatePage(POSITION_MEMORY_ROUT
       forkSeed={forkSeed}
       injectedFen={injectedFen}
       injectedChunkIds={injectedChunkIds}
+      draftSeed={draftSeed}
     />
   ),
 });

@@ -4,6 +4,10 @@ import { useCallback } from 'react';
 
 import { BoardFrame, BoardSkeleton } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import {
+  POSITION_DESCRIPTION_MAX_LENGTH,
+  POSITION_TITLE_MAX_LENGTH,
+} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -73,6 +77,20 @@ export function PositionFormFields({
     board.setFlipped(nextFlipped);
   }, [board]);
 
+  // Text past the stored limits could never be saved: a draft save refuses
+  // the whole payload, so one over-long paste would stop autosave for
+  // everything else. The field body has no length props of its own, so the
+  // limit is applied to each change here, which is what a native
+  // `maxLength` does to typing and pasting alike.
+  const handleTitleChange = useCallback(
+    (value: string) => onTitleChange(value.slice(0, POSITION_TITLE_MAX_LENGTH)),
+    [onTitleChange]
+  );
+  const handleDescriptionChange = useCallback(
+    (value: string) => onDescriptionChange(value.slice(0, POSITION_DESCRIPTION_MAX_LENGTH)),
+    [onDescriptionChange]
+  );
+
   return (
     <PositionEditorFields
       t={t}
@@ -80,9 +98,9 @@ export function PositionFormFields({
       boardLabels={boardLabels}
       tags={tags}
       title={title}
-      onTitleChange={onTitleChange}
+      onTitleChange={handleTitleChange}
       description={description}
-      onDescriptionChange={onDescriptionChange}
+      onDescriptionChange={handleDescriptionChange}
       pending={pending}
       availableThemes={availableThemes}
       availableChunks={availableChunks}

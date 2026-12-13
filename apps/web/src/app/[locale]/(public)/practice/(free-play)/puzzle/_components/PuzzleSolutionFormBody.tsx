@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
@@ -15,6 +17,12 @@ type Props = {
   flow: FormMode;
   step: PuzzleSolutionStepApi;
   onContinueToPreview: () => void;
+  /**
+   * Shown under the step's buttons: the create flow's server-draft controls
+   * (save bar, conflict dialog, why Continue stopped). The edit flow has no
+   * server draft and passes nothing.
+   */
+  draftBar?: ReactNode;
 };
 
 /**
@@ -35,7 +43,7 @@ type Props = {
  * from a lazy initializer would mismatch. Same rationale as
  * `PuzzlePreviewClient`.
  */
-export function PuzzleSolutionFormBody({ flow, step, onContinueToPreview }: Props) {
+export function PuzzleSolutionFormBody({ flow, step, onContinueToPreview, draftBar }: Props) {
   const t = useTranslations('practice.puzzle.create');
 
   const stepIndicator = <PuzzleStepIndicator flow={flow} current="solution" />;
@@ -60,13 +68,15 @@ export function PuzzleSolutionFormBody({ flow, step, onContinueToPreview }: Prop
           flipped={step.flipped}
           onFlip={step.toggleFlip}
           solution={step.solution}
-          pending={false}
+          pending={step.pending}
           onBack={step.handleBack}
           backLabel={t('backToPosition')}
           onPrimaryAction={onContinueToPreview}
           primaryActionLabel={t('continueToPreview')}
           primaryActionDisabled={step.solution.moves.length === 0}
         />
+
+        {draftBar}
       </div>
 
       <LocalizedUnsavedChangesDialog

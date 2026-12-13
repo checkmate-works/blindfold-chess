@@ -1,7 +1,13 @@
 'use client';
 
+import { type ReactNode, useCallback } from 'react';
+
 import { Button, FormActionFooter } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import {
+  POSITION_DESCRIPTION_MAX_LENGTH,
+  POSITION_TITLE_MAX_LENGTH,
+} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -41,6 +47,20 @@ type Props = {
    * and the message rendered directly under the control.
    */
   messageFor: (field: PuzzlePositionField) => string | null;
+  /**
+   * Rendered right above the continue button: the create flow's
+   * server-draft controls. The edit flow has no server draft.
+   */
+  draftBar?: ReactNode;
+  /**
+   * Disable Continue for a reason this form cannot fix (the create flow's
+   * draft whose fork source is gone). The reason belongs in
+   * `afterContinue`, under an element with the id `continueDescribedBy`.
+   */
+  continueDisabled?: boolean;
+  continueDescribedBy?: string;
+  /** Rendered right below the continue button: why Continue did not go on. */
+  afterContinue?: ReactNode;
 };
 
 /**
@@ -71,9 +91,27 @@ export function PuzzlePositionFields({
   onCancel,
   cancelLabel,
   messageFor,
+  draftBar,
+  continueDisabled = false,
+  continueDescribedBy,
+  afterContinue,
 }: Props) {
   const t = useTranslations('practice.puzzle.create');
   const boardLabels = useEditableBoardLabels('practice.puzzle');
+
+  // Text past the stored limits could never be saved: a draft save refuses
+  // the whole payload, so one over-long paste would stop autosave for
+  // everything else. The shared field body has no length props of its own,
+  // so the limit is applied to each change here, which is what a native
+  // `maxLength` does to typing and pasting alike.
+  const handleTitleChange = useCallback(
+    (value: string) => onTitleChange(value.slice(0, POSITION_TITLE_MAX_LENGTH)),
+    [onTitleChange]
+  );
+  const handleDescriptionChange = useCallback(
+    (value: string) => onDescriptionChange(value.slice(0, POSITION_DESCRIPTION_MAX_LENGTH)),
+    [onDescriptionChange]
+  );
 
   return (
     <PositionEditorFields
@@ -82,9 +120,9 @@ export function PuzzlePositionFields({
       boardLabels={boardLabels}
       tags={tags}
       title={title}
-      onTitleChange={onTitleChange}
+      onTitleChange={handleTitleChange}
       description={description}
-      onDescriptionChange={onDescriptionChange}
+      onDescriptionChange={handleDescriptionChange}
       pending={pending}
       availableThemes={availableThemes}
       availableChunks={availableChunks}
@@ -110,8 +148,10 @@ export function PuzzlePositionFields({
       <FormActionFooter
         cancel={onCancel ? { label: cancelLabel, onClick: onCancel, disabled: pending } : undefined}
       >
+        {draftBar}
         {/*
-         * Only `pending` disables this. Blocking the click on an invalid
+         * Only `pending` and `continueDisabled` (a reason stated next to
+         * the button) disable this. Blocking the click on an invalid
          * position or an empty title would be silent about which of the
          * two is missing; `onContinue` says so and moves focus there.
          */}
@@ -120,11 +160,13 @@ export function PuzzlePositionFields({
           variant="primary"
           size="lg"
           fullWidth
-          disabled={pending}
+          disabled={pending || continueDisabled}
+          aria-describedby={continueDescribedBy}
           onClick={onContinue}
         >
           {continueLabel}
         </Button>
+        {afterContinue}
       </FormActionFooter>
     </PositionEditorFields>
   );

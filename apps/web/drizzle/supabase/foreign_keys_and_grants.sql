@@ -544,6 +544,20 @@ SELECT public.ensure_auth_users_fk('repertoire_reviews', 'repertoire_reviews_use
 SELECT public.ensure_auth_users_fk('repertoire_deviations', 'repertoire_deviations_user_id_fkey', 'user_id', 'CASCADE');
 
 -- =============================================================================
+-- position_drafts (unpublished authoring work — server only)
+-- =============================================================================
+-- FK constraint: position_drafts.user_id → auth.users(id) ON DELETE CASCADE
+-- A draft is the author's own unfinished work that nobody else ever sees, so
+-- once the account is gone there is no one to keep it for (unlike positions,
+-- a public catalog, which is anonymised with SET NULL). Account deletion
+-- already removes the rows (cleanUpDeletedAccount); the cascade covers the
+-- purge. No client privilege is granted: the REVOKEs at the end of this file
+-- cover this table like every other, and the app reads and writes it only on
+-- the server, always filtering on both id and user_id so another member's
+-- draft is indistinguishable from a missing one.
+SELECT public.ensure_auth_users_fk('position_drafts', 'position_drafts_user_id_fkey', 'user_id', 'CASCADE');
+
+-- =============================================================================
 -- Client roles: no privilege on any table in `public`
 -- =============================================================================
 -- Neither app reads or writes a table through the Data API (PostgREST /

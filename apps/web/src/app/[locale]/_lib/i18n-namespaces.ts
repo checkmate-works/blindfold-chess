@@ -53,6 +53,10 @@ export const NAMESPACE_CLASSIFICATION = {
   MypageProblems: 'server',
   MypageProblemsIndex: 'server',
   MypagePuzzles: 'server',
+  // The drafts list reads it on the server and hands its client list the
+  // resolved labels as props, so the mypage scope does not have to ship this
+  // namespace, nor the whole `practice` dictionary its delete wording lives in.
+  MypageDrafts: 'server',
   // Chunk post rendering (server-rendered post bodies).
   postVideoAttachmentRender: 'server',
   // Admin: the /admin tree lives OUTSIDE the [locale] tree (no

@@ -33,6 +33,7 @@ const mockCancelAllActiveSubscriptions = vi.fn();
 const mockRevokeAppleTokens = vi.fn();
 const mockDeletePushTokensForUser = vi.fn();
 const mockDeleteStreakSettings = vi.fn();
+const mockDeletePositionDraftsForUser = vi.fn();
 
 const mockSet = vi.fn();
 // The chunk soft-delete awaits `update(...).set(...).where(...)` directly while
@@ -80,6 +81,10 @@ vi.mock('@/lib/push/tokens', () => ({
 
 vi.mock('@/lib/streak/preferences', () => ({
   deleteStreakSettings: (...args: unknown[]) => mockDeleteStreakSettings(...args),
+}));
+
+vi.mock('@/lib/position-drafts/delete-for-user', () => ({
+  deletePositionDraftsForUser: (...args: unknown[]) => mockDeletePositionDraftsForUser(...args),
 }));
 
 vi.mock('@/lib/db', async () => ({
@@ -431,6 +436,32 @@ describe('deleteAccount', () => {
 
       expect(mockDeletePushTokensForUser).not.toHaveBeenCalled();
       expect(mockDeleteStreakSettings).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('position drafts', () => {
+    it('deletes them right after the auth soft-delete, not at the purge', async () => {
+      await deleteAccount(testUserId);
+
+      expect(mockDeletePositionDraftsForUser).toHaveBeenCalledWith(testUserId);
+    });
+
+    it('still succeeds and reports to Sentry when the deletion throws', async () => {
+      mockDeletePositionDraftsForUser.mockRejectedValueOnce(new Error('connection reset'));
+
+      const result = await deleteAccount(testUserId);
+
+      expect(result).toEqual({ ok: true });
+      expect(Sentry.captureException).toHaveBeenCalled();
+      expect(mockRemove).toHaveBeenCalled();
+    });
+
+    it('does not delete them when the auth deletion fails', async () => {
+      mockDeleteUser.mockResolvedValueOnce({ error: { message: 'boom' } });
+
+      await deleteAccount(testUserId);
+
+      expect(mockDeletePositionDraftsForUser).not.toHaveBeenCalled();
     });
   });
 

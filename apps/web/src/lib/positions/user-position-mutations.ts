@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import type { ActionResult } from '@/lib/action-types';
-import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/auth';
+import { authenticateAndGuard, userHasProfile } from '@/lib/auth';
 import { db, feedItems, positionContentRevisions, positions } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { diffFields } from '@/lib/db/diff-fields';
@@ -144,23 +144,76 @@ async function loadOwnedPosition(
   return { position };
 }
 
+/** The fields of a new `positions` row a caller supplies. */
+export type CreatePositionEntryData = {
+  fen: string;
+  title: string;
+  description?: string | null;
+  themeIds?: string[];
+  chunkIds?: string[];
+  forkedFromId?: string | null;
+};
+
 /**
- * Create a `positions` row of the given kind: validate, resolve an
- * optional fork source, validate tags, then in one transaction insert the
- * position, run `applyExtraWrites` (puzzles insert `puzzle_solutions`),
- * attach tags and emit a feed item.
+ * Create a `positions` row of the given kind from the web: authenticate,
+ * check the ban and charge `rateLimit` from the request's session, then hand
+ * over to {@link createPositionEntryForUser}.
+ *
+ * This entry point is deliberately thin. Everything a new position needs
+ * besides the cookie session — the profile requirement, the terms acceptance,
+ * validation, fork and tag checks, the transaction and the post-commit side
+ * effects — lives in the core, so a caller that authenticates differently
+ * (the mobile API's bearer token, the draft publisher) gets the same checks
+ * without restating them. A check kept here would be missed by every entry
+ * point added later.
  */
 export async function createPositionEntry(params: {
   kind: PositionKind;
   rateLimit: RateLimitRule;
-  data: {
-    fen: string;
-    title: string;
-    description?: string | null;
-    themeIds?: string[];
-    chunkIds?: string[];
-    forkedFromId?: string | null;
-  };
+  data: CreatePositionEntryData;
+  /** Returns an error key, or `null` when the input is valid. */
+  validate: (userId: string) => string | null;
+  /** Extra in-transaction writes keyed by the new position id. */
+  applyExtraWrites?: (tx: DbTx, positionId: string) => Promise<void>;
+}): Promise<CreatePositionEntryResult> {
+  const guardResult = await authenticateAndGuard(params.rateLimit);
+  if ('error' in guardResult) {
+    return { error: guardResult.error };
+  }
+  return createPositionEntryForUser({
+    userId: guardResult.user.id,
+    kind: params.kind,
+    data: params.data,
+    validate: params.validate,
+    applyExtraWrites: params.applyExtraWrites,
+  });
+}
+
+/**
+ * Create a `positions` row of the given kind for an already authenticated
+ * user: require a profile and the current terms, validate, resolve an
+ * optional fork source, validate tags, then in one transaction insert the
+ * position, run `applyExtraWrites`, attach tags and emit a feed item. After
+ * the commit, notify followers (and the fork source's owner) and evaluate
+ * belt ranks.
+ *
+ * The caller owns authentication, the ban check and the rate limit: this core
+ * takes a user id instead of reading the cookie session, so the web entry
+ * ({@link createPositionEntry}), the mobile API and draft publishing all
+ * share it. The profile and terms checks are here rather than in each entry
+ * point so that no entry point can leave them out.
+ *
+ * `applyExtraWrites` runs inside the transaction, before the tags and the
+ * feed item. Throwing from it rolls the whole creation back, including the
+ * `positions` row, and since notifications and rank evaluation run only after
+ * the commit, a rolled-back creation triggers neither. Puzzles use it to
+ * insert `puzzle_solutions`; draft publishing also deletes the draft there,
+ * so the position and the draft's removal commit or fail together.
+ */
+export async function createPositionEntryForUser(params: {
+  userId: string;
+  kind: PositionKind;
+  data: CreatePositionEntryData;
   /** Returns an error key, or `null` when the input is valid. */
   validate: (userId: string) => string | null;
   /** Extra in-transaction writes keyed by the new position id. */
@@ -168,6 +221,7 @@ export async function createPositionEntry(params: {
 }): Promise<CreatePositionEntryResult> {
   const config = POSITION_KINDS[params.kind];
   const { data } = params;
+  const user = { id: params.userId };
 
   // A problem (puzzle / position-memory entry) is browsable by everyone and
   // shows its author, so the profile row that supplies that name has to exist
@@ -175,11 +229,9 @@ export async function createPositionEntry(params: {
   // would author a problem attributed to "(deleted user)". Update and delete
   // below stay on the plain guard: they act on a row the author already owns,
   // and blocking those would strand them with content they cannot remove.
-  const guardResult = await authenticateGuardAndRequireProfile(params.rateLimit);
-  if ('error' in guardResult) {
-    return { error: guardResult.error };
+  if (!(await userHasProfile(user.id))) {
+    return { error: 'profileRequired' };
   }
-  const { user } = guardResult;
 
   // Positions are shown to other members, so writing one needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
