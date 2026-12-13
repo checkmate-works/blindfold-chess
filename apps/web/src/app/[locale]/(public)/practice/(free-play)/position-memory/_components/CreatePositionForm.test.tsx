@@ -224,6 +224,49 @@ describe('CreatePositionForm', () => {
       });
     });
 
+    it('saves an edited draft first and moves on with the revision the server took', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
+      });
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(
+          `/practice/position-memory/new/preview?draft=${DRAFT_ID}`
+        )
+      );
+      expect(savePositionDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: DRAFT_ID,
+          baseRevision: 3,
+          payload: expect.objectContaining({ title: 'Edited title' }),
+        })
+      );
+      expect(readSlot()).toMatchObject({ title: 'Edited title', draftRevision: 4 });
+    });
+
+    it('stays on the step when the draft could not be saved, so the preview cannot publish an older revision', async () => {
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
+      });
+
+      await waitFor(() => expect(savePositionDraft).toHaveBeenCalled());
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('statusError'));
+      expect(screen.getByText('statusPendingLocal')).toBeInTheDocument();
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(readSlot()).toBeNull();
+      expect(screen.getByRole('button', { name: 'continueToPreview' })).toBeEnabled();
+    });
+
     it('keeps the unattached flow unchanged: no draft link and no ?draft=', async () => {
       render(<CreatePositionForm />);
       fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));

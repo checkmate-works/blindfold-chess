@@ -168,6 +168,8 @@ export function CreatePositionForm({
   });
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // The last "Continue" stopped because the draft could not be saved.
+  const [continueBlockedBySave, setContinueBlockedBySave] = useState(false);
   // Set only around this form's own URL replacements, so the unsaved-changes
   // guard does not ask the author about a navigation they did not make.
   const [replacingUrl, setReplacingUrl] = useState(false);
@@ -343,6 +345,7 @@ export function CreatePositionForm({
 
   async function handleContinue() {
     submitError.clear();
+    setContinueBlockedBySave(false);
     board.setPositionError(false);
     if (forkSourceUnavailable) return;
 
@@ -360,9 +363,19 @@ export function CreatePositionForm({
 
     // Save the draft before leaving the step: a draft continued on another
     // device must open with what was on screen here, not with the content of
-    // the last autosave up to five seconds earlier. `flush` never rejects; a
-    // failed save is kept on this device.
-    await sync.flush();
+    // the last autosave up to five seconds earlier. A save that did not reach
+    // the server stops here, because the preview publishes the server's copy:
+    // going on would publish the previous revision, and successfully, so the
+    // author would never learn the last edits were left out. The content
+    // stays on this device and the save bar says what went wrong (a conflict
+    // opens its own dialog); "Continue" works again once a save goes through.
+    // An unattached form resolves `true` and moves on as before.
+    const saved = await sync.flush();
+    if (!saved) {
+      setPending(false);
+      setContinueBlockedBySave(true);
+      return;
+    }
     const attached = latestLinkRef.current;
 
     const ok = writeDraft({
@@ -435,6 +448,16 @@ export function CreatePositionForm({
         {forkSourceUnavailable && (
           <p id="fork-source-unavailable" className="text-sm text-destructive">
             {tDrafts('forkSourceUnavailable')}
+          </p>
+        )}
+        {/*
+         * Said next to the button that seemed to do nothing. Not while the
+         * conflict dialog is open (it explains itself and holds focus) and
+         * gone once a later save succeeds, when "Continue" will work.
+         */}
+        {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
+          <p role="alert" className="text-sm text-destructive">
+            {tDrafts('statusError')}
           </p>
         )}
       </div>

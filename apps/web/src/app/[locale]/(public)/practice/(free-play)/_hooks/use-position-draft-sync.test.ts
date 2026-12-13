@@ -373,17 +373,33 @@ describe('usePositionDraftSync', () => {
       await flushMicrotasks();
       rerender({ payload: payload('b'), link });
 
+      let ok = false;
       await act(async () => {
-        await result.current.flush();
+        ok = await result.current.flush();
       });
 
+      expect(ok).toBe(true);
       expect(savePositionDraft).toHaveBeenCalledTimes(1);
       expect(result.current.isDirty).toBe(false);
       await advance(10_000);
       expect(savePositionDraft).toHaveBeenCalledTimes(1);
     });
 
-    it('resolves without rejecting when the save fails, keeping the content on the device', async () => {
+    it('resolves true without a request when the server already has the content', async () => {
+      const link = { draftId: DRAFT_ID, revision: 1 };
+      const { result } = setup({ payload: payload('a'), link });
+      await flushMicrotasks();
+
+      let ok = false;
+      await act(async () => {
+        ok = await result.current.flush();
+      });
+
+      expect(ok).toBe(true);
+      expect(savePositionDraft).not.toHaveBeenCalled();
+    });
+
+    it('resolves false without rejecting when the save fails, keeping the content on the device', async () => {
       vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
       const link = { draftId: DRAFT_ID, revision: 1 };
       const { rerender, result } = setup({ payload: payload('a'), link });
@@ -391,21 +407,73 @@ describe('usePositionDraftSync', () => {
       rerender({ payload: payload('b'), link });
 
       await act(async () => {
-        await expect(result.current.flush()).resolves.toBeUndefined();
+        await expect(result.current.flush()).resolves.toBe(false);
       });
 
       expect(result.current.status).toBe('pendingLocal');
       expect(pendingEntry(DRAFT_ID)).toMatchObject({ payload: payload('b') });
     });
 
-    it('does not create a draft when nothing is linked yet', async () => {
-      const { result } = setup({ payload: payload('a'), link: null });
+    it.each([
+      ['a rate limit', { error: 'rateLimited' }, 'pendingLocal'],
+      ['a refused save', { error: 'unexpected_error' }, 'error'],
+      ['a draft that is gone', { error: 'notFound' }, 'error'],
+      [
+        'a revision conflict',
+        {
+          error: 'draftConflict',
+          currentRevision: 3,
+          currentUpdatedAt: '2026-12-13T00:00:00.000Z',
+        },
+        'conflict',
+      ],
+    ] as const)('resolves false on %s so the step move can stop', async (_, response, status) => {
+      vi.mocked(savePositionDraft).mockResolvedValue(
+        response as Awaited<ReturnType<typeof savePositionDraft>>
+      );
+      const link = { draftId: DRAFT_ID, revision: 1 };
+      const { rerender, result } = setup({ payload: payload('a'), link });
       await flushMicrotasks();
+      rerender({ payload: payload('b'), link });
 
+      await act(async () => {
+        await expect(result.current.flush()).resolves.toBe(false);
+      });
+
+      expect(result.current.status).toBe(status);
+    });
+
+    it('keeps resolving false while a conflict waits for the author', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({
+        error: 'draftConflict',
+        currentRevision: 3,
+        currentUpdatedAt: '2026-12-13T00:00:00.000Z',
+      } as Awaited<ReturnType<typeof savePositionDraft>>);
+      const link = { draftId: DRAFT_ID, revision: 1 };
+      const { rerender, result } = setup({ payload: payload('a'), link });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link });
       await act(async () => {
         await result.current.flush();
       });
+      expect(result.current.status).toBe('conflict');
 
+      await act(async () => {
+        await expect(result.current.flush()).resolves.toBe(false);
+      });
+      expect(savePositionDraft).toHaveBeenCalledTimes(1);
+    });
+
+    it('resolves true and does not create a draft when nothing is linked yet', async () => {
+      const { result } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+
+      let ok = false;
+      await act(async () => {
+        ok = await result.current.flush();
+      });
+
+      expect(ok).toBe(true);
       expect(createPositionDraft).not.toHaveBeenCalled();
     });
   });
@@ -468,13 +536,16 @@ describe('usePositionDraftSync', () => {
     rerender({ payload: payload('b'), link: null });
 
     let ok = true;
+    let flushed = false;
     await act(async () => {
       ok = await result.current.save();
-      await result.current.flush();
+      flushed = await result.current.flush();
     });
     await advance(10_000);
 
     expect(ok).toBe(false);
+    // Nothing on the server to fall behind: a guest moves between steps freely.
+    expect(flushed).toBe(true);
     expect(createPositionDraft).not.toHaveBeenCalled();
     expect(savePositionDraft).not.toHaveBeenCalled();
     expect(result.current.status).toBe('idle');
