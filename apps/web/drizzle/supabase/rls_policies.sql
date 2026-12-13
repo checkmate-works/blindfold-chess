@@ -225,6 +225,17 @@ ALTER TABLE "terms_acceptances" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "terms_acceptances" FORCE ROW LEVEL SECURITY;
 
 -- =============================================================================
+-- position_drafts (server-side only; deny-by-default)
+-- =============================================================================
+-- A member's unpublished work, visible to its author alone. RLS on and forced
+-- with no policy, so a client grant re-added by mistake still exposes no row.
+-- The app's Drizzle connection bypasses RLS; ownership is enforced by every
+-- query filtering on both id and user_id, so a draft's existence is never
+-- revealed to anyone else.
+ALTER TABLE "position_drafts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "position_drafts" FORCE ROW LEVEL SECURITY;
+
+-- =============================================================================
 -- stripe_customers
 -- =============================================================================
 ALTER TABLE "stripe_customers" ENABLE ROW LEVEL SECURITY;
