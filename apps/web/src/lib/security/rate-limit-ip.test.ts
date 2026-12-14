@@ -154,6 +154,10 @@ describe('IP_RATE_LIMITS / EMAIL_RATE_LIMITS', () => {
     expect(IP_RATE_LIMITS.contact).toEqual({ maxRequests: 3, windowMs: 60_000 });
   });
 
+  it('caps signed-out likes at 30 per IP per day', () => {
+    expect(IP_RATE_LIMITS.anonymousLike).toEqual({ maxRequests: 30, windowMs: 86_400_000 });
+  });
+
   it('defines per-email caps for signIn, forgotPassword and signUp', () => {
     expect(EMAIL_RATE_LIMITS.signIn).toEqual({ maxRequests: 5, windowMs: 900_000 });
     expect(EMAIL_RATE_LIMITS.forgotPassword).toEqual({ maxRequests: 3, windowMs: 3_600_000 });

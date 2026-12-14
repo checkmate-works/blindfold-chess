@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   authenticateAndGuard as mockAuthenticateAndGuard,
+  isAuthUnavailable as mockIsAuthUnavailable,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
+import { MOCK_VISITOR_HASH } from '@/lib/likes/__mocks__/visitor';
 
 const mockToggleByInsert = vi.fn();
 const mockCountRows = vi.fn();
@@ -11,8 +13,15 @@ const mockAssertNotBlocked = vi.fn();
 const mockCreateNotification = vi.fn();
 const mockLogActivityEvent = vi.fn();
 const mockFetchOwner = vi.fn();
+const mockInsertValues = vi.fn();
+const mockDeleteWhere = vi.fn();
 
 vi.mock('@/lib/auth');
+vi.mock('@/lib/likes/visitor');
+
+vi.mock('@/lib/security/rate-limit-ip', () => ({
+  guardByIpRateLimit: async () => null,
+}));
 
 vi.mock('./toggle-by-insert', () => ({
   toggleByInsert: (...args: unknown[]) => mockToggleByInsert(...args),
@@ -36,11 +45,33 @@ vi.mock('@/lib/users/activity-log', () => ({
 
 vi.mock('./index', () => ({
   db: {
-    insert: () => ({ values: () => Promise.resolve() }),
-    delete: () => ({ where: () => Promise.resolve() }),
+    insert: () => ({ values: (row: unknown) => mockInsertValues(row) }),
+    delete: () => ({ where: (condition: unknown) => mockDeleteWhere(condition) }),
   },
-  likes: { userId: 'user_id', targetType: 'target_type', targetId: 'target_id' },
+  likes: {
+    userId: 'user_id',
+    visitorHash: 'visitor_hash',
+    targetType: 'target_type',
+    targetId: 'target_id',
+  },
 }));
+
+// `eq` / `and` record their operands so a test can see which column the
+// DELETE matched the liker on.
+vi.mock('drizzle-orm', () => ({
+  eq: (column: unknown, value: unknown) => ({ eq: [column, value] }),
+  and: (...conditions: unknown[]) => ({ and: conditions }),
+}));
+
+/** Run the insert and delete callbacks `toggleByInsert` was handed. */
+async function runToggleCallbacks() {
+  const [insert, remove] = mockToggleByInsert.mock.calls[0] as [
+    () => Promise<unknown>,
+    () => Promise<unknown>,
+  ];
+  await insert();
+  await remove();
+}
 
 const TEST_USER_ID = 'user-00000000-0000-0000-0000-000000000001';
 const TARGET_OWNER_ID = 'user-00000000-0000-0000-0000-000000000002';
@@ -64,8 +95,9 @@ describe('performEntityToggleLike', () => {
     mockCountRows.mockResolvedValue(1);
   });
 
-  it('propagates signInRequired from the guard', async () => {
+  it('answers signInRequired, writing nothing, while the Auth server is unreachable', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
+    mockIsAuthUnavailable.mockResolvedValueOnce(true);
 
     const { performEntityToggleLike } = await import('./like-actions');
     const result = await performEntityToggleLike(baseParams);
@@ -134,5 +166,108 @@ describe('performEntityToggleLike', () => {
 
     expect(result).toEqual({ liked: true, likeCount: 1 });
     expect(mockToggleByInsert).toHaveBeenCalled();
+  });
+
+  it('notifies the owner, checks blocks and logs the activity for a member', async () => {
+    const { performEntityToggleLike } = await import('./like-actions');
+    await performEntityToggleLike(baseParams);
+
+    expect(mockAssertNotBlocked).toHaveBeenCalledWith(TEST_USER_ID, TARGET_OWNER_ID);
+    expect(mockCreateNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: TARGET_OWNER_ID, actorId: TEST_USER_ID, type: 'like' })
+    );
+    expect(mockLogActivityEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: TEST_USER_ID, action: 'like' })
+    );
+  });
+
+  describe('for a signed-out visitor', () => {
+    beforeEach(() => {
+      mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
+    });
+
+    it('records the like under the visitor hash and reports the new count', async () => {
+      const { performEntityToggleLike } = await import('./like-actions');
+      const result = await performEntityToggleLike(baseParams);
+
+      expect(result).toEqual({ liked: true, likeCount: 1 });
+      await runToggleCallbacks();
+      expect(mockInsertValues).toHaveBeenCalledWith({
+        visitorHash: MOCK_VISITOR_HASH,
+        targetType: 'chunk',
+        targetId: TARGET_ID,
+      });
+      expect(mockDeleteWhere).toHaveBeenCalledWith({
+        and: [
+          { eq: ['visitor_hash', MOCK_VISITOR_HASH] },
+          { eq: ['target_type', 'chunk'] },
+          { eq: ['target_id', TARGET_ID] },
+        ],
+      });
+    });
+
+    it('sends no notification, runs no block check and writes no activity log', async () => {
+      const { performEntityToggleLike } = await import('./like-actions');
+      await performEntityToggleLike(baseParams);
+
+      expect(mockCreateNotification).not.toHaveBeenCalled();
+      expect(mockAssertNotBlocked).not.toHaveBeenCalled();
+      expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    });
+
+    it('is refused a missing target with notFound when asked to, like a member', async () => {
+      mockFetchOwner.mockResolvedValue(null);
+
+      const { performEntityToggleLike } = await import('./like-actions');
+      const result = await performEntityToggleLike({ ...baseParams, missingTarget: 'reject' });
+
+      expect(result).toEqual({ error: 'notFound' });
+      expect(mockToggleByInsert).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('toggleEntityLikeForUser', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFetchOwner.mockResolvedValue({ userId: TARGET_OWNER_ID, extra: undefined });
+    mockAssertNotBlocked.mockResolvedValue(null);
+    mockToggleByInsert.mockResolvedValue(true);
+    mockCountRows.mockResolvedValue(1);
+  });
+
+  it('likes as the given member: keyed by user id, block-checked, notified and logged', async () => {
+    const { toggleEntityLikeForUser } = await import('./like-actions');
+    const result = await toggleEntityLikeForUser(TEST_USER_ID, baseParams);
+
+    expect(result).toEqual({ liked: true, likeCount: 1 });
+    await runToggleCallbacks();
+    expect(mockInsertValues).toHaveBeenCalledWith({
+      userId: TEST_USER_ID,
+      targetType: 'chunk',
+      targetId: TARGET_ID,
+    });
+    expect(mockDeleteWhere).toHaveBeenCalledWith({
+      and: [
+        { eq: ['user_id', TEST_USER_ID] },
+        { eq: ['target_type', 'chunk'] },
+        { eq: ['target_id', TARGET_ID] },
+      ],
+    });
+    expect(mockAssertNotBlocked).toHaveBeenCalledWith(TEST_USER_ID, TARGET_OWNER_ID);
+    expect(mockCreateNotification).toHaveBeenCalled();
+    expect(mockLogActivityEvent).toHaveBeenCalled();
+    // Bearer-token callers have already authenticated: no cookie guard runs.
+    expect(mockAuthenticateAndGuard).not.toHaveBeenCalled();
+  });
+
+  it('answers a block without toggling', async () => {
+    mockAssertNotBlocked.mockResolvedValue({ error: 'blocked' });
+
+    const { toggleEntityLikeForUser } = await import('./like-actions');
+    const result = await toggleEntityLikeForUser(TEST_USER_ID, baseParams);
+
+    expect(result).toEqual({ error: 'blocked' });
+    expect(mockToggleByInsert).not.toHaveBeenCalled();
   });
 });

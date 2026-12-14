@@ -3,6 +3,7 @@ import { revalidatePath as mockRevalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MOCK_VISITOR_HASH } from '@/lib/likes/__mocks__/visitor';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { createNotification } from '@/lib/notifications/notification';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
@@ -39,6 +40,12 @@ vi.mock('@/lib/supabase/server');
 vi.mock('@/lib/moderation/ban');
 
 vi.mock('@/lib/security/rate-limit');
+
+vi.mock('@/lib/likes/visitor');
+
+vi.mock('@/lib/security/rate-limit-ip', () => ({
+  guardByIpRateLimit: async () => null,
+}));
 
 vi.mock('@/lib/db', () => {
   const positionsTable = { id: 'id', userId: 'user_id', type: 'type' };
@@ -96,12 +103,18 @@ describe('toggleLike (position-memory)', () => {
   });
 
   describe('authentication', () => {
-    it('should return signInRequired when user is not authenticated', async () => {
+    it('likes as a signed-out visitor without notifying the author', async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
+      mockSelectCount.mockResolvedValue([{ count: 1 }]);
 
       const result = await toggleLike(testPositionId, testLocale);
-      expect(result).toEqual({ error: 'signInRequired' });
-      expect(mockInsertValues).not.toHaveBeenCalled();
+      expect(result).toEqual({ liked: true, likeCount: 1 });
+      expect(mockInsertValues).toHaveBeenCalledWith({
+        visitorHash: MOCK_VISITOR_HASH,
+        targetType: 'position',
+        targetId: testPositionId,
+      });
+      expect(createNotification).not.toHaveBeenCalled();
     });
 
     it('should return banned when user is banned', async () => {

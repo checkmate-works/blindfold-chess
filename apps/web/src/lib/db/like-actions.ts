@@ -1,10 +1,10 @@
 import { and, eq } from 'drizzle-orm';
 
-import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { countRows } from '@/lib/db/list-query';
+import type { LikeActor } from '@/lib/likes/like-actor';
+import { resolveLikeActor } from '@/lib/likes/like-actor';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { logActivityEvent } from '@/lib/users/activity-log';
 import { validateUUID } from '@/lib/validations/uuid';
 
@@ -20,35 +20,43 @@ export type ToggleLikeResult = { liked: boolean; likeCount: number } | { error: 
  * `(targetType, targetId)` pair. Topic-specific concerns like notification
  * dispatch, revalidation, and rate limiting are the caller's responsibility.
  *
+ * A member's like is keyed by `user_id`, a visitor's by `visitor_hash`; each
+ * has its own unique constraint, which is what lets `toggleByInsert` read a
+ * duplicate insert as "already liked → unlike". Only a member's like is
+ * written to the activity log, whose `user_id` is NOT NULL.
+ *
  * @returns `{ liked, likeCount }` after the toggle resolved.
  */
 export async function toggleLikeForTarget(params: {
-  userId: string;
+  actor: LikeActor;
   targetType: string;
   targetId: string;
 }): Promise<{ liked: boolean; likeCount: number }> {
-  const { userId, targetType, targetId } = params;
+  const { actor, targetType, targetId } = params;
+
+  const liker =
+    actor.kind === 'user' ? { userId: actor.userId } : { visitorHash: actor.visitorHash };
+  const likerMatches =
+    actor.kind === 'user'
+      ? eq(likes.userId, actor.userId)
+      : eq(likes.visitorHash, actor.visitorHash);
 
   const liked = await toggleByInsert(
-    () => db.insert(likes).values({ userId, targetType, targetId }),
+    () => db.insert(likes).values({ ...liker, targetType, targetId }),
     () =>
       db
         .delete(likes)
-        .where(
-          and(
-            eq(likes.userId, userId),
-            eq(likes.targetType, targetType),
-            eq(likes.targetId, targetId)
-          )
-        )
+        .where(and(likerMatches, eq(likes.targetType, targetType), eq(likes.targetId, targetId)))
   );
 
-  logActivityEvent({
-    userId,
-    action: liked ? 'like' : 'unlike',
-    targetType,
-    targetId,
-  });
+  if (actor.kind === 'user') {
+    logActivityEvent({
+      userId: actor.userId,
+      action: liked ? 'like' : 'unlike',
+      targetType,
+      targetId,
+    });
+  }
 
   const likeCount = await countRows(
     likes,
@@ -64,17 +72,30 @@ export async function toggleLikeForTarget(params: {
  * Every "like a polymorphic entity" action (positions, chunks, ...) needs
  * the same orchestration around `toggleLikeForTarget`:
  *   1. UUID-validate the target id.
- *   2. Authenticate + ban + rate-limit + completed-profile guard.
- *   3. Toggle the like.
- *   4. Look up the entity to discover its owner (and any extra context).
- *   5. Notify the owner on a fresh like (skipping self-likes and unlikes).
- *   6. Return `{ liked, likeCount }`.
+ *   2. Decide who is liking (`resolveLikeActor`): a signed-in member —
+ *      authenticated, not banned, within their rate limit, with a completed
+ *      profile — or a signed-out visitor within the per-IP limit.
+ *   3. Look up the entity to discover its owner (and any extra context).
+ *   4. For a member, refuse when either side has blocked the other.
+ *   5. Toggle the like.
+ *   6. For a member, notify the owner on a fresh like (skipping self-likes
+ *      and unlikes).
+ *   7. Return `{ liked, likeCount }`.
  *
- * This factory captures (1)-(3), (5), (6) and lets callers plug in the
- * per-entity bits — the owner-lookup query and the notification metadata
- * shape — via two small callbacks. The shape of `extra` is fully generic
- * so each caller carries through its own derived data (slug for chunks,
- * positionType for positions, etc.).
+ * This factory captures (1)-(2) and delegates the rest to
+ * {@link toggleEntityLikeForActor}, letting callers plug in the per-entity
+ * bits — the owner-lookup query and the notification metadata shape — via
+ * two small callbacks. The shape of `extra` is fully generic so each caller
+ * carries through its own derived data (slug for chunks, positionType for
+ * positions, etc.).
+ *
+ * @design A visitor's like notifies nobody, and is neither block-checked nor
+ * logged. The notification reads "{actor} liked …", and a visitor has no name
+ * to put there; and the recipient can neither block nor mute an anonymous
+ * liker, so such a notification would be one they had no way to stop. The
+ * activity log's `user_id` is NOT NULL. That a banned or blocked person can
+ * sign out and like anyway is accepted: a visitor's like carries no name and
+ * sends no notification — the count goes up by one, nothing more.
  *
  * @design No `revalidatePath` — deliberate, do not re-add.
  * A like only moves a counter that every reader re-queries anyway: each page
@@ -100,16 +121,17 @@ export async function performEntityToggleLike<TExtra>(
   const uuidError = validateUUID(params.id, params.fieldName);
   if (uuidError) return uuidError;
 
-  // A like is publicly attributed twice over: it names the liker in the
-  // owner's notification and it counts toward the liker's public activity.
-  // A provisional user (session, no `profiles` row) has no name to render,
-  // so the notification arrives with an empty actor. Topic likes have always
-  // required a profile — requiring one here stops the same gesture from being
-  // gated differently depending on what is being liked.
-  const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.toggleLike);
-  if ('error' in guardResult) return { error: guardResult.error };
+  // A member's like is publicly attributed twice over: it names the liker in
+  // the owner's notification and it counts toward the liker's public
+  // activity. A provisional member (session, no `profiles` row) has no name
+  // to render, so the notification would arrive with an empty actor; they get
+  // `profileRequired` rather than a like. Topic likes have always required a
+  // profile — requiring one here stops the same gesture from being gated
+  // differently depending on what is being liked.
+  const actorResult = await resolveLikeActor();
+  if ('error' in actorResult) return { error: actorResult.error };
 
-  return toggleEntityLikeForUser(guardResult.user.id, params);
+  return toggleEntityLikeForActor(actorResult.actor, params);
 }
 
 /** The per-entity half of a like toggle; see {@link performEntityToggleLike}. */
@@ -140,13 +162,17 @@ export type EntityLikeTarget<TExtra> = {
 };
 
 /**
- * Steps (4)-(6) of {@link performEntityToggleLike}, for a caller that has
- * already authenticated the liker, rate-limited them, checked that they have
- * a profile and validated `id` — the mobile API, which authenticates by
- * bearer token rather than the cookie session the web's guard reads.
+ * Steps (3)-(7) of {@link performEntityToggleLike}, for a caller that has
+ * already decided who is liking (and so authenticated and rate-limited them)
+ * and validated `id`.
+ *
+ * `fetchOwner` and `missingTarget: 'reject'` apply to every liker alike: a
+ * visitor can no more like a physically deleted target than a member can.
+ * The block check and the owner's notification are for a member only (see
+ * the `@design` note on {@link performEntityToggleLike}).
  */
-export async function toggleEntityLikeForUser<TExtra>(
-  userId: string,
+export async function toggleEntityLikeForActor<TExtra>(
+  actor: LikeActor,
   params: EntityLikeTarget<TExtra>
 ): Promise<ToggleLikeResult> {
   const { id, targetType, fetchOwner, notificationMeta } = params;
@@ -159,16 +185,18 @@ export async function toggleEntityLikeForUser<TExtra>(
   const owner = await fetchOwner(id);
   if (!owner && missingTarget === 'reject') return { error: 'notFound' };
 
-  const blocked = await assertNotBlocked(userId, owner?.userId);
-  if (blocked) return blocked;
+  if (actor.kind === 'user') {
+    const blocked = await assertNotBlocked(actor.userId, owner?.userId);
+    if (blocked) return blocked;
+  }
 
-  const { liked, likeCount } = await toggleLikeForTarget({ userId, targetType, targetId: id });
+  const { liked, likeCount } = await toggleLikeForTarget({ actor, targetType, targetId: id });
 
   // (createNotification no-ops when owner.userId is null — anonymised owner.)
-  if (liked && owner && owner.userId !== userId) {
+  if (actor.kind === 'user' && liked && owner && owner.userId !== actor.userId) {
     createNotification({
       userId: owner.userId,
-      actorId: userId,
+      actorId: actor.userId,
       type: 'like',
       targetType,
       targetId: id,
@@ -177,4 +205,23 @@ export async function toggleEntityLikeForUser<TExtra>(
   }
 
   return { liked, likeCount };
+}
+
+/**
+ * {@link toggleEntityLikeForActor} for a member, for a caller that has
+ * already authenticated the liker, rate-limited them, checked that they have
+ * a profile and validated `id` — the mobile API, which authenticates by
+ * bearer token rather than the cookie session the web's guard reads.
+ *
+ * @design The mobile app's likes stay members-only, so this keeps its
+ * `userId` signature rather than taking a `LikeActor`. The app authenticates
+ * by bearer token and carries no cookie; giving it a visitor identity would
+ * be a different design (a device id, and what the store privacy labels then
+ * have to declare).
+ */
+export async function toggleEntityLikeForUser<TExtra>(
+  userId: string,
+  params: EntityLikeTarget<TExtra>
+): Promise<ToggleLikeResult> {
+  return toggleEntityLikeForActor({ kind: 'user', userId }, params);
 }
