@@ -29,7 +29,9 @@ type Props = {
 /**
  * Shared heart toggle used by every like surface (home timeline, topics,
  * game comments, puzzles, ...). Owns the optimistic-update flow and the
- * guest auth prompt; wrappers only bind the concrete Server Action.
+ * auth prompt (shown to a provisional member, or when the server asks the
+ * viewer to sign in; visitors who are not signed in can like without it);
+ * wrappers only bind the concrete Server Action.
  */
 export function LikeToggleButton({
   initialLikeCount,
