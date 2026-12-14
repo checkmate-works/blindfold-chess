@@ -22,7 +22,8 @@ type Props = {
 
 /**
  * Heart toggle on a topic post — binds the page-provided topic like action
- * to the shared `LikeToggleButton` (optimistic update + guest auth prompt).
+ * to the shared `LikeToggleButton` (optimistic update; visitors who are not
+ * signed in can like too).
  */
 export function LikeButton({
   postId,

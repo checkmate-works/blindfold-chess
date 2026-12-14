@@ -3222,7 +3222,7 @@
     "cookieDetailsDescription": "Os seguintes tipos de cookies são utilizados no Site:",
     "cookieDetailsItem1": "Cookies essenciais — Utilizados para registrar o consentimento de cookies",
     "cookieDetailsItem2": "Cookies analíticos — Utilizados para análise de acesso (Google Analytics)",
-    "cookieDetailsItem3": "Cookies funcionais — Utilizados para lembrar seu idioma e os avisos dispensados",
+    "cookieDetailsItem3": "Cookies funcionais — Utilizados para lembrar seu idioma, os avisos dispensados e as curtidas que você dá sem fazer login",
     "cookieDetailsNote": "Os cookies analíticos são os únicos que exigem seu consentimento, e o banner de cookies é onde você o concede ou recusa. Você pode alterar sua escolha a qualquer momento em “Configurações de cookies” no rodapé.",
     "dataRetentionTitle": "Retenção de Dados",
     "dataRetentionDescription": "Os períodos de retenção de dados variam por tipo:",
@@ -4399,6 +4399,7 @@
     "users": "Usuários",
     "userStats": "Estatísticas de Usuários",
     "deletedUser": "(usuário excluído)",
+    "visitorUser": "Visitante (sem login)",
     "provisionalUser": "(cadastro incompleto)",
     "auditLog": "Registro de Auditoria",
     "dashboardKpi": {

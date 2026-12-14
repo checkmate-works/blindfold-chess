@@ -3222,7 +3222,7 @@
     "cookieDetailsDescription": "The following types of cookies are used on the Site:",
     "cookieDetailsItem1": "Essential cookies — Used for recording cookie consent",
     "cookieDetailsItem2": "Analytics cookies — Used for access analysis (Google Analytics)",
-    "cookieDetailsItem3": "Functional cookies — Used to remember your language and dismissed announcements",
+    "cookieDetailsItem3": "Functional cookies — Used to remember your language, dismissed announcements, and the likes you give without signing in",
     "cookieDetailsNote": "Analytics cookies are the only ones that require your consent, and the cookie banner is where you give or refuse it. You can change your choice at any time from “Cookie settings” in the footer.",
     "dataRetentionTitle": "Data Retention",
     "dataRetentionDescription": "Data retention periods vary by type:",
@@ -4371,6 +4371,7 @@
     "users": "Users",
     "userStats": "User Stats",
     "deletedUser": "(deleted user)",
+    "visitorUser": "Visitor (not signed in)",
     "provisionalUser": "(registration incomplete)",
     "auditLog": "Audit Log",
     "dashboardKpi": {

@@ -32,9 +32,9 @@ vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-// Unauthenticated clicks open AuthPromptModal, which threads the current path
-// into `?next=`; stub it so the hook's next/navigation reads don't need a
-// router in the test environment.
+// AuthPromptModal (opened when the server asks the viewer to sign in) threads
+// the current path into `?next=`; stub it so the hook's next/navigation reads
+// don't need a router in the test environment.
 vi.mock('@/app/[locale]/_hooks/use-current-path-as-next', () => ({
   useCurrentPathAsNext: () => '/p',
 }));
@@ -206,7 +206,7 @@ describe('LikeButton', () => {
     });
   });
 
-  it('should rollback optimistic update on error response', async () => {
+  it('should rollback optimistic update and show the sign-in prompt when the server answers signInRequired', async () => {
     mockToggleLike.mockResolvedValue({ error: 'signInRequired' });
 
     render(
@@ -230,6 +230,7 @@ describe('LikeButton', () => {
       expect(screen.getByLabelText('like')).toBeDefined();
       expect(screen.getByText('5')).toBeDefined();
     });
+    expect(screen.getByRole('dialog')).toBeDefined();
   });
 
   it('should rollback optimistic update on network error', async () => {
@@ -391,8 +392,8 @@ describe('LikeButton', () => {
     expect(mockToggleLike).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call toggleLikeAction when user is not authenticated', () => {
-    mockUseAuth.mockReturnValue({ user: null });
+  it('calls toggleLikeAction for a visitor who is not signed in, without a sign-in prompt', async () => {
+    mockUseAuth.mockReturnValue({ user: null, isProvisional: false });
 
     render(
       <LikeButton
@@ -406,10 +407,15 @@ describe('LikeButton', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button'));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button'));
+    });
 
-    // For unauthenticated users, toggleLikeAction should not be called
-    expect(mockToggleLike).not.toHaveBeenCalled();
+    expect(mockToggleLike).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.getByLabelText('unlike')).toBeDefined();
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('should stop event propagation on click', () => {

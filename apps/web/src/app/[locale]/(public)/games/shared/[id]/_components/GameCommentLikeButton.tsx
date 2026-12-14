@@ -19,8 +19,8 @@ type Props = {
 
 /**
  * Heart toggle on a game comment — binds the game-comment like action
- * (no topicKey) to the shared `LikeToggleButton` (optimistic update +
- * guest auth prompt).
+ * (no topicKey) to the shared `LikeToggleButton` (optimistic update;
+ * visitors who are not signed in can like too).
  */
 export function GameCommentLikeButton({
   commentId,
