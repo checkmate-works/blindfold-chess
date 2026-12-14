@@ -60,6 +60,8 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 
+import { ContinuityIllustration, SyncIllustration } from './_components/illustrations';
+
 export const generateStaticParams = generateLocaleStaticParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -172,6 +174,13 @@ export default async function AndroidBetaPage({ params }: Props) {
 
         <h2 className="mb-1 text-base font-semibold text-foreground">{t('afterTitle')}</h2>
         <p className="mt-1">{t('dataNote')}</p>
+        {/* The note's two claims, drawn: progress syncs across the website and both apps, and
+            carries over to the public release. `not-prose` keeps the prose image margins off
+            the app icons inside. */}
+        <div className="not-prose grid max-w-xl gap-3 sm:grid-cols-2">
+          <SyncIllustration />
+          <ContinuityIllustration nowLabel={t('timelineNow')} releaseLabel={t('timelineRelease')} />
+        </div>
 
         <p>
           {t('iosNote')} <ExternalLink href={iosAppStoreUrl(locale)}>{t('iosLink')}</ExternalLink>
