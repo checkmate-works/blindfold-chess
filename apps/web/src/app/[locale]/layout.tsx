@@ -27,6 +27,7 @@ import '../globals.css';
 import { Footer } from './_components/Footer';
 import { Header } from './_components/Header';
 import { MobileTabBar } from './_components/MobileTabBar';
+import { AndroidBetaInviteLoader } from './_components/android-beta-invite/AndroidBetaInviteLoader';
 import { isGlobalClientNamespace } from './_lib/i18n-scopes';
 import { buildPageTitle } from './_lib/metadata';
 import { Providers } from './_lib/providers';
@@ -323,6 +324,12 @@ export default async function Layout({
                 costs no layout shift whenever it does appear.
               */}
               <ConsentBanner locale={locale} />
+              {/*
+                Renders nothing until its client half decides, in the browser,
+                that this is an Android visitor to invite to the app's early
+                access. It waits for the consent banner above to be answered.
+              */}
+              <AndroidBetaInviteLoader locale={locale} />
             </div>
           </Providers>
         </StorageAvailabilityProvider>

@@ -72,8 +72,9 @@ export function iosAppStoreUrl(locale: Locale): string {
  * 3. Delete the `[locale]/(public)/android-beta/` directory, its images
  *    in `public/images/android-beta/`, the `androidBeta` message namespace (and its entry in `i18n-namespaces.ts`),
  *    the `android-beta` entry in `src/lib/security/static-content-paths.ts`,
- *    the banner script's exclusion of `/android-beta`, and the invitation
- *    modal in `[locale]/_components/android-beta-invite/`.
+ *    the banner script's exclusion of `/android-beta`, the invitation
+ *    modal in `[locale]/_components/android-beta-invite/` with its mount in
+ *    `[locale]/layout.tsx`, and `src/lib/android-beta-invite/`.
  * 4. Change the banner's Android variant ID from `android-beta` to a new
  *    value, so that visitors who dismissed the testers banner still see the
  *    store banner once.
