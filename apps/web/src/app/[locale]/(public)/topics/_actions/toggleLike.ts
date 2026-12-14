@@ -3,13 +3,12 @@
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 import { eq } from 'drizzle-orm';
 
-import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { db, topicPosts } from '@/lib/db';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { toggleLikeForTarget } from '@/lib/db/like-actions';
+import { resolveLikeActor } from '@/lib/likes/like-actor';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { validateUUID } from '@/lib/validations/uuid';
 
 import type { TopicType } from '../_lib/constants';
@@ -27,6 +26,12 @@ import type { TopicType } from '../_lib/constants';
  * caller's entire current page (256 KB on the home feed) with each like.
  * Removing it also removed this helper's `urlSegment` parameter, which
  * existed solely to build the default revalidate paths.
+ *
+ * Likes come from a signed-in member or a signed-out visitor
+ * (`resolveLikeActor`). Whether the post exists and belongs to the topic is
+ * checked for both; the block check and the author's notification are for a
+ * member only — a visitor has no name to notify with and cannot be blocked
+ * (see `performEntityToggleLike` in `@/lib/db/like-actions`).
  */
 export async function toggleLikeBase(params: {
   postId: string;
@@ -46,11 +51,11 @@ export async function toggleLikeBase(params: {
     return { error: `invalid${topicType.charAt(0).toUpperCase()}${topicType.slice(1)}` };
   }
 
-  const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.toggleLike);
-  if ('error' in guardResult) {
-    return { error: guardResult.error };
+  const actorResult = await resolveLikeActor();
+  if ('error' in actorResult) {
+    return { error: actorResult.error };
   }
-  const { user } = guardResult;
+  const { actor } = actorResult;
 
   // The post must be a live one in the topic that was just validated. `postId`
   // and the topic are separate action arguments, so validating the topic alone
@@ -77,20 +82,22 @@ export async function toggleLikeBase(params: {
   }
 
   // Checked before toggling so a block rejects the like outright.
-  const blocked = await assertNotBlocked(user.id, post.userId);
-  if (blocked) return blocked;
+  if (actor.kind === 'user') {
+    const blocked = await assertNotBlocked(actor.userId, post.userId);
+    if (blocked) return blocked;
+  }
 
   const { liked, likeCount } = await toggleLikeForTarget({
-    userId: user.id,
+    actor,
     targetType: 'topic_post',
     targetId: postId,
   });
 
   // (createNotification no-ops when post.userId is null — anonymised author.)
-  if (liked && post.userId !== user.id) {
+  if (actor.kind === 'user' && liked && post.userId !== actor.userId) {
     createNotification({
       userId: post.userId,
-      actorId: user.id,
+      actorId: actor.userId,
       type: 'like',
       targetType: 'topic_post',
       targetId: postId,

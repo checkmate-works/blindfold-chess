@@ -1,7 +1,13 @@
+import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  MOCK_VISITOR_HASH,
+  ensureVisitorHash as mockEnsureVisitorHash,
+} from '@/lib/likes/__mocks__/visitor';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
+import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -42,9 +48,21 @@ vi.mock('@/lib/moderation/ban');
 
 vi.mock('@/lib/security/rate-limit');
 
+vi.mock('@/lib/likes/visitor');
+
+const mockGuardByIpRateLimit = vi.fn(async (_action: string) => null as { error: string } | null);
+vi.mock('@/lib/security/rate-limit-ip', () => ({
+  guardByIpRateLimit: (action: string) => mockGuardByIpRateLimit(action),
+}));
+
 vi.mock('@/lib/db', () => {
   const topicPostsTable = { id: 'id', userId: 'user_id' };
-  const likesTable = { userId: 'user_id', targetType: 'target_type', targetId: 'target_id' };
+  const likesTable = {
+    userId: 'user_id',
+    visitorHash: 'visitor_hash',
+    targetType: 'target_type',
+    targetId: 'target_id',
+  };
   const profilesTable = { id: 'id' };
 
   return {
@@ -117,12 +135,65 @@ describe('toggleLikeBase', () => {
     });
   });
 
-  describe('authentication', () => {
-    it('should return signInRequired when user is not authenticated', async () => {
+  describe('signed-out visitor', () => {
+    beforeEach(() => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
+      mockSelectCount.mockResolvedValue([{ count: 1 }]);
+    });
+
+    it('likes under the visitor hash and notifies nobody', async () => {
+      mockInsertValues.mockResolvedValue(undefined);
 
       const result = await toggleLikeBase(validParams);
-      expect(result).toEqual({ error: 'signInRequired' });
+
+      expect(result).toEqual({ liked: true, likeCount: 1 });
+      expect(mockInsertValues).toHaveBeenCalledWith({
+        visitorHash: MOCK_VISITOR_HASH,
+        targetType: 'topic_post',
+        targetId: testPostId,
+      });
+      expect(createNotification).not.toHaveBeenCalled();
+      expect(assertNotBlocked).not.toHaveBeenCalled();
+      expect(logActivityEvent).not.toHaveBeenCalled();
+      expect(mockGuardByIpRateLimit).toHaveBeenCalledWith('anonymousLike');
+    });
+
+    it('unlikes by the visitor hash on a repeated like', async () => {
+      const uniqueError = new Error('Failed query');
+      uniqueError.cause = Object.assign(new Error('duplicate key'), { code: '23505' });
+      mockInsertValues.mockRejectedValue(uniqueError);
+      mockDeleteWhere.mockResolvedValue(undefined);
+
+      const result = await toggleLikeBase(validParams);
+
+      expect(result).toEqual({ liked: false, likeCount: 1 });
+      expect(eq).toHaveBeenCalledWith('visitor_hash', MOCK_VISITOR_HASH);
+      expect(eq).not.toHaveBeenCalledWith('user_id', expect.anything());
+    });
+
+    it('is refused a post that is not live in the topic with postNotFound', async () => {
+      mockSelectPostAuthor.mockResolvedValue([]);
+
+      expect(await toggleLikeBase(validParams)).toEqual({ error: 'postNotFound' });
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+
+    it('answers rateLimited past the per-IP limit without issuing a cookie', async () => {
+      mockGuardByIpRateLimit.mockResolvedValueOnce({ error: 'rateLimited' });
+
+      expect(await toggleLikeBase(validParams)).toEqual({ error: 'rateLimited' });
+      expect(mockEnsureVisitorHash).not.toHaveBeenCalled();
+      expect(mockInsertValues).not.toHaveBeenCalled();
+    });
+
+    it('answers signInRequired while the Auth server is unreachable', async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: new AuthRetryableFetchError('fetch failed', 0),
+      });
+
+      expect(await toggleLikeBase(validParams)).toEqual({ error: 'signInRequired' });
+      expect(mockInsertValues).not.toHaveBeenCalled();
     });
   });
 
@@ -295,11 +366,11 @@ describe('toggleLikeBase', () => {
       expect(mockGetUser).not.toHaveBeenCalled();
     });
 
-    it('should check auth before ban check', async () => {
+    it('should not run the ban check for a signed-out visitor', async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
+      mockSelectCount.mockResolvedValue([{ count: 1 }]);
 
-      const result = await toggleLikeBase(validParams);
-      expect(result).toEqual({ error: 'signInRequired' });
+      await toggleLikeBase(validParams);
       expect(mockIsUserBanned).not.toHaveBeenCalled();
     });
   });
