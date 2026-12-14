@@ -101,15 +101,6 @@ export function DiagonalQuizPlaying({
         onTogglePause={onTogglePause}
         className="pt-2 text-center"
       >
-        {/* The sentence names the square, so the countdown keeps only its
-            line (a non-breaking space) and nothing below moves when it
-            arrives. */}
-        <AwaitingServerInputLock active={awaitingServer}>
-          <SectionTitle className="mb-4">
-            {countdown !== null ? ' ' : t('question', { square: currentSquare })}
-          </SectionTitle>
-        </AwaitingServerInputLock>
-
         <ChallengeStatusHeader
           className="flex justify-between items-center mb-4 min-h-[40px]"
           remainingLives={remainingLives}
@@ -120,6 +111,15 @@ export function DiagonalQuizPlaying({
           timeRemaining={timeRemaining}
           timeLimit={timeLimit}
         />
+
+        {/* The sentence names the square, so the countdown keeps only its
+            line (a non-breaking space) and nothing below moves when it
+            arrives. */}
+        <AwaitingServerInputLock active={awaitingServer}>
+          <SectionTitle className="mb-4">
+            {countdown !== null ? ' ' : t('question', { square: currentSquare })}
+          </SectionTitle>
+        </AwaitingServerInputLock>
 
         <DiagonalAnswerPanel
           currentSquare={currentSquare}

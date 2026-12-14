@@ -15,8 +15,8 @@ type Props = {
 
 /**
  * Loading fallback shaped like the diagonal-quiz playing screen
- * (`DiagonalQuizTrainingPlaying` / `DiagonalQuizPlaying`): a centered prompt,
- * optional lives/timer header, the large target square, two diagonal input
+ * (`DiagonalQuizTrainingPlaying` / `DiagonalQuizPlaying`): an optional lives/timer
+ * header, a centered prompt, the large target square, two diagonal input
  * fields, the coordinate keypad, and the score counter.
  *
  * This replaces the result-panel-shaped `PracticeResultSkeleton` for the cases
@@ -31,13 +31,13 @@ export function DiagonalQuizPlaySkeleton({ showHeader = false }: Props) {
   return (
     <div className="max-w-md mx-auto">
       <div className="pt-2 text-center">
-        {/* Question prompt */}
-        <Skeleton className="h-7 w-3/4 mx-auto mb-4 rounded-md" />
-
         {/* Lives (left) + timer (right) header */}
         {showHeader && (
           <PlayHeaderSkeleton className="flex justify-between items-center mb-4 min-h-[40px]" />
         )}
+
+        {/* Question prompt */}
+        <Skeleton className="h-7 w-3/4 mx-auto mb-4 rounded-md" />
 
         {/* Target square */}
         <div className="mb-6">
