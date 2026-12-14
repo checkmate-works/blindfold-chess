@@ -1,6 +1,8 @@
+import type { SQL } from 'drizzle-orm';
 import { and, count, eq, inArray } from 'drizzle-orm';
 
 import { countRows } from '@/lib/db/list-query';
+import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
 import { db, likes } from './index';
 
@@ -25,11 +27,43 @@ export const GAME_LIKE_TARGET = 'game';
 export const EMPTY_LIKE_META: LikeMeta = { likeCount: 0, likedByMe: false };
 
 /**
+ * The condition that picks out the viewer's own like rows, for "did I like
+ * this" — or `null` when the viewer has no identity a like could carry.
+ *
+ * A member (`currentUserId` passed) is matched on `likes.user_id`. Without
+ * one, a signed-out visitor is matched on `likes.visitor_hash`, read from
+ * their `bfc_visitor` cookie (`getAnonymousViewerHash`, which also answers
+ * `null` when a session exists, so a member's page never shows their visitor
+ * likes). With neither, the caller skips the query and answers `false`.
+ *
+ * @design The visitor is resolved here, at the end of the read path, so the
+ * thirty-odd loaders that pass `currentUserId?` through keep their signatures;
+ * threading a viewer object through all of them would be a mechanical change
+ * for no gain. That rests on one premise: every page that renders a like
+ * count is dynamic — `force-dynamic`, or reading the auth cookies — and no
+ * like count is read inside `unstable_cache` / `use cache` (the same premise
+ * the no-`revalidatePath` note on `performEntityToggleLike` records). So
+ * reading `cookies()` here cannot make a static page dynamic. Never call
+ * `getLikeMeta` / `getLikeMetaMap` without a `currentUserId` from inside a
+ * cache: the cookie would either throw or be frozen into the cached result
+ * for every viewer. A mobile API GET without a bearer user goes this way too;
+ * the app sends no cookie, so it always reads "not liked".
+ */
+export async function resolveLikedByViewerCondition(currentUserId?: string): Promise<SQL | null> {
+  if (currentUserId) return eq(likes.userId, currentUserId);
+  const visitorHash = await getAnonymousViewerHash();
+  return visitorHash ? eq(likes.visitorHash, visitorHash) : null;
+}
+
+/**
  * Polymorphic like-meta lookup — returns count + liked-by-me for a
  * single `(targetType, targetId)` pair.
  *
  * Generic helper shared across topics, positions, and any future
- * likeable target.
+ * likeable target. "Liked by me" is the member's like when `currentUserId`
+ * is given, otherwise the signed-out visitor's; see
+ * {@link resolveLikedByViewerCondition}, including why this must not run
+ * inside a cache without `currentUserId`.
  */
 export async function getLikeMeta(
   targetType: string,
@@ -42,19 +76,14 @@ export async function getLikeMeta(
   );
 
   let likedByMe = false;
-  if (currentUserId) {
-    const userLike = await db
+  const viewerCondition = await resolveLikedByViewerCondition(currentUserId);
+  if (viewerCondition) {
+    const viewerLike = await db
       .select({ id: likes.id })
       .from(likes)
-      .where(
-        and(
-          eq(likes.userId, currentUserId),
-          eq(likes.targetType, targetType),
-          eq(likes.targetId, targetId)
-        )
-      )
+      .where(and(viewerCondition, eq(likes.targetType, targetType), eq(likes.targetId, targetId)))
       .limit(1);
-    likedByMe = userLike.length > 0;
+    likedByMe = viewerLike.length > 0;
   }
 
   return {
@@ -75,19 +104,20 @@ export async function getLikeMetaMap(
   const map = new Map<string, LikeMeta>();
   if (targetIds.length === 0) return map;
 
-  const [counts, userLikes] = await Promise.all([
+  const viewerCondition = await resolveLikedByViewerCondition(currentUserId);
+  const [counts, viewerLikes] = await Promise.all([
     db
       .select({ targetId: likes.targetId, likeCount: count() })
       .from(likes)
       .where(and(eq(likes.targetType, targetType), inArray(likes.targetId, targetIds)))
       .groupBy(likes.targetId),
-    currentUserId
+    viewerCondition
       ? db
           .select({ targetId: likes.targetId })
           .from(likes)
           .where(
             and(
-              eq(likes.userId, currentUserId),
+              viewerCondition,
               eq(likes.targetType, targetType),
               inArray(likes.targetId, targetIds)
             )
@@ -96,7 +126,7 @@ export async function getLikeMetaMap(
   ]);
 
   const countMap = new Map(counts.map((c) => [c.targetId, c.likeCount]));
-  const likedSet = new Set(userLikes.map((l) => l.targetId));
+  const likedSet = new Set(viewerLikes.map((l) => l.targetId));
 
   for (const id of targetIds) {
     map.set(id, {

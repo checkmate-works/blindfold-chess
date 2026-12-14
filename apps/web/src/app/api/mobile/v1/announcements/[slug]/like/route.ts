@@ -53,7 +53,7 @@ export async function POST(request: Request, { params }: Params) {
     const variantId = await getMobileAnnouncementVariantId(slug, locale);
     if (!variantId) return mobileError('notFound', 404);
     const result = await toggleAnnouncementLike({
-      userId: liker.userId,
+      actor: { kind: 'user', userId: liker.userId },
       slug,
       displayedVariantId: variantId,
     });

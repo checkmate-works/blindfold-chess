@@ -51,6 +51,14 @@ export const IP_RATE_LIMITS = {
   // IP rather than user id. 5 / 10 min is generous for a human sharing a game
   // but caps scripted spam from a single source.
   publishGame: { maxRequests: 5, windowMs: 600_000 }, // 10 min, 5 requests
+  // A signed-out visitor's like (or unlike). A visitor's id is a cookie they
+  // can clear to get a new one, so a per-id limit would stop nothing; the IP
+  // is the only key left. Lower than a member's per-user like limit
+  // (`RATE_LIMITS.toggleLike`). Known limit: one IP can still add up to 30
+  // likes a day, which can nudge a "most liked" ordering. Likes feed no rank,
+  // experience or achievement, so that is the extent of the damage. Bots
+  // spreading across many IPs are beyond this layer (Vercel Firewall's job).
+  anonymousLike: { maxRequests: 30, windowMs: 86_400_000 }, // 24 h, 30 requests
 } as const;
 
 /**

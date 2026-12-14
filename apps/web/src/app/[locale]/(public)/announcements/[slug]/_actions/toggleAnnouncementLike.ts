@@ -3,9 +3,8 @@
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 
 import type { ActionResult } from '@/lib/action-types';
-import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { ANNOUNCEMENT_LIKE_TARGET, toggleAnnouncementLike } from '@/lib/db/announcement-likes';
-import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { resolveLikeActor } from '@/lib/likes/like-actor';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
@@ -18,6 +17,16 @@ import { getPublishedAnnouncement } from '@/app/[locale]/(public)/announcements/
  *
  * No `revalidatePath`: the detail page is `force-dynamic` and the button
  * updates its count optimistically (rationale on `performEntityToggleLike`).
+ *
+ * The like comes from a signed-in member or a signed-out visitor
+ * (`resolveLikeActor`). Only a member's like goes to the activity log, which
+ * is keyed by user.
+ *
+ * @design A visitor can like a public notice but not a members-only one: for
+ *   that the answer is `signInRequired`, which makes the button offer
+ *   sign-in. A visitor cannot read a members-only notice's body, and likes on
+ *   something they could not read would only blur the reaction count the
+ *   operators go by. Members keep liking members-only notices as before.
  */
 export async function toggleAnnouncementLikeAction(
   slug: string,
@@ -26,9 +35,9 @@ export async function toggleAnnouncementLikeAction(
   try {
     assertSupportedLocale(locale);
 
-    const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.toggleLike);
-    if ('error' in guardResult) return { error: guardResult.error };
-    const { user } = guardResult;
+    const actorResult = await resolveLikeActor();
+    if ('error' in actorResult) return { error: actorResult.error };
+    const { actor } = actorResult;
     if (typeof slug !== 'string' || slug.length === 0 || slug.length > 255) {
       return { error: 'notFound' };
     }
@@ -37,9 +46,12 @@ export async function toggleAnnouncementLikeAction(
     // would otherwise collect likes nobody can see.
     const published = await getPublishedAnnouncement(slug, locale);
     if (!published) return { error: 'notFound' };
+    if (actor.kind === 'visitor' && published.announcement.visibility !== 'public') {
+      return { error: 'signInRequired' };
+    }
 
     const result = await toggleAnnouncementLike({
-      userId: user.id,
+      actor,
       slug,
       displayedVariantId: published.announcement.id,
     });
@@ -47,12 +59,14 @@ export async function toggleAnnouncementLikeAction(
     if ('error' in result) return result;
     const { liked, likeCount } = result;
 
-    logActivityEvent({
-      userId: user.id,
-      action: liked ? 'like' : 'unlike',
-      targetType: ANNOUNCEMENT_LIKE_TARGET,
-      targetId: published.announcement.id,
-    });
+    if (actor.kind === 'user') {
+      logActivityEvent({
+        userId: actor.userId,
+        action: liked ? 'like' : 'unlike',
+        targetType: ANNOUNCEMENT_LIKE_TARGET,
+        targetId: published.announcement.id,
+      });
+    }
 
     return { success: true, liked, likeCount };
   } catch (error) {

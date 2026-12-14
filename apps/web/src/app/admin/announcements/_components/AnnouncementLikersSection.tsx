@@ -10,7 +10,9 @@ import { ANNOUNCEMENT_LIKERS_LIMIT, getAnnouncementLikers } from '@/lib/db/annou
 /**
  * "Who liked this" for one announcement (all locales of the slug), newest
  * first. Usernames link to the admin user page, like every other admin list;
- * email addresses are deliberately not shown (see `AdminUserLink`).
+ * email addresses are deliberately not shown (see `AdminUserLink`). A
+ * signed-out visitor's like has no account to link to and is labelled as a
+ * visitor, kept apart from purged accounts, which also have no user id.
  */
 export async function AnnouncementLikersSection({ slug }: { slug: string }) {
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
@@ -38,12 +40,16 @@ export async function AnnouncementLikersSection({ slug }: { slug: string }) {
         renderRow={(liker, i) => (
           <tr key={`${liker.userId ?? 'purged'}-${i}`} className="border-t border-border">
             <td className="px-4 py-3">
-              <AdminUserLink
-                userId={liker.userId}
-                username={liker.username}
-                deletedLabel={t('deletedUser')}
-                provisionalLabel={t('provisionalUser')}
-              />
+              {liker.isVisitor ? (
+                <span className="text-muted-foreground">{t('visitorUser')}</span>
+              ) : (
+                <AdminUserLink
+                  userId={liker.userId}
+                  username={liker.username}
+                  deletedLabel={t('deletedUser')}
+                  provisionalLabel={t('provisionalUser')}
+                />
+              )}
             </td>
             <td className="px-4 py-3">
               <AdminBadge variant="accent">{liker.locale}</AdminBadge>

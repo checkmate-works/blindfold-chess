@@ -5,6 +5,10 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
 import { getPostsWithReplyMeta, getRepliesByPostId } from './queries';
 
+// Signed-out reads resolve "liked by me" from the visitor cookie, which
+// needs a request; with the mock there is no visitor cookie.
+vi.mock('@/lib/likes/visitor');
+
 vi.mock('@/lib/db', async () => {
   const mockDb = {
     select: vi.fn(),

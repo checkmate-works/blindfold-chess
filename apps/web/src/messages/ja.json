@@ -3222,7 +3222,7 @@
     "cookieDetailsDescription": "当サイトでは、以下の種類のCookieを使用しています:",
     "cookieDetailsItem1": "必須Cookie — Cookie同意の記録に使用",
     "cookieDetailsItem2": "分析用Cookie — アクセス解析に使用(Google Analytics)",
-    "cookieDetailsItem3": "機能Cookie — 表示言語と閉じたお知らせの保持に使用",
+    "cookieDetailsItem3": "機能Cookie — 表示言語、閉じたお知らせ、ログインせずに押した「いいね」の保持に使用",
     "cookieDetailsNote": "同意が必要なのは分析用Cookieのみで、Cookie同意バナーから同意または拒否を選択できます。選択はページ下部の「Cookie設定」からいつでも変更できます。",
     "dataRetentionTitle": "データの保持",
     "dataRetentionDescription": "データの保持期間は種類によって異なります:",
@@ -4389,6 +4389,7 @@
     "users": "Users",
     "userStats": "ユーザー統計",
     "deletedUser": "(削除済みユーザー)",
+    "visitorUser": "ログインしていない訪問者",
     "provisionalUser": "(本登録未完了)",
     "auditLog": "Audit Log",
     "dashboardKpi": {
@@ -5903,6 +5904,7 @@
     "createDescription": "無料ユーザー登録で、作成した内容を保存・公開できます。",
     "signUpButton": "無料ユーザー登録",
     "signInButton": "アカウントをお持ちの方はログイン",
+    "likeSignUpNudge": "いいねしました。無料登録すると、いいねがどの端末にも残ります",
     "provisional": {
       "title": "アカウント登録を完了してください",
       "description": "ユーザー名を設定すると、コメントや投稿、ディスカッションへの参加ができます。",

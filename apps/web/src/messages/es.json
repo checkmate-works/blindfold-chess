@@ -3222,7 +3222,7 @@
     "cookieDetailsDescription": "Los siguientes tipos de cookies se utilizan en el Sitio:",
     "cookieDetailsItem1": "Cookies esenciales — Utilizadas para registrar el consentimiento de cookies",
     "cookieDetailsItem2": "Cookies analíticas — Utilizadas para análisis de acceso (Google Analytics)",
-    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma y los avisos descartados",
+    "cookieDetailsItem3": "Cookies funcionales — Utilizadas para recordar tu idioma, los avisos descartados y los «me gusta» que das sin iniciar sesión",
     "cookieDetailsNote": "Las cookies analíticas son las únicas que requieren tu consentimiento, y el banner de cookies es donde lo das o lo rechazas. Puedes cambiar tu elección en cualquier momento desde «Configuración de cookies» en el pie de página.",
     "dataRetentionTitle": "Retención de Datos",
     "dataRetentionDescription": "Los períodos de retención de datos varían según el tipo:",
@@ -4389,6 +4389,7 @@
     "users": "Usuarios",
     "userStats": "Estadísticas de usuarios",
     "deletedUser": "(usuario eliminado)",
+    "visitorUser": "Visitante (sin iniciar sesión)",
     "provisionalUser": "(registro incompleto)",
     "auditLog": "Registro de Auditoría",
     "dashboardKpi": {
@@ -5903,6 +5904,7 @@
     "createDescription": "Regístrate gratis para guardar y publicar lo que creas.",
     "signUpButton": "Crear Cuenta Gratuita",
     "signInButton": "¿Ya tienes una cuenta? Iniciar sesión",
+    "likeSignUpNudge": "¡Te gusta! Regístrate gratis para conservar tus «me gusta» en todos tus dispositivos",
     "provisional": {
       "title": "Completa tu registro",
       "description": "Elige un nombre de usuario para comentar, publicar y unirte a las discusiones.",

@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getPositionLikeMeta, getPositionLikeMetaMap } from './like-queries';
 
+// Signed-out reads resolve "liked by me" from the visitor cookie, which
+// needs a request; with the mock there is no visitor cookie.
+vi.mock('@/lib/likes/visitor');
+
 // Capture each select() invocation's final where-result so tests can inspect
 // what the implementation read from the DB. Each entry in `selectCalls` is
 // the last promise returned for that select chain.
