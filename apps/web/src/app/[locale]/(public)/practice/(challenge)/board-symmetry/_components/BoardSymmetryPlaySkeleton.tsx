@@ -15,8 +15,8 @@ type Props = {
 
 /**
  * Loading fallback shaped like the board-symmetry playing screen
- * (`BoardSymmetryPlaying` / `BoardSymmetryTrainingPlaying`): the question
- * heading, an optional lives/timer header, the `square → ?` transform display,
+ * (`BoardSymmetryPlaying` / `BoardSymmetryTrainingPlaying`): an optional
+ * lives/timer header, the question sentence, the `square → ?` transform display,
  * the file/rank coordinate keypad, the score counter, and the bottom quit/end
  * link.
  *
@@ -33,11 +33,13 @@ export function BoardSymmetryPlaySkeleton({ showHeader = false }: Props) {
     <div className="max-w-md mx-auto">
       <div className="pt-2">
         <div className="p-8 text-center overflow-hidden">
-          {/* Question heading */}
-          <Skeleton className="mx-auto mb-8 h-8 w-3/4 rounded-md" disableAnimation />
-
           {/* Lives (left) + pause/timer (right) header — challenge only */}
-          {showHeader && <PlayHeaderSkeleton className="mb-6 flex justify-between items-center" />}
+          {showHeader && (
+            <PlayHeaderSkeleton className="mb-4 flex justify-between items-center min-h-[40px]" />
+          )}
+
+          {/* Question sentence */}
+          <Skeleton className="mx-auto mb-4 h-6 w-3/4 rounded-md" disableAnimation />
 
           {/* `square → ?` transform display */}
           <div className="mb-8">

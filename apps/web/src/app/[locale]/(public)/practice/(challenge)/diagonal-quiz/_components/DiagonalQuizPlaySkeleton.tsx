@@ -37,7 +37,7 @@ export function DiagonalQuizPlaySkeleton({ showHeader = false }: Props) {
         )}
 
         {/* Question prompt */}
-        <Skeleton className="h-7 w-3/4 mx-auto mb-4 rounded-md" />
+        <Skeleton className="h-6 w-3/4 mx-auto mb-4 rounded-md" />
 
         {/* Target square */}
         <div className="mb-6">

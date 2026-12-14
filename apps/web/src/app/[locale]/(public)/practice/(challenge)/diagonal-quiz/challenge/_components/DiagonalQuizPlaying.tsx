@@ -9,7 +9,7 @@ import { ChallengeQuitControl } from '@/app/[locale]/(public)/practice/(challeng
 import { ChallengeSessionVeil } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeSessionVeil';
 import { ChallengeStatusHeader } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeStatusHeader';
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
-import { SectionTitle } from '@/app/[locale]/_components';
+import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
 
 import { DiagonalAnswerPanel } from '../../_components/DiagonalAnswerPanel';
 import { useKeypadInput } from '../../_hooks/use-keypad-input';
@@ -116,9 +116,9 @@ export function DiagonalQuizPlaying({
             line (a non-breaking space) and nothing below moves when it
             arrives. */}
         <AwaitingServerInputLock active={awaitingServer}>
-          <SectionTitle className="mb-4">
+          <PracticeQuestionTitle className="mb-4">
             {countdown !== null ? ' ' : t('question', { square: currentSquare })}
-          </SectionTitle>
+          </PracticeQuestionTitle>
         </AwaitingServerInputLock>
 
         <DiagonalAnswerPanel
