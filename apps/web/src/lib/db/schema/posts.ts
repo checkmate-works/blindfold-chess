@@ -190,11 +190,38 @@ export type NewTopicPost = typeof topicPosts.$inferInsert;
  *   complementary half of the policy — physically deleting likes a withdrawing
  *   user *received* on their own content — is done in the app layer at deletion
  *   time (`deleteAccount` → `deleteReceivedLikes`), because the polymorphic
- *   `(target_type, target_id)` side has no FK to cascade through. NULL `user_id`
- *   is correct everywhere likes are read: counts are `COUNT(*)` over a target,
- *   and "did I like this" matches on the *current* user id (never NULL). The
- *   `UNIQUE(user_id, target_type, target_id)` constraint is unaffected — Postgres
- *   treats NULLs as distinct, so multiple anonymised likes on one target coexist.
+ *   `(target_type, target_id)` side has no FK to cascade through.
+ *
+ * @design Two kinds of row with a NULL `user_id`. A NULL `user_id` means one of
+ *   two things: a member's like anonymised by their purge (`visitor_hash` NULL
+ *   too), or a signed-out visitor's like (`visitor_hash` set). Visitor likes
+ *   live in this table rather than a separate one because every reader of a
+ *   like count aggregates over `(target_type, target_id)`: in the same table
+ *   they count without any reader changing, and everything that deletes likes
+ *   by target — `deleteReceivedLikes` on withdrawal, the feed reaper — removes
+ *   the visitor likes along with the rest. A separate table would have needed
+ *   a UNION at every count. Both kinds of NULL row are correct everywhere likes
+ *   are read: counts are `COUNT(*)` over a target (the announcement count's
+ *   `count(distinct coalesce(user_id, id))` counts each NULL row once), and
+ *   "did I like this" matches a member on the *current* user id (never NULL)
+ *   and a visitor on their `visitor_hash`.
+ *
+ * @design Only a hash identifies a visitor. `visitor_hash` is the SHA-256 hex of
+ *   the random token in the visitor's `bfc_visitor` cookie, never the token
+ *   itself, so nothing read out of this table (a backup, an admin screen, a
+ *   log line) can be turned back into a cookie that unlikes someone else's
+ *   likes. The token and its cookie are described in `@/lib/likes/visitor`.
+ *
+ * @design Constraints.
+ *   - `uq_like` `UNIQUE(user_id, target_type, target_id)` and
+ *     `uq_like_visitor` `UNIQUE(visitor_hash, target_type, target_id)`:
+ *     `toggleByInsert` reads a unique violation as "already liked → delete",
+ *     so each kind of liker needs its own constraint. Postgres treats NULLs as
+ *     distinct, so a member's row never collides with a visitor's row, and
+ *     multiple anonymised likes on one target coexist.
+ *   - `likes_single_actor` CHECK `user_id IS NULL OR visitor_hash IS NULL`: a
+ *     row is a member's or a visitor's, never both. Both NULL stays allowed —
+ *     that is an anonymised member's like.
  */
 export const likes = pgTable(
   'likes',
@@ -203,12 +230,17 @@ export const likes = pgTable(
     // Nullable: ON DELETE SET NULL anonymises a like when its author is purged
     // (see the table's @design note). FK defined in custom SQL.
     userId: uuid('user_id'), // references auth.users — FK defined in custom SQL
+    // SHA-256 hex of a signed-out visitor's cookie token; NULL on a member's
+    // row (see the table's @design notes).
+    visitorHash: varchar('visitor_hash', { length: 64 }),
     targetType: varchar('target_type', { length: 50 }).notNull(),
     targetId: uuid('target_id').notNull(),
     ...createdAtOnly,
   },
   (table) => [
     unique('uq_like').on(table.userId, table.targetType, table.targetId),
+    unique('uq_like_visitor').on(table.visitorHash, table.targetType, table.targetId),
+    check('likes_single_actor', sql`${table.userId} IS NULL OR ${table.visitorHash} IS NULL`),
     index('idx_likes_target').on(table.targetType, table.targetId),
     index('idx_likes_user').on(table.userId),
     // Composite index for "a user's likes of a given target type, newest first"

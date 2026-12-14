@@ -687,6 +687,13 @@
       "when": 1797127074136,
       "tag": "20261213015754_create_position_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797241331725,
+      "tag": "20261214094211_likes_visitor_hash",
+      "breakpoints": true
     }
   ]
 }
