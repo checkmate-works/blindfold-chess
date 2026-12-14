@@ -2,6 +2,8 @@ import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import { announcements, db, likes, profiles } from '@/lib/db';
 import type { Announcement } from '@/lib/db';
+import type { LikeActor } from '@/lib/likes/like-actor';
+import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
 import { publishedAnnouncement } from './announcements-visibility';
 import type { LikeMeta } from './like-queries';
@@ -35,7 +37,11 @@ async function getVariantIds(
 }
 
 // Count a registered reader once even for legacy duplicate locale likes.
-// Purged accounts have NULL user_id; preserve each anonymised reaction.
+// Rows with a NULL user_id are counted one by one: those are the likes of
+// purged accounts (each anonymised reaction is preserved) and the likes of
+// signed-out visitors (user_id NULL, visitor_hash set). A visitor has at most
+// one like per slug — `toggleAnnouncementLike` keeps it that way — so
+// counting their rows individually still counts each visitor once.
 const uniqueReaders = sql<number>`count(distinct coalesce(${likes.userId}, ${likes.id}))`;
 
 function likesOn(variantIds: string[]) {
@@ -54,31 +60,67 @@ async function countLikesOn(
   return Number(row?.n ?? 0);
 }
 
-/** Count + liked-by-me for the announcement identified by `slug`, across all locales. */
+/**
+ * Count + liked-by-me for the announcement identified by `slug`, across all
+ * locales.
+ *
+ * "Liked by me" is the member's like when `currentUserId` is given; without
+ * one it is the signed-out visitor's like, matched on the hash of their
+ * `bfc_visitor` cookie (`getAnonymousViewerHash`, `null` when there is no
+ * cookie or a session exists); with neither it is `false`.
+ *
+ * @design The visitor is resolved here, at the end of the read path, so
+ *   callers keep passing `currentUserId?` as before. That reads `cookies()`,
+ *   which is safe only because every page rendering this count is dynamic
+ *   (the detail page is `force-dynamic`) and nothing calls this inside
+ *   `unstable_cache` / `use cache`. Never call it from a cache without
+ *   `currentUserId`: the cookie would throw or be frozen into the cached
+ *   result for every viewer. The mobile API GET for a signed-out app comes
+ *   through here too; the app sends no cookie, so it reads "not liked".
+ */
 export async function getAnnouncementLikeMeta(
   slug: string,
   currentUserId?: string
 ): Promise<LikeMeta> {
+  const visitorHash = currentUserId ? null : await getAnonymousViewerHash();
+  const mine = currentUserId
+    ? sql<boolean>`coalesce(bool_or(${likes.userId} = ${currentUserId}), false)`
+    : visitorHash
+      ? sql<boolean>`coalesce(bool_or(${likes.visitorHash} = ${visitorHash}), false)`
+      : sql<boolean>`false`;
   const [row] = await db
-    .select({
-      n: uniqueReaders,
-      mine: currentUserId
-        ? sql<boolean>`coalesce(bool_or(${likes.userId} = ${currentUserId}), false)`
-        : sql<boolean>`false`,
-    })
+    .select({ n: uniqueReaders, mine })
     .from(likes)
     .innerJoin(announcements, eq(likes.targetId, announcements.id))
     .where(and(eq(likes.targetType, ANNOUNCEMENT_LIKE_TARGET), eq(announcements.slug, slug)));
   return { likeCount: Number(row?.n ?? 0), likedByMe: row?.mine ?? false };
 }
 
-/** Toggle once per serialized request, across every locale of a slug. */
+/**
+ * Toggle once per serialized request, across every locale of a slug, for a
+ * member or a signed-out visitor.
+ *
+ * @design One like per reader per slug, for visitors as for members. Inside
+ *   the table lock, every like the actor has on any locale of the slug is
+ *   deleted — matched on `likes.user_id` for a member, `likes.visitor_hash`
+ *   for a visitor — and only when nothing was deleted is a like inserted on
+ *   the displayed variant. So pressing the heart on the Japanese page undoes
+ *   a like given on the English one. Announcements do not use the generic
+ *   insert-first toggle (`toggleByInsert`): its unique key is per variant, so
+ *   it could not see a like on another locale.
+ */
 export async function toggleAnnouncementLike(params: {
-  userId: string;
+  actor: LikeActor;
   slug: string;
   displayedVariantId: string;
 }): Promise<{ liked: boolean; likeCount: number } | { error: 'notFound' }> {
-  const { userId, slug, displayedVariantId } = params;
+  const { actor, slug, displayedVariantId } = params;
+  const byActor =
+    actor.kind === 'user'
+      ? eq(likes.userId, actor.userId)
+      : eq(likes.visitorHash, actor.visitorHash);
+  const actorColumns =
+    actor.kind === 'user' ? { userId: actor.userId } : { visitorHash: actor.visitorHash };
   return db.transaction(async (tx) => {
     await lockAnnouncements(tx);
     const [displayed] = await tx
@@ -95,13 +137,15 @@ export async function toggleAnnouncementLike(params: {
     const variantIds = await getVariantIds(slug, tx);
     const removed = await tx
       .delete(likes)
-      .where(and(eq(likes.userId, userId), likesOn(variantIds)))
+      .where(and(byActor, likesOn(variantIds)))
       .returning({ id: likes.id });
     const liked = removed.length === 0;
     if (liked) {
-      await tx
-        .insert(likes)
-        .values({ userId, targetType: ANNOUNCEMENT_LIKE_TARGET, targetId: displayedVariantId });
+      await tx.insert(likes).values({
+        ...actorColumns,
+        targetType: ANNOUNCEMENT_LIKE_TARGET,
+        targetId: displayedVariantId,
+      });
     }
     return { liked, likeCount: await countLikesOn(variantIds, tx) };
   });
@@ -155,9 +199,19 @@ export async function getAnnouncementLikeCountsBySlug(
 
 /** One reader in the admin "who liked this" list. */
 export type AnnouncementLiker = {
-  /** Null once the account was purged (likes.user_id is ON DELETE SET NULL). */
+  /**
+   * Null when the account was purged (likes.user_id is ON DELETE SET NULL)
+   * or when the like came from a signed-out visitor.
+   */
   userId: string | null;
   username: string | null;
+  /**
+   * The like came from a signed-out visitor (`likes.visitor_hash` is set).
+   * Purged accounts and visitors both have a null `userId`; without this the
+   * list would show every visitor as a deleted user, and operators would
+   * misread who is reacting to a notice.
+   */
+  isVisitor: boolean;
   /** Locale of the variant the reader liked. */
   locale: string;
   likedAt: Date;
@@ -182,6 +236,7 @@ export async function getAnnouncementLikers(
     .selectDistinctOn([readerKey], {
       userId: likes.userId,
       username: profiles.username,
+      isVisitor: sql<boolean>`${likes.visitorHash} IS NOT NULL`.as('is_visitor'),
       locale: announcements.locale,
       likedAt: likes.createdAt,
     })
@@ -207,9 +262,14 @@ export async function getAnnouncementLikers(
  * `likes` has no foreign key to its polymorphic target, so a like on a
  * deleted row would silently drop out of the slug's total (and linger as an
  * orphan). When another variant of the slug survives, the likes move to it —
- * except a user who already has a like on that sibling, whose duplicate is
- * dropped so the per-slug "one like per user" invariant holds. When no
- * variant survives the announcement is gone and its likes go with it.
+ * except a member or a visitor who already has a like on that sibling, whose
+ * duplicate is dropped so the per-slug "one like per reader" invariant holds.
+ * When no variant survives the announcement is gone and its likes go with it.
+ *
+ * @design Visitor duplicates are excluded the same way as members'. A visitor
+ *   normally has one like per slug, so this rarely matters; but if one did
+ *   have a like on both variants, moving it would break `uq_like_visitor`
+ *   (visitor_hash, target_type, target_id) and fail the whole admin delete.
  */
 async function moveLikesOffVariantBeingDeleted(tx: Transaction, variantId: string): Promise<void> {
   const [row] = await tx
@@ -243,6 +303,12 @@ async function moveLikesOffVariantBeingDeleted(tx: Transaction, variantId: strin
             WHERE ${likes.targetType} = ${ANNOUNCEMENT_LIKE_TARGET}
               AND ${likes.targetId} = ${sibling.id}
               AND ${likes.userId} IS NOT NULL
+          ))`,
+          sql`(${likes.visitorHash} IS NULL OR ${likes.visitorHash} NOT IN (
+            SELECT ${likes.visitorHash} FROM ${likes}
+            WHERE ${likes.targetType} = ${ANNOUNCEMENT_LIKE_TARGET}
+              AND ${likes.targetId} = ${sibling.id}
+              AND ${likes.visitorHash} IS NOT NULL
           ))`
         )
       );
