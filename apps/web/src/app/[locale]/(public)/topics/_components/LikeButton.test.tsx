@@ -39,6 +39,12 @@ vi.mock('@/app/[locale]/_hooks/use-current-path-as-next', () => ({
   useCurrentPathAsNext: () => '/p',
 }));
 
+// The visitor sign-up toast needs the app's ToastProvider; its own behaviour
+// is covered by use-visitor-like-sign-up-nudge.test.ts.
+vi.mock('@/app/[locale]/_hooks/use-visitor-like-sign-up-nudge', () => ({
+  useVisitorLikeSignUpNudge: () => vi.fn(),
+}));
+
 const mockToggleLike = vi.fn();
 
 describe('LikeButton', () => {

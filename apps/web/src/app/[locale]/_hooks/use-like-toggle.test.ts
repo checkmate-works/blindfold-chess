@@ -14,9 +14,30 @@ vi.mock('../_contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
+const mockNudgeSignUp = vi.fn();
+
+vi.mock('./use-visitor-like-sign-up-nudge', () => ({
+  useVisitorLikeSignUpNudge: () => mockNudgeSignUp,
+}));
+
 describe('useLikeToggle', () => {
   beforeEach(() => {
     mockUseAuth.mockReturnValue(MEMBER);
+    mockNudgeSignUp.mockReset();
+  });
+
+  it('does not show the sign-up nudge when a member likes', async () => {
+    const onToggle = vi.fn().mockResolvedValue({ liked: true, likeCount: 4 });
+    const { result } = renderHook(() =>
+      useLikeToggle({ initialLikeCount: 3, initialLikedByMe: false, onToggle })
+    );
+
+    act(() => {
+      result.current.toggle();
+    });
+
+    await waitFor(() => expect(result.current.liked).toBe(true));
+    expect(mockNudgeSignUp).not.toHaveBeenCalled();
   });
 
   it('starts from the initial like state', () => {
@@ -95,6 +116,50 @@ describe('useLikeToggle', () => {
       await waitFor(() => expect(result.current.liked).toBe(true));
       expect(result.current.count).toBe(1);
       expect(result.current.isModalOpen).toBe(false);
+    });
+
+    it('shows the sign-up nudge after a successful like', async () => {
+      const onToggle = vi.fn().mockResolvedValue({ liked: true, likeCount: 1 });
+      const { result } = renderHook(() =>
+        useLikeToggle({ initialLikeCount: 0, initialLikedByMe: false, onToggle })
+      );
+
+      act(() => {
+        result.current.toggle();
+      });
+
+      await waitFor(() => expect(result.current.liked).toBe(true));
+      expect(mockNudgeSignUp).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not show the sign-up nudge when the visitor removes a like', async () => {
+      const onToggle = vi.fn().mockResolvedValue({ liked: false, likeCount: 0 });
+      const { result } = renderHook(() =>
+        useLikeToggle({ initialLikeCount: 1, initialLikedByMe: true, onToggle })
+      );
+
+      act(() => {
+        result.current.toggle();
+      });
+
+      await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(result.current.liked).toBe(false));
+      expect(mockNudgeSignUp).not.toHaveBeenCalled();
+    });
+
+    it('does not show the sign-up nudge when the like fails', async () => {
+      const onToggle = vi.fn().mockResolvedValue({ error: 'rateLimited' });
+      const { result } = renderHook(() =>
+        useLikeToggle({ initialLikeCount: 0, initialLikedByMe: false, onToggle })
+      );
+
+      act(() => {
+        result.current.toggle();
+      });
+
+      await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(result.current.isPending).toBe(false));
+      expect(mockNudgeSignUp).not.toHaveBeenCalled();
     });
 
     it('rolls back silently when rate limited, like a member', async () => {

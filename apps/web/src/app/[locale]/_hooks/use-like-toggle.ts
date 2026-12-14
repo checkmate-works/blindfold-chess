@@ -5,6 +5,7 @@ import { useCallback, useState, useTransition } from 'react';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 
 import { useAuth } from '../_contexts/AuthContext';
+import { useVisitorLikeSignUpNudge } from './use-visitor-like-sign-up-nudge';
 
 export type { ToggleLikeResult };
 
@@ -45,11 +46,16 @@ const PROMPT_ERRORS: ReadonlySet<string> = new Set(['signInRequired', 'profileRe
  *
  * Every other error (rate limit, ban, a deleted post, ...) and a network
  * failure roll back silently, for visitors and members alike.
+ *
+ * When a signed-out visitor's like succeeds, the first one in this browser
+ * also shows a sign-up toast ({@link useVisitorLikeSignUpNudge}); the like
+ * itself is never held back for it.
  */
 export function useLikeToggle({ initialLikeCount, initialLikedByMe, onToggle }: Options) {
   const [isPending, startTransition] = useTransition();
   const { user, isProvisional } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const nudgeSignUp = useVisitorLikeSignUpNudge();
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false);
@@ -96,6 +102,7 @@ export function useLikeToggle({ initialLikeCount, initialLikedByMe, onToggle }: 
 
         // On success: update state with server-confirmed values
         setConfirmed({ liked: result.liked, count: result.likeCount });
+        if (!user && result.liked) nudgeSignUp();
       } catch {
         // Network error etc.: rollback
       } finally {
