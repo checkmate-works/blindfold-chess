@@ -8,7 +8,7 @@ import type { Square } from '@blindfold-chess/types';
 import { FaRedo } from 'react-icons/fa';
 
 import { TrainingFooter } from '@/app/[locale]/(public)/practice/(challenge)/_components/TrainingFooter';
-import { SectionTitle } from '@/app/[locale]/_components';
+import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import { DiagonalBoard } from '../../_components/DiagonalQuizProblemList';
@@ -38,7 +38,7 @@ export function DiagonalQuizResultLayout({
   return (
     <>
       <div className="text-center">
-        <SectionTitle className="mb-4">{t('question', { square: question })}</SectionTitle>
+        <PracticeQuestionTitle className="mb-4">{t('question', { square: question })}</PracticeQuestionTitle>
 
         <DiagonalBoard targetSquare={question} boardTheme={preferences.boardTheme} />
 

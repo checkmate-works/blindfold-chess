@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import type { ReactNode } from 'react';
-
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,11 +8,6 @@ vi.mock('@/i18n/use-safe-translations');
 
 vi.mock('@/app/[locale]/_components/CoordinateInput', () => ({
   CoordinateInput: () => null,
-}));
-
-// The barrel also exports link components that need Next's router.
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
 }));
 
 const PROBLEM = { square: 'c3', type: 'horizontal' } as const;

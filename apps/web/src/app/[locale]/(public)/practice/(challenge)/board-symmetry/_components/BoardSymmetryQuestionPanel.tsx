@@ -8,14 +8,14 @@ import type { BoardSymmetryProblem } from '@blindfold-chess/features/board-symme
 import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { AlgebraicKeyboardHint } from '@/app/[locale]/(public)/practice/_components/KeyboardHint';
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
-import { SectionTitle } from '@/app/[locale]/_components';
+import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
 import { CoordinateInput } from '@/app/[locale]/_components/CoordinateInput';
 
 type Props = {
   problem: BoardSymmetryProblem;
   /**
-   * Rendered between the question sentence and the answer slot. Challenge
-   * mode puts its timer-and-lives header here; training passes nothing.
+   * Rendered above the question sentence, as every challenge opens with its
+   * timer-and-lives row. Training passes nothing.
    */
   statusHeader?: ReactNode;
   selectedFile: string | null;
@@ -80,7 +80,9 @@ export function BoardSymmetryQuestionPanel({
 
   return (
     <>
-      <SectionTitle className="mb-4">
+      {statusHeader}
+
+      <PracticeQuestionTitle className="mb-4">
         {countdown !== null
           ? ' '
           : t('question', {
@@ -88,9 +90,7 @@ export function BoardSymmetryQuestionPanel({
               type: t(`types.${problem.type}`),
               square: problem.square,
             })}
-      </SectionTitle>
-
-      {statusHeader}
+      </PracticeQuestionTitle>
 
       <div className="mb-6">
         {countdown !== null ? (
