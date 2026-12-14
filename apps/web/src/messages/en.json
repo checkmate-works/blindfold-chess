@@ -3430,8 +3430,26 @@
     "step2Link": "Open the sign-up page",
     "afterTitle": "Once it's installed",
     "dataNote": "Your progress is saved to your account, so it syncs with the website and carries over to the public release. That holds for an account you already have and for one you create in the app.",
+    "timelineNow": "Early access",
+    "timelineRelease": "Public release",
     "iosNote": "On an iPhone, you can install the app from the App Store.",
-    "iosLink": "Open the App Store"
+    "iosLink": "Open the App Store",
+    "invite": {
+      "heading": "Android app: early access is open",
+      "slide1Title": "Play feels better in the app",
+      "slide1Body": "Enter moves blindfold on a full-screen keypad, and every tap answers with a vibration.",
+      "slide1ImageAlt": "The play screen of the Android app: the board is hidden, and e4 is being entered on a keypad of piece, file and rank buttons.",
+      "slide2Title": "Climb the ranks in the Dojo",
+      "slide2Body": "From 5th Kyū to 1st Dan: your next goal and what it takes to get there, at a glance.",
+      "slide2ImageAlt": "The Dojo screen of the Android app: progress from 5th Kyū to 1st Dan, the next goal, and its requirements.",
+      "carouselLabel": "About the Android app",
+      "slidePosition": "{current} / {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "cta": "See how to join",
+      "later": "Not now",
+      "dontShowAgain": "Don't show this again"
+    }
   },
   "landing": {
     "tagline": "Blindfold Chess Community",

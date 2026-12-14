@@ -3430,8 +3430,26 @@
     "step2Link": "Abrir a página de inscrição",
     "afterTitle": "Depois de instalar",
     "dataNote": "Seu progresso fica salvo na sua conta, então é sincronizado com o site e continua com você depois do lançamento oficial. Isso vale tanto para uma conta que você já tem quanto para uma criada no aplicativo.",
+    "timelineNow": "Acesso antecipado",
+    "timelineRelease": "Lançamento oficial",
     "iosNote": "Em um iPhone, você pode instalar o aplicativo pela App Store.",
-    "iosLink": "Abrir a App Store"
+    "iosLink": "Abrir a App Store",
+    "invite": {
+      "heading": "Aplicativo para Android: acesso antecipado aberto",
+      "slide1Title": "Jogar é mais confortável no aplicativo",
+      "slide1Body": "Digite seus lances às cegas em um teclado de tela cheia; cada toque responde com uma vibração.",
+      "slide1ImageAlt": "A tela de partida do aplicativo para Android: o tabuleiro está oculto e e4 é digitado em um teclado com botões de peça, coluna e fileira.",
+      "slide2Title": "Suba de faixa no Dojo",
+      "slide2Body": "Do 5.º Kyū ao 1.º Dan: seu próximo objetivo e o que falta para chegar lá, em um relance.",
+      "slide2ImageAlt": "A tela do Dojo do aplicativo para Android: o progresso do 5.º Kyū ao 1.º Dan, o próximo objetivo e seus requisitos.",
+      "carouselLabel": "Sobre o aplicativo para Android",
+      "slidePosition": "{current} / {total}",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "cta": "Ver como participar",
+      "later": "Agora não",
+      "dontShowAgain": "Não mostrar novamente"
+    }
   },
   "landing": {
     "tagline": "Comunidade de Xadrez às Cegas",

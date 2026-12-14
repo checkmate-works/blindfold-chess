@@ -3430,8 +3430,26 @@
     "step2Link": "登録のページを開く",
     "afterTitle": "インストールしたら",
     "dataNote": "記録はアカウントに保存されるので、Web 版と同期され、正式公開後もそのまま引き継がれます。今お持ちのアカウントでも、アプリで新しく作ったアカウントでも同じです。",
+    "timelineNow": "先行登録",
+    "timelineRelease": "正式公開",
     "iosNote": "iPhone をお使いの方は、App Store からインストールできます。",
-    "iosLink": "App Store を開く"
+    "iosLink": "App Store を開く",
+    "invite": {
+      "heading": "Android 版アプリ 先行登録受付中",
+      "slide1Title": "アプリなら、対局がもっと快適に",
+      "slide1Body": "画面いっぱいのキーパッドで、目隠しのまま指し手を入力。タップには振動で応えます。",
+      "slide1ImageAlt": "Android 版アプリの対局画面。盤面は隠され、駒・筋・段のボタンが並ぶキーパッドで e4 と入力している。",
+      "slide2Title": "道場で、段級位を一歩ずつ",
+      "slide2Body": "5級から初段まで。次の目標と昇級条件がひと目でわかります。",
+      "slide2ImageAlt": "Android 版アプリの道場画面。5級から初段までの進み具合と、次の目標、昇級条件が並んでいる。",
+      "carouselLabel": "Android 版アプリの紹介",
+      "slidePosition": "{current} / {total}",
+      "previous": "前へ",
+      "next": "次へ",
+      "cta": "登録方法を見る",
+      "later": "あとで",
+      "dontShowAgain": "今後は表示しない"
+    }
   },
   "landing": {
     "tagline": "目隠しチェスSNS",

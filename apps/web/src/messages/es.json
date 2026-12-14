@@ -3430,8 +3430,26 @@
     "step2Link": "Abrir la página de registro",
     "afterTitle": "Una vez instalada",
     "dataNote": "Tu progreso se guarda en tu cuenta, así que se sincroniza con la web y se conserva tras el lanzamiento oficial. Vale tanto para una cuenta que ya tengas como para una que crees en la aplicación.",
+    "timelineNow": "Acceso anticipado",
+    "timelineRelease": "Lanzamiento oficial",
     "iosNote": "En un iPhone, puedes instalar la aplicación desde el App Store.",
-    "iosLink": "Abrir el App Store"
+    "iosLink": "Abrir el App Store",
+    "invite": {
+      "heading": "Aplicación para Android: acceso anticipado abierto",
+      "slide1Title": "Jugar es más cómodo en la aplicación",
+      "slide1Body": "Introduce tus jugadas a ciegas con un teclado a pantalla completa; cada toque responde con una vibración.",
+      "slide1ImageAlt": "La pantalla de partida de la aplicación para Android: el tablero está oculto y se introduce e4 con un teclado de botones de pieza, columna y fila.",
+      "slide2Title": "Sube de rango en el Dojo",
+      "slide2Body": "De 5.º Kyū a 1.º Dan: tu próximo objetivo y lo que hace falta para alcanzarlo, de un vistazo.",
+      "slide2ImageAlt": "La pantalla del Dojo de la aplicación para Android: el progreso de 5.º Kyū a 1.º Dan, el próximo objetivo y sus requisitos.",
+      "carouselLabel": "Sobre la aplicación para Android",
+      "slidePosition": "{current} / {total}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "cta": "Ver cómo unirte",
+      "later": "Ahora no",
+      "dontShowAgain": "No volver a mostrar"
+    }
   },
   "landing": {
     "tagline": "Comunidad de Ajedrez a Ciegas",

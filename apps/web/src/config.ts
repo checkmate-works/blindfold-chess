@@ -69,10 +69,12 @@ export function iosAppStoreUrl(locale: Locale): string {
  *    `ANDROID_PLAY_STORE_URL` (in the panel, a Google Play badge; Google's
  *    badge rules only allow it on a link to a listing people can actually
  *    install from, which is why it is not shown during testing).
- * 3. Delete the `[locale]/(public)/android-beta/` directory, its screenshot
+ * 3. Delete the `[locale]/(public)/android-beta/` directory, its images
  *    in `public/images/android-beta/`, the `androidBeta` message namespace (and its entry in `i18n-namespaces.ts`),
  *    the `android-beta` entry in `src/lib/security/static-content-paths.ts`,
- *    and the banner script's exclusion of `/android-beta`.
+ *    the banner script's exclusion of `/android-beta`, the invitation
+ *    modal in `[locale]/_components/android-beta-invite/` with its mount in
+ *    `[locale]/layout.tsx`, and `src/lib/android-beta-invite/`.
  * 4. Change the banner's Android variant ID from `android-beta` to a new
  *    value, so that visitors who dismissed the testers banner still see the
  *    store banner once.
