@@ -2,16 +2,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   authenticateAndGuard as mockAuthenticateAndGuard,
+  isAuthUnavailable as mockIsAuthUnavailable,
   userHasProfile,
 } from '@/lib/__mocks__/auth';
+import {
+  MOCK_VISITOR_HASH,
+  ensureVisitorHash as mockEnsureVisitorHash,
+} from '@/lib/likes/__mocks__/visitor';
 
 import { toggleAnnouncementLikeAction } from './toggleAnnouncementLike';
 
 const mockGetPublished = vi.fn();
 const mockToggle = vi.fn();
 const mockLogActivity = vi.fn();
+const mockGuardByIpRateLimit = vi.fn();
 
 vi.mock('@/lib/auth');
+vi.mock('@/lib/likes/visitor');
+
+vi.mock('@/lib/security/rate-limit-ip', () => ({
+  guardByIpRateLimit: (...args: unknown[]) => mockGuardByIpRateLimit(...args),
+}));
 
 vi.mock('@/app/[locale]/(public)/announcements/_lib/queries', () => ({
   getPublishedAnnouncement: (...args: unknown[]) => mockGetPublished(...args),
@@ -33,8 +44,10 @@ describe('toggleAnnouncementLikeAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuthenticateAndGuard.mockResolvedValue({ user: { id: USER_ID } });
+    mockIsAuthUnavailable.mockResolvedValue(false);
+    mockGuardByIpRateLimit.mockResolvedValue(null);
     mockGetPublished.mockResolvedValue({
-      announcement: { id: JA_VARIANT_ID, slug: 'coin-retirement' },
+      announcement: { id: JA_VARIANT_ID, slug: 'coin-retirement', visibility: 'public' },
       availableLocales: ['en', 'ja'],
     });
     mockToggle.mockResolvedValue({ liked: true, likeCount: 4 });
@@ -46,7 +59,7 @@ describe('toggleAnnouncementLikeAction', () => {
     expect(result).toEqual({ success: true, liked: true, likeCount: 4 });
     expect(mockGetPublished).toHaveBeenCalledWith('coin-retirement', 'ja');
     expect(mockToggle).toHaveBeenCalledWith({
-      userId: USER_ID,
+      actor: { kind: 'user', userId: USER_ID },
       slug: 'coin-retirement',
       displayedVariantId: JA_VARIANT_ID,
     });
@@ -55,12 +68,52 @@ describe('toggleAnnouncementLikeAction', () => {
     );
   });
 
-  it('passes a guest through to signInRequired without touching likes', async () => {
+  it('lets a signed-out visitor like a public notice, without an activity log entry', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
 
     const result = await toggleAnnouncementLikeAction('coin-retirement', 'ja');
 
-    expect(result).toEqual({ error: 'signInRequired' });
+    expect(result).toEqual({ success: true, liked: true, likeCount: 4 });
+    expect(mockToggle).toHaveBeenCalledWith({
+      actor: { kind: 'visitor', visitorHash: MOCK_VISITOR_HASH },
+      slug: 'coin-retirement',
+      displayedVariantId: JA_VARIANT_ID,
+    });
+    expect(mockLogActivity).not.toHaveBeenCalled();
+  });
+
+  it('asks a visitor to sign in to like a members-only notice they cannot read', async () => {
+    mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
+    mockGetPublished.mockResolvedValue({
+      announcement: { id: JA_VARIANT_ID, visibility: 'members_only' },
+    });
+
+    expect(await toggleAnnouncementLikeAction('notice', 'ja')).toEqual({
+      error: 'signInRequired',
+    });
+    expect(mockToggle).not.toHaveBeenCalled();
+    expect(mockLogActivity).not.toHaveBeenCalled();
+  });
+
+  it('answers signInRequired while the Auth server is unreachable, without touching likes', async () => {
+    mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
+    mockIsAuthUnavailable.mockResolvedValue(true);
+
+    expect(await toggleAnnouncementLikeAction('coin-retirement', 'ja')).toEqual({
+      error: 'signInRequired',
+    });
+    expect(mockEnsureVisitorHash).not.toHaveBeenCalled();
+    expect(mockToggle).not.toHaveBeenCalled();
+  });
+
+  it('answers rateLimited to a visitor past the per-IP limit, before reading the notice', async () => {
+    mockAuthenticateAndGuard.mockResolvedValue({ error: 'signInRequired' });
+    mockGuardByIpRateLimit.mockResolvedValue({ error: 'rateLimited' });
+
+    expect(await toggleAnnouncementLikeAction('coin-retirement', 'ja')).toEqual({
+      error: 'rateLimited',
+    });
+    expect(mockGetPublished).not.toHaveBeenCalled();
     expect(mockToggle).not.toHaveBeenCalled();
   });
 
@@ -113,5 +166,6 @@ describe('toggleAnnouncementLikeAction', () => {
       liked: true,
       likeCount: 4,
     });
+    expect(mockLogActivity).toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getAnonymousViewerHash as mockGetAnonymousViewerHash } from '@/lib/likes/__mocks__/visitor';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -23,6 +24,9 @@ vi.mock('@/lib/db', async () => ({
     return state.db;
   },
 }));
+// The signed-out "liked by me" reads the visitor cookie, which needs a
+// Next.js request; by default the stub answers "no visitor cookie".
+vi.mock('@/lib/likes/visitor');
 
 const schemaName = `announcement_test_${randomUUID().replaceAll('-', '')}`;
 const client = postgres(LOCAL_DATABASE_URL, {
@@ -33,11 +37,18 @@ const client = postgres(LOCAL_DATABASE_URL, {
 const userId = randomUUID();
 let en: string;
 let ja: string;
+const visitorHash = 'b'.repeat(64);
 const toggle = (id: string, user = userId) =>
   toggleAnnouncementLike({
     slug: 'notice',
     displayedVariantId: id,
-    userId: user,
+    actor: { kind: 'user', userId: user },
+  });
+const toggleAsVisitor = (id: string, hash = visitorHash) =>
+  toggleAnnouncementLike({
+    slug: 'notice',
+    displayedVariantId: id,
+    actor: { kind: 'visitor', visitorHash: hash },
   });
 
 describe('announcement reactions in PostgreSQL', () => {
@@ -48,6 +59,7 @@ describe('announcement reactions in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
+    vi.clearAllMocks();
     await client`TRUNCATE announcements, likes`;
     const rows = await client`
       INSERT INTO announcements (slug, title, content, locale, status, published_at)
@@ -148,5 +160,48 @@ describe('announcement reactions in PostgreSQL', () => {
     await client`INSERT INTO likes (target_type, target_id) VALUES ('announcement', ${en}), ('announcement', ${ja})`;
     await deleteAnnouncementWithLikes(en);
     expect((await getAnnouncementLikeMeta('notice')).likeCount).toBe(2);
+  });
+
+  it('keeps one like per visitor across locales and unlikes from another locale', async () => {
+    expect(await toggleAsVisitor(en)).toEqual({ liked: true, likeCount: 1 });
+    expect(await toggleAsVisitor(ja)).toEqual({ liked: false, likeCount: 0 });
+    expect(await client`SELECT * FROM likes`).toHaveLength(0);
+
+    expect(await toggleAsVisitor(ja)).toEqual({ liked: true, likeCount: 1 });
+    const rows = await client`SELECT user_id, visitor_hash, target_id FROM likes`;
+    expect(rows).toEqual([{ user_id: null, visitor_hash: visitorHash, target_id: ja }]);
+  });
+
+  it('counts each visitor once alongside members', async () => {
+    await toggle(en);
+    await toggleAsVisitor(en);
+    await toggleAsVisitor(ja, 'c'.repeat(64));
+    expect(await getAnnouncementLikeMeta('notice', userId)).toEqual({
+      likeCount: 3,
+      likedByMe: true,
+    });
+    expect((await getAnnouncementLikeCountsBySlug(['notice'])).get('notice')).toBe(3);
+  });
+
+  it("reads a signed-out viewer's own like from their visitor cookie", async () => {
+    await toggleAsVisitor(ja);
+    expect(await getAnnouncementLikeMeta('notice')).toEqual({ likeCount: 1, likedByMe: false });
+
+    mockGetAnonymousViewerHash.mockResolvedValueOnce(visitorHash);
+    expect(await getAnnouncementLikeMeta('notice')).toEqual({ likeCount: 1, likedByMe: true });
+    mockGetAnonymousViewerHash.mockResolvedValueOnce('c'.repeat(64));
+    expect(await getAnnouncementLikeMeta('notice')).toEqual({ likeCount: 1, likedByMe: false });
+  });
+
+  it("drops a visitor's duplicate instead of failing when moving likes to a sibling", async () => {
+    await client`INSERT INTO likes (visitor_hash, target_type, target_id)
+      VALUES (${visitorHash}, 'announcement', ${en}), (${visitorHash}, 'announcement', ${ja}),
+             (${'c'.repeat(64)}, 'announcement', ${en})`;
+    await deleteAnnouncementWithLikes(en);
+    const rows = await client`SELECT visitor_hash, target_id FROM likes ORDER BY visitor_hash`;
+    expect(rows).toEqual([
+      { visitor_hash: visitorHash, target_id: ja },
+      { visitor_hash: 'c'.repeat(64), target_id: ja },
+    ]);
   });
 });
