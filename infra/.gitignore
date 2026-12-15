@@ -1,0 +1,19 @@
+# Provider downloads and module caches made by `terraform init`.
+.terraform/
+
+# State lives in the S3 bucket. A local copy (the bootstrap's first apply, a
+# backup written by -migrate-state) can hold the account ID and must not be
+# committed to this public repository.
+*.tfstate
+*.tfstate.*
+
+# Variable files carry the alert e-mail address and similar values that stay
+# out of the repository; an example file with placeholders may be committed.
+*.tfvars
+!*.tfvars.example
+
+# backend_override.tf is how the bootstrap root is first applied with local
+# state, before its bucket exists (see README.md).
+*_override.tf
+
+crash.log
