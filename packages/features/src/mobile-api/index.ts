@@ -234,13 +234,14 @@ export type MobileLeaderboardRanksResponse = {
  * Another member as a leaderboard row names them, and everything the app is
  * sent about another member.
  *
- * Only the two names. Both pass a check when they are written (the username
- * rule and word filter at registration; the display-name checks wherever a
- * display name is saved), which is what lets the app show them. An avatar,
- * a bio, a flair or a linked account name has no such check, so none is a
- * field here: adding one shows a kind of content in the app that nothing
- * filters, which the app stores do not accept of an app showing
- * user-generated content.
+ * The two names, and the avatar only when it passed the check an upload goes
+ * through. Each passes a check when it is written (the username rule and
+ * word filter at registration; the display-name checks wherever a display
+ * name is saved; the image check before an avatar is stored), which is what
+ * lets the app show them. An unchecked or flagged avatar, a bio, a flair or a
+ * linked account name has no such check, so none is sent: adding one shows a
+ * kind of content in the app that nothing filters, which the app stores do
+ * not accept of an app showing user-generated content.
  */
 export type MobileLeaderboardPlayer = {
   /** What a report (`targetType: "user"`) and a block name the member by. */
@@ -248,6 +249,8 @@ export type MobileLeaderboardPlayer = {
   username: string;
   /** `null` when the member set none; the row then shows the username. */
   displayName: string | null;
+  /** The member's avatar, only when it passed the upload check; absent from an older server. */
+  avatarUrl?: string | null;
 };
 
 /** One row of a challenge leaderboard. */
