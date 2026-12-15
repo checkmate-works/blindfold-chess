@@ -386,17 +386,28 @@ What an upload meets:
 | Passed            | No stopped label                                                                          | The new avatar                                                        | Yes, with verdict `passed`                                                           |
 | Rejected          | A stopped label                                                                           | 400 `image_rejected` ("may violate the terms, try a different image") | No. The activity event `reject_avatar` records the label names only, never the image |
 | Check unavailable | Rekognition fails, takes longer than 5 seconds, or the service-wide daily budget is spent | 503 `check_unavailable` ("try again later")                           | No                                                                                   |
-| Not configured    | The `AVATAR_CHECK_AWS_*` credentials are not set                                          | The new avatar                                                        | Yes, unchecked, so the app does not show it                                          |
+| Not configured    | Production, and `AVATAR_CHECK_AWS_ROLE_ARN` or `AVATAR_CHECK_AWS_REGION` is not set       | The new avatar                                                        | Yes, unchecked, so the app does not show it                                          |
 
 - **An unavailable check stores nothing** rather than letting the upload
   through unchecked. An unchecked image would land on the same storage path
   as the member's checked one and could be served under the cached URL of
   the avatar that passed.
-- **Not configured is for local development and Preview deployments.** In
-  production it raises the Sentry warning `avatar-check-unconfigured`: set
-  the credentials ([environment-variables.md](environment-variables.md),
-  Avatar Image Check). Avatars stored meanwhile stay unchecked until the
-  cron below reaches them.
+- **Not configured happens only in production** and always raises the
+  Sentry warning `avatar-check-unconfigured`. When it appears, check that
+  Vercel's Production environment has both `AVATAR_CHECK_AWS_ROLE_ARN` and
+  `AVATAR_CHECK_AWS_REGION`, and that the latest run of the `infra` GitHub
+  Actions workflow got through its apply, so the role exists
+  ([environment-variables.md](environment-variables.md), Avatar Image
+  Check; [infra/README.md](../../../infra/README.md)). Avatars stored
+  meanwhile stay unchecked until the cron below reaches them.
+
+Only Vercel Production calls Rekognition. Local development and Preview
+deployments get their answer from a stub instead, which passes every image
+unless `AVATAR_CHECK_STUB` says `flagged` or `unavailable`, so a rejection
+and an unavailable check can be tried there; the per-member limit and the daily budget
+below still apply. The stub never runs in production, and a Preview
+deployment could not reach Rekognition even by mistake: the AWS role trusts
+only this project's Production environment.
 
 **The verdict** is kept in `profiles.avatar_check_url` and
 `profiles.avatar_check_verdict` (`passed` / `flagged`). An avatar counts as

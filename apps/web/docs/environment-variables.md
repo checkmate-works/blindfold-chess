@@ -187,34 +187,64 @@ contains and how the moderators use it:
 
 Every avatar upload is checked with Amazon Rekognition before it is stored,
 and an hourly cron (`/api/cron/check-avatars`) checks avatars uploaded before
-the check existed. Both use these credentials. The names avoid the `AWS_*`
-prefix, which Vercel reserves for its own use.
+the check existed. Only Vercel Production calls Rekognition; every other
+environment answers with a stub (below).
+
+Set these two in Vercel, **Production only**:
 
 ```bash
-# An IAM user's access key. The user needs one permission only:
-# rekognition:DetectModerationLabels (images are sent as bytes, so no S3 access).
-AVATAR_CHECK_AWS_ACCESS_KEY_ID=your-access-key-id
-AVATAR_CHECK_AWS_SECRET_ACCESS_KEY=your-secret-access-key
-# A region where Amazon Rekognition is available.
-AVATAR_CHECK_AWS_REGION=your-region
+# The IAM role the function assumes through Vercel's OIDC token. Not a secret.
+AVATAR_CHECK_AWS_ROLE_ARN=arn:aws:iam::<account-id>:role/blindfold-chess-app-avatar-check
+# The region Rekognition is called in: the same value as the Terraform variable
+# rekognition_region in infra/aws (default us-east-1).
+AVATAR_CHECK_AWS_REGION=us-east-1
 ```
 
-The IAM policy, in full:
+There is no access key. The function exchanges the OIDC token Vercel issues
+for each request for short-lived credentials of the role, so no long-lived
+secret exists to leak or rotate. The names avoid the `AWS_*` prefix because
+Vercel reserves it, and on Vercel `AWS_REGION` is overwritten with the
+function's own region. The role, its trust policy (only this project's
+Production environment can assume it), its single permission
+(`rekognition:DetectModerationLabels`) and the budget alert are managed with
+Terraform; setting them up and changing them is described in
+[infra/README.md](../../../infra/README.md). The two variables are entered by
+hand in the Vercel dashboard rather than by Terraform, which would need an API
+token valid for the whole Vercel team.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    { "Effect": "Allow", "Action": "rekognition:DetectModerationLabels", "Resource": "*" }
-  ]
-}
+**Outside production the check is a stub.** The check calls AWS only when
+nothing says the server is not production: a stub answers whenever
+`NODE_ENV` is not `production` (local development, tests) or `VERCEL_ENV` is
+`preview` or `development`. An unknown or missing `VERCEL_ENV` on a production
+build therefore still calls AWS, so a misconfigured production deployment can
+never pass images it did not check. The stub's answer is chosen with
+`AVATAR_CHECK_STUB`, which only the stub reads:
+
+```bash
+# Optional, outside production only. passed (default), flagged or unavailable.
+AVATAR_CHECK_STUB=passed
 ```
 
-Without the credentials, uploads are stored without a check and stay
-unchecked, so the app's leaderboards do not show those avatars; the web is
-unaffected. That is what local development and Preview deployments do. In
-production the missing credentials raise the Sentry warning
-`avatar-check-unconfigured`. The cron also needs `CRON_SECRET` (see
-`README.md`, Cron Jobs). What a member sees when an image is rejected or
-the check is down, and how moderators use the verdicts:
+| `AVATAR_CHECK_STUB` | Upload                                                         | Cron                  |
+| ------------------- | -------------------------------------------------------------- | --------------------- |
+| unset or `passed`   | Stored with verdict `passed`                                   | Records `passed`      |
+| `flagged`           | 400 `image_rejected`; `reject_avatar` records the label `Stub` | Records `flagged`     |
+| `unavailable`       | 503 `check_unavailable`, nothing stored                        | The run fails         |
+| any other value     | Same as `unavailable`: a typo must not let an image through    | Same as `unavailable` |
+
+The stub replaces only the call to AWS. The per-member limit and the
+service-wide daily budget apply in the same order as in production, so
+`rateLimited` and the exhausted budget can be tried locally and on Preview
+too.
+
+**In production with either variable missing** the check is unconfigured:
+uploads are stored without a verdict, so the app's leaderboards do not show
+those avatars (the web shows them, checked or not), and every check that
+finds a variable missing, at upload or in the cron, raises the Sentry warning
+`avatar-check-unconfigured`. The upload is not
+refused with a 503, because code reaching production before the AWS side is
+ready would otherwise stop every avatar upload; once the variables are set,
+the hourly cron judges the avatars stored meanwhile. The cron also needs
+`CRON_SECRET` (see `README.md`, Cron Jobs). What a member sees when an image
+is rejected or the check is down, and how moderators use the verdicts:
 [moderation-runbook.md](moderation-runbook.md), The avatar image check.
