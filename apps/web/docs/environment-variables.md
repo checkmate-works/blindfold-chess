@@ -182,3 +182,39 @@ and raises the Sentry warning `content-reports-notify-unconfigured`. The
 digest also needs `CRON_SECRET` (see `README.md`, Cron Jobs). What the email
 contains and how the moderators use it:
 [moderation-runbook.md](moderation-runbook.md).
+
+### Avatar Image Check (Required in production)
+
+Every avatar upload is checked with Amazon Rekognition before it is stored,
+and an hourly cron (`/api/cron/check-avatars`) checks avatars uploaded before
+the check existed. Both use these credentials. The names avoid the `AWS_*`
+prefix, which Vercel reserves for its own use.
+
+```bash
+# An IAM user's access key. The user needs one permission only:
+# rekognition:DetectModerationLabels (images are sent as bytes, so no S3 access).
+AVATAR_CHECK_AWS_ACCESS_KEY_ID=your-access-key-id
+AVATAR_CHECK_AWS_SECRET_ACCESS_KEY=your-secret-access-key
+# A region where Amazon Rekognition is available.
+AVATAR_CHECK_AWS_REGION=your-region
+```
+
+The IAM policy, in full:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "rekognition:DetectModerationLabels", "Resource": "*" }
+  ]
+}
+```
+
+Without the credentials, uploads are stored without a check and stay
+unchecked, so the app's leaderboards do not show those avatars; the web is
+unaffected. That is what local development and Preview deployments do. In
+production the missing credentials raise the Sentry warning
+`avatar-check-unconfigured`. The cron also needs `CRON_SECRET` (see
+`README.md`, Cron Jobs). What a member sees when an image is rejected or
+the check is down, and how moderators use the verdicts:
+[moderation-runbook.md](moderation-runbook.md), The avatar image check.
