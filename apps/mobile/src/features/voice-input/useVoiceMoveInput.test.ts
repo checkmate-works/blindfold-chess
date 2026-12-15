@@ -1,0 +1,211 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
+import { recognitionLanguage, useVoiceMoveInput } from "./useVoiceMoveInput";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ i18n: { language: "en" } }),
+}));
+vi.mock("expo-localization", () => ({
+  getLocales: () => [{ languageTag: "en-GB" }],
+}));
+vi.mock("./speech-recognizer", () => ({ getSpeechRecognizer: () => null }));
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+// Knights on b1 and f3 can both reach d2.
+const TWO_KNIGHTS = "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1";
+
+/** A recognizer the test speaks for. */
+function fakeRecognizer(
+  overrides: { granted?: boolean; hasModel?: boolean } = {},
+) {
+  let events: SpeechEvents | null = null;
+  const stop = vi.fn(() => {
+    events = null;
+  });
+  const recognizer = {
+    requestMicrophonePermission: vi.fn(async () => ({
+      granted: overrides.granted ?? true,
+      canAskAgain: false,
+    })),
+    hasOnDeviceModel: vi.fn(async () => overrides.hasModel ?? true),
+    downloadOnDeviceModel: vi.fn(),
+    listen: vi.fn((_options, given: SpeechEvents) => {
+      events = given;
+      return stop;
+    }),
+    abort: vi.fn(),
+  } satisfies SpeechRecognizer;
+  return {
+    recognizer,
+    stop,
+    /** Ends the utterance with these transcripts, as the device does. */
+    say: (...transcripts: string[]) =>
+      act(() => {
+        const current = events;
+        current?.onTranscripts(transcripts);
+        current?.onEnd();
+      }),
+    fail: (problem: Parameters<SpeechEvents["onProblem"]>[0]) =>
+      act(() => {
+        const current = events;
+        current?.onProblem(problem);
+        current?.onEnd();
+      }),
+  };
+}
+
+function setup(
+  fake = fakeRecognizer(),
+  props: { fen?: string; enabled?: boolean } = {},
+) {
+  const onMove = vi.fn();
+  const onNotice = vi.fn();
+  const hook = renderHook(
+    (p: { fen: string; enabled: boolean }) =>
+      useVoiceMoveInput({
+        ...p,
+        onMove,
+        onNotice,
+        recognizer: fake.recognizer,
+      }),
+    { initialProps: { fen: START, enabled: true, ...props } },
+  );
+  const tap = () => act(async () => hook.result.current.toggle());
+  return { ...hook, ...fake, onMove, onNotice, tap };
+}
+
+describe("useVoiceMoveInput", () => {
+  it("offers nothing where the device has no recognizer", () => {
+    const { result } = renderHook(() =>
+      useVoiceMoveInput({
+        fen: START,
+        enabled: true,
+        onMove: vi.fn(),
+        onNotice: vi.fn(),
+      }),
+    );
+    expect(result.current.available).toBe(false);
+    act(() => result.current.toggle());
+    expect(result.current.listening).toBe(false);
+  });
+
+  it("listens after a tap, in the device's variant of the app language", async () => {
+    const { result, recognizer, tap } = setup();
+    expect(result.current.available).toBe(true);
+    await tap();
+    expect(result.current.listening).toBe(true);
+    expect(recognizer.listen).toHaveBeenCalledWith(
+      expect.objectContaining({ lang: "en-GB" }),
+      expect.anything(),
+    );
+  });
+
+  it("hands over the one legal move that was said and stops listening", async () => {
+    const { result, onMove, onNotice, tap, say } = setup();
+    await tap();
+    say("night F3");
+    expect(onMove).toHaveBeenCalledWith("Nf3");
+    expect(onNotice).not.toHaveBeenCalled();
+    expect(result.current.listening).toBe(false);
+  });
+
+  it("says what was heard when it is no legal move", async () => {
+    const { onMove, onNotice, tap, say } = setup();
+    await tap();
+    say("Knight f6");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledWith({
+      kind: "not-recognized",
+      heard: "Knight f6",
+    });
+  });
+
+  it("lists the moves when what was said fits several", async () => {
+    const { onNotice, tap, say } = setup(fakeRecognizer(), {
+      fen: TWO_KNIGHTS,
+    });
+    await tap();
+    say("knight d2");
+    expect(onNotice).toHaveBeenCalledWith({
+      kind: "ambiguous",
+      candidates: expect.arrayContaining(["Nbd2", "Nfd2"]),
+    });
+  });
+
+  it("passes on the recognizer's problem, and silence as not heard", async () => {
+    const { onNotice, tap, say, fail } = setup();
+    await tap();
+    fail("unavailable");
+    expect(onNotice).toHaveBeenLastCalledWith({ kind: "unavailable" });
+    await tap();
+    say("");
+    expect(onNotice).toHaveBeenLastCalledWith({ kind: "not-heard" });
+  });
+
+  it("does not listen without the microphone permission", async () => {
+    const { result, recognizer, onNotice, tap } = setup(
+      fakeRecognizer({ granted: false }),
+    );
+    await tap();
+    expect(recognizer.listen).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledWith({ kind: "permission-denied" });
+    expect(result.current.listening).toBe(false);
+  });
+
+  it("opens the model download instead of listening when the model is missing", async () => {
+    const { recognizer, onNotice, tap } = setup(
+      fakeRecognizer({ hasModel: false }),
+    );
+    await tap();
+    expect(recognizer.downloadOnDeviceModel).toHaveBeenCalledWith("en-GB");
+    expect(recognizer.listen).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledWith({ kind: "model-missing" });
+  });
+
+  it("stops on a second tap", async () => {
+    const { result, recognizer, stop, tap } = setup();
+    await tap();
+    await tap();
+    expect(stop).toHaveBeenCalled();
+    expect(recognizer.abort).toHaveBeenCalled();
+    expect(result.current.listening).toBe(false);
+  });
+
+  it("stops when the position changes, and ignores what comes after", async () => {
+    const { result, recognizer, onMove, rerender, tap } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    rerender({ fen: AFTER_E4, enabled: false });
+    expect(recognizer.abort).toHaveBeenCalled();
+    expect(result.current.listening).toBe(false);
+    act(() => events.onTranscripts(["e5"]));
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("stops when the screen goes away", async () => {
+    const { recognizer, unmount, tap } = setup();
+    await tap();
+    unmount();
+    expect(recognizer.abort).toHaveBeenCalled();
+  });
+
+  it("does not start while the player cannot move", async () => {
+    const { recognizer, tap } = setup(fakeRecognizer(), { enabled: false });
+    await tap();
+    expect(recognizer.requestMicrophonePermission).not.toHaveBeenCalled();
+  });
+});
+
+describe("recognitionLanguage", () => {
+  it("takes the device's variant of the app language", () => {
+    expect(recognitionLanguage("es", ["en-US", "es-MX"])).toBe("es-MX");
+  });
+
+  it("falls back to a default where the device speaks another language", () => {
+    expect(recognitionLanguage("ja", ["en-US"])).toBe("ja-JP");
+    expect(recognitionLanguage("pt-BR", [])).toBe("pt-BR");
+  });
+});

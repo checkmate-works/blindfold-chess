@@ -1,7 +1,11 @@
 export { AmbiguousMoveHint } from "./AmbiguousMoveHint";
 export { BoardPeek } from "./BoardPeek";
 export { BoardViewModal } from "./BoardViewModal";
-export { ButtonInput, type ButtonInputHandle } from "./ButtonInput";
+export {
+  ButtonInput,
+  type ButtonInputHandle,
+  type ButtonInputVoice,
+} from "./ButtonInput";
 export { ChessBoard } from "./ChessBoard";
 export { GameFinishSheet } from "./GameFinishSheet";
 export { GameInfo } from "./GameInfo";
