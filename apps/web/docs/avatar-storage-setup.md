@@ -28,4 +28,6 @@ The SQL is convergent-idempotent — safe to run multiple times. Re-running will
 
 ## Environment Variables
 
-No new environment variables are required. Avatar storage uses the existing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+Storage itself needs no new environment variables. Avatar storage uses the existing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+Checking each upload with Amazon Rekognition before it is stored needs the three `AVATAR_CHECK_AWS_*` variables: see [environment-variables.md](environment-variables.md), Avatar Image Check. Without them avatars are stored unchecked and the app's leaderboards do not show them.

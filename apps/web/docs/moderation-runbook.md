@@ -335,11 +335,12 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                                       | Check when written                                                                                                                                                                           | After a report       |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Username                                   | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                            | Ban                  |
-| Display name                               | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports | Reset profile        |
-| Avatar, bio, flair, external account names | None                                                                                                                                                                                         | Not shown in the app |
+| Kind                               | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Username                           | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
+| Display name                       | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
+| Avatar                             | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
+| Bio, flair, external account names | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
 
 - **Where members report and block:** on a leaderboard row, ⋯ opens Report
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
@@ -365,6 +366,90 @@ then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
 leaderboards have: closed to signed-out players, the viewer's blocks
 removed, and Report and Block on each member.
+
+### The avatar image check
+
+Every avatar upload, from the web (`/api/profile/avatar`) and from the app
+(`/api/mobile/v1/avatar`), is sent to Amazon Rekognition by
+`checkAvatarImage` before anything is stored (`DetectModerationLabels`,
+`MinConfidence: 60`). The image is stopped when a returned label's `Name`
+or `ParentName` is one of: Explicit, Explicit Nudity, Explicit Sexual
+Activity, Sex Toys, Non-Explicit Nudity, Obstructed Intimate Parts, Graphic
+Violence, Visually Disturbing, Hate Symbols, Rude Gestures. Swimwear,
+kissing, weapons and alcohol are deliberately not stopped: plenty of
+legitimate chess avatars show them, so they are left to reports.
+
+What an upload meets:
+
+| Outcome           | When                                                                                      | Response                                                              | Stored                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Passed            | No stopped label                                                                          | The new avatar                                                        | Yes, with verdict `passed`                                                           |
+| Rejected          | A stopped label                                                                           | 400 `image_rejected` ("may violate the terms, try a different image") | No. The activity event `reject_avatar` records the label names only, never the image |
+| Check unavailable | Rekognition fails, takes longer than 5 seconds, or the service-wide daily budget is spent | 503 `check_unavailable` ("try again later")                           | No                                                                                   |
+| Not configured    | The `AVATAR_CHECK_AWS_*` credentials are not set                                          | The new avatar                                                        | Yes, unchecked, so the app does not show it                                          |
+
+- **An unavailable check stores nothing** rather than letting the upload
+  through unchecked. An unchecked image would land on the same storage path
+  as the member's checked one and could be served under the cached URL of
+  the avatar that passed.
+- **Not configured is for local development and Preview deployments.** In
+  production it raises the Sentry warning `avatar-check-unconfigured`: set
+  the credentials ([environment-variables.md](environment-variables.md),
+  Avatar Image Check). Avatars stored meanwhile stay unchecked until the
+  cron below reaches them.
+
+**The verdict** is kept in `profiles.avatar_check_url` and
+`profiles.avatar_check_verdict` (`passed` / `flagged`). An avatar counts as
+passed only when the verdict is `passed` **and** `avatar_check_url` equals
+`avatar_url`, so a newer image never inherits the verdict of an older one.
+The app's leaderboards show only passed avatars. The web shows avatars as it
+always did, checked or not. Removing an avatar (`clearAvatar`, which Reset
+profile uses) empties both columns and invalidates the cached leaderboards.
+
+**Avatars uploaded before the check existed** are checked by the cron
+`/api/cron/check-avatars` (every hour at minute 20, 25 avatars a run). A
+flagged one is **not deleted**: the cron records `flagged`, the app stops
+showing it, and the web still does. Each run that flags any raises the
+Sentry warning `avatar-check-flagged` with the count only, never who. As
+with everything already public, a person decides whether it goes: list the
+flagged avatars that are still current, look at each image, and Reset
+profile the ones that break the rules.
+
+```sql
+SELECT id, username, avatar_url FROM public.profiles WHERE avatar_check_verdict = 'flagged' AND avatar_check_url = avatar_url;
+```
+
+There is no override for a verdict: a flagged avatar that breaks no rule
+stays out of the app until its owner uploads another image.
+
+**Limits on checks.** Each check costs money, so there are three caps:
+
+1. Per member, 5 uploads in 10 minutes (the existing `uploadAvatar` limit,
+   applied before the check).
+2. Per member, 20 checks in 24 hours (action `check_avatar` in
+   `rate_limit_events`). Beyond it the upload answers 429 `rateLimited`.
+3. All members together, 1000 checks in 24 hours. Beyond it every upload
+   answers 503 `check_unavailable` and Sentry raises
+   `avatar-check-budget-exhausted`.
+
+When `avatar-check-budget-exhausted` appears, see who is checking:
+
+```sql
+SELECT user_id, count(*) FROM public.rate_limit_events WHERE action = 'check_avatar' AND created_at > now() - interval '24 hours' GROUP BY user_id ORDER BY count(*) DESC LIMIT 20;
+```
+
+Since one member stops at 20, reaching 1000 takes at least 50 members. A
+column of fresh accounts each near 20 is one person or script spending the
+budget: treat those accounts like any other abuse. A long tail of members
+with a few checks each is genuine use outgrowing the cap: raise it. Uploads
+recover on their own as the 24-hour window moves on.
+
+**The check is not the last line.** It misses some images and flags some
+harmless ones. A passed avatar that breaks the rules reaches a moderator by
+a report like anything else, and Reset profile removes it. A report keeps no
+copy of the image (see "Evidence and its limits"): **look at the avatar
+before resetting the profile**, because once it is reset, or the member
+replaces it, the image can no longer be seen.
 
 ### Funding and UGC
 
