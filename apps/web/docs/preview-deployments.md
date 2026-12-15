@@ -67,3 +67,11 @@ fixing one of the settings above), close and reopen the PR.
 auth redirects on a Preview URL will not round-trip, and settings made
 only in the production dashboard (OAuth client secrets, hook
 enablement) are not mirrored. These do not affect the build.
+
+The avatar image check does not call AWS on Preview: `VERCEL_ENV` is
+`preview`, so a stub answers and passes every image (set
+`AVATAR_CHECK_STUB` in the Preview environment to try `flagged` or
+`unavailable`; see [environment-variables.md](environment-variables.md),
+Avatar Image Check). Preview could not use Rekognition even if the code
+tried: the AWS role's trust policy accepts only the OIDC token of this
+project's Production environment, so a Preview deployment cannot assume it.

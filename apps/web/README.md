@@ -212,9 +212,11 @@ more than the deployment itself:
 - **Avatar content check** — hourly at minute 20, `/api/cron/check-avatars`.
   Judges up to 25 avatars stored without the content check and records the
   verdict; a flagged avatar is kept and only left out of the app's
-  leaderboard, with the Sentry warning `avatar-check-flagged`. Needs the
-  `AVATAR_CHECK_AWS_*` variables ([docs/environment-variables.md](docs/environment-variables.md));
-  without them each run ends having judged nothing.
+  leaderboard, with the Sentry warning `avatar-check-flagged`. In production
+  it needs `AVATAR_CHECK_AWS_ROLE_ARN` and `AVATAR_CHECK_AWS_REGION`
+  ([docs/environment-variables.md](docs/environment-variables.md));
+  without them each run ends having judged nothing. Outside production a
+  stub judges instead of AWS.
 
 Every route handler authenticates incoming requests by comparing the `Authorization: Bearer <token>` header against `process.env.CRON_SECRET`. Vercel Cron Jobs automatically attach this header when a `CRON_SECRET` environment variable exists on the project, but **the value itself is not auto-generated — you must create and set it yourself**.
 

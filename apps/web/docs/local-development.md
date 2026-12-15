@@ -164,6 +164,28 @@ from `apps/web`:
    example and can stay.
 4. Then follow "Moving an existing checkout" above.
 
+## Avatar image check: a stub, never AWS
+
+Locally an avatar upload is not sent to Amazon Rekognition. The check sees
+that `NODE_ENV` is not `production` and a stub answers instead, so no AWS
+credentials are needed and none should be set up. The stub passes every
+image by default. To try the other paths, set `AVATAR_CHECK_STUB` in
+`.env.local` and restart `pnpm dev` after each change:
+
+- `flagged`: every upload is rejected (400 `image_rejected`, label `Stub`).
+- `unavailable`: every upload fails with 503 `check_unavailable` and nothing
+  is stored.
+- Any other value fails like `unavailable`, so a typo cannot pass an image.
+
+The per-member limit and the daily budget count stub checks as they count
+real ones. What each value does in full:
+[environment-variables.md](environment-variables.md), Avatar Image Check.
+
+The stub decides from environment variables only, not from the database it
+writes to. A dev server pointed at the production database writes the stub's
+`passed` verdict onto production rows, and those avatars then appear in the
+app unchecked; keep a local server on the local database.
+
 ## Database migrations
 
 - **Always use `pnpm db:run-migrate`** — This runs `scripts/migrate.ts`, which executes Drizzle migrations and then applies Supabase-specific SQL (RLS policies, auth hook, profiles setup, storage avatars) in Supabase environments (both local and production).

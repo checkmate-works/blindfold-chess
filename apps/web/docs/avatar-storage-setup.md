@@ -30,4 +30,4 @@ The SQL is convergent-idempotent — safe to run multiple times. Re-running will
 
 Storage itself needs no new environment variables. Avatar storage uses the existing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
-Checking each upload with Amazon Rekognition before it is stored needs the three `AVATAR_CHECK_AWS_*` variables: see [environment-variables.md](environment-variables.md), Avatar Image Check. Without them avatars are stored unchecked and the app's leaderboards do not show them.
+Checking each upload with Amazon Rekognition before it is stored needs `AVATAR_CHECK_AWS_ROLE_ARN` and `AVATAR_CHECK_AWS_REGION`, set in Vercel's Production environment only: see [environment-variables.md](environment-variables.md), Avatar Image Check. If production lacks either, avatars are stored unchecked and the app's leaderboards do not show them. Local development and Preview deployments need neither: a stub answers there instead of AWS.
