@@ -28,7 +28,13 @@ describe('GET /api/cron/notify-content-reports', () => {
 
   it('runs the digest and returns its counts when bearer matches CRON_SECRET', async () => {
     process.env.CRON_SECRET = 'super-secret';
-    mockNotify.mockResolvedValueOnce({ sent: true, newCount: 2, staleCount: 1, overdueCount: 0 });
+    mockNotify.mockResolvedValueOnce({
+      sent: true,
+      newCount: 2,
+      staleCount: 1,
+      overdueCount: 0,
+      newBlockCount: 3,
+    });
 
     const res = await GET(makeCronRequest(PATH, 'Bearer super-secret'));
     expect(res.status).toBe(200);
@@ -38,6 +44,7 @@ describe('GET /api/cron/notify-content-reports', () => {
       newCount: 2,
       staleCount: 1,
       overdueCount: 0,
+      newBlockCount: 3,
     });
     expect(mockNotify).toHaveBeenCalledTimes(1);
   });

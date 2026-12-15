@@ -366,13 +366,31 @@ export const reportResolutionClaims = pgTable('report_resolution_claims', {
   ...createdAtOnly,
 });
 
-/** Durable, private notification payloads; retries reuse the same delivery ID. */
+/**
+ * Durable, private notification payloads; retries reuse the same delivery ID.
+ *
+ * `payload` holds the email exactly as it is handed to Resend (`from`, `to`,
+ * `subject`, `html`) and, on batches written since the digest began counting
+ * blocks, `blocks`: how many new blocks between members this batch counted,
+ * and the upper bound (`countedUntil`, an ISO timestamp from
+ * `Date#toISOString`) of the `user_blocks.created_at` window it counted them
+ * in. The next batch starts its window at the latest `countedUntil`, which is
+ * what keeps a block from being counted twice. The key is optional because
+ * older rows lack it; it is a change to the TypeScript type of a `jsonb`
+ * column only, so the table itself is unchanged.
+ */
 export const reportNotificationBatches = pgTable(
   'report_notification_batches',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     payload: jsonb('payload')
-      .$type<{ from: string; to: string; subject: string; html: string }>()
+      .$type<{
+        from: string;
+        to: string;
+        subject: string;
+        html: string;
+        blocks?: { count: number; countedUntil: string };
+      }>()
       .notNull(),
     newReportIds: jsonb('new_report_ids').$type<string[]>().notNull(),
     reminderReportIds: jsonb('reminder_report_ids').$type<string[]>().notNull(),

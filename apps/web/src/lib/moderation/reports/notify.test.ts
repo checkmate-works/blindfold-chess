@@ -10,6 +10,12 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
  * none of which the return value shows. So each SELECT's WHERE is captured
  * and rendered to SQL, the Resend payload is captured, and every UPDATE is
  * recorded with its values and WHERE.
+ *
+ * Blocks are the exception: the double keeps the times at which blocks were
+ * made and answers the count by applying the bounds it reads out of the
+ * WHERE, and it keeps completed batches so the next run finds the boundary
+ * the previous one stored. A test can then say "this block was made then"
+ * and observe in which digest it is counted, across runs.
  */
 const dialect = new PgDialect();
 function render(condition: SQL | undefined): string {
@@ -32,12 +38,18 @@ const state: {
   overdue: OverdueRow;
   selectWheres: (SQL | undefined)[];
   updates: { values: Record<string, unknown>; where: SQL | undefined }[];
+  /** `created_at` of each row in `user_blocks`. */
+  blockTimes: Date[];
+  /** Each block count as asked: the window's exclusive start and inclusive end. */
+  blockWindows: { after: Date; until: Date }[];
 } = {
   newRows: [],
   staleRows: [],
   overdue: { count: 0, oldest: null },
   selectWheres: [],
   updates: [],
+  blockTimes: [],
+  blockWindows: [],
 };
 
 vi.mock('@sentry/nextjs');
@@ -46,12 +58,29 @@ type StoredBatch = {
   id: string;
   createdAt: Date;
   sentAt: Date | null;
-  payload: { from: string; to: string; subject: string; html: string };
+  payload: {
+    from: string;
+    to: string;
+    subject: string;
+    html: string;
+    blocks?: { count: number; countedUntil: string };
+  };
   newReportIds: string[];
   reminderReportIds: string[];
 };
 let pendingBatch: StoredBatch | null = null;
+let completedBatches: StoredBatch[] = [];
 let failCompletion = false;
+
+/** Counts `state.blockTimes` inside the window a rendered `user_blocks` WHERE asks for. */
+function countBlocksIn(query: string): number {
+  const after = /"user_blocks"\."created_at" > '([^']+)'/.exec(query)?.[1];
+  const until = /"user_blocks"\."created_at" <= '([^']+)'/.exec(query)?.[1];
+  if (!after || !until) throw new Error(`Unexpected block count query: ${query}`);
+  const window = { after: new Date(after), until: new Date(until) };
+  state.blockWindows.push(window);
+  return state.blockTimes.filter((t) => t > window.after && t <= window.until).length;
+}
 
 vi.mock('@/lib/db', async () => {
   const schema = await actualDbSchema();
@@ -60,9 +89,18 @@ vi.mock('@/lib/db', async () => {
     select: () => ({
       from: (table: unknown) => ({
         where: (condition: SQL | undefined) => {
-          if (table === schema.reportNotificationBatches)
-            return { limit: async () => (pendingBatch ? [pendingBatch] : []) };
           const query = render(condition);
+          if (table === schema.reportNotificationBatches) {
+            if (query.includes('"sent_at" is null'))
+              return { limit: async () => (pendingBatch ? [pendingBatch] : []) };
+            // The latest block boundary any batch stored.
+            const boundaries = completedBatches.flatMap(
+              (b) => b.payload.blocks?.countedUntil ?? []
+            );
+            return Promise.resolve([{ countedUntil: boundaries.sort().at(-1) ?? null }]);
+          }
+          if (table === schema.userBlocks)
+            return Promise.resolve([{ count: countBlocksIn(query) }]);
           if (query.includes(' in ('))
             return Promise.resolve(query.includes('notified_at') ? state.newRows : state.staleRows);
           state.selectWheres.push(condition);
@@ -76,7 +114,7 @@ vi.mock('@/lib/db', async () => {
     insert: () => ({
       values: (values: Omit<StoredBatch, 'id' | 'sentAt'>) => ({
         returning: async () => {
-          pendingBatch = { ...values, id: 'batch-1', sentAt: null };
+          pendingBatch = { ...values, id: `batch-${completedBatches.length + 1}`, sentAt: null };
           return [pendingBatch];
         },
       }),
@@ -85,6 +123,7 @@ vi.mock('@/lib/db', async () => {
       set: (values: Record<string, unknown>) => ({
         where: (condition: SQL | undefined) => {
           if (table === schema.reportNotificationBatches) {
+            if (pendingBatch) completedBatches.push({ ...pendingBatch, sentAt: new Date() });
             pendingBatch = null;
             return Promise.resolve();
           }
@@ -114,7 +153,11 @@ vi.mock('resend', () => ({
 const { notifyOpenContentReports } = await import('./notify');
 
 const NOW = new Date('2026-12-06T10:00:00.000Z');
-const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 60 * 60 * 1000);
+const HOUR = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const hoursAgo = (h: number) => new Date(NOW.getTime() - h * HOUR);
+const minutesAgo = (m: number) => new Date(NOW.getTime() - m * MINUTE);
+const NEXT_HOUR = new Date(NOW.getTime() + HOUR);
 
 const ENV_KEYS = [
   'MODERATION_NOTIFY_EMAIL',
@@ -131,8 +174,8 @@ function configureEmail() {
   process.env.RESEND_API_KEY = 're_test';
 }
 
-function sentEmail(): { from: string; to: string; subject: string; html: string } {
-  return mockSend.mock.calls[0]![0];
+function sentEmail(call = 0): { from: string; to: string; subject: string; html: string } {
+  return mockSend.mock.calls[call]![0];
 }
 
 function sentryMessages(): string[] {
@@ -141,7 +184,10 @@ function sentryMessages(): string[] {
 
 beforeEach(() => {
   pendingBatch = null;
+  completedBatches = [];
   failCompletion = false;
+  state.blockTimes = [];
+  state.blockWindows = [];
   state.newRows = [];
   state.staleRows = [];
   state.overdue = { count: 0, oldest: null };
@@ -212,7 +258,13 @@ describe('notifyOpenContentReports', () => {
 
     const result = await notifyOpenContentReports(NOW);
 
-    expect(result).toEqual({ sent: true, newCount: 3, staleCount: 0, overdueCount: 0 });
+    expect(result).toEqual({
+      sent: true,
+      newCount: 3,
+      staleCount: 0,
+      overdueCount: 0,
+      newBlockCount: 0,
+    });
     expect(mockSend).toHaveBeenCalledTimes(1);
     const email = sentEmail();
     expect(email.to).toBe('moderators@example.com');
@@ -250,7 +302,13 @@ describe('notifyOpenContentReports', () => {
 
     const result = await notifyOpenContentReports(NOW);
 
-    expect(result).toEqual({ sent: true, newCount: 0, staleCount: 2, overdueCount: 0 });
+    expect(result).toEqual({
+      sent: true,
+      newCount: 0,
+      staleCount: 2,
+      overdueCount: 0,
+      newBlockCount: 0,
+    });
     const email = sentEmail();
     expect(email.subject).toBe('[Blindfold Chess] 2 reports waiting over 12 hours');
     expect(email.html).toContain('2 reports still open after 12 hours; the oldest is 20 hours old');
@@ -259,10 +317,16 @@ describe('notifyOpenContentReports', () => {
     expect(render(state.updates[0]!.where)).toContain(`in ('s1', 's2')`);
   });
 
-  it('sends nothing and stamps nothing when there is nothing new or stale', async () => {
+  it('sends nothing and stamps nothing when there are no new or stale reports and no new blocks', async () => {
     const result = await notifyOpenContentReports(NOW);
 
-    expect(result).toEqual({ sent: false, newCount: 0, staleCount: 0, overdueCount: 0 });
+    expect(result).toEqual({
+      sent: false,
+      newCount: 0,
+      staleCount: 0,
+      overdueCount: 0,
+      newBlockCount: 0,
+    });
     expect(mockSend).not.toHaveBeenCalled();
     expect(state.updates).toEqual([]);
     expect(Sentry.captureMessage).not.toHaveBeenCalled();
@@ -348,5 +412,175 @@ describe('notifyOpenContentReports', () => {
       'content-reports-overdue',
       'content-reports-notify-unconfigured',
     ]);
+  });
+
+  describe('new blocks between members', () => {
+    it('sends a digest for new blocks alone, with their number and a link to the blocks in the activity log', async () => {
+      state.blockTimes = [minutesAgo(30), minutesAgo(10)];
+
+      const result = await notifyOpenContentReports(NOW);
+
+      expect(result).toEqual({
+        sent: true,
+        newCount: 0,
+        staleCount: 0,
+        overdueCount: 0,
+        newBlockCount: 2,
+      });
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      const email = sentEmail();
+      expect(email.subject).toBe('[Blindfold Chess] 2 new blocks');
+      expect(email.html).toContain('2 new blocks between members since the last digest');
+      expect(email.html).toContain('/admin/activity-log?action=block');
+      // Nothing about reports: there is no report to review and no queue to open.
+      expect(email.html).not.toContain('/admin/reports');
+      expect(email.html).not.toContain('within 24 hours');
+      expect(state.updates).toEqual([]);
+    });
+
+    it('writes a single block in the singular', async () => {
+      state.blockTimes = [minutesAgo(5)];
+
+      await notifyOpenContentReports(NOW);
+
+      expect(sentEmail().subject).toBe('[Blindfold Chess] 1 new block');
+      expect(sentEmail().html).toContain('1 new block between members');
+    });
+
+    it('adds the blocks to a digest of new reports, whose subject stays about the reports', async () => {
+      state.newRows = [{ id: 'r1', targetType: 'user', targetId: 'u1' }];
+      state.blockTimes = [minutesAgo(20), minutesAgo(15), minutesAgo(2)];
+
+      const result = await notifyOpenContentReports(NOW);
+
+      expect(result).toMatchObject({ sent: true, newCount: 1, newBlockCount: 3 });
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      const email = sentEmail();
+      expect(email.subject).toBe('[Blindfold Chess] 1 new content report');
+      expect(email.html).toContain('1 new report on 1 target');
+      expect(email.html).toContain('/admin/reports');
+      expect(email.html).toContain('3 new blocks between members');
+      expect(email.html).toContain('/admin/activity-log?action=block');
+      expect(state.updates).toHaveLength(1);
+      expect(state.updates[0]!.values).toEqual({ notifiedAt: NOW });
+    });
+
+    it('keeps the reminder subject when blocks arrive with reports waiting over 12 hours', async () => {
+      state.staleRows = [{ id: 's1', createdAt: hoursAgo(13) }];
+      state.blockTimes = [minutesAgo(20)];
+
+      await notifyOpenContentReports(NOW);
+
+      const email = sentEmail();
+      expect(email.subject).toBe('[Blindfold Chess] 1 report waiting over 12 hours');
+      expect(email.html).toContain('1 new block between members');
+    });
+
+    it('hands Resend only the email fields, not the block bookkeeping stored with the batch', async () => {
+      state.blockTimes = [minutesAgo(5)];
+
+      await notifyOpenContentReports(NOW);
+
+      expect(Object.keys(sentEmail()).sort()).toEqual(['from', 'html', 'subject', 'to']);
+    });
+
+    it('counts each block in exactly one digest across successive runs', async () => {
+      state.blockTimes = [minutesAgo(30), minutesAgo(10)];
+      const first = await notifyOpenContentReports(NOW);
+
+      // One more block before the next run; the two already announced still stand.
+      state.blockTimes.push(new Date(NOW.getTime() + 20 * MINUTE));
+      const second = await notifyOpenContentReports(NEXT_HOUR);
+
+      expect(first.newBlockCount).toBe(2);
+      expect(second.newBlockCount).toBe(1);
+      expect(sentEmail(1).subject).toBe('[Blindfold Chess] 1 new block');
+      // The second window starts exactly where the first one ended.
+      expect(state.blockWindows[1]!.after).toEqual(state.blockWindows[0]!.until);
+    });
+
+    it('sends nothing on the run after a digest when no block has been made since', async () => {
+      state.blockTimes = [minutesAgo(30)];
+      await notifyOpenContentReports(NOW);
+      mockSend.mockClear();
+
+      const result = await notifyOpenContentReports(NEXT_HOUR);
+
+      expect(result).toMatchObject({ sent: false, newBlockCount: 0 });
+      expect(mockSend).not.toHaveBeenCalled();
+    });
+
+    it('leaves a block made in the last minute for the next digest instead of losing it', async () => {
+      // Its transaction may not have committed when the first run counts, so
+      // the first window ends before it and the second window picks it up.
+      state.blockTimes = [minutesAgo(30), new Date(NOW.getTime() - 20 * 1000)];
+
+      const first = await notifyOpenContentReports(NOW);
+      const second = await notifyOpenContentReports(NEXT_HOUR);
+
+      expect(state.blockWindows[0]!.until).toEqual(minutesAgo(1));
+      expect(first.newBlockCount).toBe(1);
+      expect(second.newBlockCount).toBe(1);
+    });
+
+    it('counts a block made during quiet hours once a later run has something to send', async () => {
+      // Runs that send nothing store no boundary, so the window must keep
+      // reaching back to the last one that was stored.
+      state.blockTimes = [minutesAgo(30)];
+      await notifyOpenContentReports(NOW);
+      await notifyOpenContentReports(NEXT_HOUR);
+      state.blockTimes.push(new Date(NOW.getTime() + 2 * HOUR - 30 * 1000));
+      await notifyOpenContentReports(new Date(NOW.getTime() + 2 * HOUR));
+
+      const fourth = await notifyOpenContentReports(new Date(NOW.getTime() + 3 * HOUR));
+
+      expect(fourth).toMatchObject({ sent: true, newBlockCount: 1 });
+      expect(mockSend).toHaveBeenCalledTimes(2);
+    });
+
+    it('starts the first window a day back rather than announcing every block ever made', async () => {
+      state.blockTimes = [hoursAgo(24 * 30), hoursAgo(25), hoursAgo(23), minutesAgo(10)];
+
+      const result = await notifyOpenContentReports(NOW);
+
+      expect(result.newBlockCount).toBe(2);
+      expect(state.blockWindows[0]).toEqual({
+        after: new Date(minutesAgo(1).getTime() - 24 * HOUR),
+        until: minutesAgo(1),
+      });
+    });
+
+    it('resends a pending digest as stored, without recounting blocks made since', async () => {
+      state.blockTimes = [minutesAgo(30)];
+      mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
+      await expect(notifyOpenContentReports(NOW)).rejects.toThrow('rate limited');
+      const firstAttempt = mockSend.mock.calls[0];
+
+      state.blockTimes.push(new Date(NOW.getTime() + 20 * MINUTE));
+      state.newRows = [{ id: 'r1', targetType: 'user', targetId: 'u1' }];
+      const retry = await notifyOpenContentReports(NEXT_HOUR);
+
+      expect(mockSend.mock.calls[1]).toEqual(firstAttempt);
+      expect(retry).toMatchObject({ sent: true, newBlockCount: 1 });
+      // Only the first attempt counted; the retry asked for no new window.
+      expect(state.blockWindows).toHaveLength(1);
+      // The report waits for the next batch, and so does the later block.
+      expect(state.updates).toEqual([]);
+
+      const next = await notifyOpenContentReports(new Date(NOW.getTime() + 2 * HOUR));
+      expect(next).toMatchObject({ sent: true, newCount: 1, newBlockCount: 1 });
+    });
+
+    it('does not count blocks when the email is not configured, so they wait for a run that can send', async () => {
+      delete process.env.RESEND_API_KEY;
+      state.blockTimes = [minutesAgo(30)];
+
+      const unconfigured = await notifyOpenContentReports(NOW);
+      configureEmail();
+      const configured = await notifyOpenContentReports(NEXT_HOUR);
+
+      expect(unconfigured).toMatchObject({ sent: false, newBlockCount: 0 });
+      expect(configured).toMatchObject({ sent: true, newBlockCount: 1 });
+    });
   });
 });
