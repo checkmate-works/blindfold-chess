@@ -28,6 +28,11 @@ its `page.tsx` or module TSDoc starts with `Feature Name (日本語名)`.
 - Read the summary the scripts end with: it names what did not run (the
   PostgreSQL tests when nothing listens on the local database port; build,
   E2E and mutation tests always). Report that with the result.
+- **`infra/` is Terraform for AWS** (`infra/README.md` has the setup and the
+  procedures). After a push of `main` that changes it, CI plans it and
+  applies once someone approves the `infra` environment. `check:*` runs only
+  `terraform fmt -check` on it, and reports it as NOT RUN when terraform is
+  not on PATH; validate and plan run in CI.
 - `--no-verify` on a push of `main` skips the gate and needs the user's
   yes, like the push itself.
 - Run a check and a `git commit` one after the other, never side by side:
