@@ -15,6 +15,14 @@
  * separately (`CURRENT_TERMS_VERSION`), and a revision here leaves that
  * version alone.
  *
+ * Every avatar upload is sent to an outside image-moderation service before
+ * it is stored, so the report-and-block section names that service: the
+ * member's own picture leaves the Service, which the policy has to say. The
+ * terms were not revised for this, because their prohibited conduct already
+ * covers what a member uploads. The app's leaderboards show another member's
+ * avatar only once it has passed that check, which is why the public-info
+ * section says so rather than that the app shows no avatars at all.
+ *
  * The last-updated line stays at the bottom through `LastUpdated`, like the
  * other legal pages, rather than under the title with a key of its own.
  */
@@ -32,7 +40,7 @@ import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 export const generateStaticParams = generateLocaleStaticParams;
 
 /** Date this policy was last revised (single source of truth, not per-locale). */
-const LAST_UPDATED = '2026-12-14';
+const LAST_UPDATED = '2026-12-15';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'privacy', path: 'privacy' });
@@ -63,6 +71,7 @@ export default async function PrivacyPage({ params }: Props) {
 
         <SectionTitle>{t('moderationTitle')}</SectionTitle>
         <p>{t('moderationDescription')}</p>
+        <p>{t('moderationAvatarCheck')}</p>
 
         <SectionTitle>{t('mobileAppTitle')}</SectionTitle>
         <p>{t('mobileAppDescription')}</p>
