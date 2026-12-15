@@ -5,11 +5,15 @@ import { parseImageUpload } from '@/lib/images/parse-upload';
 import { ALLOWED_IMAGE_MIME_TYPES, AVATAR_MAX_FILE_SIZE } from '@/lib/images/policy';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
+import { REPLACE_AVATAR_ERROR_STATUS, clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
 
 /**
- * Replaces the viewer's avatar. The processing, storage and cache-busting
- * live in `replaceAvatar`, shared with the app's `/api/mobile/v1/avatar`.
+ * Replaces the viewer's avatar. The processing, content check, storage and
+ * cache-busting live in `replaceAvatar`, shared with the app's
+ * `/api/mobile/v1/avatar`. A refused upload answers 400 `image_rejected`
+ * (the content check flagged it), 503 `check_unavailable` (the check could
+ * not run; nothing was stored), or 429 `rateLimited` (the daily allowance of
+ * checks is spent, the same code as the upload limit here).
  */
 export async function POST(request: Request) {
   const guardResult = await guardApiMutation(request, RATE_LIMITS.uploadAvatar);
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
   if ('error' in result) {
     return NextResponse.json(
       { error: result.error },
-      { status: result.error === 'upload_failed' ? 500 : 400 }
+      { status: REPLACE_AVATAR_ERROR_STATUS[result.error] }
     );
   }
   return NextResponse.json({ avatarUrl: result.avatarUrl });
