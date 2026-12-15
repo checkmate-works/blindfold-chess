@@ -167,7 +167,7 @@ For production use with custom recipient email addresses:
 ### Content-Report Notifications (Optional)
 
 An hourly cron (`/api/cron/notify-content-reports`) emails the moderators a
-digest when members have reported content. It sends through the same Resend
+digest when members have reported content or blocked another member. It sends through the same Resend
 account as the contact form, so it needs `RESEND_API_KEY` and
 `CONTACT_FROM_EMAIL` above.
 
@@ -177,7 +177,8 @@ MODERATION_NOTIFY_EMAIL=moderation@yourdomain.com
 ```
 
 If no recipient, sender or API key is set, the cron sends nothing, leaves
-the reports unmarked so a later run picks them up, and raises the Sentry
-warning `content-reports-notify-unconfigured`. The digest also needs
-`CRON_SECRET` (see `README.md`, Cron Jobs). What the email contains and how
-the moderators use it: [moderation-runbook.md](moderation-runbook.md).
+the reports unmarked and the blocks uncounted so a later run picks them up,
+and raises the Sentry warning `content-reports-notify-unconfigured`. The
+digest also needs `CRON_SECRET` (see `README.md`, Cron Jobs). What the email
+contains and how the moderators use it:
+[moderation-runbook.md](moderation-runbook.md).

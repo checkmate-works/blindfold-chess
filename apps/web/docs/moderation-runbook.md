@@ -1,7 +1,8 @@
 # Moderation Runbook (content reports, terms acceptance)
 
-How members' reports reach the moderators, what each moderator action does,
-what it cannot do, and what to check when something goes quiet. The design
+How members' reports and blocks reach the moderators, what each moderator
+action does, what it cannot do, and what to check when something goes quiet.
+The design
 reasons live in TSDoc next to the code: `contentReports` in
 `src/lib/db/schema/moderation.ts`, `termsAcceptances` in
 `src/lib/db/schema/auth.ts`, and the modules under `src/lib/moderation/` and
@@ -29,6 +30,30 @@ reasons live in TSDoc next to the code: `contentReports` in
    `content-reports-overdue` every hour until it is resolved.
 5. The moderator opens `/admin/reports`, where reports are grouped one row
    per target (count, reasons, first report time), and resolves the target.
+
+## How a block reaches a moderator
+
+A member blocking another member needs no decision from a moderator: the
+block takes effect at once. The operator is still told, because a block says
+something went wrong between two members, and because App Store review
+expects that blocking also notifies the developer.
+
+1. The same hourly digest counts the blocks made since the previous digest
+   counted them, and says how many there are. New blocks alone are enough for
+   a digest to be sent; with no report in it, its subject is
+   `[Blindfold Chess] N new blocks`.
+2. As for reports, the email carries the number only, never who blocked
+   whom, and links to `/admin/activity-log?action=block`, where each block is
+   listed with both members. Unblocks are under `?action=unblock`.
+3. The number is counted from the `user_blocks` table, so a block that was
+   lifted before the digest ran is not in it, while the Activity Log shows
+   both the block and the unblock. The log is written on a best-effort basis,
+   so on a rare lost write the digest can count a block the log does not
+   list. The table is the authority:
+   `SELECT blocker_id, blocked_id, created_at FROM public.user_blocks ORDER BY created_at DESC LIMIT 20;`
+4. What to do with it is a judgment: one block is usually nothing. A member
+   blocked by several others in a short time is worth a look at their
+   profile and recent content, even when nobody has filed a report.
 
 ## The 24-hour commitment
 
@@ -177,12 +202,20 @@ LIMIT 20;
 
 ## When the email does not arrive
 
-The digest is sent only when there is something new or something waiting
-over 12 hours, so a quiet mailbox can be correct. To tell the difference:
+The digest is sent only when there is a new report, a report waiting over 12
+hours or a new block, so a quiet mailbox can be correct. To tell the
+difference:
 
 1. Count what should have been sent:
    `SELECT count(*) FROM public.content_reports WHERE status = 'open' AND notified_at IS NULL;`
-   Rows older than an hour mean the digest is not going out.
+   Rows older than an hour mean the digest is not going out. For blocks,
+   compare the newest block with the point up to which a digest has counted
+   them:
+   `SELECT max(created_at) FROM public.user_blocks;` against
+   `SELECT max(payload -> 'blocks' ->> 'countedUntil') FROM public.report_notification_batches;`
+   A block more than an hour newer than that point means the digest is not
+   going out. (The point is null until the first digest after blocks began
+   to be counted; that digest looks back 24 hours.)
 2. Sentry: `content-reports-notify-unconfigured` means a recipient
    (`MODERATION_NOTIFY_EMAIL` / `CONTACT_TO_EMAIL`), `CONTACT_FROM_EMAIL` or
    `RESEND_API_KEY` is missing in the Production environment.
@@ -206,13 +239,23 @@ next batch. Completion stamps the reports and batch in one transaction. Normal
 hourly scheduling produces at most 24 digests per day; manual calls are not a
 separate delivery quota.
 
+Blocks have no per-row stamp. Each batch instead records in
+`payload -> 'blocks'` how many blocks it counted and the time up to which it
+counted them (`countedUntil`, one minute before the batch was written, so a
+block still being saved at that moment is left for the next digest rather
+than skipped). The next batch counts the blocks created after the latest
+`countedUntil`. A pending batch is resent with the count it stored; blocks
+made while it is pending wait for the next batch, like new reports.
+
 Resend retains idempotency keys for 24 hours. At 23 hours from batch creation,
 a pending batch stops automatic sending and raises
 `content-reports-delivery-needs-review`. Check the Resend delivery record using
 the batch ID / `content-reports/<id>` key. If confirmed delivered, reconcile
 `notified_at` / `reminded_at` for the stored report ID arrays and `sent_at` in
 one privileged transaction. If confirmed never accepted by Resend, remove that
-pending batch to let the next cron create a new one. If the outcome remains
+pending batch to let the next cron create a new one; the blocks it had counted
+are counted again by that new batch, since the removed batch's `countedUntil`
+goes with it. If the outcome remains
 uncertain, do not resend with a fresh key: review the queue manually until the
 provider outcome is known. Overdue-report warnings continue independently.
 Review and remove sent delivery batches older than 90 days during the monthly
@@ -306,7 +349,9 @@ is filtered, and reports alone do not count as filtering.
 - **What a block does:** the two members drop out of each other's leaderboard
   rows in the app, whichever of them blocked. Ranks and counts do not change,
   since the boards are the same for everyone, and the web leaderboards are
-  not affected.
+  not affected. The operator is told as well: the next hourly digest counts
+  the block (see "How a block reaches a moderator"), whether it was made in
+  the app or on the web.
 - **Who sees the leaderboards in the app:** only registered members who are
   not suspended. A signed-out player can neither report nor block, so the
   leaderboards are closed to them.
