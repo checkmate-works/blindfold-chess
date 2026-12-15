@@ -46,9 +46,16 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The member a row names, rebuilt from the three fields the app draws. A
- * field the server may add later is not carried over: the app shows another
- * member by name only, so nothing else of theirs reaches a component.
+ * The member a row names, rebuilt from the fields the app draws: the id,
+ * the two names and the avatar. A field the server may add later is not
+ * carried over: the app shows of another member only what passed a check
+ * when it was written, so nothing else of theirs reaches a component.
+ *
+ * `avatarUrl` is the one field a row does without: the server sends it only
+ * for an avatar that passed its image check, and an older server sends none.
+ * Anything but a string reads as no avatar (null) instead of failing the
+ * page, since the row then draws the placeholder and names the right member
+ * all the same.
  */
 function asPlayer(value: unknown): LeaderboardPlayer | null | undefined {
   if (value === null) return null;
@@ -61,7 +68,9 @@ function asPlayer(value: unknown): LeaderboardPlayer | null | undefined {
   ) {
     return undefined;
   }
-  return { userId, username, displayName };
+  const avatarUrl =
+    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
+  return { userId, username, displayName, avatarUrl };
 }
 
 /** A row, or `undefined` when any of its fields is missing or mistyped. */
