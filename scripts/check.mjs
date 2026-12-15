@@ -4,9 +4,12 @@
  * hooks in `.husky/`.
  *
  *   node scripts/check.mjs all         lint, typecheck and test in every package,
- *                                      then the PostgreSQL tests
+ *                                      then the PostgreSQL tests, and
+ *                                      `terraform fmt -check` on `infra/`
  *   node scripts/check.mjs changed     the same for the packages this branch
- *                                      changed and the packages depending on them
+ *                                      changed and the packages depending on them,
+ *                                      and the Terraform format check when the
+ *                                      branch changed `infra/`
  *   node scripts/check.mjs push-gate   `all`, when a push updates `main` on the
  *                                      remote (the `pre-push` hook, which feeds
  *                                      it git's ref lines on stdin)
@@ -122,8 +125,41 @@ async function runDatabaseTests() {
   };
 }
 
+/**
+ * Runs `terraform fmt -check` on `infra/` when terraform is on PATH, and
+ * names it as not run when it is not. Like the PostgreSQL tests, a missing
+ * tool must not stop a push (most of the people and agents working here
+ * never touch Terraform and do not install it), and the summary must still
+ * say what did not run.
+ *
+ * Only the format check runs here. `terraform validate` and `plan` stay in
+ * CI (`.github/workflows/infra.yml`): validate needs `terraform init`, which
+ * downloads the AWS provider over the network, and plan needs AWS
+ * credentials, neither of which belongs in a push gate.
+ */
+function runInfraFormatCheck() {
+  const probe = spawnSync("terraform", ["version"], {
+    cwd: root,
+    stdio: "ignore",
+    env: childEnv(),
+  });
+  if (probe.error) {
+    return {
+      ok: true,
+      note: "NOT RUN: terraform fmt (infra) — terraform is not on PATH; CI (.github/workflows/infra.yml) checks it",
+    };
+  }
+  const ok = run("terraform", ["fmt", "-check", "-recursive", "infra"]);
+  return {
+    ok,
+    note: `${ok ? "passed" : "FAILED"}: terraform fmt -check (infra)`,
+  };
+}
+
 async function checkAll() {
   const notes = [];
+  const infra = runInfraFormatCheck();
+  notes.push(infra.note);
   const turboOk = run("pnpm", ["exec", "turbo", "run", ...TURBO_TASKS]);
   notes.push(
     `${turboOk ? "passed" : "FAILED"}: ${TURBO_TASKS.join(", ")} in every package`,
@@ -132,14 +168,14 @@ async function checkAll() {
 
   const database = await runDatabaseTests();
   notes.push(database.note);
-  return report(database.ok, notes);
+  return report(infra.ok && database.ok, notes);
 }
 
 function report(ok, notes) {
   console.log("\ncheck summary");
   for (const note of notes) console.log(`  ${note}`);
   console.log(
-    "  not covered by any mode: build, Playwright E2E, mutation tests",
+    "  not covered by any mode: build, Playwright E2E, mutation tests, terraform validate and plan (CI runs them)",
   );
   return ok;
 }
@@ -152,12 +188,17 @@ function report(ok, notes) {
  * for an unknown file is the one mistake this mode must not make.
  * `scripts/` is here because the only script a test reads is declared as a
  * task input, which `packagesReadingAcrossBoundaries` picks up.
+ * `infra/` is Terraform, which no package reads; the Terraform format check
+ * below looks at it instead. It takes two globs because `**` does not match
+ * a name starting with a dot (`infra/.gitignore`, `.terraform.lock.hcl`).
  */
 const ROOT_FILES_WITHOUT_EFFECT = [
   "**/*.md",
   ".claude/**",
   ".github/**",
   ".husky/**",
+  "infra/**",
+  "infra/**/.*",
   "scripts/**",
   "LICENSE",
   ".gitignore",
@@ -267,6 +308,16 @@ async function checkChanged() {
     return checkAll();
   }
 
+  // Before the early return below: a branch that changed only `infra/`
+  // affects no package but still gets its format check.
+  const notes = [];
+  let infraOk = true;
+  if (changedFiles.some((file) => file.startsWith("infra/"))) {
+    const infra = runInfraFormatCheck();
+    notes.push(infra.note);
+    infraOk = infra.ok;
+  }
+
   const filters = [
     `--filter=...[${base}]`,
     ...packagesReadingAcrossBoundaries(changedFiles).map(
@@ -278,10 +329,9 @@ async function checkChanged() {
     console.log(
       "No package is affected by the changed files; nothing to check.",
     );
-    return true;
+    return notes.length === 0 ? true : report(infraOk, notes);
   }
 
-  const notes = [];
   const turboOk = run("pnpm", [
     "exec",
     "turbo",
@@ -300,7 +350,7 @@ async function checkChanged() {
   notes.push(
     `not checked here: the other packages, and this branch combined with newer ${GATED_BRANCH} (pnpm check:all, and the push gate, cover both)`,
   );
-  return report(turboOk, notes);
+  return report(infraOk && turboOk, notes);
 }
 
 const NO_COMMIT = /^0+$/;
