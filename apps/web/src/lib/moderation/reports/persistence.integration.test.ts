@@ -63,11 +63,12 @@ const input = (targetId = randomUUID()) => ({
   reason: 'spam',
   details: null,
 });
-const payload = {
+const email = { subject: 'Reports', html: '<p>Counts only</p>' };
+const digest = {
   from: 'from@example.com',
   to: 'to@example.com',
-  subject: 'Reports',
-  html: '<p>Counts only</p>',
+  reminderReportIds: [],
+  buildEmail: () => email,
 };
 
 describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () => {
@@ -79,7 +80,7 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
     const initial = readFileSync('drizzle/20260314212541_create_tables.sql', 'utf8');
     await sql.unsafe(initial.match(/CREATE TABLE "moderation_actions" \([\s\S]*?\n\);/)![0]);
     await sql.unsafe(
-      'CREATE TABLE profiles(id uuid PRIMARY KEY, username text, banned_at timestamptz, deleted_at timestamptz); CREATE TABLE game_tokens(id uuid PRIMARY KEY); INSERT INTO game_tokens(id) VALUES (gen_random_uuid());'
+      'CREATE TABLE profiles(id uuid PRIMARY KEY, username text, banned_at timestamptz, deleted_at timestamptz); CREATE TABLE game_tokens(id uuid PRIMARY KEY); INSERT INTO game_tokens(id) VALUES (gen_random_uuid()); CREATE TABLE user_blocks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), blocker_id uuid NOT NULL, blocked_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now());'
     );
     for (const file of [
       '20261206001448_create_content_reports_and_terms_acceptances.sql',
@@ -224,7 +225,7 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
         contentSnapshot: snapshot,
       })
       .returning();
-    const batch = { payload, newReportIds: [report.id], reminderReportIds: [] };
+    const batch = { ...digest, newReportIds: [report.id] };
     const now = new Date();
     await harness.client!.unsafe(
       "CREATE FUNCTION fail_notification_stamp() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'stamp failed'; END $$; CREATE TRIGGER fail_stamp BEFORE UPDATE ON report_notification_batches FOR EACH ROW EXECUTE FUNCTION fail_notification_stamp();"
@@ -242,7 +243,7 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
       'DROP TRIGGER fail_stamp ON report_notification_batches; DROP FUNCTION fail_notification_stamp();'
     );
     await deliverReportDigest(
-      { ...batch, payload: { ...payload, subject: 'Different input' } },
+      { ...batch, buildEmail: () => ({ ...email, subject: 'Different input' }) },
       'test',
       new Date(now.getTime() + 1000)
     );

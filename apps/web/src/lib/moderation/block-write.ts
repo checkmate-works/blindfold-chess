@@ -8,6 +8,18 @@
  * app gets two idempotent operations rather than the web's toggle because it
  * holds "blocked" and "unblocked" as separate actions (an undo, an unblock
  * from the list), and a toggle sent twice by a retry would undo itself.
+ *
+ * Nothing here tells the operator about a block, and nothing needs to: the
+ * hourly moderation digest (`deliverReportDigest` in
+ * `./reports/notification-delivery.ts`) counts the rows of `user_blocks` by
+ * `created_at` and emails the moderators how many are new. So the one thing
+ * the notification depends on in this file is that a new block is a new row
+ * with its own `created_at`. Sending from here instead would put an email
+ * provider on the path of a member's tap, and would mail once per block
+ * where the digest mails at most once an hour. The activity log entry is the
+ * detail behind that count (who blocked whom, and unblocks too), read on
+ * `/admin/activity-log?action=block`; it is written fire-and-forget, so the
+ * digest counts from the table, not from the log.
  */
 import type { MobileBlockedPlayer } from '@blindfold-chess/features/mobile-api';
 import { and, desc, eq, isNull, or } from 'drizzle-orm';
@@ -37,7 +49,11 @@ export async function severFollowsBetween(
     );
 }
 
-/** Records a block or an unblock in the admin Activity Log (fire-and-forget). */
+/**
+ * Records a block or an unblock in the admin Activity Log (fire-and-forget).
+ * The moderators' digest links to these entries but does not count them: a
+ * lost log write must not make a block go unreported.
+ */
 export function logBlockChange(blockerId: string, blockedId: string, blocked: boolean): void {
   logActivityEvent({
     userId: blockerId,

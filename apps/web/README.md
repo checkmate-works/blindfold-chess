@@ -205,7 +205,8 @@ more than the deployment itself:
   10:00), `/api/cron/grant-monthly-leaderboard-badges`. Needs only
   `CRON_SECRET` below.
 - **Content-report digest** — hourly, `/api/cron/notify-content-reports`.
-  Emails the moderators when members have reported content; needs Resend and
+  Emails the moderators when members have reported content or blocked
+  another member; needs Resend and
   optionally `MODERATION_NOTIFY_EMAIL` ([docs/environment-variables.md](docs/environment-variables.md)),
   and is described in [docs/moderation-runbook.md](docs/moderation-runbook.md).
 
