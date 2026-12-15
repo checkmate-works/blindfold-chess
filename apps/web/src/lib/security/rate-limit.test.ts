@@ -12,8 +12,13 @@ vi.mock('@/lib/db', async () => {
   }));
 });
 
-const { checkRateLimit, isRateLimited, createOpeningPostRateLimit, RATE_LIMITS } =
-  await import('./rate-limit');
+const {
+  checkRateLimit,
+  countActionEventsInWindow,
+  isRateLimited,
+  createOpeningPostRateLimit,
+  RATE_LIMITS,
+} = await import('./rate-limit');
 
 const testUserId = 'user-00000000-0000-0000-0000-000000000001';
 
@@ -178,6 +183,14 @@ describe('RATE_LIMITS', () => {
     });
   });
 
+  it('limits avatar content checks to 20 per member per 24 hours', () => {
+    expect(RATE_LIMITS.checkAvatar).toEqual({
+      action: 'check_avatar',
+      maxAttempts: 20,
+      windowMs: 86_400_000,
+    });
+  });
+
   it('should define deleteAccount with expected values', () => {
     expect(RATE_LIMITS.deleteAccount).toEqual({
       action: 'delete_account',
@@ -208,6 +221,23 @@ describe('RATE_LIMITS', () => {
       maxAttempts: 60,
       windowMs: 3_600_000,
     });
+  });
+});
+
+describe('countActionEventsInWindow', () => {
+  it('returns the site-wide count of events for the action in the window', async () => {
+    mockSelectFromWhere.mockResolvedValue([{ count: 999 }]);
+
+    await expect(countActionEventsInWindow(RATE_LIMITS.checkAvatar)).resolves.toBe(999);
+  });
+
+  it('records nothing, so reading the shared budget does not spend it', async () => {
+    mockInsertValues.mockClear();
+    mockSelectFromWhere.mockResolvedValue([{ count: 0 }]);
+
+    await countActionEventsInWindow(RATE_LIMITS.checkAvatar);
+
+    expect(mockInsertValues).not.toHaveBeenCalled();
   });
 });
 
