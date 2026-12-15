@@ -90,6 +90,23 @@ export const RATE_LIMITS = {
    * object, so it does not need the tighter budget an upload does.
    */
   deleteAvatar: { action: 'delete_avatar', maxAttempts: 10, windowMs: 600_000 },
+  /**
+   * Per-user limit on avatar content checks, taken just before the image is
+   * sent to the paid image-moderation service (`checkAvatarImage`).
+   *
+   * @design Three tiers on a pay-per-image call
+   * Each check is billed per image, so it is capped three ways:
+   * (a) `uploadAvatar` (5 / 10 min per member) at the route entrance;
+   * (b) this one, 20 / 24 h per member, right before the check;
+   * (c) a site-wide 24-hour budget (`AVATAR_CHECK_DAILY_BUDGET` in
+   * `@/lib/users/avatar-check`) that counts these same `check_avatar` events
+   * across every member with `countActionEventsInWindow`.
+   * (a) alone still allows 720 checks a day per account, and nothing bounds
+   * an attacker who registers many accounts; (c) is what makes the worst
+   * case a fixed daily cost. The events live in `rate_limit_events` like
+   * every other limit, so no table of its own is needed.
+   */
+  checkAvatar: { action: 'check_avatar', maxAttempts: 20, windowMs: 86_400_000 },
   uploadArticleImage: { action: 'upload_article_image', maxAttempts: 20, windowMs: 600_000 },
   /**
    * Per-user limit for post image uploads. Same window as
@@ -367,8 +384,12 @@ export function createOpeningPostRateLimit(slug: string): RateLimitConfig {
   };
 }
 
+function windowStartSql(windowMs: number) {
+  return sql`now() - ${windowMs / 1000.0}::double precision * interval '1 second'`;
+}
+
 async function countEventsInWindow(userId: string, config: RateLimitConfig): Promise<number> {
-  const windowStart = sql`now() - ${config.windowMs / 1000.0}::double precision * interval '1 second'`;
+  const windowStart = windowStartSql(config.windowMs);
 
   return countRows(
     rateLimitEvents,
@@ -376,6 +397,28 @@ async function countEventsInWindow(userId: string, config: RateLimitConfig): Pro
       eq(rateLimitEvents.userId, userId),
       eq(rateLimitEvents.action, config.action),
       gt(rateLimitEvents.createdAt, windowStart)
+    )
+  );
+}
+
+/**
+ * Counts every member's events for `config.action` within `config.windowMs`
+ * — a site-wide total, for a budget shared by all members (the avatar
+ * check's daily cap). Read-only: it records nothing, and `maxAttempts` is
+ * ignored because the caller compares the total against its own budget.
+ *
+ * The lookup index leads with `user_id`, so this count cannot seek on it and
+ * scans `rate_limit_events` instead. That is acceptable only on a path that
+ * runs rarely, as an avatar upload does (itself capped per member); do not
+ * call it on a hot path without first adding an index on
+ * `(action, created_at)`.
+ */
+export async function countActionEventsInWindow(config: RateLimitConfig): Promise<number> {
+  return countRows(
+    rateLimitEvents,
+    and(
+      eq(rateLimitEvents.action, config.action),
+      gt(rateLimitEvents.createdAt, windowStartSql(config.windowMs))
     )
   );
 }
