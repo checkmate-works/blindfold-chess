@@ -72,8 +72,10 @@ export type CheckUncheckedAvatarsReport = {
  * records each verdict against the URL that was judged.
  *
  * Stops early, without counting the row as failed, when the check is not
- * configured (local development, Preview) or its site-wide daily budget is
- * spent: neither is a fault of the row, and the next run picks it up again.
+ * configured (a production deployment missing its AWS configuration) or its
+ * site-wide daily budget is spent: neither is a fault of the row, and the
+ * next run picks it up again. Local development and Preview judge against
+ * the check's stub, so a run there writes the stub's verdicts.
  *
  * A verdict whose row was replaced while it was being judged is not written
  * (it is counted in `checked` only): the UPDATE matches the URL that was read,

@@ -39,7 +39,10 @@
         "MODERATION_NOTIFY_EMAIL",
         "STRIPE_SECRET_KEY",
         "CRON_SECRET",
-        "CSP_REPORT_SAMPLE_RATE"
+        "CSP_REPORT_SAMPLE_RATE",
+        "AVATAR_CHECK_AWS_ROLE_ARN",
+        "AVATAR_CHECK_AWS_REGION",
+        "AVATAR_CHECK_STUB"
       ]
     },
     "dev": {

@@ -192,7 +192,7 @@ describe('replaceAvatar', () => {
     });
   });
 
-  describe('when the check is not configured', () => {
+  describe('when production is missing the check configuration (unconfigured)', () => {
     it('stores the avatar unchecked, with both check columns null', async () => {
       vi.mocked(checkAvatarImage).mockResolvedValue({ verdict: 'unconfigured' });
 

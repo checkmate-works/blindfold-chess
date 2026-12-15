@@ -63,7 +63,7 @@ export const REPLACE_AVATAR_ERROR_STATUS: Record<ReplaceAvatarError, number> = {
  * `/api/profile/avatar` and the app's `/api/mobile/v1/avatar` cannot drift in
  * how an avatar is processed, checked, stored or cache-busted.
  *
- * @design Nothing is stored unless the content check passed or is off
+ * @design Nothing is stored unless the content check passed or is unconfigured
  * The processed image is checked (`checkAvatarImage`) before anything in
  * Storage is touched, so a refused upload also leaves the current avatar in
  * place.
@@ -73,8 +73,12 @@ export const REPLACE_AVATAR_ERROR_STATUS: Record<ReplaceAvatarError, number> = {
  *   put an unchecked image at the same Storage path as the previous, checked
  *   one, where a cached copy of the old URL could serve it as if it had
  *   passed.
- * - `unconfigured` (no credentials: local development and Preview) → stored,
- *   with both check columns NULL, i.e. unchecked.
+ * - `unconfigured` (a production deployment missing the check's AWS
+ *   configuration, already warned about in Sentry) → stored, with both check
+ *   columns NULL, i.e. unchecked; the hourly cron judges it once the
+ *   configuration is in place. Local development and Preview never reach
+ *   this: there a stub answers `passed`, `flagged` or throws, as
+ *   `AVATAR_CHECK_STUB` chooses, and the outcome follows the cases above.
  * - `passed` → stored, and the same UPDATE records the verdict against the
  *   new URL (`avatar_check_url`, `avatar_check_verdict`).
  */

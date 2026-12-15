@@ -242,7 +242,7 @@ describe('checkUncheckedAvatars', () => {
     expect(row).toMatchObject({ avatarCheckUrl: row.avatarUrl, avatarCheckVerdict: 'passed' });
   });
 
-  it('stops without writing anything when the check is not configured', async () => {
+  it('stops without writing anything when production is missing the check configuration (unconfigured)', async () => {
     const rows = [addAvatar('u1'), addAvatar('u2')];
     check.mockResolvedValue({ verdict: 'unconfigured' });
 
