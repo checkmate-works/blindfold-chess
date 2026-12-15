@@ -25,6 +25,7 @@
     "db:seed:dev": "tsx scripts/dev-seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-rekognition": "^3.1190.0",
     "@blindfold-chess/features": "workspace:^",
     "@blindfold-chess/icons": "workspace:^",
     "@blindfold-chess/types": "workspace:^",
