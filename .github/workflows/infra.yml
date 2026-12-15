@@ -1,0 +1,186 @@
+# Terraform for AWS (infra/)
+#
+# check  every run, no AWS access: `terraform fmt -check` and `validate` on
+#        both roots (infra/bootstrap and infra/aws).
+# plan   pull requests from this repository and pushes to main: plans
+#        infra/aws with the read-only role blindfold-chess-infra-plan.
+# apply  pushes to main and manual runs, in the `infra` environment: plans
+#        again with blindfold-chess-infra-apply and applies that plan.
+#
+# infra/bootstrap is never applied here; a person applies it from AWS
+# CloudShell (infra/README.md). It defines the CI roles themselves, and CI
+# must not be able to widen its own permissions.
+#
+# Why apply waits for a reviewer: this repository has a path where a bot opens
+# a pull request and merges it unattended (claude-merge-pr.yml), so a change
+# to infra/ can reach main with nobody looking. The `infra` environment has a
+# required reviewer and admits only main, and the apply role trusts only
+# tokens issued to jobs in that environment. Work branches are usually not
+# pushed, so there is often no pull request plan to read; the plan job on the
+# push to main is where the reviewer reads the plan before approving.
+#
+# Why the plan stays in the job log: this repository is public. The plan is
+# not posted as a pull request comment, a job summary or an artifact (a saved
+# plan file would also carry the alert address in clear), because anyone can
+# read or download those. The AWS account ID and the alert address come from
+# repository secrets (AWS_ACCOUNT_ID, INFRA_BUDGET_ALERT_EMAIL), and Actions
+# masks secret values in the log, which it does not do for comments,
+# summaries or artifacts. The account ID is not a credential, but it is kept
+# out of the repository and the public log all the same. Secrets reach the
+# steps through `env:` and are never expanded into a `run:` script.
+#
+# Fork pull requests get only the check job: they cannot request an OIDC
+# token, and their code must not run with AWS credentials.
+
+name: Infra
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  workflow_dispatch: {}
+
+permissions: {}
+
+env:
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+jobs:
+  check:
+    name: Format and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive infra
+
+      - name: Validate infra/bootstrap
+        run: |
+          terraform -chdir=infra/bootstrap init -backend=false
+          terraform -chdir=infra/bootstrap validate
+
+      - name: Validate infra/aws
+        run: |
+          terraform -chdir=infra/aws init -backend=false
+          terraform -chdir=infra/aws validate
+
+  plan:
+    name: Plan infra/aws
+    needs: check
+    # Pull requests from this repository (not forks), and main. A manual run
+    # from another branch gets the check job only: the plan role trusts
+    # pull_request and main tokens, nothing else.
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+      TF_VAR_budget_alert_email: ${{ secrets.INFRA_BUDGET_ALERT_EMAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: Assume the plan role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/blindfold-chess-infra-plan
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: terraform init
+        run: terraform -chdir=infra/aws init -backend-config="bucket=blindfold-chess-tfstate-${AWS_ACCOUNT_ID}"
+
+      # -lock=false: the plan role can only read the state bucket, so it
+      # cannot write the lock file. A plan changes nothing; the apply job
+      # takes the lock.
+      - name: terraform plan
+        run: terraform -chdir=infra/aws plan -lock=false -input=false
+
+  apply:
+    name: Apply infra/aws
+    needs: plan
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: infra
+    # One apply at a time, and a running apply is never cancelled: stopping
+    # Terraform midway can leave resources created but missing from the
+    # state. (GitHub keeps at most one run waiting per group; a newer push
+    # replaces an older one still waiting, which is fine because each apply
+    # plans from the current main.)
+    concurrency:
+      group: infra-apply
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+      TF_VAR_budget_alert_email: ${{ secrets.INFRA_BUDGET_ALERT_EMAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: Assume the apply role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/blindfold-chess-infra-apply
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: terraform init
+        run: terraform -chdir=infra/aws init -backend-config="bucket=blindfold-chess-tfstate-${AWS_ACCOUNT_ID}"
+
+      # Plans again rather than applying the plan job's output: passing the
+      # plan file between jobs would need an artifact, which anyone can
+      # download from a public repository. The plan file stays on this runner.
+      - name: terraform plan
+        run: terraform -chdir=infra/aws plan -input=false -out=tfplan
+
+      - name: terraform apply
+        run: terraform -chdir=infra/aws apply -input=false tfplan
