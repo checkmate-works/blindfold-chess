@@ -11,14 +11,16 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in one place, by name only:** the challenge
-  leaderboards (`app/leaderboard/[module]/[key].tsx`), each row the
-  username and display name of `MobileLeaderboardPlayer` and nothing else.
-  No avatar, bio, flair, linked account or profile screen: none of them is
-  checked when it is written, and the app stores accept another user's
-  content in an app only where it is filtered. A screen that shows another
-  member (1) is closed to signed-out players, who can neither report nor
-  block, (2) reads through an endpoint that drops the viewer's blocks
+- **Other members appear in one place, by name and checked avatar only:**
+  the challenge leaderboards (`app/leaderboard/[module]/[key].tsx`), each
+  row the username, display name and avatar of `MobileLeaderboardPlayer`
+  and nothing else. Each is checked when it is written; the server sends an
+  avatar only once its image check at upload passed it, and the row draws a
+  placeholder otherwise (`LeaderboardRow`). No bio, flair, linked account
+  or profile screen: none of them is checked when it is written, and the
+  app stores accept another user's content in an app only where it is
+  filtered. A screen that shows another member (1) is closed to signed-out
+  players, who can neither report nor block, (2) reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
   row (`PlayerActionsSheet`). A new field or surface starts in the table of
   `apps/web/docs/moderation-runbook.md` ("What the mobile app shows of other
