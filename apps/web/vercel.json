@@ -25,6 +25,10 @@
       "schedule": "0 * * * *"
     },
     {
+      "path": "/api/cron/check-avatars",
+      "schedule": "20 * * * *"
+    },
+    {
       "path": "/api/cron/streak-reminders",
       "schedule": "*/15 * * * *"
     }

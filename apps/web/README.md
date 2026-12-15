@@ -198,7 +198,7 @@ See [docs/stripe-setup.md](docs/stripe-setup.md) for setup instructions.
 ## Cron Jobs
 
 Scheduled jobs run as Vercel Cron Jobs, configured in `vercel.json` (`crons`
-field) and implemented as route handlers under `src/app/api/cron/`. Two need
+field) and implemented as route handlers under `src/app/api/cron/`. Three need
 more than the deployment itself:
 
 - **Monthly leaderboard badges** — every 1st of the month at UTC 01:00 (JST
@@ -209,6 +209,12 @@ more than the deployment itself:
   another member; needs Resend and
   optionally `MODERATION_NOTIFY_EMAIL` ([docs/environment-variables.md](docs/environment-variables.md)),
   and is described in [docs/moderation-runbook.md](docs/moderation-runbook.md).
+- **Avatar content check** — hourly at minute 20, `/api/cron/check-avatars`.
+  Judges up to 25 avatars stored without the content check and records the
+  verdict; a flagged avatar is kept and only left out of the app's
+  leaderboard, with the Sentry warning `avatar-check-flagged`. Needs the
+  `AVATAR_CHECK_AWS_*` variables ([docs/environment-variables.md](docs/environment-variables.md));
+  without them each run ends having judged nothing.
 
 Every route handler authenticates incoming requests by comparing the `Authorization: Bearer <token>` header against `process.env.CRON_SECRET`. Vercel Cron Jobs automatically attach this header when a `CRON_SECRET` environment variable exists on the project, but **the value itself is not auto-generated — you must create and set it yourself**.
 

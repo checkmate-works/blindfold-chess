@@ -6,7 +6,12 @@ import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 
 import { db } from './index';
 import { startOfCurrentMonth, startOfCurrentWeek } from './period-range';
-import { maskedSocialAuthorColumns, presentableProfilePSql } from './profile-select';
+import {
+  checkedAvatarUrlOrNull,
+  checkedAvatarUrlPSql,
+  maskedSocialAuthorColumns,
+  presentableProfilePSql,
+} from './profile-select';
 import { challengeBestScores, challengeResults, profiles } from './schema';
 
 type LeaderboardRow = {
@@ -18,6 +23,18 @@ type LeaderboardRow = {
   timeTaken: number;
   displayName: string | null;
   avatarUrl: string | null;
+  /**
+   * `avatarUrl` only when the content check passed that exact URL
+   * (`avatar_check_verdict = 'passed' AND avatar_check_url = avatar_url`),
+   * otherwise `null`; the one avatar the app is sent. Binding the verdict to
+   * the URL is what turns a replaced or cleared avatar back into unchecked
+   * without any writer resetting the verdict. Like every field here it is
+   * the same for every viewer: the ranking is cached once and shared.
+   *
+   * Optional only so that hand-built rows elsewhere (web fixtures) need not
+   * spell it out; every query in this module selects it.
+   */
+  checkedAvatarUrl?: string | null;
   country: string | null;
   flair: string | null;
 };
@@ -180,6 +197,7 @@ export async function getAllTimeRanking(
         // in TS instead cannot see the ties it is paginating over.
         rank: rankOver(challengeBestScores),
         ...maskedSocialAuthorColumns(),
+        checkedAvatarUrl: checkedAvatarUrlOrNull(),
       })
       .from(challengeBestScores)
       .innerJoin(profiles, eq(challengeBestScores.userId, profiles.id))
@@ -259,6 +277,7 @@ async function getPeriodRanking(
         timeTaken: bestPerUser.timeTaken,
         rank: rankOver(bestPerUser),
         ...maskedSocialAuthorColumns(),
+        checkedAvatarUrl: checkedAvatarUrlOrNull(),
       })
       .from(bestPerUser)
       .innerJoin(profiles, eq(bestPerUser.userId, profiles.id))
@@ -387,6 +406,7 @@ type RawRankedRow = {
   time_taken: number;
   display_name: string | null;
   avatar_url: string | null;
+  checked_avatar_url: string | null;
   country: string | null;
   flair: string | null;
   rank: number;
@@ -402,6 +422,7 @@ function mapRawRankedRow(row: RawRankedRow): RankedLeaderboardRow {
     timeTaken: row.time_taken,
     displayName: row.display_name,
     avatarUrl: row.avatar_url,
+    checkedAvatarUrl: row.checked_avatar_url,
     country: row.country,
     flair: row.flair,
   };
@@ -419,6 +440,7 @@ async function lookupRankedRow(scores: SQL, userId: string): Promise<RankedLeade
            CASE WHEN ${presentableProfilePSql()} THEN p.username END AS username,
            CASE WHEN ${presentableProfilePSql()} THEN p.display_name END AS display_name,
            CASE WHEN ${presentableProfilePSql()} THEN p.avatar_url END AS avatar_url,
+           ${checkedAvatarUrlPSql()} AS checked_avatar_url,
            CASE WHEN ${presentableProfilePSql()} THEN p.country END AS country,
            CASE WHEN ${presentableProfilePSql()} THEN p.flair END AS flair
     FROM (

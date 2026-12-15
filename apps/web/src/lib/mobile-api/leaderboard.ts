@@ -31,15 +31,23 @@ export type MobileLeaderboardPageQuery = {
 /**
  * One ranked row as the app is sent it.
  *
- * Of another member, only the username and the display name leave the
- * server. Both are checked when they are written (the username rule and word
- * filter at registration, the display-name checks wherever one is saved); an
- * avatar, a bio, a flair, a country or a supporter badge has no such check,
- * and the app may only show member content that something filters. So the
- * result is built field by field from an allow-list: the row the query hands
- * back carries those other columns at run time (the supporter badge even
- * though its type does not say so), and spreading it would put them on the
- * wire.
+ * Of another member, only the username, the display name and an avatar
+ * that passed the content check leave the server. Each is checked before it
+ * is shown (the username rule and word filter at registration, the
+ * display-name checks wherever one is saved, the image check on upload or
+ * by the `check-avatars` cron); a bio, a flair, a country, a supporter badge
+ * or an unchecked or flagged avatar has no such check, and the app may only
+ * show member content that something filters. So the result is built field
+ * by field from an allow-list: the row the query hands back carries those
+ * other columns at run time (the plain `avatarUrl`, and the supporter badge
+ * even though its type does not say so), and spreading it would put them on
+ * the wire.
+ *
+ * The avatar is `row.checkedAvatarUrl`, never `row.avatarUrl`: the query
+ * leaves it `null` unless the verdict `passed` was recorded for the very URL
+ * the profile now points at, so a replaced image is unchecked again until
+ * judged. `player.avatarUrl` is optional in the wire type only so that a
+ * newer app can read an older server, which sends none.
  *
  * A member whose profile is private keeps the row, its rank and its score,
  * and is drawn anonymous, as on the web: dropping the row would skip a rank
@@ -59,7 +67,12 @@ export function toMobileLeaderboardEntry(
   const player =
     self || row.username === null
       ? null
-      : { userId: row.userId, username: row.username, displayName: row.displayName };
+      : {
+          userId: row.userId,
+          username: row.username,
+          displayName: row.displayName,
+          avatarUrl: row.checkedAvatarUrl ?? null,
+        };
   return {
     rank: row.rank,
     score: row.score,

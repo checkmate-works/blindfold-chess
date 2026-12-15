@@ -93,3 +93,29 @@ export const maskedSocialAuthorColumns = () => ({
 /** The raw-SQL spelling of {@link isPresentableProfile} against `profiles p`. */
 export const presentableProfilePSql = (): SQL =>
   sql.raw("(p.deleted_at IS NULL AND p.profile_visibility = 'public')");
+
+/**
+ * The profile's avatar URL when the content check passed that exact URL and
+ * the profile may be shown ({@link isPresentableProfile}); `NULL` otherwise.
+ *
+ * "Passed" means `avatar_check_verdict = 'passed' AND avatar_check_url =
+ * avatar_url`. The verdict is stored together with the URL it judged, so a
+ * new upload, a cleared avatar, Reset profile or account deletion — anything
+ * that rewrites `avatar_url` — turns the avatar back into unchecked without
+ * touching the check columns. Comparing the two URLs here is what makes that
+ * hold; testing the verdict alone would let a replaced image inherit the
+ * previous image's pass.
+ *
+ * Selected only where an avatar leaves for a surface that may show nothing
+ * unchecked (the app's leaderboard); the web keeps using the plain
+ * `avatarUrl` of {@link maskedSocialAuthorColumns}.
+ */
+export function checkedAvatarUrlOrNull(): SQL<string | null> {
+  return sql<
+    string | null
+  >`case when ${isPresentableProfile()} and ${profiles.avatarCheckVerdict} = 'passed' and ${profiles.avatarCheckUrl} = ${profiles.avatarUrl} then ${profiles.avatarUrl} end`;
+}
+
+/** The raw-SQL spelling of {@link checkedAvatarUrlOrNull} against `profiles p`. */
+export const checkedAvatarUrlPSql = (): SQL =>
+  sql`CASE WHEN ${presentableProfilePSql()} AND p.avatar_check_verdict = 'passed' AND p.avatar_check_url = p.avatar_url THEN p.avatar_url END`;
