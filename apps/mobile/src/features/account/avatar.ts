@@ -39,7 +39,10 @@ export function avatarFormData(file: File): FormData {
  * - `cancelled` — the player closed the picker without choosing.
  * - `signedOut` / `offline` / `unavailable` — as `callMobileApi`.
  * - anything else — the server's error code (`rateLimited`,
- *   `invalid_file_type`, `file_too_large`, `upload_failed`, …).
+ *   `invalid_file_type`, `file_too_large`, `upload_failed`, …), including
+ *   the two of its image check: `image_rejected` (the check flagged the
+ *   photo, which is not stored) and `check_unavailable` (the check could
+ *   not run, so nothing was stored; trying again later may succeed).
  */
 export type AvatarUploadResult =
   { avatarUrl: string } | { error: "cancelled" | string };

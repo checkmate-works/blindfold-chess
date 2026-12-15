@@ -294,10 +294,11 @@ changes what the app sends, stores or shows. The facts they rest on:
   Sentry, not linked to the user (see "Error reporting (Sentry)" above).
 - **No advertising and no tracking:** the app has no advertising or
   analytics SDK, and `ios.privacyManifests` declares no tracking.
-- **Other members:** their usernames and display names appear on the
-  challenge leaderboards, and nowhere else. Report and Block are on each
-  member's row, the blocked members are listed on My Page, and the
-  leaderboard screen links to the contact page.
+- **Other members:** their usernames and display names, and their avatars
+  that passed the server's image check at upload, appear on the challenge
+  leaderboards, and nowhere else. Report and Block are on each member's
+  row, the blocked members are listed on My Page, and the leaderboard
+  screen links to the contact page.
 
 Where each fact is declared (check whether it applies; do not copy an
 answer from this list):
@@ -305,9 +306,12 @@ answer from this list):
 - App Store Connect, **App Privacy**: the data types (Contact Info, User
   Content, Identifiers, Diagnostics, Gameplay Content and so on), whether
   each is linked to the user, and whether any is used for tracking. The
-  Sentry three must agree with `ios.privacyManifests`.
+  Sentry three must agree with `ios.privacyManifests`. The avatar upload
+  is **Photos or Videos**: linked to the user, not used for tracking, for
+  app functionality.
 - App Store Connect, **Age Rating**: the User-Generated Content question,
-  since other members' names are shown and can be reported and blocked.
+  since other members' names and avatars are shown and can be reported and
+  blocked.
 - Play Console, **App content > Data safety**: the data collected and
   shared, its purposes, and the account deletion URL (Data deletion), which
   points at the web's account deletion page; the app also deletes an
