@@ -113,6 +113,13 @@
       ],
       "expo-notifications",
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded.",
+          "speechRecognitionPermission": "Shingan Chess turns the moves you speak into notation on your device."
+        }
+      ],
+      [
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
