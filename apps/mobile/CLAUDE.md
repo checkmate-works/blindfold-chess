@@ -20,14 +20,15 @@ end).
   or profile screen: none of them is checked when it is written, and the
   app stores accept another user's content in an app only where it is
   filtered. A screen that shows another member (1) is closed to signed-out
-  players, who can neither report nor block, (2) reads through an endpoint that drops the viewer's blocks
-  (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
-  row (`PlayerActionsSheet`). A new field or surface starts in the table of
-  `apps/web/docs/moderation-runbook.md` ("What the mobile app shows of other
-  members"), not in the app. Everything else the app shows is the player's
-  own or operator-curated (featured puzzles and position-memory problems,
-  public announcements; a like carries only the viewer's own like and the
-  total); profiles, authors and comments stay on the web.
+  players, who can neither report nor block, (2) reads through an endpoint
+  that drops the viewer's blocks (`getBlockedUserIds`), and (3) puts Report
+  and Block on that member's own row (`PlayerActionsSheet`). A new field or
+  surface starts in the table of `apps/web/docs/moderation-runbook.md`
+  ("What the mobile app shows of other members"), not in the app.
+  Everything else the app shows is the player's own or operator-curated
+  (featured puzzles and position-memory problems, public announcements; a
+  like carries only the viewer's own like and the total); profiles, authors
+  and comments stay on the web.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
