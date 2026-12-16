@@ -108,7 +108,7 @@
         {
           "photosPermission": "Shingan Chess uses the photo you choose as your profile picture.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded."
         }
       ],
       "expo-notifications",
