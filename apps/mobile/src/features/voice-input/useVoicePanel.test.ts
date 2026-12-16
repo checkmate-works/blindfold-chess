@@ -14,7 +14,10 @@ vi.mock("expo-localization", () => ({
   getLocales: () => [{ languageTag: "en-US" }],
 }));
 vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn() }));
-vi.mock("./speech-recognizer", () => ({ getSpeechRecognizer: () => null }));
+vi.mock("./speech-recognizer", () => ({
+  getSpeechRecognizer: () => null,
+  prepareAudioSessionForSpeech: () => false,
+}));
 
 afterEach(() => {
   vi.useRealTimers();
