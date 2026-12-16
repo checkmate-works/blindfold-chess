@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
 import { recognitionLanguage, useVoiceMoveInput } from "./useVoiceMoveInput";
 
+const ready = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ i18n: { language: "en" } }),
 }));
@@ -96,6 +98,10 @@ describe("useVoiceMoveInput", () => {
     const { result, recognizer, tap } = setup();
     expect(result.current.available).toBe(true);
     await tap();
+    expect(result.current.listening).toBe(false);
+    expect(ready).not.toHaveBeenCalled();
+    act(() => recognizer.listen.mock.calls[0][1].onStart());
+    expect(ready).toHaveBeenCalledOnce();
     expect(result.current.listening).toBe(true);
     expect(recognizer.listen).toHaveBeenCalledWith(
       expect.objectContaining({ lang: "en-GB" }),

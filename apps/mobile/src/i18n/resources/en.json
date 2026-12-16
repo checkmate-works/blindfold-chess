@@ -1722,6 +1722,8 @@
     "backspace": "Delete one character (hold to delete all)",
     "autoSubmit": "Play a legal move as soon as it is heard",
     "status": {
+      "starting": "Preparing microphone",
+      "startingHint": "Wait for “Listening” before speaking",
       "listening": "Listening",
       "listeningHint": "Say your move (for example, “knight f3”)",
       "sayAgain": ". Say it again.",

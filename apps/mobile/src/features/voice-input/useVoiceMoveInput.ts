@@ -8,6 +8,7 @@ import {
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
 
+import { microphoneReadyHaptics } from "../../lib/haptics";
 import {
   getSpeechRecognizer,
   type SpeechRecognizer,
@@ -99,7 +100,7 @@ export function useVoiceMoveInput({
 }: Options) {
   const { i18n } = useTranslation();
   const locale = findSupportedLocale(i18n.language) ?? "en";
-  const [listening, setListening] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "starting" | "listening">("idle");
   // The session in progress, from the tap that asked for it (so through
   // the permission prompt) until it ends or is cancelled. `stop` is there
   // once the recognizer has been started.
@@ -116,7 +117,7 @@ export function useVoiceMoveInput({
     const current = session.current;
     if (!current) return;
     session.current = null;
-    setListening(false);
+    setPhase("idle");
     if (current.stop) {
       current.stop();
       recognizer?.abort();
@@ -130,12 +131,12 @@ export function useVoiceMoveInput({
     if (!recognizer) return;
     const current: { stop?: () => void } = {};
     session.current = current;
-    setListening(true);
+    setPhase("starting");
     const stillCurrent = () => session.current === current;
     const give = (notice: VoiceNotice) => {
       if (!stillCurrent()) return;
       session.current = null;
-      setListening(false);
+      setPhase("idle");
       latest.current.onNotice(notice);
     };
 
@@ -160,7 +161,11 @@ export function useVoiceMoveInput({
     current.stop = recognizer.listen(
       { lang, phrases: SPOKEN_MOVE_VOCABULARY[latest.current.locale] },
       {
-        onStart: () => {},
+        onStart: () => {
+          if (!stillCurrent()) return;
+          setPhase("listening");
+          microphoneReadyHaptics();
+        },
         onTranscripts: (transcripts) => {
           if (!stillCurrent() || answered) return;
           answered = true;
@@ -190,7 +195,7 @@ export function useVoiceMoveInput({
           // over at once.
           if (!answered) return give({ kind: "not-heard" });
           session.current = null;
-          setListening(false);
+          setPhase("idle");
         },
       },
     );
@@ -208,7 +213,8 @@ export function useVoiceMoveInput({
 
   return {
     available: recognizer !== null,
-    listening,
+    active: phase !== "idle",
+    listening: phase === "listening",
     toggle,
     listen,
     stop: cancel,

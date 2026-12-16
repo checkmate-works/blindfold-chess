@@ -79,6 +79,7 @@
       "bundler": "metro"
     },
     "plugins": [
+      "./plugins/withRecordingHaptics.cjs",
       "expo-router",
       [
         "expo-splash-screen",

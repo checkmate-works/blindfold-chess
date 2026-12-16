@@ -5,6 +5,8 @@ import type { MoveSpeaker } from "./move-speaker";
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
 import { useVoicePanel } from "./useVoicePanel";
 
+const ready = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ i18n: { language: "en" } }),
 }));
@@ -106,6 +108,8 @@ describe("useVoicePanel", () => {
   it("listens by itself on the player's turn while open", async () => {
     const { recognizer, result } = await setup();
     expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    expect(result.current.status.kind).toBe("starting");
+    act(() => recognizer.listen.mock.calls[0][1].onStart());
     expect(result.current.status).toEqual({ kind: "listening" });
   });
 
@@ -137,6 +141,7 @@ describe("useVoicePanel", () => {
     await say("hello there");
     await act(async () => {});
     expect(recognizer.listen).toHaveBeenCalledTimes(2);
+    act(() => recognizer.listen.mock.calls[1][1].onStart());
     expect(result.current.status).toEqual({
       kind: "listening",
       retry: { kind: "not-recognized", heard: "hello there" },

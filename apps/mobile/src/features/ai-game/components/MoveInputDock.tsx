@@ -195,7 +195,7 @@ export function MoveInputDock({
             {voice && (
               <Tab
                 label={
-                  voice.listening
+                  voice.listening || voice.status.kind === "starting"
                     ? t("voiceInput.stop")
                     : t("moveInputDock.voice")
                 }
@@ -392,6 +392,10 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
   let body: string;
   let mark: "recording" | "speaking" | "idle" | "off" = "idle";
   switch (status.kind) {
+    case "starting":
+      title = t("moveInputDock.status.starting");
+      body = t("moveInputDock.status.startingHint");
+      break;
     case "listening":
       mark = "recording";
       title = t("moveInputDock.status.listening");

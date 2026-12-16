@@ -1722,6 +1722,8 @@
     "backspace": "1 文字消す（長押しで全部消す）",
     "autoSubmit": "合法手と聞き取ったらすぐ指す",
     "status": {
+      "starting": "マイクを準備中",
+      "startingHint": "「聞いています」と表示されてから話してください",
       "listening": "聞いています",
       "listeningHint": "指し手を言ってください（例:「ナイト エフ スリー」）",
       "sayAgain": "。もう一度どうぞ",

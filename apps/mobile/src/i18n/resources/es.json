@@ -1722,6 +1722,8 @@
     "backspace": "Borrar un carácter (mantén pulsado para borrar todo)",
     "autoSubmit": "Jugar una jugada legal en cuanto se oye",
     "status": {
+      "starting": "Preparando el micrófono",
+      "startingHint": "Espera a que aparezca «Escuchando» para hablar",
       "listening": "Escuchando",
       "listeningHint": "Di tu jugada (por ejemplo, «caballo f3»)",
       "sayAgain": ". Vuelve a decirla.",

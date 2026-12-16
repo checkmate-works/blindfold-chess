@@ -16,6 +16,7 @@ import {
 /**
  * What the voice panel says it is doing:
  *
+ * - `starting`: waiting for permission, the language model or native readiness.
  * - `listening`: the microphone is open. `retry` is what the previous try
  *   in this position was told, while it listens again.
  * - `speaking`: the AI's reply is being read aloud (`text`).
@@ -26,6 +27,7 @@ import {
  *   the player stopped it, or `notice` is why it stopped by itself.
  */
 export type VoicePanelStatus =
+  | { kind: "starting" }
   | { kind: "listening"; retry?: VoiceNotice }
   | { kind: "speaking"; text: string }
   | { kind: "waiting" }
@@ -189,21 +191,21 @@ export function useVoicePanel({
     speaking === null &&
     !speechDue &&
     currentHold === null &&
-    !voice.listening;
+    !voice.active;
   useEffect(() => {
     if (canListen) listen();
   }, [canListen, listen]);
 
   /** The microphone in the footer: stops listening, or starts it over. */
   const toggleMicrophone = useCallback(() => {
-    if (voice.listening) {
+    if (voice.active) {
       stop();
       setHold({ fen, hold: { kind: "stopped" } });
       return;
     }
     setRetry(null);
     setHold(null);
-  }, [voice.listening, stop, fen]);
+  }, [voice.active, stop, fen]);
 
   let status: VoicePanelStatus;
   if (speaking !== null) status = { kind: "speaking", text: speaking };
@@ -215,7 +217,7 @@ export function useVoicePanel({
     status = { kind: "paused", notice: currentHold.notice };
   } else if (currentHold?.kind === "stopped") status = { kind: "paused" };
   // Between two tries, or while the permission prompt is up.
-  else status = { kind: "listening", retry: currentRetry };
+  else status = { kind: "starting" };
 
   return {
     available: voice.available,
