@@ -1698,7 +1698,6 @@
     }
   },
   "voiceInput": {
-    "stop": "Parar de ouvir",
     "openSettings": "Abrir Ajustes",
     "autoSubmit": "Jogar na hora os lances falados",
     "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",

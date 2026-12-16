@@ -1698,7 +1698,6 @@
     }
   },
   "voiceInput": {
-    "stop": "聞き取りを止める",
     "openSettings": "設定を開く",
     "autoSubmit": "音声で入力した手をすぐに指す",
     "autoSubmitDescription": "オフのときは、聞き取った手を入力欄に入れ、送信は自分で行います。",

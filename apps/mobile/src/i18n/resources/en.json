@@ -1698,7 +1698,6 @@
     }
   },
   "voiceInput": {
-    "stop": "Stop listening",
     "openSettings": "Open Settings",
     "autoSubmit": "Play spoken moves at once",
     "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",

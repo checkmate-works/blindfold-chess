@@ -1698,7 +1698,6 @@
     }
   },
   "voiceInput": {
-    "stop": "Dejar de escuchar",
     "openSettings": "Abrir Ajustes",
     "autoSubmit": "Jugar al instante las jugadas dictadas",
     "autoSubmitDescription": "Si está desactivado, la jugada dictada se escribe en el campo y la envías tú.",

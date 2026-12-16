@@ -93,16 +93,16 @@ type MoveInputDockProps = {
  * that is open.
  *
  * @description
- * The footer shows two labelled buttons while nothing is open. Once one
- * is, it becomes the two as tabs beside the typed move and its keys
- * (backspace for the keypad, submit for both), so the keypad's own last
- * row lives in the footer and the panel needs only its four key rows.
- * That keeps the panel and the footer as tall as the old keypad, and the
- * board above the same size.
+ * The footer shows two round icon buttons while nothing is open, one per
+ * panel. Once one is, it becomes the typed move and its keys (backspace
+ * and submit), so the keypad's own last row lives in the footer and the
+ * panel needs only its four key rows. That keeps the panel and the footer
+ * as tall as the old keypad, and the board above the same size.
  *
- * A panel stays open until its "Close" or its own tab is pressed again;
- * the other tab switches to the other panel, as only one is open at a
- * time. The screen keeps which one it was (`useInputDockMode`).
+ * A panel stays open until its "Close" is pressed. Only one is open at a
+ * time: the panel's title switches to the other one, and the screen keeps
+ * which one it was (`useInputDockMode`). The footer holds no switch of its
+ * own, so the typed move has the footer's width.
  *
  * The typed move is one field for both: a move heard while spoken moves
  * wait for the submit key appears there (`ref.setInput`), and backspace
@@ -113,14 +113,14 @@ type MoveInputDockProps = {
  * would rather type a move than tap it out: tapping it brings the system
  * keyboard up over the panel, and its return key submits. Focusing it
  * stops the microphone, so a move being typed is not overwritten by one
- * heard meanwhile; a tab dismisses the system keyboard again. The game
+ * heard meanwhile; switching or closing the panel dismisses the system keyboard again. The game
  * screen's scroll view lifts the footer above the system keyboard
  * (`automaticallyAdjustKeyboardInsets` on iOS; Android resizes the window).
  *
  * The panel's title names the open panel with its icon and, where both
  * panels exist, switches to the other one, so the switch is also where
  * the player looks. In the voice panel the large status mark is the
- * microphone too: it stops listening, or starts again after a pause.
+ * microphone switch: it stops listening, or starts again after a pause.
  */
 export function MoveInputDock({
   fen,
@@ -151,8 +151,6 @@ export function MoveInputDock({
     SystemKeyboard.dismiss();
     onModeChange(next);
   };
-  const toggle = (target: InputDockMode) =>
-    changeMode(mode === target ? "closed" : target);
   const shown: InputDockMode = mode === "voice" && !voice ? "keys" : mode;
   const microphoneOn =
     voice !== undefined &&
@@ -214,49 +212,26 @@ export function MoveInputDock({
 
       <View style={styles.footer}>
         {shown === "closed" ? (
-          <>
+          <View style={styles.modeButtons}>
             <ModeButton
-              icon={<Keyboard size={22} color={colors.foreground} />}
               label={t("moveInputDock.keys")}
               onPress={() => changeMode("keys")}
               testID="dock-open-keys"
-            />
+            >
+              <Keyboard size={24} color={colors.foreground} />
+            </ModeButton>
             {voice && (
               <ModeButton
-                icon={<Mic size={22} color={colors.foreground} />}
                 label={t("moveInputDock.voice")}
                 onPress={() => changeMode("voice")}
                 testID="dock-open-voice"
-              />
+              >
+                <Mic size={24} color={colors.foreground} />
+              </ModeButton>
             )}
-          </>
+          </View>
         ) : (
           <>
-            <Tab
-              label={t("moveInputDock.keys")}
-              selected={shown === "keys"}
-              onPress={() => toggle("keys")}
-              testID="dock-tab-keys"
-            >
-              {(color) => <Keyboard size={22} color={color} />}
-            </Tab>
-            {voice && (
-              <Tab
-                label={
-                  microphoneOn ? t("voiceInput.stop") : t("moveInputDock.voice")
-                }
-                selected={shown === "voice"}
-                recording={shown === "voice" && voice.listening}
-                onPress={() =>
-                  shown === "voice"
-                    ? voice.onToggleMicrophone()
-                    : changeMode("voice")
-                }
-                testID="dock-tab-voice"
-              >
-                {(color) => <Mic size={22} color={color} />}
-              </Tab>
-            )}
             <View
               style={[
                 styles.field,
@@ -388,23 +363,28 @@ function PanelHeader({
   );
 }
 
-/** One of the two labelled buttons of the footer while nothing is open. */
+/**
+ * One of the round buttons of the footer while nothing is open. The icon
+ * alone names the panel: the empty panel above already asks the player to
+ * choose the keypad or the voice, so a label would only repeat it.
+ */
 function ModeButton({
-  icon,
   label,
   onPress,
   testID,
+  children,
 }: {
-  icon: ReactNode;
   label: string;
   onPress: () => void;
   testID: string;
+  children: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       testID={testID}
       style={({ pressed }) => [
         styles.modeButton,
@@ -414,60 +394,7 @@ function ModeButton({
         },
       ]}
     >
-      {icon}
-      <Text
-        maxFontSizeMultiplier={1.3}
-        style={[styles.modeLabel, { color: colors.foreground }]}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-/**
- * A footer tab while a panel is open: filled when its panel is the open
- * one, red while the microphone records (the colour recording has
- * everywhere).
- */
-function Tab({
-  label,
-  selected,
-  recording = false,
-  onPress,
-  testID,
-  children,
-}: {
-  label: string;
-  selected: boolean;
-  recording?: boolean;
-  onPress: () => void;
-  testID: string;
-  children: (color: string) => ReactNode;
-}) {
-  const { colors } = useTheme();
-  const fill = recording
-    ? colors.destructive
-    : selected
-      ? colors.foreground
-      : colors.background;
-  const ink = recording || selected ? colors.page : colors.foreground;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      testID={testID}
-      style={({ pressed }) => [
-        styles.tab,
-        {
-          borderColor: recording || selected ? fill : colors.border,
-          backgroundColor: pressed && !selected ? colors.muted : fill,
-        },
-      ]}
-    >
-      {children(ink)}
+      {children}
     </Pressable>
   );
 }
@@ -513,8 +440,8 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
       body = t("moveInputDock.status.pausedHint");
       break;
   }
-  // The mark is the microphone too, where pressing it does what the
-  // microphone tab would: stop a session, or start again after a pause.
+  // The mark is the microphone switch: pressing it stops a session, or
+  // starts one again after a pause.
   const markAction: "stop" | "start" | null =
     status.kind === "listening" || status.kind === "starting"
       ? "stop"
@@ -657,26 +584,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
   },
-  modeButton: {
+  modeButtons: {
     flex: 1,
-    minHeight: FOOTER_HEIGHT,
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
+    gap: spacing.lg,
   },
-  modeLabel: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
-  },
-  tab: {
-    width: touchTarget.minSize,
+  modeButton: {
+    width: FOOTER_HEIGHT,
     height: FOOTER_HEIGHT,
+    borderRadius: FOOTER_HEIGHT / 2,
     borderWidth: 1,
-    borderRadius: borderRadius.md,
     alignItems: "center",
     justifyContent: "center",
   },
