@@ -225,12 +225,18 @@ never pass images it did not check. The stub's answer is chosen with
 AVATAR_CHECK_STUB=passed
 ```
 
-| `AVATAR_CHECK_STUB` | Upload                                                         | Cron                  |
-| ------------------- | -------------------------------------------------------------- | --------------------- |
-| unset or `passed`   | Stored with verdict `passed`                                   | Records `passed`      |
-| `flagged`           | 400 `image_rejected`; `reject_avatar` records the label `Stub` | Records `flagged`     |
-| `unavailable`       | 503 `check_unavailable`, nothing stored                        | The run fails         |
-| any other value     | Same as `unavailable`: a typo must not let an image through    | Same as `unavailable` |
+| `AVATAR_CHECK_STUB`      | Upload                                                         | Cron                                                                                |
+| ------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| unset, empty or `passed` | Stored with verdict `passed`                                   | Records `passed`                                                                    |
+| `flagged`                | 400 `image_rejected`; `reject_avatar` records the label `Stub` | Records `flagged`                                                                   |
+| `unavailable`            | 503 `check_unavailable`, nothing stored                        | Counts the row as `failed` and leaves it unchecked; the run goes on to the next row |
+| any other value          | Same as `unavailable`: a typo must not let an image through    | Same as `unavailable`                                                               |
+
+An empty value counts as unset because a `.env` line `AVATAR_CHECK_STUB=`
+reads as the empty string. A failed check in the cron is reported to Sentry as
+`avatar-check-cron-failed`, and the run still ends with 200: one row the check
+could not judge must not keep the rows after it unchecked, and the row is
+tried again on the next run.
 
 The stub replaces only the call to AWS. The per-member limit and the
 service-wide daily budget apply in the same order as in production, so
