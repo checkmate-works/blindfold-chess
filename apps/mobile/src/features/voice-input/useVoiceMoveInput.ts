@@ -8,6 +8,7 @@ import {
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
 
+import { microphoneReadyHaptics } from "../../lib/haptics";
 import {
   getSpeechRecognizer,
   type SpeechRecognizer,
@@ -73,14 +74,18 @@ type Options = {
 };
 
 /**
- * Spoken move input (音声での指し手入力): one tap listens for one move.
+ * Spoken move input (音声での指し手入力): one session listens for one move.
  *
  * @description
- * `toggle` opens the microphone for a single utterance and closes it again
+ * `toggle` opens the microphone for a move and closes it again
  * if it is open. What the recognizer writes down is read against the legal
  * moves of `fen` (`matchSpokenMove`), so the recognizer needs no chess
  * grammar: "night f3" can only be `Nf3`. One legal move goes to `onMove`;
- * everything else is an `onNotice`.
+ * unmatched interim guesses stay silent. A legal interim must survive
+ * a short correction window because the recognizer may revise even the
+ * piece ("c3" and "Nc3" are both legal in the initial position). Final
+ * segments are handled immediately. A failed segment can be followed by
+ * another attempt without reopening the microphone.
  *
  * The microphone never stays open past the turn: a change of `fen`,
  * `enabled` going false and unmounting all stop it, so the engine's turn
@@ -99,7 +104,7 @@ export function useVoiceMoveInput({
 }: Options) {
   const { i18n } = useTranslation();
   const locale = findSupportedLocale(i18n.language) ?? "en";
-  const [listening, setListening] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "starting" | "listening">("idle");
   // The session in progress, from the tap that asked for it (so through
   // the permission prompt) until it ends or is cancelled. `stop` is there
   // once the recognizer has been started.
@@ -116,7 +121,7 @@ export function useVoiceMoveInput({
     const current = session.current;
     if (!current) return;
     session.current = null;
-    setListening(false);
+    setPhase("idle");
     if (current.stop) {
       current.stop();
       recognizer?.abort();
@@ -130,12 +135,12 @@ export function useVoiceMoveInput({
     if (!recognizer) return;
     const current: { stop?: () => void } = {};
     session.current = current;
-    setListening(true);
+    setPhase("starting");
     const stillCurrent = () => session.current === current;
     const give = (notice: VoiceNotice) => {
       if (!stillCurrent()) return;
       session.current = null;
-      setListening(false);
+      setPhase("idle");
       latest.current.onNotice(notice);
     };
 
@@ -146,55 +151,87 @@ export function useVoiceMoveInput({
     try {
       const permission = await recognizer.requestMicrophonePermission();
       if (!permission.granted) return give({ kind: "permission-denied" });
+      if (!stillCurrent()) return;
       if (!(await recognizer.hasOnDeviceModel(lang))) {
+        if (!stillCurrent()) return;
         recognizer.downloadOnDeviceModel(lang);
         return give({ kind: "model-missing" });
       }
+      await recognizer.pendingRelease();
     } catch {
       return give({ kind: "failed" });
     }
     // Cancelled while the permission prompt was up.
     if (!stillCurrent()) return;
 
-    let answered = false;
-    current.stop = recognizer.listen(
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    // An end can arrive without a final segment. Keep only the latest
+    // hypothesis and never repeat a notice already shown for a final.
+    let outcome: VoiceNotice | { kind: "move"; san: AlgebraicNotation } | null =
+      { kind: "not-heard" };
+    const accept = (san: AlgebraicNotation) => {
+      if (!stillCurrent()) return;
+      cancel();
+      latest.current.onMove(san);
+    };
+    const unsubscribe = recognizer.listen(
       { lang, phrases: SPOKEN_MOVE_VOCABULARY[latest.current.locale] },
       {
-        onStart: () => {},
-        onTranscripts: (transcripts) => {
-          if (!stillCurrent() || answered) return;
-          answered = true;
+        onStart: () => {
+          if (!stillCurrent()) return;
+          setPhase("listening");
+          microphoneReadyHaptics();
+        },
+        onTranscripts: (transcripts, isFinal) => {
+          if (!stillCurrent()) return;
+          clearTimeout(pending);
           const now = latest.current;
           const match = matchSpokenMove(now.fen, transcripts, now.locale);
-          if (match.kind === "move") return now.onMove(match.san);
-          if (match.kind === "ambiguous") {
-            return now.onNotice({
-              kind: "ambiguous",
-              candidates: match.candidates,
-            });
+          if (match.kind === "move") {
+            if (isFinal) return accept(match.san);
+            outcome = match;
+            pending = setTimeout(() => accept(match.san), 300);
+            return;
           }
           const heard = transcripts.find((t) => t.trim() !== "")?.trim();
-          now.onNotice(
-            heard ? { kind: "not-recognized", heard } : { kind: "not-heard" },
-          );
+          const notice: VoiceNotice =
+            match.kind === "ambiguous"
+              ? { kind: "ambiguous", candidates: match.candidates }
+              : heard
+                ? { kind: "not-recognized", heard }
+                : { kind: "not-heard" };
+          if (isFinal && notice.kind !== "not-heard") {
+            outcome = null;
+            now.onNotice(notice);
+          } else {
+            outcome = notice;
+          }
         },
         onProblem: (problem) => {
-          if (!stillCurrent() || answered) return;
-          answered = true;
-          latest.current.onNotice({ kind: problem });
+          if (!stillCurrent()) return;
+          clearTimeout(pending);
+          outcome = { kind: problem };
         },
         onEnd: () => {
           if (!stillCurrent()) return;
-          // A session that ended without a word or an error heard nothing;
-          // said, so a caller that listens again on its own does not start
-          // over at once.
-          if (!answered) return give({ kind: "not-heard" });
+          clearTimeout(pending);
           session.current = null;
-          setListening(false);
+          setPhase("idle");
+          if (outcome?.kind === "move") latest.current.onMove(outcome.san);
+          else if (outcome) latest.current.onNotice(outcome);
         },
       },
     );
-  }, [recognizer]);
+    current.stop = () => {
+      clearTimeout(pending);
+      unsubscribe();
+    };
+  }, [cancel, recognizer]);
+
+  const pendingRelease = useCallback(
+    () => recognizer?.pendingRelease(),
+    [recognizer],
+  );
 
   const toggle = useCallback(() => {
     if (session.current) cancel();
@@ -208,7 +245,9 @@ export function useVoiceMoveInput({
 
   return {
     available: recognizer !== null,
-    listening,
+    pendingRelease,
+    active: phase !== "idle",
+    listening: phase === "listening",
     toggle,
     listen,
     stop: cancel,

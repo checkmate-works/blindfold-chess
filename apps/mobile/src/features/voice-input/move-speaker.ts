@@ -22,6 +22,11 @@ export type MoveSpeaker = {
  * (`useApplicationAudioSession: false`) instead of the app's, which the
  * speech recognizer sets up for recording between moves; the system then
  * handles the switch from listening to speaking and back.
+ *
+ * Android uses TextToSpeech and an utterance progress listener. There
+ * is no shared audio-session switch. Recognition requests no exclusive
+ * audio focus. The panel waits for AudioRecord teardown before speaking
+ * and for onDone, onStopped or onError before opening the microphone.
  */
 export const deviceMoveSpeaker: MoveSpeaker = {
   speak: (text, lang, onEnd) => {

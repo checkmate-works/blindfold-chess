@@ -14,6 +14,11 @@ export default [
   ...windowSizeBan(),
   ...layoutClassBan(),
   {
+    files: ["plugins/*.cjs"],
+    languageOptions: { sourceType: "commonjs" },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     files: ["index.js", "polyfill.js"],
     languageOptions: {
       globals: {

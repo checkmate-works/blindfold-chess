@@ -1722,6 +1722,8 @@
     "backspace": "Apagar um caractere (segure para apagar tudo)",
     "autoSubmit": "Jogar um lance legal assim que for ouvido",
     "status": {
+      "starting": "Preparando o microfone",
+      "startingHint": "Espere aparecer “Ouvindo” para falar",
       "listening": "Ouvindo",
       "listeningHint": "Diga seu lance (por exemplo, “cavalo f3”)",
       "sayAgain": ". Diga de novo.",

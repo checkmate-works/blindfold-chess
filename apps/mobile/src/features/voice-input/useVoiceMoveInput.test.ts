@@ -1,16 +1,25 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
 import { recognitionLanguage, useVoiceMoveInput } from "./useVoiceMoveInput";
 
+const ready = vi.hoisted(() => vi.fn());
+const i18n = vi.hoisted(() => ({ language: "en" }));
+vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ i18n: { language: "en" } }),
+  useTranslation: () => ({ i18n }),
 }));
 vi.mock("expo-localization", () => ({
   getLocales: () => [{ languageTag: "en-GB" }],
 }));
 vi.mock("./speech-recognizer", () => ({ getSpeechRecognizer: () => null }));
+
+afterEach(() => {
+  vi.useRealTimers();
+  ready.mockClear();
+  i18n.language = "en";
+});
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
@@ -36,6 +45,7 @@ function fakeRecognizer(
       events = given;
       return stop;
     }),
+    pendingRelease: vi.fn<SpeechRecognizer["pendingRelease"]>(),
     abort: vi.fn(),
   } satisfies SpeechRecognizer;
   return {
@@ -45,7 +55,7 @@ function fakeRecognizer(
     say: (...transcripts: string[]) =>
       act(() => {
         const current = events;
-        current?.onTranscripts(transcripts);
+        current?.onTranscripts(transcripts, true);
         current?.onEnd();
       }),
     fail: (problem: Parameters<SpeechEvents["onProblem"]>[0]) =>
@@ -96,6 +106,10 @@ describe("useVoiceMoveInput", () => {
     const { result, recognizer, tap } = setup();
     expect(result.current.available).toBe(true);
     await tap();
+    expect(result.current.listening).toBe(false);
+    expect(ready).not.toHaveBeenCalled();
+    act(() => recognizer.listen.mock.calls[0][1].onStart());
+    expect(ready).toHaveBeenCalledOnce();
     expect(result.current.listening).toBe(true);
     expect(recognizer.listen).toHaveBeenCalledWith(
       expect.objectContaining({ lang: "en-GB" }),
@@ -110,6 +124,55 @@ describe("useVoiceMoveInput", () => {
     expect(onMove).toHaveBeenCalledWith("Nf3");
     expect(onNotice).not.toHaveBeenCalled();
     expect(result.current.listening).toBe(false);
+  });
+
+  it("allows an interim pawn move to be corrected and accepts a stable move once", async () => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onNotice, onMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["Nights"], false));
+    act(() => events.onTranscripts(["c3"], false));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    act(() => events.onTranscripts(["knight c3"], false));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    act(() => events.onTranscripts(["c3"], true));
+    act(() => events.onEnd());
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nc3");
+    expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it("discards pending guesses and late readiness after cancellation", async () => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove, result } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e4"], false));
+    await tap();
+    act(() => events.onStart());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current.listening).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("reads Japanese alternatives without treating partial fragments as misses", async () => {
+    i18n.language = "ja";
+    const { recognizer, tap, onMove, onNotice } = setup();
+    await tap();
+    const [options, events] = recognizer.listen.mock.calls[0];
+    expect(options.lang).toBe("ja-JP");
+    act(() => events.onTranscripts(["Nights"], false));
+    act(() => events.onTranscripts(["シーズ", "ナイトシースリー"], true));
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nc3");
+    expect(onNotice).not.toHaveBeenCalled();
   });
 
   it("says what was heard when it is no legal move", async () => {
@@ -181,7 +244,7 @@ describe("useVoiceMoveInput", () => {
     rerender({ fen: AFTER_E4, enabled: false });
     expect(recognizer.abort).toHaveBeenCalled();
     expect(result.current.listening).toBe(false);
-    act(() => events.onTranscripts(["e5"]));
+    act(() => events.onTranscripts(["e5"], true));
     expect(onMove).not.toHaveBeenCalled();
   });
 

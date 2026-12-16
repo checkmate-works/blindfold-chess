@@ -22,8 +22,8 @@ export type SpeechProblem = "not-heard" | "unavailable" | "failed";
 export type SpeechEvents = {
   /** The microphone is open: the moment to speak. */
   onStart: () => void;
-  /** The final alternatives for what was said, most likely first. */
-  onTranscripts: (transcripts: string[]) => void;
+  /** Alternatives for the current segment. A final segment need not end listening. */
+  onTranscripts: (transcripts: string[], isFinal: boolean) => void;
   onProblem: (problem: SpeechProblem) => void;
   /** Always last, whatever came before it. */
   onEnd: () => void;
@@ -31,7 +31,18 @@ export type SpeechEvents = {
 
 /**
  * The speech recognition the move input needs, cut down to that: one
- * utterance at a time, recognized on the device.
+ * on-device session per move, possibly spanning several utterances.
+ *
+ * In expo-speech-recognition 58.2, continuous mode disables the iOS
+ * three-second inactivity timer and lets iOS 18+ metadata-based finals
+ * through without closing the task. A true task final still ends it.
+ * Android 13+ streams AudioRecord through EXTRA_AUDIO_SOURCE and requests
+ * EXTRA_SEGMENTED_SESSION, EXTRA_PARTIAL_RESULTS and EXTRA_BIASING_STRINGS
+ * (contextualStrings). The recognition service decides when to split and
+ * which hints to honor. onSegmentResults is final for one segment only.
+ * Ordinary onResults, onEndOfSegmentedSession and errors including speech
+ * timeout tear down the session. Neither interim delivery nor a particular
+ * silence interval is guaranteed.
  */
 export type SpeechRecognizer = {
   requestMicrophonePermission: () => Promise<{
@@ -48,13 +59,15 @@ export type SpeechRecognizer = {
   /** Android: opens the system's download of the model for `lang`. */
   downloadOnDeviceModel: (lang: string) => void;
   /**
-   * Listens for one utterance and returns the function that stops
+   * Listens for one move and returns the function that stops
    * delivering its events. `phrases` are words to expect.
    */
   listen: (
     options: { lang: string; phrases: readonly string[] },
     events: SpeechEvents,
   ) => () => void;
+  /** Pending until the previous abort releases the microphone. */
+  pendingRelease: () => Promise<void> | undefined;
   /** Stops listening at once, with no result. */
   abort: () => void;
 };
@@ -102,7 +115,9 @@ const PROBLEMS: Partial<Record<ExpoSpeechRecognitionErrorCode, SpeechProblem>> =
   };
 
 function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
+  let release: Promise<void> | undefined;
   return {
+    pendingRelease: () => release,
     requestMicrophonePermission: async () => {
       const { granted, canAskAgain } =
         await native.requestMicrophonePermissionsAsync();
@@ -130,8 +145,10 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
       subscriptions.push(
         native.addListener("start", () => events.onStart()),
         native.addListener("result", (event) => {
-          if (!event.isFinal) return;
-          events.onTranscripts(event.results.map((r) => r.transcript));
+          events.onTranscripts(
+            event.results.map((r) => r.transcript),
+            event.isFinal,
+          );
         }),
         native.addListener("nomatch", () => events.onProblem("not-heard")),
         native.addListener("error", (event) => {
@@ -146,9 +163,9 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
       );
       native.start({
         lang,
-        interimResults: false,
+        interimResults: true,
         maxAlternatives: 5,
-        continuous: false,
+        continuous: true,
         // The audio never leaves the device: with this set, iOS refuses to
         // start where it has no on-device model and Android (API 33+) uses
         // its on-device recognizer. It is also why only the microphone
@@ -157,13 +174,23 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
         requiresOnDeviceRecognition: true,
         addsPunctuation: false,
         contextualStrings: [...phrases],
-        // A move is two or three short words; this hint is the one meant
-        // for brief utterances, which plain dictation tends to wait on.
-        iosTaskHint: "confirmation",
+        iosTaskHint: "dictation",
+        androidAudioFocus: false,
       });
       return stop;
     },
-    abort: () => native.abort(),
+    abort: () => {
+      // Native events carry no session ID. Wait for teardown before a new
+      // listener can receive this abort's end or the AI starts speaking.
+      release = new Promise<void>((resolve) => {
+        const end = native.addListener("end", () => {
+          end.remove();
+          release = undefined;
+          resolve();
+        });
+      });
+      native.abort();
+    },
   };
 }
 
