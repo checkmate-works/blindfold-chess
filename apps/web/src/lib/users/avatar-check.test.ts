@@ -374,6 +374,17 @@ describe('checkAvatarImage with the stub', () => {
     expectNoClient();
   });
 
+  // A `.env` line `AVATAR_CHECK_STUB=` sets the empty string; it means
+  // "not chosen", not a typo, so it passes like an unset variable.
+  it('passes like unset when AVATAR_CHECK_STUB is empty, without building a client', async () => {
+    vi.stubEnv('AVATAR_CHECK_STUB', '');
+
+    await expect(avatarCheck.checkAvatarImage(JPEG, MEMBER)).resolves.toEqual({
+      verdict: 'passed',
+    });
+    expectNoClient();
+  });
+
   it('flags with the label Stub when AVATAR_CHECK_STUB=flagged', async () => {
     vi.stubEnv('AVATAR_CHECK_STUB', 'flagged');
 
