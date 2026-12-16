@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -48,6 +50,17 @@ async function insertAttempt({
   return id;
 }
 
+/** The statement a pg_cron job in `scheduled_jobs.sql` runs, pointed at the test schema. */
+function scheduledJobStatement(jobName: string): string {
+  const sqlFile = readFileSync(
+    join(process.cwd(), 'drizzle', 'supabase', 'scheduled_jobs.sql'),
+    'utf8'
+  );
+  const match = new RegExp(`'${jobName}',\\s*'[^']+',\\s*\\$\\$([\\s\\S]*?)\\$\\$`).exec(sqlFile);
+  if (!match) throw new Error(`job ${jobName} not found in scheduled_jobs.sql`);
+  return match[1].replaceAll('public.challenge_attempts', 'challenge_attempts');
+}
+
 describe('challenge_attempts.platform in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
@@ -79,5 +92,44 @@ describe('challenge_attempts.platform in PostgreSQL', () => {
 
     const [row] = await client`SELECT platform FROM challenge_attempts WHERE id = ${id}`;
     expect(row.platform).toBe('untracked');
+  });
+
+  describe('the retention job for attempts never finished', () => {
+    const job = scheduledJobStatement('trim-abandoned-challenge-attempts');
+
+    it('keeps the row, its platform and its progress, and empties the questions and answer log', async () => {
+      const id = await insertAttempt({
+        platform: 'ios',
+        startedAt: hoursAgo(48),
+        answers: [{ correct: true }, { correct: false }],
+      });
+
+      await client.unsafe(job);
+
+      const [row] = await client`SELECT * FROM challenge_attempts WHERE id = ${id}`;
+      expect(row).toMatchObject({
+        platform: 'ios',
+        questions: [],
+        state: { sequence: 2, answers: [] },
+        consumed_at: null,
+      });
+    });
+
+    it('leaves an attempt started within the last day and a finished attempt untouched', async () => {
+      const recent = await insertAttempt({ startedAt: hoursAgo(1) });
+      const finished = await insertAttempt({
+        startedAt: hoursAgo(48),
+        outcome: 'recorded',
+      });
+
+      await client.unsafe(job);
+
+      const rows = await client`
+        SELECT id, questions FROM challenge_attempts WHERE id IN ${client([recent, finished])}`;
+      expect(rows.map((r) => r.questions)).toEqual([
+        ['e4', 'd5'],
+        ['e4', 'd5'],
+      ]);
+    });
   });
 });

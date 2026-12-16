@@ -219,12 +219,21 @@ export type NewChallengeBestScore = typeof challengeBestScores.$inferInsert;
  * start), so a stored state, thinking time or refusal can be read under the
  * rules that produced it rather than reinterpreted under later ones.
  *
- * @design Retention
+ * @design Retention: the row stays, its bulk does not
  *
- * A daily job (`drizzle/supabase/scheduled_jobs.sql`) deletes rows never
- * finished a day after they started, and 90 days after a row was consumed it
- * empties `questions` and the per-answer log in `state` while keeping the row
- * (and the link to its result).
+ * Two daily jobs (`drizzle/supabase/scheduled_jobs.sql`) empty `questions`
+ * and the per-answer log in `state`, which are the bulk of a row: a day after
+ * the start for a row never finished, 90 days after it was consumed for a
+ * finished one. The row itself is kept in both cases, with its link to the
+ * result, its `platform` and how far the run got (`state.sequence`).
+ *
+ * Rows never finished used to be deleted after a day. They are kept so that
+ * starts can be counted, not only finishes: which platform challenges are
+ * started on, and how many started runs reach an end. Nothing a player sees
+ * reads them, because records, rankings and belt ranks are all computed from
+ * `challenge_results`. A row never finished is not only a player who walked
+ * away: an app that crashed, or a finish request that never arrived, leaves
+ * the same row, so the share of such rows is an upper bound on quitting.
  *
  * @design `platform` — where the attempt was started
  *
@@ -265,7 +274,7 @@ export type NewChallengeBestScore = typeof challengeBestScores.$inferInsert;
  *  - Storing the header as sent: a string the client chooses would become a
  *    bucket in the statistics.
  *  - A copy on `challenge_results`: the result comes from exactly one attempt
- *    and a finished attempt's row outlives the retention job, so the copy would only
+ *    and the attempt row outlives the retention jobs, so the copy would only
  *    save a join, and results from before attempts were server-run would
  *    need `untracked` filled in as well.
  *  - pgEnum: the repository's enum-like columns are varchar with a CHECK
