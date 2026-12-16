@@ -694,6 +694,13 @@
       "when": 1797241331725,
       "tag": "20261214094211_likes_visitor_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797409266885,
+      "tag": "20261216082106_add_platform_to_challenge_attempts",
+      "breakpoints": true
     }
   ]
 }

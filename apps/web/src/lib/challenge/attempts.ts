@@ -53,6 +53,7 @@ import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@blindfold-chess/features/p
 import { and, eq } from 'drizzle-orm';
 import 'server-only';
 
+import type { ChallengeEntryPlatform } from '@/lib/challenge/attempt-platform';
 import { db } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { evaluateRanksAfterChallenge, writeChallengeResult } from '@/lib/db/save-challenge-result';
@@ -106,16 +107,22 @@ export type FinishChallengeAttemptResult =
  *
  * The leaderboard key comes from the module definition, never from the
  * client: a free-form key would let anyone create a ranking of their own.
+ *
+ * `platform` is where the request came from, as the caller knows it: the web
+ * action passes `web`, the mobile route what the app's header says. It is
+ * required so that a new entry path cannot start attempts without saying.
  */
 export async function beginChallengeAttempt({
   userId,
   menuType,
   rawSettings,
+  platform,
   clock = Date.now,
 }: {
   userId: string;
   menuType: unknown;
   rawSettings: unknown;
+  platform: ChallengeEntryPlatform;
   clock?: Clock;
 }): Promise<BeginChallengeAttemptResult> {
   if (typeof menuType !== 'string') return { ok: false, error: 'invalid_menu_type' };
@@ -142,6 +149,7 @@ export async function beginChallengeAttempt({
       questions,
       state: startedAttemptState(now),
       startedAt: new Date(now),
+      platform,
     })
     .returning({ id: challengeAttempts.id });
 

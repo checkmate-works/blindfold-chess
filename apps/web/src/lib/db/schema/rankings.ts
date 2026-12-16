@@ -6,7 +6,9 @@
 // `challenge_attempts` that a recorded result comes from. (`chess_openings` and
 // `feed_items` moved to `./openings` and `./feed` on 2026-07-04.)
 import type { ChallengeAttemptState } from '@blindfold-chess/features/challenge-attempt';
+import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -17,6 +19,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
+import type { ChallengeAttemptPlatform } from '../../challenge/attempt-platform';
 import { createdAtOnly, softDeleteTimestamp, updatedAtOnly } from './columns';
 
 /**
@@ -223,6 +226,56 @@ export type NewChallengeBestScore = typeof challengeBestScores.$inferInsert;
  * empties `questions` and the per-answer log in `state` while keeping the row
  * (and the link to its result).
  *
+ * @design `platform` — where the attempt was started
+ *
+ * Recorded to count each platform's share of challenges (the admin page
+ * `/admin/challenge-results/stats`). Every row has a value; "not known" is
+ * spelled out as a value saying how much is known, never NULL and never a
+ * guess:
+ *  - `web`: started through the web app's Server Action.
+ *  - `ios` / `android`: started through the mobile API by an app that said
+ *    so in its `X-App-Platform` header.
+ *  - `app_unknown`: started through the mobile API, so it is the app, but the
+ *    header was missing (app versions before 1.1.0 send none) or was neither
+ *    `ios` nor `android` (the app's react-native-web preview sends `web`,
+ *    which is not the web app). The attempt is recorded all the same.
+ *  - `untracked`: the row was written by code that did not record the
+ *    platform. That is every row from before the column existed — both entry
+ *    paths ran the same function, and TestFlight builds were starting
+ *    challenges through the app before its release, so none of them can be
+ *    called `web` — and any row inserted without the column, which gets this
+ *    value from the column's database DEFAULT. Application code cannot write
+ *    it: `beginChallengeAttempt` requires a `ChallengeEntryPlatform`.
+ *
+ * The DEFAULT exists in the migration SQL only, not in this definition, so
+ * that an insert here without `platform` is a type error. It is kept in the
+ * database because migrations run during the build, before the new
+ * deployment takes traffic: the previous deployment keeps inserting rows
+ * without the column until the switch, and without a DEFAULT every challenge
+ * started in that window would fail on the NOT NULL constraint.
+ *
+ * Options not taken:
+ *  - A nullable column (as `terms_acceptances.platform`): NULL would mean
+ *    both "from before the column" and "a new entry path forgot to pass it",
+ *    every count would need a COALESCE to label the bucket, and "the app,
+ *    OS unknown" would be lost in the same NULL.
+ *  - Separate values for a missing header and an unexpected one: both are
+ *    corner cases of the same thing (the app, OS unknown), and no count is
+ *    read differently for telling them apart.
+ *  - Storing the header as sent: a string the client chooses would become a
+ *    bucket in the statistics.
+ *  - A copy on `challenge_results`: the result comes from exactly one attempt
+ *    and a finished attempt's row outlives the retention job, so the copy would only
+ *    save a join, and results from before attempts were server-run would
+ *    need `untracked` filled in as well.
+ *  - pgEnum: the repository's enum-like columns are varchar with a CHECK
+ *    (`terms_acceptances.method`); a new platform is one migration that
+ *    replaces the constraint, and removing or renaming a value stays possible.
+ *
+ * `web`, `ios` and `android` are spelled as in `SIGNUP_PLATFORMS`. An unknown
+ * `Platform.OS` from a future app target lands in `app_unknown` until it is
+ * added to `CHALLENGE_ENTRY_PLATFORMS` and to the CHECK below.
+ *
  * `user_id` references `auth.users` with ON DELETE CASCADE — FK defined in
  * custom SQL.
  */
@@ -260,12 +313,18 @@ export const challengeAttempts = pgTable(
     challengeResultId: uuid('challenge_result_id').references(() => challengeResults.id, {
       onDelete: 'set null',
     }),
+    /** Where the attempt was started; see `@design platform` above. */
+    platform: varchar('platform', { length: 20 }).$type<ChallengeAttemptPlatform>().notNull(),
   },
   (table) => [
     index('idx_ca_user_started').on(table.userId, table.startedAt),
     // The moderation list looks attempts up by result id; without this the
     // lookup scans the table, since the only other index leads with user_id.
     index('idx_ca_result').on(table.challengeResultId),
+    check(
+      'challenge_attempts_chk_platform',
+      sql`${table.platform} IN ('web', 'ios', 'android', 'app_unknown', 'untracked')`
+    ),
   ]
 );
 
