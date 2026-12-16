@@ -30,11 +30,15 @@
  * badges already earned. A removed row stays listed under `status=removed`,
  * with the reason on its status cell.
  *
+ * How many challenges are started on each platform is the sibling page
+ * `/admin/challenge-results/stats`, linked from the header.
+ *
  * Known trade-off, not measured: no index serves `sort=score` or `sort=pace`
  * across all rows, nor the pace bound.
  * The list is admin-only and small, so none was added.
  */
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
@@ -149,7 +153,17 @@ export default async function AdminChallengeResultsPage({
   });
 
   return (
-    <AdminPageLayout breadcrumbs={[{ label: t('challengeResults.title') }]}>
+    <AdminPageLayout
+      breadcrumbs={[{ label: t('challengeResults.title') }]}
+      actions={
+        <Link
+          href="/admin/challenge-results/stats"
+          className="inline-flex items-center rounded border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        >
+          {t('challengePlatformStats.navLabel')}
+        </Link>
+      }
+    >
       <ChallengeResultFilters
         current={{
           menu: menu ?? '',
