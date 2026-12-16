@@ -63,6 +63,8 @@ export async function beginChallengeAttempt(
       userId: guardResult.user.id,
       menuType,
       rawSettings: settings,
+      // A Server Action is only ever called by the web app's own pages.
+      platform: 'web',
     });
     if (!result.ok) {
       console.warn(`[beginChallengeAttempt] ${String(menuType)}: ${result.error}`);

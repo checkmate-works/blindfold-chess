@@ -154,6 +154,7 @@ async function beginSquareColors() {
     userId: USER_ID,
     menuType: 'square_colors',
     rawSettings: {},
+    platform: 'web',
     clock,
   });
   if (!result.ok) throw new Error('begin failed');
@@ -228,6 +229,7 @@ describe('beginChallengeAttempt', () => {
       userId: USER_ID,
       menuType: 'square_colors',
       rawSettings: {},
+      platform: 'web',
       clock,
     });
 
@@ -238,11 +240,28 @@ describe('beginChallengeAttempt', () => {
     });
   });
 
+  it.each(['web', 'ios', 'android', 'app_unknown'] as const)(
+    'stores %s as the platform the attempt was started on',
+    async (platform) => {
+      const result = await beginChallengeAttempt({
+        userId: USER_ID,
+        menuType: 'square_colors',
+        rawSettings: {},
+        platform,
+        clock,
+      });
+
+      if (!result.ok) throw new Error('begin failed');
+      expect(h.rows.get(result.attemptId)).toMatchObject({ platform });
+    }
+  );
+
   it('derives the leaderboard key from the validated settings', async () => {
     const result = await beginChallengeAttempt({
       userId: USER_ID,
       menuType: 'coordinate_quiz',
       rawSettings: { boardOrientation: 'black' },
+      platform: 'web',
       clock,
     });
 
@@ -255,6 +274,7 @@ describe('beginChallengeAttempt', () => {
       userId: USER_ID,
       menuType: 'coordinate_quiz',
       rawSettings: { boardOrientation: 'my-own-board' },
+      platform: 'web',
       clock,
     });
 
@@ -267,6 +287,7 @@ describe('beginChallengeAttempt', () => {
       userId: USER_ID,
       menuType,
       rawSettings: {},
+      platform: 'web',
       clock,
     });
 

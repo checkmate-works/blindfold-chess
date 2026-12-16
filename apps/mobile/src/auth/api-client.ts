@@ -42,8 +42,9 @@ async function send(
       method: init.method ?? "GET",
       headers: {
         Accept: "application/json",
-        // Where a username set through this request registered the member
-        // (the server's signup_platforms); ignored by every other route.
+        // Which app this is, for what the server records per platform: where
+        // a member registered (signup_platforms) and where a challenge was
+        // started (challenge_attempts.platform). Other routes ignore it.
         "X-App-Platform": Platform.OS,
         // The day a result save counts as a practice day, and the "today"
         // the streak is counted to, are read on the server in this zone.
