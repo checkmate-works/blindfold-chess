@@ -7,11 +7,12 @@ import { useVoicePanel } from "./useVoicePanel";
 
 const ready = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
+const languages = vi.hoisted(() => ({ app: "en", device: ["en-US"] }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ i18n: { language: "en" } }),
+  useTranslation: () => ({ i18n: { language: languages.app } }),
 }));
 vi.mock("expo-localization", () => ({
-  getLocales: () => [{ languageTag: "en-US" }],
+  getLocales: () => languages.device.map((languageTag) => ({ languageTag })),
 }));
 vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn() }));
 vi.mock("./speech-recognizer", () => ({
@@ -21,6 +22,8 @@ vi.mock("./speech-recognizer", () => ({
 
 afterEach(() => {
   vi.useRealTimers();
+  languages.app = "en";
+  languages.device = ["en-US"];
 });
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -243,6 +246,26 @@ describe("useVoicePanel", () => {
     await finishSpeaking();
     await act(async () => {});
     expect(recognizer.listen).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the AI's reply in English by an English voice in a Japanese app", async () => {
+    languages.app = "ja";
+    languages.device = ["ja-JP", "en-GB"];
+    const { speaker, rerender } = await setup({ enabled: false });
+    rerender({
+      open: true,
+      fen: START,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "Nf3",
+    });
+    await act(async () => {});
+    expect(speaker.speak).toHaveBeenCalledWith(
+      "knight f3",
+      "en-GB",
+      expect.any(Function),
+    );
   });
 
   it("does not read a move made while the panel was closed", async () => {
