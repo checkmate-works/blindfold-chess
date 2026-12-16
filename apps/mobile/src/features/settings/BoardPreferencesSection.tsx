@@ -83,14 +83,23 @@ export function BoardPreferencesSection() {
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
         />
-        {/* Only where the keypad has its microphone key. */}
+        {/* Only where the AI game offers its voice panel, which has the
+            same two switches. */}
         {getSpeechRecognizer() !== null && (
-          <SwitchRow
-            label={t("voiceInput.autoSubmit")}
-            description={t("voiceInput.autoSubmitDescription")}
-            value={voiceSettings.autoSubmit}
-            onChange={(autoSubmit) => updateVoiceSettings({ autoSubmit })}
-          />
+          <>
+            <SwitchRow
+              label={t("voiceInput.autoSubmit")}
+              description={t("voiceInput.autoSubmitDescription")}
+              value={voiceSettings.autoSubmit}
+              onChange={(autoSubmit) => updateVoiceSettings({ autoSubmit })}
+            />
+            <SwitchRow
+              label={t("voiceInput.speakAiMoves")}
+              description={t("voiceInput.speakAiMovesDescription")}
+              value={voiceSettings.speakAiMoves}
+              onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
+            />
+          </>
         )}
       </ListSection>
       <ListSection>

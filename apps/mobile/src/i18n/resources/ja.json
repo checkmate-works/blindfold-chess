@@ -1698,12 +1698,12 @@
     }
   },
   "voiceInput": {
-    "start": "音声で手を入力",
     "stop": "聞き取りを止める",
-    "listening": "聞き取り中…",
     "openSettings": "設定を開く",
     "autoSubmit": "音声で入力した手をすぐに指す",
     "autoSubmitDescription": "オフのときは、聞き取った手を入力欄に入れ、送信は自分で行います。",
+    "speakAiMoves": "AI の手を読み上げる",
+    "speakAiMovesDescription": "音声入力のパネルを開いているあいだ、AI の手を読み上げます。読み終えると聞き取りを再開します。",
     "notice": {
       "notRecognized": "「{{heard}}」を手として読み取れませんでした",
       "ambiguous": "当てはまる手が複数あります: {{moves}}",
@@ -1712,6 +1712,26 @@
       "failed": "音声入力を開始できませんでした",
       "permissionDenied": "このアプリにマイクの使用が許可されていません",
       "modelMissing": "音声認識用のデータをダウンロードしてから、もう一度お試しください"
+    }
+  },
+  "moveInputDock": {
+    "choose": "キーボードか音声を選んで指し手を入力",
+    "keys": "キーボード",
+    "voice": "音声",
+    "close": "閉じる",
+    "backspace": "1 文字消す（長押しで全部消す）",
+    "autoSubmit": "合法手と聞き取ったらすぐ指す",
+    "status": {
+      "listening": "聞いています",
+      "listeningHint": "指し手を言ってください（例:「ナイト エフ スリー」）",
+      "sayAgain": "。もう一度どうぞ",
+      "speaking": "AI の手を読み上げています。読み終えたら聞き取りを再開します",
+      "waiting": "AI の番です",
+      "waitingHint": "AI が指したら聞き取りを始めます",
+      "confirm": "{{move}} と聞き取りました",
+      "confirmHint": "✓ で指します。違うときはマイクを押して言い直してください",
+      "paused": "聞き取りを止めています",
+      "pausedHint": "マイクを押すと聞き取りを始めます"
     }
   },
   "deleteAccount": {

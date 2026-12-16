@@ -1698,12 +1698,12 @@
     }
   },
   "voiceInput": {
-    "start": "Falar um lance",
     "stop": "Parar de ouvir",
-    "listening": "Ouvindo…",
     "openSettings": "Abrir Ajustes",
     "autoSubmit": "Jogar na hora os lances falados",
     "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",
+    "speakAiMoves": "Ler em voz alta os lances da IA",
+    "speakAiMovesDescription": "Com o painel de voz aberto, o lance da IA é lido em voz alta e depois a escuta recomeça.",
     "notice": {
       "notRecognized": "Não foi possível ler “{{heard}}” como um lance",
       "ambiguous": "Mais de um lance corresponde: {{moves}}",
@@ -1712,6 +1712,26 @@
       "failed": "Não foi possível iniciar a entrada por voz",
       "permissionDenied": "Este app não tem permissão para usar o microfone",
       "modelMissing": "Baixe os dados de voz e tente de novo"
+    }
+  },
+  "moveInputDock": {
+    "choose": "Escolha o teclado ou a voz para inserir um lance",
+    "keys": "Teclado",
+    "voice": "Voz",
+    "close": "Fechar",
+    "backspace": "Apagar um caractere (segure para apagar tudo)",
+    "autoSubmit": "Jogar um lance legal assim que for ouvido",
+    "status": {
+      "listening": "Ouvindo",
+      "listeningHint": "Diga seu lance (por exemplo, “cavalo f3”)",
+      "sayAgain": ". Diga de novo.",
+      "speaking": "Lendo o lance da IA. A escuta recomeça quando terminar.",
+      "waiting": "Vez da IA",
+      "waitingHint": "A escuta começa quando a IA jogar",
+      "confirm": "{{move}} foi ouvido",
+      "confirmHint": "Toque em ✓ para jogar ou no microfone para repetir",
+      "paused": "A escuta está parada",
+      "pausedHint": "Toque no microfone para começar a ouvir"
     }
   },
   "deleteAccount": {
