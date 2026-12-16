@@ -1,12 +1,13 @@
 import { useImperativeHandle, type ReactNode, type Ref } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Check, Delete, Mic, Trash2 } from "lucide-react-native";
+import { Check, Delete, Trash2 } from "lucide-react-native";
 
 import {
   ANNOTATION_BUTTONS,
   CASTLING_BUTTONS,
   PIECE_BUTTONS,
+  type CastlingToken,
   type NotationChar,
 } from "@blindfold-chess/features/ai-game/notation-input";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
@@ -41,11 +42,6 @@ const KEY_LABEL_MAX_FONT_SCALE = 1.3;
  * longest move ("exd8=Q+") still fits on its one line.
  */
 const PREVIEW_MAX_FONT_SCALE = 1.5;
-/**
- * The same cap while the field also holds the microphone key, which takes
- * 44pt of its width: the longest move then fits up to 1.2x.
- */
-const PREVIEW_WITH_VOICE_MAX_FONT_SCALE = 1.2;
 
 /** What a screen can do to the keypad from outside. */
 export type ButtonInputHandle = {
@@ -59,16 +55,6 @@ export type ButtonInputHandle = {
    * was spoken, left there for the player to send or correct.
    */
   setInput: (move: string) => void;
-};
-
-/**
- * The microphone key of a screen that takes spoken moves
- * (`useVoiceMoveInput`). The keypad only draws it: what is heard comes
- * back through `ref.setInput` or is played by the screen.
- */
-export type ButtonInputVoice = {
-  listening: boolean;
-  onToggle: () => void;
 };
 
 type ButtonInputProps = {
@@ -91,12 +77,10 @@ type ButtonInputProps = {
    * picture takes no touches.
    */
   demo?: { input: string; submittable: boolean };
-  /** Present where moves can be spoken; adds the microphone key. */
-  voice?: ButtonInputVoice;
 };
 
 const PIECE_ICON_SIZE = 24;
-const ACTION_ICON_SIZE = 20;
+export const ACTION_ICON_SIZE = 20;
 
 /**
  * The SAN keypad, laid out like the web's `ButtonInput`: piece letters and
@@ -118,11 +102,8 @@ const ACTION_ICON_SIZE = 20;
  * The piece icons take the colour of the side to move, read from `fen`,
  * because whoever is typing is always that side.
  *
- * With `voice`, a microphone key sits at the end of the field, where
- * search fields keep theirs: a spoken move is another way to fill the
- * field, and none of the key rows has 44pt to spare on a phone. While the
- * microphone is open the field says so in place of the move and the
- * microphone turns red, the colour recording has everywhere.
+ * The four key rows are `MoveKeyRows`, which the AI game's
+ * `MoveInputDock` lays out with its own last row.
  */
 export function ButtonInput({
   fen,
@@ -131,13 +112,9 @@ export function ButtonInput({
   onEdit,
   ref,
   demo,
-  voice,
 }: ButtonInputProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { preferences } = useGamePreferences();
-  const showIcons = preferences.buttonInputPieceLabel !== "text";
-  const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
 
   const n = useNotationInput({ fen, onSubmit });
   const { clear, setInput } = n;
@@ -159,74 +136,12 @@ export function ButtonInput({
 
   return (
     <View style={styles.container}>
-      {/* Row 1: pieces + capture */}
-      <View style={styles.row}>
-        {PIECE_BUTTONS.map(({ char, type, labelKey }) => (
-          <Key
-            key={char}
-            onPress={edit(() => n.appendChar(char))}
-            disabled={disabled}
-            label={t(`buttonInput.piece.${labelKey}`)}
-            testID={`move-piece-${char}`}
-            fill
-          >
-            {showIcons ? (
-              <ChessPiece
-                type={type}
-                color={pieceColor}
-                size={PIECE_ICON_SIZE}
-              />
-            ) : (
-              <KeyText>{char}</KeyText>
-            )}
-          </Key>
-        ))}
-        <Key
-          onPress={edit(() => n.appendChar("x"))}
-          disabled={disabled}
-          label={t("buttonInput.symbol.capture")}
-          testID="move-capture"
-          fill
-        >
-          <KeyText>×</KeyText>
-        </Key>
-      </View>
-
-      {/* Rows 2-3: files, ranks */}
-      <CoordinateInput
-        onFilePress={edit((file: string) => n.appendChar(file as NotationChar))}
-        onRankPress={edit((rank: string) => n.appendChar(rank as NotationChar))}
+      <MoveKeyRows
+        fen={fen}
         disabled={disabled}
+        onChar={edit(n.appendChar)}
+        onCastling={edit(n.appendCastling)}
       />
-
-      {/* Row 4: annotations + castling */}
-      <View style={[styles.row, styles.annotationRow]}>
-        <View style={styles.group}>
-          {ANNOTATION_BUTTONS.map(({ char, labelKey }) => (
-            <Key
-              key={char}
-              onPress={edit(() => n.appendChar(char))}
-              disabled={disabled}
-              label={t(`buttonInput.symbol.${labelKey}`)}
-            >
-              <KeyText>{char}</KeyText>
-            </Key>
-          ))}
-        </View>
-        <View style={styles.group}>
-          {CASTLING_BUTTONS.map(({ move, labelKey }) => (
-            <Key
-              key={move}
-              onPress={edit(() => n.appendCastling(move))}
-              disabled={disabled}
-              label={t(`buttonInput.castling.${labelKey}`)}
-              wide
-            >
-              <KeyText small>{move}</KeyText>
-            </Key>
-          ))}
-        </View>
-      </View>
 
       {/* Row 5: typed move + backspace + clear + submit */}
       <View style={[styles.row, styles.actionRow]}>
@@ -236,53 +151,14 @@ export function ButtonInput({
             { backgroundColor: colors.background, borderColor: colors.border },
           ]}
         >
-          {voice?.listening ? (
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={PREVIEW_WITH_VOICE_MAX_FONT_SCALE}
-              accessibilityLiveRegion="polite"
-              style={[styles.listeningText, { color: colors.mutedForeground }]}
-            >
-              {t("voiceInput.listening")}
-            </Text>
-          ) : (
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={
-                voice
-                  ? PREVIEW_WITH_VOICE_MAX_FONT_SCALE
-                  : PREVIEW_MAX_FONT_SCALE
-              }
-              testID="move-preview"
-              style={[styles.previewText, { color: colors.foreground }]}
-            >
-              {input}
-            </Text>
-          )}
-          {voice && (
-            <Pressable
-              onPress={voice.onToggle}
-              disabled={disabled}
-              accessibilityRole="button"
-              accessibilityLabel={
-                voice.listening ? t("voiceInput.stop") : t("voiceInput.start")
-              }
-              accessibilityState={{ disabled, selected: voice.listening }}
-              testID="move-voice"
-              style={({ pressed }) => [
-                styles.voiceKey,
-                {
-                  backgroundColor: pressed ? colors.muted : "transparent",
-                  opacity: disabled ? 0.5 : 1,
-                },
-              ]}
-            >
-              <Mic
-                size={ACTION_ICON_SIZE}
-                color={voice.listening ? colors.destructive : colors.foreground}
-              />
-            </Pressable>
-          )}
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={PREVIEW_MAX_FONT_SCALE}
+            testID="move-preview"
+            style={[styles.previewText, { color: colors.foreground }]}
+          >
+            {input}
+          </Text>
         </View>
         <Key
           onPress={edit(n.backspace)}
@@ -321,11 +197,107 @@ export function ButtonInput({
 }
 
 /**
+ * The keypad's four key rows: piece letters and ×, the files, the ranks,
+ * `+ = #` with the two castlings. Each key reports what it adds; the
+ * typed move is kept by whoever draws the field (`ButtonInput`,
+ * `MoveInputDock`).
+ */
+export function MoveKeyRows({
+  fen,
+  disabled,
+  onChar,
+  onCastling,
+}: {
+  fen: string;
+  disabled: boolean;
+  onChar: (char: NotationChar) => void;
+  onCastling: (move: CastlingToken) => void;
+}) {
+  const { t } = useTranslation();
+  const { preferences } = useGamePreferences();
+  const showIcons = preferences.buttonInputPieceLabel !== "text";
+  const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
+  return (
+    <View style={styles.container}>
+      {/* Row 1: pieces + capture */}
+      <View style={styles.row}>
+        {PIECE_BUTTONS.map(({ char, type, labelKey }) => (
+          <Key
+            key={char}
+            onPress={() => onChar(char)}
+            disabled={disabled}
+            label={t(`buttonInput.piece.${labelKey}`)}
+            testID={`move-piece-${char}`}
+            fill
+          >
+            {showIcons ? (
+              <ChessPiece
+                type={type}
+                color={pieceColor}
+                size={PIECE_ICON_SIZE}
+              />
+            ) : (
+              <KeyText>{char}</KeyText>
+            )}
+          </Key>
+        ))}
+        <Key
+          onPress={() => onChar("x")}
+          disabled={disabled}
+          label={t("buttonInput.symbol.capture")}
+          testID="move-capture"
+          fill
+        >
+          <KeyText>×</KeyText>
+        </Key>
+      </View>
+
+      {/* Rows 2-3: files, ranks */}
+      <CoordinateInput
+        onFilePress={(file: string) => onChar(file as NotationChar)}
+        onRankPress={(rank: string) => onChar(rank as NotationChar)}
+        disabled={disabled}
+      />
+
+      {/* Row 4: annotations + castling */}
+      <View style={[styles.row, styles.annotationRow]}>
+        <View style={styles.group}>
+          {ANNOTATION_BUTTONS.map(({ char, labelKey }) => (
+            <Key
+              key={char}
+              onPress={() => onChar(char)}
+              disabled={disabled}
+              label={t(`buttonInput.symbol.${labelKey}`)}
+            >
+              <KeyText>{char}</KeyText>
+            </Key>
+          ))}
+        </View>
+        <View style={styles.group}>
+          {CASTLING_BUTTONS.map(({ move, labelKey }) => (
+            <Key
+              key={move}
+              onPress={() => onCastling(move)}
+              disabled={disabled}
+              label={t(`buttonInput.castling.${labelKey}`)}
+              wide
+            >
+              <KeyText small>{move}</KeyText>
+            </Key>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/**
  * One keypad key. While pressed only its fill changes (the app's flat
  * look); a disabled key fades to half, like the web's `disabled:opacity-50`.
  */
-function Key({
+export function Key({
   onPress,
+  onLongPress,
   disabled,
   label,
   testID,
@@ -336,6 +308,7 @@ function Key({
   children,
 }: {
   onPress: () => void;
+  onLongPress?: () => void;
   disabled: boolean;
   label: string;
   testID?: string;
@@ -353,6 +326,7 @@ function Key({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -474,18 +448,5 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     flex: 1,
     marginRight: spacing.md,
-  },
-  listeningText: {
-    fontSize: fontSize.sm,
-    flex: 1,
-  },
-  // Inside the field, as tall as it and a touch target wide. The text
-  // before it gives up its right margin so the two do not drift apart.
-  voiceKey: {
-    width: touchTarget.minSize,
-    alignSelf: "stretch",
-    marginLeft: -spacing.md,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

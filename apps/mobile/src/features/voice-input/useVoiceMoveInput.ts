@@ -185,6 +185,10 @@ export function useVoiceMoveInput({
         },
         onEnd: () => {
           if (!stillCurrent()) return;
+          // A session that ended without a word or an error heard nothing;
+          // said, so a caller that listens again on its own does not start
+          // over at once.
+          if (!answered) return give({ kind: "not-heard" });
           session.current = null;
           setListening(false);
         },
@@ -197,5 +201,16 @@ export function useVoiceMoveInput({
     else if (enabled) void start();
   }, [cancel, enabled, start]);
 
-  return { available: recognizer !== null, listening, toggle };
+  /** Opens the microphone unless it is already open. */
+  const listen = useCallback(() => {
+    if (!session.current && enabled) void start();
+  }, [enabled, start]);
+
+  return {
+    available: recognizer !== null,
+    listening,
+    toggle,
+    listen,
+    stop: cancel,
+  };
 }

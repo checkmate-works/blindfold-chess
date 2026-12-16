@@ -1,0 +1,226 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import * as Localization from "expo-localization";
+import { spokenMoveText } from "@blindfold-chess/features/ai-game/spoken-move";
+import { findSupportedLocale } from "@blindfold-chess/features/locale";
+import type { AlgebraicNotation } from "@blindfold-chess/types";
+
+import { deviceMoveSpeaker, type MoveSpeaker } from "./move-speaker";
+import type { SpeechRecognizer } from "./speech-recognizer";
+import {
+  recognitionLanguage,
+  useVoiceMoveInput,
+  type VoiceNotice,
+} from "./useVoiceMoveInput";
+
+/**
+ * What the voice panel says it is doing:
+ *
+ * - `listening`: the microphone is open. `retry` is what the previous try
+ *   in this position was told, while it listens again.
+ * - `speaking`: the AI's reply is being read aloud (`text`).
+ * - `waiting`: not the player's turn; listening starts when it is.
+ * - `confirm`: `move` was heard and waits in the field for the submit key
+ *   (spoken moves are not played at once).
+ * - `paused`: nothing is listened to until the microphone is pressed:
+ *   the player stopped it, or `notice` is why it stopped by itself.
+ */
+export type VoicePanelStatus =
+  | { kind: "listening"; retry?: VoiceNotice }
+  | { kind: "speaking"; text: string }
+  | { kind: "waiting" }
+  | { kind: "confirm"; move: AlgebraicNotation }
+  | { kind: "paused"; notice?: VoiceNotice };
+
+/**
+ * Why listening stopped by itself in this position. `move` is a move left
+ * in the field for the player to send; `stopped` is the player's own
+ * press of the microphone.
+ */
+type Hold =
+  | { kind: "notice"; notice: VoiceNotice }
+  | { kind: "move"; move: AlgebraicNotation }
+  | { kind: "stopped" };
+
+/**
+ * A notice after which the microphone opens again by itself: something was
+ * said but read as no move, or as more than one, so the player only has to
+ * say it again. Hearing nothing, or anything the device refused, stops
+ * instead, so a quiet room or a missing permission does not keep the
+ * microphone cycling.
+ */
+const listensAgainAfter = (notice: VoiceNotice) =>
+  notice.kind === "not-recognized" || notice.kind === "ambiguous";
+
+type Options = {
+  /** Whether the voice panel is open. Closed, nothing listens or speaks. */
+  open: boolean;
+  fen: string;
+  /** Whether the player may enter a move now. */
+  enabled: boolean;
+  /** Whether a recognized move is played at once (`autoSubmit`). */
+  autoSubmit: boolean;
+  /** Whether the AI's reply is read aloud (`speakAiMoves`). */
+  speakAiMoves: boolean;
+  /** Bumps once per move the AI makes. */
+  aiMoveSignal: number;
+  /** The AI's latest move, in SAN. */
+  aiMove: string | null;
+  /** A move to play now. */
+  onMove: (san: AlgebraicNotation) => void;
+  /** A move to put in the field and leave for the player to send. */
+  onHeardMove: (san: AlgebraicNotation) => void;
+  /** For tests; the device's own otherwise. */
+  recognizer?: SpeechRecognizer | null;
+  speaker?: MoveSpeaker;
+};
+
+/**
+ * The voice panel's turn-taking (音声パネルの聞き取りと読み上げ): while it is
+ * open, the game is played by ear.
+ *
+ * @description
+ * On the player's turn the microphone opens by itself, and opens again
+ * after a try that was read as no move. The AI's reply is read aloud
+ * (`speakAiMoves`), and listening waits until the voice is done, so the
+ * recognizer never writes down the app's own voice. A recognized move is
+ * played at once, or with `autoSubmit` off put in the field and listening
+ * stops until the player sends it or presses the microphone to say it
+ * again.
+ *
+ * Listening stops by itself when nothing was heard or the device refused
+ * (`listensAgainAfter`), and whenever the player presses the microphone;
+ * pressing it again starts over. A new position clears all of that: the
+ * next turn listens again.
+ */
+export function useVoicePanel({
+  open,
+  fen,
+  enabled,
+  autoSubmit,
+  speakAiMoves,
+  aiMoveSignal,
+  aiMove,
+  onMove,
+  onHeardMove,
+  recognizer,
+  speaker = deviceMoveSpeaker,
+}: Options) {
+  const { i18n } = useTranslation();
+  const locale = findSupportedLocale(i18n.language) ?? "en";
+  const [hold, setHold] = useState<{ fen: string; hold: Hold } | null>(null);
+  const [retry, setRetry] = useState<{
+    fen: string;
+    notice: VoiceNotice;
+  } | null>(null);
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  // The AI move last dealt with, read aloud or not. A game resumed with
+  // moves already made starts with them dealt with.
+  const [handledSignal, setHandledSignal] = useState(aiMoveSignal);
+  // A reply about to be read: listening must not start in the render
+  // between the move and the voice.
+  const speechDue =
+    aiMoveSignal !== handledSignal && open && speakAiMoves && aiMove !== null;
+
+  // Holds and retries belong to the position they were told in.
+  const currentHold = hold?.fen === fen ? hold.hold : null;
+  const currentRetry = retry?.fen === fen ? retry.notice : undefined;
+
+  const onNotice = useCallback(
+    (notice: VoiceNotice) => {
+      if (listensAgainAfter(notice)) setRetry({ fen, notice });
+      else setHold({ fen, hold: { kind: "notice", notice } });
+    },
+    [fen],
+  );
+  const acceptMove = useCallback(
+    (san: AlgebraicNotation) => {
+      setRetry(null);
+      if (autoSubmit) return onMove(san);
+      setHold({ fen, hold: { kind: "move", move: san } });
+      onHeardMove(san);
+    },
+    [autoSubmit, onMove, onHeardMove, fen],
+  );
+
+  const voice = useVoiceMoveInput({
+    fen,
+    enabled: open && enabled && speaking === null,
+    onMove: acceptMove,
+    onNotice,
+    recognizer,
+  });
+  const { listen, stop } = voice;
+
+  // The AI's reply, read once per move while the panel is open; a move made
+  // while it is closed is only marked as dealt with.
+  const latest = useRef({ aiMove, locale });
+  useEffect(() => {
+    latest.current = { aiMove, locale };
+  });
+  useEffect(() => {
+    if (aiMoveSignal === handledSignal) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
+    setHandledSignal(aiMoveSignal);
+    const { aiMove: move, locale: now } = latest.current;
+    if (!speechDue || move === null) return;
+    const text = spokenMoveText(move, now);
+    const lang = recognitionLanguage(
+      now,
+      Localization.getLocales().map((l) => l.languageTag),
+    );
+    setSpeaking(text);
+    speaker.speak(text, lang, () => setSpeaking(null));
+  }, [aiMoveSignal, handledSignal, speechDue, speaker]);
+  // Closing the panel silences it.
+  useEffect(() => {
+    if (open) return;
+    speaker.stop();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
+    setSpeaking(null);
+  }, [open, speaker]);
+  useEffect(() => () => speaker.stop(), [speaker]);
+
+  // Listening, whenever nothing stands in its way.
+  const canListen =
+    voice.available &&
+    open &&
+    enabled &&
+    speaking === null &&
+    !speechDue &&
+    currentHold === null &&
+    !voice.listening;
+  useEffect(() => {
+    if (canListen) listen();
+  }, [canListen, listen]);
+
+  /** The microphone in the footer: stops listening, or starts it over. */
+  const toggleMicrophone = useCallback(() => {
+    if (voice.listening) {
+      stop();
+      setHold({ fen, hold: { kind: "stopped" } });
+      return;
+    }
+    setRetry(null);
+    setHold(null);
+  }, [voice.listening, stop, fen]);
+
+  let status: VoicePanelStatus;
+  if (speaking !== null) status = { kind: "speaking", text: speaking };
+  else if (voice.listening) status = { kind: "listening", retry: currentRetry };
+  else if (!enabled) status = { kind: "waiting" };
+  else if (currentHold?.kind === "move") {
+    status = { kind: "confirm", move: currentHold.move };
+  } else if (currentHold?.kind === "notice") {
+    status = { kind: "paused", notice: currentHold.notice };
+  } else if (currentHold?.kind === "stopped") status = { kind: "paused" };
+  // Between two tries, or while the permission prompt is up.
+  else status = { kind: "listening", retry: currentRetry };
+
+  return {
+    available: voice.available,
+    listening: voice.listening,
+    status,
+    toggleMicrophone,
+  };
+}

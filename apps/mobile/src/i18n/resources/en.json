@@ -1698,12 +1698,12 @@
     }
   },
   "voiceInput": {
-    "start": "Speak a move",
     "stop": "Stop listening",
-    "listening": "Listening…",
     "openSettings": "Open Settings",
     "autoSubmit": "Play spoken moves at once",
     "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",
+    "speakAiMoves": "Read the AI's moves aloud",
+    "speakAiMovesDescription": "While the voice panel is open, the AI's move is read aloud, then listening starts again.",
     "notice": {
       "notRecognized": "Could not read “{{heard}}” as a move",
       "ambiguous": "More than one move fits: {{moves}}",
@@ -1712,6 +1712,26 @@
       "failed": "Voice input could not start",
       "permissionDenied": "The microphone is not allowed for this app",
       "modelMissing": "Download the speech data, then try again"
+    }
+  },
+  "moveInputDock": {
+    "choose": "Choose the keyboard or your voice to enter a move",
+    "keys": "Keyboard",
+    "voice": "Voice",
+    "close": "Close",
+    "backspace": "Delete one character (hold to delete all)",
+    "autoSubmit": "Play a legal move as soon as it is heard",
+    "status": {
+      "listening": "Listening",
+      "listeningHint": "Say your move (for example, “knight f3”)",
+      "sayAgain": ". Say it again.",
+      "speaking": "Reading the AI's move. Listening starts again when it is done.",
+      "waiting": "The AI's turn",
+      "waitingHint": "Listening starts once the AI has moved",
+      "confirm": "Heard {{move}}",
+      "confirmHint": "Press ✓ to play it, or the microphone to say it again",
+      "paused": "Listening is stopped",
+      "pausedHint": "Press the microphone to start listening"
     }
   },
   "deleteAccount": {
