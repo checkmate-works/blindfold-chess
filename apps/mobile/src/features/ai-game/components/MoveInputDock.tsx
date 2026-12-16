@@ -1,15 +1,26 @@
 import { useImperativeHandle, type ReactNode, type Ref } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Keyboard as SystemKeyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowLeftRight,
   Check,
   ChevronDown,
   Delete,
   Keyboard,
   Mic,
   MicOff,
+  Trash2,
   Volume2,
 } from "lucide-react-native";
+import { MAX_NOTATION_INPUT_LENGTH } from "@blindfold-chess/features/ai-game/notation-input";
 import { useNotationInput } from "@blindfold-chess/features/ai-game/notation-input/client";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
@@ -94,9 +105,22 @@ type MoveInputDockProps = {
  * time. The screen keeps which one it was (`useInputDockMode`).
  *
  * The typed move is one field for both: a move heard while spoken moves
- * wait for the submit key appears there (`ref.setInput`), and switching
- * to the keypad lets the player correct it. Backspace held down empties
- * the field, as the old keypad's separate clear key did.
+ * wait for the submit key appears there (`ref.setInput`), and backspace
+ * and the field's bin correct it under either panel. Backspace held down
+ * also empties the field, as the old keypad's separate clear key did.
+ *
+ * The field is also a text field of the system keyboard, for a player who
+ * would rather type a move than tap it out: tapping it brings the system
+ * keyboard up over the panel, and its return key submits. Focusing it
+ * stops the microphone, so a move being typed is not overwritten by one
+ * heard meanwhile; a tab dismisses the system keyboard again. The game
+ * screen's scroll view lifts the footer above the system keyboard
+ * (`automaticallyAdjustKeyboardInsets` on iOS; Android resizes the window).
+ *
+ * The panel's title names the open panel with its icon and, where both
+ * panels exist, switches to the other one, so the switch is also where
+ * the player looks. In the voice panel the large status mark is the
+ * microphone too: it stops listening, or starts again after a pause.
  */
 export function MoveInputDock({
   fen,
@@ -123,9 +147,27 @@ export function MoveInputDock({
   const submit = () => {
     if (canSubmit) onSubmit(n.state.input as AlgebraicNotation);
   };
+  const changeMode = (next: InputDockMode) => {
+    SystemKeyboard.dismiss();
+    onModeChange(next);
+  };
   const toggle = (target: InputDockMode) =>
-    onModeChange(mode === target ? "closed" : target);
+    changeMode(mode === target ? "closed" : target);
   const shown: InputDockMode = mode === "voice" && !voice ? "keys" : mode;
+  const microphoneOn =
+    voice !== undefined &&
+    (voice.listening || voice.status.kind === "starting");
+  const stopMicrophoneForTyping = () => {
+    if (shown === "voice" && microphoneOn) voice.onToggleMicrophone();
+  };
+  const typeMove = (text: string) => {
+    onEdit?.();
+    n.setInput(text.replace(/\s/g, ""));
+  };
+  const clearMove = () => {
+    onEdit?.();
+    n.clear();
+  };
 
   return (
     <View>
@@ -143,7 +185,10 @@ export function MoveInputDock({
           <>
             <PanelHeader
               title={t("moveInputDock.keys")}
-              onClose={() => onModeChange("closed")}
+              icon={(color) => <Keyboard size={16} color={color} />}
+              onSwitch={voice ? () => changeMode("voice") : undefined}
+              switchLabel={t("moveInputDock.switchToVoice")}
+              onClose={() => changeMode("closed")}
             />
             <MoveKeyRows
               fen={fen}
@@ -157,7 +202,10 @@ export function MoveInputDock({
           <>
             <PanelHeader
               title={t("moveInputDock.voice")}
-              onClose={() => onModeChange("closed")}
+              icon={(color) => <Mic size={16} color={color} />}
+              onSwitch={() => changeMode("keys")}
+              switchLabel={t("moveInputDock.switchToKeys")}
+              onClose={() => changeMode("closed")}
             />
             <VoicePanel voice={voice} />
           </>
@@ -170,14 +218,14 @@ export function MoveInputDock({
             <ModeButton
               icon={<Keyboard size={22} color={colors.foreground} />}
               label={t("moveInputDock.keys")}
-              onPress={() => onModeChange("keys")}
+              onPress={() => changeMode("keys")}
               testID="dock-open-keys"
             />
             {voice && (
               <ModeButton
                 icon={<Mic size={22} color={colors.foreground} />}
                 label={t("moveInputDock.voice")}
-                onPress={() => onModeChange("voice")}
+                onPress={() => changeMode("voice")}
                 testID="dock-open-voice"
               />
             )}
@@ -195,16 +243,14 @@ export function MoveInputDock({
             {voice && (
               <Tab
                 label={
-                  voice.listening || voice.status.kind === "starting"
-                    ? t("voiceInput.stop")
-                    : t("moveInputDock.voice")
+                  microphoneOn ? t("voiceInput.stop") : t("moveInputDock.voice")
                 }
                 selected={shown === "voice"}
                 recording={shown === "voice" && voice.listening}
                 onPress={() =>
                   shown === "voice"
                     ? voice.onToggleMicrophone()
-                    : onModeChange("voice")
+                    : changeMode("voice")
                 }
                 testID="dock-tab-voice"
               >
@@ -220,26 +266,49 @@ export function MoveInputDock({
                 },
               ]}
             >
-              <Text
-                numberOfLines={1}
+              <TextInput
+                value={n.state.input}
+                onChangeText={typeMove}
+                onFocus={stopMicrophoneForTyping}
+                onSubmitEditing={submit}
+                submitBehavior="blurAndSubmit"
+                returnKeyType="done"
+                editable={!disabled}
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                keyboardType="ascii-capable"
+                maxLength={MAX_NOTATION_INPUT_LENGTH}
                 maxFontSizeMultiplier={FIELD_MAX_FONT_SCALE}
+                accessibilityLabel={t("moveInputDock.field")}
                 testID="move-preview"
                 style={[styles.fieldText, { color: colors.foreground }]}
-              >
-                {n.state.input}
-              </Text>
+              />
+              {n.state.input.length > 0 && (
+                <Pressable
+                  onPress={clearMove}
+                  disabled={disabled}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("moveInputDock.clear")}
+                  hitSlop={{ top: 6, bottom: 6, right: spacing.md }}
+                  style={styles.clear}
+                  testID="move-clear"
+                >
+                  <Trash2 size={20} color={colors.mutedForeground} />
+                </Pressable>
+              )}
             </View>
-            {shown === "keys" && (
-              <Key
-                onPress={edit(n.backspace)}
-                onLongPress={edit(n.clear)}
-                disabled={disabled}
-                label={t("moveInputDock.backspace")}
-                action
-              >
-                <Delete size={ACTION_ICON_SIZE} color={colors.foreground} />
-              </Key>
-            )}
+            <Key
+              onPress={edit(n.backspace)}
+              onLongPress={edit(n.clear)}
+              disabled={disabled}
+              label={t("moveInputDock.backspace")}
+              testID="move-backspace"
+              action
+            >
+              <Delete size={ACTION_ICON_SIZE} color={colors.foreground} />
+            </Key>
             <Key
               onPress={submit}
               disabled={!canSubmit}
@@ -264,21 +333,41 @@ export function MoveInputDock({
 
 function PanelHeader({
   title,
+  icon,
+  onSwitch,
+  switchLabel,
   onClose,
 }: {
   title: string;
+  icon: (color: string) => ReactNode;
+  /** Absent where there is no other panel to switch to. */
+  onSwitch?: () => void;
+  switchLabel: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const ink = onSwitch ? colors.linkPrimary : colors.mutedForeground;
   return (
     <View style={styles.panelHeader}>
-      <Text
-        maxFontSizeMultiplier={1.3}
-        style={[styles.panelTitle, { color: colors.mutedForeground }]}
+      <Pressable
+        onPress={onSwitch}
+        disabled={!onSwitch}
+        accessibilityRole={onSwitch ? "button" : "header"}
+        accessibilityLabel={onSwitch ? switchLabel : title}
+        hitSlop={{ top: 8, bottom: 8 }}
+        style={styles.switch}
+        testID="dock-switch"
       >
-        {title}
-      </Text>
+        {icon(ink)}
+        <Text
+          maxFontSizeMultiplier={1.3}
+          style={[styles.panelTitle, { color: ink }]}
+        >
+          {title}
+        </Text>
+        {onSwitch && <ArrowLeftRight size={14} color={ink} />}
+      </Pressable>
       <Pressable
         onPress={onClose}
         accessibilityRole="button"
@@ -424,6 +513,14 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
       body = t("moveInputDock.status.pausedHint");
       break;
   }
+  // The mark is the microphone too, where pressing it does what the
+  // microphone tab would: stop a session, or start again after a pause.
+  const markAction: "stop" | "start" | null =
+    status.kind === "listening" || status.kind === "starting"
+      ? "stop"
+      : status.kind === "paused" || status.kind === "confirm"
+        ? "start"
+        : null;
   const markFill =
     mark === "recording"
       ? colors.destructive
@@ -441,10 +538,26 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
       contentContainerStyle={styles.voiceContent}
     >
       <View style={styles.status} accessibilityLiveRegion="polite">
-        <View
-          style={[styles.statusMark, { backgroundColor: markFill }]}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+        <Pressable
+          onPress={markAction ? voice.onToggleMicrophone : undefined}
+          disabled={!markAction}
+          accessibilityRole={markAction ? "button" : undefined}
+          accessibilityLabel={
+            markAction === "stop"
+              ? t("moveInputDock.stopListening")
+              : markAction === "start"
+                ? t("moveInputDock.startListening")
+                : undefined
+          }
+          accessibilityElementsHidden={!markAction}
+          importantForAccessibility={
+            markAction ? "auto" : "no-hide-descendants"
+          }
+          testID="dock-status-mark"
+          style={({ pressed }) => [
+            styles.statusMark,
+            { backgroundColor: markFill, opacity: pressed ? 0.7 : 1 },
+          ]}
         >
           {mark === "speaking" ? (
             <Volume2 size={26} color={markInk} />
@@ -453,7 +566,7 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           ) : (
             <Mic size={26} color={markInk} />
           )}
-        </View>
+        </Pressable>
         <View style={styles.statusTexts}>
           <Text style={[styles.statusTitle, { color: colors.foreground }]}>
             {title}
@@ -514,6 +627,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  switch: {
+    height: PANEL_HEADER_HEIGHT,
+    minWidth: touchTarget.minSize,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
   panelTitle: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.semibold,
@@ -566,16 +686,24 @@ const styles = StyleSheet.create({
     height: FOOTER_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
     borderRadius: borderRadius.md,
     borderWidth: 1,
     overflow: "hidden",
   },
   fieldText: {
     flex: 1,
+    alignSelf: "stretch",
+    padding: 0,
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
     fontFamily: monoFont,
+  },
+  clear: {
+    height: FOOTER_HEIGHT,
+    justifyContent: "center",
+    paddingLeft: spacing.sm,
   },
   voiceBody: {
     flex: 1,

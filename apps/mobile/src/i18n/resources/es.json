@@ -1721,6 +1721,12 @@
     "close": "Cerrar",
     "backspace": "Borrar un carácter (mantén pulsado para borrar todo)",
     "autoSubmit": "Jugar una jugada legal en cuanto se oye",
+    "clear": "Borrar la jugada",
+    "field": "Jugada que se está introduciendo",
+    "switchToKeys": "Cambiar al teclado",
+    "switchToVoice": "Cambiar a la voz",
+    "stopListening": "Dejar de escuchar",
+    "startListening": "Empezar a escuchar",
     "status": {
       "starting": "Preparando el micrófono",
       "startingHint": "Espera a que aparezca «Escuchando» para hablar",

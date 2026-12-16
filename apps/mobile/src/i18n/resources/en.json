@@ -1721,6 +1721,12 @@
     "close": "Close",
     "backspace": "Delete one character (hold to delete all)",
     "autoSubmit": "Play a legal move as soon as it is heard",
+    "clear": "Clear the move",
+    "field": "Move being entered",
+    "switchToKeys": "Switch to the keyboard",
+    "switchToVoice": "Switch to voice",
+    "stopListening": "Stop listening",
+    "startListening": "Start listening",
     "status": {
       "starting": "Preparing microphone",
       "startingHint": "Wait for “Listening” before speaking",

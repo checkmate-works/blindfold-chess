@@ -925,6 +925,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           style: styles.scrollView,
           showsVerticalScrollIndicator: false,
           keyboardShouldPersistTaps: "handled",
+          // The move field takes the system keyboard too: this lifts the
+          // dock's footer above it on iOS (Android resizes the window).
+          automaticallyAdjustKeyboardInsets: true,
         }}
         style={styles.scrollContent}
         boardStyle={styles.board}
