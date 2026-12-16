@@ -88,6 +88,14 @@ type NativeSpeechModule = {
   androidTriggerOfflineModelDownload: (options: {
     locale: string;
   }) => Promise<unknown>;
+  /** iOS only. */
+  setCategoryIOS?: (options: {
+    category: "playback";
+    categoryOptions: "duckOthers"[];
+    mode: "spokenAudio";
+  }) => void;
+  /** iOS only. */
+  setAudioSessionActiveIOS?: (value: boolean) => void;
   addListener: <K extends keyof ExpoSpeechRecognitionNativeEventMap>(
     event: K,
     listener: (event: ExpoSpeechRecognitionNativeEventMap[K]) => void,
@@ -217,4 +225,45 @@ export function getSpeechRecognizer(): SpeechRecognizer | null {
     : null;
   recognizer = native ? createRecognizer(native) : null;
   return recognizer;
+}
+
+/**
+ * Sets the app's audio session up for reading a move aloud (iOS; nothing
+ * elsewhere, or without the native module).
+ *
+ * @description
+ * The recognizer sets the app's audio session to record (`playAndRecord`
+ * in `measurement` mode) each time it starts listening and leaves it
+ * active when it stops: expo-speech-recognition 58.2 never deactivates it
+ * or puts the category back. A system voice speaking beside that session
+ * on one of its own was heard only some of the time, and quietly when it
+ * was. The voice is therefore given the app's session, switched to
+ * `playback` with the `spokenAudio` mode first; the recognizer's next
+ * start switches it back to recording.
+ *
+ * `playback` also plays with the ring/silent switch on silent, as a
+ * reading the player switched on in the voice panel should. Other audio
+ * (music) is lowered while the move is read, not stopped.
+ *
+ * @returns whether the app's session is now set up for the voice, which
+ * should then speak on it rather than on a session of its own.
+ */
+export function prepareAudioSessionForSpeech(): boolean {
+  if (Platform.OS !== "ios") return false;
+  const native = requireOptionalNativeModule<NativeSpeechModule>(
+    "ExpoSpeechRecognition",
+  );
+  if (!native?.setCategoryIOS || !native.setAudioSessionActiveIOS) return false;
+  try {
+    native.setCategoryIOS({
+      category: "playback",
+      categoryOptions: ["duckOthers"],
+      mode: "spokenAudio",
+    });
+    native.setAudioSessionActiveIOS(true);
+    return true;
+  } catch {
+    // Left to a session of the voice's own, as before.
+    return false;
+  }
 }

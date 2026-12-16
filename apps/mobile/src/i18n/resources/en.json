@@ -1698,7 +1698,6 @@
     }
   },
   "voiceInput": {
-    "stop": "Stop listening",
     "openSettings": "Open Settings",
     "autoSubmit": "Play spoken moves at once",
     "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",
@@ -1721,6 +1720,12 @@
     "close": "Close",
     "backspace": "Delete one character (hold to delete all)",
     "autoSubmit": "Play a legal move as soon as it is heard",
+    "clear": "Clear the move",
+    "field": "Move being entered",
+    "switchToKeys": "Switch to the keyboard",
+    "switchToVoice": "Switch to voice",
+    "stopListening": "Stop listening",
+    "startListening": "Start listening",
     "status": {
       "starting": "Preparing microphone",
       "startingHint": "Wait for “Listening” before speaking",
