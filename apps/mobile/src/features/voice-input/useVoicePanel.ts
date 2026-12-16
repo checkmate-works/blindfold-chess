@@ -82,8 +82,9 @@ type Options = {
  * open, the game is played by ear.
  *
  * @description
- * On the player's turn the microphone opens by itself, and opens again
- * after a try that was read as no move. The AI's reply is read aloud
+ * On the player's turn the microphone opens by itself. A failed segment
+ * leaves it open. If the service also ends that session, it reopens
+ * after a short pause. The AI's reply is read aloud
  * (`speakAiMoves`), and listening waits until the voice is done, so the
  * recognizer never writes down the app's own voice. A recognized move is
  * played at once, or with `autoSubmit` off put in the field and listening
@@ -138,7 +139,10 @@ export function useVoicePanel({
   const acceptMove = useCallback(
     (san: AlgebraicNotation) => {
       setRetry(null);
-      if (autoSubmit) return onMove(san);
+      if (autoSubmit) {
+        setHold({ fen, hold: { kind: "stopped" } });
+        return onMove(san);
+      }
       setHold({ fen, hold: { kind: "move", move: san } });
       onHeardMove(san);
     },
@@ -147,12 +151,13 @@ export function useVoicePanel({
 
   const voice = useVoiceMoveInput({
     fen,
-    enabled: open && enabled && speaking === null,
+    enabled: open && enabled && speaking === null && !speechDue,
     onMove: acceptMove,
     onNotice,
     recognizer,
   });
-  const { listen, stop } = voice;
+  const { listen, stop, pendingRelease } = voice;
+  const speechGeneration = useRef(0);
 
   // The AI's reply, read once per move while the panel is open; a move made
   // while it is closed is only marked as dealt with.
@@ -172,16 +177,32 @@ export function useVoicePanel({
       Localization.getLocales().map((l) => l.languageTag),
     );
     setSpeaking(text);
-    speaker.speak(text, lang, () => setSpeaking(null));
-  }, [aiMoveSignal, handledSignal, speechDue, speaker]);
+    const generation = ++speechGeneration.current;
+    const speak = () => {
+      if (generation !== speechGeneration.current) return;
+      speaker.speak(text, lang, () => {
+        if (generation === speechGeneration.current) setSpeaking(null);
+      });
+    };
+    const releasing = pendingRelease();
+    if (releasing) void releasing.then(speak);
+    else speak();
+  }, [aiMoveSignal, handledSignal, speechDue, speaker, pendingRelease]);
   // Closing the panel silences it.
   useEffect(() => {
     if (open) return;
+    speechGeneration.current++;
     speaker.stop();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
     setSpeaking(null);
   }, [open, speaker]);
-  useEffect(() => () => speaker.stop(), [speaker]);
+  useEffect(
+    () => () => {
+      speechGeneration.current++;
+      speaker.stop();
+    },
+    [speaker],
+  );
 
   // Listening, whenever nothing stands in its way.
   const canListen =
@@ -193,19 +214,24 @@ export function useVoicePanel({
     currentHold === null &&
     !voice.active;
   useEffect(() => {
-    if (canListen) listen();
-  }, [canListen, listen]);
+    if (!canListen) return;
+    // Most misses stay in the same session. If the service also ended
+    // it, leave a visible break before cueing the next utterance.
+    if (!currentRetry) return listen();
+    const timer = setTimeout(listen, 400);
+    return () => clearTimeout(timer);
+  }, [canListen, listen, currentRetry, fen]);
 
   /** The microphone in the footer: stops listening, or starts it over. */
   const toggleMicrophone = useCallback(() => {
-    if (voice.active) {
+    if (voice.active || (currentRetry && !currentHold)) {
       stop();
       setHold({ fen, hold: { kind: "stopped" } });
       return;
     }
     setRetry(null);
     setHold(null);
-  }, [voice.active, stop, fen]);
+  }, [voice.active, stop, fen, currentRetry, currentHold]);
 
   let status: VoicePanelStatus;
   if (speaking !== null) status = { kind: "speaking", text: speaking };

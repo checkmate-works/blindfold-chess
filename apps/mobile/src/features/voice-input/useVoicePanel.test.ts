@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MoveSpeaker } from "./move-speaker";
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
@@ -15,6 +15,10 @@ vi.mock("expo-localization", () => ({
 }));
 vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn() }));
 vi.mock("./speech-recognizer", () => ({ getSpeechRecognizer: () => null }));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const AFTER_E4_E5 =
@@ -35,6 +39,7 @@ function fakes() {
         events = null;
       };
     }),
+    pendingRelease: vi.fn<SpeechRecognizer["pendingRelease"]>(),
     abort: vi.fn(),
   } satisfies SpeechRecognizer;
   let spoken: (() => void) | null = null;
@@ -50,7 +55,7 @@ function fakes() {
     say: (...transcripts: string[]) =>
       act(async () => {
         const current = events;
-        current?.onTranscripts(transcripts);
+        current?.onTranscripts(transcripts, true);
         current?.onEnd();
       }),
     silence: () =>
@@ -138,14 +143,57 @@ describe("useVoicePanel", () => {
 
   it("listens again after something that is no move, saying what was heard", async () => {
     const { say, recognizer, result } = await setup();
+    vi.useFakeTimers();
     await say("hello there");
-    await act(async () => {});
+    expect(result.current.status.kind).toBe("starting");
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
     expect(recognizer.listen).toHaveBeenCalledTimes(2);
     act(() => recognizer.listen.mock.calls[1][1].onStart());
     expect(result.current.status).toEqual({
       kind: "listening",
       retry: { kind: "not-recognized", heard: "hello there" },
     });
+  });
+
+  it("keeps the microphone open across final segments until a move", async () => {
+    const { recognizer, result, onMove } = await setup();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onStart());
+    act(() => events.onTranscripts(["Nights"], true));
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: { kind: "not-recognized", heard: "Nights" },
+    });
+    act(() => events.onTranscripts(["knight c3"], true));
+    expect(onMove).toHaveBeenCalledWith("Nc3");
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+  });
+
+  it("waits for native teardown and ignores an older speech completion", async () => {
+    const { recognizer, speaker, rerender, result } = await setup();
+    const release = Promise.withResolvers<void>();
+    recognizer.pendingRelease.mockReturnValueOnce(release.promise);
+    const reply = {
+      open: true,
+      fen: AFTER_E4_E5,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    };
+    rerender(reply);
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(speaker.speak).not.toHaveBeenCalled();
+    await act(async () => release.resolve());
+    expect(speaker.speak).toHaveBeenCalledOnce();
+    rerender({ ...reply, aiMoveSignal: 2, aiMove: "c5" });
+    act(() => speaker.speak.mock.calls[0][2]());
+    expect(result.current.status.kind).toBe("speaking");
+    expect(recognizer.listen).toHaveBeenCalledOnce();
   });
 
   it("stops after hearing nothing, until the microphone is pressed", async () => {
