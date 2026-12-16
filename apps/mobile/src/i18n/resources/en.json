@@ -1697,6 +1697,23 @@
       "restore": "Edit"
     }
   },
+  "voiceInput": {
+    "start": "Speak a move",
+    "stop": "Stop listening",
+    "listening": "Listening…",
+    "openSettings": "Open Settings",
+    "autoSubmit": "Play spoken moves at once",
+    "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",
+    "notice": {
+      "notRecognized": "Could not read “{{heard}}” as a move",
+      "ambiguous": "More than one move fits: {{moves}}",
+      "notHeard": "Nothing was heard",
+      "unavailable": "Voice input is not available on this device in this language",
+      "failed": "Voice input could not start",
+      "permissionDenied": "The microphone is not allowed for this app",
+      "modelMissing": "Download the speech data, then try again"
+    }
+  },
   "deleteAccount": {
     "title": "Delete Account",
     "accountTitle": "Account to delete",

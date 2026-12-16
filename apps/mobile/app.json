@@ -108,10 +108,17 @@
         {
           "photosPermission": "Shingan Chess uses the photo you choose as your profile picture.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded."
         }
       ],
       "expo-notifications",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded.",
+          "speechRecognitionPermission": "Shingan Chess turns the moves you speak into notation on your device."
+        }
+      ],
       [
         "@sentry/react-native/expo",
         {

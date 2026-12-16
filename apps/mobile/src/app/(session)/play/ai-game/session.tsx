@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
+import * as Linking from "expo-linking";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
@@ -94,6 +96,11 @@ import {
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
+import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
+import {
+  useVoiceMoveInput,
+  type VoiceNotice,
+} from "../../../../features/voice-input/useVoiceMoveInput";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
@@ -408,6 +415,51 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     },
     [submitGameMove, ply, currentFen],
   );
+  // A spoken move. Unless the player has asked for spoken moves to be
+  // played at once, it is put in the keypad's field like a typed one and
+  // waits for the submit key: the recognizer can mishear into another legal
+  // move, and here that costs a look at the field instead of a take-back.
+  // What could not be read as a move is said in a snackbar of its own
+  // (`voiceNotice`), which the next spoken or typed input takes away.
+  const { settings: voiceSettings } = useVoiceInputSettings();
+  const [voiceNotice, setVoiceNotice] = useState<{
+    notice: VoiceNotice;
+    count: number;
+  } | null>(null);
+  const { clearInvalidMove } = game;
+  const acceptSpokenMove = useCallback(
+    (san: AlgebraicNotation) => {
+      setVoiceNotice(null);
+      if (voiceSettings.autoSubmit) {
+        submitMove(san);
+        return;
+      }
+      clearInvalidMove();
+      setRejected(null);
+      inputRef.current?.setInput(san);
+    },
+    [voiceSettings.autoSubmit, submitMove, clearInvalidMove],
+  );
+  const showVoiceNotice = useCallback((notice: VoiceNotice) => {
+    setRejected(null);
+    setVoiceNotice((prev) => ({ notice, count: (prev?.count ?? 0) + 1 }));
+  }, []);
+  const canTypeMove =
+    !ai.isLoading &&
+    game.isPlayerTurn &&
+    !game.isAiThinking &&
+    game.gameStatus === "in_progress";
+  const voice = useVoiceMoveInput({
+    fen: currentFen,
+    enabled: canTypeMove,
+    onMove: acceptSpokenMove,
+    onNotice: showVoiceNotice,
+  });
+  const toggleVoice = () => {
+    setVoiceNotice(null);
+    voice.toggle();
+  };
+
   // A move made on the board (tap or drag), as on the web: only on an
   // uncovered board (`InlineBoard` enforces that) and only while the player
   // can move. It goes through the same submit, so it is validated, counted
@@ -924,12 +976,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             onEdit={() => {
               game.clearInvalidMove();
               setRejected(null);
+              setVoiceNotice(null);
             }}
-            disabled={
-              ai.isLoading ||
-              !game.isPlayerTurn ||
-              game.isAiThinking ||
-              game.gameStatus !== "in_progress"
+            disabled={!canTypeMove}
+            voice={
+              voice.available
+                ? { listening: voice.listening, onToggle: toggleVoice }
+                : undefined
             }
           />
 
@@ -1099,8 +1152,48 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           }}
         />
       )}
+      {voiceNotice && (
+        <Snackbar
+          key={`voice-${voiceNotice.count}`}
+          message={voiceNoticeMessage(t, voiceNotice.notice)}
+          // The system's prompt is shown once; after a refusal the switch
+          // is in the Settings app, so the snackbar leads there.
+          actionLabel={
+            voiceNotice.notice.kind === "permission-denied"
+              ? t("voiceInput.openSettings")
+              : undefined
+          }
+          onAction={() => void Linking.openSettings()}
+          onDismiss={() => {
+            const { count } = voiceNotice;
+            setVoiceNotice((prev) => (prev?.count === count ? null : prev));
+          }}
+        />
+      )}
     </SessionScreen>
   );
+}
+
+/** What the snackbar says for each way speaking did not produce a move. */
+function voiceNoticeMessage(t: TFunction, notice: VoiceNotice): string {
+  switch (notice.kind) {
+    case "not-recognized":
+      return t("voiceInput.notice.notRecognized", { heard: notice.heard });
+    case "ambiguous":
+      return t("voiceInput.notice.ambiguous", {
+        moves: notice.candidates.join(", "),
+      });
+    case "not-heard":
+      return t("voiceInput.notice.notHeard");
+    case "unavailable":
+      return t("voiceInput.notice.unavailable");
+    case "failed":
+      return t("voiceInput.notice.failed");
+    case "permission-denied":
+      return t("voiceInput.notice.permissionDenied");
+    case "model-missing":
+      return t("voiceInput.notice.modelMissing");
+  }
 }
 
 /**

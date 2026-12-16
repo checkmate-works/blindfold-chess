@@ -26,6 +26,7 @@ const PURE_BARRELS = [
   "square-colors/index.ts",
   "ai-game/index.ts",
   "ai-game/notation-input/index.ts",
+  "ai-game/spoken-move/index.ts",
   "algebraic-notation/index.ts",
   "game-preferences/index.ts",
   "game-record/index.ts",

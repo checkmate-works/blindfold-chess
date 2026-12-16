@@ -1697,6 +1697,23 @@
       "restore": "Editar"
     }
   },
+  "voiceInput": {
+    "start": "Falar um lance",
+    "stop": "Parar de ouvir",
+    "listening": "Ouvindo…",
+    "openSettings": "Abrir Ajustes",
+    "autoSubmit": "Jogar na hora os lances falados",
+    "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",
+    "notice": {
+      "notRecognized": "Não foi possível ler “{{heard}}” como um lance",
+      "ambiguous": "Mais de um lance corresponde: {{moves}}",
+      "notHeard": "Nada foi ouvido",
+      "unavailable": "A entrada por voz não está disponível neste aparelho neste idioma",
+      "failed": "Não foi possível iniciar a entrada por voz",
+      "permissionDenied": "Este app não tem permissão para usar o microfone",
+      "modelMissing": "Baixe os dados de voz e tente de novo"
+    }
+  },
   "deleteAccount": {
     "title": "Excluir Conta",
     "accountTitle": "Conta a excluir",

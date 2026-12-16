@@ -1,0 +1,201 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import * as Localization from "expo-localization";
+import {
+  matchSpokenMove,
+  SPOKEN_MOVE_VOCABULARY,
+} from "@blindfold-chess/features/ai-game/spoken-move";
+import { findSupportedLocale } from "@blindfold-chess/features/locale";
+import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
+
+import {
+  getSpeechRecognizer,
+  type SpeechRecognizer,
+} from "./speech-recognizer";
+
+/**
+ * What the player is told when speaking did not produce a move:
+ *
+ * - `not-recognized`: `heard` was written down but is no legal move here.
+ * - `ambiguous`: what was said fits each of `candidates`.
+ * - `not-heard`, `unavailable`, `failed`: the recognizer's own
+ *   (`SpeechProblem`).
+ * - `permission-denied`: the microphone is not allowed.
+ * - `model-missing`: Android has no on-device model for the language yet;
+ *   its download has just been opened.
+ */
+export type VoiceNotice =
+  | { kind: "not-recognized"; heard: string }
+  | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
+  | { kind: "not-heard" }
+  | { kind: "unavailable" }
+  | { kind: "failed" }
+  | { kind: "permission-denied" }
+  | { kind: "model-missing" };
+
+/**
+ * The recognition language for each app language where the device's own
+ * region says nothing (an English phone running the app in Japanese).
+ */
+const DEFAULT_RECOGNITION_LANGUAGE: Record<Locale, string> = {
+  en: "en-US",
+  ja: "ja-JP",
+  es: "es-ES",
+  "pt-BR": "pt-BR",
+};
+
+/**
+ * The language to recognize: the app's, since the lexicon read afterwards
+ * is the app language's, in the device's regional variant when the device
+ * is set to the same language (a Mexican phone gets `es-MX`, whose
+ * on-device model is the one it has).
+ */
+export function recognitionLanguage(
+  locale: Locale,
+  deviceLanguageTags: readonly string[],
+): string {
+  const sameLanguage = deviceLanguageTags.find(
+    (tag) => tag.split("-")[0] === locale.split("-")[0],
+  );
+  return sameLanguage ?? DEFAULT_RECOGNITION_LANGUAGE[locale];
+}
+
+type Options = {
+  /** The position spoken moves are read in. */
+  fen: string;
+  /** Whether the player may enter a move now. */
+  enabled: boolean;
+  /** The one legal move that was said, in the position's SAN. */
+  onMove: (san: AlgebraicNotation) => void;
+  onNotice: (notice: VoiceNotice) => void;
+  /** For tests; the device's recognizer otherwise. */
+  recognizer?: SpeechRecognizer | null;
+};
+
+/**
+ * Spoken move input (音声での指し手入力): one tap listens for one move.
+ *
+ * @description
+ * `toggle` opens the microphone for a single utterance and closes it again
+ * if it is open. What the recognizer writes down is read against the legal
+ * moves of `fen` (`matchSpokenMove`), so the recognizer needs no chess
+ * grammar: "night f3" can only be `Nf3`. One legal move goes to `onMove`;
+ * everything else is an `onNotice`.
+ *
+ * The microphone never stays open past the turn: a change of `fen`,
+ * `enabled` going false and unmounting all stop it, so the engine's turn
+ * and the next screen are never listened to. Nothing is recorded or kept,
+ * and the audio is recognized on the device (`speech-recognizer.ts`).
+ *
+ * `available` is false where the device cannot do that; the screen then
+ * offers no microphone at all.
+ */
+export function useVoiceMoveInput({
+  fen,
+  enabled,
+  onMove,
+  onNotice,
+  recognizer = getSpeechRecognizer(),
+}: Options) {
+  const { i18n } = useTranslation();
+  const locale = findSupportedLocale(i18n.language) ?? "en";
+  const [listening, setListening] = useState(false);
+  // The session in progress, from the tap that asked for it (so through
+  // the permission prompt) until it ends or is cancelled. `stop` is there
+  // once the recognizer has been started.
+  const session = useRef<{ stop?: () => void } | null>(null);
+
+  // The latest of everything a result is read with: the transcript of an
+  // utterance arrives after renders that may have replaced them.
+  const latest = useRef({ fen, locale, onMove, onNotice });
+  useEffect(() => {
+    latest.current = { fen, locale, onMove, onNotice };
+  });
+
+  const cancel = useCallback(() => {
+    const current = session.current;
+    if (!current) return;
+    session.current = null;
+    setListening(false);
+    if (current.stop) {
+      current.stop();
+      recognizer?.abort();
+    }
+  }, [recognizer]);
+
+  // Whatever ends the player's turn in this position ends the listening.
+  useEffect(() => cancel, [fen, enabled, cancel]);
+
+  const start = useCallback(async () => {
+    if (!recognizer) return;
+    const current: { stop?: () => void } = {};
+    session.current = current;
+    setListening(true);
+    const stillCurrent = () => session.current === current;
+    const give = (notice: VoiceNotice) => {
+      if (!stillCurrent()) return;
+      session.current = null;
+      setListening(false);
+      latest.current.onNotice(notice);
+    };
+
+    const lang = recognitionLanguage(
+      latest.current.locale,
+      Localization.getLocales().map((l) => l.languageTag),
+    );
+    try {
+      const permission = await recognizer.requestMicrophonePermission();
+      if (!permission.granted) return give({ kind: "permission-denied" });
+      if (!(await recognizer.hasOnDeviceModel(lang))) {
+        recognizer.downloadOnDeviceModel(lang);
+        return give({ kind: "model-missing" });
+      }
+    } catch {
+      return give({ kind: "failed" });
+    }
+    // Cancelled while the permission prompt was up.
+    if (!stillCurrent()) return;
+
+    let answered = false;
+    current.stop = recognizer.listen(
+      { lang, phrases: SPOKEN_MOVE_VOCABULARY[latest.current.locale] },
+      {
+        onStart: () => {},
+        onTranscripts: (transcripts) => {
+          if (!stillCurrent() || answered) return;
+          answered = true;
+          const now = latest.current;
+          const match = matchSpokenMove(now.fen, transcripts, now.locale);
+          if (match.kind === "move") return now.onMove(match.san);
+          if (match.kind === "ambiguous") {
+            return now.onNotice({
+              kind: "ambiguous",
+              candidates: match.candidates,
+            });
+          }
+          const heard = transcripts.find((t) => t.trim() !== "")?.trim();
+          now.onNotice(
+            heard ? { kind: "not-recognized", heard } : { kind: "not-heard" },
+          );
+        },
+        onProblem: (problem) => {
+          if (!stillCurrent() || answered) return;
+          answered = true;
+          latest.current.onNotice({ kind: problem });
+        },
+        onEnd: () => {
+          if (!stillCurrent()) return;
+          session.current = null;
+          setListening(false);
+        },
+      },
+    );
+  }, [recognizer]);
+
+  const toggle = useCallback(() => {
+    if (session.current) cancel();
+    else if (enabled) void start();
+  }, [cancel, enabled, start]);
+
+  return { available: recognizer !== null, listening, toggle };
+}

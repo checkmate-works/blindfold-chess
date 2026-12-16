@@ -1697,6 +1697,23 @@
       "restore": "修正"
     }
   },
+  "voiceInput": {
+    "start": "音声で手を入力",
+    "stop": "聞き取りを止める",
+    "listening": "聞き取り中…",
+    "openSettings": "設定を開く",
+    "autoSubmit": "音声で入力した手をすぐに指す",
+    "autoSubmitDescription": "オフのときは、聞き取った手を入力欄に入れ、送信は自分で行います。",
+    "notice": {
+      "notRecognized": "「{{heard}}」を手として読み取れませんでした",
+      "ambiguous": "当てはまる手が複数あります: {{moves}}",
+      "notHeard": "聞き取れませんでした",
+      "unavailable": "この端末では、この言語の音声入力を使えません",
+      "failed": "音声入力を開始できませんでした",
+      "permissionDenied": "このアプリにマイクの使用が許可されていません",
+      "modelMissing": "音声認識用のデータをダウンロードしてから、もう一度お試しください"
+    }
+  },
   "deleteAccount": {
     "title": "アカウントを削除",
     "accountTitle": "削除するアカウント",

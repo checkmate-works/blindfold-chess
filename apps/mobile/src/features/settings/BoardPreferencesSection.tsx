@@ -12,6 +12,8 @@ import { spacing } from "../../theme";
 import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
+import { useVoiceInputSettings } from "../voice-input/settings";
+import { getSpeechRecognizer } from "../voice-input/speech-recognizer";
 
 /**
  * The board-preferences block of the settings tab: everything the mobile
@@ -32,6 +34,8 @@ export function BoardPreferencesSection() {
   const { t } = useTranslation();
   const { preferences, updatePreferences, resetPreferences } =
     useGamePreferences();
+  const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
+    useVoiceInputSettings();
 
   return (
     <View style={styles.section}>
@@ -79,6 +83,15 @@ export function BoardPreferencesSection() {
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
         />
+        {/* Only where the keypad has its microphone key. */}
+        {getSpeechRecognizer() !== null && (
+          <SwitchRow
+            label={t("voiceInput.autoSubmit")}
+            description={t("voiceInput.autoSubmitDescription")}
+            value={voiceSettings.autoSubmit}
+            onChange={(autoSubmit) => updateVoiceSettings({ autoSubmit })}
+          />
+        )}
       </ListSection>
       <ListSection>
         <ListRow

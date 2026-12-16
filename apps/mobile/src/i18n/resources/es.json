@@ -1697,6 +1697,23 @@
       "restore": "Editar"
     }
   },
+  "voiceInput": {
+    "start": "Decir una jugada",
+    "stop": "Dejar de escuchar",
+    "listening": "Escuchando…",
+    "openSettings": "Abrir Ajustes",
+    "autoSubmit": "Jugar al instante las jugadas dictadas",
+    "autoSubmitDescription": "Si está desactivado, la jugada dictada se escribe en el campo y la envías tú.",
+    "notice": {
+      "notRecognized": "No se pudo leer «{{heard}}» como una jugada",
+      "ambiguous": "Coincide más de una jugada: {{moves}}",
+      "notHeard": "No se oyó nada",
+      "unavailable": "La entrada por voz no está disponible en este dispositivo en este idioma",
+      "failed": "No se pudo iniciar la entrada por voz",
+      "permissionDenied": "Esta app no tiene permiso para usar el micrófono",
+      "modelMissing": "Descarga los datos de voz y vuelve a intentarlo"
+    }
+  },
   "deleteAccount": {
     "title": "Eliminar Cuenta",
     "accountTitle": "Cuenta a eliminar",

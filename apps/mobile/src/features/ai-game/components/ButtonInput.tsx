@@ -1,7 +1,7 @@
 import { useImperativeHandle, type ReactNode, type Ref } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Check, Delete, Trash2 } from "lucide-react-native";
+import { Check, Delete, Mic, Trash2 } from "lucide-react-native";
 
 import {
   ANNOTATION_BUTTONS,
@@ -41,6 +41,11 @@ const KEY_LABEL_MAX_FONT_SCALE = 1.3;
  * longest move ("exd8=Q+") still fits on its one line.
  */
 const PREVIEW_MAX_FONT_SCALE = 1.5;
+/**
+ * The same cap while the field also holds the microphone key, which takes
+ * 44pt of its width: the longest move then fits up to 1.2x.
+ */
+const PREVIEW_WITH_VOICE_MAX_FONT_SCALE = 1.2;
 
 /** What a screen can do to the keypad from outside. */
 export type ButtonInputHandle = {
@@ -49,6 +54,21 @@ export type ButtonInputHandle = {
    * move was rejected.
    */
   clear: () => void;
+  /**
+   * Puts a whole move in the field, as if it had been typed: a move that
+   * was spoken, left there for the player to send or correct.
+   */
+  setInput: (move: string) => void;
+};
+
+/**
+ * The microphone key of a screen that takes spoken moves
+ * (`useVoiceMoveInput`). The keypad only draws it: what is heard comes
+ * back through `ref.setInput` or is played by the screen.
+ */
+export type ButtonInputVoice = {
+  listening: boolean;
+  onToggle: () => void;
 };
 
 type ButtonInputProps = {
@@ -71,6 +91,8 @@ type ButtonInputProps = {
    * picture takes no touches.
    */
   demo?: { input: string; submittable: boolean };
+  /** Present where moves can be spoken; adds the microphone key. */
+  voice?: ButtonInputVoice;
 };
 
 const PIECE_ICON_SIZE = 24;
@@ -95,6 +117,12 @@ const ACTION_ICON_SIZE = 20;
  *
  * The piece icons take the colour of the side to move, read from `fen`,
  * because whoever is typing is always that side.
+ *
+ * With `voice`, a microphone key sits at the end of the field, where
+ * search fields keep theirs: a spoken move is another way to fill the
+ * field, and none of the key rows has 44pt to spare on a phone. While the
+ * microphone is open the field says so in place of the move and the
+ * microphone turns red, the colour recording has everywhere.
  */
 export function ButtonInput({
   fen,
@@ -103,6 +131,7 @@ export function ButtonInput({
   onEdit,
   ref,
   demo,
+  voice,
 }: ButtonInputProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -111,8 +140,8 @@ export function ButtonInput({
   const pieceColor = isBlackToMoveFromFen(fen) ? "b" : "w";
 
   const n = useNotationInput({ fen, onSubmit });
-  const { clear } = n;
-  useImperativeHandle(ref, () => ({ clear }), [clear]);
+  const { clear, setInput } = n;
+  useImperativeHandle(ref, () => ({ clear, setInput }), [clear, setInput]);
   // Every editing key goes through here so the caller can drop a message
   // about the move being edited.
   const edit =
@@ -207,14 +236,53 @@ export function ButtonInput({
             { backgroundColor: colors.background, borderColor: colors.border },
           ]}
         >
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={PREVIEW_MAX_FONT_SCALE}
-            testID="move-preview"
-            style={[styles.previewText, { color: colors.foreground }]}
-          >
-            {input}
-          </Text>
+          {voice?.listening ? (
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={PREVIEW_WITH_VOICE_MAX_FONT_SCALE}
+              accessibilityLiveRegion="polite"
+              style={[styles.listeningText, { color: colors.mutedForeground }]}
+            >
+              {t("voiceInput.listening")}
+            </Text>
+          ) : (
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={
+                voice
+                  ? PREVIEW_WITH_VOICE_MAX_FONT_SCALE
+                  : PREVIEW_MAX_FONT_SCALE
+              }
+              testID="move-preview"
+              style={[styles.previewText, { color: colors.foreground }]}
+            >
+              {input}
+            </Text>
+          )}
+          {voice && (
+            <Pressable
+              onPress={voice.onToggle}
+              disabled={disabled}
+              accessibilityRole="button"
+              accessibilityLabel={
+                voice.listening ? t("voiceInput.stop") : t("voiceInput.start")
+              }
+              accessibilityState={{ disabled, selected: voice.listening }}
+              testID="move-voice"
+              style={({ pressed }) => [
+                styles.voiceKey,
+                {
+                  backgroundColor: pressed ? colors.muted : "transparent",
+                  opacity: disabled ? 0.5 : 1,
+                },
+              ]}
+            >
+              <Mic
+                size={ACTION_ICON_SIZE}
+                color={voice.listening ? colors.destructive : colors.foreground}
+              />
+            </Pressable>
+          )}
         </View>
         <Key
           onPress={edit(n.backspace)}
@@ -393,14 +461,31 @@ const styles = StyleSheet.create({
   preview: {
     flex: 1,
     height: 56,
-    justifyContent: "center",
-    paddingHorizontal: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: spacing.md,
     borderRadius: borderRadius.md,
     borderWidth: 1,
+    overflow: "hidden",
   },
   previewText: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
     fontFamily: monoFont,
+    flex: 1,
+    marginRight: spacing.md,
+  },
+  listeningText: {
+    fontSize: fontSize.sm,
+    flex: 1,
+  },
+  // Inside the field, as tall as it and a touch target wide. The text
+  // before it gives up its right margin so the two do not drift apart.
+  voiceKey: {
+    width: touchTarget.minSize,
+    alignSelf: "stretch",
+    marginLeft: -spacing.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
