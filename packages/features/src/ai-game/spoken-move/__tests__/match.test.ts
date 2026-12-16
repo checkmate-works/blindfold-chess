@@ -213,11 +213,24 @@ describe("matchSpokenMove", () => {
       ["ないとえふさん", "Nf3"],
       ["ナイトエフ３", "Nf3"],
       ["内藤F3", "Nf3"],
+      ["ナイトシースリー", "Nc3"],
+      ["Nights C3", "Nc3"],
+      ["Night シースリー", "Nc3"],
+      ["Knight C3", "Nc3"],
       ["ナイトをf3に", "Nf3"],
       ["ナイトf3チェック", "Nf3"],
     ])("reads %j from the starting position as %s", (said, san) => {
       expect(matchSpokenMove(START, [said], "ja")).toEqual(move(san));
     });
+
+    it.each(["Nights", "Siri", "シーズ"])(
+      "does not infer a square from %j",
+      (fragment) => {
+        expect(matchSpokenMove(START, [fragment], "ja")).toEqual({
+          kind: "none",
+        });
+      },
+    );
 
     it("reads に as rank 2 where a rank belongs", () => {
       const afterE4E5 =

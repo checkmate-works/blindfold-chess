@@ -130,6 +130,11 @@ const JA: SpokenLexicon = {
   ルック: piece("r"),
   ビショップ: piece("b"),
   ナイト: piece("n"),
+  // Japanese dictation can switch scripts mid-move. Ignoring the
+  // English word in "Nights C3" would play the pawn instead.
+  knight: piece("n"),
+  night: piece("n"),
+  nights: piece("n"),
   // What dictation writes for "ナイト" when it hears a surname.
   内藤: piece("n"),
   ポーン: piece("p"),
