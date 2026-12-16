@@ -176,6 +176,12 @@ image by default. To try the other paths, set `AVATAR_CHECK_STUB` in
 - `unavailable`: every upload fails with 503 `check_unavailable` and nothing
   is stored.
 - Any other value fails like `unavailable`, so a typo cannot pass an image.
+  An empty value (`AVATAR_CHECK_STUB=`) is the exception: it reads as unset
+  and passes.
+
+The avatar-check cron sees the same answers. With `unavailable` or an
+unknown value it counts each row as `failed`, leaves it unchecked for a later
+run and goes on to the next row; the run itself still completes.
 
 The per-member limit and the daily budget count stub checks as they count
 real ones. What each value does in full:
