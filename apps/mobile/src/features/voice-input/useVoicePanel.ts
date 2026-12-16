@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import * as Localization from "expo-localization";
 import { spokenMoveText } from "@blindfold-chess/features/ai-game/spoken-move";
-import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
 import { deviceMoveSpeaker, type MoveSpeaker } from "./move-speaker";
@@ -84,8 +82,8 @@ type Options = {
  * @description
  * On the player's turn the microphone opens by itself. A failed segment
  * leaves it open. If the service also ends that session, it reopens
- * after a short pause. The AI's reply is read aloud
- * (`speakAiMoves`), and listening waits until the voice is done, so the
+ * after a short pause. The AI's reply is read aloud in
+ * English (`speakAiMoves`), and listening waits until the voice is done, so the
  * recognizer never writes down the app's own voice. A recognized move is
  * played at once, or with `autoSubmit` off put in the field and listening
  * stops until the player sends it or presses the microphone to say it
@@ -109,8 +107,6 @@ export function useVoicePanel({
   recognizer,
   speaker = deviceMoveSpeaker,
 }: Options) {
-  const { i18n } = useTranslation();
-  const locale = findSupportedLocale(i18n.language) ?? "en";
   const [hold, setHold] = useState<{ fen: string; hold: Hold } | null>(null);
   const [retry, setRetry] = useState<{
     fen: string;
@@ -161,19 +157,21 @@ export function useVoicePanel({
 
   // The AI's reply, read once per move while the panel is open; a move made
   // while it is closed is only marked as dealt with.
-  const latest = useRef({ aiMove, locale });
+  const latest = useRef(aiMove);
   useEffect(() => {
-    latest.current = { aiMove, locale };
+    latest.current = aiMove;
   });
   useEffect(() => {
     if (aiMoveSignal === handledSignal) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
     setHandledSignal(aiMoveSignal);
-    const { aiMove: move, locale: now } = latest.current;
+    const move = latest.current;
     if (!speechDue || move === null) return;
-    const text = spokenMoveText(move, now);
+    // Read in English whatever the app's language (`spokenMoveText` says
+    // why), by an English voice the device has, as the words are English.
+    const text = spokenMoveText(move);
     const lang = recognitionLanguage(
-      now,
+      "en",
       Localization.getLocales().map((l) => l.languageTag),
     );
     setSpeaking(text);
