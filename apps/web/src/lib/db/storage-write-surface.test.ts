@@ -37,7 +37,22 @@ describe('Storage image validation boundary', () => {
     'ad_creatives_update_admin',
     'ad_creatives_select_public',
     'ad_creatives_delete_admin',
+    'game_gifs_select_public',
   ])('withdraws the previously deployed %s policy', (name) => {
     expect(sql).toContain(`DROP POLICY IF EXISTS "${name}" ON storage.objects;`);
   });
+
+  it.each(['avatars', 'post-images', 'game-gifs'])(
+    'gives client roles no policy that lists the %s bucket',
+    (bucket) => {
+      // A public bucket serves a file by URL with no policy. A SELECT policy
+      // on it adds LIST, which enumerates the member or game ids in the keys.
+      const policies = [
+        ...sql.matchAll(/CREATE\s+POLICY\s+"[^"]+"\s+ON\s+storage\.objects\s+([^;]+);/gi),
+      ];
+      for (const [, body] of policies) {
+        expect(body).not.toContain(`'${bucket}'`);
+      }
+    }
+  );
 });
