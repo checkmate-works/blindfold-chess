@@ -44,9 +44,16 @@ const SKIP: SpokenToken[] = [];
 
 /**
  * Read the same in every language: castling as it is written (the hyphens
- * are gone by the time a key is looked up) and the radiotelephony alphabet,
+ * are gone by the time a key is looked up), the radiotelephony alphabet,
  * which players fall back on when a recognizer keeps mishearing a letter
- * name.
+ * name, and the English names of the pieces and of castling.
+ *
+ * The English names are here because the AI's move is read aloud in English
+ * whatever the app's language (`spokenMoveText`), so a player repeats
+ * "bishop c4" to a Spanish recognizer, and because Japanese dictation
+ * switches scripts mid-move and writes "Nights C3" or "Queen D4". A piece
+ * name that is not read is stepped over, and what is left ("c4") is a pawn
+ * move. None of these words is one in Spanish or Portuguese.
  */
 const COMMON: SpokenLexicon = {
   oo: [...CASTLE, ...SHORT],
@@ -62,25 +69,33 @@ const COMMON: SpokenLexicon = {
   foxtrot: file("f"),
   golf: file("g"),
   hotel: file("h"),
-};
-
-/**
- * English. Beside the names themselves it lists what dictation writes for
- * them when it hears a word rather than a chess term: "night" for knight,
- * "for" for four, "see" for c. "to" is left out on purpose: in "knight to
- * f3" it is not rank 2, and a rank 2 is nearly always written as a digit.
- */
-const EN: SpokenLexicon = {
   king: piece("k"),
   queen: piece("q"),
   rook: piece("r"),
-  rock: piece("r"),
   bishop: piece("b"),
   knight: piece("n"),
   night: piece("n"),
+  nights: piece("n"),
+  pawn: piece("p"),
+  castle: CASTLE,
+  castles: CASTLE,
+  castling: CASTLE,
+  kingside: SHORT,
+  "king side": SHORT,
+  queenside: LONG,
+  "queen side": LONG,
+};
+
+/**
+ * English. Beside the names in `COMMON` it lists what dictation writes
+ * when it hears a word rather than a chess term: "rock" for rook, "for"
+ * for four, "see" for c. "to" is left out on purpose: in "knight to
+ * f3" it is not rank 2, and a rank 2 is nearly always written as a digit.
+ */
+const EN: SpokenLexicon = {
+  rock: piece("r"),
   nite: piece("n"),
   horse: piece("n"),
-  pawn: piece("p"),
   pond: piece("p"),
   bee: file("b"),
   be: file("b"),
@@ -103,15 +118,8 @@ const EN: SpokenLexicon = {
   seven: rank("7"),
   eight: rank("8"),
   ate: rank("8"),
-  castle: CASTLE,
-  castles: CASTLE,
-  castling: CASTLE,
   short: SHORT,
-  kingside: SHORT,
-  "king side": SHORT,
   long: LONG,
-  queenside: LONG,
-  "queen side": LONG,
 };
 
 /**
@@ -130,11 +138,6 @@ const JA: SpokenLexicon = {
   ルック: piece("r"),
   ビショップ: piece("b"),
   ナイト: piece("n"),
-  // Japanese dictation can switch scripts mid-move. Ignoring the
-  // English word in "Nights C3" would play the pawn instead.
-  knight: piece("n"),
-  night: piece("n"),
-  nights: piece("n"),
   // What dictation writes for "ナイト" when it hears a surname.
   内藤: piece("n"),
   ポーン: piece("p"),

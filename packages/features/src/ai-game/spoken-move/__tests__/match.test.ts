@@ -301,6 +301,30 @@ describe("matchSpokenMove", () => {
     });
   });
 
+  describe("English names in another app language", () => {
+    // After 1.e4 e5 2.Nf3 Nc6: the bishop and the c-pawn can both reach c4.
+    const BISHOP_OR_C_PAWN =
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3";
+
+    it.each(["ja", "es", "pt-BR"] as const)(
+      "reads the piece the AI's voice names, in %s",
+      (locale) => {
+        expect(matchSpokenMove(START, ["knight f3"], locale)).toEqual(
+          move("Nf3"),
+        );
+        expect(
+          matchSpokenMove(BISHOP_OR_C_PAWN, ["Bishop C4"], locale),
+        ).toEqual(move("Bc4"));
+        expect(
+          matchSpokenMove(BOTH_CASTLINGS, ["castles kingside"], locale),
+        ).toEqual(move("O-O"));
+        expect(
+          matchSpokenMove(BOTH_CASTLINGS, ["castles queenside"], locale),
+        ).toEqual(move("O-O-O"));
+      },
+    );
+  });
+
   describe("Brazilian Portuguese", () => {
     it.each([
       ["e4", "e4"],
