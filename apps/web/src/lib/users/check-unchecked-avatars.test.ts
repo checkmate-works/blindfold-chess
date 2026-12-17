@@ -253,6 +253,29 @@ describe('checkUncheckedAvatars', () => {
     expect(Sentry.captureMessage).not.toHaveBeenCalled();
   });
 
+  it('judges an avatar stored under its original extension, reading the object its URL names', async () => {
+    const row = addAvatar(
+      'legacy',
+      { avatarUrl: 'https://storage.test/avatars/legacy/avatar.png?t=1' },
+      false
+    );
+    state.objects.set('legacy/avatar.png', webp);
+    check.mockResolvedValue({ verdict: 'passed' });
+
+    expect(await checkUncheckedAvatars()).toEqual({ checked: 1, passed: 1, flagged: 0, failed: 0 });
+    expect(state.downloads).toEqual(['legacy/avatar.png']);
+    expect(row).toMatchObject({ avatarCheckUrl: row.avatarUrl, avatarCheckVerdict: 'passed' });
+  });
+
+  it("counts a row whose URL names another member's folder as failed without reading it", async () => {
+    addAvatar('u1', { avatarUrl: 'https://storage.test/avatars/u2/avatar.webp?t=1' });
+    state.objects.set('u2/avatar.webp', webp);
+
+    expect(await checkUncheckedAvatars()).toEqual({ checked: 1, passed: 0, flagged: 0, failed: 1 });
+    expect(state.downloads).toEqual([]);
+    expect(check).not.toHaveBeenCalled();
+  });
+
   it('counts a row whose object is missing from Storage as failed and goes on to the next', async () => {
     const missing = addAvatar('missing', {}, false);
     const next = addAvatar('next');
