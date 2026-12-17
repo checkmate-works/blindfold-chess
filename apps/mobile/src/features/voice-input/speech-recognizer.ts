@@ -25,6 +25,8 @@ export type SpeechEvents = {
   /** Alternatives for the current segment. A final segment need not end listening. */
   onTranscripts: (transcripts: string[], isFinal: boolean) => void;
   onProblem: (problem: SpeechProblem) => void;
+  /** The input level, 0 (nothing audible) to 1, about ten times a second. */
+  onVolume: (level: number) => void;
   /** Always last, whatever came before it. */
   onEnd: () => void;
 };
@@ -60,7 +62,8 @@ export type SpeechRecognizer = {
   downloadOnDeviceModel: (lang: string) => void;
   /**
    * Listens for one move and returns the function that stops
-   * delivering its events. `phrases` are words to expect.
+   * delivering its events. `phrases` are what to expect: the chess words
+   * of the language and the moves of the position (`spokenMovePhrases`).
    */
   listen: (
     options: { lang: string; phrases: readonly string[] },
@@ -159,6 +162,10 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
           );
         }),
         native.addListener("nomatch", () => events.onProblem("not-heard")),
+        // The module reports -2 to 10 and calls anything below 0 inaudible.
+        native.addListener("volumechange", (event) =>
+          events.onVolume(Math.min(Math.max(event.value / 10, 0), 1)),
+        ),
         native.addListener("error", (event) => {
           // The app's own `abort` needs no telling.
           if (event.error === "aborted") return;
@@ -184,6 +191,7 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
         contextualStrings: [...phrases],
         iosTaskHint: "dictation",
         androidAudioFocus: false,
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },
       });
       return stop;
     },

@@ -16,17 +16,19 @@ import {
  *
  * - `starting`: waiting for permission, the language model or native readiness.
  * - `listening`: the microphone is open. `retry` is what the previous try
- *   in this position was told, while it listens again.
+ *   in this position was told, while it listens again. `heard` is what
+ *   the recognizer has written of the words being said.
  * - `speaking`: the AI's reply is being read aloud (`text`).
  * - `waiting`: not the player's turn; listening starts when it is.
  * - `confirm`: `move` was heard and waits in the field for the submit key
- *   (spoken moves are not played at once).
+ *   (spoken moves are not played at once, or this one was not heard
+ *   clearly enough to play).
  * - `paused`: nothing is listened to until the microphone is pressed:
  *   the player stopped it, or `notice` is why it stopped by itself.
  */
 export type VoicePanelStatus =
   | { kind: "starting" }
-  | { kind: "listening"; retry?: VoiceNotice }
+  | { kind: "listening"; retry?: VoiceNotice; heard?: string }
   | { kind: "speaking"; text: string }
   | { kind: "waiting" }
   | { kind: "confirm"; move: AlgebraicNotation }
@@ -58,6 +60,12 @@ type Options = {
   fen: string;
   /** Whether the player may enter a move now. */
   enabled: boolean;
+  /**
+   * Whether the microphone is kept closed for now, while the voice still
+   * reads the AI's move: the help is up, whose examples a player may read
+   * aloud.
+   */
+  suspended?: boolean;
   /** Whether a recognized move is played at once (`autoSubmit`). */
   autoSubmit: boolean;
   /** Whether the AI's reply is read aloud (`speakAiMoves`). */
@@ -87,17 +95,21 @@ type Options = {
  * recognizer never writes down the app's own voice. A recognized move is
  * played at once, or with `autoSubmit` off put in the field and listening
  * stops until the player sends it or presses the microphone to say it
- * again.
+ * again. A move the recognizer may have got wrong (`onUnsureMove`) waits
+ * in the field whatever `autoSubmit` says: a move played in a game stays
+ * played.
  *
  * Listening stops by itself when nothing was heard or the device refused
  * (`listensAgainAfter`), and whenever the player presses the microphone;
  * pressing it again starts over. A new position clears all of that: the
- * next turn listens again.
+ * next turn listens again. `suspended` closes the microphone without any
+ * of that: listening picks up where it was once it is lifted.
  */
 export function useVoicePanel({
   open,
   fen,
   enabled,
+  suspended = false,
   autoSubmit,
   speakAiMoves,
   aiMoveSignal,
@@ -132,23 +144,29 @@ export function useVoicePanel({
     },
     [fen],
   );
-  const acceptMove = useCallback(
+  const holdMove = useCallback(
     (san: AlgebraicNotation) => {
       setRetry(null);
-      if (autoSubmit) {
-        setHold({ fen, hold: { kind: "stopped" } });
-        return onMove(san);
-      }
       setHold({ fen, hold: { kind: "move", move: san } });
       onHeardMove(san);
     },
-    [autoSubmit, onMove, onHeardMove, fen],
+    [fen, onHeardMove],
+  );
+  const acceptMove = useCallback(
+    (san: AlgebraicNotation) => {
+      if (!autoSubmit) return holdMove(san);
+      setRetry(null);
+      setHold({ fen, hold: { kind: "stopped" } });
+      onMove(san);
+    },
+    [autoSubmit, fen, onMove, holdMove],
   );
 
   const voice = useVoiceMoveInput({
     fen,
-    enabled: open && enabled && speaking === null && !speechDue,
+    enabled: open && enabled && !suspended && speaking === null && !speechDue,
     onMove: acceptMove,
+    onUnsureMove: holdMove,
     onNotice,
     recognizer,
   });
@@ -206,6 +224,7 @@ export function useVoicePanel({
   const canListen =
     voice.available &&
     open &&
+    !suspended &&
     enabled &&
     speaking === null &&
     !speechDue &&
@@ -233,19 +252,27 @@ export function useVoicePanel({
 
   let status: VoicePanelStatus;
   if (speaking !== null) status = { kind: "speaking", text: speaking };
-  else if (voice.listening) status = { kind: "listening", retry: currentRetry };
-  else if (!enabled) status = { kind: "waiting" };
+  else if (voice.listening) {
+    status = {
+      kind: "listening",
+      retry: currentRetry,
+      heard: voice.heard ?? undefined,
+    };
+  } else if (!enabled) status = { kind: "waiting" };
   else if (currentHold?.kind === "move") {
     status = { kind: "confirm", move: currentHold.move };
   } else if (currentHold?.kind === "notice") {
     status = { kind: "paused", notice: currentHold.notice };
-  } else if (currentHold?.kind === "stopped") status = { kind: "paused" };
+  } else if (currentHold?.kind === "stopped" || suspended) {
+    status = { kind: "paused" };
+  }
   // Between two tries, or while the permission prompt is up.
   else status = { kind: "starting" };
 
   return {
     available: voice.available,
     listening: voice.listening,
+    subscribeVolume: voice.subscribeVolume,
     status,
     toggleMicrophone,
   };

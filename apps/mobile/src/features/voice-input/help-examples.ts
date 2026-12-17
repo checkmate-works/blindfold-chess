@@ -1,0 +1,96 @@
+/**
+ * The spoken moves the voice help shows (音声入力の説明の例文): each a
+ * phrase, in the app's language, and the move it is read as in a position.
+ *
+ * @description
+ * The phrase is the `voiceHelp.examples.<key>` string, so that it reads as
+ * a player of the language says it ("ナイト エフ スリー", "caballo f3").
+ * The position and the move are here, where a test plays every phrase of
+ * every language through the matcher: a help that shows a phrase the
+ * matcher does not read, or reads as some other move, fails the build
+ * instead of misleading a player.
+ *
+ * `other` is a second way to say the first example, which differs by
+ * language: the piece's English name where the app is not in English (the
+ * AI's move is read aloud in English everywhere, so it is what a player
+ * hears and repeats), and the two squares where it is.
+ */
+export type VoiceHelpExample = {
+  key: VoiceHelpExampleKey;
+  fen: string;
+  san: string;
+};
+
+export type VoiceHelpExampleKey =
+  | "piece"
+  | "pawn"
+  | "other"
+  | "pieceTo"
+  | "pieceTakes"
+  | "pawnTakes"
+  | "castleShort"
+  | "castleLong"
+  | "promotion"
+  | "byFile"
+  | "bySquare"
+  | "alphabet";
+
+export type VoiceHelpPageKey =
+  "basics" | "captures" | "special" | "twoPieces" | "trouble";
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+// After 1.e4 e5 2.Nf3 d6 3.d4 exd4: the knight and the queen can both take
+// on d4.
+const PIECE_CAPTURE =
+  "rnbqkbnr/ppp2ppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4";
+// After 1.e4 d5: the e-pawn can take on d5 or push to e5.
+const PAWN_CAPTURE =
+  "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+// White may castle either side.
+const BOTH_CASTLINGS = "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1";
+// A white pawn on e7 promotes on e8 with check.
+const PROMOTION = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
+// Knights on b1 and f3 can both reach d2.
+const TWO_KNIGHTS = "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1";
+
+/** The help's pages in order, each with the examples under its text. */
+export const VOICE_HELP_PAGES: readonly {
+  key: VoiceHelpPageKey;
+  examples: readonly VoiceHelpExample[];
+}[] = [
+  {
+    key: "basics",
+    examples: [
+      { key: "piece", fen: START, san: "Nf3" },
+      { key: "other", fen: START, san: "Nf3" },
+      { key: "pawn", fen: START, san: "e4" },
+    ],
+  },
+  {
+    key: "captures",
+    examples: [
+      { key: "pieceTo", fen: PIECE_CAPTURE, san: "Qxd4" },
+      { key: "pieceTakes", fen: PIECE_CAPTURE, san: "Nxd4" },
+      { key: "pawnTakes", fen: PAWN_CAPTURE, san: "exd5" },
+    ],
+  },
+  {
+    key: "special",
+    examples: [
+      { key: "castleShort", fen: BOTH_CASTLINGS, san: "O-O" },
+      { key: "castleLong", fen: BOTH_CASTLINGS, san: "O-O-O" },
+      { key: "promotion", fen: PROMOTION, san: "e8=Q+" },
+    ],
+  },
+  {
+    key: "twoPieces",
+    examples: [
+      { key: "byFile", fen: TWO_KNIGHTS, san: "Nbd2" },
+      { key: "bySquare", fen: TWO_KNIGHTS, san: "Nfd2" },
+    ],
+  },
+  {
+    key: "trouble",
+    examples: [{ key: "alphabet", fen: START, san: "e4" }],
+  },
+];

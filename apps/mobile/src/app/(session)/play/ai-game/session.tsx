@@ -440,12 +440,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     game.isPlayerTurn &&
     !game.isAiThinking &&
     game.gameStatus === "in_progress";
+  const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
   const voice = useVoicePanel({
     // Until the stored mode is read, so a player who left the keypad open
     // is never listened to.
     open: dockLoaded && dockSettings.mode === "voice",
     fen: currentFen,
     enabled: canTypeMove,
+    suspended: voiceHelpOpen,
     autoSubmit: voiceSettings.autoSubmit,
     speakAiMoves: voiceSettings.speakAiMoves,
     aiMoveSignal: game.aiMoveSignal,
@@ -982,7 +984,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
                 ? {
                     status: voice.status,
                     listening: voice.listening,
+                    subscribeVolume: voice.subscribeVolume,
                     onToggleMicrophone: voice.toggleMicrophone,
+                    onHelpOpenChange: setVoiceHelpOpen,
                     settings: voiceSettings,
                     onSettingsChange: updateVoiceSettings,
                     onOpenSystemSettings: () => void Linking.openSettings(),

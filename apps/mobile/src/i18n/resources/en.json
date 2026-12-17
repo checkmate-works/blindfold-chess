@@ -1713,6 +1713,46 @@
       "modelMissing": "Download the speech data, then try again"
     }
   },
+  "voiceHelp": {
+    "open": "How to say a move",
+    "exampleLabel": "Say “{{phrase}}” to play {{move}}",
+    "pages": {
+      "basics": {
+        "title": "Say the piece, then the square",
+        "body": "Name the piece and the square it goes to. A pawn needs only its square. Naming the square a piece leaves and the square it goes to works too."
+      },
+      "captures": {
+        "title": "Captures and checks",
+        "body": "A capture is played by its destination alone. “Takes” and “check” can be said or left out. For a pawn capture, say the file the pawn stands on first."
+      },
+      "special": {
+        "title": "Castling and promotion",
+        "body": "Say which side you castle on. Where only one side is possible, “castle” is enough. To promote, say the piece after the square."
+      },
+      "twoPieces": {
+        "title": "When two pieces can go there",
+        "body": "Add the file or rank the piece stands on, or say both squares. If you leave it out, the moves that fit are listed for you."
+      },
+      "trouble": {
+        "title": "When a move is not picked up",
+        "body": "The words appear on screen as they are heard, so you can see what your move was taken for. If a letter keeps being misheard, say alpha, bravo, charlie, delta, echo, foxtrot, golf or hotel instead. A move that was not heard clearly is not played at once: it waits in the field for ✓."
+      }
+    },
+    "examples": {
+      "piece": "knight f3",
+      "pawn": "e4",
+      "other": "g1 f3",
+      "pieceTo": "queen d4",
+      "pieceTakes": "knight takes d4",
+      "pawnTakes": "e takes d5",
+      "castleShort": "castle kingside",
+      "castleLong": "castle queenside",
+      "promotion": "e8 queen",
+      "byFile": "knight b d2",
+      "bySquare": "f3 d2",
+      "alphabet": "echo 4"
+    }
+  },
   "moveInputDock": {
     "choose": "Choose the keyboard or your voice to enter a move",
     "keys": "Keyboard",
@@ -1730,7 +1770,8 @@
       "starting": "Preparing microphone",
       "startingHint": "Wait for “Listening” before speaking",
       "listening": "Listening",
-      "listeningHint": "Say your move (for example, “knight f3”)",
+      "listeningHint": "Say your move. Tap ? for examples",
+      "hearing": "“{{heard}}”",
       "sayAgain": ". Say it again.",
       "speaking": "Reading the AI's move. Listening starts again when it is done.",
       "waiting": "The AI's turn",

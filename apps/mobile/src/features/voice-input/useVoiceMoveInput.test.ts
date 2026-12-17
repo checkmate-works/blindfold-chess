@@ -72,19 +72,21 @@ function setup(
   props: { fen?: string; enabled?: boolean } = {},
 ) {
   const onMove = vi.fn();
+  const onUnsureMove = vi.fn();
   const onNotice = vi.fn();
   const hook = renderHook(
     (p: { fen: string; enabled: boolean }) =>
       useVoiceMoveInput({
         ...p,
         onMove,
+        onUnsureMove,
         onNotice,
         recognizer: fake.recognizer,
       }),
     { initialProps: { fen: START, enabled: true, ...props } },
   );
   const tap = () => act(async () => hook.result.current.toggle());
-  return { ...hook, ...fake, onMove, onNotice, tap };
+  return { ...hook, ...fake, onMove, onUnsureMove, onNotice, tap };
 }
 
 describe("useVoiceMoveInput", () => {
@@ -94,6 +96,7 @@ describe("useVoiceMoveInput", () => {
         fen: START,
         enabled: true,
         onMove: vi.fn(),
+        onUnsureMove: vi.fn(),
         onNotice: vi.fn(),
       }),
     );
@@ -146,6 +149,62 @@ describe("useVoiceMoveInput", () => {
     act(() => events.onEnd());
     expect(onMove).toHaveBeenCalledExactlyOnceWith("Nc3");
     expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it("hands over an unsure move apart, and only once it is final", async () => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove, onUnsureMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["nine f3"], false));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onUnsureMove).not.toHaveBeenCalled();
+    act(() => events.onTranscripts(["nine f3"], true));
+    expect(onUnsureMove).toHaveBeenCalledExactlyOnceWith("f3");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("hands over an unsure interim when the session ends without a final", async () => {
+    const { recognizer, tap, onMove, onUnsureMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["nine f3"], false));
+    act(() => events.onEnd());
+    expect(onUnsureMove).toHaveBeenCalledExactlyOnceWith("f3");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("shows the words of the utterance in progress, until it is answered", async () => {
+    const { recognizer, tap, result } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    expect(result.current.heard).toBeNull();
+    act(() => events.onTranscripts(["", "bish"], false));
+    expect(result.current.heard).toBe("bish");
+    act(() => events.onTranscripts(["bishop z9"], true));
+    expect(result.current.heard).toBeNull();
+    act(() => events.onTranscripts(["kni"], false));
+    expect(result.current.heard).toBe("kni");
+    await tap();
+    expect(result.current.heard).toBeNull();
+  });
+
+  it("passes the input level on while it listens, and silence once it stops", async () => {
+    const { recognizer, tap, result } = setup();
+    const levels: number[] = [];
+    const unsubscribe = result.current.subscribeVolume((l) => levels.push(l));
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onVolume(0.6));
+    await tap();
+    act(() => events.onVolume(0.9));
+    expect(levels).toEqual([0.6, 0]);
+    unsubscribe();
+    await tap();
+    act(() => recognizer.listen.mock.calls[1][1].onVolume(0.3));
+    expect(levels).toEqual([0.6, 0]);
   });
 
   it("discards pending guesses and late readiness after cancellation", async () => {

@@ -14,20 +14,27 @@ import type { Locale, PieceType } from "@blindfold-chess/types";
  *   The matcher tries each reading and keeps the legal ones.
  * - `castle`: the word for castling, with no side.
  * - `side`: the side of a castling ("short", "queenside").
+ * - `unread`: one or more words in a row that the lexicon does not know
+ *   and that are no part of a move as far as it can tell ("hello", "無い").
+ *   It may be a piece name the recognizer wrote some other way, which is
+ *   why the matcher does not trust a pawn move that follows one.
  */
 export type SpokenToken =
   | { kind: "piece"; piece: PieceType }
   | { kind: "file"; file: string; optional?: true; orBishop?: true }
   | { kind: "rank"; rank: string; optional?: true }
   | { kind: "castle" }
-  | { kind: "side"; side: "k" | "q" };
+  | { kind: "side"; side: "k" | "q" }
+  | { kind: "unread" };
 
 /**
  * What a recognizer's words stand for, keyed by the word as the tokenizer
  * normalizes it: lower case, Latin diacritics removed, hiragana turned to
  * katakana, hyphens and `=` deleted. A key may be several words. An empty
- * list is a word to step over whole, listed because a shorter key would
- * otherwise match inside it ("アンパッサン" holds "サン", rank 3).
+ * list is a word to step over whole: one that is said around a move and
+ * names no part of it ("takes", "check", "を"), which would otherwise
+ * count as `unread`, or one a shorter key would match inside
+ * ("アンパッサン" holds "サン", rank 3).
  */
 export type SpokenLexicon = Readonly<Record<string, readonly SpokenToken[]>>;
 
@@ -44,9 +51,16 @@ const SKIP: SpokenToken[] = [];
 
 /**
  * Read the same in every language: castling as it is written (the hyphens
- * are gone by the time a key is looked up) and the radiotelephony alphabet,
+ * are gone by the time a key is looked up), the radiotelephony alphabet,
  * which players fall back on when a recognizer keeps mishearing a letter
- * name.
+ * name, and the English names of the pieces and of castling.
+ *
+ * The English names are here because the AI's move is read aloud in English
+ * whatever the app's language (`spokenMoveText`), so a player repeats
+ * "bishop c4" to a Spanish recognizer, and because Japanese dictation
+ * switches scripts mid-move and writes "Nights C3" or "Queen D4". A piece
+ * name that is not read is stepped over, and what is left ("c4") is a pawn
+ * move. None of these words is one in Spanish or Portuguese.
  */
 const COMMON: SpokenLexicon = {
   oo: [...CASTLE, ...SHORT],
@@ -62,25 +76,41 @@ const COMMON: SpokenLexicon = {
   foxtrot: file("f"),
   golf: file("g"),
   hotel: file("h"),
-};
-
-/**
- * English. Beside the names themselves it lists what dictation writes for
- * them when it hears a word rather than a chess term: "night" for knight,
- * "for" for four, "see" for c. "to" is left out on purpose: in "knight to
- * f3" it is not rank 2, and a rank 2 is nearly always written as a digit.
- */
-const EN: SpokenLexicon = {
   king: piece("k"),
   queen: piece("q"),
   rook: piece("r"),
-  rock: piece("r"),
   bishop: piece("b"),
   knight: piece("n"),
   night: piece("n"),
+  nights: piece("n"),
+  pawn: piece("p"),
+  castle: CASTLE,
+  castles: CASTLE,
+  castling: CASTLE,
+  kingside: SHORT,
+  "king side": SHORT,
+  queenside: LONG,
+  "queen side": LONG,
+  // What the AI's voice says around a move, and "x" as SAN writes a capture.
+  x: SKIP,
+  takes: SKIP,
+  to: SKIP,
+  promotes: SKIP,
+  check: SKIP,
+  checkmate: SKIP,
+  mate: SKIP,
+};
+
+/**
+ * English. Beside the names in `COMMON` it lists what dictation writes
+ * when it hears a word rather than a chess term: "rock" for rook, "for"
+ * for four, "see" for c. "to" is left out on purpose: in "knight to
+ * f3" it is not rank 2, and a rank 2 is nearly always written as a digit.
+ */
+const EN: SpokenLexicon = {
+  rock: piece("r"),
   nite: piece("n"),
   horse: piece("n"),
-  pawn: piece("p"),
   pond: piece("p"),
   bee: file("b"),
   be: file("b"),
@@ -103,15 +133,18 @@ const EN: SpokenLexicon = {
   seven: rank("7"),
   eight: rank("8"),
   ate: rank("8"),
-  castle: CASTLE,
-  castles: CASTLE,
-  castling: CASTLE,
   short: SHORT,
-  kingside: SHORT,
-  "king side": SHORT,
   long: LONG,
-  queenside: LONG,
-  "queen side": LONG,
+  take: SKIP,
+  capture: SKIP,
+  captures: SKIP,
+  promote: SKIP,
+  the: SKIP,
+  on: SKIP,
+  from: SKIP,
+  and: SKIP,
+  en: SKIP,
+  passant: SKIP,
 };
 
 /**
@@ -130,11 +163,6 @@ const JA: SpokenLexicon = {
   ルック: piece("r"),
   ビショップ: piece("b"),
   ナイト: piece("n"),
-  // Japanese dictation can switch scripts mid-move. Ignoring the
-  // English word in "Nights C3" would play the pawn instead.
-  knight: piece("n"),
-  night: piece("n"),
-  nights: piece("n"),
   // What dictation writes for "ナイト" when it hears a surname.
   内藤: piece("n"),
   ポーン: piece("p"),
@@ -192,6 +220,16 @@ const JA: SpokenLexicon = {
   アンパッサン: SKIP,
   プロモーション: SKIP,
   チェックメイト: SKIP,
+  チェック: SKIP,
+  テイクス: SKIP,
+  テイク: SKIP,
+  取ル: SKIP,
+  トル: SKIP,
+  // Particles, as the tokenizer's katakana writes them.
+  ヲ: SKIP,
+  ヘ: SKIP,
+  デ: SKIP,
+  カラ: SKIP,
 };
 
 /**
@@ -221,9 +259,20 @@ const ES: SpokenLexicon = {
   seis: rank("6"),
   siete: rank("7"),
   ocho: rank("8"),
+  // "echo" as a Spanish recognizer writes it.
+  eco: file("e"),
   enroque: CASTLE,
   corto: SHORT,
   largo: LONG,
+  por: SKIP,
+  captura: SKIP,
+  toma: SKIP,
+  come: SKIP,
+  corona: SKIP,
+  jaque: SKIP,
+  el: SKIP,
+  la: SKIP,
+  al: SKIP,
 };
 
 /**
@@ -254,11 +303,21 @@ const PT_BR: SpokenLexicon = {
   seis: rank("6"),
   sete: rank("7"),
   oito: rank("8"),
+  // "echo" as a Portuguese recognizer writes it.
+  eco: file("e"),
   roque: CASTLE,
   pequeno: SHORT,
   curto: SHORT,
   grande: LONG,
   longo: LONG,
+  por: SKIP,
+  captura: SKIP,
+  toma: SKIP,
+  come: SKIP,
+  promove: SKIP,
+  xeque: SKIP,
+  para: SKIP,
+  o: SKIP,
 };
 
 /** The words read in each app language, the common ones included. */

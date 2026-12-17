@@ -1,5 +1,12 @@
-import { useImperativeHandle, type ReactNode, type Ref } from "react";
 import {
+  useEffect,
+  useImperativeHandle,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
+  AccessibilityInfo,
   Keyboard as SystemKeyboard,
   Pressable,
   ScrollView,
@@ -24,7 +31,12 @@ import { MAX_NOTATION_INPUT_LENGTH } from "@blindfold-chess/features/ai-game/not
 import { useNotationInput } from "@blindfold-chess/features/ai-game/notation-input/client";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
-import { Button, ListSection, SwitchRow } from "../../../components";
+import {
+  Button,
+  InfoButton,
+  ListSection,
+  SwitchRow,
+} from "../../../components";
 import {
   borderRadius,
   fontSize,
@@ -34,8 +46,13 @@ import {
   touchTarget,
   useTheme,
 } from "../../../theme";
+import {
+  ListeningMeter,
+  type VolumeSubscription,
+} from "../../voice-input/ListeningMeter";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
+import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
 import type { InputDockMode } from "../input-dock-mode";
 import {
@@ -67,7 +84,15 @@ const STATUS_MARK_SIZE = 64;
 export type MoveInputDockVoice = {
   status: VoicePanelStatus;
   listening: boolean;
+  /** The microphone's input level while it listens. */
+  subscribeVolume: VolumeSubscription;
   onToggleMicrophone: () => void;
+  /**
+   * Told when the help on how to say a move opens and closes: the
+   * microphone must be closed while it is up, since a player reading an
+   * example aloud would play it.
+   */
+  onHelpOpenChange: (open: boolean) => void;
   settings: VoiceInputSettings;
   onSettingsChange: (changes: Partial<VoiceInputSettings>) => void;
   /** Opens the system settings, where a refused microphone is allowed. */
@@ -121,6 +146,16 @@ type MoveInputDockProps = {
  * panels exist, switches to the other one, so the switch is also where
  * the player looks. In the voice panel the large status mark is the
  * microphone switch: it stops listening, or starts again after a pause.
+ *
+ * While the microphone is open the mark shows the input level
+ * (`ListeningMeter`) in place of the microphone glyph, and the line under
+ * "Listening" the words as the recognizer writes them, so the player sees
+ * both that the voice arrives and what it is taken for before the move is
+ * read. Under Reduce Motion the glyph stays.
+ *
+ * The "?" at the end of the status row opens how to say a move
+ * (`VoiceHelpSheet`). The status line itself only asks for the move: one
+ * example there read as the only phrase that works.
  */
 export function MoveInputDock({
   fen,
@@ -403,6 +438,25 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { onHelpOpenChange } = voice;
+  const showHelp = (open: boolean) => {
+    setHelpOpen(open);
+    onHelpOpenChange(open);
+  };
+  // A panel that goes away with the help up must not leave the microphone
+  // closed behind it.
+  useEffect(() => () => onHelpOpenChange(false), [onHelpOpenChange]);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (!cancelled) setReduceMotion(reduce);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   let title: string;
   let body: string;
@@ -415,9 +469,11 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
     case "listening":
       mark = "recording";
       title = t("moveInputDock.status.listening");
-      body = status.retry
-        ? `${voiceNoticeMessage(t, status.retry)}${t("moveInputDock.status.sayAgain")}`
-        : t("moveInputDock.status.listeningHint");
+      body = status.heard
+        ? t("moveInputDock.status.hearing", { heard: status.heard })
+        : status.retry
+          ? `${voiceNoticeMessage(t, status.retry)}${t("moveInputDock.status.sayAgain")}`
+          : t("moveInputDock.status.listeningHint");
       break;
     case "speaking":
       mark = "speaking";
@@ -486,7 +542,9 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
             { backgroundColor: markFill, opacity: pressed ? 0.7 : 1 },
           ]}
         >
-          {mark === "speaking" ? (
+          {mark === "recording" && !reduceMotion ? (
+            <ListeningMeter subscribe={voice.subscribeVolume} color={markInk} />
+          ) : mark === "speaking" ? (
             <Volume2 size={26} color={markInk} />
           ) : mark === "off" ? (
             <MicOff size={26} color={markInk} />
@@ -511,7 +569,13 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
               />
             )}
         </View>
+        <InfoButton
+          accessibilityLabel={t("voiceHelp.open")}
+          onPress={() => showHelp(true)}
+          testID="dock-voice-help"
+        />
       </View>
+      <VoiceHelpSheet visible={helpOpen} onClose={() => showHelp(false)} />
       <ListSection>
         <SwitchRow
           label={t("moveInputDock.autoSubmit")}

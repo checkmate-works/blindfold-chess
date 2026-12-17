@@ -79,6 +79,7 @@ type Props = {
   open: boolean;
   fen: string;
   enabled: boolean;
+  suspended?: boolean;
   autoSubmit: boolean;
   aiMoveSignal: number;
   aiMove: string | null;
@@ -134,6 +135,48 @@ describe("useVoicePanel", () => {
     await say("knight f3");
     expect(onMove).toHaveBeenCalledWith("Nf3");
     expect(onHeardMove).not.toHaveBeenCalled();
+  });
+
+  it("says what is being heard while it listens", async () => {
+    const { recognizer, result } = await setup();
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onStart();
+    });
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onTranscripts(["kni"], false);
+    });
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: undefined,
+      heard: "kni",
+    });
+  });
+
+  it("closes the microphone while suspended and opens it again after", async () => {
+    const { recognizer, result, rerender } = await setup();
+    const props = {
+      open: true,
+      fen: START,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 0,
+      aiMove: null,
+    };
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: true }));
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({ kind: "paused" });
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: false }));
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves an unsure move for the submit key even with autoSubmit on", async () => {
+    const { say, onMove, onHeardMove, result } = await setup();
+    await say("nine f3");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onHeardMove).toHaveBeenCalledWith("f3");
+    expect(result.current.status).toEqual({ kind: "confirm", move: "f3" });
   });
 
   it("with autoSubmit off, leaves the move for the submit key and stops listening", async () => {

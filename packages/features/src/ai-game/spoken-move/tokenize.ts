@@ -99,9 +99,10 @@ function letterToken(letter: string): SpokenToken | null {
 
 /**
  * Reads a recognizer's transcript into the parts of a move, in the order
- * they were said. Words that are no part of a move ("takes", "check",
- * "を") are stepped over, so the tokens of "knight takes f3 check" are
- * those of "knight f3".
+ * they were said. Words the lexicon lists as said around a move ("takes",
+ * "check", "を") are stepped over, so the tokens of "knight takes f3
+ * check" are those of "knight f3". Anything else that is no part of a move
+ * leaves one `unread` token, however many words it was.
  *
  * At each position the longest lexicon key wins, so "キングサイド" is the
  * castling side and not the king. A word no key covers is read as a
@@ -116,9 +117,16 @@ export function tokenizeSpokenMove(
   const lexicon = SPOKEN_LEXICONS[locale];
   const longestKey = Math.max(...Object.keys(lexicon).map((k) => k.length));
   const tokens: SpokenToken[] = [];
+  const unread = () => {
+    if (tokens.at(-1)?.kind !== "unread") tokens.push({ kind: "unread" });
+  };
 
   let i = 0;
   while (i < text.length) {
+    if (text[i] === " ") {
+      i++;
+      continue;
+    }
     let matched = false;
     for (
       let length = Math.min(longestKey, text.length - i);
@@ -138,23 +146,30 @@ export function tokenizeSpokenMove(
     if (isAsciiWordChar(text[i]) && !isAsciiWordChar(text[i - 1])) {
       let end = i;
       while (isAsciiWordChar(text[end])) end++;
-      const written = writtenMoveTokens(text.slice(i, end));
+      const word = text.slice(i, end);
+      const written = writtenMoveTokens(word);
       if (written) {
         tokens.push(...written);
+        i = end;
+        continue;
+      }
+      // A word of letters only, or a number of several digits: none of
+      // its characters stands alone, so none could be a coordinate.
+      if (word.length > 1 && /^(?:[a-z]+|[0-9]+)$/.test(word)) {
+        unread();
         i = end;
         continue;
       }
     }
 
     const c = text[i];
+    let token: SpokenToken | null = null;
     if (standsAlone(text, i, i + 1)) {
-      if (isAsciiLetter(c)) {
-        const token = letterToken(c);
-        if (token) tokens.push(token);
-      } else if (c >= "1" && c <= "8") {
-        tokens.push({ kind: "rank", rank: c });
-      }
+      if (isAsciiLetter(c)) token = letterToken(c);
+      else if (c >= "1" && c <= "8") token = { kind: "rank", rank: c };
     }
+    if (token) tokens.push(token);
+    else unread();
     i++;
   }
   return tokens;

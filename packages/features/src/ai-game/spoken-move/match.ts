@@ -12,13 +12,18 @@ import { tokenizeSpokenMove } from "./tokenize";
 /**
  * What a transcript came to in a position:
  *
- * - `move`: exactly one legal move fits what was said.
+ * - `move`: exactly one legal move fits what was said. `unsure` marks one
+ *   that must not be played without the player's say: a pawn move read
+ *   from a transcript with words in front of it that nothing explains
+ *   ("nine f3", "無いと f3"). Such a word is as likely a piece name the
+ *   recognizer wrote some other way, and the move then a different one,
+ *   which in a game cannot be taken back.
  * - `ambiguous`: several do, and the player has to say more ("knight d2"
  *   with knights on b1 and f3, or a promotion with no piece named).
  * - `none`: no legal move fits, or nothing said was part of a move.
  */
 export type SpokenMoveMatch =
-  | { kind: "move"; san: AlgebraicNotation }
+  | { kind: "move"; san: AlgebraicNotation; unsure?: true }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
   | { kind: "none" };
 
@@ -32,6 +37,8 @@ type Description =
       /** Absent when no piece was named. */
       piece?: PieceType;
       promotion?: PieceType;
+      /** No piece was named, and unread words came before the square. */
+      unsure?: true;
     };
 
 /**
@@ -80,8 +87,13 @@ function readings(tokens: readonly SpokenToken[]): SpokenToken[][] {
  * promotes to. Anything else left over (a second destination, a stray
  * rank) means the transcript was not this move, and guessing which half to
  * believe would play a move the player did not say.
+ *
+ * Unread words take no part in any of this, wherever they stand; they only
+ * make a move with no piece named `unsure` when they come before its
+ * destination, where a piece name would have been.
  */
-function describe(tokens: readonly SpokenToken[]): Description | null {
+function describe(spoken: readonly SpokenToken[]): Description | null {
+  const tokens = spoken.filter((t) => t.kind !== "unread");
   if (tokens.some((t) => t.kind === "castle" || t.kind === "side")) {
     if (tokens.some((t) => t.kind === "file" || t.kind === "rank")) return null;
     const sides = new Set(
@@ -126,6 +138,12 @@ function describe(tokens: readonly SpokenToken[]): Description | null {
     if (promotion.kind !== "piece") return null;
     description.promotion = promotion.piece;
   }
+  if (!description.piece) {
+    const unreadAt = spoken.findIndex((t) => t.kind === "unread");
+    if (unreadAt >= 0 && unreadAt < spoken.indexOf(file)) {
+      description.unsure = true;
+    }
+  }
   return description;
 }
 
@@ -154,22 +172,26 @@ function fits(move: MoveResult, description: Description): boolean {
 }
 
 /**
- * The legal moves in `fen` that `transcript` can be read as, as SAN.
+ * The legal moves in `fen` that `transcript` can be read as, as SAN, each
+ * with whether every reading that gives it is `unsure`.
  */
 function candidates(
   legalMoves: readonly MoveResult[],
   transcript: string,
   locale: Locale,
-): AlgebraicNotation[] {
-  const found = new Set<AlgebraicNotation>();
+): Map<AlgebraicNotation, { unsure: boolean }> {
+  const found = new Map<AlgebraicNotation, { unsure: boolean }>();
   for (const reading of readings(tokenizeSpokenMove(transcript, locale))) {
     const description = describe(reading);
     if (!description) continue;
+    const unsure = "to" in description && description.unsure === true;
     for (const move of legalMoves) {
-      if (fits(move, description)) found.add(move.san);
+      if (!fits(move, description)) continue;
+      const known = found.get(move.san);
+      found.set(move.san, { unsure: unsure && (known?.unsure ?? true) });
     }
   }
-  return [...found];
+  return found;
 }
 
 /**
@@ -183,7 +205,10 @@ function candidates(
  * the next alternative. The first transcript that fits any legal move
  * decides: one move is the answer, several are `ambiguous` (a likelier
  * transcript that is unclear is not overruled by a less likely one that
- * happens to be exact).
+ * happens to be exact). An `unsure` move is the exception: a later
+ * transcript that is one sure move is taken instead, since it explains the
+ * words the first one left unread, and without one the unsure move is
+ * returned as such.
  *
  * The SAN returned is the position's own (`Nbd2`, `exd5`, `Qh7#`),
  * whatever was left unsaid. Never throws: an unparseable `fen` is `none`.
@@ -199,10 +224,17 @@ export function matchSpokenMove(
   } catch {
     return { kind: "none" };
   }
+  let unsure: SpokenMoveMatch | null = null;
   for (const transcript of transcripts) {
-    const found = candidates(legalMoves, transcript, locale);
-    if (found.length === 1) return { kind: "move", san: found[0] };
-    if (found.length > 1) return { kind: "ambiguous", candidates: found };
+    const found = [...candidates(legalMoves, transcript, locale)];
+    if (found.length === 0) continue;
+    if (found.length === 1) {
+      const [[san, { unsure: doubted }]] = found;
+      if (!doubted) return { kind: "move", san };
+      unsure ??= { kind: "move", san, unsure: true };
+    } else if (!unsure) {
+      return { kind: "ambiguous", candidates: found.map(([san]) => san) };
+    }
   }
-  return { kind: "none" };
+  return unsure ?? { kind: "none" };
 }
