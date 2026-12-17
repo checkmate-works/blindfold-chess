@@ -98,6 +98,16 @@ describe('postSignInPath', () => {
     ).toBe('/ja/chunks/foo?toast=login_success#comments');
   });
 
+  it('never returns a protocol-relative destination for a next with dot segments', () => {
+    // Re-serialising the parsed URL is what would turn `/..//evil.com` into
+    // `//evil.com?toast=…`, which a redirect resolves to another host.
+    for (const next of ['/..//evil.com', '/.//evil.com', '/a/..//evil.com', '/%2e%2e//evil.com']) {
+      expect(postSignInPath({ locale: 'en', next, hasProfile: true })).toBe(
+        '/en/mypage?toast=login_success'
+      );
+    }
+  });
+
   it('falls back to mypage when next is not a usable return target', () => {
     expect(postSignInPath({ locale: 'en', next: '//evil.com', hasProfile: true })).toBe(
       '/en/mypage?toast=login_success'
