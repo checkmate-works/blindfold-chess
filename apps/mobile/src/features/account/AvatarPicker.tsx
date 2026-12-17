@@ -23,16 +23,26 @@ const ERROR_KEYS: Record<string, string> = {
   file_too_large: "tooLarge",
   invalid_file_type: "invalidFile",
   banned: "banned",
+  image_rejected: "rejected",
+  check_unavailable: "checkUnavailable",
 };
 
 /**
  * The account's avatar at the head of mypage, and the way to change it: a
  * tap offers choosing a photo, and removing the current one when there is
- * one. The photo is the user's own and the app shows it only to them: the
- * app shows other members by name only, on the challenge leaderboards,
- * because nothing checks an avatar when it is uploaded (see "Other members
- * appear in one place, by name only" in apps/mobile/CLAUDE.md). Other
- * players see it on the web.
+ * one.
+ *
+ * Other members see the photo: on the web, and in the app on the challenge
+ * leaderboards (`LeaderboardRow`). The server checks every upload with an
+ * image-moderation service and refuses a photo it flags (`image_rejected`)
+ * or could not check (`check_unavailable`, a request worth repeating later);
+ * only a photo that passed is sent to the app for another member's row. So
+ * every tap first says, in the alert's message (`mypage.avatar.notice`),
+ * that the photo is shown to other members and that an inappropriate one
+ * cannot be used, before the photo library opens: the app used to show the
+ * photo to its owner only, and a player choosing one here would otherwise
+ * not know it becomes public. The alert is shown even with no avatar set,
+ * where it offers only choosing and cancelling, for the same reason.
  *
  * `avatarUrl` is the account's; a change is saved straight away and the
  * account re-read, so the picture shown is always the stored one.
@@ -47,7 +57,7 @@ export function AvatarPicker({
   const [busy, setBusy] = useState(false);
 
   const showError = (code: string) => {
-    // mypage.avatar.errors.{offline,rateLimited,tooLarge,invalidFile,banned,generic}
+    // mypage.avatar.errors.{offline,rateLimited,tooLarge,invalidFile,banned,rejected,checkUnavailable,generic}
     Alert.alert(t(`mypage.avatar.errors.${ERROR_KEYS[code] ?? "generic"}`));
   };
 
@@ -76,19 +86,20 @@ export function AvatarPicker({
 
   const handlePress = () => {
     if (busy) return;
-    if (!avatarUrl) {
-      choose();
-      return;
-    }
-    Alert.alert(t("mypage.avatar.title"), undefined, [
+    Alert.alert(t("mypage.avatar.title"), t("mypage.avatar.notice"), [
       { text: t("mypage.avatar.choose"), onPress: choose },
-      {
-        text: t("mypage.avatar.remove"),
-        style: "destructive",
-        // Choosing the destructive row of this alert is the confirmation:
-        // a second alert asking the same thing would be a double check.
-        onPress: remove,
-      },
+      ...(avatarUrl
+        ? [
+            {
+              text: t("mypage.avatar.remove"),
+              style: "destructive" as const,
+              // Choosing the destructive row of this alert is the
+              // confirmation: a second alert asking the same thing would be
+              // a double check.
+              onPress: remove,
+            },
+          ]
+        : []),
       { text: t("common.cancel"), style: "cancel" },
     ]);
   };

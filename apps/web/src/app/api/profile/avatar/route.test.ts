@@ -9,6 +9,7 @@ import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
+import { checkAvatarImage } from '@/lib/users/avatar-check';
 
 import { DELETE, POST } from './route';
 
@@ -80,17 +81,36 @@ vi.mock('@/lib/security/rate-limit');
 // Sharp is exercised end-to-end in production; here we stub the pipeline to
 // avoid invoking libvips on test fixtures (the magic-byte arrays in this file
 // aren't decodable). The route's `try/catch` around the Sharp pipeline is
-// covered separately via `mockSharpToBuffer.mockRejectedValueOnce(...)`.
+// covered separately via `mockSharpToBuffer.mockRejectedValueOnce(...)`, which
+// fails the first step (decode to raw pixels) before either encode.
 const mockSharpToBuffer = vi.fn();
 vi.mock('sharp', () => {
   const factory = vi.fn(() => ({
     rotate: vi.fn().mockReturnThis(),
     resize: vi.fn().mockReturnThis(),
+    raw: vi.fn().mockReturnThis(),
+    flatten: vi.fn().mockReturnThis(),
     webp: vi.fn().mockReturnThis(),
-    toBuffer: mockSharpToBuffer,
+    jpeg: vi.fn().mockReturnThis(),
+    toBuffer: async (options?: { resolveWithObject?: boolean }) => {
+      const data: unknown = await mockSharpToBuffer();
+      return options?.resolveWithObject
+        ? { data, info: { width: 256, height: 256, channels: 3 } }
+        : data;
+    },
   }));
   return { default: factory };
 });
+
+// The content check passes unless a test says otherwise; its own behaviour is
+// covered in `avatar-check.test.ts` and the store-or-not decision in
+// `avatar-update.test.ts`. Here only the status each refusal maps to.
+vi.mock('@/lib/users/avatar-check', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/users/avatar-check')>()),
+  checkAvatarImage: vi.fn(async () => ({ verdict: 'passed' })),
+}));
+
+vi.mock('@/lib/sentry/capture-error');
 
 // The UPDATE reads the username back with `.returning()` to expire that
 // profile's Data Cache tag.
@@ -489,6 +509,53 @@ describe('POST /api/profile/avatar', () => {
 
       // Should not update profile when upload fails
       expect(mockWhere).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('content check refusals', () => {
+    beforeEach(() => {
+      setupAuthenticatedUser();
+      setupSuccessfulUpload();
+    });
+
+    async function postJpeg() {
+      const file = createMockFile(JPEG_MAGIC, 'photo.jpg', 'image/jpeg');
+      return POST(createMockRequestWithFile(file));
+    }
+
+    it('answers 400 image_rejected for a flagged image and stores nothing', async () => {
+      vi.mocked(checkAvatarImage).mockResolvedValueOnce({
+        verdict: 'flagged',
+        labels: ['Hate Symbols'],
+      });
+
+      const response = await postJpeg();
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: 'image_rejected' });
+      expect(mockUpload).not.toHaveBeenCalled();
+      expect(mockRemove).not.toHaveBeenCalled();
+    });
+
+    it('answers 503 check_unavailable when the check fails and stores nothing', async () => {
+      vi.mocked(checkAvatarImage).mockRejectedValueOnce(new Error('timeout'));
+
+      const response = await postJpeg();
+
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: 'check_unavailable' });
+      expect(mockUpload).not.toHaveBeenCalled();
+      expect(mockRemove).not.toHaveBeenCalled();
+    });
+
+    it('answers 429 rateLimited once the daily allowance of checks is spent', async () => {
+      vi.mocked(checkAvatarImage).mockResolvedValueOnce({ verdict: 'rate_limited' });
+
+      const response = await postJpeg();
+
+      expect(response.status).toBe(429);
+      expect(await response.json()).toEqual({ error: 'rateLimited' });
+      expect(mockUpload).not.toHaveBeenCalled();
     });
   });
 

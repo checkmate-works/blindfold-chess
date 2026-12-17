@@ -9,15 +9,17 @@ import {
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
+import { REPLACE_AVATAR_ERROR_STATUS, clearAvatar, replaceAvatar } from '@/lib/users/avatar-update';
 
 /**
  * Replaces the signed-in user's avatar — the app's counterpart of the web's
  * `POST /api/profile/avatar`: a multipart `file` field through the same
  * upload gate (`parseImageUpload`, the web's allow-list and 2 MB cap), the
- * same processing (`replaceAvatar`) and the same per-user rate limit. Error
- * codes are the web route's (`file_required`, `invalid_file_type`,
- * `file_too_large`, `upload_failed`); the body is `{ avatarUrl }`.
+ * same processing and content check (`replaceAvatar`) and the same per-user
+ * rate limit. Error codes and statuses are the web route's (`file_required`,
+ * `invalid_file_type`, `file_too_large`, 400 `image_rejected`, 503
+ * `check_unavailable`, 429 `rateLimited`, 500 `upload_failed`); the body is
+ * `{ avatarUrl }`.
  *
  * Like the web route, it answers 403 `TERMS_ACCEPTANCE_REQUIRED_ERROR` until the
  * user has accepted the current terms, before reading the upload.
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
 
     const result = await replaceAvatar(auth.user.id, upload.buffer);
     if ('error' in result) {
-      return mobileError(result.error, result.error === 'upload_failed' ? 500 : 400);
+      return mobileError(result.error, REPLACE_AVATAR_ERROR_STATUS[result.error]);
     }
     return mobileJson({ avatarUrl: result.avatarUrl });
   });

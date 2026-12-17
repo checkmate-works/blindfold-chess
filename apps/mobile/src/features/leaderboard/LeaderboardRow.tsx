@@ -1,5 +1,6 @@
+import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "@blindfold-chess/features/common";
 
@@ -17,6 +18,12 @@ type Props = {
   entry: LeaderboardEntry;
   /** Opens the report-or-block sheet for the row's member. */
   onActions: (player: { userId: string; name: string }) => void;
+  /**
+   * The signed-in account's own avatar, drawn on the viewer's own row
+   * (`entry.self`) in place of anything the server sent: the server sends
+   * that row without a player.
+   */
+  selfAvatarUrl?: string | null;
 };
 
 /**
@@ -35,14 +42,31 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
 }
 
 /**
- * One row of a challenge leaderboard: the rank, the member's name, the
- * wrong answers and time under it, the score, and on another member's row a
- * "⋯" button that opens `PlayerActionsSheet` (report or block).
+ * One row of a challenge leaderboard: the rank, the member's avatar, the
+ * member's name, the wrong answers and time under it, the score, and on
+ * another member's row a "⋯" button that opens `PlayerActionsSheet` (report
+ * or block).
  *
  * @description
- * The name is the only thing of another member the app draws: the username
- * and display name both pass a check when they are written, which nothing
- * else of a profile does. The app has no profile pages, so this row is the
+ * The names and the avatar are the only things of another member the app
+ * draws, because each passes a check when it is written: the username and
+ * display name their word checks, the avatar the server's image check at
+ * upload. The server sends `player.avatarUrl` only for an avatar that
+ * passed; an unchecked or flagged one, or one from an older server that
+ * sends no such field, arrives as null or absent, and the row draws the
+ * neutral person icon instead, as it does for an anonymous row (a private
+ * profile, sent without a player) and for an image that fails to load.
+ * Rows of members either side has blocked never arrive at all.
+ *
+ * The viewer's own row draws `selfAvatarUrl`, the account's avatar as the
+ * app already holds it, and never the server's: the server sends that row
+ * with `player: null`, and a member's own picture is their own content,
+ * shown to them whether or not it passed the check, as mypage does.
+ *
+ * The avatar is decoration: the row's accessibility label stays the rank,
+ * name, score and details, since the name already says who the row is.
+ *
+ * The app has no profile pages, so this row is the
  * one place a player meets another member, and the way to report or block
  * is a button visible on the row rather than a tap or long press on the
  * whole row, so that a player and an App Store reviewer find it without
@@ -62,7 +86,7 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
  * without the button, and `LeaderboardRowSkeleton` takes the same room, so
  * rows arriving do not move the list.
  */
-export function LeaderboardRow({ entry, onActions }: Props) {
+export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const nameOf = useEntryName();
@@ -72,6 +96,7 @@ export function LeaderboardRow({ entry, onActions }: Props) {
     count: entry.incorrectAnswers,
   })} · ${formatTime(Math.round(entry.timeTaken))}`;
   const player = entry.player;
+  const avatarUrl = entry.self ? selfAvatarUrl : player?.avatarUrl;
 
   return (
     <View
@@ -94,6 +119,9 @@ export function LeaderboardRow({ entry, onActions }: Props) {
         >
           {rank}
         </Text>
+        {/* Keyed by the URL so that a new picture gets another try after an
+            earlier one failed to load. */}
+        <RowAvatar key={avatarUrl ?? ""} url={avatarUrl} />
         <View style={styles.texts}>
           <Text
             style={[
@@ -136,6 +164,38 @@ export function LeaderboardRow({ entry, onActions }: Props) {
   );
 }
 
+/**
+ * The row's round avatar: the picture at `url`, or the neutral person icon
+ * on the muted circle when there is none or it fails to load (a deleted
+ * file, no connection), so a row never shows a broken image.
+ */
+function RowAvatar({ url }: { url: string | null | undefined }) {
+  const { colors } = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (url && !failed) {
+    return (
+      <Image
+        source={{ uri: url }}
+        style={[styles.avatar, { backgroundColor: colors.muted }]}
+        onError={() => setFailed(true)}
+        testID="leaderboard-avatar-image"
+      />
+    );
+  }
+  return (
+    <View
+      style={[styles.avatar, { backgroundColor: colors.muted }]}
+      testID="leaderboard-avatar-placeholder"
+    >
+      <Ionicons
+        name="person"
+        size={AVATAR_SIZE * 0.55}
+        color={colors.mutedForeground}
+      />
+    </View>
+  );
+}
+
 /** A placeholder of `LeaderboardRow`'s shape and height. */
 export function LeaderboardRowSkeleton({ index = 0 }: { index?: number }) {
   return (
@@ -144,6 +204,11 @@ export function LeaderboardRowSkeleton({ index = 0 }: { index?: number }) {
         <View style={styles.rankSlot}>
           <SkeletonBlock width={24} height={12} />
         </View>
+        <SkeletonBlock
+          width={AVATAR_SIZE}
+          height={AVATAR_SIZE}
+          radius={AVATAR_SIZE / 2}
+        />
         <View style={styles.texts}>
           <SkeletonText
             width={index % 2 === 0 ? "60%" : "45%"}
@@ -161,6 +226,11 @@ export function LeaderboardRowSkeleton({ index = 0 }: { index?: number }) {
 /** The name's and the details' line heights, which the skeleton copies. */
 const NAME_LINE = 20;
 const DETAILS_LINE = 18;
+/**
+ * The avatar's side: smaller than the button's touch target, so the row
+ * stays the height it was before rows had avatars.
+ */
+const AVATAR_SIZE = 32;
 /** Wide enough for "#999" beside the names, so they line up. */
 const RANK_WIDTH = 40;
 const ROW_PADDING = 8;
@@ -189,6 +259,14 @@ const styles = StyleSheet.create({
   },
   rankSlot: {
     width: RANK_WIDTH,
+  },
+  avatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
   texts: {
     flex: 1,

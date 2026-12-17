@@ -12,7 +12,12 @@ import { DELETE, POST } from './route';
 
 vi.mock('@/lib/legal/terms-acceptance');
 vi.mock('@/lib/mobile-api/auth');
-vi.mock('@/lib/users/avatar-update', () => ({
+// The real status map, so these tests pin the statuses the app sees; the
+// database it would load alongside is stubbed because nothing here queries it.
+vi.mock('@/lib/db', () => ({}));
+vi.mock('@/lib/users/avatar-update', async (importActual) => ({
+  REPLACE_AVATAR_ERROR_STATUS: (await importActual<typeof import('@/lib/users/avatar-update')>())
+    .REPLACE_AVATAR_ERROR_STATUS,
   replaceAvatar: vi.fn(),
   clearAvatar: vi.fn(),
 }));
@@ -101,6 +106,18 @@ describe('POST /api/mobile/v1/avatar', () => {
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith('user-1');
     expect(replaceAvatar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['image_rejected', 400],
+    ['check_unavailable', 503],
+    ['rateLimited', 429],
+  ] as const)('answers a refused upload %s with %i, like the web route', async (error, status) => {
+    vi.mocked(replaceAvatar).mockResolvedValue({ error });
+    const response = await POST(uploadRequest(imageFile(PNG_BYTES, 'image/png')));
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error });
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
   });
 
   it('answers 500 when storage fails', async () => {

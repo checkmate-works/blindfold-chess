@@ -131,6 +131,19 @@ export function AvatarUpload({ currentAvatarUrl, onAvatarChange }: Props) {
           case 'file_too_large':
             setError(t('avatarTooLarge'));
             break;
+          // The server sends every avatar to an automated image check before
+          // storing it. These two are told apart because they ask different
+          // things of the user: a rejected image will be rejected again, so
+          // they need a different picture; an unavailable check (service
+          // down, timed out, or the daily check budget spent) says nothing
+          // about the image, so the same file may simply be retried later.
+          // Neither stores anything, which is why the preview reverts below.
+          case 'image_rejected':
+            setError(t('avatarRejected'));
+            break;
+          case 'check_unavailable':
+            setError(t('avatarCheckUnavailable'));
+            break;
           default:
             setError(t('avatarUploadFailed'));
         }

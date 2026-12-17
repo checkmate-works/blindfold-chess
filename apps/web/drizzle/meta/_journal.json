@@ -701,6 +701,13 @@
       "when": 1797409266885,
       "tag": "20261216082106_add_platform_to_challenge_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797507740593,
+      "tag": "20261217114220_add_profiles_avatar_check",
+      "breakpoints": true
     }
   ]
 }

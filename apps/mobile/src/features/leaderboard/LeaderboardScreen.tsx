@@ -97,6 +97,10 @@ export function LeaderboardScreen({
 }) {
   const { t, i18n } = useTranslation();
   const auth = useAuth();
+  // The viewer's own row draws the account's avatar as this device holds it:
+  // the server sends that row without a player (`LeaderboardRow`).
+  const selfAvatarUrl =
+    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
   const [period, setPeriod] = useState<RankPeriod>(route?.period ?? "all-time");
   const [state, setState] = useState<ListState>(
     route ? { status: "loading" } : { status: "failed" },
@@ -234,6 +238,7 @@ export function LeaderboardScreen({
                 <LeaderboardRow
                   entry={state.viewerEntry}
                   onActions={setActionsFor}
+                  selfAvatarUrl={selfAvatarUrl}
                 />
               </ListSection>
             ) : null}
@@ -282,6 +287,7 @@ export function LeaderboardScreen({
         key={row.key}
         entry={row.entry}
         onActions={setActionsFor}
+        selfAvatarUrl={selfAvatarUrl}
       />
     ));
     if (rows.length === 0) {

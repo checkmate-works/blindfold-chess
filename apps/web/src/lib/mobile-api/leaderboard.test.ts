@@ -47,32 +47,55 @@ function row(userId: string, rank: number, overrides: Partial<RankedLeaderboardR
   } as RankedLeaderboardRow;
 }
 
-const PRIVATE_FIELDS = { username: null, displayName: null, avatarUrl: null, country: null };
+const PRIVATE_FIELDS = {
+  username: null,
+  displayName: null,
+  avatarUrl: null,
+  checkedAvatarUrl: null,
+  country: null,
+};
+
+const UNCHECKED_AVATAR = 'https://cdn.test/unchecked.webp?t=2';
+const CHECKED_AVATAR = 'https://storage.test/checked.webp?t=1';
 
 describe('toMobileLeaderboardEntry', () => {
-  it('names another member by userId, username and display name only', () => {
-    expect(toMobileLeaderboardEntry(row('other', 3), VIEWER)).toEqual({
+  it('names another member by userId, username, display name and checked avatar only', () => {
+    expect(
+      toMobileLeaderboardEntry(row('other', 3, { checkedAvatarUrl: CHECKED_AVATAR }), VIEWER)
+    ).toEqual({
       rank: 3,
       score: 97,
       incorrectAnswers: 1,
       timeTaken: 30,
-      player: { userId: 'other', username: 'other-name', displayName: 'other Display' },
+      player: {
+        userId: 'other',
+        username: 'other-name',
+        displayName: 'other Display',
+        avatarUrl: CHECKED_AVATAR,
+      },
       self: false,
     });
   });
 
-  it('sends no avatarUrl, flair, country or supporterBadge', () => {
-    const json = JSON.stringify(toMobileLeaderboardEntry(row('other', 3), VIEWER));
-    for (const field of [
-      'avatarUrl',
-      'flair',
-      'country',
-      'supporterBadge',
-      'cdn.test',
-      'JP',
-      'gold',
-    ]) {
+  it('sends an avatar that passed the check, and no flair, country, supporterBadge or unchecked row.avatarUrl', () => {
+    const entry = toMobileLeaderboardEntry(
+      row('other', 3, { avatarUrl: UNCHECKED_AVATAR, checkedAvatarUrl: CHECKED_AVATAR }),
+      VIEWER
+    );
+    expect(entry.player?.avatarUrl).toBe(CHECKED_AVATAR);
+    const json = JSON.stringify(entry);
+    for (const field of ['flair', 'country', 'supporterBadge', 'unchecked.webp', 'JP', 'gold']) {
       expect(json).not.toContain(field);
+    }
+  });
+
+  it('sends avatarUrl null for an unchecked or flagged avatar, never the plain row.avatarUrl', () => {
+    // The query leaves checkedAvatarUrl null for both: never judged, judged
+    // `flagged`, or judged for a URL the profile no longer points at.
+    for (const checkedAvatarUrl of [null, undefined]) {
+      const entry = toMobileLeaderboardEntry(row('other', 3, { checkedAvatarUrl }), VIEWER);
+      expect(entry.player?.avatarUrl).toBeNull();
+      expect(JSON.stringify(entry)).not.toContain('cdn.test');
     }
   });
 
@@ -149,13 +172,18 @@ describe('loadMobileLeaderboardPage', () => {
     });
   });
 
-  it('sends no avatarUrl, flair, country or supporterBadge on any row', async () => {
-    vi.mocked(getPublicLeaderboard).mockResolvedValue({ rows: [row('a', 1)], totalCount: 30 });
-    getUserRankedRow.mockResolvedValue(row(VIEWER, 9));
+  it('sends no unchecked avatar, flair, country or supporterBadge on any row', async () => {
+    vi.mocked(getPublicLeaderboard).mockResolvedValue({
+      rows: [row('a', 1, { checkedAvatarUrl: null })],
+      totalCount: 30,
+    });
+    getUserRankedRow.mockResolvedValue(row(VIEWER, 9, { checkedAvatarUrl: null }));
 
-    const json = JSON.stringify(await loadMobileLeaderboardPage(VIEWER, QUERY));
+    const result = await loadMobileLeaderboardPage(VIEWER, QUERY);
 
-    for (const field of ['avatarUrl', 'flair', 'country', 'supporterBadge']) {
+    expect(result.entries[0]?.player?.avatarUrl).toBeNull();
+    const json = JSON.stringify(result);
+    for (const field of ['cdn.test', 'flair', 'country', 'supporterBadge']) {
       expect(json).not.toContain(field);
     }
   });

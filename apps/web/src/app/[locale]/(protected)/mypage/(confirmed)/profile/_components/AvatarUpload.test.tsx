@@ -8,6 +8,13 @@ const mockRefreshUser = vi.fn();
 
 vi.mock('@/i18n/use-safe-translations');
 
+// The browser-side conversion (HEIC decode, canvas resize) is not what these
+// tests exercise; a file already web-safe passes through it untouched, so the
+// mock does the same and the upload request is reached directly.
+vi.mock('@/lib/client-images/prepare-image-for-upload', () => ({
+  prepareImageForUpload: async (file: File) => ({ ok: true, value: file }),
+}));
+
 vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
   useToast: () => ({ showToast: mockShowToast }),
 }));
@@ -25,6 +32,11 @@ vi.mock('next/image', () => ({
 
 const AVATAR_URL = 'https://storage.example.com/avatars/u/avatar.webp?t=1';
 
+function selectFile() {
+  const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'me.jpg', { type: 'image/jpeg' });
+  fireEvent.change(screen.getByLabelText('avatarUploadLabel'), { target: { files: [file] } });
+}
+
 function getRemoveButton() {
   return screen.getByRole('button', { name: 'avatarRemove' });
 }
@@ -32,6 +44,9 @@ function getRemoveButton() {
 describe('AvatarUpload', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn());
+    // jsdom has no object URLs; the optimistic preview only needs a string.
+    URL.createObjectURL = () => 'blob:preview';
+    URL.revokeObjectURL = () => {};
   });
 
   it('should not offer removal when there is no avatar', () => {
@@ -93,5 +108,41 @@ describe('AvatarUpload', () => {
     // the avatar is still there because nothing was removed.
     expect(screen.getByText('avatarRemoveConfirmTitle')).toBeInTheDocument();
     expect(screen.getByTestId('avatar-image')).toBeInTheDocument();
+  });
+
+  describe('when the server-side image check stops the upload', () => {
+    it('should ask for a different picture when the check rejects the image', async () => {
+      vi.mocked(fetch).mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: 'image_rejected' }),
+      } as Response);
+
+      render(<AvatarUpload currentAvatarUrl={AVATAR_URL} />);
+      selectFile();
+
+      await waitFor(() => {
+        expect(screen.getByText('avatarRejected')).toBeInTheDocument();
+      });
+      expect(mockShowToast).not.toHaveBeenCalled();
+      expect(mockRefreshUser).not.toHaveBeenCalled();
+    });
+
+    it('should suggest retrying later, not a different picture, when the check is unavailable', async () => {
+      vi.mocked(fetch).mockResolvedValue({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: 'check_unavailable' }),
+      } as Response);
+
+      render(<AvatarUpload currentAvatarUrl={AVATAR_URL} />);
+      selectFile();
+
+      await waitFor(() => {
+        expect(screen.getByText('avatarCheckUnavailable')).toBeInTheDocument();
+      });
+      expect(screen.queryByText('avatarRejected')).not.toBeInTheDocument();
+      expect(mockShowToast).not.toHaveBeenCalled();
+    });
   });
 });

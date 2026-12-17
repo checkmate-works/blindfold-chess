@@ -23,7 +23,12 @@ const other = {
   score: 30,
   incorrectAnswers: 0,
   timeTaken: 75,
-  player: { userId: "u2", username: "alice", displayName: "Alice" },
+  player: {
+    userId: "u2",
+    username: "alice",
+    displayName: "Alice",
+    avatarUrl: null,
+  },
   self: false,
 };
 const own = {
@@ -75,7 +80,7 @@ describe("fetchLeaderboardPage", () => {
     });
   });
 
-  it("keeps only the username, display name and id of another member, whatever else the server sends", async () => {
+  it("keeps only the id, the two names and the avatar of another member, whatever else the server sends", async () => {
     api.mockResolvedValue(
       json({
         ...page,
@@ -96,12 +101,29 @@ describe("fetchLeaderboardPage", () => {
     const result = await fetchLeaderboardPage(params);
 
     if ("error" in result) throw new Error(result.error);
-    expect(Object.keys(result.entries[0]?.player ?? {}).sort()).toEqual([
-      "displayName",
-      "userId",
-      "username",
-    ]);
+    expect(result.entries[0]?.player).toEqual({
+      userId: "u2",
+      username: "alice",
+      displayName: "Alice",
+      avatarUrl: "https://example.com/a.png",
+    });
     expect(result.viewerEntry).toEqual({ ...own, rank: 99 });
+  });
+
+  it("reads a missing or mistyped avatar as none instead of failing the page", async () => {
+    for (const avatarUrl of [undefined, null, 7, { uri: "x" }]) {
+      api.mockResolvedValueOnce(
+        json({
+          ...page,
+          entries: [{ ...other, player: { ...other.player, avatarUrl } }],
+        }),
+      );
+
+      const result = await fetchLeaderboardPage(params);
+
+      if ("error" in result) throw new Error(result.error);
+      expect(result.entries[0]?.player?.avatarUrl).toBeNull();
+    }
   });
 
   it("fails the whole page on one malformed row instead of drawing the rest", async () => {

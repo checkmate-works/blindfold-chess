@@ -115,6 +115,26 @@ export const profiles = pgTable(
      */
     supporterBadgeShape: varchar('supporter_badge_shape', { length: 16 }),
     supporterBadgeColor: varchar('supporter_badge_color', { length: 16 }),
+    /**
+     * The avatar URL that the content check last judged, and what it found
+     * (`avatar_check_verdict`: `'passed'` or `'flagged'`). An avatar counts
+     * as checked only when `avatar_check_verdict = 'passed' AND
+     * avatar_check_url = avatar_url`; both `null` means never checked (an
+     * upload made while the check was not configured, or an avatar older than
+     * the check).
+     *
+     * @design The verdict is bound to the URL it was made for
+     * Every path that rewrites `avatar_url` — a new upload, clearing it,
+     * Reset profile, account deletion — can leave these two columns alone:
+     * once the URL changes, the old verdict no longer matches it and the
+     * avatar falls back to unchecked on its own. A single boolean would
+     * instead have to be reset by each of those paths, and the first one that
+     * forgot would let an unchecked image inherit a pass. Every upload
+     * carries a fresh `?t=` cache-buster, so a new image never reuses the URL
+     * a previous verdict was recorded against.
+     */
+    avatarCheckUrl: varchar('avatar_check_url', { length: 1024 }),
+    avatarCheckVerdict: varchar('avatar_check_verdict', { length: 16 }),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...createdAtOnly,
@@ -157,6 +177,10 @@ export const profiles = pgTable(
     check(
       'profiles_chk_supporter_badge',
       sql`(${table.supporterBadgeShape} IS NULL) = (${table.supporterBadgeColor} IS NULL)`
+    ),
+    check(
+      'profiles_chk_avatar_check_verdict',
+      sql`${table.avatarCheckVerdict} IN ('passed', 'flagged')`
     ),
   ]
 );

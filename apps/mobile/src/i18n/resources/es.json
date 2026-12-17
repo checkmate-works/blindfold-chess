@@ -137,12 +137,15 @@
       "change": "Cambiar foto de perfil",
       "choose": "Elegir una foto",
       "remove": "Quitar foto",
+      "notice": "Tu foto de perfil se muestra a otros miembros, por ejemplo en las clasificaciones. No se pueden usar imágenes inapropiadas.",
       "errors": {
         "offline": "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
         "rateLimited": "Demasiados cambios. Espera unos minutos e inténtalo de nuevo.",
         "tooLarge": "Esta foto es demasiado grande.",
         "invalidFile": "No se pudo usar esta foto. Prueba con otra.",
         "banned": "Tu cuenta no puede cambiar la foto de perfil.",
+        "rejected": "No se puede usar esta imagen porque podría infringir los Términos de Servicio.",
+        "checkUnavailable": "No se pudo comprobar la imagen. Inténtalo de nuevo más tarde.",
         "generic": "No se pudo guardar tu foto de perfil. Inténtalo de nuevo."
       }
     },
