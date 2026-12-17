@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import 'server-only';
 
 import { getChunkBySlug } from '@/lib/chunks/queries';
+import { isAnnouncementThreadVisibleTo } from '@/lib/db/announcement-comments';
 import {
   chunks,
   db,
@@ -95,6 +96,8 @@ function repertoireIdOfTopicKey(topicKey: string): string {
  * - `chunk`: the chunk's detail page exists (not deleted; drafts are public).
  * - `position_memory` / `position_puzzle`: the position's detail page exists
  *   (not deleted, and of the kind the topic type names).
+ * - `announcement`: a locale variant of the slug is published (members-only
+ *   ones included: a reporter is always signed in).
  * - `square` / `opening`: these threads hang off fixed catalogue entries with
  *   no visibility of their own, so they are visible to everyone.
  * - Any other topic type: not visible. A new topic type must decide here
@@ -117,6 +120,8 @@ async function topicParentVisibleTo(
       if (!kind) return false;
       return (await getPositionById({ id: topicKey, type: kind })) !== null;
     }
+    case 'announcement':
+      return isAnnouncementThreadVisibleTo(topicKey, viewerId);
     case 'square':
     case 'opening':
       return true;

@@ -34,12 +34,14 @@ vi.mock('@/lib/db/games-read', () => ({ getPublicGameAuthorId: vi.fn() }));
 vi.mock('@/lib/repertoires/queries', () => ({ getRepertoireVisibleTo: vi.fn() }));
 vi.mock('@/lib/chunks/queries', () => ({ getChunkBySlug: vi.fn() }));
 vi.mock('@/lib/positions/queries', () => ({ getPositionById: vi.fn() }));
+vi.mock('@/lib/db/announcement-comments', () => ({ isAnnouncementThreadVisibleTo: vi.fn() }));
 
 const schema = await import('@/lib/db');
 const { getPublicGameAuthorId } = await import('@/lib/db/games-read');
 const { getRepertoireVisibleTo } = await import('@/lib/repertoires/queries');
 const { getChunkBySlug } = await import('@/lib/chunks/queries');
 const { getPositionById } = await import('@/lib/positions/queries');
+const { isAnnouncementThreadVisibleTo } = await import('@/lib/db/announcement-comments');
 const { hashReportSnapshot, loadReportTarget, loadReportTargetForAdmin } =
   await import('./targets');
 
@@ -63,6 +65,7 @@ beforeEach(() => {
   vi.mocked(getPositionById)
     .mockReset()
     .mockResolvedValue({} as never);
+  vi.mocked(isAnnouncementThreadVisibleTo).mockReset().mockResolvedValue(true);
 });
 
 describe('loadReportTarget — topic_post', () => {
@@ -169,6 +172,15 @@ describe('loadReportTarget — topic_post', () => {
 
     await expect(loadReportTarget('topic_post', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
     expect(getPositionById).toHaveBeenCalledWith({ id: TARGET_ID, type: 'puzzle' });
+  });
+
+  it('hides a comment on an announcement the viewer cannot read, but not from the admin reader', async () => {
+    seedPost('announcement', 'spring-update');
+    vi.mocked(isAnnouncementThreadVisibleTo).mockResolvedValue(false);
+
+    await expect(loadReportTarget('topic_post', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    expect(isAnnouncementThreadVisibleTo).toHaveBeenCalledWith('spring-update', VIEWER_ID);
+    await expect(loadReportTargetForAdmin('topic_post', TARGET_ID)).resolves.not.toBeNull();
   });
 
   it('treats a topic type it does not know as not visible', async () => {

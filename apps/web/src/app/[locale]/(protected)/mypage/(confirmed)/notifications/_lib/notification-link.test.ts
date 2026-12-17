@@ -161,6 +161,24 @@ describe('buildNotificationLink — topic posts (openings / squares)', () => {
   });
 });
 
+describe('buildNotificationLink — announcement comment deep links', () => {
+  it('points a reply on an announcement comment at the reply anchor on the notice', () => {
+    const link = buildNotificationLink(
+      makeNotification({
+        type: 'reply',
+        metadata: {
+          topicType: 'announcement',
+          topicKey: 'spring-update',
+          postId: 'post-1',
+          replyId: 'reply-9',
+        },
+      }),
+      {}
+    );
+    expect(link).toBe('/announcements/spring-update#post-reply-9');
+  });
+});
+
 describe('buildNotificationLink — chunk comment deep links', () => {
   it('points a top-level chunk comment at the comments tab anchor', () => {
     const link = buildNotificationLink(

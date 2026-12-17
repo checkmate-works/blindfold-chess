@@ -303,7 +303,21 @@ export const INTL_SCOPES = {
   },
   announcementDetail: {
     dir: '[locale]/(public)/announcements/[slug]',
-    namespaces: ['Common', 'announcementLike', 'authPrompt', 'supporterBadge', 'unsavedChanges'],
+    namespaces: [
+      'Common',
+      'Preferences',
+      'announcementLike',
+      'attachment',
+      'authPrompt',
+      'moderation',
+      'pgnDiagnosis',
+      'play',
+      'postFenAttachment',
+      'postVideoAttachment',
+      'supporterBadge',
+      'topics',
+      'unsavedChanges',
+    ],
   },
   learn: {
     dir: '[locale]/(public)/learn',

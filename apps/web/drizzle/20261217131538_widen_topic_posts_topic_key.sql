@@ -1,0 +1,1 @@
+ALTER TABLE "topic_posts" ALTER COLUMN "topic_key" SET DATA TYPE varchar(255);

@@ -5,6 +5,7 @@ import type { Announcement } from '@/lib/db';
 import type { LikeActor } from '@/lib/likes/like-actor';
 import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
+import { countLiveCommentsOnSlugs, softDeleteCommentsOnSlug } from './announcement-comments';
 import { publishedAnnouncement } from './announcements-visibility';
 import type { LikeMeta } from './like-queries';
 
@@ -155,8 +156,13 @@ export async function toggleAnnouncementLike(params: {
  * A slug identifies the measured notice. Moving a translation into or out of
  * a group with reactions would silently transfer or dilute its measurement.
  * Allow editing content, but reject regrouping either measured group.
+ *
+ * Comments count as reactions here too: their thread is keyed by the slug
+ * (`ANNOUNCEMENT_COMMENT_TOPIC`), so renaming the slug would strand them and
+ * renaming into a slug with a thread would put this notice under another's
+ * conversation.
  */
-export async function updateAnnouncementPreservingLikes(
+export async function updateAnnouncementPreservingReactions(
   id: string,
   values: Partial<Announcement>
 ): Promise<{ error: string } | null> {
@@ -171,6 +177,9 @@ export async function updateAnnouncementPreservingLikes(
       ];
       if ((await countLikesOn(ids, tx)) > 0) {
         return { error: 'Cannot change slug when either announcement has likes.' };
+      }
+      if ((await countLiveCommentsOnSlugs([current.slug, values.slug], tx)) > 0) {
+        return { error: 'Cannot change slug when either announcement has comments.' };
       }
     }
     await tx.update(announcements).set(values).where(eq(announcements.id, id));
@@ -317,11 +326,25 @@ async function moveLikesOffVariantBeingDeleted(tx: Transaction, variantId: strin
   await tx.delete(likes).where(onDeleted);
 }
 
-/** Move reactions and remove the variant atomically, under the toggle lock. */
-export async function deleteAnnouncementWithLikes(id: string): Promise<void> {
+/**
+ * Move reactions and remove the variant atomically, under the toggle lock.
+ *
+ * The comment thread belongs to the slug, so it stays while another variant
+ * survives. When the last one goes, the thread is soft-deleted with it
+ * (`softDeleteCommentsOnSlug`).
+ */
+export async function deleteAnnouncementWithReactions(id: string): Promise<void> {
   await db.transaction(async (tx) => {
     await lockAnnouncements(tx);
+    const [row] = await tx
+      .select({ slug: announcements.slug })
+      .from(announcements)
+      .where(eq(announcements.id, id))
+      .limit(1);
     await moveLikesOffVariantBeingDeleted(tx, id);
     await tx.delete(announcements).where(eq(announcements.id, id));
+    if (row && (await getVariantIds(row.slug, tx)).length === 0) {
+      await softDeleteCommentsOnSlug(row.slug, tx);
+    }
   });
 }
