@@ -13,7 +13,7 @@ import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
 import { useVoiceInputSettings } from "../voice-input/settings";
-import { getSpeechRecognizer } from "../voice-input/speech-recognizer";
+import { useVoiceAvailability } from "../voice-input/voice-availability";
 
 /**
  * The board-preferences block of the settings tab: everything the mobile
@@ -36,6 +36,7 @@ export function BoardPreferencesSection() {
     useGamePreferences();
   const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
     useVoiceInputSettings();
+  const voiceAvailability = useVoiceAvailability();
 
   return (
     <View style={styles.section}>
@@ -83,9 +84,15 @@ export function BoardPreferencesSection() {
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
         />
-        {/* Only where the AI game offers its voice panel, which has the
-            same two switches. */}
-        {getSpeechRecognizer() !== null && (
+        {/* Only where the AI game's voice panel, which has the same two
+            switches, can work: where voice is available, and where it was
+            refused for a reason the player may fix (Siri or Dictation off),
+            so the switches are there once it is fixed without a restart.
+            A device that can never use it (no microphone, Android before
+            13, no on-device recognition) has no use for them. */}
+        {(voiceAvailability.kind === "available" ||
+          (voiceAvailability.kind === "unavailable" &&
+            voiceAvailability.retryable)) && (
           <>
             <SwitchRow
               label={t("voiceInput.autoSubmit")}

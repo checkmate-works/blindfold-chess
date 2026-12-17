@@ -1,5 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
+import type { TFunction } from "i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { voiceUnavailableMessage } from "./voice-unavailable-message";
 
 const platform = vi.hoisted(() => ({
   OS: "ios" as string,
@@ -241,4 +244,31 @@ describe("useVoiceAvailability", () => {
     act(() => retryVoice());
     expect(result.current).toBe(first);
   });
+});
+
+describe("voiceUnavailableMessage", () => {
+  const t = ((key: string) => key) as unknown as TFunction;
+
+  it.each([
+    ["no-microphone", false, "android", "voiceInput.unavailable.noMicrophone"],
+    ["os-too-old", false, "android", "voiceInput.unavailable.osTooOld"],
+    [
+      "no-recognition",
+      false,
+      "android",
+      "voiceInput.unavailable.noRecognition",
+    ],
+    ["no-recognition", true, "ios", "voiceInput.unavailable.noRecognitionIos"],
+    [
+      "no-recognition",
+      true,
+      "android",
+      "voiceInput.unavailable.noRecognitionRetry",
+    ],
+  ] as const)(
+    "explains %s (retryable %s) on %s with %s",
+    (reason, retryable, os, key) => {
+      expect(voiceUnavailableMessage(t, reason, retryable, os)).toBe(key);
+    },
+  );
 });
