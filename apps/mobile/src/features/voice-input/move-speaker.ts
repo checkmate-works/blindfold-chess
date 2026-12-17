@@ -1,4 +1,5 @@
 import * as Speech from "expo-speech";
+import { Platform } from "react-native";
 
 import { prepareAudioSessionForSpeech } from "./speech-recognizer";
 
@@ -15,6 +16,21 @@ export type MoveSpeaker = {
   speak: (text: string, lang: string, onEnd: () => void) => void;
   stop: () => void;
 };
+
+/**
+ * The language as the platform's voice takes it. On Android expo-speech
+ * builds the locale with `Locale.Builder().setLanguage(lang)`, which takes
+ * a language subtag alone: a tag with a region ("en-US") is refused as
+ * ill-formed, and the line is read in the device's default language
+ * instead. On a Japanese phone the English words were read by the Japanese
+ * voice, which says "e6" as "イーロク" and drops the c of "knight c6". So
+ * Android is given the language alone and its engine picks the region's
+ * voice; iOS takes the whole BCP 47 tag.
+ */
+function voiceLanguage(lang: string): string {
+  if (Platform.OS !== "android") return lang;
+  return lang.split(/[-_]/)[0] ?? lang;
+}
 
 /**
  * The device's text-to-speech (`expo-speech`: AVSpeechSynthesizer on iOS,
@@ -41,7 +57,7 @@ export const deviceMoveSpeaker: MoveSpeaker = {
     void Speech.stop();
     const onAppSession = prepareAudioSessionForSpeech();
     Speech.speak(text, {
-      language: lang,
+      language: voiceLanguage(lang),
       useApplicationAudioSession: onAppSession,
       onDone: end,
       onStopped: end,

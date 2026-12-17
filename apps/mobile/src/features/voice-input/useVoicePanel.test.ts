@@ -14,6 +14,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("expo-localization", () => ({
   getLocales: () => languages.device.map((languageTag) => ({ languageTag })),
 }));
+vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
 vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn() }));
 vi.mock("./speech-recognizer", () => ({
   getSpeechRecognizer: () => null,

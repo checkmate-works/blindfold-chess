@@ -49,6 +49,17 @@ describe("deviceMoveSpeaker", () => {
     );
   });
 
+  it("gives the Android voice the language without its region", () => {
+    platform.OS = "android";
+
+    deviceMoveSpeaker.speak("knight c6", "en-US", () => {});
+
+    expect(speech.speak).toHaveBeenCalledWith(
+      "knight c6",
+      expect.objectContaining({ language: "en" }),
+    );
+  });
+
   it("leaves the audio session alone on Android", () => {
     platform.OS = "android";
 
