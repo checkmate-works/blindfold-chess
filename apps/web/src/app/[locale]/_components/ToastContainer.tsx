@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import { useRouter as useLocalizedRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { readSessionItem, removeSessionItem } from '@/lib/storage/session-storage';
@@ -67,6 +68,8 @@ export function ToastContainer({ locale: localeProp }: ToastContainerProps = {})
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
+  // Toast links are written without a locale; this router adds it.
+  const localizedRouter = useLocalizedRouter();
   const locale = localeProp ?? (params.locale as Locale);
   const processingToastRef = useRef(false);
 
@@ -195,6 +198,7 @@ export function ToastContainer({ locale: localeProp }: ToastContainerProps = {})
             toast={toast}
             onClose={() => hideToast(toast.id)}
             duration={UI_TIMEOUTS.TOAST_DURATION}
+            onNavigate={(href) => localizedRouter.push(href)}
           />
         ))}
       </div>

@@ -3,7 +3,6 @@
 import type { KeyboardEvent } from 'react';
 import { useEffect } from 'react';
 
-import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { IconType } from 'react-icons';
 import {
@@ -20,10 +19,17 @@ type Props = {
   toast: Toast;
   onClose: () => void;
   duration: number;
+  /**
+   * Opens a link toast's `href`. The container supplies it because the right
+   * router depends on the tree the toast is drawn in: next-intl's router
+   * (which adds the locale) needs `NextIntlClientProvider`, and the admin
+   * layout has none, so calling it from here crashed every admin page the
+   * moment a toast appeared.
+   */
+  onNavigate: (href: string) => void;
 };
 
-export function ToastItem({ toast, onClose, duration }: Props) {
-  const router = useRouter();
+export function ToastItem({ toast, onClose, duration, onNavigate }: Props) {
   const t = useTranslations('toast.status');
 
   useEffect(() => {
@@ -34,7 +40,7 @@ export function ToastItem({ toast, onClose, duration }: Props) {
   // A toast with an `href` acts as a shortcut: tapping navigates there and
   // dismisses. Without one it just dismisses (the pre-existing behavior).
   const handleClick = () => {
-    if (toast.href) router.push(toast.href);
+    if (toast.href) onNavigate(toast.href);
     onClose();
   };
 
