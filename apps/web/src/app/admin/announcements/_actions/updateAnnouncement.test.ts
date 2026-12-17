@@ -35,7 +35,7 @@ vi.mock('@/lib/db', async () => ({
 }));
 
 vi.mock('@/lib/db/announcement-likes', () => ({
-  updateAnnouncementPreservingLikes: async () => {
+  updateAnnouncementPreservingReactions: async () => {
     const rows = await mockSelectFromWhere();
     if (!rows.length) return { error: 'not found' };
     await mockUpdateSetWhere();

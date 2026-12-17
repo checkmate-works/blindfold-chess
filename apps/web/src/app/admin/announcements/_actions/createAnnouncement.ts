@@ -1,6 +1,6 @@
 'use server';
 
-import { announcements, db } from '@/lib/db';
+import { createAnnouncementStartingThreadEmpty } from '@/lib/db/announcement-likes';
 
 import {
   adminMutationGuard,
@@ -21,14 +21,11 @@ export async function createAnnouncement(data: AnnouncementMutationData): Promis
 
   let inserted: { id: string };
   try {
-    [inserted] = await db
-      .insert(announcements)
-      .values({
-        ...buildAnnouncementMutationValues(data),
-        status: data.status || 'draft',
-        visibility: data.visibility || 'public',
-      })
-      .returning({ id: announcements.id });
+    inserted = await createAnnouncementStartingThreadEmpty({
+      ...buildAnnouncementMutationValues(data),
+      status: data.status || 'draft',
+      visibility: data.visibility || 'public',
+    });
   } catch (err: unknown) {
     return mapAdminUniqueViolation(err, 'An announcement with this slug and locale already exists');
   }

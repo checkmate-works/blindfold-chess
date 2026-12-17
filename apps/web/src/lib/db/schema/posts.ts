@@ -46,6 +46,11 @@ import { createdAtOnly, softDeleteTimestamp, timestamps } from './columns';
  * master table provides human-readable slugs that serve as topicKey values,
  * keeping complex data (like FEN strings) out of the key/URL.
  *
+ * The column is `varchar(255)` rather than something tighter because a thread
+ * on an announcement is keyed by the announcement's slug, which the admin form
+ * allows up to 255 characters (`announcements.slug` is `varchar(255)`). The
+ * other topic types' keys stay well under that on their own.
+ *
  * @design topicType is varchar, not pgEnum
  *
  * New topic types (diagonals, pawn structures, etc.) will be added incrementally.
@@ -99,7 +104,7 @@ export const topicPosts = pgTable(
     // "(deleted user)". FK defined in custom SQL.
     userId: uuid('user_id'), // references auth.users — FK defined in custom SQL
     topicType: varchar('topic_type', { length: 50 }).notNull(),
-    topicKey: varchar('topic_key', { length: 50 }).notNull(),
+    topicKey: varchar('topic_key', { length: 255 }).notNull(),
     parentId: uuid('parent_id'), // self-referencing FK defined in custom SQL
     rootPostId: uuid('root_post_id'), // top-level post of the thread; NULL for top-level posts
     content: text('content').notNull(),

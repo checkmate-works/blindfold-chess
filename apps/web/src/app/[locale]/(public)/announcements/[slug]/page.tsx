@@ -3,6 +3,11 @@
  *
  * @description
  * Renders one published announcement's markdown body, gating members-only announcements behind sign-in.
+ * Below the body sits the announcement's comment thread (お知らせへのコメント):
+ * one thread per slug, shared by every locale (`ANNOUNCEMENT_COMMENT_TOPIC`),
+ * readable by whoever can read the body and written by signed-in members. The
+ * mobile app shows the announcement but not its comments, which stay on the
+ * web with the rest of other members' content.
  * Signed-in readers can like it; admin compares cumulative positive reactions
  * per slug. This is not a satisfaction rate: guest reactions and exposure are
  * not measured, and publication periods and audiences differ. We do not add
@@ -31,6 +36,7 @@ import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/met
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { getPublishedAnnouncement } from '../_lib/queries';
+import { AnnouncementCommentsSection } from './_components/AnnouncementCommentsSection';
 import { AnnouncementLikeButton } from './_components/AnnouncementLikeButton';
 
 export const dynamic = 'force-dynamic';
@@ -40,9 +46,10 @@ type Props = {
     locale: Locale;
     slug: string;
   }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const { locale, slug } = await params;
   const result = await getPublishedAnnouncement(slug, locale);
 
@@ -94,8 +101,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function AnnouncementPage({ params }: Props) {
+export default async function AnnouncementPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
+  const { sort } = await searchParams;
   const result = await getPublishedAnnouncement(slug, locale);
   const t = await getTranslations({ locale, namespace: 'announcements' });
 
@@ -160,6 +168,13 @@ export default async function AnnouncementPage({ params }: Props) {
         />
         {publishedDate && <p className="text-sm text-muted-foreground">{publishedDate}</p>}
       </div>
+
+      <AnnouncementCommentsSection
+        locale={locale}
+        slug={announcement.slug}
+        sort={typeof sort === 'string' ? sort : undefined}
+        currentUserId={user?.id}
+      />
     </PageLayout>
   );
 }

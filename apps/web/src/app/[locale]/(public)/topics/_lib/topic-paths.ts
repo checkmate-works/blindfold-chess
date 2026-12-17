@@ -51,6 +51,8 @@ export function buildTopicPostPath(
  *     mounts under the Comments tab, so the anchor rides on the tab link
  *     ({@link buildChunkCommentHref}).
  *   - `repertoire` — the course detail page renders the tree inline.
+ *   - `announcement` — likewise on `/announcements/{slug}`; the key is the
+ *     slug, so it is the page's own URL.
  *   - `repertoire_move` — `topicKey` packs `${repertoireId}_${positionHash}`
  *     and the hash is not reversible to a line here, so this routes to the
  *     position resolver, which finds a line + ply reaching that position and
@@ -73,6 +75,9 @@ export function buildTopicPostHref(
   const targetId = replyId ?? postId;
   if (topicType === 'repertoire') {
     return `/repertoires/${topicKey}#post-${targetId}`;
+  }
+  if (topicType === 'announcement') {
+    return `/announcements/${topicKey}#post-${targetId}`;
   }
   if (topicType === 'repertoire_move') {
     const parsed = parseMoveTopicKey(topicKey);

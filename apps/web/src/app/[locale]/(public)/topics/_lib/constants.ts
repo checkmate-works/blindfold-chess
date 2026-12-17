@@ -16,6 +16,10 @@ export const VALID_REPLY_PERMISSIONS = ['everyone', 'followers', 'nobody'] as co
  *                         the only topic type whose UI exposes the
  *                         spoiler-flag toggle today.
  *
+ *   - 'announcement'    → operator announcements (catalog in `announcements`;
+ *                         `topic_key` is the slug, one thread for every
+ *                         locale — see `ANNOUNCEMENT_COMMENT_TOPIC`)
+ *
  * `position_memory` and `position_puzzle` are kept as two distinct values
  * (rather than a single `'position'`) so the `topic_type` column alone
  * remains sufficient to recover the `positions.type` discriminator without
@@ -29,4 +33,5 @@ export type TopicType =
   | 'position_memory'
   | 'position_puzzle'
   | 'repertoire'
-  | 'repertoire_move';
+  | 'repertoire_move'
+  | 'announcement';

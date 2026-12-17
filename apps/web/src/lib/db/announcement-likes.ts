@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import { announcements, db, likes, profiles } from '@/lib/db';
-import type { Announcement } from '@/lib/db';
+import type { Announcement, NewAnnouncement } from '@/lib/db';
 import type { LikeActor } from '@/lib/likes/like-actor';
 import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
+import { countLiveCommentsOnSlugs, softDeleteCommentsOnSlug } from './announcement-comments';
 import { publishedAnnouncement } from './announcements-visibility';
 import type { LikeMeta } from './like-queries';
 
@@ -152,11 +153,48 @@ export async function toggleAnnouncementLike(params: {
 }
 
 /**
+ * Insert a locale variant, and when it is the first variant of its slug, clear
+ * whatever comment thread the slug still carries.
+ *
+ * A thread is keyed by the slug (`ANNOUNCEMENT_COMMENT_TOPIC`), and posting a
+ * comment does not take the announcements lock: a comment whose visibility
+ * check passed just before the last variant was deleted, or the slug renamed,
+ * commits after that transaction's cleanup and stays live under a slug no
+ * notice owns. Nobody can see it there, but the next notice created with the
+ * slug would open with it. A slug with no variant has no thread worth
+ * keeping, so the first variant always starts from an empty one.
+ *
+ * Under the announcements lock, so two first variants of one slug cannot both
+ * see "no sibling" and a concurrent delete cannot interleave.
+ */
+export async function createAnnouncementStartingThreadEmpty(
+  values: NewAnnouncement
+): Promise<{ id: string }> {
+  return db.transaction(async (tx) => {
+    await lockAnnouncements(tx);
+    const isFirstVariant = (await getVariantIds(values.slug, tx)).length === 0;
+    const [inserted] = await tx
+      .insert(announcements)
+      .values(values)
+      .returning({ id: announcements.id });
+    if (isFirstVariant) {
+      await softDeleteCommentsOnSlug(values.slug, tx);
+    }
+    return inserted;
+  });
+}
+
+/**
  * A slug identifies the measured notice. Moving a translation into or out of
  * a group with reactions would silently transfer or dilute its measurement.
  * Allow editing content, but reject regrouping either measured group.
+ *
+ * Comments count as reactions here too: their thread is keyed by the slug
+ * (`ANNOUNCEMENT_COMMENT_TOPIC`), so renaming the slug would strand them and
+ * renaming into a slug with a thread would put this notice under another's
+ * conversation.
  */
-export async function updateAnnouncementPreservingLikes(
+export async function updateAnnouncementPreservingReactions(
   id: string,
   values: Partial<Announcement>
 ): Promise<{ error: string } | null> {
@@ -171,6 +209,9 @@ export async function updateAnnouncementPreservingLikes(
       ];
       if ((await countLikesOn(ids, tx)) > 0) {
         return { error: 'Cannot change slug when either announcement has likes.' };
+      }
+      if ((await countLiveCommentsOnSlugs([current.slug, values.slug], tx)) > 0) {
+        return { error: 'Cannot change slug when either announcement has comments.' };
       }
     }
     await tx.update(announcements).set(values).where(eq(announcements.id, id));
@@ -317,11 +358,25 @@ async function moveLikesOffVariantBeingDeleted(tx: Transaction, variantId: strin
   await tx.delete(likes).where(onDeleted);
 }
 
-/** Move reactions and remove the variant atomically, under the toggle lock. */
-export async function deleteAnnouncementWithLikes(id: string): Promise<void> {
+/**
+ * Move reactions and remove the variant atomically, under the toggle lock.
+ *
+ * The comment thread belongs to the slug, so it stays while another variant
+ * survives. When the last one goes, the thread is soft-deleted with it
+ * (`softDeleteCommentsOnSlug`).
+ */
+export async function deleteAnnouncementWithReactions(id: string): Promise<void> {
   await db.transaction(async (tx) => {
     await lockAnnouncements(tx);
+    const [row] = await tx
+      .select({ slug: announcements.slug })
+      .from(announcements)
+      .where(eq(announcements.id, id))
+      .limit(1);
     await moveLikesOffVariantBeingDeleted(tx, id);
     await tx.delete(announcements).where(eq(announcements.id, id));
+    if (row && (await getVariantIds(row.slug, tx)).length === 0) {
+      await softDeleteCommentsOnSlug(row.slug, tx);
+    }
   });
 }

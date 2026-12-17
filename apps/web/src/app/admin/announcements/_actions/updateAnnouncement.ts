@@ -1,6 +1,6 @@
 'use server';
 
-import { updateAnnouncementPreservingLikes } from '@/lib/db/announcement-likes';
+import { updateAnnouncementPreservingReactions } from '@/lib/db/announcement-likes';
 
 import {
   adminMutationGuard,
@@ -23,7 +23,7 @@ export async function updateAnnouncement(
   }
 
   try {
-    const result = await updateAnnouncementPreservingLikes(id, {
+    const result = await updateAnnouncementPreservingReactions(id, {
       ...buildAnnouncementMutationValues(data),
       status: data.status,
       visibility: data.visibility,

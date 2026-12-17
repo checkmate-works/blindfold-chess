@@ -28,17 +28,15 @@ vi.mock('@/lib/db', async () => ({
         where: whereThenLimit(mockSelectFromWhere),
       }),
     }),
-    insert: () => ({
-      values: (data: unknown) => ({
-        returning: () => {
-          mockInsertValuesReturning(data);
-          return (
-            mockInsertValuesReturning.mock.results[mockInsertValuesReturning.mock.calls.length - 1]
-              ?.value ?? [{ id: generatedId }]
-          );
-        },
-      }),
-    }),
+  },
+}));
+
+// The insert runs inside the transactional helper (a real-PostgreSQL test
+// covers it); here it is the seam the action's own behaviour is observed at.
+vi.mock('@/lib/db/announcement-likes', () => ({
+  createAnnouncementStartingThreadEmpty: async (values: unknown) => {
+    const rows = (await mockInsertValuesReturning(values)) as { id: string }[] | undefined;
+    return (rows ?? [{ id: generatedId }])[0];
   },
 }));
 

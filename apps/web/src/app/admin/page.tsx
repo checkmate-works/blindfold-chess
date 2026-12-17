@@ -140,6 +140,9 @@ export default async function AdminDashboardPage({
               'topic_posts.repertoire_move': t(
                 'dashboardKpi.summaryTable.breakdowns.topic_posts.repertoire_move'
               ),
+              'topic_posts.announcement': t(
+                'dashboardKpi.summaryTable.breakdowns.topic_posts.announcement'
+              ),
               'positions.memory': t('dashboardKpi.summaryTable.breakdowns.positions.memory'),
               'positions.puzzle': t('dashboardKpi.summaryTable.breakdowns.positions.puzzle'),
               'chunks.draft': t('dashboardKpi.summaryTable.breakdowns.chunks.draft'),
