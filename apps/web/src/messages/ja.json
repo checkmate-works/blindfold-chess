@@ -3436,9 +3436,9 @@
     "iosLink": "App Store を開く",
     "invite": {
       "heading": "Android 版アプリ 先行登録受付中",
-      "slide1Title": "アプリなら、対局がもっと快適に",
-      "slide1Body": "画面いっぱいのキーパッドで、目隠しのまま指し手を入力。タップには振動で応えます。",
-      "slide1ImageAlt": "Android 版アプリの対局画面。盤面は隠され、駒・筋・段のボタンが並ぶキーパッドで e4 と入力している。",
+      "slide1Title": "声で指せる。Android 版で先行公開",
+      "slide1Body": "指し手を言うだけで入力でき、AI の手は読み上げてくれます。音声入力は Android 版で先行してお使いいただけます（Android 13 以降）。",
+      "slide1ImageAlt": "Android 版アプリの対局画面（英語表示）。盤面は隠され、下の音声パネルが指し手を聞き取っている。",
       "slide2Title": "道場で、段級位を一歩ずつ",
       "slide2Body": "5級から初段まで。次の目標と昇級条件がひと目でわかります。",
       "slide2ImageAlt": "Android 版アプリの道場画面。5級から初段までの進み具合と、次の目標、昇級条件が並んでいる。",

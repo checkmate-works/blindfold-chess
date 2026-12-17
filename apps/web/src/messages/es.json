@@ -3436,9 +3436,9 @@
     "iosLink": "Abrir el App Store",
     "invite": {
       "heading": "Aplicación para Android: acceso anticipado abierto",
-      "slide1Title": "Jugar es más cómodo en la aplicación",
-      "slide1Body": "Introduce tus jugadas a ciegas con un teclado a pantalla completa; cada toque responde con una vibración.",
-      "slide1ImageAlt": "La pantalla de partida de la aplicación para Android: el tablero está oculto y se introduce e4 con un teclado de botones de pieza, columna y fila.",
+      "slide1Title": "Juega con la voz, primero en Android",
+      "slide1Body": "Di tu jugada para introducirla y escucha la respuesta de la IA en voz alta. La entrada por voz llega primero a la aplicación para Android (Android 13 o posterior).",
+      "slide1ImageAlt": "La pantalla de partida de la aplicación para Android, en inglés: el tablero está oculto y el panel de voz de abajo escucha una jugada.",
       "slide2Title": "Sube de rango en el Dojo",
       "slide2Body": "De 5.º Kyū a 1.º Dan: tu próximo objetivo y lo que hace falta para alcanzarlo, de un vistazo.",
       "slide2ImageAlt": "La pantalla del Dojo de la aplicación para Android: el progreso de 5.º Kyū a 1.º Dan, el próximo objetivo y sus requisitos.",
