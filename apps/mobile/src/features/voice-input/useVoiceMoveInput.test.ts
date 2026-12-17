@@ -41,6 +41,7 @@ function fakeRecognizer(
     })),
     hasOnDeviceModel: vi.fn(async () => overrides.hasModel ?? true),
     downloadOnDeviceModel: vi.fn(),
+    supportsOnDeviceRecognition: () => true,
     listen: vi.fn((_options, given: SpeechEvents) => {
       events = given;
       return stop;

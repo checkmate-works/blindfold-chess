@@ -99,8 +99,13 @@ import {
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
 import { useInputDockMode } from "../../../../features/ai-game/input-dock-mode";
+import { useDockVoiceFallback } from "../../../../features/ai-game/use-dock-voice-fallback";
 import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
 import { useVoicePanel } from "../../../../features/voice-input/useVoicePanel";
+import {
+  reportVoiceUnavailable,
+  useVoiceAvailability,
+} from "../../../../features/voice-input/voice-availability";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
@@ -441,10 +446,22 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     !game.isAiThinking &&
     game.gameStatus === "in_progress";
   const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
+  // Where voice cannot be used, the dock shows why in place of the voice
+  // panel and remembers the keypad instead (`useDockVoiceFallback`).
+  const voiceAvailability = useVoiceAvailability();
+  const dock = useDockVoiceFallback({
+    loaded: dockLoaded,
+    storedMode: dockSettings.mode,
+    storeMode: (mode) => updateDockSettings({ mode }),
+    availability: voiceAvailability,
+  });
   const voice = useVoicePanel({
     // Until the stored mode is read, so a player who left the keypad open
-    // is never listened to.
-    open: dockLoaded && dockSettings.mode === "voice",
+    // is never listened to; never where voice turned out unusable.
+    open:
+      voiceAvailability.kind === "available" &&
+      dockLoaded &&
+      dockSettings.mode === "voice",
     fen: currentFen,
     enabled: canTypeMove,
     suspended: voiceHelpOpen,
@@ -454,6 +471,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     aiMove: lastAiMove(game.moves, playerColor, start.startingFen),
     onMove: submitMove,
     onHeardMove: putHeardMove,
+    onUnavailable: reportVoiceUnavailable,
   });
 
   // A move made on the board (tap or drag), as on the web: only on an
@@ -977,10 +995,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               setRejected(null);
             }}
             disabled={!canTypeMove}
-            mode={dockSettings.mode}
-            onModeChange={(mode) => updateDockSettings({ mode })}
+            mode={dock.mode}
+            onModeChange={dock.changeMode}
             voice={
-              voice.available
+              voiceAvailability.kind === "available" && voice.available
                 ? {
                     status: voice.status,
                     listening: voice.listening,
@@ -990,6 +1008,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
                     settings: voiceSettings,
                     onSettingsChange: updateVoiceSettings,
                     onOpenSystemSettings: () => void Linking.openSettings(),
+                  }
+                : undefined
+            }
+            voiceUnavailable={
+              voiceAvailability.kind === "unavailable"
+                ? {
+                    reason: voiceAvailability.reason,
+                    onRetry: dock.retry,
                   }
                 : undefined
             }

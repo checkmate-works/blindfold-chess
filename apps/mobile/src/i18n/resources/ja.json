@@ -1711,6 +1711,14 @@
       "failed": "音声入力を開始できませんでした",
       "permissionDenied": "このアプリにマイクの使用が許可されていません",
       "modelMissing": "音声認識用のデータをダウンロードしてから、もう一度お試しください"
+    },
+    "unavailable": {
+      "title": "音声入力は使えません",
+      "noMicrophone": "この端末にはマイクがありません。",
+      "osTooOld": "音声入力には Android 13 以降が必要です。",
+      "noRecognition": "この端末は、端末内での音声認識に対応していません。",
+      "noRecognitionIos": "この端末では、この言語の音声を認識できませんでした。Siri と音声入力が両方オフのときは、設定アプリでどちらかをオンにしてから、マイクを押してもう一度お試しください。",
+      "noRecognitionRetry": "この端末では、この言語の音声を認識できませんでした。マイクを押すともう一度試せます。"
     }
   },
   "voiceHelp": {
@@ -1764,8 +1772,10 @@
     "field": "入力中の指し手",
     "switchToKeys": "キーボードに切り替える",
     "switchToVoice": "音声に切り替える",
+    "voiceUnavailable": "音声（使えません）",
     "stopListening": "聞き取りを止める",
     "startListening": "聞き取りを始める",
+    "tryVoiceAgain": "音声入力をもう一度試す",
     "status": {
       "starting": "マイクを準備中",
       "startingHint": "「聞いています」と表示されてから話してください",
