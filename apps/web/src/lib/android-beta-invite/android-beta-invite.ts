@@ -87,24 +87,41 @@ export function isAndroidBetaInviteSilenced(stored: string | null, now: number):
   return Number.isFinite(until) && now < until;
 }
 
-type InviteConditions = {
+type VisitorConditions = {
   userAgent: string;
   pathname: string;
   /** The raw stored answer, or `null` when there is none. */
   stored: string | null;
   now: number;
+};
+
+type InviteConditions = VisitorConditions & {
   consentAnswered: boolean;
   otherModalOpen: boolean;
 };
 
-/** The whole rule, free of the browser so it can be tested as a table. */
-export function shouldOfferAndroidBetaInvite(conditions: InviteConditions): boolean {
+/**
+ * The part of the rule that holds for the whole visit to this page: the
+ * device, the page and the visitor's earlier answer. When it fails the modal
+ * cannot open here, so the modal's code and first screenshot are not fetched
+ * in advance either; when it holds, they are, while the page settles. The
+ * consent banner and other modals are left out because they come and go
+ * within the visit.
+ */
+export function mayOfferAndroidBetaInvite(conditions: VisitorConditions): boolean {
   return (
     /Android/.test(conditions.userAgent) &&
     isAndroidBetaInvitePath(conditions.pathname) &&
-    conditions.consentAnswered &&
-    !conditions.otherModalOpen &&
     !isAndroidBetaInviteSilenced(conditions.stored, conditions.now)
+  );
+}
+
+/** The whole rule, free of the browser so it can be tested as a table. */
+export function shouldOfferAndroidBetaInvite(conditions: InviteConditions): boolean {
+  return (
+    mayOfferAndroidBetaInvite(conditions) &&
+    conditions.consentAnswered &&
+    !conditions.otherModalOpen
   );
 }
 
