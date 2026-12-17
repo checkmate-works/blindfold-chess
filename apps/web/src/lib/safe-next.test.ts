@@ -28,6 +28,22 @@ describe('sanitizeNext', () => {
     expect(sanitizeNext('/\\/evil.com')).toBeNull();
   });
 
+  it('rejects dot segments that resolve to a protocol-relative path', () => {
+    // A URL parser removes `.` and `..` segments, so each of these has the
+    // resolved path `//evil.com`: an external host once it is written back out.
+    expect(sanitizeNext('/..//evil.com')).toBeNull();
+    expect(sanitizeNext('/.//evil.com')).toBeNull();
+    expect(sanitizeNext('/a/..//evil.com')).toBeNull();
+    expect(sanitizeNext('/en/x/../..//evil.com/path')).toBeNull();
+    expect(sanitizeNext('/%2e%2e//evil.com')).toBeNull();
+    expect(sanitizeNext('/.\\/evil.com')).toBeNull();
+  });
+
+  it('keeps dot segments that stay inside the site', () => {
+    expect(sanitizeNext('/en/practice/../games')).toBe('/en/practice/../games');
+    expect(sanitizeNext('/en/games?from=/..//x')).toBe('/en/games?from=/..//x');
+  });
+
   it('rejects values containing control characters that browsers strip', () => {
     expect(sanitizeNext('\t/\\evil.com')).toBeNull();
     expect(sanitizeNext('\n//evil.com')).toBeNull();

@@ -149,11 +149,12 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- Allow anyone to read game GIFs (public bucket)
+-- No SELECT policy. The bucket is public, so a GIF's URL serves the file
+-- without consulting any policy, and the server reads and lists with the
+-- service-role client. A bucket-wide SELECT policy only added LIST for
+-- client roles, which let anyone enumerate the id of every game that has a
+-- cached GIF. The DROP withdraws the one earlier deploys created.
 DROP POLICY IF EXISTS "game_gifs_select_public" ON storage.objects;
-CREATE POLICY "game_gifs_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'game-gifs');
 
 -- Private bucket mirroring the Maia 3 ONNX model that scripts/download-maia.ts
 -- fetches at build time. The upstream host (maiachess.com) answers scripted

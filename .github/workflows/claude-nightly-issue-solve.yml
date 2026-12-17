@@ -114,10 +114,17 @@ jobs:
       id-token: write # required by claude-code-action for OIDC token exchange
 
     steps:
+      # persist-credentials: false keeps the job's GITHUB_TOKEN out of
+      # .git/config. Claude edits files and then runs `pnpm lint / typecheck /
+      # test`, so code written from an issue's text executes in this job, and
+      # a token left on disk would be readable by it. Nothing here needs the
+      # stored credential: claude-code-action points origin at its own token,
+      # and the steps after it set origin's URL from GH_TOKEN themselves.
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
