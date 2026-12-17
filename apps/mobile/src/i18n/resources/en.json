@@ -1711,6 +1711,14 @@
       "failed": "Voice input could not start",
       "permissionDenied": "The microphone is not allowed for this app",
       "modelMissing": "Download the speech data, then try again"
+    },
+    "unavailable": {
+      "title": "Voice input is not available",
+      "noMicrophone": "This device has no microphone.",
+      "osTooOld": "Voice input needs Android 13 or later.",
+      "noRecognition": "This device cannot recognize speech on the device itself.",
+      "noRecognitionIos": "Speech in this language could not be recognized on this device. If Siri and Dictation are both off, turn one of them on in the Settings app, then press the microphone to try again.",
+      "noRecognitionRetry": "Speech in this language could not be recognized on this device. Press the microphone to try again."
     }
   },
   "voiceHelp": {
@@ -1764,8 +1772,10 @@
     "field": "Move being entered",
     "switchToKeys": "Switch to the keyboard",
     "switchToVoice": "Switch to voice",
+    "voiceUnavailable": "Voice (not available)",
     "stopListening": "Stop listening",
     "startListening": "Start listening",
+    "tryVoiceAgain": "Try voice input again",
     "status": {
       "starting": "Preparing microphone",
       "startingHint": "Wait for “Listening” before speaking",

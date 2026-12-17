@@ -61,6 +61,20 @@ export type SpeechRecognizer = {
   /** Android: opens the system's download of the model for `lang`. */
   downloadOnDeviceModel: (lang: string) => void;
   /**
+   * Whether the device has an on-device recognizer at all, known before
+   * anything is listened to. A `false` is final for this device: nothing
+   * the player can switch on makes one appear.
+   *
+   * Android asks the system (`SpeechRecognizer.isOnDeviceRecognitionAvailable`)
+   * and answers `true` if asking fails, so an unexpected error never hides
+   * the feature. iOS always answers `true`: its own
+   * `supportsOnDeviceRecognition` looks at the recognizer for the device's
+   * default locale, which says nothing about the app's language. There it is
+   * only known by listening, which ends `unavailable` where the language
+   * has no on-device model or Siri and Dictation are both off.
+   */
+  supportsOnDeviceRecognition: () => boolean;
+  /**
    * Listens for one move and returns the function that stops
    * delivering its events. `phrases` are what to expect: the chess words
    * of the language and the moves of the position (`spokenMovePhrases`).
@@ -91,6 +105,7 @@ type NativeSpeechModule = {
   androidTriggerOfflineModelDownload: (options: {
     locale: string;
   }) => Promise<unknown>;
+  supportsOnDeviceRecognition: () => boolean;
   /** iOS only. */
   setCategoryIOS?: (options: {
     category: "playback";
@@ -141,6 +156,14 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
         return installedLocales.includes(lang);
       } catch {
         return false;
+      }
+    },
+    supportsOnDeviceRecognition: () => {
+      if (Platform.OS !== "android") return true;
+      try {
+        return native.supportsOnDeviceRecognition();
+      } catch {
+        return true;
       }
     },
     downloadOnDeviceModel: (lang) => {
@@ -212,11 +235,20 @@ function createRecognizer(native: NativeSpeechModule): SpeechRecognizer {
 
 let recognizer: SpeechRecognizer | null | undefined;
 
+const isOnDeviceCapableOS = () =>
+  Platform.OS === "ios" ||
+  (Platform.OS === "android" &&
+    Number(Platform.Version) >= ANDROID_ON_DEVICE_MIN_API);
+
 /**
- * The device's speech recognizer, or `null` where spoken input is not
- * offered: in a build without the native module (Expo Go, the browser
- * preview) and on Android before 13, which cannot promise on-device
- * recognition.
+ * The device's speech recognizer, or `null` where nothing may be listened
+ * to: in a build without the native module (Expo Go, the browser preview)
+ * and on Android before 13, which cannot promise on-device recognition.
+ *
+ * The `null` on old Android stays whatever the screen shows there (a dimmed
+ * microphone that explains why, `voiceSupport`): it is what guarantees the
+ * system's ordinary recognizer, which may send the audio to a server, is
+ * never started.
  *
  * The module is looked up by name instead of importing
  * `expo-speech-recognition`, whose entry file throws where the native
@@ -224,15 +256,30 @@ let recognizer: SpeechRecognizer | null | undefined;
  */
 export function getSpeechRecognizer(): SpeechRecognizer | null {
   if (recognizer !== undefined) return recognizer;
-  const supported =
-    Platform.OS === "ios" ||
-    (Platform.OS === "android" &&
-      Number(Platform.Version) >= ANDROID_ON_DEVICE_MIN_API);
-  const native = supported
+  const native = isOnDeviceCapableOS()
     ? requireOptionalNativeModule<NativeSpeechModule>("ExpoSpeechRecognition")
     : null;
   recognizer = native ? createRecognizer(native) : null;
   return recognizer;
+}
+
+/**
+ * Whether this build and OS can offer spoken input, for deciding what the
+ * screen shows rather than whether anything listens (`getSpeechRecognizer`
+ * decides that, and returns `null` on old Android whatever this says):
+ *
+ * - `absent`: the build has no speech module (Expo Go, the browser preview)
+ *   or the platform is neither iOS nor Android. A matter of the build, not
+ *   of the player's device, so there is nothing to tell the player and no
+ *   microphone is shown.
+ * - `os-too-old`: Android 12 or earlier with the module present. The
+ *   microphone is shown dimmed and says Android 13 is needed.
+ * - `supported`: iOS, or Android 13+, with the module present.
+ */
+export function voiceSupport(): "absent" | "os-too-old" | "supported" {
+  if (Platform.OS !== "ios" && Platform.OS !== "android") return "absent";
+  if (!requireOptionalNativeModule("ExpoSpeechRecognition")) return "absent";
+  return isOnDeviceCapableOS() ? "supported" : "os-too-old";
 }
 
 /**

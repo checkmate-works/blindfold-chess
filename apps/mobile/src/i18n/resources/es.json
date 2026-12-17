@@ -1711,6 +1711,14 @@
       "failed": "No se pudo iniciar la entrada por voz",
       "permissionDenied": "Esta app no tiene permiso para usar el micrófono",
       "modelMissing": "Descarga los datos de voz y vuelve a intentarlo"
+    },
+    "unavailable": {
+      "title": "La entrada por voz no está disponible",
+      "noMicrophone": "Este dispositivo no tiene micrófono.",
+      "osTooOld": "La entrada por voz necesita Android 13 o posterior.",
+      "noRecognition": "Este dispositivo no puede reconocer la voz en el propio dispositivo.",
+      "noRecognitionIos": "No se pudo reconocer la voz en este idioma en este dispositivo. Si Siri y Dictado están desactivados, activa uno de los dos en la app Ajustes y pulsa el micrófono para volver a intentarlo.",
+      "noRecognitionRetry": "No se pudo reconocer la voz en este idioma en este dispositivo. Pulsa el micrófono para volver a intentarlo."
     }
   },
   "voiceHelp": {
@@ -1764,8 +1772,10 @@
     "field": "Jugada que se está introduciendo",
     "switchToKeys": "Cambiar al teclado",
     "switchToVoice": "Cambiar a la voz",
+    "voiceUnavailable": "Voz (no disponible)",
     "stopListening": "Dejar de escuchar",
     "startListening": "Empezar a escuchar",
+    "tryVoiceAgain": "Volver a probar la entrada por voz",
     "status": {
       "starting": "Preparando el micrófono",
       "startingHint": "Espera a que aparezca «Escuchando» para hablar",

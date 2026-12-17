@@ -39,6 +39,7 @@ function fakes() {
     })),
     hasOnDeviceModel: vi.fn(async () => true),
     downloadOnDeviceModel: vi.fn(),
+    supportsOnDeviceRecognition: () => true,
     listen: vi.fn((_options, given: SpeechEvents) => {
       events = given;
       return () => {
