@@ -120,6 +120,7 @@
           "speechRecognitionPermission": "Shingan Chess turns the moves you speak into notation on your device."
         }
       ],
+      "./plugins/withOptionalMicrophone.cjs",
       [
         "@sentry/react-native/expo",
         {

@@ -8,6 +8,7 @@ import {
 import {
   AccessibilityInfo,
   Keyboard as SystemKeyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -53,7 +54,9 @@ import {
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
 import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
+import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
+import { voiceUnavailableMessage } from "../../voice-input/voice-unavailable-message";
 import type { InputDockMode } from "../input-dock-mode";
 import {
   ACTION_ICON_SIZE,
@@ -99,6 +102,19 @@ export type MoveInputDockVoice = {
   onOpenSystemSettings: () => void;
 };
 
+/**
+ * Voice input this device cannot use (`VoiceAvailability`), shown as a
+ * dimmed microphone that explains why.
+ */
+export type MoveInputDockVoiceUnavailable = {
+  reason: VoiceUnavailableReason;
+  /**
+   * Present where the reason may have gone away (Siri or Dictation
+   * switched on since): pressing the microphone tries again.
+   */
+  onRetry?: () => void;
+};
+
 type MoveInputDockProps = {
   fen: string;
   onSubmit: (move: AlgebraicNotation) => void;
@@ -107,8 +123,14 @@ type MoveInputDockProps = {
   disabled: boolean;
   mode: InputDockMode;
   onModeChange: (mode: InputDockMode) => void;
-  /** Absent where speech cannot be recognized: no microphone is offered. */
+  /**
+   * The voice panel where speech can be recognized. Never given together
+   * with `voiceUnavailable`; with neither, no microphone is offered (a
+   * build without speech recognition).
+   */
   voice?: MoveInputDockVoice;
+  /** Why speech cannot be recognized on this device, where it cannot. */
+  voiceUnavailable?: MoveInputDockVoiceUnavailable;
   ref?: Ref<ButtonInputHandle>;
 };
 
@@ -156,6 +178,15 @@ type MoveInputDockProps = {
  * The "?" at the end of the status row opens how to say a move
  * (`VoiceHelpSheet`). The status line itself only asks for the move: one
  * example there read as the only phrase that works.
+ *
+ * Where the device cannot use voice input (`voiceUnavailable`: no
+ * microphone, Android before 13, no on-device recognition) the microphone
+ * stays, dimmed but pressable: without it a player would have nowhere to
+ * learn that voice input exists and why it does not work here. Pressing it
+ * opens the voice panel's place, its header unchanged, with the reason as
+ * its body (`VoiceUnavailablePanel`). Not a snackbar or a sheet: the voice
+ * panel is where a refused language was already reported, the microphone
+ * to try again belongs there, and the panel's height keeps the board still.
  */
 export function MoveInputDock({
   fen,
@@ -165,6 +196,7 @@ export function MoveInputDock({
   mode,
   onModeChange,
   voice,
+  voiceUnavailable,
   ref,
 }: MoveInputDockProps) {
   const { t } = useTranslation();
@@ -186,7 +218,9 @@ export function MoveInputDock({
     SystemKeyboard.dismiss();
     onModeChange(next);
   };
-  const shown: InputDockMode = mode === "voice" && !voice ? "keys" : mode;
+  const shown: InputDockMode =
+    mode === "voice" && !voice && !voiceUnavailable ? "keys" : mode;
+  const hasVoice = voice !== undefined || voiceUnavailable !== undefined;
   const microphoneOn =
     voice !== undefined &&
     (voice.listening || voice.status.kind === "starting");
@@ -219,8 +253,13 @@ export function MoveInputDock({
             <PanelHeader
               title={t("moveInputDock.keys")}
               icon={(color) => <Keyboard size={16} color={color} />}
-              onSwitch={voice ? () => changeMode("voice") : undefined}
-              switchLabel={t("moveInputDock.switchToVoice")}
+              onSwitch={hasVoice ? () => changeMode("voice") : undefined}
+              switchLabel={
+                voiceUnavailable
+                  ? t("moveInputDock.voiceUnavailable")
+                  : t("moveInputDock.switchToVoice")
+              }
+              dimmed={voiceUnavailable !== undefined}
               onClose={() => changeMode("closed")}
             />
             <MoveKeyRows
@@ -243,6 +282,18 @@ export function MoveInputDock({
             <VoicePanel voice={voice} />
           </>
         )}
+        {shown === "voice" && voiceUnavailable && (
+          <>
+            <PanelHeader
+              title={t("moveInputDock.voice")}
+              icon={(color) => <Mic size={16} color={color} />}
+              onSwitch={() => changeMode("keys")}
+              switchLabel={t("moveInputDock.switchToKeys")}
+              onClose={() => changeMode("closed")}
+            />
+            <VoiceUnavailablePanel unavailable={voiceUnavailable} />
+          </>
+        )}
       </View>
 
       <View style={styles.footer}>
@@ -255,13 +306,24 @@ export function MoveInputDock({
             >
               <Keyboard size={24} color={colors.foreground} />
             </ModeButton>
-            {voice && (
+            {hasVoice && (
               <ModeButton
-                label={t("moveInputDock.voice")}
+                label={
+                  voiceUnavailable
+                    ? t("moveInputDock.voiceUnavailable")
+                    : t("moveInputDock.voice")
+                }
                 onPress={() => changeMode("voice")}
                 testID="dock-open-voice"
               >
-                <Mic size={24} color={colors.foreground} />
+                <Mic
+                  size={24}
+                  color={
+                    voiceUnavailable
+                      ? colors.mutedForeground
+                      : colors.foreground
+                  }
+                />
               </ModeButton>
             )}
           </View>
@@ -346,6 +408,7 @@ function PanelHeader({
   icon,
   onSwitch,
   switchLabel,
+  dimmed = false,
   onClose,
 }: {
   title: string;
@@ -353,11 +416,16 @@ function PanelHeader({
   /** Absent where there is no other panel to switch to. */
   onSwitch?: () => void;
   switchLabel: string;
+  /**
+   * The other panel cannot be used here (voice on a device without it):
+   * the switch stays pressable, in the muted ink, and leads to the reason.
+   */
+  dimmed?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const ink = onSwitch ? colors.linkPrimary : colors.mutedForeground;
+  const ink = onSwitch && !dimmed ? colors.linkPrimary : colors.mutedForeground;
   return (
     <View style={styles.panelHeader}>
       <Pressable
@@ -590,6 +658,66 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           testID="dock-speak-ai-moves"
         />
       </ListSection>
+    </ScrollView>
+  );
+}
+
+/**
+ * The voice panel's body where voice input cannot be used: the status row's
+ * layout, with a crossed-out microphone, a title and why.
+ *
+ * The mark is a button only where trying again could work (`onRetry`);
+ * elsewhere it is a picture, hidden from screen readers like the voice
+ * panel's mark while it cannot be pressed. There is no "?" help, no voice
+ * switches and no "Open Settings": `Linking.openSettings` opens only this
+ * app's page of the Settings app, which holds neither Siri nor Dictation,
+ * so the text names the Settings app instead.
+ */
+function VoiceUnavailablePanel({
+  unavailable,
+}: {
+  unavailable: MoveInputDockVoiceUnavailable;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { reason, onRetry } = unavailable;
+  return (
+    <ScrollView
+      style={styles.voiceBody}
+      contentContainerStyle={styles.voiceContent}
+    >
+      <View style={styles.status} accessibilityLiveRegion="polite">
+        <Pressable
+          onPress={onRetry}
+          disabled={!onRetry}
+          accessibilityRole={onRetry ? "button" : undefined}
+          accessibilityLabel={
+            onRetry ? t("moveInputDock.tryVoiceAgain") : undefined
+          }
+          accessibilityElementsHidden={!onRetry}
+          importantForAccessibility={onRetry ? "auto" : "no-hide-descendants"}
+          testID="dock-status-mark"
+          style={({ pressed }) => [
+            styles.statusMark,
+            { backgroundColor: colors.muted, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <MicOff size={26} color={colors.foreground} />
+        </Pressable>
+        <View style={styles.statusTexts}>
+          <Text style={[styles.statusTitle, { color: colors.foreground }]}>
+            {t("voiceInput.unavailable.title")}
+          </Text>
+          <Text style={[styles.statusBody, { color: colors.mutedForeground }]}>
+            {voiceUnavailableMessage(
+              t,
+              reason,
+              onRetry !== undefined,
+              Platform.OS,
+            )}
+          </Text>
+        </View>
+      </View>
     </ScrollView>
   );
 }
