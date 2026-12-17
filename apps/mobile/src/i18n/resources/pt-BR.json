@@ -1700,6 +1700,101 @@
       "restore": "Editar"
     }
   },
+  "voiceInput": {
+    "openSettings": "Abrir Ajustes",
+    "autoSubmit": "Jogar na hora os lances falados",
+    "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",
+    "speakAiMoves": "Ler em voz alta os lances da IA",
+    "speakAiMovesDescription": "Com o painel de voz aberto, o lance da IA é lido em voz alta e depois a escuta recomeça.",
+    "notice": {
+      "notRecognized": "Não foi possível ler “{{heard}}” como um lance",
+      "ambiguous": "Mais de um lance corresponde: {{moves}}",
+      "notHeard": "Nada foi ouvido",
+      "unavailable": "A entrada por voz não está disponível neste aparelho neste idioma",
+      "failed": "Não foi possível iniciar a entrada por voz",
+      "permissionDenied": "Este app não tem permissão para usar o microfone",
+      "modelMissing": "Baixe os dados de voz e tente de novo"
+    },
+    "unavailable": {
+      "title": "A entrada por voz não está disponível",
+      "noMicrophone": "Este aparelho não tem microfone.",
+      "osTooOld": "A entrada por voz precisa do Android 13 ou posterior.",
+      "noRecognition": "Este aparelho não consegue reconhecer a fala no próprio aparelho.",
+      "noRecognitionIos": "Não foi possível reconhecer a fala neste idioma neste aparelho. Se a Siri e o Ditado estiverem desativados, ative um deles no app Ajustes e toque no microfone para tentar de novo.",
+      "noRecognitionRetry": "Não foi possível reconhecer a fala neste idioma neste aparelho. Toque no microfone para tentar de novo."
+    }
+  },
+  "voiceHelp": {
+    "open": "Como dizer um lance",
+    "exampleLabel": "Diga “{{phrase}}” para jogar {{move}}",
+    "pages": {
+      "basics": {
+        "title": "Diga a peça e depois a casa",
+        "body": "Diga o nome da peça e a casa para onde ela vai. Para um peão, basta a casa. Os nomes das peças também são entendidos em inglês."
+      },
+      "captures": {
+        "title": "Capturas e xeques",
+        "body": "Uma captura é jogada dizendo apenas a casa de destino. “Por” e “xeque” podem ser ditos ou omitidos. Quando um peão captura, diga primeiro a coluna em que ele está."
+      },
+      "special": {
+        "title": "Roque e promoção",
+        "body": "Diga para que lado você faz o roque. Se só um lado for possível, basta “roque”. Para promover, diga a peça depois da casa."
+      },
+      "twoPieces": {
+        "title": "Quando duas peças podem ir para a mesma casa",
+        "body": "Acrescente a coluna ou a fileira em que a peça está, ou diga as duas casas. Se você não disser, os lances possíveis são mostrados."
+      },
+      "trouble": {
+        "title": "Se o lance não for entendido",
+        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓."
+      }
+    },
+    "examples": {
+      "piece": "cavalo f3",
+      "pawn": "e4",
+      "other": "knight f3",
+      "pieceTo": "dama d4",
+      "pieceTakes": "cavalo por d4",
+      "pawnTakes": "e por d5",
+      "castleShort": "roque pequeno",
+      "castleLong": "roque grande",
+      "promotion": "e8 dama",
+      "byFile": "cavalo b d2",
+      "bySquare": "f3 d2",
+      "alphabet": "eco 4"
+    }
+  },
+  "moveInputDock": {
+    "choose": "Escolha o teclado ou a voz para inserir um lance",
+    "keys": "Teclado",
+    "voice": "Voz",
+    "close": "Fechar",
+    "backspace": "Apagar um caractere (segure para apagar tudo)",
+    "autoSubmit": "Jogar um lance legal assim que for ouvido",
+    "clear": "Apagar o lance",
+    "field": "Lance sendo inserido",
+    "switchToKeys": "Mudar para o teclado",
+    "switchToVoice": "Mudar para a voz",
+    "voiceUnavailable": "Voz (não disponível)",
+    "stopListening": "Parar de ouvir",
+    "startListening": "Começar a ouvir",
+    "tryVoiceAgain": "Tentar a entrada por voz de novo",
+    "status": {
+      "starting": "Preparando o microfone",
+      "startingHint": "Espere aparecer “Ouvindo” para falar",
+      "listening": "Ouvindo",
+      "listeningHint": "Diga seu lance. Toque em ? para ver exemplos",
+      "hearing": "“{{heard}}”",
+      "sayAgain": ". Diga de novo.",
+      "speaking": "Lendo o lance da IA. A escuta recomeça quando terminar.",
+      "waiting": "Vez da IA",
+      "waitingHint": "A escuta começa quando a IA jogar",
+      "confirm": "{{move}} foi ouvido",
+      "confirmHint": "Toque em ✓ para jogar ou no microfone para repetir",
+      "paused": "A escuta está parada",
+      "pausedHint": "Toque no microfone para começar a ouvir"
+    }
+  },
   "deleteAccount": {
     "title": "Excluir Conta",
     "accountTitle": "Conta a excluir",

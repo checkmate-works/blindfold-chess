@@ -58,23 +58,42 @@ SELECT cron.schedule(
 
 -- Challenge attempts retention.
 --
--- An attempt that was never finished is abandoned well before a day is out
--- (the server stops accepting answers or a finish 10 minutes after the start),
--- so it is deleted a day after it started. A finished attempt keeps its row —
--- it is what a recorded result was decided from — but 90 days after it was
--- consumed its question list and per-answer log are emptied: they are only
--- needed for reviewing a recent suspicious result, and they are the bulk of
--- the row. The `jsonb_array_length` guard keeps the job from rewriting rows it
--- has already emptied.
+-- The question list and the per-answer log are the bulk of a row, and are
+-- only needed while the attempt is being played and for reviewing a recent
+-- suspicious result. Both jobs empty them and keep the row:
+--   * an attempt never finished, a day after it started. It was abandoned
+--     well before that (the server stops accepting answers or a finish 10
+--     minutes after the start). The row stays so that starts can be counted
+--     per platform, and how many of them reach an end; `state.sequence`
+--     still says how far the run got.
+--   * a finished attempt, 90 days after it was consumed. Its row is what a
+--     recorded result was decided from.
+-- The `jsonb_array_length` guards keep the jobs from rewriting rows they
+-- have already emptied.
 --
 -- Two jobs, one statement each, so each runs and reports on its own.
+--
+-- Until 2026-12 the first job deleted the abandoned rows under the name
+-- 'cleanup-abandoned-challenge-attempts'. cron.schedule() upserts by name, so
+-- the renamed job would leave the old one deleting rows every night; it is
+-- unscheduled here, by a statement that matches nothing once it is gone.
+SELECT cron.unschedule(jobid)
+FROM cron.job
+WHERE jobname = 'cleanup-abandoned-challenge-attempts';
+
 SELECT cron.schedule(
-  'cleanup-abandoned-challenge-attempts',
+  'trim-abandoned-challenge-attempts',
   '20 5 * * *',
   $$
-    DELETE FROM public.challenge_attempts
+    UPDATE public.challenge_attempts
+    SET questions = '[]'::jsonb,
+        state = jsonb_set(state, '{answers}', '[]'::jsonb)
     WHERE consumed_at IS NULL
       AND started_at < now() - interval '1 day'
+      AND (
+        jsonb_array_length(questions) > 0
+        OR jsonb_array_length(COALESCE(state -> 'answers', '[]'::jsonb)) > 0
+      )
   $$
 );
 

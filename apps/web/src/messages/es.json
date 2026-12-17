@@ -3437,9 +3437,9 @@
     "iosLink": "Abrir el App Store",
     "invite": {
       "heading": "Aplicación para Android: acceso anticipado abierto",
-      "slide1Title": "Jugar es más cómodo en la aplicación",
-      "slide1Body": "Introduce tus jugadas a ciegas con un teclado a pantalla completa; cada toque responde con una vibración.",
-      "slide1ImageAlt": "La pantalla de partida de la aplicación para Android: el tablero está oculto y se introduce e4 con un teclado de botones de pieza, columna y fila.",
+      "slide1Title": "Juega con la voz, primero en Android",
+      "slide1Body": "Di tu jugada para introducirla y escucha la respuesta de la IA en voz alta. La entrada por voz llega primero a la aplicación para Android (Android 13 o posterior).",
+      "slide1ImageAlt": "La pantalla de partida de la aplicación para Android, en inglés: el tablero está oculto y el panel de voz de abajo escucha una jugada.",
       "slide2Title": "Sube de rango en el Dojo",
       "slide2Body": "De 5.º Kyū a 1.º Dan: tu próximo objetivo y lo que hace falta para alcanzarlo, de un vistazo.",
       "slide2ImageAlt": "La pantalla del Dojo de la aplicación para Android: el progreso de 5.º Kyū a 1.º Dan, el próximo objetivo y sus requisitos.",
@@ -4733,6 +4733,35 @@
         "cancel": "Cancel",
         "confirm": "Remove",
         "reasonRequired": "Reason is required."
+      }
+    },
+    "challengePlatformStats": {
+      "navLabel": "Challenge Platforms",
+      "title": "Challenge Platforms",
+      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
+      "period": "Period",
+      "periodAll": "All time",
+      "period30d": "Last 30 days",
+      "period7d": "Last 7 days",
+      "platformWeb": "Web",
+      "platformIos": "iOS app",
+      "platformAndroid": "Android app",
+      "platformAppUnknown": "App (OS unknown)",
+      "platformUntracked": "Not tracked",
+      "total": "Total",
+      "columns": {
+        "platform": "Platform",
+        "started": "Started",
+        "share": "Share of started",
+        "finished": "Finished",
+        "finishRate": "Finish rate",
+        "recorded": "Recorded"
+      },
+      "notes": {
+        "finished": "Finished: the run reached its end (time, mistakes or the last question). Recorded: it saved a result; the rest had no answer or were refused for implausible speed.",
+        "unfinished": "A start that was never finished is not only a player who quit: an app crash or a lost connection looks the same, so the unfinished share is an upper bound on quitting. Unfinished starts are kept since 2026-12; before that they were deleted after a day, so older periods show finished attempts only.",
+        "appUnknown": "App (OS unknown): started through the app, which sent no platform (versions before 1.1.0) or one that is neither iOS nor Android.",
+        "untracked": "Not tracked: started before the platform was recorded. These could be web or app and are never guessed."
       }
     },
     "auditLogTable": {

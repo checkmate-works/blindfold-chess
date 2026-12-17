@@ -1,5 +1,5 @@
 {
-  "id": "63286f4b-8236-43f5-8c5b-9116853ebd01",
+  "id": "af96523f-3a88-4296-8eea-04d251d1845b",
   "prevId": "9738ea55-b888-4f32-8e5d-d5f925e83077",
   "version": "7",
   "dialect": "postgresql",
@@ -1125,18 +1125,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "avatar_check_url": {
-          "name": "avatar_check_url",
-          "type": "varchar(1024)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "avatar_check_verdict": {
-          "name": "avatar_check_verdict",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "banned_at": {
           "name": "banned_at",
           "type": "timestamp with time zone",
@@ -1216,10 +1204,6 @@
         "profiles_chk_supporter_badge": {
           "name": "profiles_chk_supporter_badge",
           "value": "(\"profiles\".\"supporter_badge_shape\" IS NULL) = (\"profiles\".\"supporter_badge_color\" IS NULL)"
-        },
-        "profiles_chk_avatar_check_verdict": {
-          "name": "profiles_chk_avatar_check_verdict",
-          "value": "\"profiles\".\"avatar_check_verdict\" IN ('passed', 'flagged')"
         }
       },
       "isRLSEnabled": false
@@ -3628,6 +3612,12 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
+        },
+        "platform": {
+          "name": "platform",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -3682,7 +3672,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "challenge_attempts_chk_platform": {
+          "name": "challenge_attempts_chk_platform",
+          "value": "\"challenge_attempts\".\"platform\" IN ('web', 'ios', 'android', 'app_unknown', 'untracked')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.challenge_best_scores": {

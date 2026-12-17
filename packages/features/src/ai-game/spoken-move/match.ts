@@ -1,0 +1,240 @@
+import type {
+  AlgebraicNotation,
+  Locale,
+  PieceType,
+} from "@blindfold-chess/types";
+
+import { getLegalMoves } from "../../chess-core/moves";
+import type { MoveResult } from "../../chess-core/types";
+import type { SpokenToken } from "./lexicon";
+import { tokenizeSpokenMove } from "./tokenize";
+
+/**
+ * What a transcript came to in a position:
+ *
+ * - `move`: exactly one legal move fits what was said. `unsure` marks one
+ *   that must not be played without the player's say: a pawn move read
+ *   from a transcript with words in front of it that nothing explains
+ *   ("nine f3", "無いと f3"). Such a word is as likely a piece name the
+ *   recognizer wrote some other way, and the move then a different one,
+ *   which in a game cannot be taken back.
+ * - `ambiguous`: several do, and the player has to say more ("knight d2"
+ *   with knights on b1 and f3, or a promotion with no piece named).
+ * - `none`: no legal move fits, or nothing said was part of a move.
+ */
+export type SpokenMoveMatch =
+  | { kind: "move"; san: AlgebraicNotation; unsure?: true }
+  | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
+  | { kind: "none" };
+
+/** A move as the tokens of one reading describe it. */
+type Description =
+  | { castle: "k" | "q" | "either" }
+  | {
+      to: string;
+      fromFile?: string;
+      fromRank?: string;
+      /** Absent when no piece was named. */
+      piece?: PieceType;
+      promotion?: PieceType;
+      /** No piece was named, and unread words came before the square. */
+      unsure?: true;
+    };
+
+/**
+ * How many tokens with two readings one transcript is expanded for (2^n
+ * readings). A real move has two or three at most ("caballo de g1 a f3");
+ * past that the rest are taken at face value.
+ */
+const MAX_OPEN_TOKENS = 4;
+
+/**
+ * Every way to settle the tokens that have two readings: an `optional`
+ * coordinate is kept or dropped, an `orBishop` "b" is the file or the
+ * piece.
+ */
+function readings(tokens: readonly SpokenToken[]): SpokenToken[][] {
+  let results: SpokenToken[][] = [[]];
+  let open = 0;
+  for (const token of tokens) {
+    const isOpen =
+      (token.kind === "file" && (token.optional || token.orBishop)) ||
+      (token.kind === "rank" && token.optional);
+    if (!isOpen || open >= MAX_OPEN_TOKENS) {
+      results = results.map((r) => [...r, token]);
+      continue;
+    }
+    open++;
+    const other: SpokenToken[] =
+      token.kind === "file" && token.orBishop
+        ? [{ kind: "piece", piece: "b" }]
+        : [];
+    results = results.flatMap((r) => [
+      [...r, token],
+      [...r, ...other],
+    ]);
+  }
+  return results;
+}
+
+/**
+ * The move one reading describes, or `null` when its tokens do not make a
+ * move.
+ *
+ * The destination is the last file followed directly by a rank. Before it
+ * may come one piece and the origin, as a file, a rank or a whole square
+ * ("knight b d2", "rook 1 e2", "e2 e4"); after it only the piece a pawn
+ * promotes to. Anything else left over (a second destination, a stray
+ * rank) means the transcript was not this move, and guessing which half to
+ * believe would play a move the player did not say.
+ *
+ * Unread words take no part in any of this, wherever they stand; they only
+ * make a move with no piece named `unsure` when they come before its
+ * destination, where a piece name would have been.
+ */
+function describe(spoken: readonly SpokenToken[]): Description | null {
+  const tokens = spoken.filter((t) => t.kind !== "unread");
+  if (tokens.some((t) => t.kind === "castle" || t.kind === "side")) {
+    if (tokens.some((t) => t.kind === "file" || t.kind === "rank")) return null;
+    const sides = new Set(
+      tokens.flatMap((t) => (t.kind === "side" ? [t.side] : [])),
+    );
+    if (sides.size > 1) return null;
+    const [side] = sides;
+    return { castle: side ?? "either" };
+  }
+
+  let destination = -1;
+  for (let i = 0; i + 1 < tokens.length; i++) {
+    if (tokens[i].kind === "file" && tokens[i + 1].kind === "rank") {
+      destination = i;
+    }
+  }
+  if (destination < 0) return null;
+  const file = tokens[destination];
+  const rank = tokens[destination + 1];
+  if (file.kind !== "file" || rank.kind !== "rank") return null;
+
+  const description: Description & { to: string } = {
+    to: file.file + rank.rank,
+  };
+  for (const token of tokens.slice(0, destination)) {
+    if (token.kind === "piece") {
+      if (description.piece) return null;
+      description.piece = token.piece;
+    } else if (token.kind === "file") {
+      // A file after the origin's rank would be a second square.
+      if (description.fromFile || description.fromRank) return null;
+      description.fromFile = token.file;
+    } else if (token.kind === "rank") {
+      if (description.fromRank) return null;
+      description.fromRank = token.rank;
+    }
+  }
+  const after = tokens.slice(destination + 2);
+  if (after.length > 1) return null;
+  if (after.length === 1) {
+    const [promotion] = after;
+    if (promotion.kind !== "piece") return null;
+    description.promotion = promotion.piece;
+  }
+  if (!description.piece) {
+    const unreadAt = spoken.findIndex((t) => t.kind === "unread");
+    if (unreadAt >= 0 && unreadAt < spoken.indexOf(file)) {
+      description.unsure = true;
+    }
+  }
+  return description;
+}
+
+function fits(move: MoveResult, description: Description): boolean {
+  if ("castle" in description) {
+    if (description.castle === "either") {
+      return move.flags.includes("k") || move.flags.includes("q");
+    }
+    return move.flags.includes(description.castle);
+  }
+  if (move.to !== description.to) return false;
+  if (description.fromFile && move.from[0] !== description.fromFile) {
+    return false;
+  }
+  if (description.fromRank && move.from[1] !== description.fromRank) {
+    return false;
+  }
+  if (description.promotion && move.promotion !== description.promotion) {
+    return false;
+  }
+  if (description.piece) return move.piece === description.piece;
+  // No piece named: a pawn, as in written notation, unless both squares
+  // were given ("g1 f3"), which names the piece by where it stands.
+  const wholeOrigin = description.fromFile && description.fromRank;
+  return wholeOrigin ? true : move.piece === "p";
+}
+
+/**
+ * The legal moves in `fen` that `transcript` can be read as, as SAN, each
+ * with whether every reading that gives it is `unsure`.
+ */
+function candidates(
+  legalMoves: readonly MoveResult[],
+  transcript: string,
+  locale: Locale,
+): Map<AlgebraicNotation, { unsure: boolean }> {
+  const found = new Map<AlgebraicNotation, { unsure: boolean }>();
+  for (const reading of readings(tokenizeSpokenMove(transcript, locale))) {
+    const description = describe(reading);
+    if (!description) continue;
+    const unsure = "to" in description && description.unsure === true;
+    for (const move of legalMoves) {
+      if (!fits(move, description)) continue;
+      const known = found.get(move.san);
+      found.set(move.san, { unsure: unsure && (known?.unsure ?? true) });
+    }
+  }
+  return found;
+}
+
+/**
+ * Finds the move a player said, from what a speech recognizer wrote down.
+ *
+ * @description
+ * `transcripts` are the recognizer's alternatives for one utterance, most
+ * likely first. The position does the work a chess-aware recognizer would:
+ * a transcript counts only for the legal moves it describes, so "night f3"
+ * is `Nf3` and a mishearing that names no legal move is passed over for
+ * the next alternative. The first transcript that fits any legal move
+ * decides: one move is the answer, several are `ambiguous` (a likelier
+ * transcript that is unclear is not overruled by a less likely one that
+ * happens to be exact). An `unsure` move is the exception: a later
+ * transcript that is one sure move is taken instead, since it explains the
+ * words the first one left unread, and without one the unsure move is
+ * returned as such.
+ *
+ * The SAN returned is the position's own (`Nbd2`, `exd5`, `Qh7#`),
+ * whatever was left unsaid. Never throws: an unparseable `fen` is `none`.
+ */
+export function matchSpokenMove(
+  fen: string,
+  transcripts: readonly string[],
+  locale: Locale,
+): SpokenMoveMatch {
+  let legalMoves: MoveResult[];
+  try {
+    legalMoves = getLegalMoves(fen, { verbose: true });
+  } catch {
+    return { kind: "none" };
+  }
+  let unsure: SpokenMoveMatch | null = null;
+  for (const transcript of transcripts) {
+    const found = [...candidates(legalMoves, transcript, locale)];
+    if (found.length === 0) continue;
+    if (found.length === 1) {
+      const [[san, { unsure: doubted }]] = found;
+      if (!doubted) return { kind: "move", san };
+      unsure ??= { kind: "move", san, unsure: true };
+    } else if (!unsure) {
+      return { kind: "ambiguous", candidates: found.map(([san]) => san) };
+    }
+  }
+  return unsure ?? { kind: "none" };
+}

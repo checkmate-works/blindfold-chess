@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shingan Chess",
     "slug": "blindfold-chess",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -79,6 +79,7 @@
       "bundler": "metro"
     },
     "plugins": [
+      "./plugins/withRecordingHaptics.cjs",
       "expo-router",
       [
         "expo-splash-screen",
@@ -108,10 +109,18 @@
         {
           "photosPermission": "Shingan Chess uses the photo you choose as your profile picture.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded."
         }
       ],
       "expo-notifications",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Shingan Chess listens to the moves you speak during a game. The audio is recognized on your device and is not recorded.",
+          "speechRecognitionPermission": "Shingan Chess turns the moves you speak into notation on your device."
+        }
+      ],
+      "./plugins/withOptionalMicrophone.cjs",
       [
         "@sentry/react-native/expo",
         {

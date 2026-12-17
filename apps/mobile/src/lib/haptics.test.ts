@@ -26,6 +26,7 @@ import {
   answerHaptics,
   isHapticsEnabled,
   loadHapticsPreference,
+  microphoneReadyHaptics,
   moveRejectedHaptics,
   opponentMovedHaptics,
   pieceLiftedHaptics,
@@ -76,6 +77,12 @@ const MAPPING: readonly {
   android: [LibraryCall, ...unknown[]] | null;
 }[] = [
   {
+    event: "the microphone is ready",
+    fire: microphoneReadyHaptics,
+    ios: ["impactAsync", "light"],
+    android: ["performAndroidHapticsAsync", "confirm"],
+  },
+  {
     event: "a right answer",
     fire: () => answerHaptics(true),
     ios: ["impactAsync", "light"],
@@ -116,6 +123,7 @@ describe("what each event feels like", () => {
   it("covers every exported event function", () => {
     expect(eventFunctions.map(([name]) => name).sort()).toEqual([
       "answerHaptics",
+      "microphoneReadyHaptics",
       "moveRejectedHaptics",
       "opponentMovedHaptics",
       "pieceLiftedHaptics",

@@ -8,6 +8,7 @@ export { GameInfo } from "./GameInfo";
 export { GameMenuSheet } from "./GameMenuSheet";
 export { LegalMovesHint } from "./LegalMovesHint";
 export { MoveHistory } from "./MoveHistory";
+export { MoveInputDock, type MoveInputDockVoice } from "./MoveInputDock";
 export { ResultCard } from "./ResultCard";
 export { ResultHeadline } from "./ResultHeadline";
 export { SettingsForm } from "./SettingsForm";

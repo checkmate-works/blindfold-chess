@@ -12,6 +12,8 @@ import { spacing } from "../../theme";
 import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
+import { useVoiceInputSettings } from "../voice-input/settings";
+import { useVoiceAvailability } from "../voice-input/voice-availability";
 
 /**
  * The board-preferences block of the settings tab: everything the mobile
@@ -32,6 +34,9 @@ export function BoardPreferencesSection() {
   const { t } = useTranslation();
   const { preferences, updatePreferences, resetPreferences } =
     useGamePreferences();
+  const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
+    useVoiceInputSettings();
+  const voiceAvailability = useVoiceAvailability();
 
   return (
     <View style={styles.section}>
@@ -79,6 +84,30 @@ export function BoardPreferencesSection() {
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
         />
+        {/* Only where the AI game's voice panel, which has the same two
+            switches, can work: where voice is available, and where it was
+            refused for a reason the player may fix (Siri or Dictation off),
+            so the switches are there once it is fixed without a restart.
+            A device that can never use it (no microphone, Android before
+            13, no on-device recognition) has no use for them. */}
+        {(voiceAvailability.kind === "available" ||
+          (voiceAvailability.kind === "unavailable" &&
+            voiceAvailability.retryable)) && (
+          <>
+            <SwitchRow
+              label={t("voiceInput.autoSubmit")}
+              description={t("voiceInput.autoSubmitDescription")}
+              value={voiceSettings.autoSubmit}
+              onChange={(autoSubmit) => updateVoiceSettings({ autoSubmit })}
+            />
+            <SwitchRow
+              label={t("voiceInput.speakAiMoves")}
+              description={t("voiceInput.speakAiMovesDescription")}
+              value={voiceSettings.speakAiMoves}
+              onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
+            />
+          </>
+        )}
       </ListSection>
       <ListSection>
         <ListRow

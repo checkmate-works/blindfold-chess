@@ -16,6 +16,7 @@ import { createListeners } from "./listeners";
  *
  * | Event                                   | Function                 | iOS                 | Android      |
  * | --------------------------------------- | ------------------------ | ------------------- | ------------ |
+ * | the microphone is ready for a move      | `microphoneReadyHaptics()` | impact, light       | `Confirm`    |
  * | a practice answer was right             | `answerHaptics(true)`    | impact, light       | `Confirm`    |
  * | a practice answer was wrong             | `answerHaptics(false)`   | notification, error | `Reject`     |
  * | a move was refused (illegal, revisited) | `moveRejectedHaptics()`  | notification, error | `Reject`     |
@@ -163,6 +164,11 @@ export function opponentMovedHaptics(): void {
  */
 export function pieceLiftedHaptics(): void {
   play(LIFT);
+}
+
+/** The recognizer confirmed the player can start speaking. */
+export function microphoneReadyHaptics(): void {
+  play(TAP_LIGHT);
 }
 
 export function resetHapticsForTests(): void {

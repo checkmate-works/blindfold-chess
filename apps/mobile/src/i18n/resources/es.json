@@ -1700,6 +1700,101 @@
       "restore": "Editar"
     }
   },
+  "voiceInput": {
+    "openSettings": "Abrir Ajustes",
+    "autoSubmit": "Jugar al instante las jugadas dictadas",
+    "autoSubmitDescription": "Si está desactivado, la jugada dictada se escribe en el campo y la envías tú.",
+    "speakAiMoves": "Leer en voz alta las jugadas de la IA",
+    "speakAiMovesDescription": "Con el panel de voz abierto, se lee la jugada de la IA y después se vuelve a escuchar.",
+    "notice": {
+      "notRecognized": "No se pudo leer «{{heard}}» como una jugada",
+      "ambiguous": "Coincide más de una jugada: {{moves}}",
+      "notHeard": "No se oyó nada",
+      "unavailable": "La entrada por voz no está disponible en este dispositivo en este idioma",
+      "failed": "No se pudo iniciar la entrada por voz",
+      "permissionDenied": "Esta app no tiene permiso para usar el micrófono",
+      "modelMissing": "Descarga los datos de voz y vuelve a intentarlo"
+    },
+    "unavailable": {
+      "title": "La entrada por voz no está disponible",
+      "noMicrophone": "Este dispositivo no tiene micrófono.",
+      "osTooOld": "La entrada por voz necesita Android 13 o posterior.",
+      "noRecognition": "Este dispositivo no puede reconocer la voz en el propio dispositivo.",
+      "noRecognitionIos": "No se pudo reconocer la voz en este idioma en este dispositivo. Si Siri y Dictado están desactivados, activa uno de los dos en la app Ajustes y pulsa el micrófono para volver a intentarlo.",
+      "noRecognitionRetry": "No se pudo reconocer la voz en este idioma en este dispositivo. Pulsa el micrófono para volver a intentarlo."
+    }
+  },
+  "voiceHelp": {
+    "open": "Cómo decir una jugada",
+    "exampleLabel": "Di «{{phrase}}» para jugar {{move}}",
+    "pages": {
+      "basics": {
+        "title": "Di la pieza y luego la casilla",
+        "body": "Nombra la pieza y la casilla a la que va. Para un peón basta la casilla. Los nombres de las piezas también se entienden en inglés."
+      },
+      "captures": {
+        "title": "Capturas y jaques",
+        "body": "Una captura se juega diciendo solo la casilla de destino. «Por» y «jaque» pueden decirse u omitirse. Si captura un peón, di primero la columna en la que está."
+      },
+      "special": {
+        "title": "Enroque y coronación",
+        "body": "Di hacia qué lado enrocas. Si solo es posible un lado, basta con «enroque». Para coronar, di la pieza después de la casilla."
+      },
+      "twoPieces": {
+        "title": "Cuando dos piezas pueden ir a la misma casilla",
+        "body": "Añade la columna o la fila en la que está la pieza, o di las dos casillas. Si no lo dices, se muestran las jugadas posibles."
+      },
+      "trouble": {
+        "title": "Si no se entiende la jugada",
+        "body": "Las palabras aparecen en pantalla mientras se escuchan, así ves cómo se entendió tu jugada. Si una letra se entiende mal una y otra vez, di alfa, bravo, charlie, delta, eco, foxtrot, golf u hotel. Una jugada que no se oyó con claridad no se juega al instante: queda en el campo a la espera de ✓."
+      }
+    },
+    "examples": {
+      "piece": "caballo f3",
+      "pawn": "e4",
+      "other": "knight f3",
+      "pieceTo": "dama d4",
+      "pieceTakes": "caballo por d4",
+      "pawnTakes": "e por d5",
+      "castleShort": "enroque corto",
+      "castleLong": "enroque largo",
+      "promotion": "e8 dama",
+      "byFile": "caballo b d2",
+      "bySquare": "f3 d2",
+      "alphabet": "eco 4"
+    }
+  },
+  "moveInputDock": {
+    "choose": "Elige el teclado o la voz para introducir una jugada",
+    "keys": "Teclado",
+    "voice": "Voz",
+    "close": "Cerrar",
+    "backspace": "Borrar un carácter (mantén pulsado para borrar todo)",
+    "autoSubmit": "Jugar una jugada legal en cuanto se oye",
+    "clear": "Borrar la jugada",
+    "field": "Jugada que se está introduciendo",
+    "switchToKeys": "Cambiar al teclado",
+    "switchToVoice": "Cambiar a la voz",
+    "voiceUnavailable": "Voz (no disponible)",
+    "stopListening": "Dejar de escuchar",
+    "startListening": "Empezar a escuchar",
+    "tryVoiceAgain": "Volver a probar la entrada por voz",
+    "status": {
+      "starting": "Preparando el micrófono",
+      "startingHint": "Espera a que aparezca «Escuchando» para hablar",
+      "listening": "Escuchando",
+      "listeningHint": "Di tu jugada. Toca ? para ver ejemplos",
+      "hearing": "«{{heard}}»",
+      "sayAgain": ". Vuelve a decirla.",
+      "speaking": "Leyendo la jugada de la IA. Se volverá a escuchar al terminar.",
+      "waiting": "Turno de la IA",
+      "waitingHint": "Se empezará a escuchar cuando la IA juegue",
+      "confirm": "Se oyó {{move}}",
+      "confirmHint": "Pulsa ✓ para jugarla o el micrófono para repetirla",
+      "paused": "La escucha está detenida",
+      "pausedHint": "Pulsa el micrófono para empezar a escuchar"
+    }
+  },
   "deleteAccount": {
     "title": "Eliminar Cuenta",
     "accountTitle": "Cuenta a eliminar",

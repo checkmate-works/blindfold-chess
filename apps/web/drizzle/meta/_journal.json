@@ -698,8 +698,8 @@
     {
       "idx": 99,
       "version": "7",
-      "when": 1797333971262,
-      "tag": "20261215112611_add_profiles_avatar_check",
+      "when": 1797409266885,
+      "tag": "20261216082106_add_platform_to_challenge_attempts",
       "breakpoints": true
     }
   ]

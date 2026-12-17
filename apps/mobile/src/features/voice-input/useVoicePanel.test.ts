@@ -1,0 +1,360 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { MoveSpeaker } from "./move-speaker";
+import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
+import { useVoicePanel } from "./useVoicePanel";
+
+const ready = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
+const languages = vi.hoisted(() => ({ app: "en", device: ["en-US"] }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ i18n: { language: languages.app } }),
+}));
+vi.mock("expo-localization", () => ({
+  getLocales: () => languages.device.map((languageTag) => ({ languageTag })),
+}));
+vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn() }));
+vi.mock("./speech-recognizer", () => ({
+  getSpeechRecognizer: () => null,
+  prepareAudioSessionForSpeech: () => false,
+}));
+
+afterEach(() => {
+  vi.useRealTimers();
+  languages.app = "en";
+  languages.device = ["en-US"];
+});
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const AFTER_E4_E5 =
+  "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+
+function fakes() {
+  let events: SpeechEvents | null = null;
+  const recognizer = {
+    requestMicrophonePermission: vi.fn(async () => ({
+      granted: true,
+      canAskAgain: false,
+    })),
+    hasOnDeviceModel: vi.fn(async () => true),
+    downloadOnDeviceModel: vi.fn(),
+    supportsOnDeviceRecognition: () => true,
+    listen: vi.fn((_options, given: SpeechEvents) => {
+      events = given;
+      return () => {
+        events = null;
+      };
+    }),
+    pendingRelease: vi.fn<SpeechRecognizer["pendingRelease"]>(),
+    abort: vi.fn(),
+  } satisfies SpeechRecognizer;
+  let spoken: (() => void) | null = null;
+  const speaker = {
+    speak: vi.fn((_text: string, _lang: string, onEnd: () => void) => {
+      spoken = onEnd;
+    }),
+    stop: vi.fn(),
+  } satisfies MoveSpeaker;
+  return {
+    recognizer,
+    speaker,
+    say: (...transcripts: string[]) =>
+      act(async () => {
+        const current = events;
+        current?.onTranscripts(transcripts, true);
+        current?.onEnd();
+      }),
+    silence: () =>
+      act(async () => {
+        events?.onEnd();
+      }),
+    finishSpeaking: () =>
+      act(async () => {
+        spoken?.();
+      }),
+  };
+}
+
+type Props = {
+  open: boolean;
+  fen: string;
+  enabled: boolean;
+  suspended?: boolean;
+  autoSubmit: boolean;
+  aiMoveSignal: number;
+  aiMove: string | null;
+  onUnavailable?: () => void;
+};
+
+async function setup(props: Partial<Props> = {}) {
+  const f = fakes();
+  const onMove = vi.fn();
+  const onHeardMove = vi.fn();
+  const hook = renderHook(
+    (p: Props) =>
+      useVoicePanel({
+        ...p,
+        speakAiMoves: true,
+        onMove,
+        onHeardMove,
+        recognizer: f.recognizer,
+        speaker: f.speaker,
+      }),
+    {
+      initialProps: {
+        open: true,
+        fen: START,
+        enabled: true,
+        autoSubmit: true,
+        aiMoveSignal: 0,
+        aiMove: null,
+        ...props,
+      },
+    },
+  );
+  // Lets the permission check before listening settle.
+  await act(async () => {});
+  return { ...hook, ...f, onMove, onHeardMove };
+}
+
+describe("useVoicePanel", () => {
+  it("listens by itself on the player's turn while open", async () => {
+    const { recognizer, result } = await setup();
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    expect(result.current.status.kind).toBe("starting");
+    act(() => recognizer.listen.mock.calls[0][1].onStart());
+    expect(result.current.status).toEqual({ kind: "listening" });
+  });
+
+  it("listens to nothing while the panel is closed", async () => {
+    const { recognizer } = await setup({ open: false });
+    expect(recognizer.listen).not.toHaveBeenCalled();
+  });
+
+  it("plays a recognized move at once", async () => {
+    const { say, onMove, onHeardMove } = await setup();
+    await say("knight f3");
+    expect(onMove).toHaveBeenCalledWith("Nf3");
+    expect(onHeardMove).not.toHaveBeenCalled();
+  });
+
+  it("says what is being heard while it listens", async () => {
+    const { recognizer, result } = await setup();
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onStart();
+    });
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onTranscripts(["kni"], false);
+    });
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: undefined,
+      heard: "kni",
+    });
+  });
+
+  it("closes the microphone while suspended and opens it again after", async () => {
+    const { recognizer, result, rerender } = await setup();
+    const props = {
+      open: true,
+      fen: START,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 0,
+      aiMove: null,
+    };
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: true }));
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({ kind: "paused" });
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: false }));
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves an unsure move for the submit key even with autoSubmit on", async () => {
+    const { say, onMove, onHeardMove, result } = await setup();
+    await say("nine f3");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onHeardMove).toHaveBeenCalledWith("f3");
+    expect(result.current.status).toEqual({ kind: "confirm", move: "f3" });
+  });
+
+  it("with autoSubmit off, leaves the move for the submit key and stops listening", async () => {
+    const { say, onMove, onHeardMove, recognizer, result } = await setup({
+      autoSubmit: false,
+    });
+    await say("knight f3");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onHeardMove).toHaveBeenCalledWith("Nf3");
+    expect(result.current.status).toEqual({ kind: "confirm", move: "Nf3" });
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+  });
+
+  it("listens again after something that is no move, saying what was heard", async () => {
+    const { say, recognizer, result } = await setup();
+    vi.useFakeTimers();
+    await say("hello there");
+    expect(result.current.status.kind).toBe("starting");
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+    act(() => recognizer.listen.mock.calls[1][1].onStart());
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: { kind: "not-recognized", heard: "hello there" },
+    });
+  });
+
+  it("keeps the microphone open across final segments until a move", async () => {
+    const { recognizer, result, onMove } = await setup();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onStart());
+    act(() => events.onTranscripts(["Nights"], true));
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: { kind: "not-recognized", heard: "Nights" },
+    });
+    act(() => events.onTranscripts(["knight c3"], true));
+    expect(onMove).toHaveBeenCalledWith("Nc3");
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+  });
+
+  it("waits for native teardown and ignores an older speech completion", async () => {
+    const { recognizer, speaker, rerender, result } = await setup();
+    const release = Promise.withResolvers<void>();
+    recognizer.pendingRelease.mockReturnValueOnce(release.promise);
+    const reply = {
+      open: true,
+      fen: AFTER_E4_E5,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    };
+    rerender(reply);
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(speaker.speak).not.toHaveBeenCalled();
+    await act(async () => release.resolve());
+    expect(speaker.speak).toHaveBeenCalledOnce();
+    rerender({ ...reply, aiMoveSignal: 2, aiMove: "c5" });
+    act(() => speaker.speak.mock.calls[0][2]());
+    expect(result.current.status.kind).toBe("speaking");
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+  });
+
+  it("stops after hearing nothing, until the microphone is pressed", async () => {
+    const { silence, recognizer, result } = await setup();
+    await silence();
+    expect(result.current.status).toEqual({
+      kind: "paused",
+      notice: { kind: "not-heard" },
+    });
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+
+    await act(async () => result.current.toggleMicrophone());
+    await act(async () => {});
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a session the device refused as unavailable, holding on its notice", async () => {
+    const onUnavailable = vi.fn();
+    const { recognizer, result } = await setup({ onUnavailable });
+    const events = recognizer.listen.mock.calls[0][1];
+    await act(async () => {
+      events.onProblem("unavailable");
+      events.onEnd();
+    });
+    expect(onUnavailable).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({
+      kind: "paused",
+      notice: { kind: "unavailable" },
+    });
+  });
+
+  it("does not report a session that only heard nothing as unavailable", async () => {
+    const onUnavailable = vi.fn();
+    const { silence } = await setup({ onUnavailable });
+    await silence();
+    expect(onUnavailable).not.toHaveBeenCalled();
+  });
+
+  it("stops listening when the microphone is pressed", async () => {
+    const { recognizer, result } = await setup();
+    await act(async () => result.current.toggleMicrophone());
+    expect(recognizer.abort).toHaveBeenCalled();
+    expect(result.current.status).toEqual({ kind: "paused" });
+  });
+
+  it("reads the AI's reply aloud and listens once it is read", async () => {
+    const { recognizer, speaker, finishSpeaking, rerender, result } =
+      await setup({ enabled: false });
+    rerender({
+      open: true,
+      fen: AFTER_E4_E5,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    });
+    await act(async () => {});
+    expect(speaker.speak).toHaveBeenCalledWith(
+      "e5",
+      "en-US",
+      expect.any(Function),
+    );
+    expect(result.current.status).toEqual({ kind: "speaking", text: "e5" });
+    expect(recognizer.listen).not.toHaveBeenCalled();
+
+    await finishSpeaking();
+    await act(async () => {});
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the AI's reply in English by an English voice in a Japanese app", async () => {
+    languages.app = "ja";
+    languages.device = ["ja-JP", "en-GB"];
+    const { speaker, rerender } = await setup({ enabled: false });
+    rerender({
+      open: true,
+      fen: START,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "Nf3",
+    });
+    await act(async () => {});
+    expect(speaker.speak).toHaveBeenCalledWith(
+      "knight f3",
+      "en-GB",
+      expect.any(Function),
+    );
+  });
+
+  it("does not read a move made while the panel was closed", async () => {
+    const { speaker, rerender } = await setup({ open: false, enabled: false });
+    rerender({
+      open: false,
+      fen: AFTER_E4_E5,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    });
+    rerender({
+      open: true,
+      fen: AFTER_E4_E5,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    });
+    await act(async () => {});
+    expect(speaker.speak).not.toHaveBeenCalled();
+  });
+});

@@ -49,7 +49,7 @@ function authServerUnreachable() {
 }
 
 describe('beginChallengeAttempt', () => {
-  it('starts the attempt for the signed-in player under the start rate limit', async () => {
+  it('starts the attempt for the signed-in player, as a web start, under the start rate limit', async () => {
     mockBegin.mockResolvedValue({
       ok: true,
       attemptId: ATTEMPT_ID,
@@ -63,6 +63,7 @@ describe('beginChallengeAttempt', () => {
       userId: USER.id,
       menuType: 'square_colors',
       rawSettings: {},
+      platform: 'web',
     });
     expect(result).toEqual({
       success: true,

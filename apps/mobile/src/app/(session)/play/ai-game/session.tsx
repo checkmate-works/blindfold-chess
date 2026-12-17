@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
+import * as Linking from "expo-linking";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
@@ -16,7 +17,10 @@ import {
   type GamePreferences,
   pickPerGamePreferences,
 } from "@blindfold-chess/features/game-preferences";
-import { findLastAiMoveNotation } from "@blindfold-chess/features/game-play";
+import {
+  findLastAiMoveNotation,
+  getMovingSide,
+} from "@blindfold-chess/features/game-play";
 import {
   type GamePlaySettings,
   type MoveOperationLog,
@@ -43,9 +47,9 @@ import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
   AmbiguousMoveHint,
   InlineBoard,
-  ButtonInput,
   type ButtonInputHandle,
   MoveHistory,
+  MoveInputDock,
   GameFinishSheet,
   GameInfo,
   GameMenuSheet,
@@ -94,6 +98,14 @@ import {
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
+import { useInputDockMode } from "../../../../features/ai-game/input-dock-mode";
+import { useDockVoiceFallback } from "../../../../features/ai-game/use-dock-voice-fallback";
+import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
+import { useVoicePanel } from "../../../../features/voice-input/useVoicePanel";
+import {
+  reportVoiceUnavailable,
+  useVoiceAvailability,
+} from "../../../../features/voice-input/voice-availability";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
@@ -408,6 +420,60 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     },
     [submitGameMove, ply, currentFen],
   );
+  // Spoken moves (`useVoicePanel`), while the dock's voice panel is open:
+  // played at once, or with `autoSubmit` off put in the dock's field like
+  // a typed one, to wait for the submit key. What could not be read as a
+  // move is said in the panel itself.
+  const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
+    useVoiceInputSettings();
+  const {
+    settings: dockSettings,
+    updateSettings: updateDockSettings,
+    isLoaded: dockLoaded,
+  } = useInputDockMode();
+  const { clearInvalidMove } = game;
+  const putHeardMove = useCallback(
+    (san: AlgebraicNotation) => {
+      clearInvalidMove();
+      setRejected(null);
+      inputRef.current?.setInput(san);
+    },
+    [clearInvalidMove],
+  );
+  const canTypeMove =
+    !ai.isLoading &&
+    game.isPlayerTurn &&
+    !game.isAiThinking &&
+    game.gameStatus === "in_progress";
+  const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
+  // Where voice cannot be used, the dock shows why in place of the voice
+  // panel and remembers the keypad instead (`useDockVoiceFallback`).
+  const voiceAvailability = useVoiceAvailability();
+  const dock = useDockVoiceFallback({
+    loaded: dockLoaded,
+    storedMode: dockSettings.mode,
+    storeMode: (mode) => updateDockSettings({ mode }),
+    availability: voiceAvailability,
+  });
+  const voice = useVoicePanel({
+    // Until the stored mode is read, so a player who left the keypad open
+    // is never listened to; never where voice turned out unusable.
+    open:
+      voiceAvailability.kind === "available" &&
+      dockLoaded &&
+      dockSettings.mode === "voice",
+    fen: currentFen,
+    enabled: canTypeMove,
+    suspended: voiceHelpOpen,
+    autoSubmit: voiceSettings.autoSubmit,
+    speakAiMoves: voiceSettings.speakAiMoves,
+    aiMoveSignal: game.aiMoveSignal,
+    aiMove: lastAiMove(game.moves, playerColor, start.startingFen),
+    onMove: submitMove,
+    onHeardMove: putHeardMove,
+    onUnavailable: reportVoiceUnavailable,
+  });
+
   // A move made on the board (tap or drag), as on the web: only on an
   // uncovered board (`InlineBoard` enforces that) and only while the player
   // can move. It goes through the same submit, so it is validated, counted
@@ -879,6 +945,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           style: styles.scrollView,
           showsVerticalScrollIndicator: false,
           keyboardShouldPersistTaps: "handled",
+          // The move field takes the system keyboard too: this lifts the
+          // dock's footer above it on iOS (Android resizes the window).
+          automaticallyAdjustKeyboardInsets: true,
         }}
         style={styles.scrollContent}
         boardStyle={styles.board}
@@ -917,7 +986,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             away moved what was below them on every move, and collapsed the
             screen at the end. */}
         <View style={styles.controls}>
-          <ButtonInput
+          <MoveInputDock
             ref={inputRef}
             fen={game.currentFen}
             onSubmit={submitMove}
@@ -925,11 +994,30 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               game.clearInvalidMove();
               setRejected(null);
             }}
-            disabled={
-              ai.isLoading ||
-              !game.isPlayerTurn ||
-              game.isAiThinking ||
-              game.gameStatus !== "in_progress"
+            disabled={!canTypeMove}
+            mode={dock.mode}
+            onModeChange={dock.changeMode}
+            voice={
+              voiceAvailability.kind === "available" && voice.available
+                ? {
+                    status: voice.status,
+                    listening: voice.listening,
+                    subscribeVolume: voice.subscribeVolume,
+                    onToggleMicrophone: voice.toggleMicrophone,
+                    onHelpOpenChange: setVoiceHelpOpen,
+                    settings: voiceSettings,
+                    onSettingsChange: updateVoiceSettings,
+                    onOpenSystemSettings: () => void Linking.openSettings(),
+                  }
+                : undefined
+            }
+            voiceUnavailable={
+              voiceAvailability.kind === "unavailable"
+                ? {
+                    reason: voiceAvailability.reason,
+                    onRetry: dock.retry,
+                  }
+                : undefined
             }
           />
 
@@ -1101,6 +1189,18 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       )}
     </SessionScreen>
   );
+}
+
+/** The AI's latest move in SAN, or `null` before it has made one. */
+function lastAiMove(
+  moves: readonly AlgebraicNotation[],
+  playerColor: Side,
+  startingFen: string | undefined,
+): AlgebraicNotation | null {
+  for (let i = moves.length - 1; i >= 0; i--) {
+    if (getMovingSide(i, startingFen) !== playerColor) return moves[i];
+  }
+  return null;
 }
 
 /**
