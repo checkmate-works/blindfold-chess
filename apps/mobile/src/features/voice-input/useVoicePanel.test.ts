@@ -136,6 +136,14 @@ describe("useVoicePanel", () => {
     expect(onHeardMove).not.toHaveBeenCalled();
   });
 
+  it("leaves an unsure move for the submit key even with autoSubmit on", async () => {
+    const { say, onMove, onHeardMove, result } = await setup();
+    await say("nine f3");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onHeardMove).toHaveBeenCalledWith("f3");
+    expect(result.current.status).toEqual({ kind: "confirm", move: "f3" });
+  });
+
   it("with autoSubmit off, leaves the move for the submit key and stops listening", async () => {
     const { say, onMove, onHeardMove, recognizer, result } = await setup({
       autoSubmit: false,

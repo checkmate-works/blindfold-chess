@@ -68,6 +68,12 @@ type Options = {
   enabled: boolean;
   /** The one legal move that was said, in the position's SAN. */
   onMove: (san: AlgebraicNotation) => void;
+  /**
+   * A move that was heard but must not be played unasked: a pawn move with
+   * words in front of it that nothing explains (`SpokenMoveMatch`'s
+   * `unsure`).
+   */
+  onUnsureMove: (san: AlgebraicNotation) => void;
   onNotice: (notice: VoiceNotice) => void;
   /** For tests; the device's recognizer otherwise. */
   recognizer?: SpeechRecognizer | null;
@@ -80,11 +86,14 @@ type Options = {
  * `toggle` opens the microphone for a move and closes it again
  * if it is open. What the recognizer writes down is read against the legal
  * moves of `fen` (`matchSpokenMove`), so the recognizer needs no chess
- * grammar: "night f3" can only be `Nf3`. One legal move goes to `onMove`;
+ * grammar: "night f3" can only be `Nf3`. One legal move goes to `onMove`,
+ * or to `onUnsureMove` when the transcript leaves room for another piece;
  * unmatched interim guesses stay silent. A legal interim must survive
  * a short correction window because the recognizer may revise even the
  * piece ("c3" and "Nc3" are both legal in the initial position). Final
- * segments are handled immediately. A failed segment can be followed by
+ * segments are handled immediately. An unsure interim waits for its final
+ * instead: the words that make it unsure are the ones a recognizer most
+ * often rewrites. A failed segment can be followed by
  * another attempt without reopening the microphone.
  *
  * The microphone never stays open past the turn: a change of `fen`,
@@ -99,6 +108,7 @@ export function useVoiceMoveInput({
   fen,
   enabled,
   onMove,
+  onUnsureMove,
   onNotice,
   recognizer = getSpeechRecognizer(),
 }: Options) {
@@ -112,9 +122,9 @@ export function useVoiceMoveInput({
 
   // The latest of everything a result is read with: the transcript of an
   // utterance arrives after renders that may have replaced them.
-  const latest = useRef({ fen, locale, onMove, onNotice });
+  const latest = useRef({ fen, locale, onMove, onUnsureMove, onNotice });
   useEffect(() => {
-    latest.current = { fen, locale, onMove, onNotice };
+    latest.current = { fen, locale, onMove, onUnsureMove, onNotice };
   });
 
   const cancel = useCallback(() => {
@@ -167,12 +177,16 @@ export function useVoiceMoveInput({
     let pending: ReturnType<typeof setTimeout> | undefined;
     // An end can arrive without a final segment. Keep only the latest
     // hypothesis and never repeat a notice already shown for a final.
-    let outcome: VoiceNotice | { kind: "move"; san: AlgebraicNotation } | null =
-      { kind: "not-heard" };
-    const accept = (san: AlgebraicNotation) => {
+    type HeardMove = { kind: "move"; san: AlgebraicNotation; unsure?: true };
+    let outcome: VoiceNotice | HeardMove | null = { kind: "not-heard" };
+    const hand = (move: HeardMove) => {
+      if (move.unsure) latest.current.onUnsureMove(move.san);
+      else latest.current.onMove(move.san);
+    };
+    const accept = (move: HeardMove) => {
       if (!stillCurrent()) return;
       cancel();
-      latest.current.onMove(san);
+      hand(move);
     };
     const unsubscribe = recognizer.listen(
       { lang, phrases: SPOKEN_MOVE_VOCABULARY[latest.current.locale] },
@@ -188,9 +202,9 @@ export function useVoiceMoveInput({
           const now = latest.current;
           const match = matchSpokenMove(now.fen, transcripts, now.locale);
           if (match.kind === "move") {
-            if (isFinal) return accept(match.san);
+            if (isFinal) return accept(match);
             outcome = match;
-            pending = setTimeout(() => accept(match.san), 300);
+            if (!match.unsure) pending = setTimeout(() => accept(match), 300);
             return;
           }
           const heard = transcripts.find((t) => t.trim() !== "")?.trim();
@@ -217,7 +231,7 @@ export function useVoiceMoveInput({
           clearTimeout(pending);
           session.current = null;
           setPhase("idle");
-          if (outcome?.kind === "move") latest.current.onMove(outcome.san);
+          if (outcome?.kind === "move") hand(outcome);
           else if (outcome) latest.current.onNotice(outcome);
         },
       },

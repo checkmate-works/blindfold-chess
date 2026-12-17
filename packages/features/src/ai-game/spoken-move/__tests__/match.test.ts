@@ -325,6 +325,67 @@ describe("matchSpokenMove", () => {
     );
   });
 
+  describe("words nothing explains", () => {
+    const unsure = (san: string) => ({ kind: "move", san, unsure: true });
+
+    it.each([
+      ["en", "nine f3", "f3"],
+      ["en", "hello e4", "e4"],
+      ["ja", "無いと F3", "f3"],
+      ["ja", "はい e4", "e4"],
+      ["es", "cabello f3", "f3"],
+      ["pt-BR", "cavala c3", "c3"],
+    ] as const)(
+      "in %s, marks the pawn move left of %j as unsure",
+      (locale, said, san) => {
+        expect(matchSpokenMove(START, [said], locale)).toEqual(unsure(san));
+      },
+    );
+
+    it("trusts a move whose piece was named, whatever else was said", () => {
+      expect(matchSpokenMove(START, ["um knight f3"], "en")).toEqual(
+        move("Nf3"),
+      );
+      expect(matchSpokenMove(START, ["はい ナイト f3"], "ja")).toEqual(
+        move("Nf3"),
+      );
+    });
+
+    it("trusts a pawn move followed by such words", () => {
+      expect(matchSpokenMove(START, ["e4 please"], "en")).toEqual(move("e4"));
+    });
+
+    it.each([
+      ["en", "e takes d5"],
+      ["en", "e captures d5"],
+      ["ja", "イーをd5"],
+      ["ja", "e テイク d5"],
+      ["es", "e por d5"],
+      ["es", "e captura d5"],
+      ["pt-BR", "e por d5"],
+      ["pt-BR", "e toma d5"],
+    ] as const)(
+      "in %s, counts the words of %j as said around a move",
+      (locale, said) => {
+        const match = matchSpokenMove(PAWN_TENSION, [said], locale);
+        expect(match).toMatchObject({ kind: "move" });
+        expect(match).not.toHaveProperty("unsure");
+      },
+    );
+
+    it("takes a later transcript that explains every word", () => {
+      expect(matchSpokenMove(START, ["nine f3", "knight f3"], "en")).toEqual(
+        move("Nf3"),
+      );
+    });
+
+    it("keeps the unsure move when no transcript is sure", () => {
+      expect(matchSpokenMove(START, ["nine f3", "mine f3"], "en")).toEqual(
+        unsure("f3"),
+      );
+    });
+  });
+
   describe("Brazilian Portuguese", () => {
     it.each([
       ["e4", "e4"],

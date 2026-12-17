@@ -20,7 +20,8 @@ import {
  * - `speaking`: the AI's reply is being read aloud (`text`).
  * - `waiting`: not the player's turn; listening starts when it is.
  * - `confirm`: `move` was heard and waits in the field for the submit key
- *   (spoken moves are not played at once).
+ *   (spoken moves are not played at once, or this one was not heard
+ *   clearly enough to play).
  * - `paused`: nothing is listened to until the microphone is pressed:
  *   the player stopped it, or `notice` is why it stopped by itself.
  */
@@ -87,7 +88,9 @@ type Options = {
  * recognizer never writes down the app's own voice. A recognized move is
  * played at once, or with `autoSubmit` off put in the field and listening
  * stops until the player sends it or presses the microphone to say it
- * again.
+ * again. A move the recognizer may have got wrong (`onUnsureMove`) waits
+ * in the field whatever `autoSubmit` says: a move played in a game stays
+ * played.
  *
  * Listening stops by itself when nothing was heard or the device refused
  * (`listensAgainAfter`), and whenever the player presses the microphone;
@@ -132,23 +135,29 @@ export function useVoicePanel({
     },
     [fen],
   );
-  const acceptMove = useCallback(
+  const holdMove = useCallback(
     (san: AlgebraicNotation) => {
       setRetry(null);
-      if (autoSubmit) {
-        setHold({ fen, hold: { kind: "stopped" } });
-        return onMove(san);
-      }
       setHold({ fen, hold: { kind: "move", move: san } });
       onHeardMove(san);
     },
-    [autoSubmit, onMove, onHeardMove, fen],
+    [fen, onHeardMove],
+  );
+  const acceptMove = useCallback(
+    (san: AlgebraicNotation) => {
+      if (!autoSubmit) return holdMove(san);
+      setRetry(null);
+      setHold({ fen, hold: { kind: "stopped" } });
+      onMove(san);
+    },
+    [autoSubmit, fen, onMove, holdMove],
   );
 
   const voice = useVoiceMoveInput({
     fen,
     enabled: open && enabled && speaking === null && !speechDue,
     onMove: acceptMove,
+    onUnsureMove: holdMove,
     onNotice,
     recognizer,
   });

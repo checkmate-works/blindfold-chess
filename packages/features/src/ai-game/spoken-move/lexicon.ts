@@ -14,20 +14,27 @@ import type { Locale, PieceType } from "@blindfold-chess/types";
  *   The matcher tries each reading and keeps the legal ones.
  * - `castle`: the word for castling, with no side.
  * - `side`: the side of a castling ("short", "queenside").
+ * - `unread`: one or more words in a row that the lexicon does not know
+ *   and that are no part of a move as far as it can tell ("hello", "無い").
+ *   It may be a piece name the recognizer wrote some other way, which is
+ *   why the matcher does not trust a pawn move that follows one.
  */
 export type SpokenToken =
   | { kind: "piece"; piece: PieceType }
   | { kind: "file"; file: string; optional?: true; orBishop?: true }
   | { kind: "rank"; rank: string; optional?: true }
   | { kind: "castle" }
-  | { kind: "side"; side: "k" | "q" };
+  | { kind: "side"; side: "k" | "q" }
+  | { kind: "unread" };
 
 /**
  * What a recognizer's words stand for, keyed by the word as the tokenizer
  * normalizes it: lower case, Latin diacritics removed, hiragana turned to
  * katakana, hyphens and `=` deleted. A key may be several words. An empty
- * list is a word to step over whole, listed because a shorter key would
- * otherwise match inside it ("アンパッサン" holds "サン", rank 3).
+ * list is a word to step over whole: one that is said around a move and
+ * names no part of it ("takes", "check", "を"), which would otherwise
+ * count as `unread`, or one a shorter key would match inside
+ * ("アンパッサン" holds "サン", rank 3).
  */
 export type SpokenLexicon = Readonly<Record<string, readonly SpokenToken[]>>;
 
@@ -84,6 +91,14 @@ const COMMON: SpokenLexicon = {
   "king side": SHORT,
   queenside: LONG,
   "queen side": LONG,
+  // What the AI's voice says around a move, and "x" as SAN writes a capture.
+  x: SKIP,
+  takes: SKIP,
+  to: SKIP,
+  promotes: SKIP,
+  check: SKIP,
+  checkmate: SKIP,
+  mate: SKIP,
 };
 
 /**
@@ -120,6 +135,16 @@ const EN: SpokenLexicon = {
   ate: rank("8"),
   short: SHORT,
   long: LONG,
+  take: SKIP,
+  capture: SKIP,
+  captures: SKIP,
+  promote: SKIP,
+  the: SKIP,
+  on: SKIP,
+  from: SKIP,
+  and: SKIP,
+  en: SKIP,
+  passant: SKIP,
 };
 
 /**
@@ -195,6 +220,16 @@ const JA: SpokenLexicon = {
   アンパッサン: SKIP,
   プロモーション: SKIP,
   チェックメイト: SKIP,
+  チェック: SKIP,
+  テイクス: SKIP,
+  テイク: SKIP,
+  取ル: SKIP,
+  トル: SKIP,
+  // Particles, as the tokenizer's katakana writes them.
+  ヲ: SKIP,
+  ヘ: SKIP,
+  デ: SKIP,
+  カラ: SKIP,
 };
 
 /**
@@ -227,6 +262,15 @@ const ES: SpokenLexicon = {
   enroque: CASTLE,
   corto: SHORT,
   largo: LONG,
+  por: SKIP,
+  captura: SKIP,
+  toma: SKIP,
+  come: SKIP,
+  corona: SKIP,
+  jaque: SKIP,
+  el: SKIP,
+  la: SKIP,
+  al: SKIP,
 };
 
 /**
@@ -262,6 +306,14 @@ const PT_BR: SpokenLexicon = {
   curto: SHORT,
   grande: LONG,
   longo: LONG,
+  por: SKIP,
+  captura: SKIP,
+  toma: SKIP,
+  come: SKIP,
+  promove: SKIP,
+  xeque: SKIP,
+  para: SKIP,
+  o: SKIP,
 };
 
 /** The words read in each app language, the common ones included. */
