@@ -3436,9 +3436,9 @@
     "iosLink": "Open the App Store",
     "invite": {
       "heading": "Android app: early access is open",
-      "slide1Title": "Play feels better in the app",
-      "slide1Body": "Enter moves blindfold on a full-screen keypad, and every tap answers with a vibration.",
-      "slide1ImageAlt": "The play screen of the Android app: the board is hidden, and e4 is being entered on a keypad of piece, file and rank buttons.",
+      "slide1Title": "Play by voice, first on Android",
+      "slide1Body": "Say your move to enter it, and hear the AI's reply read aloud. Voice input comes to the Android app first (Android 13 or later).",
+      "slide1ImageAlt": "The play screen of the Android app: the board is hidden, and the voice panel below is listening for a move.",
       "slide2Title": "Climb the ranks in the Dojo",
       "slide2Body": "From 5th Kyū to 1st Dan: your next goal and what it takes to get there, at a glance.",
       "slide2ImageAlt": "The Dojo screen of the Android app: progress from 5th Kyū to 1st Dan, the next goal, and its requirements.",

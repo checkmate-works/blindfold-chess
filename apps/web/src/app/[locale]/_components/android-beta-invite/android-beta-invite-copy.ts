@@ -5,15 +5,27 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import type { AndroidBetaInviteCopy } from './AndroidBetaInviteModal';
 
 /**
- * Screenshots of the Android app, one set per language: the app follows the
- * phone's language, so a visitor reading the site in Spanish is shown the
- * screens they will get. Captured from the release build on an emulator at
- * 1080 px wide, cropped below the status bar and above the gesture bar, and
- * scaled to the size below.
+ * Screenshots of the Android app, captured from the release build on an
+ * emulator at 1080 px wide, cropped below the status bar and above the
+ * gesture bar, and scaled to half.
+ *
+ * The Dojo comes in one copy per language: the app follows the phone's
+ * language, so a visitor reading the site in Spanish is shown the screen
+ * they will get.
+ *
+ * Voice input has one copy, in English, for every language. It shows the
+ * voice panel listening, which needs the phone's on-device speech model for
+ * the app's language, so it was taken once rather than four times; the
+ * panel's layout is the same in every language, and the slide's text says
+ * what it does.
  */
-const SCREENSHOT_SIZE = { width: 540, height: 995 };
-const screenshot = (screen: 'game' | 'dojo', locale: Locale) =>
-  `/images/android-beta/app-${screen}-${locale}.webp`;
+const DOJO_SCREENSHOT_SIZE = { width: 540, height: 995 };
+const dojoScreenshot = (locale: Locale) => `/images/android-beta/app-dojo-${locale}.webp`;
+const VOICE_SCREENSHOT = {
+  src: '/images/android-beta/app-voice-en.webp',
+  width: 540,
+  height: 1032,
+};
 
 /**
  * Resolve the invitation modal's content on the server, for a Server
@@ -28,12 +40,12 @@ export async function getAndroidBetaInviteCopy(locale: Locale): Promise<AndroidB
     {
       title: t('slide1Title'),
       body: t('slide1Body'),
-      image: { src: screenshot('game', locale), alt: t('slide1ImageAlt'), ...SCREENSHOT_SIZE },
+      image: { ...VOICE_SCREENSHOT, alt: t('slide1ImageAlt') },
     },
     {
       title: t('slide2Title'),
       body: t('slide2Body'),
-      image: { src: screenshot('dojo', locale), alt: t('slide2ImageAlt'), ...SCREENSHOT_SIZE },
+      image: { src: dojoScreenshot(locale), alt: t('slide2ImageAlt'), ...DOJO_SCREENSHOT_SIZE },
     },
   ];
 
