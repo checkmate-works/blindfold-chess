@@ -1713,6 +1713,46 @@
       "modelMissing": "Descarga los datos de voz y vuelve a intentarlo"
     }
   },
+  "voiceHelp": {
+    "open": "Cómo decir una jugada",
+    "exampleLabel": "Di «{{phrase}}» para jugar {{move}}",
+    "pages": {
+      "basics": {
+        "title": "Di la pieza y luego la casilla",
+        "body": "Nombra la pieza y la casilla a la que va. Para un peón basta la casilla. Los nombres de las piezas también se entienden en inglés."
+      },
+      "captures": {
+        "title": "Capturas y jaques",
+        "body": "Una captura se juega diciendo solo la casilla de destino. «Por» y «jaque» pueden decirse u omitirse. Si captura un peón, di primero la columna en la que está."
+      },
+      "special": {
+        "title": "Enroque y coronación",
+        "body": "Di hacia qué lado enrocas. Si solo es posible un lado, basta con «enroque». Para coronar, di la pieza después de la casilla."
+      },
+      "twoPieces": {
+        "title": "Cuando dos piezas pueden ir a la misma casilla",
+        "body": "Añade la columna o la fila en la que está la pieza, o di las dos casillas. Si no lo dices, se muestran las jugadas posibles."
+      },
+      "trouble": {
+        "title": "Si no se entiende la jugada",
+        "body": "Las palabras aparecen en pantalla mientras se escuchan, así ves cómo se entendió tu jugada. Si una letra se entiende mal una y otra vez, di alfa, bravo, charlie, delta, eco, foxtrot, golf u hotel. Una jugada que no se oyó con claridad no se juega al instante: queda en el campo a la espera de ✓."
+      }
+    },
+    "examples": {
+      "piece": "caballo f3",
+      "pawn": "e4",
+      "other": "knight f3",
+      "pieceTo": "dama d4",
+      "pieceTakes": "caballo por d4",
+      "pawnTakes": "e por d5",
+      "castleShort": "enroque corto",
+      "castleLong": "enroque largo",
+      "promotion": "e8 dama",
+      "byFile": "caballo b d2",
+      "bySquare": "f3 d2",
+      "alphabet": "eco 4"
+    }
+  },
   "moveInputDock": {
     "choose": "Elige el teclado o la voz para introducir una jugada",
     "keys": "Teclado",
@@ -1730,7 +1770,7 @@
       "starting": "Preparando el micrófono",
       "startingHint": "Espera a que aparezca «Escuchando» para hablar",
       "listening": "Escuchando",
-      "listeningHint": "Di tu jugada (por ejemplo, «caballo f3»)",
+      "listeningHint": "Di tu jugada. Toca ? para ver ejemplos",
       "hearing": "«{{heard}}»",
       "sayAgain": ". Vuelve a decirla.",
       "speaking": "Leyendo la jugada de la IA. Se volverá a escuchar al terminar.",

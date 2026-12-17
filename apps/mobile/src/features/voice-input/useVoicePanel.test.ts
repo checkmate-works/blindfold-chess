@@ -79,6 +79,7 @@ type Props = {
   open: boolean;
   fen: string;
   enabled: boolean;
+  suspended?: boolean;
   autoSubmit: boolean;
   aiMoveSignal: number;
   aiMove: string | null;
@@ -149,6 +150,25 @@ describe("useVoicePanel", () => {
       retry: undefined,
       heard: "kni",
     });
+  });
+
+  it("closes the microphone while suspended and opens it again after", async () => {
+    const { recognizer, result, rerender } = await setup();
+    const props = {
+      open: true,
+      fen: START,
+      enabled: true,
+      autoSubmit: true,
+      aiMoveSignal: 0,
+      aiMove: null,
+    };
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: true }));
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({ kind: "paused" });
+    expect(recognizer.listen).toHaveBeenCalledTimes(1);
+    await act(async () => rerender({ ...props, suspended: false }));
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
   });
 
   it("leaves an unsure move for the submit key even with autoSubmit on", async () => {

@@ -1713,6 +1713,46 @@
       "modelMissing": "Baixe os dados de voz e tente de novo"
     }
   },
+  "voiceHelp": {
+    "open": "Como dizer um lance",
+    "exampleLabel": "Diga “{{phrase}}” para jogar {{move}}",
+    "pages": {
+      "basics": {
+        "title": "Diga a peça e depois a casa",
+        "body": "Diga o nome da peça e a casa para onde ela vai. Para um peão, basta a casa. Os nomes das peças também são entendidos em inglês."
+      },
+      "captures": {
+        "title": "Capturas e xeques",
+        "body": "Uma captura é jogada dizendo apenas a casa de destino. “Por” e “xeque” podem ser ditos ou omitidos. Quando um peão captura, diga primeiro a coluna em que ele está."
+      },
+      "special": {
+        "title": "Roque e promoção",
+        "body": "Diga para que lado você faz o roque. Se só um lado for possível, basta “roque”. Para promover, diga a peça depois da casa."
+      },
+      "twoPieces": {
+        "title": "Quando duas peças podem ir para a mesma casa",
+        "body": "Acrescente a coluna ou a fileira em que a peça está, ou diga as duas casas. Se você não disser, os lances possíveis são mostrados."
+      },
+      "trouble": {
+        "title": "Se o lance não for entendido",
+        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓."
+      }
+    },
+    "examples": {
+      "piece": "cavalo f3",
+      "pawn": "e4",
+      "other": "knight f3",
+      "pieceTo": "dama d4",
+      "pieceTakes": "cavalo por d4",
+      "pawnTakes": "e por d5",
+      "castleShort": "roque pequeno",
+      "castleLong": "roque grande",
+      "promotion": "e8 dama",
+      "byFile": "cavalo b d2",
+      "bySquare": "f3 d2",
+      "alphabet": "eco 4"
+    }
+  },
   "moveInputDock": {
     "choose": "Escolha o teclado ou a voz para inserir um lance",
     "keys": "Teclado",
@@ -1730,7 +1770,7 @@
       "starting": "Preparando o microfone",
       "startingHint": "Espere aparecer “Ouvindo” para falar",
       "listening": "Ouvindo",
-      "listeningHint": "Diga seu lance (por exemplo, “cavalo f3”)",
+      "listeningHint": "Diga seu lance. Toque em ? para ver exemplos",
       "hearing": "“{{heard}}”",
       "sayAgain": ". Diga de novo.",
       "speaking": "Lendo o lance da IA. A escuta recomeça quando terminar.",

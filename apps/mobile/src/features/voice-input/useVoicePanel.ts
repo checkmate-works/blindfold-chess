@@ -60,6 +60,12 @@ type Options = {
   fen: string;
   /** Whether the player may enter a move now. */
   enabled: boolean;
+  /**
+   * Whether the microphone is kept closed for now, while the voice still
+   * reads the AI's move: the help is up, whose examples a player may read
+   * aloud.
+   */
+  suspended?: boolean;
   /** Whether a recognized move is played at once (`autoSubmit`). */
   autoSubmit: boolean;
   /** Whether the AI's reply is read aloud (`speakAiMoves`). */
@@ -96,12 +102,14 @@ type Options = {
  * Listening stops by itself when nothing was heard or the device refused
  * (`listensAgainAfter`), and whenever the player presses the microphone;
  * pressing it again starts over. A new position clears all of that: the
- * next turn listens again.
+ * next turn listens again. `suspended` closes the microphone without any
+ * of that: listening picks up where it was once it is lifted.
  */
 export function useVoicePanel({
   open,
   fen,
   enabled,
+  suspended = false,
   autoSubmit,
   speakAiMoves,
   aiMoveSignal,
@@ -156,7 +164,7 @@ export function useVoicePanel({
 
   const voice = useVoiceMoveInput({
     fen,
-    enabled: open && enabled && speaking === null && !speechDue,
+    enabled: open && enabled && !suspended && speaking === null && !speechDue,
     onMove: acceptMove,
     onUnsureMove: holdMove,
     onNotice,
@@ -216,6 +224,7 @@ export function useVoicePanel({
   const canListen =
     voice.available &&
     open &&
+    !suspended &&
     enabled &&
     speaking === null &&
     !speechDue &&
@@ -254,7 +263,9 @@ export function useVoicePanel({
     status = { kind: "confirm", move: currentHold.move };
   } else if (currentHold?.kind === "notice") {
     status = { kind: "paused", notice: currentHold.notice };
-  } else if (currentHold?.kind === "stopped") status = { kind: "paused" };
+  } else if (currentHold?.kind === "stopped" || suspended) {
+    status = { kind: "paused" };
+  }
   // Between two tries, or while the permission prompt is up.
   else status = { kind: "starting" };
 

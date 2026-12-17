@@ -259,6 +259,8 @@ const ES: SpokenLexicon = {
   seis: rank("6"),
   siete: rank("7"),
   ocho: rank("8"),
+  // "echo" as a Spanish recognizer writes it.
+  eco: file("e"),
   enroque: CASTLE,
   corto: SHORT,
   largo: LONG,
@@ -301,6 +303,8 @@ const PT_BR: SpokenLexicon = {
   seis: rank("6"),
   sete: rank("7"),
   oito: rank("8"),
+  // "echo" as a Portuguese recognizer writes it.
+  eco: file("e"),
   roque: CASTLE,
   pequeno: SHORT,
   curto: SHORT,
