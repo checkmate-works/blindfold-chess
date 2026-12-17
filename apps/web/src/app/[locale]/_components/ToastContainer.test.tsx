@@ -27,7 +27,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush }),
 }));
 
-// Pulled in by ToastItem; loading the real module would resolve next-intl's
+// Pulled in by ToastContainer for link toasts; loading the real module would resolve next-intl's
 // client navigation against the mocked `next/navigation` above.
 vi.mock('@/i18n/routing', () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush }),
