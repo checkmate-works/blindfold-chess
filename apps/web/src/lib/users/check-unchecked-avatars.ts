@@ -21,7 +21,8 @@
  * for its current URL, and a row whose avatar was replaced since its last
  * verdict re-enters it. With nothing unchecked the run is one query.
  *
- * A row that could not be judged (no object in Storage, an image sharp
+ * A row that could not be judged (no object in Storage at the path its URL
+ * names, a URL that names no file in the member's own folder, an image sharp
  * cannot decode, the service throwing) is counted in `failed`, left
  * unchecked, and retried by a later run; the run moves on to the next row.
  * Because such a row keeps its place at the head of the queue, a run whose
@@ -44,7 +45,7 @@ import {
   type AvatarCheckResult,
   checkAvatarImage,
 } from '@/lib/users/avatar-check';
-import { AVATAR_BUCKET, avatarFilePath } from '@/lib/users/avatar-storage';
+import { AVATAR_BUCKET, avatarObjectPathFromUrl } from '@/lib/users/avatar-storage';
 
 /**
  * Rows judged per run. At one run an hour this clears 600 avatars a day,
@@ -104,7 +105,7 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
   for (const row of rows) {
     if (!row.avatarUrl) continue;
 
-    const jpeg = await loadAvatarJpeg(storage, row.id);
+    const jpeg = await loadAvatarJpeg(storage, row.id, row.avatarUrl);
     if (!jpeg) {
       report.checked++;
       report.failed++;
@@ -173,14 +174,23 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
 type AvatarStorage = ReturnType<ReturnType<typeof createAdminClient>['storage']['from']>;
 
 /**
- * The stored avatar as the JPEG the check accepts, or `null` when there is no
- * object at {@link avatarFilePath} or it cannot be decoded. The pixels are
- * the stored ones, not resized, so the image judged is the image shown; the
- * JPEG is flattened onto white because JPEG has no alpha.
+ * The stored avatar as the JPEG the check accepts, or `null` when the URL
+ * names no object in the member's folder, there is no object there, or it
+ * cannot be decoded. The object read is the one the URL names (see
+ * {@link avatarObjectPathFromUrl}): an avatar uploaded before the fixed
+ * `avatar.webp` name is still stored under its original extension. The pixels
+ * are the stored ones, not resized, so the image judged is the image shown;
+ * the JPEG is flattened onto white because JPEG has no alpha.
  */
-async function loadAvatarJpeg(storage: AvatarStorage, userId: string): Promise<Buffer | null> {
+async function loadAvatarJpeg(
+  storage: AvatarStorage,
+  userId: string,
+  avatarUrl: string
+): Promise<Buffer | null> {
+  const path = avatarObjectPathFromUrl(userId, avatarUrl);
+  if (!path) return null;
   try {
-    const { data, error } = await storage.download(avatarFilePath(userId));
+    const { data, error } = await storage.download(path);
     if (error || !data) return null;
     return await sharp(Buffer.from(await data.arrayBuffer()), SHARP_DECODE_OPTIONS)
       .flatten({ background: { r: 255, g: 255, b: 255 } })

@@ -15,6 +15,41 @@ export function avatarFilePath(userId: string): string {
 }
 
 /**
+ * The Storage object a stored avatar URL points at, as a path inside
+ * {@link AVATAR_BUCKET}, or `null` when the URL does not name a file directly
+ * in the user's own avatar folder.
+ *
+ * The URL, not {@link avatarFilePath}, is what says where the shown image is:
+ * avatars uploaded before the fixed `avatar.webp` name still live at
+ * `avatar.png` / `avatar.jpg`, and their profiles keep pointing there until
+ * the member uploads again. Reading the canonical path for those finds no
+ * object at all.
+ *
+ * Only a file directly under `<userId>/` is accepted, so a URL naming another
+ * member's folder or a nested path is never read on this user's behalf. The
+ * query (`?t=`, the CDN cache-buster) is not part of the object's name.
+ */
+export function avatarObjectPathFromUrl(userId: string, avatarUrl: string): string | null {
+  let pathname: string;
+  try {
+    pathname = new URL(avatarUrl).pathname;
+  } catch {
+    return null;
+  }
+  const folder = `/${AVATAR_BUCKET}/${userId}/`;
+  const at = pathname.lastIndexOf(folder);
+  if (at === -1) return null;
+  let fileName: string;
+  try {
+    fileName = decodeURIComponent(pathname.slice(at + folder.length));
+  } catch {
+    return null;
+  }
+  if (fileName === '' || fileName.includes('/')) return null;
+  return `${userId}/${fileName}`;
+}
+
+/**
  * Removes every object under the user's avatar folder, not just
  * {@link avatarFilePath}.
  *
