@@ -176,6 +176,37 @@ describe("useVoiceMoveInput", () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
+  it("shows the words of the utterance in progress, until it is answered", async () => {
+    const { recognizer, tap, result } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    expect(result.current.heard).toBeNull();
+    act(() => events.onTranscripts(["", "bish"], false));
+    expect(result.current.heard).toBe("bish");
+    act(() => events.onTranscripts(["bishop z9"], true));
+    expect(result.current.heard).toBeNull();
+    act(() => events.onTranscripts(["kni"], false));
+    expect(result.current.heard).toBe("kni");
+    await tap();
+    expect(result.current.heard).toBeNull();
+  });
+
+  it("passes the input level on while it listens, and silence once it stops", async () => {
+    const { recognizer, tap, result } = setup();
+    const levels: number[] = [];
+    const unsubscribe = result.current.subscribeVolume((l) => levels.push(l));
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onVolume(0.6));
+    await tap();
+    act(() => events.onVolume(0.9));
+    expect(levels).toEqual([0.6, 0]);
+    unsubscribe();
+    await tap();
+    act(() => recognizer.listen.mock.calls[1][1].onVolume(0.3));
+    expect(levels).toEqual([0.6, 0]);
+  });
+
   it("discards pending guesses and late readiness after cancellation", async () => {
     vi.useFakeTimers();
     const { recognizer, tap, onMove, result } = setup();

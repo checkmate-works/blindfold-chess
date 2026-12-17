@@ -1731,6 +1731,7 @@
       "startingHint": "Espera a que aparezca «Escuchando» para hablar",
       "listening": "Escuchando",
       "listeningHint": "Di tu jugada (por ejemplo, «caballo f3»)",
+      "hearing": "«{{heard}}»",
       "sayAgain": ". Vuelve a decirla.",
       "speaking": "Leyendo la jugada de la IA. Se volverá a escuchar al terminar.",
       "waiting": "Turno de la IA",

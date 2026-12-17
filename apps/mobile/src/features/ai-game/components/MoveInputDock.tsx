@@ -1,5 +1,12 @@
-import { useImperativeHandle, type ReactNode, type Ref } from "react";
 import {
+  useEffect,
+  useImperativeHandle,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
+  AccessibilityInfo,
   Keyboard as SystemKeyboard,
   Pressable,
   ScrollView,
@@ -34,6 +41,10 @@ import {
   touchTarget,
   useTheme,
 } from "../../../theme";
+import {
+  ListeningMeter,
+  type VolumeSubscription,
+} from "../../voice-input/ListeningMeter";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
@@ -67,6 +78,8 @@ const STATUS_MARK_SIZE = 64;
 export type MoveInputDockVoice = {
   status: VoicePanelStatus;
   listening: boolean;
+  /** The microphone's input level while it listens. */
+  subscribeVolume: VolumeSubscription;
   onToggleMicrophone: () => void;
   settings: VoiceInputSettings;
   onSettingsChange: (changes: Partial<VoiceInputSettings>) => void;
@@ -121,6 +134,12 @@ type MoveInputDockProps = {
  * panels exist, switches to the other one, so the switch is also where
  * the player looks. In the voice panel the large status mark is the
  * microphone switch: it stops listening, or starts again after a pause.
+ *
+ * While the microphone is open the mark shows the input level
+ * (`ListeningMeter`) in place of the microphone glyph, and the line under
+ * "Listening" the words as the recognizer writes them, so the player sees
+ * both that the voice arrives and what it is taken for before the move is
+ * read. Under Reduce Motion the glyph stays.
  */
 export function MoveInputDock({
   fen,
@@ -403,6 +422,16 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (!cancelled) setReduceMotion(reduce);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   let title: string;
   let body: string;
@@ -415,9 +444,11 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
     case "listening":
       mark = "recording";
       title = t("moveInputDock.status.listening");
-      body = status.retry
-        ? `${voiceNoticeMessage(t, status.retry)}${t("moveInputDock.status.sayAgain")}`
-        : t("moveInputDock.status.listeningHint");
+      body = status.heard
+        ? t("moveInputDock.status.hearing", { heard: status.heard })
+        : status.retry
+          ? `${voiceNoticeMessage(t, status.retry)}${t("moveInputDock.status.sayAgain")}`
+          : t("moveInputDock.status.listeningHint");
       break;
     case "speaking":
       mark = "speaking";
@@ -486,7 +517,9 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
             { backgroundColor: markFill, opacity: pressed ? 0.7 : 1 },
           ]}
         >
-          {mark === "speaking" ? (
+          {mark === "recording" && !reduceMotion ? (
+            <ListeningMeter subscribe={voice.subscribeVolume} color={markInk} />
+          ) : mark === "speaking" ? (
             <Volume2 size={26} color={markInk} />
           ) : mark === "off" ? (
             <MicOff size={26} color={markInk} />

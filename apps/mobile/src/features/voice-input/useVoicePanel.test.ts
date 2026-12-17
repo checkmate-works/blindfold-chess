@@ -136,6 +136,21 @@ describe("useVoicePanel", () => {
     expect(onHeardMove).not.toHaveBeenCalled();
   });
 
+  it("says what is being heard while it listens", async () => {
+    const { recognizer, result } = await setup();
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onStart();
+    });
+    await act(async () => {
+      recognizer.listen.mock.calls[0][1].onTranscripts(["kni"], false);
+    });
+    expect(result.current.status).toEqual({
+      kind: "listening",
+      retry: undefined,
+      heard: "kni",
+    });
+  });
+
   it("leaves an unsure move for the submit key even with autoSubmit on", async () => {
     const { say, onMove, onHeardMove, result } = await setup();
     await say("nine f3");

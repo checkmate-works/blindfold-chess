@@ -1731,6 +1731,7 @@
       "startingHint": "Espere aparecer “Ouvindo” para falar",
       "listening": "Ouvindo",
       "listeningHint": "Diga seu lance (por exemplo, “cavalo f3”)",
+      "hearing": "“{{heard}}”",
       "sayAgain": ". Diga de novo.",
       "speaking": "Lendo o lance da IA. A escuta recomeça quando terminar.",
       "waiting": "Vez da IA",

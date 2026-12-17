@@ -1731,6 +1731,7 @@
       "startingHint": "Wait for “Listening” before speaking",
       "listening": "Listening",
       "listeningHint": "Say your move (for example, “knight f3”)",
+      "hearing": "“{{heard}}”",
       "sayAgain": ". Say it again.",
       "speaking": "Reading the AI's move. Listening starts again when it is done.",
       "waiting": "The AI's turn",

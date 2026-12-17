@@ -982,6 +982,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
                 ? {
                     status: voice.status,
                     listening: voice.listening,
+                    subscribeVolume: voice.subscribeVolume,
                     onToggleMicrophone: voice.toggleMicrophone,
                     settings: voiceSettings,
                     onSettingsChange: updateVoiceSettings,

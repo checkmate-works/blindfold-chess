@@ -96,6 +96,11 @@ type Options = {
  * often rewrites. A failed segment can be followed by
  * another attempt without reopening the microphone.
  *
+ * `heard` is what the recognizer has written of the utterance in progress,
+ * for the panel to show while the player is still speaking, and
+ * `subscribeVolume` the input level. The level changes ten times a second,
+ * so it is handed to listeners and kept out of React state.
+ *
  * The microphone never stays open past the turn: a change of `fen`,
  * `enabled` going false and unmounting all stop it, so the engine's turn
  * and the next screen are never listened to. Nothing is recorded or kept,
@@ -115,6 +120,23 @@ export function useVoiceMoveInput({
   const { i18n } = useTranslation();
   const locale = findSupportedLocale(i18n.language) ?? "en";
   const [phase, setPhase] = useState<"idle" | "starting" | "listening">("idle");
+  const [heard, setHeard] = useState<string | null>(null);
+  const volumeListeners = useRef(new Set<(level: number) => void>());
+  const subscribeVolume = useCallback((listener: (level: number) => void) => {
+    const listeners = volumeListeners.current;
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+  const emitVolume = useCallback((level: number) => {
+    for (const listener of volumeListeners.current) listener(level);
+  }, []);
+  const rest = useCallback(() => {
+    setPhase("idle");
+    setHeard(null);
+    emitVolume(0);
+  }, [emitVolume]);
   // The session in progress, from the tap that asked for it (so through
   // the permission prompt) until it ends or is cancelled. `stop` is there
   // once the recognizer has been started.
@@ -131,12 +153,12 @@ export function useVoiceMoveInput({
     const current = session.current;
     if (!current) return;
     session.current = null;
-    setPhase("idle");
+    rest();
     if (current.stop) {
       current.stop();
       recognizer?.abort();
     }
-  }, [recognizer]);
+  }, [recognizer, rest]);
 
   // Whatever ends the player's turn in this position ends the listening.
   useEffect(() => cancel, [fen, enabled, cancel]);
@@ -150,7 +172,7 @@ export function useVoiceMoveInput({
     const give = (notice: VoiceNotice) => {
       if (!stillCurrent()) return;
       session.current = null;
-      setPhase("idle");
+      rest();
       latest.current.onNotice(notice);
     };
 
@@ -203,6 +225,10 @@ export function useVoiceMoveInput({
           if (!stillCurrent()) return;
           clearTimeout(pending);
           const now = latest.current;
+          const said = transcripts.find((t) => t.trim() !== "")?.trim();
+          // A final is answered with a move or a notice, which says what
+          // was heard itself.
+          setHeard(isFinal ? null : (said ?? null));
           const match = matchSpokenMove(now.fen, transcripts, now.locale);
           if (match.kind === "move") {
             if (isFinal) return accept(match);
@@ -210,12 +236,11 @@ export function useVoiceMoveInput({
             if (!match.unsure) pending = setTimeout(() => accept(match), 300);
             return;
           }
-          const heard = transcripts.find((t) => t.trim() !== "")?.trim();
           const notice: VoiceNotice =
             match.kind === "ambiguous"
               ? { kind: "ambiguous", candidates: match.candidates }
-              : heard
-                ? { kind: "not-recognized", heard }
+              : said
+                ? { kind: "not-recognized", heard: said }
                 : { kind: "not-heard" };
           if (isFinal && notice.kind !== "not-heard") {
             outcome = null;
@@ -229,11 +254,14 @@ export function useVoiceMoveInput({
           clearTimeout(pending);
           outcome = { kind: problem };
         },
+        onVolume: (level) => {
+          if (stillCurrent()) emitVolume(level);
+        },
         onEnd: () => {
           if (!stillCurrent()) return;
           clearTimeout(pending);
           session.current = null;
-          setPhase("idle");
+          rest();
           if (outcome?.kind === "move") hand(outcome);
           else if (outcome) latest.current.onNotice(outcome);
         },
@@ -243,7 +271,7 @@ export function useVoiceMoveInput({
       clearTimeout(pending);
       unsubscribe();
     };
-  }, [cancel, recognizer]);
+  }, [cancel, recognizer, rest, emitVolume]);
 
   const pendingRelease = useCallback(
     () => recognizer?.pendingRelease(),
@@ -265,6 +293,8 @@ export function useVoiceMoveInput({
     pendingRelease,
     active: phase !== "idle",
     listening: phase === "listening",
+    heard,
+    subscribeVolume,
     toggle,
     listen,
     stop: cancel,

@@ -1731,6 +1731,7 @@
       "startingHint": "「聞いています」と表示されてから話してください",
       "listening": "聞いています",
       "listeningHint": "指し手を言ってください（例:「ナイト エフ スリー」）",
+      "hearing": "「{{heard}}」",
       "sayAgain": "。もう一度どうぞ",
       "speaking": "AI の手を読み上げています。読み終えたら聞き取りを再開します",
       "waiting": "AI の番です",

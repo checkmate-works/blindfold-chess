@@ -16,7 +16,8 @@ import {
  *
  * - `starting`: waiting for permission, the language model or native readiness.
  * - `listening`: the microphone is open. `retry` is what the previous try
- *   in this position was told, while it listens again.
+ *   in this position was told, while it listens again. `heard` is what
+ *   the recognizer has written of the words being said.
  * - `speaking`: the AI's reply is being read aloud (`text`).
  * - `waiting`: not the player's turn; listening starts when it is.
  * - `confirm`: `move` was heard and waits in the field for the submit key
@@ -27,7 +28,7 @@ import {
  */
 export type VoicePanelStatus =
   | { kind: "starting" }
-  | { kind: "listening"; retry?: VoiceNotice }
+  | { kind: "listening"; retry?: VoiceNotice; heard?: string }
   | { kind: "speaking"; text: string }
   | { kind: "waiting" }
   | { kind: "confirm"; move: AlgebraicNotation }
@@ -242,8 +243,13 @@ export function useVoicePanel({
 
   let status: VoicePanelStatus;
   if (speaking !== null) status = { kind: "speaking", text: speaking };
-  else if (voice.listening) status = { kind: "listening", retry: currentRetry };
-  else if (!enabled) status = { kind: "waiting" };
+  else if (voice.listening) {
+    status = {
+      kind: "listening",
+      retry: currentRetry,
+      heard: voice.heard ?? undefined,
+    };
+  } else if (!enabled) status = { kind: "waiting" };
   else if (currentHold?.kind === "move") {
     status = { kind: "confirm", move: currentHold.move };
   } else if (currentHold?.kind === "notice") {
@@ -255,6 +261,7 @@ export function useVoicePanel({
   return {
     available: voice.available,
     listening: voice.listening,
+    subscribeVolume: voice.subscribeVolume,
     status,
     toggleMicrophone,
   };
