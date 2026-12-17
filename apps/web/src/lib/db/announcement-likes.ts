@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import { announcements, db, likes, profiles } from '@/lib/db';
-import type { Announcement } from '@/lib/db';
+import type { Announcement, NewAnnouncement } from '@/lib/db';
 import type { LikeActor } from '@/lib/likes/like-actor';
 import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
@@ -149,6 +149,38 @@ export async function toggleAnnouncementLike(params: {
       });
     }
     return { liked, likeCount: await countLikesOn(variantIds, tx) };
+  });
+}
+
+/**
+ * Insert a locale variant, and when it is the first variant of its slug, clear
+ * whatever comment thread the slug still carries.
+ *
+ * A thread is keyed by the slug (`ANNOUNCEMENT_COMMENT_TOPIC`), and posting a
+ * comment does not take the announcements lock: a comment whose visibility
+ * check passed just before the last variant was deleted, or the slug renamed,
+ * commits after that transaction's cleanup and stays live under a slug no
+ * notice owns. Nobody can see it there, but the next notice created with the
+ * slug would open with it. A slug with no variant has no thread worth
+ * keeping, so the first variant always starts from an empty one.
+ *
+ * Under the announcements lock, so two first variants of one slug cannot both
+ * see "no sibling" and a concurrent delete cannot interleave.
+ */
+export async function createAnnouncementStartingThreadEmpty(
+  values: NewAnnouncement
+): Promise<{ id: string }> {
+  return db.transaction(async (tx) => {
+    await lockAnnouncements(tx);
+    const isFirstVariant = (await getVariantIds(values.slug, tx)).length === 0;
+    const [inserted] = await tx
+      .insert(announcements)
+      .values(values)
+      .returning({ id: announcements.id });
+    if (isFirstVariant) {
+      await softDeleteCommentsOnSlug(values.slug, tx);
+    }
+    return inserted;
   });
 }
 

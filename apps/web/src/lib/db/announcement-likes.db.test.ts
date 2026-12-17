@@ -8,6 +8,7 @@ import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { isAnnouncementThreadVisibleTo } from './announcement-comments';
 import {
+  createAnnouncementStartingThreadEmpty,
   deleteAnnouncementWithReactions,
   getAnnouncementLikeCountsBySlug,
   getAnnouncementLikeMeta,
@@ -149,12 +150,14 @@ describe('announcement reactions in PostgreSQL', () => {
 
   it('prevents moving translations into or out of a measured group', async () => {
     await toggle(en);
-    expect(await updateAnnouncementPreservingReactions(ja, { slug: 'other' })).toHaveProperty('error');
-    const [other] = await client`INSERT INTO announcements (slug, title, content, locale)
-      VALUES ('other', 'Other', 'Body', 'es') RETURNING id`;
-    expect(await updateAnnouncementPreservingReactions(other.id, { slug: 'notice' })).toHaveProperty(
+    expect(await updateAnnouncementPreservingReactions(ja, { slug: 'other' })).toHaveProperty(
       'error'
     );
+    const [other] = await client`INSERT INTO announcements (slug, title, content, locale)
+      VALUES ('other', 'Other', 'Body', 'es') RETURNING id`;
+    expect(
+      await updateAnnouncementPreservingReactions(other.id, { slug: 'notice' })
+    ).toHaveProperty('error');
     expect(await updateAnnouncementPreservingReactions(en, { title: 'Edited' })).toBeNull();
   });
 
@@ -244,6 +247,30 @@ describe('announcement reactions in PostgreSQL', () => {
       expect(
         await client`SELECT id FROM topic_posts WHERE topic_key = 'unrelated' AND deleted_at IS NULL`
       ).toHaveLength(1);
+    });
+
+    it('starts a reused slug with an empty thread, but not a new locale of a live notice', async () => {
+      // A comment that committed after its notice was deleted: live, under a
+      // slug no announcement owns.
+      await comment('retired');
+      await createAnnouncementStartingThreadEmpty({
+        slug: 'retired',
+        title: 'Reused',
+        content: 'Body',
+        locale: 'en',
+      });
+      expect(
+        await client`SELECT id FROM topic_posts WHERE topic_key = 'retired' AND deleted_at IS NULL`
+      ).toHaveLength(0);
+
+      await comment();
+      await createAnnouncementStartingThreadEmpty({
+        slug: 'notice',
+        title: 'Aviso',
+        content: 'Body',
+        locale: 'es',
+      });
+      expect(await liveComments()).toHaveLength(1);
     });
 
     it('shows the thread of a published notice, members-only ones to members only', async () => {

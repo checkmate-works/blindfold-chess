@@ -16,8 +16,12 @@ import { publishedAnnouncement } from './announcements-visibility';
  *
  *   Keying by slug means the slug has to stay put while comments hang off it
  *   and a deleted notice must not hand its comments to a later one that
- *   reuses the slug. `updateAnnouncementPreservingReactions` and
- *   `deleteAnnouncementWithReactions` in `./announcement-likes` keep both.
+ *   reuses the slug. In `./announcement-likes`,
+ *   `updateAnnouncementPreservingReactions` keeps the first, and
+ *   `deleteAnnouncementWithReactions` with
+ *   `createAnnouncementStartingThreadEmpty` keep the second: the delete
+ *   clears the thread, and the create clears it again for the comment that
+ *   was being posted while the delete ran.
  */
 export const ANNOUNCEMENT_COMMENT_TOPIC = 'announcement';
 
