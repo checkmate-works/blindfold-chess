@@ -17,7 +17,9 @@ const DEFAULTS: InputDockSettings = { mode: "keys" };
 /**
  * The panel the player had open last, on this device, so the next game
  * opens with the same one: a player who plays by voice starts listening
- * at once, and one who types finds the keypad where it was.
+ * at once, and one who types finds the keypad where it was. A voice panel
+ * that turns out unusable is not kept: `useDockVoiceFallback` puts the
+ * keypad back.
  */
 export const useInputDockMode = () =>
   useAsyncStorageSettings<InputDockSettings>("AI_GAME_INPUT_DOCK", DEFAULTS);

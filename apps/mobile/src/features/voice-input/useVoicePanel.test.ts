@@ -84,6 +84,7 @@ type Props = {
   autoSubmit: boolean;
   aiMoveSignal: number;
   aiMove: string | null;
+  onUnavailable?: () => void;
 };
 
 async function setup(props: Partial<Props> = {}) {
@@ -258,6 +259,28 @@ describe("useVoicePanel", () => {
     await act(async () => result.current.toggleMicrophone());
     await act(async () => {});
     expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a session the device refused as unavailable, holding on its notice", async () => {
+    const onUnavailable = vi.fn();
+    const { recognizer, result } = await setup({ onUnavailable });
+    const events = recognizer.listen.mock.calls[0][1];
+    await act(async () => {
+      events.onProblem("unavailable");
+      events.onEnd();
+    });
+    expect(onUnavailable).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({
+      kind: "paused",
+      notice: { kind: "unavailable" },
+    });
+  });
+
+  it("does not report a session that only heard nothing as unavailable", async () => {
+    const onUnavailable = vi.fn();
+    const { silence } = await setup({ onUnavailable });
+    await silence();
+    expect(onUnavailable).not.toHaveBeenCalled();
   });
 
   it("stops listening when the microphone is pressed", async () => {

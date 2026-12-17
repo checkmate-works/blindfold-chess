@@ -78,6 +78,13 @@ type Options = {
   onMove: (san: AlgebraicNotation) => void;
   /** A move to put in the field and leave for the player to send. */
   onHeardMove: (san: AlgebraicNotation) => void;
+  /**
+   * Told when a session ends `unavailable`: the device refused to recognize
+   * the language on the device. The panel still holds on that notice as
+   * before; the screen records it (`reportVoiceUnavailable`) and shows why
+   * in place of the panel.
+   */
+  onUnavailable?: () => void;
   /** For tests; the device's own otherwise. */
   recognizer?: SpeechRecognizer | null;
   speaker?: MoveSpeaker;
@@ -116,6 +123,7 @@ export function useVoicePanel({
   aiMove,
   onMove,
   onHeardMove,
+  onUnavailable,
   recognizer,
   speaker = deviceMoveSpeaker,
 }: Options) {
@@ -141,8 +149,9 @@ export function useVoicePanel({
     (notice: VoiceNotice) => {
       if (listensAgainAfter(notice)) setRetry({ fen, notice });
       else setHold({ fen, hold: { kind: "notice", notice } });
+      if (notice.kind === "unavailable") onUnavailable?.();
     },
-    [fen],
+    [fen, onUnavailable],
   );
   const holdMove = useCallback(
     (san: AlgebraicNotation) => {
