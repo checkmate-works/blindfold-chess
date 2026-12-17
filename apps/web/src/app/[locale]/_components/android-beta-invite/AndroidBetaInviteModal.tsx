@@ -11,6 +11,7 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi2';
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { Modal } from '../Modal';
+import { SLIDE_IMAGE_SIZES } from './preload-android-beta-invite';
 
 /**
  * Everything the modal says, already translated. The `androidBeta` message
@@ -146,7 +147,7 @@ export function AndroidBetaInviteModal({ isOpen, copy, href, onDismiss, onAccept
                     alt={slide.image.alt}
                     width={slide.image.width}
                     height={slide.image.height}
-                    sizes="160px"
+                    sizes={SLIDE_IMAGE_SIZES}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     className="h-64 w-auto rounded-2xl border-4 border-foreground/80"
                   />

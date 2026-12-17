@@ -5,6 +5,7 @@ import {
   ANDROID_BETA_INVITE_SNOOZE_MS,
   isAndroidBetaInvitePath,
   isAndroidBetaInviteSilenced,
+  mayOfferAndroidBetaInvite,
   readAndroidBetaInviteAnswer,
   shouldOfferAndroidBetaInvite,
   silenceAndroidBetaInvite,
@@ -89,6 +90,22 @@ describe('shouldOfferAndroidBetaInvite', () => {
     ['a running snooze', { stored: String(NOW + 1000) }],
   ])('does not offer with %s', (_name, override) => {
     expect(shouldOfferAndroidBetaInvite({ ...eligible, ...override })).toBe(false);
+  });
+});
+
+describe('mayOfferAndroidBetaInvite', () => {
+  const visitor = { userAgent: ANDROID_CHROME, pathname: '/ja/dojo', stored: null, now: NOW };
+
+  it('holds for an Android browser on an ordinary page with no answer stored', () => {
+    expect(mayOfferAndroidBetaInvite(visitor)).toBe(true);
+  });
+
+  it.each([
+    ['an iPhone', { userAgent: IPHONE_SAFARI }],
+    ['a game in progress', { pathname: '/ja/games/play' }],
+    ['"never"', { stored: 'never' }],
+  ])('does not hold with %s', (_name, override) => {
+    expect(mayOfferAndroidBetaInvite({ ...visitor, ...override })).toBe(false);
   });
 });
 
