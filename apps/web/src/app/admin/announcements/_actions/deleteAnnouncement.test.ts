@@ -103,6 +103,14 @@ describe('deleteAnnouncement', () => {
     expect(mockRevalidateTag).toHaveBeenCalledWith('announcements', { expire: 60 });
   });
 
+  it('expires the cached comment counts, since the thread may have gone with the last variant', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+
+    await deleteAnnouncement(announcementId);
+    expect(mockRevalidateTag).toHaveBeenCalledWith('topic-post-counts', { expire: 0 });
+  });
+
   it('should not call revalidatePath when unauthorized', async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
 
