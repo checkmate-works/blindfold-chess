@@ -162,6 +162,17 @@ describe('buildNotificationLink — topic posts (openings / squares)', () => {
 });
 
 describe('buildNotificationLink — announcement comment deep links', () => {
+  it("points a follower's new_post at the comment anchor on the notice", () => {
+    const link = buildNotificationLink(
+      makeNotification({
+        type: 'new_post',
+        metadata: { topicType: 'announcement', topicKey: 'spring-update', postId: 'post-1' },
+      }),
+      {}
+    );
+    expect(link).toBe('/announcements/spring-update#post-post-1');
+  });
+
   it('points a reply on an announcement comment at the reply anchor on the notice', () => {
     const link = buildNotificationLink(
       makeNotification({
