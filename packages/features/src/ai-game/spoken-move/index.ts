@@ -8,5 +8,6 @@ export type { SpokenMoveMatch } from "./match";
 export { matchSpokenMove } from "./match";
 export type { SpokenLexicon, SpokenToken } from "./lexicon";
 export { SPOKEN_MOVE_VOCABULARY } from "./lexicon";
+export { spokenMovePhrases } from "./phrases";
 export { normalizeTranscript, tokenizeSpokenMove } from "./tokenize";
 export { spokenMoveText } from "./speak";

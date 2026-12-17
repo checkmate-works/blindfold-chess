@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import * as Localization from "expo-localization";
 import {
   matchSpokenMove,
-  SPOKEN_MOVE_VOCABULARY,
+  spokenMovePhrases,
 } from "@blindfold-chess/features/ai-game/spoken-move";
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
@@ -189,7 +189,10 @@ export function useVoiceMoveInput({
       hand(move);
     };
     const unsubscribe = recognizer.listen(
-      { lang, phrases: SPOKEN_MOVE_VOCABULARY[latest.current.locale] },
+      {
+        lang,
+        phrases: spokenMovePhrases(latest.current.fen, latest.current.locale),
+      },
       {
         onStart: () => {
           if (!stillCurrent()) return;

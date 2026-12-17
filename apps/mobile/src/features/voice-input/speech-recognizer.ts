@@ -60,7 +60,8 @@ export type SpeechRecognizer = {
   downloadOnDeviceModel: (lang: string) => void;
   /**
    * Listens for one move and returns the function that stops
-   * delivering its events. `phrases` are words to expect.
+   * delivering its events. `phrases` are what to expect: the chess words
+   * of the language and the moves of the position (`spokenMovePhrases`).
    */
   listen: (
     options: { lang: string; phrases: readonly string[] },
