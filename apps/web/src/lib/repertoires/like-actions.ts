@@ -14,6 +14,11 @@ export type { ToggleLikeResult };
  * notification) with the repertoire-specific owner lookup.
  * `targetType = 'repertoire'` is the polymorphic key shared with the `likes`
  * table and notifications.
+ *
+ * A repertoire this viewer cannot see is refused rather than liked
+ * (`missingTarget: 'reject'`). The id is an action argument that can name any
+ * repertoire, so recording the like would let anyone put likes on a private
+ * or deleted one and read its like count back from the answer.
  */
 export async function toggleRepertoireLike(
   repertoireId: string,
@@ -34,5 +39,6 @@ export async function toggleRepertoireLike(
       return { userId: row.userId, extra: {} };
     },
     notificationMeta: (id) => ({ repertoireId: id }),
+    missingTarget: 'reject',
   });
 }
