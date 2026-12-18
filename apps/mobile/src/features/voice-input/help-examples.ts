@@ -104,3 +104,48 @@ export const VOICE_HELP_PAGES: readonly {
     examples: [{ key: "alphabet", fen: START, san: "e4" }],
   },
 ];
+
+/**
+ * The voice practice's tasks: the help's examples in page order, keeping
+ * the first of each (position, move) pair, so a second way to say a move
+ * the help already showed ("other" beside "piece") is not asked again; the
+ * card of a task lists every phrase the help gives for it. Derived from
+ * the pages rather than listed apart, so the practice always asks what the
+ * help teaches. Ten tasks.
+ */
+export const VOICE_PRACTICE_TARGETS: readonly VoiceHelpExample[] =
+  VOICE_HELP_PAGES.flatMap((page) => page.examples).filter(
+    (example, index, all) =>
+      all.findIndex((e) => e.fen === example.fen && e.san === example.san) ===
+      index,
+  );
+
+/**
+ * Where the practice starts when it is opened from a page of the voice
+ * help: the task of the page's first example (the same position and move).
+ * The `trouble` page's example is e4 from the starting position, so it
+ * opens on the e4 card.
+ *
+ * @description
+ * Each page of the help carries the way into the practice, and it is the
+ * only way in, so it starts on the move the player has just read about
+ * instead of making them swipe there through ten cards. Apple's HIG
+ * suggests a way to go straight to any item once a row runs past about
+ * ten; a help page per chapter is that way here. A screen listing the
+ * tasks to choose from was not added: it would be one more screen between
+ * the help and the practice.
+ */
+export const VOICE_PRACTICE_START: Readonly<Record<VoiceHelpPageKey, number>> =
+  Object.fromEntries(
+    VOICE_HELP_PAGES.map(({ key, examples }) => [
+      key,
+      practiceIndexOf(examples[0]),
+    ]),
+  ) as Record<VoiceHelpPageKey, number>;
+
+function practiceIndexOf(example: VoiceHelpExample | undefined): number {
+  if (!example) return 0;
+  return VOICE_PRACTICE_TARGETS.findIndex(
+    (target) => target.fen === example.fen && target.san === example.san,
+  );
+}
