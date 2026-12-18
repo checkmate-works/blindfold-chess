@@ -21,12 +21,14 @@ vi.mock("react-native", () => {
       onPress,
       children,
       disabled,
+      testID,
     }: {
       onPress: () => void;
       children: ReactNode;
       disabled: boolean;
+      testID?: string;
     }) => (
-      <button disabled={disabled} onClick={onPress}>
+      <button disabled={disabled} onClick={onPress} data-testid={testID}>
         {children}
       </button>
     ),
@@ -117,6 +119,11 @@ vi.mock("../../voice-input/VoicePracticeSheet", () => ({
   VoicePractice: () => <div>practice session</div>,
 }));
 vi.mock("../../voice-input/ListeningMeter", () => ({}));
+vi.mock("../keyboard-help/KeyboardPractice", () => ({
+  KeyboardPractice: () => <div>keyboard practice session</div>,
+}));
+vi.mock("../keyboard-help/KeyCaps", () => ({ KeyCaps: () => null }));
+vi.mock("../../../layout/use-font-scale", () => ({ useFontScale: () => 1 }));
 vi.mock("./ButtonInput", () => ({ ACTION_ICON_SIZE: 20, Key: () => null }));
 vi.mock("@blindfold-chess/features/ai-game/notation-input/client", () => ({
   useNotationInput: () => ({ state: { input: "" } }),
@@ -148,7 +155,33 @@ it("offers only keyboard help without recognition", () => {
   render(<MoveInputDock {...props} />);
   expect(screen.queryByText(/voiceHelp.open/)).toBeNull();
   fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
-  expect(screen.getByText("Nbd2")).toBeTruthy();
+  expect(screen.getByText("keyboardHelp.examples.piece")).toBeTruthy();
+  expect(screen.getByText("keyboardHelp.examples.pawn")).toBeTruthy();
+});
+
+it("opens keyboard practice from the guide's keyboard row", () => {
+  render(<MoveInputDock {...props} voice={voice} />);
+  fireEvent.click(screen.getByTestId("dock-guide-keysPractice"));
+  expect(screen.getByText("keyboard practice session")).toBeTruthy();
+  expect(screen.queryByText("practice session")).toBeNull();
+});
+
+it("opens keyboard practice from a page of the keyboard help, and closes it", () => {
+  const suspend = vi.fn();
+  render(
+    <MoveInputDock
+      {...props}
+      voice={{ ...voice, onHelpOpenChange: suspend }}
+    />,
+  );
+  fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
+  expect(screen.queryByText("keyboard practice session")).toBeNull();
+  fireEvent.click(screen.getByText("keyboardHelp.practice.title"));
+  expect(screen.getByText("keyboard practice session")).toBeTruthy();
+  fireEvent.click(screen.getByText("close"));
+  expect(screen.queryByText("keyboard practice session")).toBeNull();
+  expect(screen.queryByText("keyboardHelp.examples.piece")).toBeNull();
+  expect(suspend).not.toHaveBeenCalled();
 });
 
 it("keeps game recognition suspended from voice help through practice", () => {
@@ -176,7 +209,7 @@ it("allows direct practice only once the player can speak", () => {
     />,
   );
   const practice = () =>
-    fireEvent.click(screen.getByText(/moveInputDock.practiceLink/));
+    fireEvent.click(screen.getByTestId("dock-guide-practice"));
   practice();
   expect(screen.queryByText("practice session")).toBeNull();
   view.rerender(<MoveInputDock {...props} voice={voice} />);

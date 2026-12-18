@@ -1754,6 +1754,70 @@
       "noRecognitionRetry": "No se pudo reconocer la voz en este idioma en este dispositivo. Pulsa el micrófono para volver a intentarlo."
     }
   },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}: escribe {{typed}}",
+    "pages": {
+      "basics": {
+        "title": "Primero la pieza, luego la casilla",
+        "body": "Toca la pieza y luego la casilla a la que va: la columna (a–h) y después la fila (1–8). El peón no tiene tecla de pieza, así que toca solo su casilla. Pulsa ✓ para jugar."
+      },
+      "captures": {
+        "title": "Capturas y jaques",
+        "body": "Para capturar, toca × entre la pieza y la casilla. Si omites ×, se juega la misma jugada. Para capturar con un peón, toca primero la columna en la que está el peón. El + del jaque y el # del jaque mate pueden escribirse u omitirse."
+      },
+      "special": {
+        "title": "Enroque y coronación",
+        "body": "El enroque es una sola tecla: O-O para el enroque corto, O-O-O para el enroque largo. Para coronar, toca la casilla, luego = y luego la pieza. El = puede omitirse, pero la pieza no."
+      },
+      "twoPieces": {
+        "title": "Distinguir piezas del mismo tipo",
+        "body": "Cuando dos piezas del mismo tipo pueden llegar a la misma casilla, toca la columna en la que está la pieza que mueves justo después de la tecla de la pieza. Si comparten columna, toca su fila; si no basta con una de ellas, toca su casilla completa antes del destino. Sin eso, ✓ devuelve la jugada como no válida."
+      },
+      "editing": {
+        "title": "Corregir una jugada y el teclado del dispositivo",
+        "body": "⌫ borra un carácter; mantenlo pulsado para borrarlos todos. Una jugada que no se puede jugar se indica como no válida y se queda en el campo, así que puedes corregirla y pulsar ✓ de nuevo. Toca el campo para escribir con el teclado del dispositivo. Ahí, las piezas van en mayúscula (N, B) y las columnas en minúscula (b)."
+      }
+    },
+    "examples": {
+      "piece": "Caballo a f3",
+      "pawn": "Peón a e4",
+      "pieceTakes": "El caballo captura en d4",
+      "pieceTakesShort": "La misma jugada sin ×",
+      "pawnTakes": "El peón de la columna e captura en d5",
+      "checkOmitted": "Un jaque mate, escrito sin #",
+      "castleShort": "Enroque corto",
+      "castleLong": "Enroque largo",
+      "promotion": "Coronar dama en e8",
+      "byFile": "El caballo de la columna b a d2",
+      "byRank": "La torre de la primera fila a a3",
+      "bySquare": "El caballo de d2 a e4"
+    },
+    "tasks": {
+      "piece": "Mueve el caballo de g1 a f3.",
+      "pawn": "Avanza el peón de e2 a e4.",
+      "pieceTakes": "Captura el peón de d4 con el caballo de f3.",
+      "pawnTakes": "Captura el peón de d5 con el peón de e4.",
+      "checkOmitted": "Mueve la torre de e1 a e8. Es jaque mate.",
+      "castleShort": "Haz el enroque corto.",
+      "castleLong": "Haz el enroque largo.",
+      "promotion": "Avanza el peón de e7 a e8 y corona dama.",
+      "byFile": "Los caballos de b1 y f3 pueden ir a d2. Mueve el caballo de b1 a d2.",
+      "byRank": "Las torres de a1 y a5 pueden ir a a3. Mueve la torre de a1 a a3.",
+      "bySquare": "Los caballos de d2, d6 y f2 pueden ir a e4. Mueve el caballo de d2 a e4."
+    },
+    "practice": {
+      "title": "Practicar la escritura de jugadas",
+      "hint": "Escribe la jugada de abajo y pulsa ✓. La práctica nunca juega una jugada en tu partida.",
+      "showAnswer": "Mostrar las teclas",
+      "answer": "Teclas",
+      "matched": "Escrita correctamente",
+      "otherMove": "Se leyó como {{move}}, otra jugada.",
+      "ambiguous": "Podría ser {{candidates}}. Después de la tecla de la pieza, añade la columna o la fila en la que está.",
+      "notAMove": "Eso no se puede jugar en esta posición.",
+      "next": "Siguiente jugada",
+      "restart": "Volver a la primera jugada"
+    }
+  },
   "voiceHelp": {
     "open": "Cómo decir una jugada",
     "exampleLabel": "Di «{{phrase}}» para jugar {{move}}",
@@ -1799,15 +1863,6 @@
     "keyHint": "Escribe una jugada como Nf3 o e4.",
     "keyHelp": "Cómo escribir una jugada",
     "practiceLink": "Practicar",
-    "notation": {
-      "intro": "Toca la pieza y la casilla de destino. Pulsa ✓ para jugar. También puedes tocar el campo de texto para usar el teclado del dispositivo.",
-      "pawn": "Peón, solo el destino",
-      "knight": "Caballo a f3",
-      "capture": "Alfil captura en c4",
-      "castle": "Enroque corto o largo",
-      "promotion": "Coronar dama en e8",
-      "origin": "Caballo de la columna b a d2"
-    },
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Cerrar",
