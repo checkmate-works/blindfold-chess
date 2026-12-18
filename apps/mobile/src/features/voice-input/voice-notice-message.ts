@@ -7,6 +7,8 @@ export function voiceNoticeMessage(t: TFunction, notice: VoiceNotice): string {
   switch (notice.kind) {
     case "not-recognized":
       return t("voiceInput.notice.notRecognized", { heard: notice.heard });
+    case "illegal-move":
+      return t("voiceInput.notice.illegalMove", { heard: notice.heard });
     case "ambiguous":
       return t("voiceInput.notice.ambiguous", {
         moves: notice.candidates.join(", "),

@@ -46,13 +46,15 @@ type Hold =
 
 /**
  * A notice after which the microphone opens again by itself: something was
- * said but read as no move, or as more than one, so the player only has to
- * say it again. Hearing nothing, or anything the device refused, stops
+ * said but read as no move, as one that cannot be played, or as more than
+ * one, so the player only has to say a move again. Hearing nothing, or anything the device refused, stops
  * instead, so a quiet room or a missing permission does not keep the
  * microphone cycling.
  */
 const listensAgainAfter = (notice: VoiceNotice) =>
-  notice.kind === "not-recognized" || notice.kind === "ambiguous";
+  notice.kind === "not-recognized" ||
+  notice.kind === "illegal-move" ||
+  notice.kind === "ambiguous";
 
 type Options = {
   /** Whether the voice panel is open. Closed, nothing listens or speaks. */

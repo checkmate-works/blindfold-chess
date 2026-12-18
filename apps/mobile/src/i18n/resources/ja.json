@@ -1712,6 +1712,7 @@
     "speakAiMovesDescription": "音声入力のパネルを開いているあいだ、AI の手を読み上げます。読み終えると聞き取りを再開します。",
     "notice": {
       "notRecognized": "「{{heard}}」を手として読み取れませんでした",
+      "illegalMove": "「{{heard}}」はこの局面では指せません",
       "ambiguous": "当てはまる手が複数あります: {{moves}}",
       "notHeard": "聞き取れませんでした",
       "unavailable": "この端末では、この言語の音声入力を使えません",

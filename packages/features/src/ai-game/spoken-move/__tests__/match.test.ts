@@ -25,6 +25,7 @@ const BLACK_TO_MOVE =
   "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 
 const move = (san: string) => ({ kind: "move", san });
+const illegal = (heard: string) => ({ kind: "illegal", heard });
 
 describe("matchSpokenMove", () => {
   describe("English", () => {
@@ -65,9 +66,9 @@ describe("matchSpokenMove", () => {
 
     it("does not take a pawn move for a piece move, nor the reverse", () => {
       expect(matchSpokenMove(START, ["f3"], "en")).toEqual(move("f3"));
-      expect(matchSpokenMove(START, ["bishop f3"], "en")).toEqual({
-        kind: "none",
-      });
+      expect(matchSpokenMove(START, ["bishop f3"], "en")).toEqual(
+        illegal("bishop f3"),
+      );
     });
 
     it("asks for more when two pieces of the kind reach the square", () => {
@@ -94,7 +95,7 @@ describe("matchSpokenMove", () => {
     });
 
     it("reads a lone b as the bishop when no b-pawn makes the move", () => {
-      expect(matchSpokenMove(START, ["B c4"], "en")).toEqual({ kind: "none" });
+      expect(matchSpokenMove(START, ["B c4"], "en")).toEqual(illegal("B c4"));
       const afterE4 =
         "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
       expect(matchSpokenMove(afterE4, ["B c4"], "en")).toEqual(move("Bc4"));
@@ -152,9 +153,9 @@ describe("matchSpokenMove", () => {
       expect(matchSpokenMove(BLACK_TO_MOVE, ["knight f6"], "en")).toEqual(
         move("Nf6"),
       );
-      expect(matchSpokenMove(BLACK_TO_MOVE, ["knight f3"], "en")).toEqual({
-        kind: "none",
-      });
+      expect(matchSpokenMove(BLACK_TO_MOVE, ["knight f3"], "en")).toEqual(
+        illegal("knight f3"),
+      );
     });
 
     it("steps over words that are no part of a move", () => {
@@ -173,6 +174,59 @@ describe("matchSpokenMove", () => {
       expect(matchSpokenMove(START, ["knight f3 e4 d4"], "en")).toEqual({
         kind: "none",
       });
+    });
+  });
+
+  describe("a move that cannot be played", () => {
+    it("is told apart from words that are no move", () => {
+      expect(matchSpokenMove(START, ["knight takes f6"], "en")).toEqual(
+        illegal("knight takes f6"),
+      );
+      expect(matchSpokenMove(START, ["e2 e5"], "en")).toEqual(illegal("e2 e5"));
+      expect(matchSpokenMove(START, ["castle"], "en")).toEqual(
+        illegal("castle"),
+      );
+      expect(matchSpokenMove(START, ["ナイトf6"], "ja")).toEqual(
+        illegal("ナイトf6"),
+      );
+      expect(matchSpokenMove(START, ["hello there"], "en")).toEqual({
+        kind: "none",
+      });
+    });
+
+    it("is not claimed where the parts make no move", () => {
+      expect(matchSpokenMove(START, ["knight"], "en")).toEqual({
+        kind: "none",
+      });
+      expect(matchSpokenMove(START, ["knight f3 e4 d4"], "en")).toEqual({
+        kind: "none",
+      });
+    });
+
+    it("is not claimed beside words nothing explains", () => {
+      expect(matchSpokenMove(START, ["nine f6"], "en")).toEqual({
+        kind: "none",
+      });
+      expect(matchSpokenMove(START, ["knight f6 banana"], "en")).toEqual({
+        kind: "none",
+      });
+    });
+
+    it("gives way to any transcript that fits a legal move", () => {
+      expect(matchSpokenMove(START, ["knight f6", "knight f3"], "en")).toEqual(
+        move("Nf3"),
+      );
+      expect(matchSpokenMove(START, ["knight f6", "nine f3"], "en")).toEqual({
+        kind: "move",
+        san: "f3",
+        unsure: true,
+      });
+    });
+
+    it("is the likeliest transcript that says a move in full", () => {
+      expect(
+        matchSpokenMove(START, ["hello there", "knight f6", "bishop c4"], "en"),
+      ).toEqual(illegal("knight f6"));
     });
   });
 

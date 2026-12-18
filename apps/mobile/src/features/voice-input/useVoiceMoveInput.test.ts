@@ -235,13 +235,24 @@ describe("useVoiceMoveInput", () => {
     expect(onNotice).not.toHaveBeenCalled();
   });
 
-  it("says what was heard when it is no legal move", async () => {
+  it("says what was heard when it does not read as a move", async () => {
+    const { onMove, onNotice, tap, say } = setup();
+    await tap();
+    say("hello there");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledWith({
+      kind: "not-recognized",
+      heard: "hello there",
+    });
+  });
+
+  it("says that a move cannot be played, apart from not reading one", async () => {
     const { onMove, onNotice, tap, say } = setup();
     await tap();
     say("Knight f6");
     expect(onMove).not.toHaveBeenCalled();
     expect(onNotice).toHaveBeenCalledWith({
-      kind: "not-recognized",
+      kind: "illegal-move",
       heard: "Knight f6",
     });
   });
