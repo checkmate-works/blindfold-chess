@@ -1790,7 +1790,18 @@
     }
   },
   "moveInputDock": {
-    "choose": "Escolha o teclado ou a voz para inserir um lance",
+    "keyHint": "Digite um lance como Nf3 ou e4.",
+    "keyHelp": "Como digitar um lance",
+    "practiceLink": "Praticar",
+    "notation": {
+      "intro": "Toque na peça e na casa de destino. Toque em ✓ para jogar. Você também pode tocar no campo de texto para usar o teclado do dispositivo.",
+      "pawn": "Peão, apenas o destino",
+      "knight": "Cavalo para f3",
+      "capture": "Bispo captura em c4",
+      "castle": "Roque curto ou longo",
+      "promotion": "Promoção a dama em e8",
+      "origin": "Cavalo da coluna b para d2"
+    },
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Fechar",

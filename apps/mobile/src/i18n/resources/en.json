@@ -1790,7 +1790,18 @@
     }
   },
   "moveInputDock": {
-    "choose": "Choose the keyboard or your voice to enter a move",
+    "keyHint": "Enter a move like Nf3 or e4.",
+    "keyHelp": "How to type a move",
+    "practiceLink": "Practice",
+    "notation": {
+      "intro": "Tap the piece, then its destination. Tap ✓ to play. You can also tap the input field to use your device keyboard.",
+      "pawn": "Pawn, destination only",
+      "knight": "Knight to f3",
+      "capture": "Bishop takes on c4",
+      "castle": "Castle kingside or queenside",
+      "promotion": "Promote to a queen on e8",
+      "origin": "Knight on the b-file to d2"
+    },
     "keys": "Keyboard",
     "voice": "Voice",
     "close": "Close",

@@ -1790,7 +1790,18 @@
     }
   },
   "moveInputDock": {
-    "choose": "Elige el teclado o la voz para introducir una jugada",
+    "keyHint": "Escribe una jugada como Nf3 o e4.",
+    "keyHelp": "Cómo escribir una jugada",
+    "practiceLink": "Practicar",
+    "notation": {
+      "intro": "Toca la pieza y la casilla de destino. Pulsa ✓ para jugar. También puedes tocar el campo de texto para usar el teclado del dispositivo.",
+      "pawn": "Peón, solo el destino",
+      "knight": "Caballo a f3",
+      "capture": "Alfil captura en c4",
+      "castle": "Enroque corto o largo",
+      "promotion": "Coronar dama en e8",
+      "origin": "Caballo de la columna b a d2"
+    },
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Cerrar",

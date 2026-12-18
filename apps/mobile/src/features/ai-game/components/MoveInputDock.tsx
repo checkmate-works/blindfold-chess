@@ -53,7 +53,11 @@ import {
 } from "../../voice-input/ListeningMeter";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
-import { VoicePracticeSheet } from "../../voice-input/VoicePracticeSheet";
+import {
+  MoveInputGuide,
+  KeyboardHelpSheet,
+  type GuidePage,
+} from "./MoveInputGuide";
 import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
 import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
@@ -222,6 +226,22 @@ export function MoveInputDock({
   const shown: InputDockMode =
     mode === "voice" && !voice && !voiceUnavailable ? "keys" : mode;
   const hasVoice = voice !== undefined || voiceUnavailable !== undefined;
+  const [guide, setGuide] = useState<GuidePage | null>(null);
+  const onHelpOpenChange = voice?.onHelpOpenChange;
+  const voiceGuideOpen = guide === "voice" || guide === "practice";
+  useEffect(() => {
+    if (!voiceGuideOpen || !onHelpOpenChange) return;
+    onHelpOpenChange(true);
+    return () => onHelpOpenChange(false);
+  }, [voiceGuideOpen, onHelpOpenChange]);
+  const canPractice =
+    !!voice &&
+    voice.status.kind !== "speaking" &&
+    voice.status.kind !== "waiting";
+  const openGuide = (page: GuidePage) => {
+    SystemKeyboard.dismiss();
+    setGuide(page);
+  };
   const microphoneOn =
     voice !== undefined &&
     (voice.listening || voice.status.kind === "starting");
@@ -241,13 +261,11 @@ export function MoveInputDock({
     <View>
       <View style={styles.panel}>
         {shown === "closed" && (
-          <View
-            style={[styles.emptyPanel, { borderColor: colors.panelBorder }]}
-          >
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {t("moveInputDock.choose")}
-            </Text>
-          </View>
+          <MoveInputGuide
+            hasVoice={!!voice}
+            canPractice={canPractice}
+            open={openGuide}
+          />
         )}
         {shown === "keys" && (
           <>
@@ -280,7 +298,7 @@ export function MoveInputDock({
               switchLabel={t("moveInputDock.switchToKeys")}
               onClose={() => changeMode("closed")}
             />
-            <VoicePanel voice={voice} />
+            <VoicePanel voice={voice} onHelp={() => openGuide("voice")} />
           </>
         )}
         {shown === "voice" && voiceUnavailable && (
@@ -297,6 +315,18 @@ export function MoveInputDock({
         )}
       </View>
 
+      <KeyboardHelpSheet
+        visible={guide === "keys"}
+        onClose={() => setGuide(null)}
+      />
+      {voice && (
+        <VoiceHelpSheet
+          visible={voiceGuideOpen}
+          practicing={guide === "practice"}
+          onPractice={canPractice ? () => setGuide("practice") : undefined}
+          onClose={() => setGuide(null)}
+        />
+      )}
       <View style={styles.footer}>
         {shown === "closed" ? (
           <View style={styles.modeButtons}>
@@ -469,8 +499,7 @@ function PanelHeader({
 
 /**
  * One of the round buttons of the footer while nothing is open. The icon
- * alone names the panel: the empty panel above already asks the player to
- * choose the keypad or the voice, so a label would only repeat it.
+ * alone names the panel: the guide above describes the input methods.
  */
 function ModeButton({
   label,
@@ -503,20 +532,16 @@ function ModeButton({
   );
 }
 
-function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
+function VoicePanel({
+  voice,
+  onHelp,
+}: {
+  voice: MoveInputDockVoice;
+  onHelp: () => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
-  const [practiceOpen, setPracticeOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const { onHelpOpenChange } = voice;
-  const showHelp = (open: boolean) => {
-    setHelpOpen(open);
-    onHelpOpenChange(open);
-  };
-  // A panel that goes away with the help up must not leave the microphone
-  // closed behind it.
-  useEffect(() => () => onHelpOpenChange(false), [onHelpOpenChange]);
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -646,29 +671,11 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
         </View>
         <InfoButton
           accessibilityLabel={t("voiceHelp.open")}
-          onPress={() => showHelp(true)}
+          onPress={onHelp}
           testID="dock-voice-help"
         />
       </View>
-      <Button
-        title={t("voiceInput.practice")}
-        variant="outline"
-        icon="mic-outline"
-        testID="dock-voice-practice"
-        disabled={status.kind === "speaking" || status.kind === "waiting"}
-        onPress={() => {
-          onHelpOpenChange(true);
-          setPracticeOpen(true);
-        }}
-      />
-      <VoicePracticeSheet
-        visible={practiceOpen}
-        onClose={() => {
-          setPracticeOpen(false);
-          onHelpOpenChange(false);
-        }}
-      />
-      <VoiceHelpSheet visible={helpOpen} onClose={() => showHelp(false)} />
+
       <ListSection>
         <SwitchRow
           label={t("moveInputDock.autoSubmit")}
@@ -767,19 +774,6 @@ const styles = StyleSheet.create({
   panel: {
     height: PANEL_HEIGHT,
     gap: spacing.sm,
-  },
-  emptyPanel: {
-    flex: 1,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderRadius: borderRadius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.md,
-  },
-  emptyText: {
-    fontSize: fontSize.sm,
-    textAlign: "center",
   },
   panelHeader: {
     height: PANEL_HEADER_HEIGHT,
