@@ -23,7 +23,12 @@ import { normalizeTranscript, tokenizeSpokenMove } from "./tokenize";
  * - `none`: no legal move fits, or nothing said was part of a move.
  */
 export type SpokenMoveMatch =
-  | { kind: "move"; san: AlgebraicNotation; unsure?: true }
+  | {
+      kind: "move";
+      san: AlgebraicNotation;
+      unsure?: true;
+      interim?: "extend" | "wait";
+    }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
   | { kind: "none" };
 
@@ -222,6 +227,7 @@ export function matchSpokenMove(
   fen: string,
   transcripts: readonly string[],
   locale: Locale,
+  { interim = false } = {},
 ): SpokenMoveMatch {
   let legalMoves: MoveResult[];
   try {
@@ -231,13 +237,17 @@ export function matchSpokenMove(
   }
   let unsure: Candidate | undefined;
   let first: Candidate | undefined;
+  let conflict = false;
   const votes = new Map<MoveResult, number>();
   for (const transcript of new Set(transcripts.map(normalizeTranscript))) {
     const found = candidates(legalMoves, transcript, locale);
     if (found.size > 1 && !first && !unsure) {
       return { kind: "ambiguous", candidates: [...found.keys()] };
     }
-    if (found.size !== 1) continue;
+    if (found.size !== 1) {
+      if (found.size > 1) conflict = true;
+      continue;
+    }
     const [candidate] = found.values();
     const { move } = candidate;
     if (candidate.unsure) {
@@ -248,14 +258,28 @@ export function matchSpokenMove(
     // destination is no evidence for what the missing word was.
     if (unsure && !first && move.to !== unsure.move.to) continue;
     first ??= candidate;
-    if (!first.bare) return { kind: "move", san: first.move.san };
+    if (move !== first.move) conflict = true;
+    if (!first.bare && !interim) return { kind: "move", san: first.move.san };
     if (move.to === first.move.to) votes.set(move, (votes.get(move) ?? 0) + 1);
   }
   if (!first)
     return unsure
       ? { kind: "move", san: unsure.move.san, unsure: true }
       : { kind: "none" };
-  if (votes.size === 1) return { kind: "move", san: first.move.san };
+  if (!first.bare || votes.size === 1) {
+    const { san, to } = first.move;
+    // Competing hypotheses can still change. Even with a single hypothesis,
+    // allow extra time to restore a dropped piece name on a shared square.
+    if (interim && conflict) return { kind: "move", san, interim: "wait" };
+    if (
+      interim &&
+      first.bare &&
+      legalMoves.some((m) => m.to === to && m.piece !== "p")
+    ) {
+      return { kind: "move", san, interim: "extend" };
+    }
+    return { kind: "move", san };
+  }
   // Map insertion order breaks ties in recognition order.
   let best = first.move;
   for (const [move, count] of votes) {

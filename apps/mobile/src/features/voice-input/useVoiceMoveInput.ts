@@ -229,11 +229,18 @@ export function useVoiceMoveInput({
           // A final is answered with a move or a notice, which says what
           // was heard itself.
           setHeard(isFinal ? null : (said ?? null));
-          const match = matchSpokenMove(now.fen, transcripts, now.locale);
+          const match = matchSpokenMove(now.fen, transcripts, now.locale, {
+            interim: !isFinal,
+          });
           if (match.kind === "move") {
             if (isFinal) return accept(match);
             outcome = match;
-            if (!match.unsure) pending = setTimeout(() => accept(match), 300);
+            if (!match.unsure && match.interim !== "wait") {
+              pending = setTimeout(
+                () => accept(match),
+                match.interim === "extend" ? 600 : 300,
+              );
+            }
             return;
           }
           const notice: VoiceNotice =
