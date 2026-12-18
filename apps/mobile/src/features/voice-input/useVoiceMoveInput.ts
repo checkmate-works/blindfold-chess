@@ -264,8 +264,9 @@ export function useVoiceMoveInput({
           setPhase("listening");
           microphoneReadyHaptics();
         },
-        onTranscripts: (transcripts, isFinal) => {
+        onTranscripts: (received, isFinal) => {
           if (!stillCurrent()) return;
+          let transcripts = received;
           const now = latest.current;
           let said = transcripts.find((t) => t.trim() !== "")?.trim();
           if (promotionPrefix && !said) return;
