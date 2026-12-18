@@ -231,8 +231,8 @@ export type MobileLeaderboardRanksResponse = {
 };
 
 /**
- * Another member as a leaderboard row names them, and everything the app is
- * sent about another member.
+ * Another member as a leaderboard row or a featured problem's author line
+ * names them, and everything the app is sent about another member.
  *
  * The two names, and the avatar only when it passed the check an upload goes
  * through. Each passes a check when it is written (the username rule and
@@ -251,6 +251,26 @@ export type MobileLeaderboardPlayer = {
   displayName: string | null;
   /** The member's avatar, only when it passed the upload check; absent from an older server. */
   avatarUrl?: string | null;
+};
+
+/**
+ * `GET /puzzles/[id]/author` and `GET /position-memory/[id]/author`: who
+ * wrote a featured problem, as the signed-in member may see them. Read only
+ * by a registered member, like the leaderboard rows, and apart from the
+ * problem itself, which is public.
+ */
+export type MobileProblemAuthorResponse = {
+  /**
+   * `null` when there is no one to show: the account was deleted, the
+   * profile is private, the author is suspended, the viewer and the author
+   * are in a block relationship, or the viewer is the author (`self`).
+   */
+  author: MobileLeaderboardPlayer | null;
+  /**
+   * The viewer wrote the problem; the app names them from the account it
+   * already holds.
+   */
+  self: boolean;
 };
 
 /** One row of a challenge leaderboard. */

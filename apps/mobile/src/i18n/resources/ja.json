@@ -104,6 +104,9 @@
     "unlikeWithCount": "いいねを取り消す、{{count}}件",
     "failed": "いいねを更新できませんでした。もう一度お試しください。"
   },
+  "problemAuthor": {
+    "label": "作者: {{name}}"
+  },
   "mypage": {
     "title": "マイページ",
     "loadFailed": "アカウントを読み込めませんでした。",

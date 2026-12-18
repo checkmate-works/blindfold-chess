@@ -104,6 +104,9 @@
     "unlikeWithCount": "Unlike, {{count}} likes",
     "failed": "Could not update the like. Please try again."
   },
+  "problemAuthor": {
+    "label": "Created by {{name}}"
+  },
   "mypage": {
     "title": "My Page",
     "loadFailed": "Couldn't load your account.",

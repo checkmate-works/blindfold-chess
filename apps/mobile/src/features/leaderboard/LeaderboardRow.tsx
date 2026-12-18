@@ -1,10 +1,10 @@
-import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "@blindfold-chess/features/common";
 
 import { SkeletonBlock, SkeletonText } from "../../components";
+import { MemberAvatar } from "../../components/MemberAvatar";
 import {
   borderRadius,
   fontSize,
@@ -49,12 +49,13 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
  *
  * @description
  * The names and the avatar are the only things of another member the app
- * draws, because each passes a check when it is written: the username and
+ * draws (here and on a featured problem's author line, `useProblemByline`),
+ * because each passes a check when it is written: the username and
  * display name their word checks, the avatar the server's image check at
  * upload. The server sends `player.avatarUrl` only for an avatar that
  * passed; an unchecked or flagged one, or one from an older server that
  * sends no such field, arrives as null or absent, and the row draws the
- * neutral person icon instead, as it does for an anonymous row (a private
+ * neutral person icon instead (`MemberAvatar`), as it does for an anonymous row (a private
  * profile, sent without a player) and for an image that fails to load.
  * Rows of members either side has blocked never arrive at all.
  *
@@ -66,8 +67,8 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
  * The avatar is decoration: the row's accessibility label stays the rank,
  * name, score and details, since the name already says who the row is.
  *
- * The app has no profile pages, so this row is the
- * one place a player meets another member, and the way to report or block
+ * The app has no profile pages, so a row like this is where a player
+ * meets another member, and the way to report or block
  * is a button visible on the row rather than a tap or long press on the
  * whole row, so that a player and an App Store reviewer find it without
  * looking for it. Only a row with a member on it has the button: the
@@ -121,7 +122,12 @@ export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
         </Text>
         {/* Keyed by the URL so that a new picture gets another try after an
             earlier one failed to load. */}
-        <RowAvatar key={avatarUrl ?? ""} url={avatarUrl} />
+        <MemberAvatar
+          key={avatarUrl ?? ""}
+          url={avatarUrl}
+          size={AVATAR_SIZE}
+          testID="leaderboard-avatar"
+        />
         <View style={styles.texts}>
           <Text
             style={[
@@ -160,38 +166,6 @@ export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
       ) : (
         <View style={styles.actions} />
       )}
-    </View>
-  );
-}
-
-/**
- * The row's round avatar: the picture at `url`, or the neutral person icon
- * on the muted circle when there is none or it fails to load (a deleted
- * file, no connection), so a row never shows a broken image.
- */
-function RowAvatar({ url }: { url: string | null | undefined }) {
-  const { colors } = useTheme();
-  const [failed, setFailed] = useState(false);
-  if (url && !failed) {
-    return (
-      <Image
-        source={{ uri: url }}
-        style={[styles.avatar, { backgroundColor: colors.muted }]}
-        onError={() => setFailed(true)}
-        testID="leaderboard-avatar-image"
-      />
-    );
-  }
-  return (
-    <View
-      style={[styles.avatar, { backgroundColor: colors.muted }]}
-      testID="leaderboard-avatar-placeholder"
-    >
-      <Ionicons
-        name="person"
-        size={AVATAR_SIZE * 0.55}
-        color={colors.mutedForeground}
-      />
     </View>
   );
 }
@@ -259,14 +233,6 @@ const styles = StyleSheet.create({
   },
   rankSlot: {
     width: RANK_WIDTH,
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
   },
   texts: {
     flex: 1,

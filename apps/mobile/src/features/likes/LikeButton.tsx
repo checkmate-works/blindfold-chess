@@ -113,8 +113,9 @@ function ResultLikeSkeleton({
 /**
  * The heart with its count under a piece of content — the web's
  * `LikeToggleButton`. The count is the total only; who liked is never shown:
- * the app shows other members only by name, on the challenge leaderboards,
- * where each row carries Report and Block.
+ * the app shows another member only where that member's own line carries
+ * Report and Block (a leaderboard row, a featured problem's author line),
+ * and a list of likers has no such line.
  */
 export function LikeToggle({
   target,

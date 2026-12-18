@@ -328,8 +328,12 @@ reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in one place only: the challenge leaderboards.
-Everything else it shows is the member's own or curated by the operator.
+The app shows other members in two places only: the challenge leaderboards,
+and the author line on the page of a featured puzzle or position-memory
+problem. Both show the same three kinds of content from the table below.
+Everything else it shows is the member's own or curated by the operator
+(the featured problems themselves, title and description included, are in
+the app because an operator featured them).
 Each kind of content it shows has a check when it is written and an action
 for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
@@ -342,7 +346,8 @@ is filtered, and reports alone do not count as filtering.
 | Avatar                             | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
 | Bio, flair, external account names | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
 
-- **Where members report and block:** on a leaderboard row, ⋯ opens Report
+- **Where members report and block:** on a leaderboard row and beside a
+  featured problem's author, ⋯ opens Report
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
   (`/api/mobile/v1/blocks`). The blocked members are listed under My Page,
   where a block is lifted. The leaderboard screen also links to the contact
@@ -356,6 +361,15 @@ is filtered, and reports alone do not count as filtering.
 - **Who sees the leaderboards in the app:** only registered members who are
   not suspended. A signed-out player can neither report nor block, so the
   leaderboards are closed to them.
+- **Who sees a featured problem's author in the app:** the same members
+  (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
+  The problem's page itself is open to everyone; a signed-out player, or one
+  without a username, sees it with no author. The author is not named either
+  when their profile is private, when they are suspended (so a ban takes a
+  bad username off these pages at once, as off the leaderboards), or when the
+  viewer and the author are in a block relationship, whichever of them
+  blocked. The problem stays in the list in each case: unfeature it
+  if the problem itself is what was reported.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
   banning a member whose username is the problem takes it out of the app at
   once. A display name is cleared by Reset profile.
@@ -364,7 +378,7 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards have: closed to signed-out players, the viewer's blocks
+leaderboards and the author line have: closed to signed-out players, the viewer's blocks
 removed, and Report and Block on each member.
 
 ### The avatar image check

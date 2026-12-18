@@ -5,7 +5,8 @@ import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 export type LikeState = MobileLikeState;
 
 /**
- * What can be liked in the app, and the route that holds its like: a
+ * What can be liked in the app, from its page and (the two problems) from
+ * its result screen, and the route that holds its like: a
  * featured puzzle (`/puzzles/[id]/like`), a featured position-memory problem
  * (`/position-memory/[id]/like`) or a public announcement
  * (`/announcements/[slug]/like`, in the app's language, which picks the

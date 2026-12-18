@@ -14,9 +14,12 @@ import { isValidUUID } from '@/lib/validations/uuid';
  * The puzzles the app offers: the Daily Puzzle and the rest of the featured
  * set — the ones the operators picked (`featured_puzzles`). The app does not
  * browse the whole user-submitted pool: everything it shows is curated, so
- * it carries no unmoderated user content (apps/mobile/CLAUDE.md). Authors
- * and comments are left out for the same reason; a like's own route
- * (`puzzles/[id]/like`) answers only the viewer's like and the total.
+ * it carries no unmoderated user content (apps/mobile/CLAUDE.md). Comments
+ * are left out for the same reason; a like's own route
+ * (`puzzles/[id]/like`) answers only the viewer's like and the total. The
+ * author is not a field of the puzzle, which is public: a registered member
+ * reads it from `puzzles/[id]/author` (`problem-author.ts`), narrowed to
+ * the checked names and avatar and to members they have not blocked.
  */
 export type MobilePuzzleSummary = MobileTitledPositionSummary;
 

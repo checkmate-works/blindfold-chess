@@ -21,7 +21,8 @@ function webPageUrl(path: string, locale: string): string {
  * public profile with its avatar and bio, comments). Drawn inside the app,
  * they would become the app's own user-generated content, which the app
  * stores accept only where it can be filtered, reported and blocked; the
- * app shows other members only by name, on its leaderboards.
+ * app shows other members only by name and checked avatar, on its
+ * leaderboards and as a featured problem's author.
  *
  * Some rely on the browser's own sign-in (password reset). On iOS the
  * in-app browser does not share Safari's cookies.
