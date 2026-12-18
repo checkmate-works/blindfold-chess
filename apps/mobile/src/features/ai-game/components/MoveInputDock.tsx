@@ -546,7 +546,10 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
     case "speaking":
       mark = "speaking";
       title = `「${status.text}」`;
-      body = t("moveInputDock.status.speaking");
+      body =
+        status.source === "own"
+          ? t("voiceInput.readingOwn")
+          : t("moveInputDock.status.speaking");
       break;
     case "waiting":
       title = t("moveInputDock.status.waiting");
@@ -656,6 +659,14 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           value={voice.settings.speakAiMoves}
           onChange={(speakAiMoves) => voice.onSettingsChange({ speakAiMoves })}
           testID="dock-speak-ai-moves"
+        />
+        <SwitchRow
+          label={t("voiceInput.speakOwnMoves")}
+          value={voice.settings.speakOwnMoves}
+          onChange={(speakOwnMoves) =>
+            voice.onSettingsChange({ speakOwnMoves })
+          }
+          testID="dock-speakOwnMoves"
         />
       </ListSection>
     </ScrollView>

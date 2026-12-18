@@ -17,10 +17,12 @@ export type VoiceInputSettings = {
    * game be played by ear alone.
    */
   speakAiMoves: boolean;
+  speakOwnMoves: boolean;
 };
 
 export const DEFAULT_VOICE_INPUT_SETTINGS: VoiceInputSettings = {
   autoSubmit: true,
+  speakOwnMoves: false,
   speakAiMoves: true,
 };
 

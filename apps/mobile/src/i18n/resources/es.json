@@ -1708,6 +1708,9 @@
     "openSettings": "Abrir Ajustes",
     "autoSubmit": "Jugar al instante las jugadas dictadas",
     "autoSubmitDescription": "Si está desactivado, la jugada dictada se escribe en el campo y la envías tú.",
+    "speakOwnMoves": "Leer mis jugadas en voz alta",
+    "speakOwnMovesDescription": "Con el panel de voz abierto, se lee en inglés cada jugada que haces.",
+    "readingOwn": "Leyendo tu jugada",
     "speakAiMoves": "Leer en voz alta las jugadas de la IA",
     "speakAiMovesDescription": "Con el panel de voz abierto, se lee la jugada de la IA y después se vuelve a escuchar.",
     "notice": {

@@ -83,6 +83,9 @@ type Props = {
   enabled: boolean;
   suspended?: boolean;
   autoSubmit: boolean;
+  speakOwnMoves?: boolean;
+  ownMove?: string | null;
+  ply?: number;
   aiMoveSignal: number;
   aiMove: string | null;
   onUnavailable?: () => void;
@@ -120,6 +123,41 @@ async function setup(props: Partial<Props> = {}) {
 }
 
 describe("useVoicePanel", () => {
+  it("reads a played move once before a fast AI reply", async () => {
+    const props = {
+      open: true,
+      enabled: false,
+      fen: START,
+      autoSubmit: true,
+      speakOwnMoves: true,
+      ply: 1,
+      ownMove: "Nf3",
+      aiMoveSignal: 0,
+      aiMove: null,
+    };
+    const { rerender, speaker, finishSpeaking, recognizer } = await setup({
+      ...props,
+      ply: 0,
+    });
+    expect(speaker.speak).not.toHaveBeenCalled();
+    rerender(props);
+    expect(speaker.speak.mock.calls[0][0]).toBe("You played knight f3");
+    rerender({
+      ...props,
+      enabled: true,
+      ply: 2,
+      ownMove: null,
+      aiMoveSignal: 1,
+      aiMove: "e5",
+    });
+    expect(speaker.speak).toHaveBeenCalledOnce();
+    await finishSpeaking();
+    expect(speaker.speak.mock.calls[1][0]).toBe("e5");
+    expect(recognizer.listen).not.toHaveBeenCalled();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+  });
+
   it("listens by itself on the player's turn while open", async () => {
     const { recognizer, result } = await setup();
     expect(recognizer.listen).toHaveBeenCalledTimes(1);

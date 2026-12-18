@@ -1708,6 +1708,9 @@
     "openSettings": "Open Settings",
     "autoSubmit": "Play spoken moves at once",
     "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",
+    "speakOwnMoves": "Read my moves aloud",
+    "speakOwnMovesDescription": "Hear your moves in English after you play them with the voice panel open.",
+    "readingOwn": "Reading your move",
     "speakAiMoves": "Read the AI's moves aloud",
     "speakAiMovesDescription": "While the voice panel is open, the AI's move is read aloud, then listening starts again.",
     "notice": {

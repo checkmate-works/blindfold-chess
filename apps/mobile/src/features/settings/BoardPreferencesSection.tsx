@@ -106,6 +106,14 @@ export function BoardPreferencesSection() {
               value={voiceSettings.speakAiMoves}
               onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
             />
+            <SwitchRow
+              label={t("voiceInput.speakOwnMoves")}
+              description={t("voiceInput.speakOwnMovesDescription")}
+              value={voiceSettings.speakOwnMoves}
+              onChange={(speakOwnMoves) =>
+                updateVoiceSettings({ speakOwnMoves })
+              }
+            />
           </>
         )}
       </ListSection>

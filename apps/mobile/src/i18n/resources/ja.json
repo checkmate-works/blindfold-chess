@@ -1708,6 +1708,9 @@
     "openSettings": "設定を開く",
     "autoSubmit": "音声で入力した手をすぐに指す",
     "autoSubmitDescription": "オフのときは、聞き取った手を入力欄に入れ、送信は自分で行います。",
+    "speakOwnMoves": "自分の手を読み上げる",
+    "speakOwnMovesDescription": "音声パネルを開いているとき、自分が指した手を英語で読み上げます。",
+    "readingOwn": "自分の手を読み上げています",
     "speakAiMoves": "AI の手を読み上げる",
     "speakAiMovesDescription": "音声入力のパネルを開いているあいだ、AI の手を読み上げます。読み終えると聞き取りを再開します。",
     "notice": {

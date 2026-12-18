@@ -1708,6 +1708,9 @@
     "openSettings": "Abrir Ajustes",
     "autoSubmit": "Jogar na hora os lances falados",
     "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",
+    "speakOwnMoves": "Ler meus lances em voz alta",
+    "speakOwnMovesDescription": "Com o painel de voz aberto, ouça seus lances em inglês depois de jogar.",
+    "readingOwn": "Lendo seu lance",
     "speakAiMoves": "Ler em voz alta os lances da IA",
     "speakAiMovesDescription": "Com o painel de voz aberto, o lance da IA é lido em voz alta e depois a escuta recomeça.",
     "notice": {

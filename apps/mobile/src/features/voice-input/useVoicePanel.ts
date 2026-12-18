@@ -29,7 +29,7 @@ import {
 export type VoicePanelStatus =
   | { kind: "starting" }
   | { kind: "listening"; retry?: VoiceNotice; heard?: string }
-  | { kind: "speaking"; text: string }
+  | { kind: "speaking"; text: string; source?: "own" }
   | { kind: "waiting" }
   | { kind: "confirm"; move: AlgebraicNotation }
   | { kind: "paused"; notice?: VoiceNotice };
@@ -70,6 +70,9 @@ type Options = {
   autoSubmit: boolean;
   /** Whether the AI's reply is read aloud (`speakAiMoves`). */
   speakAiMoves: boolean;
+  speakOwnMoves?: boolean;
+  ply?: number;
+  ownMove?: string | null;
   /** Bumps once per move the AI makes. */
   aiMoveSignal: number;
   /** The AI's latest move, in SAN. */
@@ -119,6 +122,9 @@ export function useVoicePanel({
   suspended = false,
   autoSubmit,
   speakAiMoves,
+  speakOwnMoves = false,
+  ply = 0,
+  ownMove = null,
   aiMoveSignal,
   aiMove,
   onMove,
@@ -132,7 +138,11 @@ export function useVoicePanel({
     fen: string;
     notice: VoiceNotice;
   } | null>(null);
-  const [speaking, setSpeaking] = useState<string | null>(null);
+  type Line = { text: string; source?: "own" };
+  const [speaking, setSpeaking] = useState<Line | null>(null);
+  const [handledPly, setHandledPly] = useState(ply);
+  const ownDue = open && speakOwnMoves && ply > handledPly && ownMove !== null;
+  const nextLine = useRef<Line | null>(null);
   // The AI move last dealt with, read aloud or not. A game resumed with
   // moves already made starts with them dealt with.
   const [handledSignal, setHandledSignal] = useState(aiMoveSignal);
@@ -173,57 +183,84 @@ export function useVoicePanel({
 
   const voice = useVoiceMoveInput({
     fen,
-    enabled: open && enabled && !suspended && speaking === null && !speechDue,
+    enabled:
+      open &&
+      enabled &&
+      !suspended &&
+      speaking === null &&
+      !speechDue &&
+      !ownDue,
     onMove: acceptMove,
     onUnsureMove: holdMove,
     onNotice,
     recognizer,
   });
   const { listen, stop, pendingRelease } = voice;
-  const speechGeneration = useRef(0);
 
-  // The AI's reply, read once per move while the panel is open; a move made
-  // while it is closed is only marked as dealt with.
-  const latest = useRef(aiMove);
+  // Announce only committed moves. Undo and loading an existing game
+  // update the cursor without replaying history. A quick reply waits for
+  // the player's line instead of cutting it short.
   useEffect(() => {
-    latest.current = aiMove;
-  });
-  useEffect(() => {
-    if (aiMoveSignal === handledSignal) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
+    if (ply === handledPly && aiMoveSignal === handledSignal) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the game log in the speech queue
+    setHandledPly(ply);
     setHandledSignal(aiMoveSignal);
-    const move = latest.current;
-    if (!speechDue || move === null) return;
-    // Read in English whatever the app's language (`spokenMoveText` says
-    // why), by an English voice the device has, as the words are English.
-    const text = spokenMoveText(move);
-    const lang = recognitionLanguage(
-      "en",
-      Localization.getLocales().map((l) => l.languageTag),
-    );
-    setSpeaking(text);
-    const generation = ++speechGeneration.current;
+    if (ownDue) {
+      setSpeaking({
+        source: "own",
+        text: "You played " + spokenMoveText(ownMove),
+      });
+    }
+    if (speechDue) {
+      const reply = { text: spokenMoveText(aiMove) };
+      if (ownDue || speaking?.source === "own") nextLine.current = reply;
+      else setSpeaking(reply);
+    }
+  }, [
+    ply,
+    handledPly,
+    aiMoveSignal,
+    handledSignal,
+    ownDue,
+    ownMove,
+    speechDue,
+    aiMove,
+    speaking,
+  ]);
+
+  useEffect(() => {
+    if (!open || !speaking) return;
+    let cancelled = false;
     const speak = () => {
-      if (generation !== speechGeneration.current) return;
-      speaker.speak(text, lang, () => {
-        if (generation === speechGeneration.current) setSpeaking(null);
+      if (cancelled) return;
+      const lang = recognitionLanguage(
+        "en",
+        Localization.getLocales().map((l) => l.languageTag),
+      );
+      speaker.speak(speaking.text, lang, () => {
+        if (cancelled) return;
+        setSpeaking(nextLine.current);
+        nextLine.current = null;
       });
     };
     const releasing = pendingRelease();
     if (releasing) void releasing.then(speak);
     else speak();
-  }, [aiMoveSignal, handledSignal, speechDue, speaker, pendingRelease]);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, speaking, speaker, pendingRelease]);
   // Closing the panel silences it.
   useEffect(() => {
     if (open) return;
-    speechGeneration.current++;
+
     speaker.stop();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
     setSpeaking(null);
+    nextLine.current = null;
   }, [open, speaker]);
   useEffect(
     () => () => {
-      speechGeneration.current++;
       speaker.stop();
     },
     [speaker],
@@ -237,6 +274,7 @@ export function useVoicePanel({
     enabled &&
     speaking === null &&
     !speechDue &&
+    !ownDue &&
     currentHold === null &&
     !voice.active;
   useEffect(() => {
@@ -260,7 +298,7 @@ export function useVoicePanel({
   }, [voice.active, stop, fen, currentRetry, currentHold]);
 
   let status: VoicePanelStatus;
-  if (speaking !== null) status = { kind: "speaking", text: speaking };
+  if (speaking !== null) status = { kind: "speaking", ...speaking };
   else if (voice.listening) {
     status = {
       kind: "listening",
