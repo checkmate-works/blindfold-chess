@@ -10,11 +10,12 @@ import { authorizeMobileRequest, readBearerToken } from './auth';
 import { mobileError, mobileJson } from './response';
 
 /**
- * Likes in the app: the heart on a featured puzzle's result and on a public
- * announcement. Only the viewer's own state and the total go over the wire —
- * never who liked — because the app shows other members only by name, on the
- * challenge leaderboards ("Other members appear in one place, by name only"
- * in apps/mobile/CLAUDE.md).
+ * Likes in the app: the heart on a featured problem's page and result and on
+ * a public announcement. Only the viewer's own state and the total go over
+ * the wire, never who liked: the app shows another member only on a line
+ * that carries Report and Block for them and through a read that drops the
+ * viewer's blocks ("Other members appear in two places" in
+ * apps/mobile/CLAUDE.md), and a list of likers is neither.
  */
 
 type Viewer = { ok: true; userId: string | undefined } | { ok: false; response: NextResponse };

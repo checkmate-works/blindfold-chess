@@ -57,12 +57,12 @@ const INITIAL_STATE: SheetState = {
 
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
- * leaderboard row.
+ * leaderboard row and on a featured problem's author line.
  *
  * @description
- * The app has no profile pages, so a leaderboard row is the only place a
- * member meets another, and the entry is a visible button on the row rather
- * than a tap or a long press on the whole row, so that a player and an App
+ * The app has no profile pages, so those two lines are the only places a
+ * member meets another, and the entry is a visible button on the line rather
+ * than a tap or a long press on the whole line, so that a player and an App
  * Store reviewer find it without looking for it. The sheet, titled with the
  * member's name, offers two rows:
  *

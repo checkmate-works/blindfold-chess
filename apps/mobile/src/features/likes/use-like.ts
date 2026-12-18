@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
@@ -39,7 +39,8 @@ export type UseLike = {
  * request fails.
  *
  * The state is read again whenever the viewer changes, so signing in from
- * the prompt shows that account's own like on return.
+ * the prompt shows that account's own like on return, and whenever the
+ * screen regains the focus.
  */
 export function useLike(target: LikeTarget): UseLike {
   const { t } = useTranslation();
@@ -56,20 +57,37 @@ export function useLike(target: LikeTarget): UseLike {
   const signedIn = auth.status === "signedIn";
   const viewer = signedIn ? (auth.email ?? "signedIn") : auth.status;
 
-  useEffect(() => {
-    if (!ready) return;
-    let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setLoading(true);
-    void fetchLikeState(targetRef.current, signedIn).then((result) => {
-      if (cancelled) return;
-      setState(result === "failed" ? undefined : result);
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [path, ready, signedIn, viewer]);
+  // Read on every focus, not once: the same like has a button on the
+  // problem's page and on its result screen, and the page under the result
+  // must not keep the state it read before the result changed it. Only the
+  // first read for a viewer is `loading`; a later one swaps the state in
+  // quietly, and is dropped while a press is in flight, whose own answer is
+  // the newer one.
+  const loadedFor = useRef<string | null>(null);
+  const pendingRef = useRef(false);
+  pendingRef.current = pending;
+  useFocusEffect(
+    useCallback(() => {
+      if (!ready) return;
+      let cancelled = false;
+      const request = `${path}|${viewer}`;
+      const first = loadedFor.current !== request;
+      if (first) setLoading(true);
+      void fetchLikeState(targetRef.current, signedIn).then((result) => {
+        if (cancelled) return;
+        if (first) {
+          loadedFor.current = request;
+          setState(result === "failed" ? undefined : result);
+          setLoading(false);
+        } else if (result !== "failed" && !pendingRef.current) {
+          setState(result);
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [path, ready, signedIn, viewer]),
+  );
 
   const press = useCallback(() => {
     if (pending) return;

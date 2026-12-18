@@ -17,6 +17,7 @@ import { fetchMemoryPosition } from "../../../features/position-memory/memory-po
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
 import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
+import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -27,9 +28,11 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * the author's description under it (running text under its heading, on
  * no panel: a `ListSection` panel holds rows, not prose), then the display mode (memorise from the board or from the piece list) and the
  * memorization time — the web's start form, both kept across problems —
- * and Start in the footer. The web's author, likes, other problems, forks
- * and comments are not ported: the app shows no other member's content
- * (other members appear only by name, on the challenge leaderboards).
+ * and Start in the footer. Under the board is the line with the problem's
+ * author and the heart (`useProblemByline`, which says who is shown an
+ * author and where Report and Block are). The web's other problems, forks
+ * and comments are not ported: none is checked when it is written, and the
+ * app shows of another member only what is.
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();
@@ -40,6 +43,9 @@ export default function MemoryPositionDetail() {
   const { settings, updateSettings } = usePositionMemorySettings();
   const { state: position, loaded } = useFetchedRecord(id ?? "", () =>
     fetchMemoryPosition(id ?? ""),
+  );
+  const byline = useProblemByline(
+    loaded ? { kind: "memoryPosition", id: loaded.id } : null,
   );
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,
@@ -70,6 +76,7 @@ export default function MemoryPositionDetail() {
         <>
           <ScrollView contentContainerStyle={styles.content}>
             {detailBoard.board}
+            {byline.row}
             {loaded.description ? (
               <View>
                 <SectionTitle style={styles.descriptionTitle}>
@@ -110,6 +117,7 @@ export default function MemoryPositionDetail() {
         </>
       )}
       {help.sheet}
+      {byline.overlays}
     </Screen>
   );
 }

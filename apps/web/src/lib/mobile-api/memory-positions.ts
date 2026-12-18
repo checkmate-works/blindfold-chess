@@ -14,8 +14,11 @@ import { isValidUUID } from '@/lib/validations/uuid';
  * operators picked (`featured_memory_positions`), as `featured_puzzles` is
  * for puzzles. The app does not browse the whole user-submitted pool, so
  * everything it shows is curated and it carries no unmoderated user content
- * (apps/mobile/CLAUDE.md). Authors and comments are left out for the same
- * reason; the like route answers only the viewer's like and the total.
+ * (apps/mobile/CLAUDE.md). Comments are left out for the same reason; the
+ * like route answers only the viewer's like and the total. The author is not
+ * a field of the problem, which is public: a registered member reads it from
+ * `position-memory/[id]/author` (`problem-author.ts`), narrowed to the
+ * checked names and avatar and to members they have not blocked.
  */
 export type MobileMemoryPositionSummary = MobileTitledPositionSummary;
 

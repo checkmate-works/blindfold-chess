@@ -104,6 +104,9 @@
     "unlikeWithCount": "Quitar me gusta, {{count}} me gusta",
     "failed": "No se pudo actualizar el me gusta. Inténtalo de nuevo."
   },
+  "problemAuthor": {
+    "label": "Creado por {{name}}"
+  },
   "mypage": {
     "title": "Mi página",
     "loadFailed": "No se pudo cargar tu cuenta.",
