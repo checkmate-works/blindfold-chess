@@ -157,7 +157,11 @@ export function MovePracticePager({
             current: current + 1,
             total: count,
           })}
-          style={[styles.position, { color: colors.mutedForeground }]}
+          style={[
+            styles.position,
+            styles.pushedRight,
+            { color: colors.mutedForeground },
+          ]}
           testID="practice-position"
         >
           {`${current + 1} / ${count}`}
@@ -166,6 +170,7 @@ export function MovePracticePager({
           title={isLast ? t("movePractice.restart") : t("movePractice.next")}
           variant={solved.has(current) ? "primary" : "outline"}
           size="sm"
+          style={styles.pushedRight}
           onPress={() =>
             isLast
               ? pager.current?.turnTo(0, { animated: false })
@@ -199,13 +204,22 @@ const styles = StyleSheet.create({
     top: spacing.sm,
     right: spacing.sm,
   },
+  // The row wraps once large text sizes make the two buttons and the
+  // position wider than the sheet. `justifyContent: "space-between"` would
+  // put a wrapped Next at the start of its line, under Previous, so the
+  // position and Next each take an automatic left margin instead: on one
+  // line the free room splits evenly between the two margins, which looks
+  // the same as space-between, and on a wrapped line Next still sits at
+  // the right, with the position above it.
   controls: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
+  },
+  pushedRight: {
+    marginLeft: "auto",
   },
   position: {
     fontSize: fontSize.sm,
