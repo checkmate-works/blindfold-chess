@@ -7,13 +7,13 @@ import type {
 import { getLegalMoves } from "../../chess-core/moves";
 import type { MoveResult } from "../../chess-core/types";
 import type { SpokenToken } from "./lexicon";
-import { tokenizeSpokenMove } from "./tokenize";
+import { normalizeTranscript, tokenizeSpokenMove } from "./tokenize";
 
 /**
  * What a transcript came to in a position:
  *
  * - `move`: exactly one legal move fits what was said. `unsure` marks one
- *   that must not be played without the player's say: a pawn move read
+ *   that needs confirmation: competing pawn and piece readings, or a pawn move read
  *   from a transcript with words in front of it that nothing explains
  *   ("nine f3", "無いと f3"). Such a word is as likely a piece name the
  *   recognizer wrote some other way, and the move then a different one,
@@ -175,12 +175,14 @@ function fits(move: MoveResult, description: Description): boolean {
  * The legal moves in `fen` that `transcript` can be read as, as SAN, each
  * with whether every reading that gives it is `unsure`.
  */
+type Candidate = { move: MoveResult; unsure: boolean; bare: boolean };
+
 function candidates(
   legalMoves: readonly MoveResult[],
   transcript: string,
   locale: Locale,
-): Map<AlgebraicNotation, { unsure: boolean }> {
-  const found = new Map<AlgebraicNotation, { unsure: boolean }>();
+): Map<AlgebraicNotation, Candidate> {
+  const found = new Map<AlgebraicNotation, Candidate>();
   for (const reading of readings(tokenizeSpokenMove(transcript, locale))) {
     const description = describe(reading);
     if (!description) continue;
@@ -188,7 +190,17 @@ function candidates(
     for (const move of legalMoves) {
       if (!fits(move, description)) continue;
       const known = found.get(move.san);
-      found.set(move.san, { unsure: unsure && (known?.unsure ?? true) });
+      const bare =
+        "to" in description &&
+        !description.piece &&
+        !description.fromFile &&
+        !description.fromRank &&
+        !description.promotion;
+      found.set(move.san, {
+        move,
+        bare: bare && (known?.bare ?? true),
+        unsure: unsure && (known?.unsure ?? true),
+      });
     }
   }
   return found;
@@ -202,16 +214,9 @@ function candidates(
  * likely first. The position does the work a chess-aware recognizer would:
  * a transcript counts only for the legal moves it describes, so "night f3"
  * is `Nf3` and a mishearing that names no legal move is passed over for
- * the next alternative. The first transcript that fits any legal move
- * decides: one move is the answer, several are `ambiguous` (a likelier
- * transcript that is unclear is not overruled by a less likely one that
- * happens to be exact). An `unsure` move is the exception: a later
- * transcript that is one sure move is taken instead, since it explains the
- * words the first one left unread, and without one the unsure move is
- * returned as such.
- *
- * The SAN returned is the position's own (`Nbd2`, `exd5`, `Qh7#`),
- * whatever was left unsaid. Never throws: an unparseable `fen` is `none`.
+ * the next alternative. Keep the first clear legal reading, except when
+ * a bare pawn destination may have lost a piece name. In that case votes
+ * choose only the suggestion, never an automatic move.
  */
 export function matchSpokenMove(
   fen: string,
@@ -224,17 +229,37 @@ export function matchSpokenMove(
   } catch {
     return { kind: "none" };
   }
-  let unsure: SpokenMoveMatch | null = null;
-  for (const transcript of transcripts) {
-    const found = [...candidates(legalMoves, transcript, locale)];
-    if (found.length === 0) continue;
-    if (found.length === 1) {
-      const [[san, { unsure: doubted }]] = found;
-      if (!doubted) return { kind: "move", san };
-      unsure ??= { kind: "move", san, unsure: true };
-    } else if (!unsure) {
-      return { kind: "ambiguous", candidates: found.map(([san]) => san) };
+  let unsure: Candidate | undefined;
+  let first: Candidate | undefined;
+  const votes = new Map<MoveResult, number>();
+  for (const transcript of new Set(transcripts.map(normalizeTranscript))) {
+    const found = candidates(legalMoves, transcript, locale);
+    if (found.size > 1 && !first && !unsure) {
+      return { kind: "ambiguous", candidates: [...found.keys()] };
     }
+    if (found.size !== 1) continue;
+    const [candidate] = found.values();
+    const { move } = candidate;
+    if (candidate.unsure) {
+      unsure ??= candidate;
+      continue;
+    }
+    // A lower alternative can explain an unread prefix, but an unrelated
+    // destination is no evidence for what the missing word was.
+    if (unsure && !first && move.to !== unsure.move.to) continue;
+    first ??= candidate;
+    if (!first.bare) return { kind: "move", san: first.move.san };
+    if (move.to === first.move.to) votes.set(move, (votes.get(move) ?? 0) + 1);
   }
-  return unsure ?? { kind: "none" };
+  if (!first)
+    return unsure
+      ? { kind: "move", san: unsure.move.san, unsure: true }
+      : { kind: "none" };
+  if (votes.size === 1) return { kind: "move", san: first.move.san };
+  // Map insertion order breaks ties in recognition order.
+  let best = first.move;
+  for (const [move, count] of votes) {
+    if (count > (votes.get(best) ?? 0)) best = move;
+  }
+  return { kind: "move", san: best.san, unsure: true };
 }
