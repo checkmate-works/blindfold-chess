@@ -44,6 +44,8 @@ export type SheetPage = {
 };
 
 type Props = {
+  /** A follow-up view in the same native sheet, without a dismiss/reopen. */
+  detail?: { title: string; content: ReactNode };
   pages: readonly SheetPage[];
   /**
    * The page the sheet opens on, from 0 (the first by default). Read each
@@ -114,6 +116,7 @@ type Props = {
  * one does not keep ticking behind the screen.
  */
 export function PagedSheet({
+  detail,
   pages,
   initialIndex = 0,
   visible,
@@ -147,7 +150,11 @@ export function PagedSheet({
   }, [visible]);
 
   useSpotlightRequest(
-    visible && target !== undefined && frame !== null && frame.height > 0
+    visible &&
+      !detail &&
+      target !== undefined &&
+      frame !== null &&
+      frame.height > 0
       ? {
           targetId: target,
           sheetContentHeight: frame.height,
@@ -174,28 +181,34 @@ export function PagedSheet({
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title={t("common.help")}
+      title={detail?.title ?? t("common.help")}
       onFrame={setFrame}
-      edgeToEdge
+      edgeToEdge={!detail}
       footer={
-        <SheetPagerControls
-          count={pages.length}
-          current={current}
-          pager={pager}
-          onClose={onClose}
-        />
+        detail ? undefined : (
+          <SheetPagerControls
+            count={pages.length}
+            current={current}
+            pager={pager}
+            onClose={onClose}
+          />
+        )
       }
     >
-      <SheetPager
-        pages={pages}
-        pager={pager}
-        titleRefs={titleRefs}
-        visible={visible}
-        initialIndex={initialIndex}
-        openedAt={openedAt}
-        current={current}
-        onTurned={onTurned}
-      />
+      {detail ? (
+        detail.content
+      ) : (
+        <SheetPager
+          pages={pages}
+          pager={pager}
+          titleRefs={titleRefs}
+          visible={visible}
+          initialIndex={initialIndex}
+          openedAt={openedAt}
+          current={current}
+          onTurned={onTurned}
+        />
+      )}
     </BottomSheet>
   );
 }

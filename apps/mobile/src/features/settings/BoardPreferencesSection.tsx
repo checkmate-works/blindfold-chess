@@ -13,6 +13,7 @@ import { spacing } from "../../theme";
 import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
+import { VoiceSettingsSections } from "../voice-input/VoiceSettingsSections";
 import { VoicePracticeSheet } from "../voice-input/VoicePracticeSheet";
 import { useVoiceInputSettings } from "../voice-input/settings";
 import { useVoiceAvailability } from "../voice-input/voice-availability";
@@ -91,53 +92,20 @@ export function BoardPreferencesSection() {
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
         />
-        {/* Only where the AI game's voice panel, which has the same two
-            switches, can work: where voice is available, and where it was
-            refused for a reason the player may fix (Siri or Dictation off),
-            so the switches are there once it is fixed without a restart.
-            A device that can never use it (no microphone, Android before
-            13, no on-device recognition) has no use for them. */}
-        {(voiceAvailability.kind === "available" ||
-          (voiceAvailability.kind === "unavailable" &&
-            voiceAvailability.retryable)) && (
-          <>
-            <SwitchRow
-              label={t("voiceInput.autoSubmit")}
-              description={t("voiceInput.autoSubmitDescription")}
-              value={voiceSettings.autoSubmit}
-              onChange={(autoSubmit) => updateVoiceSettings({ autoSubmit })}
-            />
-            <SwitchRow
-              label={t("voiceInput.speakAiMoves")}
-              description={t("voiceInput.speakAiMovesDescription")}
-              value={voiceSettings.speakAiMoves}
-              onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
-            />
-            <SwitchRow
-              label={t("voiceInput.spokenGuidance")}
-              description={t("voiceInput.spokenGuidanceDescription")}
-              value={voiceSettings.spokenGuidance}
-              onChange={(spokenGuidance) =>
-                updateVoiceSettings({ spokenGuidance })
-              }
-            />
-            <SwitchRow
-              label={t("voiceInput.speakOwnMoves")}
-              description={t("voiceInput.speakOwnMovesDescription")}
-              value={voiceSettings.speakOwnMoves}
-              onChange={(speakOwnMoves) =>
-                updateVoiceSettings({ speakOwnMoves })
-              }
-            />
-            {voiceAvailability.kind === "available" && (
-              <ListRow
-                title={t("voiceInput.practice")}
-                onPress={() => setPractice(true)}
-              />
-            )}
-          </>
-        )}
       </ListSection>
+      {(voiceAvailability.kind === "available" ||
+        (voiceAvailability.kind === "unavailable" &&
+          voiceAvailability.retryable)) && (
+        <VoiceSettingsSections
+          settings={voiceSettings}
+          onChange={updateVoiceSettings}
+          onPractice={
+            voiceAvailability.kind === "available"
+              ? () => setPractice(true)
+              : undefined
+          }
+        />
+      )}
       <ListSection>
         <ListRow
           title={t("settings.board.resetDefaults")}

@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "../../components/Button";
+import { VoicePractice } from "./VoicePracticeSheet";
 import { PagedSheet, type SheetPage } from "../help/PagedSheet";
 import {
   borderRadius,
@@ -14,6 +16,8 @@ import { VOICE_HELP_PAGES, type VoiceHelpExample } from "./help-examples";
 
 type Props = {
   visible: boolean;
+  practicing: boolean;
+  onPractice?: () => void;
   onClose: () => void;
 };
 
@@ -36,7 +40,12 @@ type Props = {
  * The caller closes the microphone while the sheet is up: a player
  * reading an example aloud would otherwise play it.
  */
-export function VoiceHelpSheet({ visible, onClose }: Props) {
+export function VoiceHelpSheet({
+  visible,
+  onClose,
+  practicing,
+  onPractice,
+}: Props) {
   const { t } = useTranslation();
   const pages: SheetPage[] = VOICE_HELP_PAGES.map(({ key, examples }) => ({
     key,
@@ -48,9 +57,31 @@ export function VoiceHelpSheet({ visible, onClose }: Props) {
     // voiceHelp.pages.special.body, voiceHelp.pages.twoPieces.body,
     // voiceHelp.pages.trouble.body
     body: t(`voiceHelp.pages.${key}.body`),
-    visual: <Examples examples={examples} />,
+    visual: (
+      <View style={{ gap: spacing.xs }}>
+        <Examples examples={examples} />
+        <Button
+          title={t("voiceInput.practice")}
+          variant="ghost"
+          size="sm"
+          disabled={!onPractice}
+          onPress={() => onPractice?.()}
+        />
+      </View>
+    ),
   }));
-  return <PagedSheet pages={pages} visible={visible} onClose={onClose} />;
+  return (
+    <PagedSheet
+      detail={
+        visible && practicing
+          ? { title: t("voiceInput.practice"), content: <VoicePractice /> }
+          : undefined
+      }
+      pages={pages}
+      visible={visible}
+      onClose={onClose}
+    />
+  );
 }
 
 /** The phrases of one page, each beside the move it plays. */

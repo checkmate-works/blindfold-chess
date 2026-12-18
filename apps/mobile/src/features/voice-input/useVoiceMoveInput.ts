@@ -100,7 +100,8 @@ type Options = {
  * unmatched interim guesses stay silent. A legal interim must survive
  * a short correction window because the recognizer may revise even the
  * piece ("c3" and "Nc3" are both legal in the initial position). Final
- * segments are handled immediately. An unsure interim waits for its final
+ * segments are handled immediately except for a promotion awaiting its
+ * piece name. An unsure interim waits for its final
  * instead: the words that make it unsure are the ones a recognizer most
  * often rewrites. A failed segment can be followed by
  * another attempt without reopening the microphone.
@@ -240,6 +241,15 @@ export function useVoiceMoveInput({
       cancel();
       hand(move);
     };
+    let promotionPrefix: { text: string; expires: number } | undefined;
+    const report = (notice: VoiceNotice) => {
+      if (!stillCurrent()) return;
+      promotionPrefix = undefined;
+      outcome = null;
+      setHeard(null);
+      if (latest.current.stopOnNotice) cancel();
+      latest.current.onNotice(notice);
+    };
     const unsubscribe = recognizer.listen(
       {
         lang,
@@ -256,9 +266,24 @@ export function useVoiceMoveInput({
         },
         onTranscripts: (transcripts, isFinal) => {
           if (!stillCurrent()) return;
-          clearTimeout(pending);
           const now = latest.current;
-          const said = transcripts.find((t) => t.trim() !== "")?.trim();
+          let said = transcripts.find((t) => t.trim() !== "")?.trim();
+          if (promotionPrefix && !said) return;
+          clearTimeout(pending);
+          if (promotionPrefix && Date.now() >= promotionPrefix.expires) {
+            promotionPrefix = undefined;
+          }
+          // A segment may contain just the promotion piece. Never append
+          // a new move or a cumulative revision of the whole phrase.
+          if (promotionPrefix && said) {
+            const tokens = tokenizeSpokenMove(said, now.locale);
+            if (tokens.length === 1 && tokens[0].kind === "piece") {
+              said = `${promotionPrefix.text} ${said}`;
+              transcripts = [said];
+            } else if (isFinal) {
+              promotionPrefix = undefined;
+            }
+          }
           if (said) now.onTranscript?.(said);
           // A final is answered with a move or a notice, which says what
           // was heard itself.
@@ -303,10 +328,22 @@ export function useVoiceMoveInput({
                 : said
                   ? { kind: "not-recognized", heard: said }
                   : { kind: "not-heard" };
+          if (said && notice.kind === "ambiguous" && !now.origins) {
+            const [base] = notice.candidates[0].split("=");
+            if (
+              notice.candidates.every((san) => san.startsWith(`${base}=`)) &&
+              matchSpokenMove(now.fen, [said], now.locale).kind === "ambiguous"
+            ) {
+              const graceMs = 1500;
+              promotionPrefix = { text: said, expires: Date.now() + graceMs };
+              outcome = notice;
+              setHeard(said);
+              if (isFinal) pending = setTimeout(() => report(notice), graceMs);
+              return;
+            }
+          }
           if (isFinal && notice.kind !== "not-heard") {
-            outcome = null;
-            if (now.stopOnNotice) cancel();
-            now.onNotice(notice);
+            report(notice);
           } else {
             outcome = notice;
           }

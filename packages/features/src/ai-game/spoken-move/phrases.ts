@@ -57,25 +57,28 @@ export function spokenMovePhrases(fen: string, locale: Locale): string[] {
   const english = new Set<string>();
   const pronunciations = new Set<string>();
   for (const group of groups.values()) {
+    const multipleOrigins = new Set(group.map((move) => move.from)).size > 1;
     for (const { piece, from, to, captured, promotion } of group) {
-      if (promotion) continue;
+      const suffix =
+        promotion && promotion !== "p" ? ` ${names[promotion]}` : "";
+      if (suffix) specific.add(`${to}${suffix}`);
       const name = piece === "p" ? "" : names[piece] + " ";
-      if (group.length > 1) specific.add(`${name}${from} ${to}`);
+      if (multipleOrigins) specific.add(`${name}${from} ${to}${suffix}`);
       if (captured) {
         // A lone "b" can also name a bishop.
         const origin = from[0] === "b" ? from : from[0];
         const attacker = piece === "p" ? origin : names[piece];
-        specific.add(`${attacker} ${TAKES[locale]} ${to}`);
+        specific.add(`${attacker} ${TAKES[locale]} ${to}${suffix}`);
       }
       if (locale !== "en" && piece !== "p")
         english.add(`${PIECE_NAMES.en[piece]} ${to}`);
       const rank = Number(to[1]) - 1;
       if (locale === "ja") {
         const file = FILES_JA["abcdefgh".indexOf(to[0])];
-        pronunciations.add(`${name}${file} ${RANKS_KANA[rank]}`);
-        pronunciations.add(`${name}${file} ${RANKS_JA[rank]}`);
+        pronunciations.add(`${name}${file} ${RANKS_KANA[rank]}${suffix}`);
+        pronunciations.add(`${name}${file} ${RANKS_JA[rank]}${suffix}`);
       } else if (locale === "en") {
-        pronunciations.add(`${name}${to[0]} ${RANKS_EN[rank]}`);
+        pronunciations.add(`${name}${to[0]} ${RANKS_EN[rank]}${suffix}`);
       }
     }
   }

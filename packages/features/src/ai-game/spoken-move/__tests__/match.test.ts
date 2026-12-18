@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getStartingFen } from "../../../chess-core/fen";
-import { matchSpokenMove } from "../match";
+import { matchSpokenMove, spokenAttemptText } from "../match";
 
 const START = getStartingFen();
 // After 1.e4 d5: the e-pawn can take on d5 or push to e5.
@@ -490,5 +490,19 @@ describe("matchSpokenMove", () => {
         move("e8=Q+"),
       );
     });
+  });
+});
+
+describe("spokenAttemptText", () => {
+  it.each([
+    ["ja", "エー ワン", "a1"],
+    ["ja", "ナイト エフ シックス", "knight f6"],
+    ["ja", "イー エイト クイーン", "e8 queen"],
+    ["es", "caballo f6", "knight f6"],
+    ["pt-BR", "cavalo f6", "knight f6"],
+    ["en", "e2 e5", "e2 e5"],
+    ["en", "hello there", null],
+  ] as const)("reads %s %s in English", (locale, heard, expected) => {
+    expect(spokenAttemptText(heard, locale)).toBe(expected);
   });
 });

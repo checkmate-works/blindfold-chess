@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import { getLegalMoves } from "@blindfold-chess/features/chess-core";
 import * as Localization from "expo-localization";
-import { spokenMoveText } from "@blindfold-chess/features/ai-game/spoken-move";
+import {
+  spokenAttemptText,
+  spokenMoveText,
+} from "@blindfold-chess/features/ai-game/spoken-move";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
 import { deviceMoveSpeaker, type MoveSpeaker } from "./move-speaker";
-import { voiceNoticeMessage } from "./voice-notice-message";
 import type { SpeechRecognizer } from "./speech-recognizer";
 import {
   recognitionLanguage,
@@ -147,7 +149,7 @@ export function useVoicePanel({
     notice: VoiceNotice;
     origins?: Record<string, AlgebraicNotation>;
   } | null>(null);
-  type Line = { text: string; source?: "own" | "guide" };
+  type Line = { text: string; source?: "own" | "guide"; englishIntro?: string };
   const [speaking, setSpeaking] = useState<Line | null>(null);
   const [handledPly, setHandledPly] = useState(ply);
   const ownDue = open && speakOwnMoves && ply > handledPly && ownMove !== null;
@@ -185,11 +187,11 @@ export function useVoicePanel({
               : t("voiceInput.specifyMove"),
           });
         } else if (notice.kind === "illegal-move") {
+          const attempt = spokenAttemptText(notice.heard, locale);
           setSpeaking({
             source: "guide",
-            text:
-              voiceNoticeMessage(t, notice) +
-              t("moveInputDock.status.sayAgain"),
+            englishIntro: attempt ? `I heard ${attempt}.` : undefined,
+            text: t("voiceInput.illegalPrompt"),
           });
         } else if (
           notice.kind === "not-recognized" ||
@@ -208,7 +210,7 @@ export function useVoicePanel({
       else setHold({ fen, hold: { kind: "notice", notice } });
       if (notice.kind === "unavailable") onUnavailable?.();
     },
-    [fen, onUnavailable, spokenGuidance, t],
+    [fen, locale, onUnavailable, spokenGuidance, t],
   );
   const holdMove = useCallback(
     (san: AlgebraicNotation) => {
@@ -266,7 +268,7 @@ export function useVoicePanel({
       });
     }
     if (speechDue) {
-      const reply = { text: spokenMoveText(aiMove) };
+      const reply = { text: "Your opponent played " + spokenMoveText(aiMove) };
       if (ownDue || speaking?.source === "own") nextLine.current = reply;
       else setSpeaking(reply);
     }
@@ -287,15 +289,30 @@ export function useVoicePanel({
     let cancelled = false;
     const speak = () => {
       if (cancelled) return;
+      const tags = Localization.getLocales().map((l) => l.languageTag);
       const lang = recognitionLanguage(
         speaking.source === "guide" ? locale : "en",
-        Localization.getLocales().map((l) => l.languageTag),
+        tags,
       );
-      speaker.speak(speaking.text, lang, () => {
+      const finish = () => {
         if (cancelled) return;
         setSpeaking(nextLine.current);
         nextLine.current = null;
-      });
+      };
+      // Keep the mic suspended across both utterances. A closed panel or
+      // superseding move cancels the second part as well.
+      const intro = speaking.englishIntro;
+      if (intro && locale !== "en") {
+        speaker.speak(intro, recognitionLanguage("en", tags), () => {
+          if (!cancelled) speaker.speak(speaking.text, lang, finish);
+        });
+      } else {
+        speaker.speak(
+          intro ? `${intro} ${speaking.text}` : speaking.text,
+          lang,
+          finish,
+        );
+      }
     };
     const releasing = pendingRelease();
     if (releasing) void releasing.then(speak);
@@ -352,8 +369,14 @@ export function useVoicePanel({
   }, [voice.active, stop, fen, currentRetry, currentHold]);
 
   let status: VoicePanelStatus;
-  if (speaking !== null) status = { kind: "speaking", ...speaking };
-  else if (voice.listening) {
+  if (speaking !== null) {
+    const { englishIntro, text, ...rest } = speaking;
+    status = {
+      kind: "speaking",
+      ...rest,
+      text: englishIntro ? `${englishIntro} ${text}` : text,
+    };
+  } else if (voice.listening) {
     status = {
       kind: "listening",
       retry: currentRetry,
