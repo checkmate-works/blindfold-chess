@@ -1712,6 +1712,7 @@
     "speakAiMovesDescription": "Con el panel de voz abierto, se lee la jugada de la IA y después se vuelve a escuchar.",
     "notice": {
       "notRecognized": "No se pudo leer «{{heard}}» como una jugada",
+      "illegalMove": "«{{heard}}» no es una jugada legal en esta posición",
       "ambiguous": "Coincide más de una jugada: {{moves}}",
       "notHeard": "No se oyó nada",
       "unavailable": "La entrada por voz no está disponible en este dispositivo en este idioma",

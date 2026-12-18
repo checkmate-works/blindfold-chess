@@ -1712,6 +1712,7 @@
     "speakAiMovesDescription": "Com o painel de voz aberto, o lance da IA é lido em voz alta e depois a escuta recomeça.",
     "notice": {
       "notRecognized": "Não foi possível ler “{{heard}}” como um lance",
+      "illegalMove": "“{{heard}}” não é um lance legal nesta posição",
       "ambiguous": "Mais de um lance corresponde: {{moves}}",
       "notHeard": "Nada foi ouvido",
       "unavailable": "A entrada por voz não está disponível neste aparelho neste idioma",

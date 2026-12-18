@@ -17,7 +17,10 @@ import {
 /**
  * What the player is told when speaking did not produce a move:
  *
- * - `not-recognized`: `heard` was written down but is no legal move here.
+ * - `not-recognized`: `heard` was written down but does not read as a
+ *   move.
+ * - `illegal-move`: `heard` is a move, and one that cannot be played in
+ *   this position (`SpokenMoveMatch`'s `illegal`).
  * - `ambiguous`: what was said fits each of `candidates`.
  * - `not-heard`, `unavailable`, `failed`: the recognizer's own
  *   (`SpeechProblem`).
@@ -27,6 +30,7 @@ import {
  */
 export type VoiceNotice =
   | { kind: "not-recognized"; heard: string }
+  | { kind: "illegal-move"; heard: string }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
   | { kind: "not-heard" }
   | { kind: "unavailable" }
@@ -239,9 +243,11 @@ export function useVoiceMoveInput({
           const notice: VoiceNotice =
             match.kind === "ambiguous"
               ? { kind: "ambiguous", candidates: match.candidates }
-              : said
-                ? { kind: "not-recognized", heard: said }
-                : { kind: "not-heard" };
+              : match.kind === "illegal"
+                ? { kind: "illegal-move", heard: match.heard }
+                : said
+                  ? { kind: "not-recognized", heard: said }
+                  : { kind: "not-heard" };
           if (isFinal && notice.kind !== "not-heard") {
             outcome = null;
             now.onNotice(notice);

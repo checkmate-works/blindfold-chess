@@ -1712,6 +1712,7 @@
     "speakAiMovesDescription": "While the voice panel is open, the AI's move is read aloud, then listening starts again.",
     "notice": {
       "notRecognized": "Could not read “{{heard}}” as a move",
+      "illegalMove": "“{{heard}}” is not a legal move here",
       "ambiguous": "More than one move fits: {{moves}}",
       "notHeard": "Nothing was heard",
       "unavailable": "Voice input is not available on this device in this language",
