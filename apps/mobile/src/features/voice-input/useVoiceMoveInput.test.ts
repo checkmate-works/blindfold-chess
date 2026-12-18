@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { VOICE_HELP_PAGES } from "./help-examples";
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
 import { recognitionLanguage, useVoiceMoveInput } from "./useVoiceMoveInput";
 
@@ -91,6 +92,58 @@ function setup(
 }
 
 describe("useVoiceMoveInput", () => {
+  it.each([
+    ["Nbd2", "ナイト ビー", "D2"],
+    ["R1a3", "ルーク ワン", "A3"],
+    ["Nd2e4", "ナイト D2", "E4"],
+    ["Nbd2", "ナイト", "BD2"],
+    ["Nfd2", "F3", "D2"],
+  ])("joins a split origin for %s", async (san, start, end) => {
+    i18n.language = "ja";
+    const fen =
+      VOICE_HELP_PAGES.flatMap((page) => page.examples).find(
+        (e) => e.san === san,
+      )?.fen ?? TWO_KNIGHTS;
+    const { tap, recognizer, onMove, onNotice, say } = setup(fakeRecognizer(), {
+      fen,
+      stopOnNotice: true,
+    });
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts([start], true));
+    expect(onNotice).not.toHaveBeenCalled();
+    say(end);
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(san);
+  });
+
+  it("does not attach an unrelated destination to an origin", async () => {
+    const { tap, recognizer, onMove, say } = setup(fakeRecognizer(), {
+      fen: TWO_KNIGHTS,
+    });
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["knight b"], true),
+    );
+    say("king h1");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Kh1");
+  });
+
+  it("forgets an incomplete origin after the retry prompt", async () => {
+    vi.useFakeTimers();
+    const { tap, recognizer, onMove, onNotice, say } = setup(fakeRecognizer(), {
+      fen: TWO_KNIGHTS,
+    });
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["knight b"], true),
+    );
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(onNotice).toHaveBeenCalledOnce();
+    say("d2");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   const promotion = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
 
   it.each([true, false])(

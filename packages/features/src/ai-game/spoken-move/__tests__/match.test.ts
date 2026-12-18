@@ -141,6 +141,16 @@ describe("matchSpokenMove", () => {
       expect(matchSpokenMove(PROMOTION, ["e8=R"], "en")).toEqual(move("e8=R+"));
     });
 
+    it("recovers Android's Ea Queen only as a complete promotion", () => {
+      expect(matchSpokenMove(PROMOTION, ["Ea Queen", "Queen"], "en")).toEqual(
+        move("e8=Q+"),
+      );
+      expect(matchSpokenMove(PROMOTION, ["Ea"], "en").kind).toBe("none");
+      expect(matchSpokenMove(START, ["Ea Queen"], "en")).toEqual(
+        illegal("Ea Queen"),
+      );
+    });
+
     it("asks for the piece when a promotion names none", () => {
       const result = matchSpokenMove(PROMOTION, ["e8"], "en");
       expect(result.kind).toBe("ambiguous");

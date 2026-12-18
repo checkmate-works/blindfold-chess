@@ -101,7 +101,7 @@ function Examples({ examples }: { examples: readonly VoiceHelpExample[] }) {
         // voiceHelp.examples.pieceTakes, voiceHelp.examples.pawnTakes,
         // voiceHelp.examples.castleShort, voiceHelp.examples.castleLong,
         // voiceHelp.examples.promotion, voiceHelp.examples.byFile,
-        // voiceHelp.examples.bySquare, voiceHelp.examples.alphabet
+        // voiceHelp.examples.byRank, voiceHelp.examples.bySquare, voiceHelp.examples.alphabet
         const phrase = t(`voiceHelp.examples.${key}`);
         return (
           <View

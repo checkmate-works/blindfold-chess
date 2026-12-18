@@ -1771,8 +1771,8 @@
         "body": "Diga para que lado você faz o roque. Se só um lado for possível, basta “roque”. Para promover, diga a peça depois da casa."
       },
       "twoPieces": {
-        "title": "Quando duas peças podem ir para a mesma casa",
-        "body": "Acrescente a coluna ou a fileira em que a peça está, ou diga as duas casas. Se você não disser, os lances possíveis são mostrados."
+        "title": "Como distinguir peças do mesmo tipo",
+        "body": "Após o nome da peça, diga a coluna (b) ou a fileira (1) de origem. Se nenhuma delas bastar, diga a casa de origem completa (d2) antes do destino."
       },
       "trouble": {
         "title": "Se o lance não for entendido",
@@ -1783,14 +1783,15 @@
       "piece": "cavalo f3",
       "pawn": "e4",
       "other": "knight f3",
-      "pieceTo": "dama d4",
+      "pieceTo": "cavalo d4",
       "pieceTakes": "cavalo por d4",
       "pawnTakes": "e por d5",
       "castleShort": "roque pequeno",
       "castleLong": "roque grande",
       "promotion": "e8 dama",
       "byFile": "cavalo b d2",
-      "bySquare": "f3 d2",
+      "byRank": "torre 1 a3",
+      "bySquare": "cavalo d2 e4",
       "alphabet": "eco 4"
     }
   },

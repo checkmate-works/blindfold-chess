@@ -6,6 +6,7 @@ import {
   matchSpokenMove,
   spokenMovePhrases,
 } from "@blindfold-chess/features/ai-game/spoken-move";
+import { getLegalMoves } from "@blindfold-chess/features/chess-core";
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
 
@@ -14,6 +15,38 @@ import {
   getSpeechRecognizer,
   type SpeechRecognizer,
 } from "./speech-recognizer";
+
+// Only wait for a destination if a legal move actually needs disambiguation.
+// A whole starting square may also be spoken without naming the piece.
+function originTargets(fen: string, said: string, locale: Locale) {
+  const tokens = tokenizeSpokenMove(said, locale);
+  let index = 0;
+  const first = tokens[index];
+  const piece = first?.kind === "piece" ? first.piece : undefined;
+  if (piece) index++;
+  const column = tokens[index];
+  const file = column?.kind === "file" ? column.file : undefined;
+  if (file) index++;
+  const row = tokens[index];
+  const rank = row?.kind === "rank" ? row.rank : undefined;
+  if (rank) index++;
+  if (index !== tokens.length || (!piece && !(file && rank))) return [];
+  let moves;
+  try {
+    moves = getLegalMoves(fen, { verbose: true });
+  } catch {
+    return [];
+  }
+  return moves
+    .filter(
+      (move) =>
+        /^[KQRBN][a-h1-8][a-h1-8]?x?[a-h][1-8][+#]?$/.test(move.san) &&
+        (!piece || piece === move.piece) &&
+        (!file || file === move.from[0]) &&
+        (!rank || rank === move.from[1]),
+    )
+    .map((move) => move.san);
+}
 
 /**
  * What the player is told when speaking did not produce a move:
@@ -100,8 +133,8 @@ type Options = {
  * unmatched interim guesses stay silent. A legal interim must survive
  * a short correction window because the recognizer may revise even the
  * piece ("c3" and "Nc3" are both legal in the initial position). Final
- * segments are handled immediately except for a promotion awaiting its
- * piece name. An unsure interim waits for its final
+ * segments are handled immediately except for a promotion or origin awaiting
+ * the rest of the move. An unsure interim waits for its final
  * instead: the words that make it unsure are the ones a recognizer most
  * often rewrites. A failed segment can be followed by
  * another attempt without reopening the microphone.
@@ -241,10 +274,12 @@ export function useVoiceMoveInput({
       cancel();
       hand(move);
     };
-    let promotionPrefix: { text: string; expires: number } | undefined;
+    let prefix:
+      | { text: string; expires: number; targets?: AlgebraicNotation[] }
+      | undefined;
     const report = (notice: VoiceNotice) => {
       if (!stillCurrent()) return;
-      promotionPrefix = undefined;
+      prefix = undefined;
       outcome = null;
       setHeard(null);
       if (latest.current.stopOnNotice) cancel();
@@ -269,20 +304,30 @@ export function useVoiceMoveInput({
           let transcripts = received;
           const now = latest.current;
           let said = transcripts.find((t) => t.trim() !== "")?.trim();
-          if (promotionPrefix && !said) return;
+          if (prefix && !said) return;
           clearTimeout(pending);
-          if (promotionPrefix && Date.now() >= promotionPrefix.expires) {
-            promotionPrefix = undefined;
+          if (prefix && Date.now() >= prefix.expires) {
+            prefix = undefined;
           }
-          // A segment may contain just the promotion piece. Never append
-          // a new move or a cumulative revision of the whole phrase.
-          if (promotionPrefix && said) {
+          // Recheck the combined words against the original legal candidates.
+          // A new move or a cumulative revision must stand on its own.
+          if (prefix && said) {
             const tokens = tokenizeSpokenMove(said, now.locale);
-            if (tokens.length === 1 && tokens[0].kind === "piece") {
-              said = `${promotionPrefix.text} ${said}`;
+            const combined = `${prefix.text} ${said}`;
+            const joined =
+              prefix.targets &&
+              matchSpokenMove(now.fen, [combined], now.locale);
+            const completes = prefix.targets
+              ? joined?.kind === "move" &&
+                !joined.unsure &&
+                prefix.targets.includes(joined.san) &&
+                tokens.every((t) => t.kind === "file" || t.kind === "rank")
+              : tokens.length === 1 && tokens[0].kind === "piece";
+            if (completes) {
+              said = combined;
               transcripts = [said];
             } else if (isFinal) {
-              promotionPrefix = undefined;
+              prefix = undefined;
             }
           }
           if (said) now.onTranscript?.(said);
@@ -329,14 +374,24 @@ export function useVoiceMoveInput({
                 : said
                   ? { kind: "not-recognized", heard: said }
                   : { kind: "not-heard" };
-          if (said && notice.kind === "ambiguous" && !now.origins) {
-            const [base] = notice.candidates[0].split("=");
-            if (
+          if (said && !now.origins) {
+            const targets =
+              notice.kind === "ambiguous"
+                ? []
+                : originTargets(now.fen, said, now.locale);
+            const base =
+              notice.kind === "ambiguous" && notice.candidates[0].split("=")[0];
+            const promotion =
+              notice.kind === "ambiguous" &&
               notice.candidates.every((san) => san.startsWith(`${base}=`)) &&
-              matchSpokenMove(now.fen, [said], now.locale).kind === "ambiguous"
-            ) {
+              matchSpokenMove(now.fen, [said], now.locale).kind === "ambiguous";
+            if (promotion || targets.length) {
               const graceMs = 1500;
-              promotionPrefix = { text: said, expires: Date.now() + graceMs };
+              prefix = {
+                text: said,
+                expires: Date.now() + graceMs,
+                targets: promotion ? undefined : targets,
+              };
               outcome = notice;
               setHeard(said);
               if (isFinal) pending = setTimeout(() => report(notice), graceMs);

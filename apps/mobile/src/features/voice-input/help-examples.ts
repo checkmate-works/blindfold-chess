@@ -32,6 +32,7 @@ export type VoiceHelpExampleKey =
   | "castleLong"
   | "promotion"
   | "byFile"
+  | "byRank"
   | "bySquare"
   | "alphabet";
 
@@ -53,6 +54,11 @@ const PROMOTION = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
 // Knights on b1 and f3 can both reach d2.
 const TWO_KNIGHTS = "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1";
 
+// Both rooks can reach a3 from the a-file.
+const TWO_ROOKS = "7k/8/8/R7/8/8/8/R6K w - - 0 1";
+// d6 shares the d-file and f2 the second rank with d2. All three reach e4.
+const THREE_KNIGHTS = "7k/8/3N4/8/8/8/3N1N2/7K w - - 0 1";
+
 /** The help's pages in order, each with the examples under its text. */
 export const VOICE_HELP_PAGES: readonly {
   key: VoiceHelpPageKey;
@@ -69,7 +75,7 @@ export const VOICE_HELP_PAGES: readonly {
   {
     key: "captures",
     examples: [
-      { key: "pieceTo", fen: PIECE_CAPTURE, san: "Qxd4" },
+      { key: "pieceTo", fen: PIECE_CAPTURE, san: "Nxd4" },
       { key: "pieceTakes", fen: PIECE_CAPTURE, san: "Nxd4" },
       { key: "pawnTakes", fen: PAWN_CAPTURE, san: "exd5" },
     ],
@@ -86,7 +92,8 @@ export const VOICE_HELP_PAGES: readonly {
     key: "twoPieces",
     examples: [
       { key: "byFile", fen: TWO_KNIGHTS, san: "Nbd2" },
-      { key: "bySquare", fen: TWO_KNIGHTS, san: "Nfd2" },
+      { key: "byRank", fen: TWO_ROOKS, san: "R1a3" },
+      { key: "bySquare", fen: THREE_KNIGHTS, san: "Nd2e4" },
     ],
   },
   {

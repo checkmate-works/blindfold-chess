@@ -1771,8 +1771,8 @@
         "body": "Di hacia qué lado enrocas. Si solo es posible un lado, basta con «enroque». Para coronar, di la pieza después de la casilla."
       },
       "twoPieces": {
-        "title": "Cuando dos piezas pueden ir a la misma casilla",
-        "body": "Añade la columna o la fila en la que está la pieza, o di las dos casillas. Si no lo dices, se muestran las jugadas posibles."
+        "title": "Distinguir piezas del mismo tipo",
+        "body": "Después de la pieza, di la columna (b) o la fila (1) de origen. Si no basta con una de ellas, di la casilla de origen completa (d2) antes del destino."
       },
       "trouble": {
         "title": "Si no se entiende la jugada",
@@ -1783,14 +1783,15 @@
       "piece": "caballo f3",
       "pawn": "e4",
       "other": "knight f3",
-      "pieceTo": "dama d4",
+      "pieceTo": "caballo d4",
       "pieceTakes": "caballo por d4",
       "pawnTakes": "e por d5",
       "castleShort": "enroque corto",
       "castleLong": "enroque largo",
       "promotion": "e8 dama",
       "byFile": "caballo b d2",
-      "bySquare": "f3 d2",
+      "byRank": "torre 1 a3",
+      "bySquare": "caballo d2 e4",
       "alphabet": "eco 4"
     }
   },

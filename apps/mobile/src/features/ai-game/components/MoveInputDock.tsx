@@ -53,7 +53,7 @@ import {
   ListeningMeter,
   type VolumeSubscription,
 } from "../../voice-input/ListeningMeter";
-import { BottomSheet } from "../../../components/BottomSheet";
+import { BottomSheet, useSheetWidth } from "../../../components/BottomSheet";
 import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
@@ -326,16 +326,12 @@ export function MoveInputDock({
 
       {voice && (
         <BottomSheet
+          edgeToEdge
           visible={guide === "settings"}
           title={t("voiceInput.settingsTitle")}
           onClose={() => setGuide(null)}
         >
-          <View style={{ gap: spacing.lg }}>
-            <VoiceSettingsSections
-              settings={voice.settings}
-              onChange={voice.onSettingsChange}
-            />
-          </View>
+          <VoiceSettingsBody voice={voice} />
         </BottomSheet>
       )}
       <KeyboardHelpSheet
@@ -555,6 +551,20 @@ function ModeButton({
   );
 }
 
+function VoiceSettingsBody({ voice }: { voice: MoveInputDockVoice }) {
+  // Constrain the rows before measuring their captions in the native sheet.
+  // Otherwise long text can push the switches past the clipped card edge.
+  const width = useSheetWidth();
+  return (
+    <View style={{ width, paddingHorizontal: spacing.lg, gap: spacing.lg }}>
+      <VoiceSettingsSections
+        settings={voice.settings}
+        onChange={voice.onSettingsChange}
+      />
+    </View>
+  );
+}
+
 function VoicePanel({
   voice,
   onHelp,
@@ -701,19 +711,21 @@ function VoicePanel({
         />
       </View>
 
-      <ListSection>
-        <SwitchRow
-          label={t("voiceInput.autoSubmit")}
-          value={voice.settings.autoSubmit}
-          onChange={(autoSubmit) => voice.onSettingsChange({ autoSubmit })}
-          testID="dock-auto-submit"
-        />
-        <ListRow
-          title={t("voiceInput.moreSettings")}
-          leading={<Settings size={20} color={colors.mutedForeground} />}
-          onPress={onSettings}
-        />
-      </ListSection>
+      <View style={styles.voiceSettings}>
+        <ListSection>
+          <SwitchRow
+            label={t("voiceInput.autoSubmit")}
+            value={voice.settings.autoSubmit}
+            onChange={(autoSubmit) => voice.onSettingsChange({ autoSubmit })}
+            testID="dock-auto-submit"
+          />
+          <ListRow
+            title={t("voiceInput.moreSettings")}
+            leading={<Settings size={20} color={colors.mutedForeground} />}
+            onPress={onSettings}
+          />
+        </ListSection>
+      </View>
     </ScrollView>
   );
 }
@@ -863,8 +875,13 @@ const styles = StyleSheet.create({
   },
   voiceContent: {
     flexGrow: 1,
-    justifyContent: "space-between",
     gap: spacing.sm,
+  },
+  // Match the footer margin above the settings, then split any spare
+  // height evenly around the group. Long status messages can still scroll.
+  voiceSettings: {
+    flexGrow: 1,
+    justifyContent: "center",
   },
   status: {
     flexDirection: "row",
