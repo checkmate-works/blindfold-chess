@@ -21,7 +21,7 @@ import {
  * - `listening`: the microphone is open. `retry` is what the previous try
  *   in this position was told, while it listens again. `heard` is what
  *   the recognizer has written of the words being said.
- * - `speaking`: the AI's reply is being read aloud (`text`).
+ * - `speaking`: a move or prompt is being read aloud (`text`).
  * - `waiting`: not the player's turn; listening starts when it is.
  * - `confirm`: `move` was heard and waits in the field for the submit key
  *   (spoken moves are not played at once, or this one was not heard
@@ -142,6 +142,7 @@ export function useVoicePanel({
   const [retry, setRetry] = useState<{
     fen: string;
     notice: VoiceNotice;
+    origins?: Record<string, AlgebraicNotation>;
   } | null>(null);
   type Line = { text: string; source?: "own" | "guide" };
   const [speaking, setSpeaking] = useState<Line | null>(null);
@@ -162,9 +163,9 @@ export function useVoicePanel({
 
   const { t, i18n } = useTranslation();
   const locale = findSupportedLocale(i18n.language) ?? "en";
-  const [origins, setOrigins] = useState<Record<string, AlgebraicNotation>>({});
   const onNotice = useCallback(
     (notice: VoiceNotice) => {
+      let origins: Record<string, AlgebraicNotation> | undefined;
       if (spokenGuidance) {
         if (notice.kind === "ambiguous") {
           const moves = getLegalMoves(fen, { verbose: true }).filter((m) =>
@@ -173,7 +174,7 @@ export function useVoicePanel({
           const choices = Object.fromEntries(moves.map((m) => [m.from, m.san]));
           const byOrigin =
             moves.length > 1 && Object.keys(choices).length === moves.length;
-          setOrigins(byOrigin ? choices : {});
+          if (byOrigin) origins = choices;
           setSpeaking({
             source: "guide",
             text: byOrigin
@@ -193,7 +194,7 @@ export function useVoicePanel({
           });
         }
       }
-      if (listensAgainAfter(notice)) setRetry({ fen, notice });
+      if (listensAgainAfter(notice)) setRetry({ fen, notice, origins });
       else setHold({ fen, hold: { kind: "notice", notice } });
       if (notice.kind === "unavailable") onUnavailable?.();
     },
@@ -231,7 +232,7 @@ export function useVoicePanel({
     stopOnNotice: spokenGuidance,
     origins:
       spokenGuidance && currentRetry?.kind === "ambiguous"
-        ? origins
+        ? retry?.origins
         : undefined,
     onMove: acceptMove,
     onUnsureMove: holdMove,

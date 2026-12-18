@@ -146,6 +146,23 @@ describe("useVoicePanel", () => {
     expect(onMove).toHaveBeenCalledExactlyOnceWith("Nbd2");
   });
 
+  it("does not submit a partial origin when the recognizer ends early", async () => {
+    const { recognizer, finishSpeaking, say, onMove, onHeardMove } =
+      await setup({
+        spokenGuidance: true,
+        fen: "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1",
+      });
+    await say("knight d2");
+    await finishSpeaking();
+    const events = recognizer.listen.mock.calls[1][1];
+    act(() => {
+      events.onTranscripts(["b1"], false);
+      events.onEnd();
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onHeardMove).toHaveBeenCalledExactlyOnceWith("Nbd2");
+  });
+
   it("reopens only after the retry prompt, and pauses on silence", async () => {
     const { speaker, recognizer, finishSpeaking, say, silence } = await setup({
       spokenGuidance: true,

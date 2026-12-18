@@ -271,8 +271,8 @@ export function useVoiceMoveInput({
             ) {
               const san = now.origins[file.file + rank.rank];
               if (san) {
-                outcome = { kind: "move", san };
-                if (isFinal) accept(outcome);
+                if (isFinal) return accept({ kind: "move", san });
+                outcome = { kind: "move", san, unsure: true };
                 return;
               }
             }
