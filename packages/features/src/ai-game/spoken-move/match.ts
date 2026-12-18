@@ -7,6 +7,7 @@ import type {
 import { getLegalMoves } from "../../chess-core/moves";
 import type { MoveResult } from "../../chess-core/types";
 import type { SpokenToken } from "./lexicon";
+import { ENGLISH_PIECES } from "./speak";
 import { normalizeTranscript, tokenizeSpokenMove } from "./tokenize";
 
 /**
@@ -162,6 +163,33 @@ function describe(spoken: readonly SpokenToken[]): Description | null {
     }
   }
   return description;
+}
+
+/** Echo a recognized but illegal move in English without inventing a legal SAN. */
+export function spokenAttemptText(
+  transcript: string,
+  locale: Locale,
+): string | null {
+  const tokens = tokenizeSpokenMove(transcript, locale);
+  if (tokens.some((token) => token.kind === "unread")) return null;
+  for (const reading of readings(tokens)) {
+    const move = describe(reading);
+    if (!move) continue;
+    if ("castle" in move) {
+      if (move.castle === "either") return "castle";
+      return move.castle === "k" ? "castle kingside" : "castle queenside";
+    }
+    const from = (move.fromFile ?? "") + (move.fromRank ?? "");
+    return [
+      move.piece && ENGLISH_PIECES[move.piece],
+      from,
+      move.to,
+      move.promotion && ENGLISH_PIECES[move.promotion],
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  return null;
 }
 
 function fits(move: MoveResult, description: Description): boolean {

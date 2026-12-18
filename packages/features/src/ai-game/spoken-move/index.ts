@@ -5,7 +5,7 @@
  * (`apps/mobile/src/features/voice-input`).
  */
 export type { SpokenMoveMatch } from "./match";
-export { matchSpokenMove } from "./match";
+export { matchSpokenMove, spokenAttemptText } from "./match";
 export type { SpokenLexicon, SpokenToken } from "./lexicon";
 export { SPOKEN_MOVE_VOCABULARY } from "./lexicon";
 export { spokenMovePhrases } from "./phrases";
