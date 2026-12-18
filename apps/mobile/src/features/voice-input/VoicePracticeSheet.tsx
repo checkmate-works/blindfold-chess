@@ -37,12 +37,12 @@ export function VoicePracticeSheet({
       onClose={onClose}
       title={t("voiceInput.practice")}
     >
-      {visible && <Practice />}
+      {visible && <VoicePractice />}
     </BottomSheet>
   );
 }
 
-function Practice() {
+export function VoicePractice() {
   const [index, setIndex] = useState(0);
   return (
     <Attempt
