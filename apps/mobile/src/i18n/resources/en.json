@@ -1771,8 +1771,8 @@
         "body": "Say which side you castle on. Where only one side is possible, “castle” is enough. To promote, say the piece after the square."
       },
       "twoPieces": {
-        "title": "When two pieces can go there",
-        "body": "Add the file or rank the piece stands on, or say both squares. If you leave it out, the moves that fit are listed for you."
+        "title": "Choosing between identical pieces",
+        "body": "After the piece name, say its starting file (b) or rank (1). If neither alone identifies it, say the whole starting square (d2) before the destination."
       },
       "trouble": {
         "title": "When a move is not picked up",
@@ -1783,14 +1783,15 @@
       "piece": "knight f3",
       "pawn": "e4",
       "other": "g1 f3",
-      "pieceTo": "queen d4",
+      "pieceTo": "knight d4",
       "pieceTakes": "knight takes d4",
       "pawnTakes": "e takes d5",
       "castleShort": "castle kingside",
       "castleLong": "castle queenside",
       "promotion": "e8 queen",
       "byFile": "knight b d2",
-      "bySquare": "f3 d2",
+      "byRank": "rook 1 a3",
+      "bySquare": "knight d2 e4",
       "alphabet": "echo 4"
     }
   },

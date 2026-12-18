@@ -1,7 +1,10 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, expect, it } from "vitest";
-import { matchSpokenMove } from "@blindfold-chess/features/ai-game/spoken-move";
+import {
+  matchSpokenMove,
+  spokenMovePhrases,
+} from "@blindfold-chess/features/ai-game/spoken-move";
 import type { Locale } from "@blindfold-chess/types";
 
 import { VOICE_HELP_PAGES } from "./help-examples";
@@ -46,3 +49,18 @@ describe("the voice help's examples", () => {
     expect(Object.keys(phrases(locale)).sort()).toEqual([...shown].sort());
   });
 });
+
+it.each(LOCALES)(
+  "hints each disambiguation exactly as shown in %s",
+  (locale) => {
+    const examples = VOICE_HELP_PAGES.flatMap((page) => page.examples);
+    const moves = [...new Set(examples.map((example) => example.san))];
+    expect(moves).toHaveLength(10);
+    expect(moves.slice(-3)).toEqual(["Nbd2", "R1a3", "Nd2e4"]);
+    for (const { key, fen } of examples.filter((example) =>
+      example.key.startsWith("by"),
+    )) {
+      expect(spokenMovePhrases(fen, locale)).toContain(phrases(locale)[key]);
+    }
+  },
+);

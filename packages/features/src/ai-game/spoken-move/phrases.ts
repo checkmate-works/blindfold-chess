@@ -53,17 +53,38 @@ export function spokenMovePhrases(fen: string, locale: Locale): string[] {
     group.push(move);
     groups.set(plain, group);
   }
+  const origins = new Set<string>();
   const specific = new Set<string>();
   const english = new Set<string>();
   const pronunciations = new Set<string>();
   for (const group of groups.values()) {
     const multipleOrigins = new Set(group.map((move) => move.from)).size > 1;
-    for (const { piece, from, to, captured, promotion } of group) {
+    for (const { piece, from, to, captured, promotion, san } of group) {
       const suffix =
         promotion && promotion !== "p" ? ` ${names[promotion]}` : "";
       if (suffix) specific.add(`${to}${suffix}`);
       const name = piece === "p" ? "" : names[piece] + " ";
-      if (multipleOrigins) specific.add(`${name}${from} ${to}${suffix}`);
+      if (multipleOrigins) {
+        specific.add(`${name}${from} ${to}${suffix}`);
+        if (piece !== "p") {
+          // SAN already accounts for pinned pieces and chooses file, rank or both.
+          const origin = san.slice(1, san.indexOf(to)).replace("x", "");
+          origins.add(`${name}${origin} ${to}`);
+          specific.add(`${from} ${to}`);
+          if (locale === "ja") {
+            const kana = (square: string) =>
+              [...square]
+                .map(
+                  (c) =>
+                    FILES_JA["abcdefgh".indexOf(c)] ??
+                    RANKS_KANA[Number(c) - 1],
+                )
+                .join(" ");
+            origins.add(`${name}${kana(origin)} ${kana(to)}`);
+            specific.add(`${kana(from)} ${kana(to)}`);
+          }
+        }
+      }
       if (captured) {
         // A lone "b" can also name a bishop.
         const origin = from[0] === "b" ? from : from[0];
@@ -82,7 +103,12 @@ export function spokenMovePhrases(fen: string, locale: Locale): string[] {
       }
     }
   }
-  for (const phrase of [...specific, ...english, ...pronunciations]) {
+  for (const phrase of [
+    ...origins,
+    ...specific,
+    ...english,
+    ...pronunciations,
+  ]) {
     if (phrases.size >= HINT_BUDGET) break;
     phrases.add(phrase);
   }
