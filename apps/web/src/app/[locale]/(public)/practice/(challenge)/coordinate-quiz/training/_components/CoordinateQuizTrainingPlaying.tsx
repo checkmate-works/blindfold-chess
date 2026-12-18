@@ -7,6 +7,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { CoordinateQuizGameBoard } from '../../_components/CoordinateQuizGameBoard';
 import type { BoardOrientation, CoordinateQuestion } from '../../_lib/types';
+import { StartingPositionSwitch } from './StartingPositionSwitch';
 
 type Props = {
   locale: Locale;
@@ -20,6 +21,9 @@ type Props = {
   isCorrect: boolean;
   onSquareClick: (square: Square) => void;
   onEndTraining: () => void;
+  /** Whether the starting position's pieces stand behind the board. */
+  showStartingPosition: boolean;
+  onShowStartingPositionChange: (show: boolean) => void;
 };
 
 export function CoordinateQuizTrainingPlaying({
@@ -33,11 +37,15 @@ export function CoordinateQuizTrainingPlaying({
   isCorrect,
   onSquareClick,
   onEndTraining,
+  showStartingPosition,
+  onShowStartingPositionChange,
 }: Props) {
   return (
     <div>
-      <div className="-mx-4 p-8 text-center overflow-hidden sm:mx-0">
-        <div className="max-w-md mx-auto mb-8 relative">
+      {/* No space under the board: the switch below belongs to it, and sits
+          12px under it with the score 8px further down. */}
+      <div className="-mx-4 px-8 pt-8 text-center overflow-hidden sm:mx-0">
+        <div className="max-w-md mx-auto relative">
           <div className="-mx-8 sm:mx-0">
             <CoordinateQuizGameBoard
               currentQuestion={currentQuestion}
@@ -46,6 +54,7 @@ export function CoordinateQuizTrainingPlaying({
               showFeedback={showFeedback}
               isCorrect={isCorrect}
               countdown={null}
+              showStartingPosition={showStartingPosition}
             />
           </div>
         </div>
@@ -58,7 +67,15 @@ export function CoordinateQuizTrainingPlaying({
         // Carries the orientation across: the CTA drops the player straight
         // into a session, so a bare URL would silently start a white-board run.
         challengeHref={`/${locale}/practice/coordinate-quiz/challenge/session?orientation=${boardOrientation}`}
-        scoreClassName="mt-4"
+        scoreClassName="mt-2"
+        aboveScore={
+          <div className="mt-3">
+            <StartingPositionSwitch
+              checked={showStartingPosition}
+              onChange={onShowStartingPositionChange}
+            />
+          </div>
+        }
       />
     </div>
   );

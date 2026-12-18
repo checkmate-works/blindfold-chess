@@ -1275,6 +1275,7 @@
       "clickSquare": "このマスをクリック",
       "whiteToMove": "白番",
       "blackToMove": "黒番",
+      "showStartingPosition": "初期配置を表示",
       "wrong": "不正解",
       "timeRemaining": "残り時間",
       "finished": "クイズ完了！",

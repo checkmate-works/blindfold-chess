@@ -1275,6 +1275,7 @@
       "clickSquare": "Haz clic en esta casilla",
       "whiteToMove": "Mueven las blancas",
       "blackToMove": "Mueven las negras",
+      "showStartingPosition": "Mostrar posición inicial",
       "wrong": "Incorrecto",
       "timeRemaining": "Tiempo",
       "finished": "¡Cuestionario Completado!",

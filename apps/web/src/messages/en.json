@@ -1275,6 +1275,7 @@
       "clickSquare": "Click on this square",
       "whiteToMove": "White to move",
       "blackToMove": "Black to move",
+      "showStartingPosition": "Show starting position",
       "wrong": "Wrong",
       "timeRemaining": "Time",
       "finished": "Quiz Complete!",
