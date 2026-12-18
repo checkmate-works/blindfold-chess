@@ -186,6 +186,16 @@ describe("useVoiceMoveInput", () => {
     expect(onMove).toHaveBeenCalledExactlyOnceWith("d4");
   });
 
+  it("holds conflicting interim results when the recognizer ends without a final", async () => {
+    const { recognizer, tap, onMove, onUnsureMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e4", "a4"], false));
+    act(() => events.onEnd());
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onUnsureMove).toHaveBeenCalledExactlyOnceWith("e4");
+  });
+
   it("hands over an unsure move apart, and only once it is final", async () => {
     vi.useFakeTimers();
     const { recognizer, tap, onMove, onUnsureMove } = setup();

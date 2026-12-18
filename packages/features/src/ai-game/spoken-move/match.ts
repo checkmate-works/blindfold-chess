@@ -27,7 +27,7 @@ export type SpokenMoveMatch =
       kind: "move";
       san: AlgebraicNotation;
       unsure?: true;
-      interim?: "extend" | "wait";
+      interim?: "extend";
     }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
   | { kind: "none" };
@@ -176,12 +176,12 @@ function fits(move: MoveResult, description: Description): boolean {
   return wholeOrigin ? true : move.piece === "p";
 }
 
+type Candidate = { move: MoveResult; unsure: boolean; bare: boolean };
+
 /**
  * The legal moves in `fen` that `transcript` can be read as, as SAN, each
  * with whether every reading that gives it is `unsure`.
  */
-type Candidate = { move: MoveResult; unsure: boolean; bare: boolean };
-
 function candidates(
   legalMoves: readonly MoveResult[],
   transcript: string,
@@ -244,6 +244,17 @@ export function matchSpokenMove(
     if (found.size > 1 && !first && !unsure) {
       return { kind: "ambiguous", candidates: [...found.keys()] };
     }
+    // Two knights may both explain a lower-ranked "knight f3". That
+    // still casts doubt on "f3", even though neither knight wins a vote.
+    if (
+      first?.bare &&
+      found.size > 1 &&
+      [...found.values()].some(
+        ({ move }) => move.to === first?.move.to && move.piece !== "p",
+      )
+    ) {
+      return { kind: "move", san: first.move.san, unsure: true };
+    }
     if (found.size !== 1) {
       if (found.size > 1) conflict = true;
       continue;
@@ -270,7 +281,7 @@ export function matchSpokenMove(
     const { san, to } = first.move;
     // Competing hypotheses can still change. Even with a single hypothesis,
     // allow extra time to restore a dropped piece name on a shared square.
-    if (interim && conflict) return { kind: "move", san, interim: "wait" };
+    if (interim && conflict) return { kind: "move", san, unsure: true };
     if (
       interim &&
       first.bare &&

@@ -235,7 +235,7 @@ export function useVoiceMoveInput({
           if (match.kind === "move") {
             if (isFinal) return accept(match);
             outcome = match;
-            if (!match.unsure && match.interim !== "wait") {
+            if (!match.unsure) {
               pending = setTimeout(
                 () => accept(match),
                 match.interim === "extend" ? 600 : 300,

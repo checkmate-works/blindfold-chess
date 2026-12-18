@@ -397,6 +397,13 @@ describe("matchSpokenMove", () => {
       );
     });
 
+    it("holds a pawn when two knights could explain a competing transcript", () => {
+      const fen = "4k3/8/8/8/8/8/5P1N/4K1N1 w - - 0 1";
+      expect(matchSpokenMove(fen, ["f3", "knight f3"], "en")).toEqual(
+        unsure("f3"),
+      );
+    });
+
     it("keeps the unsure move when no transcript is sure", () => {
       expect(matchSpokenMove(START, ["nine f3", "mine f3"], "en")).toEqual(
         unsure("f3"),
