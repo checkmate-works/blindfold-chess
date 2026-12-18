@@ -20,11 +20,23 @@ import { tokenizeSpokenMove } from "./tokenize";
  *   which in a game cannot be taken back.
  * - `ambiguous`: several do, and the player has to say more ("knight d2"
  *   with knights on b1 and f3, or a promotion with no piece named).
- * - `none`: no legal move fits, or nothing said was part of a move.
+ * - `illegal`: `heard` is a move said in full, and one that cannot be
+ *   played here ("knight f6" from the starting position, "castle" with
+ *   the king already moved). Every word of it was read and together they
+ *   describe a move, so the player is told the move is not legal rather
+ *   than that they were not understood, which would have them repeat the
+ *   same move more clearly. `heard` is the transcript as the recognizer
+ *   wrote it, not a notation rebuilt from it: where the recognizer
+ *   changed the square ("f6" for a spoken "f3"), the player sees that.
+ * - `none`: what was said does not read as a move: nothing in it was part
+ *   of one, the parts make none (a piece and no square, two destinations),
+ *   or words nothing explains stand beside them, which leaves open what
+ *   the move was meant to be.
  */
 export type SpokenMoveMatch =
   | { kind: "move"; san: AlgebraicNotation; unsure?: true }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
+  | { kind: "illegal"; heard: string }
   | { kind: "none" };
 
 /** A move as the tokens of one reading describe it. */
@@ -173,17 +185,25 @@ function fits(move: MoveResult, description: Description): boolean {
 
 /**
  * The legal moves in `fen` that `transcript` can be read as, as SAN, each
- * with whether every reading that gives it is `unsure`.
+ * with whether every reading that gives it is `unsure`; and whether the
+ * transcript `saysMove`: every word of it was read and some reading
+ * describes a move, legal or not.
  */
 function candidates(
   legalMoves: readonly MoveResult[],
   transcript: string,
   locale: Locale,
-): Map<AlgebraicNotation, { unsure: boolean }> {
+): {
+  found: Map<AlgebraicNotation, { unsure: boolean }>;
+  saysMove: boolean;
+} {
   const found = new Map<AlgebraicNotation, { unsure: boolean }>();
-  for (const reading of readings(tokenizeSpokenMove(transcript, locale))) {
+  const tokens = tokenizeSpokenMove(transcript, locale);
+  let described = false;
+  for (const reading of readings(tokens)) {
     const description = describe(reading);
     if (!description) continue;
+    described = true;
     const unsure = "to" in description && description.unsure === true;
     for (const move of legalMoves) {
       if (!fits(move, description)) continue;
@@ -191,7 +211,10 @@ function candidates(
       found.set(move.san, { unsure: unsure && (known?.unsure ?? true) });
     }
   }
-  return found;
+  return {
+    found,
+    saysMove: described && !tokens.some((t) => t.kind === "unread"),
+  };
 }
 
 /**
@@ -210,6 +233,10 @@ function candidates(
  * words the first one left unread, and without one the unsure move is
  * returned as such.
  *
+ * When no transcript fits a legal move, the likeliest one that says a move
+ * in full makes the answer `illegal`; an unsure move comes before it,
+ * since that one can still be played.
+ *
  * The SAN returned is the position's own (`Nbd2`, `exd5`, `Qh7#`),
  * whatever was left unsaid. Never throws: an unparseable `fen` is `none`.
  */
@@ -225,9 +252,15 @@ export function matchSpokenMove(
     return { kind: "none" };
   }
   let unsure: SpokenMoveMatch | null = null;
+  let illegal: SpokenMoveMatch | null = null;
   for (const transcript of transcripts) {
-    const found = [...candidates(legalMoves, transcript, locale)];
-    if (found.length === 0) continue;
+    const read = candidates(legalMoves, transcript, locale);
+    const found = [...read.found];
+    if (found.length === 0) {
+      if (read.saysMove)
+        illegal ??= { kind: "illegal", heard: transcript.trim() };
+      continue;
+    }
     if (found.length === 1) {
       const [[san, { unsure: doubted }]] = found;
       if (!doubted) return { kind: "move", san };
@@ -236,5 +269,5 @@ export function matchSpokenMove(
       return { kind: "ambiguous", candidates: found.map(([san]) => san) };
     }
   }
-  return unsure ?? { kind: "none" };
+  return unsure ?? illegal ?? { kind: "none" };
 }
