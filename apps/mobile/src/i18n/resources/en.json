@@ -1754,6 +1754,70 @@
       "noRecognitionRetry": "Speech in this language could not be recognized on this device. Press the microphone to try again."
     }
   },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}: type {{typed}}",
+    "pages": {
+      "basics": {
+        "title": "Piece first, then the square",
+        "body": "Tap the piece, then the square it goes to: the file (a–h), then the rank (1–8). A pawn has no piece key, so tap only its square. Tap ✓ to play."
+      },
+      "captures": {
+        "title": "Captures and checks",
+        "body": "For a capture, tap × between the piece and the square. Leaving × out plays the same move. For a pawn capture, tap the file the pawn stands on first. The + for check and the # for checkmate can be typed or left out."
+      },
+      "special": {
+        "title": "Castling and promotion",
+        "body": "Castling is a single key: O-O for the kingside, O-O-O for the queenside. To promote, tap the square, then =, then the piece. The = can be left out, but the piece cannot."
+      },
+      "twoPieces": {
+        "title": "Choosing between identical pieces",
+        "body": "When two pieces of the same kind can reach the same square, tap the file the moving piece stands on right after the piece key. If they share a file, tap its rank; if neither alone identifies it, tap its whole square before the destination. Without it, ✓ gives the move back as invalid."
+      },
+      "editing": {
+        "title": "Fixing a move, and the device keyboard",
+        "body": "⌫ deletes one character; hold it to delete them all. A move that cannot be played is reported as invalid and stays in the field, so you can fix it and tap ✓ again. Tap the field to type on your device keyboard instead. There, pieces are capital letters (N, B) and files are lowercase (b)."
+      }
+    },
+    "examples": {
+      "piece": "Knight to f3",
+      "pawn": "Pawn to e4",
+      "pieceTakes": "Knight takes on d4",
+      "pieceTakesShort": "The same move without ×",
+      "pawnTakes": "The e-pawn takes on d5",
+      "checkOmitted": "A checkmate, typed without #",
+      "castleShort": "Castle kingside",
+      "castleLong": "Castle queenside",
+      "promotion": "Promote to a queen on e8",
+      "byFile": "The knight on the b-file to d2",
+      "byRank": "The rook on the first rank to a3",
+      "bySquare": "The knight on d2 to e4"
+    },
+    "tasks": {
+      "piece": "Move the knight on g1 to f3.",
+      "pawn": "Push the pawn on e2 to e4.",
+      "pieceTakes": "Take the pawn on d4 with the knight on f3.",
+      "pawnTakes": "Take the pawn on d5 with the pawn on e4.",
+      "checkOmitted": "Move the rook on e1 to e8. It is checkmate.",
+      "castleShort": "Castle kingside.",
+      "castleLong": "Castle queenside.",
+      "promotion": "Push the pawn on e7 to e8 and promote to a queen.",
+      "byFile": "Knights on b1 and f3 can both reach d2. Move the knight on b1 to d2.",
+      "byRank": "Rooks on a1 and a5 can both reach a3. Move the rook on a1 to a3.",
+      "bySquare": "Knights on d2, d6 and f2 can all reach e4. Move the knight on d2 to e4."
+    },
+    "practice": {
+      "title": "Practice typing moves",
+      "hint": "Type the move below and tap ✓. Practice never plays a move in your game.",
+      "showAnswer": "Show the keys",
+      "answer": "Keys",
+      "matched": "Typed correctly",
+      "otherMove": "That was read as {{move}}, a different move.",
+      "ambiguous": "That could be {{candidates}}. Add the file or rank the piece stands on after the piece key.",
+      "notAMove": "That cannot be played in this position.",
+      "next": "Next move",
+      "restart": "Back to the first move"
+    }
+  },
   "voiceHelp": {
     "open": "How to say a move",
     "exampleLabel": "Say “{{phrase}}” to play {{move}}",
@@ -1799,15 +1863,6 @@
     "keyHint": "Enter a move like Nf3 or e4.",
     "keyHelp": "How to type a move",
     "practiceLink": "Practice",
-    "notation": {
-      "intro": "Tap the piece, then its destination. Tap ✓ to play. You can also tap the input field to use your device keyboard.",
-      "pawn": "Pawn, destination only",
-      "knight": "Knight to f3",
-      "capture": "Bishop takes on c4",
-      "castle": "Castle kingside or queenside",
-      "promotion": "Promote to a queen on e8",
-      "origin": "Knight on the b-file to d2"
-    },
     "keys": "Keyboard",
     "voice": "Voice",
     "close": "Close",

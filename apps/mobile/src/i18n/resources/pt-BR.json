@@ -1754,6 +1754,70 @@
       "noRecognitionRetry": "Não foi possível reconhecer a fala neste idioma neste aparelho. Toque no microfone para tentar de novo."
     }
   },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}: digite {{typed}}",
+    "pages": {
+      "basics": {
+        "title": "Primeiro a peça, depois a casa",
+        "body": "Toque na peça e depois na casa para onde ela vai: a coluna (a–h) e depois a fileira (1–8). O peão não tem tecla de peça, então toque só na casa dele. Toque em ✓ para jogar."
+      },
+      "captures": {
+        "title": "Capturas e xeques",
+        "body": "Para capturar, toque em × entre a peça e a casa. Sem o ×, o lance é o mesmo. Para capturar com um peão, toque primeiro na coluna em que o peão está. O + do xeque e o # do xeque-mate podem ser digitados ou omitidos."
+      },
+      "special": {
+        "title": "Roque e promoção",
+        "body": "O roque é uma única tecla: O-O para o roque curto, O-O-O para o roque longo. Para a promoção, toque na casa, depois em = e depois na peça. O = pode ser omitido, mas a peça não."
+      },
+      "twoPieces": {
+        "title": "Distinguir peças do mesmo tipo",
+        "body": "Quando duas peças do mesmo tipo podem chegar à mesma casa, toque na coluna em que está a peça que vai mover logo depois da tecla da peça. Se elas estão na mesma coluna, toque na fileira; se nenhuma das duas basta, toque na casa inteira antes do destino. Sem isso, ✓ devolve o lance como inválido."
+      },
+      "editing": {
+        "title": "Corrigir um lance e o teclado do dispositivo",
+        "body": "⌫ apaga um caractere; mantenha pressionado para apagar tudo. Um lance que não pode ser jogado é indicado como inválido e fica no campo, para você corrigir e tocar em ✓ de novo. Toque no campo para digitar com o teclado do dispositivo. Nele, as peças são letras maiúsculas (N, B) e as colunas, minúsculas (b)."
+      }
+    },
+    "examples": {
+      "piece": "Cavalo para f3",
+      "pawn": "Peão para e4",
+      "pieceTakes": "O cavalo captura em d4",
+      "pieceTakesShort": "O mesmo lance sem ×",
+      "pawnTakes": "O peão da coluna e captura em d5",
+      "checkOmitted": "Um xeque-mate, digitado sem #",
+      "castleShort": "Roque curto",
+      "castleLong": "Roque longo",
+      "promotion": "Promoção a dama em e8",
+      "byFile": "O cavalo da coluna b para d2",
+      "byRank": "A torre da primeira fileira para a3",
+      "bySquare": "O cavalo de d2 para e4"
+    },
+    "tasks": {
+      "piece": "Mova o cavalo de g1 para f3.",
+      "pawn": "Avance o peão de e2 para e4.",
+      "pieceTakes": "Capture o peão de d4 com o cavalo de f3.",
+      "pawnTakes": "Capture o peão de d5 com o peão de e4.",
+      "checkOmitted": "Mova a torre de e1 para e8. É xeque-mate.",
+      "castleShort": "Faça o roque curto.",
+      "castleLong": "Faça o roque longo.",
+      "promotion": "Avance o peão de e7 para e8 e promova a dama.",
+      "byFile": "Os cavalos de b1 e f3 podem ir para d2. Mova o cavalo de b1 para d2.",
+      "byRank": "As torres de a1 e a5 podem ir para a3. Mova a torre de a1 para a3.",
+      "bySquare": "Os cavalos de d2, d6 e f2 podem ir para e4. Mova o cavalo de d2 para e4."
+    },
+    "practice": {
+      "title": "Praticar a digitação de lances",
+      "hint": "Digite o lance abaixo e toque em ✓. O treino nunca faz um lance na sua partida.",
+      "showAnswer": "Mostrar as teclas",
+      "answer": "Teclas",
+      "matched": "Digitado corretamente",
+      "otherMove": "Foi lido como {{move}}, outro lance.",
+      "ambiguous": "Pode ser {{candidates}}. Depois da tecla da peça, adicione a coluna ou a fileira em que ela está.",
+      "notAMove": "Isso não pode ser jogado nesta posição.",
+      "next": "Próximo lance",
+      "restart": "Voltar ao primeiro lance"
+    }
+  },
   "voiceHelp": {
     "open": "Como dizer um lance",
     "exampleLabel": "Diga “{{phrase}}” para jogar {{move}}",
@@ -1799,15 +1863,6 @@
     "keyHint": "Digite um lance como Nf3 ou e4.",
     "keyHelp": "Como digitar um lance",
     "practiceLink": "Praticar",
-    "notation": {
-      "intro": "Toque na peça e na casa de destino. Toque em ✓ para jogar. Você também pode tocar no campo de texto para usar o teclado do dispositivo.",
-      "pawn": "Peão, apenas o destino",
-      "knight": "Cavalo para f3",
-      "capture": "Bispo captura em c4",
-      "castle": "Roque curto ou longo",
-      "promotion": "Promoção a dama em e8",
-      "origin": "Cavalo da coluna b para d2"
-    },
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Fechar",
