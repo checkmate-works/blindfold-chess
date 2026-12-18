@@ -7,8 +7,8 @@ import { learnToc } from "../../features/learn/learn-toc";
 /**
  * The learn contents: a table of contents by rank, in ladder order, then
  * the columns. It is a root-stack screen, not a tab: the contents are what
- * each rank's "Learn" stage holds, so the dojo opens them, from the dojo
- * tab's last row and from a rank's "Learn" cell. Guides and articles ship
+ * each rank's "Learn" stage holds, so the dojo opens them, from the last
+ * row of a rank's screen and from a rank's "Learn" cell. Guides and articles ship
  * with the app (see `scripts/bundle-guides.ts` and
  * `scripts/bundle-learn-content.ts`), so the screen works offline. It
  * scrolls in a `TabScrollView`, which root-stack screens use as well.

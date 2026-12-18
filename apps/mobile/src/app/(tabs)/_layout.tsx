@@ -48,10 +48,11 @@ import { useTheme } from "../../theme";
  * tab, so making mypage a tab meant giving one up, and Learn is the one
  * folded into the dojo. Its contents are the guides and articles by rank,
  * in ladder order: what each rank's "Learn" stage holds. They are opened
- * from the dojo (its last row and a rank's "Learn" cell) as a root-stack
- * screen, and a guide or article is reached directly from the dojo's next
- * step, a rank's screen and a practice setup's related articles, so all
- * that is lost is one tap on the contents. The other ways to five were
+ * from the dojo (a rank's "Learn" cell and the last row of a rank's
+ * screen) as a root-stack screen, and a guide or article is reached
+ * directly from the dojo's next step, a rank's screen and a practice
+ * setup's related articles, so all that is lost is a tap or two on the
+ * contents. The other ways to five were
  * turned down: dropping home would leave the introduction and its tour
  * with nowhere to land, and "what to do now" with no first screen; merging
  * play into practice would mean rebuilding the practice list; and melting
