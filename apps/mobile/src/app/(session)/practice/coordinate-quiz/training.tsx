@@ -113,9 +113,12 @@ export default function CoordinateQuizTraining() {
 }
 
 const styles = StyleSheet.create({
+  // The turn row and the board sit at the foot of the room left above the
+  // switch, so the switch is directly under the board it dresses; centred,
+  // the board stood apart from it by half that room.
   body: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: "flex-end",
   },
   turnRow: {
     alignItems: "center",
