@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { View, StyleSheet } from "react-native";
-import { coordinatesToSquare } from "@blindfold-chess/features/coordinate-quiz";
+import {
+  STARTING_POSITION_PIECES,
+  coordinatesToSquare,
+} from "@blindfold-chess/features/coordinate-quiz";
 import type { ResolvedBoardOrientation } from "@blindfold-chess/types";
 
 import { useBoardSizeLimit, useContentWidth } from "../../../layout";
@@ -23,14 +26,21 @@ type ChessBoardProps = {
   highlights: Partial<Record<Square, SquareHighlight>>;
   onSquarePress: (square: Square) => void;
   disabled: boolean;
+  /** Draws the starting position's pieces faintly on their squares. */
+  showStartingPosition: boolean;
 };
 
-/** The coordinate-less 8×8 board, in the player's board theme. */
+/**
+ * The coordinate-less 8×8 board, in the player's board theme. Each square is
+ * named from its place and the orientation, and a backdrop piece is looked
+ * up by that name, so the pieces follow the board when it is turned to Black.
+ */
 export function ChessBoard({
   orientation,
   highlights,
   onSquarePress,
   disabled,
+  showStartingPosition,
 }: ChessBoardProps) {
   const columnWidth = useContentWidth();
   const { preferences } = useGamePreferences();
@@ -53,6 +63,11 @@ export function ChessBoard({
                 boardTheme={preferences.boardTheme}
                 disabled={disabled}
                 size={squareSize}
+                piece={
+                  showStartingPosition
+                    ? STARTING_POSITION_PIECES[square]
+                    : undefined
+                }
               />
             );
           })}
@@ -65,6 +80,7 @@ export function ChessBoard({
       disabled,
       squareSize,
       onSquarePress,
+      showStartingPosition,
     ],
   );
 

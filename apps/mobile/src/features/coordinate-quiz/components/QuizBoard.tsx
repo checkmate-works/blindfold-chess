@@ -57,6 +57,15 @@ type QuizBoardProps = {
    * the target's name stays hidden.
    */
   countdown?: number | null;
+  /**
+   * Training only: the starting position's pieces as a faint backdrop, for
+   * a beginner to tie coordinates to the pieces they know. Off unless asked
+   * for, because the timed session shares this board and must stay empty:
+   * with the pieces shown, the 32 squares of ranks 1, 2, 7 and 8 can be
+   * answered from piece memory, which a ranked run must not allow. The
+   * target's name is drawn over the pieces.
+   */
+  showStartingPosition?: boolean;
 };
 
 /**
@@ -73,6 +82,7 @@ export function QuizBoard({
   answerCorrect,
   onSquarePress,
   countdown = null,
+  showStartingPosition = false,
 }: QuizBoardProps) {
   const { chessColors } = useTheme();
   const countingDown = countdown !== null;
@@ -94,6 +104,7 @@ export function QuizBoard({
         highlights={highlights}
         onSquarePress={onSquarePress}
         disabled={!question || countingDown}
+        showStartingPosition={showStartingPosition}
       />
       {question && !showingResult && !countingDown && (
         <View style={styles.overlayContainer} pointerEvents="none">
