@@ -72,10 +72,14 @@ vi.mock("react-native", () => ({
   ScrollView: ({
     children,
     onScroll,
+    contentOffset,
+    testID,
     ref,
   }: {
     children?: ReactNode;
     onScroll: (event: ScrollEvent) => void;
+    contentOffset?: { x: number };
+    testID?: string;
     ref: Ref<{ scrollTo: (to: { x: number }) => void }>;
   }) => {
     sendScroll = onScroll;
@@ -85,10 +89,28 @@ vi.mock("react-native", () => ({
         onScroll({ nativeEvent: { contentOffset: { x } } });
       },
     }));
-    return <div>{children}</div>;
+    return (
+      <div data-testid={testID} data-offset={contentOffset?.x}>
+        {children}
+      </div>
+    );
   },
+  Pressable: ({
+    children,
+    onPress,
+    testID,
+  }: {
+    children?: ReactNode;
+    onPress: () => void;
+    testID?: string;
+  }) => (
+    <button onClick={onPress} data-testid={testID}>
+      {children}
+    </button>
+  ),
   StyleSheet: { create: (styles: unknown) => styles },
 }));
+vi.mock("lucide-react-native", () => ({ ChevronLeft: () => null }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -97,6 +119,7 @@ vi.mock("../../../theme", () => ({
   fontSize: {},
   fontWeight: {},
   spacing: {},
+  touchTarget: {},
 }));
 const spotlight = vi.hoisted(() => vi.fn());
 vi.mock("../spotlight", () => ({ useSpotlightRequest: spotlight }));
@@ -262,5 +285,77 @@ describe("help sheet", () => {
     );
     expect(dots()).toBe("2/3");
     expect(shown(1)).toBe(true);
+  });
+
+  describe("with a detail", () => {
+    const practice = (onBack?: () => void) => ({
+      title: "Practice",
+      content: <span>practice card</span>,
+      onBack,
+    });
+
+    it("draws Back to the help above the detail and calls onBack when pressed", () => {
+      const onBack = vi.fn();
+      render(
+        <PagedSheet
+          pages={pages}
+          detail={practice(onBack)}
+          visible
+          onClose={vi.fn()}
+        />,
+      );
+      expect(screen.getByText("practice card")).not.toBeNull();
+      const back = screen.getByTestId("help-sheet-back");
+      expect(back.textContent).toBe("common.backToHelp");
+      fireEvent.click(back);
+      expect(onBack).toHaveBeenCalledTimes(1);
+    });
+
+    it("draws no back row for a detail without onBack", () => {
+      render(
+        <PagedSheet
+          pages={pages}
+          detail={practice()}
+          visible
+          onClose={vi.fn()}
+        />,
+      );
+      expect(screen.queryByTestId("help-sheet-back")).toBeNull();
+    });
+
+    it("hides the pages, the dots and the page buttons while the detail is up", () => {
+      render(
+        <PagedSheet
+          pages={pages}
+          detail={practice(vi.fn())}
+          visible
+          onClose={vi.fn()}
+        />,
+      );
+      expect(screen.queryByTestId("help-sheet-pager")).toBeNull();
+      expect(screen.queryByTestId("dots")).toBeNull();
+      expect(screen.queryByRole("button", { name: "common.next" })).toBeNull();
+    });
+
+    it("comes back from the detail on the page the player left", () => {
+      const view = render(
+        <PagedSheet pages={pages} visible onClose={vi.fn()} />,
+      );
+      swipeTo(1);
+      view.rerender(
+        <PagedSheet
+          pages={pages}
+          detail={practice(vi.fn())}
+          visible
+          onClose={vi.fn()}
+        />,
+      );
+      view.rerender(<PagedSheet pages={pages} visible onClose={vi.fn()} />);
+      expect(dots()).toBe("2/3");
+      expect(shown(1)).toBe(true);
+      expect(screen.getByTestId("help-sheet-pager").dataset.offset).toBe(
+        String(SHEET_WIDTH),
+      );
+    });
   });
 });
