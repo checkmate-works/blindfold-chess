@@ -53,7 +53,7 @@ import {
   ListeningMeter,
   type VolumeSubscription,
 } from "../../voice-input/ListeningMeter";
-import { BottomSheet } from "../../../components/BottomSheet";
+import { BottomSheet, useSheetWidth } from "../../../components/BottomSheet";
 import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
@@ -326,16 +326,12 @@ export function MoveInputDock({
 
       {voice && (
         <BottomSheet
+          edgeToEdge
           visible={guide === "settings"}
           title={t("voiceInput.settingsTitle")}
           onClose={() => setGuide(null)}
         >
-          <View style={{ gap: spacing.lg }}>
-            <VoiceSettingsSections
-              settings={voice.settings}
-              onChange={voice.onSettingsChange}
-            />
-          </View>
+          <VoiceSettingsBody voice={voice} />
         </BottomSheet>
       )}
       <KeyboardHelpSheet
@@ -552,6 +548,20 @@ function ModeButton({
     >
       {children}
     </Pressable>
+  );
+}
+
+function VoiceSettingsBody({ voice }: { voice: MoveInputDockVoice }) {
+  // Constrain the rows before measuring their captions in the native sheet.
+  // Otherwise long text can push the switches past the clipped card edge.
+  const width = useSheetWidth();
+  return (
+    <View style={{ width, paddingHorizontal: spacing.lg, gap: spacing.lg }}>
+      <VoiceSettingsSections
+        settings={voice.settings}
+        onChange={voice.onSettingsChange}
+      />
+    </View>
   );
 }
 

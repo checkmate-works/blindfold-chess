@@ -77,6 +77,7 @@ vi.mock("../../../components/Button", () => ({
   ),
 }));
 vi.mock("../../../components/BottomSheet", () => ({
+  useSheetWidth: () => 390,
   BottomSheet: ({
     visible,
     onClose,
