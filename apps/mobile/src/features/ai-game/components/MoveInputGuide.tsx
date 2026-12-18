@@ -1,18 +1,39 @@
 import { Keyboard, Mic } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { BottomSheet } from "../../../components/BottomSheet";
 import {
   fontSize,
   fontWeight,
-  monoFont,
   spacing,
   touchTarget,
   useTheme,
 } from "../../../theme";
 
-export type GuidePage = "keys" | "voice" | "practice";
+/**
+ * What a link of the guide opens: the keyboard help (`keys`) or its
+ * practice (`keysPractice`), the voice help (`voice`) or its practice
+ * (`practice`).
+ */
+export type GuidePage = "keys" | "keysPractice" | "voice" | "practice";
 
+/**
+ * The closed move-input dock's guide (入力方法の案内): one row per way of
+ * entering a move, each with its two links, its help and its practice.
+ *
+ * @description
+ * The keyboard row and the voice row have the same shape, a short line and
+ * then "How to …" and "Practice", so the room the closed dock leaves is
+ * shared out evenly between the two ways of entering a move, and a player
+ * who found one practice finds the other in the same place. The helps
+ * offer their practice again on every page.
+ *
+ * The keyboard practice can always be opened: it uses no microphone. The
+ * voice practice only while the game is neither speaking nor waiting for
+ * the other side's move (`canPractice`).
+ *
+ * The keyboard help is reached only from here, with the dock closed: the
+ * open keypad panel has no "?" of its own.
+ */
 export function MoveInputGuide({
   hasVoice,
   canPractice,
@@ -24,12 +45,16 @@ export function MoveInputGuide({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  // The two "Practice" links name what they practise for a screen reader,
+  // which reads a link apart from the row that says which input it is in.
+  const accessibilityLabels: Partial<Record<GuidePage, string>> = {
+    practice: t("voiceInput.practice"),
+    keysPractice: t("keyboardHelp.practice.title"),
+  };
   const link = (page: GuidePage, label: string) => (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={
-        page === "practice" ? t("voiceInput.practice") : label
-      }
+      accessibilityLabel={accessibilityLabels[page] ?? label}
       testID={`dock-guide-${page}`}
       onPress={() => open(page)}
       disabled={page === "practice" && !canPractice}
@@ -62,6 +87,7 @@ export function MoveInputGuide({
           </Text>
           <View style={styles.links}>
             {link("keys", t("moveInputDock.keyHelp"))}
+            {link("keysPractice", t("moveInputDock.practiceLink"))}
           </View>
         </View>
       </View>
@@ -86,60 +112,6 @@ export function MoveInputGuide({
         </View>
       )}
     </ScrollView>
-  );
-}
-
-const examples = [
-  ["e4", "pawn"],
-  ["Nf3", "knight"],
-  ["Bxc4", "capture"],
-  ["O-O / O-O-O", "castle"],
-  ["e8=Q", "promotion"],
-  ["Nbd2", "origin"],
-] as const;
-
-export function KeyboardHelpSheet({
-  visible,
-  onClose,
-}: {
-  visible: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  return (
-    <BottomSheet
-      visible={visible}
-      onClose={onClose}
-      title={t("moveInputDock.keyHelp")}
-    >
-      <View style={{ gap: spacing.md }}>
-        <Text style={{ color: colors.foreground, fontSize: fontSize.md }}>
-          {t("moveInputDock.notation.intro")}
-        </Text>
-        {examples.map(([move, key]) => (
-          <View key={key} style={styles.row}>
-            <Text
-              style={[
-                styles.column,
-                { color: colors.mutedForeground, fontSize: fontSize.md },
-              ]}
-            >
-              {t(`moveInputDock.notation.${key}`)}
-            </Text>
-            <Text
-              style={{
-                fontFamily: monoFont,
-                fontSize: fontSize.md,
-                color: colors.foreground,
-              }}
-            >
-              {move}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </BottomSheet>
   );
 }
 

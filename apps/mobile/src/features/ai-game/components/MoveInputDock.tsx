@@ -57,11 +57,8 @@ import { BottomSheet, useSheetWidth } from "../../../components/BottomSheet";
 import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
-import {
-  MoveInputGuide,
-  KeyboardHelpSheet,
-  type GuidePage,
-} from "./MoveInputGuide";
+import { KeyboardHelpSheet } from "../keyboard-help/KeyboardHelpSheet";
+import { MoveInputGuide, type GuidePage } from "./MoveInputGuide";
 import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
 import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
@@ -187,6 +184,13 @@ type MoveInputDockProps = {
  * The "?" at the end of the status row opens how to say a move
  * (`VoiceHelpSheet`). The status line itself only asks for the move: one
  * example there read as the only phrase that works.
+ *
+ * While the dock is closed, its place holds the guide (`MoveInputGuide`):
+ * a row each for the keypad and the voice, each with a link to its help
+ * (`KeyboardHelpSheet`, `VoiceHelpSheet`) and to its practice, which opens
+ * inside the same help sheet. The microphone is suspended only for the
+ * voice help and the settings: the keyboard help opens only from the
+ * closed dock, where the microphone is not open.
  *
  * Where the device cannot use voice input (`voiceUnavailable`: no
  * microphone, Android before 13, no on-device recognition) the microphone
@@ -335,7 +339,9 @@ export function MoveInputDock({
         </BottomSheet>
       )}
       <KeyboardHelpSheet
-        visible={guide === "keys"}
+        visible={guide === "keys" || guide === "keysPractice"}
+        practicing={guide === "keysPractice"}
+        onPractice={() => setGuide("keysPractice")}
         onClose={() => setGuide(null)}
       />
       {voice && (
