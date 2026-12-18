@@ -6,6 +6,13 @@
  * `[![alt](badge.svg)](store-url)`). Inline markup (bold, italic, code,
  * links, images, `$` math) is split by {@link parseInline}.
  *
+ * An image may carry a title, `![alt](src "phone")`. The title `phone` is
+ * the web's mark for a tall app screenshot shown in a drawn phone
+ * (`PHONE_FRAME_TITLE` in the web's `MarkdownRenderer`); one or more such
+ * images alone on a line, or on consecutive lines, become one
+ * `phoneImages` block and stand side by side, as on the web. Any other
+ * title is read and ignored, so the image still shows.
+ *
  * The web renders the same markdown with remark and KaTeX; neither runs in
  * React Native, and the articles' math is simple enough (absolute values,
  * coordinate pairs, `\max`, `\in`) that plain text with the LaTeX commands
@@ -18,7 +25,7 @@ export type MdInline =
   | { type: "italic"; children: MdInline[] }
   | { type: "code"; text: string }
   | { type: "math"; text: string }
-  | { type: "image"; alt: string; src: string }
+  | { type: "image"; alt: string; src: string; title?: string }
   | { type: "link"; href: string; children: MdInline[] };
 
 export type MdListItem = { inline: MdInline[]; children: MdBlock[] };
@@ -32,13 +39,17 @@ export type MdBlock =
   | { type: "rule" }
   | { type: "code"; text: string }
   | { type: "math"; text: string }
-  | { type: "image"; alt: string; src: string; href?: string };
+  | { type: "image"; alt: string; src: string; href?: string }
+  | { type: "phoneImages"; images: { alt: string; src: string }[] };
 
-const IMAGE_SOURCE = String.raw`!\[([^\]]*)\]\(([^)\s]*)\)`;
-/** `![alt](src)`: groups 1 alt, 2 src. */
+/** The image title that asks for the phone frame. */
+export const PHONE_FRAME_TITLE = "phone";
+
+const IMAGE_SOURCE = String.raw`!\[([^\]]*)\]\(([^)\s]*)(?:\s+"([^"]*)")?\)`;
+/** `![alt](src)` or `![alt](src "title")`: groups 1 alt, 2 src, 3 title. */
 const IMAGE = new RegExp(`^${IMAGE_SOURCE}`);
 /**
- * `[![alt](src)](href)`: groups 1 the image, 2 alt, 3 src, 4 href. Matched
+ * `[![alt](src)](href)`: groups 1 the image, 2 alt, 3 src, 4 title, 5 href. Matched
  * before plain links, whose text ends at the first `]` (the image's own).
  */
 const LINKED_IMAGE = new RegExp(
@@ -101,10 +112,15 @@ export function parseInline(source: string): MdInline[] {
       out.push({ type: "math", text: latexToText(m[1]) });
     } else if ((m = rest.match(IMAGE))) {
       flush();
-      out.push({ type: "image", alt: m[1], src: m[2] });
+      out.push({
+        type: "image",
+        alt: m[1],
+        src: m[2],
+        ...(m[3] !== undefined && { title: m[3] }),
+      });
     } else if ((m = rest.match(LINKED_IMAGE))) {
       flush();
-      out.push({ type: "link", href: m[4], children: parseInline(m[1]) });
+      out.push({ type: "link", href: m[5], children: parseInline(m[1]) });
     } else if ((m = rest.match(/^\[([^\]]+)\]\(([^)\s]*)\)/))) {
       flush();
       out.push({ type: "link", href: m[2], children: parseInline(m[1]) });
@@ -134,12 +150,35 @@ function splitRow(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
+/**
+ * The images of a line that holds nothing but phone-framed images (spaces
+ * between them aside), or null for any other line.
+ */
+function phoneFramed(nodes: MdInline[]): { alt: string; src: string }[] | null {
+  const images: { alt: string; src: string }[] = [];
+  for (const node of nodes) {
+    if (node.type === "text" && node.text.trim() === "") continue;
+    if (
+      node.type !== "image" ||
+      node.title !== PHONE_FRAME_TITLE ||
+      !node.src
+    ) {
+      return null;
+    }
+    images.push({ alt: node.alt, src: node.src });
+  }
+  return images.length > 0 ? images : null;
+}
+
 /** A line that is one image, or one image as a link's text, else null. */
 function imageBlock(line: string): MdBlock | null {
   const nodes = parseInline(line);
+  const phoneImages = phoneFramed(nodes);
+  if (phoneImages) return { type: "phoneImages", images: phoneImages };
   if (nodes.length !== 1) return null;
   const [node] = nodes;
-  if (node.type === "image") return node;
+  if (node.type === "image")
+    return { type: "image", alt: node.alt, src: node.src };
   if (
     node.type === "link" &&
     node.children.length === 1 &&
@@ -212,8 +251,16 @@ function parseLines(lines: string[]): MdBlock[] {
 
     const image = imageBlock(trimmed);
     if (image) {
-      blocks.push(image);
       i += 1;
+      // Phone-framed images on the lines right below belong to the same
+      // row: the web reads consecutive lines as one paragraph.
+      while (image.type === "phoneImages" && i < lines.length) {
+        const next = imageBlock(lines[i].trim());
+        if (next?.type !== "phoneImages") break;
+        image.images.push(...next.images);
+        i += 1;
+      }
+      blocks.push(image);
       continue;
     }
 

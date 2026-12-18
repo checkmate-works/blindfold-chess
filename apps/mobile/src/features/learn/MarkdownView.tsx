@@ -2,7 +2,7 @@ import { LEARN_RASTER_IMAGES } from "./generated/raster-images";
 import { OperaGameDiagram } from "./OperaGameDiagram";
 import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
 import { LearnDiagram } from "./LearnDiagram";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Image,
@@ -16,6 +16,7 @@ import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { SvgXml } from "react-native-svg";
 
+import { backendConfig } from "../../auth/supabase-client";
 import { ExternalTextLink } from "../../components/ExternalLink";
 import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
@@ -31,11 +32,13 @@ import {
   spacing,
   monoFont,
   touchTarget,
+  withAlpha,
 } from "../../theme";
 import { LEARN_IMAGES } from "./generated/images";
 import { linkTarget } from "./link-target";
 import { parseMarkdown } from "./markdown";
 import type { MdBlock, MdInline } from "./markdown";
+import { phoneScreenshotSize, remoteImageUri } from "./remote-image";
 
 /** Width / height of an SVG from its viewBox, or 1 when it has none. */
 function svgAspect(xml: string): number {
@@ -51,8 +54,11 @@ function svgAspect(xml: string): number {
  * (see `markdown.ts` for the subset). Links into the app (`/learn/…`,
  * `/practice/…`, `/announcements/…`) navigate inside it; other sites, and
  * the web app's other pages written as a path (`/en/android-beta`), open in
- * the browser (`link-target.ts`). The figures are the web's
- * SVGs, bundled. Shared learning demos are rendered as native controls.
+ * the browser (`link-target.ts`). The learn articles' figures are the
+ * web's SVGs and screenshots, bundled. An image that is not bundled (an
+ * announcement's, written after the app was built) is loaded from the web
+ * app, and one titled `phone` is drawn in a phone frame as the web draws it.
+ * Shared learning demos are rendered as native controls.
  */
 export function MarkdownView({ source }: { source: string }) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
@@ -262,6 +268,142 @@ function LinkedImage({
   );
 }
 
+/**
+ * Where a path such as `/images/…` is loaded from: the web app that served
+ * the announcement, which is the production site in a release build and
+ * the local dev server in a development build.
+ */
+const IMAGE_ORIGIN = backendConfig?.apiOrigin ?? WEB_ORIGIN;
+
+/** Width / height an image reports when it has loaded, or null. */
+function loadedAspect(source: {
+  width?: number;
+  height?: number;
+}): number | null {
+  const { width, height } = source ?? {};
+  return width && height && width > 0 && height > 0 ? width / height : null;
+}
+
+/**
+ * An image loaded from the web: one an announcement names that the app
+ * does not bundle. It is fitted into a 16:9 box, as the web's renderer
+ * does with every raster image, so the box holds its room before the
+ * image arrives. When it cannot be loaded, its alt text stands in.
+ */
+function RemoteFigure({ uri, alt }: { uri: string; alt: string }) {
+  const { colors } = useTheme();
+  const width = useContentWidth();
+  const [failed, setFailed] = useState(false);
+  const imageWidth = Math.min(width - spacing.lg * 2, 420);
+  if (failed) {
+    return alt ? (
+      <Text style={[styles.caption, { color: colors.mutedForeground }]}>
+        {alt}
+      </Text>
+    ) : null;
+  }
+  return (
+    <View style={styles.figure}>
+      <Image
+        source={{ uri }}
+        accessibilityLabel={alt}
+        resizeMode="contain"
+        onError={() => setFailed(true)}
+        style={{ width: imageWidth, height: (imageWidth * 9) / 16 }}
+      />
+    </View>
+  );
+}
+
+/** Height of a phone-framed screenshot with the row to itself: the web's `h-64`. */
+const PHONE_FRAME_HEIGHT = 256;
+const PHONE_BEZEL = 4;
+/**
+ * Width / height assumed until the image has loaded and reports its own:
+ * the app's Android screenshots on the web (540 × 995). The frame then
+ * already has close to its final shape, and only its width settles.
+ */
+const PHONE_DEFAULT_ASPECT = 540 / 995;
+
+/** One screenshot in a drawn phone: the border is the bezel. */
+function PhoneScreenshot({
+  uri,
+  alt,
+  maxWidth,
+}: {
+  uri: string;
+  alt: string;
+  maxWidth: number;
+}) {
+  const { colors } = useTheme();
+  const [aspect, setAspect] = useState(PHONE_DEFAULT_ASPECT);
+  const { width, height } = phoneScreenshotSize(
+    aspect,
+    maxWidth - PHONE_BEZEL * 2,
+    PHONE_FRAME_HEIGHT - PHONE_BEZEL * 2,
+  );
+  return (
+    <View
+      style={[
+        styles.phoneBezel,
+        {
+          borderColor: withAlpha(colors.foreground, 0.8),
+          backgroundColor: colors.background,
+        },
+      ]}
+    >
+      <Image
+        source={{ uri }}
+        accessibilityLabel={alt}
+        resizeMode="cover"
+        onLoad={(event) => {
+          const loaded = loadedAspect(event.nativeEvent?.source);
+          if (loaded) setAspect(loaded);
+        }}
+        style={{ width, height }}
+      />
+    </View>
+  );
+}
+
+/**
+ * Screenshots titled `phone`, side by side on a sunken panel: the web's
+ * phone frame, which is the Android early-access modal's way of showing a
+ * slide. Each takes an equal share of the row and is at most as tall as a
+ * single one, so three still fit a narrow phone.
+ */
+function PhoneScreenshots({
+  images,
+}: {
+  images: { alt: string; src: string }[];
+}) {
+  const { colors } = useTheme();
+  const width = useContentWidth();
+  const drawable = images.flatMap(({ alt, src }) => {
+    const uri = remoteImageUri(src, IMAGE_ORIGIN);
+    return uri ? [{ alt, uri }] : [];
+  });
+  if (drawable.length === 0) return null;
+  const panelWidth = Math.min(width - spacing.lg * 2, 420);
+  const share =
+    (panelWidth - spacing.md * 2 - spacing.sm * (drawable.length - 1)) /
+    drawable.length;
+  return (
+    <View style={styles.figure}>
+      <View
+        style={[
+          styles.phonePanel,
+          { width: panelWidth, backgroundColor: colors.muted },
+        ]}
+      >
+        {drawable.map((image, i) => (
+          <PhoneScreenshot key={i} {...image} maxWidth={share} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function Block({ block, first }: { block: MdBlock; first?: boolean }) {
   const { colors } = useTheme();
   const width = useContentWidth();
@@ -390,6 +532,8 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
           {block.text}
         </Text>
       );
+    case "phoneImages":
+      return <PhoneScreenshots images={block.images} />;
     case "image": {
       if (block.href) return <LinkedImage {...block} href={block.href} />;
       if (block.alt === "demo:opera-game") return <OperaGameDiagram />;
@@ -417,7 +561,10 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
       if (block.alt === "demo:coordinate-board")
         return <LearnDiagram kind="coordinates" />;
       const xml = LEARN_IMAGES[block.src];
-      if (!xml) return null;
+      if (!xml) {
+        const uri = remoteImageUri(block.src, IMAGE_ORIGIN);
+        return uri ? <RemoteFigure uri={uri} alt={block.alt} /> : null;
+      }
       const imageWidth = Math.min(width - spacing.lg * 2, 420);
       return (
         <View style={styles.figure} accessibilityLabel={block.alt}>
@@ -524,6 +671,19 @@ const styles = StyleSheet.create({
   figure: {
     alignItems: "center",
     gap: spacing.xs,
+  },
+  phonePanel: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+  },
+  phoneBezel: {
+    borderWidth: PHONE_BEZEL,
+    borderRadius: 16,
+    overflow: "hidden",
   },
   linkedFigure: {
     alignItems: "flex-start",
