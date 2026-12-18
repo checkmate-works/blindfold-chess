@@ -1811,7 +1811,6 @@
     "voice": "Voice",
     "close": "Close",
     "backspace": "Delete one character (hold to delete all)",
-    "autoSubmit": "Play a legal move as soon as it is heard",
     "clear": "Clear the move",
     "field": "Move being entered",
     "switchToKeys": "Switch to the keyboard",

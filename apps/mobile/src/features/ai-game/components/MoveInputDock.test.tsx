@@ -11,6 +11,8 @@ vi.mock("react-native", () => {
   return {
     StyleSheet: { create: (s: unknown) => s },
     View: Box,
+    TextInput: () => null,
+    AccessibilityInfo: { isReduceMotionEnabled: async () => false },
     Text: Box,
     ScrollView: Box,
     Keyboard: { dismiss: vi.fn() },
@@ -33,6 +35,12 @@ vi.mock("react-native", () => {
 vi.mock("lucide-react-native", () => ({
   Keyboard: () => null,
   Mic: () => null,
+  MicOff: () => null,
+  Settings: () => null,
+  Delete: () => null,
+  Check: () => null,
+  ChevronDown: () => null,
+  ArrowLeftRight: () => null,
 }));
 vi.mock("../../../theme", () => ({
   fontSize: {},
@@ -43,7 +51,26 @@ vi.mock("../../../theme", () => ({
   monoFont: "mono",
   useTheme: () => ({ colors: {} }),
 }));
-vi.mock("../../../components", () => ({}));
+vi.mock("../../../components", () => ({
+  InfoButton: () => null,
+  ListSection: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  SwitchRow: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: boolean;
+    onChange: (v: boolean) => void;
+  }) => (
+    <button aria-pressed={value} onClick={() => onChange(!value)}>
+      {label}
+    </button>
+  ),
+  ListRow: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <button onClick={onPress}>{title}</button>
+  ),
+}));
 vi.mock("../../../components/Button", () => ({
   Button: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <button onClick={onPress}>{title}</button>
@@ -52,11 +79,19 @@ vi.mock("../../../components/Button", () => ({
 vi.mock("../../../components/BottomSheet", () => ({
   BottomSheet: ({
     visible,
+    onClose,
     children,
   }: {
     visible: boolean;
+    onClose: () => void;
     children: ReactNode;
-  }) => (visible ? children : null),
+  }) =>
+    visible ? (
+      <>
+        {children}
+        <button onClick={onClose}>dismiss</button>
+      </>
+    ) : null,
 }));
 vi.mock("../../help/PagedSheet", () => ({
   PagedSheet: ({
@@ -81,9 +116,9 @@ vi.mock("../../voice-input/VoicePracticeSheet", () => ({
   VoicePractice: () => <div>practice session</div>,
 }));
 vi.mock("../../voice-input/ListeningMeter", () => ({}));
-vi.mock("./ButtonInput", () => ({ ACTION_ICON_SIZE: 20 }));
+vi.mock("./ButtonInput", () => ({ ACTION_ICON_SIZE: 20, Key: () => null }));
 vi.mock("@blindfold-chess/features/ai-game/notation-input/client", () => ({
-  useNotationInput: () => ({}),
+  useNotationInput: () => ({ state: { input: "" } }),
 }));
 const props = {
   fen: "",
@@ -146,4 +181,42 @@ it("allows direct practice only once the player can speak", () => {
   view.rerender(<MoveInputDock {...props} voice={voice} />);
   practice();
   expect(screen.getByText("practice session")).toBeTruthy();
+});
+
+it("keeps auto-submit in the dock and shares all four settings while the microphone is suspended", () => {
+  const suspend = vi.fn();
+  const change = vi.fn();
+  const panel = (autoSubmit: boolean) => (
+    <MoveInputDock
+      {...props}
+      mode="voice"
+      voice={{
+        ...voice,
+        settings: { ...voice.settings, autoSubmit },
+        onHelpOpenChange: suspend,
+        onSettingsChange: change,
+      }}
+    />
+  );
+  const view = render(panel(true));
+  const auto = "voiceInput.autoSubmit";
+  expect(screen.queryByText("voiceInput.spokenGuidance")).toBeNull();
+  fireEvent.click(screen.getByText(auto));
+  expect(change).toHaveBeenCalledWith({ autoSubmit: false });
+  view.rerender(panel(false));
+  fireEvent.click(screen.getByText("voiceInput.moreSettings"));
+  expect(suspend.mock.calls).toEqual([[true]]);
+  expect(screen.getAllByText(auto)[1].getAttribute("aria-pressed")).toBe(
+    "false",
+  );
+  expect(screen.getByText("voiceInput.speakOwnMoves")).toBeTruthy();
+  expect(screen.getByText("voiceInput.speakAiMoves")).toBeTruthy();
+  fireEvent.click(screen.getByText("voiceInput.spokenGuidance"));
+  expect(change).toHaveBeenLastCalledWith({ spokenGuidance: true });
+  fireEvent.click(screen.getAllByText(auto)[1]);
+  expect(change).toHaveBeenLastCalledWith({ autoSubmit: true });
+  view.rerender(panel(true));
+  fireEvent.click(screen.getByText("dismiss"));
+  expect(suspend.mock.calls).toEqual([[true], [false]]);
+  expect(screen.getByText(auto).getAttribute("aria-pressed")).toBe("true");
 });

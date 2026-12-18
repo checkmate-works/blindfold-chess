@@ -1811,7 +1811,6 @@
     "voice": "Voz",
     "close": "Fechar",
     "backspace": "Apagar um caractere (segure para apagar tudo)",
-    "autoSubmit": "Jogar um lance legal assim que for ouvido",
     "clear": "Apagar o lance",
     "field": "Lance sendo inserido",
     "switchToKeys": "Mudar para o teclado",

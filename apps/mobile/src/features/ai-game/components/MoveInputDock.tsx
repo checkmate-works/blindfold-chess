@@ -25,6 +25,7 @@ import {
   Keyboard,
   Mic,
   MicOff,
+  Settings,
   Trash2,
   Volume2,
 } from "lucide-react-native";
@@ -35,6 +36,7 @@ import type { AlgebraicNotation } from "@blindfold-chess/types";
 import {
   Button,
   InfoButton,
+  ListRow,
   ListSection,
   SwitchRow,
 } from "../../../components";
@@ -51,6 +53,8 @@ import {
   ListeningMeter,
   type VolumeSubscription,
 } from "../../voice-input/ListeningMeter";
+import { BottomSheet } from "../../../components/BottomSheet";
+import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
 import {
@@ -96,7 +100,7 @@ export type MoveInputDockVoice = {
   subscribeVolume: VolumeSubscription;
   onToggleMicrophone: () => void;
   /**
-   * Told when the help on how to say a move opens and closes: the
+   * Told when voice help, practice or settings opens and closes: the
    * microphone must be closed while it is up, since a player reading an
    * example aloud would play it.
    */
@@ -226,19 +230,20 @@ export function MoveInputDock({
   const shown: InputDockMode =
     mode === "voice" && !voice && !voiceUnavailable ? "keys" : mode;
   const hasVoice = voice !== undefined || voiceUnavailable !== undefined;
-  const [guide, setGuide] = useState<GuidePage | null>(null);
+  const [guide, setGuide] = useState<GuidePage | "settings" | null>(null);
   const onHelpOpenChange = voice?.onHelpOpenChange;
   const voiceGuideOpen = guide === "voice" || guide === "practice";
+  const suspendVoice = voiceGuideOpen || guide === "settings";
   useEffect(() => {
-    if (!voiceGuideOpen || !onHelpOpenChange) return;
+    if (!suspendVoice || !onHelpOpenChange) return;
     onHelpOpenChange(true);
     return () => onHelpOpenChange(false);
-  }, [voiceGuideOpen, onHelpOpenChange]);
+  }, [suspendVoice, onHelpOpenChange]);
   const canPractice =
     !!voice &&
     voice.status.kind !== "speaking" &&
     voice.status.kind !== "waiting";
-  const openGuide = (page: GuidePage) => {
+  const openGuide = (page: GuidePage | "settings") => {
     SystemKeyboard.dismiss();
     setGuide(page);
   };
@@ -298,7 +303,11 @@ export function MoveInputDock({
               switchLabel={t("moveInputDock.switchToKeys")}
               onClose={() => changeMode("closed")}
             />
-            <VoicePanel voice={voice} onHelp={() => openGuide("voice")} />
+            <VoicePanel
+              voice={voice}
+              onHelp={() => openGuide("voice")}
+              onSettings={() => openGuide("settings")}
+            />
           </>
         )}
         {shown === "voice" && voiceUnavailable && (
@@ -315,6 +324,20 @@ export function MoveInputDock({
         )}
       </View>
 
+      {voice && (
+        <BottomSheet
+          visible={guide === "settings"}
+          title={t("voiceInput.settingsTitle")}
+          onClose={() => setGuide(null)}
+        >
+          <View style={{ gap: spacing.lg }}>
+            <VoiceSettingsSections
+              settings={voice.settings}
+              onChange={voice.onSettingsChange}
+            />
+          </View>
+        </BottomSheet>
+      )}
       <KeyboardHelpSheet
         visible={guide === "keys"}
         onClose={() => setGuide(null)}
@@ -535,9 +558,11 @@ function ModeButton({
 function VoicePanel({
   voice,
   onHelp,
+  onSettings,
 }: {
   voice: MoveInputDockVoice;
   onHelp: () => void;
+  onSettings: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -678,32 +703,15 @@ function VoicePanel({
 
       <ListSection>
         <SwitchRow
-          label={t("moveInputDock.autoSubmit")}
+          label={t("voiceInput.autoSubmit")}
           value={voice.settings.autoSubmit}
           onChange={(autoSubmit) => voice.onSettingsChange({ autoSubmit })}
           testID="dock-auto-submit"
         />
-        <SwitchRow
-          label={t("voiceInput.speakAiMoves")}
-          value={voice.settings.speakAiMoves}
-          onChange={(speakAiMoves) => voice.onSettingsChange({ speakAiMoves })}
-          testID="dock-speak-ai-moves"
-        />
-        <SwitchRow
-          label={t("voiceInput.spokenGuidance")}
-          value={voice.settings.spokenGuidance}
-          onChange={(spokenGuidance) =>
-            voice.onSettingsChange({ spokenGuidance })
-          }
-          testID="dock-spokenGuidance"
-        />
-        <SwitchRow
-          label={t("voiceInput.speakOwnMoves")}
-          value={voice.settings.speakOwnMoves}
-          onChange={(speakOwnMoves) =>
-            voice.onSettingsChange({ speakOwnMoves })
-          }
-          testID="dock-speakOwnMoves"
+        <ListRow
+          title={t("voiceInput.moreSettings")}
+          leading={<Settings size={20} color={colors.mutedForeground} />}
+          onPress={onSettings}
         />
       </ListSection>
     </ScrollView>
@@ -854,13 +862,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   voiceContent: {
+    flexGrow: 1,
+    justifyContent: "space-between",
     gap: spacing.sm,
   },
   status: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    paddingVertical: spacing.xs,
   },
   statusMark: {
     width: STATUS_MARK_SIZE,
