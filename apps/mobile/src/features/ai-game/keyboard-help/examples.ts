@@ -143,6 +143,36 @@ export const KEYBOARD_PRACTICE_TARGETS: readonly KeyboardHelpExample[] =
       index,
   );
 
+/**
+ * Where the practice starts when it is opened from a page of the keyboard
+ * help: the task of the page's first example (the same position and move),
+ * and the first task for `editing`, which has no example.
+ *
+ * @description
+ * Each page of the help carries the way into the practice, and it is the
+ * only way in, so it starts on the move the player has just read about:
+ * reaching the castling task would otherwise take swiping past the four
+ * before it, of eleven. Apple's HIG suggests a way to go straight to any
+ * item once a row runs past about ten; a help page per chapter is that way
+ * here. A screen listing the tasks to choose from was not added: it would
+ * be one more screen between the help and the practice.
+ */
+export const KEYBOARD_PRACTICE_START: Readonly<
+  Record<KeyboardHelpPageKey, number>
+> = Object.fromEntries(
+  KEYBOARD_HELP_PAGES.map(({ key, examples }) => [
+    key,
+    practiceIndexOf(examples[0]),
+  ]),
+) as Record<KeyboardHelpPageKey, number>;
+
+function practiceIndexOf(example: KeyboardHelpExample | undefined): number {
+  if (!example) return 0;
+  return KEYBOARD_PRACTICE_TARGETS.findIndex(
+    (target) => target.fen === example.fen && target.san === example.san,
+  );
+}
+
 /** One key of the SAN keypad: a character, or a castling key. */
 export type KeyToken = NotationChar | CastlingToken;
 

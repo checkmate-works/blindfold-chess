@@ -7,7 +7,11 @@ import {
 } from "@blindfold-chess/features/ai-game/spoken-move";
 import type { Locale } from "@blindfold-chess/types";
 
-import { VOICE_HELP_PAGES } from "./help-examples";
+import {
+  VOICE_HELP_PAGES,
+  VOICE_PRACTICE_START,
+  VOICE_PRACTICE_TARGETS,
+} from "./help-examples";
 
 const LOCALES: readonly Locale[] = ["en", "ja", "es", "pt-BR"];
 
@@ -64,3 +68,28 @@ it.each(LOCALES)(
     }
   },
 );
+
+describe("the voice practice", () => {
+  it("asks ten moves, none twice", () => {
+    expect(VOICE_PRACTICE_TARGETS).toHaveLength(10);
+    const pairs = VOICE_PRACTICE_TARGETS.map((e) => `${e.fen} ${e.san}`);
+    expect(new Set(pairs).size).toBe(pairs.length);
+  });
+
+  it.each(VOICE_HELP_PAGES)(
+    "opened from the $key page, starts on a move that page shows",
+    ({ key, examples }) => {
+      const start = VOICE_PRACTICE_START[key];
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(start).toBeLessThan(VOICE_PRACTICE_TARGETS.length);
+      const target = VOICE_PRACTICE_TARGETS[start];
+      expect(
+        examples.some((e) => e.fen === target.fen && e.san === target.san),
+      ).toBe(true);
+    },
+  );
+
+  it("opens on the e4 card from the trouble page", () => {
+    expect(VOICE_PRACTICE_TARGETS[VOICE_PRACTICE_START.trouble].san).toBe("e4");
+  });
+});

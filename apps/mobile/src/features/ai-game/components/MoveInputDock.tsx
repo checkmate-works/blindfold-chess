@@ -186,11 +186,17 @@ type MoveInputDockProps = {
  * example there read as the only phrase that works.
  *
  * While the dock is closed, its place holds the guide (`MoveInputGuide`):
- * a row each for the keypad and the voice, each with a link to its help
- * (`KeyboardHelpSheet`, `VoiceHelpSheet`) and to its practice, which opens
- * inside the same help sheet. The microphone is suspended only for the
- * voice help and the settings: the keyboard help opens only from the
- * closed dock, where the microphone is not open.
+ * a row each for the keypad and the voice, each with a single link, to its
+ * help (`KeyboardHelpSheet`, `VoiceHelpSheet`). The practice is reached
+ * only from the help's pages and opens inside the same help sheet, which
+ * keeps whether it is open: the dock only knows which help is up (`guide`).
+ * Separate links to the help and the practice let a player who went to
+ * practise skip how to write a move, and one who read the help miss the
+ * practice. Because the voice help stays open through its practice, the
+ * microphone's suspension for the voice help (`guide === "voice"`) covers
+ * the practice with no case of its own. The microphone is suspended only
+ * for the voice help and the settings: the keyboard help opens only from
+ * the closed dock, where the microphone is not open.
  *
  * Where the device cannot use voice input (`voiceUnavailable`: no
  * microphone, Android before 13, no on-device recognition) the microphone
@@ -236,7 +242,7 @@ export function MoveInputDock({
   const hasVoice = voice !== undefined || voiceUnavailable !== undefined;
   const [guide, setGuide] = useState<GuidePage | "settings" | null>(null);
   const onHelpOpenChange = voice?.onHelpOpenChange;
-  const voiceGuideOpen = guide === "voice" || guide === "practice";
+  const voiceGuideOpen = guide === "voice";
   const suspendVoice = voiceGuideOpen || guide === "settings";
   useEffect(() => {
     if (!suspendVoice || !onHelpOpenChange) return;
@@ -270,11 +276,7 @@ export function MoveInputDock({
     <View>
       <View style={styles.panel}>
         {shown === "closed" && (
-          <MoveInputGuide
-            hasVoice={!!voice}
-            canPractice={canPractice}
-            open={openGuide}
-          />
+          <MoveInputGuide hasVoice={!!voice} open={openGuide} />
         )}
         {shown === "keys" && (
           <>
@@ -339,16 +341,13 @@ export function MoveInputDock({
         </BottomSheet>
       )}
       <KeyboardHelpSheet
-        visible={guide === "keys" || guide === "keysPractice"}
-        practicing={guide === "keysPractice"}
-        onPractice={() => setGuide("keysPractice")}
+        visible={guide === "keys"}
         onClose={() => setGuide(null)}
       />
       {voice && (
         <VoiceHelpSheet
           visible={voiceGuideOpen}
-          practicing={guide === "practice"}
-          onPractice={canPractice ? () => setGuide("practice") : undefined}
+          canPractice={canPractice}
           onClose={() => setGuide(null)}
         />
       )}
