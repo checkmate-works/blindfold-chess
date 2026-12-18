@@ -16,7 +16,9 @@ import { PracticeTrainingScreen } from "../../../../components";
 import {
   QuizBoard,
   QuizTurnIndicator,
+  StartingPositionSwitch,
 } from "../../../../features/coordinate-quiz/components";
+import { useTrainingBoardSettings } from "../../../../features/coordinate-quiz/hooks";
 import { BOARD_ORIENTATIONS } from "../../../../features/coordinate-quiz/lib/types";
 import type {
   BoardOrientation,
@@ -56,6 +58,16 @@ export default function CoordinateQuizTraining() {
     feedbackDelayMs: COORDINATE_QUIZ_FEEDBACK_MS,
   });
 
+  const {
+    settings: trainingBoard,
+    updateSettings: updateTrainingBoard,
+    isLoaded: trainingBoardLoaded,
+  } = useTrainingBoardSettings();
+  const onShowStartingPositionChange = useCallback(
+    (show: boolean) => updateTrainingBoard({ showStartingPosition: show }),
+    [updateTrainingBoard],
+  );
+
   const onSquarePress = useCallback(
     (square: Square) => handleAnswer(square, false, answerHaptics),
     [handleAnswer],
@@ -66,7 +78,9 @@ export default function CoordinateQuizTraining() {
 
   return (
     <PracticeTrainingScreen
-      isReady={hasQuestions && currentQuestion !== null}
+      // Waits for the stored switch too, so a board the player left with
+      // the pieces on does not draw empty first and fill a moment later.
+      isReady={hasQuestions && currentQuestion !== null && trainingBoardLoaded}
       correctCount={correctCount}
       incorrectCount={incorrectCount}
       onEnd={close}
@@ -86,9 +100,15 @@ export default function CoordinateQuizTraining() {
           answeredSquare={answered?.userAnswerData ?? null}
           answerCorrect={answered?.correct ?? false}
           onSquarePress={onSquarePress}
+          showStartingPosition={trainingBoard.showStartingPosition}
         />
       }
-    />
+    >
+      <StartingPositionSwitch
+        value={trainingBoard.showStartingPosition}
+        onChange={onShowStartingPositionChange}
+      />
+    </PracticeTrainingScreen>
   );
 }
 
