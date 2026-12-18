@@ -16,6 +16,7 @@ export type VoiceInputSettings = {
    * Together with listening again once it is read, this is what lets a
    * game be played by ear alone.
    */
+  spokenGuidance: boolean;
   speakAiMoves: boolean;
   speakOwnMoves: boolean;
 };
@@ -23,6 +24,7 @@ export type VoiceInputSettings = {
 export const DEFAULT_VOICE_INPUT_SETTINGS: VoiceInputSettings = {
   autoSubmit: true,
   speakOwnMoves: false,
+  spokenGuidance: false,
   speakAiMoves: true,
 };
 

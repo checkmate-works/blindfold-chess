@@ -107,6 +107,14 @@ export function BoardPreferencesSection() {
               onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
             />
             <SwitchRow
+              label={t("voiceInput.spokenGuidance")}
+              description={t("voiceInput.spokenGuidanceDescription")}
+              value={voiceSettings.spokenGuidance}
+              onChange={(spokenGuidance) =>
+                updateVoiceSettings({ spokenGuidance })
+              }
+            />
+            <SwitchRow
               label={t("voiceInput.speakOwnMoves")}
               description={t("voiceInput.speakOwnMovesDescription")}
               value={voiceSettings.speakOwnMoves}

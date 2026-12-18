@@ -467,6 +467,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     suspended: voiceHelpOpen,
     autoSubmit: voiceSettings.autoSubmit,
     speakOwnMoves: voiceSettings.speakOwnMoves,
+    spokenGuidance: voiceSettings.spokenGuidance,
     speakAiMoves: voiceSettings.speakAiMoves,
     ply,
     ownMove:

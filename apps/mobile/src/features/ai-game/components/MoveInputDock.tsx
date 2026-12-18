@@ -547,9 +547,11 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
       mark = "speaking";
       title = `「${status.text}」`;
       body =
-        status.source === "own"
-          ? t("voiceInput.readingOwn")
-          : t("moveInputDock.status.speaking");
+        status.source === "guide"
+          ? t("voiceInput.guideTitle")
+          : status.source === "own"
+            ? t("voiceInput.readingOwn")
+            : t("moveInputDock.status.speaking");
       break;
     case "waiting":
       title = t("moveInputDock.status.waiting");
@@ -659,6 +661,14 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           value={voice.settings.speakAiMoves}
           onChange={(speakAiMoves) => voice.onSettingsChange({ speakAiMoves })}
           testID="dock-speak-ai-moves"
+        />
+        <SwitchRow
+          label={t("voiceInput.spokenGuidance")}
+          value={voice.settings.spokenGuidance}
+          onChange={(spokenGuidance) =>
+            voice.onSettingsChange({ spokenGuidance })
+          }
+          testID="dock-spokenGuidance"
         />
         <SwitchRow
           label={t("voiceInput.speakOwnMoves")}

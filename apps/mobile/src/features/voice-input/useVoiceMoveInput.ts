@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Localization from "expo-localization";
 import {
+  tokenizeSpokenMove,
   matchSpokenMove,
   spokenMovePhrases,
 } from "@blindfold-chess/features/ai-game/spoken-move";
@@ -76,6 +77,8 @@ type Options = {
   onUnsureMove: (san: AlgebraicNotation) => void;
   onNotice: (notice: VoiceNotice) => void;
   /** For tests; the device's recognizer otherwise. */
+  origins?: Record<string, AlgebraicNotation>;
+  stopOnNotice?: boolean;
   recognizer?: SpeechRecognizer | null;
 };
 
@@ -115,6 +118,8 @@ export function useVoiceMoveInput({
   onMove,
   onUnsureMove,
   onNotice,
+  origins,
+  stopOnNotice,
   recognizer = getSpeechRecognizer(),
 }: Options) {
   const { i18n } = useTranslation();
@@ -144,9 +149,25 @@ export function useVoiceMoveInput({
 
   // The latest of everything a result is read with: the transcript of an
   // utterance arrives after renders that may have replaced them.
-  const latest = useRef({ fen, locale, onMove, onUnsureMove, onNotice });
+  const latest = useRef({
+    fen,
+    locale,
+    onMove,
+    onUnsureMove,
+    onNotice,
+    origins,
+    stopOnNotice,
+  });
   useEffect(() => {
-    latest.current = { fen, locale, onMove, onUnsureMove, onNotice };
+    latest.current = {
+      fen,
+      locale,
+      onMove,
+      onUnsureMove,
+      onNotice,
+      origins,
+      stopOnNotice,
+    };
   });
 
   const cancel = useCallback(() => {
@@ -213,7 +234,10 @@ export function useVoiceMoveInput({
     const unsubscribe = recognizer.listen(
       {
         lang,
-        phrases: spokenMovePhrases(latest.current.fen, latest.current.locale),
+        phrases: [
+          ...Object.keys(latest.current.origins ?? {}),
+          ...spokenMovePhrases(latest.current.fen, latest.current.locale),
+        ],
       },
       {
         onStart: () => {
@@ -229,6 +253,24 @@ export function useVoiceMoveInput({
           // A final is answered with a move or a notice, which says what
           // was heard itself.
           setHeard(isFinal ? null : (said ?? null));
+          // An origin is a reply to a specific question. Never act on
+          // the first half of a longer utterance or a lower alternative.
+          if (now.origins && said) {
+            const tokens = tokenizeSpokenMove(said, now.locale);
+            const [file, rank] = tokens;
+            if (
+              tokens.length === 2 &&
+              file.kind === "file" &&
+              rank.kind === "rank"
+            ) {
+              const san = now.origins[file.file + rank.rank];
+              if (san) {
+                outcome = { kind: "move", san };
+                if (isFinal) accept(outcome);
+                return;
+              }
+            }
+          }
           const match = matchSpokenMove(now.fen, transcripts, now.locale, {
             interim: !isFinal,
           });
@@ -251,6 +293,7 @@ export function useVoiceMoveInput({
                 : { kind: "not-heard" };
           if (isFinal && notice.kind !== "not-heard") {
             outcome = null;
+            if (now.stopOnNotice) cancel();
             now.onNotice(notice);
           } else {
             outcome = notice;

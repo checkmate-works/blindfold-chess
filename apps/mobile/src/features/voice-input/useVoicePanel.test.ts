@@ -9,7 +9,10 @@ const ready = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/haptics", () => ({ microphoneReadyHaptics: ready }));
 const languages = vi.hoisted(() => ({ app: "en", device: ["en-US"] }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ i18n: { language: languages.app } }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: languages.app },
+  }),
 }));
 vi.mock("expo-localization", () => ({
   getLocales: () => languages.device.map((languageTag) => ({ languageTag })),
@@ -83,6 +86,7 @@ type Props = {
   enabled: boolean;
   suspended?: boolean;
   autoSubmit: boolean;
+  spokenGuidance?: boolean;
   speakOwnMoves?: boolean;
   ownMove?: string | null;
   ply?: number;
@@ -123,6 +127,37 @@ async function setup(props: Partial<Props> = {}) {
 }
 
 describe("useVoicePanel", () => {
+  it("asks for an origin in the app language and accepts only a matching square", async () => {
+    languages.app = "ja";
+    const { speaker, recognizer, finishSpeaking, say, onMove } = await setup({
+      spokenGuidance: true,
+      fen: "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1",
+    });
+    await say("ナイト d2");
+    expect(speaker.speak).toHaveBeenCalledWith(
+      "voiceInput.chooseOrigin",
+      "ja-JP",
+      expect.any(Function),
+    );
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+    await say("ビー ワン");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nbd2");
+  });
+
+  it("reopens only after the retry prompt, and pauses on silence", async () => {
+    const { speaker, recognizer, finishSpeaking, say, silence } = await setup({
+      spokenGuidance: true,
+    });
+    await say("unreadable");
+    expect(speaker.speak.mock.calls[0][0]).toBe("voiceInput.retryMove");
+    await finishSpeaking();
+    await silence();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
   it("reads a played move once before a fast AI reply", async () => {
     const props = {
       open: true,
