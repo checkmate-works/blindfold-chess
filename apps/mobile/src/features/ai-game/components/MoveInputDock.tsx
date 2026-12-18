@@ -53,6 +53,7 @@ import {
 } from "../../voice-input/ListeningMeter";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
+import { VoicePracticeSheet } from "../../voice-input/VoicePracticeSheet";
 import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
 import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
@@ -506,6 +507,7 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const { onHelpOpenChange } = voice;
   const showHelp = (open: boolean) => {
@@ -648,6 +650,24 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           testID="dock-voice-help"
         />
       </View>
+      <Button
+        title={t("voiceInput.practice")}
+        variant="outline"
+        icon="mic-outline"
+        testID="dock-voice-practice"
+        disabled={status.kind === "speaking" || status.kind === "waiting"}
+        onPress={() => {
+          onHelpOpenChange(true);
+          setPracticeOpen(true);
+        }}
+      />
+      <VoicePracticeSheet
+        visible={practiceOpen}
+        onClose={() => {
+          setPracticeOpen(false);
+          onHelpOpenChange(false);
+        }}
+      />
       <VoiceHelpSheet visible={helpOpen} onClose={() => showHelp(false)} />
       <ListSection>
         <SwitchRow

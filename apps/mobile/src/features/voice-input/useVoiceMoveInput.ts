@@ -79,6 +79,8 @@ type Options = {
   /** For tests; the device's recognizer otherwise. */
   origins?: Record<string, AlgebraicNotation>;
   stopOnNotice?: boolean;
+  /** Practice shows the top transcript even after a match closes the microphone. */
+  onTranscript?: (text: string) => void;
   recognizer?: SpeechRecognizer | null;
 };
 
@@ -119,6 +121,7 @@ export function useVoiceMoveInput({
   onUnsureMove,
   onNotice,
   origins,
+  onTranscript,
   stopOnNotice,
   recognizer = getSpeechRecognizer(),
 }: Options) {
@@ -156,6 +159,7 @@ export function useVoiceMoveInput({
     onUnsureMove,
     onNotice,
     origins,
+    onTranscript,
     stopOnNotice,
   });
   useEffect(() => {
@@ -166,6 +170,7 @@ export function useVoiceMoveInput({
       onUnsureMove,
       onNotice,
       origins,
+      onTranscript,
       stopOnNotice,
     };
   });
@@ -250,6 +255,7 @@ export function useVoiceMoveInput({
           clearTimeout(pending);
           const now = latest.current;
           const said = transcripts.find((t) => t.trim() !== "")?.trim();
+          if (said) now.onTranscript?.(said);
           // A final is answered with a move or a notice, which says what
           // was heard itself.
           setHeard(isFinal ? null : (said ?? null));
