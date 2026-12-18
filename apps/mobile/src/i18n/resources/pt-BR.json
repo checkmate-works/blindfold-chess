@@ -1713,6 +1713,7 @@
     "readingOwn": "Lendo seu lance",
     "spokenGuidance": "Orientações por voz",
     "spokenGuidanceDescription": "Ouça como repetir o lance quando ele não estiver claro.",
+    "illegalPrompt": "Esse lance não é válido nesta posição. Tente novamente.",
     "retryMove": "Não entendi o lance. Repita, por favor.",
     "chooseOrigin": "Qual peça? Diga a casa de origem.",
     "specifyMove": "Há vários lances possíveis. Repita o lance incluindo a peça da promoção ou o lado do roque.",

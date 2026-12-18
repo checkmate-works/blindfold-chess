@@ -1713,6 +1713,7 @@
     "readingOwn": "自分の手を読み上げています",
     "spokenGuidance": "音声で聞き返す",
     "spokenGuidanceDescription": "手を特定できないときは、言い直し方を音声で案内します。",
+    "illegalPrompt": "この局面では指せません。もう一度どうぞ。",
     "retryMove": "手を聞き取れませんでした。もう一度どうぞ。",
     "chooseOrigin": "どの駒ですか？ 移動元のマスを言ってください。",
     "specifyMove": "候補が複数あります。成る駒やキャスリングの方向も含めて、もう一度どうぞ。",

@@ -1713,6 +1713,7 @@
     "readingOwn": "Leyendo tu jugada",
     "spokenGuidance": "Indicaciones de voz",
     "spokenGuidanceDescription": "Si la jugada no está clara, escucha cómo repetirla.",
+    "illegalPrompt": "Esa jugada no es legal en esta posición. Inténtalo de nuevo.",
     "retryMove": "No entendí la jugada. Repítela, por favor.",
     "chooseOrigin": "¿Qué pieza? Di la casilla de origen.",
     "specifyMove": "Hay varias jugadas posibles. Repite la jugada indicando la pieza de promoción o el lado del enroque.",

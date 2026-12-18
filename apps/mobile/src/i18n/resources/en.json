@@ -1713,6 +1713,7 @@
     "readingOwn": "Reading your move",
     "spokenGuidance": "Spoken prompts",
     "spokenGuidanceDescription": "Hear how to try again when a move is unclear.",
+    "illegalPrompt": "That move is illegal in this position. Please try again.",
     "retryMove": "I missed that move. Please say it again.",
     "chooseOrigin": "Which piece? Say the starting square.",
     "specifyMove": "More than one move fits. Repeat the move with the promotion piece or castling side.",
