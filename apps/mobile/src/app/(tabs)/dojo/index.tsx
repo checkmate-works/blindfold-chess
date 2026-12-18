@@ -64,16 +64,20 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * report carries what the server grades, so their rows open the AI-game
  * setup.
  *
- * After the list of ranks, a section of one row opens the learn index
- * (`learn/index`: the guides by rank, the articles and the columns), pushed
- * on the root stack so Back returns here. The index is not a tab: iOS folds
+ * Between the next goal and the list of ranks, a section of one row opens
+ * the learn index (`learn/index`: the guides by rank, the articles and the
+ * columns), pushed on the root stack so Back returns here. It comes before
+ * the ranks rather than after them because the rank rows pushed it
+ * below the first screen, where a player looking for the guides did not
+ * find it; above them it is seen without scrolling and is read out right
+ * after the goal it serves. The index is not a tab: iOS folds
  * a tab bar of more than five tabs into "More", so the five are home, dojo,
  * play, practice and My Page, and the learn index is what the dojo's learn
  * stage reads, in rank order. The guides themselves open directly from the
  * next-step button, a rank's screen and a practice setup's related
  * articles, so a tab of its own would save only the one tap to the index.
- * The row sits at the end of the tab rather than in the header, whose one
- * button is the tour's "?".
+ * The row sits in the tab rather than in the header, whose one button is
+ * the tour's "?".
  *
  * @flow
  * 1. A requirement row of the next goal opens that module's setup (where
@@ -172,6 +176,16 @@ export default function DojoTab() {
           </TourTarget>
         )}
 
+        <ListSection>
+          <ListRow
+            testID="dojo-learn"
+            leading={<ListIcon ionicon="book-outline" />}
+            title={t("learn.title")}
+            subtitle={t("learn.description")}
+            onPress={() => router.push("/learn")}
+          />
+        </ListSection>
+
         <ListSection title={t("dojo.journeyTitle")}>
           {EARNED_RANK_SLUGS.map((slug) => {
             const standing = rankStanding(slug, highest);
@@ -201,16 +215,6 @@ export default function DojoTab() {
               row
             );
           })}
-        </ListSection>
-
-        <ListSection>
-          <ListRow
-            testID="dojo-learn"
-            leading={<ListIcon ionicon="book-outline" />}
-            title={t("learn.title")}
-            subtitle={t("learn.description")}
-            onPress={() => router.push("/learn")}
-          />
         </ListSection>
       </TabTourScrollView>
       <ScreenTourSheet
