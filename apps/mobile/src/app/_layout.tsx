@@ -86,8 +86,8 @@ function RootLayoutContent() {
  *   tab bar hides on them and one detail can be opened from any tab.
  * - `learn/index` — the learn contents (the guides and articles by rank).
  *   Learn is not a tab: the contents are the dojo's "Learn" stage, so they
- *   are pushed here from the dojo tab's last row and from a rank's "Learn"
- *   cell, like any other detail.
+ *   are pushed here from the last row of a rank's screen and from a rank's
+ *   "Learn" cell, like any other detail.
  * - `(session)` — timed sessions, results and training runs, presented as a
  *   full-screen modal. It has no swipe to dismiss, so a timed run cannot be
  *   abandoned by an accidental edge swipe; its screens close it with

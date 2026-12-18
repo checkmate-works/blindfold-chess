@@ -58,6 +58,11 @@ function guideProgress(
  * the pages read so far as the row's value. Mukyu has no requirements and
  * no stages, so it shows only its card, its articles and its guide.
  *
+ * Every rank's screen ends with a row to the learn index, the guides and
+ * articles of all the ranks. The dojo tab has no row of its own for it
+ * (its TSDoc says why), so this row, under the rank's own guide, and the
+ * learn stage cell are where the index is opened from.
+ *
  * Between the card and the requirements sit the rank's related articles
  * (`articlesForRank`): every article the practices of its requirements
  * build on, so a rank lists what it needs even when an earlier rank asked
@@ -108,6 +113,15 @@ export default function RankScreen() {
           />
         </ListSection>
       )}
+      <ListSection>
+        <ListRow
+          testID="rank-learn"
+          leading={<ListIcon ionicon="library-outline" />}
+          title={t("learn.title")}
+          subtitle={t("learn.description")}
+          onPress={() => router.push("/learn")}
+        />
+      </ListSection>
     </TabScrollView>
   );
 }
