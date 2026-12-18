@@ -30,7 +30,10 @@ type PageDotsProps = {
  * them, so players read them as "swipe me", and the introduction teaches
  * that first; dots over pages that only buttons turn promise a gesture that
  * does nothing. Pages that cannot be swiped count in text instead (the rank
- * guides' "3 / 8").
+ * guides' "3 / 8"). So does a run of more than about ten, even when a swipe
+ * turns it (the move-input practice's "3 / 11"): Apple's HIG on page
+ * controls notes that more than about 10 dots are hard to count at a
+ * glance.
  */
 export function PageDots({
   count,
