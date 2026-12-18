@@ -78,6 +78,21 @@ describe("spokenMovePhrases", () => {
     expect(phrases.filter((p) => p === "knight d2")).toHaveLength(1);
   });
 
+  it("hints complete promotions including the Japanese practice phrase", () => {
+    const fen = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
+    expect(spokenMovePhrases(fen, "ja")).toEqual(
+      expect.arrayContaining([
+        "e8 クイーン",
+        "e8 ルーク",
+        "e8 ビショップ",
+        "e8 ナイト",
+        "イー エイト クイーン",
+        "イー ハチ クイーン",
+      ]),
+    );
+    expect(spokenMovePhrases(fen, "en")).toContain("e eight knight");
+  });
+
   it("leaves castling to the vocabulary", () => {
     const phrases = spokenMovePhrases("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", "en");
     expect(phrases).not.toContain("king g1");
