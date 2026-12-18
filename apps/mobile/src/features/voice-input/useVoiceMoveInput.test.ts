@@ -70,7 +70,7 @@ function fakeRecognizer(
 
 function setup(
   fake = fakeRecognizer(),
-  props: { fen?: string; enabled?: boolean } = {},
+  props: { fen?: string; enabled?: boolean; stopOnNotice?: boolean } = {},
 ) {
   const onMove = vi.fn();
   const onUnsureMove = vi.fn();
@@ -91,6 +91,62 @@ function setup(
 }
 
 describe("useVoiceMoveInput", () => {
+  const promotion = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
+
+  it.each([true, false])(
+    "joins a split Japanese promotion (practice %s)",
+    async (stopOnNotice) => {
+      i18n.language = "ja";
+      const { tap, recognizer, onMove, onNotice, say } = setup(
+        fakeRecognizer(),
+        { fen: promotion, stopOnNotice },
+      );
+      await tap();
+      const events = recognizer.listen.mock.calls[0][1];
+      act(() => events.onTranscripts(["e8"], true));
+      expect(onNotice).not.toHaveBeenCalled();
+      expect(recognizer.abort).not.toHaveBeenCalled();
+      act(() => events.onTranscripts(["クイーン"], false));
+      say("クイーン");
+      expect(onMove).toHaveBeenCalledExactlyOnceWith("e8=Q+");
+      expect(onNotice).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows a revised whole promotion and a different move", async () => {
+    const { tap, recognizer, onMove, say } = setup(fakeRecognizer(), {
+      fen: promotion,
+    });
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts(["e8"], false));
+    say("e8 knight");
+    expect(onMove).toHaveBeenCalledWith("e8=N");
+    await tap();
+    act(() => recognizer.listen.mock.calls[1][1].onTranscripts(["e8"], true));
+    say("king d1");
+    expect(onMove).toHaveBeenLastCalledWith("Kd1");
+  });
+
+  it("reports a missing promotion piece once and stops practice after the grace period", async () => {
+    vi.useFakeTimers();
+    const { tap, recognizer, onNotice, onMove } = setup(fakeRecognizer(), {
+      fen: promotion,
+      stopOnNotice: true,
+    });
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e8"], true));
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    act(() => events.onEnd());
+    expect(onNotice).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ kind: "ambiguous" }),
+    );
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   it("offers nothing where the device has no recognizer", () => {
     const { result } = renderHook(() =>
       useVoiceMoveInput({
