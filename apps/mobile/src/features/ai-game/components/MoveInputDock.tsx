@@ -711,19 +711,21 @@ function VoicePanel({
         />
       </View>
 
-      <ListSection>
-        <SwitchRow
-          label={t("voiceInput.autoSubmit")}
-          value={voice.settings.autoSubmit}
-          onChange={(autoSubmit) => voice.onSettingsChange({ autoSubmit })}
-          testID="dock-auto-submit"
-        />
-        <ListRow
-          title={t("voiceInput.moreSettings")}
-          leading={<Settings size={20} color={colors.mutedForeground} />}
-          onPress={onSettings}
-        />
-      </ListSection>
+      <View style={styles.voiceSettings}>
+        <ListSection>
+          <SwitchRow
+            label={t("voiceInput.autoSubmit")}
+            value={voice.settings.autoSubmit}
+            onChange={(autoSubmit) => voice.onSettingsChange({ autoSubmit })}
+            testID="dock-auto-submit"
+          />
+          <ListRow
+            title={t("voiceInput.moreSettings")}
+            leading={<Settings size={20} color={colors.mutedForeground} />}
+            onPress={onSettings}
+          />
+        </ListSection>
+      </View>
     </ScrollView>
   );
 }
@@ -873,8 +875,13 @@ const styles = StyleSheet.create({
   },
   voiceContent: {
     flexGrow: 1,
-    justifyContent: "space-between",
     gap: spacing.sm,
+  },
+  // Match the footer margin above the settings, then split any spare
+  // height evenly around the group. Long status messages can still scroll.
+  voiceSettings: {
+    flexGrow: 1,
+    justifyContent: "center",
   },
   status: {
     flexDirection: "row",
