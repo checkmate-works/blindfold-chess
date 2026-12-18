@@ -42,3 +42,59 @@ describe('MarkdownRenderer images', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 });
+
+describe('MarkdownRenderer phone-framed screenshots', () => {
+  it('draws an image titled "phone" tall, in a bezel, instead of the 16:9 box', () => {
+    render(
+      <MarkdownRenderer
+        content={'![Voice input](/images/android-beta/app-voice-en.webp "phone")'}
+      />
+    );
+
+    const image = screen.getByRole('img', { name: 'Voice input' });
+    expect(image).toHaveClass('h-64', 'w-auto', 'border-4');
+    expect(image.parentElement).toHaveClass('bg-muted');
+    expect(image.parentElement).not.toHaveClass('aspect-video');
+    expect(image.parentElement?.tagName).toBe('DIV');
+  });
+
+  it('keeps an image without the title in the 16:9 box', () => {
+    render(<MarkdownRenderer content="![Voice input](/images/android-beta/app-voice-en.webp)" />);
+
+    const image = screen.getByRole('img', { name: 'Voice input' });
+    expect(image.parentElement).toHaveClass('aspect-video');
+    expect(image).not.toHaveClass('border-4');
+  });
+
+  it('keeps an image with any other title in the 16:9 box', () => {
+    render(<MarkdownRenderer content={'![Voice input](/images/a.webp "A caption")'} />);
+
+    expect(screen.getByRole('img', { name: 'Voice input' }).parentElement).toHaveClass(
+      'aspect-video'
+    );
+  });
+
+  it('puts phone images of one paragraph side by side, on one line or on consecutive lines', () => {
+    const { container } = render(
+      <MarkdownRenderer
+        content={
+          '![One](/images/a.webp "phone") ![Two](/images/b.webp "phone")\n![Three](/images/c.webp "phone")'
+        }
+      />
+    );
+
+    const rows = container.querySelectorAll('div.flex');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelectorAll('img')).toHaveLength(3);
+    // Three in a row are shorter on a narrow screen so the row still fits.
+    expect(screen.getByRole('img', { name: 'Three' })).toHaveClass('h-40', 'sm:h-64');
+  });
+
+  it('frames a phone image inside a sentence without taking the paragraph over', () => {
+    render(<MarkdownRenderer content={'See ![Shot](/images/a.webp "phone") here.'} />);
+
+    const image = screen.getByRole('img', { name: 'Shot' });
+    expect(image).toHaveClass('border-4');
+    expect(image.parentElement?.tagName).toBe('P');
+  });
+});

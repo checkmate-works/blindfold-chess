@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EditAnnouncementForm } from './EditAnnouncementForm';
+import { EDITOR_LABELS } from './__test-support__/editor-labels';
 
 const mockPush = vi.fn();
 
@@ -54,6 +55,7 @@ const defaultLabels = {
     'This announcement is published. Your changes will be reflected immediately. Are you sure?',
   publishedConfirmConfirm: 'Save',
   publishedConfirmCancel: 'Cancel',
+  editor: EDITOR_LABELS,
 };
 
 const defaultValues = {

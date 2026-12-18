@@ -17,6 +17,10 @@ import type { ActionResult } from '@/lib/action-types';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import { PublishedConfirmModal } from '../../_components/PublishedConfirmModal';
+import {
+  AnnouncementBodyEditor,
+  type AnnouncementBodyEditorLabels,
+} from './AnnouncementBodyEditor';
 
 type AnnouncementEditData = {
   slug: string;
@@ -59,6 +63,7 @@ type AnnouncementFormProps = {
     publishedConfirmMessage: string;
     publishedConfirmConfirm: string;
     publishedConfirmCancel: string;
+    editor: AnnouncementBodyEditorLabels;
   };
 };
 
@@ -247,18 +252,15 @@ export function AnnouncementForm({
           </div>
 
           <div className="flex-1 px-6 pb-4 flex flex-col min-h-0">
-            <textarea
+            <AnnouncementBodyEditor
               id="announcement-content"
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={setContent}
+              label={labels.content}
               placeholder={labels.contentPlaceholder}
-              aria-label={labels.content}
-              className={`flex-1 w-full border rounded px-3 py-2 text-sm bg-card text-foreground resize-none ${
-                contentError ? 'border-destructive' : 'border-border'
-              }`}
-              {...fieldErrorProps('announcement-content-error', contentError)}
+              error={contentError}
+              labels={labels.editor}
             />
-            <FieldError id="announcement-content-error" message={contentError} />
           </div>
         </div>
       </div>
