@@ -138,7 +138,7 @@ describe("useVoiceMoveInput", () => {
     act(() => events.onTranscripts(["Nights"], false));
     act(() => events.onTranscripts(["c3"], false));
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(450);
     });
     expect(onMove).not.toHaveBeenCalled();
     act(() => events.onTranscripts(["knight c3"], false));
@@ -150,6 +150,50 @@ describe("useVoiceMoveInput", () => {
     act(() => events.onEnd());
     expect(onMove).toHaveBeenCalledExactlyOnceWith("Nc3");
     expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["f3", 600],
+    ["e4", 300],
+    ["pawn f3", 300],
+  ] as const)("allows the correction window for %s", async (said, ms) => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove } = setup();
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts([said], false));
+    act(() => {
+      vi.advanceTimersByTime(ms - 1);
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(said.slice(-2));
+  });
+
+  it("waits for conflicting hypotheses to resolve", async () => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove, say } = setup();
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["e4", "d4"], false),
+    );
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    say("d4");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("d4");
+  });
+
+  it("holds conflicting interim results when the recognizer ends without a final", async () => {
+    const { recognizer, tap, onMove, onUnsureMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e4", "a4"], false));
+    act(() => events.onEnd());
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onUnsureMove).toHaveBeenCalledExactlyOnceWith("e4");
   });
 
   it("hands over an unsure move apart, and only once it is final", async () => {

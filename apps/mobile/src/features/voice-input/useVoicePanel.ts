@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { findSupportedLocale } from "@blindfold-chess/features/locale";
+import { getLegalMoves } from "@blindfold-chess/features/chess-core";
 import * as Localization from "expo-localization";
 import { spokenMoveText } from "@blindfold-chess/features/ai-game/spoken-move";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
 import { deviceMoveSpeaker, type MoveSpeaker } from "./move-speaker";
+import { voiceNoticeMessage } from "./voice-notice-message";
 import type { SpeechRecognizer } from "./speech-recognizer";
 import {
   recognitionLanguage,
@@ -18,7 +22,7 @@ import {
  * - `listening`: the microphone is open. `retry` is what the previous try
  *   in this position was told, while it listens again. `heard` is what
  *   the recognizer has written of the words being said.
- * - `speaking`: the AI's reply is being read aloud (`text`).
+ * - `speaking`: a move or prompt is being read aloud (`text`).
  * - `waiting`: not the player's turn; listening starts when it is.
  * - `confirm`: `move` was heard and waits in the field for the submit key
  *   (spoken moves are not played at once, or this one was not heard
@@ -29,7 +33,7 @@ import {
 export type VoicePanelStatus =
   | { kind: "starting" }
   | { kind: "listening"; retry?: VoiceNotice; heard?: string }
-  | { kind: "speaking"; text: string }
+  | { kind: "speaking"; text: string; source?: "own" | "guide" }
   | { kind: "waiting" }
   | { kind: "confirm"; move: AlgebraicNotation }
   | { kind: "paused"; notice?: VoiceNotice };
@@ -72,6 +76,10 @@ type Options = {
   autoSubmit: boolean;
   /** Whether the AI's reply is read aloud (`speakAiMoves`). */
   speakAiMoves: boolean;
+  spokenGuidance?: boolean;
+  speakOwnMoves?: boolean;
+  ply?: number;
+  ownMove?: string | null;
   /** Bumps once per move the AI makes. */
   aiMoveSignal: number;
   /** The AI's latest move, in SAN. */
@@ -121,6 +129,10 @@ export function useVoicePanel({
   suspended = false,
   autoSubmit,
   speakAiMoves,
+  spokenGuidance = false,
+  speakOwnMoves = false,
+  ply = 0,
+  ownMove = null,
   aiMoveSignal,
   aiMove,
   onMove,
@@ -133,8 +145,13 @@ export function useVoicePanel({
   const [retry, setRetry] = useState<{
     fen: string;
     notice: VoiceNotice;
+    origins?: Record<string, AlgebraicNotation>;
   } | null>(null);
-  const [speaking, setSpeaking] = useState<string | null>(null);
+  type Line = { text: string; source?: "own" | "guide" };
+  const [speaking, setSpeaking] = useState<Line | null>(null);
+  const [handledPly, setHandledPly] = useState(ply);
+  const ownDue = open && speakOwnMoves && ply > handledPly && ownMove !== null;
+  const nextLine = useRef<Line | null>(null);
   // The AI move last dealt with, read aloud or not. A game resumed with
   // moves already made starts with them dealt with.
   const [handledSignal, setHandledSignal] = useState(aiMoveSignal);
@@ -147,21 +164,61 @@ export function useVoicePanel({
   const currentHold = hold?.fen === fen ? hold.hold : null;
   const currentRetry = retry?.fen === fen ? retry.notice : undefined;
 
+  const { t, i18n } = useTranslation();
+  const locale = findSupportedLocale(i18n.language) ?? "en";
   const onNotice = useCallback(
     (notice: VoiceNotice) => {
-      if (listensAgainAfter(notice)) setRetry({ fen, notice });
+      let origins: Record<string, AlgebraicNotation> | undefined;
+      if (spokenGuidance) {
+        if (notice.kind === "ambiguous") {
+          const moves = getLegalMoves(fen, { verbose: true }).filter((m) =>
+            notice.candidates.includes(m.san),
+          );
+          const choices = Object.fromEntries(moves.map((m) => [m.from, m.san]));
+          const byOrigin =
+            moves.length > 1 && Object.keys(choices).length === moves.length;
+          if (byOrigin) origins = choices;
+          setSpeaking({
+            source: "guide",
+            text: byOrigin
+              ? t("voiceInput.chooseOrigin")
+              : t("voiceInput.specifyMove"),
+          });
+        } else if (notice.kind === "illegal-move") {
+          setSpeaking({
+            source: "guide",
+            text:
+              voiceNoticeMessage(t, notice) +
+              t("moveInputDock.status.sayAgain"),
+          });
+        } else if (
+          notice.kind === "not-recognized" ||
+          notice.kind === "not-heard"
+        ) {
+          setSpeaking({
+            source: "guide",
+            text:
+              notice.kind === "not-heard"
+                ? t("voiceInput.silencePrompt")
+                : t("voiceInput.retryMove"),
+          });
+        }
+      }
+      if (listensAgainAfter(notice)) setRetry({ fen, notice, origins });
       else setHold({ fen, hold: { kind: "notice", notice } });
       if (notice.kind === "unavailable") onUnavailable?.();
     },
-    [fen, onUnavailable],
+    [fen, onUnavailable, spokenGuidance, t],
   );
   const holdMove = useCallback(
     (san: AlgebraicNotation) => {
       setRetry(null);
       setHold({ fen, hold: { kind: "move", move: san } });
+      if (spokenGuidance)
+        setSpeaking({ source: "guide", text: t("voiceInput.confirmPrompt") });
       onHeardMove(san);
     },
-    [fen, onHeardMove],
+    [fen, onHeardMove, spokenGuidance, t],
   );
   const acceptMove = useCallback(
     (san: AlgebraicNotation) => {
@@ -175,57 +232,89 @@ export function useVoicePanel({
 
   const voice = useVoiceMoveInput({
     fen,
-    enabled: open && enabled && !suspended && speaking === null && !speechDue,
+    enabled:
+      open &&
+      enabled &&
+      !suspended &&
+      speaking === null &&
+      !speechDue &&
+      !ownDue,
+    stopOnNotice: spokenGuidance,
+    origins:
+      spokenGuidance && currentRetry?.kind === "ambiguous"
+        ? retry?.origins
+        : undefined,
     onMove: acceptMove,
     onUnsureMove: holdMove,
     onNotice,
     recognizer,
   });
   const { listen, stop, pendingRelease } = voice;
-  const speechGeneration = useRef(0);
 
-  // The AI's reply, read once per move while the panel is open; a move made
-  // while it is closed is only marked as dealt with.
-  const latest = useRef(aiMove);
+  // Announce only committed moves. Undo and loading an existing game
+  // update the cursor without replaying history. A quick reply waits for
+  // the player's line instead of cutting it short.
   useEffect(() => {
-    latest.current = aiMove;
-  });
-  useEffect(() => {
-    if (aiMoveSignal === handledSignal) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
+    if (ply === handledPly && aiMoveSignal === handledSignal) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the game log in the speech queue
+    setHandledPly(ply);
     setHandledSignal(aiMoveSignal);
-    const move = latest.current;
-    if (!speechDue || move === null) return;
-    // Read in English whatever the app's language (`spokenMoveText` says
-    // why), by an English voice the device has, as the words are English.
-    const text = spokenMoveText(move);
-    const lang = recognitionLanguage(
-      "en",
-      Localization.getLocales().map((l) => l.languageTag),
-    );
-    setSpeaking(text);
-    const generation = ++speechGeneration.current;
+    if (ownDue) {
+      setSpeaking({
+        source: "own",
+        text: "You played " + spokenMoveText(ownMove),
+      });
+    }
+    if (speechDue) {
+      const reply = { text: spokenMoveText(aiMove) };
+      if (ownDue || speaking?.source === "own") nextLine.current = reply;
+      else setSpeaking(reply);
+    }
+  }, [
+    ply,
+    handledPly,
+    aiMoveSignal,
+    handledSignal,
+    ownDue,
+    ownMove,
+    speechDue,
+    aiMove,
+    speaking,
+  ]);
+
+  useEffect(() => {
+    if (!open || !speaking) return;
+    let cancelled = false;
     const speak = () => {
-      if (generation !== speechGeneration.current) return;
-      speaker.speak(text, lang, () => {
-        if (generation === speechGeneration.current) setSpeaking(null);
+      if (cancelled) return;
+      const lang = recognitionLanguage(
+        speaking.source === "guide" ? locale : "en",
+        Localization.getLocales().map((l) => l.languageTag),
+      );
+      speaker.speak(speaking.text, lang, () => {
+        if (cancelled) return;
+        setSpeaking(nextLine.current);
+        nextLine.current = null;
       });
     };
     const releasing = pendingRelease();
     if (releasing) void releasing.then(speak);
     else speak();
-  }, [aiMoveSignal, handledSignal, speechDue, speaker, pendingRelease]);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, speaking, speaker, pendingRelease, locale]);
   // Closing the panel silences it.
   useEffect(() => {
     if (open) return;
-    speechGeneration.current++;
+
     speaker.stop();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
     setSpeaking(null);
+    nextLine.current = null;
   }, [open, speaker]);
   useEffect(
     () => () => {
-      speechGeneration.current++;
       speaker.stop();
     },
     [speaker],
@@ -239,16 +328,17 @@ export function useVoicePanel({
     enabled &&
     speaking === null &&
     !speechDue &&
+    !ownDue &&
     currentHold === null &&
     !voice.active;
   useEffect(() => {
     if (!canListen) return;
     // Most misses stay in the same session. If the service also ended
     // it, leave a visible break before cueing the next utterance.
-    if (!currentRetry) return listen();
+    if (!currentRetry || spokenGuidance) return listen();
     const timer = setTimeout(listen, 400);
     return () => clearTimeout(timer);
-  }, [canListen, listen, currentRetry, fen]);
+  }, [canListen, listen, currentRetry, fen, spokenGuidance]);
 
   /** The microphone in the footer: stops listening, or starts it over. */
   const toggleMicrophone = useCallback(() => {
@@ -262,7 +352,7 @@ export function useVoicePanel({
   }, [voice.active, stop, fen, currentRetry, currentHold]);
 
   let status: VoicePanelStatus;
-  if (speaking !== null) status = { kind: "speaking", text: speaking };
+  if (speaking !== null) status = { kind: "speaking", ...speaking };
   else if (voice.listening) {
     status = {
       kind: "listening",

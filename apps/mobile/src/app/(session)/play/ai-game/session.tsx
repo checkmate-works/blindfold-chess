@@ -466,7 +466,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     enabled: canTypeMove,
     suspended: voiceHelpOpen,
     autoSubmit: voiceSettings.autoSubmit,
+    speakOwnMoves: voiceSettings.speakOwnMoves,
+    spokenGuidance: voiceSettings.spokenGuidance,
     speakAiMoves: voiceSettings.speakAiMoves,
+    ply,
+    ownMove:
+      ply > 0 && getMovingSide(ply - 1, start.startingFen) === playerColor
+        ? game.moves[ply - 1]
+        : null,
     aiMoveSignal: game.aiMoveSignal,
     aiMove: lastAiMove(game.moves, playerColor, start.startingFen),
     onMove: submitMove,

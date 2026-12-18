@@ -433,6 +433,31 @@ describe("matchSpokenMove", () => {
       );
     });
 
+    it("uses distinct alternatives only to suggest a contested move", () => {
+      expect(
+        matchSpokenMove(START, ["f3", "ナイト f3", "knight f3"], "ja"),
+      ).toEqual(unsure("Nf3"));
+      expect(
+        matchSpokenMove(START, ["f3", "Knight f3", "knight f3"], "en"),
+      ).toEqual(unsure("f3"));
+      expect(matchSpokenMove(START, ["pawn f3", "knight f3"], "en")).toEqual(
+        move("f3"),
+      );
+      expect(matchSpokenMove(START, ["f2 f3", "knight f3"], "en")).toEqual(
+        move("f3"),
+      );
+      expect(matchSpokenMove(START, ["nine f3", "e4"], "en")).toEqual(
+        unsure("f3"),
+      );
+    });
+
+    it("holds a pawn when two knights could explain a competing transcript", () => {
+      const fen = "4k3/8/8/8/8/8/5P1N/4K1N1 w - - 0 1";
+      expect(matchSpokenMove(fen, ["f3", "knight f3"], "en")).toEqual(
+        unsure("f3"),
+      );
+    });
+
     it("keeps the unsure move when no transcript is sure", () => {
       expect(matchSpokenMove(START, ["nine f3", "mine f3"], "en")).toEqual(
         unsure("f3"),

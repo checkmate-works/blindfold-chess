@@ -53,6 +53,7 @@ import {
 } from "../../voice-input/ListeningMeter";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
+import { VoicePracticeSheet } from "../../voice-input/VoicePracticeSheet";
 import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
 import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
 import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
@@ -506,6 +507,7 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const { onHelpOpenChange } = voice;
   const showHelp = (open: boolean) => {
@@ -546,7 +548,12 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
     case "speaking":
       mark = "speaking";
       title = `「${status.text}」`;
-      body = t("moveInputDock.status.speaking");
+      body =
+        status.source === "guide"
+          ? t("voiceInput.guideTitle")
+          : status.source === "own"
+            ? t("voiceInput.readingOwn")
+            : t("moveInputDock.status.speaking");
       break;
     case "waiting":
       title = t("moveInputDock.status.waiting");
@@ -643,6 +650,24 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           testID="dock-voice-help"
         />
       </View>
+      <Button
+        title={t("voiceInput.practice")}
+        variant="outline"
+        icon="mic-outline"
+        testID="dock-voice-practice"
+        disabled={status.kind === "speaking" || status.kind === "waiting"}
+        onPress={() => {
+          onHelpOpenChange(true);
+          setPracticeOpen(true);
+        }}
+      />
+      <VoicePracticeSheet
+        visible={practiceOpen}
+        onClose={() => {
+          setPracticeOpen(false);
+          onHelpOpenChange(false);
+        }}
+      />
       <VoiceHelpSheet visible={helpOpen} onClose={() => showHelp(false)} />
       <ListSection>
         <SwitchRow
@@ -656,6 +681,22 @@ function VoicePanel({ voice }: { voice: MoveInputDockVoice }) {
           value={voice.settings.speakAiMoves}
           onChange={(speakAiMoves) => voice.onSettingsChange({ speakAiMoves })}
           testID="dock-speak-ai-moves"
+        />
+        <SwitchRow
+          label={t("voiceInput.spokenGuidance")}
+          value={voice.settings.spokenGuidance}
+          onChange={(spokenGuidance) =>
+            voice.onSettingsChange({ spokenGuidance })
+          }
+          testID="dock-spokenGuidance"
+        />
+        <SwitchRow
+          label={t("voiceInput.speakOwnMoves")}
+          value={voice.settings.speakOwnMoves}
+          onChange={(speakOwnMoves) =>
+            voice.onSettingsChange({ speakOwnMoves })
+          }
+          testID="dock-speakOwnMoves"
         />
       </ListSection>
     </ScrollView>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { BOARD_THEMES } from "@blindfold-chess/types";
@@ -12,6 +13,7 @@ import { spacing } from "../../theme";
 import { BoardPreview } from "../ai-game/components/BoardPreview";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
+import { VoicePracticeSheet } from "../voice-input/VoicePracticeSheet";
 import { useVoiceInputSettings } from "../voice-input/settings";
 import { useVoiceAvailability } from "../voice-input/voice-availability";
 
@@ -36,10 +38,15 @@ export function BoardPreferencesSection() {
     useGamePreferences();
   const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
     useVoiceInputSettings();
+  const [practice, setPractice] = useState(false);
   const voiceAvailability = useVoiceAvailability();
 
   return (
     <View style={styles.section}>
+      <VoicePracticeSheet
+        visible={practice}
+        onClose={() => setPractice(false)}
+      />
       <ListSection title={t("settings.board.title")}>
         {preferences.boardVisibility !== "never" && (
           <BoardPreview
@@ -106,6 +113,28 @@ export function BoardPreferencesSection() {
               value={voiceSettings.speakAiMoves}
               onChange={(speakAiMoves) => updateVoiceSettings({ speakAiMoves })}
             />
+            <SwitchRow
+              label={t("voiceInput.spokenGuidance")}
+              description={t("voiceInput.spokenGuidanceDescription")}
+              value={voiceSettings.spokenGuidance}
+              onChange={(spokenGuidance) =>
+                updateVoiceSettings({ spokenGuidance })
+              }
+            />
+            <SwitchRow
+              label={t("voiceInput.speakOwnMoves")}
+              description={t("voiceInput.speakOwnMovesDescription")}
+              value={voiceSettings.speakOwnMoves}
+              onChange={(speakOwnMoves) =>
+                updateVoiceSettings({ speakOwnMoves })
+              }
+            />
+            {voiceAvailability.kind === "available" && (
+              <ListRow
+                title={t("voiceInput.practice")}
+                onPress={() => setPractice(true)}
+              />
+            )}
           </>
         )}
       </ListSection>
