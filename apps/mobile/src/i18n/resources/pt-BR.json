@@ -4,6 +4,7 @@
     "cancel": "Cancelar",
     "continue": "Continuar",
     "back": "Voltar",
+    "backToHelp": "Voltar à ajuda",
     "settings": "Configurações",
     "gameSettings": "Configuração do jogo",
     "home": "Início",
@@ -1728,8 +1729,6 @@
     "practiceHint": "Toque no microfone e diga o lance. O treino não altera sua partida.",
     "practiceStart": "Ativar microfone",
     "again": "Tentar de novo",
-    "nextExample": "Próximo lance",
-    "restartPractice": "Voltar ao primeiro lance",
     "matched": "Lance reconhecido corretamente",
     "mismatch": "Entendi {{move}}. Tente de novo.",
     "unsureResult": "Talvez seja {{move}}. Na partida seria preciso confirmar.",
@@ -1753,6 +1752,13 @@
       "noRecognitionIos": "Não foi possível reconhecer a fala neste idioma neste aparelho. Se a Siri e o Ditado estiverem desativados, ative um deles no app Ajustes e toque no microfone para tentar de novo.",
       "noRecognitionRetry": "Não foi possível reconhecer a fala neste idioma neste aparelho. Toque no microfone para tentar de novo."
     }
+  },
+  "movePractice": {
+    "previous": "Anterior",
+    "next": "Próximo",
+    "restart": "Recomeçar",
+    "position": "Lance {{current}} de {{total}}",
+    "solved": "Resolvido"
   },
   "keyboardHelp": {
     "exampleLabel": "{{description}}: digite {{typed}}",
@@ -1813,9 +1819,7 @@
       "matched": "Digitado corretamente",
       "otherMove": "Foi lido como {{move}}, outro lance.",
       "ambiguous": "Pode ser {{candidates}}. Depois da tecla da peça, adicione a coluna ou a fileira em que ela está.",
-      "notAMove": "Isso não pode ser jogado nesta posição.",
-      "next": "Próximo lance",
-      "restart": "Voltar ao primeiro lance"
+      "notAMove": "Isso não pode ser jogado nesta posição."
     }
   },
   "voiceHelp": {
@@ -1862,7 +1866,6 @@
   "moveInputDock": {
     "keyHint": "Digite um lance como Nf3 ou e4.",
     "keyHelp": "Como digitar um lance",
-    "practiceLink": "Praticar",
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Fechar",

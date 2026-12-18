@@ -1,29 +1,28 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
-  ScrollView,
+  Pressable,
   StyleSheet,
   Text,
   View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ScrollViewInstance,
   type TextInstance,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ChevronLeft } from "lucide-react-native";
 
-import { BottomSheet, useSheetWidth } from "../../components/BottomSheet";
+import { BottomSheet } from "../../components/BottomSheet";
 import { Button } from "../../components/Button";
 import { PageDots } from "../../components/PageDots";
 import type { SheetFrame } from "../../components/sheet-frame";
-import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
+import {
+  useTheme,
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+} from "../../theme";
 import { useSpotlightRequest } from "./spotlight";
+import { SwipePager, type SwipePagerHandle } from "./SwipePager";
 import { HelpPageShownContext } from "./use-frame-loop";
 
 /** One page of a `PagedSheet`: a title, an optional picture, a paragraph. */
@@ -44,8 +43,14 @@ export type SheetPage = {
 };
 
 type Props = {
-  /** A follow-up view in the same native sheet, without a dismiss/reopen. */
-  detail?: { title: string; content: ReactNode };
+  /**
+   * A follow-up view in the same native sheet, without a dismiss/reopen,
+   * drawn instead of the pages and their buttons. Its `content` holds its
+   * own side margins: the sheet is edge to edge either way. With `onBack`,
+   * a "‹ Back to the help" row sits above the content; removing `detail`
+   * shows the page the player was on before it.
+   */
+  detail?: { title: string; content: ReactNode; onBack?: () => void };
   pages: readonly SheetPage[];
   /**
    * The page the sheet opens on, from 0 (the first by default). Read each
@@ -73,23 +78,31 @@ type Props = {
  * the gesture or does not use it. The swipe is sideways and the sheet's own
  * drag is downward, so the two do not compete.
  *
- * A page is as wide as the sheet (`useSheetWidth`), not the window: on an
- * iPad the sheet is a 580pt card and on an Android tablet a 640dp sheet, so
- * pages as wide as the window would show a slice of the next one and turn
- * past the page. The sheet's width is known only inside the `BottomSheet`,
- * so the pager (`SheetPager`) and its buttons (`SheetPagerControls`) are
- * components rendered as its children. The width first stands in as the
- * window's and changes once the sheet is laid out, and again on a rotation
- * or a resize of the window, so each change scrolls the pager back to the
- * page shown.
+ * Turning sideways is `SwipePager`'s, shared with the move-input practice's
+ * cards: a page is as wide as the sheet, a change of the sheet's width puts
+ * the pager back on the page shown, and the pages not shown are hidden from
+ * screen readers. The sheet's width is known only inside the `BottomSheet`,
+ * so the pager and its buttons (`SheetPagerControls`) are rendered as its
+ * children, and the buttons turn the page through the pager's `turnTo`, the
+ * same way a swipe lands.
  *
  * Every page is mounted while the sheet is shown, so the next one is
- * already there to slide in. The row is as tall as its tallest page and
- * every page takes that height, so the sheet's top edge stays put as the
- * pages turn instead of jumping when a swipe lands on a shorter page. The
- * cost is room under a short page. A picture that moves runs only on the
- * page shown (`HelpPageShownContext`) and starts over when its page comes
- * round, so the pages beside it do not tick out of sight.
+ * already there to slide in. A picture that moves runs only on the page
+ * shown (`HelpPageShownContext`) and starts over when its page comes round,
+ * so the pages beside it do not tick out of sight.
+ *
+ * `detail` is how a help leads into its practice in the same sheet: the
+ * keyboard's and the voice input's help each open their practice as the
+ * detail, with `onBack` drawing "‹ Back to the help" above it. There is one
+ * way in to each input's help and practice, so the player moves between
+ * the explanation and the practice without closing the sheet; without
+ * `onBack`, closing was the only way out of the practice. Back shows the
+ * page the player left (`index` is kept while the detail is up, and the
+ * pager mounts afresh on it). The back row is part of this sheet rather
+ * than of `BottomSheet`'s title row, which every sheet in the app shares.
+ * The sheet is edge to edge with a detail too, because the practice draws
+ * its row of cards across the whole sheet; the detail's content keeps its
+ * own margins.
  *
  * A page with a `spotlight` target points at that part of the screen under
  * the sheet, as the web's spotlight tour does: it hands the target's id and
@@ -124,11 +137,8 @@ export function PagedSheet({
 }: Props) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(initialIndex);
-  // The page the pager starts on. Not `current`: an offset that followed the
-  // page would pull the pager back to it in the middle of a swipe.
-  const [openedAt, setOpenedAt] = useState(initialIndex);
   const [frame, setFrame] = useState<SheetFrame | null>(null);
-  const pager = useRef<ScrollViewInstance>(null);
+  const pager = useRef<SwipePagerHandle>(null);
   const titleRefs = useRef<(TextInstance | null)[]>([]);
   // Set when the player turns the page, so the reset to `initialIndex` on
   // opening does not move the screen reader's focus.
@@ -139,13 +149,13 @@ export function PagedSheet({
   const target = pages.at(current)?.spotlight;
 
   // Only on opening: a parent that changes `initialIndex` while the sheet
-  // is up must not turn the page under the reader. The pager scrolls itself
-  // there (`SheetPager`).
+  // is up must not turn the page under the reader. A pager kept from the
+  // last opening is scrolled there; a new one starts there (`startAt`).
   useEffect(() => {
     if (!visible) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setIndex(initialIndex);
-    setOpenedAt(initialIndex);
+    pager.current?.turnTo(initialIndex, { animated: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
@@ -183,161 +193,122 @@ export function PagedSheet({
       onClose={onClose}
       title={detail?.title ?? t("common.help")}
       onFrame={setFrame}
-      edgeToEdge={!detail}
+      edgeToEdge
       footer={
         detail ? undefined : (
           <SheetPagerControls
             count={pages.length}
             current={current}
-            pager={pager}
+            onTurn={(next) => pager.current?.turnTo(next)}
             onClose={onClose}
           />
         )
       }
     >
       {detail ? (
-        detail.content
+        <>
+          {detail.onBack && <BackToHelp onPress={detail.onBack} />}
+          {detail.content}
+        </>
       ) : (
-        <SheetPager
-          pages={pages}
-          pager={pager}
-          titleRefs={titleRefs}
-          visible={visible}
-          initialIndex={initialIndex}
-          openedAt={openedAt}
+        <SwipePager
+          ref={pager}
+          testID="help-sheet-pager"
+          pageTestID="help-sheet-page"
+          count={pages.length}
           current={current}
+          // Read only as the pager mounts: on the first opening that is
+          // `initialIndex`, and after a detail it is the page the player
+          // left, which `index` has kept.
+          startAt={current}
           onTurned={onTurned}
+          renderPage={(i, shown) => (
+            <SheetPageView
+              page={pages[i]}
+              shown={shown}
+              visible={visible}
+              titleRef={(title) => {
+                titleRefs.current[i] = title;
+              }}
+            />
+          )}
         />
       )}
     </BottomSheet>
   );
 }
 
-/**
- * The pages of a `PagedSheet` side by side, each as wide as the sheet.
- * Rendered inside the `BottomSheet`, where the sheet's width is known.
- */
-function SheetPager({
-  pages,
-  pager,
-  titleRefs,
+/** One page's title, picture and text, inside the pager's page. */
+function SheetPageView({
+  page,
+  shown,
   visible,
-  initialIndex,
-  openedAt,
-  current,
-  onTurned,
+  titleRef,
 }: {
-  pages: readonly SheetPage[];
-  pager: RefObject<ScrollViewInstance | null>;
-  titleRefs: RefObject<(TextInstance | null)[]>;
+  page: SheetPage;
+  shown: boolean;
   visible: boolean;
-  initialIndex: number;
-  openedAt: number;
-  current: number;
-  /** A swipe or a button has landed on page `next`. */
-  onTurned: (next: number) => void;
+  titleRef: (title: TextInstance | null) => void;
 }) {
   const { colors } = useTheme();
-  const width = useSheetWidth();
-  const last = pages.length - 1;
-  // The page shown, for the width effect below, which must not run again
-  // on every page turn.
-  const currentRef = useRef(current);
-  useEffect(() => {
-    currentRef.current = current;
-  }, [current]);
-
-  // On opening, for a pager kept from the last opening; a new one starts at
-  // `contentOffset`.
-  useEffect(() => {
-    if (!visible) return;
-    pager.current?.scrollTo({ x: initialIndex * width, animated: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
-
-  // The sheet's width changed (laid out at last, rotated, resized): the
-  // pages have the new width but the offset is still the old one, between
-  // pages, so it is put back on the page shown.
-  useEffect(() => {
-    pager.current?.scrollTo({ x: currentRef.current * width, animated: false });
-  }, [pager, width]);
-
-  // The page under the middle of the sheet, as the dots and the introduction
-  // count it; the buttons scroll there too, so both ways land here.
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (width <= 0) return;
-    const next = Math.min(
-      Math.max(Math.round(event.nativeEvent.contentOffset.x / width), 0),
-      last,
-    );
-    if (next === current) return;
-    onTurned(next);
-  };
-
   return (
-    <ScrollView
-      ref={pager}
-      testID="help-sheet-pager"
-      horizontal
-      pagingEnabled
-      showsHorizontalScrollIndicator={false}
-      scrollEventThrottle={16}
-      contentOffset={{ x: openedAt * width, y: 0 }}
-      onScroll={onScroll}
+    <View style={styles.page}>
+      <Text ref={titleRef} style={[styles.title, { color: colors.foreground }]}>
+        {page.title}
+      </Text>
+      {visible && page.visual != null && (
+        <HelpPageShownContext.Provider value={shown}>
+          <View style={styles.visual}>{page.visual}</View>
+        </HelpPageShownContext.Provider>
+      )}
+      <Text style={[styles.body, { color: colors.foreground }]}>
+        {page.body}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * "‹ Back to the help" above a `detail`, in the link colour as text the
+ * player taps is everywhere in the app. Its row is at least a touch
+ * target tall and grows with the system text size.
+ */
+function BackToHelp({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={styles.back}
+      testID="help-sheet-back"
     >
-      {pages.map((page, i) => {
-        const shown = i === current;
-        return (
-          <View
-            key={page.key}
-            testID={`help-sheet-page-${i}`}
-            accessibilityElementsHidden={!shown}
-            importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
-            style={[styles.page, { width }]}
-          >
-            <Text
-              ref={(title) => {
-                titleRefs.current[i] = title;
-              }}
-              style={[styles.title, { color: colors.foreground }]}
-            >
-              {page.title}
-            </Text>
-            {visible && page.visual != null && (
-              <HelpPageShownContext.Provider value={shown}>
-                <View style={styles.visual}>{page.visual}</View>
-              </HelpPageShownContext.Provider>
-            )}
-            <Text style={[styles.body, { color: colors.foreground }]}>
-              {page.body}
-            </Text>
-          </View>
-        );
-      })}
-    </ScrollView>
+      <ChevronLeft size={18} color={colors.linkPrimary} />
+      <Text style={[styles.backText, { color: colors.linkPrimary }]}>
+        {t("common.backToHelp")}
+      </Text>
+    </Pressable>
   );
 }
 
 /**
  * The dots, Previous and Next (Close on the last page) under a
- * `PagedSheet`'s pages. A button scrolls the pager by the sheet's width, and
- * the pager's scroll turns the page, as a swipe does.
+ * `PagedSheet`'s pages. A button asks the pager to turn (`onTurn`), and the
+ * pager reports the page it lands on, as a swipe does.
  */
 function SheetPagerControls({
   count,
   current,
-  pager,
+  onTurn,
   onClose,
 }: {
   count: number;
   current: number;
-  pager: RefObject<ScrollViewInstance | null>;
+  onTurn: (next: number) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const width = useSheetWidth();
   const isLast = current >= count - 1;
-  const turnTo = (next: number) => pager.current?.scrollTo({ x: next * width });
 
   return (
     <View style={styles.footer}>
@@ -347,13 +318,13 @@ function SheetPagerControls({
           <Button
             title={t("common.previous")}
             variant="outline"
-            onPress={() => turnTo(current - 1)}
+            onPress={() => onTurn(current - 1)}
             style={styles.button}
           />
         )}
         <Button
           title={isLast ? t("common.close") : t("common.next")}
-          onPress={isLast ? onClose : () => turnTo(current + 1)}
+          onPress={isLast ? onClose : () => onTurn(current + 1)}
           style={styles.button}
           testID="help-sheet-next"
         />
@@ -378,6 +349,18 @@ const styles = StyleSheet.create({
   body: {
     fontSize: fontSize.md,
     lineHeight: 24,
+  },
+  back: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: spacing.xs,
+    minHeight: touchTarget.minSize,
+    paddingHorizontal: spacing.lg,
+  },
+  backText: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
   },
   footer: {
     gap: spacing.md,

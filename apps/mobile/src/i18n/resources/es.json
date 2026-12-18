@@ -4,6 +4,7 @@
     "cancel": "Cancelar",
     "continue": "Continuar",
     "back": "Atrás",
+    "backToHelp": "Volver a la ayuda",
     "settings": "Ajustes",
     "gameSettings": "Configuración del juego",
     "home": "Inicio",
@@ -1728,8 +1729,6 @@
     "practiceHint": "Pulsa el micrófono y di la jugada. La práctica no afecta a tu partida.",
     "practiceStart": "Activar micrófono",
     "again": "Volver a intentar",
-    "nextExample": "Siguiente jugada",
-    "restartPractice": "Volver a la primera jugada",
     "matched": "Jugada reconocida correctamente",
     "mismatch": "Se reconoció {{move}}. Inténtalo de nuevo.",
     "unsureResult": "Podría ser {{move}}. En una partida tendrías que confirmar.",
@@ -1753,6 +1752,13 @@
       "noRecognitionIos": "No se pudo reconocer la voz en este idioma en este dispositivo. Si Siri y Dictado están desactivados, activa uno de los dos en la app Ajustes y pulsa el micrófono para volver a intentarlo.",
       "noRecognitionRetry": "No se pudo reconocer la voz en este idioma en este dispositivo. Pulsa el micrófono para volver a intentarlo."
     }
+  },
+  "movePractice": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "restart": "Empezar de nuevo",
+    "position": "Jugada {{current}} de {{total}}",
+    "solved": "Resuelta"
   },
   "keyboardHelp": {
     "exampleLabel": "{{description}}: escribe {{typed}}",
@@ -1813,9 +1819,7 @@
       "matched": "Escrita correctamente",
       "otherMove": "Se leyó como {{move}}, otra jugada.",
       "ambiguous": "Podría ser {{candidates}}. Después de la tecla de la pieza, añade la columna o la fila en la que está.",
-      "notAMove": "Eso no se puede jugar en esta posición.",
-      "next": "Siguiente jugada",
-      "restart": "Volver a la primera jugada"
+      "notAMove": "Eso no se puede jugar en esta posición."
     }
   },
   "voiceHelp": {
@@ -1862,7 +1866,6 @@
   "moveInputDock": {
     "keyHint": "Escribe una jugada como Nf3 o e4.",
     "keyHelp": "Cómo escribir una jugada",
-    "practiceLink": "Practicar",
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Cerrar",
