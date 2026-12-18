@@ -37,6 +37,34 @@ vi.mock("../../../components/Button", () => ({
     </button>
   ),
 }));
+// The pager is reduced to the card shown and two buttons that move by one;
+// the cards' turning, the done marks and the buttons' look are the pager's
+// own, tested beside it. `solved` is written out so a test can read it.
+vi.mock("../../help/MovePracticePager", () => ({
+  MovePracticePager: ({
+    current,
+    onChange,
+    renderCard,
+    solved,
+  }: {
+    current: number;
+    onChange: (index: number) => void;
+    renderCard: (
+      index: number,
+      card: { shown: boolean; titleRef: () => void },
+    ) => ReactNode;
+    solved: ReadonlySet<number>;
+  }) => (
+    <>
+      <div data-testid="card">
+        {renderCard(current, { shown: true, titleRef: () => {} })}
+      </div>
+      <span data-testid="solved">{[...solved].join(",")}</span>
+      <button onClick={() => onChange(current - 1)}>previous</button>
+      <button onClick={() => onChange(current + 1)}>next</button>
+    </>
+  ),
+}));
 vi.mock("./KeyCaps", () => ({
   KeyCaps: ({ typed }: { typed: string }) => <span>keys {typed}</span>,
 }));
@@ -64,10 +92,10 @@ const submit = (move: string) => {
 };
 const press = (key: string) =>
   fireEvent.click(screen.getByText("keyboardHelp.practice." + key));
-const goTo = (task: string) => {
-  const index = KEYBOARD_PRACTICE_TARGETS.findIndex((e) => e.key === task);
-  for (let i = 0; i < index; i++) press("next");
-};
+const turn = (direction: "previous" | "next") =>
+  fireEvent.click(screen.getByText(direction));
+const indexOf = (task: string) =>
+  KEYBOARD_PRACTICE_TARGETS.findIndex((e) => e.key === task);
 
 it("says a move typed as the game would play it is right, and keeps the keys hidden", () => {
   render(<KeyboardPractice />);
@@ -76,23 +104,17 @@ it("says a move typed as the game would play it is right, and keeps the keys hid
   expect(screen.getByText("keyboardHelp.practice.matched")).toBeTruthy();
   expect(screen.queryByText("keyboardHelp.practice.answer")).toBeNull();
   expect(screen.queryByText("keyboardHelp.practice.showAnswer")).toBeNull();
-  expect(screen.getByText("keyboardHelp.practice.next").dataset.variant).toBe(
-    "primary",
-  );
 });
 
 it("names the candidates and shows the keys when the moving piece is left out", () => {
-  render(<KeyboardPractice />);
-  goTo("byFile");
+  render(<KeyboardPractice initialIndex={indexOf("byFile")} />);
   expect(screen.getByText("keyboardHelp.tasks.byFile")).toBeTruthy();
   expect(screen.queryByText("keys Nbd2")).toBeNull();
   submit("Nd2");
   const verdict = screen.getByText(/^keyboardHelp\.practice\.ambiguous /);
   expect(verdict.textContent).toMatch(/Nbd2 \/ Nfd2|Nfd2 \/ Nbd2/);
   expect(screen.getByText("keys Nbd2")).toBeTruthy();
-  expect(screen.getByText("keyboardHelp.practice.next").dataset.variant).toBe(
-    "outline",
-  );
+  expect(screen.getByTestId("solved").textContent).toBe("");
 });
 
 it("clears only the verdict on an edit, leaving the keys shown for the task", () => {
@@ -115,20 +137,40 @@ it("shows the keys on request and then drops the button", () => {
   expect(screen.queryByText("keyboardHelp.practice.showAnswer")).toBeNull();
 });
 
-it("counts through the tasks with a fresh attempt each, and starts over after the last", () => {
-  const count = KEYBOARD_PRACTICE_TARGETS.length;
-  expect(count).toBe(11);
+it("starts on the task it is opened on", () => {
+  render(<KeyboardPractice initialIndex={indexOf("castleShort")} />);
+  expect(screen.getByText("keyboardHelp.tasks.castleShort")).toBeTruthy();
+  submit("O-O");
+  expect(screen.getByText("keyboardHelp.practice.matched")).toBeTruthy();
+});
+
+it("hands the tasks answered correctly to the pager", () => {
+  expect(KEYBOARD_PRACTICE_TARGETS).toHaveLength(11);
   render(<KeyboardPractice />);
-  expect(screen.getByText(`1 / ${count}`)).toBeTruthy();
-  press("showAnswer");
-  press("next");
-  expect(screen.getByText(`2 / ${count}`)).toBeTruthy();
+  submit("Nf3");
+  expect(screen.getByTestId("solved").textContent).toBe("0");
+  turn("next");
+  submit("e4");
+  expect(screen.getByTestId("solved").textContent).toBe("0,1");
+});
+
+it("clears the verdict and the answer on another task, and keeps what was solved on coming back", () => {
+  render(<KeyboardPractice />);
+  submit("Nf3");
+  turn("next");
   expect(screen.getByText("keyboardHelp.tasks.pawn")).toBeTruthy();
-  expect(screen.queryByText("keyboardHelp.practice.answer")).toBeNull();
-  for (let i = 2; i < count; i++) press("next");
-  expect(screen.getByText(`${count} / ${count}`)).toBeTruthy();
-  expect(screen.queryByText("keyboardHelp.practice.next")).toBeNull();
-  press("restart");
-  expect(screen.getByText(`1 / ${count}`)).toBeTruthy();
+  expect(screen.queryByText("keyboardHelp.practice.matched")).toBeNull();
+  submit("d4");
+  expect(screen.getByText("keys e4")).toBeTruthy();
+  turn("next");
+  expect(screen.queryByText("keyboardHelp.practice.otherMove d4")).toBeNull();
+  expect(screen.queryByText(/^keys /)).toBeNull();
+  expect(screen.getByText("keyboardHelp.practice.showAnswer")).toBeTruthy();
+  turn("previous");
+  expect(screen.queryByText("keys e4")).toBeNull();
+  expect(screen.getByText("keyboardHelp.practice.showAnswer")).toBeTruthy();
+  turn("previous");
   expect(screen.getByText("keyboardHelp.tasks.piece")).toBeTruthy();
+  expect(screen.getByTestId("solved").textContent).toBe("0");
+  expect(screen.queryByText("keyboardHelp.practice.showAnswer")).toBeNull();
 });
