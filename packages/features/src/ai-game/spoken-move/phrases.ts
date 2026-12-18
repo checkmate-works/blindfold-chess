@@ -20,27 +20,19 @@ const PIECE_NAMES: Readonly<
   "pt-BR": { k: "rei", q: "dama", r: "torre", b: "bispo", n: "cavalo" },
 };
 
-/**
- * The phrases to hand a recognizer for one position (`contextualStrings`
- * on iOS, `EXTRA_BIASING_STRINGS` on Android): the chess words of the
- * language (`SPOKEN_MOVE_VOCABULARY`) and then every legal move the way it
- * is most plainly said, "knight f3" for a piece and "e4" for a pawn.
- *
- * @description
- * The words alone tell a recognizer that "knight" is likelier than
- * "night". The moves add which squares can follow which piece here, which
- * is what separates "knight c3" from "knight d3" or "c3" from "see three"
- * when the audio fits both. Captures, checks and the square a piece leaves
- * are left out: the matcher needs none of them said, and a hint only helps
- * for words a player does say.
- *
- * A move several pieces can make is listed once, so the list stays a few
- * dozen phrases in any position a game reaches.
- *
- * How much a recognizer makes of the list is its own business; both
- * platforms document it as a hint. Never throws: an unparseable `fen`
- * gives the vocabulary alone.
- */
+const TAKES = { en: "takes", ja: "テイク", es: "por", "pt-BR": "por" };
+const FILES_JA = "エー ビー シー ディー イー エフ ジー エイチ".split(" ");
+const RANKS_JA = "イチ ニ サン ヨン ゴ ロク ナナ ハチ".split(" ");
+const RANKS_KANA =
+  "ワン ツー スリー フォー ファイブ シックス セブン エイト".split(" ");
+const RANKS_EN = "one two three four five six seven eight".split(" ");
+
+// Preserve every existing hint. Limit only the optional variants so a
+// crowded position doesn't multiply the size of the recognizer request.
+const HINT_BUDGET = 100;
+
+/** Send the vocabulary and plain legal moves first, then disambiguation,
+ * capture, English playback and pronunciation variants in that order. */
 export function spokenMovePhrases(fen: string, locale: Locale): string[] {
   const phrases = new Set<string>(SPOKEN_MOVE_VOCABULARY[locale]);
   let moves: MoveResult[];
@@ -50,12 +42,46 @@ export function spokenMovePhrases(fen: string, locale: Locale): string[] {
     return [...phrases];
   }
   const names = PIECE_NAMES[locale];
+  const groups = new Map<string, MoveResult[]>();
   for (const move of moves) {
     // Castling is in the vocabulary, under the name each language gives it.
     if (move.flags.includes("k") || move.flags.includes("q")) continue;
-    phrases.add(
-      move.piece === "p" ? move.to : `${names[move.piece]} ${move.to}`,
-    );
+    const plain =
+      move.piece === "p" ? move.to : `${names[move.piece]} ${move.to}`;
+    phrases.add(plain);
+    const group = groups.get(plain) ?? [];
+    group.push(move);
+    groups.set(plain, group);
+  }
+  const specific = new Set<string>();
+  const english = new Set<string>();
+  const pronunciations = new Set<string>();
+  for (const group of groups.values()) {
+    for (const { piece, from, to, captured, promotion } of group) {
+      if (promotion) continue;
+      const name = piece === "p" ? "" : names[piece] + " ";
+      if (group.length > 1) specific.add(`${name}${from} ${to}`);
+      if (captured) {
+        // A lone "b" can also name a bishop.
+        const origin = from[0] === "b" ? from : from[0];
+        const attacker = piece === "p" ? origin : names[piece];
+        specific.add(`${attacker} ${TAKES[locale]} ${to}`);
+      }
+      if (locale !== "en" && piece !== "p")
+        english.add(`${PIECE_NAMES.en[piece]} ${to}`);
+      const rank = Number(to[1]) - 1;
+      if (locale === "ja") {
+        const file = FILES_JA["abcdefgh".indexOf(to[0])];
+        pronunciations.add(`${name}${file} ${RANKS_KANA[rank]}`);
+        pronunciations.add(`${name}${file} ${RANKS_JA[rank]}`);
+      } else if (locale === "en") {
+        pronunciations.add(`${name}${to[0]} ${RANKS_EN[rank]}`);
+      }
+    }
+  }
+  for (const phrase of [...specific, ...english, ...pronunciations]) {
+    if (phrases.size >= HINT_BUDGET) break;
+    phrases.add(phrase);
   }
   return [...phrases];
 }
