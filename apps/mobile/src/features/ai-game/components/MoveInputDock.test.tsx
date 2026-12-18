@@ -74,8 +74,18 @@ vi.mock("../../../components", () => ({
   ),
 }));
 vi.mock("../../../components/Button", () => ({
-  Button: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <button onClick={onPress}>{title}</button>
+  Button: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button disabled={disabled} onClick={onPress}>
+      {title}
+    </button>
   ),
 }));
 vi.mock("../../../components/BottomSheet", () => ({
@@ -104,23 +114,28 @@ vi.mock("../../help/PagedSheet", () => ({
     onClose,
   }: {
     visible: boolean;
-    detail?: { content: ReactNode };
+    detail?: { content: ReactNode; onBack?: () => void };
     pages: { visual: ReactNode }[];
     onClose: () => void;
   }) =>
     visible ? (
       <>
         {detail?.content ?? pages[0].visual}
+        {detail?.onBack && <button onClick={detail.onBack}>back</button>}
         <button onClick={onClose}>close</button>
       </>
     ) : null,
 }));
 vi.mock("../../voice-input/VoicePracticeSheet", () => ({
-  VoicePractice: () => <div>practice session</div>,
+  VoicePractice: ({ initialIndex }: { initialIndex: number }) => (
+    <div>practice session from {initialIndex}</div>
+  ),
 }));
 vi.mock("../../voice-input/ListeningMeter", () => ({}));
 vi.mock("../keyboard-help/KeyboardPractice", () => ({
-  KeyboardPractice: () => <div>keyboard practice session</div>,
+  KeyboardPractice: ({ initialIndex }: { initialIndex: number }) => (
+    <div>keyboard practice session from {initialIndex}</div>
+  ),
 }));
 vi.mock("../keyboard-help/KeyCaps", () => ({ KeyCaps: () => null }));
 vi.mock("../../../layout/use-font-scale", () => ({ useFontScale: () => 1 }));
@@ -159,14 +174,16 @@ it("offers only keyboard help without recognition", () => {
   expect(screen.getByText("keyboardHelp.examples.pawn")).toBeTruthy();
 });
 
-it("opens keyboard practice from the guide's keyboard row", () => {
+it("links each row of the guide to its help only, with no way straight into a practice", () => {
   render(<MoveInputDock {...props} voice={voice} />);
-  fireEvent.click(screen.getByTestId("dock-guide-keysPractice"));
-  expect(screen.getByText("keyboard practice session")).toBeTruthy();
-  expect(screen.queryByText("practice session")).toBeNull();
+  const links = [...document.querySelectorAll("[data-testid^=dock-guide-]")];
+  expect(links.map((link) => link.getAttribute("data-testid"))).toEqual([
+    "dock-guide-keys",
+    "dock-guide-voice",
+  ]);
 });
 
-it("opens keyboard practice from a page of the keyboard help, and closes it", () => {
+it("opens keyboard practice from a page of the keyboard help, and goes back to the help", () => {
   const suspend = vi.fn();
   render(
     <MoveInputDock
@@ -175,13 +192,28 @@ it("opens keyboard practice from a page of the keyboard help, and closes it", ()
     />,
   );
   fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
-  expect(screen.queryByText("keyboard practice session")).toBeNull();
+  expect(screen.queryByText(/keyboard practice session/)).toBeNull();
   fireEvent.click(screen.getByText("keyboardHelp.practice.title"));
-  expect(screen.getByText("keyboard practice session")).toBeTruthy();
+  // The first page's move is the first task.
+  expect(screen.getByText("keyboard practice session from 0")).toBeTruthy();
+  fireEvent.click(screen.getByText("back"));
+  expect(screen.queryByText(/keyboard practice session/)).toBeNull();
+  expect(screen.getByText("keyboardHelp.examples.piece")).toBeTruthy();
+  fireEvent.click(screen.getByText("keyboardHelp.practice.title"));
   fireEvent.click(screen.getByText("close"));
-  expect(screen.queryByText("keyboard practice session")).toBeNull();
+  expect(screen.queryByText(/keyboard practice session/)).toBeNull();
   expect(screen.queryByText("keyboardHelp.examples.piece")).toBeNull();
   expect(suspend).not.toHaveBeenCalled();
+});
+
+it("opens the keyboard help on its pages again after it was closed in the practice", () => {
+  render(<MoveInputDock {...props} />);
+  fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
+  fireEvent.click(screen.getByText("keyboardHelp.practice.title"));
+  fireEvent.click(screen.getByText("close"));
+  fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
+  expect(screen.queryByText(/keyboard practice session/)).toBeNull();
+  expect(screen.getByText("keyboardHelp.examples.piece")).toBeTruthy();
 });
 
 it("keeps game recognition suspended from voice help through practice", () => {
@@ -194,28 +226,36 @@ it("keeps game recognition suspended from voice help through practice", () => {
   );
   fireEvent.click(screen.getByText(/voiceHelp.open/));
   fireEvent.click(screen.getByText("voiceInput.practice"));
-  expect(screen.getByText("practice session")).toBeTruthy();
+  expect(screen.getByText("practice session from 0")).toBeTruthy();
+  expect(suspend.mock.calls).toEqual([[true]]);
+  fireEvent.click(screen.getByText("back"));
+  expect(screen.queryByText(/practice session/)).toBeNull();
+  fireEvent.click(screen.getByText("voiceInput.practice"));
   expect(suspend.mock.calls).toEqual([[true]]);
   fireEvent.click(screen.getByText("close"));
   expect(suspend.mock.calls).toEqual([[true], [false]]);
   expect(props.onSubmit).not.toHaveBeenCalled();
 });
 
-it("allows direct practice only once the player can speak", () => {
-  const view = render(
-    <MoveInputDock
-      {...props}
-      voice={{ ...voice, status: { kind: "waiting" } }}
-    />,
-  );
-  const practice = () =>
-    fireEvent.click(screen.getByTestId("dock-guide-practice"));
-  practice();
-  expect(screen.queryByText("practice session")).toBeNull();
-  view.rerender(<MoveInputDock {...props} voice={voice} />);
-  practice();
-  expect(screen.getByText("practice session")).toBeTruthy();
-});
+it.each(["waiting", "speaking"] as const)(
+  "lets the voice help's practice open only once the player can speak (%s)",
+  (kind) => {
+    const busy: MoveInputDockVoice = {
+      ...voice,
+      status: kind === "speaking" ? { kind, text: "Nf6" } : { kind: "waiting" },
+    };
+    const view = render(<MoveInputDock {...props} voice={busy} />);
+    fireEvent.click(screen.getByText(/voiceHelp.open/));
+    const practice = () => screen.getByText("voiceInput.practice");
+    expect((practice() as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(practice());
+    expect(screen.queryByText(/practice session/)).toBeNull();
+    view.rerender(<MoveInputDock {...props} voice={voice} />);
+    expect((practice() as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(practice());
+    expect(screen.getByText("practice session from 0")).toBeTruthy();
+  },
+);
 
 it("keeps auto-submit in the dock and shares all four settings while the microphone is suspended", () => {
   const suspend = vi.fn();

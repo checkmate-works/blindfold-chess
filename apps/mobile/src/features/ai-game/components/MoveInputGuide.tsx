@@ -9,65 +9,54 @@ import {
   useTheme,
 } from "../../../theme";
 
-/**
- * What a link of the guide opens: the keyboard help (`keys`) or its
- * practice (`keysPractice`), the voice help (`voice`) or its practice
- * (`practice`).
- */
-export type GuidePage = "keys" | "keysPractice" | "voice" | "practice";
+/** What a link of the guide opens: the keyboard help or the voice help. */
+export type GuidePage = "keys" | "voice";
 
 /**
  * The closed move-input dock's guide (入力方法の案内): one row per way of
- * entering a move, each with its two links, its help and its practice.
+ * entering a move, each a short line and a single link to its help,
+ * "How to type a move ›" and "How to say a move ›".
  *
  * @description
- * The keyboard row and the voice row have the same shape, a short line and
- * then "How to …" and "Practice", so the room the closed dock leaves is
- * shared out evenly between the two ways of entering a move, and a player
- * who found one practice finds the other in the same place. The helps
- * offer their practice again on every page.
+ * Each row has one way in, to its help, and the practice is reached from
+ * there: every page of each help has a button that opens the practice on
+ * that page's move. With the explanation and the practice behind separate
+ * links, a player who went to the practice skipped how to write a move,
+ * and one who read the help did not learn there was a practice. One way
+ * in costs a single tap more to reach the practice. Cutting only the
+ * voice row to one link was not taken: the two rows would differ in shape.
  *
- * The keyboard practice can always be opened: it uses no microphone. The
- * voice practice only while the game is neither speaking nor waiting for
- * the other side's move (`canPractice`).
+ * The keyboard row and the voice row have the same shape, so the room the
+ * closed dock leaves is shared out evenly between the two ways of entering
+ * a move. Whether the voice practice may open (not while the game speaks
+ * or waits for the other side's move) is the voice help's to decide, on
+ * its practice buttons.
  *
  * The keyboard help is reached only from here, with the dock closed: the
  * open keypad panel has no "?" of its own.
  */
 export function MoveInputGuide({
   hasVoice,
-  canPractice,
   open,
 }: {
   hasVoice: boolean;
-  canPractice: boolean;
   open: (page: GuidePage) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  // The two "Practice" links name what they practise for a screen reader,
-  // which reads a link apart from the row that says which input it is in.
-  const accessibilityLabels: Partial<Record<GuidePage, string>> = {
-    practice: t("voiceInput.practice"),
-    keysPractice: t("keyboardHelp.practice.title"),
-  };
   const link = (page: GuidePage, label: string) => (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabels[page] ?? label}
+      accessibilityLabel={label}
       testID={`dock-guide-${page}`}
       onPress={() => open(page)}
-      disabled={page === "practice" && !canPractice}
       style={({ pressed }) => [styles.link, { opacity: pressed ? 0.55 : 1 }]}
     >
       <Text
         style={{
           fontSize: fontSize.sm,
           fontWeight: fontWeight.semibold,
-          color:
-            page === "practice" && !canPractice
-              ? colors.mutedForeground
-              : colors.primary,
+          color: colors.primary,
         }}
       >
         {label} ›
@@ -85,10 +74,7 @@ export function MoveInputGuide({
           <Text style={[styles.hint, { color: colors.mutedForeground }]}>
             {t("moveInputDock.keyHint")}
           </Text>
-          <View style={styles.links}>
-            {link("keys", t("moveInputDock.keyHelp"))}
-            {link("keysPractice", t("moveInputDock.practiceLink"))}
-          </View>
+          {link("keys", t("moveInputDock.keyHelp"))}
         </View>
       </View>
       {hasVoice && (
@@ -104,10 +90,7 @@ export function MoveInputGuide({
                 move: "Nf3",
               })}
             </Text>
-            <View style={styles.links}>
-              {link("voice", t("voiceHelp.open"))}
-              {link("practice", t("moveInputDock.practiceLink"))}
-            </View>
+            {link("voice", t("voiceHelp.open"))}
           </View>
         </View>
       )}
@@ -127,6 +110,9 @@ const styles = StyleSheet.create({
   column: { flex: 1, gap: spacing.xs },
   heading: { fontWeight: fontWeight.semibold, fontSize: fontSize.md },
   hint: { fontSize: fontSize.sm },
-  links: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg },
-  link: { minHeight: touchTarget.minSize, justifyContent: "center" },
+  link: {
+    alignSelf: "flex-start",
+    minHeight: touchTarget.minSize,
+    justifyContent: "center",
+  },
 });
