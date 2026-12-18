@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./squares";
+export * from "./starting-position";
 export * from "./logic";
 export * from "./challenge";
 export type {

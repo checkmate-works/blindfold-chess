@@ -469,7 +469,8 @@
       "timeRemaining": "Time Remaining",
       "score": "Score",
       "whiteToMove": "White to move",
-      "blackToMove": "Black to move"
+      "blackToMove": "Black to move",
+      "showStartingPosition": "Show starting position"
     },
     "result": {
       "title": "Results",

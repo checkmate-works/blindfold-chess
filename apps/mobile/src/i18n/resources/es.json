@@ -469,7 +469,8 @@
       "timeRemaining": "Tiempo restante",
       "score": "Puntuación",
       "whiteToMove": "Turno de las blancas",
-      "blackToMove": "Turno de las negras"
+      "blackToMove": "Turno de las negras",
+      "showStartingPosition": "Mostrar posición inicial"
     },
     "result": {
       "title": "Resultados",

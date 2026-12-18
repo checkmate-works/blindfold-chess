@@ -469,7 +469,8 @@
       "timeRemaining": "Tempo restante",
       "score": "Pontuação",
       "whiteToMove": "Vez das brancas",
-      "blackToMove": "Vez das pretas"
+      "blackToMove": "Vez das pretas",
+      "showStartingPosition": "Mostrar posição inicial"
     },
     "result": {
       "title": "Resultados",

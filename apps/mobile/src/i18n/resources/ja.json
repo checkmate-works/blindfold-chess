@@ -469,7 +469,8 @@
       "timeRemaining": "残り時間",
       "score": "スコア",
       "whiteToMove": "白の手番",
-      "blackToMove": "黒の手番"
+      "blackToMove": "黒の手番",
+      "showStartingPosition": "初期配置を表示"
     },
     "result": {
       "title": "結果",

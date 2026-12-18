@@ -17,6 +17,7 @@ import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { CoordinateQuizPlaySkeleton } from '../../_components/CoordinateQuizPlaySkeleton';
+import { useCoordinateQuizTrainingBoard } from '../../_hooks/use-coordinate-quiz-training-board';
 import type { BoardOrientation, CoordinateQuestion } from '../../_lib/types';
 import { checkAnswer } from '../../_lib/utils';
 import { CoordinateQuizTrainingPlaying } from './CoordinateQuizTrainingPlaying';
@@ -61,13 +62,16 @@ export default function CoordinateQuizTrainingSession({
     slug: 'coordinate-quiz',
   });
 
+  const { settings: trainingBoard, updateSettings: updateTrainingBoard } =
+    useCoordinateQuizTrainingBoard();
+
   const handleSquareClick = useCallback((square: Square) => handleAnswer(square), [handleAnswer]);
 
   // The hook has a first render with no question; show the skeleton there.
   if (!hasQuestions || !currentQuestion) {
     return (
       <div id={sessionElementId} className={`min-h-screen ${PAGE_PANEL_SCROLL_MARGIN}`}>
-        <CoordinateQuizPlaySkeleton />
+        <CoordinateQuizPlaySkeleton showBoardSwitch />
       </div>
     );
   }
@@ -87,6 +91,8 @@ export default function CoordinateQuizTrainingSession({
         isCorrect={answered?.correct ?? false}
         onSquareClick={handleSquareClick}
         onEndTraining={handleEndTraining}
+        showStartingPosition={trainingBoard.showStartingPosition}
+        onShowStartingPositionChange={(show) => updateTrainingBoard({ showStartingPosition: show })}
       />
     </div>
   );
