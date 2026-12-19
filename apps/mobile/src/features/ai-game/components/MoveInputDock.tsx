@@ -6,7 +6,6 @@ import {
   type Ref,
 } from "react";
 import {
-  AccessibilityInfo,
   Keyboard as SystemKeyboard,
   Platform,
   Pressable,
@@ -24,10 +23,8 @@ import {
   Delete,
   Keyboard,
   Mic,
-  MicOff,
   Settings,
   Trash2,
-  Volume2,
 } from "lucide-react-native";
 import { MAX_NOTATION_INPUT_LENGTH } from "@blindfold-chess/features/ai-game/notation-input";
 import { useNotationInput } from "@blindfold-chess/features/ai-game/notation-input/client";
@@ -49,12 +46,10 @@ import {
   touchTarget,
   useTheme,
 } from "../../../theme";
-import {
-  ListeningMeter,
-  type VolumeSubscription,
-} from "../../voice-input/ListeningMeter";
+import type { VolumeSubscription } from "../../voice-input/ListeningMeter";
 import { BottomSheet, useSheetWidth } from "../../../components/BottomSheet";
 import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
+import { VoiceStatusRow } from "../../voice-input/VoiceStatusRow";
 import type { VoiceInputSettings } from "../../voice-input/settings";
 import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
 import { KeyboardHelpSheet } from "../keyboard-help/KeyboardHelpSheet";
@@ -87,7 +82,6 @@ const PANEL_HEIGHT =
   spacing.sm +
   (spacing.sm + spacing.xs) * 2;
 const FOOTER_HEIGHT = 56;
-const STATUS_MARK_SIZE = 64;
 
 /** The voice panel, where the device can recognize speech. */
 export type MoveInputDockVoice = {
@@ -172,14 +166,11 @@ type MoveInputDockProps = {
  *
  * The panel's title names the open panel with its icon and, where both
  * panels exist, switches to the other one, so the switch is also where
- * the player looks. In the voice panel the large status mark is the
- * microphone switch: it stops listening, or starts again after a pause.
- *
- * While the microphone is open the mark shows the input level
- * (`ListeningMeter`) in place of the microphone glyph, and the line under
- * "Listening" the words as the recognizer writes them, so the player sees
- * both that the voice arrives and what it is taken for before the move is
- * read. Under Reduce Motion the glyph stays.
+ * the player looks. The voice panel's status row (`VoiceStatusRow`, shared
+ * with the voice practice) has the microphone switch in its large mark,
+ * which also shows the input level while the microphone is open; below
+ * "Listening" the body line shows the words as the recognizer writes them,
+ * so the player sees what the voice is taken for before the move is read.
  *
  * The "?" at the end of the status row opens how to say a move
  * (`VoiceHelpSheet`). The status line itself only asks for the move: one
@@ -582,16 +573,6 @@ function VoicePanel({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { status } = voice;
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (!cancelled) setReduceMotion(reduce);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   let title: string;
   let body: string;
@@ -644,77 +625,44 @@ function VoicePanel({
       : status.kind === "paused" || status.kind === "confirm"
         ? "start"
         : null;
-  const markFill =
-    mark === "recording"
-      ? colors.destructive
-      : mark === "speaking"
-        ? colors.primary
-        : colors.muted;
-  const markInk =
-    mark === "recording" || mark === "speaking"
-      ? colors.primaryForeground
-      : colors.foreground;
 
   return (
     <ScrollView
       style={styles.voiceBody}
       contentContainerStyle={styles.voiceContent}
     >
-      <View style={styles.status} accessibilityLiveRegion="polite">
-        <Pressable
-          onPress={markAction ? voice.onToggleMicrophone : undefined}
-          disabled={!markAction}
-          accessibilityRole={markAction ? "button" : undefined}
-          accessibilityLabel={
-            markAction === "stop"
-              ? t("moveInputDock.stopListening")
-              : markAction === "start"
-                ? t("moveInputDock.startListening")
-                : undefined
-          }
-          accessibilityElementsHidden={!markAction}
-          importantForAccessibility={
-            markAction ? "auto" : "no-hide-descendants"
-          }
-          testID="dock-status-mark"
-          style={({ pressed }) => [
-            styles.statusMark,
-            { backgroundColor: markFill, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          {mark === "recording" && !reduceMotion ? (
-            <ListeningMeter subscribe={voice.subscribeVolume} color={markInk} />
-          ) : mark === "speaking" ? (
-            <Volume2 size={26} color={markInk} />
-          ) : mark === "off" ? (
-            <MicOff size={26} color={markInk} />
-          ) : (
-            <Mic size={26} color={markInk} />
-          )}
-        </Pressable>
-        <View style={styles.statusTexts}>
-          <Text style={[styles.statusTitle, { color: colors.foreground }]}>
-            {title}
-          </Text>
-          <Text style={[styles.statusBody, { color: colors.mutedForeground }]}>
-            {body}
-          </Text>
-          {status.kind === "paused" &&
-            status.notice?.kind === "permission-denied" && (
-              <Button
-                title={t("voiceInput.openSettings")}
-                variant="outline"
-                onPress={voice.onOpenSystemSettings}
-                style={styles.statusAction}
-              />
-            )}
-        </View>
-        <InfoButton
-          accessibilityLabel={t("voiceHelp.open")}
-          onPress={onHelp}
-          testID="dock-voice-help"
-        />
-      </View>
+      <VoiceStatusRow
+        mark={mark}
+        title={title}
+        body={body}
+        onPressMark={markAction ? voice.onToggleMicrophone : undefined}
+        markLabel={
+          markAction === "stop"
+            ? t("moveInputDock.stopListening")
+            : markAction === "start"
+              ? t("moveInputDock.startListening")
+              : undefined
+        }
+        subscribeVolume={voice.subscribeVolume}
+        markTestID="dock-status-mark"
+        action={
+          status.kind === "paused" &&
+          status.notice?.kind === "permission-denied" ? (
+            <Button
+              title={t("voiceInput.openSettings")}
+              variant="outline"
+              onPress={voice.onOpenSystemSettings}
+            />
+          ) : undefined
+        }
+        trailing={
+          <InfoButton
+            accessibilityLabel={t("voiceHelp.open")}
+            onPress={onHelp}
+            testID="dock-voice-help"
+          />
+        }
+      />
 
       <View style={styles.voiceSettings}>
         <ListSection>
@@ -736,8 +684,8 @@ function VoicePanel({
 }
 
 /**
- * The voice panel's body where voice input cannot be used: the status row's
- * layout, with a crossed-out microphone, a title and why.
+ * The voice panel's body where voice input cannot be used: the same status
+ * row (`VoiceStatusRow`), with a crossed-out microphone, a title and why.
  *
  * The mark is a button only where trying again could work (`onRetry`);
  * elsewhere it is a picture, hidden from screen readers like the voice
@@ -752,45 +700,25 @@ function VoiceUnavailablePanel({
   unavailable: MoveInputDockVoiceUnavailable;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { reason, onRetry } = unavailable;
   return (
     <ScrollView
       style={styles.voiceBody}
       contentContainerStyle={styles.voiceContent}
     >
-      <View style={styles.status} accessibilityLiveRegion="polite">
-        <Pressable
-          onPress={onRetry}
-          disabled={!onRetry}
-          accessibilityRole={onRetry ? "button" : undefined}
-          accessibilityLabel={
-            onRetry ? t("moveInputDock.tryVoiceAgain") : undefined
-          }
-          accessibilityElementsHidden={!onRetry}
-          importantForAccessibility={onRetry ? "auto" : "no-hide-descendants"}
-          testID="dock-status-mark"
-          style={({ pressed }) => [
-            styles.statusMark,
-            { backgroundColor: colors.muted, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <MicOff size={26} color={colors.foreground} />
-        </Pressable>
-        <View style={styles.statusTexts}>
-          <Text style={[styles.statusTitle, { color: colors.foreground }]}>
-            {t("voiceInput.unavailable.title")}
-          </Text>
-          <Text style={[styles.statusBody, { color: colors.mutedForeground }]}>
-            {voiceUnavailableMessage(
-              t,
-              reason,
-              onRetry !== undefined,
-              Platform.OS,
-            )}
-          </Text>
-        </View>
-      </View>
+      <VoiceStatusRow
+        mark="off"
+        title={t("voiceInput.unavailable.title")}
+        body={voiceUnavailableMessage(
+          t,
+          reason,
+          onRetry !== undefined,
+          Platform.OS,
+        )}
+        onPressMark={onRetry}
+        markLabel={t("moveInputDock.tryVoiceAgain")}
+        markTestID="dock-status-mark"
+      />
     </ScrollView>
   );
 }
@@ -887,32 +815,5 @@ const styles = StyleSheet.create({
   voiceSettings: {
     flexGrow: 1,
     justifyContent: "center",
-  },
-  status: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  statusMark: {
-    width: STATUS_MARK_SIZE,
-    height: STATUS_MARK_SIZE,
-    borderRadius: STATUS_MARK_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statusTexts: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  statusTitle: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.bold,
-  },
-  statusBody: {
-    fontSize: fontSize.sm,
-  },
-  statusAction: {
-    alignSelf: "flex-start",
-    marginTop: spacing.xs,
   },
 });
