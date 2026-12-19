@@ -483,6 +483,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [undoPromptOpen, setUndoPromptOpen] = useState(false);
   const undoPromptOpenRef = useRef(false);
   const [resignPromptOpen, setResignPromptOpen] = useState(false);
+  // Sheets the move input's own components open (the keyboard help in the
+  // dock, the hint rows' sheets under it): they keep whether they are open,
+  // and tell it here only so that a shake waits until they close.
+  const [dockSheetOpen, setDockSheetOpen] = useState(false);
+  const [hintSheetOpen, setHintSheetOpen] = useState(false);
   // Where voice cannot be used, the dock shows why in place of the voice
   // panel and remembers the keypad instead (`useDockVoiceFallback`).
   const voiceAvailability = useVoiceAvailability();
@@ -908,6 +913,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       !voiceHelpOpen &&
       !undoPromptOpen &&
       !resignPromptOpen &&
+      !dockSheetOpen &&
+      !hintSheetOpen &&
       sheet === null,
     canUndo: game.canUndo,
     awaitingReply: game.gameStatus === "in_progress" && game.isAiThinking,
@@ -1141,6 +1148,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
                   }
                 : undefined
             }
+            onSheetOpenChange={setDockSheetOpen}
           />
 
           {/* One hint row under the keypad at most, so the board and the
@@ -1152,9 +1160,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               move={shownAmbiguous.move}
               candidates={shownAmbiguous.candidates}
               onRead={() => setAmbiguous(null)}
+              onOpenChange={setHintSheetOpen}
             />
           ) : legalMovesOffered ? (
-            <LegalMovesHint fen={game.currentFen} onOpen={openLegalMoves} />
+            <LegalMovesHint
+              fen={game.currentFen}
+              onOpen={openLegalMoves}
+              onOpenChange={setHintSheetOpen}
+            />
           ) : null}
 
           {/* Said beside its button rather than in a snackbar: the game
