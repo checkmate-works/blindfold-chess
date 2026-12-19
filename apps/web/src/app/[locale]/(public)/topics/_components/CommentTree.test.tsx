@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { makePost } from '../_lib/__test-support__/post-fixture';
 import type { CommentTreeNode } from '../_lib/comment-tree';
 import { CommentTree } from './CommentTree';
 import type { CommentTreeContextValue } from './CommentTreeContext';
@@ -45,32 +46,26 @@ const i18n = {
 
 function makeRoot(id: string): CommentTreeNode {
   return {
-    id,
-    userId: `user-${id}`,
-    topicType: 'chunk',
-    topicKey: 'rook-battery',
-    parentId: null,
-    rootPostId: null,
-    content: `body-${id}`,
-    replyPermission: 'everyone',
-    isSpoiler: false,
-    imageAttachmentCount: 0,
-    deletedAt: null,
-    createdAt: new Date('2026-01-01T00:00:00Z'),
-    updatedAt: new Date('2026-01-01T00:00:00Z'),
-    author: {
-      username: `u-${id}`,
-      displayName: `User ${id}`,
-      avatarUrl: null,
-      flair: null,
-      supporterBadgeShape: null,
-      supporterBadgeColor: null,
-      country: null,
-    },
-    replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },
-    likeMeta: { likeCount: 0, likedByMe: false },
+    ...makePost({
+      id,
+      userId: `user-${id}`,
+      topicType: 'chunk',
+      topicKey: 'rook-battery',
+      content: `body-${id}`,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      updatedAt: new Date('2026-01-01T00:00:00Z'),
+      author: {
+        username: `u-${id}`,
+        displayName: `User ${id}`,
+        avatarUrl: null,
+        flair: null,
+        supporterBadgeShape: null,
+        supporterBadgeColor: null,
+        country: null,
+      },
+    }),
     children: [],
-  } as CommentTreeNode;
+  };
 }
 
 async function renderTree(

@@ -72,6 +72,10 @@ task loads only its own:
   of `contentReports` (`src/lib/db/schema/moderation.ts`) and
   `termsAcceptances` (`src/lib/db/schema/auth.ts`); operations in
   `docs/moderation-runbook.md`
+- Text check of members' posts (投稿文の自動検査: what is flagged, why
+  Violence is unused): module TSDoc of `src/lib/content/text-check.ts`; the
+  daily budget in `text-check-budget.ts` beside it; operations in
+  `docs/moderation-runbook.md`
 - Kata / repertoire naming: `src/lib/repertoires/CLAUDE.md`
 - Articles and the Tiptap editor: `src/app/admin/articles/CLAUDE.md`
 - Game operation audit record (peeks / undos): module TSDoc of

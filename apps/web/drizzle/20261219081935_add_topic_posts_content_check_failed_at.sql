@@ -1,0 +1,1 @@
+ALTER TABLE "topic_posts" ADD COLUMN "content_check_failed_at" timestamp with time zone;

@@ -4,7 +4,11 @@
 #
 # - Vercel's OIDC provider and the role the web app's Vercel Production
 #   functions assume to call Rekognition (avatar-check.tf).
-# - The account's monthly cost budget (budget.tf).
+# - The Bedrock guardrail that checks member-written text, its published
+#   version, and the role Vercel Production functions assume to call
+#   ApplyGuardrail on it (text-check.tf).
+# - The cost budgets: monthly for the account, for Amazon Rekognition and for
+#   Amazon Bedrock, and daily for Amazon Bedrock (budget.tf).
 #
 # The roles, OIDC provider and boundary that let CI manage these live in a
 # separate root, infra/bootstrap, which only a person applies: CI's apply role
