@@ -674,3 +674,7 @@ ALTER TABLE "report_resolution_claims" FORCE ROW LEVEL SECURITY;
 
 ALTER TABLE "report_notification_batches" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "report_notification_batches" FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE "text_check_usage" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "text_check_usage" FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.text_check_usage FROM authenticated, anon;
