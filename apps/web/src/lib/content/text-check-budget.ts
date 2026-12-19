@@ -89,8 +89,10 @@ export function textUnitsOf(text: string): number {
  *
  * After a reservation that reaches {@link TEXT_CHECK_NOTIFY_AT_UNITS}, and
  * after a refused one, it sends the day's notice if that notice has not gone
- * out yet ({@link notifyTextCheckBudget}). A notice that fails is retried by
- * the next reservation; it never makes the reservation itself fail.
+ * out yet ({@link notifyTextCheckBudget}). A notice whose send fails is
+ * retried by a later reservation, at most once every
+ * {@link TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS} in one process; a notice never
+ * makes the reservation itself fail.
  *
  * @param now - The instant whose UTC date is the budget's day.
  */
@@ -129,10 +131,29 @@ export async function reserveTextCheckUnits(
 }
 
 /**
+ * The least time between two attempts to send the same day's notice of the
+ * same kind within one process, after an attempt whose send failed: 10
+ * minutes, the interval of the cron that checks post texts.
+ */
+export const TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS = 10 * 60 * 1000;
+
+/**
+ * When this process last tried to send each notice that has not been
+ * written as handled yet, keyed `<day>/<kind>`, in epoch milliseconds. See
+ * {@link notifyTextCheckBudget} on why the attempts are spaced out.
+ */
+const lastNoticeAttemptAt = new Map<string, number>();
+
+/** Forgets the attempts {@link notifyTextCheckBudget} spaces out. Tests only. */
+export function resetTextCheckBudgetNoticeAttemptsForTests(): void {
+  lastNoticeAttemptAt.clear();
+}
+
+/**
  * Tells the operator that today's text check has spent half its budget
  * (`half`) or has stopped at the limit (`exhausted`): one email a day for
  * each, and a Sentry warning (`text-check-budget-half` /
- * `text-check-budget-exhausted`, carrying counts only).
+ * `text-check-budget-exhausted`, carrying counts only) with each attempt.
  *
  * @design Email as well as Sentry, sent at most once a day
  * Sentry's alert rules (as of 2026-12) notify only for high-priority issues,
@@ -141,8 +162,7 @@ export async function reserveTextCheckUnits(
  * `MODERATION_NOTIFY_EMAIL`, or `CONTACT_TO_EMAIL` when unset, from
  * `CONTACT_FROM_EMAIL` through Resend. Once Resend accepts it, the time is
  * written to the day's `half_notified_at` / `exhausted_notified_at`, which is
- * what keeps it to one a day; a send that fails leaves the column null, and
- * the next check sends again. The Resend idempotency key
+ * what keeps it to one a day. The Resend idempotency key
  * `text-check-budget/<day>/<kind>` covers the gap where Resend accepted the
  * email but the column was not written.
  *
@@ -152,10 +172,31 @@ export async function reserveTextCheckUnits(
  * retry is byte for byte the request the idempotency key was first used for
  * (Resend refuses a reused key with a different payload).
  *
- * Without a recipient, sender or API key nothing is sent and the Sentry
- * warning `text-check-budget-notify-unconfigured` (variable names only) is
- * raised. Nothing here throws: a failure is reported with `captureError`, so
- * a notice can never make a check fail.
+ * @design A failed send is retried, at most every 10 minutes per process
+ * Once usage passes half the budget every reservation calls this until the
+ * column is written: up to 25 times in one cron run, thousands in a day.
+ * A send that fails (taken to be a passing Resend outage) leaves the column
+ * null so that a later reservation sends again, but this process remembers
+ * when it last tried that day's notice of that kind and does nothing until
+ * {@link TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS} has passed. The Sentry warning
+ * and the `captureError` report go out only with an attempt, so a failing
+ * send costs at most one of each per cron run. On serverless hosting a new
+ * instance starts with no memory of earlier attempts, but the cron runs
+ * every 10 minutes and one run reserves in one instance, so that still comes
+ * to at most one attempt per run.
+ *
+ * @design Missing mail settings mark the day's notice as handled
+ * Without a recipient, sender or API key nothing is sent: the Sentry warnings
+ * `text-check-budget-<kind>` and `text-check-budget-notify-unconfigured`
+ * (variable names only) are raised, and the time is written to the notice's
+ * column all the same, so that day's notice of that kind is not tried
+ * again. Missing settings are fixed only by changing the environment and
+ * deploying, so trying again on every reservation would only repeat the
+ * warnings. The cost: settings added later that day do not bring that day's
+ * email; the next day's notices are sent as usual.
+ *
+ * Nothing here throws: a failure is reported with `captureError`, so a
+ * notice can never make a check fail.
  */
 export async function notifyTextCheckBudget(
   row: TextCheckUsage,
@@ -163,15 +204,11 @@ export async function notifyTextCheckBudget(
   now: Date = new Date()
 ): Promise<void> {
   try {
-    Sentry.captureMessage(`text-check-budget-${kind}`, {
-      level: 'warning',
-      extra: { day: row.day, units: row.units, budget: TEXT_CHECK_DAILY_BUDGET_UNITS },
-    });
-
     const to = process.env.MODERATION_NOTIFY_EMAIL || process.env.CONTACT_TO_EMAIL;
     const from = process.env.CONTACT_FROM_EMAIL;
     const apiKey = process.env.RESEND_API_KEY;
     if (!to || !from || !apiKey) {
+      warnBudget(row, kind);
       // Variable names only; the values are addresses and a secret.
       const missing = [
         !to && 'MODERATION_NOTIFY_EMAIL / CONTACT_TO_EMAIL',
@@ -183,9 +220,26 @@ export async function notifyTextCheckBudget(
         level: 'warning',
         extra: { missing },
       });
+      await markNoticeHandled(row.day, kind, now);
       return;
     }
 
+    const attemptKey = `${row.day}/${kind}`;
+    const lastAttempt = lastNoticeAttemptAt.get(attemptKey);
+    if (
+      lastAttempt !== undefined &&
+      now.getTime() - lastAttempt < TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS
+    ) {
+      return;
+    }
+    // Entries of earlier days can no longer be retried; drop them so a
+    // long-lived process does not keep them.
+    for (const key of lastNoticeAttemptAt.keys()) {
+      if (!key.startsWith(`${row.day}/`)) lastNoticeAttemptAt.delete(key);
+    }
+    lastNoticeAttemptAt.set(attemptKey, now.getTime());
+
+    warnBudget(row, kind);
     const { subject, html } = budgetEmail(row.day, kind);
     const { error } = await new Resend(apiKey).emails.send(
       { from, to, subject, html },
@@ -193,15 +247,36 @@ export async function notifyTextCheckBudget(
     );
     if (error) throw new Error(`Text-check budget notice send failed: ${error.message}`);
 
-    const sent =
-      kind === 'half' ? textCheckUsage.halfNotifiedAt : textCheckUsage.exhaustedNotifiedAt;
-    await db
-      .update(textCheckUsage)
-      .set(kind === 'half' ? { halfNotifiedAt: now } : { exhaustedNotifiedAt: now })
-      .where(and(eq(textCheckUsage.day, row.day), isNull(sent)));
+    await markNoticeHandled(row.day, kind, now);
+    lastNoticeAttemptAt.delete(attemptKey);
   } catch (error) {
     captureError(error, '[text-check-budget] notice failed', { extra: { kind, day: row.day } });
   }
+}
+
+/** The Sentry warning that the day's budget reached the notice's threshold. */
+function warnBudget(row: TextCheckUsage, kind: TextCheckBudgetNotice): void {
+  Sentry.captureMessage(`text-check-budget-${kind}`, {
+    level: 'warning',
+    extra: { day: row.day, units: row.units, budget: TEXT_CHECK_DAILY_BUDGET_UNITS },
+  });
+}
+
+/**
+ * Writes `now` to the day's column for `kind`, unless it already holds a
+ * time, which is what stops the notice for the rest of the day.
+ */
+async function markNoticeHandled(
+  day: string,
+  kind: TextCheckBudgetNotice,
+  now: Date
+): Promise<void> {
+  const column =
+    kind === 'half' ? textCheckUsage.halfNotifiedAt : textCheckUsage.exhaustedNotifiedAt;
+  await db
+    .update(textCheckUsage)
+    .set(kind === 'half' ? { halfNotifiedAt: now } : { exhaustedNotifiedAt: now })
+    .where(and(eq(textCheckUsage.day, day), isNull(column)));
 }
 
 /** `YYYY-MM-DD` of `now` in UTC, the key of the day's `text_check_usage` row. */
