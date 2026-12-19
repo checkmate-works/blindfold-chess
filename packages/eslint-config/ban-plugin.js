@@ -53,6 +53,7 @@ export const banPlugin = {
     "direct-linking": builtinRules.get("no-restricted-imports"),
     "window-size": builtinRules.get("no-restricted-imports"),
     "layout-class": builtinRules.get("no-restricted-imports"),
+    "one-platform-props": builtinRules.get("no-restricted-syntax"),
   },
 };
 
