@@ -288,6 +288,36 @@ export type MobileProblemAuthorResponse = {
   self: boolean;
 };
 
+/**
+ * One comment under an announcement, as the signed-in member may see it.
+ * Only the text is sent: a comment's attachments (images, PGN, FEN, video,
+ * embeds) pass no content check, so the app never receives them.
+ */
+export type MobileAnnouncementComment = {
+  /** The `topic_posts` id: what a report (`targetType: "topic_post"`) names. */
+  id: string;
+  /** The top-level comment this is a reply under; `null` for a top-level comment. */
+  threadId: string | null;
+  /** Plain text. Never Markdown; the app draws it as written. */
+  body: string;
+  /** ISO 8601. */
+  createdAt: string;
+  /** The comment was changed after it was posted. */
+  edited: boolean;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  /** The viewer wrote the comment; the app names them from the account it already holds. */
+  self: boolean;
+};
+
+/**
+ * `GET /announcements/[slug]/comments`. Top-level comments oldest first, each
+ * followed by its replies oldest first.
+ */
+export type MobileAnnouncementCommentsResponse = {
+  comments: MobileAnnouncementComment[];
+};
+
 /** One row of a challenge leaderboard. */
 export type MobileLeaderboardEntry = {
   /** 1-based over the whole board, shared by ties (`RANK()`). */
