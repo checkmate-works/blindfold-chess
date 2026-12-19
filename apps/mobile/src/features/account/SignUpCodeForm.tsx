@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, FormError, TextField } from "../../components";
 import { supabase } from "../../auth/supabase-client";
+import { useLiveRegion } from "../../lib/live-region";
 import { useTheme, fontSize, fontWeight, spacing } from "../../theme";
 import { confirmSignUpCode } from "./sign-up-confirmation";
 import { useFinishSignIn } from "./use-finish-sign-in";
@@ -97,6 +98,7 @@ export function SignUpCodeForm({
     field: boolean;
   } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const noticeRegion = useLiveRegion(notice);
 
   const handleSubmit = async () => {
     const token = code.trim();
@@ -193,7 +195,7 @@ export function SignUpCodeForm({
       {error !== null && !error.field && <FormError message={error.message} />}
       {notice && (
         <Text
-          accessibilityLiveRegion="polite"
+          {...noticeRegion}
           style={[styles.small, { color: colors.mutedForeground }]}
         >
           {notice}

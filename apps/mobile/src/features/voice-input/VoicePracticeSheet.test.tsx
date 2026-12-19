@@ -69,6 +69,9 @@ vi.mock("lucide-react-native", () => ({
 vi.mock("./ListeningMeter", () => ({
   ListeningMeter: () => <div data-testid="listening-meter" />,
 }));
+// The react-native mock has no Platform; the announcement is the hook's own
+// test, so the row only needs the props it spreads.
+vi.mock("../../lib/live-region", () => ({ useLiveRegion: () => ({}) }));
 vi.mock("../../theme", () => ({
   monoFont: "mono",
   spacing: {},

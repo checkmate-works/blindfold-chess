@@ -18,6 +18,7 @@ import type {
 import type { AlgebraicNotation, Side } from "@blindfold-chess/types";
 
 import { useGamePreferences } from "../../../lib/game-preferences";
+import { useLiveRegion } from "../../../lib/live-region";
 import {
   useTheme,
   fontSize,
@@ -191,11 +192,31 @@ export function InlineBoard({
     </View>
   ) : null;
 
-  if (preferences.boardVisibility === "never" && !finished) {
+  // What the two live regions say, decided before the early return below
+  // so the hooks run on every render: the AI's line in the placeholder that
+  // stands in for a never-shown board (the eye icon alone says nothing),
+  // and the thinking chip over a board that is always open.
+  const placeholderShown = preferences.boardVisibility === "never" && !finished;
+  const placeholderRegion = useLiveRegion(
+    !placeholderShown
+      ? null
+      : thinking
+        ? t("aiGame.session.aiThinking")
+        : announcedAiMove
+          ? t("aiGame.session.aiPlayed", { move: announcedAiMove })
+          : null,
+  );
+  const thinkingRegion = useLiveRegion(
+    thinking && preferences.boardVisibility === "always"
+      ? t("aiGame.session.aiThinking")
+      : null,
+  );
+
+  if (placeholderShown) {
     return (
       <View style={styles.container}>
         <View
-          accessibilityLiveRegion="polite"
+          {...placeholderRegion}
           style={[
             styles.placeholder,
             {
@@ -280,7 +301,7 @@ export function InlineBoard({
         {thinking && preferences.boardVisibility === "always" ? (
           <View
             pointerEvents="none"
-            accessibilityLiveRegion="polite"
+            {...thinkingRegion}
             style={styles.thinkingOverlay}
           >
             <View

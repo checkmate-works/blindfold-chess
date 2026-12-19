@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { Mic, MicOff, Volume2 } from "lucide-react-native";
+import { useLiveRegion } from "../../lib/live-region";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import { ListeningMeter, type VolumeSubscription } from "./ListeningMeter";
 
@@ -64,8 +65,15 @@ type VoiceStatusRowProps = {
  * adds something to press, so the growth is accepted. The row is never
  * given a fixed height, so larger system text sizes still wrap and grow it.
  *
- * The row is a polite live region, so a screen reader announces the new
- * texts as the state changes.
+ * The row is a polite live region (`useLiveRegion`). On Android the
+ * region reads the row's new texts as the state changes, as it always has;
+ * that has not been tried with TalkBack on a device, so it is left as is.
+ * On iOS only the title is announced, and nothing while listening
+ * (`mark === "recording"`): the body carries the words being recognized,
+ * which change several times a second and would never stop being read,
+ * and VoiceOver reading the listening title aloud with the microphone
+ * open would be heard by the recognizer and could be taken for a move. That the microphone
+ * opened is already felt (`microphoneReadyHaptics`).
  */
 export function VoiceStatusRow({
   mark,
@@ -90,6 +98,8 @@ export function VoiceStatusRow({
     };
   }, []);
 
+  const liveRegion = useLiveRegion(mark === "recording" ? null : title);
+
   const pressable = onPressMark !== undefined;
   const markFill =
     mark === "recording"
@@ -103,7 +113,7 @@ export function VoiceStatusRow({
       : colors.foreground;
 
   return (
-    <View style={styles.status} accessibilityLiveRegion="polite">
+    <View style={styles.status} {...liveRegion}>
       <Pressable
         onPress={onPressMark}
         disabled={!pressable}
