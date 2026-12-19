@@ -78,6 +78,16 @@ describe("fetchPuzzle", () => {
     await expect(fetchPuzzle("p1")).resolves.toBe("notFound");
   });
 
+  it("keeps the like count the page carries, and fails on one that is not a number", async () => {
+    api.mockResolvedValueOnce(json({ ...puzzle, likeCount: 3 }));
+    await expect(fetchPuzzle("p1")).resolves.toEqual({
+      ...puzzle,
+      likeCount: 3,
+    });
+    api.mockResolvedValueOnce(json({ ...puzzle, likeCount: "3" }));
+    await expect(fetchPuzzle("p1")).resolves.toBe("failed");
+  });
+
   it("resolves to failed, not a rejection, when a 2xx body is not JSON", async () => {
     api.mockResolvedValue(portalPage());
     await expect(fetchPuzzle("p1")).resolves.toBe("failed");

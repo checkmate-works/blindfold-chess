@@ -55,8 +55,10 @@ vi.mock("../../components/Skeleton", () => ({
 
 const like: UseLike = {
   available: true,
-  state: undefined,
   loading: true,
+  liked: false,
+  count: undefined,
+  countLoading: true,
   pending: false,
   press: vi.fn(),
 };
@@ -70,8 +72,13 @@ afterEach(() => {
 const target = { kind: "puzzle", id: "p1" } as const;
 
 describe("LikeToggle", () => {
-  it("takes no press and shows no count until the state is read", () => {
-    Object.assign(like, { loading: true, state: undefined });
+  it("takes no press and holds the count's place until the state is read", () => {
+    Object.assign(like, {
+      loading: true,
+      liked: false,
+      count: undefined,
+      countLoading: true,
+    });
     render(<LikeToggle target={target} testID="like" />);
 
     const button = screen.getByTestId("like");
@@ -86,10 +93,27 @@ describe("LikeToggle", () => {
     expect(like.press).not.toHaveBeenCalled();
   });
 
-  it("shows the count in place of the skeleton once read, and takes a press", () => {
+  it("shows the page's count at once while the viewer's own like is read", () => {
+    Object.assign(like, {
+      loading: true,
+      liked: false,
+      count: 4,
+      countLoading: false,
+    });
+    render(<LikeToggle target={target} likeCount={4} testID="like" />);
+
+    const button = screen.getByTestId("like");
+    expect(screen.getByText("4")).toBeTruthy();
+    expect(screen.queryByTestId("skeleton")).toBeNull();
+    expect(button.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("shows the count once read, and takes a press", () => {
     Object.assign(like, {
       loading: false,
-      state: { liked: true, likeCount: 7 },
+      liked: true,
+      count: 7,
+      countLoading: false,
     });
     render(<LikeToggle target={target} testID="like" />);
 

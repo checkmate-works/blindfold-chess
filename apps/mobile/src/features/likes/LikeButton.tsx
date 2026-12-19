@@ -20,9 +20,10 @@ import { useLike } from "./use-like";
  * the player's attention is once they finish. Content the player liked
  * before shows "Liked" from the start instead of leaving the button out,
  * so solving it again says the like is still there; a press takes it back.
- * Until the first read answers, a skeleton of the button's own shape holds
- * its place, so it never says "Like" and then turns into "Liked", and an
- * empty outlined frame never reads as a broken button.
+ * Until a signed-in player's own like is read, a skeleton of the button's own
+ * shape holds its place, so it never says "Like" and then turns into
+ * "Liked", and an empty outlined frame never reads as a broken button.
+ * Signed out there is nothing to wait for: it says "Like" at once.
  */
 export function ResultLikeButton({
   target,
@@ -44,7 +45,7 @@ export function ResultLikeButton({
   if (like.loading) {
     return <ResultLikeSkeleton label={label} likedLabel={likedLabel} />;
   }
-  const liked = like.state?.liked ?? false;
+  const liked = like.liked;
 
   return (
     <Pressable
@@ -117,27 +118,34 @@ function ResultLikeSkeleton({
  * Report and Block (a leaderboard row, a featured problem's author line),
  * and a list of likers has no such line.
  *
- * Until the first read answers it already has its final shape — the empty
- * heart in the muted colour and a skeleton where the count goes — and takes
- * no press, so neither the count arriving nor a blind press (which would
- * flip a like the player cannot see yet) moves or changes anything. The pill
- * itself is drawn rather than a skeleton of it: it is a small control beside
- * content that is already there, where a pulsing block would only draw the
- * eye. Screen readers skip it until the state is known.
+ * The count comes with the content's page, so it is there from the first
+ * frame. A signed-in player's own like is read apart; until it answers the
+ * heart is empty in the muted colour and takes no press (which would flip a
+ * like the player cannot see yet), and screen readers skip it. Only the
+ * heart's fill can change when it answers; nothing moves. When the page
+ * brought no count (an older server), a skeleton holds the count's place
+ * until the read brings it. The pill itself is always drawn rather than a
+ * skeleton of it: it is a small control beside content that is already
+ * there, where a pulsing block would only draw the eye.
  */
 export function LikeToggle({
   target,
+  likeCount,
   testID,
 }: {
   target: LikeTarget;
+  /**
+   * The count the content's page came with (`MobileLikeCount`); undefined
+   * from an older server, and the like's own read brings it.
+   */
+  likeCount?: number;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const like = useLike(target);
+  const like = useLike(target, likeCount);
   if (!like.available) return null;
-  const liked = like.state?.liked ?? false;
-  const count = like.state?.likeCount;
+  const { liked, count } = like;
   const countColor = liked ? colors.like : colors.mutedForeground;
 
   return (
@@ -170,7 +178,7 @@ export function LikeToggle({
         color={liked ? colors.like : colors.mutedForeground}
       />
       <View style={styles.countSlot}>
-        {like.loading ? (
+        {count === undefined && like.countLoading ? (
           <>
             <Text style={[styles.count, styles.hidden]}>{COUNT_ROOM}</Text>
             <SkeletonBlock
@@ -194,9 +202,9 @@ export function LikeToggle({
 
 /**
  * The digits `LikeToggle`'s count always has room for, laid out unseen in
- * the count's own style so the room follows the system text size: the
- * skeleton fills it while the count loads, and a count of up to two digits
- * then arrives without widening the pill (`tabular-nums` makes every digit
+ * the count's own style so the room follows the system text size: a skeleton
+ * fills it while a count still loads, and a count of up to two digits then
+ * arrives without widening the pill, as does a like changing it (`tabular-nums` makes every digit
  * as wide as "0"). A longer count still widens it; a featured problem or an
  * announcement rarely gets that many, and reserving more would leave a gap
  * after the usual one-digit count.

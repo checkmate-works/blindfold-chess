@@ -56,6 +56,15 @@ export async function resolveLikedByViewerCondition(currentUserId?: string): Pro
 }
 
 /**
+ * How many likes `(targetType, targetId)` has, the same for every viewer.
+ * Reads no cookie (unlike {@link getLikeMeta}), so a page that is the same for
+ * everyone can carry it.
+ */
+export async function getLikeCount(targetType: string, targetId: string): Promise<number> {
+  return countRows(likes, and(eq(likes.targetType, targetType), eq(likes.targetId, targetId)));
+}
+
+/**
  * Polymorphic like-meta lookup — returns count + liked-by-me for a
  * single `(targetType, targetId)` pair.
  *
@@ -70,10 +79,7 @@ export async function getLikeMeta(
   targetId: string,
   currentUserId?: string
 ): Promise<LikeMeta> {
-  const likeCount = await countRows(
-    likes,
-    and(eq(likes.targetType, targetType), eq(likes.targetId, targetId))
-  );
+  const likeCount = await getLikeCount(targetType, targetId);
 
   let likedByMe = false;
   const viewerCondition = await resolveLikedByViewerCondition(currentUserId);

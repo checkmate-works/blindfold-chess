@@ -66,7 +66,11 @@ import {
  * author is read again whenever the page regains the focus: a block made on
  * a leaderboard meanwhile then shows here too.
  */
-export function useProblemByline(problem: AuthoredProblem | null): {
+export function useProblemByline(
+  problem: AuthoredProblem | null,
+  /** The like count the problem's page came with (`MobileLikeCount`). */
+  likeCount?: number,
+): {
   row: ReactNode;
   overlays: ReactNode;
 } {
@@ -176,7 +180,11 @@ export function useProblemByline(problem: AuthoredProblem | null): {
       ) : null}
       <View style={styles.like}>
         {likeTarget ? (
-          <LikeToggle target={likeTarget} testID="problem-like" />
+          <LikeToggle
+            target={likeTarget}
+            likeCount={likeCount}
+            testID="problem-like"
+          />
         ) : null}
       </View>
     </View>

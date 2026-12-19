@@ -46,6 +46,7 @@ export default function MemoryPositionDetail() {
   );
   const byline = useProblemByline(
     loaded ? { kind: "memoryPosition", id: loaded.id } : null,
+    loaded?.likeCount,
   );
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,

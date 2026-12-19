@@ -12,6 +12,7 @@ import 'server-only';
 
 import { ANNOUNCEMENTS_CACHE_TAG } from '@/lib/cache-tags';
 import { announcements, db } from '@/lib/db';
+import { getAnnouncementLikeCountsBySlug } from '@/lib/db/announcement-likes';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
 import { paginateItems } from '@/lib/pagination';
 
@@ -156,7 +157,12 @@ const getPublicAnnouncementVariants = unstable_cache(
   { tags: [ANNOUNCEMENTS_CACHE_TAG], revalidate: 86400 }
 );
 
-/** One public announcement in the reader's locale (the list's rule), or null. */
+/**
+ * One public announcement in the reader's locale (the list's rule), or null,
+ * with its like count across every locale as the like's own route counts it.
+ * The count is read on each request, outside the cached rows: a like does not
+ * expire the announcements tag.
+ */
 export async function getMobileAnnouncement(
   slug: string,
   locale: string
@@ -165,7 +171,14 @@ export async function getMobileAnnouncement(
   if (rows.length === 0) return null;
   const row = pickByLocale(rows, locale);
   if (row.publishedAt === null) return null;
-  return { slug: row.slug, title: row.title, content: row.content, publishedAt: row.publishedAt };
+  const likeCount = (await getAnnouncementLikeCountsBySlug([slug])).get(slug) ?? 0;
+  return {
+    slug: row.slug,
+    title: row.title,
+    content: row.content,
+    publishedAt: row.publishedAt,
+    likeCount,
+  };
 }
 
 /**

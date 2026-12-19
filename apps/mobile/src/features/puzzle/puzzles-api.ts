@@ -5,7 +5,11 @@ import type {
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { callMobileApi } from "../../auth/api-client";
-import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
+import {
+  hasOptionalLikeCount,
+  isRecord,
+  isTitledPositionSummary,
+} from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
@@ -32,6 +36,7 @@ function isPuzzle(v: unknown): v is Puzzle {
   return (
     isRecord(v) &&
     (v.description === null || typeof v.description === "string") &&
+    hasOptionalLikeCount(v) &&
     Array.isArray(v.solutions) &&
     v.solutions.every(
       (line: unknown) => Array.isArray(line) && line.every(isSolutionMove),
