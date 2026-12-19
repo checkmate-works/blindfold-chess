@@ -14,7 +14,11 @@ reasons live in TSDoc next to the code: `contentReports` in
    shared game, a profile, a chunk or a position. The link goes to
    `/{locale}/report?type=…&id=…`; signed-out visitors are sent to sign in
    first (or can use `/contact`). In the mobile app, a member reports another
-   member from that member's row on a challenge leaderboard (⋯ → Report).
+   member from that member's row on a challenge leaderboard (⋯ → Report), or
+   a comment under an announcement from that comment's own ⋯ → Report. A
+   comment reported in the app is stored like one reported on the web
+   (target type `topic_post`), so it is resolved from `/admin/reports` the
+   same way.
 2. The report is stored in `content_reports` with a snapshot of the content
    as it was at that moment. For the reporter, a reported post, reply or
    game comment is folded away while the report is open. Nobody else's view
@@ -328,12 +332,14 @@ reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in two places only: the challenge leaderboards,
-and the author line on the page of a featured puzzle or position-memory
-problem. Both show the same three kinds of content from the table below.
-Everything else it shows is the member's own or curated by the operator
-(the featured problems themselves, title and description included, are in
-the app because an operator featured them).
+The app shows other members in three places only: the challenge
+leaderboards, the author line on the page of a featured puzzle or
+position-memory problem, and the comments under an announcement. The first
+two show the same three kinds of content from the table below; the comments
+show one more, the text of the comment itself. Everything else it shows is
+the member's own or curated by the operator (the featured problems
+themselves, title and description included, are in the app because an
+operator featured them).
 Each kind of content it shows has a check when it is written and an action
 for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
@@ -344,14 +350,16 @@ is filtered, and reports alone do not count as filtering.
 | Username                           | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
 | Display name                       | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
 | Avatar                             | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
+| Announcement comment text          | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content       |
 | Bio, flair, external account names | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
 
 - **Where members report and block:** on a leaderboard row and beside a
   featured problem's author, ⋯ opens Report
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
-  (`/api/mobile/v1/blocks`). The blocked members are listed under My Page,
-  where a block is lifted. The leaderboard screen also links to the contact
-  page.
+  (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
+  same sheet: Report names the comment (target type `topic_post`), Block
+  names its author. The blocked members are listed under My Page, where a
+  block is lifted. The leaderboard screen also links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
   rows in the app, whichever of them blocked. Ranks and counts do not change,
   since the boards are the same for everyone, and the web leaderboards are
@@ -370,6 +378,21 @@ is filtered, and reports alone do not count as filtering.
   viewer and the author are in a block relationship, whichever of them
   blocked. The problem stays in the list in each case: unfeature it
   if the problem itself is what was reported.
+- **Who sees an announcement's comments in the app:** the same members
+  (`GET /api/mobile/v1/announcements/[slug]/comments`); the announcement
+  itself stays open to everyone. A comment is sent only when its current
+  text passed the text check, its author can be named (an account with a
+  public profile and a username, not suspended), the viewer and the author
+  are not in a block relationship, and the viewer has no open report on it.
+  A reply is sent only when its parent is. The text is drawn as plain text,
+  with no Markdown and no links, so an address a member wrote cannot be
+  tapped. The app does not post comments; a row at the end opens the
+  announcement on the web. A comment, the member's own included, is not in
+  the app until the check has passed it, which takes up to ten minutes after
+  it is written or edited.
+- **What stays out of the app:** a comment's attachments (images, PGN, FEN,
+  video, embeds), which no check covers; the posts of every other topic; and
+  bios, which have no check.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
   banning a member whose username is the problem takes it out of the app at
   once. A display name is cleared by Reset profile.
@@ -378,8 +401,8 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards and the author line have: closed to signed-out players, the viewer's blocks
-removed, and Report and Block on each member.
+leaderboards, the author line and the comments have: closed to signed-out
+players, the viewer's blocks removed, and Report and Block on each member.
 
 ### The avatar image check
 
@@ -475,6 +498,114 @@ a report like anything else, and Reset profile removes it. A report keeps no
 copy of the image (see "Evidence and its limits"): **look at the avatar
 before resetting the profile**, because once it is reset, or the member
 replaces it, the image can no longer be seen.
+
+### The text check
+
+The text of a comment reaches the app only after `checkText`
+(`src/lib/content/text-check.ts`) has passed it. `checkText` sends the text
+to Amazon Bedrock Guardrails (`ApplyGuardrail`), which only reports how
+confident it is for each of five categories; the code decides what is enough
+to flag a text. Setting it up is in
+[infra/README.md](../../../infra/README.md), Text check; the variables are in
+[environment-variables.md](environment-variables.md).
+
+**What it stops.** A text is flagged when one category reaches its
+threshold:
+
+| Category   | Flagged from confidence | Why                                                                                                                                                      |
+| ---------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hate       | HIGH                    | At MEDIUM it flagged the Spanish "Las negras están estranguladas" (Black is being strangled)                                                             |
+| Insults    | MEDIUM                  | No false positives at MEDIUM or above; going down to LOW catches self-deprecation ("I am appalled at my own stupidity")                                  |
+| Sexual     | MEDIUM                  | The same                                                                                                                                                 |
+| Misconduct | HIGH                    | At MEDIUM it flagged "kill the bishop pair" and four more; at HIGH it still caught an offer to sell stolen accounts in all four languages                |
+| Violence   | Never                   | Chess idiom ("torture them in the endgame", "strangle the position") comes back at HIGH; even the weakest setting wrongly flagged 5 of 40 harmless texts |
+
+The table is `TEXT_CHECK_FLAGS_FROM`, chosen on 60 sample texts in four
+languages (`scripts/text-check-eval.ts`): none of 40 harmless texts flagged,
+one of 20 violating texts missed (a Japanese threat, which only Violence
+detects). The samples were written by the people who chose the table, so
+this is not a measured rate on real posts. A threat the check does not see
+reaches a moderator by a report like anything else. Changing a threshold is
+a code change with a new run of the evaluation, not a setting.
+
+**Who is checked, and when.** Writing a post, reply or comment does not call
+the check, so writing is as fast as ever and never fails because of it. The
+cron `/api/cron/check-post-texts` (every ten minutes, 25 posts a run, oldest
+first, live posts of every topic) judges the posts whose current text has no
+verdict. A verdict belongs to the text it judged
+(`topic_posts.content_check_hash` is the SHA-256 of that text,
+`content_check_verdict` is `passed` or `flagged`), so editing a post makes it
+unchecked again and it is judged anew. Recording a verdict does not change
+`updated_at`, so the post does not turn "edited".
+
+**A flagged post stays on the web.** Nothing is deleted and nothing is put in
+the report queue: the web shows the post as before, and only the app leaves
+it out. Removing what is already public is a person's decision, and a
+classifier's false positives must not use up the 24-hour commitment. Each run
+that flags any raises the Sentry warning `text-check-flagged` with counts
+only, never who or what. When it appears, list the flagged posts that are
+still current and read each:
+
+```sql
+SELECT id, topic_type, topic_key, user_id, created_at, content FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(content, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is deleted from `/admin/topic_posts` (a reason is
+required; it is logged as `delete_post`), with the author banned when that is
+warranted. One that does not is left alone: it stays out of the app, because
+there is **no way for a moderator to pass a post**. When the flag is a
+false positive, the author can edit the post, and the edited text is judged
+again; otherwise the post stays on the web only.
+
+To see how many posts wait for a verdict (never checked, or edited since):
+
+```sql
+SELECT count(*) FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_hash IS DISTINCT FROM encode(sha256(convert_to(content, 'UTF8')), 'hex');
+```
+
+A few after a busy hour is normal; each run takes 25, so 3,600 a day can be
+cleared. A count that keeps growing means the check is not running (see the
+warnings below) or the day's budget is spent.
+
+**The daily budget.** Each call costs money, so the check spends from a
+budget of 6,666 text units per UTC calendar day, one unit per 1,000
+characters of a text rounded up, at $0.15 per 1,000 units: under $1.00. The
+units are reserved before the service is called, in one atomic statement, so
+a call that would cross the limit is never started and overlapping runs
+cannot go over. Two emails go to `MODERATION_NOTIFY_EMAIL` (or
+`CONTACT_TO_EMAIL`), one a day each: when usage reaches 3,333 units (about
+$0.50) and when it reaches the limit. They carry the date and which
+threshold was reached, nothing else. Sentry gets a warning at the same two
+moments, because its alert rules notify only for high-priority issues and a
+warning is not sure to reach anyone.
+
+On a day the limit is reached, the posts still unchecked wait for the next
+UTC day. Nobody has to do anything: posting, editing and the web are not
+affected, and the comments only reach the app later. Today's usage, and
+whether the notices went out:
+
+```sql
+SELECT day, units, half_notified_at, exhausted_notified_at FROM public.text_check_usage ORDER BY day DESC LIMIT 7;
+```
+
+The AWS budget `blindfold-chess-bedrock-daily` (Amazon Bedrock, $1 a day) is
+a second net for spend the app does not count. AWS reports it hours late, so
+it alerts rather than stops; the app's own limit is what holds the cost.
+
+**Sentry warnings.**
+
+| Warning                                 | Meaning                                                                                                                                                             | What to do                                                                                                                                                                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-check-unconfigured`               | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event) | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                     |
+| `text-check-flagged`                    | A run flagged posts (counts only)                                                                                                                                   | List and read them with the query above                                                                                                                                                                                                                                 |
+| `text-check-cron-failed`                | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and the next run tries again                                           | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`                                                                  |
+| `text-check-budget-half`                | Today's usage reached 3,333 units (about $0.50)                                                                                                                     | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                |
+| `text-check-budget-exhausted`           | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                  | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with) |
+| `text-check-budget-notify-unconfigured` | A budget email could not be sent for lack of a recipient, sender or Resend key (names are in the event)                                                             | Set `MODERATION_NOTIFY_EMAIL` or `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` and the Resend key; the notice is sent again at the next check                                                                                                                                |
+
+Outside production a stub answers instead of AWS (`TEXT_CHECK_STUB`:
+`passed`, `flagged` for Insults, or `unavailable`), so no call is billed
+there; the stub reserves from the same daily budget as the service does.
 
 ### Funding and UGC
 
