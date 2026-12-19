@@ -33,13 +33,20 @@ const VERDICT_LINE_HEIGHT = 22;
 
 /**
  * How many lines of verdict the slot under the cards holds before any
- * verdict comes. Two, because the longer verdicts ("That was read as
- * {{move}}, a different move.", the candidates of an ambiguous move) wrap on
- * a narrow phone or in a longer language. It is
- * a least height, not a fixed one: at a larger system text size a verdict
- * that needs a third line still gets it, rather than being cut.
+ * verdict comes. One, not two: holding two lines made the content taller
+ * than the sheet's 85%-of-the-screen limit even on a large iPhone at the
+ * default text size (seen on an iPhone 18 Pro, by about 10pt), so the
+ * sheet opened with the bottom row of the keypad (the field, ⌫ and ✓)
+ * cut off until the player scrolled. The verdicts that come most often
+ * fit on one line; a longer one ("That was read as {{move}}, a different
+ * move.", the candidates of an ambiguous move) may wrap on a narrow phone
+ * or in a longer language, and then the sheet grows by that one line,
+ * which is accepted as the lesser cost.
+ *
+ * It is a least height, not a fixed one: at a larger system text size a
+ * verdict that needs more lines still gets them, rather than being cut.
  */
-const VERDICT_LINES = 2;
+const VERDICT_LINES = 1;
 
 /**
  * Keypad practice (キーボード入力の練習): moves to type on the SAN keypad,
@@ -86,11 +93,16 @@ const VERDICT_LINES = 2;
  * when its answer came up would push the keypad below it down, away from
  * the player's finger.
  *
- * The verdict below the cards holds its room the same way, two lines
+ * The verdict below the cards holds its room the same way, one line
  * (`VERDICT_LINES`) at the current text size, before any verdict comes. The
  * sheet is sized to its content and anchored at the bottom edge, so a
  * verdict appearing in an empty slot made the sheet taller and moved the
- * cards up under the player's eyes. Two ways out were dropped: a sheet of
+ * cards up under the player's eyes. Only one line is held because two
+ * pushed the content past the sheet's 85% limit and cut off the keypad's
+ * bottom row (with ✓) as the sheet opened; a verdict that wraps to a
+ * second line still grows the sheet by that line. The room is a least
+ * height rather than a fixed `height`, so a verdict at a larger system text
+ * size is never cut. Two ways out were dropped: a sheet of
  * fixed height (`size="tall"`) is full screen on Android and leaves the
  * keypad floating mid-screen, and a verdict inside the card would put it in
  * the row that turns sideways, which the keypad and verdict stay out of for
