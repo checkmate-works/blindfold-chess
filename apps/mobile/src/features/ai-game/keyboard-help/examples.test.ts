@@ -13,6 +13,7 @@ import type { Locale } from "@blindfold-chess/types";
 import { VOICE_HELP_PAGES } from "../../voice-input/help-examples";
 import {
   KEYBOARD_HELP_PAGES,
+  KEYBOARD_PRACTICE_START,
   KEYBOARD_PRACTICE_TARGETS,
   typedKeys,
 } from "./examples";
@@ -107,6 +108,23 @@ it("asks each move the help shows once, in page order, ending with the disambigu
     "Nd2e4",
   ]);
 });
+
+it.each(KEYBOARD_HELP_PAGES)(
+  "opens the practice from the $key page on a move that page shows",
+  ({ key, examples }) => {
+    const start = KEYBOARD_PRACTICE_START[key];
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(start).toBeLessThan(KEYBOARD_PRACTICE_TARGETS.length);
+    if (examples.length === 0) {
+      expect(start).toBe(0);
+      return;
+    }
+    const target = KEYBOARD_PRACTICE_TARGETS[start];
+    expect(
+      examples.some((e) => e.fen === target.fen && e.san === target.san),
+    ).toBe(true);
+  },
+);
 
 describe.each(LOCALES)("the %s dictionary", (locale) => {
   const strings = keyboardHelp(locale);

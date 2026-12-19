@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "back": "Back",
+    "backToHelp": "Back to the help",
     "settings": "Settings",
     "gameSettings": "Game Settings",
     "home": "Home",
@@ -1728,8 +1729,6 @@
     "practiceHint": "Tap the microphone and say the move. Practice never plays a move in your game.",
     "practiceStart": "Start listening",
     "again": "Try again",
-    "nextExample": "Next move",
-    "restartPractice": "Back to the first move",
     "matched": "Correctly recognized",
     "mismatch": "Recognized {{move}}. Try again.",
     "unsureResult": "Possibly {{move}}. In a game you would need to confirm.",
@@ -1753,6 +1752,13 @@
       "noRecognitionIos": "Speech in this language could not be recognized on this device. If Siri and Dictation are both off, turn one of them on in the Settings app, then press the microphone to try again.",
       "noRecognitionRetry": "Speech in this language could not be recognized on this device. Press the microphone to try again."
     }
+  },
+  "movePractice": {
+    "previous": "Previous",
+    "next": "Next",
+    "restart": "Start over",
+    "position": "Move {{current}} of {{total}}",
+    "solved": "Done"
   },
   "keyboardHelp": {
     "exampleLabel": "{{description}}: type {{typed}}",
@@ -1813,9 +1819,7 @@
       "matched": "Typed correctly",
       "otherMove": "That was read as {{move}}, a different move.",
       "ambiguous": "That could be {{candidates}}. Add the file or rank the piece stands on after the piece key.",
-      "notAMove": "That cannot be played in this position.",
-      "next": "Next move",
-      "restart": "Back to the first move"
+      "notAMove": "That cannot be played in this position."
     }
   },
   "voiceHelp": {
@@ -1862,7 +1866,6 @@
   "moveInputDock": {
     "keyHint": "Enter a move like Nf3 or e4.",
     "keyHelp": "How to type a move",
-    "practiceLink": "Practice",
     "keys": "Keyboard",
     "voice": "Voice",
     "close": "Close",

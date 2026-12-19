@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -11,16 +12,16 @@ import {
   useTheme,
 } from "../../../theme";
 import { PagedSheet, type SheetPage } from "../../help/PagedSheet";
-import { KEYBOARD_HELP_PAGES, type KeyboardHelpExample } from "./examples";
+import {
+  KEYBOARD_HELP_PAGES,
+  KEYBOARD_PRACTICE_START,
+  type KeyboardHelpExample,
+} from "./examples";
 import { KeyCaps } from "./KeyCaps";
 import { KeyboardPractice } from "./KeyboardPractice";
 
 type Props = {
   visible: boolean;
-  /** Shows the practice in place of the pages, in the same sheet. */
-  practicing: boolean;
-  /** Opens the practice; every page has a button for it. */
-  onPractice: () => void;
   onClose: () => void;
 };
 
@@ -44,16 +45,32 @@ type Props = {
  * The keys move under the description when they no longer fit beside it,
  * as when the system text size is raised.
  *
+ * The pages' practice buttons are the only way into the practice: the
+ * dock's guide links only to this help, so a player who comes to practise
+ * passes the explanation, and one who reads it finds the practice under
+ * every page. The button is an outline one, not a grey ghost, since being
+ * the only way in it must not be overlooked. It opens the practice on the
+ * page's own move (`KEYBOARD_PRACTICE_START`), so the move just read is
+ * practised without swiping through the eleven tasks from the first.
+ *
  * The practice opens in the same native sheet (`detail`), so going there
- * from a page does not dismiss and reopen the sheet.
+ * from a page does not dismiss and reopen the sheet, and "Back to the
+ * help" returns to the page left. Whether the practice is open is kept
+ * here, not by the dock: nothing outside opens the practice directly. It
+ * is forgotten each time the sheet opens, so the help always opens on its
+ * pages. The practice is mounted only while the sheet is shown.
  */
-export function KeyboardHelpSheet({
-  visible,
-  practicing,
-  onPractice,
-  onClose,
-}: Props) {
+export function KeyboardHelpSheet({ visible, onClose }: Props) {
   const { t } = useTranslation();
+  // The task the practice opened on, or null while the pages are shown.
+  const [practiceAt, setPracticeAt] = useState<number | null>(null);
+  // Reset while rendering, not in an effect, so the sheet never shows one
+  // frame of the practice left open the last time.
+  const [shownBefore, setShownBefore] = useState(visible);
+  if (visible !== shownBefore) {
+    setShownBefore(visible);
+    if (visible) setPracticeAt(null);
+  }
   const pages: SheetPage[] = KEYBOARD_HELP_PAGES.map(({ key, examples }) => ({
     key,
     // keyboardHelp.pages.basics.title, keyboardHelp.pages.captures.title,
@@ -65,13 +82,13 @@ export function KeyboardHelpSheet({
     // keyboardHelp.pages.editing.body
     body: t(`keyboardHelp.pages.${key}.body`),
     visual: (
-      <View style={{ gap: spacing.xs }}>
+      <View style={{ gap: spacing.sm }}>
         {examples.length > 0 && <Examples examples={examples} />}
         <Button
           title={t("keyboardHelp.practice.title")}
-          variant="ghost"
+          variant="outline"
           size="sm"
-          onPress={onPractice}
+          onPress={() => setPracticeAt(KEYBOARD_PRACTICE_START[key])}
         />
       </View>
     ),
@@ -79,10 +96,11 @@ export function KeyboardHelpSheet({
   return (
     <PagedSheet
       detail={
-        visible && practicing
+        visible && practiceAt !== null
           ? {
               title: t("keyboardHelp.practice.title"),
-              content: <KeyboardPractice />,
+              content: <KeyboardPractice initialIndex={practiceAt} />,
+              onBack: () => setPracticeAt(null),
             }
           : undefined
       }

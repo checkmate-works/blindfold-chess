@@ -4,6 +4,7 @@
     "cancel": "キャンセル",
     "continue": "続ける",
     "back": "戻る",
+    "backToHelp": "説明に戻る",
     "settings": "設定",
     "gameSettings": "ゲーム設定",
     "home": "ホーム",
@@ -1728,8 +1729,6 @@
     "practiceHint": "マイクを押して、例のように言ってみましょう。練習で対局の手は進みません。",
     "practiceStart": "マイクをオンにする",
     "again": "もう一度試す",
-    "nextExample": "次の手へ",
-    "restartPractice": "最初の手に戻る",
     "matched": "正しく認識できました",
     "mismatch": "{{move}} と認識しました。もう一度どうぞ。",
     "unsureResult": "{{move}} の可能性があります。対局では確認が必要です。",
@@ -1753,6 +1752,13 @@
       "noRecognitionIos": "この端末では、この言語の音声を認識できませんでした。Siri と音声入力が両方オフのときは、設定アプリでどちらかをオンにしてから、マイクを押してもう一度お試しください。",
       "noRecognitionRetry": "この端末では、この言語の音声を認識できませんでした。マイクを押すともう一度試せます。"
     }
+  },
+  "movePractice": {
+    "previous": "前の手",
+    "next": "次の手",
+    "restart": "最初から",
+    "position": "{{total}} 問中 {{current}} 問目",
+    "solved": "正解済み"
   },
   "keyboardHelp": {
     "exampleLabel": "{{description}}：{{typed}} と入力します",
@@ -1813,9 +1819,7 @@
       "matched": "正しく入力できました",
       "otherMove": "{{move}} と読まれました。別の手です。",
       "ambiguous": "{{candidates}} のどれか決まりません。駒のあとに、今いる列か段を入れます。",
-      "notAMove": "この局面では指せない入力です。",
-      "next": "次の手へ",
-      "restart": "最初の手に戻る"
+      "notAMove": "この局面では指せない入力です。"
     }
   },
   "voiceHelp": {
@@ -1862,7 +1866,6 @@
   "moveInputDock": {
     "keyHint": "Nf3 や e4 と入力します",
     "keyHelp": "キーボードの使い方",
-    "practiceLink": "練習する",
     "keys": "キーボード",
     "voice": "音声",
     "close": "閉じる",
