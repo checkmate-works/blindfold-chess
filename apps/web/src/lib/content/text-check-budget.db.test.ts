@@ -17,8 +17,9 @@ vi.mock('@/lib/db', async () => ({
     return state.db;
   },
 }));
-// Notices are covered by the unit test; here they find no mail settings and
-// only warn, which goes to these doubles.
+// Notices are covered by the unit test; here they find no mail settings, so
+// they warn (to these doubles) and write the time to the day's notice column,
+// marking that notice handled for the day.
 vi.mock('@sentry/nextjs');
 vi.mock('@/lib/sentry/capture-error');
 

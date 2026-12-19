@@ -415,18 +415,24 @@ export const reportNotificationBatches = pgTable(
  * (one unit per 1,000 characters of a text, rounded up). The daily limit is
  * 6,666 units: at $0.15 per 1,000 units that stays under $1.00 a day.
  * `half_notified_at` / `exhausted_notified_at` record when the day's
- * "half the budget is spent" and "the budget is spent" notices went out, so
- * each is sent at most once per day; `null` means not yet sent.
+ * "half the budget is spent" and "the budget is spent" notices were dealt
+ * with, so each is handled at most once per day: the time the email was
+ * accepted for delivery, or, when no recipient, sender or API key is
+ * configured, the time the notice was given up for the day. `null` means not
+ * yet handled, and the next reservation tries again.
  *
  * @design Reserve before calling, in one UPDATE
  * A caller reserves the units of the text it is about to send before it calls
- * the service, with a single statement that adds them only when the total
- * stays within the limit (an upsert on `day` with the limit in its `WHERE`).
- * A reservation that would cross the limit matches no row, and the caller
- * does not call the service at all. The limit therefore means "never start a
- * call that would exceed it", not "stop once it has been exceeded", and since
- * the reservation is atomic, two overlapping runs (cron invocations that
- * overlap, or a cron run and a request) cannot together exceed it.
+ * the service. The day's row is first created with
+ * `INSERT ... ON CONFLICT (day) DO NOTHING`; the reservation itself is then a
+ * single `UPDATE` of that row that adds the units only while the total stays
+ * within the limit (`units + n <= limit` in its `WHERE`). A reservation that
+ * would cross the limit matches no row, and the caller does not call the
+ * service at all. The limit therefore means "never start a call that would
+ * exceed it", not "stop once it has been exceeded", and since the `UPDATE`
+ * is atomic, two cron runs that overlap cannot together exceed it. Only the
+ * post-text cron checks texts (writing a post does not), so overlapping cron
+ * runs are the only concurrent callers.
  *
  * @design A dedicated table, not `rate_limit_events`
  * `rate_limit_events.user_id` is required, and the periodic job that checks

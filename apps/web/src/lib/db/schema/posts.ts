@@ -13,6 +13,7 @@ import {
   pgTable,
   smallint,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -163,6 +164,28 @@ export const topicPosts = pgTable(
      */
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * When the periodic text check last failed to judge this row (the
+     * service threw or timed out); `null` when it has not failed since its
+     * last verdict. The job skips a row for six hours after a failure and
+     * clears the column when it writes a verdict.
+     *
+     * @design Take a failing row out of the queue for a while
+     * Each attempt reserves units from the check's daily budget, and a
+     * reservation is never given back, even when the call fails. A text the
+     * service rejects on every attempt would otherwise stay at the head of
+     * the oldest-first queue and spend budget on every run, every ten
+     * minutes, while holding back the posts behind it. Skipping it for a
+     * while lets the queue move on and caps what it can spend to a few
+     * attempts a day.
+     *
+     * Editing a post does not clear this column (no write path touches it),
+     * so a post edited after a failure also waits until the six hours have
+     * passed before its new text is judged. Clearing it on edit was not done:
+     * every path that rewrites `content` would have to remember to, which is
+     * what binding the verdict to a hash avoids for the other two columns.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...timestamps,
   },

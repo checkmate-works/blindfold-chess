@@ -567,6 +567,18 @@ A few after a busy hour is normal; each run takes 25, so 3,600 a day can be
 cleared. A count that keeps growing means the check is not running (see the
 warnings below) or the day's budget is spent.
 
+**Posts the check fails on.** When the service throws or times out on a
+post, the post stays unchecked and is marked (`content_check_failed_at`), and
+runs skip it for six hours, so a text the service rejects every time does
+not hold back the posts behind it or spend the budget every ten minutes
+(units spent on a failed call are not given back). Editing the post does not
+lift the six hours. Three failures in a row end the run, as an outage would
+fail every post after them. Posts waiting out the six hours:
+
+```sql
+SELECT id, created_at, content_check_failed_at FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_failed_at > now() - interval '6 hours' ORDER BY content_check_failed_at DESC;
+```
+
 **The daily budget.** Each call costs money, so the check spends from a
 budget of 6,666 text units per UTC calendar day, one unit per 1,000
 characters of a text rounded up, at $0.15 per 1,000 units: under $1.00. The
@@ -577,12 +589,16 @@ cannot go over. Two emails go to `MODERATION_NOTIFY_EMAIL` (or
 $0.50) and when it reaches the limit. They carry the date and which
 threshold was reached, nothing else. Sentry gets a warning at the same two
 moments, because its alert rules notify only for high-priority issues and a
-warning is not sure to reach anyone.
+warning is not sure to reach anyone. An email Resend fails to take is tried
+again by a later run, at most every ten minutes. Without a recipient, sender
+or Resend key nothing is sent and that day's notice counts as done, so mail
+settings added during the day bring the next day's emails, not that day's.
 
 On a day the limit is reached, the posts still unchecked wait for the next
 UTC day. Nobody has to do anything: posting, editing and the web are not
 affected, and the comments only reach the app later. Today's usage, and
-whether the notices went out:
+whether the notices were dealt with (a time is written when the email was
+sent, and also when it could not be for missing mail settings):
 
 ```sql
 SELECT day, units, half_notified_at, exhausted_notified_at FROM public.text_check_usage ORDER BY day DESC LIMIT 7;
@@ -594,14 +610,14 @@ it alerts rather than stops; the app's own limit is what holds the cost.
 
 **Sentry warnings.**
 
-| Warning                                 | Meaning                                                                                                                                                             | What to do                                                                                                                                                                                                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text-check-unconfigured`               | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event) | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                     |
-| `text-check-flagged`                    | A run flagged posts (counts only)                                                                                                                                   | List and read them with the query above                                                                                                                                                                                                                                 |
-| `text-check-cron-failed`                | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and the next run tries again                                           | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`                                                                  |
-| `text-check-budget-half`                | Today's usage reached 3,333 units (about $0.50)                                                                                                                     | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                |
-| `text-check-budget-exhausted`           | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                  | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with) |
-| `text-check-budget-notify-unconfigured` | A budget email could not be sent for lack of a recipient, sender or Resend key (names are in the event)                                                             | Set `MODERATION_NOTIFY_EMAIL` or `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` and `RESEND_API_KEY`; the notice is sent again at the next check                                                                                                                              |
+| Warning                                 | Meaning                                                                                                                                                               | What to do                                                                                                                                                                                                                                                                                           |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-check-unconfigured`               | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event)   | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                                                  |
+| `text-check-flagged`                    | A run flagged posts (counts only)                                                                                                                                     | List and read them with the query above                                                                                                                                                                                                                                                              |
+| `text-check-cron-failed`                | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and are tried again after six hours; three failures in a row end the run | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`. A post that fails every time keeps reappearing in the query under "Posts the check fails on" |
+| `text-check-budget-half`                | Today's usage reached 3,333 units (about $0.50)                                                                                                                       | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                                             |
+| `text-check-budget-exhausted`           | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                    | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with)                              |
+| `text-check-budget-notify-unconfigured` | A budget email could not be sent for lack of a recipient, sender or Resend key (names are in the event)                                                               | Set `MODERATION_NOTIFY_EMAIL` or `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` and `RESEND_API_KEY`, and redeploy. That day's notice is not sent again; the next day's are                                                                                                                                |
 
 Outside production a stub answers instead of AWS (`TEXT_CHECK_STUB`:
 `passed`, `flagged` for Insults, or `unavailable`), so no call is billed

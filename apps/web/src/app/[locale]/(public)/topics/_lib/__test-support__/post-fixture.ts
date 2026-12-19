@@ -33,6 +33,7 @@ export function makePost(overrides: Partial<PostWithReplyMeta> = {}): PostWithRe
     deletedAt: null,
     contentCheckHash: null,
     contentCheckVerdict: null,
+    contentCheckFailedAt: null,
     author: null,
     replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },
     likeMeta: { likeCount: 0, likedByMe: false },
