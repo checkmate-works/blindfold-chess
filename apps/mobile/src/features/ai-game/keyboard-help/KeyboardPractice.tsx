@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "../../../components/Button";
+import { useFontScale } from "../../../layout/use-font-scale";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import {
   MovePracticePager,
@@ -21,6 +22,31 @@ import { KeyCaps } from "./KeyCaps";
  * so neither filling of the slot changes a card's height.
  */
 const ANSWER_MIN_HEIGHT = 56;
+
+/**
+ * The verdict's line height, given explicitly so the room held for it
+ * (`VERDICT_LINES` of these, times the system text size) is the height the
+ * text really takes. 22pt leaves the 16pt semibold verdict room for its
+ * ascenders and descenders, in Japanese as well as Latin script.
+ */
+const VERDICT_LINE_HEIGHT = 22;
+
+/**
+ * How many lines of verdict the slot under the cards holds before any
+ * verdict comes. One, not two: holding two lines made the content taller
+ * than the sheet's 85%-of-the-screen limit even on a large iPhone at the
+ * default text size (seen on an iPhone 18 Pro, by about 10pt), so the
+ * sheet opened with the bottom row of the keypad (the field, ⌫ and ✓)
+ * cut off until the player scrolled. The verdicts that come most often
+ * fit on one line; a longer one ("That was read as {{move}}, a different
+ * move.", the candidates of an ambiguous move) may wrap on a narrow phone
+ * or in a longer language, and then the sheet grows by that one line,
+ * which is accepted as the lesser cost.
+ *
+ * It is a least height, not a fixed one: at a larger system text size a
+ * verdict that needs more lines still gets them, rather than being cut.
+ */
+const VERDICT_LINES = 1;
 
 /**
  * Keypad practice (キーボード入力の練習): moves to type on the SAN keypad,
@@ -66,6 +92,22 @@ const ANSWER_MIN_HEIGHT = 56;
  * The row of cards is as tall as its tallest card, so a card that grew
  * when its answer came up would push the keypad below it down, away from
  * the player's finger.
+ *
+ * The verdict below the cards holds its room the same way, one line
+ * (`VERDICT_LINES`) at the current text size, before any verdict comes. The
+ * sheet is sized to its content and anchored at the bottom edge, so a
+ * verdict appearing in an empty slot made the sheet taller and moved the
+ * cards up under the player's eyes. Only one line is held because two
+ * pushed the content past the sheet's 85% limit and cut off the keypad's
+ * bottom row (with ✓) as the sheet opened; a verdict that wraps to a
+ * second line still grows the sheet by that line. The room is a least
+ * height rather than a fixed `height`, so a verdict at a larger system text
+ * size is never cut. Two ways out were dropped: a sheet of
+ * fixed height (`size="tall"`) is full screen on Android and leaves the
+ * keypad floating mid-screen, and a verdict inside the card would put it in
+ * the row that turns sideways, which the keypad and verdict stay out of for
+ * the reason above. The mark on a solved card (`DoneMark`) is positioned
+ * absolutely in the card's corner and takes no room, so it moves nothing.
  */
 export function KeyboardPractice({
   initialIndex = 0,
@@ -75,6 +117,7 @@ export function KeyboardPractice({
 }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const fontScale = useFontScale();
   const [current, setCurrent] = useState(initialIndex);
   const [solved, setSolved] = useState<ReadonlySet<number>>(() => new Set());
   const [result, setResult] = useState<TypedMoveResult | null>(null);
@@ -156,7 +199,13 @@ export function KeyboardPractice({
         renderCard={renderCard}
         solved={solved}
       />
-      <View accessibilityLiveRegion="polite" style={styles.inset}>
+      <View
+        accessibilityLiveRegion="polite"
+        style={[
+          styles.inset,
+          { minHeight: VERDICT_LINE_HEIGHT * VERDICT_LINES * fontScale },
+        ]}
+      >
         {!!verdict && (
           <Text style={[styles.verdict, { color: colors.foreground }]}>
             {verdict}
@@ -208,5 +257,9 @@ const styles = StyleSheet.create({
   },
   answer: { alignItems: "center", gap: spacing.xs },
   answerLabel: { fontSize: fontSize.sm },
-  verdict: { fontSize: fontSize.md, fontWeight: fontWeight.semibold },
+  verdict: {
+    fontSize: fontSize.md,
+    lineHeight: VERDICT_LINE_HEIGHT,
+    fontWeight: fontWeight.semibold,
+  },
 });

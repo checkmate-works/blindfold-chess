@@ -10,10 +10,37 @@ vi.mock("react-i18next", () => ({
       [key, ...Object.values(vars ?? {})].join(" "),
   }),
 }));
+// `View` keeps only what a test reads: its live region, and the least
+// height its style asks for (styles are plain objects here, `StyleSheet`
+// passing them through, and arrays are merged left to right).
 vi.mock("react-native", () => ({
   StyleSheet: { create: (s: unknown) => s },
-  View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  View: ({
+    children,
+    accessibilityLiveRegion,
+    style,
+  }: {
+    children: ReactNode;
+    accessibilityLiveRegion?: string;
+    style?: unknown;
+  }) => {
+    const merged = Object.assign(
+      {},
+      ...[style].flat(Infinity).filter(Boolean),
+    ) as { minHeight?: number };
+    return (
+      <div
+        data-live-region={accessibilityLiveRegion}
+        data-min-height={merged.minHeight}
+      >
+        {children}
+      </div>
+    );
+  },
   Text: "span",
+}));
+vi.mock("../../../layout/use-font-scale", () => ({
+  useFontScale: () => 1.5,
 }));
 vi.mock("../../../theme", () => ({
   spacing: {},
@@ -173,4 +200,15 @@ it("clears the verdict and the answer on another task, and keeps what was solved
   expect(screen.getByText("keyboardHelp.tasks.piece")).toBeTruthy();
   expect(screen.getByTestId("solved").textContent).toBe("0");
   expect(screen.queryByText("keyboardHelp.practice.showAnswer")).toBeNull();
+});
+
+it("keeps one line of room for the verdict before any verdict, at the system text size", () => {
+  const { container } = render(<KeyboardPractice />);
+  const slot = container.querySelector('[data-live-region="polite"]');
+  // One 22pt line at a text size of 1.5.
+  expect(slot?.getAttribute("data-min-height")).toBe("33");
+  expect(slot?.textContent).toBe("");
+  submit("Nf3");
+  expect(slot?.textContent).toBe("keyboardHelp.practice.matched");
+  expect(slot?.getAttribute("data-min-height")).toBe("33");
 });
