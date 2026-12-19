@@ -10,9 +10,9 @@ bootstrap; other documents link here instead of repeating it.
 
 ## Layout
 
-| Root              | What it holds                                                                                                                                                              | Who applies it                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `infra/bootstrap` | State bucket, GitHub's OIDC provider, the CI roles `blindfold-chess-infra-plan` and `blindfold-chess-infra-apply`, the permissions boundary `blindfold-chess-app-boundary` | A person, from AWS CloudShell. CI only runs fmt and validate.  |
+| Root              | What it holds                                                                                                                                                                                                                                         | Who applies it                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `infra/bootstrap` | State bucket, GitHub's OIDC provider, the CI roles `blindfold-chess-infra-plan` and `blindfold-chess-infra-apply`, the permissions boundary `blindfold-chess-app-boundary`                                                                            | A person, from AWS CloudShell. CI only runs fmt and validate.  |
 | `infra/aws`       | Vercel's OIDC provider, the app roles `blindfold-chess-app-avatar-check` and `blindfold-chess-app-text-check`, the guardrail `blindfold-chess-text-check` and its versions, the budgets `blindfold-chess-monthly` and `blindfold-chess-bedrock-daily` | GitHub Actions (`.github/workflows/infra.yml`), after approval |
 
 Two roots so that CI cannot change its own permissions: the roles and the
