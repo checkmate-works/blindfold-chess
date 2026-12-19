@@ -715,6 +715,13 @@
       "when": 1797513338998,
       "tag": "20261217131538_widen_topic_posts_topic_key",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797665409327,
+      "tag": "20261219073009_add_topic_posts_content_check",
+      "breakpoints": true
     }
   ]
 }

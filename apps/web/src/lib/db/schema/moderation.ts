@@ -7,7 +7,9 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  date,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -403,3 +405,47 @@ export const reportNotificationBatches = pgTable(
       .where(sql`${table.sentAt} IS NULL`),
   ]
 );
+
+/**
+ * Text Check Usage — how much of each day's budget for the text content check
+ * has been spent, one row per UTC calendar day.
+ *
+ * @description
+ * `units` counts the text units sent to the content check service that day
+ * (one unit per 1,000 characters of a text, rounded up). The daily limit is
+ * 6,666 units: at $0.15 per 1,000 units that stays under $1.00 a day.
+ * `half_notified_at` / `exhausted_notified_at` record when the day's
+ * "half the budget is spent" and "the budget is spent" notices went out, so
+ * each is sent at most once per day; `null` means not yet sent.
+ *
+ * @design Reserve before calling, in one UPDATE
+ * A caller reserves the units of the text it is about to send before it calls
+ * the service, with a single statement that adds them only when the total
+ * stays within the limit (an upsert on `day` with the limit in its `WHERE`).
+ * A reservation that would cross the limit matches no row, and the caller
+ * does not call the service at all. The limit therefore means "never start a
+ * call that would exceed it", not "stop once it has been exceeded", and since
+ * the reservation is atomic, two overlapping runs (cron invocations that
+ * overlap, or a cron run and a request) cannot together exceed it.
+ *
+ * @design A dedicated table, not `rate_limit_events`
+ * `rate_limit_events.user_id` is required, and the periodic job that checks
+ * posts acts for no user; and that table counts one row per event, while one
+ * check costs a variable number of units. Capping only the number of texts
+ * per run was also rejected: at the worst case it comes to about $1.08 a
+ * day, over the $1.00 the limit is meant to hold.
+ *
+ * @design Server-side only
+ * Read and written only by server-side Drizzle (pooler role, BYPASSRLS).
+ * RLS + FORCE with no policies denies all client access; grants are REVOKEd
+ * from `authenticated` / `anon`.
+ */
+export const textCheckUsage = pgTable('text_check_usage', {
+  day: date('day').primaryKey(),
+  units: integer('units').notNull().default(0),
+  halfNotifiedAt: timestamp('half_notified_at', { withTimezone: true }),
+  exhaustedNotifiedAt: timestamp('exhausted_notified_at', { withTimezone: true }),
+});
+
+export type TextCheckUsage = typeof textCheckUsage.$inferSelect;
+export type NewTextCheckUsage = typeof textCheckUsage.$inferInsert;
