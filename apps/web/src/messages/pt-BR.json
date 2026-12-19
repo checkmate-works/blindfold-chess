@@ -4851,6 +4851,9 @@
     "reports": {
       "navLabel": "Reports"
     },
+    "contentChecks": {
+      "navLabel": "Content checks"
+    },
     "announcements": "Anúncios",
     "announcementsTable": {
       "title": "Anúncios",
@@ -6378,9 +6381,7 @@
       "tryChallenge": "Cumprir os requisitos",
       "showMore": "Mostrar mais",
       "pageOf": "Página {current} de {total}",
-      "mukyuRequirements": [
-        "Compreensão da notação algébrica"
-      ],
+      "mukyuRequirements": ["Compreensão da notação algébrica"],
       "mukyuRelatedLinks": {
         "learnArticle": "Para mais detalhes, consulte o seguinte artigo.",
         "practiceLink": "Você também pode praticar com um exercício simples.",

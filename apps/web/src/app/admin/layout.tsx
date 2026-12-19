@@ -63,6 +63,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               ? `${t('reports.navLabel')} (${openReportedTargets})`
               : t('reports.navLabel'),
         },
+        // Whether the automated avatar and post text checks are configured
+        // and keeping up.
+        { href: '/admin/content-checks', label: t('contentChecks.navLabel') },
         { href: '/admin/users', label: t('users') },
         { href: '/admin/users/stats', label: t('userStats') },
         { href: '/admin/challenge-results', label: t('challengeResults.navLabel') },

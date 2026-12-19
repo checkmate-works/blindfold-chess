@@ -404,6 +404,19 @@ endpoint) and the screen. A new screen also needs the three things the
 leaderboards, the author line and the comments have: closed to signed-out
 players, the viewer's blocks removed, and Report and Block on each member.
 
+### Seeing whether the checks work
+
+`/admin/content-checks` (Content checks in the admin sidebar) shows both
+automated checks below on one page, read from the deployment's environment
+and the database without calling AWS: whether each runs against AWS or its
+stub, which required variables are set (presence only), how many current
+avatars and posts passed, were flagged or wait for a verdict, the posts
+backing off after a failure, how long the oldest waiting item has waited,
+and today's usage against each daily cap. An oldest-waiting age that keeps
+growing while usage is under its cap means the cron is not getting through:
+the Sentry warnings below say why. The queries further down give the same
+numbers row by row.
+
 ### The avatar image check
 
 Every avatar upload, from the web (`/api/profile/avatar`) and from the app

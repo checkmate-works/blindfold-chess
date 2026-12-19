@@ -115,6 +115,17 @@ export const AVATAR_CHECK_DAILY_BUDGET = 1000;
  */
 const AVATAR_CHECK_TIMEOUT_MS = 5_000;
 
+/**
+ * The environment variables {@link checkAvatarImage} needs against the
+ * service; without any of them it answers `unconfigured`. The admin status
+ * panel (`/admin/content-checks`) lists their presence from here, so a
+ * variable added to the check must be added here too.
+ */
+export const AVATAR_CHECK_REQUIRED_ENV = [
+  'AVATAR_CHECK_AWS_ROLE_ARN',
+  'AVATAR_CHECK_AWS_REGION',
+] as const;
+
 /** The values `AVATAR_CHECK_STUB` may take; anything else is an error. */
 const AVATAR_CHECK_STUB_VALUES = ['passed', 'flagged', 'unavailable'] as const;
 

@@ -153,6 +153,19 @@ export class TextCheckBudgetExhaustedError extends Error {
 }
 
 /**
+ * The environment variables {@link checkText} needs against the service;
+ * without any of them it answers `unconfigured`. The admin status panel
+ * (`/admin/content-checks`) lists their presence from here, so a variable
+ * added to the check must be added here too.
+ */
+export const TEXT_CHECK_REQUIRED_ENV = [
+  'TEXT_CHECK_AWS_ROLE_ARN',
+  'TEXT_CHECK_AWS_REGION',
+  'TEXT_CHECK_GUARDRAIL_ID',
+  'TEXT_CHECK_GUARDRAIL_VERSION',
+] as const;
+
+/**
  * The whole call, retries and fetching credentials included, is abandoned
  * after this long and treated like an outage.
  */
