@@ -60,8 +60,7 @@
       "empty": "Ainda não há comentários.",
       "loadFailed": "Não foi possível carregar os comentários.",
       "edited": "Editado",
-      "writeOnWeb": "Escrever um comentário na web",
-      "reply": "Resposta ao comentário acima"
+      "writeOnWeb": "Escrever um comentário na web"
     }
   },
   "notifications": {

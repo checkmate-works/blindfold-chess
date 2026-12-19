@@ -60,8 +60,7 @@
       "empty": "まだコメントはありません。",
       "loadFailed": "コメントを読み込めませんでした。",
       "edited": "編集済み",
-      "writeOnWeb": "web でコメントを書く",
-      "reply": "上のコメントへの返信"
+      "writeOnWeb": "web でコメントを書く"
     }
   },
   "notifications": {

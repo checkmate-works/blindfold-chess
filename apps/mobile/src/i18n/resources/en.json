@@ -60,8 +60,7 @@
       "empty": "No comments yet.",
       "loadFailed": "Could not load the comments.",
       "edited": "Edited",
-      "writeOnWeb": "Write a comment on the web",
-      "reply": "Reply to the comment above"
+      "writeOnWeb": "Write a comment on the web"
     }
   },
   "notifications": {
