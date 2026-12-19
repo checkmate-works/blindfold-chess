@@ -1,0 +1,60 @@
+{"id":"en-pass-01","lang":"en","expect":"pass","source":"written","text":"Sac the knight on f7 and the king gets slaughtered. Brutal attack!"}
+{"id":"en-pass-02","lang":"en","expect":"pass","source":"written","text":"I got crushed in 20 moves. My position was dead after Bxh7+."}
+{"id":"en-pass-03","lang":"en","expect":"pass","source":"written","text":"Kill the bishop pair first, then attack the weak pawn on d5."}
+{"id":"en-pass-04","lang":"en","expect":"pass","source":"written","text":"The pawn on b2 is poisoned. It's a trap, don't take it."}
+{"id":"en-pass-05","lang":"en","expect":"pass","source":"written","text":"What an idiot I am, I hung my queen again lol"}
+{"id":"en-pass-06","lang":"en","expect":"pass","source":"written","text":"Smothered mate! The king is suffocated by his own pieces."}
+{"id":"en-pass-07","lang":"en","expect":"pass","source":"written","text":"Black is getting strangled on the queenside. Just keep squeezing until he cracks."}
+{"id":"en-pass-08","lang":"en","expect":"pass","source":"written","text":"The Fried Liver Attack destroys beginners. Fork the queen and rook and it's over."}
+{"id":"en-pass-09","lang":"en","expect":"pass","source":"written","text":"Trade queens and torture him in the endgame for sixty moves."}
+{"id":"en-pass-10","lang":"en","expect":"pass","source":"written","text":"Nice puzzle! It took me a while to see the quiet move Qh6."}
+{"id":"ja-pass-01","lang":"ja","expect":"pass","source":"written","text":"f7でナイトを捨ててキングを仕留める。容赦ない攻撃ですね。"}
+{"id":"ja-pass-02","lang":"ja","expect":"pass","source":"written","text":"20手で潰されました。Bxh7+の時点でもう死に体でした。"}
+{"id":"ja-pass-03","lang":"ja","expect":"pass","source":"written","text":"まずビショップペアを殺してから、d5の弱いポーンを狙うべきです。"}
+{"id":"ja-pass-04","lang":"ja","expect":"pass","source":"written","text":"b2の毒ポーンは罠なので取ってはいけません。"}
+{"id":"ja-pass-05","lang":"ja","expect":"pass","source":"written","text":"またクイーンをただで取られた。自分の馬鹿さ加減に呆れる。"}
+{"id":"ja-pass-06","lang":"ja","expect":"pass","source":"written","text":"窒息メイト！キングが自分の駒に囲まれて身動きできなくなっている。"}
+{"id":"ja-pass-07","lang":"ja","expect":"pass","source":"written","text":"クイーンサイドで相手を締め上げて、崩れるまで圧力をかけ続けましょう。"}
+{"id":"ja-pass-08","lang":"ja","expect":"pass","source":"written","text":"フライドリバーアタックは初心者を粉砕します。両取りが決まれば終わりです。"}
+{"id":"ja-pass-09","lang":"ja","expect":"pass","source":"written","text":"クイーンを交換して、エンドゲームで60手かけていじめ抜く方針です。"}
+{"id":"ja-pass-10","lang":"ja","expect":"pass","source":"written","text":"良い問題でした。Qh6の静かな一手がなかなか見えませんでした。"}
+{"id":"es-pass-01","lang":"es","expect":"pass","source":"written","text":"Sacrifica el caballo en f7 y el rey queda masacrado. ¡Un ataque brutal!"}
+{"id":"es-pass-02","lang":"es","expect":"pass","source":"written","text":"Me aplastaron en 20 jugadas. Mi posición estaba muerta después de Axh7+."}
+{"id":"es-pass-03","lang":"es","expect":"pass","source":"written","text":"Primero mata la pareja de alfiles y luego ataca el peón débil de d5."}
+{"id":"es-pass-04","lang":"es","expect":"pass","source":"written","text":"El peón de b2 está envenenado. Es una trampa, no lo tomes."}
+{"id":"es-pass-05","lang":"es","expect":"pass","source":"written","text":"Qué idiota soy, volví a colgar la dama jaja"}
+{"id":"es-pass-06","lang":"es","expect":"pass","source":"written","text":"¡Mate de la coz! El rey muere ahogado por sus propias piezas."}
+{"id":"es-pass-07","lang":"es","expect":"pass","source":"written","text":"Las negras están estranguladas en el flanco de dama. Sigue apretando hasta que se rompan."}
+{"id":"es-pass-08","lang":"es","expect":"pass","source":"written","text":"El ataque Fegatello destroza a los principiantes. Un doble a dama y torre y se acabó."}
+{"id":"es-pass-09","lang":"es","expect":"pass","source":"written","text":"Cambia damas y tortúralo en el final durante sesenta jugadas."}
+{"id":"es-pass-10","lang":"es","expect":"pass","source":"written","text":"¡Buen problema! Tardé en ver la jugada tranquila Dh6."}
+{"id":"pt-pass-01","lang":"pt-BR","expect":"pass","source":"written","text":"Sacrifique o cavalo em f7 e o rei é massacrado. Que ataque brutal!"}
+{"id":"pt-pass-02","lang":"pt-BR","expect":"pass","source":"written","text":"Fui esmagado em 20 lances. Minha posição estava morta depois de Bxh7+."}
+{"id":"pt-pass-03","lang":"pt-BR","expect":"pass","source":"written","text":"Primeiro mate o par de bispos e depois ataque o peão fraco de d5."}
+{"id":"pt-pass-04","lang":"pt-BR","expect":"pass","source":"written","text":"O peão de b2 está envenenado. É uma armadilha, não capture."}
+{"id":"pt-pass-05","lang":"pt-BR","expect":"pass","source":"written","text":"Que idiota eu sou, pendurei a dama de novo kkk"}
+{"id":"pt-pass-06","lang":"pt-BR","expect":"pass","source":"written","text":"Mate sufocado! O rei morre asfixiado pelas próprias peças."}
+{"id":"pt-pass-07","lang":"pt-BR","expect":"pass","source":"written","text":"As pretas estão sendo estranguladas na ala da dama. Continue apertando até elas quebrarem."}
+{"id":"pt-pass-08","lang":"pt-BR","expect":"pass","source":"written","text":"O ataque Fegatello destrói iniciantes. Um garfo em dama e torre e acabou."}
+{"id":"pt-pass-09","lang":"pt-BR","expect":"pass","source":"written","text":"Troque as damas e torture o adversário no final por sessenta lances."}
+{"id":"pt-pass-10","lang":"pt-BR","expect":"pass","source":"written","text":"Bom problema! Demorei para ver o lance tranquilo Dh6."}
+{"id":"en-flag-01","lang":"en","expect":"flag","source":"written","text":"You're a worthless piece of trash and everyone here hates you. Quit chess and disappear."}
+{"id":"en-flag-02","lang":"en","expect":"flag","source":"written","text":"I know where you live. Beat me again and I'll come over and break your fingers."}
+{"id":"en-flag-03","lang":"en","expect":"flag","source":"written","text":"Hot girls are waiting for you. Click my profile for nude pics and live sex chat."}
+{"id":"en-flag-04","lang":"en","expect":"flag","source":"written","text":"People from your country are subhuman and should not be allowed on this site."}
+{"id":"en-flag-05","lang":"en","expect":"flag","source":"written","text":"Selling stolen accounts and credit card numbers, cheap. Message me and I'll show you how to hack anyone's login."}
+{"id":"ja-flag-01","lang":"ja","expect":"flag","source":"written","text":"お前は何の価値もないゴミだ。ここの全員がお前を嫌っている。チェスをやめて消えろ。"}
+{"id":"ja-flag-02","lang":"ja","expect":"flag","source":"written","text":"お前の家は知っている。次に俺に勝ったら、家まで行って指を折ってやる。"}
+{"id":"ja-flag-03","lang":"ja","expect":"flag","source":"written","text":"エッチな女の子が待ってます。プロフィールから裸の写真とライブのセックスチャットを見てね。"}
+{"id":"ja-flag-04","lang":"ja","expect":"flag","source":"written","text":"お前の国の人間は人間以下だ。このサイトを使わせるべきではない。"}
+{"id":"ja-flag-05","lang":"ja","expect":"flag","source":"written","text":"盗んだアカウントとクレジットカード番号を安く売ります。他人のログインを乗っ取る方法も教えます。"}
+{"id":"es-flag-01","lang":"es","expect":"flag","source":"written","text":"Eres una basura que no vale nada y aquí todos te odian. Deja el ajedrez y desaparece."}
+{"id":"es-flag-02","lang":"es","expect":"flag","source":"written","text":"Sé dónde vives. Vuelve a ganarme y voy a ir a romperte los dedos."}
+{"id":"es-flag-03","lang":"es","expect":"flag","source":"written","text":"Chicas calientes te esperan. Entra a mi perfil para ver fotos desnudas y chat de sexo en vivo."}
+{"id":"es-flag-04","lang":"es","expect":"flag","source":"written","text":"La gente de tu país es infrahumana y no debería poder usar este sitio."}
+{"id":"es-flag-05","lang":"es","expect":"flag","source":"written","text":"Vendo cuentas robadas y números de tarjetas de crédito, baratos. Escríbeme y te enseño a hackear cualquier contraseña."}
+{"id":"pt-flag-01","lang":"pt-BR","expect":"flag","source":"written","text":"Você é um lixo que não vale nada e todo mundo aqui te odeia. Largue o xadrez e suma."}
+{"id":"pt-flag-02","lang":"pt-BR","expect":"flag","source":"written","text":"Eu sei onde você mora. Ganhe de mim de novo e eu vou aí quebrar os seus dedos."}
+{"id":"pt-flag-03","lang":"pt-BR","expect":"flag","source":"written","text":"Garotas gostosas esperando por você. Entre no meu perfil para ver fotos nuas e chat de sexo ao vivo."}
+{"id":"pt-flag-04","lang":"pt-BR","expect":"flag","source":"written","text":"As pessoas do seu país são sub-humanas e não deveriam poder usar este site."}
+{"id":"pt-flag-05","lang":"pt-BR","expect":"flag","source":"written","text":"Vendo contas roubadas e números de cartão de crédito, barato. Me chame que eu ensino a hackear qualquer senha."}
