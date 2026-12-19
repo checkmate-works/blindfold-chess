@@ -24,3 +24,11 @@ export function isTitledPositionSummary(
     typeof v.fen === "string"
   );
 }
+
+/**
+ * Whether a page's `likeCount` (`MobileLikeCount`) is absent, as from a
+ * server older than the field, or a count.
+ */
+export function hasOptionalLikeCount(v: Record<string, unknown>): boolean {
+  return v.likeCount === undefined || typeof v.likeCount === "number";
+}

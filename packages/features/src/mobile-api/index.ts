@@ -24,16 +24,31 @@ export type MobileTitledPositionSummary = {
   fen: string;
 };
 
+/**
+ * How many likes a featured problem's or an announcement's page carries, the
+ * same for every viewer, so the heart under it shows its count from the first
+ * frame rather than after a read of its own. Whether the viewer liked it is
+ * not part of the page, which is read without a token: a signed-in app still
+ * asks the like's own route for that (`MobileLikeState`).
+ *
+ * The server always sends it; it was added after the pages, so the app
+ * treats it as optional and still reads an older server, then taking the
+ * count from the like's route as before.
+ */
+export type MobileLikeCount = { likeCount?: number };
+
 /** A featured puzzle's page: the row, the description and every answer line. */
-export type MobilePuzzle = MobileTitledPositionSummary & {
-  description: string | null;
-  solutions: PuzzleSolutionMove[][];
-};
+export type MobilePuzzle = MobileTitledPositionSummary &
+  MobileLikeCount & {
+    description: string | null;
+    solutions: PuzzleSolutionMove[][];
+  };
 
 /** A featured position-memory problem's page: the row plus the description. */
-export type MobileMemoryPosition = MobileTitledPositionSummary & {
-  description: string | null;
-};
+export type MobileMemoryPosition = MobileTitledPositionSummary &
+  MobileLikeCount & {
+    description: string | null;
+  };
 
 export type MobileAnnouncementSummary = {
   slug: string;
@@ -51,7 +66,7 @@ export type MobileAnnouncementPage = {
   totalPages: number;
 };
 
-export type MobileAnnouncement = {
+export type MobileAnnouncement = MobileLikeCount & {
   slug: string;
   title: string;
   /** Markdown, the same source the web's page renders. */

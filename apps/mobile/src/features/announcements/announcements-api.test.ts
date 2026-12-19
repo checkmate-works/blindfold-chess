@@ -69,6 +69,16 @@ describe("fetchAnnouncement", () => {
     publishedAt: "2026-11-28T00:00:00.000Z",
   };
 
+  it("keeps the like count the page carries, and fails on one that is not a number", async () => {
+    api.mockResolvedValueOnce(json({ ...announcement, likeCount: 12 }));
+    await expect(fetchAnnouncement("app-release", "en")).resolves.toEqual({
+      ...announcement,
+      likeCount: 12,
+    });
+    api.mockResolvedValueOnce(json({ ...announcement, likeCount: null }));
+    await expect(fetchAnnouncement("app-release", "en")).resolves.toBe("failed");
+  });
+
   it("returns a well-formed announcement, the slug encoded", async () => {
     api.mockResolvedValue(json(announcement));
     await expect(fetchAnnouncement("a b", "ja")).resolves.toEqual(announcement);

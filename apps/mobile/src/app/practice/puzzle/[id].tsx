@@ -54,6 +54,7 @@ export default function PuzzleDetail() {
   );
   const byline = useProblemByline(
     loaded ? { kind: "puzzle", id: loaded.id } : null,
+    loaded?.likeCount,
   );
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,

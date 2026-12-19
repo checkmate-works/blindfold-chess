@@ -89,6 +89,7 @@ export default function AnnouncementScreen() {
                 slug: loaded.slug,
                 locale: i18n.language,
               }}
+              likeCount={loaded.likeCount}
               testID="announcement-like"
             />
           </View>

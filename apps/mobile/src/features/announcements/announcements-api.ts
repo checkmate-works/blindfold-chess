@@ -4,7 +4,7 @@ import type {
   MobileAnnouncementSummary,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import { hasOptionalLikeCount, isRecord } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
@@ -34,7 +34,8 @@ function isAnnouncement(v: unknown): v is Announcement {
     typeof v.slug === "string" &&
     typeof v.title === "string" &&
     typeof v.content === "string" &&
-    typeof v.publishedAt === "string"
+    typeof v.publishedAt === "string" &&
+    hasOptionalLikeCount(v)
   );
 }
 

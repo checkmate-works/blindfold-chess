@@ -4,7 +4,11 @@ import type {
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi } from "../../auth/api-client";
-import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
+import {
+  hasOptionalLikeCount,
+  isRecord,
+  isTitledPositionSummary,
+} from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
@@ -23,7 +27,8 @@ function isPosition(v: unknown): v is MemoryPosition {
   return (
     isTitledPositionSummary(v) &&
     ((v as Record<string, unknown>).description === null ||
-      typeof (v as Record<string, unknown>).description === "string")
+      typeof (v as Record<string, unknown>).description === "string") &&
+    hasOptionalLikeCount(v as Record<string, unknown>)
   );
 }
 
