@@ -105,6 +105,8 @@ import {
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
 import { useInputDockMode } from "../../../../features/ai-game/input-dock-mode";
 import { useDockVoiceFallback } from "../../../../features/ai-game/use-dock-voice-fallback";
+import { useShakeUndoSettings } from "../../../../features/ai-game/shake-undo/settings";
+import { useShakeUndoRequest } from "../../../../features/ai-game/shake-undo/use-shake-undo-request";
 import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
 import { useVoicePanel } from "../../../../features/voice-input/useVoicePanel";
 import {
@@ -474,6 +476,13 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     !game.isAiThinking &&
     game.gameStatus === "in_progress";
   const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
+  // Whether a confirmation dialog of this screen is up: the take-back's
+  // (`confirmUndo`, opened from the game menu or by a shake) and the
+  // resignation's (`confirmResign`). The ref keeps a second take-back dialog
+  // from opening over the first before the state has re-rendered.
+  const [undoPromptOpen, setUndoPromptOpen] = useState(false);
+  const undoPromptOpenRef = useRef(false);
+  const [resignPromptOpen, setResignPromptOpen] = useState(false);
   // Where voice cannot be used, the dock shows why in place of the voice
   // panel and remembers the keypad instead (`useDockVoiceFallback`).
   const voiceAvailability = useVoiceAvailability();
@@ -492,7 +501,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       dockSettings.mode === "voice",
     fen: currentFen,
     enabled: canTypeMove,
-    suspended: voiceHelpOpen,
+    // The microphone is also closed while the take-back confirmation is up,
+    // however it was opened: the noise of the shake that opened it, or the
+    // player saying "take back" aloud, could otherwise be heard as the next
+    // move.
+    suspended: voiceHelpOpen || undoPromptOpen,
     autoSubmit: voiceSettings.autoSubmit,
     speakOwnMoves: voiceSettings.speakOwnMoves,
     spokenGuidance: voiceSettings.spokenGuidance,
@@ -561,27 +574,55 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   }, [recordPeek, dismissAiReply]);
   const hideBoard = useCallback(() => setRevealed(false), []);
 
+  // Called from the game menu (after its sheet has closed) and by a shake.
+  // Every way the dialog closes marks it closed again: either button, and on
+  // Android a tap outside it or the back button (`onDismiss`). While it is
+  // up, a second call does nothing, so a shake never stacks a second dialog.
   const confirmUndo = () => {
+    if (undoPromptOpenRef.current) return;
+    undoPromptOpenRef.current = true;
+    setUndoPromptOpen(true);
+    const closed = () => {
+      undoPromptOpenRef.current = false;
+      setUndoPromptOpen(false);
+    };
     Alert.alert(
       t("aiGame.session.confirmUndoTitle"),
       t("aiGame.session.confirmUndoMessage"),
       [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t("aiGame.session.confirmUndo"), onPress: game.undo },
+        { text: t("common.cancel"), style: "cancel", onPress: closed },
+        {
+          text: t("aiGame.session.confirmUndo"),
+          onPress: () => {
+            closed();
+            game.undo();
+          },
+        },
       ],
+      { cancelable: true, onDismiss: closed },
     );
   };
 
+  // The resignation dialog is not cancelable on Android (the default), so
+  // its two buttons are the only ways it closes.
   const confirmResign = () => {
+    setResignPromptOpen(true);
     Alert.alert(
       t("aiGame.session.confirmResignTitle"),
       t("aiGame.session.confirmResignMessage"),
       [
-        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("common.cancel"),
+          style: "cancel",
+          onPress: () => setResignPromptOpen(false),
+        },
         {
           text: t("aiGame.session.confirmResign"),
           style: "destructive",
-          onPress: game.resign,
+          onPress: () => {
+            setResignPromptOpen(false);
+            game.resign();
+          },
         },
       ],
     );
@@ -842,6 +883,36 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           ? "finish"
           : null,
   );
+
+  // Shake to take back: a shake opens the take-back confirmation above
+  // (`useShakeUndoRequest` decides when). The accelerometer is read only
+  // while the setting is on (and has been read from storage), this screen
+  // is in front, the game is in progress, and nothing this screen presents
+  // is open over the board: no sheet, no confirmation dialog. Reading it
+  // less costs less battery and leaves fewer chances to misread a jolt as a
+  // shake; and on iOS an `Alert` raised while a modal sheet is presented
+  // may never be shown, which would leave the dialog's state open with
+  // nothing on screen. The app's being in the foreground is checked inside
+  // the gesture hook.
+  const { settings: shakeUndoSettings, isLoaded: shakeUndoLoaded } =
+    useShakeUndoSettings();
+  useShakeUndoRequest({
+    listening:
+      shakeUndoSettings.enabled &&
+      shakeUndoLoaded &&
+      focused &&
+      game.gameStatus === "in_progress" &&
+      !menuOpen &&
+      !settingsOpen &&
+      !movesOpen &&
+      !voiceHelpOpen &&
+      !undoPromptOpen &&
+      !resignPromptOpen &&
+      sheet === null,
+    canUndo: game.canUndo,
+    awaitingReply: game.gameStatus === "in_progress" && game.isAiThinking,
+    onRequest: confirmUndo,
+  });
 
   // The two practices the web offers mid-game, opened over the game in the
   // same session stack so the game stays underneath and their × and result
@@ -1198,6 +1269,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         canResign={game.canResign}
         onUndo={confirmUndo}
         onResign={confirmResign}
+        shakeEnabled={shakeUndoSettings.enabled}
       />
       {/* This game's settings, changed mid-game: they are the session's own
           copy, so the global preferences stay as they were. */}
