@@ -39,6 +39,11 @@ vi.mock("react-native", () => ({
   },
   Text: "span",
 }));
+// The verdict's slot is found by the live-region marking the hook returns;
+// the iOS announcement itself is tested with the hook.
+vi.mock("../../../lib/live-region", () => ({
+  useLiveRegion: () => ({ accessibilityLiveRegion: "polite" }),
+}));
 vi.mock("../../../layout/use-font-scale", () => ({
   useFontScale: () => 1.5,
 }));

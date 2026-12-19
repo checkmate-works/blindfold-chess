@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "../../../components/Button";
 import { useFontScale } from "../../../layout/use-font-scale";
+import { useLiveRegion } from "../../../lib/live-region";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import {
   MovePracticePager,
@@ -139,6 +140,7 @@ export function KeyboardPractice({
     }
   };
   const verdict = result && verdictText(t, result);
+  const verdictRegion = useLiveRegion(verdict || null);
 
   const renderCard = (index: number, { shown, titleRef }: MovePracticeCard) => {
     const { key, typed, fen } = KEYBOARD_PRACTICE_TARGETS[index];
@@ -200,7 +202,7 @@ export function KeyboardPractice({
         solved={solved}
       />
       <View
-        accessibilityLiveRegion="polite"
+        {...verdictRegion}
         style={[
           styles.inset,
           { minHeight: VERDICT_LINE_HEIGHT * VERDICT_LINES * fontScale },

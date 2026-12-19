@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { getLegalMoves } from "@blindfold-chess/features/chess-core";
 
 import { BottomSheet } from "../../../components/BottomSheet";
+import { useLiveRegion } from "../../../lib/live-region";
 import {
   borderRadius,
   controlSize,
@@ -44,6 +45,11 @@ export function LegalMovesHint({ fen, onOpen }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  // The row is mounted only when the screen offers it, so its appearing is
+  // the news: announced on mount.
+  const liveRegion = useLiveRegion(t("aiGame.session.legalMoves.show"), {
+    announceOnMount: true,
+  });
   const moves = useMemo(
     () => (open ? [...getLegalMoves(fen)].sort() : []),
     [open, fen],
@@ -57,7 +63,7 @@ export function LegalMovesHint({ fen, onOpen }: Props) {
           setOpen(true);
         }}
         accessibilityRole="button"
-        accessibilityLiveRegion="polite"
+        {...liveRegion}
         testID="legal-moves-hint"
         style={({ pressed }) => [
           styles.row,
