@@ -348,7 +348,8 @@ pnpm --filter mobile testflight:status <ID> --watch # follow the build and the s
 are installed, that you are logged in to EAS, and that the three variables
 above exist in the `production` environment, then runs
 `eas build --platform ios --profile production --auto-submit` without waiting.
-Pass `-- --any-branch` to build from another branch.
+Pass `-- --any-branch` to build from another branch, and `--local` to build
+on this Mac (below).
 
 - **The first build is interactive.** Run
   `npx eas-cli build --platform ios --profile production --auto-submit` once
@@ -371,6 +372,16 @@ Pass `-- --any-branch` to build from another branch.
 - EAS's free plan allows a limited number of iOS builds per month
   (`npx eas-cli account:usage`). Check changes in the simulator before
   spending a build on them.
+- **When the month's builds have run out**, `pnpm --filter mobile testflight
+--local` runs the same checks, builds on this Mac and submits, waiting for
+  both (7-15 minutes). The signing credentials, the `production` variables
+  and the build number still come from EAS. It needs Xcode and fastlane
+  (`fastlane --version` must start: Homebrew's fastlane on Ruby 4 lacks
+  `bigdecimal`, `digest-crc`, `nkf`, `rbs` and `cgi`), and the keychain needs
+  Apple's WWDR G3 intermediate certificate, without which EAS reports that the
+  distribution certificate "hasn't been imported successfully". Its last line
+  is the ipa's path; a failed submission is sent again with
+  `npx eas-cli submit --platform ios --profile production --path <ipa>`.
 
 ## Versions and tags
 

@@ -2,10 +2,17 @@
 # Build main's HEAD for iOS on EAS (production profile) and, once built,
 # submit it to App Store Connect for TestFlight.
 #
-#   scripts/testflight.sh [--any-branch]
+#   scripts/testflight.sh [--any-branch] [--local]
 #
 # Queues the build and returns without waiting. The last line prints the build
 # ID; follow it with scripts/testflight-status.sh <build ID> [--watch].
+#
+# --local builds on this Mac instead and waits for the submission, for when
+# EAS's monthly iOS builds have run out (the cloud build then stops with "has
+# used its iOS builds from the Free plan this month"). It needs Xcode and
+# fastlane, takes 7-15 minutes, and spends no EAS build; the submission is
+# free either way. Its last line is the ipa's path, kept so that a failed
+# submission can be sent again with `eas submit --path`.
 # The signing certificate, provisioning profile and App Store Connect API key
 # live on EAS's servers, so no Apple sign-in is needed here after the first run.
 set -euo pipefail
@@ -13,7 +20,14 @@ cd "$(dirname "$0")/.."
 
 EAS=(npx -y eas-cli@latest)
 ANY_BRANCH=false
-[ "${1:-}" = "--any-branch" ] && ANY_BRANCH=true
+LOCAL=false
+for arg in "$@"; do
+  case "$arg" in
+    --any-branch) ANY_BRANCH=true ;;
+    --local) LOCAL=true ;;
+    *) echo "testflight: unknown option $arg" >&2; exit 1 ;;
+  esac
+done
 
 fail() {
   echo "testflight: $*" >&2
@@ -50,6 +64,21 @@ done
 for name in EXPO_PUBLIC_SENTRY_DSN SENTRY_AUTH_TOKEN; do
   echo "$ENV_NAMES" | grep -q "^$name=" || fail "$name is not set in the EAS production environment (README: Error reporting)"
 done
+
+if [ "$LOCAL" = true ]; then
+  # CocoaPods and fastlane fail on a shell without a UTF-8 locale, which
+  # background and non-login shells often are.
+  export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+  fastlane --version >/dev/null 2>&1 ||
+    fail "fastlane does not start (a local build needs it; README: Shipping to TestFlight)"
+  IPA="$(mktemp -d)/blindfold-chess.ipa"
+  "${EAS[@]}" build --platform ios --profile production --local \
+    --non-interactive --output "$IPA"
+  "${EAS[@]}" submit --platform ios --profile production --path "$IPA" \
+    --non-interactive --wait
+  echo "testflight: submitted $IPA"
+  exit 0
+fi
 
 LOG=$(mktemp)
 trap 'rm -f "$LOG"' EXIT
