@@ -11,28 +11,35 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in two places, by name and checked avatar only:**
-  the challenge leaderboards (`app/leaderboard/[module]/[key].tsx`) and the
-  author line on a featured puzzle's or position-memory problem's page
-  (`features/problem-author/use-problem-byline.tsx`), each the username,
-  display name and avatar of `MobileLeaderboardPlayer` and nothing else.
-  Each is checked when it is written; the server sends an
-  avatar only once its image check at upload passed it, and the line draws a
-  placeholder otherwise (`MemberAvatar`). No bio, flair, linked account
-  or profile screen: none of them is checked when it is written, and the
-  app stores accept another user's content in an app only where it is
+- **Other members appear in three places:** the challenge leaderboards
+  (`app/leaderboard/[module]/[key].tsx`), the author line on a featured
+  puzzle's or position-memory problem's page
+  (`features/problem-author/use-problem-byline.tsx`), and the comments under
+  an announcement (`features/announcements/AnnouncementComments.tsx`). The
+  first two show the username, display name and avatar of
+  `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
+  same way, plus its own text. Each is checked when it is written; the server
+  sends an avatar only once its image check at upload passed it, and the line
+  draws a placeholder otherwise (`MemberAvatar`). A comment's text is sent
+  only once the server's text check has passed it (up to ten minutes after it
+  is written or edited, the viewer's own comment included), and is drawn as
+  plain text: no Markdown, no link detection, so an address a member wrote
+  cannot be tapped. Its attachments are not sent. No bio, flair, linked
+  account or profile screen: none of them is checked when it is written, and
+  the app stores accept another user's content in an app only where it is
   filtered. A screen that shows another member (1) is closed to signed-out
   players, who can neither report nor block (a page that is itself public
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
-  line (`PlayerActionsSheet`). A new field or
+  line (`PlayerActionsSheet`; on a comment, Report names the comment and
+  Block its author). A new field or
   surface starts in the table of `apps/web/docs/moderation-runbook.md`
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
-  like carries only the viewer's own like and the total); profiles and
-  comments stay on the web.
+  like carries only the viewer's own like and the total); profiles stay on
+  the web, and so does writing a comment: the app only reads them.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
@@ -134,6 +141,11 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/leaderboard.ts`
 - A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
+- An announcement's comments: `features/announcements/AnnouncementComments.tsx`
+  (Report and Block through `features/moderation/PlayerActionsSheet.tsx`); the
+  server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
+  text check that decides which comments exist for it,
+  `apps/web/src/lib/content/text-check.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`

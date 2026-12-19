@@ -198,7 +198,7 @@ See [docs/stripe-setup.md](docs/stripe-setup.md) for setup instructions.
 ## Cron Jobs
 
 Scheduled jobs run as Vercel Cron Jobs, configured in `vercel.json` (`crons`
-field) and implemented as route handlers under `src/app/api/cron/`. Three need
+field) and implemented as route handlers under `src/app/api/cron/`. Four need
 more than the deployment itself:
 
 - **Monthly leaderboard badges** — every 1st of the month at UTC 01:00 (JST
@@ -217,6 +217,18 @@ more than the deployment itself:
   ([docs/environment-variables.md](docs/environment-variables.md));
   without them each run ends having judged nothing. Outside production a
   stub judges instead of AWS.
+- **Post text check** — every ten minutes, `/api/cron/check-post-texts`.
+  Judges up to 25 posts (oldest first, every topic) whose current text has no
+  verdict, with Amazon Bedrock Guardrails, and records it; a flagged post is
+  kept and only left out of the app's announcement comments, with the Sentry
+  warning `text-check-flagged`. Spends at most 6,666 text units (under $1) a
+  UTC day, with emails to the moderators at about $0.50 and at the limit. In
+  production it needs `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`,
+  `TEXT_CHECK_GUARDRAIL_ID` and `TEXT_CHECK_GUARDRAIL_VERSION`
+  ([docs/environment-variables.md](docs/environment-variables.md)); without
+  them each run ends having judged nothing. Outside production a stub judges
+  instead of AWS. Operation is in
+  [docs/moderation-runbook.md](docs/moderation-runbook.md), "The text check".
 
 Every route handler authenticates incoming requests by comparing the `Authorization: Bearer <token>` header against `process.env.CRON_SECRET`. Vercel Cron Jobs automatically attach this header when a `CRON_SECRET` environment variable exists on the project, but **the value itself is not auto-generated — you must create and set it yourself**.
 
