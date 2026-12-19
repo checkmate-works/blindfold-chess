@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { ListRow, ListSection, Screen } from "../../components";
+import { SearchField } from "../../components/SearchField";
 import {
   findEnginePackage,
   libraryPackages,
@@ -74,18 +75,12 @@ export default function LicensesScreen() {
             />
           </ListSection>
         )}
-        <TextInput
+        <SearchField
           value={query}
           onChangeText={setQuery}
           placeholder={t("licenses.search")}
-          placeholderTextColor={colors.mutedForeground}
-          autoCapitalize="none"
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-          style={[
-            styles.search,
-            { color: colors.foreground, backgroundColor: colors.muted },
-          ]}
+          returnKeyType="default"
+          style={[styles.search, { backgroundColor: colors.muted }]}
         />
         {libraries.length > 0 && (
           <ListSection

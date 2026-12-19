@@ -15,6 +15,7 @@
     "goToChallenge": "チャレンジする",
     "skip": "スキップ",
     "close": "閉じる",
+    "clearText": "入力を消去",
     "quit": "中止する",
     "quitConfirmTitle": "中止しますか？",
     "quitConfirmMessage": "このセッションの成績は記録されません。",

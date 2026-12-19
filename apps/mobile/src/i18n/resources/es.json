@@ -15,6 +15,7 @@
     "goToChallenge": "Aceptar el Desafío",
     "skip": "Saltar",
     "close": "Cerrar",
+    "clearText": "Borrar texto",
     "quit": "Abandonar",
     "quitConfirmTitle": "¿Abandonar la sesión?",
     "quitConfirmMessage": "El resultado de esta sesión no se registrará.",

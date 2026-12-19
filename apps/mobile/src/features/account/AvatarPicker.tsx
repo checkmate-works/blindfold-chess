@@ -3,9 +3,11 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   View,
+  type AlertButton,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -86,22 +88,40 @@ export function AvatarPicker({
 
   const handlePress = () => {
     if (busy) return;
-    Alert.alert(t("mypage.avatar.title"), t("mypage.avatar.notice"), [
-      { text: t("mypage.avatar.choose"), onPress: choose },
-      ...(avatarUrl
-        ? [
-            {
-              text: t("mypage.avatar.remove"),
-              style: "destructive" as const,
-              // Choosing the destructive row of this alert is the
-              // confirmation: a second alert asking the same thing would be
-              // a double check.
-              onPress: remove,
-            },
-          ]
-        : []),
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
+    const chooseButton: AlertButton = {
+      text: t("mypage.avatar.choose"),
+      onPress: choose,
+    };
+    const removeButtons: AlertButton[] = avatarUrl
+      ? [
+          {
+            text: t("mypage.avatar.remove"),
+            style: "destructive",
+            // Choosing the destructive row of this alert is the
+            // confirmation: a second alert asking the same thing would be
+            // a double check.
+            onPress: remove,
+          },
+        ]
+      : [];
+    const cancelButton: AlertButton = {
+      text: t("common.cancel"),
+      style: "cancel",
+    };
+    // Android's alert places buttons by their position in the array, not
+    // by `style`: the last is the positive (rightmost) button, the one
+    // before it the negative, and with three the first goes to the far
+    // left as the neutral one. Listed as on iOS, Cancel would land where
+    // Android puts the confirming action, so Android gets remove (if any),
+    // cancel, choose. iOS reads `style: "cancel"` and places that button
+    // itself, so its order stays as written. A bottom sheet of choices
+    // instead of an alert was not taken: it would change how the remove
+    // row confirms itself (above), which is beyond a button order fix.
+    const buttons =
+      Platform.OS === "android"
+        ? [...removeButtons, cancelButton, chooseButton]
+        : [chooseButton, ...removeButtons, cancelButton];
+    Alert.alert(t("mypage.avatar.title"), t("mypage.avatar.notice"), buttons);
   };
 
   return (
