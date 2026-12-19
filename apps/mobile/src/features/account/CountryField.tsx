@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { isSupportedLocale } from "@blindfold-chess/features/locale";
@@ -16,6 +16,8 @@ import type {
   TextFieldNote,
   TextFieldRequirement,
 } from "../../components/TextField";
+import { SearchField } from "../../components/SearchField";
+import { useLiveRegion } from "../../lib/live-region";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 import { COUNTRY_NAMES } from "./generated/country-names";
 import { filterCountries } from "./country-search";
@@ -58,6 +60,7 @@ export function CountryField({
 }: Props) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const errorLiveRegion = useLiveRegion(error ?? null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
@@ -130,30 +133,22 @@ export function CountryField({
       </Pressable>
       {error ? (
         <Text
-          accessibilityLiveRegion="polite"
+          {...errorLiveRegion}
           style={[styles.error, { color: colors.destructive }]}
         >
           {error}
         </Text>
       ) : null}
       <BottomSheet visible={open} onClose={close} title={label} size="tall">
-        <TextInput
+        <SearchField
           value={query}
           onChangeText={setQuery}
           placeholder={t("account.country.search")}
-          placeholderTextColor={colors.mutedForeground}
-          accessibilityLabel={t("account.country.search")}
-          autoCorrect={false}
-          autoCapitalize="none"
-          clearButtonMode="while-editing"
-          returnKeyType="search"
-          underlineColorAndroid="transparent"
           testID={testID ? `${testID}-search` : undefined}
           style={[
             fieldControlStyle,
             styles.search,
             {
-              color: colors.foreground,
               backgroundColor: colors.background,
               borderColor: colors.border,
             },

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { Side } from "@blindfold-chess/types";
 
 import { CelebrationMark } from "../../../components";
+import { useLiveRegion } from "../../../lib/live-region";
 import { ChessBoard } from "../../ai-game/components";
 import { HideBoardBadge, PeekMask } from "../../ai-game/components/InlineBoard";
 import {
@@ -87,6 +88,9 @@ export function PuzzleBoard({
   const { t } = useTranslation();
   const { colors, feedbackColors } = useTheme();
   const boardRef = useRef<ComponentRef<typeof View>>(null);
+  const solvedRegion = useLiveRegion(
+    solved ? t("puzzle.session.correct") : null,
+  );
 
   return (
     <View style={styles.container}>
@@ -136,7 +140,7 @@ export function PuzzleBoard({
             >
               <CelebrationMark size={20} />
               <Text
-                accessibilityLiveRegion="polite"
+                {...solvedRegion}
                 testID="puzzle-feedback"
                 style={[styles.solvedText, { color: feedbackColors.success }]}
               >

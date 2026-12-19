@@ -8,6 +8,7 @@ import {
   SkeletonListSection,
   SkeletonText,
 } from "../../components";
+import { useLiveRegion } from "../../lib/live-region";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 import { refreshAccount, useAuth as useAuthState } from "../../auth/use-auth";
 import { useArmSignUpOffer } from "../account/use-arm-sign-up-offer";
@@ -115,6 +116,19 @@ export function ChallengeRecordStatus({
     };
   }, [attemptId, interrupted]);
 
+  // The status line, when one is drawn: not for a run with no attempt, not
+  // while saving (the skeleton speaks then), and not where the recorded
+  // run's cards stand in for it. A line there from the first frame (an
+  // interrupted run) is news on a result screen that just opened, so it is
+  // announced on mount too.
+  const statusLineShown =
+    !!attemptId && status !== "saving" && !(status === "recorded" && summary);
+  const statusRegion = useLiveRegion(
+    // challenge.record.{recorded,notRecorded,failed,interrupted}
+    statusLineShown ? t(`challenge.record.${status}`) : null,
+    { announceOnMount: true },
+  );
+
   if (!attemptId) {
     if (auth.status !== "signedOut") return null;
     return (
@@ -144,7 +158,7 @@ export function ChallengeRecordStatus({
       ) : (
         <View
           style={[styles.box, styles.row, { backgroundColor: colors.card }]}
-          accessibilityLiveRegion="polite"
+          {...statusRegion}
         >
           <Text style={[styles.text, { color }]}>
             {t(`challenge.record.${status}`)}
@@ -179,12 +193,15 @@ const RECORD_CARD_ROWS = 4;
  */
 function RecordedCardsSkeleton() {
   const { t } = useTranslation();
+  const label = t("challenge.record.saving");
+  // Mounted only while the finish request is out, so appearing is the news.
+  const liveRegion = useLiveRegion(label, { announceOnMount: true });
   return (
     <View
       style={styles.cards}
       accessible
-      accessibilityLabel={t("challenge.record.saving")}
-      accessibilityLiveRegion="polite"
+      accessibilityLabel={label}
+      {...liveRegion}
       testID="challenge-record-saving"
     >
       <Card padding="md" style={styles.expSkeleton}>

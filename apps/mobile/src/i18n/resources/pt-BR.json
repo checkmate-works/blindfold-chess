@@ -15,6 +15,7 @@
     "goToChallenge": "Aceitar o Desafio",
     "skip": "Pular",
     "close": "Fechar",
+    "clearText": "Limpar texto",
     "quit": "Sair",
     "quitConfirmTitle": "Sair desta sessão?",
     "quitConfirmMessage": "O resultado desta sessão não será registrado.",

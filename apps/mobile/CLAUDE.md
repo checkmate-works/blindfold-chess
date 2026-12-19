@@ -54,7 +54,8 @@ end).
   `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`, `UnreadDot`,
   `ProgressBar`, `ProblemDetailsList`, `PracticeSetupScreen`,
   `PracticeResultScreen`, `PagedSheet` (every help), `FormError` (a form's
-  error that no one field owns). Use it; don't draw your own.
+  error that no one field owns), `SearchField` (a search box, with its
+  clear button on both platforms). Use it; don't draw your own.
 - **Loading never moves the layout.** Content that arrives late holds its
   room from the first frame with a skeleton of its own shape
   (`components/Skeleton.tsx`): never a spinner or "Loading…" row it later

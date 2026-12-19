@@ -1,13 +1,7 @@
-import { useEffect } from "react";
-import {
-  AccessibilityInfo,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { useLiveRegion } from "../lib/live-region";
 import { useTheme, borderRadius, spacing } from "../theme";
 
 type Props = {
@@ -29,24 +23,19 @@ type Props = {
  * touched. The box stays until the user edits the form or submits again.
  *
  * Mount it only while there is an error, and unmount it when a new attempt
- * starts: the message is announced when the box appears, so the same error
- * from a second attempt is announced again. Android reads it through the
- * live region; iOS has no live regions, so VoiceOver is told directly.
+ * starts: the message is announced when the box appears (through
+ * `useLiveRegion`, with `announceOnMount`), so the same error from a second
+ * attempt is announced again.
  */
 export function FormError({ message, testID }: Props) {
   const { colors } = useTheme();
-
-  useEffect(() => {
-    if (Platform.OS === "ios") {
-      AccessibilityInfo.announceForAccessibility(message);
-    }
-  }, [message]);
+  const liveRegion = useLiveRegion(message, { announceOnMount: true });
 
   return (
     <View
       accessible
       accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
+      {...liveRegion}
       testID={testID}
       style={[styles.box, { backgroundColor: colors.destructiveSoft }]}
     >

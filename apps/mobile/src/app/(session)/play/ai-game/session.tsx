@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
@@ -61,7 +62,11 @@ import {
   useAiVersus,
   useGameSession,
 } from "../../../../features/ai-game/hooks";
-import type { SkillLevel } from "../../../../features/ai-game/lib/types";
+import type {
+  PlayerResult,
+  SkillLevel,
+} from "../../../../features/ai-game/lib/types";
+import type { GameTermination } from "../../../../features/ai-game/hooks";
 import {
   buildRankEvidence,
   playSettingsChanges,
@@ -108,6 +113,7 @@ import {
 } from "../../../../features/voice-input/voice-availability";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
+import { useLiveRegion } from "../../../../lib/live-region";
 import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
 
 /** Everything a session starts from: a new game's choices or a saved game. */
@@ -137,6 +143,28 @@ type GameSetup = {
 
 function skillLevelOf(value: number): SkillLevel {
   return isValidSkillLevel(value) ? value : 5;
+}
+
+/**
+ * The finished game's headline as one line to announce, in the words and
+ * order of `ResultHeadline`'s own label: "You Win!, Checkmate", "Draw",
+ * and for a resignation "You resigned, You Lose". Kept beside the
+ * announcement rather than inside `ResultHeadline`, which is also drawn in
+ * the finish sheet, where it must not be announced a second time.
+ */
+function resultHeadlineText(
+  t: TFunction,
+  result: PlayerResult,
+  termination: GameTermination,
+): string {
+  // aiGame.result.<PlayerResult>: aiGame.result.win, aiGame.result.loss, aiGame.result.draw
+  const resultLabel = t(`aiGame.result.${result}`);
+  if (termination === "resignation") {
+    return `${t("aiGame.session.resigned")}, ${resultLabel}`;
+  }
+  if (termination === "draw") return resultLabel;
+  // aiGame.result.termination.<checkmate|stalemate>: aiGame.result.termination.checkmate, aiGame.result.termination.stalemate
+  return `${resultLabel}, ${t(`aiGame.result.termination.${termination}`)}`;
 }
 
 /**
@@ -677,6 +705,22 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     return () => clearTimeout(timer);
   }, [finished]);
 
+  // Spoken when they appear: the failed AI move beside its Retry, and the
+  // overlay's headline once the game ends. The headline is read as
+  // `ResultHeadline` labels itself ("You Win!, Checkmate"; a resignation
+  // leads with "You resigned"), so the announcement matches what VoiceOver
+  // says on the headline itself.
+  const aiMoveFailedRegion = useLiveRegion(
+    game.gameStatus === "in_progress" && game.aiMoveFailed
+      ? t("aiGame.session.aiMoveFailed")
+      : null,
+  );
+  const gameOverRegion = useLiveRegion(
+    finished && game.playerResult && game.termination
+      ? resultHeadlineText(t, game.playerResult, game.termination)
+      : null,
+  );
+
   // A finished board shows every piece, whatever the game hid: the end is
   // when the player wants to check the position they were holding in their
   // head. The top row then offers the game's own view back ("as played"),
@@ -1048,7 +1092,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           {game.gameStatus === "in_progress" && game.aiMoveFailed && (
             <View style={styles.retry}>
               <Text
-                accessibilityLiveRegion="polite"
+                {...aiMoveFailedRegion}
                 style={[styles.aiMoveFailed, { color: colors.destructive }]}
               >
                 {t("aiGame.session.aiMoveFailed")}
@@ -1062,10 +1106,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           )}
 
           {finished && game.playerResult && game.termination && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={styles.gameOverOverlay}
-            >
+            <View {...gameOverRegion} style={styles.gameOverOverlay}>
               <View
                 style={[
                   StyleSheet.absoluteFill,

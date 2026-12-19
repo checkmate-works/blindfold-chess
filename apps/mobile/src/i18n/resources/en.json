@@ -15,6 +15,7 @@
     "goToChallenge": "Take the Challenge",
     "skip": "Skip",
     "close": "Close",
+    "clearText": "Clear text",
     "quit": "Quit",
     "quitConfirmTitle": "Quit this session?",
     "quitConfirmMessage": "This session's result won't be recorded.",

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "../../../components/BottomSheet";
+import { useLiveRegion } from "../../../lib/live-region";
 import {
   borderRadius,
   controlSize,
@@ -38,6 +39,11 @@ export function AmbiguousMoveHint({ move, candidates, onRead }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  // The row is mounted only when the screen offers it, so its appearing is
+  // the news: announced on mount.
+  const liveRegion = useLiveRegion(t("aiGame.session.ambiguousHint.prompt"), {
+    announceOnMount: true,
+  });
 
   const close = () => {
     setOpen(false);
@@ -49,7 +55,7 @@ export function AmbiguousMoveHint({ move, candidates, onRead }: Props) {
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLiveRegion="polite"
+        {...liveRegion}
         testID="ambiguous-move-hint"
         style={({ pressed }) => [
           styles.row,

@@ -37,6 +37,7 @@ import {
   ListSection,
   SwitchRow,
 } from "../../../components";
+import { ASCII_KEYBOARD_TYPE } from "../../../lib/ascii-keyboard";
 import {
   borderRadius,
   fontSize,
@@ -396,7 +397,7 @@ export function MoveInputDock({
                 autoCorrect={false}
                 spellCheck={false}
                 autoComplete="off"
-                keyboardType="ascii-capable"
+                keyboardType={ASCII_KEYBOARD_TYPE}
                 maxLength={MAX_NOTATION_INPUT_LENGTH}
                 maxFontSizeMultiplier={FIELD_MAX_FONT_SCALE}
                 accessibilityLabel={t("moveInputDock.field")}

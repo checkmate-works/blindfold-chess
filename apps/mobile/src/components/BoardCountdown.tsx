@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { useLiveRegion } from "../lib/live-region";
 import { chessColors, spacing } from "../theme";
 
 type BoardCountdownProps = {
@@ -34,16 +35,22 @@ export function BoardCountdown({
   countdown,
   borderRadius = 0,
 }: BoardCountdownProps) {
-  if (countdown === null) return null;
+  const label =
+    countdown === null ? null : countdown > 0 ? String(countdown) : "START!";
+  // Not queued: the number changes every second, and queued announcements
+  // fall behind and are still being read after the session has started. A
+  // new number replacing the one being read keeps the voice on time.
+  const liveRegion = useLiveRegion(label, { queue: false });
+  if (label === null) return null;
 
   return (
     <View
       style={[styles.scrim, { borderRadius }]}
       testID="countdown-overlay"
-      accessibilityLiveRegion="polite"
+      {...liveRegion}
     >
       <Text style={styles.text} numberOfLines={1} adjustsFontSizeToFit>
-        {countdown > 0 ? countdown : "START!"}
+        {label}
       </Text>
     </View>
   );

@@ -1,15 +1,9 @@
-import { forwardRef, useEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { forwardRef, useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputInstance, TextInputProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { useLiveRegion } from "../lib/live-region";
 import {
   useTheme,
   borderRadius,
@@ -92,8 +86,7 @@ export type TextFieldHintAction = {
  * into when it sits on a white panel. While focused the border turns
  * `colors.primary`; `error` wins over focus and keeps it `destructive`, so
  * the mistake stays visible while it is being fixed. An error's hint is
- * announced when it appears: Android through the hint's live region, iOS,
- * which has no live regions, by telling VoiceOver directly. A form's error
+ * announced when it appears, through `useLiveRegion`. A form's error
  * that no one field owns is a `FormError` instead. The caller's own
  * `onFocus` / `onBlur` still run, and the ref is forwarded to the
  * `TextInput`.
@@ -117,12 +110,10 @@ export const TextField = forwardRef<TextInputInstance, Props>(
   ) {
     const { colors } = useTheme();
     const [focused, setFocused] = useState(false);
-    const errorMessage = error && hint ? hint : null;
-    useEffect(() => {
-      if (errorMessage !== null && Platform.OS === "ios") {
-        AccessibilityInfo.announceForAccessibility(errorMessage);
-      }
-    }, [errorMessage]);
+    // Only an error's hint is announced. The hint stays a live region when
+    // it is not an error too: such a hint does not change while it is
+    // shown, so Android finds nothing to read in it.
+    const liveRegion = useLiveRegion(error && hint ? hint : null);
     const borderColor = error
       ? colors.destructive
       : focused
@@ -169,7 +160,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(
         {hint ? (
           <View>
             <Text
-              accessibilityLiveRegion={error ? "polite" : "none"}
+              {...liveRegion}
               style={[
                 styles.hint,
                 { color: error ? colors.destructive : colors.mutedForeground },
