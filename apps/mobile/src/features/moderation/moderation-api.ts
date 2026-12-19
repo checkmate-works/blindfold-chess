@@ -60,22 +60,34 @@ async function write(
 }
 
 /**
- * Reports another member (`targetType: "user"`) to the moderators, with a
+ * What a report names: a member (`user`, by `userId`) or one comment of
+ * theirs under an announcement (`topic_post`, by the comment's id).
+ *
+ * A comment is reported as the comment rather than as its author so that
+ * the moderators receive its text as the evidence, and act on that one post;
+ * blocking stays about the author either way.
+ */
+export type ReportTarget =
+  | { readonly targetType: "user"; readonly targetId: string }
+  | { readonly targetType: "topic_post"; readonly targetId: string };
+
+/**
+ * Sends a report on `target` to the moderators (`POST /reports`), with a
  * reason and, for `other` required, free text of at most 1000 characters.
  *
  * Success includes `alreadyReported`: the server records nothing new when the
- * same member was reported again or a report on them is still open. The app
+ * same target was reported again or a report on it is still open. The app
  * thanks the reporter the same way either way, as the web does, so a second
  * tap does not read as a failure.
  */
-export async function reportPlayer(
-  userId: string,
+export async function sendReport(
+  target: ReportTarget,
   reason: ReportReason,
   details?: string,
 ): Promise<{ alreadyReported: boolean } | ModerationFailure> {
   const request: MobileReportRequest = {
-    targetType: "user",
-    targetId: userId,
+    targetType: target.targetType,
+    targetId: target.targetId,
     reason,
     ...(details ? { details } : {}),
   };
@@ -85,6 +97,15 @@ export async function reportPlayer(
   return success === true && typeof alreadyReported === "boolean"
     ? { alreadyReported }
     : { error: "serverError" };
+}
+
+/** Reports another member (`targetType: "user"`); see {@link sendReport}. */
+export async function reportPlayer(
+  userId: string,
+  reason: ReportReason,
+  details?: string,
+): Promise<{ alreadyReported: boolean } | ModerationFailure> {
+  return sendReport({ targetType: "user", targetId: userId }, reason, details);
 }
 
 /**
