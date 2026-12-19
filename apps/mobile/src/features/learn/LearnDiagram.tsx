@@ -14,6 +14,7 @@ import {
 } from "@blindfold-chess/features/learn-diagrams";
 
 import { Button, StaticBoard } from "../../components";
+import { useLiveRegion } from "../../lib/live-region";
 import { spacing, useTheme } from "../../theme";
 
 /** Native controls over the shared educational model; works entirely offline. */
@@ -23,6 +24,8 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
   const { colors } = useTheme();
   const t = diagramText(i18n.language);
   const view = diagramView(kind, state);
+  const status = diagramStatus(kind, state, i18n.language);
+  const statusRegion = useLiveRegion(status);
   return (
     <View style={[styles.panel, { borderColor: colors.panelBorder }]}>
       <Text
@@ -90,10 +93,10 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
         }}
       />
       <Text
-        accessibilityLiveRegion="polite"
+        {...statusRegion}
         style={[styles.text, { color: colors.foreground }]}
       >
-        {diagramStatus(kind, state, i18n.language)}
+        {status}
       </Text>
       {kind === "fen" && (
         <Text selectable style={[styles.fen, { color: colors.foreground }]}>
