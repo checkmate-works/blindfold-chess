@@ -55,8 +55,12 @@ resource "aws_bedrock_guardrail" "text_check" {
     }
   }
 
+  # The API takes the profile's ID or its ARN, but the Terraform provider
+  # accepts only an ARN ("Invalid ARN Value" at plan for us.guardrail.v1:0).
+  # A system-defined profile's ARN still carries the caller's account ID:
+  # the API's pattern requires twelve digits there.
   cross_region_config {
-    guardrail_profile_identifier = var.text_check_guardrail_profile
+    guardrail_profile_identifier = "arn:aws:bedrock:${var.text_check_region}:${data.aws_caller_identity.current.account_id}:guardrail-profile/${var.text_check_guardrail_profile}"
   }
 }
 
