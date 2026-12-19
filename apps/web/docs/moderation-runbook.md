@@ -604,8 +604,9 @@ sent, and also when it could not be for missing mail settings):
 SELECT day, units, half_notified_at, exhausted_notified_at FROM public.text_check_usage ORDER BY day DESC LIMIT 7;
 ```
 
-The AWS budget `blindfold-chess-bedrock-daily` (Amazon Bedrock, $1 a day) is
-a second net for spend the app does not count. AWS reports it hours late, so
+The AWS budgets `blindfold-chess-bedrock-daily` (Amazon Bedrock, $1 a day)
+and `blindfold-chess-bedrock-monthly` ($10 a month) are a second net for
+spend the app does not count. AWS reports it hours late, so
 it alerts rather than stops; the app's own limit is what holds the cost.
 
 **Sentry warnings.**

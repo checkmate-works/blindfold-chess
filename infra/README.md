@@ -10,10 +10,10 @@ bootstrap; other documents link here instead of repeating it.
 
 ## Layout
 
-| Root              | What it holds                                                                                                                                                                                                                                         | Who applies it                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `infra/bootstrap` | State bucket, GitHub's OIDC provider, the CI roles `blindfold-chess-infra-plan` and `blindfold-chess-infra-apply`, the permissions boundary `blindfold-chess-app-boundary`                                                                            | A person, from AWS CloudShell. CI only runs fmt and validate.  |
-| `infra/aws`       | Vercel's OIDC provider, the app roles `blindfold-chess-app-avatar-check` and `blindfold-chess-app-text-check`, the guardrail `blindfold-chess-text-check` and its versions, the budgets `blindfold-chess-monthly` and `blindfold-chess-bedrock-daily` | GitHub Actions (`.github/workflows/infra.yml`), after approval |
+| Root              | What it holds                                                                                                                                                                                                                                                                                                                   | Who applies it                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `infra/bootstrap` | State bucket, GitHub's OIDC provider, the CI roles `blindfold-chess-infra-plan` and `blindfold-chess-infra-apply`, the permissions boundary `blindfold-chess-app-boundary`                                                                                                                                                      | A person, from AWS CloudShell. CI only runs fmt and validate.  |
+| `infra/aws`       | Vercel's OIDC provider, the app roles `blindfold-chess-app-avatar-check` and `blindfold-chess-app-text-check`, the guardrail `blindfold-chess-text-check` and its versions, the budgets `blindfold-chess-monthly`, `blindfold-chess-rekognition-monthly`, `blindfold-chess-bedrock-monthly` and `blindfold-chess-bedrock-daily` | GitHub Actions (`.github/workflows/infra.yml`), after approval |
 
 Two roots so that CI cannot change its own permissions: the roles and the
 boundary that limit CI are in the root CI never applies. The apply role can
@@ -120,9 +120,11 @@ is passed with `-backend-config` because it contains the account ID.
    - Sentry receives no `avatar-check-unconfigured` message after the
      redeploy.
    - In the AWS Billing console, Budgets lists `blindfold-chess-monthly`
-     with three alerts (actual 50%, actual 100%, forecast 100%) sent to the
-     right address. Budgets e-mails that address directly, not through an
-     SNS topic, so there is no subscription to confirm.
+     ($20, the whole account) and `blindfold-chess-rekognition-monthly`
+     ($10, Amazon Rekognition), each with three alerts (actual 50%, actual
+     100%, forecast 100%) sent to the right address. Budgets e-mails that
+     address directly, not through an SNS topic, so there is no subscription
+     to confirm.
 
 **If the code reaches production before steps 1 to 6 are done:** uploads are
 still saved but left unchecked, and the app does not show an unchecked
@@ -143,9 +145,11 @@ by the Classic tier), which runs through the cross-Region guardrail profile
 `us.guardrail.v1:0`.
 
 The app limits itself to `TEXT_CHECK_DAILY_BUDGET_UNITS` text units a day
-(under $1). The budget `blindfold-chess-bedrock-daily` (Amazon Bedrock,
-$1 a day, e-mails at actual 50% and 100%) is a second net for spend the app
-does not count; Budgets reports hours late, so it alerts rather than stops.
+(under $1). The budgets `blindfold-chess-bedrock-monthly` (Amazon Bedrock,
+$10 a month, the same three alerts as the others) and
+`blindfold-chess-bedrock-daily` (Amazon Bedrock, $1 a day, e-mails at actual
+50% and 100%) are a second net for spend the app does not count; Budgets
+reports hours late, so they alert rather than stop.
 
 To set it up, in this order (after the bootstrap above):
 

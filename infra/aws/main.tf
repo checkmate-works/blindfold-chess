@@ -7,8 +7,8 @@
 # - The Bedrock guardrail that checks member-written text, its published
 #   version, and the role Vercel Production functions assume to call
 #   ApplyGuardrail on it (text-check.tf).
-# - The account's monthly cost budget and Amazon Bedrock's daily cost budget
-#   (budget.tf).
+# - The cost budgets: monthly for the account, for Amazon Rekognition and for
+#   Amazon Bedrock, and daily for Amazon Bedrock (budget.tf).
 #
 # The roles, OIDC provider and boundary that let CI manage these live in a
 # separate root, infra/bootstrap, which only a person applies: CI's apply role
