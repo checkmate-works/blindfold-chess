@@ -42,12 +42,23 @@
  * resets (the next UTC day): posting, editing and the web are unaffected, and
  * the posts only reach the app later.
  *
+ * @design Failures back off, and a run of them stops the run
  * A row that could not be judged (the service throwing or timing out) is
- * counted in `failed`, left unchecked, and retried by a later run; the run
- * moves on to the next row. Because such a row keeps its place at the head
- * of the queue, a run with failures is reported as the Sentry warning
- * `text-check-cron-failed` (counts only), so a queue that has stopped
- * draining is noticed.
+ * counted in `failed` and left unchecked, and the run moves on to the next
+ * row. Every attempt has already reserved its units, and a reservation is
+ * never given back, so failures spend the budget as verdicts do. Two cases
+ * would let them spend it all: a text the service rejects on every attempt
+ * would stay at the head of the oldest-first queue and be retried every ten
+ * minutes, and an outage would fail all 25 rows of every run. So a failed
+ * row gets `content_check_failed_at` and stays out of the queue for
+ * {@link UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS} hours, which also lets the
+ * posts behind it be judged; and
+ * {@link UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES} failures in a row
+ * end the run, taken as the service being down, so an outage spends at most
+ * that many reservations a run. A verdict resets the count and clears the
+ * row's `content_check_failed_at`. A run with failures is reported as the
+ * Sentry warning `text-check-cron-failed` (counts only), so a queue that has
+ * stopped draining is noticed.
  */
 import * as Sentry from '@sentry/nextjs';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
@@ -68,6 +79,21 @@ import { captureError } from '@/lib/sentry/capture-error';
  */
 export const UNCHECKED_POST_TEXT_BATCH_SIZE = 25;
 
+/**
+ * Hours a row stays out of the queue after the check failed on it. Six
+ * gives a text the service keeps rejecting four attempts a day instead of
+ * 144, while a row that failed during a passing outage is judged the same
+ * day.
+ */
+export const UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS = 6;
+
+/**
+ * Failures in a row that end a run. A row that fails on its own is followed
+ * by rows that pass; several in a row point to the service being down, and
+ * every further attempt would only spend reserved units on another failure.
+ */
+export const UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES = 3;
+
 export type CheckUncheckedPostTextsReport = {
   /** Rows taken from the queue and attempted this run. */
   checked: number;
@@ -75,13 +101,21 @@ export type CheckUncheckedPostTextsReport = {
   passed: number;
   /** `flagged` verdicts written. */
   flagged: number;
-  /** Rows that could not be judged and stay unchecked. */
+  /**
+   * Rows that could not be judged: they stay unchecked and out of the queue
+   * for {@link UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS} hours.
+   */
   failed: number;
 };
 
 /**
  * Judges up to {@link UNCHECKED_POST_TEXT_BATCH_SIZE} unchecked live posts,
  * oldest first, and records each verdict against the text that was judged.
+ *
+ * A row that fails gets `content_check_failed_at = now()` (when its text is
+ * still the one that was read), and
+ * {@link UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES} failures in a row end
+ * the run (see the module's TSDoc on why).
  *
  * Stops early, without counting the row as failed, when the check is not
  * configured (a production deployment missing its AWS configuration) or its
@@ -93,9 +127,9 @@ export type CheckUncheckedPostTextsReport = {
  * A verdict whose post was edited while it was being judged is not written
  * (it is counted in `checked` only): the UPDATE matches the text that was
  * read, so it can never attach this text's verdict to the text that replaced
- * it. The UPDATE keeps `updated_at` as it was — the web and the app show a
- * post whose `updated_at` moved as edited, and recording a verdict is not an
- * edit.
+ * it. Neither UPDATE (verdict or failure) moves `updated_at` — the web and
+ * the app show a post whose `updated_at` moved as edited, and recording a
+ * check is not an edit.
  */
 export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTextsReport> {
   const report: CheckUncheckedPostTextsReport = { checked: 0, passed: 0, flagged: 0, failed: 0 };
@@ -106,7 +140,8 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
     .where(
       and(
         isNull(topicPosts.deletedAt),
-        sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${topicPostContentHashSql()}`
+        sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${topicPostContentHashSql()}`,
+        sql`(${topicPosts.contentCheckFailedAt} IS NULL OR ${topicPosts.contentCheckFailedAt} < now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS}))`
       )
     )
     .orderBy(asc(topicPosts.createdAt), asc(topicPosts.id))
@@ -114,6 +149,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
   if (rows.length === 0) return report;
 
   let serviceErrorReported = false;
+  let consecutiveFailures = 0;
 
   for (const row of rows) {
     let result: TextCheckResult;
@@ -132,18 +168,30 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
       }
       report.checked++;
       report.failed++;
+      await db
+        .update(topicPosts)
+        .set({
+          contentCheckFailedAt: sql`now()`,
+          // As for the verdict below: keep the post from turning "edited".
+          updatedAt: sql`${topicPosts.updatedAt}`,
+        })
+        .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.content)));
+      consecutiveFailures++;
+      if (consecutiveFailures >= UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES) break;
       continue;
     }
 
     // Not configured: nothing can be judged this run, and no row is at fault.
     if (result.verdict === 'unconfigured') break;
     report.checked++;
+    consecutiveFailures = 0;
 
     const written = await db
       .update(topicPosts)
       .set({
         contentCheckHash: topicPostContentHashSql(),
         contentCheckVerdict: result.verdict,
+        contentCheckFailedAt: null,
         // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
         // column is set explicitly; set it to itself so the post does not
         // turn "edited".

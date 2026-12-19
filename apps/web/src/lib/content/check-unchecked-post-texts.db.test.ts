@@ -51,11 +51,20 @@ async function insertPost(content: string, createdAt: string): Promise<string> {
 
 async function readPost(id: string) {
   const [row] = await client`
-    SELECT content_check_hash, content_check_verdict, updated_at,
+    SELECT content_check_hash, content_check_verdict, content_check_failed_at, updated_at,
            encode(sha256(convert_to(content, 'UTF8')), 'hex') AS current_hash
     FROM topic_posts WHERE id = ${id}
   `;
   return row!;
+}
+
+/** Marks `id` as having failed the check `minutesAgo` minutes before now. */
+async function failedMinutesAgo(id: string, minutesAgo: number): Promise<void> {
+  await client`
+    UPDATE topic_posts
+    SET content_check_failed_at = now() - make_interval(mins => ${minutesAgo})
+    WHERE id = ${id}
+  `;
 }
 
 async function passed(id: string): Promise<boolean | null> {
@@ -163,5 +172,46 @@ describe('post text check cron in PostgreSQL', () => {
     // SQL NULL, not false, for a row with no verdict: excluded all the same
     // when the predicate is used in a WHERE clause.
     expect(await passed(id)).toBeNull();
+  });
+
+  it('marks a post the check failed on without moving updated_at, and keeps it out of the queue for six hours', async () => {
+    const id = await insertPost('rejected every time', '2030-01-01T00:00:00Z');
+    check.mockRejectedValue(new Error('input rejected'));
+
+    expect(await checkUncheckedPostTexts()).toMatchObject({ checked: 1, failed: 1 });
+    const row = await readPost(id);
+    expect(row.content_check_failed_at).not.toBeNull();
+    expect(Date.now() - new Date(row.content_check_failed_at).getTime()).toBeLessThan(60_000);
+    expect(row.content_check_verdict).toBeNull();
+    expect(new Date(row.updated_at).toISOString()).toBe(UPDATED_AT);
+
+    check.mockClear();
+    expect(await checkUncheckedPostTexts()).toMatchObject({ checked: 0 });
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it('leaves a post that failed under six hours ago out of the queue, and takes one that failed longer ago', async () => {
+    const recent = await insertPost('failed recently', '2030-01-01T00:00:00Z');
+    const earlier = await insertPost('failed earlier', '2030-01-01T00:00:01Z');
+    await failedMinutesAgo(recent, 6 * 60 - 5);
+    await failedMinutesAgo(earlier, 6 * 60 + 5);
+    check.mockResolvedValue({ verdict: 'passed' });
+
+    expect(await checkUncheckedPostTexts()).toMatchObject({ checked: 1, passed: 1 });
+    expect(check.mock.calls.map(([text]) => text)).toEqual(['failed earlier']);
+    expect((await readPost(recent)).content_check_verdict).toBeNull();
+  });
+
+  it('clears the failure mark when it writes a verdict, leaving updated_at alone', async () => {
+    const id = await insertPost('failed once', '2030-01-01T00:00:00Z');
+    await failedMinutesAgo(id, 7 * 60);
+    check.mockResolvedValue({ verdict: 'passed' });
+
+    await checkUncheckedPostTexts();
+
+    const row = await readPost(id);
+    expect(row.content_check_verdict).toBe('passed');
+    expect(row.content_check_failed_at).toBeNull();
+    expect(new Date(row.updated_at).toISOString()).toBe(UPDATED_AT);
   });
 });
