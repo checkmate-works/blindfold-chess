@@ -25,6 +25,7 @@
     "db:seed:dev": "tsx scripts/dev-seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
     "@aws-sdk/client-rekognition": "^3.1190.0",
     "@blindfold-chess/features": "workspace:^",
     "@blindfold-chess/icons": "workspace:^",
