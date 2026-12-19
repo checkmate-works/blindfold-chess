@@ -122,6 +122,12 @@
       ],
       "./plugins/withOptionalMicrophone.cjs",
       [
+        "expo-sensors",
+        {
+          "motionPermission": false
+        }
+      ],
+      [
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
