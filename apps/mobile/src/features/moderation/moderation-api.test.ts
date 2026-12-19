@@ -18,6 +18,7 @@ import {
   blockPlayer,
   fetchBlockedPlayers,
   reportPlayer,
+  sendReport,
   unblockPlayer,
 } from "./moderation-api";
 
@@ -77,6 +78,49 @@ describe("reportPlayer", () => {
     await expect(reportPlayer("u1", "spam")).resolves.toEqual({
       error: "serverError",
     });
+  });
+});
+
+describe("sendReport", () => {
+  it("reports a comment as a topic_post target, naming the comment", async () => {
+    api.mockResolvedValue(json({ success: true, alreadyReported: false }));
+
+    await expect(
+      sendReport(
+        { targetType: "topic_post", targetId: "post-1" },
+        "harassment",
+        "insults",
+      ),
+    ).resolves.toEqual({ alreadyReported: false });
+    expect(api).toHaveBeenCalledWith("/reports", {
+      method: "POST",
+      body: {
+        targetType: "topic_post",
+        targetId: "post-1",
+        reason: "harassment",
+        details: "insults",
+      },
+    });
+  });
+
+  it("reports a member as a user target", async () => {
+    api.mockResolvedValue(json({ success: true, alreadyReported: true }));
+
+    await expect(
+      sendReport({ targetType: "user", targetId: "u1" }, "spam"),
+    ).resolves.toEqual({ alreadyReported: true });
+    expect(api.mock.calls[0]?.[1]?.body).toEqual({
+      targetType: "user",
+      targetId: "u1",
+      reason: "spam",
+    });
+  });
+
+  it("hands back the server's refusal code for a comment", async () => {
+    api.mockResolvedValue(json({ error: "targetNotFound" }, 404));
+    await expect(
+      sendReport({ targetType: "topic_post", targetId: "post-1" }, "spam"),
+    ).resolves.toEqual({ error: "targetNotFound" });
   });
 });
 

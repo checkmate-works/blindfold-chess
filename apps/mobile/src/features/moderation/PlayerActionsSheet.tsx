@@ -12,7 +12,7 @@ import {
 import { openWebPage } from "../../lib/web-pages";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
 import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
-import { reportPlayer } from "./moderation-api";
+import { sendReport, type ReportTarget } from "./moderation-api";
 import {
   moderationErrorKey,
   reportDetailsProblem,
@@ -29,6 +29,12 @@ export type PlayerActionsSheetProps = {
   onBlocked: (userId: string) => void;
   /** A block was taken back by its Undo. */
   onUnblocked: (userId: string) => void;
+  /**
+   * A report went through (also when the server already had it), with the
+   * id it named: the comment's for a `reportTarget`, the member's otherwise.
+   * A screen listing comments takes the reported one off at once.
+   */
+  onReported?: (targetId: string) => void;
 };
 
 /**
@@ -57,10 +63,11 @@ const INITIAL_STATE: SheetState = {
 
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
- * leaderboard row and on a featured problem's author line.
+ * leaderboard row, on a featured problem's author line, and on another
+ * member's comment under an announcement.
  *
  * @description
- * The app has no profile pages, so those two lines are the only places a
+ * The app has no profile pages, so those lines are the only places a
  * member meets another, and the entry is a visible button on the line rather
  * than a tap or a long press on the whole line, so that a player and an App
  * Store reviewer find it without looking for it. The sheet, titled with the
@@ -68,7 +75,9 @@ const INITIAL_STATE: SheetState = {
  *
  * - **Report** turns the same sheet into a form: one of seven reasons (the
  *   web's), details that `other` requires, at most 1000 characters. It goes
- *   to `POST /reports` as `targetType: "user"`. Once sent (also when the
+ *   to `POST /reports` as `targetType: "user"`, or, opened from a comment
+ *   (the player's `reportTarget`), as `targetType: "topic_post"` naming the
+ *   comment. Once sent (also when the
  *   server already had the report), the sheet thanks the player, says
  *   reports are reviewed within 24 hours, offers to block the member too,
  *   and links to the contact page in the browser, so the published contact
@@ -80,6 +89,16 @@ const INITIAL_STATE: SheetState = {
  *   "Blocked <name>." with Undo. A failure closes it too and shows the
  *   failure there, where a snackbar can be seen (under the sheet it could
  *   not). Unblocking for good is on the blocked members screen.
+ *
+ * A comment's "⋯" opens this same sheet rather than a sheet of its own, so
+ * the app has one way to report and to block: only what a report names
+ * changes. The comment is reported as the comment, so the moderators receive
+ * its text as the evidence and act on that post; Block stays on its author,
+ * since what the player wants gone is the person, not the one post. The
+ * sheet then says it reports the comment (its title, and a line under
+ * Report), and `onReported` lets the screen take the comment off at once.
+ * The props a comment adds are optional, so the leaderboard and the author
+ * line use the sheet as before.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed
@@ -94,6 +113,7 @@ export function PlayerActionsSheet({
   onClose,
   onBlocked,
   onUnblocked,
+  onReported,
 }: PlayerActionsSheetProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -131,8 +151,12 @@ export function PlayerActionsSheet({
     // The error box goes as the attempt starts, so a repeated failure is
     // announced again when it comes back.
     update({ sending: true, reportError: null });
-    const result = await reportPlayer(
-      shown.userId,
+    const target: ReportTarget = shown.reportTarget ?? {
+      targetType: "user",
+      targetId: shown.userId,
+    };
+    const result = await sendReport(
+      target,
       reason,
       details.trim() || undefined,
     );
@@ -140,15 +164,19 @@ export function PlayerActionsSheet({
       update({ sending: false, reportError: moderationErrorKey(result.error) });
     } else {
       update({ sending: false, step: "sent" });
+      onReported?.(target.targetId);
     }
   };
 
   const name = shown?.name ?? "";
+  const reportsComment = shown?.reportTarget?.targetType === "topic_post";
   const title =
     state.step === "actions"
       ? name
       : state.step === "report"
-        ? t("moderation.report.title", { name })
+        ? reportsComment
+          ? t("moderation.report.commentTitle", { name })
+          : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -185,6 +213,11 @@ export function PlayerActionsSheet({
         <ListSection>
           <ListRow
             title={t("moderation.report.action")}
+            subtitle={
+              reportsComment
+                ? t("moderation.report.commentDescription")
+                : undefined
+            }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
             disabled={state.blocking}
