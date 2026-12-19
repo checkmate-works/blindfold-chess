@@ -320,9 +320,10 @@ the TSDoc in that file says how words are chosen. Keep it to words that are
 never legitimate in a chess conversation in any language members write in,
 and prefer exact words to prefixes, which also catch ordinary longer words
 (the TSDoc names the words taken out for these reasons). The username filter (`isLameName`) is deliberately not reused, because it blocks
-words like "resign" and "cheat". Titles and descriptions of chunks and
-positions, and profile bios, are not filtered; they are handled through
-reports.
+words like "resign" and "cheat". Profile bios are checked against the same
+list when they are saved (the profile editor and onboarding). Titles and
+descriptions of chunks and positions are not filtered; they are handled
+through reports.
 
 ## Not covered (yet)
 
@@ -345,13 +346,15 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                               | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Username                           | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
-| Display name                       | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
-| Avatar                             | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
-| Announcement comment text          | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content       |
-| Bio, flair, external account names | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
+| Kind                      | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Username                  | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                                     |
+| Display name              | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile                           |
+| Avatar                    | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile                           |
+| Announcement comment text | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content                          |
+| Bio                       | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app is to show only a bio whose current text passed                                                                                                                    | Reset profile; not shown in the app yet |
+| Flair                     | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                             | Reset profile; not shown in the app yet |
+| External account names    | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app                    |
 
 - **Where members report and block:** on a leaderboard row and beside a
   featured problem's author, ⋯ opens Report
@@ -391,8 +394,9 @@ is filtered, and reports alone do not count as filtering.
   the app until the check has passed it, which takes up to ten minutes after
   it is written or edited.
 - **What stays out of the app:** a comment's attachments (images, PGN, FEN,
-  video, embeds), which no check covers; the posts of every other topic; and
-  bios, which have no check.
+  video, embeds), which no check covers; the posts of every other topic;
+  external account names, which have no check; and, for now, bios and
+  flairs, which are checked (table above) but have no screen in the app yet.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
   banning a member whose username is the problem takes it out of the app at
   once. A display name is cleared by Reset profile.
@@ -550,6 +554,20 @@ verdict. A verdict belongs to the text it judged
 `content_check_verdict` is `passed` or `flagged`), so editing a post makes it
 unchecked again and it is judged anew. Recording a verdict does not change
 `updated_at`, so the post does not turn "edited".
+
+**Bios** are judged by the same cron, after the posts and out of the same
+budget, 25 a run, oldest profile first, for live members who are not
+suspended (`check-unchecked-bios.ts`). The verdict is bound to the text in
+the same way (`profiles.bio_check_hash`, `bio_check_verdict`,
+`bio_check_failed_at`, with the same six-hour back-off), so an edited bio is
+judged anew. The Sentry warnings are `bio-check-flagged` and
+`bio-check-cron-failed`, counts only. A flagged bio stays on the web and is
+kept out of the app; one that breaks the rules is cleared with Reset profile.
+List the flagged bios that are still current:
+
+```sql
+SELECT id, username, bio FROM public.profiles WHERE deleted_at IS NULL AND bio_check_verdict = 'flagged' AND bio_check_hash = encode(sha256(convert_to(bio, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
 
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
 the report queue: the web shows the post as before, and only the app leaves

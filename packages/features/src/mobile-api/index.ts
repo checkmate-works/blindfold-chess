@@ -253,10 +253,11 @@ export type MobileLeaderboardRanksResponse = {
  * through. Each passes a check when it is written (the username rule and
  * word filter at registration; the display-name checks wherever a display
  * name is saved; the image check before an avatar is stored), which is what
- * lets the app show them. An unchecked or flagged avatar, a bio, a flair or a
- * linked account name has no such check, so none is sent: adding one shows a
- * kind of content in the app that nothing filters, which the app stores do
- * not accept of an app showing user-generated content.
+ * lets the app show them. An unchecked or flagged avatar and a linked account
+ * name have no such check, so neither is sent: adding one shows a kind of
+ * content in the app that nothing filters, which the app stores do not
+ * accept of an app showing user-generated content. (A bio and a flair are
+ * filtered, but a row has no use for them.)
  */
 export type MobileLeaderboardPlayer = {
   /** What a report (`targetType: "user"`) and a block name the member by. */

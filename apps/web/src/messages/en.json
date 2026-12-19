@@ -3964,6 +3964,7 @@
   "onboardingWizard": {
     "pageTitle": "Getting Started",
     "saveError": "Failed to save. Please try again.",
+    "bioInappropriate": "This bio contains words that are not allowed.",
     "nav": {
       "back": "Back",
       "next": "Next",
@@ -4332,6 +4333,7 @@
     "bioLabel": "Bio",
     "bioPlaceholder": "Tell us about yourself...",
     "bioMaxLength": "Bio must be 500 characters or less.",
+    "bioInappropriate": "This bio contains words that are not allowed.",
     "countryLabel": "Country",
     "countryPlaceholder": "Select a country",
     "countrySearch": "Search countries...",
@@ -4341,6 +4343,7 @@
     "flairLabel": "Flair",
     "flairPlaceholder": "Choose an emoji",
     "flairClear": "Clear flair",
+    "flairNotAllowed": "This flair can't be used. Please choose another emoji.",
     "fideIdLabel": "FIDE ID",
     "fideIdPlaceholder": "e.g., 12345678",
     "chesscomUsernameLabel": "Chess.com Username",

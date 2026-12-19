@@ -16,7 +16,14 @@ import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS } from '@/lib/content/check-unchecked-post-texts';
-import { db, profiles, textCheckUsage, topicPostContentHashSql, topicPosts } from '@/lib/db';
+import {
+  db,
+  profileBioHashSql,
+  profiles,
+  textCheckUsage,
+  topicPostContentHashSql,
+  topicPosts,
+} from '@/lib/db';
 import { RATE_LIMITS, countActionEventsInWindow } from '@/lib/security/rate-limit';
 
 export type AvatarCheckStatus = {
@@ -68,6 +75,22 @@ export type PostTextCheckStatus = {
     halfNotifiedAt: Date | null;
     exhaustedNotifiedAt: Date | null;
   };
+};
+
+/**
+ * The bios the text check judges (`checkUncheckedBios`): those of live,
+ * unbanned members. It spends the post check's daily budget, so its usage is
+ * the post check's `today`.
+ */
+export type BioTextCheckStatus = {
+  /** Bios whose current text was judged `passed`. */
+  passed: number;
+  /** Bios whose current text was judged `flagged`. */
+  flagged: number;
+  /** Bios whose current text has no verdict: never checked, or edited since. */
+  waiting: number;
+  /** Of {@link waiting}, the bios the cron skips for now because the check failed on them. */
+  backingOff: number;
 };
 
 /** The avatar check's {@link AvatarCheckStatus}: one query over `profiles`, one count of events. */
@@ -160,5 +183,41 @@ export async function getPostTextCheckStatus(now: Date = new Date()): Promise<Po
       halfNotifiedAt: usage?.halfNotifiedAt ?? null,
       exhaustedNotifiedAt: usage?.exhaustedNotifiedAt ?? null,
     },
+  };
+}
+
+/**
+ * The bio text check's {@link BioTextCheckStatus}: one query over
+ * `profiles`, with the cron's own waiting and backing-off conditions. No
+ * "oldest waiting" age: a profile records no time its bio was written
+ * (`updated_at` moves on any edit of the profile and on every verdict).
+ */
+export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
+  const hash = profileBioHashSql();
+  const judgedCurrent = sql`${profiles.bioCheckHash} = ${hash}`;
+  const waiting = sql`${profiles.bioCheckHash} IS DISTINCT FROM ${hash}`;
+  const backingOff = sql`${profiles.bioCheckFailedAt} >= now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS})`;
+
+  const [row] = await db
+    .select({
+      passed:
+        sql<number>`count(*) filter (where ${profiles.bioCheckVerdict} = 'passed' and ${judgedCurrent})`.mapWith(
+          Number
+        ),
+      flagged:
+        sql<number>`count(*) filter (where ${profiles.bioCheckVerdict} = 'flagged' and ${judgedCurrent})`.mapWith(
+          Number
+        ),
+      waiting: sql<number>`count(*) filter (where ${waiting})`.mapWith(Number),
+      backingOff: sql<number>`count(*) filter (where ${waiting} and ${backingOff})`.mapWith(Number),
+    })
+    .from(profiles)
+    .where(and(isNotNull(profiles.bio), isNull(profiles.deletedAt), isNull(profiles.bannedAt)));
+
+  return {
+    passed: row?.passed ?? 0,
+    flagged: row?.flagged ?? 0,
+    waiting: row?.waiting ?? 0,
+    backingOff: row?.backingOff ?? 0,
   };
 }

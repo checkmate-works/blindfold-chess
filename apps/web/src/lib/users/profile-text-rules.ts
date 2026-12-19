@@ -24,6 +24,7 @@
  * `@/lib/content/lame-name` is `server-only` and would make this module
  * unloadable in a unit test or a client bundle.
  */
+import { containsObjectionableText } from '@/lib/content/objectionable-text';
 import { isValidCountryCode } from '@/lib/countries';
 import {
   type DisplayNameHomoglyphError,
@@ -60,14 +61,24 @@ export function checkDisplayName(
 
 /**
  * Normalize a raw bio: trim it, store an empty result as `null` (not `''`),
- * and reject anything longer than `BIO_MAX_LENGTH`.
+ * and reject anything longer than `BIO_MAX_LENGTH` (`too_long`) or holding a
+ * term of the conversation block list (`inappropriate`).
+ *
+ * The block list is the one posts and comments are refused by
+ * (`containsObjectionableText`), so a bio is filtered when it is written as
+ * a comment is. It is the first of two checks: the periodic text check
+ * (`check-unchecked-bios.ts`) judges the stored bio afterwards, and only a
+ * bio it passed is shown to other members in the app.
  */
 export function readBio(
   raw: string | null | undefined
-): { ok: true; bio: string | null } | { ok: false } {
+): { ok: true; bio: string | null } | { ok: false; error: 'too_long' | 'inappropriate' } {
   const bio = raw?.trim() || null;
   if (bio && bio.length > BIO_MAX_LENGTH) {
-    return { ok: false };
+    return { ok: false, error: 'too_long' };
+  }
+  if (bio && containsObjectionableText(bio)) {
+    return { ok: false, error: 'inappropriate' };
   }
   return { ok: true, bio };
 }

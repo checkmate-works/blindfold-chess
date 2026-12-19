@@ -1,0 +1,143 @@
+/**
+ * The loop every periodic text check runs over its queue of unchecked rows:
+ * judge each text with {@link checkText}, record the verdict against the text
+ * that was judged, back a failing row off, and stop when the service looks
+ * down, is not configured, or the day's budget is spent. The post job
+ * (`check-unchecked-post-texts.ts`) and the bio job
+ * (`@/lib/users/check-unchecked-bios.ts`) differ only in which rows they read
+ * and how they write, which they pass in; the reasoning behind each rule here
+ * is in the post job's module TSDoc, which was the first and is the model.
+ */
+import * as Sentry from '@sentry/nextjs';
+import 'server-only';
+
+import {
+  TextCheckBudgetExhaustedError,
+  type TextCheckResult,
+  checkText,
+} from '@/lib/content/text-check';
+import { captureError } from '@/lib/sentry/capture-error';
+
+/**
+ * Rows judged per run of one job. Not a cost limit (the check's daily budget
+ * is): it keeps a run short even when every call waits for the service's
+ * timeout. At one run every ten minutes this still clears 3,600 rows a day
+ * per job.
+ */
+export const TEXT_CHECK_BATCH_SIZE = 25;
+
+/**
+ * Hours a row stays out of the queue after the check failed on it. Six
+ * gives a text the service keeps rejecting four attempts a day instead of
+ * 144, while a row that failed during a passing outage is judged the same
+ * day.
+ */
+export const TEXT_CHECK_RETRY_AFTER_HOURS = 6;
+
+/**
+ * Failures in a row that end a run. A row that fails on its own is followed
+ * by rows that pass; several in a row point to the service being down, and
+ * every further attempt would only spend reserved units on another failure.
+ */
+export const TEXT_CHECK_MAX_CONSECUTIVE_FAILURES = 3;
+
+export type TextCheckQueueReport = {
+  /** Rows taken from the queue and attempted this run. */
+  checked: number;
+  /** `passed` verdicts written. */
+  passed: number;
+  /** `flagged` verdicts written. */
+  flagged: number;
+  /**
+   * Rows that could not be judged: they stay unchecked and out of the queue
+   * for {@link TEXT_CHECK_RETRY_AFTER_HOURS} hours.
+   */
+  failed: number;
+};
+
+export type TextCheckQueueRow = { id: string; text: string };
+
+export type JudgeTextQueueOptions<Row extends TextCheckQueueRow> = {
+  /** The queue's head, oldest first, at most {@link TEXT_CHECK_BATCH_SIZE}. */
+  rows: readonly Row[];
+  /**
+   * Record `verdict` for `row`, only if its text is still `row.text`.
+   * Resolves `false` when the text changed while it was judged (nothing is
+   * written then).
+   */
+  writeVerdict: (row: Row, verdict: 'passed' | 'flagged') => Promise<boolean>;
+  /** Take `row` out of the queue for a while, only if its text is still `row.text`. */
+  writeFailure: (row: Row) => Promise<void>;
+  /** Prefix of the error reported once a run when the service throws. */
+  errorLabel: string;
+  /**
+   * The Sentry warnings a run raises, with counts only — never an id or a
+   * text, which would put member data in Sentry.
+   */
+  warnings: { flagged: string; failed: string };
+};
+
+/**
+ * Judges `rows` in order and records each verdict, returning what the run
+ * did. Stops early, without counting the row as failed, when the check is
+ * not configured or its daily budget is spent: neither is a fault of the
+ * row, and a later run picks it up again.
+ */
+export async function judgeTextQueue<Row extends TextCheckQueueRow>(
+  options: JudgeTextQueueOptions<Row>
+): Promise<TextCheckQueueReport> {
+  const { rows, writeVerdict, writeFailure, errorLabel, warnings } = options;
+  const report: TextCheckQueueReport = { checked: 0, passed: 0, flagged: 0, failed: 0 };
+  if (rows.length === 0) return report;
+
+  let serviceErrorReported = false;
+  let consecutiveFailures = 0;
+
+  for (const row of rows) {
+    let result: TextCheckResult;
+    try {
+      result = await checkText(row.text);
+    } catch (error) {
+      // The spent budget was already raised as a Sentry warning by the
+      // budget; every later row would be refused the same way until the
+      // next UTC day.
+      if (error instanceof TextCheckBudgetExhaustedError) break;
+      // One report per run: an outage fails every row the same way. The
+      // error is the service's and carries neither the text nor the member.
+      if (!serviceErrorReported) {
+        captureError(error, `${errorLabel} text check failed`);
+        serviceErrorReported = true;
+      }
+      report.checked++;
+      report.failed++;
+      await writeFailure(row);
+      consecutiveFailures++;
+      if (consecutiveFailures >= TEXT_CHECK_MAX_CONSECUTIVE_FAILURES) break;
+      continue;
+    }
+
+    // Not configured: nothing can be judged this run, and no row is at fault.
+    if (result.verdict === 'unconfigured') break;
+    report.checked++;
+    consecutiveFailures = 0;
+
+    if (!(await writeVerdict(row, result.verdict))) continue;
+    if (result.verdict === 'passed') report.passed++;
+    else report.flagged++;
+  }
+
+  if (report.flagged > 0) {
+    Sentry.captureMessage(warnings.flagged, {
+      level: 'warning',
+      extra: { flagged: report.flagged, checked: report.checked },
+    });
+  }
+  if (report.failed > 0) {
+    Sentry.captureMessage(warnings.failed, {
+      level: 'warning',
+      extra: { failed: report.failed, checked: report.checked },
+    });
+  }
+
+  return report;
+}

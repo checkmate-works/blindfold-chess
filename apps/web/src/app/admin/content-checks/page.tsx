@@ -42,16 +42,21 @@ import {
   usageLevel,
   waitingAge,
 } from './_lib/display';
-import { getAvatarCheckStatus, getPostTextCheckStatus } from './_lib/queries';
+import {
+  getAvatarCheckStatus,
+  getBioTextCheckStatus,
+  getPostTextCheckStatus,
+} from './_lib/queries';
 
 export default async function AdminContentChecksPage() {
   await requireAdminPage();
 
   const now = new Date();
-  const [t, avatar, postText] = await Promise.all([
+  const [t, avatar, postText, bioText] = await Promise.all([
     getTranslations({ locale: 'en', namespace: 'Admin' }),
     getAvatarCheckStatus(),
     getPostTextCheckStatus(now),
+    getBioTextCheckStatus(),
   ]);
   const avatarConfig = avatarCheckConfiguration();
   const postTextConfig = postTextCheckConfiguration();
@@ -65,7 +70,7 @@ export default async function AdminContentChecksPage() {
     >
       <p className="text-sm text-muted-foreground">
         Read from this deployment&apos;s environment and the database; AWS is not called from this
-        page. Counts cover live members and posts only.
+        page. Counts cover live members and posts only (bios: live, unbanned members).
       </p>
 
       <CheckSection
@@ -100,7 +105,7 @@ export default async function AdminContentChecksPage() {
       <CheckSection
         id="post-text-check"
         title="Post text check"
-        service="Amazon Bedrock Guardrails · judged every 10 minutes by /api/cron/check-post-texts"
+        service="Amazon Bedrock Guardrails · posts, then profile bios, judged every 10 minutes by /api/cron/check-post-texts"
         config={postTextConfig}
         stubVariable="TEXT_CHECK_STUB"
       >
@@ -121,6 +126,21 @@ export default async function AdminContentChecksPage() {
             help="Since its text was written; backing off left out"
           />
         </StatGrid>
+        <div>
+          <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+            Profile bios (judged after the posts, from the same budget)
+          </h3>
+          <StatGrid>
+            <Stat label="Passed" value={bioText.passed} />
+            <Stat label="Flagged" value={bioText.flagged} />
+            <Stat label="Waiting" value={bioText.waiting} help="Never checked, or edited since" />
+            <Stat
+              label="Backing off"
+              value={bioText.backingOff}
+              help="Of the waiting: the check failed on them in the last 6 hours"
+            />
+          </StatGrid>
+        </div>
         <Usage
           label={`Text units today (${postText.today.day}, UTC)`}
           level={postTextUsage}

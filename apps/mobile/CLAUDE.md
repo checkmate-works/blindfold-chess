@@ -25,10 +25,12 @@ end).
   is written or edited, the viewer's own comment included), and is drawn as
   plain text: no Markdown, no link detection, so an address a member wrote
   cannot be tapped. Its attachments are not sent. No bio, flair, linked
-  account or profile screen: none of them is checked when it is written, and
-  the app stores accept another user's content in an app only where it is
-  filtered. A screen that shows another member (1) is closed to signed-out
-  players, who can neither report nor block (a page that is itself public
+  account or profile screen yet: linked account names have no check, and the
+  app stores accept another user's content in an app only where it is
+  filtered. A bio (the text check, once it has passed the current text) and a
+  flair (one emoji of the allow-list, `isAllowedFlair`) are filtered, for the
+  profile screen planned to show them. A screen that shows another member
+  (1) is closed to signed-out players, who can neither report nor block (a page that is itself public
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) puts Report and Block on that member's own

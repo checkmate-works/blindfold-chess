@@ -3964,6 +3964,7 @@
   "onboardingWizard": {
     "pageTitle": "オンボーディング",
     "saveError": "保存に失敗しました。もう一度お試しください。",
+    "bioInappropriate": "自己紹介に使用できない言葉が含まれています。",
     "nav": {
       "back": "戻る",
       "next": "次へ",
@@ -4332,6 +4333,7 @@
     "bioLabel": "自己紹介文",
     "bioPlaceholder": "自己紹介を入力してください...",
     "bioMaxLength": "自己紹介は500文字以内で入力してください。",
+    "bioInappropriate": "自己紹介に使用できない言葉が含まれています。",
     "countryLabel": "国",
     "countryPlaceholder": "国を選択",
     "countrySearch": "国名で検索...",
@@ -4341,6 +4343,7 @@
     "flairLabel": "称号",
     "flairPlaceholder": "絵文字を選択",
     "flairClear": "称号をクリア",
+    "flairNotAllowed": "この称号は使用できません。別の絵文字を選んでください。",
     "fideIdLabel": "FIDE ID",
     "fideIdPlaceholder": "例: 12345678",
     "chesscomUsernameLabel": "Chess.com ユーザー名",

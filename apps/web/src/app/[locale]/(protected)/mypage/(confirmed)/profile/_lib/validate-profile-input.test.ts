@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ProfileInput } from './validate-profile-input';
+import type { ProfileInput, ProfileValidationDeps } from './validate-profile-input';
 import { validateProfileInput } from './validate-profile-input';
 
-/** No mocks needed: the profanity check is the function's only dependency. */
-type ValidateDeps = { isLameName: (name: string) => boolean };
-const deps: ValidateDeps = { isLameName: (name) => name === 'badname' };
-const noLameNames: ValidateDeps = { isLameName: () => false };
+/**
+ * No mocks needed: the profanity check and the flair rule are the function's
+ * only dependencies. The stand-in flair rule refuses one emoji, so a test
+ * shows the injected rule is what decides.
+ */
+type ValidateDeps = ProfileValidationDeps;
+const isAllowedFlair = (flair: string) => flair !== '🖕';
+const deps: ValidateDeps = { isLameName: (name) => name === 'badname', isAllowedFlair };
+const noLameNames: ValidateDeps = { isLameName: () => false, isAllowedFlair: () => true };
 
 const validate = (input: ProfileInput, d: ValidateDeps = deps) =>
   validateProfileInput({ displayName: 'Valid Name', ...input }, d);
@@ -32,9 +37,12 @@ describe('validateProfileInput', () => {
         'display_name_inappropriate',
       ],
       ['bio over 500 chars', { bio: 'a'.repeat(501) }, 'bio_too_long'],
+      ['bio with a term of the block list', { bio: 'you are a whore' }, 'bio_inappropriate'],
       ['country not two letters', { country: 'USA' }, 'invalid_country'],
       ['country two letters but not ISO 3166-1', { country: 'ZZ' }, 'invalid_country'],
       ['flair over 50 chars', { flair: 'a'.repeat(51) }, 'flair_too_long'],
+      ['flair the flair rule refuses', { flair: '🖕' }, 'flair_not_allowed'],
+      ['flair refused after trimming', { flair: ' 🖕 ' }, 'flair_not_allowed'],
       ['fideId over 50 chars', { fideId: '1'.repeat(51) }, 'fide_id_too_long'],
       ['fideId with letters', { fideId: '123abc' }, 'fide_id_invalid_format'],
       ['fideId with path traversal', { fideId: '../etc' }, 'fide_id_invalid_format'],
