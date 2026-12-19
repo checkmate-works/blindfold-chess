@@ -112,7 +112,7 @@ describe("SearchField on Android", () => {
     platform.OS = "android";
     const onChangeText = renderField("knight");
     const clear = screen.getByTestId("search-clear");
-    expect(clear).toHaveAttribute("aria-label", "common.clearText");
+    expect(clear.getAttribute("aria-label")).toBe("common.clearText");
     expect(clear.querySelector("[data-icon='close-circle']")).not.toBeNull();
     fireEvent.click(clear);
     expect(onChangeText).toHaveBeenCalledWith("");
@@ -132,10 +132,9 @@ describe("SearchField on iOS", () => {
   it("leaves clearing to the system's own button and draws none of its own", () => {
     renderField("knight");
     expect(screen.queryByTestId("search-clear")).toBeNull();
-    expect(screen.getByTestId("search")).toHaveAttribute(
-      "data-clear-button-mode",
-      "while-editing",
-    );
+    expect(
+      screen.getByTestId("search").getAttribute("data-clear-button-mode"),
+    ).toBe("while-editing");
   });
 });
 
