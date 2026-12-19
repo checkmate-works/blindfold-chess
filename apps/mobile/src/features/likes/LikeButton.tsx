@@ -116,6 +116,14 @@ function ResultLikeSkeleton({
  * the app shows another member only where that member's own line carries
  * Report and Block (a leaderboard row, a featured problem's author line),
  * and a list of likers has no such line.
+ *
+ * Until the first read answers it already has its final shape — the empty
+ * heart in the muted colour and a skeleton where the count goes — and takes
+ * no press, so neither the count arriving nor a blind press (which would
+ * flip a like the player cannot see yet) moves or changes anything. The pill
+ * itself is drawn rather than a skeleton of it: it is a small control beside
+ * content that is already there, where a pulsing block would only draw the
+ * eye. Screen readers skip it until the state is known.
  */
 export function LikeToggle({
   target,
@@ -130,11 +138,14 @@ export function LikeToggle({
   if (!like.available) return null;
   const liked = like.state?.liked ?? false;
   const count = like.state?.likeCount;
+  const countColor = liked ? colors.like : colors.mutedForeground;
 
   return (
     <Pressable
       onPress={like.press}
-      disabled={like.pending}
+      disabled={like.pending || like.loading}
+      accessibilityElementsHidden={like.loading}
+      importantForAccessibility={like.loading ? "no-hide-descendants" : "auto"}
       accessibilityRole="button"
       accessibilityLabel={
         count === undefined
@@ -158,19 +169,39 @@ export function LikeToggle({
         size={20}
         color={liked ? colors.like : colors.mutedForeground}
       />
-      {count !== undefined && (
-        <Text
-          style={[
-            styles.count,
-            { color: liked ? colors.like : colors.mutedForeground },
-          ]}
-        >
-          {count}
-        </Text>
-      )}
+      <View style={styles.countSlot}>
+        {like.loading ? (
+          <>
+            <Text style={[styles.count, styles.hidden]}>{COUNT_ROOM}</Text>
+            <SkeletonBlock
+              height="60%"
+              radius={borderRadius.sm}
+              style={styles.countSkeleton}
+            />
+          </>
+        ) : (
+          <>
+            <Text style={[styles.count, styles.countSizer]}>{COUNT_ROOM}</Text>
+            {count !== undefined && (
+              <Text style={[styles.count, { color: countColor }]}>{count}</Text>
+            )}
+          </>
+        )}
+      </View>
     </Pressable>
   );
 }
+
+/**
+ * The digits `LikeToggle`'s count always has room for, laid out unseen in
+ * the count's own style so the room follows the system text size: the
+ * skeleton fills it while the count loads, and a count of up to two digits
+ * then arrives without widening the pill (`tabular-nums` makes every digit
+ * as wide as "0"). A longer count still widens it; a featured problem or an
+ * announcement rarely gets that many, and reserving more would leave a gap
+ * after the usual one-digit count.
+ */
+const COUNT_ROOM = "00";
 
 const styles = StyleSheet.create({
   result: {
@@ -210,5 +241,24 @@ const styles = StyleSheet.create({
   count: {
     fontSize: fontSize.sm,
     fontVariant: ["tabular-nums"],
+  },
+  // As wide as the widest of its lines, the count centred in it: a
+  // one-digit count lands in the middle of the skeleton it replaces and the
+  // spare half digit is split either side of it, not left as a gap at the
+  // pill's end.
+  countSlot: {
+    alignItems: "center",
+  },
+  // COUNT_ROOM with no height: it gives the slot its width and nothing else.
+  countSizer: {
+    height: 0,
+    opacity: 0,
+  },
+  // A bar the height of the digits' glyphs, centred in the count's line.
+  countSkeleton: {
+    position: "absolute",
+    top: "20%",
+    left: 0,
+    right: 0,
   },
 });
