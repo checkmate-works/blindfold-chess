@@ -461,6 +461,14 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
     textIndex: 1,
   },
   {
+    name: "expo-sensors",
+    version: "58.0.5",
+    license: "MIT",
+    url: "https://github.com/expo/expo",
+    bundledIn: null,
+    textIndex: 1,
+  },
+  {
     name: "expo-speech",
     version: "58.0.4",
     license: "MIT",
