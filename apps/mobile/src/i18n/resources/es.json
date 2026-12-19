@@ -355,6 +355,8 @@
         "text": "Texto",
         "icon": "Icono"
       },
+      "shakeUndo": "Agitar para deshacer",
+      "shakeUndoDescription": "Al agitar el dispositivo durante una partida contra la IA, se pregunta si deshacer las dos últimas jugadas.",
       "resetDefaults": "Restablecer valores predeterminados",
       "aiReplyDuration": "Tiempo de visualización de la jugada de la IA",
       "aiReplyDurationModes": {
@@ -596,6 +598,7 @@
       },
       "gameMenu": "Menú de la partida",
       "undoHint": "Deshace tu última jugada y la respuesta de la IA",
+      "undoHintShake": "Deshace tu última jugada y la respuesta de la IA. Agitar el dispositivo pregunta lo mismo.",
       "resignHint": "Reconoce la derrota y termina la partida",
       "positionCheck": "Recrear esta posición",
       "startRecall": "De memoria",
@@ -1853,7 +1856,7 @@
       },
       "trouble": {
         "title": "Si no se entiende la jugada",
-        "body": "Las palabras aparecen en pantalla mientras se escuchan, así ves cómo se entendió tu jugada. Si una letra se entiende mal una y otra vez, di alfa, bravo, charlie, delta, eco, foxtrot, golf u hotel. Una jugada que no se oyó con claridad no se juega al instante: queda en el campo a la espera de ✓."
+        "body": "Las palabras aparecen en pantalla mientras se escuchan, así ves cómo se entendió tu jugada. Si una letra se entiende mal una y otra vez, di alfa, bravo, charlie, delta, eco, foxtrot, golf u hotel. Una jugada que no se oyó con claridad no se juega al instante: queda en el campo a la espera de ✓. Si se jugó una jugada mal entendida, agita el dispositivo para deshacerla (puedes desactivarlo en Ajustes)."
       }
     },
     "examples": {
