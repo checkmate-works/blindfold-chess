@@ -355,6 +355,8 @@
         "text": "Texto",
         "icon": "Ícone"
       },
+      "shakeUndo": "Agitar para desfazer",
+      "shakeUndoDescription": "Agitar o aparelho durante uma partida contra a IA pergunta se você quer desfazer os dois últimos lances.",
       "resetDefaults": "Redefinir valores padrão",
       "aiReplyDuration": "Tempo de exibição da jogada da IA",
       "aiReplyDurationModes": {
@@ -596,6 +598,7 @@
       },
       "gameMenu": "Menu da partida",
       "undoHint": "Desfaz seu último lance e a resposta da IA",
+      "undoHintShake": "Desfaz seu último lance e a resposta da IA. Agitar o aparelho pergunta o mesmo.",
       "resignHint": "Admite a derrota e encerra a partida",
       "positionCheck": "Recriar esta posição",
       "startRecall": "De memória",
@@ -1853,7 +1856,7 @@
       },
       "trouble": {
         "title": "Se o lance não for entendido",
-        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓."
+        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓. Se um lance mal entendido foi jogado, agite o aparelho para desfazê-lo (você pode desativar isso em Configurações)."
       }
     },
     "examples": {

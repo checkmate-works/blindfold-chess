@@ -355,6 +355,8 @@
         "text": "Text",
         "icon": "Icon"
       },
+      "shakeUndo": "Shake to take back",
+      "shakeUndoDescription": "Shaking the device during an AI game asks whether to take back the last two moves.",
       "resetDefaults": "Reset to defaults",
       "aiReplyDuration": "AI move display time",
       "aiReplyDurationModes": {
@@ -596,6 +598,7 @@
       },
       "gameMenu": "Game menu",
       "undoHint": "Take back your last move and the AI's reply",
+      "undoHintShake": "Take back your last move and the AI's reply. Shaking the device asks the same.",
       "resignHint": "Concede the game and end it",
       "positionCheck": "Recreate this position",
       "startRecall": "Recall",
@@ -1853,7 +1856,7 @@
       },
       "trouble": {
         "title": "When a move is not picked up",
-        "body": "The words appear on screen as they are heard, so you can see what your move was taken for. If a letter keeps being misheard, say alpha, bravo, charlie, delta, echo, foxtrot, golf or hotel instead. A move that was not heard clearly is not played at once: it waits in the field for ✓."
+        "body": "The words appear on screen as they are heard, so you can see what your move was taken for. If a letter keeps being misheard, say alpha, bravo, charlie, delta, echo, foxtrot, golf or hotel instead. A move that was not heard clearly is not played at once: it waits in the field for ✓. If a misheard move was played, shake the device to take it back (you can turn this off in Settings)."
       }
     },
     "examples": {

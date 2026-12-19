@@ -17,6 +17,14 @@ type GameMenuSheetProps = {
   onUndo: () => void;
   /** Asks before ending the game; the sheet has closed by then. */
   onResign: () => void;
+  /**
+   * Whether shaking the device also asks to take back (the shake-to-take-back
+   * setting). A gesture shows nothing on screen, so the take-back row, where
+   * the action lives, says so in its description while the gesture is on;
+   * the voice help's "when a move is not picked up" page says it too, as
+   * that is where a player looks for what to do about a misheard move.
+   */
+  shakeEnabled: boolean;
 };
 
 /**
@@ -35,6 +43,7 @@ export function GameMenuSheet({
   canResign,
   onUndo,
   onResign,
+  shakeEnabled,
 }: GameMenuSheetProps) {
   const { t } = useTranslation();
 
@@ -52,7 +61,11 @@ export function GameMenuSheet({
       <ListSection>
         <ListRow
           title={t("aiGame.session.undo")}
-          subtitle={t("aiGame.session.undoHint")}
+          subtitle={
+            shakeEnabled
+              ? t("aiGame.session.undoHintShake")
+              : t("aiGame.session.undoHint")
+          }
           leading={<ListIcon ionicon="arrow-undo" />}
           accessory="none"
           disabled={!canUndo}
