@@ -29,6 +29,10 @@
       "schedule": "20 * * * *"
     },
     {
+      "path": "/api/cron/check-post-texts",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/streak-reminders",
       "schedule": "*/15 * * * *"
     }
