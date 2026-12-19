@@ -57,7 +57,11 @@ export function BlindMoveInput({
 
   return (
     <View style={styles.container}>
-      <View style={styles.pieces} accessibilityElementsHidden>
+      <View
+        style={styles.pieces}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {PIECE_ROW.map((piece) => (
           <View
             key={piece}

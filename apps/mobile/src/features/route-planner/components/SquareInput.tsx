@@ -50,7 +50,11 @@ export function SquareInput({
       style={[styles.container, disabled && styles.disabled]}
       pointerEvents={disabled ? "none" : "auto"}
     >
-      <View style={styles.pieces} accessibilityElementsHidden>
+      <View
+        style={styles.pieces}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {PIECE_ROW.map((p) => {
           const active = p === piece;
           return (
