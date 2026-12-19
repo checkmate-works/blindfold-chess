@@ -215,7 +215,12 @@ it("stops the microphone when the card turns while it listens", async () => {
 });
 
 it("offers the system settings under the status row once the microphone is refused", async () => {
-  vi.spyOn(native, "requestMicrophonePermission").mockResolvedValueOnce({
+  // Widened to the recognizer's type: the fake's own answer is inferred as
+  // always granted, which would reject a refusal.
+  vi.spyOn(
+    native as SpeechRecognizer,
+    "requestMicrophonePermission",
+  ).mockResolvedValueOnce({
     granted: false,
     canAskAgain: false,
   });
