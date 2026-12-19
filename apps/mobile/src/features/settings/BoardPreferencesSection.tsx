@@ -11,6 +11,7 @@ import { ListRow, ListSection, SelectRow, SwitchRow } from "../../components";
 import { useGamePreferences } from "../../lib/game-preferences";
 import { spacing } from "../../theme";
 import { BoardPreview } from "../ai-game/components/BoardPreview";
+import { useShakeUndoSettings } from "../ai-game/shake-undo/settings";
 import { MOBILE_MOVE_INPUT_MODES } from "./mobile-move-input-modes";
 import { perGameSettingRows } from "./per-game-setting-rows";
 import { VoiceSettingsSections } from "../voice-input/VoiceSettingsSections";
@@ -32,6 +33,10 @@ import { useVoiceAvailability } from "../voice-input/voice-availability";
  * in the next game. It is seen from White, the side the global preferences
  * have no say in, and is left out when the board is never shown: there is
  * nothing to draw.
+ *
+ * The board block ends with the shake-to-take-back switch. Like the spoken
+ * move input's settings, it is a store of this device's own, so "Reset to
+ * defaults" (which resets the shared game preferences) leaves it alone.
  */
 export function BoardPreferencesSection() {
   const { t } = useTranslation();
@@ -39,6 +44,8 @@ export function BoardPreferencesSection() {
     useGamePreferences();
   const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
     useVoiceInputSettings();
+  const { settings: shakeUndoSettings, updateSettings: updateShakeUndo } =
+    useShakeUndoSettings();
   const [practice, setPractice] = useState(false);
   const voiceAvailability = useVoiceAvailability();
 
@@ -91,6 +98,12 @@ export function BoardPreferencesSection() {
             updatePreferences({ buttonInputPieceLabel })
           }
           formatOption={(v) => t(`settings.board.buttonLabels.${v}`)}
+        />
+        <SwitchRow
+          label={t("settings.board.shakeUndo")}
+          description={t("settings.board.shakeUndoDescription")}
+          value={shakeUndoSettings.enabled}
+          onChange={(enabled) => updateShakeUndo({ enabled })}
         />
       </ListSection>
       {(voiceAvailability.kind === "available" ||
