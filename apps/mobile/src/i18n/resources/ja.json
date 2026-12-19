@@ -1876,6 +1876,7 @@
     "voiceUnavailable": "音声（使えません）",
     "stopListening": "聞き取りを止める",
     "startListening": "聞き取りを始める",
+    "skipGuide": "案内を止めて話す",
     "tryVoiceAgain": "音声入力をもう一度試す",
     "status": {
       "starting": "マイクを準備中",

@@ -38,6 +38,7 @@ vi.mock("lucide-react-native", () => ({
   Keyboard: () => null,
   Mic: () => null,
   MicOff: () => null,
+  Volume2: () => null,
   Settings: () => null,
   Delete: () => null,
   Check: () => null,
@@ -256,6 +257,30 @@ it.each(["waiting", "speaking"] as const)(
     expect(screen.getByText("practice session from 0")).toBeTruthy();
   },
 );
+
+it("lets the microphone cut a spoken guide short, but not the reading of a move", () => {
+  const toggle = vi.fn();
+  const speaking = (source?: "guide") => (
+    <MoveInputDock
+      {...props}
+      mode="voice"
+      voice={{
+        ...voice,
+        status: { kind: "speaking", text: "retry", source },
+        onToggleMicrophone: toggle,
+      }}
+    />
+  );
+  const view = render(speaking("guide"));
+  const mark = () =>
+    screen.getByTestId("dock-status-mark") as HTMLButtonElement;
+  expect(mark().disabled).toBe(false);
+  fireEvent.click(mark());
+  expect(toggle).toHaveBeenCalledOnce();
+
+  view.rerender(speaking());
+  expect(mark().disabled).toBe(true);
+});
 
 it("keeps auto-submit in the dock and shares all four settings while the microphone is suspended", () => {
   const suspend = vi.fn();

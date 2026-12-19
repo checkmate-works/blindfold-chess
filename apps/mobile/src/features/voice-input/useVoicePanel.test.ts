@@ -237,6 +237,75 @@ describe("useVoicePanel", () => {
     expect(recognizer.listen).toHaveBeenCalledTimes(2);
   });
 
+  it("cuts the retry guide short when the microphone is pressed, listening once the voice stops", async () => {
+    const { speaker, recognizer, finishSpeaking, say, result } = await setup({
+      spokenGuidance: true,
+    });
+    await say("unreadable");
+    expect(result.current.status.kind).toBe("speaking");
+    await act(async () => result.current.toggleMicrophone());
+    expect(speaker.stop).toHaveBeenCalled();
+    // Not over the voice: the microphone waits for it to report the stop.
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the origin asked for when its guide is cut short", async () => {
+    const { finishSpeaking, say, result, onMove } = await setup({
+      spokenGuidance: true,
+      fen: "4k3/8/8/8/8/5N2/8/RN3RK1 w - - 0 1",
+    });
+    await say("knight d2");
+    await act(async () => result.current.toggleMicrophone());
+    await finishSpeaking();
+    await say("b1");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nbd2");
+  });
+
+  it("drops the localized prompt when the English echo is cut short", async () => {
+    languages.app = "ja";
+    const { speaker, recognizer, finishSpeaking, say, result } = await setup({
+      spokenGuidance: true,
+    });
+    await say("a1");
+    await act(async () => result.current.toggleMicrophone());
+    await finishSpeaking();
+    expect(speaker.speak).toHaveBeenCalledOnce();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("listens again when the silence guide is cut short", async () => {
+    const { recognizer, finishSpeaking, silence, result } = await setup({
+      spokenGuidance: true,
+    });
+    await silence();
+    expect(result.current.status).toMatchObject({
+      kind: "speaking",
+      text: "voiceInput.silencePrompt",
+    });
+    await act(async () => result.current.toggleMicrophone());
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("cuts a guide still waiting for the recognizer before it is said", async () => {
+    const { speaker, recognizer, say, result } = await setup({
+      spokenGuidance: true,
+    });
+    let release!: () => void;
+    recognizer.pendingRelease.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+    );
+    await say("unreadable");
+    await act(async () => result.current.toggleMicrophone());
+    await act(async () => release());
+    expect(speaker.speak).not.toHaveBeenCalled();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
   it("reads a played move once before a fast AI reply", async () => {
     const props = {
       open: true,

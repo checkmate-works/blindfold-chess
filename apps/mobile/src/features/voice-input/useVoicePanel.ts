@@ -154,6 +154,9 @@ export function useVoicePanel({
   const [handledPly, setHandledPly] = useState(ply);
   const ownDue = open && speakOwnMoves && ply > handledPly && ownMove !== null;
   const nextLine = useRef<Line | null>(null);
+  // The player pressed the microphone over a spoken guide: the line still
+  // being said, and any part of it not yet started, is dropped.
+  const guideCut = useRef(false);
   // The AI move last dealt with, read aloud or not. A game resumed with
   // moves already made starts with them dealt with.
   const [handledSignal, setHandledSignal] = useState(aiMoveSignal);
@@ -286,6 +289,7 @@ export function useVoicePanel({
 
   useEffect(() => {
     if (!open || !speaking) return;
+    guideCut.current = false;
     let cancelled = false;
     const speak = () => {
       if (cancelled) return;
@@ -299,12 +303,20 @@ export function useVoicePanel({
         setSpeaking(nextLine.current);
         nextLine.current = null;
       };
+      // Cut before the voice started (it waited for the recognizer).
+      if (guideCut.current) {
+        finish();
+        return;
+      }
       // Keep the mic suspended across both utterances. A closed panel or
-      // superseding move cancels the second part as well.
+      // superseding move cancels the second part as well, and so does the
+      // player cutting the guide short.
       const intro = speaking.englishIntro;
       if (intro && locale !== "en") {
         speaker.speak(intro, recognitionLanguage("en", tags), () => {
-          if (!cancelled) speaker.speak(speaking.text, lang, finish);
+          if (cancelled) return;
+          if (guideCut.current) finish();
+          else speaker.speak(speaking.text, lang, finish);
         });
       } else {
         speaker.speak(
@@ -357,8 +369,25 @@ export function useVoicePanel({
     return () => clearTimeout(timer);
   }, [canListen, listen, currentRetry, fen, spokenGuidance]);
 
-  /** The microphone in the footer: stops listening, or starts it over. */
+  /**
+   * The microphone in the footer: stops listening, or starts it over.
+   *
+   * Over a spoken guide (`spokenGuidance`) it cuts the guide short and
+   * listens at once, for a player who already knows what to say again. The
+   * retry the guide was about stays, so an origin asked for still narrows
+   * the candidates; a pause the guide announced (nothing heard) or a move
+   * it asked to confirm is let go, as a press after the guide would. The
+   * microphone opens only once the voice reports itself stopped (`onEnd`
+   * of `MoveSpeaker`), as after a guide read to the end, so the recognizer
+   * does not start over the voice's last syllable.
+   */
   const toggleMicrophone = useCallback(() => {
+    if (speaking?.source === "guide") {
+      guideCut.current = true;
+      speaker.stop();
+      setHold(null);
+      return;
+    }
     if (voice.active || (currentRetry && !currentHold)) {
       stop();
       setHold({ fen, hold: { kind: "stopped" } });
@@ -366,7 +395,7 @@ export function useVoicePanel({
     }
     setRetry(null);
     setHold(null);
-  }, [voice.active, stop, fen, currentRetry, currentHold]);
+  }, [speaking, speaker, voice.active, stop, fen, currentRetry, currentHold]);
 
   let status: VoicePanelStatus;
   if (speaking !== null) {

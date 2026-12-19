@@ -1876,6 +1876,7 @@
     "voiceUnavailable": "Voz (no disponible)",
     "stopListening": "Dejar de escuchar",
     "startListening": "Empezar a escuchar",
+    "skipGuide": "Saltar la guía y hablar",
     "tryVoiceAgain": "Volver a probar la entrada por voz",
     "status": {
       "starting": "Preparando el micrófono",

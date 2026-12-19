@@ -618,13 +618,17 @@ function VoicePanel({
       break;
   }
   // The mark is the microphone switch: pressing it stops a session, or
-  // starts one again after a pause.
-  const markAction: "stop" | "start" | null =
+  // starts one again after a pause. Over a spoken guide it cuts the guide
+  // short and listens at once; the reading of a move is not cut, since it
+  // is the only way the player learns the move.
+  const markAction: "stop" | "start" | "skipGuide" | null =
     status.kind === "listening" || status.kind === "starting"
       ? "stop"
       : status.kind === "paused" || status.kind === "confirm"
         ? "start"
-        : null;
+        : status.kind === "speaking" && status.source === "guide"
+          ? "skipGuide"
+          : null;
 
   return (
     <ScrollView
@@ -641,7 +645,9 @@ function VoicePanel({
             ? t("moveInputDock.stopListening")
             : markAction === "start"
               ? t("moveInputDock.startListening")
-              : undefined
+              : markAction === "skipGuide"
+                ? t("moveInputDock.skipGuide")
+                : undefined
         }
         subscribeVolume={voice.subscribeVolume}
         markTestID="dock-status-mark"
