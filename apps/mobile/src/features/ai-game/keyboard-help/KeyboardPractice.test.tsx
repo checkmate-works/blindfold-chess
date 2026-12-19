@@ -202,13 +202,13 @@ it("clears the verdict and the answer on another task, and keeps what was solved
   expect(screen.queryByText("keyboardHelp.practice.showAnswer")).toBeNull();
 });
 
-it("keeps the verdict's room before any verdict, two lines at the system text size", () => {
+it("keeps one line of room for the verdict before any verdict, at the system text size", () => {
   const { container } = render(<KeyboardPractice />);
   const slot = container.querySelector('[data-live-region="polite"]');
-  // Two 22pt lines at a text size of 1.5.
-  expect(slot?.getAttribute("data-min-height")).toBe("66");
+  // One 22pt line at a text size of 1.5.
+  expect(slot?.getAttribute("data-min-height")).toBe("33");
   expect(slot?.textContent).toBe("");
   submit("Nf3");
   expect(slot?.textContent).toBe("keyboardHelp.practice.matched");
-  expect(slot?.getAttribute("data-min-height")).toBe("66");
+  expect(slot?.getAttribute("data-min-height")).toBe("33");
 });
