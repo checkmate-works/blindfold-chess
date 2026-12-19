@@ -1,4 +1,8 @@
-import { blockPlayer, unblockPlayer } from "./moderation-api";
+import {
+  blockPlayer,
+  unblockPlayer,
+  type ReportTarget,
+} from "./moderation-api";
 import { moderationErrorKey } from "./moderation-errors";
 import { postModerationNotice } from "./moderation-notice";
 
@@ -6,6 +10,13 @@ import { postModerationNotice } from "./moderation-notice";
 export type ModeratedPlayer = {
   readonly userId: string;
   readonly name: string;
+  /**
+   * What a report from the sheet names, when it is something the member
+   * wrote rather than the member: a comment under an announcement
+   * (`topic_post`, by the comment's id). Absent, the report names the member
+   * (`user`). A block is always on the member.
+   */
+  readonly reportTarget?: Extract<ReportTarget, { targetType: "topic_post" }>;
 };
 
 /** What the screen updates once a block or an unblock has landed. */

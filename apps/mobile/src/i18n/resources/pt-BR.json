@@ -54,7 +54,15 @@
     "empty": "Ainda não há anúncios.",
     "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
-    "notFound": "Este anúncio não está mais disponível."
+    "notFound": "Este anúncio não está mais disponível.",
+    "comments": {
+      "title": "Comentários",
+      "empty": "Ainda não há comentários.",
+      "loadFailed": "Não foi possível carregar os comentários.",
+      "edited": "Editado",
+      "writeOnWeb": "Escrever um comentário na web",
+      "reply": "Resposta ao comentário acima"
+    }
   },
   "notifications": {
     "title": "Notificações",
@@ -1401,7 +1409,9 @@
     "report": {
       "action": "Denunciar",
       "title": "Denunciar {{name}}",
+      "commentTitle": "Denunciar o comentário de {{name}}",
       "description": "Sua denúncia vai para os moderadores. O usuário denunciado não fica sabendo quem o denunciou.",
+      "commentDescription": "O texto do comentário vai para os moderadores com a sua denúncia.",
       "reasonLegend": "Qual é o problema?",
       "reasons": {
         "spam": "Spam ou publicidade",

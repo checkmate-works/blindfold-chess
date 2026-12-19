@@ -54,7 +54,15 @@
     "empty": "No announcements yet.",
     "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
-    "notFound": "This announcement is no longer available."
+    "notFound": "This announcement is no longer available.",
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "loadFailed": "Could not load the comments.",
+      "edited": "Edited",
+      "writeOnWeb": "Write a comment on the web",
+      "reply": "Reply to the comment above"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -1401,7 +1409,9 @@
     "report": {
       "action": "Report",
       "title": "Report {{name}}",
+      "commentTitle": "Report {{name}}'s comment",
       "description": "Your report goes to the moderators. The member you report is not told who reported them.",
+      "commentDescription": "The comment's text goes to the moderators with your report.",
       "reasonLegend": "What is the problem?",
       "reasons": {
         "spam": "Spam or advertising",
