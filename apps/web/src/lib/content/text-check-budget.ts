@@ -14,12 +14,13 @@
  * @design "Never start a call that would exceed it", not "stop once exceeded"
  * The reservation is one `UPDATE` that adds the units only while the total
  * stays within the limit (`units + n <= limit` in its `WHERE`); a reservation
- * that would cross it matches no row. The statement is atomic, so two
- * overlapping runs (cron invocations that overlap, or a cron run and a
- * request) cannot together go over the limit. The day's row is created first
- * with `INSERT ... ON CONFLICT (day) DO NOTHING`, so the `UPDATE` always has
- * a row to match, and a new UTC day starts again from zero in a row of its
- * own.
+ * that would cross it matches no row. The statement is atomic, so two cron
+ * runs that overlap cannot together go over the limit. Only the post-text
+ * cron calls `checkText` (writing a post does not check its text), so
+ * overlapping cron runs are the only concurrent callers. The day's row is
+ * created first with `INSERT ... ON CONFLICT (day) DO NOTHING`, so the
+ * `UPDATE` always has a row to match, and a new UTC day starts again from
+ * zero in a row of its own.
  *
  * A reservation is never given back, not even when the service call then
  * fails or times out: AWS may have billed a call whose answer never arrived,
