@@ -93,7 +93,9 @@ type BottomSheetProps = {
   title?: string;
   /**
    * - `content` — as tall as the content, up to 85% of the screen. Option
-   *   lists and short notes.
+   *   lists and short notes. On Android too it opens at that full height,
+   *   never at Material's half state first (a patch to `@expo/ui`; see the
+   *   component's TSDoc).
    * - `tall` — a fixed height the body fills, so switching what is inside
    *   (help pages) does not move the top edge. 85% of the screen on iOS,
    *   full screen on Android (a Material 3 sheet rests only at half and
@@ -186,6 +188,22 @@ type BottomSheetProps = {
  * `patches/@expo__ui@58.0.30.patch` handles it by unmounting the sheet as
  * a finished hide does. Carry it to the next `@expo/ui` version until
  * upstream catches the failure itself.
+ *
+ * **On Android a content-sized sheet has no half state.** It opens at the
+ * full height of its content (capped at 85% of the screen) straight away.
+ * A content-sized sheet is given no snap points, and unpatched `@expo/ui`
+ * turned that into Material 3's `skipPartiallyExpanded = false`, so content taller than half the screen
+ * opened at half height and the controls pinned to the sheet's bottom edge
+ * (a help pager's next button, the practice keypad) started off screen,
+ * although `@expo/ui`'s own type comment promises such a sheet "auto-sizes
+ * to its content", as iOS does. Android's documentation offers the half
+ * state as an option, not as how a sheet with controls at its bottom should
+ * open. The same patch therefore skips the half state when no snap points
+ * are given, and leaves `fillMaxHeight` off so a short sheet still stops at
+ * its content. Snap points could not get there through `@expo/ui`'s public
+ * API: every one of them either keeps the half state (`half`, a fraction
+ * below 1, a height) or fills the screen (`full`, a fraction of 1). Carry
+ * this change to the next `@expo/ui` version as well.
  *
  * **A sheet does not outlive its screen's turn in front.** When another
  * screen takes the focus while the sheet is up (a link from outside the app,

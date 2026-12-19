@@ -1,8 +1,18 @@
 diff --git a/build/universal/BottomSheet/index.android.js b/build/universal/BottomSheet/index.android.js
-index 6b00228e92a2b3e7d1adbd807b00be5af24a8714..f9e47b2cf16e112c708c34856d97f55274a53c60 100644
+index 6b00228e92a2b3e7d1adbd807b00be5af24a8714..6c2286dbba234c763353cdcf11850ec444c9bc1a 100644
 --- a/build/universal/BottomSheet/index.android.js
 +++ b/build/universal/BottomSheet/index.android.js
-@@ -27,9 +27,11 @@ export function BottomSheet({ children, isPresented, onDismiss, showDragIndicato
+@@ -8,7 +8,8 @@ import { resolveContentPadding } from './utils';
+ // M3 `ModalBottomSheet` only has partial/expanded states.
+ // Only allow the partial state when the consumer requested a partial-friendly snap point.
+ function shouldSkipPartiallyExpanded(snapPoints) {
+-    if (!snapPoints || snapPoints.length === 0) return false;
++    // Patched: same change as src/universal/BottomSheet/index.android.tsx, which explains it.
++    if (!snapPoints || snapPoints.length === 0) return true;
+     return !snapPoints.some((sp)=>sp === 'half' || typeof sp === 'object' && 'fraction' in sp && sp.fraction < 1 || typeof sp === 'object' && 'height' in sp);
+ }
+ // M3 sizes content to intrinsic height.
+@@ -27,9 +28,11 @@ export function BottomSheet({ children, isPresented, onDismiss, showDragIndicato
              return;
          }
          let cancelled = false;
@@ -17,10 +27,30 @@ index 6b00228e92a2b3e7d1adbd807b00be5af24a8714..f9e47b2cf16e112c708c34856d97f552
              cancelled = true;
          };
 diff --git a/src/universal/BottomSheet/index.android.tsx b/src/universal/BottomSheet/index.android.tsx
-index b95efa2556d33395986d1c304f8e1a343a4dfdeb..a85b9cd3d7f89f478d3588769a985e465e78cca4 100644
+index b95efa2556d33395986d1c304f8e1a343a4dfdeb..7cfb81b3a337265a606711b6847b230f3e1a4b14 100644
 --- a/src/universal/BottomSheet/index.android.tsx
 +++ b/src/universal/BottomSheet/index.android.tsx
-@@ -58,9 +58,19 @@ export function BottomSheet({
+@@ -15,7 +15,18 @@ import { resolveContentPadding } from './utils';
+ // M3 `ModalBottomSheet` only has partial/expanded states.
+ // Only allow the partial state when the consumer requested a partial-friendly snap point.
+ function shouldSkipPartiallyExpanded(snapPoints: SnapPoint[] | undefined): boolean {
+-  if (!snapPoints || snapPoints.length === 0) return false;
++  // Patched: upstream returned `false` here, so a sheet with no snap points
++  // kept M3's half-expanded state. The `snapPoints` type comment promises that
++  // such a sheet "auto-sizes to its content", and iOS opens it that way, but
++  // with `skipPartiallyExpanded=false` M3's `ModalBottomSheet` opens content
++  // taller than half the screen at half height, so controls pinned to the
++  // sheet's bottom edge (a pager's next button, a keypad) start off screen.
++  // Android's documentation presents the half state as an option a sheet can
++  // ask for, not as how a content-sized sheet should open, so skipping it
++  // here makes the sheet open at its full content height. `fillMaxHeight`
++  // stays off for this case (see `shouldFillMaxHeight`), so a short sheet
++  // still stops at its content instead of filling the screen.
++  if (!snapPoints || snapPoints.length === 0) return true;
+   return !snapPoints.some(
+     (sp) =>
+       sp === 'half' ||
+@@ -58,9 +69,19 @@ export function BottomSheet({
        return;
      }
      let cancelled = false;
