@@ -2120,6 +2120,48 @@
       "updatedNotice": "保存しました。他のメンバーには確認後に表示されます（最大 10 分ほど）。",
       "withdrawnNotice": "公開を取り下げました",
       "withdrawFailedNotice": "公開を取り下げられませんでした。もう一度お試しください。"
+    },
+    "list": {
+      "sides": {
+        "mine": "自分の対局",
+        "shared": "みんなの対局"
+      },
+      "sortLabel": "みんなの対局の並び替え",
+      "sorts": {
+        "new": "新着",
+        "clean": "補助の少ない順",
+        "strong": "相手の強い順"
+      },
+      "mine": "自分が公開した対局",
+      "mineNote": "題名と説明の確認が済んだ対局が、他のメンバーに表示されます。",
+      "mineEmpty": "まだ公開した対局はありません。",
+      "publish": "対局を公開する",
+      "publishDescription": "この端末の終局した対局から選ぶ",
+      "pickTitle": "公開する対局を選ぶ",
+      "empty": "公開された対局はまだありません。",
+      "loadFailed": "対局を読み込めませんでした。",
+      "tapToRetry": "タップして再試行",
+      "retry": "再試行",
+      "loadMore": "さらに読み込む",
+      "loadMoreFailed": "読み込めませんでした。タップして再試行",
+      "opponent": "{{engine}}（Elo {{elo}}）",
+      "rowFacts": "{{result}} · 対 {{opponent}} · {{moves}}手",
+      "likes": "いいね {{count}}件",
+      "inReview": "確認中",
+      "signUpMessage": "無料登録すると、他のメンバーが公開した対局を見られます",
+      "usernameMessage": "ユーザー名を決めると、他のメンバーが公開した対局を見られます"
+    },
+    "detail": {
+      "opponentLabel": "対戦相手",
+      "openingLabel": "オープニング",
+      "share": "共有",
+      "notFound": "この対局は表示できません。",
+      "loadFailed": "対局を読み込めませんでした。",
+      "inReviewNote": "題名と説明の確認が済むと、他のメンバーに表示されます（最大 10 分ほど）。",
+      "report": {
+        "title": "{{name}} の対局を通報",
+        "description": "対局の題名と説明が通報とともに運営に届きます。"
+      }
     }
   }
 }

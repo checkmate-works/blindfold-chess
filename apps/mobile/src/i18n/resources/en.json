@@ -2120,6 +2120,48 @@
       "updatedNotice": "Changes saved. Other members see them once checked (up to about 10 minutes).",
       "withdrawnNotice": "Publication withdrawn",
       "withdrawFailedNotice": "Couldn't withdraw the game. Try again."
+    },
+    "list": {
+      "sides": {
+        "mine": "Your games",
+        "shared": "Shared games"
+      },
+      "sortLabel": "Sort the shared games",
+      "sorts": {
+        "new": "Newest",
+        "clean": "Fewest aids",
+        "strong": "Strongest opponent"
+      },
+      "mine": "Your published games",
+      "mineNote": "Other members see a game once its title and description have been checked.",
+      "mineEmpty": "You haven't published a game yet.",
+      "publish": "Publish a game",
+      "publishDescription": "Pick a finished game from this device",
+      "pickTitle": "Choose a game to publish",
+      "empty": "No games have been shared yet.",
+      "loadFailed": "Couldn't load the games.",
+      "tapToRetry": "Tap to try again",
+      "retry": "Try Again",
+      "loadMore": "Load more",
+      "loadMoreFailed": "Couldn't load more. Tap to try again.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
+      "likes": "{{count}} likes",
+      "inReview": "In review",
+      "signUpMessage": "Sign up free to see the games other members published",
+      "usernameMessage": "Choose a username to see the games other members published"
+    },
+    "detail": {
+      "opponentLabel": "Opponent",
+      "openingLabel": "Opening",
+      "share": "Share",
+      "notFound": "This game can't be shown.",
+      "loadFailed": "Couldn't load the game.",
+      "inReviewNote": "Other members see this game once its title and description have been checked (up to about 10 minutes).",
+      "report": {
+        "title": "Report {{name}}'s game",
+        "description": "The game's title and description go to the moderators with your report."
+      }
     }
   }
 }
