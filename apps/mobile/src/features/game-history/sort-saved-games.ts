@@ -26,15 +26,20 @@ const UUID_V7 =
  * or `undefined` when nothing says.
  *
  * @description
- * A saved game records no start time: `finishedAt` is its last save. So the
- * start is read from the id when the id carries one (a version 7 UUID), and
- * otherwise falls back to the last save, which is the latest the game can
- * have started. With the version 4 ids the app makes today every game takes
- * the fallback, and "created" then orders as "last played" does; an id that
- * carries its time, or a start time kept on the game, is what would set the
- * two apart.
+ * The start the game records itself (`createdAt`, stamped on its first save
+ * and kept through every resume and its finish) comes first. A game saved
+ * before that was kept has none and is never given one, so its start is read
+ * from the id when the id carries one (a version 7 UUID), and otherwise
+ * falls back to its last save (`finishedAt`), the latest it can have
+ * started. Such games therefore sit in the "created" order as they do in
+ * "last played", while every game started since is placed by its real start.
+ * A `createdAt` that is not a date falls through to the same fallbacks.
  */
 export function createdAtOf(game: SavedGame): number | undefined {
+  if (game.createdAt !== undefined) {
+    const started = Date.parse(game.createdAt);
+    if (!Number.isNaN(started)) return started;
+  }
   const v7 = UUID_V7.exec(game.id);
   if (v7) return Number.parseInt(`${v7[1]}${v7[2]}`, 16);
   const saved = Date.parse(game.finishedAt);
@@ -44,7 +49,9 @@ export function createdAtOf(game: SavedGame): number | undefined {
 /**
  * `games` in the order `sort` names. `lastPlayed` is the stored order
  * itself, which every save keeps newest first, so it is returned as is.
- * `created` puts the latest start first; games whose start cannot be told
+ * `created` puts the latest start first ({@link createdAtOf}: the game's
+ * own `createdAt`, or its last save for a game older than that field);
+ * games whose start cannot be told
  * go last, and games that tie keep their stored order (the sort is stable),
  * so the list never reshuffles between two reads of the same games.
  */

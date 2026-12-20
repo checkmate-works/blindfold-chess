@@ -29,6 +29,21 @@ export type SavedGame = {
    * being saved and is kept so stored games still read.
    */
   finishedAt: string;
+  /**
+   * ISO timestamp of when the game was started: stamped by the session on
+   * the game's first save (a new game is saved from its first move on) and
+   * never changed after, so resuming or finishing it leaves it as it was.
+   * What the saved games' "created" order sorts by (`createdAtOf`).
+   *
+   * Kept by the store rather than trusted to every writer: `withGameAdded`
+   * keeps the value already stored over the one a later save carries, so a
+   * session that does not know it (one that resumed the game) cannot erase
+   * or move it. Absent on games saved before it was kept, and never filled
+   * in for them afterwards, since their start is not known; the "created"
+   * order then uses their last save (`finishedAt`) instead. A value that is
+   * not a string is dropped as the games are read, never the game with it.
+   */
+  createdAt?: string;
   playerColor: Side;
   skillLevel: number;
   /** Absent while the game is in progress. */
@@ -199,6 +214,16 @@ function withCheckedSharedGameId(game: SavedGame): SavedGame {
     : rest;
 }
 
+/**
+ * Drops a `createdAt` that is not a string, keeping the game: an unreadable
+ * start time only costs the game its place in the "created" order, which
+ * then falls back to its last save.
+ */
+function withCheckedCreatedAt(game: SavedGame): SavedGame {
+  const { createdAt, ...rest } = game as SavedGame & { createdAt?: unknown };
+  return typeof createdAt === "string" ? { ...rest, createdAt } : rest;
+}
+
 /** Reads a stored payload, dropping anything that is not a saved game. */
 export function parseSavedGames(raw: string | null): SavedGame[] {
   if (!raw) return [];
@@ -209,6 +234,7 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
           .filter(isSavedGame)
           .map(withCheckedRankRecord)
           .map(withCheckedSharedGameId)
+          .map(withCheckedCreatedAt)
       : [];
   } catch {
     return [];
@@ -223,6 +249,11 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
  * the session writes the game it plays, which never knows it was published,
  * and a late write of it must not make a published game publishable twice.
  * Only `clearGamePublished` takes the id away.
+ *
+ * The replaced game's `createdAt` wins over the one `game` carries, and is
+ * kept when `game` has none: a game's start is set once, by its first save,
+ * and a later save (a resumed session, which never stamps one) must neither
+ * erase nor move it.
  */
 export function withGameAdded(
   games: SavedGame[],
@@ -232,9 +263,17 @@ export function withGameAdded(
   if (others.length === games.length && !hasRoomForNewGame(games)) {
     throw new GameLimitReachedError();
   }
-  const sharedGameId =
-    game.sharedGameId ?? games.find((g) => g.id === game.id)?.sharedGameId;
-  return [sharedGameId ? { ...game, sharedGameId } : game, ...others];
+  const stored = games.find((g) => g.id === game.id);
+  const sharedGameId = game.sharedGameId ?? stored?.sharedGameId;
+  const createdAt = stored?.createdAt ?? game.createdAt;
+  return [
+    {
+      ...game,
+      ...(sharedGameId ? { sharedGameId } : {}),
+      ...(createdAt !== undefined ? { createdAt } : {}),
+    },
+    ...others,
+  ];
 }
 
 /**

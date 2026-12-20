@@ -31,6 +31,24 @@ describe("createdAtOf", () => {
     );
   });
 
+  it("reads the start the game recorded before anything else", () => {
+    expect(
+      createdAtOf({
+        ...game(V7_FEB, "2026-03-01T00:00:00.000Z"),
+        createdAt: "2026-01-15T00:00:00.000Z",
+      }),
+    ).toBe(Date.parse("2026-01-15T00:00:00.000Z"));
+  });
+
+  it("falls back to the last save when the recorded start is not a date", () => {
+    expect(
+      createdAtOf({
+        ...game(V4, "2026-03-01T00:00:00.000Z"),
+        createdAt: "not a date",
+      }),
+    ).toBe(Date.parse("2026-03-01T00:00:00.000Z"));
+  });
+
   it("is unknown when neither the id nor the last save tells", () => {
     expect(createdAtOf(game(V4, "not a date"))).toBeUndefined();
   });
@@ -52,6 +70,37 @@ describe("sortSavedGames", () => {
     expect(sortSavedGames([resumed, newer], "created")).toEqual([
       newer,
       resumed,
+    ]);
+  });
+
+  it("puts the game started latest first by its recorded start, whenever it was last played", () => {
+    // Started first but played on last, so first by last play.
+    const resumed = {
+      ...game(V4, "2026-03-01T00:00:00.000Z"),
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+    const newer = {
+      ...game(
+        "3f2b8c1e-5d6a-4e7f-8a9b-0c1d2e3f4a5c",
+        "2026-02-01T00:00:00.000Z",
+      ),
+      createdAt: "2026-01-20T00:00:00.000Z",
+    };
+    expect(sortSavedGames([resumed, newer], "created")).toEqual([
+      newer,
+      resumed,
+    ]);
+  });
+
+  it("places a game saved before starts were recorded by its last save", () => {
+    const stamped = {
+      ...game(V4, "2026-03-01T00:00:00.000Z"),
+      createdAt: "2026-01-10T00:00:00.000Z",
+    };
+    const legacy = game("legacy", "2026-02-01T00:00:00.000Z");
+    expect(sortSavedGames([stamped, legacy], "created")).toEqual([
+      legacy,
+      stamped,
     ]);
   });
 
