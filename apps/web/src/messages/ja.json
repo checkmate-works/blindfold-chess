@@ -6516,14 +6516,31 @@
   },
   "dojo": {
     "pageTitle": "道場",
-    "currentRankTitle": "現在のランク",
-    "nextRankTitle": "次のランク",
-    "nextRankRequirementsComingSoon": "条件は近日公開",
+    "currentRank": "現在の段級位",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}（{total}段階中{done}段階）",
+    "signInNote": "段級位を記録するにはアカウントが必要です。",
+    "signInLink": "ログイン",
+    "nextGoal": "次の目標",
+    "status": {
+      "achieved": "取得済み",
+      "next": "次の目標",
+      "locked": "未取得"
+    },
+    "stages": {
+      "learn": "学ぶ",
+      "practice": "練習する",
+      "exam": "試験"
+    },
+    "stageExamPassed": "合格",
+    "stageExamNotPassed": "未合格",
+    "requirementsTitle": "昇級条件",
+    "met": "達成済み",
+    "bestOfRequired": "最高 {best} / 必要 {required}",
+    "challengeHint": "チャレンジモードで挑戦する",
+    "examHint": "課題に挑戦する",
+    "journeyTitle": "黒帯への道",
     "allAchieved": "すべてのランクを達成しました",
-    "viewAllRanks": "段級位一覧を見る",
-    "viewAllPractices": "練習一覧を見る",
-    "startAiGame": "AI対局を始める",
-    "viewAllGuides": "教本を全て見る",
     "curriculum": {
       "title": "教本",
       "achieved": "達成済み",
@@ -6538,13 +6555,21 @@
     },
     "help": {
       "label": "ヘルプ",
-      "overview": {
-        "title": "道場(Dojo)",
-        "description": "ランクアップを繰り返し、黒帯まで到達すると低いレートの AI に目隠しチェスで勝てる実力がつくようカリキュラムが組まれています。"
+      "ladder": {
+        "title": "段級位",
+        "description": "道場では、無級から初段（黒帯）まで、段級位を一つずつ取得していきます。いちばん上の帯の並びが、今いる位置です。"
       },
-      "viewAllRanks": {
-        "title": "段級位一覧",
-        "description": "各ランクの合格条件や教本などはここから確認できます。"
+      "goal": {
+        "title": "次の目標",
+        "description": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれを選ぶと、その段階の一覧が開きます。"
+      },
+      "requirements": {
+        "title": "昇級条件",
+        "description": "昇級に必要な条件の一覧です。行を選ぶと、その条件を満たすための練習や課題が開きます。すべて満たすと昇級します。"
+      },
+      "journey": {
+        "title": "黒帯への道",
+        "description": "すべての段級位の一覧です。行を選ぶと、その段級位で学ぶ内容と昇級条件を確認できます。"
       }
     },
     "backToDojo": "道場に戻る"

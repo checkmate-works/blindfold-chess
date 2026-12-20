@@ -6516,14 +6516,31 @@
   },
   "dojo": {
     "pageTitle": "Dojo",
-    "currentRankTitle": "Rango actual",
-    "nextRankTitle": "Siguiente rango",
-    "nextRankRequirementsComingSoon": "Requisitos próximamente",
+    "currentRank": "Rango actual",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}, {done} de {total}",
+    "signInNote": "Necesitas una cuenta para registrar tu rango.",
+    "signInLink": "Iniciar sesión",
+    "nextGoal": "Próximo objetivo",
+    "status": {
+      "achieved": "Obtenido",
+      "next": "Siguiente",
+      "locked": "Pendiente"
+    },
+    "stages": {
+      "learn": "Aprender",
+      "practice": "Practicar",
+      "exam": "Examen"
+    },
+    "stageExamPassed": "Aprobado",
+    "stageExamNotPassed": "Pendiente",
+    "requirementsTitle": "Requisitos",
+    "met": "Cumplido",
+    "bestOfRequired": "Mejor {best} / necesario {required}",
+    "challengeHint": "Hazlo en modo desafío",
+    "examHint": "Haz el examen",
+    "journeyTitle": "Camino al cinturón negro",
     "allAchieved": "¡Has conseguido todos los rangos!",
-    "viewAllRanks": "Ver todos los rangos",
-    "viewAllPractices": "Ver todas las prácticas",
-    "startAiGame": "Empezar una partida contra la IA",
-    "viewAllGuides": "Ver todas las guías",
     "curriculum": {
       "title": "Temario",
       "achieved": "Conseguido",
@@ -6538,13 +6555,21 @@
     },
     "help": {
       "label": "Ayuda",
-      "overview": {
-        "title": "Dojo",
-        "description": "El programa está diseñado para que, al subir de rango hasta el cinturón negro, adquieras el nivel necesario para vencer a la IA de baja puntuación al ajedrez a ciegas."
+      "ladder": {
+        "title": "Rangos",
+        "description": "En el Dojo consigues los rangos uno a uno, desde el primero hasta el 1.er dan, el cinturón negro. La fila de cinturones de arriba muestra dónde estás ahora."
       },
-      "viewAllRanks": {
-        "title": "Todos los rangos",
-        "description": "Aquí puedes consultar los requisitos y las guías de cada rango."
+      "goal": {
+        "title": "Próximo objetivo",
+        "description": "El rango al que aspirar y tu progreso. Se avanza por Aprender, Practicar y Examen, en ese orden. Elige una etapa para abrirla."
+      },
+      "requirements": {
+        "title": "Requisitos",
+        "description": "Lo que pide el siguiente rango. Elige una fila para abrir el ejercicio o la tarea que lo cumple. Al cumplirlos todos, consigues el rango."
+      },
+      "journey": {
+        "title": "Camino al cinturón negro",
+        "description": "Todos los rangos en orden. Elige una fila para ver qué enseña ese rango y qué pide."
       }
     },
     "backToDojo": "Volver al Dojo"

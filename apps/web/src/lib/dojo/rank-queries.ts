@@ -56,12 +56,8 @@ export async function getUserAchievedRankIds(userId: string): Promise<Set<string
 
 /**
  * Fetch all ranks + a user's achieved rank ids in parallel and resolve them
- * to a typed achieved-slugs set. Shared by the two Server Actions that need
+ * to a typed achieved-slugs set, for callers that need
  * a user's LITERAL (non-display) achieved slugs.
- *
- * Not used by dojo/page.tsx: dojo also needs `dbRanks` itself for
- * `resolveNextRank`, so going through this wrapper there would mean fetching
- * `getAllRanks()` twice.
  */
 export async function getAchievedSlugsForUser(userId: string): Promise<ReadonlySet<RankSlug>> {
   const [dbRanks, achievedRankIds] = await Promise.all([
