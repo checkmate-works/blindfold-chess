@@ -130,13 +130,13 @@ appends a row to the moderation audit log (`moderation_actions`) —
 `metadata.reportIds`. No action notifies the reported member or the
 reporter; notifications could be used to identify the reporter.
 
-| Button (`/admin/reports`)          | Applies to                                  | What it does                                                                                                                                            |
-| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remove content                     | post / reply, game comment, chunk, position | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). |
-| Reset profile                      | profile                                     | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                |
-| Ban author (Ban user on a profile) | any target                                  | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                            |
-| Mark handled                       | any target                                  | Closes the reports as actioned: the report was handled (for example, the problem was already fixed) without changing the content.                       |
-| Dismiss                            | any target                                  | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                    |
+| Button (`/admin/reports`)          | Applies to                                                  | What it does                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove content                     | post / reply, game comment, chunk, position, published game | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). A published game is taken down as its author's own delete does, which removes its reported title and description with it (logged as `delete_game`, with the title, description and author in its metadata). |
+| Reset profile                      | profile                                                     | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                                                                                                                                                                                                                            |
+| Ban author (Ban user on a profile) | any target                                                  | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                                                                                                                                                                                                                                        |
+| Mark handled                       | any target                                                  | Closes the reports as actioned: the report was handled (for example, the problem was already fixed) without changing the content.                                                                                                                                                                                                                                   |
+| Dismiss                            | any target                                                  | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                                                                                                                                                                                                                                |
 
 Remove content and Reset profile also offer a checkbox to ban the author in
 the same step.
@@ -385,21 +385,26 @@ through reports.
 
 ## Not covered (yet)
 
-- **Shared games and repertoires cannot be reported**, because there is no
-  moderator delete for them. Report the owner's profile instead, or use
+- **Repertoires cannot be reported**, because there is no moderator delete
+  for them. Report the owner's profile instead, or use `/contact`.
+- **The web has no Report link on a published game.** The report page
+  accepts the target type `game`, and the app reports games through it, but
+  no web screen links to it yet: on the web, report the game's author or use
   `/contact`.
 
 ## What the mobile app shows of other members
 
-The app shows other members in five places only: the challenge
+The app shows other members in six places only: the challenge
 leaderboards, the author line on the page of a featured puzzle or
 position-memory problem, the comments under an announcement, the player's
-notifications, and a member's profile, which each of the other four opens
-when its member is tapped. The leaderboards, the author line and the
-notifications show the same three kinds of content from the table below
-(a notification adds only what the member did: followed, liked, replied);
-the comments show one more, the text of the comment itself; the profile
-adds the bio, the flair, the country and the highest rank reached. Everything else it shows is
+notifications, the published games, and a member's profile, which each of
+the other five opens when its member is tapped. The leaderboards, the author
+line and the notifications show the same three kinds of content from the
+table below (a notification adds only what the member did: followed, liked,
+replied); the comments show one more, the text of the comment itself; the
+published games show the title and description their author wrote beside
+the moves that were played; the profile adds the bio, the flair, the
+country and the highest rank reached. Everything else it shows is
 the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
 operator featured them).
@@ -408,15 +413,16 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                      | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Username                  | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
-| Display name              | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
-| Avatar                    | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
-| Announcement comment text | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content       |
-| Bio                       | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                               | Reset profile        |
-| Flair                     | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                             | Reset profile        |
-| External account names    | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
+| Kind                                 | Check when written                                                                                                                                                                                                                                                                                                                                               | After a report                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Username                             | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                | Ban                                  |
+| Display name                         | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                     | Reset profile                        |
+| Avatar                               | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")          | Reset profile                        |
+| Announcement comment text            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                       | Remove content                       |
+| Published game title and description | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, in the same cron after the posts (see "The text check") | Remove content (takes the game down) |
+| Bio                                  | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                        | Reset profile                        |
+| Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                      | Reset profile                        |
+| External account names               | None                                                                                                                                                                                                                                                                                                                                                             | Not shown in the app                 |
 
 - **Where members report and block:** on a leaderboard row and beside a
   featured problem's author, ⋯ opens Report
@@ -460,6 +466,21 @@ is filtered, and reports alone do not count as filtering.
   announcement on the web. A comment, the member's own included, is not in
   the app until the check has passed it, which takes up to ten minutes after
   it is written or edited.
+- **Who sees the published games in the app:** the same members (the
+  app's published-games endpoints under `/api/mobile/v1/games`). Another
+  member's game is sent only when all four hold: its current title and
+  description passed the text check (`gameTextPassedSql`), its author can be
+  named (an account with a public profile and a username, not suspended),
+  the viewer and the author are not in a block relationship, whichever of
+  them blocked, and the viewer has no open report on the game. A game
+  published without an account is never sent: nobody could block its
+  author, and showing it anonymously would leave the viewer no way to stop
+  seeing that author. A new or edited game waits for the check, up to ten
+  minutes (the next run of the cron), longer on a day the check's budget is
+  spent. The author's own games are sent at once, before the check, marked
+  as not checked yet, so that a game the member has just published does not
+  seem to vanish. On another member's game, ⋯ opens Report (target type
+  `game`, which names the title and description) and Block (its author).
 - **Who sees a member's profile in the app:** the same members
   (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
   username that does not exist, when the profile is private, the account is
@@ -495,7 +516,7 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards, the author line, the comments, the notifications and the profile have: closed to signed-out
+leaderboards, the author line, the comments, the notifications, the published games and the profile have: closed to signed-out
 players, the viewer's blocks removed, and Report and Block on each member
 (for a notification, through the member's profile its avatar opens).
 
@@ -662,6 +683,36 @@ List the flagged bios that are still current:
 ```sql
 SELECT id, username, bio FROM public.profiles WHERE deleted_at IS NULL AND bio_check_verdict = 'flagged' AND bio_check_hash = encode(sha256(convert_to(bio, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
 ```
+
+**Published games** are judged by the same cron, after the posts and
+before the bios, out of the same budget, 25 a run, oldest game first
+(`check-unchecked-game-texts.ts`). A game's text is its title, a newline and
+its description, judged as one; the verdict is bound to that text as a
+post's is (`games.content_check_hash`, `content_check_verdict`,
+`content_check_failed_at`, with the same six-hour back-off), so editing the
+title or the description makes the game unchecked again, and recording a
+verdict changes no other column. Only games anyone can see now (public, not
+deleted) whose author has an account are judged: a game published without
+an account is never shown in the app, and is judged once its author claims
+it. Publishing never waits for the check and never fails because of it. A
+flagged game stays published on the web and is kept out of the app for
+other members; each one puts a notification in the admin inbox, for now
+under the post kind ("Post flagged by the text check"), and each run that
+flags any raises the Sentry warning `game-text-check-flagged`
+(`game-text-check-cron-failed` for failures), counts only. List the flagged
+games that are still current and read each:
+
+```sql
+SELECT id, author_id, created_at, title, description FROM public.games WHERE deleted_at IS NULL AND status = 'public' AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(description, ''), 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is taken down through a report on it, with
+Remove content: there is no admin list of games to delete one from. When no
+member has reported it, file the report yourself: signed in, open
+`/en/report?type=game&id=<id>&next=/` (the web has no link to it), then
+resolve it from `/admin/reports`. A false positive is left alone: the
+author can edit the title or description, and the edited text is judged
+again.
 
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
 the report queue: the web shows the post as before, and only the app leaves

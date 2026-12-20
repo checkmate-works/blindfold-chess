@@ -13,12 +13,22 @@ import type { MobileReportRequest } from '@blindfold-chess/features/mobile-api';
 /**
  * What a member can report.
  *
- * The first set is deliberately limited to what the moderators can act on: a
- * topic post or reply, a shared-game comment, a profile, a chunk (型) and a
- * position. Each of them can be removed by an admin (soft delete) or, for a
- * profile, reset or banned. A report on something nobody can remove would be
- * a promise the service cannot keep, so shared games and repertoires are not
- * reportable yet: a profile report or the contact form covers them.
+ * The set is deliberately limited to what the moderators can act on: a
+ * topic post or reply, a shared-game comment, a profile, a chunk (型), a
+ * position and a published game. Each of them can be removed by an admin
+ * (soft delete) or, for a profile, reset or banned. A report on something
+ * nobody can remove would be a promise the service cannot keep, so
+ * repertoires are not reportable yet: a profile report or the contact form
+ * covers them.
+ *
+ * `game` is a published game, and what is reported is its title and
+ * description — the only text in it its author wrote (the moves are what was
+ * played). Its "Remove content" takes the game down (soft delete), which
+ * removes the text with it. Reporting the author (`user`) instead was not
+ * enough: the remedies for a profile are resetting it or banning its member,
+ * and neither takes the offending title down. The app reports a game from
+ * the published games it shows; the web's report page accepts the type but
+ * no web screen links to it yet.
  *
  * Adding a target needs all of the following, in this order:
  *  1. A way for an admin to remove or neutralise it, logged to the moderation
@@ -42,6 +52,7 @@ export const REPORT_TARGET_TYPES = [
   'user',
   'chunk',
   'position',
+  'game',
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 

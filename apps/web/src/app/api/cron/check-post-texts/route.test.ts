@@ -14,6 +14,11 @@ vi.mock('@/lib/content/check-unchecked-post-texts', () => ({
   checkUncheckedPostTexts: () => mockCheck(),
 }));
 
+const mockCheckGames = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
+  checkUncheckedGameTexts: () => mockCheckGames(),
+}));
+
 const mockCheckBios = vi.fn();
 vi.mock('@/lib/users/check-unchecked-bios', () => ({
   checkUncheckedBios: () => mockCheckBios(),
@@ -27,17 +32,22 @@ describe('GET /api/cron/check-post-texts — auth', () => {
 
   beforeEach(() => {
     mockCheck.mockReset();
+    mockCheckGames.mockReset();
     mockCheckBios.mockReset();
   });
 
   itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockCheck });
 
-  it('runs the post check, then the bio check, and returns both counts when bearer matches CRON_SECRET exactly', async () => {
+  it('runs the post check, then the published game check, then the bio check, and returns all three counts when bearer matches CRON_SECRET exactly', async () => {
     process.env.CRON_SECRET = 'super-secret';
     const order: string[] = [];
     mockCheck.mockImplementationOnce(async () => {
       order.push('posts');
       return { checked: 3, passed: 2, flagged: 1, failed: 0 };
+    });
+    mockCheckGames.mockImplementationOnce(async () => {
+      order.push('games');
+      return { checked: 2, passed: 1, flagged: 0, failed: 1 };
     });
     mockCheckBios.mockImplementationOnce(async () => {
       order.push('bios');
@@ -52,9 +62,10 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       passed: 2,
       flagged: 1,
       failed: 0,
+      games: { checked: 2, passed: 1, flagged: 0, failed: 1 },
       bios: { checked: 1, passed: 1, flagged: 0, failed: 0 },
     });
-    expect(order).toEqual(['posts', 'bios']);
+    expect(order).toEqual(['posts', 'games', 'bios']);
   });
 
   it('returns 500 when the check throws (post-auth error path)', async () => {

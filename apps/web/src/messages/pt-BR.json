@@ -7079,7 +7079,8 @@
       "game_comment": "Comentário em uma partida",
       "user": "Perfil de usuário",
       "chunk": "Chunk",
-      "position": "Problema ou posição"
+      "position": "Problema ou posição",
+      "game": "Partida compartilhada (título e descrição)"
     },
     "preview": {
       "empty": "(sem texto)"

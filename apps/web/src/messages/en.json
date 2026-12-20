@@ -7079,7 +7079,8 @@
       "game_comment": "Comment on a game",
       "user": "User profile",
       "chunk": "Chunk",
-      "position": "Puzzle or position"
+      "position": "Puzzle or position",
+      "game": "Shared game (title and description)"
     },
     "preview": {
       "empty": "(no text)"

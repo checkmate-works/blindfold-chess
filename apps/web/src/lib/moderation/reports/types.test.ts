@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { isReportReason, isReportTargetType, reportTargetKey } from './types';
 
 describe('report vocabulary guards', () => {
-  it.each(['topic_post', 'game_comment', 'user', 'chunk', 'position'])(
+  it.each(['topic_post', 'game_comment', 'user', 'chunk', 'position', 'game'])(
     'accepts the target type %s',
     (value) => {
       expect(isReportTargetType(value)).toBe(true);
     }
   );
 
-  it.each(['repertoire', 'game', '', null, 1, 'toString'])(
+  it.each(['repertoire', 'shared_game', '', null, 1, 'toString'])(
     'rejects %j as a target type',
     (value) => {
       expect(isReportTargetType(value)).toBe(false);

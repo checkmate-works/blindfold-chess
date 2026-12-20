@@ -7079,7 +7079,8 @@
       "game_comment": "対局へのコメント",
       "user": "ユーザーのプロフィール",
       "chunk": "チャンク",
-      "position": "問題・局面"
+      "position": "問題・局面",
+      "game": "公開対局（題名と説明）"
     },
     "preview": {
       "empty": "（本文なし）"
