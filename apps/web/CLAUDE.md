@@ -68,6 +68,11 @@ task loads only its own:
   `src/lib/db/rank-evaluation.ts`; definitions in `src/lib/db/data/ranks.ts`
 - Moderation and audit log: `@design` TSDoc on `moderationActions` in
   `src/lib/db/schema/moderation.ts`
+- Admin notifications (管理者通知: the inbox, its emails, adding a kind):
+  design in the TSDoc of `adminNotifications`
+  (`src/lib/db/schema/admin-notifications.ts`); the steps for a new kind in
+  `src/lib/admin-notifications/kinds.ts`; operations in
+  `docs/moderation-runbook.md`
 - Content reports (通報) and terms acceptance (規約同意): design in the TSDoc
   of `contentReports` (`src/lib/db/schema/moderation.ts`) and
   `termsAcceptances` (`src/lib/db/schema/auth.ts`); operations in

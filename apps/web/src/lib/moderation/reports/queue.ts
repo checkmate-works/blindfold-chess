@@ -121,7 +121,7 @@ export async function listReportedTargets(params: {
   };
 }
 
-/** How many targets have at least one open report; the sidebar badge. */
+/** How many targets have at least one open report; the dashboard's attention list. */
 export async function countOpenReportedTargets(): Promise<number> {
   const [row] = await db
     .select({ count: countDistinctTargets() })

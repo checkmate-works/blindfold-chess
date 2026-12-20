@@ -103,7 +103,7 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
   });
   beforeEach(async () => {
     await harness.client!.unsafe(
-      'TRUNCATE content_reports, moderation_actions, report_resolution_claims, report_notification_batches, terms_acceptances'
+      'TRUNCATE content_reports, moderation_actions, report_resolution_claims, terms_acceptances'
     );
     harness.send.mockReset().mockResolvedValue({ error: null, data: { id: 'email' } });
   });

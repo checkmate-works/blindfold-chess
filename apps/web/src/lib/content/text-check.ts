@@ -141,9 +141,9 @@ export type TextCheckResult =
 /**
  * Thrown, before the service is called, when the day's budget cannot cover
  * this text. An expected state rather than a fault: the budget module raises
- * its own Sentry warning and emails its notice (once a day), so callers
- * leave the text unchecked for a later day and do not report it as an
- * exception.
+ * its own Sentry warning and puts a notification in the admin inbox (once a
+ * day), so callers leave the text unchecked for a later day and do not
+ * report it as an exception.
  */
 export class TextCheckBudgetExhaustedError extends Error {
   constructor() {
