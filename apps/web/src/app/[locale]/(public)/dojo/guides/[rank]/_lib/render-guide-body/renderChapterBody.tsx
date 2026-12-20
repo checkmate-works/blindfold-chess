@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 
 import type { RankRequirement, RankSlug } from '@/lib/db/data/ranks';
-import { buildChapterHref, findChapter } from '@/lib/guides';
+import { buildChapterHref, findChapter, guideStepPage } from '@/lib/guides';
 import type { ChapteredGuide } from '@/lib/guides';
 import { JsonLd } from '@/lib/seo/jsonld';
 
 import { GuidePageFooter } from '@/app/[locale]/(public)/dojo/guides/_components/GuidePageFooter';
+import { GuidePageReadMarker } from '@/app/[locale]/(public)/dojo/guides/_components/GuidePageReadMarker';
 import { RankHeader } from '@/app/[locale]/(public)/dojo/ranks/_components/RankHeader';
 import { Divider, PageLayout } from '@/app/[locale]/_components';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
@@ -47,6 +48,8 @@ export async function renderChapterBody(
   if (pageNumber > chapter.pages.length) notFound();
 
   const currentPage = chapter.pages[pageNumber - 1];
+  // The dojo numbers a chaptered guide's pages across all its chapters.
+  const stepPage = guideStepPage(guide, chapterSlug, pageNumber) ?? pageNumber;
   const showPagination = chapter.pages.length > 1;
   // "Last reachable page of this rank's guide" — only true on the final
   // page of the final chapter. Lower-walks the same termination semantics
@@ -81,7 +84,12 @@ export async function renderChapterBody(
       <PageLayout title={rankName} locale={locale}>
         <RankHeader beltColor={beltColor}>{chapter.title}</RankHeader>
 
-        {renderPageParagraphs({ rankSlug, pageNumber, page: currentPage, tGuides, locale })}
+        {/* One block with the read marker after the text, so the marker
+            adds no gap of the panel's spacing of its own. */}
+        <div>
+          {renderPageParagraphs({ rankSlug, pageNumber, page: currentPage, tGuides, locale })}
+          <GuidePageReadMarker key={`${rankSlug}:${stepPage}`} rank={rankSlug} page={stepPage} />
+        </div>
 
         {showPagination && (
           <>

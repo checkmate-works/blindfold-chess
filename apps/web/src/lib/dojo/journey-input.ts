@@ -7,8 +7,9 @@
  *
  * @description
  * A signed-in player's input is the server's record: the completed step keys
- * (`dojo_step_completions`: guide pages read in the app, exam problems
- * passed, AI-game wins graded) and the best score on every challenge
+ * (`dojo_step_completions`: guide pages read in either app — the web's
+ * through `markGuidePageRead` in `./guide-reading` — exam problems passed,
+ * AI-game wins graded) and the best score on every challenge
  * leaderboard (`challenge_best_scores`). A signed-out visitor has no record
  * on the web, so every stage starts at zero; the app keeps a guest's marks
  * on the device, which the web has no counterpart of.

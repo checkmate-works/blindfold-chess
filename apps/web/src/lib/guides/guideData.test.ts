@@ -1,7 +1,7 @@
 import enMessages from '@/messages/en.json';
 import { describe, expect, it } from 'vitest';
 
-import { type ChapteredGuide, findChapter, getRankGuide } from './guideData';
+import { type ChapteredGuide, findChapter, getRankGuide, guideStepPage } from './guideData';
 
 describe('getRankGuide', () => {
   const realPages = enMessages.guides.pages as Record<string, unknown>;
@@ -146,5 +146,39 @@ describe('findChapter', () => {
 
   it('returns null when the chapter is not found', () => {
     expect(findChapter(guide, 'missing')).toBeNull();
+  });
+});
+
+describe('guideStepPage', () => {
+  const guide: ChapteredGuide = {
+    format: 'chaptered',
+    chapters: [
+      {
+        slug: 'diagonal',
+        title: 'Diagonal',
+        description: 'Diagonal intro',
+        pages: [{ paragraphs: ['a'] }, { paragraphs: ['b'] }],
+      },
+      {
+        slug: 'maneuvering',
+        title: 'Maneuvering',
+        description: 'Maneuvering intro',
+        pages: [{ paragraphs: ['c'] }, { paragraphs: ['d'] }, { paragraphs: ['e'] }],
+      },
+    ],
+  };
+
+  it('numbers the first chapter from 1', () => {
+    expect(guideStepPage(guide, 'diagonal', 1)).toBe(1);
+    expect(guideStepPage(guide, 'diagonal', 2)).toBe(2);
+  });
+
+  it('continues a later chapter after every page before it', () => {
+    expect(guideStepPage(guide, 'maneuvering', 1)).toBe(3);
+    expect(guideStepPage(guide, 'maneuvering', 3)).toBe(5);
+  });
+
+  it('returns null for a chapter the guide does not have', () => {
+    expect(guideStepPage(guide, 'missing', 1)).toBeNull();
   });
 });
