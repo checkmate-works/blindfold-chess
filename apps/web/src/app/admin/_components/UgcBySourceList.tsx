@@ -22,7 +22,7 @@ export function UgcBySourceList({ rows, sourceLabels, noComparisonLabel }: Props
       {sorted.map((row) => (
         <li
           key={row.source}
-          className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto_4.5rem] items-center gap-3 text-sm"
+          className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_4.5rem] items-center gap-3 text-sm"
         >
           <span className="truncate text-muted-foreground">
             {sourceLabels[row.source] ?? row.source}
