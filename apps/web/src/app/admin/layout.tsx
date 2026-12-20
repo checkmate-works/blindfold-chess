@@ -8,12 +8,13 @@ import { generateThemeCSS } from '@blindfold-chess/ui';
 import { EnvironmentRibbon } from 'env-ribbon';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
-import { countOpenReportedTargets } from '@/lib/moderation/reports/queue';
+import { countUnreadAdminNotifications } from '@/lib/admin-notifications/inbox';
 import { ThemeProvider, ThemeScript } from '@/lib/theme';
 
 import { ToastProvider } from '@/app/[locale]/_contexts/ToastContext';
 
 import '../globals.css';
+import { AdminNotificationBell } from './_components/AdminNotificationBell';
 import { AdminShell } from './_components/AdminShell';
 import { type AdminNavGroup, AdminSidebarNav } from './_components/AdminSidebarNav';
 import { AdminToastContainer } from './_components/AdminToastContainer';
@@ -39,10 +40,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // each page repeats the call, for the reason in `requireAdminPage`'s TSDoc.
   await requireAdminPage();
 
-  const [t, openReportedTargets] = await Promise.all([
+  const [t, unreadNotifications] = await Promise.all([
     getTranslations({ locale: 'en', namespace: 'Admin' }),
-    countOpenReportedTargets(),
+    countUnreadAdminNotifications(),
   ]);
+
+  // What the operators are told about is counted in one place, the bell,
+  // which is on every admin page: beside the title in the sidebar, and in the
+  // header that replaces the sidebar on small screens. No nav link carries a
+  // count of its own. The bell keeps the number current between renders of
+  // this layout; see its TSDoc for what `renderedAt` is for.
+  const bell = (
+    <AdminNotificationBell
+      initialCount={unreadNotifications}
+      renderedAt={Date.now()}
+      label={t('notifications.title')}
+    />
+  );
 
   // Sidebar nav: grouped for scannability. Item labels come from i18n (resolved
   // here on the server); group headings are plain English by the admin
@@ -53,16 +67,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     {
       heading: 'Users & Moderation',
       links: [
-        // First in the group, with the number of targets waiting: reports are
-        // to be looked at within 24 hours, so the count is visible from every
-        // admin page rather than only on the queue.
-        {
-          href: '/admin/reports',
-          label:
-            openReportedTargets > 0
-              ? `${t('reports.navLabel')} (${openReportedTargets})`
-              : t('reports.navLabel'),
-        },
+        // First in the group: reports are to be looked at within 24 hours.
+        { href: '/admin/reports', label: t('reports.navLabel') },
         // Whether the automated avatar and post text checks are configured
         // and keeping up.
         { href: '/admin/content-checks', label: t('contentChecks.navLabel') },
@@ -111,11 +117,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <EnvironmentRibbon />
         <ThemeProvider disableTransitionOnChange>
           <AdminShell
+            headerEnd={bell}
             sidebar={
               <>
                 <div className="text-lg font-semibold mb-6 flex items-center gap-2">
                   <BrandLogo alt="Blindfold Chess Logo" size={32} />
-                  {t('title')}
+                  <span className="min-w-0 flex-1">{t('title')}</span>
+                  {/* The small-screen header has its own; two at once would
+                      be two links with the same name in the open drawer. */}
+                  <span className="hidden lg:block">{bell}</span>
                 </div>
                 <AdminSidebarNav groups={navGroups} />
               </>

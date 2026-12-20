@@ -4878,6 +4878,9 @@
     "reports": {
       "navLabel": "Reports"
     },
+    "notifications": {
+      "title": "Notifications"
+    },
     "contentChecks": {
       "navLabel": "Content checks"
     },
