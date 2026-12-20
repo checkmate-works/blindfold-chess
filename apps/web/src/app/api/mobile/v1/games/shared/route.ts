@@ -26,15 +26,14 @@ export const dynamic = 'force-dynamic';
 
 /**
  * One page of the published games for the signed-in member
- * (`MobileSharedGamesPage`, 20 a page): `?sort=` one of the web gallery's
+ * (`MobileSharedGamesPage`): `?sort=` one of the web gallery's
  * orders (`new` when missing or unknown), `?page=` 1-based, `?locale=` the
  * language the opening names are sent in.
  *
  * Only a registered member who is not suspended may read it; signed out is
  * 401, suspended 403 `banned`, unregistered 403 `profileRequired`, as on the
  * leaderboard: the list names other members, and only a registered member
- * can report or block one. Which games are sent is decided in
- * `listMobileSharedGames`; 503 when the viewer's blocks cannot be read.
+ * can report or block one. 503 when the viewer's blocks cannot be read.
  */
 export async function GET(request: Request) {
   return withMobileErrors('games/shared', async () => {
@@ -56,7 +55,7 @@ export async function GET(request: Request) {
 /**
  * Publishes a game played in the app as a shared game, from a
  * `MobilePublishGameRequest`, and answers 201 `{ id, grantedRanks }` (rank
- * slugs, lowest first; empty when none) — the web's `publishGameAction`.
+ * slugs, lowest first; empty when none), as the web's publish does.
  *
  * Registered members only. The web also lets a player with no account
  * publish and hands them a manage token instead of an author; the app does
@@ -69,13 +68,12 @@ export async function GET(request: Request) {
  * `profileRequired`.
  *
  * The rest is `publishGameForAuthor`, shared with the web so the two cannot
- * disagree on what may be published: the terms error (403), and 422 with the
- * error string as is for the snapshot's field errors, `illegal_moves` and a
- * blocked word in the title or description (`moderation.inappropriateContent`).
- * A body that is not a JSON object is 400 `invalid_input`.
+ * disagree on what may be published; its refusals are answered with
+ * {@link publishRefusalStatus}. A body that is not a JSON object is 400
+ * `invalid_input`.
  *
  * The app plays Stockfish only, so an `engine` of any other kind is 422
- * `invalid_engine`, as `games/results` refuses a Maia report. The app keeps
+ * `invalid_engine`. The app keeps
  * no seeded setup prefix and no archive of undone moves, so `setupPlies` and
  * `undoneLogs` are never passed on, whatever the body holds.
  *
@@ -100,13 +98,7 @@ export async function POST(request: Request) {
     if (!input) return mobileError('invalid_engine', 422);
 
     const result = await publishGameForAuthor({ authorId: userId, input });
-    if (!result.ok) {
-      const status =
-        result.error === TERMS_ACCEPTANCE_REQUIRED_ERROR || result.error === 'forbidden'
-          ? 403
-          : 422;
-      return mobileError(result.error, status);
-    }
+    if (!result.ok) return mobileError(result.error, publishRefusalStatus(result.error));
     after(() => checkGameTextNow(result.id));
     return mobileJson(
       {
@@ -116,6 +108,15 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   });
+}
+
+/**
+ * 403 for a refusal of the member (a ban, the terms); 422 with the error as
+ * is for the request's own errors (the snapshot's fields, illegal moves, a
+ * blocked word), which the app shows rather than retries.
+ */
+function publishRefusalStatus(error: string): 403 | 422 {
+  return error === TERMS_ACCEPTANCE_REQUIRED_ERROR || error === 'forbidden' ? 403 : 422;
 }
 
 /**

@@ -34,11 +34,10 @@ function refusal(result: GameCommentWriteFailure) {
 /**
  * The signed-in member's edit of their own comment `commentId` on the game
  * `id` (`MobileGameCommentEditRequest`): 200 `{ success: true }`. The guard
- * and the rules are the web's edit (`editGameCommentForUser`, with the web's
- * rate limit): 404 `notFound` for a comment that is missing, deleted, on
- * another game or someone else's, so the app cannot learn that another
- * member's comment exists; 403 for the terms; 422 for the body errors and a
- * blocked word. A body that is not a JSON object is 400 `invalid_input`.
+ * and the rules are the web's edit, with the web's rate limit; refusals are
+ * answered by {@link gameCommentWriteErrorStatus}, so a comment that is
+ * missing, deleted, on another game or someone else's is alike 404
+ * `notFound`. A body that is not a JSON object is 400 `invalid_input`.
  *
  * The edited text is sent to the text check again once the response is out.
  */

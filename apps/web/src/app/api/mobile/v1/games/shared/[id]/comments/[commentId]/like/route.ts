@@ -15,15 +15,11 @@ type Params = { params: Promise<{ id: string; commentId: string }> };
  * `banned` / `profileRequired`, 429 past the like rate limit).
  *
  * Only a comment the member's comment list sends can be liked or unliked
- * (`isMobileGameCommentShown`, the same judgement as the list: a game the
- * app may show them, the comment's checked text unless it is their own, a
- * nameable author outside any block with them, no open report by them, a
- * parent that is sent too). Any other is 404 `notFound` before anything is
- * written, so the route cannot reach a comment the app never showed or
- * tell the member that a hidden one exists; a comment by a member in a
- * block relationship with them is among those. The write itself is the
- * web's (`setGameCommentLikeForUser`), which checks again that the comment
- * is live on a public game and refuses a block with 403.
+ * (the list's own judgement). Any other is 404 `notFound` before anything is
+ * written, so the route cannot reach a comment the app never showed or tell
+ * the member that a hidden one exists. The write itself is the web's
+ * (`setGameCommentLikeForUser`), which checks again that the comment is live
+ * on a public game.
  */
 async function setLike(request: Request, { params }: Params, liked: boolean) {
   return withMobileErrors('games/shared/[id]/comments/[commentId]/like', async () => {

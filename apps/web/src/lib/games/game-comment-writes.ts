@@ -2,28 +2,20 @@
  * Writing comments on published games: posting a comment or a reply, editing
  * and deleting one's own, and liking one.
  *
- * @design One core, two entry points. The web's Server Actions
- * (`games/shared/[id]/_actions/game-comments.ts`) and the mobile API's routes
- * (`api/mobile/v1/games/shared/[id]/comments/**`) call these functions once
- * they have authenticated the member in their own way (cookie session or
- * bearer token) and charged the same rate-limit budget (`RATE_LIMITS`).
- * Everything after that — the input rules, the terms check, the parent and
- * ply rules, the game's visibility, the block check, the write and the
- * notification — lives here only, so that the two entry points cannot drift
- * apart on what a member may write, whom it is refused for, or whom it
- * notifies. Publishing a game has the same shape
- * (`publish-game-for-author.ts`).
+ * @design One core, two entry points. The web's Server Actions and the mobile
+ * API's routes call these functions once they have authenticated the member
+ * in their own way (cookie session or bearer token) and charged the same
+ * rate-limit budget. Every rule after that lives here only, so that the two
+ * cannot drift apart on what a member may write, whom it is refused for, or
+ * whom it notifies.
  *
- * What stays in each entry point: authentication, the rate limit, the
- * profile requirement, the app's narrower rule for which games it may show,
- * and scheduling the immediate text check with `after()`. `after()` needs
- * the request's context, which a function shared with other callers cannot
- * assume, so it is called by the entry point once a write here succeeded.
+ * Authentication, the rate limit, the profile requirement and the app's
+ * narrower rule for which games it may show stay in each entry point, and so
+ * does scheduling the immediate text check: `after()` needs the request's
+ * context, which a function shared with other callers cannot assume.
  *
- * Errors are the web's codes (`invalid_input`, `invalid_body`,
- * `not_found`, `forbidden`, the blocked-word, terms and block errors); the
- * web returns them as they are and the app's routes map them to HTTP
- * statuses with {@link gameCommentWriteErrorStatus}.
+ * Errors are the web's codes; the web returns them as they are and the app's
+ * routes map them to HTTP statuses with {@link gameCommentWriteErrorStatus}.
  */
 import { eq } from 'drizzle-orm';
 import 'server-only';
@@ -50,7 +42,7 @@ import { createNotification } from '@/lib/notifications/notification';
 import { OBJECTIONABLE_CONTENT_ERROR, validateContentValue } from '@/lib/validations/content';
 import { UUID_RE } from '@/lib/validations/uuid';
 
-/** A refused write: one of the codes listed in the module comment. */
+/** A refused write, as one of the web's error codes. */
 export type GameCommentWriteFailure = { ok: false; error: string };
 
 /** The request to post a comment, as received; every field is checked here. */
@@ -79,14 +71,19 @@ export type AddedGameComment = {
 /** Narrows an edit or delete to the comments of one game (the app's URLs name both). */
 type CommentScope = { gameId?: string };
 
+const isUuid = (value: unknown): value is string =>
+  typeof value === 'string' && UUID_RE.test(value);
+
+/** A move of the game as a 0-based ply. */
+const isPly = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
 /**
- * Same body rule as topic posts (required, at most `MAX_CONTENT_LENGTH` once
- * trimmed, no blocked words). An empty or oversized body folds into a single
+ * The topic posts' body rule. An empty or oversized body folds into a single
  * `invalid_body` code: both forms enforce both client-side, so the
- * distinction never reaches a user. A blocked word is the exception — only
- * the server knows the list, so it keeps its own code
- * (`OBJECTIONABLE_CONTENT_ERROR`) and the thread can say why the comment
- * was refused.
+ * distinction never reaches a user. A blocked word keeps its own code — only
+ * the server knows the list, so the thread can say why the comment was
+ * refused.
  */
 function normalizeBody(body: unknown): { body: string } | { error: string } {
   const result = validateContentValue(body);
@@ -98,51 +95,37 @@ function normalizeBody(body: unknown): { body: string } | { error: string } {
 }
 
 /**
- * Post `userId`'s comment (or reply) on a published game. A top-level
- * comment is anchored to a move via `ply`; a reply (`parentId` set) inherits
- * its parent's ply, so a whole move's thread stays on one ply — the ply the
- * request sent for a reply is never used.
+ * Post `userId`'s comment (or reply) on a published game, writing nothing
+ * when any check refuses. A reply inherits its parent's ply, so a whole
+ * move's thread stays on one ply — the ply the request sent for a reply is
+ * never used.
  *
- * In order, each refusing before anything is written: the input
- * (`invalid_input`, `invalid_body`, the blocked-word error); the current
- * terms, since a comment is text other members read (checked before any
- * lookup); for a reply, a live parent on the same game (`not_found`); the
- * game itself, which must be one the shared-game page serves — for a reply
- * too, since the thread it joins is only as reachable as its game
- * (`not_found`); and a block between the writer and the person the comment
- * addresses (the parent's author for a reply, otherwise the game's owner).
+ * The current terms are required before any lookup: a comment is text other
+ * members read. A reply's game must be public too, since the thread it joins
+ * is only as reachable as its game.
  *
  * The notification mirrors the topic-post comment model: a top-level
  * comment notifies the game's owner as `new_comment_on_topic` (the mutable
  * "comments on your posts" toggle); a reply notifies the parent's author as
- * `reply`. The owner is not re-notified of replies within a thread. Either
- * recipient may be null (an account-less game, an anonymised author), which
- * `createNotification` ignores.
+ * `reply`, and the owner is not re-notified of replies within a thread. The
+ * addressee may be null (an account-less game, an anonymised author), and
+ * then nobody is notified.
  */
 export async function addGameCommentForUser(
   userId: string,
   input: AddGameCommentRequest
 ): Promise<{ ok: true; comment: AddedGameComment } | GameCommentWriteFailure> {
-  if (!input || typeof input.gameId !== 'string' || !UUID_RE.test(input.gameId)) {
-    return { ok: false, error: 'invalid_input' };
-  }
+  if (!input || !isUuid(input.gameId)) return { ok: false, error: 'invalid_input' };
   const gameId = input.gameId;
 
-  let ply: number | null | undefined =
-    input.ply == null
-      ? null
-      : typeof input.ply === 'number' && Number.isInteger(input.ply) && input.ply >= 0
-        ? input.ply
-        : undefined;
-  if (ply === undefined) return { ok: false, error: 'invalid_input' };
+  if (input.ply != null && !isPly(input.ply)) return { ok: false, error: 'invalid_input' };
+  let ply: number | null = isPly(input.ply) ? input.ply : null;
 
-  let parentId: string | null = null;
-  if (input.parentId != null) {
-    if (typeof input.parentId !== 'string' || !UUID_RE.test(input.parentId)) {
-      return { ok: false, error: 'invalid_input' };
-    }
-    parentId = input.parentId;
+  if (input.parentId != null && !isUuid(input.parentId)) {
+    return { ok: false, error: 'invalid_input' };
   }
+  const parentId: string | null = isUuid(input.parentId) ? input.parentId : null;
+  const isReply = parentId !== null;
 
   const normalized = normalizeBody(input.body);
   if ('error' in normalized) return { ok: false, error: normalized.error };
@@ -152,19 +135,19 @@ export async function addGameCommentForUser(
   if (termsError) return { ok: false, error: termsError.error };
 
   let parentAuthorId: string | null = null;
-  if (parentId !== null) {
+  if (isReply) {
     const parent = await getGameCommentParent(parentId);
     if (!parent || parent.gameId !== gameId) return { ok: false, error: 'not_found' };
     ply = parent.ply;
     parentAuthorId = parent.authorId;
   }
 
-  // `undefined` means missing, deleted or not public; `null` is an
-  // account-less game.
   const ownerId = await getPublicGameAuthorId(gameId);
-  if (ownerId === undefined) return { ok: false, error: 'not_found' };
+  const gameIsPublic = ownerId !== undefined;
+  if (!gameIsPublic) return { ok: false, error: 'not_found' };
 
-  const blocked = await assertNotBlocked(userId, parentId === null ? ownerId : parentAuthorId);
+  const addresseeId = isReply ? parentAuthorId : ownerId;
+  const blocked = await assertNotBlocked(userId, addresseeId);
   if (blocked) return { ok: false, error: blocked.error };
 
   const { id, createdAt, updatedAt } = await insertGameComment({
@@ -175,26 +158,14 @@ export async function addGameCommentForUser(
     body,
   });
 
-  // `gameId` rides in the metadata, as in a game-comment like's
-  // notification, to build the link `/games/shared/{gameId}?comment={id}`.
-  if (parentId === null) {
-    if (ownerId !== userId) {
-      createNotification({
-        userId: ownerId,
-        actorId: userId,
-        type: 'new_comment_on_topic',
-        targetType: 'game_comment',
-        targetId: id,
-        metadata: { gameId },
-      });
-    }
-  } else if (parentAuthorId !== userId) {
+  if (addresseeId !== userId) {
     createNotification({
-      userId: parentAuthorId,
+      userId: addresseeId,
       actorId: userId,
-      type: 'reply',
+      type: isReply ? 'reply' : 'new_comment_on_topic',
       targetType: 'game_comment',
       targetId: id,
+      // To build the link `/games/shared/{gameId}?comment={id}`.
       metadata: { gameId },
     });
   }
@@ -218,11 +189,11 @@ async function liveCommentAuthorId(
 
 /**
  * Replace the body of `userId`'s own comment in place (which bumps
- * `updated_at`, the "(edited)" label). Refused, in order: `invalid_input`
- * for an id that is not a UUID; the body errors of a new comment; the terms
- * — the comment may predate the current terms, and the edit is new text
- * others read; `not_found` for a missing or deleted comment (or one on
- * another game than `scope.gameId`); `forbidden` for someone else's.
+ * `updated_at`, the "(edited)" label), under a new comment's body rule. The
+ * current terms are required even though the comment may predate them: the
+ * edit is new text others read. A missing or deleted comment, or one on
+ * another game than `scope.gameId`, is `not_found`; someone else's is
+ * `forbidden`.
  */
 export async function editGameCommentForUser(
   userId: string,
@@ -230,9 +201,7 @@ export async function editGameCommentForUser(
   body: unknown,
   scope: CommentScope = {}
 ): Promise<{ ok: true; updatedAt: Date } | GameCommentWriteFailure> {
-  if (typeof commentId !== 'string' || !UUID_RE.test(commentId)) {
-    return { ok: false, error: 'invalid_input' };
-  }
+  if (!isUuid(commentId)) return { ok: false, error: 'invalid_input' };
   const normalized = normalizeBody(body);
   if ('error' in normalized) return { ok: false, error: normalized.error };
 
@@ -250,19 +219,15 @@ export async function editGameCommentForUser(
 
 /**
  * Delete `userId`'s own comment. A soft delete: the row stays, so replies
- * under it keep their place and the web draws a tombstone in its stead. Not
- * gated on the terms, like every deletion: it removes text rather than
- * publishing any. Refused with `invalid_input`, `not_found` and `forbidden`
- * as an edit is.
+ * under it keep their place. Not gated on the terms, like every deletion: it
+ * removes text rather than publishing any.
  */
 export async function deleteGameCommentForUser(
   userId: string,
   commentId: unknown,
   scope: CommentScope = {}
 ): Promise<{ ok: true } | GameCommentWriteFailure> {
-  if (typeof commentId !== 'string' || !UUID_RE.test(commentId)) {
-    return { ok: false, error: 'invalid_input' };
-  }
+  if (!isUuid(commentId)) return { ok: false, error: 'invalid_input' };
   const authorId = await liveCommentAuthorId(commentId, scope);
   if (authorId === undefined) return { ok: false, error: 'not_found' };
   if (authorId !== userId) return { ok: false, error: 'forbidden' };
@@ -276,8 +241,8 @@ export async function deleteGameCommentForUser(
  * (`target_type = 'game_comment'`): the owner is the comment's author, and
  * the game id rides in the notification so it can link to
  * `/games/shared/{gameId}?comment={commentId}` (the comment id is its
- * `targetId`). The web's toggle uses it as is; a deleted comment's like is
- * still recorded there, without a notification.
+ * `targetId`). Used as is, it still records a deleted comment's like, without
+ * a notification; {@link setGameCommentLikeForUser} refuses one.
  */
 export function gameCommentLikeTarget(commentId: string): EntityLikeTarget<string> {
   return {
@@ -308,10 +273,9 @@ async function likeableCommentAuthor(
 }
 
 /**
- * Set `userId`'s like on the comment `commentId` of game `gameId` to `liked`:
- * the app likes with `POST` and takes it back with `DELETE`, and asking for
- * the state the like is already in changes nothing, so a retried request
- * cannot undo itself. A fresh like notifies the author and is refused on a
+ * Set `userId`'s like on the comment `commentId` of game `gameId` to `liked`.
+ * Asking for the state the like is already in changes nothing, so a retried
+ * request cannot undo itself. A fresh like notifies the author and is refused on a
  * block, as the web's toggle is.
  *
  * Only a live comment on a public game may be liked (`notFound` otherwise),
@@ -341,10 +305,9 @@ export async function setGameCommentLikeForUser(
 const MAX_THREAD_DEPTH = 100;
 
 /**
- * The top-level comment of the thread that `parentId` belongs to: the
- * `threadId` the app files a new reply under. Walks up `parent_id`, through
- * deleted comments too — a soft delete keeps the row, so the chain is never
- * broken by one.
+ * The top-level comment of the thread that `parentId` belongs to. Walks up
+ * `parent_id`, through deleted comments too — a soft delete keeps the row, so
+ * the chain is never broken by one.
  */
 export async function getGameCommentThreadId(parentId: string): Promise<string> {
   let current = parentId;

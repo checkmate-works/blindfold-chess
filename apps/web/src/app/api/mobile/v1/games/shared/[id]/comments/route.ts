@@ -39,11 +39,8 @@ type Params = { params: Promise<{ id: string }> };
  * The guard is the game's page's: signed out is 401, suspended 403
  * `banned`, unregistered 403 `profileRequired`. 404 `notFound` for every
  * game the member may not be shown, whatever the reason, so the answer
- * cannot tell them that its author blocked them. Which comments are sent
- * (checked text, a nameable author, no block either way, no open report by
- * the member, a parent that is sent too) is `loadMobileGameComments`; the
- * member's own comments are sent before the check passes them, marked
- * `checked: false`.
+ * cannot tell them that its author blocked them. The member's own comments
+ * are sent before the text check passes them, marked `checked: false`.
  */
 export async function GET(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]/comments', async () => {
@@ -67,14 +64,11 @@ export async function GET(request: Request, { params }: Params) {
  *
  * The guard is the web's comment guard: the same rate limit, and a
  * registered member who is not suspended (401 signed out, 403 `banned` /
- * `profileRequired`). The game must be one the app may show the member
- * (`isMobileSharedGameShown`), which is narrower than the web's public
- * games; 404 `notFound` otherwise, the answer its page gives. The rest is
- * `addGameCommentForUser`, shared with the web: 403 for the terms and for a
- * block, 404 `notFound` for a reply to a missing comment, 422 for the body
- * errors and a blocked word (`moderation.inappropriateContent`, the web's
- * string). `ply` is not read for a reply, which takes its parent's. A body
- * that is not a JSON object is 400 `invalid_input`.
+ * `profileRequired`). The game must be one the app may show the member,
+ * which is narrower than the web's public games; 404 `notFound` otherwise,
+ * the answer its page gives. The rest is `addGameCommentForUser`, shared
+ * with the web, its refusals answered by `gameCommentWriteErrorStatus`. A
+ * body that is not a JSON object is 400 `invalid_input`.
  *
  * The new comment is sent to the text check once the response is out; until
  * the check passes it others do not see it, hence `checked: false`.
@@ -100,6 +94,7 @@ export async function POST(request: Request, { params }: Params) {
     const isReply = fields.parentId != null;
     const result = await addGameCommentForUser(userId, {
       gameId: id,
+      // A reply takes its parent's ply; whatever the app sent must not refuse it.
       ply: isReply ? null : fields.ply,
       parentId: fields.parentId,
       body: fields.body,

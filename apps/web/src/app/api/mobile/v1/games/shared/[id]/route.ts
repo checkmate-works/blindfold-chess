@@ -30,7 +30,7 @@ type Params = { params: Promise<{ id: string }> };
  * The same guard as the shared list: signed out is 401, suspended 403
  * `banned`, unregistered 403 `profileRequired`. 404 `notFound` for every game
  * the viewer may not be shown, whatever the reason, so the answer cannot
- * tell them that its author blocked them (`getMobileSharedGame`). The
+ * tell them that its author blocked them. The
  * viewer's own game is shown before the text check passes it.
  */
 export async function GET(request: Request, { params }: Params) {
@@ -49,10 +49,9 @@ export async function GET(request: Request, { params }: Params) {
 /**
  * The owner's edit of the title and description
  * (`MobileUpdateSharedGameRequest`): 200 `{ success: true }`, 404 `notFound`
- * for a game the member does not own, 403 for the terms, 422 for the field
- * and block-list errors (`updateSharedGameForOwner`). A body that is not a
- * JSON object is 400 `invalid_input`. The edited text is sent to the text
- * check again once the response is out.
+ * for a game the member does not own. A body that is not a JSON object is
+ * 400 `invalid_input`. The edited text is sent to the text check again once
+ * the response is out.
  */
 export async function PATCH(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]', async () => {
@@ -75,7 +74,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
 /**
  * The owner's withdrawal of the game (a soft delete): 200 `{ success: true }`,
- * 404 `notFound` for a game the member does not own (`deleteSharedGameForOwner`).
+ * 404 `notFound` for a game the member does not own.
  */
 export async function DELETE(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]', async () => {
