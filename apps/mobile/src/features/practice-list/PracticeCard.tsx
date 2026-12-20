@@ -1,10 +1,12 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { PracticeIcon, isPracticeIconName } from "@blindfold-chess/icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 
 import { DoneMark } from "../../components/DoneMark";
+import { useListIconGlyph } from "../../components/List";
 import {
   practiceModuleRoute,
   type MobilePracticeModule,
@@ -12,7 +14,7 @@ import {
 import { borderRadius, fontWeight, spacing, useTheme } from "../../theme";
 import { RankPill } from "../dojo/RankPill";
 import type { PracticeProgressLabel } from "./practice-progress";
-import { practiceModuleRank } from "./rank-filter";
+import { practiceMenuType, practiceModuleRank } from "./rank-filter";
 import { PracticeCardVisual } from "./PracticeCardVisual";
 
 type Props = {
@@ -31,7 +33,8 @@ type Props = {
  *
  * @description
  * Laid out like a phone app's link card and kept short, so a screen holds
- * several: the title with the rank's belt pill beside it, the worked
+ * several: the title after the practice's own icon (the web's card shows
+ * the same one, in the same blue) with the rank's belt pill beside it, the worked
  * example, then one footer line — the progress mark on the left ("Tried",
  * or "Tried n / N" while several challenges on its rank are under way) and
  * "Details ›" on the right, which says the card opens a page rather than
@@ -48,12 +51,14 @@ export function PracticeCard({
   onRankPress,
 }: Props) {
   const { colors } = useTheme();
+  const iconColor = useListIconGlyph("blue");
   const { t } = useTranslation();
   const router = useRouter();
   // practice.<i18nKey>.title / .description: the same keys as the module registry.
   const title = titleOverride ?? t(`practice.${module.i18nKey}.title`);
   const description = t(`practice.${module.i18nKey}.description`);
   const rank = practiceModuleRank(module);
+  const menuType = practiceMenuType(module);
   // ranks.names.mukyu, ranks.names.5kyu, ranks.names.4kyu,
   // ranks.names.3kyu, ranks.names.2kyu, ranks.names.1kyu, ranks.names.1dan
   const rankLabel = rank ? t(`ranks.names.${rank}`) : undefined;
@@ -81,9 +86,14 @@ export function PracticeCard({
       ]}
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          {title}
-        </Text>
+        <View style={styles.titleRow}>
+          {isPracticeIconName(menuType) && (
+            <PracticeIcon name={menuType} size={20} color={iconColor} />
+          )}
+          <Text style={[styles.title, { color: colors.foreground }]}>
+            {title}
+          </Text>
+        </View>
         {rank && rankLabel && (
           <RankPill
             slug={rank}
@@ -156,6 +166,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: spacing.sm,
+  },
+  // The icon sits on the title's first line (its 22pt line height), and a
+  // title that wraps continues under the title, not under the icon.
+  titleRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    paddingTop: 1,
   },
   title: {
     flex: 1,
