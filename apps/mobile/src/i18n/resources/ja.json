@@ -2175,6 +2175,67 @@
       "report": {
         "title": "{{name}} の対局を通報",
         "description": "対局の題名と説明が通報とともに運営に届きます。"
+      },
+      "sideLabel": "対局者の手番",
+      "statsTitle": "対局の内容",
+      "playerMoves": "対局者の手数",
+      "totalsNote": "待ったで取り消した手の分も含めた、対局全体の回数です。"
+    },
+    "comments": {
+      "moveTitle": "{{move}} へのコメント",
+      "gameTitle": "対局全体へのコメント",
+      "startTitle": "開始局面について",
+      "allTitle": "すべてのコメント",
+      "wholeGame": "対局全体",
+      "startPosition": "開始局面",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "{{label}} を盤に表示、コメント {{count}} 件",
+      "empty": "この手にはまだコメントがありません。",
+      "emptyGame": "この対局にはまだコメントがありません。",
+      "allEmpty": "まだコメントはありません。",
+      "loadFailed": "コメントを読み込めませんでした。タップしてやり直す",
+      "write": "コメントを書く",
+      "reply": "返信",
+      "replyTo": "{{name}} に返信",
+      "replyingTo": "{{name}} への返信",
+      "edited": "編集済み",
+      "inReview": "確認中",
+      "ownActions": "自分のコメントを編集・削除",
+      "edit": "編集",
+      "delete": "削除",
+      "legend": "コメント",
+      "deleteConfirm": {
+        "title": "このコメントを削除しますか？",
+        "message": "取り消せません。このコメントへの返信も表示されなくなります。",
+        "confirm": "削除"
+      },
+      "deleteFailed": "コメントを削除できませんでした。",
+      "composer": {
+        "newMoveTitle": "{{move}} にコメント",
+        "newGameTitle": "対局全体にコメント",
+        "newStartTitle": "開始局面にコメント",
+        "editTitle": "コメントを編集",
+        "label": "コメント",
+        "placeholder": "この局面で気づいたことを書く",
+        "remaining": "残り {{count}} 文字",
+        "checkNote": "確認が済むと他のメンバーに表示されます。通常は数秒です。",
+        "termsDescription": "コメントするには、現在の利用規約への同意が必要です。不適切な内容や迷惑行為は禁止しています。",
+        "submit": "投稿",
+        "replySubmit": "返信",
+        "save": "保存"
+      },
+      "errors": {
+        "inappropriate": "コメントに投稿できない語句が含まれています。",
+        "termsRequired": "コメントするには、現在の利用規約に同意してください。",
+        "blocked": "このメンバーとはやり取りできません。",
+        "invalidBody": "コメントは 2000 文字以内で入力してください。",
+        "profileRequired": "コメントする前にユーザー名を設定してください。",
+        "signedOut": "コメントするにはサインインしてください。",
+        "forbidden": "このアカウントではコメントできません。",
+        "rateLimited": "コメントの回数が多すぎます。しばらくしてからやり直してください。",
+        "notFound": "このコメントまたは対局はもうありません。",
+        "offline": "オフラインです。接続を確かめてからやり直してください。",
+        "generic": "うまくいきませんでした。やり直してください。"
       }
     }
   }

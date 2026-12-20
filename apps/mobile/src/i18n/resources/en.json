@@ -2175,6 +2175,67 @@
       "report": {
         "title": "Report {{name}}'s game",
         "description": "The game's title and description go to the moderators with your report."
+      },
+      "sideLabel": "Played as",
+      "statsTitle": "How the game was played",
+      "playerMoves": "Player's moves",
+      "totalsNote": "Counted over the whole game, including moves taken back."
+    },
+    "comments": {
+      "moveTitle": "Comments on {{move}}",
+      "gameTitle": "Comments on the game",
+      "startTitle": "About the starting position",
+      "allTitle": "All comments",
+      "wholeGame": "Whole game",
+      "startPosition": "Starting position",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Show {{label}} on the board, {{count}} comments",
+      "empty": "No comments on this move yet.",
+      "emptyGame": "No comments on the game yet.",
+      "allEmpty": "No comments yet.",
+      "loadFailed": "Couldn't load the comments. Tap to try again.",
+      "write": "Write a comment",
+      "reply": "Reply",
+      "replyTo": "Reply to {{name}}",
+      "replyingTo": "Replying to {{name}}",
+      "edited": "Edited",
+      "inReview": "In review",
+      "ownActions": "Edit or delete your comment",
+      "edit": "Edit",
+      "delete": "Delete",
+      "legend": "Comments",
+      "deleteConfirm": {
+        "title": "Delete this comment?",
+        "message": "It can't be undone. Replies to it are no longer shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the comment.",
+      "composer": {
+        "newMoveTitle": "Comment on {{move}}",
+        "newGameTitle": "Comment on the game",
+        "newStartTitle": "Comment on the starting position",
+        "editTitle": "Edit comment",
+        "label": "Comment",
+        "placeholder": "Share what you see in this position",
+        "remaining": "{{count}} characters left",
+        "checkNote": "Other members see it once it has been checked, usually within seconds.",
+        "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated.",
+        "submit": "Post",
+        "replySubmit": "Reply",
+        "save": "Save"
+      },
+      "errors": {
+        "inappropriate": "The comment contains words that can't be posted.",
+        "termsRequired": "Agree to the current Terms of Service to comment.",
+        "blocked": "You can't interact with this member.",
+        "invalidBody": "Enter a comment of up to 2000 characters.",
+        "profileRequired": "Set your username before commenting.",
+        "signedOut": "Sign in to comment.",
+        "forbidden": "Your account can't comment.",
+        "rateLimited": "Too many comments. Wait a moment and try again.",
+        "notFound": "This comment or game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
       }
     }
   }

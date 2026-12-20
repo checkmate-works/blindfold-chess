@@ -18,6 +18,7 @@ import {
   likePath,
   resetSharedGameLikesForTests,
   toggleLike,
+  writeLike,
 } from "./likes-api";
 
 const api = vi.mocked(callMobileApi);
@@ -178,5 +179,29 @@ describe("a published game's like", () => {
     api.mockResolvedValueOnce("offline");
     await expect(toggleLike(sharedGame)).resolves.toBe("failed");
     expect(api).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("writeLike", () => {
+  const path = "/games/shared/g/comments/c/like";
+
+  it("sends the method it is given and returns the server's state", async () => {
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 3 }));
+    await expect(writeLike(path, "DELETE")).resolves.toEqual({
+      liked: false,
+      likeCount: 3,
+    });
+    expect(api).toHaveBeenCalledWith(path, { method: "DELETE" });
+  });
+
+  it("names a missing username, passes signedOut through, and fails otherwise", async () => {
+    api.mockResolvedValueOnce(json({ error: "profileRequired" }, 403));
+    await expect(writeLike(path, "POST")).resolves.toBe("profileRequired");
+    api.mockResolvedValueOnce("signedOut");
+    await expect(writeLike(path, "POST")).resolves.toBe("signedOut");
+    api.mockResolvedValueOnce(json({ error: "moderation.blocked" }, 403));
+    await expect(writeLike(path, "POST")).resolves.toBe("failed");
+    api.mockResolvedValueOnce(json({ liked: "yes" }));
+    await expect(writeLike(path, "POST")).resolves.toBe("failed");
   });
 });

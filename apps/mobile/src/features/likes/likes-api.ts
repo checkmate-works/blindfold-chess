@@ -118,9 +118,7 @@ export async function fetchLikeState(
  * the like last confirmed for it (see {@link sharedGameLikes}); with none
  * known yet, the like is read first.
  */
-export async function toggleLike(
-  target: LikeTarget,
-): Promise<LikeState | "signedOut" | "profileRequired" | "failed"> {
+export async function toggleLike(target: LikeTarget): Promise<LikeWriteResult> {
   let method: "POST" | "DELETE" = "POST";
   if (target.kind === "sharedGame") {
     let liked = sharedGameLikes.get(target.id);
@@ -132,7 +130,36 @@ export async function toggleLike(
     method = liked ? "DELETE" : "POST";
   }
   likeWrites += 1;
-  const response = await callMobileApi(likePath(target), { method });
+  const state = await writeLike(likePath(target), method);
+  if (typeof state !== "string" && target.kind === "sharedGame") {
+    sharedGameLikes.set(target.id, state.liked);
+  }
+  return state;
+}
+
+/**
+ * The result of a like's write: the state the server now holds, or why
+ * there is none (as {@link toggleLike} names them).
+ */
+export type LikeWriteResult =
+  LikeState | "signedOut" | "profileRequired" | "failed";
+
+/**
+ * Sends one like write to `path` and reads the state it answers. Never
+ * rejects.
+ *
+ * Exported for the likes whose route has no toggle and no state of its own
+ * to read: a comment on a published game
+ * (`/games/shared/[id]/comments/[commentId]/like`) is liked with `POST` and
+ * unliked with `DELETE`, each idempotent, and its like and total come with
+ * the comment list. The caller says which way the press goes, from the
+ * heart it drew, so a retried request can never flip it the wrong way.
+ */
+export async function writeLike(
+  path: string,
+  method: "POST" | "DELETE",
+): Promise<LikeWriteResult> {
+  const response = await callMobileApi(path, { method });
   if (response === "signedOut") return "signedOut";
   if (typeof response === "string") return "failed";
   if (response.status === 403) {
@@ -140,9 +167,5 @@ export async function toggleLike(
     if (code === "profileRequired") return "profileRequired";
     return "failed";
   }
-  const state = await readState(response);
-  if (state !== "failed" && target.kind === "sharedGame") {
-    sharedGameLikes.set(target.id, state.liked);
-  }
-  return state;
+  return readState(response);
 }
