@@ -1,6 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  Share,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
   ScrollView,
   StyleSheet,
   Text,
@@ -8,25 +13,20 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useNavigation, useRouter } from "expo-router";
+import { useNavigation } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { generatePgn } from "@blindfold-chess/features/chess-core";
-import { winnerSide } from "@blindfold-chess/features/game-record";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
 import {
   BottomBar,
-  Button,
   Card,
   ListRow,
   ListSection,
-  ModeButtonRow,
   Screen,
   SectionTitle,
 } from "../../components";
 import { MoveHistory } from "../ai-game/components";
 import { useChessBoardSize } from "../ai-game/components/ChessBoard";
-import { deleteSavedGame, type SavedGame } from "./game-history";
 import {
   AidMarkerLegend,
   OperationSummarySection,
@@ -48,71 +48,75 @@ import {
   reviewPositions,
   reviewTerminationMark,
 } from "./review-replay";
+import type { ReviewedGame } from "./reviewed-game";
 import { SideMark } from "./SideMark";
 import { useAutoReplay } from "../recall/hooks/useAutoReplay";
 import { useContentWidth } from "../../layout";
 import { HeaderIconButton } from "../../navigation/HeaderIconButton";
-import { postScreenNotice } from "../../navigation/screen-notice";
-import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 
-/** PGN result token for the player's result and colour. */
-function resultToken(game: SavedGame): string {
-  // PGN's token for a game still being played.
-  if (game.result === undefined) return "*";
-  const winner = winnerSide(game.result, game.playerColor);
-  if (winner === null) return "1/2-1/2";
-  return winner === "white" ? "1-0" : "0-1";
-}
+export type GameReviewProps = {
+  game: ReviewedGame;
+  /**
+   * The game as PGN, shown under its toggle. The screen builds it
+   * (`reviewedGamePgn`): the players' names are the screen's, and its own
+   * actions (share, recall) use the same text.
+   */
+  pgn: string;
+  /**
+   * Rows the screen adds to the game's facts, between the side and the
+   * date: what it says about the opponent (the engine's level, its Elo).
+   * One `ListRow`, or an array of them: `ListSection` draws its separators
+   * between its direct children, so rows wrapped in a fragment would run
+   * together.
+   */
+  facts?: ReactNode;
+  /** The screen's rarer actions, which end the page (share, delete). */
+  actions?: ReactNode;
+  /**
+   * The screen's main action, pinned under the page in a `BottomBar`
+   * (resume, recall). Without one the page runs to the bottom edge.
+   */
+  footer?: ReactNode;
+  /**
+   * Drawn last over the scrolling page, above the bottom bar: the screen's
+   * snackbar (`ScreenNoticeSnackbar`).
+   */
+  notice?: ReactNode;
+};
 
 /**
- * The game as PGN with real headers: chess.js fills the seven required tags
- * with "?" placeholders, so those are replaced with the date, the players
- * and the result; `SetUp` / `FEN` from a custom start are kept.
- */
-function pgnOf(game: SavedGame, you: string, engine: string): string {
-  const generated = generatePgn(game.moves, game.startingFen);
-  if (!generated.ok) return game.moves.join(" ");
-  const lines = generated.value.split("\n");
-  const kept = lines.filter((l) => /^\[(SetUp|FEN) /.test(l));
-  const movetext = lines
-    .filter((l) => !l.startsWith("["))
-    .join(" ")
-    .trim()
-    .replace(/\s*\*$/, "");
-  const result = resultToken(game);
-  const date = game.finishedAt.slice(0, 10).replace(/-/g, ".");
-  const [white, black] =
-    game.playerColor === "white" ? [you, engine] : [engine, you];
-  return [
-    `[Date "${date}"]`,
-    `[White "${white}"]`,
-    `[Black "${black}"]`,
-    `[Result "${result}"]`,
-    ...kept,
-    "",
-    `${movetext} ${result}`,
-  ].join("\n");
-}
-
-/**
- * One saved game, reviewed: its board stepped through from the start to the
- * end with every piece shown, the moves (a tap shows that position), the
- * game's facts, how it was played (the aid and mistakes the device
- * recorded, the display settings it started under and their changes), and
- * the ways to use it — resume a game in progress, replay it from memory in
- * recall, share the PGN, or delete it.
+ * One game, reviewed: its board stepped through from the start to the end
+ * with every piece shown, the moves (a tap shows that position), the game's
+ * facts, how it was played (the aid and mistakes recorded, the display
+ * settings it started under and their changes) and its PGN, followed by
+ * whatever the screen does with the game.
+ *
+ * Both a game saved on the device (`app/play/games/[id].tsx`) and a game a
+ * member published are reviewed here, from the one `ReviewedGame` shape
+ * either converts to. They hold the same records (per-move operation logs,
+ * the start-of-game display settings and their change log), and the board,
+ * the move list and the record sections are already built out for them:
+ * two screens drawing them apart would let a fix reach only one. What each
+ * screen does with the game (resume, recall, share, delete, publish, its
+ * words for the opponent) comes in through `facts`, `actions` and `footer`.
  *
  * The board comes first and the moves straight under it, so a move tapped
  * in the list and the board it moves stay close together; a move that took
  * aid carries a coloured dot, and the line under the board breaks down the
- * move shown. Resume (or recall, for a finished game) is pinned under the
- * page, since the review pushes everything after the board below the fold;
- * the rarer Share and Delete end the page.
+ * move shown. The footer's action is pinned under the page, since the
+ * review pushes everything after the board below the fold; the rarer
+ * actions end the page. The board's flip is the header's, set here.
  */
-export function GameReview({ game }: { game: SavedGame }) {
+export function GameReview({
+  game,
+  pgn,
+  facts,
+  actions,
+  footer,
+  notice,
+}: GameReviewProps) {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
   const { colors } = useTheme();
   const width = useContentWidth();
   // The board is only looked at here, so it keeps the column's margins
@@ -145,7 +149,6 @@ export function GameReview({ game }: { game: SavedGame }) {
     });
   }, [navigation, t]);
   const [pgnShown, setPgnShown] = useState(false);
-  const inProgress = game.result === undefined;
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const logsByMoveIndex = useMemo(
@@ -153,10 +156,11 @@ export function GameReview({ game }: { game: SavedGame }) {
       operationLogsByMoveIndex({
         moves,
         startingFen,
+        setupPlies: game.setupPlies,
         playerColor: game.playerColor,
         operationLogs: game.operationLogs,
       }),
-    [moves, startingFen, game.playerColor, game.operationLogs],
+    [moves, startingFen, game.setupPlies, game.playerColor, game.operationLogs],
   );
   const markers = aidMarkersIn(logsByMoveIndex.values());
   const summary = summarizeOperations(game);
@@ -169,40 +173,8 @@ export function GameReview({ game }: { game: SavedGame }) {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-  const pgn = pgnOf(
-    game,
-    t("gameHistory.you"),
-    t("gameHistory.engine", { level: game.skillLevel }),
-  );
-
-  const handleDelete = () => {
-    // No confirmation: the notice the list shows carries Undo, which is
-    // the cheaper safeguard for a deletion that can be taken back (HIG:
-    // no alert for a common, undoable action). Deleted: the list it goes
-    // back to says so. Not deleted: this page stays and says so, rather
-    // than nothing happening.
-    void deleteSavedGame(game.id).then(
-      () => {
-        router.back();
-        postScreenNotice({ kind: "gameDeleted", game });
-      },
-      () => postScreenNotice({ kind: "gameDeleteFailed" }),
-    );
-  };
-
-  const resume = () =>
-    router.push({
-      pathname: "/play/ai-game/session",
-      params: { resume: game.id },
-    });
-  const recall = () =>
-    router.push({
-      pathname: "/practice/recall/session",
-      params: { pgn, color: game.playerColor },
-    });
-
   return (
-    <Screen edges={[]}>
+    <Screen edges={footer ? [] : ["bottom"]}>
       <View style={styles.body}>
         <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
           <ReviewBoard
@@ -263,22 +235,21 @@ export function GameReview({ game }: { game: SavedGame }) {
               title={t("gameHistory.resultLabel")}
               value={
                 game.result
-                  ? t(`gameHistory.result.${game.result}`)
+                  ? // gameHistory.result.{win,loss,draw}
+                    t(`gameHistory.result.${game.result}`)
                   : t("gameHistory.inProgress")
               }
             />
             <ListRow
               title={t("gameHistory.sideLabel")}
               trailing={<SideMark side={game.playerColor} />}
+              // gameHistory.side.{white,black}
               accessibilityLabel={`${t("gameHistory.sideLabel")}: ${t(`gameHistory.side.${game.playerColor}`)}`}
             />
-            <ListRow
-              title={t("gameHistory.levelLabel")}
-              value={String(game.skillLevel)}
-            />
+            {facts}
             <ListRow
               title={t("gameHistory.dateLabel")}
-              value={new Date(game.finishedAt).toLocaleString(i18n.language)}
+              value={new Date(game.playedAt).toLocaleString(i18n.language)}
             />
           </ListSection>
 
@@ -335,44 +306,14 @@ export function GameReview({ game }: { game: SavedGame }) {
             )}
           </View>
 
-          <View style={styles.secondaryActions}>
-            <Button
-              title={t("gameHistory.share")}
-              variant="outline"
-              fullWidth
-              onPress={() => void Share.share({ message: pgn })}
-            />
-            <Button
-              title={t("gameHistory.delete")}
-              variant="ghost"
-              fullWidth
-              onPress={handleDelete}
-              textStyle={{ color: colors.destructive }}
-            />
-          </View>
+          {actions ? (
+            <View style={styles.secondaryActions}>{actions}</View>
+          ) : null}
         </ScrollView>
-        <ScreenNoticeSnackbar />
+        {notice}
       </View>
 
-      <BottomBar>
-        {inProgress ? (
-          <ModeButtonRow
-            secondary={{ title: t("gameHistory.recall"), onPress: recall }}
-            primary={{
-              title: t("gameHistory.resume"),
-              icon: "play",
-              onPress: resume,
-            }}
-          />
-        ) : (
-          <Button
-            title={t("gameHistory.recall")}
-            size="lg"
-            fullWidth
-            onPress={recall}
-          />
-        )}
-      </BottomBar>
+      {footer ? <BottomBar>{footer}</BottomBar> : null}
     </Screen>
   );
 }
