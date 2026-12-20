@@ -2069,5 +2069,57 @@
     "openFailedMessage": "Abre esta dirección en tu navegador:\n{{url}}",
     "copyLink": "Copiar enlace",
     "close": "Cerrar"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publicar partida",
+      "editTitle": "Editar partida publicada",
+      "titleLabel": "Título",
+      "titlePlaceholder": "p. ej. Mi primera victoria a ciegas",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Qué pasó en esta partida",
+      "checkNote": "Los demás miembros la verán cuando se haya revisado, lo que tarda hasta unos 10 minutos.",
+      "termsDescription": "Acepta los Términos de Servicio vigentes para publicar. No se tolera el contenido inapropiado ni el comportamiento abusivo.",
+      "submit": "Publicar",
+      "save": "Guardar",
+      "gameUnavailable": "Esta partida no se puede publicar.",
+      "loadFailed": "No se pudo cargar la partida publicada.",
+      "retry": "Reintentar",
+      "problems": {
+        "titleRequired": "Escribe un título.",
+        "titleTooLong": "El título es demasiado largo.",
+        "descriptionTooLong": "La descripción es demasiado larga."
+      },
+      "errors": {
+        "inappropriate": "El título o la descripción contiene palabras que no se pueden publicar.",
+        "termsRequired": "Acepta los Términos de Servicio vigentes para publicar.",
+        "invalidTitle": "Escribe un título de hasta 120 caracteres.",
+        "invalidDescription": "La descripción puede tener hasta 2000 caracteres.",
+        "profileRequired": "Elige tu nombre de usuario antes de publicar.",
+        "signedOut": "Inicia sesión para publicar.",
+        "forbidden": "Tu cuenta no puede publicar partidas.",
+        "rateLimited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+        "notFound": "Esta partida publicada ya no existe.",
+        "offline": "Sin conexión. Revisa tu conexión e inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      },
+      "row": {
+        "statusLabel": "Publicación",
+        "publish": "Publicar",
+        "publishDescription": "Comparte esta partida con otros miembros",
+        "published": "Publicada",
+        "edit": "Editar partida publicada",
+        "withdraw": "Retirar publicación"
+      },
+      "withdrawConfirm": {
+        "title": "¿Retirar esta partida?",
+        "message": "Desaparece de las partidas compartidas y se pierden sus me gusta. No se puede deshacer.",
+        "confirm": "Retirar"
+      },
+      "publishedNotice": "Partida publicada. Los demás la verán tras revisarla (hasta unos 10 minutos).",
+      "updatedNotice": "Cambios guardados. Los demás los verán tras revisarlos (hasta unos 10 minutos).",
+      "withdrawnNotice": "Publicación retirada",
+      "withdrawFailedNotice": "No se pudo retirar la partida. Inténtalo de nuevo."
+    }
   }
 }

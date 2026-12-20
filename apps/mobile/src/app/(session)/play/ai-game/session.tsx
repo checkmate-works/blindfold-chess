@@ -291,7 +291,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // this game's settings. A game resumed from the play tab or the saved
   // games has no setup underneath, so the setup is opened over
   // whatever is (`closeOnto`); it is also the fallback with nothing below.
-  const { closeOnto, closeToMenu } = useCloseSession("/play/ai-game");
+  const { closeOnto, closeToMenu, closeAndPush } =
+    useCloseSession("/play/ai-game");
   const closeToSetup = () => closeOnto("play/ai-game/index", "/play/ai-game");
 
   const ai = useAiVersus(skillLevel);
@@ -787,7 +788,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // would have been sent (`gameWinQualification`, the server's predicates),
   // and the finish sheet names the rank with a way to sign up, as the web's
   // finish dialog does.
-  const { status: authStatus } = useAuth();
+  const { status: authStatus, account } = useAuth();
   const guestPromotionRank =
     authStatus === "signedOut" && rankEvidence
       ? gameWinQualification({ ...rankEvidence, operationLogs: null })
@@ -812,6 +813,29 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       () => router.push("/sign-up"),
       SHEET_SWAP_MS,
     );
+  };
+
+  // Publishing is for registered members (a game published without an
+  // account is never shown in the app): signed out, the finish sheet's
+  // Publish leads to sign-up as the rank pitch does, and without a username
+  // to choosing one, both over the game after the sheet has gone down. A
+  // member goes on to the publish form, a root-stack screen, so the session
+  // closes first instead of pushing it from inside the modal.
+  const openPublish = () => {
+    if (authStatus === "signedOut") {
+      openSignUp();
+      return;
+    }
+    setFinishSheetOpen(false);
+    if (account?.username === null) {
+      if (signUpTimer.current) clearTimeout(signUpTimer.current);
+      signUpTimer.current = setTimeout(
+        () => router.push("/setup-username"),
+        SHEET_SWAP_MS,
+      );
+      return;
+    }
+    closeAndPush({ pathname: "/play/games/publish", params: { gameId } });
   };
 
   // A signed-out player leaving a finished game is offered an account
@@ -1183,6 +1207,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           onRecall={
             game.moves.length > 0
               ? () => openRecall(() => setFinishSheetOpen(false))
+              : undefined
+          }
+          // No move: never saved, nothing to publish. No backend (or the
+          // session still being read): nowhere to publish to.
+          onPublish={
+            game.moves.length > 0 &&
+            (authStatus === "signedIn" || authStatus === "signedOut")
+              ? openPublish
               : undefined
           }
           guestPromotion={

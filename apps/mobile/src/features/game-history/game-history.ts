@@ -57,6 +57,21 @@ export type SavedGame = {
    * cannot shrink, so that resuming cannot reset them either.
    */
   operationTotals?: OperationTotals;
+  /**
+   * The shared game this game was published as (`POST /games/shared`'s
+   * `id`), until it is withdrawn: what tells a published game from one that
+   * can still be published, and what its edit and withdrawal name.
+   *
+   * Kept on the game rather than in a store of its own (the web keeps its
+   * published ids apart, in `shared-game-store`) because the game exists
+   * only on this device and the server never learns its local id, so only
+   * the game can say it was published; a separate store would have to be
+   * kept in step with every deletion and restore of a game. Withdrawing
+   * removes it (`clearGamePublished`), which makes the game publishable
+   * again. A value that is not a string is dropped as the games are read,
+   * never the game with it.
+   */
+  sharedGameId?: string;
 };
 
 /** A saved game that can still be played on. */
@@ -169,13 +184,31 @@ function withCheckedRankRecord(game: SavedGame): SavedGame {
   };
 }
 
+/**
+ * Drops a `sharedGameId` that is not a non-empty string, keeping the game:
+ * a game is the player's whatever its publication record holds, and one
+ * whose record cannot be read is offered for publishing again rather than
+ * lost.
+ */
+function withCheckedSharedGameId(game: SavedGame): SavedGame {
+  const { sharedGameId, ...rest } = game as SavedGame & {
+    sharedGameId?: unknown;
+  };
+  return typeof sharedGameId === "string" && sharedGameId !== ""
+    ? { ...rest, sharedGameId }
+    : rest;
+}
+
 /** Reads a stored payload, dropping anything that is not a saved game. */
 export function parseSavedGames(raw: string | null): SavedGame[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed)
-      ? parsed.filter(isSavedGame).map(withCheckedRankRecord)
+      ? parsed
+          .filter(isSavedGame)
+          .map(withCheckedRankRecord)
+          .map(withCheckedSharedGameId)
       : [];
   } catch {
     return [];
@@ -185,6 +218,11 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
 /**
  * Newest first. A game already kept is replaced whatever the count; a new
  * one throws {@link GameLimitReachedError} when there is no room for it.
+ *
+ * The replaced game's `sharedGameId` carries over to a `game` that has none:
+ * the session writes the game it plays, which never knows it was published,
+ * and a late write of it must not make a published game publishable twice.
+ * Only `clearGamePublished` takes the id away.
  */
 export function withGameAdded(
   games: SavedGame[],
@@ -194,7 +232,34 @@ export function withGameAdded(
   if (others.length === games.length && !hasRoomForNewGame(games)) {
     throw new GameLimitReachedError();
   }
-  return [game, ...others];
+  const sharedGameId =
+    game.sharedGameId ?? games.find((g) => g.id === game.id)?.sharedGameId;
+  return [sharedGameId ? { ...game, sharedGameId } : game, ...others];
+}
+
+/**
+ * Records on the game `id` that it was published as `sharedGameId`. A game
+ * no longer kept is left alone: there is nothing to mark, and adding it back
+ * would undo its deletion.
+ */
+export function withGamePublished(
+  games: SavedGame[],
+  id: string,
+  sharedGameId: string,
+): SavedGame[] {
+  return games.map((g) => (g.id === id ? { ...g, sharedGameId } : g));
+}
+
+/** Forgets that the game `id` was published: it can be published again. */
+export function withGameUnpublished(
+  games: SavedGame[],
+  id: string,
+): SavedGame[] {
+  return games.map((g) => {
+    if (g.id !== id || g.sharedGameId === undefined) return g;
+    const { sharedGameId: _withdrawn, ...rest } = g;
+    return rest;
+  });
 }
 
 /**
@@ -277,6 +342,19 @@ export function saveGame(game: SavedGame): Promise<void> {
 
 export function deleteSavedGame(id: string): Promise<void> {
   return enqueueWrite((games) => games.filter((g) => g.id !== id));
+}
+
+/** See {@link withGamePublished}. */
+export function markGamePublished(
+  id: string,
+  sharedGameId: string,
+): Promise<void> {
+  return enqueueWrite((games) => withGamePublished(games, id, sharedGameId));
+}
+
+/** See {@link withGameUnpublished}. */
+export function clearGamePublished(id: string): Promise<void> {
+  return enqueueWrite((games) => withGameUnpublished(games, id));
 }
 
 /** Undoes `deleteSavedGame`: see {@link withGameRestored}. */
