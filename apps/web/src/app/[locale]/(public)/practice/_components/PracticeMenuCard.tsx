@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import type { PracticeLevel } from '@blindfold-chess/features/practice-registry';
 import { PracticeIcon } from '@blindfold-chess/icons';
 import { HiChevronRight } from 'react-icons/hi2';
 
@@ -6,6 +7,7 @@ import type { RankSlug } from '@/lib/db/data/ranks';
 import type { PracticeMenuType } from '@/lib/db/practice-menu-types';
 
 import { PracticeCardVisual } from '@/app/[locale]/(public)/practice/_components/PracticeCardVisual';
+import { PracticeLevelDots } from '@/app/[locale]/(public)/practice/_components/PracticeLevelDots';
 import { PracticeProgressChip } from '@/app/[locale]/(public)/practice/_components/PracticeProgressChip';
 import { PracticeRankBadge } from '@/app/[locale]/(public)/practice/_components/PracticeRankBadge';
 
@@ -22,6 +24,12 @@ type Props = {
   menuType: PracticeMenuType;
   /** Practice route, locale-prefixed by `Link`. */
   href: string;
+  /**
+   * The module's difficulty band and its name, drawn as a small line above
+   * the title. The list is narrowed by rank, so this is what tells a reader
+   * how hard a practice is — above all one that no rank asks for.
+   */
+  level: { readonly band: PracticeLevel; readonly label: string };
   /**
    * The rank this practice belongs to, or `null` when no rank asks for it —
    * then no badge is drawn. A "no rank" label is not worth the space:
@@ -46,7 +54,8 @@ type Props = {
 
 /**
  * A practice module's entry in the practice list, laid out as the app's
- * practice card: the title with the rank's belt badge beside it, the worked
+ * practice card: the difficulty band over the title, the title with the
+ * rank's belt badge beside it, the worked
  * example, then one footer line — the progress chip on the left ("Tried",
  * or "Tried n / N" while several challenges on its rank are under way) and
  * "Details ›" on the right, which says the card opens a page rather than
@@ -64,6 +73,7 @@ export function PracticeMenuCard({
   title,
   menuType,
   href,
+  level,
   rank,
   labels,
   locale,
@@ -74,6 +84,10 @@ export function PracticeMenuCard({
 
   return (
     <div className="relative flex h-full flex-col gap-2.5 rounded-2xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/30 focus-within:border-primary/30">
+      <p className="-mb-1.5 flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <PracticeLevelDots level={level.band} />
+        <span className="truncate">{level.label}</span>
+      </p>
       <div className="flex items-start gap-2">
         {/* `min-w-0`: without it the title's own content is the card's
             minimum width, and on a 320px phone a long title beside the rank

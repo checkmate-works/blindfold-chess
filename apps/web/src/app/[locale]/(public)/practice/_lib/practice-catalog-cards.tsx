@@ -1,5 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
+import { practiceLevel } from '@blindfold-chess/features/practice-registry';
+
 import { CHALLENGE_MENU_TYPES, type PracticeMenuType } from '@/lib/practice/registry';
 
 import type { PracticeListItem } from '@/app/[locale]/(public)/practice/_components/PracticeList';
@@ -32,6 +34,13 @@ export async function buildPracticeCards(
     // Raw: the chip fills in the counts on the client.
     triedCount: tPractice.raw('triedCount') as string,
   };
+  const levelLabels = {
+    beginner: tPractice('levelBeginner'),
+    intermediate: tPractice('levelIntermediate'),
+    advanced: tPractice('levelAdvanced'),
+    expert: tPractice('levelExpert'),
+    introduction: tPractice('levelIntroduction'),
+  };
 
   return entries.map((practice) => {
     const rankSlug = getRankSlugForMenuType(practice.menuType);
@@ -46,6 +55,10 @@ export async function buildPracticeCards(
           locale={locale}
           href={`/practice/${practice.id}`}
           labels={labels}
+          level={{
+            band: practiceLevel(practice.menuType),
+            label: levelLabels[practiceLevel(practice.menuType)],
+          }}
           headingLevel={headingLevel}
           title={t(practice.titleKey)}
           menuType={practice.menuType}
