@@ -1566,7 +1566,6 @@
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
-      "replyPending": "Aguardando sua jogada",
       "progress": "Lance {{done}} de {{total}}",
       "hint": "Dica",
       "hintPlayed": "Dica: {{move}} foi jogado por você"
@@ -2012,7 +2011,7 @@
     },
     "reply": {
       "title": "A resposta do adversário",
-      "body": "Depois de um lance certo, o adversário responde e o lance aparece na faixa acima do tabuleiro (também com vibração e aviso falado). Os pontos contam os lances que você já resolveu."
+      "body": "Depois de um lance certo, o adversário responde e o lance aparece no topo da tela, ao lado do × (também com vibração e aviso falado). Os pontos abaixo dele contam os lances que você já resolveu."
     },
     "peek": {
       "title": "Olhar o tabuleiro",

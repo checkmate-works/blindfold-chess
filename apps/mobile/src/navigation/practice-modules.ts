@@ -28,9 +28,13 @@ import type { PracticeModuleSlug } from "@blindfold-chess/features/practice-regi
  * @property hasTraining - The module also has an untimed `training` screen
  *   next to its timed session.
  * @property sessionHeader - The timed session sits under a stack header with
- *   the module's name and the ×; see `ModuleRoute`. Every module has it now:
- *   each moved to it together with its setup screen's port to the web's
- *   layout.
+ *   the module's name and the ×; see `ModuleRoute`. Every module has it but
+ *   recall and the puzzle: each moved to it together with its setup
+ *   screen's port to the web's layout, and those two then left it for the
+ *   AI game's own top row (`SessionTopBar`). Their board and move input
+ *   dock are the AI game's, which fit a phone's screen only with nothing
+ *   between that row and the board; the stack header left them a row of
+ *   their own for the last move to show, and the dock had to be scrolled to.
  * @property howToPlayOnSetup - The setup screen shows the how-to-play text
  *   itself (`HowToPlaySection`), so the help sheet leaves that page out; see
  *   `helpPagesFor`.
@@ -177,13 +181,11 @@ export const MOBILE_PRACTICE_MODULES: readonly MobilePracticeModule[] = [
     slug: "recall",
     i18nKey: "recall",
     icon: "repeat-outline",
-    sessionHeader: true,
   },
   {
     slug: "puzzle",
     i18nKey: "puzzle",
     icon: "extension-puzzle-outline",
-    sessionHeader: true,
   },
 ];
 

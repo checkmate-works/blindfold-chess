@@ -1566,7 +1566,6 @@
       "whitePlayed": "Blancas juegan {{move}}",
       "blackPlayed": "Negras juegan {{move}}",
       "replyLabel": "Respuesta del rival",
-      "replyPending": "Esperando tu jugada",
       "progress": "Jugada {{done}} de {{total}}",
       "hint": "Pista",
       "hintPlayed": "Pista: se jugó {{move}} por ti"
@@ -2012,7 +2011,7 @@
     },
     "reply": {
       "title": "La respuesta del rival",
-      "body": "Tras una jugada correcta, el rival responde y su jugada aparece en la franja sobre el tablero (también con vibración y aviso por voz). Los puntos cuentan las jugadas que ya has resuelto."
+      "body": "Tras una jugada correcta, el rival responde y su jugada aparece arriba de la pantalla, junto a la × (también con vibración y aviso por voz). Los puntos debajo cuentan las jugadas que ya has resuelto."
     },
     "peek": {
       "title": "Mirar el tablero",
