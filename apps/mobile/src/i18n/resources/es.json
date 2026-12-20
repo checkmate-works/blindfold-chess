@@ -2175,6 +2175,67 @@
       "report": {
         "title": "Denunciar la partida de {{name}}",
         "description": "El título y la descripción de la partida llegan a los moderadores con tu denuncia."
+      },
+      "sideLabel": "Jugó con",
+      "statsTitle": "Cómo se jugó",
+      "playerMoves": "Jugadas del jugador",
+      "totalsNote": "Contado en toda la partida, incluidas las jugadas deshechas."
+    },
+    "comments": {
+      "moveTitle": "Comentarios sobre {{move}}",
+      "gameTitle": "Comentarios sobre la partida",
+      "startTitle": "Sobre la posición inicial",
+      "allTitle": "Todos los comentarios",
+      "wholeGame": "Toda la partida",
+      "startPosition": "Posición inicial",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Mostrar {{label}} en el tablero, {{count}} comentarios",
+      "empty": "Aún no hay comentarios sobre esta jugada.",
+      "emptyGame": "Aún no hay comentarios sobre la partida.",
+      "allEmpty": "Aún no hay comentarios.",
+      "loadFailed": "No se pudieron cargar los comentarios. Toca para reintentar.",
+      "write": "Escribir un comentario",
+      "reply": "Responder",
+      "replyTo": "Responder a {{name}}",
+      "replyingTo": "En respuesta a {{name}}",
+      "edited": "Editado",
+      "inReview": "En revisión",
+      "ownActions": "Editar o eliminar tu comentario",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "legend": "Comentarios",
+      "deleteConfirm": {
+        "title": "¿Eliminar este comentario?",
+        "message": "No se puede deshacer. Las respuestas a él tampoco se mostrarán.",
+        "confirm": "Eliminar"
+      },
+      "deleteFailed": "No se pudo eliminar el comentario.",
+      "composer": {
+        "newMoveTitle": "Comentar {{move}}",
+        "newGameTitle": "Comentar la partida",
+        "newStartTitle": "Comentar la posición inicial",
+        "editTitle": "Editar comentario",
+        "label": "Comentario",
+        "placeholder": "Comparte lo que ves en esta posición",
+        "remaining": "Quedan {{count}} caracteres",
+        "checkNote": "Los demás miembros lo verán cuando se haya revisado, normalmente en segundos.",
+        "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo.",
+        "submit": "Publicar",
+        "replySubmit": "Responder",
+        "save": "Guardar"
+      },
+      "errors": {
+        "inappropriate": "El comentario contiene palabras que no se pueden publicar.",
+        "termsRequired": "Acepta los Términos de Servicio vigentes para comentar.",
+        "blocked": "No puedes interactuar con este miembro.",
+        "invalidBody": "Escribe un comentario de hasta 2000 caracteres.",
+        "profileRequired": "Elige tu nombre de usuario antes de comentar.",
+        "signedOut": "Inicia sesión para comentar.",
+        "forbidden": "Tu cuenta no puede comentar.",
+        "rateLimited": "Demasiados comentarios. Espera un momento e inténtalo de nuevo.",
+        "notFound": "Este comentario o esta partida ya no existe.",
+        "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
       }
     }
   }

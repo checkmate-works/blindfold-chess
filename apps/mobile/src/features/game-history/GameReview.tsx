@@ -29,9 +29,11 @@ import { MoveHistory } from "../ai-game/components";
 import { useChessBoardSize } from "../ai-game/components/ChessBoard";
 import {
   AidMarkerLegend,
+  COMMENT_MARK,
   OperationSummarySection,
   PositionCaption,
   aidMarkerColor,
+  type ReviewPlayer,
 } from "./OperationRecord";
 import { PlaySettingsRecord } from "./PlaySettingsRecord";
 import { ReviewBoard } from "./ReviewBoard";
@@ -83,6 +85,48 @@ export type GameReviewProps = {
    * snackbar (`ScreenNoticeSnackbar`).
    */
   notice?: ReactNode;
+  /**
+   * Whose game it is: `self` (the default) for the viewer's own, `other` for
+   * another member's published game. The rows that name the player
+   * ("You played", "Your moves", "How you played") say "you" only for the
+   * viewer's own game, and speak of the player otherwise.
+   */
+  player?: ReviewPlayer;
+  /**
+   * The position the review opens on, as a ply (0 the start, n after the
+   * n-th move); the final position when absent. A link to one move's
+   * comments opens there.
+   */
+  initialPly?: number;
+  /**
+   * Drawn right under the board, with the position shown: what the screen
+   * has to say about that position (a published game's comments on it), so
+   * the board and what is said about it stay together.
+   */
+  belowBoard?: (view: ReviewView) => ReactNode;
+  /**
+   * Drawn under the moves: what the screen lists across the whole game (a
+   * published game's comments grouped by move), whose entries move the
+   * board with `view.showPly`.
+   */
+  belowMoves?: (view: ReviewView) => ReactNode;
+  /**
+   * The moves, by index into `moves`, that carry a comment mark in the list
+   * (`COMMENT_MARK`, after the move), explained in the legend under it.
+   */
+  commentedMoveIndexes?: ReadonlySet<number>;
+};
+
+/** The review's position, handed to the screen's slots. */
+export type ReviewView = {
+  /** The ply on the board: 0 for the start, n after the n-th move. */
+  readonly ply: number;
+  /**
+   * Shows `ply` on the board and scrolls the page back up to the board, as
+   * a change in the settings record does: the slot that calls it is below
+   * the board, often far below.
+   */
+  readonly showPly: (ply: number) => void;
 };
 
 /**
@@ -99,7 +143,10 @@ export type GameReviewProps = {
  * the move list and the record sections are already built out for them:
  * two screens drawing them apart would let a fix reach only one. What each
  * screen does with the game (resume, recall, share, delete, publish, its
- * words for the opponent) comes in through `facts`, `actions` and `footer`.
+ * words for the opponent) comes in through `facts`, `actions` and `footer`;
+ * a published game's comments through `belowBoard`, `belowMoves` and
+ * `commentedMoveIndexes`, and whose game it is through `player`. Every one
+ * of them is optional, so the device's own game screen sets none.
  *
  * The board comes first and the moves straight under it, so a move tapped
  * in the list and the board it moves stay close together; a move that took
@@ -115,6 +162,11 @@ export function GameReview({
   actions,
   footer,
   notice,
+  player = "self",
+  initialPly,
+  belowBoard,
+  belowMoves,
+  commentedMoveIndexes,
 }: GameReviewProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -129,8 +181,14 @@ export function GameReview({
     [moves, startingFen],
   );
   const lastPly = lastPlyOf(positions);
-  // Opens on the final position: how the game ended, or where it was left.
-  const { ply, playing, goTo, togglePlay } = useAutoReplay(lastPly);
+  // Opens on the final position: how the game ended, or where it was left;
+  // or on the position the screen was asked to show.
+  const { ply, playing, goTo, togglePlay } = useAutoReplay(
+    lastPly,
+    initialPly === undefined
+      ? lastPly
+      : Math.max(0, Math.min(initialPly, lastPly)),
+  );
   const [flipped, setFlipped] = useState(game.playerColor === "black");
   // The flip is in the header, where the AI game, the recall and the puzzle
   // have theirs; it also stays in reach there once the board has scrolled
@@ -164,6 +222,10 @@ export function GameReview({
   );
   const markers = aidMarkersIn(logsByMoveIndex.values());
   const summary = summarizeOperations(game);
+  const sideLabel =
+    player === "self"
+      ? t("gameHistory.sideLabel")
+      : t("sharedGames.detail.sideLabel");
   const shownMoveIndex = moveIndexOfPly(ply);
 
   // A change in the settings record is far below the board: showing its
@@ -172,6 +234,20 @@ export function GameReview({
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
+  const view: ReviewView = { ply, showPly };
+  const hasComments =
+    commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
+  // The list's own copy of the moves, a commented move's mark appended; the
+  // board, the caption and the PGN keep the moves as played.
+  const listedMoves = useMemo(
+    () =>
+      commentedMoveIndexes && commentedMoveIndexes.size > 0
+        ? moves.map((san, index) =>
+            commentedMoveIndexes.has(index) ? `${san} ${COMMENT_MARK}` : san,
+          )
+        : moves,
+    [moves, commentedMoveIndexes],
+  );
 
   return (
     <Screen edges={footer ? [] : ["bottom"]}>
@@ -199,6 +275,8 @@ export function GameReview({
             }
           />
 
+          {belowBoard?.(view)}
+
           {moves.length > 0 && (
             <View>
               <SectionTitle style={styles.sectionTitle}>
@@ -206,7 +284,7 @@ export function GameReview({
               </SectionTitle>
               <Card padding="none" style={styles.movesPanel}>
                 <MoveHistory
-                  moves={moves as AlgebraicNotation[]}
+                  moves={listedMoves as AlgebraicNotation[]}
                   startingFen={startingFen}
                   selectedIndex={shownMoveIndex}
                   onMovePress={(index) => goTo(plyOfMoveIndex(index))}
@@ -226,9 +304,11 @@ export function GameReview({
                   }
                 />
               </Card>
-              <AidMarkerLegend markers={markers} />
+              <AidMarkerLegend markers={markers} comments={hasComments} />
             </View>
           )}
+
+          {belowMoves?.(view)}
 
           <ListSection title={t("gameHistory.review.gameTitle")}>
             <ListRow
@@ -241,10 +321,10 @@ export function GameReview({
               }
             />
             <ListRow
-              title={t("gameHistory.sideLabel")}
+              title={sideLabel}
               trailing={<SideMark side={game.playerColor} />}
               // gameHistory.side.{white,black}
-              accessibilityLabel={`${t("gameHistory.sideLabel")}: ${t(`gameHistory.side.${game.playerColor}`)}`}
+              accessibilityLabel={`${sideLabel}: ${t(`gameHistory.side.${game.playerColor}`)}`}
             />
             {facts}
             <ListRow
@@ -254,6 +334,7 @@ export function GameReview({
           </ListSection>
 
           <OperationSummarySection
+            player={player}
             summary={summary}
             hasLifetimeTotals={game.operationTotals !== undefined}
           />

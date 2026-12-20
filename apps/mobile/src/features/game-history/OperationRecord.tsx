@@ -12,6 +12,17 @@ import { ListRow, ListSection } from "../../components";
 import { fontSize, spacing, useTheme, type AppColors } from "../../theme";
 import type { AidMarker, OperationSummary } from "./review-operations";
 
+/** Whose game a review shows: the viewer's own, or another member's. */
+export type ReviewPlayer = "self" | "other";
+
+/**
+ * The mark after a move in the list that has comments. A glyph in the
+ * move's own text, unlike the aid markers' coloured dots before the move:
+ * a different shape, so the two never read as one another, which another
+ * colour of dot would. It is read out with the move ("speech balloon").
+ */
+export const COMMENT_MARK = "\u{1F4AC}";
+
 /**
  * Each marker's colour, as the web's per-move strip colours it: red for an
  * illegal attempt, amber for a take-back, blue for a peek, violet for a
@@ -33,12 +44,16 @@ export function aidMarkerColor(colors: AppColors, marker: AidMarker): string {
 /**
  * The summary of how the game was played: the player's moves with and
  * without aid, then every peek, take-back, hint and illegal attempt.
- * A game saved before any of it was kept says so in one row.
+ * A game saved before any of it was kept says so in one row. On another
+ * member's game the rows speak of the player, not of "you".
  */
 export function OperationSummarySection({
+  player = "self",
   summary,
   hasLifetimeTotals,
 }: {
+  /** Whose game it is: the words say "you" only for the viewer's own. */
+  player?: ReviewPlayer;
   summary: OperationSummary | null;
   /**
    * Whether the totals are the game's own lifetime counters, which a
@@ -47,7 +62,10 @@ export function OperationSummarySection({
   hasLifetimeTotals: boolean;
 }) {
   const { t } = useTranslation();
-  const title = t("gameHistory.review.statsTitle");
+  const own = player === "self";
+  const title = own
+    ? t("gameHistory.review.statsTitle")
+    : t("sharedGames.detail.statsTitle");
 
   if (!summary) {
     return (
@@ -63,7 +81,11 @@ export function OperationSummarySection({
       ? [
           <ListRow
             key="played"
-            title={t("gameHistory.review.yourMoves")}
+            title={
+              own
+                ? t("gameHistory.review.yourMoves")
+                : t("sharedGames.detail.playerMoves")
+            }
             value={String(moves.played)}
           />,
           <ListRow
@@ -104,7 +126,11 @@ export function OperationSummarySection({
     <ListSection
       title={title}
       footer={
-        hasLifetimeTotals ? t("gameHistory.review.totalsNote") : undefined
+        !hasLifetimeTotals
+          ? undefined
+          : own
+            ? t("gameHistory.review.totalsNote")
+            : t("sharedGames.detail.totalsNote")
       }
     >
       {rows}
@@ -189,13 +215,21 @@ export function PositionCaption({
 }
 
 /**
- * What the coloured dots in the move list stand for: only the markers the
- * game has, most severe first.
+ * What the marks in the move list stand for: the coloured dots of only the
+ * markers the game has, most severe first, then the comment mark when a
+ * move has comments.
  */
-export function AidMarkerLegend({ markers }: { markers: AidMarker[] }) {
+export function AidMarkerLegend({
+  markers,
+  comments = false,
+}: {
+  markers: AidMarker[];
+  /** Some move carries the comment mark (`COMMENT_MARK`). */
+  comments?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  if (markers.length === 0) return null;
+  if (markers.length === 0 && !comments) return null;
 
   return (
     <View style={styles.legend}>
@@ -213,6 +247,21 @@ export function AidMarkerLegend({ markers }: { markers: AidMarker[] }) {
           </Text>
         </View>
       ))}
+      {comments ? (
+        <View style={styles.legendItem}>
+          {/* The mark itself is not read out: the words say it. */}
+          <Text
+            style={styles.legendText}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            {COMMENT_MARK}
+          </Text>
+          <Text style={[styles.legendText, { color: colors.mutedForeground }]}>
+            {t("sharedGames.comments.legend")}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
