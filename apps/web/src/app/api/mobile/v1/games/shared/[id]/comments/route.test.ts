@@ -6,7 +6,7 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 import { MODERATION_BLOCKED_ERROR } from '@/lib/moderation/blocked-error';
 import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
-import { POST } from './route';
+import { GET, POST } from './route';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
@@ -43,6 +43,11 @@ vi.mock('@/lib/games/game-comment-writes', async (importActual) => ({
 const isMobileSharedGameShown = vi.fn();
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   isMobileSharedGameShown: (...args: unknown[]) => isMobileSharedGameShown(...args),
+}));
+
+const loadMobileGameComments = vi.fn();
+vi.mock('@/lib/mobile-api/game-comments', () => ({
+  loadMobileGameComments: (...args: unknown[]) => loadMobileGameComments(...args),
 }));
 
 const GAME_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
@@ -179,5 +184,63 @@ describe('POST /api/mobile/v1/games/shared/[id]/comments', () => {
     const response = await post('[1]');
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: 'invalid_input' });
+  });
+});
+
+describe('GET /api/mobile/v1/games/shared/[id]/comments', () => {
+  const get = () =>
+    GET(
+      new Request(`http://localhost/api/mobile/v1/games/shared/${GAME_ID}/comments`, {
+        headers: { Authorization: 'Bearer t' },
+      }),
+      { params: Promise.resolve({ id: GAME_ID }) }
+    );
+
+  beforeEach(() => {
+    authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
+    userHasProfile.mockReset().mockResolvedValue(true);
+    loadMobileGameComments.mockReset().mockResolvedValue({ comments: [] });
+  });
+
+  it('answers the comments the member may be shown, read for that member', async () => {
+    const comments = [{ id: COMMENT_ID, self: false, checked: true }];
+    loadMobileGameComments.mockResolvedValue({ comments });
+
+    const response = await get();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ comments });
+    expect(loadMobileGameComments).toHaveBeenCalledWith('u1', GAME_ID);
+  });
+
+  it('answers 404 notFound for a game the app may not show the member', async () => {
+    loadMobileGameComments.mockResolvedValue(undefined);
+
+    const response = await get();
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'notFound' });
+  });
+
+  it('answers the guard when the member is signed out, reading nothing', async () => {
+    authorizeMobileRequest.mockResolvedValue({
+      ok: false,
+      response: new Response(null, { status: 401 }),
+    });
+
+    const response = await get();
+
+    expect(response.status).toBe(401);
+    expect(loadMobileGameComments).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member without a username with 403 profileRequired', async () => {
+    userHasProfile.mockResolvedValue(false);
+
+    const response = await get();
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'profileRequired' });
+    expect(loadMobileGameComments).not.toHaveBeenCalled();
   });
 });
