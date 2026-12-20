@@ -69,7 +69,19 @@ export type ScreenNoticeKind =
    * Deleting the account was refused as signed out, so the screen signed
    * out locally and closed onto settings: the account is most likely gone.
    */
-  | { readonly kind: "accountSignedOut" };
+  | { readonly kind: "accountSignedOut" }
+  /**
+   * A saved game was published from the publish form, which closed onto the
+   * screen it was opened from. The line says the game is not yet visible to
+   * others: the server checks its text first, which takes up to about ten
+   * minutes, and a player who looks for it at once would think it failed.
+   */
+  | { readonly kind: "gamePublished" }
+  /** A published game's title and description were changed from the form. */
+  | { readonly kind: "sharedGameUpdated" }
+  /** A published game was withdrawn (after its confirmation). */
+  | { readonly kind: "sharedGameWithdrawn" }
+  | { readonly kind: "sharedGameWithdrawFailed" };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 

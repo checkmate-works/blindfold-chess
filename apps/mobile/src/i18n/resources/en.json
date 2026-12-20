@@ -2069,5 +2069,57 @@
     "openFailedMessage": "Open this address in your browser:\n{{url}}",
     "copyLink": "Copy Link",
     "close": "Close"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publish Game",
+      "editTitle": "Edit Published Game",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. My first blindfold win",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What happened in this game",
+      "checkNote": "Other members see it once it has been checked, which takes up to about 10 minutes.",
+      "termsDescription": "Agree to the current Terms of Service to publish. Objectionable content and abusive behavior are not tolerated.",
+      "submit": "Publish",
+      "save": "Save",
+      "gameUnavailable": "This game can't be published.",
+      "loadFailed": "Couldn't load the published game.",
+      "retry": "Try Again",
+      "problems": {
+        "titleRequired": "Enter a title.",
+        "titleTooLong": "The title is too long.",
+        "descriptionTooLong": "The description is too long."
+      },
+      "errors": {
+        "inappropriate": "The title or description contains words that can't be published.",
+        "termsRequired": "Agree to the current Terms of Service to publish.",
+        "invalidTitle": "Enter a title of up to 120 characters.",
+        "invalidDescription": "The description can be up to 2000 characters.",
+        "profileRequired": "Set your username before publishing.",
+        "signedOut": "Sign in to publish.",
+        "forbidden": "Your account can't publish games.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "notFound": "This published game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      },
+      "row": {
+        "statusLabel": "Publication",
+        "publish": "Publish",
+        "publishDescription": "Share this game with other members",
+        "published": "Published",
+        "edit": "Edit Published Game",
+        "withdraw": "Withdraw Publication"
+      },
+      "withdrawConfirm": {
+        "title": "Withdraw this game?",
+        "message": "It disappears from the shared games, and its likes are lost. This can't be undone.",
+        "confirm": "Withdraw"
+      },
+      "publishedNotice": "Game published. Other members see it once checked (up to about 10 minutes).",
+      "updatedNotice": "Changes saved. Other members see them once checked (up to about 10 minutes).",
+      "withdrawnNotice": "Publication withdrawn",
+      "withdrawFailedNotice": "Couldn't withdraw the game. Try again."
+    }
   }
 }

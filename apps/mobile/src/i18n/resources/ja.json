@@ -2069,5 +2069,57 @@
     "openFailedMessage": "次のアドレスをブラウザで開いてください。\n{{url}}",
     "copyLink": "リンクをコピー",
     "close": "閉じる"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "対局を公開",
+      "editTitle": "公開した内容を編集",
+      "titleLabel": "題名",
+      "titlePlaceholder": "例: 初めての目隠し勝利",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "この対局で起きたこと",
+      "checkNote": "他のメンバーには確認後に表示されます。最大 10 分ほどかかります。",
+      "termsDescription": "公開するには最新の利用規約への同意が必要です。不適切なコンテンツや迷惑行為は一切認めていません。",
+      "submit": "公開する",
+      "save": "保存",
+      "gameUnavailable": "この対局は公開できません。",
+      "loadFailed": "公開した対局を読み込めませんでした。",
+      "retry": "再試行",
+      "problems": {
+        "titleRequired": "題名を入力してください。",
+        "titleTooLong": "題名が長すぎます。",
+        "descriptionTooLong": "説明が長すぎます。"
+      },
+      "errors": {
+        "inappropriate": "題名か説明に公開できない言葉が含まれています。",
+        "termsRequired": "公開するには最新の利用規約に同意してください。",
+        "invalidTitle": "題名は 120 文字以内で入力してください。",
+        "invalidDescription": "説明は 2000 文字以内にしてください。",
+        "profileRequired": "公開する前にユーザー名を設定してください。",
+        "signedOut": "公開するにはサインインしてください。",
+        "forbidden": "このアカウントでは対局を公開できません。",
+        "rateLimited": "操作が多すぎます。少し待ってからもう一度お試しください。",
+        "notFound": "この公開対局はもうありません。",
+        "offline": "オフラインです。接続を確認してもう一度お試しください。",
+        "generic": "問題が発生しました。もう一度お試しください。"
+      },
+      "row": {
+        "statusLabel": "公開",
+        "publish": "公開する",
+        "publishDescription": "この対局を他のメンバーに見せる",
+        "published": "公開済み",
+        "edit": "公開した内容を編集",
+        "withdraw": "公開を取り下げる"
+      },
+      "withdrawConfirm": {
+        "title": "公開を取り下げますか？",
+        "message": "みんなの対局から消え、付いたいいねも失われます。元に戻せません。",
+        "confirm": "取り下げる"
+      },
+      "publishedNotice": "公開しました。他のメンバーには確認後に表示されます（最大 10 分ほど）。",
+      "updatedNotice": "保存しました。他のメンバーには確認後に表示されます（最大 10 分ほど）。",
+      "withdrawnNotice": "公開を取り下げました",
+      "withdrawFailedNotice": "公開を取り下げられませんでした。もう一度お試しください。"
+    }
   }
 }
