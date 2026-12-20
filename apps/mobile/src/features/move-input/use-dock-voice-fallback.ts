@@ -28,16 +28,16 @@ type DockVoiceFallback = {
 };
 
 /**
- * Which panel the AI game's input dock shows once voice input turns out
- * unusable (使えない音声入力からのドックの戻し方).
+ * Which panel the move input dock shows, on any screen, once voice input
+ * turns out unusable (使えない音声入力からのドックの戻し方).
  *
  * @description
  * Where voice is unavailable, the dock's voice panel is replaced by the
  * reason it cannot be used, and the dimmed microphone opens that reason.
  *
  * When voice turns out unavailable while the remembered panel is the
- * voice panel, the memory is put back to the keypad, so the next game does
- * not open on a panel that cannot work, and the reason is shown once,
+ * voice panel, the memory is put back to the keypad, so the next screen
+ * does not open on a panel that cannot work, and the reason is shown once,
  * there and then: silently switching to the keypad would leave a player
  * who expected to speak with no idea what happened.
  *

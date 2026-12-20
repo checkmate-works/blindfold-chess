@@ -39,10 +39,11 @@ type VoiceStatusRowProps = {
  * texts and an optional part at the row's end.
  *
  * @description
- * The AI game's voice panel (`MoveInputDock`, also where voice input is
- * unavailable) and the voice practice (`VoicePractice`) draw this one
- * component rather than look-alikes, so what the player presses in the
- * practice is what they press in a game, as the keyboard practice uses the
+ * The move input dock's voice panel (`MoveInputDock`, on every screen that
+ * asks for a move, also where voice input is unavailable) and the voice
+ * practice (`VoicePractice`) draw this one component rather than
+ * look-alikes, so what the player presses in the practice is what they
+ * press when entering a move, as the keyboard practice uses the
  * game's own keypad (`ButtonInput`). A copy of the look would drift: a fix
  * made to one would not reach the other.
  *

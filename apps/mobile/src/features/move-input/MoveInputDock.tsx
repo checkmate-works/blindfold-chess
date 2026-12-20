@@ -143,9 +143,10 @@ type MoveInputDockProps = {
 };
 
 /**
- * The AI game's move input on a phone (指し手入力ドック): a fixed footer
- * with the keypad and the microphone, and above it the panel of the one
- * that is open.
+ * The move input on a phone (指し手入力ドック), the same on every screen
+ * where the player enters a move: a fixed footer with the keypad and the
+ * microphone, and above it the panel of the one that is open. A screen
+ * gets its props from `useMoveInput`.
  *
  * @description
  * The footer shows two round icon buttons while nothing is open, one per
@@ -155,8 +156,8 @@ type MoveInputDockProps = {
  * as tall as the old keypad, and the board above the same size.
  *
  * A panel stays open until its "Close" is pressed. Only one is open at a
- * time: the panel's title switches to the other one, and the screen keeps
- * which one it was (`useInputDockMode`). The footer holds no switch of its
+ * time: the panel's title switches to the other one, and which one it was
+ * is remembered once for every screen (`useInputDockMode`). The footer holds no switch of its
  * own, so the typed move has the footer's width.
  *
  * The typed move is one field for both: a move heard while spoken moves
@@ -168,9 +169,10 @@ type MoveInputDockProps = {
  * would rather type a move than tap it out: tapping it brings the system
  * keyboard up over the panel, and its return key submits. Focusing it
  * stops the microphone, so a move being typed is not overwritten by one
- * heard meanwhile; switching or closing the panel dismisses the system keyboard again. The game
- * screen's scroll view lifts the footer above the system keyboard
- * (`automaticallyAdjustKeyboardInsets` on iOS; Android resizes the window).
+ * heard meanwhile; switching or closing the panel dismisses the system
+ * keyboard again. The screen around the dock lifts the footer above the
+ * system keyboard (the AI game's scroll view by
+ * `automaticallyAdjustKeyboardInsets` on iOS; Android resizes the window).
  *
  * The panel's title names the open panel with its icon and, where both
  * panels exist, switches to the other one, so the switch is also where
