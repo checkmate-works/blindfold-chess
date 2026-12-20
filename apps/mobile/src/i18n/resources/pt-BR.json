@@ -258,7 +258,14 @@
       "description": "Encontre o melhor lance em posições selecionadas"
     },
     "requiredKnowledge": "Conhecimento Necessário",
-    "relatedArticles": "Artigos Relacionados"
+    "relatedArticles": "Artigos Relacionados",
+    "levels": {
+      "beginner": "Iniciante",
+      "intermediate": "Intermediário",
+      "advanced": "Avançado",
+      "expert": "Especialista",
+      "introduction": "Introdução"
+    }
   },
   "practiceResult": {
     "correctAnswers": "Respostas corretas",

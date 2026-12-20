@@ -258,7 +258,14 @@
       "description": "Encuentra la mejor jugada en posiciones seleccionadas"
     },
     "requiredKnowledge": "Conocimiento Necesario",
-    "relatedArticles": "Artículos Relacionados"
+    "relatedArticles": "Artículos Relacionados",
+    "levels": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado",
+      "expert": "Experto",
+      "introduction": "Introducción"
+    }
   },
   "practiceResult": {
     "correctAnswers": "Respuestas correctas",
