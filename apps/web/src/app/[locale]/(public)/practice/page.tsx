@@ -11,11 +11,12 @@
  * looking for "something at my level" had to scroll past the other bands to
  * find out what was in theirs.
  *
- * Leads with the Daily Puzzle card (the same one the signed-in dashboard
- * shows) so the page offers a concrete thing to do before the module grid.
+ * Holds the module list and nothing else, as the app's practice tab does.
+ * Today's puzzle and the links on to the dojo and the leaderboard used to
+ * frame it; they went so the two apps show the same screen, and the
+ * puzzle is reached from the home screen instead.
  *
  * @flow
- * - Daily Puzzle: today's puzzle, seeded on the UTC date
  * - Beginner: Square Colors, Coordinate Quiz, Legal Moves
  * - Intermediate: Diagonal Quiz, Board Symmetry, Route Planner
  * - Advanced: Position Memory, Puzzle
@@ -33,10 +34,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
-import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
-import { TrophyMark } from '@/app/_components/ToneIcons';
 import { SITE_URL } from '@/config';
-import { BeltIcon } from '@blindfold-chess/icons';
 
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
@@ -46,7 +44,7 @@ import {
   buildPracticeCards,
   getPracticeLevelLabels,
 } from '@/app/[locale]/(public)/practice/_lib/practice-catalog-cards';
-import { ListLink, ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
+import { PageLayout } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -58,9 +56,6 @@ type Props = {
 };
 
 export const generateStaticParams = generateLocaleStaticParams;
-
-// Lands at 1h in the route table, not the layout's week, via `DailyPuzzleCard`
-// → `getDailyPuzzle`. Deliberate; see `selectDailyPuzzle`.
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'metadata.practice', path: 'practice' });
@@ -90,8 +85,6 @@ export default async function PracticePage({ params }: Props) {
         locale={locale}
         breadcrumb={[{ label: t('navigation.practice') }]}
       >
-        <DailyPuzzleCard locale={locale} variant="compact" />
-
         <PracticeLevelFilter
           items={items}
           basePath={`/${locale}/practice`}
@@ -100,24 +93,6 @@ export default async function PracticePage({ params }: Props) {
           filterLabel={t('practice.filter.label')}
           listHeading={t('practice.modulesTitle')}
         />
-
-        <section className="space-y-4">
-          <SectionTitle>{t('practice.related')}</SectionTitle>
-          <ListLinkContainer>
-            <ListLink
-              href="/dojo"
-              icon={<BeltIcon size={20} aria-hidden="true" />}
-              title={t('practice.viewDojo')}
-              locale={locale}
-            />
-            <ListLink
-              href="/leaderboard/score/all-time"
-              icon={<TrophyMark size={20} />}
-              title={t('practice.viewLeaderboard')}
-              locale={locale}
-            />
-          </ListLinkContainer>
-        </section>
       </PageLayout>
     </>
   );

@@ -978,9 +978,6 @@
     "levelAdvanced": "Avançado",
     "levelExpert": "Especialista",
     "levelIntroduction": "Introdução",
-    "viewLeaderboard": "Ver Ranking",
-    "viewDojo": "Ver Dojo",
-    "related": "Relacionado",
     "relatedPractice": {
       "title": "Mais práticas deste nível",
       "viewAll": "Ver todas as práticas de nível {level}"

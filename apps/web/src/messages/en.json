@@ -978,9 +978,6 @@
     "levelAdvanced": "Advanced",
     "levelExpert": "Expert",
     "levelIntroduction": "Introduction",
-    "viewLeaderboard": "View Leaderboard",
-    "viewDojo": "View Dojo",
-    "related": "Related",
     "relatedPractice": {
       "title": "More at This Level",
       "viewAll": "See all {level} practices"
