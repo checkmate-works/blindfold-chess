@@ -6,6 +6,7 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import {
   type SharedGameDetailRow,
   type SharedGameSummaryRow,
+  countedGameCommentsSql,
   mobileSharedGamesLocale,
   setMobileSharedGameLike,
   shownToViewerSql,
@@ -40,7 +41,7 @@ const VIEWER = '11111111-1111-4111-8111-111111111111';
 const AUTHOR = '22222222-2222-4222-8222-222222222222';
 const GAME = '33333333-3333-4333-8333-333333333333';
 
-const EXTRAS = { openingName: 'Italian Game', likeCount: 2, liked: true };
+const EXTRAS = { openingName: 'Italian Game', likeCount: 2, liked: true, commentCount: 5 };
 
 const row = (overrides: Partial<SharedGameSummaryRow> = {}): SharedGameSummaryRow => ({
   id: GAME,
@@ -87,6 +88,7 @@ describe('toMobileSharedGameSummary', () => {
       openingName: 'Italian Game',
       likeCount: 2,
       liked: true,
+      commentCount: 5,
       author: {
         userId: AUTHOR,
         username: 'author',
@@ -224,6 +226,21 @@ describe('shownToViewerSql', () => {
 
     expect(sql).toContain('"games"."author_id" not in ($');
     expect(params).toContain(AUTHOR);
+  });
+});
+
+describe('countedGameCommentsSql', () => {
+  it('counts only live comments whose current text passed the check, for every viewer alike', () => {
+    const { sql, params } = new PgDialect().sqlToQuery(countedGameCommentsSql());
+
+    expect(sql).toContain('"game_comments"."deleted_at" is null');
+    expect(sql).toContain(`"game_comments"."content_check_verdict" = 'passed'`);
+    expect(sql).toContain(
+      `"game_comments"."content_check_hash" = encode(sha256(convert_to("game_comments"."body", 'UTF8')), 'hex')`
+    );
+    // Nothing about a viewer: no blocks, no reports, no author.
+    expect(params).toEqual([]);
+    expect(sql).not.toContain('content_reports');
   });
 });
 

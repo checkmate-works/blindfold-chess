@@ -48,6 +48,12 @@
  * wire by being spread. The list never carries the moves or the play records
  * (JSONB that grows with the game); only one game's page does.
  *
+ * @design A game's comment count is the same for every viewer
+ * `commentCount` counts the comments that passed the text check and are not
+ * deleted ({@link countedGameCommentsSql}), as one grouped query per page,
+ * without applying the viewer's blocks or reports: the same information the
+ * web shows, which does not count per viewer either.
+ *
  * @design No count of the list
  * One more row than a page is read, and its presence is `hasMore`. A total
  * would have to be counted per viewer (their blocks and reports change it),
@@ -65,7 +71,20 @@ import type {
   MobileSharedGamesPage,
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, desc, eq, isNotNull, isNull, not, notInArray, or, sql } from 'drizzle-orm';
+import {
+  type SQL,
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  not,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -75,7 +94,14 @@ import { toggleEntityLikeForUser } from '@/lib/db/like-actions';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { GAME_LIKE_TARGET, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
-import { contentReports, gameTextPassedSql, games, profiles } from '@/lib/db/schema';
+import {
+  contentReports,
+  gameCommentTextPassedSql,
+  gameComments,
+  gameTextPassedSql,
+  games,
+  profiles,
+} from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { detectGameOpening } from '@/lib/openings/detect-game-opening';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -140,6 +166,8 @@ export type SharedGameExtras = {
   openingName: string | null;
   likeCount: number;
   liked: boolean;
+  /** See {@link countedGameCommentsSql}. */
+  commentCount: number;
 };
 
 /**
@@ -197,6 +225,7 @@ export function toMobileSharedGameSummary(
     openingName: extras.openingName,
     likeCount: extras.likeCount,
     liked: extras.liked,
+    commentCount: extras.commentCount,
     author:
       self || row.authorId === null || row.username === null
         ? null
@@ -343,6 +372,34 @@ function toSummaryRow(row: SummaryQueryRow): SharedGameSummaryRow {
   };
 }
 
+/**
+ * SQL: the comments a game's `commentCount` counts, those not deleted whose
+ * current text passed the text check. Counted once for everyone, not per
+ * viewer: the web does not count per viewer either, and doing so would mean
+ * applying each viewer's blocks and reports to every game of a page. So the
+ * number can differ from the comments the viewer is sent: it includes those
+ * of a member in a block relationship with the viewer and replies under a
+ * deleted comment, and leaves out the viewer's own comments still waiting
+ * for the check.
+ */
+export function countedGameCommentsSql(): SQL {
+  return and(isNull(gameComments.deletedAt), gameCommentTextPassedSql()) as SQL;
+}
+
+/**
+ * The {@link countedGameCommentsSql} count of each game of `gameIds`, in one
+ * grouped query; a game with none is absent from the map.
+ */
+async function countGameComments(gameIds: readonly string[]): Promise<Map<string, number>> {
+  if (gameIds.length === 0) return new Map();
+  const rows = await db
+    .select({ gameId: gameComments.gameId, count: count() })
+    .from(gameComments)
+    .where(and(inArray(gameComments.gameId, [...gameIds]), countedGameCommentsSql()))
+    .groupBy(gameComments.gameId);
+  return new Map(rows.map((row) => [row.gameId, row.count]));
+}
+
 /** The opening `moves` reach, in `locale`, or null for none (or a custom start). */
 async function openingNameFor(
   game: { moves: string[]; startingFen: string | null },
@@ -366,13 +423,11 @@ async function toPage(
   locale: string
 ): Promise<MobileSharedGamesPage> {
   const pageRows = rows.slice(0, MOBILE_SHARED_GAMES_PER_PAGE);
-  const [nameT, likeMeta] = await Promise.all([
+  const ids = pageRows.map((row) => row.id);
+  const [nameT, likeMeta, commentCounts] = await Promise.all([
     getTranslations({ locale, namespace: 'topics.openings.names' }),
-    getLikeMetaMap(
-      GAME_LIKE_TARGET,
-      pageRows.map((row) => row.id),
-      viewerId
-    ),
+    getLikeMetaMap(GAME_LIKE_TARGET, ids, viewerId),
+    countGameComments(ids),
   ]);
   const summaries = await Promise.all(
     pageRows.map(async (row) => {
@@ -381,6 +436,7 @@ async function toPage(
         openingName: await openingNameFor(row, nameT as (key: never) => string),
         likeCount: meta?.likeCount ?? 0,
         liked: meta?.likedByMe ?? false,
+        commentCount: commentCounts.get(row.id) ?? 0,
       });
     })
   );
@@ -466,9 +522,10 @@ export async function getMobileSharedGame(
     .limit(1);
   if (!row) return undefined;
 
-  const [nameT, likeMeta] = await Promise.all([
+  const [nameT, likeMeta, commentCounts] = await Promise.all([
     getTranslations({ locale, namespace: 'topics.openings.names' }),
     getLikeMeta(GAME_LIKE_TARGET, row.id, viewerId),
+    countGameComments([row.id]),
   ]);
   return toMobileSharedGameDetail(
     {
@@ -487,6 +544,7 @@ export async function getMobileSharedGame(
       openingName: await openingNameFor(row, nameT as (key: never) => string),
       likeCount: likeMeta.likeCount,
       liked: likeMeta.likedByMe,
+      commentCount: commentCounts.get(row.id) ?? 0,
     }
   );
 }
@@ -495,10 +553,16 @@ export async function getMobileSharedGame(
  * Whether `viewerId` may be shown the game `id` (the rules of its page). A
  * like is taken only on such a game, so the like route cannot be used to
  * find out that a hidden game exists, or to like one the app never showed.
+ * `blocks` is the viewer's block relationships when the caller has already
+ * read them; they are read here otherwise.
  */
-export async function isMobileSharedGameShown(viewerId: string, id: string): Promise<boolean> {
+export async function isMobileSharedGameShown(
+  viewerId: string,
+  id: string,
+  blocks?: readonly string[]
+): Promise<boolean> {
   if (!UUID_RE.test(id)) return false;
-  const blockedIds = await getBlockedUserIds(viewerId);
+  const blockedIds = blocks ?? (await getBlockedUserIds(viewerId));
   const rows = await db
     .select({ id: games.id })
     .from(games)
