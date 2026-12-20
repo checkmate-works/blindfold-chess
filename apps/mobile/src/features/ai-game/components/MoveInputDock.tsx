@@ -132,6 +132,13 @@ type MoveInputDockProps = {
   voice?: MoveInputDockVoice;
   /** Why speech cannot be recognized on this device, where it cannot. */
   voiceUnavailable?: MoveInputDockVoiceUnavailable;
+  /**
+   * Told when any sheet the dock opens (the keyboard help, the voice help
+   * and its practice, the voice settings) opens and closes: the screen
+   * keeps a shake from opening a dialog over it. Unlike
+   * `voice.onHelpOpenChange`, this covers the keyboard help too.
+   */
+  onSheetOpenChange?: (open: boolean) => void;
   ref?: Ref<ButtonInputHandle>;
 };
 
@@ -208,6 +215,7 @@ export function MoveInputDock({
   onModeChange,
   voice,
   voiceUnavailable,
+  onSheetOpenChange,
   ref,
 }: MoveInputDockProps) {
   const { t } = useTranslation();
@@ -241,6 +249,12 @@ export function MoveInputDock({
     onHelpOpenChange(true);
     return () => onHelpOpenChange(false);
   }, [suspendVoice, onHelpOpenChange]);
+  const sheetOpen = guide !== null;
+  useEffect(() => {
+    if (!sheetOpen || !onSheetOpenChange) return;
+    onSheetOpenChange(true);
+    return () => onSheetOpenChange(false);
+  }, [sheetOpen, onSheetOpenChange]);
   const canPractice =
     !!voice &&
     voice.status.kind !== "speaking" &&

@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { getLegalMoves } from "@blindfold-chess/features/chess-core";
@@ -25,6 +25,11 @@ type Props = {
    * first one in a position as a hint.
    */
   onOpen: () => void;
+  /**
+   * Told when the sheet opens and closes, or leaves with the row while
+   * open: the screen keeps a shake from opening a dialog over it.
+   */
+  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -41,10 +46,17 @@ type Props = {
  * board and the keypad fill a phone's screen, and a list below them would
  * be scrolled to and then scrolled away from to type the move.
  */
-export function LegalMovesHint({ fen, onOpen }: Props) {
+export function LegalMovesHint({ fen, onOpen, onOpenChange }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  // Reported as an effect so that the sheet's leaving with this row (the
+  // screen stops offering it while the sheet is up) reports it closed too.
+  useEffect(() => {
+    if (!open || !onOpenChange) return;
+    onOpenChange(true);
+    return () => onOpenChange(false);
+  }, [open, onOpenChange]);
   // The row is mounted only when the screen offers it, so its appearing is
   // the news: announced on mount.
   const liveRegion = useLiveRegion(t("aiGame.session.legalMoves.show"), {

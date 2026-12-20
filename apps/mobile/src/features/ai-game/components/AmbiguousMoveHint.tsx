@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -22,6 +22,11 @@ type Props = {
   candidates: readonly string[];
   /** Called once the sheet is closed: the hint has been read. */
   onRead: () => void;
+  /**
+   * Told when the sheet opens and closes, or leaves with the row while
+   * open: the screen keeps a shake from opening a dialog over it.
+   */
+  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -35,10 +40,22 @@ type Props = {
  * comes when it is evidently needed — the FAQ entry the app used to open
  * from Help & About, brought to the moment it applies.
  */
-export function AmbiguousMoveHint({ move, candidates, onRead }: Props) {
+export function AmbiguousMoveHint({
+  move,
+  candidates,
+  onRead,
+  onOpenChange,
+}: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  // Reported as an effect so that the sheet's leaving with this row (the
+  // screen stops offering it while the sheet is up) reports it closed too.
+  useEffect(() => {
+    if (!open || !onOpenChange) return;
+    onOpenChange(true);
+    return () => onOpenChange(false);
+  }, [open, onOpenChange]);
   // The row is mounted only when the screen offers it, so its appearing is
   // the news: announced on mount.
   const liveRegion = useLiveRegion(t("aiGame.session.ambiguousHint.prompt"), {

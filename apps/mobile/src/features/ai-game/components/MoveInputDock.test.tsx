@@ -217,6 +217,24 @@ it("opens the keyboard help on its pages again after it was closed in the practi
   expect(screen.getByText("keyboardHelp.examples.piece")).toBeTruthy();
 });
 
+it("tells the screen while the keyboard help is open, which the voice suspension does not cover", () => {
+  const sheetOpenChange = vi.fn();
+  const suspend = vi.fn();
+  render(
+    <MoveInputDock
+      {...props}
+      voice={{ ...voice, onHelpOpenChange: suspend }}
+      onSheetOpenChange={sheetOpenChange}
+    />,
+  );
+  fireEvent.click(screen.getByText(/moveInputDock.keyHelp/));
+  expect(sheetOpenChange.mock.calls).toEqual([[true]]);
+  fireEvent.click(screen.getByText("keyboardHelp.practice.title"));
+  fireEvent.click(screen.getByText("close"));
+  expect(sheetOpenChange.mock.calls).toEqual([[true], [false]]);
+  expect(suspend).not.toHaveBeenCalled();
+});
+
 it("keeps game recognition suspended from voice help through practice", () => {
   const suspend = vi.fn();
   render(
