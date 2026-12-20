@@ -15,8 +15,12 @@
  * - **Its current text passed the content check** (`topicPostContentPassedSql`:
  *   the verdict `passed`, recorded for the very text the row now holds). A
  *   comment that was never checked, was flagged, or was edited after its
- *   check (its hash no longer matches) is left out in SQL, the viewer's own
- *   included, until the periodic check passes it.
+ *   check (its hash no longer matches) is left out in SQL until the periodic
+ *   check passes it. The viewer's own comments are the exception: they are
+ *   sent whatever their verdict, so a comment written in the app is in the
+ *   list the moment it is stored. Its text is the viewer's own, so showing
+ *   it back to them shows nobody anything another member wrote; other
+ *   members' apps still wait for the check.
  * - **Its author can be named**: another member's comment needs an account,
  *   a public profile with a username, and no suspension. A comment whose
  *   author cannot be named cannot have that author blocked from the row, so
@@ -36,7 +40,7 @@ import type {
   MobileAnnouncementComment,
   MobileAnnouncementCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, or } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -126,7 +130,7 @@ function toWire(row: AnnouncementCommentRow, viewerId: string): MobileAnnounceme
  * The comments of `rows` that `viewerId` may be shown, in reading order:
  * top-level comments oldest first, each followed by its replies oldest
  * first. The module TSDoc gives the rules; the text check is applied by the
- * query, so every row here has already passed it.
+ * query, so every row here has already passed it or is the viewer's own.
  *
  * `blockedIds` is everyone in a block relationship with the viewer and
  * `reportedIds` the comments the viewer has an open report on. A reply is
@@ -237,7 +241,7 @@ export async function loadMobileAnnouncementComments(
           eq(topicPosts.topicType, ANNOUNCEMENT_COMMENT_TOPIC),
           eq(topicPosts.topicKey, slug),
           isNull(topicPosts.deletedAt),
-          topicPostContentPassedSql()
+          or(topicPostContentPassedSql(), eq(topicPosts.userId, viewerId))
         )
       )
       .orderBy(desc(topicPosts.createdAt), desc(topicPosts.id))

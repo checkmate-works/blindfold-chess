@@ -414,6 +414,27 @@ export type MobileAnnouncementCommentsResponse = {
   comments: MobileAnnouncementComment[];
 };
 
+/**
+ * `POST /announcements/[slug]/comments`: a comment of the signed-in member,
+ * text only, as on the web's form without an attachment.
+ */
+export type MobileAnnouncementCommentRequest = {
+  /** Plain text, at most 2000 characters once trimmed. */
+  body: string;
+  /**
+   * The comment answered, for a reply; absent for a new top-level comment.
+   * `threadId` is the top-level comment of its thread (the answered
+   * comment's own id when it is top-level), `commentId` the comment itself.
+   */
+  replyTo?: { threadId: string; commentId: string };
+};
+
+/** The 201 answer to {@link MobileAnnouncementCommentRequest}. */
+export type MobileAnnouncementCommentCreated = {
+  /** The new comment's `topic_posts` id. */
+  id: string;
+};
+
 /** One row of a challenge leaderboard. */
 export type MobileLeaderboardEntry = {
   /** 1-based over the whole board, shared by ties (`RANK()`). */

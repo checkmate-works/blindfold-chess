@@ -4,13 +4,19 @@ import type { MobileAnnouncementCommentsResponse } from '@blindfold-chess/featur
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+import { createMobileAnnouncementComment } from '@/lib/mobile-api/announcement-comment-write';
 import { loadMobileAnnouncementComments } from '@/lib/mobile-api/announcement-comments';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
-import { GET } from './route';
+import { GET, POST } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/mobile-api/announcement-comments', () => ({
   loadMobileAnnouncementComments: vi.fn(),
+}));
+vi.mock('@/lib/mobile-api/announcement-comment-write', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/mobile-api/announcement-comment-write')>()),
+  createMobileAnnouncementComment: vi.fn(),
 }));
 
 const userHasProfile = vi.fn();
@@ -118,5 +124,88 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: 'temporarilyUnavailable' });
+  });
+});
+
+const THREAD_ID = '22222222-2222-4222-8222-222222222222';
+const COMMENT_ID = '33333333-3333-4333-8333-333333333333';
+const post = (body: unknown) =>
+  new Request(`https://example.test/api/mobile/v1/announcements/${SLUG}/comments?locale=ja`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
+  beforeEach(() => {
+    authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
+    userHasProfile.mockReset().mockResolvedValue(true);
+    getMobileAnnouncementVariantId.mockReset().mockResolvedValue(VARIANT_ID);
+    vi.mocked(createMobileAnnouncementComment).mockReset().mockResolvedValue({ id: 'new-id' });
+  });
+
+  it('answers 201 with the new comment’s id', async () => {
+    const response = await POST(post({ body: 'Thanks!' }), params);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ id: 'new-id' });
+    expect(createMobileAnnouncementComment).toHaveBeenCalledWith('u1', SLUG, 'ja', {
+      body: 'Thanks!',
+    });
+  });
+
+  it('charges a reply the reply rate limit with the sign-in, and a comment none there', async () => {
+    await POST(
+      post({ body: 'Agreed', replyTo: { threadId: THREAD_ID, commentId: COMMENT_ID } }),
+      params
+    );
+    expect(authorizeMobileRequest).toHaveBeenLastCalledWith(expect.any(Request), {
+      rateLimit: RATE_LIMITS.createReply,
+    });
+    expect(createMobileAnnouncementComment).toHaveBeenLastCalledWith('u1', SLUG, 'ja', {
+      body: 'Agreed',
+      replyTo: { threadId: THREAD_ID, commentId: COMMENT_ID },
+    });
+
+    await POST(post({ body: 'Thanks!' }), params);
+    expect(authorizeMobileRequest).toHaveBeenLastCalledWith(expect.any(Request), {});
+  });
+
+  it('answers 400 invalidInput to a body of the wrong shape, writing nothing', async () => {
+    const response = await POST(post({ body: 'x', replyTo: { threadId: 'nope' } }), params);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'invalidInput' });
+    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+  });
+
+  it('answers 403 profileRequired to a member with no username, writing nothing', async () => {
+    userHasProfile.mockResolvedValue(false);
+
+    const response = await POST(post({ body: 'Thanks!' }), params);
+
+    expect(response.status).toBe(403);
+    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 notFound for an announcement the app does not show', async () => {
+    getMobileAnnouncementVariantId.mockResolvedValue(null);
+
+    const response = await POST(post({ body: 'Thanks!' }), params);
+
+    expect(response.status).toBe(404);
+    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+  });
+
+  it('sends a refusal with its code and status', async () => {
+    vi.mocked(createMobileAnnouncementComment).mockResolvedValue({
+      error: 'inappropriateContent',
+      status: 422,
+    });
+
+    const response = await POST(post({ body: 'Thanks!' }), params);
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: 'inappropriateContent' });
   });
 });
