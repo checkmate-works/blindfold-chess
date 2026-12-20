@@ -620,6 +620,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [startRecordKey] = useState(() => recordKey);
   const hasBeenSaved = useRef(false);
   const lastSave = useRef<Promise<boolean>>(Promise.resolve(true));
+  // A new game's start, stamped on its first save and sent unchanged with
+  // every save after it. A resumed game sends none: its start (or, for a
+  // game saved before starts were kept, the lack of one) is already stored,
+  // and `saveGame` keeps the stored value over whatever a save carries.
+  const createdAt = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (
       !hasBeenSaved.current &&
@@ -640,11 +645,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       return;
     }
     hasBeenSaved.current = true;
+    const savedAt = new Date().toISOString();
+    if (!start.resumed) createdAt.current ??= savedAt;
     // Each write stores the whole game, so whether the game is kept is
     // whether the latest write went through; the closing notice reads it.
     lastSave.current = saveGame({
       id: gameId,
-      finishedAt: new Date().toISOString(),
+      finishedAt: savedAt,
+      ...(createdAt.current ? { createdAt: createdAt.current } : {}),
       playerColor,
       skillLevel,
       ...(game.playerResult ? { result: game.playerResult } : {}),
@@ -673,6 +681,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     skillLevel,
     start.startingFen,
     start.moves,
+    start.resumed,
     startPrefsKey,
     startRecordKey,
   ]);
