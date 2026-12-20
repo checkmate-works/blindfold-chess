@@ -1,0 +1,145 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { UnreadDot } from "../../components";
+import { MemberAvatar } from "../../components/MemberAvatar";
+import { formatAnnouncementDate } from "../announcements/announcements-api";
+import { boardTitle } from "../leaderboard/leaderboard-route";
+import { MemberLink } from "../members/MemberLink";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../../theme";
+import type { AppNotification } from "./notifications-api";
+
+/** A notification about another member: every kind but `announcement`. */
+export type MemberNotification = Exclude<
+  AppNotification,
+  { kind: "announcement" }
+>;
+
+const AVATAR_SIZE = 40;
+
+/**
+ * One notification about what another member did, as a row of the
+ * notifications list: the actor's avatar, the sentence ("Bob liked your
+ * comment") over what it is about and when, and the unread dot.
+ *
+ * @description
+ * Two buttons side by side, so a screen reader reaches each: the avatar
+ * opens the actor's profile (`MemberLink`), and the sentence opens what the
+ * notification is about (`onOpen`). Unlike the other lines that name a
+ * member, the row has no "⋯": Report and Block are on the actor's profile,
+ * one tap away through the avatar. A notification shows nothing the member
+ * wrote, only their name and avatar and what they did, and a third button
+ * on every row crowded the list. The actor arrives already checked by the
+ * server (nameable, not blocked, an avatar only once it passed); the row
+ * draws what it is given.
+ */
+export function MemberNotificationRow({
+  notification,
+  onOpen,
+}: {
+  notification: MemberNotification;
+  onOpen: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const { actor } = notification;
+  const name = actor.displayName ?? actor.username;
+  // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply}
+  const message = t(`notifications.member.${notification.kind}`, { name });
+  const date = formatAnnouncementDate(notification.createdAt, i18n.language);
+  const about =
+    notification.kind === "rankUpdateLike"
+      ? boardTitle(t, notification.module, notification.leaderboardKey)
+      : notification.kind === "commentLike" ||
+          notification.kind === "commentReply"
+        ? notification.title
+        : null;
+  const detail = about === null ? date : `${about} · ${date}`;
+  const testID = `notification-${notification.id}`;
+
+  return (
+    <View style={styles.row}>
+      <MemberLink
+        username={actor.username}
+        name={name}
+        style={styles.avatar}
+        testID={`${testID}-actor`}
+      >
+        <MemberAvatar
+          key={actor.avatarUrl ?? ""}
+          url={actor.avatarUrl}
+          size={AVATAR_SIZE}
+        />
+      </MemberLink>
+      <Pressable
+        onPress={onOpen}
+        accessibilityRole="button"
+        accessibilityLabel={
+          notification.read
+            ? `${message}, ${detail}`
+            : `${t("notifications.unread")}, ${message}, ${detail}`
+        }
+        testID={testID}
+        style={({ pressed }) => [
+          styles.body,
+          pressed && { backgroundColor: colors.muted },
+        ]}
+      >
+        <View style={styles.texts}>
+          <Text style={[styles.message, { color: colors.foreground }]}>
+            {message}
+          </Text>
+          <Text style={[styles.detail, { color: colors.mutedForeground }]}>
+            {detail}
+          </Text>
+        </View>
+        {notification.read ? null : <UnreadDot testID={`${testID}-unread`} />}
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+  },
+  avatar: {
+    minWidth: touchTarget.actionSize,
+    minHeight: touchTarget.actionSize,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: borderRadius.full,
+  },
+  // Takes the room left; a long sentence wraps rather than pushing the "⋯".
+  body: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+    paddingHorizontal: spacing.xs,
+    borderRadius: borderRadius.md,
+  },
+  texts: {
+    flex: 1,
+    gap: 2,
+  },
+  message: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
+  },
+  detail: {
+    fontSize: fontSize.sm,
+  },
+});

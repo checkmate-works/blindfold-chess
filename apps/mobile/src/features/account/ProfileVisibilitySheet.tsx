@@ -19,10 +19,12 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * always agree.
  *
  * @description
- * The setting is about the web, where the profile and everything the player
- * posts are shown to others; the app shows no other player, so nothing in
- * the app changes with it. The row sits in the profile card, beside the
- * link to that web profile, because that is what it hides.
+ * The setting is the account's, so it reaches the app too: a private
+ * profile answers no one else in the app either (the member profile screen
+ * returns not found), the player shows as anonymous on the app's
+ * leaderboards, and their comments and authorship are left out of it. The row sits in the profile
+ * card, beside the link to the web profile, because that is what it hides
+ * first.
  *
  * The switch moves at once, as `LeaderboardVisibilitySheet`'s does: the
  * change is applied to the account on screen (`patchAccount`) before the

@@ -64,8 +64,10 @@ export type ProfileValidationError =
   | 'display_name_inappropriate'
   | 'display_name_impersonation'
   | 'bio_too_long'
+  | 'bio_inappropriate'
   | 'invalid_country'
   | 'flair_too_long'
+  | 'flair_not_allowed'
   | 'fide_id_too_long'
   | 'fide_id_invalid_format'
   | 'chesscom_username_too_long'
@@ -137,14 +139,23 @@ function normalize(value: string | undefined): string | null {
   return value?.trim() || null;
 }
 
+/** The checks {@link validateProfileInput} takes from its caller. */
+export type ProfileValidationDeps = {
+  isLameName: (name: string) => boolean;
+  /** Whether a (non-empty, trimmed) flair is one the picker offers. */
+  isAllowedFlair: (flair: string) => boolean;
+};
+
 /**
  * Validate and normalize one profile update.
  *
- * Pure: the profanity check is injected rather than imported, because
- * `@/lib/content/lame-name` is `server-only` and pulling it in would make
- * this module — the one piece of `updateProfile` worth testing exhaustively
- * — unloadable outside a server environment. The Server Action supplies the
- * real `isLameName`.
+ * Pure: the profanity check and the flair rule are injected rather than
+ * imported, because `@/lib/content/lame-name` and
+ * `@/lib/users/flair-allow-list` are `server-only` (the second loads the
+ * whole emoji set), and pulling them in would make this module — the one
+ * piece of `updateProfile` worth testing exhaustively — unloadable outside a
+ * server environment and heavy in the form's bundle. The Server Action
+ * supplies the real checks.
  *
  * Extracted from the action so these rules can be exercised directly: they
  * previously sat inline among the auth guard, the previous-row SELECT, the
@@ -153,7 +164,7 @@ function normalize(value: string | undefined): string | null {
  */
 export function validateProfileInput(
   input: ProfileInput,
-  deps: { isLameName: (name: string) => boolean }
+  deps: ProfileValidationDeps
 ): ProfileValidationResult {
   // Display name does not require uniqueness (same approach as X/Instagram).
   // Username serves as the unique identifier.
@@ -168,7 +179,7 @@ export function validateProfileInput(
 
   const bio = readBio(input.bio);
   if (!bio.ok) {
-    return { ok: false, error: 'bio_too_long' };
+    return { ok: false, error: bio.error === 'too_long' ? 'bio_too_long' : 'bio_inappropriate' };
   }
 
   const country = readCountry(input.country);
@@ -189,6 +200,9 @@ export function validateProfileInput(
       }
     }
     optional[field] = value;
+  }
+  if (optional.flair && !deps.isAllowedFlair(optional.flair)) {
+    return { ok: false, error: 'flair_not_allowed' };
   }
 
   return {

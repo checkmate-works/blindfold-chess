@@ -14,6 +14,11 @@ vi.mock('@/lib/content/check-unchecked-post-texts', () => ({
   checkUncheckedPostTexts: () => mockCheck(),
 }));
 
+const mockCheckBios = vi.fn();
+vi.mock('@/lib/users/check-unchecked-bios', () => ({
+  checkUncheckedBios: () => mockCheckBios(),
+}));
+
 const PATH = '/api/cron/check-post-texts';
 
 /** Auth gate and both post-auth outcomes of the post text check cron. */
@@ -22,13 +27,22 @@ describe('GET /api/cron/check-post-texts — auth', () => {
 
   beforeEach(() => {
     mockCheck.mockReset();
+    mockCheckBios.mockReset();
   });
 
   itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockCheck });
 
-  it('runs the check and returns its counts when bearer matches CRON_SECRET exactly', async () => {
+  it('runs the post check, then the bio check, and returns both counts when bearer matches CRON_SECRET exactly', async () => {
     process.env.CRON_SECRET = 'super-secret';
-    mockCheck.mockResolvedValueOnce({ checked: 3, passed: 2, flagged: 1, failed: 0 });
+    const order: string[] = [];
+    mockCheck.mockImplementationOnce(async () => {
+      order.push('posts');
+      return { checked: 3, passed: 2, flagged: 1, failed: 0 };
+    });
+    mockCheckBios.mockImplementationOnce(async () => {
+      order.push('bios');
+      return { checked: 1, passed: 1, flagged: 0, failed: 0 };
+    });
 
     const res = await GET(makeCronRequest(PATH, 'Bearer super-secret'));
     expect(res.status).toBe(200);
@@ -38,8 +52,9 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       passed: 2,
       flagged: 1,
       failed: 0,
+      bios: { checked: 1, passed: 1, flagged: 0, failed: 0 },
     });
-    expect(mockCheck).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(['posts', 'bios']);
   });
 
   it('returns 500 when the check throws (post-auth error path)', async () => {

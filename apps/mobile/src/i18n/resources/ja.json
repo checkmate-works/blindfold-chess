@@ -70,7 +70,14 @@
     "unread": "未読",
     "empty": "通知はまだありません。",
     "loadFailed": "通知を読み込めませんでした。下に引っ張って再読み込みしてください。",
-    "markAllRead": "すべて既読にする"
+    "markAllRead": "すべて既読にする",
+    "member": {
+      "follow": "{{name}} があなたをフォローしました",
+      "joinLike": "{{name}} があなたの参加のお知らせにいいねしました",
+      "rankUpdateLike": "{{name}} があなたのランクインにいいねしました",
+      "commentLike": "{{name}} があなたのコメントにいいねしました",
+      "commentReply": "{{name}} があなたのコメントに返信しました"
+    }
   },
   "recordCta": {
     "signUpButton": "無料登録",
@@ -115,6 +122,16 @@
   },
   "problemAuthor": {
     "label": "作者: {{name}}"
+  },
+  "memberProfile": {
+    "title": "プロフィール",
+    "notFound": "このプロフィールは表示できません。",
+    "loadFailed": "プロフィールを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "blocked": "{{name}}さんをブロックしました。",
+    "rank": "段級位",
+    "country": "国・地域",
+    "bio": "自己紹介",
+    "openProfile": "{{name}}さんのプロフィールを開きます"
   },
   "mypage": {
     "title": "マイページ",
@@ -1435,7 +1452,7 @@
     },
     "block": {
       "action": "ブロックする",
-      "description": "お互いのランキングに、相手が表示されなくなります。"
+      "description": "アプリ内で、お互いが相手に表示されなくなります（ランキング、コメント、プロフィール、通知）。"
     },
     "blocked": "{{name}} をブロックしました。",
     "unblocked": "{{name}} のブロックを解除しました。",

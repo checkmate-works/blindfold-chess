@@ -70,7 +70,14 @@
     "unread": "Sin leer",
     "empty": "Aún no hay notificaciones.",
     "loadFailed": "No se pudieron cargar las notificaciones. Desliza hacia abajo para reintentar.",
-    "markAllRead": "Marcar todo como leído"
+    "markAllRead": "Marcar todo como leído",
+    "member": {
+      "follow": "{{name}} comenzó a seguirte",
+      "joinLike": "A {{name}} le gustó tu anuncio de llegada",
+      "rankUpdateLike": "A {{name}} le gustó tu entrada en la clasificación",
+      "commentLike": "A {{name}} le gustó tu comentario",
+      "commentReply": "{{name}} respondió a tu comentario"
+    }
   },
   "recordCta": {
     "signUpButton": "Regístrate gratis",
@@ -115,6 +122,16 @@
   },
   "problemAuthor": {
     "label": "Creado por {{name}}"
+  },
+  "memberProfile": {
+    "title": "Perfil",
+    "notFound": "Este perfil no está disponible.",
+    "loadFailed": "No se pudo cargar el perfil. Comprueba tu conexión e inténtalo de nuevo.",
+    "blocked": "Has bloqueado a {{name}}.",
+    "rank": "Rango",
+    "country": "País",
+    "bio": "Biografía",
+    "openProfile": "Abre el perfil de {{name}}"
   },
   "mypage": {
     "title": "Mi página",
@@ -1435,7 +1452,7 @@
     },
     "block": {
       "action": "Bloquear",
-      "description": "Tú y este usuario dejáis de aparecer en las clasificaciones del otro."
+      "description": "Tú y este usuario dejáis de veros en la app: en las clasificaciones, los comentarios, los perfiles y las notificaciones."
     },
     "blocked": "Has bloqueado a {{name}}.",
     "unblocked": "Has desbloqueado a {{name}}.",

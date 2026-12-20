@@ -1,11 +1,11 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { getAvatarCheckStatus, getPostTextCheckStatus } from './queries';
+import { getAvatarCheckStatus, getBioTextCheckStatus, getPostTextCheckStatus } from './queries';
 
 // Runs only through `pnpm --filter web test:db`, against the local Supabase,
 // in a schema of its own whose tables copy the real ones (columns, defaults
@@ -32,6 +32,9 @@ const client = postgres(LOCAL_DATABASE_URL, {
   connection: { search_path: schemaName },
   connect_timeout: 3,
 });
+
+/** The SHA-256 (hex) of `text`, as Postgres computes it for a stored bio. */
+const sha256Hex = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 const AVATAR_BASE = 'https://example.test/storage/v1/object/public/avatars';
 
@@ -218,6 +221,49 @@ describe('content check status queries in PostgreSQL', () => {
         units: 3400,
         halfNotifiedAt: new Date('2030-01-02T11:00:00Z'),
         exhaustedNotifiedAt: null,
+      });
+    });
+  });
+
+  describe('bio text check', () => {
+    async function insertBio(fields: {
+      bio: string | null;
+      verdict?: 'passed' | 'flagged';
+      /** Record the verdict against this text instead of the current one. */
+      judgedText?: string;
+      failedMinutesAgo?: number;
+      banned?: boolean;
+      deleted?: boolean;
+    }): Promise<void> {
+      const id = randomUUID();
+      await client`
+        INSERT INTO profiles (id, username, bio, bio_check_verdict, bio_check_hash,
+                              bio_check_failed_at, banned_at, deleted_at)
+        VALUES (
+          ${id}, ${`u_${id.slice(0, 8)}`}, ${fields.bio}, ${fields.verdict ?? null},
+          ${fields.verdict ? sha256Hex(fields.judgedText ?? fields.bio ?? '') : null},
+          ${fields.failedMinutesAgo === undefined ? null : new Date(Date.now() - fields.failedMinutesAgo * 60_000).toISOString()},
+          ${fields.banned ? new Date().toISOString() : null},
+          ${fields.deleted ? new Date().toISOString() : null}
+        )
+      `;
+    }
+
+    it('counts verdicts only for the current bio of live, unbanned members, and an edited bio as waiting', async () => {
+      await insertBio({ bio: 'fine', verdict: 'passed' });
+      await insertBio({ bio: 'rude', verdict: 'flagged' });
+      await insertBio({ bio: 'edited bio', verdict: 'passed', judgedText: 'original' });
+      await insertBio({ bio: 'never checked' });
+      await insertBio({ bio: 'failed just now', failedMinutesAgo: 5 });
+      await insertBio({ bio: null });
+      await insertBio({ bio: 'banned', banned: true });
+      await insertBio({ bio: 'removed', deleted: true });
+
+      expect(await getBioTextCheckStatus()).toEqual({
+        passed: 1,
+        flagged: 1,
+        waiting: 3,
+        backingOff: 1,
       });
     });
   });

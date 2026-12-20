@@ -115,6 +115,13 @@ describe('saveOnboardingProfile', () => {
       expect(result).toEqual({ error: 'bioTooLong' });
       expect(mockWhere).not.toHaveBeenCalled();
     });
+
+    it('should reject a bio holding a term of the conversation block list', async () => {
+      const result = await saveOnboardingProfile({ country: '', bio: 'what a whore' });
+
+      expect(result).toEqual({ error: 'bioInappropriate' });
+      expect(mockWhere).not.toHaveBeenCalled();
+    });
   });
 
   describe('successful save', () => {
