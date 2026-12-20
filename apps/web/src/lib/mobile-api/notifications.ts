@@ -43,9 +43,10 @@ import { shownToViewerSql } from './shared-games';
  *
  * @description
  * The app lists an allow-list of what the web's notification page lists, in
- * two groups the app asks for by name (`?kinds=`, `MOBILE_NOTIFICATION_GROUPS`);
- * a request that names none gets `announcement` alone, which is all an app
- * from before member notifications can draw. A type added to the web later
+ * three groups the app asks for by name (`?kinds=`,
+ * `MOBILE_NOTIFICATION_GROUPS`); a request that names none gets
+ * `announcement` alone, which is all an app from before member notifications
+ * can draw. A type added to the web later
  * stays off the app until it is added here.
  *
  * - **`announcement`**: an announcement an admin published with "send
