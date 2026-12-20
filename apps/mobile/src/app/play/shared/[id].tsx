@@ -90,9 +90,20 @@ import {
  * removed, its author blocked either way, reported by the viewer) is one
  * line, "This game can't be shown". A report or a block made here takes the
  * page away, back to the list, which reads itself again without the game.
+ *
+ * A notification about a comment opens it as `?comment=<id>&ply=<n>`: the
+ * board on the position after the comment's move, the comment scrolled into
+ * sight under it and highlighted for a moment (`useGameComments`). A
+ * comment on the game as a whole has no `ply` and opens on the starting
+ * position, where those comments are shown. A comment that cannot be shown
+ * any more leaves the page as the game on that position.
  */
 export default function SharedGameScreen() {
-  const { id, ply } = useLocalSearchParams<{ id: string; ply?: string }>();
+  const { id, ply, comment } = useLocalSearchParams<{
+    id: string;
+    ply?: string;
+    comment?: string;
+  }>();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -168,26 +179,43 @@ export default function SharedGameScreen() {
       </Screen>
     );
   }
-  return <SharedGameReview game={result} initialPly={initialPlyOfParam(ply)} />;
+  const focusCommentId = comment ? comment : undefined;
+  return (
+    <SharedGameReview
+      game={result}
+      initialPly={initialPlyOfParams(ply, focusCommentId)}
+      focusCommentId={focusCommentId}
+    />
+  );
 }
 
 /**
  * The position a link opens the game on, from its `ply` parameter: a
  * comment's ply (the 0-based index of the move it is about) opens on the
- * position after that move. Absent or not a move index, the review opens on
- * the final position.
+ * position after that move. A link to a comment without one is to a
+ * comment on the game as a whole, shown at the starting position. Otherwise
+ * (no `ply`, or not a move index) the review opens on the final position.
  */
-function initialPlyOfParam(param: string | undefined): number | undefined {
-  if (param === undefined || !/^\d+$/.test(param)) return undefined;
+function initialPlyOfParams(
+  param: string | undefined,
+  commentId: string | undefined,
+): number | undefined {
+  if (param === undefined) {
+    return commentId === undefined ? undefined : boardPlyOfCommentPly(null);
+  }
+  if (!/^\d+$/.test(param)) return undefined;
   return boardPlyOfCommentPly(Number(param));
 }
 
 function SharedGameReview({
   game,
   initialPly,
+  focusCommentId,
 }: {
   game: SharedGameDetail;
   initialPly: number | undefined;
+  /** The comment a notification opened the page on. */
+  focusCommentId: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -214,6 +242,7 @@ function SharedGameReview({
       setupPlies: reviewed.setupPlies,
     },
     onActions: setActionsFor,
+    focusCommentId,
   });
 
   // Once the game is reported or its author blocked, it is not this

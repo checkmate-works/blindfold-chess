@@ -51,9 +51,12 @@ export function MemberNotificationRow({
   const { colors } = useTheme();
   const { actor } = notification;
   const name = actor.displayName ?? actor.username;
-  // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply}
+  // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply,
+  //   gameComment,gameCommentReply,gameCommentLike,gameLike}
   const message = t(`notifications.member.${notification.kind}`, { name });
   const date = formatAnnouncementDate(notification.createdAt, i18n.language);
+  // A game notification names no more than its sentence does: the server
+  // sends the game's id, not its title, and the game it opens says the rest.
   const about =
     notification.kind === "rankUpdateLike"
       ? boardTitle(t, notification.module, notification.leaderboardKey)

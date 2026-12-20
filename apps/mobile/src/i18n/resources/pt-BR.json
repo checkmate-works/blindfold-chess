@@ -76,7 +76,11 @@
       "joinLike": "{{name}} curtiu seu aviso de chegada",
       "rankUpdateLike": "{{name}} curtiu sua entrada no ranking",
       "commentLike": "{{name}} curtiu seu comentário",
-      "commentReply": "{{name}} respondeu ao seu comentário"
+      "commentReply": "{{name}} respondeu ao seu comentário",
+      "gameComment": "{{name}} comentou na sua partida",
+      "gameCommentReply": "{{name}} respondeu ao seu comentário em uma partida",
+      "gameCommentLike": "{{name}} curtiu seu comentário em uma partida",
+      "gameLike": "{{name}} curtiu sua partida"
     }
   },
   "recordCta": {
@@ -2161,6 +2165,7 @@
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
       "likes": "{{count}} curtidas",
+      "comments": "{{count}} comentários",
       "inReview": "Em análise",
       "signUpMessage": "Cadastre-se grátis para ver as partidas que outros membros publicaram",
       "usernameMessage": "Escolha um nome de usuário para ver as partidas que outros membros publicaram"
@@ -2204,6 +2209,7 @@
       "edit": "Editar",
       "delete": "Excluir",
       "legend": "Comentários",
+      "hasComments": "com comentários",
       "deleteConfirm": {
         "title": "Excluir este comentário?",
         "message": "Não dá para desfazer. As respostas a ele também deixam de aparecer.",

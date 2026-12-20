@@ -47,6 +47,20 @@ describe("blockWithUndo", () => {
     expect(takeModerationNotice()).toBeNull();
   });
 
+  it("blocks the author, not the comment, when the sheet was opened from a comment on a published game", async () => {
+    block.mockResolvedValue({ blocked: true });
+
+    await blockWithUndo(
+      {
+        ...player,
+        reportTarget: { targetType: "game_comment", targetId: "comment-1" },
+      },
+      callbacks,
+    );
+    expect(block).toHaveBeenCalledWith("u1");
+    expect(callbacks.onBlocked).toHaveBeenCalledWith("u1");
+  });
+
   it("says why when the block fails, and changes nothing", async () => {
     block.mockResolvedValue({ error: "offline" });
 

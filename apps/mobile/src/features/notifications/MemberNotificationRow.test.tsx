@@ -149,6 +149,28 @@ describe("MemberNotificationRow", () => {
     expect(screen.queryByTestId("notification-n2-unread")).toBeNull();
   });
 
+  it("says what was done to the player's published game or their comment on one, with only the date under it", () => {
+    renderRow({
+      ...follow,
+      kind: "gameCommentReply",
+      gameId: "game-1",
+      commentId: "c-1",
+      ply: 4,
+    });
+    renderRow({ ...follow, id: "n2", kind: "gameLike", gameId: "game-1" });
+
+    expect(
+      screen.getByLabelText(
+        'notifications.unread, notifications.member.gameCommentReply {"name":"Bob"}, Dec 1',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByLabelText(
+        'notifications.unread, notifications.member.gameLike {"name":"Bob"}, Dec 1',
+      ),
+    ).toBeTruthy();
+  });
+
   it("opens the notification and the actor's profile from two buttons, with no Report and Block of its own", () => {
     const { onOpen } = renderRow(follow);
 

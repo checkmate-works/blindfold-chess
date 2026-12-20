@@ -17,10 +17,11 @@ end).
   (`features/problem-author/use-problem-byline.tsx`), the comments under
   an announcement (`features/announcements/AnnouncementComments.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
-  follow, a like or a reply, only of the kinds the app has a screen for),
-  the published games, their list on the play tab and each game's page
-  (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`),
-  and a member's profile (`app/members/[username].tsx`), which the other
+  follow, a like, a reply, or a comment on the player's published game,
+  only of the kinds the app has a screen for), the published games, their
+  list on the play tab and each game's page with the comments on it
+  (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
+  `features/shared-games/GameComments.tsx`), and a member's profile (`app/members/[username].tsx`), which the other
   five open through `MemberLink` when a member is tapped. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
@@ -30,10 +31,12 @@ end).
   total). The server sends another member's game only once the text check
   has passed its title and description, only by an author the app can name
   (a game published without an account is never sent: its author could not
-  be blocked), and never one the viewer has an open report on; the viewer's
-  own game comes unchecked too (`self`, `checked: false`, shown "In review"),
-  so it does not look gone right after it is published; its title and
-  description are drawn as plain text, as a comment is. Each is checked
+  be blocked), and never one the viewer has an open report on. The viewer's
+  own game is in the play tab's list once the check has passed it, as
+  anyone's is; before that it is only in their own published games and on
+  its page, unchecked (`self`, `checked: false`, shown "In review"), so it
+  does not look gone right after it is published. Its title and description
+  are drawn as plain text, as a comment is. Each is checked
   when it is written; the server
   sends an avatar only once its image check at upload passed it, and the line
   draws a placeholder otherwise (`MemberAvatar`). A comment's text is sent
@@ -59,8 +62,10 @@ end).
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
-  like carries only the viewer's own like and the total); writing a comment
-  stays on the web: the app only reads them.
+  like carries only the viewer's own like and the total). A published
+  game's comments are written in the app too (`CommentComposer`); an
+  announcement's comments are written on the web only, and the app reads
+  them.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens

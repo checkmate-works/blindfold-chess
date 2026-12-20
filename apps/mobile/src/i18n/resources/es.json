@@ -76,7 +76,11 @@
       "joinLike": "A {{name}} le gustó tu anuncio de llegada",
       "rankUpdateLike": "A {{name}} le gustó tu entrada en la clasificación",
       "commentLike": "A {{name}} le gustó tu comentario",
-      "commentReply": "{{name}} respondió a tu comentario"
+      "commentReply": "{{name}} respondió a tu comentario",
+      "gameComment": "{{name}} comentó en tu partida",
+      "gameCommentReply": "{{name}} respondió a tu comentario en una partida",
+      "gameCommentLike": "A {{name}} le gustó tu comentario en una partida",
+      "gameLike": "A {{name}} le gustó tu partida"
     }
   },
   "recordCta": {
@@ -2161,6 +2165,7 @@
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} jugadas",
       "likes": "{{count}} me gusta",
+      "comments": "{{count}} comentarios",
       "inReview": "En revisión",
       "signUpMessage": "Regístrate gratis para ver las partidas que publican otros miembros",
       "usernameMessage": "Elige un nombre de usuario para ver las partidas que publican otros miembros"
@@ -2204,6 +2209,7 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "legend": "Comentarios",
+      "hasComments": "con comentarios",
       "deleteConfirm": {
         "title": "¿Eliminar este comentario?",
         "message": "No se puede deshacer. Las respuestas a él tampoco se mostrarán.",

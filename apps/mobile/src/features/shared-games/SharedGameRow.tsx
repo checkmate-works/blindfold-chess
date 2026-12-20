@@ -54,7 +54,7 @@ type Props = {
 /**
  * One published game in a list: its title, the start of its description,
  * the side the author played and the result, the opponent's strength (Elo),
- * the length, the opening, the likes, and the author.
+ * the length, the opening, the likes, the comments' count, and the author.
  *
  * @description
  * The web's gallery card brought over as what it says, not as it looks:
@@ -91,6 +91,17 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
     moves: Math.ceil(game.moveCount / 2),
   });
   const likes = t("sharedGames.list.likes", { count: game.likeCount });
+  // The comments that passed the text check and are not deleted, as the
+  // web's list counts them: one total for everyone, not counted again for
+  // each viewer, so it can run higher than what this viewer sees on the
+  // game's page by the comments of members either side blocked. Counting
+  // per viewer would cost a query per row for a figure that only says how
+  // lively a game is. A server from before comments sends none, and the row
+  // then shows no count rather than a 0 that is not known to be true.
+  const comments =
+    game.commentCount === undefined
+      ? null
+      : t("sharedGames.list.comments", { count: game.commentCount });
 
   return (
     <View style={styles.row} testID={`shared-game-${game.id}`}>
@@ -108,6 +119,7 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
           `${facts}, ${side}`,
           game.openingName,
           likes,
+          comments,
           game.self && !game.checked ? t("sharedGames.list.inReview") : null,
         ]
           .filter(Boolean)
@@ -202,6 +214,23 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
             {game.likeCount}
           </Text>
         </View>
+        {comments !== null ? (
+          <View
+            style={styles.likes}
+            accessible
+            accessibilityLabel={comments}
+            testID={`shared-game-${game.id}-comments`}
+          >
+            <Ionicons
+              name="chatbubble-outline"
+              size={16}
+              color={colors.mutedForeground}
+            />
+            <Text style={[styles.likeCount, { color: colors.mutedForeground }]}>
+              {game.commentCount}
+            </Text>
+          </View>
+        ) : null}
         {author ? (
           <Pressable
             onPress={() =>
