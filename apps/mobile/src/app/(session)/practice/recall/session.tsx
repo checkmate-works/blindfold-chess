@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -16,6 +23,7 @@ import {
   AUTO_FILL_ALL_THRESHOLD,
   DONT_KNOW_PROMPT_THRESHOLD,
   countCurrentMoveMistakes,
+  type MoveLogEntry,
 } from "@blindfold-chess/features/recall";
 import {
   SIDES,
@@ -36,11 +44,14 @@ import {
   SwitchRow,
 } from "../../../../components";
 import {
-  ButtonInput,
   InlineBoard,
   MoveHistory,
-  type ButtonInputHandle,
 } from "../../../../features/ai-game/components";
+import {
+  MoveInputDock,
+  useMoveInput,
+  type MoveInputSource,
+} from "../../../../features/move-input";
 import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
 import {
   DONT_KNOW_EMPHASIS_THRESHOLD,
@@ -245,13 +256,27 @@ function RecallRun({
   const [flipped, setFlipped] = useState(playerColor === "black");
   const [movesOpen, setMovesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The "Auto-fill All" confirmation is up. State, not a ref: the dock reads
+  // it while rendering, to close the microphone under the dialog.
+  const [autoFillPromptOpen, setAutoFillPromptOpen] = useState(false);
+  // The move the player entered and got right, with the position it led to
+  // (`ply`, the run's `index` after it and any auto-filled reply). It is
+  // their own move to read aloud only while the run stands there: one step
+  // that only played the opponent's move (the auto-fill switch turned on at
+  // their turn) or gave an answer moves `index` on and leaves it behind.
+  // Not derived from the log, where a right move followed by the auto-filled
+  // reply reads the same as one followed by the switch turned on later.
+  const [ownEntry, setOwnEntry] = useState<{
+    move: string;
+    ply: number;
+  } | null>(null);
   const insets = useSafeAreaInsets();
-  const inputRef = useRef<ButtonInputHandle>(null);
   // The snackbar's subject while it is up: the last wrong move or the
   // answer "I don't know" gave. `count` keys the snackbar, so a second
   // wrong move, even the same one again, shows a new one with its own full
-  // timeout. `typed` says whether a wrong move came from the keypad, the
-  // only place "Edit" can empty.
+  // timeout. `typed` says whether a wrong move was typed in the dock's
+  // field, the only place "Edit" can empty (a spoken move played at once,
+  // or one made on the board, left nothing there).
   const [notice, setNotice] = useState<{
     message: string;
     count: number;
@@ -331,9 +356,89 @@ function RecallRun({
     });
   });
 
+  const position = positions[state.index] ?? positions[positions.length - 1];
+
+  // An opened board closes once the game moves on, as an AI game's closes
+  // once the player's move is accepted: each look is at one position.
+  const advance = useCallback(
+    (next: RecallState) => {
+      if (next.index !== state.index) setRevealed(false);
+      setState(next);
+    },
+    [state.index],
+  );
+
+  const showNotice = useCallback(
+    (next: RecallState, typed: boolean) => {
+      const message = next.lastFeedback
+        ? recallNoticeMessage(next.lastFeedback, t)
+        : null;
+      setNotice((prev) =>
+        message === null
+          ? null
+          : { message, count: (prev?.count ?? 0) + 1, typed },
+      );
+    },
+    [t],
+  );
+
+  // A move from the dock (typed, spoken, or heard into the field and then
+  // submitted) or from the board, graded alike. A right move makes the last
+  // wrong one, or the last answer shown, old news. Returns whether it was
+  // right: a wrong move is legal yet leaves the position as it was, and the
+  // dock keeps a typed one in the field and listens again after a spoken
+  // one only when told so.
+  const handleSubmit = useCallback(
+    (san: string, typed: boolean): boolean => {
+      const next = submitRecallMove(state, san);
+      const correct = next.lastFeedback?.type === "correct";
+      answerHaptics(correct);
+      showNotice(next, typed);
+      if (correct && next.lastFeedback) {
+        setOwnEntry({ move: next.lastFeedback.move, ply: next.index });
+      }
+      advance(next);
+      return correct;
+    },
+    [state, showNotice, advance],
+  );
+
+  // Only a move typed in the field can be put back there by "Edit"; a
+  // spoken move played the moment it was heard left the field empty.
+  const submitDockMove = useCallback(
+    (san: AlgebraicNotation, source: MoveInputSource) =>
+      handleSubmit(san, source === "typed"),
+    [handleSubmit],
+  );
+  // A key that changes the typed move, or a heard move put in the field,
+  // takes away the snackbar about the previous one.
+  const dropNotice = useCallback(() => setNotice(null), []);
+
+  // The opponent's moves read aloud are the ones the run plays by itself
+  // (`auto` in the log; "Auto-fill All" ends the run, so its moves never
+  // reach the dock). The log only grows, so their count rises by exactly
+  // one per such move: turning the auto-fill switch off changes nothing,
+  // and turning it on at the opponent's turn plays, and reads, one.
+  const shown = lastRecallMove(state.log);
+  const opponentMove = useMemo(() => lastAutoMove(state.log), [state.log]);
+  const input = useMoveInput({
+    fen: position.fen,
+    // The run is over once `complete`; the screen hands off to the summary
+    // in the same render, and the microphone must not open over it.
+    enabled: !complete,
+    // The moves sheet, the gear's sheet and the "Auto-fill All"
+    // confirmation: a word said while one of them is up is not a move.
+    suspended: movesOpen || settingsOpen || autoFillPromptOpen,
+    onSubmit: submitDockMove,
+    onEdit: dropNotice,
+    ply: state.index,
+    ownMove: ownEntry?.ply === state.index ? ownEntry.move : null,
+    opponentMoveSignal: shown?.replyCount ?? 0,
+    opponentMove,
+  });
+
   if (complete) return <Screen edges={[]}>{null}</Screen>;
 
-  const position = positions[state.index] ?? positions[positions.length - 1];
   const played = moves.slice(0, state.index);
   // The move asked for is the side to move's, which is the opponent's when
   // their moves are entered by hand, so the board answers that side rather
@@ -341,41 +446,13 @@ function RecallRun({
   const sideToMove: Side = isBlackToMoveFromFen(position.fen)
     ? "black"
     : "white";
-  const shown = lastRecallMove(state.log);
-
-  // An opened board closes once the game moves on, as an AI game's closes
-  // once the player's move is accepted: each look is at one position.
-  const advance = (next: RecallState) => {
-    if (next.index !== state.index) setRevealed(false);
-    setState(next);
-  };
-
-  const showNotice = (next: RecallState, typed: boolean) => {
-    const message = next.lastFeedback
-      ? recallNoticeMessage(next.lastFeedback, t)
-      : null;
-    setNotice((prev) =>
-      message === null
-        ? null
-        : { message, count: (prev?.count ?? 0) + 1, typed },
-    );
-  };
 
   dontKnowRef.current = () => {
     // A move typed for the position the answer just left would not fit
     // the next one.
-    inputRef.current?.clear();
+    input.clear();
     const next = revealRecallMove(state);
     showNotice(next, false);
-    advance(next);
-  };
-
-  // A move from the keypad (`typed`) or from the board, graded alike. A
-  // right move makes the last wrong one, or the last answer shown, old news.
-  const handleSubmit = (san: string, typed: boolean) => {
-    const next = submitRecallMove(state, san);
-    answerHaptics(next.lastFeedback?.type === "correct");
-    showNotice(next, typed);
     advance(next);
   };
 
@@ -400,16 +477,26 @@ function RecallRun({
   // over a sheet that would still be open once it is answered.
   const confirmAutoFillAll = () => {
     setSettingsOpen(false);
+    setAutoFillPromptOpen(true);
     Alert.alert(
       t("recall.confirmAutoFillAllTitle"),
       t("recall.confirmAutoFillAllMessage"),
       [
-        { text: t("recall.cancel"), style: "cancel" },
+        {
+          text: t("recall.cancel"),
+          style: "cancel",
+          onPress: () => setAutoFillPromptOpen(false),
+        },
         {
           text: t("recall.autoFillAll"),
-          onPress: () => setState((s) => autoFillAll(s)),
+          onPress: () => {
+            setAutoFillPromptOpen(false);
+            setState((s) => autoFillAll(s));
+          },
         },
       ],
+      // Android closes the dialog on a tap outside it too.
+      { cancelable: true, onDismiss: () => setAutoFillPromptOpen(false) },
     );
   };
 
@@ -424,6 +511,9 @@ function RecallRun({
             style: styles.scrollView,
             showsVerticalScrollIndicator: false,
             keyboardShouldPersistTaps: "handled",
+            // The move field takes the system keyboard too: this lifts the
+            // dock's footer above it on iOS (Android resizes the window).
+            automaticallyAdjustKeyboardInsets: true,
           }}
           style={[
             styles.content,
@@ -462,7 +552,7 @@ function RecallRun({
             />
           }
           // Over the scrolling column's bottom edge, as the puzzle
-          // session's; beside the board it is under the keypad.
+          // session's; beside the board it is under the dock.
           footer={
             notice && (
               <Snackbar
@@ -471,7 +561,7 @@ function RecallRun({
                 actionLabel={
                   notice.typed ? t("buttonInput.action.restore") : undefined
                 }
-                onAction={() => inputRef.current?.clear()}
+                onAction={input.clear}
                 // Only its own: one still fading out as the next one comes
                 // in must not take the new snackbar with it.
                 onDismiss={() => {
@@ -483,12 +573,7 @@ function RecallRun({
           }
         >
           <View style={styles.controls}>
-            <ButtonInput
-              ref={inputRef}
-              fen={position.fen}
-              onSubmit={(san) => handleSubmit(san, true)}
-              onEdit={() => setNotice(null)}
-            />
+            <MoveInputDock {...input.dock} />
           </View>
         </SessionPanes>
       </View>
@@ -547,7 +632,7 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  // The AI game's spacing: the board and the keypad fit one phone screen.
+  // The AI game's spacing: the board and the dock fit one phone screen.
   content: {
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
@@ -570,7 +655,7 @@ const styles = StyleSheet.create({
   },
   // The narrow `boardSideInset` margin, as the AI game's board. Raised as
   // `InlineBoard` raises itself, for the hide badge that hangs over the
-  // gap to the keypad.
+  // gap to the dock.
   board: {
     marginHorizontal: boardSideInset,
     marginTop: CONTENT_GAP,
@@ -580,3 +665,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
 });
+
+/**
+ * The latest move the run played by itself for the opponent (`auto`), or
+ * `null` before any: what "Your opponent played …" names when one is added.
+ */
+function lastAutoMove(log: readonly MoveLogEntry[]): string | null {
+  for (let i = log.length - 1; i >= 0; i--) {
+    if (log[i].status === "auto") return log[i].move;
+  }
+  return null;
+}
