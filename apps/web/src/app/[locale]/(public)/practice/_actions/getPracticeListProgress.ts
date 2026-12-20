@@ -1,22 +1,16 @@
 'use server';
 
-import {
-  type PracticeProgress,
-  type RankJourney,
-  buildRankJourney,
-  practiceProgress,
-} from '@blindfold-chess/features/dojo-journey';
-import {
-  EARNED_RANK_SLUGS,
-  type RankSlug,
-  rankForPracticeMenuType,
-} from '@blindfold-chess/features/dojo-ranks';
+import type { PracticeProgress, RankJourney } from '@blindfold-chess/features/dojo-journey';
+import { buildRankJourney, practiceProgress } from '@blindfold-chess/features/dojo-journey';
+import type { RankSlug } from '@blindfold-chess/features/dojo-ranks';
+import { EARNED_RANK_SLUGS, rankForPracticeMenuType } from '@blindfold-chess/features/dojo-ranks';
 
 import { getOptionalUser } from '@/lib/auth';
 import { getJourneyInput } from '@/lib/dojo/journey-input';
 import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
-import { PRACTICE_MENU_TYPES, type PracticeMenuType } from '@/lib/practice/registry';
+import type { PracticeMenuType } from '@/lib/practice/registry';
+import { PRACTICE_MENU_TYPES } from '@/lib/practice/registry';
 
 /** What the practice list shows of the signed-in viewer. */
 export type PracticeListProgress = {
