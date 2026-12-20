@@ -1,0 +1,482 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import {
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useTranslation } from "react-i18next";
+
+import { useAuth } from "../../../auth/use-auth";
+import { Button, ListRow, Screen } from "../../../components";
+import { MemberAvatar } from "../../../components/MemberAvatar";
+import { GameReview } from "../../../features/game-history/GameReview";
+import {
+  reviewedGameOfShared,
+  reviewedGamePgn,
+} from "../../../features/game-history/reviewed-game";
+import { LikeToggle } from "../../../features/likes/LikeButton";
+import { MemberLink } from "../../../features/members/MemberLink";
+import {
+  ModerationSnackbar,
+  PlayerActionsSheet,
+  type ModeratedPlayer,
+} from "../../../features/moderation";
+import { confirmSharedGameWithdrawal } from "../../../features/shared-games/PublishGameForm";
+import { withdrawSharedGame } from "../../../features/shared-games/publish-api";
+import {
+  sharedGameAuthorName,
+  sharedGameOpponent,
+} from "../../../features/shared-games/SharedGameRow";
+import { SharedGamesSignUpOffer } from "../../../features/shared-games/SharedGamesList";
+import {
+  fetchSharedGame,
+  sharedGameWebUrl,
+  type SharedGameDetail,
+} from "../../../features/shared-games/shared-games-api";
+import { notifySharedGamesChanged } from "../../../features/shared-games/use-shared-games";
+import { postScreenNotice } from "../../../navigation/screen-notice";
+import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import {
+  borderRadius,
+  fontSize,
+  fontWeight,
+  spacing,
+  touchTarget,
+  useTheme,
+} from "../../../theme";
+
+/**
+ * Shared Game (公開された対局): one game a member published, replayed, with
+ * its title, description and author, its like, Share, and Report and Block
+ * on the author's line (or, on the viewer's own game, editing and
+ * withdrawing it). Pushed on the root stack from the shared games list and
+ * the viewer's own published games, never as a modal: it leads on to a
+ * member's profile and the publish form.
+ *
+ * @description
+ * The game is replayed by `GameReview`, the same review a game saved on this
+ * device gets, from the one `ReviewedGame` shape (`reviewedGameOfShared`,
+ * which checks the records that arrive untyped): two screens drawing the
+ * board, the moves and the records apart would let a fix reach only one.
+ * What only this page says comes in through its slots: the opponent as its
+ * engine and Elo (a game published on the web may be a Maia game, which has
+ * no skill level, so it is never put as a level), the opening, and under
+ * the review the text, the author, the like and the actions.
+ *
+ * The title and description are drawn as plain text, exactly as written: no
+ * Markdown and no link detection, so an address a member wrote cannot be
+ * tapped, which would turn a description into a way to send players to
+ * spam, phishing or payment outside the app.
+ *
+ * Share hands the OS's share sheet the game's page on the web, because
+ * whoever it goes to may not have the app. The page itself is the app's:
+ * there is no button that opens the web's.
+ *
+ * Like other screens that show another member, it is closed to anyone who
+ * is not a signed-in member with a username (the account offer stands in
+ * its place). A game the server will not show this viewer (withdrawn,
+ * removed, its author blocked either way, reported by the viewer) is one
+ * line, "This game can't be shown". A report or a block made here takes the
+ * page away, back to the list, which reads itself again without the game.
+ */
+export default function SharedGameScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const auth = useAuth();
+  const isMember =
+    auth.status === "signedIn" && auth.account?.username !== null;
+  const locale = i18n.language;
+  const request = isMember && id ? `${id}|${locale}` : null;
+
+  const [answer, setAnswer] = useState<{
+    request: string;
+    result: SharedGameDetail | "notFound" | "failed";
+  } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  // Read on every focus, not once: coming back from the publish form shows
+  // the edited text. A failed read keeps the game already shown.
+  useFocusEffect(
+    useCallback(() => {
+      if (request === null || !id) return;
+      let active = true;
+      void fetchSharedGame(id, locale).then((result) => {
+        if (!active) return;
+        setAnswer((prev) =>
+          result === "failed" &&
+          prev?.request === request &&
+          typeof prev.result === "object"
+            ? prev
+            : { request, result },
+        );
+      });
+      return () => {
+        active = false;
+      };
+      // `attempt` reads it again after a failure's retry.
+    }, [request, id, locale, attempt]), // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  if (auth.status === "loading")
+    return <Screen edges={["bottom"]}>{null}</Screen>;
+  if (!isMember) {
+    return (
+      <Screen edges={["bottom"]} style={styles.message}>
+        <SharedGamesSignUpOffer />
+      </Screen>
+    );
+  }
+
+  const result = answer?.request === request ? answer.result : null;
+  if (result === null || typeof result === "string") {
+    return (
+      <Screen edges={["bottom"]} style={styles.center}>
+        {result === null ? (
+          <ActivityIndicator size="large" color={colors.primary} />
+        ) : (
+          <View style={styles.messageBody}>
+            <Text
+              style={[styles.messageText, { color: colors.foreground }]}
+              testID={`shared-game-${result}`}
+            >
+              {result === "notFound"
+                ? t("sharedGames.detail.notFound")
+                : t("sharedGames.detail.loadFailed")}
+            </Text>
+            {result === "failed" ? (
+              <Button
+                title={t("sharedGames.list.retry")}
+                variant="outline"
+                onPress={() => setAttempt((n) => n + 1)}
+              />
+            ) : null}
+          </View>
+        )}
+      </Screen>
+    );
+  }
+  return <SharedGameReview game={result} />;
+}
+
+function SharedGameReview({ game }: { game: SharedGameDetail }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const auth = useAuth();
+  const reviewed = useMemo(() => reviewedGameOfShared(game), [game]);
+  const opponent = sharedGameOpponent(t, game);
+  const authorName = sharedGameAuthorName(t, game);
+  const pgn = reviewedGamePgn(reviewed, { player: authorName, opponent });
+  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const reported = useRef(false);
+  const left = useRef(false);
+  const author = game.author;
+  const selfAvatarUrl =
+    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
+  const date = new Date(game.createdAt).toLocaleDateString(i18n.language);
+
+  // Once the game is reported or its author blocked, it is not this
+  // viewer's to look at any more: back to the list, which reads itself
+  // again. Only once, as a report's "Block this member too" does both.
+  const leave = () => {
+    if (left.current) return;
+    left.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace("/play");
+  };
+
+  const share = () =>
+    void Share.share({ message: sharedGameWebUrl(game.id, i18n.language) });
+
+  const edit = () =>
+    router.push({
+      pathname: "/play/games/publish",
+      params: { sharedGameId: game.id },
+    });
+  const withdraw = () => {
+    if (withdrawing) return;
+    confirmSharedGameWithdrawal(t, () => {
+      setWithdrawing(true);
+      void withdrawSharedGame(game.id).then((result) => {
+        setWithdrawing(false);
+        if ("ok" in result) {
+          notifySharedGamesChanged();
+          leave();
+          postScreenNotice({ kind: "sharedGameWithdrawn" });
+        } else {
+          postScreenNotice({ kind: "sharedGameWithdrawFailed" });
+        }
+      });
+    });
+  };
+
+  return (
+    <>
+      <Stack.Screen options={{ title: game.title }} />
+      <GameReview
+        game={reviewed}
+        pgn={pgn}
+        facts={[
+          <ListRow
+            key="opponent"
+            title={t("sharedGames.detail.opponentLabel")}
+            value={opponent}
+          />,
+          ...(game.openingName
+            ? [
+                <ListRow
+                  key="opening"
+                  title={t("sharedGames.detail.openingLabel")}
+                  value={game.openingName}
+                />,
+              ]
+            : []),
+        ]}
+        actions={
+          <>
+            <View
+              style={[
+                styles.about,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.panelBorder,
+                },
+              ]}
+              testID="shared-game-about"
+            >
+              {/* Plain text on purpose: no Markdown, no link detection. */}
+              <Text
+                accessibilityRole="header"
+                style={[styles.title, { color: colors.foreground }]}
+              >
+                {game.title}
+              </Text>
+              {game.description ? (
+                <Text
+                  style={[styles.description, { color: colors.foreground }]}
+                  testID="shared-game-description"
+                >
+                  {game.description}
+                </Text>
+              ) : null}
+              {game.self && !game.checked ? (
+                <Text
+                  style={[styles.note, { color: colors.mutedForeground }]}
+                  testID="shared-game-in-review"
+                >
+                  {t("sharedGames.detail.inReviewNote")}
+                </Text>
+              ) : null}
+              <View style={styles.authorLine}>
+                <MemberLink
+                  username={author ? author.username : null}
+                  name={authorName}
+                  accessibilityLabel={`${authorName}, ${date}`}
+                  style={styles.author}
+                  testID={author ? "shared-game-author" : undefined}
+                >
+                  {/* Keyed by the URL so that a new picture gets another try
+                      after an earlier one failed to load. */}
+                  <MemberAvatar
+                    key={avatarUrl ?? ""}
+                    url={avatarUrl}
+                    size={AVATAR_SIZE}
+                  />
+                  <View style={styles.authorText}>
+                    <Text
+                      style={[styles.name, { color: colors.foreground }]}
+                      numberOfLines={2}
+                    >
+                      {authorName}
+                    </Text>
+                    <Text
+                      style={[styles.date, { color: colors.mutedForeground }]}
+                    >
+                      {date}
+                    </Text>
+                  </View>
+                </MemberLink>
+                {author ? (
+                  <Pressable
+                    onPress={() =>
+                      setActionsFor({
+                        userId: author.userId,
+                        name: authorName,
+                        reportTarget: { targetType: "game", targetId: game.id },
+                      })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={t("leaderboard.actionsFor", {
+                      name: authorName,
+                    })}
+                    testID="shared-game-actions"
+                    style={({ pressed }) => [
+                      styles.actions,
+                      {
+                        backgroundColor: pressed ? colors.muted : "transparent",
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="ellipsis-horizontal"
+                      size={20}
+                      color={colors.mutedForeground}
+                    />
+                  </Pressable>
+                ) : null}
+              </View>
+              <LikeToggle
+                target={{ kind: "sharedGame", id: game.id }}
+                likeCount={game.likeCount}
+                testID="shared-game-like"
+              />
+            </View>
+            <Button
+              title={t("sharedGames.detail.share")}
+              icon="share-outline"
+              variant="outline"
+              fullWidth
+              onPress={share}
+              testID="shared-game-share"
+            />
+            {game.self ? (
+              <>
+                <Button
+                  title={t("sharedGames.publish.row.edit")}
+                  variant="outline"
+                  fullWidth
+                  onPress={edit}
+                  disabled={withdrawing}
+                  testID="shared-game-edit"
+                />
+                <Button
+                  title={t("sharedGames.publish.row.withdraw")}
+                  variant="ghost"
+                  fullWidth
+                  onPress={withdraw}
+                  loading={withdrawing}
+                  textStyle={{ color: colors.destructive }}
+                  testID="shared-game-withdraw"
+                />
+              </>
+            ) : null}
+          </>
+        }
+        notice={
+          <>
+            <PlayerActionsSheet
+              player={actionsFor}
+              onClose={() => {
+                setActionsFor(null);
+                if (reported.current) leave();
+              }}
+              onBlocked={() => {
+                notifySharedGamesChanged();
+                leave();
+              }}
+              // The Undo comes up on the list once this page has gone;
+              // the list reads itself again from the change.
+              onUnblocked={notifySharedGamesChanged}
+              onReported={() => {
+                reported.current = true;
+                notifySharedGamesChanged();
+              }}
+            />
+            <ScreenNoticeSnackbar />
+            <ModerationSnackbar />
+          </>
+        }
+      />
+    </>
+  );
+}
+
+const AVATAR_SIZE = 32;
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: spacing.lg,
+  },
+  message: {
+    padding: spacing.md,
+  },
+  messageBody: {
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  messageText: {
+    fontSize: fontSize.md,
+    lineHeight: 22,
+    textAlign: "center",
+  },
+  // A flat panel like the review's own sections: white, 1px border.
+  about: {
+    borderWidth: 1,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  title: {
+    fontSize: fontSize.lg,
+    lineHeight: 24,
+    fontWeight: fontWeight.semibold,
+  },
+  description: {
+    fontSize: fontSize.md,
+    lineHeight: 22,
+  },
+  note: {
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+  },
+  authorLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+  },
+  // The avatar, name and date: one button that opens the author's profile.
+  author: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+    borderRadius: borderRadius.md,
+  },
+  authorText: {
+    flexShrink: 1,
+  },
+  name: {
+    fontSize: fontSize.md,
+    lineHeight: 20,
+    fontWeight: fontWeight.medium,
+  },
+  date: {
+    fontSize: fontSize.sm,
+    lineHeight: 18,
+  },
+  actions: {
+    width: touchTarget.actionSize,
+    height: touchTarget.actionSize,
+    borderRadius: borderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
