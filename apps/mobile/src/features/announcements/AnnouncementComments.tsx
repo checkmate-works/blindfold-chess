@@ -5,11 +5,10 @@ import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
-import { ListRow, ListSection } from "../../components";
+import { ListIcon, ListRow, ListSection } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MemberLink } from "../members/MemberLink";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
-import { openWebPage } from "../../lib/web-pages";
 import {
   borderRadius,
   fontSize,
@@ -24,6 +23,7 @@ import {
   type AnnouncementComment,
 } from "./announcement-comments-api";
 import { formatAnnouncementDate } from "./announcements-api";
+import type { CommentComposeTarget } from "./CommentComposerSheet";
 import { visibleComments, type HiddenComments } from "./comment-thread";
 
 type Props = {
@@ -33,12 +33,19 @@ type Props = {
   hidden: HiddenComments;
   /** Another member's "⋯" was tapped: open `PlayerActionsSheet` for them. */
   onActions: (player: ModeratedPlayer) => void;
+  /** "Write a comment" or a comment's "Reply" was tapped: open `CommentComposerSheet`. */
+  onCompose: (target: CommentComposeTarget) => void;
+  /**
+   * Raised each time a comment was written here: the list is read again,
+   * the rows already drawn staying until the new answer replaces them.
+   */
+  refreshKey: number;
 };
 
 /**
  * Announcement Comments (お知らせのコメント): the comments under an
- * announcement, below its like, read-only, with a row that opens the
- * announcement on the web to write one.
+ * announcement, below its like, with a row to write one and a "Reply" on
+ * each comment.
  *
  * @description
  * The comments are the third place the app shows other members, after the
@@ -69,12 +76,24 @@ type Props = {
  * the viewer's own comment says "You" beside the account's own avatar and
  * has no "⋯".
  *
- * The app does not post comments: the last row opens the announcement in
- * the browser to write one. While the list loads it holds its room with two
- * skeleton rows of a comment's shape; a failure is one line, as is an empty
- * list.
+ * Writing goes through `CommentComposerSheet`, which the screen draws: the
+ * row above the list writes a comment under the announcement, the "Reply"
+ * under a comment a reply to it (a reply to a reply stays in the same
+ * thread, under its top-level comment, as on the web). The row stands above
+ * the list so it is in reach before a long thread. Once a comment is
+ * stored the list is read again; the server sends the viewer's own comment
+ * at once, before the text check other members' apps wait for.
+ *
+ * While the list loads it holds its room with two skeleton rows of a
+ * comment's shape; a failure is one line, as is an empty list.
  */
-export function AnnouncementComments({ slug, hidden, onActions }: Props) {
+export function AnnouncementComments({
+  slug,
+  hidden,
+  onActions,
+  onCompose,
+  refreshKey,
+}: Props) {
   const { t, i18n } = useTranslation();
   const auth = useAuth();
   const mayMeetMembers =
@@ -85,7 +104,8 @@ export function AnnouncementComments({ slug, hidden, onActions }: Props) {
   const locale = i18n.language;
 
   // What was asked for and its answer; an answer for another announcement,
-  // language or account is not this list's.
+  // language or account is not this list's. A re-read after a comment was
+  // written (`refreshKey`) is the same request, so the rows stay meanwhile.
   const request = mayMeetMembers ? `${slug}|${locale}|${viewerId ?? ""}` : null;
   const [answer, setAnswer] = useState<{
     request: string;
@@ -102,7 +122,8 @@ export function AnnouncementComments({ slug, hidden, onActions }: Props) {
       return () => {
         active = false;
       };
-    }, [request, slug, locale]),
+      // refreshKey: read again after a comment was written here.
+    }, [request, slug, locale, refreshKey]),
   );
 
   if (request === null) return null;
@@ -134,6 +155,7 @@ export function AnnouncementComments({ slug, hidden, onActions }: Props) {
           selfName={t("leaderboard.you")}
           selfAvatarUrl={selfAvatarUrl}
           onActions={onActions}
+          onCompose={onCompose}
         />
       ))
     );
@@ -141,17 +163,14 @@ export function AnnouncementComments({ slug, hidden, onActions }: Props) {
   return (
     <View style={styles.section}>
       <ListSection title={t("announcements.comments.title")}>
-        {rows}
-      </ListSection>
-      <ListSection>
         <ListRow
-          title={t("announcements.comments.writeOnWeb")}
-          accessory="external"
-          onPress={() =>
-            openWebPage(`/announcements/${encodeURIComponent(slug)}`, locale)
-          }
+          title={t("announcements.comments.write")}
+          leading={<ListIcon ionicon="chatbubble-ellipses" />}
+          accessory="none"
+          onPress={() => onCompose({ kind: "comment" })}
           testID="announcement-comments-write"
         />
+        {rows}
       </ListSection>
     </View>
   );
@@ -162,11 +181,13 @@ function CommentRow({
   selfName,
   selfAvatarUrl,
   onActions,
+  onCompose,
 }: {
   comment: AnnouncementComment;
   selfName: string;
   selfAvatarUrl: string | null | undefined;
   onActions: (player: ModeratedPlayer) => void;
+  onCompose: (target: CommentComposeTarget) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -180,7 +201,7 @@ function CommentRow({
 
   return (
     <View
-      style={[styles.comment, comment.threadId !== null && styles.reply]}
+      style={[styles.comment, comment.threadId !== null && styles.replyIndent]}
       testID={`announcement-comment-${comment.id}`}
     >
       <View style={styles.header}>
@@ -241,6 +262,36 @@ function CommentRow({
       <Text style={[styles.body, { color: colors.foreground }]}>
         {comment.body}
       </Text>
+      <Pressable
+        onPress={() =>
+          onCompose({
+            kind: "reply",
+            replyTo: {
+              threadId: comment.threadId ?? comment.id,
+              commentId: comment.id,
+            },
+            name,
+          })
+        }
+        accessibilityRole="button"
+        accessibilityLabel={t("announcements.comments.replyTo", { name })}
+        testID={`announcement-comment-${comment.id}-reply`}
+        style={({ pressed }) => [
+          styles.reply,
+          { backgroundColor: pressed ? colors.muted : "transparent" },
+        ]}
+      >
+        {({ pressed }) => (
+          <Text
+            style={[
+              styles.replyLabel,
+              { color: pressed ? colors.linkPressed : colors.linkPrimary },
+            ]}
+          >
+            {t("announcements.comments.reply")}
+          </Text>
+        )}
+      </Pressable>
     </View>
   );
 }
@@ -291,7 +342,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   // A reply sits under its comment, set in by about an avatar's width.
-  reply: {
+  replyIndent: {
     paddingLeft: spacing.md + spacing.xl,
   },
   header: {
@@ -326,7 +377,21 @@ const styles = StyleSheet.create({
   body: {
     fontSize: fontSize.md,
     lineHeight: BODY_LINE,
-    paddingBottom: spacing.xs,
+  },
+  // "Reply": words the player taps, at the body's start, its target grown to
+  // the minimum by padding rather than by a fixed height.
+  reply: {
+    alignSelf: "flex-start",
+    justifyContent: "center",
+    minHeight: touchTarget.actionSize,
+    minWidth: touchTarget.actionSize,
+    paddingHorizontal: spacing.sm,
+    marginLeft: -spacing.sm,
+    borderRadius: borderRadius.md,
+  },
+  replyLabel: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
   },
   actions: {
     width: touchTarget.actionSize,

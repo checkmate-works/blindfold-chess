@@ -60,7 +60,27 @@
       "empty": "まだコメントはありません。",
       "loadFailed": "コメントを読み込めませんでした。",
       "edited": "編集済み",
-      "writeOnWeb": "web でコメントを書く"
+      "write": "コメントを書く",
+      "writeTitle": "コメントを書く",
+      "replyTitle": "{{name}} さんに返信",
+      "reply": "返信",
+      "replyTo": "{{name}} さんに返信",
+      "submit": "投稿",
+      "bodyLabel": "コメント",
+      "publicNote": "コメントは他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
+      "errors": {
+        "contentTooLong": "コメントは 2,000 文字までです。",
+        "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
+        "termsAcceptanceRequired": "コメントするには、web で最新の利用規約に同意してください。",
+        "blocked": "この会員には返信できません。",
+        "repliesDisabled": "このコメントへの返信は受け付けていません。",
+        "followRequired": "この会員がフォローしている人だけが返信できます。",
+        "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
+        "commentNotFound": "返信先のコメントは削除されました。",
+        "notFound": "このお知らせは表示できなくなりました。",
+        "offline": "オフラインです。接続を確認してもう一度お試しください。",
+        "generic": "コメントを投稿できませんでした。もう一度お試しください。"
+      }
     }
   },
   "notifications": {

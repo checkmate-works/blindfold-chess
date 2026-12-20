@@ -466,10 +466,18 @@ is filtered, and reports alone do not count as filtering.
   are not in a block relationship, and the viewer has no open report on it.
   A reply is sent only when its parent is. The text is drawn as plain text,
   with no Markdown and no links, so an address a member wrote cannot be
-  tapped. The app does not post comments; a row at the end opens the
-  announcement on the web. A comment, the member's own included, is not in
-  the app until the check has passed it, which takes up to ten minutes after
-  it is written or edited.
+  tapped. Another member's comment is not in the app until the check has
+  passed it, which takes up to ten minutes after it is written or edited;
+  the member's own comments are sent back to them whatever their verdict,
+  since their text is their own.
+- **Who writes comments in the app:** the same members
+  (`POST /api/mobile/v1/announcements/[slug]/comments`), a comment or a reply,
+  text only (no attachment). It runs the web's own create path
+  (`insertPost` / `insertReply` in `topics/_lib/insert-topic-post.ts`), so
+  the terms, blocks, reply permissions, length, the blocked-word list, the
+  rate limits and the notifications are the web's. A comment written in the
+  app is a `topic_post` like any other: Remove content, Ban and the text
+  check treat it the same way.
 - **Who sees a member's profile in the app:** the same members
   (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
   username that does not exist, when the profile is private, the account is

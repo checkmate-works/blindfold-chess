@@ -25,9 +25,10 @@ end).
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
   same way, plus its own text. Each is checked when it is written; the server
   sends an avatar only once its image check at upload passed it, and the line
-  draws a placeholder otherwise (`MemberAvatar`). A comment's text is sent
-  only once the server's text check has passed it (up to ten minutes after it
-  is written or edited, the viewer's own comment included), and is drawn as
+  draws a placeholder otherwise (`MemberAvatar`). Another member's comment
+  text is sent only once the server's text check has passed it (up to ten
+  minutes after it is written or edited; the viewer's own comments come back
+  at once), and is drawn as
   plain text: no Markdown, no link detection, so an address a member wrote
   cannot be tapped. Its attachments are not sent. The profile adds
   the bio (sent once the text check has passed its current text, drawn as
@@ -47,8 +48,10 @@ end).
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
-  like carries only the viewer's own like and the total); writing a comment
-  stays on the web: the app only reads them.
+  like carries only the viewer's own like and the total). The app writes
+  comments and replies under an announcement, text only, through the web's
+  own create path (`features/announcements/CommentComposerSheet.tsx`); their
+  attachments stay on the web.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
