@@ -121,7 +121,16 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
     author,
     self: v.self,
     checked: v.checked,
+    // Absent from a server that predates comments, and left absent then (and
+    // for anything but a count), so the row shows no figure rather than a 0
+    // that is not known to be true.
+    ...(isCount(v.commentCount) ? { commentCount: v.commentCount } : {}),
   };
+}
+
+/** A whole, non-negative number: a count the server sent. */
+function isCount(v: unknown): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0;
 }
 
 /**

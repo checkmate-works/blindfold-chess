@@ -72,6 +72,23 @@ describe("asSharedGameSummary", () => {
     ).toEqual(summary);
   });
 
+  it("passes on the comments' count, and leaves it out when absent or not a count", () => {
+    expect(asSharedGameSummary({ ...summary, commentCount: 4 })).toEqual({
+      ...summary,
+      commentCount: 4,
+    });
+    expect(asSharedGameSummary({ ...summary, commentCount: 0 })).toEqual({
+      ...summary,
+      commentCount: 0,
+    });
+    for (const commentCount of ["4", null, -1, 1.5]) {
+      expect(asSharedGameSummary({ ...summary, commentCount })).toEqual(
+        summary,
+      );
+    }
+    expect(asSharedGameSummary(summary)).not.toHaveProperty("commentCount");
+  });
+
   it("drops another member's game that names no author", () => {
     expect(asSharedGameSummary({ ...summary, author: null })).toBeNull();
   });
