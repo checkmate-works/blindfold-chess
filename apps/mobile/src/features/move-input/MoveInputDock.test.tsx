@@ -45,7 +45,7 @@ vi.mock("lucide-react-native", () => ({
   ChevronDown: () => null,
   ArrowLeftRight: () => null,
 }));
-vi.mock("../../../theme", () => ({
+vi.mock("../../theme", () => ({
   fontSize: {},
   fontWeight: {},
   spacing: {},
@@ -54,7 +54,7 @@ vi.mock("../../../theme", () => ({
   monoFont: "mono",
   useTheme: () => ({ colors: {} }),
 }));
-vi.mock("../../../components", () => ({
+vi.mock("../../components", () => ({
   InfoButton: () => null,
   ListSection: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   SwitchRow: ({
@@ -74,7 +74,7 @@ vi.mock("../../../components", () => ({
     <button onClick={onPress}>{title}</button>
   ),
 }));
-vi.mock("../../../components/Button", () => ({
+vi.mock("../../components/Button", () => ({
   Button: ({
     title,
     onPress,
@@ -89,7 +89,7 @@ vi.mock("../../../components/Button", () => ({
     </button>
   ),
 }));
-vi.mock("../../../components/BottomSheet", () => ({
+vi.mock("../../components/BottomSheet", () => ({
   useSheetWidth: () => 390,
   BottomSheet: ({
     visible,
@@ -107,7 +107,7 @@ vi.mock("../../../components/BottomSheet", () => ({
       </>
     ) : null,
 }));
-vi.mock("../../help/PagedSheet", () => ({
+vi.mock("../help/PagedSheet", () => ({
   PagedSheet: ({
     visible,
     detail,
@@ -127,20 +127,23 @@ vi.mock("../../help/PagedSheet", () => ({
       </>
     ) : null,
 }));
-vi.mock("../../voice-input/VoicePracticeSheet", () => ({
+vi.mock("../voice-input/VoicePracticeSheet", () => ({
   VoicePractice: ({ initialIndex }: { initialIndex: number }) => (
     <div>practice session from {initialIndex}</div>
   ),
 }));
-vi.mock("../../voice-input/ListeningMeter", () => ({}));
-vi.mock("../keyboard-help/KeyboardPractice", () => ({
+vi.mock("../voice-input/ListeningMeter", () => ({}));
+vi.mock("../ai-game/keyboard-help/KeyboardPractice", () => ({
   KeyboardPractice: ({ initialIndex }: { initialIndex: number }) => (
     <div>keyboard practice session from {initialIndex}</div>
   ),
 }));
-vi.mock("../keyboard-help/KeyCaps", () => ({ KeyCaps: () => null }));
-vi.mock("../../../layout/use-font-scale", () => ({ useFontScale: () => 1 }));
-vi.mock("./ButtonInput", () => ({ ACTION_ICON_SIZE: 20, Key: () => null }));
+vi.mock("../ai-game/keyboard-help/KeyCaps", () => ({ KeyCaps: () => null }));
+vi.mock("../../layout/use-font-scale", () => ({ useFontScale: () => 1 }));
+vi.mock("../ai-game/components/ButtonInput", () => ({
+  ACTION_ICON_SIZE: 20,
+  Key: () => null,
+}));
 vi.mock("@blindfold-chess/features/ai-game/notation-input/client", () => ({
   useNotationInput: () => ({ state: { input: "" } }),
 }));

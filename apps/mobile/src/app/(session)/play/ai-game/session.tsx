@@ -50,7 +50,6 @@ import {
   InlineBoard,
   type ButtonInputHandle,
   MoveHistory,
-  MoveInputDock,
   GameFinishSheet,
   GameInfo,
   GameMenuSheet,
@@ -103,8 +102,9 @@ import {
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
-import { useInputDockMode } from "../../../../features/ai-game/input-dock-mode";
-import { useDockVoiceFallback } from "../../../../features/ai-game/use-dock-voice-fallback";
+import { useInputDockMode } from "../../../../features/move-input/input-dock-mode";
+import { useDockVoiceFallback } from "../../../../features/move-input/use-dock-voice-fallback";
+import { MoveInputDock } from "../../../../features/move-input/MoveInputDock";
 import { useShakeUndoSettings } from "../../../../features/ai-game/shake-undo/settings";
 import { useShakeUndoRequest } from "../../../../features/ai-game/shake-undo/use-shake-undo-request";
 import { useVoiceInputSettings } from "../../../../features/voice-input/settings";

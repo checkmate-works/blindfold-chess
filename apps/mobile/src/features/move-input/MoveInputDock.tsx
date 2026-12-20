@@ -36,8 +36,8 @@ import {
   ListRow,
   ListSection,
   SwitchRow,
-} from "../../../components";
-import { ASCII_KEYBOARD_TYPE } from "../../../lib/ascii-keyboard";
+} from "../../components";
+import { ASCII_KEYBOARD_TYPE } from "../../lib/ascii-keyboard";
 import {
   borderRadius,
   fontSize,
@@ -46,26 +46,26 @@ import {
   spacing,
   touchTarget,
   useTheme,
-} from "../../../theme";
-import type { VolumeSubscription } from "../../voice-input/ListeningMeter";
-import { BottomSheet, useSheetWidth } from "../../../components/BottomSheet";
-import { VoiceSettingsSections } from "../../voice-input/VoiceSettingsSections";
-import { VoiceStatusRow } from "../../voice-input/VoiceStatusRow";
-import type { VoiceInputSettings } from "../../voice-input/settings";
-import type { VoicePanelStatus } from "../../voice-input/useVoicePanel";
-import { KeyboardHelpSheet } from "../keyboard-help/KeyboardHelpSheet";
+} from "../../theme";
+import type { VolumeSubscription } from "../voice-input/ListeningMeter";
+import { BottomSheet, useSheetWidth } from "../../components/BottomSheet";
+import { VoiceSettingsSections } from "../voice-input/VoiceSettingsSections";
+import { VoiceStatusRow } from "../voice-input/VoiceStatusRow";
+import type { VoiceInputSettings } from "../voice-input/settings";
+import type { VoicePanelStatus } from "../voice-input/useVoicePanel";
+import { KeyboardHelpSheet } from "../ai-game/keyboard-help/KeyboardHelpSheet";
 import { MoveInputGuide, type GuidePage } from "./MoveInputGuide";
-import { VoiceHelpSheet } from "../../voice-input/VoiceHelpSheet";
-import type { VoiceUnavailableReason } from "../../voice-input/voice-availability";
-import { voiceNoticeMessage } from "../../voice-input/voice-notice-message";
-import { voiceUnavailableMessage } from "../../voice-input/voice-unavailable-message";
-import type { InputDockMode } from "../input-dock-mode";
+import { VoiceHelpSheet } from "../voice-input/VoiceHelpSheet";
+import type { VoiceUnavailableReason } from "../voice-input/voice-availability";
+import { voiceNoticeMessage } from "../voice-input/voice-notice-message";
+import { voiceUnavailableMessage } from "../voice-input/voice-unavailable-message";
+import type { InputDockMode } from "./input-dock-mode";
 import {
   ACTION_ICON_SIZE,
   Key,
   MoveKeyRows,
   type ButtonInputHandle,
-} from "./ButtonInput";
+} from "../ai-game/components/ButtonInput";
 
 /** The typed move in the footer's field, as `ButtonInput` caps its own. */
 const FIELD_MAX_FONT_SCALE = 1.5;
