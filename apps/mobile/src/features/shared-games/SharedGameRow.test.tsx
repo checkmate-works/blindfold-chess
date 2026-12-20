@@ -168,6 +168,29 @@ describe("SharedGameRow", () => {
     expect(screen.queryByTestId("shared-game-g2-in-review")).toBeNull();
   });
 
+  it("shows the comments' count the server sends, and none from a server that sends none", () => {
+    render(
+      <SharedGameRow
+        game={{ ...others, commentCount: 7 }}
+        selfAvatarUrl={null}
+        onActions={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("shared-game-g1-comments").textContent).toBe("7");
+    expect(
+      screen.getByTestId("shared-game-g1-open").getAttribute("aria-label"),
+    ).toContain('sharedGames.list.comments {"count":7}');
+    cleanup();
+
+    render(
+      <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
+    );
+    expect(screen.queryByTestId("shared-game-g1-comments")).toBeNull();
+    expect(
+      screen.getByTestId("shared-game-g1-open").getAttribute("aria-label"),
+    ).not.toContain("sharedGames.list.comments");
+  });
+
   it("opens the game's page", () => {
     render(
       <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
