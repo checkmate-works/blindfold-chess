@@ -158,6 +158,16 @@ export type NewModerationAction = typeof moderationActions.$inferInsert;
  * moderation record and stays, like `moderation_actions`; only its link to
  * the deleted account FK goes; the target ID and evidence remain. No client role has privileges on the table; only
  * the server's Drizzle connection reads and writes it.
+ *
+ * @design Telling the moderators is not this table's job
+ *
+ * A report has no "emailed" or "reminded" column. The moderators hear of a
+ * reported target through its row in `admin_notifications`, written in the
+ * transaction that stores the report (`submitContentReport`) and resolved in
+ * the one that closes it (`closeOpenReports`); the emails and the one
+ * reminder after 12 hours are that table's delivery state. This table only
+ * answers what is open, which is also what the 24-hour warning reads
+ * (`warnOverdueContentReports`).
  */
 export const contentReports = pgTable(
   'content_reports',
@@ -185,10 +195,6 @@ export const contentReports = pgTable(
     status: varchar('status', { length: 20 }).$type<ReportStatus>().notNull().default('open'),
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
     resolvedBy: uuid('resolved_by'), // references auth.users ON DELETE SET NULL
-    /** When the moderators' digest email first counted this report. */
-    notifiedAt: timestamp('notified_at', { withTimezone: true }),
-    /** When the digest reminded the moderators that this report was still open. */
-    remindedAt: timestamp('reminded_at', { withTimezone: true }),
     ...createdAtOnly,
   },
   (table) => [
@@ -369,44 +375,6 @@ export const reportResolutionClaims = pgTable('report_resolution_claims', {
 });
 
 /**
- * Durable, private notification payloads; retries reuse the same delivery ID.
- *
- * `payload` holds the email exactly as it is handed to Resend (`from`, `to`,
- * `subject`, `html`) and, on batches written since the digest began counting
- * blocks, `blocks`: how many new blocks between members this batch counted,
- * and the upper bound (`countedUntil`, an ISO timestamp from
- * `Date#toISOString`) of the `user_blocks.created_at` window it counted them
- * in. The next batch starts its window at the latest `countedUntil`, which is
- * what keeps a block from being counted twice. The key is optional because
- * older rows lack it; it is a change to the TypeScript type of a `jsonb`
- * column only, so the table itself is unchanged.
- */
-export const reportNotificationBatches = pgTable(
-  'report_notification_batches',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    payload: jsonb('payload')
-      .$type<{
-        from: string;
-        to: string;
-        subject: string;
-        html: string;
-        blocks?: { count: number; countedUntil: string };
-      }>()
-      .notNull(),
-    newReportIds: jsonb('new_report_ids').$type<string[]>().notNull(),
-    reminderReportIds: jsonb('reminder_report_ids').$type<string[]>().notNull(),
-    sentAt: timestamp('sent_at', { withTimezone: true }),
-    ...createdAtOnly,
-  },
-  (table) => [
-    index('idx_report_notification_batches_pending')
-      .on(table.createdAt)
-      .where(sql`${table.sentAt} IS NULL`),
-  ]
-);
-
-/**
  * Text Check Usage — how much of each day's budget for the text content check
  * has been spent, one row per UTC calendar day.
  *
@@ -415,11 +383,9 @@ export const reportNotificationBatches = pgTable(
  * (one unit per 1,000 characters of a text, rounded up). The daily limit is
  * 6,666 units: at $0.15 per 1,000 units that stays under $1.00 a day.
  * `half_notified_at` / `exhausted_notified_at` record when the day's
- * "half the budget is spent" and "the budget is spent" notices were dealt
- * with, so each is handled at most once per day: the time the email was
- * accepted for delivery, or, when no recipient, sender or API key is
- * configured, the time the notice was given up for the day. `null` means not
- * yet handled, and the next reservation tries again.
+ * "half the budget is spent" and "the budget is spent" notices were written
+ * to the admin inbox, so each is written at most once per day. `null` means
+ * not yet written, and the next reservation writes it.
  *
  * @design Reserve before calling, in one UPDATE
  * A caller reserves the units of the text it is about to send before it calls
