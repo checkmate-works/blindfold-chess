@@ -264,6 +264,17 @@ const nextConfig: NextConfig = {
         destination: '/:locale/practice/position-memory/:id/suggestions',
         permanent: true,
       },
+      // Learn category pages retired (added 2026-12-20).
+      // /learn became the app's learn contents, grouped by rank, so the
+      // per-category article lists (/learn/notation, /learn/coordinates, …)
+      // were removed; an article keeps its /learn/<category>/<slug> URL.
+      // A category page lands on the contents, where its articles are.
+      // Safe to remove after 6 months if Search Console shows no traffic.
+      {
+        source: '/:locale/learn/:category(notation|coordinates|moves|memory|practice)',
+        destination: '/:locale/learn',
+        permanent: true,
+      },
     ];
   },
 

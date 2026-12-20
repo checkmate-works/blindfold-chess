@@ -1,6 +1,10 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
+import {
+  adjacentLearnArticles,
+  learnContents,
+} from "@blindfold-chess/features/practice-articles";
 
 import {
   BottomBar,
@@ -12,10 +16,6 @@ import {
 } from "../../components";
 import { GUIDE_RANKS } from "../../features/guides/content";
 import { ArticlePracticesSection } from "../../features/learn/ArticlePracticesSection";
-import {
-  adjacentLearnArticles,
-  learnToc,
-} from "../../features/learn/learn-toc";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LEARN_ARTICLES } from "../../features/learn/generated/articles";
 import { localized } from "../../features/learn/types";
@@ -34,7 +34,7 @@ export default function LearnArticleScreen() {
   }
 
   const neighbours = adjacentLearnArticles(
-    learnToc(GUIDE_RANKS, LEARN_ARTICLES),
+    learnContents(GUIDE_RANKS, LEARN_ARTICLES),
     article.slug,
   );
   const title = localized(article.title, i18n.language);

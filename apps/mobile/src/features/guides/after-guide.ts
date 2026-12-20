@@ -1,6 +1,7 @@
 import type { Href } from "expo-router";
 import {
   LEARN_GUIDES,
+  guideReadingProgress,
   type RankJourney,
 } from "@blindfold-chess/features/dojo-journey";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@blindfold-chess/features/dojo-ranks";
 
 import { practiceListHref } from "../dojo/stage-target";
-import { guidePageHref, guideReadingProgress } from "./reading-progress";
+import { guidePageHref } from "./reading-progress";
 
 /**
  * Where the guide screen's last-page button leads once a guide is read.

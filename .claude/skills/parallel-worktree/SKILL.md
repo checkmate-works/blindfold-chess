@@ -100,10 +100,13 @@ Include, verbatim in substance:
 - **Google OAuth only works on port 3100**: `additional_redirect_urls`
   is fixed in the tracked `config.toml`. In a worktree, verify flows
   with email/password login. Dev-server ports: web
-  `pnpm --filter web dev -p 3101` (then 3102, …; the `dev` script
-  already passes `-p 3100`, the later `-p` wins, and `PORT=` is
-  ignored once `-p` is given; update `NEXT_PUBLIC_SITE_URL` in the
-  copied `.env.local` to `http://chess.localhost:3101` to match), Expo
+  `pnpm --filter web dev:3101`, which also sets `NEXT_PUBLIC_SITE_URL`
+  to `http://chess.localhost:3101` in the environment (Next.js puts
+  the environment ahead of the copied `.env.local`, so that file stays
+  untouched). For 3102 and up:
+  `NEXT_PUBLIC_SITE_URL=http://chess.localhost:3102 pnpm --filter web dev -p 3102`
+  (the `dev` script already passes `-p 3100`, the later `-p` wins, and
+  `PORT=` is ignored once `-p` is given). Expo
   `--port 8082` (then 8083, …).
 - **Auth cookies are shared across ports of one host**
   (`sb-*-auth-token`): simultaneous logins to two worktrees in one
