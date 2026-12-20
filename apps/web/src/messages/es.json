@@ -2771,7 +2771,8 @@
       "submitting": "Publicando…",
       "errors": {
         "rateLimited": "Demasiadas publicaciones. Inténtalo de nuevo más tarde.",
-        "generic": "No se pudo publicar esta partida. Inténtalo de nuevo."
+        "generic": "No se pudo publicar esta partida. Inténtalo de nuevo.",
+        "inappropriate": "Este texto contiene expresiones que no están permitidas aquí. Edítalo e inténtalo de nuevo."
       }
     },
     "comments": {
@@ -7065,7 +7066,8 @@
       "game_comment": "Comentario en una partida",
       "user": "Perfil de usuario",
       "chunk": "Chunk",
-      "position": "Problema o posición"
+      "position": "Problema o posición",
+      "game": "Partida compartida (título y descripción)"
     },
     "preview": {
       "empty": "(sin texto)"

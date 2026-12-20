@@ -86,10 +86,18 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `announcement`: announcements the operators published with "send
  *   notification" on.
  * - `member`: what another member did to the player that the app can open
- *   (a follow, a like, a reply), the kinds after `announcement` in
- *   {@link MobileNotification}.
+ *   (a follow, a like, a reply), outside a published game.
+ * - `game`: what another member did to the player's published game or to
+ *   their comment on one (the `game…` kinds of {@link MobileNotification}).
+ *   A group of its own, not more `member` kinds, because an app from before
+ *   the game comments asks for `member` and would count these rows in the
+ *   bell's dot without drawing them.
  */
-export const MOBILE_NOTIFICATION_GROUPS = ["announcement", "member"] as const;
+export const MOBILE_NOTIFICATION_GROUPS = [
+  "announcement",
+  "member",
+  "game",
+] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
 
@@ -106,8 +114,8 @@ type MobileNotificationBase = {
  * result); those lead to pages the app does not have and are not sent. A
  * rank grant is announced in the app by its own rank-up sheet.
  *
- * Every member kind names its `actor` the way a leaderboard row names a
- * player, with the same checks: the actor can be named (a public profile
+ * Every kind but `announcement` names its `actor` the way a leaderboard row
+ * names a player, with the same checks: the actor can be named (a public profile
  * with a username, not suspended), is not in a block relationship with the
  * viewer either way, and has an avatar only once it passed its check. A row
  * whose actor fails any of these is not sent at all, and not counted.
@@ -122,6 +130,17 @@ type MobileNotificationBase = {
  * - `commentLike` / `commentReply`: the actor liked, or replied to, the
  *   player's comment under the public announcement `slug`; opens it.
  *   `title` is the announcement's, in the reader's locale.
+ * - `gameComment`: the actor commented on the player's published game;
+ *   `gameCommentReply`: the actor replied to the player's comment on a
+ *   published game; `gameCommentLike`: the actor liked that comment. Each
+ *   opens the published game `gameId` at the move of the comment `commentId`
+ *   (`ply`, `null` for a comment on the game as a whole); for the first two
+ *   `commentId` is the actor's comment, for a like the player's own. Sent
+ *   only while the game and the comment are ones the app would show the
+ *   player (`GET /games/shared/[id]/comments`); the comment's text is not in
+ *   the notification.
+ * - `gameLike`: the actor liked the player's published game `gameId`; opens
+ *   it.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -146,6 +165,22 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       slug: string;
       title: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "gameComment" | "gameCommentReply" | "gameCommentLike";
+      actor: MobileLeaderboardPlayer;
+      /** The published game it opens (`GET /games/shared/<gameId>`). */
+      gameId: string;
+      /** The `game_comments` id the notification is about. */
+      commentId: string;
+      /** The comment's move, 0-based; `null` for the game as a whole. */
+      ply: number | null;
+    })
+  | (MobileNotificationBase & {
+      kind: "gameLike";
+      actor: MobileLeaderboardPlayer;
+      /** The published game it opens (`GET /games/shared/<gameId>`). */
+      gameId: string;
     });
 
 export type MobileNotificationKind = MobileNotification["kind"];
@@ -551,7 +586,8 @@ export type MobileBlockResult = { blocked: boolean };
  * `REPORT_TARGET_TYPES` and `REPORT_REASONS` match these unions exactly.
  */
 export type MobileReportRequest = {
-  targetType: "topic_post" | "game_comment" | "user" | "chunk" | "position";
+  targetType:
+    "topic_post" | "game_comment" | "user" | "chunk" | "position" | "game";
   targetId: string;
   reason:
     | "spam"
@@ -690,3 +726,136 @@ export type MobilePositionDraftPublishResponse = {
   positionId: string;
   kind: PositionDraftKind;
 };
+
+/** The orders of `GET /games/shared`, the web gallery's own. */
+export const MOBILE_SHARED_GAMES_SORTS = ["new", "clean", "strong"] as const;
+export type MobileSharedGamesSort = (typeof MOBILE_SHARED_GAMES_SORTS)[number];
+
+/** One published game in a list. */
+export type MobileSharedGameSummary = {
+  /** The `games` id: what a report (`targetType: "game"`) and a like name. */
+  id: string;
+  /** Plain text, as is `description`. */
+  title: string;
+  description: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+  playerColor: "white" | "black";
+  result: "win" | "loss" | "draw";
+  engineKind: string;
+  /** The opponent's approximate Elo, comparable across engines. */
+  engineElo: number;
+  /** Plies. */
+  moveCount: number;
+  /** 0–100, the share of the player's moves made without aid; null when unrecorded. */
+  cleanRate: number | null;
+  /** The deepest named opening, in the requested locale; null when none. */
+  openingName: string | null;
+  likeCount: number;
+  liked: boolean;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  /** The viewer published the game. */
+  self: boolean;
+  /**
+   * The text check has passed the current title and description. Always true
+   * for another member's game (an unchecked one is not sent); false on the
+   * viewer's own until the check passes it, which is when others see it.
+   */
+  checked: boolean;
+  /**
+   * Comments that passed the text check and are not deleted. Counted once for
+   * everyone, not per viewer. Absent from a server that predates comments.
+   */
+  commentCount?: number;
+};
+
+/** `GET /games/shared?sort=&page=&locale=` and `GET /games/shared/mine?page=&locale=`. */
+export type MobileSharedGamesPage = {
+  games: MobileSharedGameSummary[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/** `GET /games/shared/[id]?locale=`. */
+export type MobileSharedGameDetail = MobileSharedGameSummary & {
+  moves: string[];
+  startingFen: string | null;
+  /** Leading moves that were set up (an opening line, a pasted PGN), not played. */
+  setupPlies: number | null;
+  /** The records below are validated where the app reads them. */
+  operationLogs: unknown[] | null;
+  operationTotals: unknown | null;
+  playSettings: unknown | null;
+  playSettingsLog: unknown[] | null;
+};
+
+/** `POST /games/shared`. */
+export type MobilePublishGameRequest = {
+  title: string;
+  description?: string | null;
+  moves: string[];
+  startingFen?: string | null;
+  playerColor: "white" | "black";
+  result: "win" | "loss" | "draw";
+  /** The app plays Stockfish only. */
+  engine: { kind: "stockfish"; skillLevel: number };
+  operationLogs?: unknown[] | null;
+  operationTotals?: unknown | null;
+  playSettings?: unknown | null;
+  playSettingsLog?: unknown[] | null;
+};
+
+/** 201. `grantedRanks` are rank slugs, lowest first; empty when none. */
+export type MobilePublishGameResponse = { id: string; grantedRanks: string[] };
+
+/** `PATCH /games/shared/[id]`: the owner's edit of the text. */
+export type MobileUpdateSharedGameRequest = {
+  title: string;
+  description?: string | null;
+};
+
+/** One comment on a published game, as the signed-in member may see it. */
+export type MobileGameComment = {
+  /** The `game_comments` id: what a report (`targetType: "game_comment"`) and a like name. */
+  id: string;
+  /** 0-based index of the move it is about; `null` for the game as a whole. A reply has its parent's. */
+  ply: number | null;
+  /** The comment this one answers; `null` for a top-level comment. */
+  parentId: string | null;
+  /** The top-level comment of its thread; `null` for a top-level comment. */
+  threadId: string | null;
+  /** Plain text. Never Markdown; the app draws it as written. */
+  body: string;
+  /** ISO 8601. */
+  createdAt: string;
+  edited: boolean;
+  likeCount: number;
+  liked: boolean;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  self: boolean;
+  /**
+   * The text check has passed the current body. Always true for another
+   * member's comment; false on the viewer's own until the check passes it,
+   * which is when others see it.
+   */
+  checked: boolean;
+};
+
+/** `GET /games/shared/[id]/comments`: oldest first within a thread, threads oldest first. */
+export type MobileGameCommentsResponse = { comments: MobileGameComment[] };
+
+/** `POST /games/shared/[id]/comments`. `ply` is ignored for a reply. */
+export type MobileGameCommentCreateRequest = {
+  body: string;
+  ply?: number | null;
+  parentId?: string | null;
+};
+
+/** 201: the comment as the viewer now sees it (`self: true`, `checked: false`). */
+export type MobileGameCommentCreateResponse = { comment: MobileGameComment };
+
+/** `PATCH /games/shared/[id]/comments/[commentId]`. */
+export type MobileGameCommentEditRequest = { body: string };

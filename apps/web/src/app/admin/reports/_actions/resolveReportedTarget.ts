@@ -22,6 +22,7 @@ import { deletePosition } from '../../positions/memory/_actions/deletePosition';
 import { deletePuzzle } from '../../positions/puzzle/_actions/deletePuzzle';
 import { banUser } from '../../users/_actions/banUser';
 import { deletePostAdmin } from '../../users/_actions/deletePostAdmin';
+import { deleteGameAdmin } from './deleteGameAdmin';
 import { deleteGameCommentAdmin } from './deleteGameCommentAdmin';
 import { resetProfileContentAdmin } from './resetProfileContentAdmin';
 
@@ -30,7 +31,8 @@ import { resetProfileContentAdmin } from './resetProfileContentAdmin';
  * the moderator chose:
  *
  * - `remove`: soft-delete the content through the admin removal that already
- *   exists for its type. Not for `user`.
+ *   exists for its type (for a `game`, taking the published game down, which
+ *   is what removes its reported title and description). Not for `user`.
  * - `reset_profile`: clear a reported profile's public fields. `user` only.
  * - `ban`: ban the content's author, or the reported user.
  * - `handled`: remove nothing and close as actioned; for content the author
@@ -242,6 +244,8 @@ async function removeContent(
       return outcome(await deletePostAdmin(targetId, reason));
     case 'game_comment':
       return outcome(await deleteGameCommentAdmin(targetId, reason));
+    case 'game':
+      return outcome(await deleteGameAdmin(targetId, reason));
     case 'chunk':
       return outcome(await deleteChunk(targetId));
     case 'position': {

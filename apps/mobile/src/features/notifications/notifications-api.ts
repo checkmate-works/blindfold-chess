@@ -16,9 +16,19 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * decided on the server (the module TSDoc of the web's
  * `lib/mobile-api/notifications.ts`); the app shows what it is given.
  *
+ * The rule is that a kind reaches the app only once the app has a screen to
+ * open it on. The published games' page is one, so the `game` group is
+ * drawn: what was done to the player's published game or to their comment
+ * on one. Without them a player who commented in the app would never learn that
+ * someone answered.
+ *
  * Every call names the groups this version draws (`?kinds=`): the server
  * answers a call without them for announcements alone, which keeps the
  * bell's count right in an older app that cannot draw member notifications.
+ * The game notifications are a group of their own rather than more `member`
+ * kinds for the same reason: an app from before them asks for
+ * `announcement,member`, drops the kinds it cannot draw, and would still
+ * count them in the bell's dot with nothing to clear it.
  *
  * Every call needs a signed-in user. As in `announcements-api.ts`, a 2xx is
  * not proof of a JSON body from our API, so every body is checked for the
@@ -29,7 +39,11 @@ export type AppNotification = MobileNotification;
 export type NotificationPage = MobileNotificationPage;
 
 /** The groups this version of the app draws. */
-const GROUPS: readonly MobileNotificationGroup[] = ["announcement", "member"];
+const GROUPS: readonly MobileNotificationGroup[] = [
+  "announcement",
+  "member",
+  "game",
+];
 const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
 
 function readActor(v: unknown): MobileLeaderboardPlayer | undefined {
@@ -90,9 +104,33 @@ export function readNotification(v: unknown): AppNotification | undefined {
       return typeof v.slug === "string" && typeof v.title === "string"
         ? { ...base, kind: v.kind, actor, slug: v.slug, title: v.title }
         : undefined;
+    case "gameComment":
+    case "gameCommentReply":
+    case "gameCommentLike":
+      return typeof v.gameId === "string" &&
+        typeof v.commentId === "string" &&
+        (v.ply === null || isMoveIndex(v.ply))
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            gameId: v.gameId,
+            commentId: v.commentId,
+            ply: v.ply,
+          }
+        : undefined;
+    case "gameLike":
+      return typeof v.gameId === "string"
+        ? { ...base, kind: "gameLike", actor, gameId: v.gameId }
+        : undefined;
     default:
       return undefined;
   }
+}
+
+/** A 0-based move index: a comment's `ply` when it is about a move. */
+function isMoveIndex(v: unknown): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0;
 }
 
 function readUnreadCount(body: unknown): number | "failed" {

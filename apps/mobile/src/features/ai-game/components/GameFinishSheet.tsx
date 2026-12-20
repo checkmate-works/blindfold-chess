@@ -38,6 +38,14 @@ type GameFinishSheetProps = {
    */
   onRecall?: () => void;
   /**
+   * Publish the game for other members. For a registered member it opens
+   * the publish form; signed out, or without a username, it leads to
+   * registration instead, since the app publishes for members only (a game
+   * published without an account is never shown in the app). Absent, the
+   * row is not drawn.
+   */
+  onPublish?: () => void;
+  /**
    * For a signed-out player whose game met the 1kyu or 1dan game
    * requirement: that rank, named with a way to sign up
    * (`GuestPromotionPitch`). Left out otherwise.
@@ -50,8 +58,8 @@ type GameFinishSheetProps = {
 
 /**
  * What a finished AI game offers next, laid over the board it ended on:
- * the outcome and how it came about, then the review of the game, or
- * another game.
+ * the outcome and how it came about, then the review of the game, its
+ * publication, or another game.
  *
  * It replaced a result screen the session switched to by itself a moment
  * after the last move, which took the final position away before the
@@ -70,6 +78,7 @@ export function GameFinishSheet({
   earnedExp,
   onReview,
   onRecall,
+  onPublish,
   guestPromotion,
   onPlayAgain,
   onBackToMenu,
@@ -108,7 +117,7 @@ export function GameFinishSheet({
             onSignUp={guestPromotion.onSignUp}
           />
         ) : null}
-        {onReview || onRecall ? (
+        {onReview || onRecall || onPublish ? (
           <ListSection>
             {onReview ? (
               <ListRow
@@ -123,6 +132,14 @@ export function GameFinishSheet({
                 subtitle={t("aiGame.result.recallDescription")}
                 onPress={onRecall}
                 testID="finish-recall"
+              />
+            ) : null}
+            {onPublish ? (
+              <ListRow
+                title={t("sharedGames.publish.row.publish")}
+                subtitle={t("sharedGames.publish.row.publishDescription")}
+                onPress={onPublish}
+                testID="finish-publish"
               />
             ) : null}
           </ListSection>

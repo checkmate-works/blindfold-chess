@@ -1,13 +1,23 @@
+import { PgDialect, QueryBuilder } from 'drizzle-orm/pg-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
   type MobileNotificationRow,
+  appNotifications,
   parseNotificationGroups,
   toMobileNotification,
 } from './notifications';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/db', async () => ({ ...(await vi.importActual('@/lib/db/schema')), db: {} }));
+// A query builder with no connection: enough to build the subqueries the
+// predicates embed, and to render them.
+vi.mock('@/lib/db', async () => ({
+  ...(await vi.importActual('@/lib/db/schema')),
+  ...(await vi.importActual('@/lib/db/profile-select')),
+  db: { select: (fields: never) => new QueryBuilder().select(fields) },
+}));
+vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
+vi.mock('@/lib/openings/detect-game-opening', () => ({ detectGameOpening: vi.fn() }));
 vi.mock('@/lib/moderation/block', () => ({ getBlockedUserIds: vi.fn() }));
 vi.mock('./announcements', () => ({ getMobileAnnouncementTitles: vi.fn() }));
 
@@ -18,6 +28,8 @@ describe('parseNotificationGroups', () => {
     ['nonsense', ['announcement']],
     ['member', ['member']],
     ['announcement,member', ['announcement', 'member']],
+    ['announcement,member,game', ['announcement', 'member', 'game']],
+    ['game', ['game']],
     [' member , announcement ,later', ['announcement', 'member']],
   ])('reads %j as %j', (param, groups) => {
     expect(parseNotificationGroups(param)).toEqual(groups);
@@ -38,6 +50,9 @@ describe('toMobileNotification', () => {
     actorUsername: 'bob',
     actorDisplayName: null,
     actorAvatarUrl: null,
+    targetId: null,
+    commentGameId: null,
+    commentPly: null,
   };
   const titles = new Map([['notice', 'Notice']]);
 
@@ -74,5 +89,126 @@ describe('toMobileNotification', () => {
         titles
       )
     ).toBeUndefined();
+  });
+});
+
+describe('toMobileNotification on a published game', () => {
+  const base: MobileNotificationRow = {
+    id: 'n-2',
+    type: 'reply',
+    targetType: 'game_comment',
+    metadata: { gameId: 'g-from-metadata' },
+    createdAt: new Date('2026-12-01T00:00:00Z'),
+    isRead: true,
+    announcementSlug: null,
+    announcementTitle: null,
+    actorId: 'u-2',
+    actorUsername: 'bob',
+    actorDisplayName: 'Bob',
+    actorAvatarUrl: null,
+    targetId: 'c-1',
+    commentGameId: 'g-1',
+    commentPly: 7,
+  };
+  const none = new Map<string, string>();
+
+  it.each([
+    ['new_comment_on_topic', 'gameComment'],
+    ['reply', 'gameCommentReply'],
+    ['like', 'gameCommentLike'],
+  ])(
+    'sends a %s on a game comment as %s, with the game, the comment and its move only',
+    (type, kind) => {
+      expect(toMobileNotification({ ...base, type }, none)).toEqual({
+        id: 'n-2',
+        kind,
+        actor: { userId: 'u-2', username: 'bob', displayName: 'Bob', avatarUrl: null },
+        gameId: 'g-1',
+        commentId: 'c-1',
+        ply: 7,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        read: true,
+      });
+    }
+  );
+
+  it('keeps a comment on the game as a whole at no move', () => {
+    expect(toMobileNotification({ ...base, commentPly: null }, none)).toMatchObject({ ply: null });
+  });
+
+  it('sends a like on the game itself as gameLike', () => {
+    expect(
+      toMobileNotification(
+        { ...base, type: 'like', targetType: 'game', targetId: 'g-1', commentGameId: null },
+        none
+      )
+    ).toEqual({
+      id: 'n-2',
+      kind: 'gameLike',
+      actor: { userId: 'u-2', username: 'bob', displayName: 'Bob', avatarUrl: null },
+      gameId: 'g-1',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      read: true,
+    });
+  });
+
+  it('drops a game comment row whose comment is gone, of another type, or by an unnameable actor', () => {
+    expect(toMobileNotification({ ...base, commentGameId: null }, none)).toBeUndefined();
+    expect(toMobileNotification({ ...base, type: 'mention' }, none)).toBeUndefined();
+    expect(toMobileNotification({ ...base, actorUsername: null }, none)).toBeUndefined();
+  });
+});
+
+describe('appNotifications', () => {
+  const VIEWER = '11111111-1111-4111-8111-111111111111';
+  const BLOCKED = '22222222-2222-4222-8222-222222222222';
+  const render = (groups: ('announcement' | 'member' | 'game')[], blockedIds: string[]) => {
+    const where = appNotifications(VIEWER, groups, blockedIds);
+    const query = new PgDialect().sqlToQuery(where!);
+    return { sql: query.sql.replace(/\s+/g, ' '), params: query.params };
+  };
+
+  it('leaves the game kinds out unless the game group is asked for', () => {
+    const { sql } = render(['announcement', 'member'], []);
+
+    expect(sql).not.toContain('game_comments');
+    expect(sql).not.toContain('"games"');
+  });
+
+  it('sends the game kinds only for a nameable actor outside any block with the viewer', () => {
+    const { sql, params } = render(['game'], [BLOCKED]);
+
+    expect(sql).toContain('"profiles"."username" is not null');
+    expect(sql).toContain('"profiles"."banned_at" is null');
+    expect(sql).toContain('"notifications"."actor_id" not in ($');
+    expect(params).toContain(BLOCKED);
+  });
+
+  it('sends a game comment row only while the comment, its parent and the game may be shown', () => {
+    const { sql, params } = render(['game'], [BLOCKED]);
+
+    expect(params).toEqual(
+      expect.arrayContaining(['new_comment_on_topic', 'reply', 'like', 'game_comment', 'game'])
+    );
+    expect(sql).toContain('"notified_comment"."id" = "notifications"."target_id"');
+    // The comment and its parent, each on its own merits: live, checked unless
+    // it is the viewer's own, by a nameable author outside the viewer's blocks.
+    expect(sql).toContain('"game_comments"."id" = "notified_comment"."id"');
+    expect(sql).toContain('"notified_comment"."parent_id" is null');
+    expect(sql).toContain('"game_comments"."id" = "notified_comment"."parent_id"');
+    expect(sql).toContain('"game_comments"."deleted_at" is null');
+    expect(sql).toContain(`"game_comments"."content_check_verdict" = 'passed'`);
+    expect(sql).toContain('"game_comments"."author_id" not in ($');
+    // The game, by the rules of its page.
+    expect(sql).toContain('"games"."id" = "notified_comment"."game_id"');
+    expect(sql).toContain('"games"."deleted_at" is null');
+    expect(sql).toContain(`"games"."content_check_verdict" = 'passed'`);
+    expect(sql).toContain('"games"."author_id" not in ($');
+  });
+
+  it('sends a like on a game only while the game may be shown', () => {
+    const { sql } = render(['game'], []);
+
+    expect(sql).toContain('"games"."id" = "notifications"."target_id"');
   });
 });

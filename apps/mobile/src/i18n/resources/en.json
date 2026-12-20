@@ -96,7 +96,11 @@
       "joinLike": "{{name}} liked your arrival announcement",
       "rankUpdateLike": "{{name}} liked your leaderboard entry",
       "commentLike": "{{name}} liked your comment",
-      "commentReply": "{{name}} replied to your comment"
+      "commentReply": "{{name}} replied to your comment",
+      "gameComment": "{{name}} commented on your game",
+      "gameCommentReply": "{{name}} replied to your comment on a game",
+      "gameCommentLike": "{{name}} liked your comment on a game",
+      "gameLike": "{{name}} liked your game"
     }
   },
   "recordCta": {
@@ -1227,6 +1231,20 @@
       "settings": {
         "noPieces": "Neither"
       }
+    },
+    "sort": {
+      "lastPlayed": "Last played",
+      "created": "Started"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publish a game to reach 1st Kyū",
+        "1dan": "Publish a game to earn the black belt"
+      },
+      "body": {
+        "1kyu": "One of your games meets the 1st Kyū conditions but has not counted toward your rank yet. Publish it to be promoted.",
+        "1dan": "One of your games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. Publish it to be promoted."
+      }
     }
   },
   "glossary": {
@@ -2098,5 +2116,162 @@
     "openFailedMessage": "Open this address in your browser:\n{{url}}",
     "copyLink": "Copy Link",
     "close": "Close"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publish Game",
+      "editTitle": "Edit Published Game",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. My first blindfold win",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What happened in this game",
+      "checkNote": "Other members see it once it has been checked, which takes up to about 10 minutes.",
+      "termsDescription": "Agree to the current Terms of Service to publish. Objectionable content and abusive behavior are not tolerated.",
+      "submit": "Publish",
+      "save": "Save",
+      "gameUnavailable": "This game can't be published.",
+      "loadFailed": "Couldn't load the published game.",
+      "retry": "Try Again",
+      "problems": {
+        "titleRequired": "Enter a title.",
+        "titleTooLong": "The title is too long.",
+        "descriptionTooLong": "The description is too long."
+      },
+      "errors": {
+        "inappropriate": "The title or description contains words that can't be published.",
+        "termsRequired": "Agree to the current Terms of Service to publish.",
+        "invalidTitle": "Enter a title of up to 120 characters.",
+        "invalidDescription": "The description can be up to 2000 characters.",
+        "profileRequired": "Set your username before publishing.",
+        "signedOut": "Sign in to publish.",
+        "forbidden": "Your account can't publish games.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "notFound": "This published game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      },
+      "row": {
+        "statusLabel": "Publication",
+        "publish": "Publish",
+        "publishDescription": "Share this game with other members",
+        "published": "Published",
+        "edit": "Edit Published Game",
+        "withdraw": "Withdraw Publication"
+      },
+      "withdrawConfirm": {
+        "title": "Withdraw this game?",
+        "message": "It disappears from the shared games, and its likes are lost. This can't be undone.",
+        "confirm": "Withdraw"
+      },
+      "publishedNotice": "Game published. Other members see it once checked (up to about 10 minutes).",
+      "updatedNotice": "Changes saved. Other members see them once checked (up to about 10 minutes).",
+      "withdrawnNotice": "Publication withdrawn",
+      "withdrawFailedNotice": "Couldn't withdraw the game. Try again."
+    },
+    "list": {
+      "sides": {
+        "mine": "Your games",
+        "shared": "Shared games"
+      },
+      "sortLabel": "Sort the shared games",
+      "sorts": {
+        "new": "Newest",
+        "clean": "Fewest aids",
+        "strong": "Strongest opponent"
+      },
+      "mine": "Your published games",
+      "mineNote": "Other members see a game once its title and description have been checked.",
+      "mineEmpty": "You haven't published a game yet.",
+      "publish": "Publish a game",
+      "publishDescription": "Pick a finished game from this device",
+      "pickTitle": "Choose a game to publish",
+      "empty": "No games have been shared yet.",
+      "loadFailed": "Couldn't load the games.",
+      "tapToRetry": "Tap to try again",
+      "retry": "Try Again",
+      "loadMore": "Load more",
+      "loadMoreFailed": "Couldn't load more. Tap to try again.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
+      "likes": "{{count}} likes",
+      "comments": "{{count}} comments",
+      "inReview": "In review",
+      "signUpMessage": "Sign up free to see the games other members published",
+      "usernameMessage": "Choose a username to see the games other members published"
+    },
+    "detail": {
+      "opponentLabel": "Opponent",
+      "openingLabel": "Opening",
+      "share": "Share",
+      "notFound": "This game can't be shown.",
+      "loadFailed": "Couldn't load the game.",
+      "inReviewNote": "Other members see this game once its title and description have been checked (up to about 10 minutes).",
+      "report": {
+        "title": "Report {{name}}'s game",
+        "description": "The game's title and description go to the moderators with your report."
+      },
+      "sideLabel": "Played as",
+      "statsTitle": "How the game was played",
+      "playerMoves": "Player's moves",
+      "totalsNote": "Counted over the whole game, including moves taken back."
+    },
+    "comments": {
+      "moveTitle": "Comments on {{move}}",
+      "gameTitle": "Comments on the game",
+      "startTitle": "About the starting position",
+      "allTitle": "All comments",
+      "wholeGame": "Whole game",
+      "startPosition": "Starting position",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Show {{label}} on the board, {{count}} comments",
+      "empty": "No comments on this move yet.",
+      "emptyGame": "No comments on the game yet.",
+      "allEmpty": "No comments yet.",
+      "loadFailed": "Couldn't load the comments. Tap to try again.",
+      "write": "Write a comment",
+      "reply": "Reply",
+      "replyTo": "Reply to {{name}}",
+      "replyingTo": "Replying to {{name}}",
+      "edited": "Edited",
+      "inReview": "In review",
+      "ownActions": "Edit or delete your comment",
+      "edit": "Edit",
+      "delete": "Delete",
+      "legend": "Comments",
+      "hasComments": "has comments",
+      "deleteConfirm": {
+        "title": "Delete this comment?",
+        "message": "It can't be undone. Replies to it are no longer shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the comment.",
+      "composer": {
+        "newMoveTitle": "Comment on {{move}}",
+        "newGameTitle": "Comment on the game",
+        "newStartTitle": "Comment on the starting position",
+        "editTitle": "Edit comment",
+        "label": "Comment",
+        "placeholder": "Share what you see in this position",
+        "remaining": "{{count}} characters left",
+        "checkNote": "Other members see it once it has been checked, usually within seconds.",
+        "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated.",
+        "submit": "Post",
+        "replySubmit": "Reply",
+        "save": "Save"
+      },
+      "errors": {
+        "inappropriate": "The comment contains words that can't be posted.",
+        "termsRequired": "Agree to the current Terms of Service to comment.",
+        "blocked": "You can't interact with this member.",
+        "invalidBody": "Enter a comment of up to 2000 characters.",
+        "profileRequired": "Set your username before commenting.",
+        "signedOut": "Sign in to comment.",
+        "forbidden": "Your account can't comment.",
+        "rateLimited": "Too many comments. Wait a moment and try again.",
+        "notFound": "This comment or game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    }
   }
 }

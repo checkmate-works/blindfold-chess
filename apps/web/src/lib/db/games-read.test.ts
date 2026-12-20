@@ -15,7 +15,7 @@ vi.mock('@/lib/moderation/block');
 
 const { games } = await import('@/lib/db');
 const { excludeBlockedAuthors } = await import('@/lib/moderation/block');
-const { listSharedGames } = await import('./games-read');
+const { listSharedGames, sharedGamesOrderBy } = await import('./games-read');
 
 const VIEWER = '11111111-1111-1111-1111-111111111111';
 
@@ -39,5 +39,19 @@ describe('listSharedGames', () => {
     await listSharedGames('new', 20, 0);
 
     expect(excludeBlockedAuthors).toHaveBeenCalledWith(games.authorId, undefined);
+  });
+});
+
+describe('sharedGamesOrderBy', () => {
+  const orderSql = (sort: 'new' | 'clean' | 'strong') =>
+    sharedGamesOrderBy(sort).map((part) => new PgDialect().sqlToQuery(part).sql);
+
+  it('orders every sort with the id last, so paging stays stable', async () => {
+    expect(orderSql('new')).toEqual(['"games"."id" desc']);
+    expect(orderSql('clean')).toEqual([
+      '"games"."clean_rate" DESC NULLS LAST',
+      '"games"."id" desc',
+    ]);
+    expect(orderSql('strong')).toEqual(['"games"."engine_elo" desc', '"games"."id" desc']);
   });
 });

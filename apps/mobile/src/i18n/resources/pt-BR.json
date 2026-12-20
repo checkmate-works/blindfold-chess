@@ -96,7 +96,11 @@
       "joinLike": "{{name}} curtiu seu aviso de chegada",
       "rankUpdateLike": "{{name}} curtiu sua entrada no ranking",
       "commentLike": "{{name}} curtiu seu comentário",
-      "commentReply": "{{name}} respondeu ao seu comentário"
+      "commentReply": "{{name}} respondeu ao seu comentário",
+      "gameComment": "{{name}} comentou na sua partida",
+      "gameCommentReply": "{{name}} respondeu ao seu comentário em uma partida",
+      "gameCommentLike": "{{name}} curtiu seu comentário em uma partida",
+      "gameLike": "{{name}} curtiu sua partida"
     }
   },
   "recordCta": {
@@ -1227,6 +1231,20 @@
       "settings": {
         "noPieces": "Nenhum"
       }
+    },
+    "sort": {
+      "lastPlayed": "Última jogada",
+      "created": "Criado"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publique uma partida para chegar a 1.º Kyū",
+        "1dan": "Publique uma partida para ganhar a faixa preta"
+      },
+      "body": {
+        "1kyu": "Você tem uma partida que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Publique-a para ser promovido.",
+        "1dan": "Você tem uma partida que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Publique-a para ser promovido."
+      }
     }
   },
   "glossary": {
@@ -2098,5 +2116,162 @@
     "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
     "copyLink": "Copiar link",
     "close": "Fechar"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publicar partida",
+      "editTitle": "Editar partida publicada",
+      "titleLabel": "Título",
+      "titlePlaceholder": "ex.: Minha primeira vitória às cegas",
+      "descriptionLabel": "Descrição",
+      "descriptionPlaceholder": "O que aconteceu nesta partida",
+      "checkNote": "Os outros membros a verão depois que for verificada, o que leva até uns 10 minutos.",
+      "termsDescription": "Aceite os Termos de Serviço vigentes para publicar. Conteúdo impróprio e comportamento abusivo não são tolerados.",
+      "submit": "Publicar",
+      "save": "Salvar",
+      "gameUnavailable": "Esta partida não pode ser publicada.",
+      "loadFailed": "Não foi possível carregar a partida publicada.",
+      "retry": "Tentar novamente",
+      "problems": {
+        "titleRequired": "Digite um título.",
+        "titleTooLong": "O título é longo demais.",
+        "descriptionTooLong": "A descrição é longa demais."
+      },
+      "errors": {
+        "inappropriate": "O título ou a descrição contém palavras que não podem ser publicadas.",
+        "termsRequired": "Aceite os Termos de Serviço vigentes para publicar.",
+        "invalidTitle": "Digite um título de até 120 caracteres.",
+        "invalidDescription": "A descrição pode ter até 2000 caracteres.",
+        "profileRequired": "Escolha seu nome de usuário antes de publicar.",
+        "signedOut": "Entre para publicar.",
+        "forbidden": "Sua conta não pode publicar partidas.",
+        "rateLimited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+        "notFound": "Esta partida publicada não existe mais.",
+        "offline": "Sem conexão. Verifique sua conexão e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
+      },
+      "row": {
+        "statusLabel": "Publicação",
+        "publish": "Publicar",
+        "publishDescription": "Compartilhe esta partida com outros membros",
+        "published": "Publicada",
+        "edit": "Editar partida publicada",
+        "withdraw": "Retirar publicação"
+      },
+      "withdrawConfirm": {
+        "title": "Retirar esta partida?",
+        "message": "Ela some das partidas compartilhadas e suas curtidas são perdidas. Isso não pode ser desfeito.",
+        "confirm": "Retirar"
+      },
+      "publishedNotice": "Partida publicada. Os outros a verão após a verificação (até uns 10 minutos).",
+      "updatedNotice": "Alterações salvas. Os outros as verão após a verificação (até uns 10 minutos).",
+      "withdrawnNotice": "Publicação retirada",
+      "withdrawFailedNotice": "Não foi possível retirar a partida. Tente novamente."
+    },
+    "list": {
+      "sides": {
+        "mine": "Suas partidas",
+        "shared": "Partidas compartilhadas"
+      },
+      "sortLabel": "Ordenar as partidas compartilhadas",
+      "sorts": {
+        "new": "Mais recentes",
+        "clean": "Menos ajudas",
+        "strong": "Adversário mais forte"
+      },
+      "mine": "Suas partidas publicadas",
+      "mineNote": "Os outros membros veem uma partida depois que o título e a descrição são verificados.",
+      "mineEmpty": "Você ainda não publicou nenhuma partida.",
+      "publish": "Publicar uma partida",
+      "publishDescription": "Escolha uma partida terminada deste dispositivo",
+      "pickTitle": "Escolha a partida para publicar",
+      "empty": "Nenhuma partida foi compartilhada ainda.",
+      "loadFailed": "Não foi possível carregar as partidas.",
+      "tapToRetry": "Toque para tentar novamente",
+      "retry": "Tentar novamente",
+      "loadMore": "Carregar mais",
+      "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
+      "likes": "{{count}} curtidas",
+      "comments": "{{count}} comentários",
+      "inReview": "Em análise",
+      "signUpMessage": "Cadastre-se grátis para ver as partidas que outros membros publicaram",
+      "usernameMessage": "Escolha um nome de usuário para ver as partidas que outros membros publicaram"
+    },
+    "detail": {
+      "opponentLabel": "Adversário",
+      "openingLabel": "Abertura",
+      "share": "Compartilhar",
+      "notFound": "Esta partida não pode ser exibida.",
+      "loadFailed": "Não foi possível carregar a partida.",
+      "inReviewNote": "Os outros membros verão esta partida depois que o título e a descrição forem verificados (até uns 10 minutos).",
+      "report": {
+        "title": "Denunciar a partida de {{name}}",
+        "description": "O título e a descrição da partida vão para os moderadores com a sua denúncia."
+      },
+      "sideLabel": "Jogou de",
+      "statsTitle": "Como a partida foi jogada",
+      "playerMoves": "Lances do jogador",
+      "totalsNote": "Contado na partida inteira, incluindo os lances desfeitos."
+    },
+    "comments": {
+      "moveTitle": "Comentários sobre {{move}}",
+      "gameTitle": "Comentários sobre a partida",
+      "startTitle": "Sobre a posição inicial",
+      "allTitle": "Todos os comentários",
+      "wholeGame": "Partida inteira",
+      "startPosition": "Posição inicial",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Mostrar {{label}} no tabuleiro, {{count}} comentários",
+      "empty": "Ainda não há comentários sobre este lance.",
+      "emptyGame": "Ainda não há comentários sobre a partida.",
+      "allEmpty": "Ainda não há comentários.",
+      "loadFailed": "Não foi possível carregar os comentários. Toque para tentar de novo.",
+      "write": "Escrever um comentário",
+      "reply": "Responder",
+      "replyTo": "Responder a {{name}}",
+      "replyingTo": "Em resposta a {{name}}",
+      "edited": "Editado",
+      "inReview": "Em análise",
+      "ownActions": "Editar ou excluir seu comentário",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "legend": "Comentários",
+      "hasComments": "com comentários",
+      "deleteConfirm": {
+        "title": "Excluir este comentário?",
+        "message": "Não dá para desfazer. As respostas a ele também deixam de aparecer.",
+        "confirm": "Excluir"
+      },
+      "deleteFailed": "Não foi possível excluir o comentário.",
+      "composer": {
+        "newMoveTitle": "Comentar {{move}}",
+        "newGameTitle": "Comentar a partida",
+        "newStartTitle": "Comentar a posição inicial",
+        "editTitle": "Editar comentário",
+        "label": "Comentário",
+        "placeholder": "Conte o que você vê nesta posição",
+        "remaining": "Restam {{count}} caracteres",
+        "checkNote": "Os outros membros o verão depois que for verificado, normalmente em segundos.",
+        "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados.",
+        "submit": "Publicar",
+        "replySubmit": "Responder",
+        "save": "Salvar"
+      },
+      "errors": {
+        "inappropriate": "O comentário contém palavras que não podem ser publicadas.",
+        "termsRequired": "Aceite os Termos de Serviço vigentes para comentar.",
+        "blocked": "Você não pode interagir com este membro.",
+        "invalidBody": "Escreva um comentário de até 2000 caracteres.",
+        "profileRequired": "Escolha seu nome de usuário antes de comentar.",
+        "signedOut": "Entre para comentar.",
+        "forbidden": "Sua conta não pode comentar.",
+        "rateLimited": "Muitos comentários. Aguarde um momento e tente de novo.",
+        "notFound": "Este comentário ou esta partida não existe mais.",
+        "offline": "Você está offline. Verifique a conexão e tente de novo.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
+    }
   }
 }

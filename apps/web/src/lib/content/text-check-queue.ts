@@ -41,6 +41,56 @@ export const TEXT_CHECK_RETRY_AFTER_HOURS = 6;
  */
 export const TEXT_CHECK_MAX_CONSECUTIVE_FAILURES = 3;
 
+/**
+ * A text check's failure as it may be reported: the kind of error, its
+ * SQLSTATE and the row's id, and nothing of the database error itself.
+ *
+ * @design The writes compare a row against the text that was judged, so a
+ * failed query's message (Drizzle quotes the query's parameters) holds a
+ * member's post, bio, comment or game title. What members write is not sent
+ * to an outside monitoring service, so the original error is neither kept as
+ * the `cause` nor quoted.
+ */
+export class TextCheckFailure extends Error {
+  readonly errorClass: string;
+  readonly sqlState: string | undefined;
+  readonly rowId: string | undefined;
+
+  constructor(error: unknown, rowId?: string) {
+    const errorClass = error instanceof Error ? error.name : typeof error;
+    const sqlState =
+      sqlStateOf(error) ?? sqlStateOf(error instanceof Error ? error.cause : undefined);
+    super(
+      `text check failed: ${errorClass}${sqlState ? ` (SQLSTATE ${sqlState})` : ''}` +
+        (rowId ? ` on row ${rowId}` : '')
+    );
+    this.name = 'TextCheckFailure';
+    this.errorClass = errorClass;
+    this.sqlState = sqlState;
+    this.rowId = rowId;
+  }
+}
+
+const SQLSTATE = /^[0-9A-Z]{5}$/;
+
+function sqlStateOf(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null || !('code' in value)) return undefined;
+  return typeof value.code === 'string' && SQLSTATE.test(value.code) ? value.code : undefined;
+}
+
+/** `error` as a {@link TextCheckFailure}, keeping the row's id one already carries. */
+export function asTextCheckFailure(error: unknown): TextCheckFailure {
+  return error instanceof TextCheckFailure ? error : new TextCheckFailure(error);
+}
+
+async function writeOrFail<T>(row: TextCheckQueueRow, write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    throw new TextCheckFailure(error, row.id);
+  }
+}
+
 export type TextCheckQueueReport = {
   /** Rows taken from the queue and attempted this run. */
   checked: number;
@@ -81,7 +131,8 @@ export type JudgeTextQueueOptions<Row extends TextCheckQueueRow> = {
  * Judges `rows` in order and records each verdict, returning what the run
  * did. Stops early, without counting the row as failed, when the check is
  * not configured or its daily budget is spent: neither is a fault of the
- * row, and a later run picks it up again.
+ * row, and a later run picks it up again. A write that throws ends the run
+ * with a {@link TextCheckFailure}.
  */
 export async function judgeTextQueue<Row extends TextCheckQueueRow>(
   options: JudgeTextQueueOptions<Row>
@@ -110,7 +161,7 @@ export async function judgeTextQueue<Row extends TextCheckQueueRow>(
       }
       report.checked++;
       report.failed++;
-      await writeFailure(row);
+      await writeOrFail(row, () => writeFailure(row));
       consecutiveFailures++;
       if (consecutiveFailures >= TEXT_CHECK_MAX_CONSECUTIVE_FAILURES) break;
       continue;
@@ -121,7 +172,7 @@ export async function judgeTextQueue<Row extends TextCheckQueueRow>(
     report.checked++;
     consecutiveFailures = 0;
 
-    if (!(await writeVerdict(row, result.verdict))) continue;
+    if (!(await writeOrFail(row, () => writeVerdict(row, result.verdict)))) continue;
     if (result.verdict === 'passed') report.passed++;
     else report.flagged++;
   }

@@ -116,6 +116,32 @@ describe("sendReport", () => {
     });
   });
 
+  it("reports a published game as a game target, naming the game", async () => {
+    api.mockResolvedValue(json({ success: true, alreadyReported: false }));
+
+    await expect(
+      sendReport({ targetType: "game", targetId: "game-1" }, "hate"),
+    ).resolves.toEqual({ alreadyReported: false });
+    expect(api.mock.calls[0]?.[1]?.body).toEqual({
+      targetType: "game",
+      targetId: "game-1",
+      reason: "hate",
+    });
+  });
+
+  it("reports a comment on a published game as a game_comment target, naming the comment", async () => {
+    api.mockResolvedValue(json({ success: true, alreadyReported: true }));
+
+    await expect(
+      sendReport({ targetType: "game_comment", targetId: "comment-1" }, "spam"),
+    ).resolves.toEqual({ alreadyReported: true });
+    expect(api.mock.calls[0]?.[1]?.body).toEqual({
+      targetType: "game_comment",
+      targetId: "comment-1",
+      reason: "spam",
+    });
+  });
+
   it("hands back the server's refusal code for a comment", async () => {
     api.mockResolvedValue(json({ error: "targetNotFound" }, 404));
     await expect(

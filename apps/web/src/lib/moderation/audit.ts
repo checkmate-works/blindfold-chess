@@ -45,6 +45,14 @@ export type ModerationActionType =
    */
   | 'delete_game_comment'
   /**
+   * A published game taken down by an admin (soft delete), as the "Remove
+   * content" of a `game` report: what is reported is its title and
+   * description, and taking the game down is the only way to remove them.
+   * `metadata` holds the title, description and author as they were.
+   * Always carries a reason.
+   */
+  | 'delete_game'
+  /**
    * A profile's public fields (display name, bio, flair, external account
    * names, avatar) cleared by an admin. The username is left alone: it passed
    * the name filter at registration and is the URL and cache key, so a bad
@@ -77,7 +85,9 @@ export type ModerationTargetType =
   /** A `challenge_results` row; `targetId` is the result id, not the player's. */
   | 'challenge_result'
   /** A `game_comments` row. */
-  | 'game_comment';
+  | 'game_comment'
+  /** A `games` row: a published game. */
+  | 'game';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */

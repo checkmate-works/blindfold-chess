@@ -116,6 +116,34 @@ export const ADMIN_NOTIFICATION_KINDS = {
     href: () => '/admin/content-checks',
     listHref: '/admin/content-checks',
   },
+  /**
+   * The text check flagged the title and description of a published game.
+   * The row carries no game id: like every flagged-text kind it says only
+   * that something waits, and the moderator lists the flagged games behind
+   * the admin gate (the query in `docs/moderation-runbook.md`). Its own kind,
+   * not the post kind, because a game is found and taken down another way
+   * than a post (through a report on the game).
+   */
+  game_text_flagged: {
+    label: 'Published game flagged by the text check',
+    emailNoun: ['flagged published game', 'flagged published games'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => '/admin/content-checks',
+    listHref: '/admin/content-checks',
+  },
+  /**
+   * The text check flagged a comment on a published game. As for a game, the
+   * row is a count's worth of "something waits", with no comment id or text.
+   */
+  game_comment_text_flagged: {
+    label: 'Game comment flagged by the text check',
+    emailNoun: ['flagged game comment', 'flagged game comments'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => '/admin/content-checks',
+    listHref: '/admin/content-checks',
+  },
   /** The periodic text check flagged a profile bio. */
   bio_flagged: {
     label: 'Bio flagged by the text check',

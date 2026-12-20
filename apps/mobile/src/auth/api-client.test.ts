@@ -47,4 +47,16 @@ describe("callMobileApi", () => {
     const [, request] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(request.headers).toMatchObject({ "X-Time-Zone": "Asia/Tokyo" });
   });
+
+  it("sends a PATCH with its JSON body and the token, as an edit route takes it", async () => {
+    await callMobileApi("/games/shared/g1", {
+      method: "PATCH",
+      body: { title: "New title" },
+    });
+    const [url, request] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://example.test/api/mobile/v1/games/shared/g1");
+    expect(request.method).toBe("PATCH");
+    expect(request.body).toBe(JSON.stringify({ title: "New title" }));
+    expect(request.headers).toMatchObject({ Authorization: "Bearer token" });
+  });
 });

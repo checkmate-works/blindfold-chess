@@ -19,11 +19,14 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import 'server-only';
 
-import { announcements, db, notifications, profiles } from '@/lib/db';
+import { announcements, db, gameComments, games, notifications, profiles } from '@/lib/db';
 import { ANNOUNCEMENT_COMMENT_TOPIC } from '@/lib/db/announcement-comments';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
+import { GAME_COMMENT_LIKE_TARGET } from '@/lib/db/game-comments';
+import { GAME_LIKE_TARGET } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { MEMBER_JOINED_LIKE_TARGET } from '@/lib/feed-items/member-joined';
 import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
@@ -32,13 +35,15 @@ import { resolvePagination } from '@/lib/pagination';
 import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
+import { gameCommentShownOnItsOwnSql } from './game-comments';
+import { shownToViewerSql } from './shared-games';
 
 /**
  * In-app notifications (サイト内通知) as the app sees them.
  *
  * @description
  * The app lists an allow-list of what the web's notification page lists, in
- * two groups the app asks for by name (`?kinds=`, `MOBILE_NOTIFICATION_GROUPS`);
+ * groups the app asks for by name (`?kinds=`, `MOBILE_NOTIFICATION_GROUPS`);
  * a request that names none gets `announcement` alone, which is all an app
  * from before member notifications can draw. A type added to the web later
  * stays off the app until it is added here.
@@ -51,9 +56,24 @@ import { getMobileAnnouncementTitles } from './announcements';
  *   app can open: a follow and a like on the player's arrival card (both open
  *   the actor's profile), a like on their leaderboard rank-update card (opens
  *   the board), a like on or a reply to their comment under a public
- *   announcement (opens the announcement). A like on a post, a game or a
- *   problem, a fork, an edit request and the rest lead to pages the app does
- *   not have.
+ *   announcement (opens the announcement). A like on a post or a problem, a
+ *   fork, an edit request and the rest lead to pages the app does not have.
+ * - **`game`**: what another member did to the player's published game or
+ *   to their comment on one: a comment on their game, a reply to or a like
+ *   on their comment, and a like on the game itself ({@link gameKinds}).
+ *   Each opens the game, at the comment's move for a comment. Without these
+ *   a member who comments from the app would never learn of a reply. A
+ *   group of its own because an app from before game comments asks for
+ *   `member`, and would count rows it cannot draw.
+ *
+ *   On top of the actor's conditions below, a `game` row is sent only while
+ *   what it opens is something the app would show the player: the game by
+ *   the rules of its page (`shownToViewerSql`), and the comment and its
+ *   parent each on its own merits (`gameCommentShownOnItsOwnSql`). Comments
+ *   further up a thread are not looked at, so a reply deep under a comment
+ *   the player cannot see can still be notified; it opens the game at that
+ *   move, where the reply is not drawn. The rows carry the ids and the move,
+ *   never the comment's text or the game's title.
  *
  * A member notification shows its actor the way a leaderboard row shows a
  * player, under the same three conditions App Store Guideline 1.2 asks of
@@ -118,13 +138,104 @@ function commentKind(): SQL {
   ) as SQL;
 }
 
-function memberKinds(blockedIds: readonly string[]): SQL {
+/** The actor can be named and is in no block relationship with the viewer. */
+function nameableActor(blockedIds: readonly string[]): SQL {
   return and(
     // The actor's profile is joined through `presentableProfileJoinOn`, so a
     // private or deleted actor has no username here.
     isNotNull(profiles.username),
     isNull(profiles.bannedAt),
-    blockedIds.length > 0 ? notInArray(notifications.actorId, [...blockedIds]) : undefined,
+    blockedIds.length > 0 ? notInArray(notifications.actorId, [...blockedIds]) : undefined
+  ) as SQL;
+}
+
+/**
+ * The notified comment's row in the `game` kinds' subquery. Aliased so that
+ * the subqueries inside it, which read `game_comments` and `profiles` under
+ * their own names, cannot be confused with it.
+ */
+const notifiedComment = alias(gameComments, 'notified_comment');
+
+/**
+ * There is a game `gameId` names that `userId` may be shown by the rules of
+ * its page. Its own `profiles` join (the game's author) shadows the outer
+ * one (the actor's) inside the subquery.
+ */
+function shownGameWhere(
+  userId: string,
+  blockedIds: readonly string[],
+  gameId: SQL | typeof games.id | typeof notifiedComment.gameId
+): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(games)
+      .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+      .where(and(eq(games.id, gameId), shownToViewerSql(userId, blockedIds, 'any')))
+  );
+}
+
+/** There is a comment `commentId` names that `userId` may be shown on its own merits. */
+function commentShownOnItsOwnWhere(
+  userId: string,
+  blockedIds: readonly string[],
+  commentId: typeof notifiedComment.id | typeof notifiedComment.parentId
+): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(gameComments)
+      .leftJoin(profiles, presentableProfileJoinOn(gameComments.authorId))
+      .where(and(eq(gameComments.id, commentId), gameCommentShownOnItsOwnSql(userId, blockedIds)))
+  );
+}
+
+/**
+ * A comment on, a reply under or a like on a game comment, while the game
+ * and the comment (with its parent) are ones the app would show `userId`.
+ */
+function gameCommentKind(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+    eq(notifications.targetType, GAME_COMMENT_LIKE_TARGET),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(notifiedComment)
+        .where(
+          and(
+            eq(notifiedComment.id, notifications.targetId),
+            commentShownOnItsOwnWhere(userId, blockedIds, notifiedComment.id),
+            or(
+              isNull(notifiedComment.parentId),
+              commentShownOnItsOwnWhere(userId, blockedIds, notifiedComment.parentId)
+            ),
+            shownGameWhere(userId, blockedIds, notifiedComment.gameId)
+          )
+        )
+    )
+  ) as SQL;
+}
+
+/** A like on the player's published game, while the app would show them the game. */
+function gameLikeKind(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    eq(notifications.type, 'like'),
+    eq(notifications.targetType, GAME_LIKE_TARGET),
+    shownGameWhere(userId, blockedIds, sql`${notifications.targetId}`)
+  ) as SQL;
+}
+
+function gameKinds(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    nameableActor(blockedIds),
+    or(gameCommentKind(userId, blockedIds), gameLikeKind(userId, blockedIds))
+  ) as SQL;
+}
+
+function memberKinds(blockedIds: readonly string[]): SQL {
+  return and(
+    nameableActor(blockedIds),
     or(
       eq(notifications.type, 'follow'),
       and(eq(notifications.type, 'like'), eq(notifications.targetType, MEMBER_JOINED_LIKE_TARGET)),
@@ -143,7 +254,7 @@ function memberKinds(blockedIds: readonly string[]): SQL {
  * The rows of `userId` the app shows for `groups`. The query must join the
  * actor's profile with `presentableProfileJoinOn(notifications.actorId)`.
  */
-function appNotifications(
+export function appNotifications(
   userId: string,
   groups: readonly MobileNotificationGroup[],
   blockedIds: readonly string[],
@@ -153,18 +264,24 @@ function appNotifications(
     eq(notifications.userId, userId),
     or(
       groups.includes('announcement') ? announcementKind() : undefined,
-      groups.includes('member') ? memberKinds(blockedIds) : undefined
+      groups.includes('member') ? memberKinds(blockedIds) : undefined,
+      groups.includes('game') ? gameKinds(userId, blockedIds) : undefined
     ),
     ...conditions
   );
 }
 
-/** The viewer's blocks, read only when a member group is asked for. */
+/** The groups whose rows name another member as their actor. */
+const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = ['member', 'game'];
+
+/** The viewer's blocks, read only when they can change the answer. */
 function readBlockedIds(
   userId: string,
   groups: readonly MobileNotificationGroup[]
 ): Promise<string[]> {
-  return groups.includes('member') ? getBlockedUserIds(userId) : Promise.resolve([]);
+  return groups.some((group) => GROUPS_WITH_AN_ACTOR.includes(group))
+    ? getBlockedUserIds(userId)
+    : Promise.resolve([]);
 }
 
 async function countAppNotifications(where: SQL | undefined): Promise<number> {
@@ -199,6 +316,12 @@ export type MobileNotificationRow = {
   announcementSlug: string | null;
   /** That announcement's title as it was sent, the fallback for its locale's. */
   announcementTitle: string | null;
+  /** The notified row's id: the comment of a `game_comment` row, the game of a `game` like. */
+  targetId: string | null;
+  /** The game of a `game_comment` row's comment, read from the comment itself. */
+  commentGameId: string | null;
+  /** The move of a `game_comment` row's comment; `null` also for the game as a whole. */
+  commentPly: number | null;
   actorId: string | null;
   actorUsername: string | null;
   actorDisplayName: string | null;
@@ -268,8 +391,34 @@ export function toMobileNotification(
       title,
     };
   }
+  if (row.targetType === GAME_COMMENT_LIKE_TARGET) {
+    const kind = GAME_COMMENT_KINDS[row.type];
+    if (kind === undefined || row.targetId === null || row.commentGameId === null) {
+      return undefined;
+    }
+    return {
+      ...base,
+      kind,
+      actor,
+      gameId: row.commentGameId,
+      commentId: row.targetId,
+      ply: row.commentPly,
+    };
+  }
+  if (row.type === 'like' && row.targetType === GAME_LIKE_TARGET && row.targetId !== null) {
+    return { ...base, kind: 'gameLike', actor, gameId: row.targetId };
+  }
   return undefined;
 }
+
+/** The app's kind for each notification type on a game comment. */
+const GAME_COMMENT_KINDS: Readonly<
+  Record<string, 'gameComment' | 'gameCommentReply' | 'gameCommentLike' | undefined>
+> = {
+  new_comment_on_topic: 'gameComment',
+  reply: 'gameCommentReply',
+  like: 'gameCommentLike',
+};
 
 /**
  * One page of the app's notifications in `groups`, newest first, each
@@ -309,6 +458,13 @@ export async function listMobileNotifications(
       announcementTitle: sql<
         string | null
       >`case when ${notifications.type} = 'announcement' then (select a.title from announcements a where a.id = ${notifications.targetId}) end`,
+      targetId: notifications.targetId,
+      commentGameId: sql<
+        string | null
+      >`case when ${notifications.targetType} = ${GAME_COMMENT_LIKE_TARGET} then (select gc.game_id from game_comments gc where gc.id = ${notifications.targetId}) end`,
+      commentPly: sql<
+        number | null
+      >`case when ${notifications.targetType} = ${GAME_COMMENT_LIKE_TARGET} then (select gc.ply from game_comments gc where gc.id = ${notifications.targetId}) end`,
       actorId: profiles.id,
       actorUsername: profiles.username,
       actorDisplayName: profiles.displayName,
