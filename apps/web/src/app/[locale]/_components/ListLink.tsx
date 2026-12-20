@@ -17,13 +17,24 @@ type ListLinkProps = {
   /** An emoji, or an icon element about 20px square (it sits in a `text-xl` box). */
   icon: ReactNode;
   title: string;
+  /** A second, muted line under the title. */
+  subtitle?: ReactNode;
   meta?: string;
   locale?: string;
   isPinned?: boolean;
   badge?: ReactNode;
 };
 
-export function ListLink({ href, icon, title, meta, locale, isPinned, badge }: ListLinkProps) {
+export function ListLink({
+  href,
+  icon,
+  title,
+  subtitle,
+  meta,
+  locale,
+  isPinned,
+  badge,
+}: ListLinkProps) {
   return (
     <li className="border-b border-border last:border-b-0 hover:bg-muted transition-colors">
       <Link href={href} locale={locale} className="block px-4 py-3">
@@ -31,6 +42,9 @@ export function ListLink({ href, icon, title, meta, locale, isPinned, badge }: L
           <span className="text-xl flex-shrink-0">{icon}</span>
           <div className="flex-1 min-w-0">
             <span className="text-foreground font-medium truncate block">{title}</span>
+            {subtitle && (
+              <span className="text-sm text-muted-foreground truncate block">{subtitle}</span>
+            )}
           </div>
           {badge && (
             // `empty:hidden` collapses the chip when `badge` is a component

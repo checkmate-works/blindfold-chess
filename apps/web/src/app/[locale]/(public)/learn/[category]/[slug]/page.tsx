@@ -2,38 +2,41 @@
  * Learn Article (学習記事, `/learn/[category]/[slug]`)
  *
  * @description
- * Renders one markdown learning article with Article JSON-LD and the practice pages it relates to.
+ * Renders one markdown learning article with Article JSON-LD, then what the
+ * app's article screen shows after it: the practices that put it to use
+ * ("Practice this"), the previous and next article within its rank's
+ * section of the learn contents (or the columns), and a way back to the
+ * contents.
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { Button } from '@/app/_components/Button';
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
 import { SUPPORTED_LOCALES } from '@/config';
+import { Link } from '@/i18n/routing';
+import {
+  adjacentLearnArticles,
+  practicesForArticle,
+} from '@blindfold-chess/features/practice-articles';
 import { PracticeIcon } from '@blindfold-chess/icons';
+import { HiArrowLeft, HiArrowRight, HiListBullet } from 'react-icons/hi2';
 
 import { JsonLd, generateArticleSchema } from '@/lib/seo/jsonld';
 
-import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
+import { PRACTICE_CATALOG } from '@/app/[locale]/(public)/practice/_lib/practice-catalog';
+import { ListLink, ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { ProseArticle } from '@/app/[locale]/_components/ProseArticle';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
-import {
-  getPracticeModuleIconName,
-  getPracticeModuleTranslationKey,
-} from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { ArticleCategoryIcon, ArticleIcon } from '../../_lib/article-icons';
-import type { ArticleSlug } from '../../_lib/types';
 import {
   getAllArticles,
   getArticle,
-  getArticlesByCategory,
-  getAvailableCategories,
-  getCategoryCounts,
   getLearnArticleAvailableLocales,
-  getPracticeModulesForArticle,
+  getLearnContents,
 } from '../../_lib/utils';
 
 type Props = {
@@ -96,25 +99,15 @@ export default async function LearnArticlePage({ params }: Props) {
     notFound();
   }
 
-  const relatedPracticeModules = getPracticeModulesForArticle(slug as ArticleSlug);
+  // The practices that put this article to use, from the table both apps
+  // share (the app's article screen lists the same rows), in list order.
+  const practices = practicesForArticle(slug).flatMap((menuType) =>
+    PRACTICE_CATALOG.filter((entry) => entry.menuType === menuType)
+  );
 
-  // Get related articles from the same category
-  const articleCategory = article.metadata.category;
-  const relatedArticles = articleCategory
-    ? (await getArticlesByCategory(articleCategory, locale)).filter((a) => a.slug !== slug)
-    : [];
-
-  // Get category data for CategoryIndex
-  const categoryCounts = await getCategoryCounts(locale);
-  const availableCategories = getAvailableCategories();
-
-  const categoryInfos = availableCategories.map((cat) => ({
-    category: cat,
-    // learn.categories.<ArticleCategory>: learn.categories.notation, learn.categories.coordinates, learn.categories.moves, learn.categories.memory, learn.categories.practice (ARTICLE_CATEGORIES via getAvailableCategories)
-    label: t(`learn.categories.${cat}`),
-    count: categoryCounts[cat],
-    countLabel: t('learn.articleCount', { count: categoryCounts[cat] }),
-  }));
+  // The articles either side of this one in the learn contents, within its
+  // rank's section (or the columns), as the app's article screen links them.
+  const neighbours = adjacentLearnArticles(await getLearnContents(locale), slug);
 
   const articleSchemaData = {
     title: article.metadata.title,
@@ -133,8 +126,6 @@ export default async function LearnArticlePage({ params }: Props) {
         locale={locale}
         breadcrumb={[
           { label: t('navigation.learn'), href: '/learn' },
-          // learn.categories.<ArticleCategory>: learn.categories.notation, learn.categories.coordinates, learn.categories.moves, learn.categories.memory, learn.categories.practice (ARTICLE_CATEGORIES; the route param must equal article.metadata.category, checked above)
-          { label: t(`learn.categories.${category}`), href: `/learn/${category}` },
           { label: article.metadata.title },
         ]}
       >
@@ -143,72 +134,58 @@ export default async function LearnArticlePage({ params }: Props) {
           <LazyMarkdownRenderer content={article.content} skipFirstH1={true} />
         </ProseArticle>
 
-        {relatedPracticeModules && (
+        {practices.length > 0 && (
           <div className="space-y-4">
-            <SectionTitle>{t('learn.practiceYourSkills')}</SectionTitle>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {relatedPracticeModules.map((moduleId) => {
-                const translationKey = getPracticeModuleTranslationKey(moduleId);
-                return (
-                  <CardLink
-                    key={moduleId}
-                    href={`/practice/${moduleId}`}
-                    icon={
-                      <PracticeIcon
-                        name={getPracticeModuleIconName(moduleId)}
-                        size={24}
-                        aria-hidden="true"
-                        className="text-primary"
-                      />
-                    }
-                    // practice.<PRACTICE_MODULE_TRANSLATION_KEYS[moduleId]>.title / .description: practice.algebraicNotation.title, practice.boardSymmetry.title, practice.coordinateQuiz.title, practice.knightTour.title, practice.legalMoves.title, practice.positionMemory.title, practice.squareColors.title and the same seven with .description (the modules ARTICLE_PRACTICE_MAPPING names; the full map also has diagonalQuiz and fen)
-                    title={t(`practice.${translationKey}.title`)}
-                    description={t(`practice.${translationKey}.description`)}
-                    locale={locale}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {relatedArticles.length > 0 && (
-          <div className="space-y-4">
-            <SectionTitle>{t('learn.relatedArticles')}</SectionTitle>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {relatedArticles.map((relatedArticle) => (
-                <CardLink
-                  key={relatedArticle.slug}
-                  href={`/learn/${category}/${relatedArticle.slug}`}
-                  icon={<ArticleIcon slug={relatedArticle.slug} />}
-                  title={relatedArticle.title}
-                  description={relatedArticle.excerpt}
+            <SectionTitle>{t('learn.practiceThis')}</SectionTitle>
+            <ListLinkContainer>
+              {practices.map((practice) => (
+                <ListLink
+                  key={practice.menuType}
+                  href={`/practice/${practice.id}`}
+                  icon={
+                    <PracticeIcon
+                      name={practice.menuType}
+                      size={20}
+                      aria-hidden="true"
+                      className="text-primary"
+                    />
+                  }
+                  // PRACTICE_CATALOG's titleKey: practice.<module>.title, or recall.title
+                  title={t(practice.titleKey)}
                   locale={locale}
                 />
               ))}
-            </div>
+            </ListLinkContainer>
           </div>
         )}
 
-        <div className="space-y-4">
-          <SectionTitle>{t('learn.browseByCategory')}</SectionTitle>
-          <div className="space-y-4">
-            {categoryInfos.map((info) => {
+        {(neighbours.previous || neighbours.next) && (
+          <ListLinkContainer>
+            {(['previous', 'next'] as const).map((direction) => {
+              const neighbour = neighbours[direction];
+              if (!neighbour) return null;
+              const Arrow = direction === 'previous' ? HiArrowLeft : HiArrowRight;
               return (
-                <CardLink
-                  key={info.category}
-                  href={`/learn/${info.category}`}
-                  icon={<ArticleCategoryIcon category={info.category} />}
-                  title={info.label}
-                  description={t('learn.articleCount', { count: info.count })}
+                <ListLink
+                  key={direction}
+                  href={`/learn/${neighbour.category}/${neighbour.slug}`}
+                  icon={<Arrow aria-hidden="true" className="size-5 text-primary" />}
+                  title={neighbour.title}
+                  // learn.previousArticle, learn.nextArticle
+                  meta={t(`learn.${direction}Article`)}
                   locale={locale}
-                  className={
-                    info.category === articleCategory ? 'border-primary ring-1 ring-primary' : ''
-                  }
                 />
               );
             })}
-          </div>
+          </ListLinkContainer>
+        )}
+
+        <div className="flex justify-center">
+          <Link href="/learn" locale={locale}>
+            <Button asChild size="lg" icon={<HiListBullet aria-hidden="true" />}>
+              {t('learn.toContents')}
+            </Button>
+          </Link>
         </div>
       </PageLayout>
     </>

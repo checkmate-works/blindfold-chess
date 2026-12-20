@@ -50,9 +50,9 @@
  *      (not typed).
  *   8. Pure game logic goes in `packages/features/src/<slug>/` with
  *      `package.json#exports` entries (see packages/features/CLAUDE.md).
- *   9. Optional nav/learn integration: `app/[locale]/_lib/practice-modules.ts`
- *      (`PRACTICE_MODULES`, a separate learn-side list) and
- *      `learn/_lib/types.ts` (`ARTICLE_PRACTICE_MAPPING`).
+ *   9. Optional learn integration: the module's articles in `PRACTICE_ARTICLES`
+ *      (`packages/features/src/practice-articles/articles.ts`), which both
+ *      apps' article pages read back as "Practice this".
  *
  * Challenge modules (`hasChallenge: true`) additionally:
  *   10. `packages/features/src/<slug>/challenge.ts` — the module's

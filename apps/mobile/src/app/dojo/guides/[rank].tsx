@@ -9,6 +9,7 @@ import {
   type Href,
 } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { readGuidePages } from "@blindfold-chess/features/dojo-journey";
 import { isRankSlug } from "@blindfold-chess/features/dojo-ranks";
 
 import {
@@ -28,10 +29,7 @@ import {
   formatWebMessage,
   guideContent,
 } from "../../../features/guides/content";
-import {
-  guideStartPage,
-  readGuidePages,
-} from "../../../features/guides/reading-progress";
+import { guideStartPage } from "../../../features/guides/reading-progress";
 import {
   allJourneys,
   useDojoJourney,
