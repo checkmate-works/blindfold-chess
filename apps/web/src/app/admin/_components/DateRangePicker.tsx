@@ -66,6 +66,11 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
           const presetTo = today();
           const isActive = startDate === presetFrom && endDate === presetTo;
 
+          // The active preset is drawn like the selected KPI card: the card
+          // surface outlined and lettered in the chart's blue. A near-black
+          // fill was the one heavy dark block on a page whose selections and
+          // data are otherwise blue. The blue text clears 4.5:1 on the card
+          // in both modes.
           return (
             <button
               key={preset.days}
@@ -74,7 +79,7 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
               onClick={() => setParams({ from: presetFrom, to: presetTo })}
               className={`h-9 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isActive
-                  ? 'bg-primary text-primary-foreground border-primary'
+                  ? 'border-[var(--color-chart-1)] bg-card text-[var(--color-chart-1)] ring-1 ring-[var(--color-chart-1)]'
                   : 'border-border bg-secondary text-secondary-foreground hover:bg-background'
               }`}
             >
