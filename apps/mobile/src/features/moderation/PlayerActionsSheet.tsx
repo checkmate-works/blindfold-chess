@@ -81,8 +81,9 @@ const INITIAL_STATE: SheetState = {
  *   web's), details that `other` requires, at most 1000 characters. It goes
  *   to `POST /reports` as `targetType: "user"`, or, opened from a comment
  *   or a published game (the player's `reportTarget`), as
- *   `targetType: "topic_post"` naming the comment or `targetType: "game"`
- *   naming the game. Once sent (also when the
+ *   `targetType: "topic_post"` naming a comment under an announcement,
+ *   `targetType: "game_comment"` naming a comment on a published game, or
+ *   `targetType: "game"` naming the game. Once sent (also when the
  *   server already had the report), the sheet thanks the player, says
  *   reports are reviewed within 24 hours, offers to block the member too,
  *   and links to the contact page in the browser, so the published contact
@@ -176,12 +177,12 @@ export function PlayerActionsSheet({
   };
 
   const name = shown?.name ?? "";
-  const reportsWhat = shown?.reportTarget?.targetType ?? "user";
+  const reportsWhat = reportedThing(shown?.reportTarget);
   const title =
     state.step === "actions"
       ? name
       : state.step === "report"
-        ? reportsWhat === "topic_post"
+        ? reportsWhat === "comment"
           ? t("moderation.report.commentTitle", { name })
           : reportsWhat === "game"
             ? t("sharedGames.detail.report.title", { name })
@@ -223,7 +224,7 @@ export function PlayerActionsSheet({
           <ListRow
             title={t("moderation.report.action")}
             subtitle={
-              reportsWhat === "topic_post"
+              reportsWhat === "comment"
                 ? t("moderation.report.commentDescription")
                 : reportsWhat === "game"
                   ? t("sharedGames.detail.report.description")
@@ -281,6 +282,26 @@ export function PlayerActionsSheet({
       )}
     </BottomSheet>
   );
+}
+
+/**
+ * What the sheet says a report names. A comment under an announcement
+ * (`topic_post`) and a comment on a published game (`game_comment`) are one
+ * thing to the player, so both get the comment's title and line; they are
+ * two target types only because the server keeps them in different tables.
+ */
+function reportedThing(
+  target: ModeratedPlayer["reportTarget"],
+): "comment" | "game" | "user" {
+  switch (target?.targetType) {
+    case "topic_post":
+    case "game_comment":
+      return "comment";
+    case "game":
+      return "game";
+    case undefined:
+      return "user";
+  }
 }
 
 const styles = StyleSheet.create({
