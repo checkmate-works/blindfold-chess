@@ -1,4 +1,7 @@
-import type { RankJourney } from "@blindfold-chess/features/dojo-journey";
+import {
+  guideReadingProgress,
+  type RankJourney,
+} from "@blindfold-chess/features/dojo-journey";
 import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 import type {
   LearnContents,
@@ -14,10 +17,7 @@ import { useTheme } from "../../theme";
 import { BeltDot } from "../dojo/BeltDot";
 import { allJourneys, useDojoJourney } from "../dojo/use-dojo-journey";
 import { guideContent } from "../guides/content";
-import {
-  guidePageHref,
-  guideReadingProgress,
-} from "../guides/reading-progress";
+import { guidePageHref } from "../guides/reading-progress";
 import type { GuideLocaleContent } from "../guides/types";
 import { localized, type LearnArticle } from "./types";
 
