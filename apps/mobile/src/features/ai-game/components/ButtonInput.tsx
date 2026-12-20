@@ -102,8 +102,18 @@ export const ACTION_ICON_SIZE = 20;
  * The piece icons take the colour of the side to move, read from `fen`,
  * because whoever is typing is always that side.
  *
- * The four key rows are `MoveKeyRows`, which the AI game's
- * `MoveInputDock` lays out with its own last row.
+ * The four key rows are `MoveKeyRows`, which `MoveInputDock` in
+ * `features/move-input` lays out with its own last row.
+ *
+ * This component is not how a screen takes the player's moves. A game,
+ * puzzle or recall screen uses `useMoveInput` with `MoveInputDock` from
+ * `features/move-input`, which put these keys and voice input together
+ * the same way on every screen; the `ban/move-input` lint rule keeps
+ * screens under `src/app/` from importing this component. What still
+ * draws `ButtonInput` itself is the help illustrations (the puzzle help,
+ * the onboarding slide previews), which show the keypad as a picture, and
+ * the keypad practice, which drills the keys on their own without the
+ * dock's voice and mode switching around them.
  */
 export function ButtonInput({
   fen,
