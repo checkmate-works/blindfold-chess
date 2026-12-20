@@ -7,8 +7,9 @@ import {
   rankStanding,
 } from '@blindfold-chess/features/dojo-ranks';
 
+import { ListRow, ListSection } from '@/app/[locale]/_components/AppList';
+
 import { BeltBadge } from './BeltBadge';
-import { DojoListRow, DojoListSection } from './DojoList';
 
 /**
  * The road to black belt: every rank from 5kyu to 1dan as one row, with its
@@ -31,7 +32,7 @@ export async function RankJourneyList({
   ]);
 
   return (
-    <DojoListSection title={t('journeyTitle')} tourId={tourId}>
+    <ListSection title={t('journeyTitle')} tourId={tourId}>
       {EARNED_RANK_SLUGS.map((slug) => {
         const standing = rankStanding(slug, highest);
         const name = tRanks(`rankNames.${slug}`);
@@ -40,7 +41,7 @@ export async function RankJourneyList({
         const status = t(`status.${standing}`);
         const earned = standing === 'achieved';
         return (
-          <DojoListRow
+          <ListRow
             key={slug}
             testId={`dojo-rank-${slug}`}
             href={`/${locale}/dojo/ranks/${slug}`}
@@ -53,6 +54,6 @@ export async function RankJourneyList({
           />
         );
       })}
-    </DojoListSection>
+    </ListSection>
   );
 }

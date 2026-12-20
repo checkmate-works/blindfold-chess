@@ -5,8 +5,7 @@ import { type RankJourney, isGameWinRequirement } from '@blindfold-chess/feature
 import { IoFlagOutline, IoSchoolOutline, IoStopwatchOutline } from 'react-icons/io5';
 
 import { buildRequirementItems } from '@/app/[locale]/(public)/dojo/ranks/_lib/requirement-items';
-
-import { DojoListIcon, DojoListRow, DojoListSection } from './DojoList';
+import { ListIcon, ListRow, ListSection } from '@/app/[locale]/_components/AppList';
 
 /**
  * What a rank asks for, one row per requirement, as the app's
@@ -41,7 +40,7 @@ export async function RankRequirementList({
   );
 
   return (
-    <DojoListSection title={t('requirementsTitle')} tourId={tourId}>
+    <ListSection title={t('requirementsTitle')} tourId={tourId}>
       {rows.map(({ requirement, done, bestScore }, index) => {
         const item = items[index]!;
         const subtitle = done
@@ -60,14 +59,14 @@ export async function RankRequirementList({
               ? IoFlagOutline
               : IoStopwatchOutline;
         return (
-          <DojoListRow
+          <ListRow
             key={index}
             testId={`requirement-${journey.rank}-${index}`}
             href={item.href ?? `/${locale}/dojo/ranks/${journey.rank}`}
             leading={
-              <DojoListIcon>
+              <ListIcon>
                 <Icon className="size-[18px]" />
-              </DojoListIcon>
+              </ListIcon>
             }
             title={item.label}
             subtitle={subtitle}
@@ -75,6 +74,6 @@ export async function RankRequirementList({
           />
         );
       })}
-    </DojoListSection>
+    </ListSection>
   );
 }
