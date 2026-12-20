@@ -12,6 +12,7 @@ export const TARGET_TYPE_LABELS: Record<ReportTargetType, string> = {
   user: 'Profile',
   chunk: 'Chunk',
   position: 'Position',
+  game: 'Published game',
 };
 
 export const REASON_LABELS: Record<ReportReason, string> = {

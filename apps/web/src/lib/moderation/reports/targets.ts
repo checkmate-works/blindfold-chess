@@ -3,11 +3,11 @@ import { createHash } from 'node:crypto';
 import 'server-only';
 
 import { getChunkBySlug } from '@/lib/chunks/queries';
-import { isAnnouncementThreadVisibleTo } from '@/lib/db/announcement-comments';
 import {
   chunks,
   db,
   gameComments,
+  games,
   positions,
   postFenAttachments,
   postGameEmbedAttachments,
@@ -17,6 +17,7 @@ import {
   profiles,
   topicPosts,
 } from '@/lib/db';
+import { isAnnouncementThreadVisibleTo } from '@/lib/db/announcement-comments';
 import { getPublicGameAuthorId } from '@/lib/db/games-read';
 import { getPositionKindForTopicType, isPositionKind } from '@/lib/positions/kind';
 import { getPositionById } from '@/lib/positions/queries';
@@ -340,12 +341,42 @@ async function readPosition(id: string): Promise<ReadTarget | null> {
   };
 }
 
+/**
+ * A reported published game. What is reported is the text its author wrote
+ * — the title and the description — so those are the snapshot's title and
+ * body; the moves are what was played and are not copied. A game is visible
+ * to a member exactly while the shared-game page serves it (not deleted and
+ * public, `getPublicGameAuthorId`); the admin reader still returns one that
+ * has since been made non-public. An account-less game has no author, so
+ * there is no one to block or ban.
+ */
+async function readGame(id: string): Promise<ReadTarget | null> {
+  const [game] = await db
+    .select({ authorId: games.authorId, title: games.title, description: games.description })
+    .from(games)
+    .where(and(eq(games.id, id), isNull(games.deletedAt)))
+    .limit(1);
+  if (!game) return null;
+
+  return {
+    authorId: game.authorId,
+    snapshot: {
+      title: game.title,
+      body: game.description,
+      context: {},
+      attachments: [],
+    },
+    isVisibleTo: async () => (await getPublicGameAuthorId(id)) !== undefined,
+  };
+}
+
 const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | null>> = {
   topic_post: readTopicPost,
   game_comment: readGameComment,
   user: readUser,
   chunk: readChunk,
   position: readPosition,
+  game: readGame,
 };
 
 async function readTarget(targetType: ReportTargetType, targetId: string) {
