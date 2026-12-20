@@ -36,6 +36,7 @@ import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
 import { layoutClassBan } from "../layout-class-ban.js";
+import { moveInputBan } from "../move-input-ban.js";
 import { onePlatformPropsBan } from "../one-platform-props-ban.js";
 import { windowSizeBan } from "../window-size-ban.js";
 
@@ -159,6 +160,33 @@ export const lw = useContentWidth;
 `;
 // One-platform props: each trips ban/one-platform-props on its own, and the
 // written-for-both-platforms forms beside them trip nothing.
+const BUTTON_INPUT = `import { ButtonInput, MoveHistory } from "../../../features/ai-game/components";
+export const bi = [ButtonInput, MoveHistory];
+`;
+const BUTTON_INPUT_DEEP = `import { ButtonInput } from "../../../features/ai-game/components/ButtonInput";
+export const bd = ButtonInput;
+`;
+const AI_GAME_COMPONENTS = `import { MoveHistory } from "../../../features/ai-game/components";
+export const ac = MoveHistory;
+`;
+const VOICE_PANEL = `import { useVoicePanel } from "../../../features/voice-input/useVoicePanel";
+export const vp = useVoicePanel;
+`;
+const VOICE_MOVE_INPUT = `import { useVoiceMoveInput } from "../../features/voice-input/useVoiceMoveInput";
+export const vm = useVoiceMoveInput;
+`;
+const DOCK_MODE = `import * as mode from "../../../../features/move-input/input-dock-mode";
+export const dm = mode;
+`;
+const DOCK_VOICE_FALLBACK = `import * as fallback from "../../../../features/move-input/use-dock-voice-fallback";
+export const df = fallback;
+`;
+const DOCK_DEEP = `import { MoveInputDock } from "../../../../features/move-input/MoveInputDock";
+export const dd = MoveInputDock;
+`;
+const MOVE_INPUT_INDEX = `import { MoveInputDock, useMoveInput } from "../../../../features/move-input";
+export const mi = [MoveInputDock, useMoveInput];
+`;
 const LIVE_REGION_PROP = `export const lr = <Text accessibilityLiveRegion="polite">x</Text>;
 `;
 const LIVE_REGION_HOOK = `import { useLiveRegion } from "../lib/live-region";
@@ -309,6 +337,23 @@ const CASES = {
     ["src/components/a.tsx", LAYOUT_CLASS_DEEP, []],
     ["src/layout/a.ts", LAYOUT_CLASS_DEEP, []],
     ["src/features/x/a.test.tsx", LAYOUT_CLASS, []],
+    // Move input: a screen under src/app/ goes through useMoveInput and
+    // MoveInputDock from the move-input index, not ButtonInput, the voice
+    // hooks or the dock's modules (see move-input-ban.js).
+    ["src/app/x/session.tsx", BUTTON_INPUT, ["ban/move-input"]],
+    ["src/app/x/session.tsx", BUTTON_INPUT_DEEP, ["ban/move-input"]],
+    ["src/app/x/session.tsx", VOICE_PANEL, ["ban/move-input"]],
+    ["src/app/session.tsx", VOICE_MOVE_INPUT, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_MODE, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_VOICE_FALLBACK, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_DEEP, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", MOVE_INPUT_INDEX, []],
+    // The rest of the ai-game components index stays open to screens.
+    ["src/app/x/session.tsx", AI_GAME_COMPONENTS, []],
+    // Features may still use ButtonInput (help illustrations, keypad
+    // practice) and the move-input module wires the voice hooks itself.
+    ["src/features/puzzle/help.tsx", BUTTON_INPUT, []],
+    ["src/features/move-input/useMoveInput.ts", VOICE_PANEL, []],
     // Every mobile ban in one file reports every one.
     [
       "src/a.ts",
@@ -382,6 +427,7 @@ const DISABLE_CASES = {
     ["src/a.ts", RN_DIMENSIONS, "ban/window-size"],
     ["src/a.ts", LAYOUT_CLASS_DEEP, "ban/layout-class"],
     ["src/a.tsx", HIDDEN_ANDROID_ONLY, "ban/one-platform-props"],
+    ["src/app/x/a.tsx", BUTTON_INPUT_DEEP, "ban/move-input"],
   ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
@@ -459,6 +505,7 @@ describe("ban modules", () => {
     "ban/window-size": windowSizeBan,
     "ban/layout-class": layoutClassBan,
     "ban/one-platform-props": onePlatformPropsBan,
+    "ban/move-input": moveInputBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {
