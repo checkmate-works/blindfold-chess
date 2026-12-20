@@ -365,8 +365,9 @@ is filtered, and reports alone do not count as filtering.
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
   (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
   same sheet: Report names the comment (target type `topic_post`), Block
-  names its author. A member's profile has the same ⋯ beside the name, and
-  so does each notification about another member. The
+  names its author. A member's profile has the same ⋯ beside the name. A
+  notification about another member has no ⋯ of its own: its avatar opens
+  the member's profile, one tap from Report and Block. The
   blocked members are listed under My Page, where a
   block is lifted. The leaderboard screen also links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
@@ -437,7 +438,8 @@ in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
 leaderboards, the author line, the comments, the notifications and the profile have: closed to signed-out
-players, the viewer's blocks removed, and Report and Block on each member.
+players, the viewer's blocks removed, and Report and Block on each member
+(for a notification, through the member's profile its avatar opens).
 
 ### Seeing whether the checks work
 

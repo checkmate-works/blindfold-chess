@@ -12,11 +12,6 @@ import {
 } from "../components";
 import { formatAnnouncementDate } from "../features/announcements/announcements-api";
 import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../features/moderation";
-import {
   MemberNotificationRow,
   type MemberNotification,
 } from "../features/notifications/MemberNotificationRow";
@@ -50,10 +45,10 @@ const LIST_SKELETON_ROWS = 6;
  * row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *
- * A member notification carries the "⋯" with Report and Block for its
- * actor, as every line naming another member does. Blocking takes that
- * member's rows off the list at once (the server leaves them out from then
- * on), and the block's Undo brings them back.
+ * Report and Block for a notification's member are on their profile, which
+ * the row's avatar opens (`MemberNotificationRow` says why the row has no
+ * "⋯"). Once the player blocks them there, the server leaves their rows
+ * out, from the list's next load.
  *
  * "Mark all as read" sits in the header, shown only while something is
  * unread, and runs without asking: it changes nothing but the dots, as on
@@ -69,10 +64,6 @@ export default function NotificationsScreen() {
   const [list, setList] = useState<NotificationPage | "failed" | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(
-    new Set(),
-  );
 
   const loadFirst = useCallback(async () => {
     setList(await fetchNotificationPage(1, language));
@@ -154,14 +145,7 @@ export default function NotificationsScreen() {
     }
   };
 
-  const shown =
-    list === null || list === "failed"
-      ? []
-      : list.items.filter(
-          (item) =>
-            item.kind === "announcement" ||
-            !blockedUserIds.has(item.actor.userId),
-        );
+  const shown = list === null || list === "failed" ? [] : list.items;
 
   const hasUnread = list !== null && list !== "failed" && list.unreadCount > 0;
 
@@ -219,7 +203,6 @@ export default function NotificationsScreen() {
                       key={notification.id}
                       notification={notification}
                       onOpen={() => openMemberNotification(notification)}
-                      onActions={setActionsFor}
                     />
                   ),
                 ),
@@ -242,21 +225,6 @@ export default function NotificationsScreen() {
           </ListSection>
         )}
       </ScrollView>
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={(userId) =>
-          setBlockedUserIds((ids) => new Set(ids).add(userId))
-        }
-        onUnblocked={(userId) =>
-          setBlockedUserIds((ids) => {
-            const next = new Set(ids);
-            next.delete(userId);
-            return next;
-          })
-        }
-      />
-      <ModerationSnackbar />
     </Screen>
   );
 }

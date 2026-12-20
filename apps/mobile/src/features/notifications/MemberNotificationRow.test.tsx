@@ -103,15 +103,8 @@ afterEach(() => {
 
 function renderRow(notification: MemberNotification) {
   const onOpen = vi.fn();
-  const onActions = vi.fn();
-  render(
-    <MemberNotificationRow
-      notification={notification}
-      onOpen={onOpen}
-      onActions={onActions}
-    />,
-  );
-  return { onOpen, onActions };
+  render(<MemberNotificationRow notification={notification} onOpen={onOpen} />);
+  return { onOpen };
 }
 
 describe("MemberNotificationRow", () => {
@@ -156,8 +149,8 @@ describe("MemberNotificationRow", () => {
     expect(screen.queryByTestId("notification-n2-unread")).toBeNull();
   });
 
-  it("opens the notification, the actor's profile and Report and Block from three buttons", () => {
-    const { onOpen, onActions } = renderRow(follow);
+  it("opens the notification and the actor's profile from two buttons, with no Report and Block of its own", () => {
+    const { onOpen } = renderRow(follow);
 
     fireEvent.click(screen.getByTestId("notification-n1"));
     expect(onOpen).toHaveBeenCalled();
@@ -168,7 +161,6 @@ describe("MemberNotificationRow", () => {
       params: { username: "bob" },
     });
 
-    fireEvent.click(screen.getByTestId("notification-n1-actions"));
-    expect(onActions).toHaveBeenCalledWith({ userId: "u2", name: "Bob" });
+    expect(screen.queryByTestId("notification-n1-actions")).toBeNull();
   });
 });

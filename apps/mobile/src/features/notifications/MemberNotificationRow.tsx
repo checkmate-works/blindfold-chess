@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -7,7 +6,6 @@ import { MemberAvatar } from "../../components/MemberAvatar";
 import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { boardTitle } from "../leaderboard/leaderboard-route";
 import { MemberLink } from "../members/MemberLink";
-import type { ModeratedPlayer } from "../moderation";
 import {
   borderRadius,
   fontSize,
@@ -29,25 +27,25 @@ const AVATAR_SIZE = 40;
 /**
  * One notification about what another member did, as a row of the
  * notifications list: the actor's avatar, the sentence ("Bob liked your
- * comment") over what it is about and when, the unread dot, and the "⋯"
- * with Report and Block.
+ * comment") over what it is about and when, and the unread dot.
  *
  * @description
- * Three buttons side by side, so a screen reader reaches each: the avatar
- * opens the actor's profile (`MemberLink`), the sentence opens what the
- * notification is about (`onOpen`), and the "⋯" opens `PlayerActionsSheet`
- * for the actor, as on every other line where the app names a member. The
- * actor arrives already checked by the server (nameable, not blocked, an
- * avatar only once it passed); the row draws what it is given.
+ * Two buttons side by side, so a screen reader reaches each: the avatar
+ * opens the actor's profile (`MemberLink`), and the sentence opens what the
+ * notification is about (`onOpen`). Unlike the other lines that name a
+ * member, the row has no "⋯": Report and Block are on the actor's profile,
+ * one tap away through the avatar. A notification shows nothing the member
+ * wrote, only their name and avatar and what they did, and a third button
+ * on every row crowded the list. The actor arrives already checked by the
+ * server (nameable, not blocked, an avatar only once it passed); the row
+ * draws what it is given.
  */
 export function MemberNotificationRow({
   notification,
   onOpen,
-  onActions,
 }: {
   notification: MemberNotification;
   onOpen: () => void;
-  onActions: (player: ModeratedPlayer) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -104,22 +102,6 @@ export function MemberNotificationRow({
         </View>
         {notification.read ? null : <UnreadDot testID={`${testID}-unread`} />}
       </Pressable>
-      <Pressable
-        onPress={() => onActions({ userId: actor.userId, name })}
-        accessibilityRole="button"
-        accessibilityLabel={t("leaderboard.actionsFor", { name })}
-        testID={`${testID}-actions`}
-        style={({ pressed }) => [
-          styles.actions,
-          { backgroundColor: pressed ? colors.muted : "transparent" },
-        ]}
-      >
-        <Ionicons
-          name="ellipsis-horizontal"
-          size={20}
-          color={colors.mutedForeground}
-        />
-      </Pressable>
     </View>
   );
 }
@@ -159,12 +141,5 @@ const styles = StyleSheet.create({
   },
   detail: {
     fontSize: fontSize.sm,
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

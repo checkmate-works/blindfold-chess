@@ -39,7 +39,9 @@ end).
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
   line (`PlayerActionsSheet`; on a comment, Report names the comment and
-  Block its author). A new field or
+  Block its author). A notification's row is the one exception: it shows
+  only the member's name, avatar and what they did, and its avatar opens
+  their profile, where Report and Block are. A new field or
   surface starts in the table of `apps/web/docs/moderation-runbook.md`
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
