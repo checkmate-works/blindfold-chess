@@ -159,6 +159,11 @@ async function applySkippedMigrations(journal: JournalEntry[], skipped: JournalE
  * After `migrate()`: every journal entry must now have a row. A missing one
  * means the migrator chose differently from `planMigrationRun`; the
  * behaviour is pinned by `src/lib/db/migrations/migrator-contract.test.ts`.
+ *
+ * Called last, after the Supabase-specific SQL. By then `migrate()` has
+ * committed whatever it did apply, so failing straight after it would leave
+ * the tables those migrations created without their grants and RLS policies
+ * until someone fixed the journal. Failing at the end still fails the build.
  */
 async function checkEveryMigrationApplied(journal: JournalEntry[]) {
   const applied = new Set(await readAppliedWhens());
@@ -231,7 +236,6 @@ async function main() {
   // database has applied, before migrate() can skip anything.
   await checkMigrationOrder(journal);
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-  await checkEveryMigrationApplied(journal);
   console.log('Migrations complete!');
 
   if (await isSupabaseEnvironment()) {
@@ -258,6 +262,7 @@ async function main() {
     console.log('Local environment detected. Skipping Supabase-only setup.');
   }
 
+  await checkEveryMigrationApplied(journal);
   await client.end();
 }
 
