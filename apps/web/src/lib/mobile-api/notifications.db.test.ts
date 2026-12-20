@@ -66,10 +66,22 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE announcements (LIKE public.announcements INCLUDING ALL)`;
     await client`CREATE TABLE notifications (LIKE public.notifications INCLUDING ALL)`;
     await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
+    // The list reads a game comment's game and move, so the table must exist
+    // even when no game kind is asked for.
+    await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
+    await client`CREATE TABLE games (LIKE public.games INCLUDING ALL)`;
+    await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
+    for (const table of ['games', 'game_comments']) {
+      await client`
+        ALTER TABLE ${client(table)}
+          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
+          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
+          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
+    }
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications, profiles`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports`;
     state.blockedIds = [];
   });
   afterAll(async () => {
@@ -308,6 +320,156 @@ describe('mobile notifications in PostgreSQL', () => {
       await markMobileNotificationsRead(userId, 'all');
 
       expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(1);
+    });
+
+    describe('on published games', () => {
+      const GAMES = ['announcement', 'member', 'game'] as const;
+      const passed = (column: string) =>
+        client.unsafe(`encode(sha256(convert_to(${column}, 'UTF8')), 'hex')`);
+
+      /** A published game; its title and description pass the check unless `checked` is false. */
+      async function game(
+        authorId: string,
+        extra: { checked?: boolean; status?: string } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO games (id, author_id, title, description, moves, player_color, engine_config,
+                             result, engine_kind, engine_elo, move_count, status)
+          VALUES (${id}, ${authorId}, 'A game', 'Notes', ${JSON.stringify(['e4'])}::jsonb, 'white',
+                  ${JSON.stringify({ kind: 'stockfish', skillLevel: 5 })}::jsonb, 'win',
+                  'stockfish', 1500, 1, ${extra.status ?? 'public'})`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE games SET content_check_verdict = 'passed',
+              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      /** A comment on `gameId`; its body passes the check unless `checked` is false. */
+      async function comment(
+        gameId: string,
+        authorId: string,
+        extra: { parentId?: string; ply?: number | null; checked?: boolean; deleted?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO game_comments (id, game_id, parent_id, ply, author_id, body, deleted_at)
+          VALUES (${id}, ${gameId}, ${extra.parentId ?? null}, ${extra.ply ?? null}, ${authorId},
+                  ${`Comment ${id}`}, ${extra.deleted ? '2026-12-01T00:00:00Z' : null})`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE game_comments SET content_check_verdict = 'passed',
+              content_check_hash = ${passed('body')}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      async function about(
+        actorId: string,
+        type: string,
+        targetType: string,
+        targetId: string,
+        at = '2026-12-01T00:00:00Z'
+      ): Promise<void> {
+        await client`
+          INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata,
+                                     created_at)
+          VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${targetId}, '{}'::jsonb, ${at})`;
+      }
+
+      it('lists a comment, a reply, a comment like and a game like, opening the game at the move', async () => {
+        const bob = await member('bob');
+        // The player's own game and comment, both still waiting for the check.
+        const own = await game(userId, { checked: false });
+        const onGame = await comment(own, bob, { ply: 3 });
+        const mine = await comment(own, userId, { ply: 5, checked: false });
+        const reply = await comment(own, bob, { parentId: mine, ply: 5 });
+        await about(bob, 'new_comment_on_topic', 'game_comment', onGame, '2026-12-04T00:00:00Z');
+        await about(bob, 'reply', 'game_comment', reply, '2026-12-03T00:00:00Z');
+        await about(bob, 'like', 'game_comment', mine, '2026-12-02T00:00:00Z');
+        await about(bob, 'like', 'game', own, '2026-12-01T00:00:00Z');
+
+        const page = await listMobileNotifications(userId, 'en', 1, GAMES);
+
+        const actor = expect.objectContaining({ userId: bob, username: 'bob' });
+        expect(page.items).toEqual([
+          expect.objectContaining({
+            kind: 'gameComment',
+            actor,
+            gameId: own,
+            commentId: onGame,
+            ply: 3,
+          }),
+          expect.objectContaining({
+            kind: 'gameCommentReply',
+            actor,
+            gameId: own,
+            commentId: reply,
+            ply: 5,
+          }),
+          expect.objectContaining({
+            kind: 'gameCommentLike',
+            actor,
+            gameId: own,
+            commentId: mine,
+            ply: 5,
+          }),
+          expect.objectContaining({ kind: 'gameLike', actor, gameId: own }),
+        ]);
+        expect(page.unreadCount).toBe(4);
+        // An app that does not ask for the game group is not sent them, nor counts them.
+        expect((await listMobileNotifications(userId, 'en', 1, MEMBERS)).items).toEqual([]);
+        expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(0);
+      });
+
+      it('leaves out what the app would not show the player, and blocked or unnamed actors', async () => {
+        const bob = await member('bob');
+        const blocked = await member('blocked');
+        const hidden = await member('hidden', { visibility: 'private' });
+        const bannedAuthor = await member('banned', { banned: true });
+        state.blockedIds = [blocked];
+        const own = await game(userId);
+        const privateGame = await game(userId, { status: 'private' });
+        const bannedGame = await game(bannedAuthor);
+
+        const unchecked = await comment(own, bob, { checked: false });
+        const deletedParent = await comment(own, userId, { deleted: true });
+        const underDeleted = await comment(own, bob, { parentId: deletedParent });
+        const reported = await comment(own, bob);
+        await client`
+          INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash, status)
+          VALUES (${userId}, 'game_comment', ${reported}, 'spam', ${randomUUID()}, 'open')`;
+        const onBannedGame = await comment(bannedGame, userId);
+        const fine = await comment(own, bob);
+
+        await about(bob, 'new_comment_on_topic', 'game_comment', unchecked);
+        await about(bob, 'reply', 'game_comment', underDeleted);
+        await about(bob, 'new_comment_on_topic', 'game_comment', reported);
+        await about(bob, 'like', 'game_comment', onBannedGame);
+        await about(bob, 'like', 'game', privateGame);
+        await about(blocked, 'like', 'game', own);
+        await about(hidden, 'like', 'game', own);
+        await about(blocked, 'new_comment_on_topic', 'game_comment', fine);
+        // Controls: the same comment from a nameable actor, and a like on the
+        // player's comment on another member's checked game, are listed.
+        const bobGame = await game(bob);
+        const onBobGame = await comment(bobGame, userId);
+        await about(bob, 'new_comment_on_topic', 'game_comment', fine, '2026-12-03T00:00:00Z');
+        await about(bob, 'like', 'game_comment', onBobGame, '2026-12-02T00:00:00Z');
+
+        const page = await listMobileNotifications(userId, 'en', 1, GAMES);
+        expect(
+          page.items.map((item) => [item.kind, 'commentId' in item && item.commentId])
+        ).toEqual([
+          ['gameComment', fine],
+          ['gameCommentLike', onBobGame],
+        ]);
+        expect(await getMobileUnreadNotificationCount(userId, GAMES)).toBe(2);
+      });
     });
   });
 });

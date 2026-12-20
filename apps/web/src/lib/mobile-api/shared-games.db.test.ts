@@ -114,10 +114,16 @@ describe('mobile shared games in PostgreSQL', () => {
     await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
     await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
     await client`CREATE TABLE likes (LIKE public.likes INCLUDING ALL)`;
+    await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
+    await client`
+      ALTER TABLE game_comments
+        ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
+        ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
+        ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE games, profiles, content_reports, likes`;
+    await client`TRUNCATE games, profiles, content_reports, likes, game_comments`;
     state.blockedIds = [];
     await profile(viewer, 'viewer');
     await profile(author, 'author');
@@ -151,6 +157,42 @@ describe('mobile shared games in PostgreSQL', () => {
       moves: ['e4', 'e5'],
       operationTotals: { peeks: 0 },
     });
+  });
+
+  it('counts the comments on each game that are live and whose current text passed the check', async () => {
+    const id = await game(author);
+    const quiet = await game(author);
+    const comment = async (body: string, extra: { passed?: boolean; deleted?: boolean } = {}) => {
+      const commentId = randomUUID();
+      await client`
+        INSERT INTO game_comments (id, game_id, author_id, body, deleted_at)
+        VALUES (${commentId}, ${id}, ${author}, ${body},
+                ${extra.deleted ? new Date().toISOString() : null})`;
+      if (extra.passed !== false) {
+        await client`
+          UPDATE game_comments SET content_check_verdict = 'passed',
+            content_check_hash = encode(sha256(convert_to(body, 'UTF8')), 'hex')
+          WHERE id = ${commentId}`;
+      }
+      return commentId;
+    };
+    await comment('Counted');
+    await comment('Counted too');
+    await comment('Unchecked', { passed: false });
+    await comment('Deleted', { deleted: true });
+    const edited = await comment('Edited after the check');
+    await client`UPDATE game_comments SET body = 'Edited' WHERE id = ${edited}`;
+
+    const { games: listed } = await listMobileSharedGames(viewer, {
+      sort: 'new',
+      page: 1,
+      locale: 'en',
+    });
+    expect(listed.map((g) => [g.id, g.commentCount])).toEqual([
+      [quiet, 0],
+      [id, 2],
+    ]);
+    expect((await getMobileSharedGame(viewer, id, 'en'))?.commentCount).toBe(2);
   });
 
   it('does not send a game whose current text the check has not passed', async () => {
