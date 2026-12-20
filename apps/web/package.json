@@ -55,7 +55,7 @@
     "drizzle-orm": "^0.45.2",
     "env-ribbon": "^0.1.0",
     "heic-to": "^1.5.2",
-    "katex": "^0.16.45",
+    "katex": "^0.19.1",
     "next": "16.4.6",
     "next-intl": "^4.13.4",
     "next-navigation-guard": "0.2.0",
