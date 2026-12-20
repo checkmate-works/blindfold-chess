@@ -6,7 +6,7 @@ import {
   rankStanding,
 } from '@blindfold-chess/features/dojo-ranks';
 
-import { usePracticeViewer } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
+import { usePracticeStanding } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
 
 const STANDING_CLASSES: Record<RankStanding, string> = {
   achieved: 'bg-success-soft text-success-soft-foreground',
@@ -27,7 +27,7 @@ export function RankStandingPill({
   /** The words for each standing (`dojo.status.*`). */
   readonly labels: Readonly<Record<RankStanding, string>>;
 }) {
-  const standing = usePracticeViewer()?.standing;
+  const standing = usePracticeStanding();
   if (standing === undefined) return null;
 
   const value = rankStanding(slug, standing?.highest ?? undefined);

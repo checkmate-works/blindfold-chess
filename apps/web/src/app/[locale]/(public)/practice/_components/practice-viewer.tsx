@@ -1,6 +1,13 @@
 'use client';
 
-import { type ReactNode, createContext, useContext, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import type { RankSlug } from '@blindfold-chess/features/dojo-ranks';
 
@@ -88,7 +95,34 @@ export function usePracticeViewer(): PracticeViewer | null {
   return useContext(PracticeViewerContext);
 }
 
+/**
+ * `useSyncExternalStore` with a constant store: `false` for the server render
+ * and for every hydration render, `true` for any render after that.
+ */
+const subscribeToNothing = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+/**
+ * The viewer's rank and progress for a part to draw, as `standing` on
+ * {@link usePracticeViewer}, but `undefined` while the part is hydrating.
+ *
+ * @description
+ * The page is static, so its HTML has no viewer in it, and a part must
+ * hydrate as that HTML drew it. The list's cards sit inside a `Suspense`
+ * boundary (`useSearchParams`) that can hydrate after the viewer's read has
+ * already come back: drawn from `standing` straight away, a card's progress
+ * chip then hydrated into HTML that had none, and React threw a hydration
+ * mismatch and re-rendered the list on the client. The part draws the
+ * viewer from its first render after hydration instead.
+ */
+export function usePracticeStanding(): PracticeListProgress | null | undefined {
+  const standing = usePracticeViewer()?.standing;
+  const hydrated = useSyncExternalStore(subscribeToNothing, getClientSnapshot, getServerSnapshot);
+  return hydrated ? standing : undefined;
+}
+
 /** Shorthand for one practice's progress, `undefined` while unknown or absent. */
 export function usePracticeProgress(menuType: PracticeMenuType) {
-  return usePracticeViewer()?.standing?.progress[menuType];
+  return usePracticeStanding()?.progress[menuType];
 }
