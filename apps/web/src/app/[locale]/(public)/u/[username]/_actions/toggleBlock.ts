@@ -1,12 +1,9 @@
 'use server';
 
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
-import { and, eq } from 'drizzle-orm';
 
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
-import { db, userBlocks } from '@/lib/db';
-import { toggleByInsert } from '@/lib/db/toggle-by-insert';
-import { logBlockChange, severFollowsBetween } from '@/lib/moderation/block-write';
+import { blockUser, unblockUser } from '@/lib/moderation/block-write';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { getBlockTargetByUsername } from '../_lib/queries';
@@ -36,21 +33,13 @@ export async function toggleBlock(
     return { error: 'cannotBlockSelf' };
   }
 
-  const blocked = await toggleByInsert(
-    () => db.insert(userBlocks).values({ blockerId: user.id, blockedId: targetProfileId }),
-    () =>
-      db
-        .delete(userBlocks)
-        .where(and(eq(userBlocks.blockerId, user.id), eq(userBlocks.blockedId, targetProfileId)))
-  );
-
-  // The side effects are shared with the app's block API (`blockUser` /
-  // `unblockUser`) so the two cannot drift apart: a new block severs the
-  // follow graph in BOTH directions, and every change is logged. The toggle
-  // itself stays here, insert-first, because the web flips the state with one
-  // button.
-  if (blocked) await severFollowsBetween(user.id, targetProfileId);
-  logBlockChange(user.id, targetProfileId, blocked);
+  // The web flips the state with one button; the two writes behind it are
+  // the app's block API's (`blockUser` / `unblockUser`), so both surfaces cut
+  // the follows in both directions, tell the operator of a new block and log
+  // every change in the same way. `blockUser` reports whether the block is
+  // new: when it already stood, this press means "unblock".
+  const { changed: blocked } = await blockUser(user.id, targetProfileId);
+  if (!blocked) await unblockUser(user.id, targetProfileId);
 
   // No revalidatePath: all three routes are dynamic, and `BlockActions` calls
   // `router.refresh()` on success for the page the user is actually on.

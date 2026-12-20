@@ -56,6 +56,10 @@ const ADMIN_ERROR_MESSAGES = {
   resolvedButBanFailed:
     'The reports were closed, but the author could not be banned. Ban them from their user page.',
 
+  // Notifications (/admin/notifications).
+  invalidNotification: 'That notification is not valid. Reload the page and try again.',
+  failedToMarkNotificationRead: 'Could not mark the notification read. Please retry.',
+
   // Challenge results (/admin/challenge-results).
   invalidChallengeResultId: 'Result ID must be a UUID.',
   challengeResultNotFound: 'That result does not exist or has already been removed.',

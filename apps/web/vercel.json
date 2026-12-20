@@ -21,7 +21,7 @@
       "schedule": "0 7 * * *"
     },
     {
-      "path": "/api/cron/notify-content-reports",
+      "path": "/api/cron/deliver-admin-notifications",
       "schedule": "0 * * * *"
     },
     {

@@ -736,6 +736,20 @@
       "when": 1797721879792,
       "tag": "20261219231119_add_profile_bio_check",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797730819708,
+      "tag": "20261220014019_create_admin_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797731240787,
+      "tag": "20261220014720_drop_report_digest_bookkeeping",
+      "breakpoints": true
     }
   ]
 }

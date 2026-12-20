@@ -2,11 +2,13 @@ import { and, count, eq, gt, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import type { ActionResult } from '@/lib/action-types';
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { contentReports, db } from '@/lib/db';
 import { RATE_LIMITS, checkRateLimit } from '@/lib/security/rate-limit';
 import { sanitizeUserText } from '@/lib/security/sanitize-user-text';
 import { isValidUUID } from '@/lib/validations/uuid';
 
+import { reportNotificationKey } from './notification-key';
 import { loadReportTarget } from './targets';
 import {
   REPORTS_PER_DAY,
@@ -47,7 +49,7 @@ export type SubmitReportInput = {
  *     missing, deleted and hidden-from-this-viewer are the same answer).
  *  4. Own content cannot be reported.
  *  5. One transaction under a per-reporter advisory lock: duplicate check,
- *     daily quota, insert.
+ *     daily quota, insert, and the moderators' notification.
  *
  * @design One report per reporter, target and content
  *
@@ -84,6 +86,17 @@ export type SubmitReportInput = {
  *
  * Nothing is written to `user_activity_log`: the reports themselves are the
  * record, in `content_reports`.
+ *
+ * @design The moderators are told in the same transaction
+ *
+ * A new report puts a `content_report` notification in the admin inbox
+ * (`notifyAdmins`), in the transaction that inserts the report, so a stored
+ * report always has its notification and the hourly email built from the
+ * inbox cannot miss it. The notification is per target, not per report: its
+ * dedupe key is the target ({@link reportNotificationKey}), so further
+ * reports on a target that is still waiting add nothing, and the target gets
+ * a new notification only when it is reported again after its reports were
+ * resolved.
  */
 export async function submitContentReport(
   input: SubmitReportInput
@@ -168,6 +181,13 @@ export async function submitContentReport(
       .returning({ id: contentReports.id });
 
     // A conflict means the same report already exists; same answer as above.
-    return { success: true as const, alreadyReported: inserted.length === 0 };
+    if (inserted.length === 0) return { success: true as const, alreadyReported: true };
+
+    await notifyAdmins(tx, {
+      kind: 'content_report',
+      target: { type: targetType, id: targetId },
+      dedupeKey: reportNotificationKey(targetType, targetId),
+    });
+    return { success: true as const, alreadyReported: false };
   });
 }

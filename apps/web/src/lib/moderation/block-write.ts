@@ -9,22 +9,36 @@
  * holds "blocked" and "unblocked" as separate actions (an undo, an unblock
  * from the list), and a toggle sent twice by a retry would undo itself.
  *
- * Nothing here tells the operator about a block, and nothing needs to: the
- * hourly moderation digest (`deliverReportDigest` in
- * `./reports/notification-delivery.ts`) counts the rows of `user_blocks` by
- * `created_at` and emails the moderators how many are new. So the one thing
- * the notification depends on in this file is that a new block is a new row
- * with its own `created_at`. Sending from here instead would put an email
- * provider on the path of a member's tap, and would mail once per block
- * where the digest mails at most once an hour. The activity log entry is the
- * detail behind that count (who blocked whom, and unblocks too), read on
- * `/admin/activity-log?action=block`; it is written fire-and-forget, so the
- * digest counts from the table, not from the log.
+ * @design A block is reported to the operator, not only acted on
+ *
+ * Blocking is something a member does for themselves: it takes effect at
+ * once and asks nothing of a moderator. But a member blocking another is
+ * also a signal that something went wrong between them, and the operator of
+ * a service with user-generated content is expected to hear it (Apple's App
+ * Store review states it as "blocking should also notify the developer").
+ * So a new block writes a `member_block` notification to the admin inbox
+ * (`notifyAdmins`), in the transaction that inserts the block: the two exist
+ * together or not at all. The inbox's daily email then tells the operator
+ * how many blocks were made; nothing is sent from here, so no email provider
+ * is on the path of a member's tap.
+ *
+ * The notification says only that a block happened. Who blocked whom is
+ * personal data and stays out of it; the activity log entry is where that
+ * is read (`/admin/activity-log?action=block`, and unblocks under
+ * `?action=unblock`). The log is written fire-and-forget and can lose an
+ * entry, which is why the notification is not derived from it.
+ *
+ * An unblock writes no notification and takes none back: the notification
+ * cannot be matched to its block (it holds no ids), and a block that was
+ * lifted an hour later is still something that happened between two
+ * members. The daily email therefore counts blocks made, including those
+ * lifted since.
  */
 import type { MobileBlockedPlayer } from '@blindfold-chess/features/mobile-api';
 import { and, desc, eq, isNull, or } from 'drizzle-orm';
 import 'server-only';
 
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { db, presentableProfileJoinOn, profiles, userBlocks, userFollows } from '@/lib/db';
 import type { DbTxOrDb } from '@/lib/db/types';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -51,8 +65,8 @@ export async function severFollowsBetween(
 
 /**
  * Records a block or an unblock in the admin Activity Log (fire-and-forget).
- * The moderators' digest links to these entries but does not count them: a
- * lost log write must not make a block go unreported.
+ * The admin inbox links to these entries but is not built from them: a lost
+ * log write must not make a block go unreported.
  */
 export function logBlockChange(blockerId: string, blockedId: string, blocked: boolean): void {
   logActivityEvent({
@@ -67,10 +81,11 @@ export function logBlockChange(blockerId: string, blockedId: string, blocked: bo
  * `blockerId` blocks `blockedId`; blocking someone already blocked succeeds
  * and changes nothing.
  *
- * Only a block that is new cuts the follows and is logged, so a retried
- * request leaves one log entry. The insert and the follow cut share a
- * transaction: if the cut failed after a committed insert, the retry would
- * find the block already there and never cut the follows.
+ * Only a block that is new cuts the follows, notifies the operator and is
+ * logged, so a retried request leaves one notification and one log entry.
+ * The insert, the follow cut and the notification share a transaction: if
+ * either failed after a committed insert, the retry would find the block
+ * already there and never do it.
  *
  * The caller has checked that the two ids differ and that `blockedId` is a
  * member (`blockTargetExists`); the table's own constraints reject a self
@@ -88,6 +103,7 @@ export async function blockUser(
       .returning({ id: userBlocks.id });
     if (inserted.length === 0) return false;
     await severFollowsBetween(blockerId, blockedId, tx);
+    await notifyAdmins(tx, { kind: 'member_block' });
     return true;
   });
   if (changed) logBlockChange(blockerId, blockedId, true);

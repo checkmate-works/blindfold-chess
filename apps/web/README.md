@@ -204,11 +204,14 @@ more than the deployment itself:
 - **Monthly leaderboard badges** — every 1st of the month at UTC 01:00 (JST
   10:00), `/api/cron/grant-monthly-leaderboard-badges`. Needs only
   `CRON_SECRET` below.
-- **Content-report digest** — hourly, `/api/cron/notify-content-reports`.
-  Emails the moderators when members have reported content or blocked
-  another member; needs Resend and
-  optionally `MODERATION_NOTIFY_EMAIL` ([docs/environment-variables.md](docs/environment-variables.md)),
-  and is described in [docs/moderation-runbook.md](docs/moderation-runbook.md).
+- **Admin notification emails** — hourly,
+  `/api/cron/deliver-admin-notifications`. Emails the operators what is new
+  in the admin inbox (`/admin/notifications`): within the hour for what
+  needs action, such as a reported post, and once a day (the run at UTC
+  00:00, JST 09:00) for what is only for information, such as a block
+  between members. Needs Resend and optionally `MODERATION_NOTIFY_EMAIL`
+  ([docs/environment-variables.md](docs/environment-variables.md)), and is
+  described in [docs/moderation-runbook.md](docs/moderation-runbook.md).
 - **Avatar content check** — hourly at minute 20, `/api/cron/check-avatars`.
   Judges up to 25 avatars stored without the content check and records the
   verdict; a flagged avatar is kept and only left out of the app's

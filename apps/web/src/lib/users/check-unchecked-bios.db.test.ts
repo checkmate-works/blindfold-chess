@@ -69,6 +69,7 @@ describe('bio text check cron in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
+    await client`CREATE TABLE admin_notifications (LIKE public.admin_notifications INCLUDING ALL)`;
     state.db = drizzle(client);
   });
   beforeEach(async () => {
@@ -99,6 +100,11 @@ describe('bio text check cron in PostgreSQL', () => {
     expect(olderRow.bio_check_verdict).toBe('passed');
     expect(olderRow.bio_check_hash).toBe(olderRow.current_hash);
     expect((await readProfile(newer)).bio_check_verdict).toBe('flagged');
+    // The flagged verdict brought one notification for the admin inbox, with
+    // nothing on it that points at the member.
+    expect(
+      await client`SELECT kind, urgency, target_id, dedupe_key FROM admin_notifications`
+    ).toEqual([{ kind: 'bio_flagged', urgency: 'action', target_id: null, dedupe_key: null }]);
     for (const id of [noBio, banned, deleted]) {
       expect((await readProfile(id)).bio_check_verdict).toBeNull();
     }

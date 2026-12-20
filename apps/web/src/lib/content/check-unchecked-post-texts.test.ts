@@ -57,9 +57,14 @@ const state: {
 
 const dialect = new PgDialect();
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
+
+vi.mock('@/lib/db', async () => {
+  const fakeDb = {
+    // A verdict and its notification share a transaction; the fake runs the
+    // callback against the same in-memory table.
+    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
     select: () => ({
       from: () => ({
         where: (predicate: SQL) => {
@@ -115,8 +120,9 @@ vi.mock('@/lib/db', async () => ({
         },
       }),
     }),
-  },
-}));
+  };
+  return { ...(await actualDbSchema()), db: fakeDb };
+});
 
 // Mocked whole: the real check reaches the budget table and the service.
 vi.mock('@/lib/content/text-check', () => ({
@@ -216,6 +222,8 @@ describe('checkUncheckedPostTexts', () => {
       deletedAt: null,
     });
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+    // One notification for the admin inbox per flagged post, naming the kind only.
+    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([{ kind: 'post_text_flagged' }]);
     expect(Sentry.captureMessage).toHaveBeenCalledWith('text-check-flagged', {
       level: 'warning',
       extra: { flagged: 1, checked: 2 },

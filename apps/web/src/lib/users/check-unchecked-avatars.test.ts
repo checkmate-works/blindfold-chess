@@ -47,9 +47,14 @@ const state: {
 
 const dialect = new PgDialect();
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
+
+vi.mock('@/lib/db', async () => {
+  const fakeDb = {
+    // The verdict and its notification share a transaction; the fake runs
+    // the callback against the same in-memory table.
+    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
     select: () => ({
       from: () => ({
         where: (predicate: SQL) => {
@@ -89,8 +94,9 @@ vi.mock('@/lib/db', async () => ({
         }),
       }),
     }),
-  },
-}));
+  };
+  return { ...(await actualDbSchema()), db: fakeDb };
+});
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
@@ -192,6 +198,7 @@ describe('checkUncheckedAvatars', () => {
     expect(budget).toBe('cron');
     expect((await sharp(jpeg).metadata()).format).toBe('jpeg');
     expect(expireLeaderboards).toHaveBeenCalledTimes(1);
+    expect(notifyAdmins).not.toHaveBeenCalled();
     expect(Sentry.captureMessage).not.toHaveBeenCalled();
   });
 
@@ -208,6 +215,9 @@ describe('checkUncheckedAvatars', () => {
     });
     expect(state.removals).toBe(0);
     expect(expireLeaderboards).not.toHaveBeenCalled();
+    // One notification for the admin inbox, naming the kind and no member.
+    expect(notifyAdmins).toHaveBeenCalledTimes(1);
+    expect(notifyAdmins.mock.calls[0]![1]).toEqual({ kind: 'avatar_flagged' });
     expect(Sentry.captureMessage).toHaveBeenCalledWith('avatar-check-flagged', {
       level: 'warning',
       extra: { flagged: 1, checked: 1 },

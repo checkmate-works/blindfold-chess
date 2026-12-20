@@ -164,24 +164,30 @@ For production use with custom recipient email addresses:
 
 **Note**: The contact form only sends emails to `CONTACT_TO_EMAIL` (where you receive inquiries). Users who submit the form do not receive a copy. The `REPLY-TO` header is set to the user's email address, so you can reply directly from your email client.
 
-### Content-Report Notifications (Optional)
+### Admin Notification Emails (Optional)
 
-An hourly cron (`/api/cron/notify-content-reports`) emails the moderators a
-digest when members have reported content or blocked another member. It sends through the same Resend
-account as the contact form, so it needs `RESEND_API_KEY` and
-`CONTACT_FROM_EMAIL` above.
+Everything the site tells its operators about (reported content, a block
+between members, a text or image the automated checks flagged, the text
+check reaching its budget) is a notification in the admin inbox,
+`/admin/notifications`. An hourly cron
+(`/api/cron/deliver-admin-notifications`) emails what is new there: one
+email an hour for the notifications that need action, and one a day (the
+run at UTC 00:00) for those that are only for information. An hour or a day
+with nothing new sends nothing. It sends through the same Resend account as
+the contact form, so it needs `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`
+above.
 
 ```bash
-# Where the digest goes. Optional: when unset, it goes to CONTACT_TO_EMAIL.
+# Where the emails go. Optional: when unset, they go to CONTACT_TO_EMAIL.
 MODERATION_NOTIFY_EMAIL=moderation@yourdomain.com
 ```
 
 If no recipient, sender or API key is set, the cron sends nothing, leaves
-the reports unmarked and the blocks uncounted so a later run picks them up,
-and raises the Sentry warning `content-reports-notify-unconfigured`. The
-digest also needs `CRON_SECRET` (see `README.md`, Cron Jobs). What the email
-contains and how the moderators use it:
-[moderation-runbook.md](moderation-runbook.md).
+the notifications unmarked so a later run emails them, and raises the Sentry
+warning `admin-notifications-notify-unconfigured`. The inbox itself needs no
+configuration and keeps working. The cron also needs `CRON_SECRET` (see
+`README.md`, Cron Jobs). What the emails contain and how the moderators use
+them: [moderation-runbook.md](moderation-runbook.md).
 
 ### Avatar Image Check (Required in production)
 
@@ -308,11 +314,10 @@ sent at all; it stays unchecked until the next UTC day. The stub reserves
 units exactly as the service does, so the exhausted budget can be tried
 locally and on Preview. Usage is kept in the table `text_check_usage`.
 When half the budget (3,333 units, about $0.50) is spent, and when the
-budget is reached, one email a day goes to `MODERATION_NOTIFY_EMAIL` (or
-`CONTACT_TO_EMAIL`) from `CONTACT_FROM_EMAIL` through `RESEND_API_KEY`, with
+budget is reached, a notification is put in the admin inbox once a day, with
 the Sentry warnings `text-check-budget-half` / `text-check-budget-exhausted`.
-Without those mail settings no email is sent and the Sentry warning
-`text-check-budget-notify-unconfigured` is raised instead.
+The admin notification emails above carry it: the half notice in the daily
+summary, the reached one within the hour.
 
 **In production with any of the four variables missing** the check is
 unconfigured: no text is judged, so the app shows none of the texts that

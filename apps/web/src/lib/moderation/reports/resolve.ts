@@ -1,10 +1,12 @@
 import { and, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import 'server-only';
 
+import { resolveAdminNotification } from '@/lib/admin-notifications/notify';
 import { contentReports, db, positions } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 import { logModerationAction } from '@/lib/moderation/audit';
 
+import { reportNotificationKey } from './notification-key';
 import type { ReportTargetType } from './types';
 
 /**
@@ -42,6 +44,12 @@ export type ReportClosure = {
  * transaction, and return the ids it closed. Reports already resolved are
  * left as they are, so an empty array means another moderator got there
  * first (or nothing was open).
+ *
+ * When that leaves the target with no open report, its notification in the
+ * admin inbox is resolved in the same transaction, which also marks it read:
+ * a moderator who resolves a target from the queue does not have to go back
+ * and dismiss the notification about it. A report that arrived on the target
+ * after the moderator's review stays open, and so does the notification.
  */
 export async function closeOpenReports(tx: DbTx, closure: ReportClosure): Promise<string[]> {
   if (closure.reportIds.length === 0) return [];
@@ -61,6 +69,27 @@ export async function closeOpenReports(tx: DbTx, closure: ReportClosure): Promis
       )
     )
     .returning({ id: contentReports.id });
+
+  if (rows.length > 0) {
+    await resolveAdminNotification(
+      tx,
+      reportNotificationKey(closure.targetType, closure.targetId),
+      async () => {
+        const [stillOpen] = await tx
+          .select({ id: contentReports.id })
+          .from(contentReports)
+          .where(
+            and(
+              eq(contentReports.targetType, closure.targetType),
+              eq(contentReports.targetId, closure.targetId),
+              eq(contentReports.status, 'open')
+            )
+          )
+          .limit(1);
+        return stillOpen === undefined;
+      }
+    );
+  }
   return rows.map((row) => row.id);
 }
 
