@@ -10,14 +10,16 @@ import {
   TEXT_CHECK_RETRY_AFTER_HOURS,
 } from '@/lib/content/text-check-queue';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { captureError } from '@/lib/sentry/capture-error';
 
-import { checkUncheckedGameTexts } from './check-unchecked-game-texts';
+import { checkGameTextNow, checkUncheckedGameTexts } from './check-unchecked-game-texts';
 
 /**
  * The run against an in-memory `games` table. The fake select applies the
  * queue's condition in JS (a public, live game with an author whose recorded
  * hash is not the SHA-256 of its title and description, and that has not
- * failed within the back-off) and records the real Drizzle predicate, which
+ * failed within the back-off, narrowed to one id when the predicate names
+ * one) and records the real Drizzle predicate, which
  * the queue test asserts on; the fake UPDATE applies only when both the id
  * and the judged text it binds match the row. The back-off, stopping and
  * budget rules are `judgeTextQueue`'s and are covered by the post job's
@@ -46,6 +48,7 @@ const state: {
   games: GameRow[];
   selectCalls: number;
   selectWhere: string;
+  selectError: Error | null;
   orderBy: string[];
   limit: number | undefined;
   updateSets: Record<string, unknown>[];
@@ -53,6 +56,7 @@ const state: {
   games: [],
   selectCalls: 0,
   selectWhere: '',
+  selectError: null,
   orderBy: [],
   limit: undefined,
   updateSets: [],
@@ -69,7 +73,11 @@ vi.mock('@/lib/db', async () => {
     select: () => ({
       from: () => ({
         where: (predicate: SQL) => {
-          state.selectWhere = dialect.sqlToQuery(predicate).sql;
+          const query = dialect.sqlToQuery(predicate);
+          state.selectWhere = query.sql;
+          // `checkGameTextNow` narrows the queue with `"games"."id" = $n` after
+          // the queue's own two parameters.
+          const onlyId = query.sql.includes('"games"."id" = $3') ? query.params[2] : undefined;
           return {
             orderBy: (...columns: SQL[]) => {
               state.orderBy = columns.map((c) => dialect.sqlToQuery(c).sql);
@@ -77,10 +85,12 @@ vi.mock('@/lib/db', async () => {
                 limit: (n: number) => {
                   state.selectCalls++;
                   state.limit = n;
+                  if (state.selectError) return Promise.reject(state.selectError);
                   return Promise.resolve(
                     state.games
                       .filter(
                         (g) =>
+                          (onlyId === undefined || g.id === onlyId) &&
                           g.deletedAt === null &&
                           g.status === 'public' &&
                           g.authorId !== null &&
@@ -158,6 +168,7 @@ describe('checkUncheckedGameTexts', () => {
     state.games = [];
     state.selectCalls = 0;
     state.selectWhere = '';
+    state.selectError = null;
     state.orderBy = [];
     state.limit = undefined;
     state.updateSets = [];
@@ -324,5 +335,85 @@ describe('checkUncheckedGameTexts', () => {
 
     expect(state.limit).toBe(TEXT_CHECK_BATCH_SIZE);
     expect(report.checked).toBe(TEXT_CHECK_BATCH_SIZE);
+  });
+});
+
+describe('checkGameTextNow', () => {
+  beforeEach(() => {
+    state.games = [];
+    state.selectCalls = 0;
+    state.selectWhere = '';
+    state.selectError = null;
+    state.updateSets = [];
+    check.mockReset();
+    notifyAdmins.mockReset();
+    vi.mocked(captureError).mockReset();
+    vi.mocked(Sentry.captureMessage).mockReset();
+  });
+
+  it('judges only the game it is given and records the verdict against its hash, as the cron would', async () => {
+    addGame('older');
+    const row = addGame('written', { title: 'Just published', description: 'Sicilian' });
+    check.mockResolvedValue({ verdict: 'passed' });
+
+    await checkGameTextNow('written');
+
+    expect(check.mock.calls).toEqual([['Just published\nSicilian']]);
+    expect(row).toMatchObject({
+      contentCheckHash: sha256('Just published\nSicilian'),
+      contentCheckVerdict: 'passed',
+    });
+    expect(state.games[0]!.contentCheckVerdict).toBeNull();
+  });
+
+  it("reads the game through the cron's queue condition, so a deleted, non-public, account-less or already judged game is left alone", async () => {
+    addGame('deleted', { deletedAt: new Date() });
+    addGame('unlisted', { status: 'private' });
+    addGame('anonymous', { authorId: null });
+    const judged = addGame('judged');
+    judged.contentCheckHash = sha256(judgedText(judged));
+    judged.contentCheckVerdict = 'passed';
+
+    for (const id of ['deleted', 'unlisted', 'anonymous', 'judged']) await checkGameTextNow(id);
+
+    expect(check).not.toHaveBeenCalled();
+    expect(state.selectWhere).toContain('"games"."deleted_at" is null');
+    expect(state.selectWhere).toContain('"games"."author_id" is not null');
+    expect(state.selectWhere).toContain(`"games"."content_check_hash" IS DISTINCT FROM`);
+    expect(state.selectWhere).toContain('"games"."id" = $3');
+  });
+
+  it('records flagged with the same admin notification as the cron', async () => {
+    addGame('g1', { title: 'something rude' });
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
+
+    await checkGameTextNow('g1');
+
+    expect(state.games[0]!.contentCheckVerdict).toBe('flagged');
+    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([{ kind: 'post_text_flagged' }]);
+  });
+
+  it('marks the game with the failure time when the service fails, leaving it for the cron', async () => {
+    const row = addGame('g1');
+    check.mockRejectedValue(new Error('timed out'));
+
+    await expect(checkGameTextNow('g1')).resolves.toBeUndefined();
+
+    expect(row.contentCheckFailedAt).toBeInstanceOf(Date);
+    expect(row.contentCheckVerdict).toBeNull();
+  });
+
+  it('never throws: a database error is reported and nothing is written', async () => {
+    const row = addGame('g1');
+    state.selectError = new Error('connection reset');
+
+    await expect(checkGameTextNow('g1')).resolves.toBeUndefined();
+
+    expect(captureError).toHaveBeenCalledWith(
+      state.selectError,
+      '[checkGameTextNow] text check failed'
+    );
+    expect(check).not.toHaveBeenCalled();
+    expect(row.contentCheckVerdict).toBeNull();
   });
 });
