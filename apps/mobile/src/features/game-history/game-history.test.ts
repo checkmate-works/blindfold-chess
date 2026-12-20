@@ -253,3 +253,63 @@ describe("a published game's shared id", () => {
     expect(await loadSavedGame("a")).toEqual(game("a"));
   });
 });
+
+describe("a game's start time", () => {
+  const started = "2026-01-01T09:00:00.000Z";
+
+  it("is read back as it was stored", () => {
+    const stamped = { ...game("a"), createdAt: started };
+    expect(parseSavedGames(JSON.stringify([stamped]))).toEqual([stamped]);
+  });
+
+  it("is dropped when it is not a string, and the game is kept", () => {
+    expect(
+      parseSavedGames(JSON.stringify([{ ...game("a"), createdAt: 7 }])),
+    ).toEqual([game("a")]);
+  });
+
+  it("is still absent on a game saved before it was kept", () => {
+    expect(parseSavedGames(JSON.stringify([game("a")]))[0]).not.toHaveProperty(
+      "createdAt",
+    );
+  });
+
+  it("is set by the first save of a new game", () => {
+    expect(withGameAdded([], { ...game("a"), createdAt: started })).toEqual([
+      { ...game("a"), createdAt: started },
+    ]);
+  });
+
+  it("survives a later save of the game that does not carry it", () => {
+    expect(
+      withGameAdded([{ ...game("a"), createdAt: started }], game("a")),
+    ).toEqual([{ ...game("a"), createdAt: started }]);
+  });
+
+  it("is not moved by a later save that carries another", () => {
+    expect(
+      withGameAdded([{ ...game("a"), createdAt: started }], {
+        ...game("a"),
+        createdAt: "2026-03-01T00:00:00.000Z",
+      }),
+    ).toEqual([{ ...game("a"), createdAt: started }]);
+  });
+
+  it("is never made up for a stored game that has none", () => {
+    expect(withGameAdded([game("a")], game("a"))[0]).not.toHaveProperty(
+      "createdAt",
+    );
+  });
+
+  it("is kept through the queued writes of every move and the finish", async () => {
+    const { result: _result, ...unfinished } = game("q");
+    await saveGame({ ...unfinished, createdAt: started });
+    await saveGame({ ...unfinished, moves: ["e4", "e5", "Nf3"] });
+    await saveGame({
+      ...game("q"),
+      finishedAt: "2026-01-02T00:00:00.000Z",
+      result: "loss",
+    });
+    expect((await loadSavedGame("q"))?.createdAt).toBe(started);
+  });
+});
