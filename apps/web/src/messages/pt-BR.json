@@ -4442,6 +4442,14 @@
       "previousPeriod": "Período anterior",
       "noComparison": "Sem dados no período anterior",
       "ugcBySource": "Publicações UGC por origem",
+      "sourceNames": {
+        "topic_posts": "Publicações de tópicos",
+        "positions": "Posições",
+        "chunks": "Chunks",
+        "games": "Partidas",
+        "repertoires": "Repertórios",
+        "repertoire_lines": "Linhas de repertório"
+      },
       "fullBreakdown": "Detalhamento completo de KPI",
       "breakdownTitle": "Detalhamento de KPI",
       "needsAttention": "Requer atenção",

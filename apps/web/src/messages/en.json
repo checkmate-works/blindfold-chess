@@ -4414,6 +4414,14 @@
       "previousPeriod": "Previous period",
       "noComparison": "No data in the previous period",
       "ugcBySource": "UGC Posts by Source",
+      "sourceNames": {
+        "topic_posts": "Topic posts",
+        "positions": "Positions",
+        "chunks": "Chunks",
+        "games": "Games",
+        "repertoires": "Repertoires",
+        "repertoire_lines": "Repertoire lines"
+      },
       "fullBreakdown": "Full KPI breakdown",
       "breakdownTitle": "KPI Breakdown",
       "needsAttention": "Needs Attention",

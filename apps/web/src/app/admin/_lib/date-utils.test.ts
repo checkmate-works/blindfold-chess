@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { daysAgo, previousPeriod, today } from './date-utils';
+import { dateKeyOr, daysAgo, previousPeriod, today } from './date-utils';
 
 describe('today', () => {
   beforeEach(() => {
@@ -218,5 +218,25 @@ describe('previousPeriod', () => {
       startDate: '2026-03-16',
       endDate: '2026-03-01',
     });
+  });
+});
+
+describe('dateKeyOr', () => {
+  it('keeps a real date', () => {
+    expect(dateKeyOr('2026-03-16', '2026-01-01')).toBe('2026-03-16');
+    expect(dateKeyOr('2024-02-29', '2026-01-01')).toBe('2024-02-29');
+  });
+
+  it('falls back for text that is not a date', () => {
+    expect(dateKeyOr('abc', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-3-16', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-03-16T00:00:00Z', '2026-01-01')).toBe('2026-01-01');
+  });
+
+  it('falls back for a date the calendar does not have', () => {
+    expect(dateKeyOr('2026-02-31', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-13-01', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2025-02-29', '2026-01-01')).toBe('2026-01-01');
   });
 });

@@ -15,7 +15,7 @@ import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
 import { DateRangePicker } from '../_components/DateRangePicker';
 import { KpiSummaryTable } from '../_components/KpiSummaryTable';
-import { daysAgo, today } from '../_lib/date-utils';
+import { dateKeyOr, daysAgo, today } from '../_lib/date-utils';
 import { getKpiSummary, getNewUsersPerDay, getPostsPerDay } from '../_lib/queries';
 
 const searchParamsCache = createSearchParamsCache({
@@ -30,7 +30,9 @@ export default async function AdminKpiBreakdownPage({
 }) {
   await requireAdminPage();
 
-  const { from: startDate, to: endDate } = await searchParamsCache.parse(searchParams);
+  const params = await searchParamsCache.parse(searchParams);
+  const startDate = dateKeyOr(params.from, daysAgo(28));
+  const endDate = dateKeyOr(params.to, today());
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
 
   const [newUsersData, postsData] = await Promise.all([

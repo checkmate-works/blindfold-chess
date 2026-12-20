@@ -4414,6 +4414,14 @@
       "previousPeriod": "前期間",
       "noComparison": "前期間のデータがありません",
       "ugcBySource": "UGC投稿（ソース別）",
+      "sourceNames": {
+        "topic_posts": "トピック投稿",
+        "positions": "局面",
+        "chunks": "チャンク",
+        "games": "対局",
+        "repertoires": "レパートリー",
+        "repertoire_lines": "レパートリーのライン"
+      },
       "fullBreakdown": "KPIの内訳をすべて見る",
       "breakdownTitle": "KPI内訳",
       "needsAttention": "要対応",

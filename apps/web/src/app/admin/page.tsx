@@ -21,7 +21,7 @@ import { AdminBadge } from './_components/AdminBadge';
 import { DateRangePicker } from './_components/DateRangePicker';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
 import { UgcBySourceList } from './_components/UgcBySourceList';
-import { daysAgo, previousPeriod, today } from './_lib/date-utils';
+import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
 import { type DashboardMetricKey, getDashboardOverview } from './_lib/queries';
 import { getAvatarCheckStatus, getPostTextCheckStatus } from './content-checks/_lib/queries';
 
@@ -45,7 +45,9 @@ export default async function AdminDashboardPage({
 }) {
   await requireAdminPage();
 
-  const { from: startDate, to: endDate } = await searchParamsCache.parse(searchParams);
+  const params = await searchParamsCache.parse(searchParams);
+  const startDate = dateKeyOr(params.from, daysAgo(28));
+  const endDate = dateKeyOr(params.to, today());
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
 
   const period = { startDate, endDate };
@@ -132,12 +134,12 @@ export default async function AdminDashboardPage({
             rows={overview.ugcBySource}
             noComparisonLabel={noComparison}
             sourceLabels={{
-              topic_posts: t('dashboardKpi.summaryTable.sources.topic_posts'),
-              positions: t('dashboardKpi.summaryTable.sources.positions'),
-              chunks: t('dashboardKpi.summaryTable.sources.chunks'),
-              games: t('dashboardKpi.summaryTable.sources.games'),
-              repertoires: t('dashboardKpi.summaryTable.sources.repertoires'),
-              repertoire_lines: t('dashboardKpi.summaryTable.sources.repertoire_lines'),
+              topic_posts: t('dashboardKpi.sourceNames.topic_posts'),
+              positions: t('dashboardKpi.sourceNames.positions'),
+              chunks: t('dashboardKpi.sourceNames.chunks'),
+              games: t('dashboardKpi.sourceNames.games'),
+              repertoires: t('dashboardKpi.sourceNames.repertoires'),
+              repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
             }}
           />
           <Link

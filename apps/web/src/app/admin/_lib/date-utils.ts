@@ -46,3 +46,16 @@ export function previousPeriod(
     endDate: utcDateKey(new Date(start - DAY_MS)),
   };
 }
+
+/**
+ * `value` when it is a real `YYYY-MM-DD` date, otherwise `fallback`. The
+ * period comes from the URL, and an unreadable date (a hand-edited or
+ * truncated link) would reach the queries as an Invalid Date and fail the
+ * whole page with a 500; falling back shows the default period instead.
+ */
+export function dateKeyOr(value: string, fallback: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  // `2026-02-31` parses (as March 3rd); only a date that round-trips is real.
+  return !Number.isNaN(parsed.getTime()) && utcDateKey(parsed) === value ? value : fallback;
+}
