@@ -16,10 +16,15 @@
  * @design The same rules as the post check, not a second design
  * The rules are those of `check-unchecked-post-texts.ts`, whose module TSDoc
  * has the reasoning, and the loop is the shared `judgeTextQueue`:
- * - Only this job checks. Publishing and editing a game do not call the
- *   check, so publishing never fails because the external service is down
- *   (the write paths refuse only the site's own list of objectionable
- *   words). A new or edited game reaches the app up to ten minutes later.
+ * - Publishing and editing never wait for the check, so publishing never
+ *   fails because the external service is down (the write paths refuse
+ *   only the site's own list of objectionable words). They answer first and
+ *   then judge that one game in the request's after-response work (Next.js
+ *   `after()`), through {@link checkGameTextNow}: the same query and the
+ *   same verdict write as this job, for one row, so a game reaches the app
+ *   seconds after it is written. When that work fails, times out or finds
+ *   the budget spent, nothing is written and this job, every ten minutes,
+ *   is what judges the game.
  * - Oldest first, {@link TEXT_CHECK_BATCH_SIZE} rows a run; the check's daily
  *   budget, shared with posts and bios, is what caps the cost.
  * - A verdict is recorded, never acted on: a `flagged` game stays published
@@ -50,7 +55,7 @@
  * anything, and a verdict can never be attached to a text that replaced the
  * one judged. Neither UPDATE touches any other column of `games`.
  */
-import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
@@ -62,6 +67,7 @@ import {
 } from '@/lib/content/text-check-queue';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
+import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedGameTextsReport = TextCheckQueueReport;
 
@@ -72,7 +78,34 @@ export type CheckUncheckedGameTextsReport = TextCheckQueueReport;
  * configured or its daily budget is spent (see `judgeTextQueue`).
  */
 export async function checkUncheckedGameTexts(): Promise<CheckUncheckedGameTextsReport> {
-  const rows = await db
+  return judgeGames(await uncheckedGames(), '[checkUncheckedGameTexts]');
+}
+
+/**
+ * Judges one published game's title and description right after it is
+ * written, so that it reaches others in seconds rather than at the next cron
+ * run. Meant to be called from the write's after-response work (Next.js
+ * `after()`), never before the response: the write must not wait for the
+ * service or fail with it.
+ *
+ * It is the cron's work for one row: the same queue condition (so a deleted,
+ * non-public or account-less game, a game whose current text already has a
+ * verdict, and a game inside its failure back-off are left alone), the same
+ * verdict and failure writes, the same notification and Sentry warnings.
+ * Never throws: an error is reported to Sentry and nothing else happens, and
+ * a game left without a verdict is picked up by the next cron run.
+ */
+export async function checkGameTextNow(gameId: string): Promise<void> {
+  try {
+    await judgeGames(await uncheckedGames(eq(games.id, gameId)), '[checkGameTextNow]');
+  } catch (error) {
+    captureError(error, '[checkGameTextNow] text check failed');
+  }
+}
+
+/** The head of the queue, oldest first, narrowed by `only` when given. */
+function uncheckedGames(only?: SQL) {
+  return db
     .select({ id: games.id, text: gameTextSql() })
     .from(games)
     .where(
@@ -80,15 +113,25 @@ export async function checkUncheckedGameTexts(): Promise<CheckUncheckedGameTexts
         publiclyVisible(),
         isNotNull(games.authorId),
         sql`${games.contentCheckHash} IS DISTINCT FROM ${gameTextHashSql()}`,
-        sql`(${games.contentCheckFailedAt} IS NULL OR ${games.contentCheckFailedAt} < now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS}))`
+        sql`(${games.contentCheckFailedAt} IS NULL OR ${games.contentCheckFailedAt} < now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS}))`,
+        only
       )
     )
     .orderBy(asc(games.createdAt), asc(games.id))
     .limit(TEXT_CHECK_BATCH_SIZE);
+}
 
+/**
+ * Judges `rows` and records each verdict, only while the game still has the
+ * text that was judged. Neither UPDATE touches any other column of `games`.
+ */
+function judgeGames(
+  rows: readonly { id: string; text: string }[],
+  errorLabel: string
+): Promise<CheckUncheckedGameTextsReport> {
   return judgeTextQueue({
     rows,
-    errorLabel: '[checkUncheckedGameTexts]',
+    errorLabel,
     warnings: { flagged: 'game-text-check-flagged', failed: 'game-text-check-cron-failed' },
     writeFailure: async (row) => {
       await db
@@ -118,10 +161,3 @@ export async function checkUncheckedGameTexts(): Promise<CheckUncheckedGameTexts
       }),
   });
 }
-
-/**
- * Judges one published game's title and description right after it is
- * written, so that it reaches others in seconds rather than at the next cron
- * run. Never throws; a failure leaves the game for the cron to pick up.
- */
-export async function checkGameTextNow(_gameId: string): Promise<void> {}
