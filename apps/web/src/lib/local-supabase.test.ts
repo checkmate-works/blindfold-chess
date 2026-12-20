@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { readTomlInteger } from './__test-support__/read-toml';
-import { LOCAL_SUPABASE_API_PORT, LOCAL_SUPABASE_DB_PORT } from './local-supabase';
+import {
+  LOCAL_SUPABASE_API_PORT,
+  LOCAL_SUPABASE_DB_PORT,
+  LOCAL_SUPABASE_POOLER_PORT,
+} from './local-supabase';
 
 /**
  * The local stack's ports are set in `supabase/config.toml` and copied into
@@ -29,6 +33,10 @@ describe('local Supabase ports match supabase/config.toml', () => {
 
   it('LOCAL_SUPABASE_DB_PORT is [db] port', () => {
     expect(LOCAL_SUPABASE_DB_PORT).toBe(readTomlInteger(toml, 'db', 'port'));
+  });
+
+  it('LOCAL_SUPABASE_POOLER_PORT is [db.pooler] port', () => {
+    expect(LOCAL_SUPABASE_POOLER_PORT).toBe(readTomlInteger(toml, 'db.pooler', 'port'));
   });
 
   it("the mobile app's LOCAL_SUPABASE_API_PORT is [api] port", () => {
