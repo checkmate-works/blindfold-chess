@@ -54,6 +54,7 @@ export const surfaceColors = {
     like: "#e11d48",
     likeTint: "#fff1f2",
     spotlightScrim: "rgba(0,0,0,0.45)",
+    sheetBackdrop: "rgba(0,0,0,0.45)",
     spotlightRing: lightColors.primary,
   },
   dark: {
@@ -72,6 +73,7 @@ export const surfaceColors = {
     like: "#fb7185",
     likeTint: "#2a1418",
     spotlightScrim: "rgba(0,0,0,0.6)",
+    sheetBackdrop: "rgba(0,0,0,0.6)",
     spotlightRing: darkColors.ring,
   },
 } as const satisfies Record<"light" | "dark", SurfaceColors>;
@@ -192,6 +194,13 @@ export type SurfaceColors = {
    * `primary`, which is a warm white in dark.
    */
   spotlightRing: string;
+  /**
+   * The shade behind a `BottomSheet` in the web build
+   * (`components/BottomSheet.web.tsx`). On iOS and Android the OS draws the
+   * sheet's backdrop and this is not used; react-native-web has no native
+   * sheet, so the fallback draws its own and needs a colour for it.
+   */
+  sheetBackdrop: string;
 };
 
 /**

@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Redirect } from "expo-router";
+import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useInProgressGameCount } from "../../features/game-history/useInProgressGameCount";
@@ -8,6 +9,26 @@ import { useOnboardingStatus } from "../../hooks/useOnboardingStatus";
 import { TAB_ICONS } from "../../navigation/tab-icons";
 
 import { useTheme } from "../../theme";
+
+/**
+ * The Material icon a tab shows on Android, as `NativeTabs.Trigger.Icon`'s
+ * `src`.
+ *
+ * @description
+ * Left out in the web export (`npx expo export --platform web`, used to look
+ * at layouts in a browser): `VectorIcon` renders its glyph to an image with
+ * `expo-font`'s `renderToImageAsync`, which has no web implementation and
+ * throws on every tab screen. The web's tab strip shows the labels alone.
+ */
+function materialTabIcon(tab: keyof typeof TAB_ICONS) {
+  if (Platform.OS === "web") return undefined;
+  return (
+    <NativeTabs.Trigger.VectorIcon
+      family={MaterialCommunityIcons}
+      name={TAB_ICONS[tab].material}
+    />
+  );
+}
 
 /**
  * The app's tabs: Home, Dojo, Play, Practice, Mypage.
@@ -136,24 +157,14 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t("tabs.home")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={TAB_ICONS.home.sf}
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialCommunityIcons}
-              name={TAB_ICONS.home.material}
-            />
-          }
+          src={materialTabIcon("home")}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="dojo">
         <NativeTabs.Trigger.Label>{t("tabs.dojo")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={TAB_ICONS.dojo.sf}
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialCommunityIcons}
-              name={TAB_ICONS.dojo.material}
-            />
-          }
+          src={materialTabIcon("dojo")}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="play">
@@ -165,12 +176,7 @@ export default function TabsLayout() {
         )}
         <NativeTabs.Trigger.Icon
           sf={TAB_ICONS.play.sf}
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialCommunityIcons}
-              name={TAB_ICONS.play.material}
-            />
-          }
+          src={materialTabIcon("play")}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="practice">
@@ -179,24 +185,14 @@ export default function TabsLayout() {
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={TAB_ICONS.practice.sf}
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialCommunityIcons}
-              name={TAB_ICONS.practice.material}
-            />
-          }
+          src={materialTabIcon("practice")}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="mypage">
         <NativeTabs.Trigger.Label>{t("tabs.mypage")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={TAB_ICONS.mypage.sf}
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialCommunityIcons}
-              name={TAB_ICONS.mypage.material}
-            />
-          }
+          src={materialTabIcon("mypage")}
         />
       </NativeTabs.Trigger>
     </NativeTabs>
