@@ -26,6 +26,7 @@ const {
 } = challengeQueryMocks;
 
 vi.mock('@/lib/supabase/server');
+vi.mock('@/lib/moderation/block');
 
 // The viewer's hidden_from_leaderboard flag read. The action only runs
 // `db.select(...).from(...).where(...).limit(1)` against profiles, so the
@@ -53,6 +54,7 @@ vi.mock('drizzle-orm', () => ({
 }));
 
 const { getLeaderboard } = await import('../getLeaderboard');
+const { getBlockedUserIds: mockGetBlockedUserIds } = await import('@/lib/moderation/block');
 
 // ---------------------------------------------------------------------------
 // Test data helpers
@@ -530,6 +532,51 @@ describe('getLeaderboard', () => {
         currentUserRank: null,
         viewerHidden: false,
       });
+    });
+  });
+
+  describe('blocked members', () => {
+    const rows = [
+      makeLeaderboardRow({ userId: 'friend', rank: 1 }),
+      makeLeaderboardRow({ userId: 'blocked', rank: 2 }),
+      makeLeaderboardRow({ userId: 'viewer', rank: 3 }),
+    ];
+
+    beforeEach(() => {
+      mockGetAllTimeRanking.mockResolvedValue(makeLeaderboardPage(rows, 40));
+      mockProfilesFlagQuery.mockResolvedValue([{ hiddenFromLeaderboard: false }]);
+    });
+
+    it('leaves out the rows of members in a block with the viewer, keeping ranks and the total', async () => {
+      setupAuthUser('viewer');
+      vi.mocked(mockGetBlockedUserIds).mockResolvedValueOnce(['blocked']);
+
+      const result = await getLeaderboard('coordinate_quiz', 'white', 'all-time', 1);
+
+      expect(result.rows.map((r) => [r.userId, r.rank])).toEqual([
+        ['friend', 1],
+        ['viewer', 3],
+      ]);
+      expect(result.totalCount).toBe(40);
+      expect(mockGetBlockedUserIds).toHaveBeenCalledWith('viewer');
+    });
+
+    it('shows a signed-out visitor every row without reading blocks', async () => {
+      setupAuthUser(null);
+
+      const result = await getLeaderboard('coordinate_quiz', 'white', 'all-time', 1);
+
+      expect(result.rows).toHaveLength(3);
+      expect(mockGetBlockedUserIds).not.toHaveBeenCalled();
+    });
+
+    it('keeps every row when the blocks cannot be read', async () => {
+      setupAuthUser('viewer');
+      vi.mocked(mockGetBlockedUserIds).mockRejectedValueOnce(new Error('db down'));
+
+      const result = await getLeaderboard('coordinate_quiz', 'white', 'all-time', 1);
+
+      expect(result.rows).toHaveLength(3);
     });
   });
 });
