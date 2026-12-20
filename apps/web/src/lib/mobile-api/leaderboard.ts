@@ -100,9 +100,11 @@ export function toMobileLeaderboardEntry(
  *   `PAGE_SIZE` rows. The page comes from the ranking shared by every viewer
  *   in the Data Cache; narrowing it there would hand one viewer's blocks to
  *   whoever reads the cache next.
- * - the web's leaderboard pages, which are shared and indexed. Blocking is a
- *   "stop showing me this member" control on the viewer's own signed-in
- *   screens, not a privacy boundary.
+ * - what a signed-out visitor, a crawler included, sees on the web's
+ *   leaderboard pages. The web's `getLeaderboard` drops the same rows for a
+ *   signed-in viewer in the same way. Blocking is a "stop showing me this
+ *   member" control on the viewer's own signed-in screens, not a privacy
+ *   boundary.
  *
  * `viewerEntry` follows the web's `getLeaderboard`: the viewer's own ranked
  * row when they are not on this page and have not hidden themselves, and

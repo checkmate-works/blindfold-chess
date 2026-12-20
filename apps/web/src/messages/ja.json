@@ -6121,7 +6121,8 @@
       "rank": "順位",
       "player": "プレイヤー",
       "score": "スコア",
-      "miss": "ミス"
+      "miss": "ミス",
+      "actions": "操作"
     },
     "emptyState": "まだスコアが記録されていません。最初の記録を作りましょう！",
     "yourRow": "あなたの順位",
@@ -6157,6 +6158,20 @@
     "tabs": {
       "score": "スコア",
       "exp": "Exp"
+    },
+    "playerActions": {
+      "open": "{name} を通報・ブロック",
+      "report": "通報する",
+      "block": "ブロックする",
+      "blockDescription": "お互いが相手に表示されなくなります（ランキング、フィード、プロフィール）。フォローや通知もできなくなります。",
+      "blocked": "{name} をブロックしました。",
+      "undo": "元に戻す",
+      "close": "閉じる",
+      "errors": {
+        "userNotFound": "このユーザーは既に表示されていません。",
+        "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。",
+        "generic": "エラーが発生しました。もう一度お試しください。"
+      }
     }
   },
   "expLeaderboard": {

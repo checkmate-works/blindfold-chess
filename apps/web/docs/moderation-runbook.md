@@ -46,7 +46,9 @@ in `src/lib/admin-notifications/kinds.ts`; its TSDoc says how to add one.
 1. A signed-in member opens **Report** on a post or reply, a comment on a
    shared game, a profile, a chunk or a position. The link goes to
    `/{locale}/report?type=…&id=…`; signed-out visitors are sent to sign in
-   first (or can use `/contact`). In the mobile app, a member reports another
+   first (or can use `/contact`). On a web score leaderboard, a signed-in
+   member's ⋯ on another member's row opens a dialog whose Report goes to
+   the same page (target type `user`). In the mobile app, a member reports another
    member from that member's row on a challenge leaderboard (⋯ → Report), or
    a comment under an announcement from that comment's own ⋯ → Report. A
    comment reported in the app is stored like one reported on the web
@@ -432,8 +434,10 @@ is filtered, and reports alone do not count as filtering.
   rows, comments, profiles and notifications in the app, whichever of them
   blocked (a notification from before the block is hidden too, and comes
   back if the block is lifted). Ranks and counts do not change,
-  since the boards are the same for everyone, and the web leaderboards are
-  not affected. The operator is told as well: the block appears in the admin
+  since the boards are the same for everyone. The web's score leaderboards
+  drop the same rows for a signed-in member, who can also block from a
+  row's ⋯ there (Undo in the same dialog); signed-out visitors and search
+  engines still see every row. The operator is told as well: the block appears in the admin
   inbox at once and in the next daily summary email (see "How a block
   reaches a moderator"), whether it was made in the app or on the web.
 - **Who sees the leaderboards in the app:** only registered members who are

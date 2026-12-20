@@ -6121,7 +6121,8 @@
       "rank": "Posição",
       "player": "Jogador",
       "score": "Pontuação",
-      "miss": "Erros"
+      "miss": "Erros",
+      "actions": "Ações"
     },
     "emptyState": "Ainda não há pontuações registradas. Seja o primeiro a estabelecer um recorde!",
     "yourRow": "Sua posição",
@@ -6157,6 +6158,20 @@
     "tabs": {
       "score": "Pontuação",
       "exp": "Exp"
+    },
+    "playerActions": {
+      "open": "Denunciar ou bloquear {name}",
+      "report": "Denunciar",
+      "block": "Bloquear",
+      "blockDescription": "Você e este usuário deixam de se ver: nos rankings, nos feeds e nos perfis. Nenhum dos dois pode seguir ou notificar o outro.",
+      "blocked": "{name} foi bloqueado.",
+      "undo": "Desfazer",
+      "close": "Fechar",
+      "errors": {
+        "userNotFound": "Este usuário não está mais disponível.",
+        "rateLimited": "Você está fazendo isso com muita frequência. Aguarde um momento e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
+      }
     }
   },
   "expLeaderboard": {
