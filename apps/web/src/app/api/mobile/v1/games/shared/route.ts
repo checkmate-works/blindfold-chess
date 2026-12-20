@@ -1,0 +1,108 @@
+import type {
+  MobilePublishGameRequest,
+  MobilePublishGameResponse,
+} from '@blindfold-chess/features/mobile-api';
+
+import { userHasProfile } from '@/lib/auth';
+import { type PublishGameInput, publishGameForAuthor } from '@/lib/games/publish-game-for-author';
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import {
+  mobileError,
+  mobileJson,
+  mobilePreflight,
+  readJsonBody,
+  withMobileErrors,
+} from '@/lib/mobile-api/response';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * Publishes a game played in the app as a shared game, from a
+ * `MobilePublishGameRequest`, and answers 201 `{ id, grantedRanks }` (rank
+ * slugs, lowest first; empty when none) — the web's `publishGameAction`.
+ *
+ * Registered members only. The web also lets a player with no account
+ * publish and hands them a manage token instead of an author; the app does
+ * not, and signed out its publish button leads to registration. A game
+ * published without an account is never shown in the app (the app lists only
+ * games by members it can name, whose text has been checked), so the player
+ * could not even see their own game there, and the token would need storage
+ * and a claim flow of its own in the app. So: no token is 401 `unauthorized`,
+ * and a signed-in user who has not picked a username yet is 403
+ * `profileRequired`.
+ *
+ * The rest is `publishGameForAuthor`, shared with the web so the two cannot
+ * disagree on what may be published: the terms error (403), and 422 with the
+ * error string as is for the snapshot's field errors, `illegal_moves` and a
+ * blocked word in the title or description (`moderation.inappropriateContent`).
+ * A body that is not a JSON object is 400 `invalid_input`.
+ *
+ * The app plays Stockfish only, so an `engine` of any other kind is 422
+ * `invalid_engine`, as `games/results` refuses a Maia report. The app keeps
+ * no seeded setup prefix and no archive of undone moves, so `setupPlies` and
+ * `undoneLogs` are never passed on, whatever the body holds.
+ *
+ * Rate limited per member with the web's per-IP publish budget.
+ */
+export async function POST(request: Request) {
+  return withMobileErrors('games/shared', async () => {
+    const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.publishGame });
+    if (!auth.ok) return auth.response;
+    const userId = auth.user.id;
+    if (!(await userHasProfile(userId))) return mobileError('profileRequired', 403);
+
+    const body = await readJsonBody(request);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return mobileError('invalid_input', 400);
+    }
+    const input = toPublishGameInput(
+      body as Partial<Record<keyof MobilePublishGameRequest, unknown>>
+    );
+    if (!input) return mobileError('invalid_engine', 422);
+
+    const result = await publishGameForAuthor({ authorId: userId, input });
+    if (!result.ok) {
+      const status =
+        result.error === TERMS_ACCEPTANCE_REQUIRED_ERROR || result.error === 'forbidden'
+          ? 403
+          : 422;
+      return mobileError(result.error, status);
+    }
+    return mobileJson(
+      {
+        id: result.id,
+        grantedRanks: result.grantedRanks.map((rank) => rank.slug),
+      } satisfies MobilePublishGameResponse,
+      { status: 201 }
+    );
+  });
+}
+
+/**
+ * The request as the shared publish core reads it, or null for an engine
+ * that is not Stockfish. The remaining fields go through unchecked: the core
+ * validates every one of them.
+ */
+function toPublishGameInput(
+  body: Partial<Record<keyof MobilePublishGameRequest, unknown>>
+): PublishGameInput | null {
+  const engine = body.engine as Partial<MobilePublishGameRequest['engine']> | null | undefined;
+  if (!engine || typeof engine !== 'object' || engine.kind !== 'stockfish') return null;
+  return {
+    title: body.title,
+    description: body.description,
+    moves: body.moves,
+    startingFen: body.startingFen,
+    playerColor: body.playerColor,
+    engineConfig: { kind: 'stockfish', skillLevel: engine.skillLevel },
+    result: body.result,
+    operationLogs: body.operationLogs,
+    operationTotals: body.operationTotals,
+    playSettings: body.playSettings,
+    playSettingsLog: body.playSettingsLog,
+  } as PublishGameInput;
+}
+
+export const OPTIONS = mobilePreflight;
