@@ -40,8 +40,15 @@ const LIST_SKELETON_ROWS = 6;
  * read on the server (so one read from home's list is cleared too). A
  * member notification (`MemberNotificationRow`) opens the actor's profile
  * for a follow or a like on the player's arrival card, the board for a like
- * on their leaderboard entry, and the announcement for a like on or a reply
- * to their comment under it, and is marked read by its id as it opens. Each
+ * on their leaderboard entry, the announcement for a like on or a reply to
+ * their comment under it, and the published game for what was done to it or
+ * to the player's comment on it, and is marked read by its id as it opens.
+ * A notification about a comment on a game opens the game on the comment's
+ * move with the comment scrolled into view and briefly highlighted
+ * (`/play/shared/[id]?comment=<id>&ply=<n>`, no `ply` for a comment on the
+ * game as a whole); when the comment is no longer there to show (deleted,
+ * not yet through the text check, its author blocked since) the game opens
+ * on that move all the same. A like on the game opens the game. Each
  * row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *
@@ -140,6 +147,26 @@ export default function NotificationsScreen() {
         router.push({
           pathname: "/announcements/[slug]",
           params: { slug: notification.slug, title: notification.title },
+        });
+        return;
+      case "gameComment":
+      case "gameCommentReply":
+      case "gameCommentLike":
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: {
+            id: notification.gameId,
+            comment: notification.commentId,
+            ...(notification.ply === null
+              ? {}
+              : { ply: String(notification.ply) }),
+          },
+        });
+        return;
+      case "gameLike":
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: { id: notification.gameId },
         });
         return;
     }

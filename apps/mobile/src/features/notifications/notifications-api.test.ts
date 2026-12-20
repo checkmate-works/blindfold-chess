@@ -43,7 +43,7 @@ describe("fetchNotificationPage", () => {
     );
     await fetchNotificationPage(2, "pt-BR");
     expect(api).toHaveBeenCalledWith(
-      "/notifications?page=2&locale=pt-BR&kinds=announcement,member",
+      "/notifications?page=2&locale=pt-BR&kinds=announcement,member,game",
     );
   });
 
@@ -93,6 +93,62 @@ describe("fetchNotificationPage", () => {
     });
   });
 
+  it("keeps the game notifications, with the comment and its move, and drops a malformed one", async () => {
+    const gameComment = {
+      ...base,
+      id: "g-1",
+      kind: "gameComment",
+      actor,
+      gameId: "game-1",
+      commentId: "c-1",
+      ply: 12,
+    };
+    const gameCommentReply = {
+      ...gameComment,
+      id: "g-2",
+      kind: "gameCommentReply",
+      commentId: "c-2",
+      ply: null,
+    };
+    const gameCommentLike = {
+      ...gameComment,
+      id: "g-3",
+      kind: "gameCommentLike",
+      ply: 0,
+    };
+    const gameLike = {
+      ...base,
+      id: "g-4",
+      kind: "gameLike",
+      actor,
+      gameId: "game-1",
+    };
+    api.mockResolvedValue(
+      json({
+        items: [
+          gameComment,
+          gameCommentReply,
+          gameCommentLike,
+          gameLike,
+          { ...gameComment, id: "g-5", commentId: undefined },
+          { ...gameComment, id: "g-6", ply: -1 },
+          { ...gameComment, id: "g-7", ply: "3" },
+          { ...gameComment, id: "g-8", ply: undefined },
+          { ...gameLike, id: "g-9", gameId: 5 },
+        ],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+      items: [gameComment, gameCommentReply, gameCommentLike, gameLike],
+      page: 1,
+      totalPages: 1,
+      unreadCount: 0,
+    });
+  });
+
   it("draws an actor without a checked avatar with none", async () => {
     const { avatarUrl: _omitted, ...withoutAvatar } = actor;
     api.mockResolvedValue(
@@ -126,7 +182,7 @@ describe("fetchUnreadNotificationCount", () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
     expect(api).toHaveBeenCalledWith(
-      "/notifications/unread-count?kinds=announcement,member",
+      "/notifications/unread-count?kinds=announcement,member,game",
     );
   });
 
@@ -140,7 +196,7 @@ describe("fetchUnreadNotificationCount", () => {
 
 describe("markNotificationsRead", () => {
   it("posts the slug, the id, or all, and reads the count left", async () => {
-    const path = "/notifications/read?kinds=announcement,member";
+    const path = "/notifications/read?kinds=announcement,member,game";
     api.mockResolvedValue(json({ unreadCount: 1 }));
     await expect(markNotificationsRead({ slug: "app-release" })).resolves.toBe(
       1,
