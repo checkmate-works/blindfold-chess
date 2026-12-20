@@ -37,7 +37,10 @@ type Loaded = {
   rows: LeaderboardListRow[];
   /** The last page read, whose counts say whether there is another. */
   last: LeaderboardPage;
-  /** The viewer's own row and whether they are hidden, from page 1. */
+  /**
+   * The viewer's own row, from page 1 or sent apart when it is on a later
+   * page, and whether they are hidden.
+   */
   viewerEntry: LeaderboardEntry | null;
   viewerHidden: boolean;
   /** The "Show more" request: none, in flight, or failed. */
@@ -136,7 +139,13 @@ export function LeaderboardScreen({
       status: "loaded",
       rows: keyedRows(result),
       last: result,
-      viewerEntry: result.viewerEntry,
+      // The server sends the viewer's row apart only when it falls on
+      // another page; on page 1 it is one of the entries. "Your rank"
+      // shows it either way, as the web does.
+      viewerEntry:
+        result.viewerEntry ??
+        result.entries.find((entry) => entry.self) ??
+        null,
       viewerHidden: result.viewerHidden,
       more: "idle",
     });
