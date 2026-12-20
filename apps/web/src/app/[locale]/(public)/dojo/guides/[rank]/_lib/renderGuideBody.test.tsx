@@ -158,6 +158,14 @@ vi.mock('@/app/[locale]/(public)/dojo/guides/_components/GuidePageFooter', () =>
   ),
 }));
 
+// The read marker reads the session (`useAuth`), which these tests have no
+// provider for; the stand-in shows which page it would report.
+vi.mock('@/app/[locale]/(public)/dojo/guides/_components/GuidePageReadMarker', () => ({
+  GuidePageReadMarker: ({ rank, page }: { rank: string; page: number }) => (
+    <span data-testid="guide-page-read-marker" data-rank={rank} data-page={page} />
+  ),
+}));
+
 // Swap the shared UI primitives for minimal stand-ins.
 vi.mock('@/app/[locale]/_components', () => ({
   Divider: () => <hr data-testid="divider" />,
@@ -219,6 +227,15 @@ describe('renderGuideBody — flat layer', () => {
     );
     const pag = screen.getByTestId('pagination-nav');
     expect(pag.getAttribute('data-total')).toBe('3');
+  });
+
+  it('marks the page it shows as read for the dojo', async () => {
+    await renderAsync(
+      renderGuideBody({ kind: 'flat', locale: 'en', slug: 'mukyu', pageNumber: 2 })
+    );
+    const marker = screen.getByTestId('guide-page-read-marker');
+    expect(marker.dataset.rank).toBe('mukyu');
+    expect(marker.dataset.page).toBe('2');
   });
 
   it('does NOT render pagination for a single-page flat guide', async () => {
@@ -322,5 +339,40 @@ describe('renderGuideBody — chapter-list layer', () => {
     await expect(
       renderGuideBody({ kind: 'chapter-list', locale: 'en', slug: 'mukyu' })
     ).rejects.toThrow(/chapter-list.*requires a chaptered guide/);
+  });
+});
+
+describe('renderGuideBody — chapter-body layer', () => {
+  beforeEach(() => {
+    syntheticGuide = {
+      format: 'chaptered',
+      chapters: [
+        {
+          slug: 'diagonal',
+          title: 'Diagonal',
+          description: 'Diagonal intro',
+          pages: [{ paragraphs: ['a'] }, { paragraphs: ['b'] }],
+        },
+        {
+          slug: 'maneuvering',
+          title: 'Maneuvering',
+          description: 'Maneuvering intro',
+          pages: [{ paragraphs: ['c'] }, { paragraphs: ['d'] }],
+        },
+      ],
+    };
+  });
+
+  it("marks a later chapter's page read by its number across the whole guide", async () => {
+    await renderAsync(
+      renderGuideBody({
+        kind: 'chapter-body',
+        locale: 'en',
+        slug: 'mukyu',
+        chapterSlug: 'maneuvering',
+        pageNumber: 2,
+      })
+    );
+    expect(screen.getByTestId('guide-page-read-marker').dataset.page).toBe('4');
   });
 });
