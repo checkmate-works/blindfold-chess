@@ -1433,6 +1433,13 @@
     "filterLabel": "Filter by practice",
     "tryChallenge": "Try This Challenge"
   },
+  "expLeaderboard": {
+    "title": "Exp Leaderboard",
+    "level": "Level {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "No one has earned Exp in this period yet.",
+    "listNote": "The 50 players who earned the most Exp in the period. A player's level comes from all of their Exp."
+  },
   "moderation": {
     "report": {
       "action": "Report",

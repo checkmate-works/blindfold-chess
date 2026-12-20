@@ -1433,6 +1433,13 @@
     "filterLabel": "練習で絞り込む",
     "tryChallenge": "この種目にチャレンジ"
   },
+  "expLeaderboard": {
+    "title": "Exp ランキング",
+    "level": "レベル {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "この期間に Exp を獲得したプレイヤーはまだいません。",
+    "listNote": "期間中に獲得した Exp の上位 50 人です。レベルは累計の Exp で決まります。"
+  },
   "moderation": {
     "report": {
       "action": "通報する",

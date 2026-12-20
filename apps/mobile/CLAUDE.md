@@ -11,8 +11,9 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in five places:** the challenge leaderboards
-  (`app/leaderboard/[module]/[key].tsx`), the author line on a featured
+- **Other members appear in five places:** the leaderboards (each
+  challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
+  ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
   an announcement (`features/announcements/AnnouncementComments.tsx`), the
@@ -174,8 +175,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - A screen's move input (keypad, voice, and switching between them):
   `features/move-input/useMoveInput.ts`
 - Leaderboards, reporting and blocking: `app/leaderboard/[module]/[key].tsx`,
+  `app/leaderboard/exp.tsx`, their rows' `features/leaderboard/RankedPlayerRow.tsx`,
   `features/moderation/PlayerActionsSheet.tsx`; the server side
-  `apps/web/src/lib/mobile-api/leaderboard.ts`
+  `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
 - A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
 - A member's profile: `app/members/[username].tsx`, opened through

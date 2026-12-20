@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import {
   FilterChips,
   LIST_ICON_SIZE,
+  ListIcon,
   ListRow,
   ListSection,
   PracticeListIcon,
@@ -41,6 +42,12 @@ const ALL = "all";
  * Above the list, chips choose the period and narrow the list to one
  * practice's boards, as the web's leaderboard list does. The practice chips
  * are drawn once the boards are in, from the practices they name.
+ *
+ * Between the period chips and the practice chips, a section of one row
+ * opens the Exp ranking (`app/leaderboard/exp.tsx`) for the same period,
+ * with the user's place in it. It sits above the practice chips because it
+ * belongs to no practice, and the web's list has the same row in the same
+ * place.
  */
 export default function RanksScreen() {
   const { t } = useTranslation();
@@ -137,6 +144,31 @@ export default function RanksScreen() {
             testID="ranks-period"
           />
         </View>
+        <ListSection>
+          {/* The row opens the ranking even when the ranks failed to load,
+              since the ranking reads its own page; only the place is then
+              unknown. */}
+          {ranks === null && !failed ? (
+            <SkeletonListRow index={0} leadingSize={LIST_ICON_SIZE} />
+          ) : (
+            <ListRow
+              title={t("expLeaderboard.title")}
+              leading={<ListIcon ionicon="sparkles" tone="purple" />}
+              value={
+                ranks?.expRank == null
+                  ? t("leaderboard.noRank")
+                  : t("ownRanks.rank", { rank: ranks.expRank })
+              }
+              onPress={() =>
+                router.push({
+                  pathname: "/leaderboard/exp",
+                  params: { period },
+                })
+              }
+              testID="ranks-exp"
+            />
+          )}
+        </ListSection>
         {practices.length > 1 && (
           <View style={styles.chips}>
             <FilterChips

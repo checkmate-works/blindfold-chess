@@ -6139,7 +6139,6 @@
       "board_symmetry": "Simetria do Tabuleiro",
       "route_planner": "Planejador de Rotas"
     },
-    "scoreLeaderboardSection": "Ranking de Pontuação",
     "rankLabel": "Sua Posição: #{rank}",
     "notRanked": "Sem posição",
     "rankValue": "#{rank}",
@@ -6154,10 +6153,6 @@
       "message": "Participe do ranking!",
       "description": "Crie uma conta gratuita para acompanhar suas pontuações e competir com outros jogadores.",
       "cta": "Cadastro Gratuito"
-    },
-    "tabs": {
-      "score": "Pontuação",
-      "exp": "Exp"
     },
     "playerActions": {
       "open": "Denunciar ou bloquear {name}",

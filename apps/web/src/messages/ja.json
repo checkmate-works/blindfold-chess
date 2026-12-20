@@ -6139,7 +6139,6 @@
       "board_symmetry": "ボードの対称性",
       "route_planner": "ルートプランナー"
     },
-    "scoreLeaderboardSection": "スコアランキング",
     "rankLabel": "あなたの順位: 第{rank}位",
     "notRanked": "ランク外",
     "rankValue": "{rank}位",
@@ -6154,10 +6153,6 @@
       "message": "ランキングに参加しよう！",
       "description": "無料アカウントを作成して、スコアを記録し他のプレイヤーと競い合いましょう。",
       "cta": "無料登録"
-    },
-    "tabs": {
-      "score": "スコア",
-      "exp": "Exp"
     },
     "playerActions": {
       "open": "{name} を通報・ブロック",
