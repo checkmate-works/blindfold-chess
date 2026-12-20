@@ -659,6 +659,11 @@ export type MobileSharedGameSummary = {
    * viewer's own until the check passes it, which is when others see it.
    */
   checked: boolean;
+  /**
+   * Comments that passed the text check and are not deleted. Counted once for
+   * everyone, not per viewer. Absent from a server that predates comments.
+   */
+  commentCount?: number;
 };
 
 /** `GET /games/shared?sort=&page=&locale=` and `GET /games/shared/mine?page=&locale=`. */
@@ -706,3 +711,47 @@ export type MobileUpdateSharedGameRequest = {
   title: string;
   description?: string | null;
 };
+
+/** One comment on a published game, as the signed-in member may see it. */
+export type MobileGameComment = {
+  /** The `game_comments` id: what a report (`targetType: "game_comment"`) and a like name. */
+  id: string;
+  /** 0-based index of the move it is about; `null` for the game as a whole. A reply has its parent's. */
+  ply: number | null;
+  /** The comment this one answers; `null` for a top-level comment. */
+  parentId: string | null;
+  /** The top-level comment of its thread; `null` for a top-level comment. */
+  threadId: string | null;
+  /** Plain text. Never Markdown; the app draws it as written. */
+  body: string;
+  /** ISO 8601. */
+  createdAt: string;
+  edited: boolean;
+  likeCount: number;
+  liked: boolean;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  self: boolean;
+  /**
+   * The text check has passed the current body. Always true for another
+   * member's comment; false on the viewer's own until the check passes it,
+   * which is when others see it.
+   */
+  checked: boolean;
+};
+
+/** `GET /games/shared/[id]/comments`: oldest first within a thread, threads oldest first. */
+export type MobileGameCommentsResponse = { comments: MobileGameComment[] };
+
+/** `POST /games/shared/[id]/comments`. `ply` is ignored for a reply. */
+export type MobileGameCommentCreateRequest = {
+  body: string;
+  ply?: number | null;
+  parentId?: string | null;
+};
+
+/** 201: the comment as the viewer now sees it (`self: true`, `checked: false`). */
+export type MobileGameCommentCreateResponse = { comment: MobileGameComment };
+
+/** `PATCH /games/shared/[id]/comments/[commentId]`. */
+export type MobileGameCommentEditRequest = { body: string };
