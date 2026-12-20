@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
+import { CHART_TOOLTIP_ITEM_STYLE, CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
 import {
   CartesianGrid,
   Legend,
@@ -184,6 +184,7 @@ export function KpiOverview({ metrics, labels }: Props) {
               />
               <Tooltip
                 contentStyle={CHART_TOOLTIP_STYLE}
+                itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                 labelFormatter={(label) => String(label)}
                 // The previous period's point belongs to another date than the
                 // tooltip's heading, so its row names that date.
@@ -194,31 +195,39 @@ export function KpiOverview({ metrics, labels }: Props) {
                     : [value, name];
                 }}
               />
-              <Legend />
+              {/* Recharts paints each legend label in its series' colour; the
+                  swatch beside it already carries that, and the comparison
+                  grey is too faint to read as text. */}
+              <Legend
+                formatter={(value) => (
+                  <span style={{ color: 'var(--color-foreground)' }}>{value}</span>
+                )}
+              />
               {/* Drawn first so the selected period's line lies on top of it.
-                  Dashed as well as lighter: in the monochrome admin palette
-                  the two lines must differ by shape, not by grey alone.
+                  Grey and dashed against the selected period's solid blue, so
+                  the two lines differ by shape as well as by colour and stay
+                  apart for a reader who cannot tell the colours apart.
                   `plainline` carries the dash into the legend swatch. */}
               <Line
                 type="monotone"
                 dataKey="previous"
                 name={labels.previousPeriod}
                 legendType="plainline"
-                stroke="var(--color-chart-1)"
+                stroke="var(--color-chart-2)"
                 strokeWidth={1.5}
                 strokeDasharray="6 4"
                 dot={false}
-                activeDot={{ fill: 'var(--color-chart-1)', r: 4 }}
+                activeDot={{ fill: 'var(--color-chart-2)', r: 4 }}
               />
               <Line
                 type="monotone"
                 dataKey="current"
                 name={labels.thisPeriod}
                 legendType="plainline"
-                stroke="var(--color-chart-2)"
+                stroke="var(--color-chart-1)"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ fill: 'var(--color-chart-2)', r: 5 }}
+                activeDot={{ fill: 'var(--color-chart-1)', r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>

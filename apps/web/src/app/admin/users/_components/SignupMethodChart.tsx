@@ -1,6 +1,6 @@
 'use client';
 
-import { CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
+import { CHART_TOOLTIP_ITEM_STYLE, CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
 import { HorizontalCountBarChart } from '@/app/admin/_components/HorizontalCountBarChart';
 import { Tooltip, YAxis } from 'recharts';
 
@@ -41,6 +41,7 @@ export function SignupMethodChart({ data, labels, methodNames, onBarClick }: Pro
           formatter={(value) => [`${value} ${labels.users}`, '']}
           labelFormatter={(label) => methodNames[String(label)] ?? String(label)}
           contentStyle={CHART_TOOLTIP_STYLE}
+          itemStyle={CHART_TOOLTIP_ITEM_STYLE}
         />
       }
       onBarClick={
