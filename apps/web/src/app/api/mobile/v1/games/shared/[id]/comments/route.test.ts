@@ -46,8 +46,10 @@ vi.mock('@/lib/mobile-api/shared-games', () => ({
 }));
 
 const loadMobileGameComments = vi.fn();
+const isMobileGameCommentShown = vi.fn();
 vi.mock('@/lib/mobile-api/game-comments', () => ({
   loadMobileGameComments: (...args: unknown[]) => loadMobileGameComments(...args),
+  isMobileGameCommentShown: (...args: unknown[]) => isMobileGameCommentShown(...args),
 }));
 
 const GAME_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
@@ -86,6 +88,7 @@ describe('POST /api/mobile/v1/games/shared/[id]/comments', () => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     userHasProfile.mockReset().mockResolvedValue(true);
     isMobileSharedGameShown.mockReset().mockResolvedValue(true);
+    isMobileGameCommentShown.mockReset().mockResolvedValue(true);
     addGameCommentForUser.mockReset().mockResolvedValue(stored());
     getGameCommentThreadId.mockReset();
     checkGameCommentTextNow.mockReset().mockResolvedValue(undefined);
@@ -144,6 +147,28 @@ describe('POST /api/mobile/v1/games/shared/[id]/comments', () => {
       expect.objectContaining({ ply: null, parentId: PARENT_ID })
     );
     expect(getGameCommentThreadId).toHaveBeenCalledWith(PARENT_ID);
+    expect(isMobileGameCommentShown).toHaveBeenCalledWith('u1', GAME_ID, PARENT_ID);
+  });
+
+  it("answers 404 notFound for a reply to a comment the member's list does not send, writing nothing", async () => {
+    isMobileGameCommentShown.mockResolvedValueOnce(false);
+
+    const response = await post({ body: 'hello', parentId: PARENT_ID });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'notFound' });
+    expect(isMobileGameCommentShown).toHaveBeenCalledWith('u1', GAME_ID, PARENT_ID);
+    expect(addGameCommentForUser).not.toHaveBeenCalled();
+  });
+
+  it('does not look up a parent for a top-level comment, nor for a parent id that is not a UUID', async () => {
+    await post({ body: 'hello', ply: 3 });
+    await post({ body: 'hello', parentId: 'nope' });
+
+    expect(isMobileGameCommentShown).not.toHaveBeenCalled();
+    expect(addGameCommentForUser).toHaveBeenLastCalledWith(
+      'u1',
+      expect.objectContaining({ parentId: 'nope' })
+    );
   });
 
   it('answers 404 notFound for a game the app may not show the member, writing nothing', async () => {

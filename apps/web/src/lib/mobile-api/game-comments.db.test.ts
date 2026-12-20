@@ -144,6 +144,28 @@ describe('mobile game comments in PostgreSQL', () => {
     expect(await isMobileGameCommentShown(viewer, id, reported)).toBe(false);
   });
 
+  it('lets the viewer reply only to a comment their list sends them', async () => {
+    const blocked = randomUUID();
+    await profile(blocked, 'blocked');
+    state.blockedIds = [blocked];
+    const id = await game(author);
+    const otherGame = await game(author);
+
+    const shown = await comment(id, author);
+    const ownUnchecked = await comment(id, viewer, { checked: false });
+    const byBlocked = await comment(id, blocked);
+    const othersUnchecked = await comment(id, author, { checked: false });
+    const deleted = await comment(id, author, { deleted: true });
+    const onOtherGame = await comment(otherGame, author);
+
+    expect(await isMobileGameCommentShown(viewer, id, shown)).toBe(true);
+    expect(await isMobileGameCommentShown(viewer, id, ownUnchecked)).toBe(true);
+    expect(await isMobileGameCommentShown(viewer, id, byBlocked)).toBe(false);
+    expect(await isMobileGameCommentShown(viewer, id, othersUnchecked)).toBe(false);
+    expect(await isMobileGameCommentShown(viewer, id, deleted)).toBe(false);
+    expect(await isMobileGameCommentShown(viewer, id, onOtherGame)).toBe(false);
+  });
+
   it('answers undefined when the game itself may not be shown to the viewer', async () => {
     const id = await game(author);
     await comment(id, author);

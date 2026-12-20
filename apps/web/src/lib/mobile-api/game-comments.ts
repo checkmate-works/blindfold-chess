@@ -355,7 +355,7 @@ export async function loadMobileGameComments(
 /**
  * Whether the comment `commentId` on the game `gameId` is one the comment
  * list would send `viewerId`: the same read, so a route that acts on one
- * comment (a like) cannot reach a comment the app never showed, or tell the
+ * comment (a like, a reply) cannot reach a comment the app never showed, or tell the
  * viewer that a hidden one exists.
  */
 export async function isMobileGameCommentShown(

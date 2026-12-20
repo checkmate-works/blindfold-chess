@@ -16,7 +16,7 @@ import {
   getGameCommentThreadId,
 } from '@/lib/games/game-comment-writes';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
-import { loadMobileGameComments } from '@/lib/mobile-api/game-comments';
+import { isMobileGameCommentShown, loadMobileGameComments } from '@/lib/mobile-api/game-comments';
 import {
   mobileError,
   mobileJson,
@@ -26,6 +26,7 @@ import {
 } from '@/lib/mobile-api/response';
 import { isMobileSharedGameShown } from '@/lib/mobile-api/shared-games';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { UUID_RE } from '@/lib/validations/uuid';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,7 +67,11 @@ export async function GET(request: Request, { params }: Params) {
  * registered member who is not suspended (401 signed out, 403 `banned` /
  * `profileRequired`). The game must be one the app may show the member,
  * which is narrower than the web's public games; 404 `notFound` otherwise,
- * the answer its page gives. The rest is `addGameCommentForUser`, shared
+ * the answer its page gives. A reply's parent must likewise be a comment the
+ * app's list sends the member, the rule a like is held to, so a reply cannot
+ * reach a comment the app hid (blocked, unchecked, reported, deleted) or tell
+ * the member that one exists: 404 `notFound` otherwise. The web's own replies
+ * keep the web's rule. The rest is `addGameCommentForUser`, shared
  * with the web, its refusals answered by `gameCommentWriteErrorStatus`. A
  * body that is not a JSON object is 400 `invalid_input`.
  *
@@ -92,6 +97,12 @@ export async function POST(request: Request, { params }: Params) {
     if (!(await isMobileSharedGameShown(userId, id))) return mobileError('notFound', 404);
 
     const isReply = fields.parentId != null;
+    const parentHidden =
+      typeof fields.parentId === 'string' &&
+      UUID_RE.test(fields.parentId) &&
+      !(await isMobileGameCommentShown(userId, id, fields.parentId));
+    if (parentHidden) return mobileError('notFound', 404);
+
     const result = await addGameCommentForUser(userId, {
       gameId: id,
       // A reply takes its parent's ply; whatever the app sent must not refuse it.
