@@ -60,10 +60,8 @@ async function write(
 }
 
 /**
- * What a report names: a member (`user`, by `userId`), one comment of
- * theirs under an announcement (`topic_post`, by the comment's id), a game
- * they published (`game`, by the game's id), or one comment of theirs on a
- * published game (`game_comment`, by the comment's id).
+ * What a report names: a member by their `userId`, or one item of theirs by
+ * its own id.
  *
  * A comment or a published game is reported as itself rather than as its
  * author so that the moderators receive its text (a comment's body, a game's

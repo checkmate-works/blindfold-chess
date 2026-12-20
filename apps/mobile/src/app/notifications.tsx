@@ -44,11 +44,10 @@ const LIST_SKELETON_ROWS = 6;
  * their comment under it, and the published game for what was done to it or
  * to the player's comment on it, and is marked read by its id as it opens.
  * A notification about a comment on a game opens the game on the comment's
- * move with the comment scrolled into view and briefly highlighted
- * (`/play/shared/[id]?comment=<id>&ply=<n>`, no `ply` for a comment on the
- * game as a whole); when the comment is no longer there to show (deleted,
- * not yet through the text check, its author blocked since) the game opens
- * on that move all the same. A like on the game opens the game. Each
+ * move with the comment scrolled into view and briefly highlighted; when
+ * the comment is no longer there to show (deleted, not yet through the text
+ * check, its author blocked since) the game opens on that move all the
+ * same. A like on the game opens the game. Each
  * row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *

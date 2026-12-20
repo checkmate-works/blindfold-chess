@@ -32,8 +32,7 @@ export type PlayerActionsSheetProps = {
   /**
    * A report went through (also when the server already had it), with the
    * id it named: the comment's or the game's for a `reportTarget`, the
-   * member's otherwise. A screen listing comments or published games takes
-   * the reported one off at once.
+   * member's otherwise, so the screen can take the reported one off at once.
    */
   onReported?: (targetId: string) => void;
 };
@@ -66,7 +65,7 @@ const INITIAL_STATE: SheetState = {
  * Report or block another member: the sheet behind the "⋯" button on a
  * leaderboard row, on a featured problem's author line, on another
  * member's comment under an announcement, on another member's published
- * game (its row in the list and its page), and beside the name on a
+ * game, and beside the name on a
  * member's profile (which is where a notification about another member
  * reaches it).
  *
@@ -80,10 +79,8 @@ const INITIAL_STATE: SheetState = {
  * - **Report** turns the same sheet into a form: one of seven reasons (the
  *   web's), details that `other` requires, at most 1000 characters. It goes
  *   to `POST /reports` as `targetType: "user"`, or, opened from a comment
- *   or a published game (the player's `reportTarget`), as
- *   `targetType: "topic_post"` naming a comment under an announcement,
- *   `targetType: "game_comment"` naming a comment on a published game, or
- *   `targetType: "game"` naming the game. Once sent (also when the
+ *   or a published game, naming that comment or game (the player's
+ *   `reportTarget`). Once sent (also when the
  *   server already had the report), the sheet thanks the player, says
  *   reports are reviewed within 24 hours, offers to block the member too,
  *   and links to the contact page in the browser, so the published contact
@@ -104,9 +101,7 @@ const INITIAL_STATE: SheetState = {
  * sheet then says it reports the comment (its title, and a line under
  * Report), and `onReported` lets the screen take the comment off at once.
  * A published game's "⋯" works the same way: the report names the game
- * (its title and description are the evidence), Block its author. The
- * props a comment or a game adds are optional, so the leaderboard and the
- * author line use the sheet as before.
+ * (its title and description are the evidence), Block its author.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed

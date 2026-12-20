@@ -62,9 +62,8 @@ import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 export type GameReviewProps = {
   game: ReviewedGame;
   /**
-   * The game as PGN, shown under its toggle. The screen builds it
-   * (`reviewedGamePgn`): the players' names are the screen's, and its own
-   * actions (share, recall) use the same text.
+   * The game as PGN, shown under its toggle. The screen builds it: the
+   * players' names are the screen's, and its own actions use the same text.
    */
   pgn: string;
   /**
@@ -82,15 +81,10 @@ export type GameReviewProps = {
    * (resume, recall). Without one the page runs to the bottom edge.
    */
   footer?: ReactNode;
-  /**
-   * Drawn last over the scrolling page, above the bottom bar: the screen's
-   * snackbar (`ScreenNoticeSnackbar`).
-   */
+  /** Drawn last over the scrolling page, above the bottom bar: a snackbar. */
   notice?: ReactNode;
   /**
-   * Whose game it is: `self` (the default) for the viewer's own, `other` for
-   * another member's published game. The rows that name the player
-   * ("You played", "Your moves", "How you played") say "you" only for the
+   * Whose game it is: the rows that name the player say "you" only for the
    * viewer's own game, and speak of the player otherwise.
    */
   player?: ReviewPlayer;
@@ -114,8 +108,8 @@ export type GameReviewProps = {
   belowMoves?: (view: ReviewView) => ReactNode;
   /**
    * The moves, by index into `moves`, that carry a comment mark in the list
-   * (`commentMoveMark`, a glyph after the move, apart from the aid dots
-   * before it), explained in the legend under it.
+   * (a glyph after the move, apart from the aid dots before it), explained
+   * in the legend under it.
    */
   commentedMoveIndexes?: ReadonlySet<number>;
 };
@@ -141,8 +135,9 @@ export type ReviewView = {
   readonly scrollIntoView: (view: ViewInstance | null) => void;
 };
 
-/** What `scrollIntoView` leaves between the view and the screen's edge. */
 const SCROLL_INTO_VIEW_MARGIN = spacing.md;
+/** `ListSection`'s own gap between its heading and its panel. */
+const LIST_SECTION_TITLE_GAP = 12;
 
 /**
  * One game, reviewed: its board stepped through from the start to the end
@@ -151,17 +146,11 @@ const SCROLL_INTO_VIEW_MARGIN = spacing.md;
  * settings it started under and their changes) and its PGN, followed by
  * whatever the screen does with the game.
  *
- * Both a game saved on the device (`app/play/games/[id].tsx`) and a game a
- * member published are reviewed here, from the one `ReviewedGame` shape
- * either converts to. They hold the same records (per-move operation logs,
- * the start-of-game display settings and their change log), and the board,
- * the move list and the record sections are already built out for them:
- * two screens drawing them apart would let a fix reach only one. What each
- * screen does with the game (resume, recall, share, delete, publish, its
- * words for the opponent) comes in through `facts`, `actions` and `footer`;
- * a published game's comments through `belowBoard`, `belowMoves` and
- * `commentedMoveIndexes`, and whose game it is through `player`. Every one
- * of them is optional, so the device's own game screen sets none.
+ * Both a game saved on the device and a game a member published are
+ * reviewed here, from the one `ReviewedGame` shape either converts to: they
+ * hold the same records, and two screens drawing them apart would let a fix
+ * reach only one. What differs per screen comes in through the optional
+ * props.
  *
  * The board comes first and the moves straight under it, so a move tapped
  * in the list and the board it moves stay close together; a move that took
@@ -196,18 +185,15 @@ export function GameReview({
     [moves, startingFen],
   );
   const lastPly = lastPlyOf(positions);
-  // Opens on the final position: how the game ended, or where it was left;
-  // or on the position the screen was asked to show.
-  const { ply, playing, goTo, togglePlay } = useAutoReplay(
-    lastPly,
+  // Without a ply asked for, opens on how the game ended or where it was left.
+  const openingPly =
     initialPly === undefined
       ? lastPly
-      : Math.max(0, Math.min(initialPly, lastPly)),
-  );
+      : Math.max(0, Math.min(initialPly, lastPly));
+  const { ply, playing, goTo, togglePlay } = useAutoReplay(lastPly, openingPly);
   const [flipped, setFlipped] = useState(game.playerColor === "black");
-  // The flip is in the header, where the AI game, the recall and the puzzle
-  // have theirs; it also stays in reach there once the board has scrolled
-  // away under the moves.
+  // The flip is in the header, as on the other boards' screens; it also
+  // stays in reach there once the board has scrolled away.
   const navigation = useNavigation();
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -223,8 +209,7 @@ export function GameReview({
   }, [navigation, t]);
   const [pgnShown, setPgnShown] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  // The scrolling page's own height, which `scrollIntoView` scrolls within.
-  const viewportHeight = useRef(0);
+  const scrollViewportHeight = useRef(0);
 
   const logsByMoveIndex = useMemo(
     () =>
@@ -244,9 +229,8 @@ export function GameReview({
       ? t("gameHistory.sideLabel")
       : t("sharedGames.detail.sideLabel");
   const shownMoveIndex = moveIndexOfPly(ply);
+  const hasAidMarkers = markers.length > 0;
 
-  // A change in the settings record is far below the board: showing its
-  // position brings the board back into view.
   const showPly = (target: number) => {
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -258,7 +242,7 @@ export function GameReview({
     target.measureLayout(content, (_x, top, _width, height) => {
       const fromTop = top - SCROLL_INTO_VIEW_MARGIN;
       const fromBottom =
-        top + height + SCROLL_INTO_VIEW_MARGIN - viewportHeight.current;
+        top + height + SCROLL_INTO_VIEW_MARGIN - scrollViewportHeight.current;
       scrollView.scrollTo({
         y: Math.max(0, Math.min(fromTop, fromBottom)),
         animated: true,
@@ -279,7 +263,7 @@ export function GameReview({
           ref={scrollRef}
           contentContainerStyle={styles.content}
           onLayout={(event) => {
-            viewportHeight.current = event.nativeEvent.layout.height;
+            scrollViewportHeight.current = event.nativeEvent.layout.height;
           }}
         >
           <ReviewBoard
@@ -318,9 +302,9 @@ export function GameReview({
                   selectedIndex={shownMoveIndex}
                   onMovePress={(index) => goTo(plyOfMoveIndex(index))}
                   markColor={
-                    // A list with nothing to mark keeps its moves flush,
-                    // without the dots' empty column.
-                    markers.length > 0
+                    // Without markers the moves stay flush, with no empty
+                    // column for the dots.
+                    hasAidMarkers
                       ? (index) => {
                           const marker = aidMarkerOf(
                             logsByMoveIndex.get(index),
@@ -444,9 +428,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xl,
   },
-  // `ListSection`'s own gap between its heading and its panel.
   sectionTitle: {
-    marginBottom: 12,
+    marginBottom: LIST_SECTION_TITLE_GAP,
   },
   movesPanel: {
     paddingHorizontal: spacing.md,

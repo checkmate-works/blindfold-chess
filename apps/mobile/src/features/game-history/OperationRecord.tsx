@@ -24,7 +24,7 @@ export type ReviewPlayer = "self" | "other";
  * A speech-bubble glyph after the move, unlike the aid markers' coloured
  * dots before it: a different shape in a different place, so the two never
  * read as one another, which another colour of dot would. Grey, because
- * every aid colour (red, amber, blue, violet) already means an aid. An
+ * every aid colour already means an aid. An
  * Ionicons glyph rather than the 💬 emoji, which each platform draws in its
  * own colours and which a screen reader announces as "speech balloon"; the
  * move is read out with "has comments" instead.

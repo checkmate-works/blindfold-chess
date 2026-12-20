@@ -21,7 +21,6 @@ import {
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the play tab, the saved games and
  * a saved game's page, and settings (where signing out stays and deleting the account lands).
- * The publish form closes onto whichever of these opened it.
  *
  * Only the focused screen takes the notice, so while the session modal is
  * still up nothing below it does, and of two screens mounted under one

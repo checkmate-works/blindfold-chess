@@ -15,7 +15,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
 /**
  * Your Published Games (自分が公開した対局): the games the viewer published,
  * newest first, each opening its page, where it is edited or withdrawn.
- * Pushed on the root stack from the shared games list.
+ * Pushed on the root stack.
  *
  * The viewer's own games are listed whether the server's text check has
  * passed them yet or not; one it has not says "In review" on its row, since

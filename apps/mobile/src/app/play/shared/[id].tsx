@@ -61,19 +61,16 @@ import {
  * Shared Game (公開された対局): one game a member published, replayed, with
  * its title, description and author, its like, Share, and Report and Block
  * on the author's line (or, on the viewer's own game, editing and
- * withdrawing it). Pushed on the root stack from the shared games list and
- * the viewer's own published games, never as a modal: it leads on to a
- * member's profile and the publish form.
+ * withdrawing it). Pushed on the root stack, never as a modal: it leads on
+ * to a member's profile and the publish form.
  *
  * @description
  * The game is replayed by `GameReview`, the same review a game saved on this
- * device gets, from the one `ReviewedGame` shape (`reviewedGameOfShared`,
- * which checks the records that arrive untyped): two screens drawing the
- * board, the moves and the records apart would let a fix reach only one.
- * What only this page says comes in through its slots: the opponent as its
- * engine and Elo (a game published on the web may be a Maia game, which has
- * no skill level, so it is never put as a level), the opening, and under
- * the review the text, the author, the like and the actions.
+ * device gets: two screens drawing the board, the moves and the records
+ * apart would let a fix reach only one. What only this page says comes in
+ * through its slots. The opponent is put as its engine and Elo, never as a
+ * level: a game published on the web may be a Maia game, which has no skill
+ * level.
  *
  * The title and description are drawn as plain text, exactly as written: no
  * Markdown and no link detection, so an address a member wrote cannot be
@@ -93,7 +90,7 @@ import {
  *
  * A notification about a comment opens it as `?comment=<id>&ply=<n>`: the
  * board on the position after the comment's move, the comment scrolled into
- * sight under it and highlighted for a moment (`useGameComments`). A
+ * sight under it and highlighted for a moment. A
  * comment on the game as a whole has no `ply` and opens on the starting
  * position, where those comments are shown. A comment that cannot be shown
  * any more leaves the page as the game on that position.
@@ -196,6 +193,8 @@ export default function SharedGameScreen() {
  * comment on the game as a whole, shown at the starting position. Otherwise
  * (no `ply`, or not a move index) the review opens on the final position.
  */
+const MOVE_INDEX_PARAM = /^\d+$/;
+
 function initialPlyOfParams(
   param: string | undefined,
   commentId: string | undefined,
@@ -203,7 +202,7 @@ function initialPlyOfParams(
   if (param === undefined) {
     return commentId === undefined ? undefined : boardPlyOfCommentPly(null);
   }
-  if (!/^\d+$/.test(param)) return undefined;
+  if (!MOVE_INDEX_PARAM.test(param)) return undefined;
   return boardPlyOfCommentPly(Number(param));
 }
 
@@ -246,8 +245,8 @@ function SharedGameReview({
   });
 
   // Once the game is reported or its author blocked, it is not this
-  // viewer's to look at any more: back to the list, which reads itself
-  // again. Only once, as a report's "Block this member too" does both.
+  // viewer's to look at any more. Only once, as a report's "Block this
+  // member too" does both.
   const leave = () => {
     if (left.current) return;
     left.current = true;
@@ -447,9 +446,9 @@ function SharedGameReview({
               }}
               onBlocked={(userId) => {
                 notifySharedGamesChanged();
-                // A commenter's block takes their comments off; the
-                // author's takes the whole game away.
-                if (userId === author?.userId) leave();
+                // A commenter's block takes only their comments off.
+                const blockedAuthor = userId === author?.userId;
+                if (blockedAuthor) leave();
                 else comments.onBlocked(userId);
               }}
               // The Undo comes up on the list once this page has gone;
@@ -498,7 +497,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: "center",
   },
-  // A flat panel like the review's own sections: white, 1px border.
+  // A flat panel like the review's own sections.
   about: {
     borderWidth: 1,
     borderRadius: borderRadius.lg,

@@ -56,7 +56,7 @@ export type ReviewedGame = {
 
 /**
  * A game saved on the device, for its review. Its records were checked when
- * it was read from storage (`loadSavedGames`), so they are taken as they are.
+ * it was read from storage, so they are taken as they are.
  */
 export function reviewedGameOfSaved(game: SavedGame): ReviewedGame {
   return {
@@ -108,12 +108,9 @@ export function reviewedGameOfShared(game: SharedGameRecord): ReviewedGame {
   return {
     moves: game.moves,
     startingFen: game.startingFen ?? undefined,
-    setupPlies:
-      typeof game.setupPlies === "number" &&
-      Number.isInteger(game.setupPlies) &&
-      game.setupPlies > 0
-        ? game.setupPlies
-        : undefined,
+    setupPlies: isPositiveInteger(game.setupPlies)
+      ? game.setupPlies
+      : undefined,
     playerColor: game.playerColor,
     result: game.result,
     operationLogs:
@@ -127,10 +124,15 @@ export function reviewedGameOfShared(game: SharedGameRecord): ReviewedGame {
   };
 }
 
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+const PGN_RESULT_IN_PROGRESS = "*";
+
 /** PGN result token for the player's result and colour. */
 function resultToken(game: Pick<ReviewedGame, "result" | "playerColor">) {
-  // PGN's token for a game still being played.
-  if (game.result === undefined) return "*";
+  if (game.result === undefined) return PGN_RESULT_IN_PROGRESS;
   const winner = winnerSide(game.result, game.playerColor);
   if (winner === null) return "1/2-1/2";
   return winner === "white" ? "1-0" : "0-1";

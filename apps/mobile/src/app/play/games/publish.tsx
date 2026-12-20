@@ -40,9 +40,8 @@ const NO_RANKS: readonly string[] = [];
  * `PublishGameForm`. Either ends by going back to the screen it was opened
  * from, which says so (`gamePublished` / `sharedGameUpdated`).
  *
- * Opened only for a registered member: the entries (a saved game's page,
- * the finish sheet) lead a signed-out player, or one without a username, to
- * registration instead, because a game published without an account is
+ * Opened only for a registered member: its entries lead a signed-out
+ * player, or one without a username, to registration instead, because a game published without an account is
  * never shown in the app and its manage token would need a storage and
  * claim flow the app does not have.
  *
@@ -54,8 +53,7 @@ const NO_RANKS: readonly string[] = [];
  * the account are read again; the screen goes back once the sheet is
  * closed.
  *
- * Pushed on the root stack, never from inside the session modal: the
- * finish sheet closes the session first (`closeAndPush`).
+ * Pushed on the root stack, never from inside the session modal.
  */
 export default function PublishGameScreen() {
   const { gameId, sharedGameId } = useLocalSearchParams<{
@@ -147,10 +145,10 @@ function PublishSavedGame({ gameId }: { gameId: string }) {
       void refreshAccount();
       if (userId !== undefined) void syncDojoProgress(userId);
     }
-    // No rank the sheet can name (none, or only slugs this build does not
-    // know): nothing to announce, and a sheet that never opens would never
-    // close either, so the screen leaves at once.
-    if (rankUpHeadline(answer.grantedRanks) === undefined) {
+    // Only slugs this build does not know name no rank either. A sheet that
+    // never opens would never close, so the screen leaves at once.
+    const hasRankToAnnounce = rankUpHeadline(answer.grantedRanks) !== undefined;
+    if (!hasRankToAnnounce) {
       leave({ kind: "gamePublished" });
     }
     return null;

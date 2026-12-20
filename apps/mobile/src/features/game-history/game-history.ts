@@ -30,18 +30,11 @@ export type SavedGame = {
    */
   finishedAt: string;
   /**
-   * ISO timestamp of when the game was started: stamped by the session on
-   * the game's first save (a new game is saved from its first move on) and
-   * never changed after, so resuming or finishing it leaves it as it was.
-   * What the saved games' "created" order sorts by (`createdAtOf`).
-   *
-   * Kept by the store rather than trusted to every writer: `withGameAdded`
-   * keeps the value already stored over the one a later save carries, so a
-   * session that does not know it (one that resumed the game) cannot erase
-   * or move it. Absent on games saved before it was kept, and never filled
-   * in for them afterwards, since their start is not known; the "created"
-   * order then uses their last save (`finishedAt`) instead. A value that is
-   * not a string is dropped as the games are read, never the game with it.
+   * ISO timestamp of when the game was started: stamped on the game's first
+   * save and never changed after (the store keeps it, not every writer).
+   * Absent on games saved before it was kept, and never filled in for them
+   * afterwards, since their start is not known; the "created" order then
+   * uses their last save (`finishedAt`) instead.
    */
   createdAt?: string;
   playerColor: Side;
@@ -81,10 +74,7 @@ export type SavedGame = {
    * published ids apart, in `shared-game-store`) because the game exists
    * only on this device and the server never learns its local id, so only
    * the game can say it was published; a separate store would have to be
-   * kept in step with every deletion and restore of a game. Withdrawing
-   * removes it (`clearGamePublished`), which makes the game publishable
-   * again. A value that is not a string is dropped as the games are read,
-   * never the game with it.
+   * kept in step with every deletion and restore of a game.
    */
   sharedGameId?: string;
 };
@@ -248,7 +238,6 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
  * The replaced game's `sharedGameId` carries over to a `game` that has none:
  * the session writes the game it plays, which never knows it was published,
  * and a late write of it must not make a published game publishable twice.
- * Only `clearGamePublished` takes the id away.
  *
  * The replaced game's `createdAt` wins over the one `game` carries, and is
  * kept when `game` has none: a game's start is set once, by its first save,

@@ -12,11 +12,8 @@ export type ModeratedPlayer = {
   readonly name: string;
   /**
    * What a report from the sheet names, when it is something the member
-   * wrote rather than the member: a comment under an announcement
-   * (`topic_post`, by the comment's id), a game they published (`game`, by
-   * the game's id) or a comment on a published game (`game_comment`, by the
-   * comment's id). Absent, the report names the member (`user`). A block is
-   * always on the member, whatever the report names.
+   * wrote rather than the member, by its own id. Absent, the report names
+   * the member. A block is always on the member, whatever the report names.
    */
   readonly reportTarget?: Extract<
     ReportTarget,

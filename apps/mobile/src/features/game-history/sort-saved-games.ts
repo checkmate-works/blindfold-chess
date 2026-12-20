@@ -26,8 +26,7 @@ const UUID_V7 =
  * or `undefined` when nothing says.
  *
  * @description
- * The start the game records itself (`createdAt`, stamped on its first save
- * and kept through every resume and its finish) comes first. A game saved
+ * The start the game records itself (`createdAt`) comes first. A game saved
  * before that was kept has none and is never given one, so its start is read
  * from the id when the id carries one (a version 7 UUID), and otherwise
  * falls back to its last save (`finishedAt`), the latest it can have
@@ -49,11 +48,10 @@ export function createdAtOf(game: SavedGame): number | undefined {
 /**
  * `games` in the order `sort` names. `lastPlayed` is the stored order
  * itself, which every save keeps newest first, so it is returned as is.
- * `created` puts the latest start first ({@link createdAtOf}: the game's
- * own `createdAt`, or its last save for a game older than that field);
- * games whose start cannot be told
- * go last, and games that tie keep their stored order (the sort is stable),
- * so the list never reshuffles between two reads of the same games.
+ * `created` puts the latest start first ({@link createdAtOf}); games whose
+ * start cannot be told go last, and games that tie keep their stored order
+ * (the sort is stable), so the list never reshuffles between two reads of
+ * the same games.
  */
 export function sortSavedGames(
   games: readonly SavedGame[],

@@ -621,9 +621,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const hasBeenSaved = useRef(false);
   const lastSave = useRef<Promise<boolean>>(Promise.resolve(true));
   // A new game's start, stamped on its first save and sent unchanged with
-  // every save after it. A resumed game sends none: its start (or, for a
-  // game saved before starts were kept, the lack of one) is already stored,
-  // and `saveGame` keeps the stored value over whatever a save carries.
+  // every save after it. A resumed game sends none: its start (or the lack
+  // of one) is already stored, and the store keeps it.
   const createdAt = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (
@@ -846,6 +845,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     }
     closeAndPush({ pathname: "/play/games/publish", params: { gameId } });
   };
+  // Neither without a backend nor while the session is still being read.
+  const canReachPublishing =
+    authStatus === "signedIn" || authStatus === "signedOut";
 
   // A signed-out player leaving a finished game is offered an account
   // (`useArmSignUpOffer`): the game is over, and an account would have
@@ -1218,11 +1220,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               ? () => openRecall(() => setFinishSheetOpen(false))
               : undefined
           }
-          // No move: never saved, nothing to publish. No backend (or the
-          // session still being read): nowhere to publish to.
+          // No move: never saved, nothing to publish.
           onPublish={
-            game.moves.length > 0 &&
-            (authStatus === "signedIn" || authStatus === "signedOut")
+            game.moves.length > 0 && canReachPublishing
               ? openPublish
               : undefined
           }

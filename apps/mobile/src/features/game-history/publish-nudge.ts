@@ -13,28 +13,7 @@
  * publishing one promotes the player on the spot. The nudge offers that as
  * a way to count the game, not as the way ranks are earned.
  *
- * The rules, as on the web:
- *
- * 1. Only a game that can be published (`canPublishGame`: finished, with
- *    moves, and not published already, i.e. no `sharedGameId`).
- * 2. Graded with `gameWinQualification` from
- *    `@blindfold-chess/features/dojo-journey`, the judgement the finish
- *    sheet's `GuestPromotionPitch` is built on and the predicates the
- *    server grades a published win with, over what a publication sends
- *    (`publishRequestOf`): the start-of-game settings, their change log,
- *    the per-move logs and the lifetime totals. A copy of the rules here
- *    could promise a rank the server would then decline.
- * 3. The best game: the most recently played one that meets 1dan, else the
- *    most recently played one that meets 1kyu.
- * 4. Never a rank the player already holds: a 1dan game promises 1dan, or
- *    1kyu when 1dan is held but 1kyu is not; a 1kyu game promises 1kyu
- *    only while it is not held. Nothing is shown to a 1dan holder, nor
- *    when the best game would grant nothing. A win graded from its report
- *    granted its rank, so this also keeps such a game out.
- * 5. Only for a member who can be promoted: signed in, with a username (a
- *    game published without an account has no author and grants nothing,
- *    and the app sends a player without a username to choose one before
- *    publishing), not banned, and only once the account's rank is known.
+ * The rules are the web's; each is on the function that applies it.
  *
  * What the player holds is read from the account's highest rank, which the
  * dojo reads as covering every rank below it (`rankStanding`); the web asks
@@ -63,6 +42,10 @@ export type PublishNudge = {
 /**
  * The rank requirement `game` would satisfy were it published now, or null
  * when it cannot be published or meets neither 1kyu's nor 1dan's.
+ *
+ * Graded with `gameWinQualification`, the predicates the server grades a
+ * published win with, over what a publication sends. A copy of the rules
+ * here could promise a rank the server would then decline.
  */
 export function publishQualificationOf(
   game: SavedGame,
@@ -79,8 +62,9 @@ export function publishQualificationOf(
 }
 
 /**
- * The best game to publish (rule 3), in the stored order, which every save
- * keeps the last played first.
+ * The best game to publish: the most recently played one that meets 1dan,
+ * else the most recently played one that meets 1kyu. `games` is in the
+ * stored order, which every save keeps the last played first.
  */
 export function bestPublishableGame(
   games: readonly SavedGame[],
@@ -99,7 +83,9 @@ export function bestPublishableGame(
 
 /**
  * The rank a game meeting `qualification` would grant a player whose
- * highest rank is `highest` (rule 4), or null for none.
+ * highest rank is `highest`, or null for none: never a rank the player
+ * already holds. A win graded from its result report already granted its
+ * rank, so this also keeps such a game out.
  *
  * A 1dan game also meets 1kyu's looser bar, hence the fall back to 1kyu.
  * Under `rankStanding` holding 1dan covers 1kyu, so that branch is reached
@@ -121,10 +107,10 @@ export function promotionTarget(
 /**
  * What the play tab suggests publishing, or null for nothing.
  *
- * `member` is the signed-in member who could be promoted, with their
- * highest rank, or null when there is none or it is not known yet (rule 5):
- * the caller decides that from the account, so this stays a pure function
- * of what it is given.
+ * `member` is the member who could be promoted, with their highest rank,
+ * or null when there is none or it is not known yet: the caller decides
+ * that from the account, so this stays a pure function of what it is
+ * given.
  */
 export function publishNudgeOf(
   games: readonly SavedGame[],

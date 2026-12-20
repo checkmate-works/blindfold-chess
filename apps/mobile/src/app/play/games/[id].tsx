@@ -26,15 +26,13 @@ import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useTheme } from "../../../theme";
 
 /**
- * One saved game, reviewed (`GameReview`), with the ways to use it: resume
- * a game in progress, replay it from memory in recall, publish it, share
- * the PGN, or delete it. Resume (or recall, for a finished game) is pinned
- * under the page; the rarer Publish, Share and Delete end it.
+ * One saved game, reviewed (`GameReview`), with the ways to use it: the
+ * main one pinned under the page, the rarer ones ending it.
  *
- * A finished game with moves can be published for other members
- * (`play/games/publish`). Once it is, the game's facts say "Published" and
- * Publish gives way to editing what was published and withdrawing it
- * (asked first: it cannot be undone). Publishing is for registered members
+ * A finished game with moves can be published for other members. Once it
+ * is, the game's facts say "Published" and Publish gives way to editing
+ * what was published and withdrawing it (asked first: it cannot be
+ * undone). Publishing is for registered members
  * only — a game published without an account is never shown in the app —
  * so a signed-out player, or one without a username, is led to
  * registration instead.
@@ -58,11 +56,10 @@ function SavedGameReview({ game }: { game: SavedGame }) {
   const inProgress = game.result === undefined;
   const auth = useAuth();
   const [withdrawing, setWithdrawing] = useState(false);
-  // A build without a backend cannot publish, nor a game in progress or
-  // without a move; a published game keeps its rows whoever is signed in.
-  const publishOffered =
-    auth.status !== "unavailable" &&
-    (canPublishGame(game) || game.sharedGameId !== undefined);
+  const hasBackend = auth.status !== "unavailable";
+  const isPublished = game.sharedGameId !== undefined;
+  // A published game keeps its rows whoever is signed in.
+  const publishOffered = hasBackend && (canPublishGame(game) || isPublished);
 
   const pgn = reviewedGamePgn(reviewed, {
     player: t("gameHistory.you"),

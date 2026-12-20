@@ -58,11 +58,9 @@ type MoveHistoryProps = {
   markColor?: (index: number) => string | undefined;
   /**
    * A glyph after the move, or none for `undefined`: a second, independent
-   * mark beside `markColor`'s dot (a published game marks the moves that
-   * have comments with it, while the dots keep saying which moves took
-   * aid). After the move and a glyph rather than a dot, so the two never
-   * read as one another, which another colour of dot before the move would.
-   * Absent, the list draws as it did without it.
+   * mark beside `markColor`'s dot. After the move and a glyph rather than a
+   * dot, so the two never read as one another, which another colour of dot
+   * before the move would.
    */
   moveMark?: (index: number) => MoveMark | undefined;
 };

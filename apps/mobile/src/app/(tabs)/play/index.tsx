@@ -41,8 +41,8 @@ type PlaySide = (typeof PLAY_SIDES)[number];
  * which is what most visits are for.
  *
  * "Start a game" is the same button in the same place on both sides, at
- * the top under nothing that loads: below the list it would sit under
- * twenty published games on one side and five rows on the other. It is
+ * the top under nothing that loads: below the list it would sit under a
+ * long list on one side and a few rows on the other. It is
  * drawn from the first frame, so it never moves.
  *
  * Without accounts in the build (no backend), there are no published games

@@ -18,10 +18,8 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  *
  * The rule is that a kind reaches the app only once the app has a screen to
  * open it on. The published games' page is one, so the `game` group is
- * drawn: a new comment on the player's published game, a reply to or a like
- * on their comment on one (each opens the game on the comment's move,
- * scrolled to the comment), and a like on their game (opens the game).
- * Without them a player who commented in the app would never learn that
+ * drawn: what was done to the player's published game or to their comment
+ * on one. Without them a player who commented in the app would never learn that
  * someone answered.
  *
  * Every call names the groups this version draws (`?kinds=`): the server

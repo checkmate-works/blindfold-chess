@@ -41,8 +41,8 @@ type GameFinishSheetProps = {
    * Publish the game for other members. For a registered member it opens
    * the publish form; signed out, or without a username, it leads to
    * registration instead, since the app publishes for members only (a game
-   * published without an account is never shown in the app). Left out for
-   * a game with no move, and where there is no backend to publish to.
+   * published without an account is never shown in the app). Absent, the
+   * row is not drawn.
    */
   onPublish?: () => void;
   /**

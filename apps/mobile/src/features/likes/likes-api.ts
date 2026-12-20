@@ -50,10 +50,9 @@ function likeStatePath(target: LikeTarget): string {
  * The last like the server confirmed on each published game, by game id:
  * what a press on its heart means. The route has no toggle, so the press
  * must say which way it goes, and the way the player means is away from
- * the heart they see, which is drawn from these same answers (the first
- * read `useLike` waits on before it takes a press, then each press's
- * answer). Asking the server again at the press could flip the like the
- * other way from what the heart showed, if it changed on another device.
+ * the heart they see, which is drawn from these same answers. Asking the
+ * server again at the press could flip the like the other way from what
+ * the heart showed, if it changed on another device.
  */
 const sharedGameLikes = new Map<string, boolean>();
 
@@ -148,12 +147,10 @@ export type LikeWriteResult =
  * Sends one like write to `path` and reads the state it answers. Never
  * rejects.
  *
- * Exported for the likes whose route has no toggle and no state of its own
- * to read: a comment on a published game
- * (`/games/shared/[id]/comments/[commentId]/like`) is liked with `POST` and
- * unliked with `DELETE`, each idempotent, and its like and total come with
- * the comment list. The caller says which way the press goes, from the
- * heart it drew, so a retried request can never flip it the wrong way.
+ * For a like whose route has no toggle and no state of its own to read
+ * (`POST` likes and `DELETE` unlikes, each idempotent): the caller says
+ * which way the press goes, from the heart it drew, so a retried request
+ * can never flip it the wrong way.
  */
 export async function writeLike(
   path: string,

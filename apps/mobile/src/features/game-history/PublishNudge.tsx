@@ -37,21 +37,21 @@ type Props = {
  * the web: the finish sheet already names the rank a guest's win met and
  * offers sign-up, and a game published without an account grants nothing.
  *
- * The form is a root-stack screen, pushed from the tab as a saved game's
- * page pushes it.
+ * The form is a root-stack screen.
  */
 export function PublishNudge({ games }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const { status, account } = useAuth();
-  const member =
+  const canBePromoted =
     status === "signedIn" &&
     account !== undefined &&
     account.username !== null &&
     !account.banned &&
-    account.highestRank !== undefined
-      ? { highest: parseHighestRank(account.highestRank) }
-      : null;
+    account.highestRank !== undefined;
+  const member = canBePromoted
+    ? { highest: parseHighestRank(account.highestRank) }
+    : null;
   const nudge = games === null ? null : publishNudgeOf(games, member);
   if (nudge === null) return null;
 
