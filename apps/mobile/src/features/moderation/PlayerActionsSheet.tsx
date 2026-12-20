@@ -63,14 +63,15 @@ const INITIAL_STATE: SheetState = {
 
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
- * leaderboard row, on a featured problem's author line, and on another
- * member's comment under an announcement.
+ * leaderboard row, on a featured problem's author line, on another
+ * member's comment under an announcement, and beside the name on a member's
+ * profile (which is where a notification about another member reaches it).
  *
  * @description
- * The app has no profile pages, so those lines are the only places a
- * member meets another, and the entry is a visible button on the line rather
- * than a tap or a long press on the whole line, so that a player and an App
- * Store reviewer find it without looking for it. The sheet, titled with the
+ * The entry is a visible button on each line where a member meets another,
+ * rather than a tap or a long press on the whole line (which opens the
+ * member's profile), so that a player and an App Store reviewer find it
+ * without looking for it. The sheet, titled with the
  * member's name, offers two rows:
  *
  * - **Report** turns the same sheet into a form: one of seven reasons (the

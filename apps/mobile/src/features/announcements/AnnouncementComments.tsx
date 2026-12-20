@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/use-auth";
 import { ListRow, ListSection } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MemberLink } from "../members/MemberLink";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import { openWebPage } from "../../lib/web-pages";
 import {
@@ -183,23 +184,31 @@ function CommentRow({
       testID={`announcement-comment-${comment.id}`}
     >
       <View style={styles.header}>
-        <MemberAvatar
-          key={avatarUrl ?? ""}
-          url={avatarUrl}
-          size={AVATAR_SIZE}
-          testID={`announcement-comment-${comment.id}-avatar`}
-        />
-        <View style={styles.meta}>
-          <Text
-            style={[styles.name, { color: colors.foreground }]}
-            numberOfLines={2}
-          >
-            {name}
-          </Text>
-          <Text style={[styles.date, { color: colors.mutedForeground }]}>
-            {meta}
-          </Text>
-        </View>
+        <MemberLink
+          username={author ? author.username : null}
+          name={name}
+          accessibilityLabel={`${name}, ${meta}`}
+          style={styles.author}
+          testID={`announcement-comment-${comment.id}-author`}
+        >
+          <MemberAvatar
+            key={avatarUrl ?? ""}
+            url={avatarUrl}
+            size={AVATAR_SIZE}
+            testID={`announcement-comment-${comment.id}-avatar`}
+          />
+          <View style={styles.meta}>
+            <Text
+              style={[styles.name, { color: colors.foreground }]}
+              numberOfLines={2}
+            >
+              {name}
+            </Text>
+            <Text style={[styles.date, { color: colors.mutedForeground }]}>
+              {meta}
+            </Text>
+          </View>
+        </MemberLink>
         {author ? (
           <Pressable
             onPress={() =>
@@ -290,6 +299,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
     minHeight: touchTarget.actionSize,
+  },
+  // The avatar, name and date: one button that opens the author's profile.
+  author: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+    borderRadius: borderRadius.md,
   },
   // Shrinks before the "⋯" does: a long name wraps onto a second line.
   meta: {

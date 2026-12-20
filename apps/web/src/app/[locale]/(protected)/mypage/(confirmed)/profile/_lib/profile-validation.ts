@@ -1,5 +1,6 @@
 import {
   type ProfileFieldKey,
+  type ProfileValidationDeps,
   type ProfileValidationError,
   validateProfileInput,
 } from './validate-profile-input';
@@ -23,8 +24,10 @@ export const SERVER_ERROR_MAP: Record<
   display_name_inappropriate: { messageKey: 'displayNameInappropriate', field: 'displayName' },
   display_name_impersonation: { messageKey: 'displayNameImpersonation', field: 'displayName' },
   bio_too_long: { messageKey: 'bioMaxLength', field: 'bio' },
+  bio_inappropriate: { messageKey: 'bioInappropriate', field: 'bio' },
   invalid_country: { messageKey: 'countryInvalid', field: 'country' },
   flair_too_long: { messageKey: 'error', field: 'flair' },
+  flair_not_allowed: { messageKey: 'flairNotAllowed', field: 'flair' },
   fide_id_too_long: { messageKey: 'error', field: 'fideId' },
   fide_id_invalid_format: { messageKey: 'fideIdInvalidFormat', field: 'fideId' },
   chesscom_username_too_long: { messageKey: 'error', field: 'chesscomUsername' },
@@ -72,13 +75,15 @@ export function describeProfileError(code: string): ValidationError | null {
 }
 
 /**
- * No profanity check on the client: `isLameName` is `server-only`, and the
- * Server Action runs the full validator again before writing, so a lame name
- * is still refused — just after a round trip. Every other rule (required,
- * length, format, country, homoglyph) runs here exactly as the server runs
- * it, which is what keeps the two from drifting.
+ * No profanity check and no flair rule on the client: `isLameName` is
+ * `server-only`, and `isAllowedFlair` loads the whole emoji set (the picker
+ * offers only allowed flairs anyway). The Server Action runs the full
+ * validator again before writing, so either is still refused — just after a
+ * round trip. Every other rule (required, length, format, country,
+ * homoglyph, the bio's block list) runs here exactly as the server runs it,
+ * which is what keeps the two from drifting.
  */
-const CLIENT_DEPS = { isLameName: () => false };
+const CLIENT_DEPS: ProfileValidationDeps = { isLameName: () => false, isAllowedFlair: () => true };
 
 /**
  * Validate the form's fields before submitting. Returns `null` when the

@@ -60,24 +60,24 @@
  * Sentry warning `text-check-cron-failed` (counts only), so a queue that has
  * stopped draining is noticed.
  */
-import * as Sentry from '@sentry/nextjs';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
 import {
-  TextCheckBudgetExhaustedError,
-  type TextCheckResult,
-  checkText,
-} from '@/lib/content/text-check';
+  TEXT_CHECK_BATCH_SIZE,
+  TEXT_CHECK_MAX_CONSECUTIVE_FAILURES,
+  TEXT_CHECK_RETRY_AFTER_HOURS,
+  type TextCheckQueueReport,
+  judgeTextQueue,
+} from '@/lib/content/text-check-queue';
 import { db, topicPostContentHashSql, topicPosts } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 /**
  * Rows judged per run. Not a cost limit (the check's daily budget is): it
  * keeps a run short even when every call waits for the service's timeout.
  * At one run every ten minutes this still clears 3,600 posts a day.
  */
-export const UNCHECKED_POST_TEXT_BATCH_SIZE = 25;
+export const UNCHECKED_POST_TEXT_BATCH_SIZE = TEXT_CHECK_BATCH_SIZE;
 
 /**
  * Hours a row stays out of the queue after the check failed on it. Six
@@ -85,32 +85,22 @@ export const UNCHECKED_POST_TEXT_BATCH_SIZE = 25;
  * 144, while a row that failed during a passing outage is judged the same
  * day.
  */
-export const UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS = 6;
+export const UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS = TEXT_CHECK_RETRY_AFTER_HOURS;
 
 /**
  * Failures in a row that end a run. A row that fails on its own is followed
  * by rows that pass; several in a row point to the service being down, and
  * every further attempt would only spend reserved units on another failure.
  */
-export const UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES = 3;
+export const UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES = TEXT_CHECK_MAX_CONSECUTIVE_FAILURES;
 
-export type CheckUncheckedPostTextsReport = {
-  /** Rows taken from the queue and attempted this run. */
-  checked: number;
-  /** `passed` verdicts written. */
-  passed: number;
-  /** `flagged` verdicts written. */
-  flagged: number;
-  /**
-   * Rows that could not be judged: they stay unchecked and out of the queue
-   * for {@link UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS} hours.
-   */
-  failed: number;
-};
+export type CheckUncheckedPostTextsReport = TextCheckQueueReport;
 
 /**
  * Judges up to {@link UNCHECKED_POST_TEXT_BATCH_SIZE} unchecked live posts,
  * oldest first, and records each verdict against the text that was judged.
+ * The loop itself (back-off, stopping, Sentry warnings) is
+ * `judgeTextQueue`'s, shared with the bio check.
  *
  * A row that fails gets `content_check_failed_at = now()` (when its text is
  * still the one that was read), and
@@ -132,10 +122,8 @@ export type CheckUncheckedPostTextsReport = {
  * check is not an edit.
  */
 export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTextsReport> {
-  const report: CheckUncheckedPostTextsReport = { checked: 0, passed: 0, flagged: 0, failed: 0 };
-
   const rows = await db
-    .select({ id: topicPosts.id, content: topicPosts.content })
+    .select({ id: topicPosts.id, text: topicPosts.content })
     .from(topicPosts)
     .where(
       and(
@@ -146,28 +134,12 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
     )
     .orderBy(asc(topicPosts.createdAt), asc(topicPosts.id))
     .limit(UNCHECKED_POST_TEXT_BATCH_SIZE);
-  if (rows.length === 0) return report;
 
-  let serviceErrorReported = false;
-  let consecutiveFailures = 0;
-
-  for (const row of rows) {
-    let result: TextCheckResult;
-    try {
-      result = await checkText(row.content);
-    } catch (error) {
-      // The spent budget was already raised as a Sentry warning by the
-      // budget; every later row would be refused the same way until the
-      // next UTC day.
-      if (error instanceof TextCheckBudgetExhaustedError) break;
-      // One report per run: an outage fails every row the same way. The
-      // error is the service's and carries neither the text nor the member.
-      if (!serviceErrorReported) {
-        captureError(error, '[checkUncheckedPostTexts] text check failed');
-        serviceErrorReported = true;
-      }
-      report.checked++;
-      report.failed++;
+  return judgeTextQueue({
+    rows,
+    errorLabel: '[checkUncheckedPostTexts]',
+    warnings: { flagged: 'text-check-flagged', failed: 'text-check-cron-failed' },
+    writeFailure: async (row) => {
       await db
         .update(topicPosts)
         .set({
@@ -175,48 +147,23 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
           // As for the verdict below: keep the post from turning "edited".
           updatedAt: sql`${topicPosts.updatedAt}`,
         })
-        .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.content)));
-      consecutiveFailures++;
-      if (consecutiveFailures >= UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES) break;
-      continue;
-    }
-
-    // Not configured: nothing can be judged this run, and no row is at fault.
-    if (result.verdict === 'unconfigured') break;
-    report.checked++;
-    consecutiveFailures = 0;
-
-    const written = await db
-      .update(topicPosts)
-      .set({
-        contentCheckHash: topicPostContentHashSql(),
-        contentCheckVerdict: result.verdict,
-        contentCheckFailedAt: null,
-        // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
-        // column is set explicitly; set it to itself so the post does not
-        // turn "edited".
-        updatedAt: sql`${topicPosts.updatedAt}`,
-      })
-      .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.content)))
-      .returning({ id: topicPosts.id });
-    if (written.length === 0) continue;
-
-    if (result.verdict === 'passed') report.passed++;
-    else report.flagged++;
-  }
-
-  if (report.flagged > 0) {
-    Sentry.captureMessage('text-check-flagged', {
-      level: 'warning',
-      extra: { flagged: report.flagged, checked: report.checked },
-    });
-  }
-  if (report.failed > 0) {
-    Sentry.captureMessage('text-check-cron-failed', {
-      level: 'warning',
-      extra: { failed: report.failed, checked: report.checked },
-    });
-  }
-
-  return report;
+        .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)));
+    },
+    writeVerdict: async (row, verdict) => {
+      const written = await db
+        .update(topicPosts)
+        .set({
+          contentCheckHash: topicPostContentHashSql(),
+          contentCheckVerdict: verdict,
+          contentCheckFailedAt: null,
+          // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
+          // column is set explicitly; set it to itself so the post does not
+          // turn "edited".
+          updatedAt: sql`${topicPosts.updatedAt}`,
+        })
+        .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)))
+        .returning({ id: topicPosts.id });
+      return written.length > 0;
+    },
+  });
 }

@@ -94,7 +94,9 @@ export function OnboardingWizard({
     const result = await saveOnboardingProfile({ country, bio });
     setIsSaving(false);
     if ('error' in result) {
-      setError(t('saveError'));
+      // A bio the block list refuses is the one failure the member can fix by
+      // editing what they typed; everything else is a retry.
+      setError(t(result.error === 'bioInappropriate' ? 'bioInappropriate' : 'saveError'));
       return false;
     }
     setSavedCountry(country || null);

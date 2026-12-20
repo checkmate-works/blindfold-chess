@@ -70,7 +70,14 @@
     "unread": "Unread",
     "empty": "No notifications yet.",
     "loadFailed": "Could not load notifications. Pull to retry.",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "member": {
+      "follow": "{{name}} started following you",
+      "joinLike": "{{name}} liked your arrival announcement",
+      "rankUpdateLike": "{{name}} liked your leaderboard entry",
+      "commentLike": "{{name}} liked your comment",
+      "commentReply": "{{name}} replied to your comment"
+    }
   },
   "recordCta": {
     "signUpButton": "Sign up free",
@@ -115,6 +122,16 @@
   },
   "problemAuthor": {
     "label": "Created by {{name}}"
+  },
+  "memberProfile": {
+    "title": "Profile",
+    "notFound": "This profile isn't available.",
+    "loadFailed": "Couldn't load the profile. Check your connection and try again.",
+    "blocked": "You blocked {{name}}.",
+    "rank": "Rank",
+    "country": "Country",
+    "bio": "Bio",
+    "openProfile": "Opens {{name}}'s profile"
   },
   "mypage": {
     "title": "My Page",
@@ -1435,7 +1452,7 @@
     },
     "block": {
       "action": "Block",
-      "description": "You and this member stop appearing on each other's leaderboards."
+      "description": "You and this member stop seeing each other in the app: on leaderboards, in comments, on profiles and in notifications."
     },
     "blocked": "Blocked {{name}}.",
     "unblocked": "Unblocked {{name}}.",

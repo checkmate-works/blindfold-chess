@@ -11,6 +11,7 @@ import { diffFields } from '@/lib/db/diff-fields';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { logActivityEvent } from '@/lib/users/activity-log';
+import { isAllowedFlair } from '@/lib/users/flair-allow-list';
 
 import type { ProfileInput } from '../_lib/validate-profile-input';
 import { PROFILE_WRITE_KEYS, validateProfileInput } from '../_lib/validate-profile-input';
@@ -42,7 +43,7 @@ export async function updateProfile(input: UpdateProfileInput): Promise<UpdatePr
   const termsError = await requireCurrentTermsAcceptance(user.id);
   if (termsError) return termsError;
 
-  const validated = validateProfileInput(input, { isLameName });
+  const validated = validateProfileInput(input, { isLameName, isAllowedFlair });
   if (!validated.ok) {
     return { error: validated.error };
   }

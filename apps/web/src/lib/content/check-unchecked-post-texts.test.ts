@@ -81,7 +81,7 @@ vi.mock('@/lib/db', async () => ({
                             p.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
                       )
                       .slice(0, n)
-                      .map((p) => ({ id: p.id, content: p.content }))
+                      .map((p) => ({ id: p.id, text: p.content }))
                   );
                 },
               };

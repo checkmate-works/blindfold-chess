@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { useDropdownClose } from '@/_hooks/use-dropdown-close';
 
 import { useTheme } from '@/lib/theme/ThemeProvider';
+import { EXCLUDED_FLAIR_EMOJI_IDS } from '@/lib/users/flair';
 
 type EmojiMartData = Record<string, unknown>;
 
@@ -15,6 +16,8 @@ type PickerProps = {
   onEmojiSelect: (emoji: { native: string }) => void;
   theme?: 'light' | 'dark';
   autoFocus?: boolean;
+  /** emoji-mart ids the picker leaves out. */
+  exceptEmojis?: readonly string[];
 };
 
 const PickerPlaceholder = () => (
@@ -103,6 +106,7 @@ export function FlairPicker({ value, onChange, placeholder, clearLabel }: Props)
               onEmojiSelect={handleEmojiSelect}
               theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
               autoFocus
+              exceptEmojis={EXCLUDED_FLAIR_EMOJI_IDS}
             />
           ) : (
             <PickerPlaceholder />

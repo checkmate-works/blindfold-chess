@@ -47,7 +47,18 @@ describe('readBio', () => {
   });
 
   it('rejects a bio one character over the length limit', () => {
-    expect(readBio('a'.repeat(BIO_MAX_LENGTH + 1))).toEqual({ ok: false });
+    expect(readBio('a'.repeat(BIO_MAX_LENGTH + 1))).toEqual({ ok: false, error: 'too_long' });
+  });
+
+  it('rejects a bio holding a term of the conversation block list', () => {
+    expect(readBio('Ask me anything, slut')).toEqual({ ok: false, error: 'inappropriate' });
+  });
+
+  it('lets an ordinary bio through, words that merely contain a blocked one included', () => {
+    expect(readBio('Club player from Scunthorpe.')).toEqual({
+      ok: true,
+      bio: 'Club player from Scunthorpe.',
+    });
   });
 
   it('measures the limit after trimming, so surrounding whitespace does not count', () => {

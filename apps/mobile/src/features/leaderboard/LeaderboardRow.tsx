@@ -12,6 +12,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { MemberLink } from "../members/MemberLink";
 import type { LeaderboardEntry } from "./leaderboard-api";
 
 type Props = {
@@ -67,11 +68,10 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
  * The avatar is decoration: the row's accessibility label stays the rank,
  * name, score and details, since the name already says who the row is.
  *
- * The app has no profile pages, so a row like this is where a player
- * meets another member, and the way to report or block
- * is a button visible on the row rather than a tap or long press on the
- * whole row, so that a player and an App Store reviewer find it without
- * looking for it. Only a row with a member on it has the button: the
+ * Tapping another member's rank, name and numbers opens their profile
+ * (`MemberLink`). The way to report or block is still a button visible on
+ * the row rather than a tap or long press on the whole row, so that a
+ * player and an App Store reviewer find it without looking for it. Only a row with a member on it has the button: the
  * viewer's own row and an anonymous row (a private profile, sent without an
  * id) name no one to report or block. Their slot stays empty so the scores
  * line up down the list.
@@ -107,12 +107,14 @@ export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
       ]}
       testID={entry.self ? "leaderboard-row-self" : undefined}
     >
-      <View
+      <MemberLink
+        username={entry.self ? null : (player?.username ?? null)}
+        name={name}
         style={styles.info}
-        accessible
         accessibilityLabel={[rank, name, String(entry.score), details].join(
           ", ",
         )}
+        testID={player ? `leaderboard-open-${player.userId}` : undefined}
       >
         <Text
           style={[styles.rank, { color: colors.mutedForeground }]}
@@ -145,7 +147,7 @@ export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
         <Text style={[styles.score, { color: colors.foreground }]}>
           {entry.score}
         </Text>
-      </View>
+      </MemberLink>
       {player ? (
         <Pressable
           onPress={() => onActions({ userId: player.userId, name })}

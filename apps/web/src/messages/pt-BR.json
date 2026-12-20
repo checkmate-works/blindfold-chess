@@ -3964,6 +3964,7 @@
   "onboardingWizard": {
     "pageTitle": "Primeiros passos",
     "saveError": "Falha ao salvar. Tente novamente.",
+    "bioInappropriate": "A biografia contém palavras que não são permitidas.",
     "nav": {
       "back": "Voltar",
       "next": "Avançar",
@@ -4332,6 +4333,7 @@
     "bioLabel": "Biografia",
     "bioPlaceholder": "Conte-nos sobre você...",
     "bioMaxLength": "A biografia deve ter 500 caracteres ou menos.",
+    "bioInappropriate": "A biografia contém palavras que não são permitidas.",
     "countryLabel": "País",
     "countryPlaceholder": "Selecione um país",
     "countrySearch": "Buscar países...",
@@ -4341,6 +4343,7 @@
     "flairLabel": "Distintivo",
     "flairPlaceholder": "Escolha um emoji",
     "flairClear": "Limpar distintivo",
+    "flairNotAllowed": "Este distintivo não pode ser usado. Escolha outro emoji.",
     "fideIdLabel": "ID FIDE",
     "fideIdPlaceholder": "ex., 12345678",
     "chesscomUsernameLabel": "Usuário do Chess.com",

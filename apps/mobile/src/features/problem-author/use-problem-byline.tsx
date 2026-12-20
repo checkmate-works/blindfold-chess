@@ -17,6 +17,7 @@ import {
   useTheme,
 } from "../../theme";
 import { LikeToggle } from "../likes/LikeButton";
+import { MemberLink } from "../members/MemberLink";
 import type { LikeTarget } from "../likes/likes-api";
 import {
   ModerationSnackbar,
@@ -139,9 +140,10 @@ export function useProblemByline(
         </View>
       ) : name !== null ? (
         <>
-          <View
+          <MemberLink
+            username={player ? player.username : null}
+            name={name}
             style={styles.author}
-            accessible
             accessibilityLabel={t("problemAuthor.label", { name })}
             testID="problem-author"
           >
@@ -157,7 +159,7 @@ export function useProblemByline(
             >
               {name}
             </Text>
-          </View>
+          </MemberLink>
           {player ? (
             <Pressable
               onPress={() => setActionsFor({ userId: player.userId, name })}
