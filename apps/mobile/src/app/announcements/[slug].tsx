@@ -14,6 +14,10 @@ import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
 import { AnnouncementComments } from "../../features/announcements/AnnouncementComments";
 import {
+  CommentComposerSheet,
+  type CommentComposeTarget,
+} from "../../features/announcements/CommentComposerSheet";
+import {
   fetchAnnouncement,
   formatAnnouncementDate,
 } from "../../features/announcements/announcements-api";
@@ -39,9 +43,11 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
  * read. A failed mark is left for the next opening.
  *
  * Under the like, a signed-in member with a username sees the comments
- * (`AnnouncementComments`). Report and Block on a comment open
+ * (`AnnouncementComments`) and writes them in `CommentComposerSheet`; once
+ * one is stored the list is read again. Report and Block on a comment open
  * `PlayerActionsSheet`, drawn with its `ModerationSnackbar` last in the
- * screen's outermost view, where the snackbar has to be. The screen keeps
+ * screen's outermost view, where the snackbar has to be. Both sheets are
+ * drawn outside the scrolling body. The screen keeps
  * what was blocked or reported here for as long as it is open, so a comment
  * goes from the list at once rather than at the next reading; a block's
  * Undo brings its author's comments back. The server leaves both out of
@@ -60,6 +66,8 @@ export default function AnnouncementScreen() {
   );
   const signedIn = useAuth().status === "signedIn";
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
+  const [composing, setComposing] = useState<CommentComposeTarget | null>(null);
+  const [commentsRefreshKey, setCommentsRefreshKey] = useState(0);
   const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -119,8 +127,18 @@ export default function AnnouncementScreen() {
             slug={loaded.slug}
             hidden={{ blockedUserIds, reportedIds }}
             onActions={setActionsFor}
+            onCompose={setComposing}
+            refreshKey={commentsRefreshKey}
           />
         </ScrollView>
+      )}
+      {loaded !== null && (
+        <CommentComposerSheet
+          slug={loaded.slug}
+          target={composing}
+          onClose={() => setComposing(null)}
+          onPosted={() => setCommentsRefreshKey((key) => key + 1)}
+        />
       )}
       <PlayerActionsSheet
         player={actionsFor}

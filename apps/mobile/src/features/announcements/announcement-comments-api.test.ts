@@ -1,10 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../auth/api-client");
+vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("../../auth/supabase-client", () => ({
+  backendConfig: null,
+  supabase: null,
+}));
+// `failureCodeOf` stays real: a refused comment resolves to the code it
+// reads out of the error body.
+vi.mock("../../auth/api-client", async (original) => ({
+  ...(await original<typeof import("../../auth/api-client")>()),
+  callMobileApi: vi.fn(),
+}));
 
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
-import { fetchAnnouncementComments } from "./announcement-comments-api";
+import {
+  commentErrorKey,
+  fetchAnnouncementComments,
+  postAnnouncementComment,
+} from "./announcement-comments-api";
 
 const api = vi.mocked(callMobileApi);
 
@@ -122,5 +136,68 @@ describe("fetchAnnouncementComments", () => {
   it("fails when the request never reached the server", async () => {
     api.mockResolvedValue("offline");
     await expect(fetchAnnouncementComments("s", "en")).resolves.toBe("failed");
+  });
+});
+
+describe("postAnnouncementComment", () => {
+  it("posts a comment in the app's language and resolves to its id", async () => {
+    api.mockResolvedValue(json({ id: "new" }, 201));
+
+    await expect(
+      postAnnouncementComment("a b", "pt-BR", "Thanks!"),
+    ).resolves.toEqual({ id: "new" });
+    expect(api).toHaveBeenCalledWith(
+      "/announcements/a%20b/comments?locale=pt-BR",
+      { method: "POST", body: { body: "Thanks!" } },
+    );
+  });
+
+  it("names the comment answered for a reply", async () => {
+    api.mockResolvedValue(json({ id: "new" }, 201));
+    const replyTo = { threadId: "t1", commentId: "c9" };
+
+    await postAnnouncementComment("news", "ja", "Agreed", replyTo);
+
+    expect(api).toHaveBeenCalledWith("/announcements/news/comments?locale=ja", {
+      method: "POST",
+      body: { body: "Agreed", replyTo },
+    });
+  });
+
+  it("resolves to the server's refusal code", async () => {
+    api.mockResolvedValue(json({ error: "inappropriateContent" }, 422));
+
+    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+      error: "inappropriateContent",
+    });
+  });
+
+  it("resolves to the call's own failure, and to serverError for a 2xx with no id", async () => {
+    api.mockResolvedValue("offline");
+    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+      error: "offline",
+    });
+
+    api.mockResolvedValue(json({}, 201));
+    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+      error: "serverError",
+    });
+  });
+});
+
+describe("commentErrorKey", () => {
+  it("has words of its own for the refusals a member can act on", () => {
+    expect(commentErrorKey("rateLimited")).toBe(
+      "announcements.comments.errors.rateLimited",
+    );
+    expect(commentErrorKey("termsAcceptanceRequired")).toBe(
+      "announcements.comments.errors.termsAcceptanceRequired",
+    );
+  });
+
+  it("reads any other code as generic", () => {
+    expect(commentErrorKey("temporarilyUnavailable")).toBe(
+      "announcements.comments.errors.generic",
+    );
   });
 });

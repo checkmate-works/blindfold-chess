@@ -60,7 +60,27 @@
       "empty": "Ainda não há comentários.",
       "loadFailed": "Não foi possível carregar os comentários.",
       "edited": "Editado",
-      "writeOnWeb": "Escrever um comentário na web"
+      "write": "Escrever um comentário",
+      "writeTitle": "Escrever um comentário",
+      "replyTitle": "Responder a {{name}}",
+      "reply": "Responder",
+      "replyTo": "Responder a {{name}}",
+      "submit": "Publicar",
+      "bodyLabel": "Comentário",
+      "publicNote": "Outros membros podem ver seu comentário. Seja gentil e respeite os termos de serviço.",
+      "errors": {
+        "contentTooLong": "Um comentário pode ter no máximo 2.000 caracteres.",
+        "inappropriateContent": "Seu comentário contém palavras não permitidas. Reescreva-o, por favor.",
+        "termsAcceptanceRequired": "Aceite os termos de serviço mais recentes na web antes de comentar.",
+        "blocked": "Você não pode responder a este membro.",
+        "repliesDisabled": "As respostas estão desativadas para este comentário.",
+        "followRequired": "Só membros que esta pessoa segue podem responder.",
+        "rateLimited": "Você publicou muito em pouco tempo. Tente novamente mais tarde.",
+        "commentNotFound": "O comentário que você está respondendo foi removido.",
+        "notFound": "Este anúncio não está mais disponível.",
+        "offline": "Você está offline. Verifique sua conexão e tente novamente.",
+        "generic": "Não foi possível publicar seu comentário. Tente novamente."
+      }
     }
   },
   "notifications": {
