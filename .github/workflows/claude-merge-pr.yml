@@ -98,8 +98,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --depth=1 origin main
-          [ "$(git rev-parse HEAD^1)" = "$(git rev-parse FETCH_HEAD)" ] \
+          # Fetched into refs/remotes/origin/main, not only FETCH_HEAD:
+          # `check:all` compares the migration journal with that ref (a
+          # migration missing from main must be newer than every migration
+          # main has, or Drizzle's migrator skips it in production). The
+          # checkout above fetched only the merge ref, so without this the
+          # migration order check has no base and reports NOT RUN.
+          git fetch --depth=1 origin main:refs/remotes/origin/main
+          [ "$(git rev-parse HEAD^1)" = "$(git rev-parse refs/remotes/origin/main)" ] \
             || { echo "::error::the merge ref is not based on the current main; re-run in a minute"; exit 1; }
           [ "$(git rev-parse HEAD^2)" = "$HEAD_SHA" ] \
             || { echo "::error::the merge ref does not contain the PR's current head; re-run in a minute"; exit 1; }
