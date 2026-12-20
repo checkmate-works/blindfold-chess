@@ -6080,9 +6080,9 @@
     "moduleLabel": "練習モジュール",
     "settingLabel": "設定",
     "period": {
-      "all-time": "総合",
-      "weekly": "週間",
-      "monthly": "月間"
+      "all-time": "全期間",
+      "weekly": "今週",
+      "monthly": "今月"
     },
     "module": {
       "coordinate_quiz": "座標クイズ",

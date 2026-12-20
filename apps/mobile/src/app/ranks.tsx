@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
+  FilterChips,
   LIST_ICON_SIZE,
   ListRow,
   ListSection,
-  OptionsField,
   PracticeListIcon,
   Screen,
   SkeletonListRow,
@@ -102,14 +102,22 @@ export default function RanksScreen() {
           />
         }
       >
-        {/* ownRanks.periods.{all-time,weekly,monthly} */}
-        <OptionsField
-          label={t("ownRanks.period")}
-          options={RANK_PERIODS}
-          value={period}
-          onChange={setPeriod}
-          formatOption={(p) => t(`ownRanks.periods.${p}`)}
-        />
+        <View style={styles.chips}>
+          <FilterChips
+            options={RANK_PERIODS.map((p) => ({
+              value: p,
+              // ownRanks.periods.{all-time,weekly,monthly}
+              label: t(`ownRanks.periods.${p}`),
+            }))}
+            selected={period}
+            onSelect={(value) => {
+              const next = RANK_PERIODS.find((p) => p === value);
+              if (next) setPeriod(next);
+            }}
+            accessibilityLabel={t("ownRanks.period")}
+            testID="ranks-period"
+          />
+        </View>
         <ListSection footer={t("leaderboard.listNote")}>
           {failed ? (
             <ListRow title={t("records.loadFailed")} />
@@ -150,5 +158,9 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.lg,
+  },
+  /** The chip row runs to the screen's edges, past the content's padding. */
+  chips: {
+    marginHorizontal: -spacing.md,
   },
 });

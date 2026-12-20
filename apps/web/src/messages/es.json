@@ -6080,9 +6080,9 @@
     "moduleLabel": "Módulo de práctica",
     "settingLabel": "Configuración",
     "period": {
-      "all-time": "Todos los Tiempos",
-      "weekly": "Semanal",
-      "monthly": "Mensual"
+      "all-time": "Histórico",
+      "weekly": "Esta semana",
+      "monthly": "Este mes"
     },
     "module": {
       "coordinate_quiz": "Cuestionario de Coordenadas",

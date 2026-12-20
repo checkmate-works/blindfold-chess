@@ -4,7 +4,7 @@ import { Stack, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
-import { Button, ListRow, ListSection, OptionsField } from "../../components";
+import { Button, FilterChips, ListRow, ListSection } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 import { RecordCtaCard } from "../account/RecordCtaCard";
@@ -220,14 +220,22 @@ export function LeaderboardScreen({
         ) : (
           <>
             {route && (
-              // ownRanks.periods.{all-time,weekly,monthly}
-              <OptionsField
-                label={t("leaderboard.period")}
-                options={RANK_PERIODS}
-                value={period}
-                onChange={changePeriod}
-                formatOption={(p) => t(`ownRanks.periods.${p}`)}
-              />
+              <View style={styles.chips}>
+                <FilterChips
+                  options={RANK_PERIODS.map((p) => ({
+                    value: p,
+                    // ownRanks.periods.{all-time,weekly,monthly}
+                    label: t(`ownRanks.periods.${p}`),
+                  }))}
+                  selected={period}
+                  onSelect={(value) => {
+                    const next = RANK_PERIODS.find((p) => p === value);
+                    if (next) changePeriod(next);
+                  }}
+                  accessibilityLabel={t("leaderboard.period")}
+                  testID="leaderboard-period"
+                />
+              </View>
             )}
             {state.status === "loaded" && state.viewerHidden ? (
               <ListSection title={t("leaderboard.yourRow")}>
@@ -309,5 +317,9 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.lg,
+  },
+  /** The chip row runs to the screen's edges, past the content's padding. */
+  chips: {
+    marginHorizontal: -spacing.md,
   },
 });

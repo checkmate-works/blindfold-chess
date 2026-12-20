@@ -41,14 +41,14 @@ describe('PeriodTabs', () => {
   it('renders three links, one per period', async () => {
     await renderTabs('all-time');
 
-    const links = screen.getAllByRole('radio');
+    const links = screen.getAllByRole('link');
     expect(links).toHaveLength(3);
   });
 
   it('renders hrefs taken directly from the hrefs record', async () => {
     await renderTabs('all-time');
 
-    const links = screen.getAllByRole('radio');
+    const links = screen.getAllByRole('link');
     const hrefs = links.map((el) => el.getAttribute('href'));
     expect(hrefs).toEqual([
       '/en/leaderboard/score/all-time',
@@ -57,19 +57,19 @@ describe('PeriodTabs', () => {
     ]);
   });
 
-  it('sets aria-checked=true only on the active period', async () => {
+  it('marks only the active period as the current page', async () => {
     await renderTabs('weekly');
 
-    const links = screen.getAllByRole('radio');
+    const links = screen.getAllByRole('link');
     const weekly = links.find((el) => el.getAttribute('href') === '/en/leaderboard/score/weekly');
     const allTime = links.find(
       (el) => el.getAttribute('href') === '/en/leaderboard/score/all-time'
     );
     const monthly = links.find((el) => el.getAttribute('href') === '/en/leaderboard/score/monthly');
 
-    expect(weekly).toHaveAttribute('aria-checked', 'true');
-    expect(allTime).toHaveAttribute('aria-checked', 'false');
-    expect(monthly).toHaveAttribute('aria-checked', 'false');
+    expect(weekly).toHaveAttribute('aria-current', 'page');
+    expect(allTime).not.toHaveAttribute('aria-current');
+    expect(monthly).not.toHaveAttribute('aria-current');
   });
 
   it('wires the locale through to getTranslations', async () => {
