@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3100",
+    "dev:3101": "NEXT_PUBLIC_SITE_URL=http://chess.localhost:3101 next dev --turbopack -p 3101",
     "prebuild": "tsx scripts/copy-stockfish.ts && tsx scripts/download-maia.ts && tsx scripts/prebuild-db.ts",
     "build": "next build",
     "start": "next start",
