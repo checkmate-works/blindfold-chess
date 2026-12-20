@@ -2,7 +2,8 @@
 
 import { getOptionalUser, userHasProfile } from '@/lib/auth';
 import type { GrantedRank } from '@/lib/db/data/ranks';
-import { type PublishGameInput, publishGameForAuthor } from '@/lib/games/publish-game-for-author';
+import type { PublishGameInput } from '@/lib/games/publish-game-for-author';
+import { publishGameForAuthor } from '@/lib/games/publish-game-for-author';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
 import { handleServerActionError } from '@/lib/server-action-error';
