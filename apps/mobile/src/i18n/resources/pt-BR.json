@@ -2120,6 +2120,48 @@
       "updatedNotice": "Alterações salvas. Os outros as verão após a verificação (até uns 10 minutos).",
       "withdrawnNotice": "Publicação retirada",
       "withdrawFailedNotice": "Não foi possível retirar a partida. Tente novamente."
+    },
+    "list": {
+      "sides": {
+        "mine": "Suas partidas",
+        "shared": "Partidas compartilhadas"
+      },
+      "sortLabel": "Ordenar as partidas compartilhadas",
+      "sorts": {
+        "new": "Mais recentes",
+        "clean": "Menos ajudas",
+        "strong": "Adversário mais forte"
+      },
+      "mine": "Suas partidas publicadas",
+      "mineNote": "Os outros membros veem uma partida depois que o título e a descrição são verificados.",
+      "mineEmpty": "Você ainda não publicou nenhuma partida.",
+      "publish": "Publicar uma partida",
+      "publishDescription": "Escolha uma partida terminada deste dispositivo",
+      "pickTitle": "Escolha a partida para publicar",
+      "empty": "Nenhuma partida foi compartilhada ainda.",
+      "loadFailed": "Não foi possível carregar as partidas.",
+      "tapToRetry": "Toque para tentar novamente",
+      "retry": "Tentar novamente",
+      "loadMore": "Carregar mais",
+      "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
+      "likes": "{{count}} curtidas",
+      "inReview": "Em análise",
+      "signUpMessage": "Cadastre-se grátis para ver as partidas que outros membros publicaram",
+      "usernameMessage": "Escolha um nome de usuário para ver as partidas que outros membros publicaram"
+    },
+    "detail": {
+      "opponentLabel": "Adversário",
+      "openingLabel": "Abertura",
+      "share": "Compartilhar",
+      "notFound": "Esta partida não pode ser exibida.",
+      "loadFailed": "Não foi possível carregar a partida.",
+      "inReviewNote": "Os outros membros verão esta partida depois que o título e a descrição forem verificados (até uns 10 minutos).",
+      "report": {
+        "title": "Denunciar a partida de {{name}}",
+        "description": "O título e a descrição da partida vão para os moderadores com a sua denúncia."
+      }
     }
   }
 }

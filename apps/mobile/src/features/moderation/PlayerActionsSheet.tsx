@@ -31,8 +31,9 @@ export type PlayerActionsSheetProps = {
   onUnblocked: (userId: string) => void;
   /**
    * A report went through (also when the server already had it), with the
-   * id it named: the comment's for a `reportTarget`, the member's otherwise.
-   * A screen listing comments takes the reported one off at once.
+   * id it named: the comment's or the game's for a `reportTarget`, the
+   * member's otherwise. A screen listing comments or published games takes
+   * the reported one off at once.
    */
   onReported?: (targetId: string) => void;
 };
@@ -64,8 +65,10 @@ const INITIAL_STATE: SheetState = {
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
  * leaderboard row, on a featured problem's author line, on another
- * member's comment under an announcement, and beside the name on a member's
- * profile (which is where a notification about another member reaches it).
+ * member's comment under an announcement, on another member's published
+ * game (its row in the list and its page), and beside the name on a
+ * member's profile (which is where a notification about another member
+ * reaches it).
  *
  * @description
  * The entry is a visible button on each line where a member meets another,
@@ -77,8 +80,9 @@ const INITIAL_STATE: SheetState = {
  * - **Report** turns the same sheet into a form: one of seven reasons (the
  *   web's), details that `other` requires, at most 1000 characters. It goes
  *   to `POST /reports` as `targetType: "user"`, or, opened from a comment
- *   (the player's `reportTarget`), as `targetType: "topic_post"` naming the
- *   comment. Once sent (also when the
+ *   or a published game (the player's `reportTarget`), as
+ *   `targetType: "topic_post"` naming the comment or `targetType: "game"`
+ *   naming the game. Once sent (also when the
  *   server already had the report), the sheet thanks the player, says
  *   reports are reviewed within 24 hours, offers to block the member too,
  *   and links to the contact page in the browser, so the published contact
@@ -98,8 +102,10 @@ const INITIAL_STATE: SheetState = {
  * since what the player wants gone is the person, not the one post. The
  * sheet then says it reports the comment (its title, and a line under
  * Report), and `onReported` lets the screen take the comment off at once.
- * The props a comment adds are optional, so the leaderboard and the author
- * line use the sheet as before.
+ * A published game's "⋯" works the same way: the report names the game
+ * (its title and description are the evidence), Block its author. The
+ * props a comment or a game adds are optional, so the leaderboard and the
+ * author line use the sheet as before.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed
@@ -170,14 +176,16 @@ export function PlayerActionsSheet({
   };
 
   const name = shown?.name ?? "";
-  const reportsComment = shown?.reportTarget?.targetType === "topic_post";
+  const reportsWhat = shown?.reportTarget?.targetType ?? "user";
   const title =
     state.step === "actions"
       ? name
       : state.step === "report"
-        ? reportsComment
+        ? reportsWhat === "topic_post"
           ? t("moderation.report.commentTitle", { name })
-          : t("moderation.report.title", { name })
+          : reportsWhat === "game"
+            ? t("sharedGames.detail.report.title", { name })
+            : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -215,9 +223,11 @@ export function PlayerActionsSheet({
           <ListRow
             title={t("moderation.report.action")}
             subtitle={
-              reportsComment
+              reportsWhat === "topic_post"
                 ? t("moderation.report.commentDescription")
-                : undefined
+                : reportsWhat === "game"
+                  ? t("sharedGames.detail.report.description")
+                  : undefined
             }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}

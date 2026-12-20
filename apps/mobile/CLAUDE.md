@@ -11,18 +11,30 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in five places:** the challenge leaderboards
+- **Other members appear in six places:** the challenge leaderboards
   (`app/leaderboard/[module]/[key].tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
   an announcement (`features/announcements/AnnouncementComments.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like or a reply, only of the kinds the app has a screen for),
+  the published games, their list on the play tab and each game's page
+  (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`),
   and a member's profile (`app/members/[username].tsx`), which the other
-  four open through `MemberLink` when a member is tapped. The
+  five open through `MemberLink` when a member is tapped. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
-  same way, plus its own text. Each is checked when it is written; the server
+  same way, plus its own text; a published game shows its author the same
+  way, plus its title and description and the game itself (moves, side,
+  result, the engine and its Elo, the opening, the aid records, the likes'
+  total). The server sends another member's game only once the text check
+  has passed its title and description, only by an author the app can name
+  (a game published without an account is never sent: its author could not
+  be blocked), and never one the viewer has an open report on; the viewer's
+  own game comes unchecked too (`self`, `checked: false`, shown "In review"),
+  so it does not look gone right after it is published; its title and
+  description are drawn as plain text, as a comment is. Each is checked
+  when it is written; the server
   sends an avatar only once its image check at upload passed it, and the line
   draws a placeholder otherwise (`MemberAvatar`). A comment's text is sent
   only once the server's text check has passed it (up to ten minutes after it
@@ -38,8 +50,9 @@ end).
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
-  line (`PlayerActionsSheet`; on a comment, Report names the comment and
-  Block its author). A notification's row is the one exception: it shows
+  line (`PlayerActionsSheet`; on a comment or a published game, Report
+  names the comment or the game and Block its author). A notification's row
+  is the one exception: it shows
   only the member's name, avatar and what they did, and its avatar opens
   their profile, where Report and Block are. A new field or
   surface starts in the table of `apps/web/docs/moderation-runbook.md`
@@ -189,6 +202,11 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`
+- Published games (the play tab's second side, a game's page, the viewer's
+  own): `features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
+  `features/shared-games/shared-games-api.ts`; publishing one:
+  `features/shared-games/publish-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/shared-games.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`

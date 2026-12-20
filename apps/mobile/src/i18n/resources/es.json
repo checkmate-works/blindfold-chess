@@ -2120,6 +2120,48 @@
       "updatedNotice": "Cambios guardados. Los demás los verán tras revisarlos (hasta unos 10 minutos).",
       "withdrawnNotice": "Publicación retirada",
       "withdrawFailedNotice": "No se pudo retirar la partida. Inténtalo de nuevo."
+    },
+    "list": {
+      "sides": {
+        "mine": "Tus partidas",
+        "shared": "Partidas compartidas"
+      },
+      "sortLabel": "Ordenar las partidas compartidas",
+      "sorts": {
+        "new": "Más recientes",
+        "clean": "Menos ayudas",
+        "strong": "Rival más fuerte"
+      },
+      "mine": "Tus partidas publicadas",
+      "mineNote": "Los demás miembros ven una partida cuando se han revisado su título y su descripción.",
+      "mineEmpty": "Todavía no has publicado ninguna partida.",
+      "publish": "Publicar una partida",
+      "publishDescription": "Elige una partida terminada de este dispositivo",
+      "pickTitle": "Elige la partida que quieres publicar",
+      "empty": "Todavía no se ha compartido ninguna partida.",
+      "loadFailed": "No se pudieron cargar las partidas.",
+      "tapToRetry": "Toca para reintentar",
+      "retry": "Reintentar",
+      "loadMore": "Cargar más",
+      "loadMoreFailed": "No se pudo cargar más. Toca para reintentar.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} jugadas",
+      "likes": "{{count}} me gusta",
+      "inReview": "En revisión",
+      "signUpMessage": "Regístrate gratis para ver las partidas que publican otros miembros",
+      "usernameMessage": "Elige un nombre de usuario para ver las partidas que publican otros miembros"
+    },
+    "detail": {
+      "opponentLabel": "Rival",
+      "openingLabel": "Apertura",
+      "share": "Compartir",
+      "notFound": "Esta partida no se puede mostrar.",
+      "loadFailed": "No se pudo cargar la partida.",
+      "inReviewNote": "Los demás miembros verán esta partida cuando se hayan revisado su título y su descripción (hasta unos 10 minutos).",
+      "report": {
+        "title": "Denunciar la partida de {{name}}",
+        "description": "El título y la descripción de la partida llegan a los moderadores con tu denuncia."
+      }
     }
   }
 }
