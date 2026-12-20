@@ -605,16 +605,12 @@ function CommentLine({
               ? lines.onActions({
                   userId: author.userId,
                   name,
-                  // TODO: `ModeratedPlayer.reportTarget` and `ReportTarget`
-                  // in features/moderation list only `topic_post` and
-                  // `game`, though the server takes `game_comment`; widen
-                  // them there and drop this cast. At run time the sheet
-                  // sends the target as given, so the report names the
-                  // comment, under the sheet's generic "Report <name>".
+                  // The report names the comment, so its body reaches the
+                  // moderators as the evidence; Block is on its author.
                   reportTarget: {
                     targetType: "game_comment",
                     targetId: comment.id,
-                  } as unknown as ModeratedPlayer["reportTarget"],
+                  },
                 })
               : lines.onOwnActions(comment)
           }

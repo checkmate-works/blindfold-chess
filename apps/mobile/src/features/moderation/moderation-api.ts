@@ -61,18 +61,22 @@ async function write(
 
 /**
  * What a report names: a member (`user`, by `userId`), one comment of
- * theirs under an announcement (`topic_post`, by the comment's id), or a
- * game they published (`game`, by the game's id).
+ * theirs under an announcement (`topic_post`, by the comment's id), a game
+ * they published (`game`, by the game's id), or one comment of theirs on a
+ * published game (`game_comment`, by the comment's id).
  *
  * A comment or a published game is reported as itself rather than as its
  * author so that the moderators receive its text (a comment's body, a game's
  * title and description) as the evidence, and act on that one item;
- * blocking stays about the author either way.
+ * blocking stays about the author either way. The two kinds of comment are
+ * two target types because the server keeps them in different tables: an
+ * announcement's comments are forum posts, a game's are `game_comments`.
  */
 export type ReportTarget =
   | { readonly targetType: "user"; readonly targetId: string }
   | { readonly targetType: "topic_post"; readonly targetId: string }
-  | { readonly targetType: "game"; readonly targetId: string };
+  | { readonly targetType: "game"; readonly targetId: string }
+  | { readonly targetType: "game_comment"; readonly targetId: string };
 
 /**
  * Sends a report on `target` to the moderators (`POST /reports`), with a
