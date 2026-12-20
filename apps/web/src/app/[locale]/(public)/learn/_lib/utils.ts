@@ -2,12 +2,11 @@
  * Utility functions for learn section
  */
 import { createContentManager } from '@/app/[locale]/(public)/_lib/content-manager';
-import type { PracticeModuleId } from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { contentRegistry, metadataRegistry } from './content-registry';
-import type { Article, ArticleCategory, ArticleMetadata, ArticleSlug } from './types';
-import { ARTICLE_CATEGORIES, ARTICLE_PRACTICE_MAPPING } from './types';
+import type { Article, ArticleCategory, ArticleMetadata } from './types';
+import { ARTICLE_CATEGORIES } from './types';
 
 const learnContentManager = createContentManager<ArticleMetadata>({
   metadataRegistry,
@@ -50,17 +49,6 @@ export async function getAllArticles(locale: Locale): Promise<ArticleMetadata[]>
  */
 export function getLearnArticleAvailableLocales(slug: string): Locale[] {
   return learnContentManager.getAvailableLocales(slug);
-}
-
-/**
- * Get recommended practice modules for an article
- * @param articleSlug - The article slug
- * @returns Array of practice module IDs, or undefined if no mapping exists
- */
-export function getPracticeModulesForArticle(
-  articleSlug: ArticleSlug
-): PracticeModuleId[] | undefined {
-  return ARTICLE_PRACTICE_MAPPING[articleSlug];
 }
 
 /**

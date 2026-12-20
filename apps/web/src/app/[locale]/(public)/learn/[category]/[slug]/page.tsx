@@ -11,21 +11,24 @@ import { notFound } from 'next/navigation';
 
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
 import { SUPPORTED_LOCALES } from '@/config';
+import { practicesForArticle } from '@blindfold-chess/features/practice-articles';
 import { PracticeIcon } from '@blindfold-chess/icons';
 
 import { JsonLd, generateArticleSchema } from '@/lib/seo/jsonld';
 
-import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
+import { PRACTICE_CATALOG } from '@/app/[locale]/(public)/practice/_lib/practice-catalog';
+import {
+  CardLink,
+  ListLink,
+  ListLinkContainer,
+  PageLayout,
+  SectionTitle,
+} from '@/app/[locale]/_components';
 import { ProseArticle } from '@/app/[locale]/_components/ProseArticle';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
-import {
-  getPracticeModuleIconName,
-  getPracticeModuleTranslationKey,
-} from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ArticleCategoryIcon, ArticleIcon } from '../../_lib/article-icons';
-import type { ArticleSlug } from '../../_lib/types';
 import {
   getAllArticles,
   getArticle,
@@ -33,7 +36,6 @@ import {
   getAvailableCategories,
   getCategoryCounts,
   getLearnArticleAvailableLocales,
-  getPracticeModulesForArticle,
 } from '../../_lib/utils';
 
 type Props = {
@@ -96,7 +98,11 @@ export default async function LearnArticlePage({ params }: Props) {
     notFound();
   }
 
-  const relatedPracticeModules = getPracticeModulesForArticle(slug as ArticleSlug);
+  // The practices that put this article to use, from the table both apps
+  // share (the app's article screen lists the same rows), in list order.
+  const practices = practicesForArticle(slug).flatMap((menuType) =>
+    PRACTICE_CATALOG.filter((entry) => entry.menuType === menuType)
+  );
 
   // Get related articles from the same category
   const articleCategory = article.metadata.category;
@@ -143,32 +149,28 @@ export default async function LearnArticlePage({ params }: Props) {
           <LazyMarkdownRenderer content={article.content} skipFirstH1={true} />
         </ProseArticle>
 
-        {relatedPracticeModules && (
+        {practices.length > 0 && (
           <div className="space-y-4">
-            <SectionTitle>{t('learn.practiceYourSkills')}</SectionTitle>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {relatedPracticeModules.map((moduleId) => {
-                const translationKey = getPracticeModuleTranslationKey(moduleId);
-                return (
-                  <CardLink
-                    key={moduleId}
-                    href={`/practice/${moduleId}`}
-                    icon={
-                      <PracticeIcon
-                        name={getPracticeModuleIconName(moduleId)}
-                        size={24}
-                        aria-hidden="true"
-                        className="text-primary"
-                      />
-                    }
-                    // practice.<PRACTICE_MODULE_TRANSLATION_KEYS[moduleId]>.title / .description: practice.algebraicNotation.title, practice.boardSymmetry.title, practice.coordinateQuiz.title, practice.knightTour.title, practice.legalMoves.title, practice.positionMemory.title, practice.squareColors.title and the same seven with .description (the modules ARTICLE_PRACTICE_MAPPING names; the full map also has diagonalQuiz and fen)
-                    title={t(`practice.${translationKey}.title`)}
-                    description={t(`practice.${translationKey}.description`)}
-                    locale={locale}
-                  />
-                );
-              })}
-            </div>
+            <SectionTitle>{t('learn.practiceThis')}</SectionTitle>
+            <ListLinkContainer>
+              {practices.map((practice) => (
+                <ListLink
+                  key={practice.menuType}
+                  href={`/practice/${practice.id}`}
+                  icon={
+                    <PracticeIcon
+                      name={practice.menuType}
+                      size={20}
+                      aria-hidden="true"
+                      className="text-primary"
+                    />
+                  }
+                  // PRACTICE_CATALOG's titleKey: practice.<module>.title, or recall.title
+                  title={t(practice.titleKey)}
+                  locale={locale}
+                />
+              ))}
+            </ListLinkContainer>
           </div>
         )}
 

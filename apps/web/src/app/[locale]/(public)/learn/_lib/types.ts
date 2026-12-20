@@ -1,6 +1,3 @@
-import type { PracticeModuleId } from '@/app/[locale]/_lib/practice-modules';
-import { PRACTICE_MODULES } from '@/app/[locale]/_lib/practice-modules';
-
 export const ARTICLE_CATEGORIES = {
   NOTATION: 'notation',
   COORDINATES: 'coordinates',
@@ -40,21 +37,9 @@ export type ArticleMetadata = {
   difficulty: ArticleDifficulty;
   tags: readonly string[];
   order?: number;
-  recommendedPractice?: PracticeModuleId[];
 };
 
 export type Article = {
   metadata: ArticleMetadata;
   content: string;
-};
-
-export const ARTICLE_PRACTICE_MAPPING: Record<string, PracticeModuleId[]> = {
-  'algebraic-notation': [PRACTICE_MODULES.ALGEBRAIC_NOTATION],
-  'coordinate-quiz': [PRACTICE_MODULES.COORDINATE_QUIZ],
-  diagonals: [PRACTICE_MODULES.DIAGONAL_QUIZ],
-  'square-colors': [PRACTICE_MODULES.SQUARE_COLORS],
-  'board-symmetry': [PRACTICE_MODULES.BOARD_SYMMETRY],
-  'knight-tour': [PRACTICE_MODULES.KNIGHT_TOUR],
-  'legal-moves': [PRACTICE_MODULES.LEGAL_MOVES],
-  'position-memory': [PRACTICE_MODULES.POSITION_MEMORY],
 };
