@@ -14,7 +14,13 @@
  */
 
 // -- Guide data (i18n resolver) --
-export { findChapter, getRankGuide, isGuideListParagraph, paragraphToPlainText } from './guideData';
+export {
+  findChapter,
+  getRankGuide,
+  guideStepPage,
+  isGuideListParagraph,
+  paragraphToPlainText,
+} from './guideData';
 export type {
   ChapteredGuide,
   FlatGuide,
