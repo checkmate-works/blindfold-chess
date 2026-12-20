@@ -23,6 +23,8 @@
  *      `MOBILE_PRACTICE_MODULES` in
  *      `apps/mobile/src/navigation/practice-modules.ts` (typed: the slug must
  *      be a registered one), which drives the mobile practice list and stack.
+ *      Place it in `PRACTICE_LIST_ORDER` (`list-order.ts` beside the
+ *      registry; typed), the order both apps' practice lists show.
  *   2. The module's line icon, which names the module wherever either app
  *      shows it (the practice list, the leaderboard, My Records):
  *      `PRACTICE_ICON_NAMES` and `practiceIconData` in

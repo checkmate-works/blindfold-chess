@@ -1,12 +1,11 @@
+import { PRACTICE_LIST_ORDER } from '@blindfold-chess/features/practice-registry';
 import { describe, expect, it } from 'vitest';
 
 import { PRACTICE_CATALOG, relatedPractices } from './practice-catalog';
-import { PRACTICE_LEVELS } from './practice-levels';
 
 describe('PRACTICE_CATALOG', () => {
-  it('lists the bands in PRACTICE_LEVELS order', () => {
-    const bands = [...new Set(PRACTICE_CATALOG.map((entry) => entry.level))];
-    expect(bands).toEqual([...PRACTICE_LEVELS]);
+  it('lists the modules in the order the two apps share', () => {
+    expect(PRACTICE_CATALOG.map((entry) => entry.menuType)).toEqual([...PRACTICE_LIST_ORDER]);
   });
 
   it('keeps every route segment unique', () => {

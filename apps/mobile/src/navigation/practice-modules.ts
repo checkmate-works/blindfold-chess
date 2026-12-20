@@ -1,5 +1,10 @@
 import type Ionicons from "@expo/vector-icons/Ionicons";
-import type { PracticeModuleSlug } from "@blindfold-chess/features/practice-registry";
+import {
+  PRACTICE_MODULE_REGISTRY,
+  sortByPracticeListOrder,
+  type PracticeMenuType,
+  type PracticeModuleSlug,
+} from "@blindfold-chess/features/practice-registry";
 
 /**
  * How the mobile app presents a practice module it implements.
@@ -51,7 +56,8 @@ export type MobilePracticeModule = {
 
 /**
  * The practice modules the mobile app implements, in the order the practice
- * tab lists them. The shared registry decides which modules exist and what
+ * tab lists them: `PRACTICE_LIST_ORDER`, which the web's practice list
+ * shares, whatever order the table below is written in. The shared registry decides which modules exist and what
  * they are called in URLs and the database; this table only adds what is
  * mobile-specific (icon, i18n namespace, which screens exist). A registry
  * module mobile has not built is simply absent from it.
@@ -68,7 +74,9 @@ export type MobilePracticeModule = {
  * (tested) fail on their own; the others are found only by reading this.
  * Paths are under `src/`.
  *
- *   1. An entry here, in display order (typed: the slug must be registered).
+ *   1. An entry here, anywhere in the table (typed: the slug must be
+ *      registered), and the module in `PRACTICE_LIST_ORDER` (typed: the
+ *      list must name every registered module).
  *      Its rank and linked articles are read from `@blindfold-chess/features`
  *      and need nothing here.
  *   2. The route files: the setup at `app/practice/<route>/index.tsx`
@@ -92,102 +100,114 @@ export type MobilePracticeModule = {
  *      web's namespace), then re-run it; the help sheet reads what it
  *      writes.
  */
-export const MOBILE_PRACTICE_MODULES: readonly MobilePracticeModule[] = [
-  {
-    slug: "coordinate-quiz",
-    i18nKey: "coordinateQuiz",
-    icon: "locate-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "legal-moves",
-    i18nKey: "legalMoves",
-    icon: "scale-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "board-symmetry",
-    i18nKey: "boardSymmetry",
-    icon: "swap-horizontal-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "square-colors",
-    i18nKey: "squareColors",
-    icon: "contrast-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "diagonal-quiz",
-    i18nKey: "diagonalQuiz",
-    icon: "trending-up-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "route-planner",
-    i18nKey: "routePlanner",
-    icon: "navigate-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    // Registered as `quadrant_anchors`, but routed as `quadrants` on both
-    // platforms (the web page is /practice/quadrants too).
-    slug: "quadrant-anchors",
-    route: "quadrants",
-    i18nKey: "quadrants",
-    icon: "grid-outline",
-    hasTraining: true,
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "knight-tour",
-    i18nKey: "knightTour",
-    icon: "footsteps-outline",
-    sessionHeader: true,
-  },
-  {
-    slug: "algebraic-notation",
-    i18nKey: "algebraicNotation",
-    icon: "text-outline",
-    sessionHeader: true,
-    howToPlayOnSetup: true,
-  },
-  {
-    slug: "fen",
-    i18nKey: "fen",
-    icon: "code-slash-outline",
-    sessionHeader: true,
-  },
-  {
-    slug: "position-memory",
-    i18nKey: "positionMemory",
-    icon: "eye-off-outline",
-    sessionHeader: true,
-  },
-  {
-    slug: "recall",
-    i18nKey: "recall",
-    icon: "repeat-outline",
-  },
-  {
-    slug: "puzzle",
-    i18nKey: "puzzle",
-    icon: "extension-puzzle-outline",
-  },
-];
+export const MOBILE_PRACTICE_MODULES: readonly MobilePracticeModule[] =
+  sortByPracticeListOrder<MobilePracticeModule>(
+    [
+      {
+        slug: "coordinate-quiz",
+        i18nKey: "coordinateQuiz",
+        icon: "locate-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "legal-moves",
+        i18nKey: "legalMoves",
+        icon: "scale-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "board-symmetry",
+        i18nKey: "boardSymmetry",
+        icon: "swap-horizontal-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "square-colors",
+        i18nKey: "squareColors",
+        icon: "contrast-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "diagonal-quiz",
+        i18nKey: "diagonalQuiz",
+        icon: "trending-up-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "route-planner",
+        i18nKey: "routePlanner",
+        icon: "navigate-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        // Registered as `quadrant_anchors`, but routed as `quadrants` on both
+        // platforms (the web page is /practice/quadrants too).
+        slug: "quadrant-anchors",
+        route: "quadrants",
+        i18nKey: "quadrants",
+        icon: "grid-outline",
+        hasTraining: true,
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "knight-tour",
+        i18nKey: "knightTour",
+        icon: "footsteps-outline",
+        sessionHeader: true,
+      },
+      {
+        slug: "algebraic-notation",
+        i18nKey: "algebraicNotation",
+        icon: "text-outline",
+        sessionHeader: true,
+        howToPlayOnSetup: true,
+      },
+      {
+        slug: "fen",
+        i18nKey: "fen",
+        icon: "code-slash-outline",
+        sessionHeader: true,
+      },
+      {
+        slug: "position-memory",
+        i18nKey: "positionMemory",
+        icon: "eye-off-outline",
+        sessionHeader: true,
+      },
+      {
+        slug: "recall",
+        i18nKey: "recall",
+        icon: "repeat-outline",
+      },
+      {
+        slug: "puzzle",
+        i18nKey: "puzzle",
+        icon: "extension-puzzle-outline",
+      },
+    ],
+    (module) => menuTypeOfSlug(module.slug),
+  );
+
+/** The registry's snake_case name of a module's kebab-case slug. */
+function menuTypeOfSlug(slug: PracticeModuleSlug): PracticeMenuType {
+  const entry = PRACTICE_MODULE_REGISTRY.find((m) => m.slugKebab === slug);
+  // `slug` is typed against the registry, so the entry exists.
+  if (entry === undefined) throw new Error(`Unregistered practice: ${slug}`);
+  return entry.slugSnake;
+}
 
 /**
  * The route directory of a module, under `practice/` (the URL path
