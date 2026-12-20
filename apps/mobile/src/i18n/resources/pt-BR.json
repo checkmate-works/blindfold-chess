@@ -1429,7 +1429,8 @@
     "actionsFor": "Denunciar ou bloquear {{name}}",
     "note": "Os nomes são os que cada usuário escolheu. Use ⋯ em uma linha para denunciar um nome ou bloquear um usuário. Analisamos as denúncias em até 24 horas.",
     "contact": "Fale conosco",
-    "listNote": "Toque em um ranking para ver a posição de cada jogador."
+    "listNote": "Toque em um ranking para ver a posição de cada jogador.",
+    "filterLabel": "Filtrar por prática"
   },
   "moderation": {
     "report": {

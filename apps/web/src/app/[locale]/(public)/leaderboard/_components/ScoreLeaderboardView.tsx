@@ -10,27 +10,40 @@ import { Breadcrumb } from '@/app/[locale]/_components/Breadcrumb';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import type { LeaderboardPeriod, ModuleFilterValue } from '../_lib/types';
+import {
+  ALL_LEADERBOARD_ENTRIES,
+  type LeaderboardPeriod,
+  type ModuleFilterValue,
+  VALID_MODULE_FILTERS,
+} from '../_lib/types';
+import { ChipsSkeleton } from './ChipsSkeleton';
 import { LeaderboardTabs } from './LeaderboardTabs';
-import { LeaderboardTopContent } from './LeaderboardTopContent';
+import { LeaderboardListSkeleton, LeaderboardTopContent } from './LeaderboardTopContent';
 import { type CurrentSlug, ModuleFilter } from './ModuleFilter';
 import { PeriodTabs } from './PeriodTabs';
 import { SignUpBanner } from './SignUpBanner';
 import { TabsSkeleton } from './TabsSkeleton';
+
+/** How many boards the list shows under `moduleFilter`. */
+function boardCount(moduleFilter: ModuleFilterValue): number {
+  return moduleFilter === 'all'
+    ? ALL_LEADERBOARD_ENTRIES.length
+    : ALL_LEADERBOARD_ENTRIES.filter((entry) => entry.module === moduleFilter).length;
+}
 
 /**
  * The score leaderboard page body, shared by `/leaderboard/score/[period]` and
  * its per-module hub `/leaderboard/score/[period]/[module-slug]`.
  *
  * The two routes rendered the identical component stack — section title, sign-up
- * banner, category tabs, period tabs, module filter, suspended card grid, ad
+ * banner, category tabs, period tabs, module filter, suspended list of boards, ad
  * slot, breadcrumb — and differed only in the five values below. The copy had
  * also dropped every explanatory comment from the original along the way.
  */
 type Props = {
   locale: Locale;
   period: LeaderboardPeriod;
-  /** Which module's cards to show; `'all'` on the unfiltered page. */
+  /** Which module's boards to list; `'all'` on the unfiltered page. */
   moduleFilter: ModuleFilterValue;
   /** Slug the module filter highlights — `'all'` or the current module's. */
   currentSlug: CurrentSlug;
@@ -74,13 +87,7 @@ export async function ScoreLeaderboardView({
 
       <Suspense
         key={`${period}:${moduleFilter}`}
-        fallback={
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-lg" />
-            ))}
-          </div>
-        }
+        fallback={<LeaderboardListSkeleton count={boardCount(moduleFilter)} />}
       >
         <LeaderboardTopContent locale={locale} period={period} moduleFilter={moduleFilter} />
       </Suspense>
@@ -97,8 +104,8 @@ export async function ScoreLeaderboardView({
 /**
  * Mirrors {@link ScoreLeaderboardView}'s resolved DOM topology exactly
  * (SectionTitle → SignUpBanner placeholder → Score/Exp tabs → Period tabs →
- * Module filter → card grid) so there is no layout shift when the real content
- * resolves. Only the card grid's entry count varies between the two routes at
+ * Module filter → list of boards) so there is no layout shift when the real
+ * content resolves. Only the list's row count varies between the two routes at
  * render time, not the topology, so one skeleton serves both.
  *
  * Both pages keep this inline in their own JSX rather than as a segment-level
@@ -124,18 +131,14 @@ export function ScoreLeaderboardSkeleton() {
       {/* LeaderboardTabs (2 buttons) */}
       <TabsSkeleton segments={2} />
 
-      {/* PeriodTabs (3 buttons) */}
-      <TabsSkeleton segments={3} />
+      {/* PeriodTabs (3 chips) */}
+      <ChipsSkeleton chips={3} />
 
-      {/* ModuleFilter (7 buttons: all + 6 modules) */}
-      <TabsSkeleton segments={7} />
+      {/* ModuleFilter (all + one chip per practice, scrolling sideways) */}
+      <ChipsSkeleton chips={VALID_MODULE_FILTERS.length} />
 
-      {/* Card grid (6 cards) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-lg" />
-        ))}
-      </div>
+      {/* The list of boards, every board's row */}
+      <LeaderboardListSkeleton count={ALL_LEADERBOARD_ENTRIES.length} />
     </PagePanel>
   );
 }

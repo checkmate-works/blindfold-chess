@@ -21,6 +21,9 @@ import {
 } from "../features/records/records-api";
 import { spacing } from "../theme";
 
+/** The practice chip that lists every board. */
+const ALL = "all";
+
 /**
  * Leaderboards (ランキング): every challenge leaderboard with the user's own
  * rank on it in the chosen period, a row of mypage. Each row opens that
@@ -34,11 +37,17 @@ import { spacing } from "../theme";
  * server's (`boards` of `GET /leaderboard/ranks`, in display order), so the
  * app keeps no copy of the key table. From a server that does not send it
  * yet, only the boards the user is ranked on are listed, as before.
+ *
+ * Above the list, chips choose the period and narrow the list to one
+ * practice's boards, as the web's leaderboard list does. The practice chips
+ * are drawn once the boards are in, from the practices they name.
  */
 export default function RanksScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const [period, setPeriod] = useState<RankPeriod>("all-time");
+  /** The practice whose boards are listed, or `ALL` for every board. */
+  const [practice, setPractice] = useState<string>(ALL);
   const [ranks, setRanks] = useState<OwnRanks | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -87,6 +96,16 @@ export default function RanksScreen() {
       }))
     : null;
 
+  /** Every practice with a board, in the boards' order, for the chips. */
+  const practices = rows ? [...new Set(rows.map((row) => row.module))] : [];
+  // A practice no longer among the boards (a period read from an older
+  // server lists only the ranked ones) falls back to every board.
+  const selected = practices.includes(practice) ? practice : ALL;
+  const shownRows =
+    rows && selected !== ALL
+      ? rows.filter((row) => row.module === selected)
+      : rows;
+
   return (
     <Screen edges={[]}>
       <ScrollView
@@ -118,17 +137,35 @@ export default function RanksScreen() {
             testID="ranks-period"
           />
         </View>
+        {practices.length > 1 && (
+          <View style={styles.chips}>
+            <FilterChips
+              options={[
+                { value: ALL, label: t("practice.filter.all") },
+                ...practices.map((module) => ({
+                  value: module,
+                  // A single-board key names the practice alone.
+                  label: boardTitle(t, module, "default"),
+                })),
+              ]}
+              selected={selected}
+              onSelect={setPractice}
+              accessibilityLabel={t("leaderboard.filterLabel")}
+              testID="ranks-practice"
+            />
+          </View>
+        )}
         <ListSection footer={t("leaderboard.listNote")}>
           {failed ? (
             <ListRow title={t("records.loadFailed")} />
-          ) : rows === null ? (
+          ) : shownRows === null ? (
             [0, 1, 2].map((i) => (
               <SkeletonListRow key={i} index={i} leadingSize={LIST_ICON_SIZE} />
             ))
-          ) : rows.length === 0 ? (
+          ) : shownRows.length === 0 ? (
             <ListRow title={t("ownRanks.empty")} />
           ) : (
-            rows.map(({ module, key, rank }) => (
+            shownRows.map(({ module, key, rank }) => (
               <ListRow
                 key={`${module}/${key}`}
                 title={boardTitle(t, module, key)}

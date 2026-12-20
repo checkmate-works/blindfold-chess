@@ -1429,7 +1429,8 @@
     "actionsFor": "Report or block {{name}}",
     "note": "Names are the ones members chose. Use ⋯ on a row to report a name or block a member. We review reports within 24 hours.",
     "contact": "Contact us",
-    "listNote": "Tap a leaderboard to see every player's rank."
+    "listNote": "Tap a leaderboard to see every player's rank.",
+    "filterLabel": "Filter by practice"
   },
   "moderation": {
     "report": {

@@ -1,10 +1,10 @@
-import { TabsSkeleton } from '@/app/[locale]/(public)/leaderboard/_components/TabsSkeleton';
+import { ChipsSkeleton } from '@/app/[locale]/(public)/leaderboard/_components/ChipsSkeleton';
 import { PagePanel } from '@/app/[locale]/_components';
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 
 /**
  * Loading skeleton for the score leaderboard detail page. Mirrors the
- * resolved DOM: SectionTitle + PeriodTabs (3-pill segmented control) + table
+ * resolved DOM: SectionTitle + PeriodTabs (3 chips) + table
  * (header + 20 rows) + pagination + full-width Try This Challenge CTA +
  * back link.
  */
@@ -16,7 +16,7 @@ export default function ScoreLeaderboardDetailLoading() {
         <Skeleton className="h-8 w-72 rounded" />
 
         {/* PeriodTabs */}
-        <TabsSkeleton segments={3} />
+        <ChipsSkeleton chips={3} />
 
         {/* Table: header + 20 rows */}
         <div className="overflow-hidden rounded-lg border border-border">

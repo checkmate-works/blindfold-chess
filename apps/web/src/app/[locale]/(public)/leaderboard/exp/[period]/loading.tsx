@@ -1,3 +1,4 @@
+import { ChipsSkeleton } from '@/app/[locale]/(public)/leaderboard/_components/ChipsSkeleton';
 import { TabsSkeleton } from '@/app/[locale]/(public)/leaderboard/_components/TabsSkeleton';
 import { PagePanel } from '@/app/[locale]/_components';
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
@@ -17,7 +18,7 @@ export default function ExpLeaderboardPeriodLoading() {
       <TabsSkeleton segments={2} />
 
       {/* PeriodTabs */}
-      <TabsSkeleton segments={3} />
+      <ChipsSkeleton chips={3} />
 
       {/* Table: header + 50 rows */}
       <div className="overflow-hidden rounded-lg border border-border">

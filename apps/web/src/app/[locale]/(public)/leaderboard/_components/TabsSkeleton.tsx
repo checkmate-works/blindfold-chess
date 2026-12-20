@@ -1,8 +1,7 @@
 /**
- * Placeholder for one of the leaderboard's segmented controls while its page
- * streams in: the Score/Exp switch (two segments), the period tabs (three)
- * and the module filter (seven). Same pill row and pill height as the real
- * controls, so nothing shifts when they resolve.
+ * Placeholder for the leaderboard's Score/Exp switch while its page streams
+ * in. Same pill row and pill height as the real control, so nothing shifts
+ * when it resolves.
  */
 export function TabsSkeleton({ segments }: { segments: number }) {
   return (

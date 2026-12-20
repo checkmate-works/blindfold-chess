@@ -6127,7 +6127,7 @@
     "yourRank": "Tú",
     "hiddenNotice": "Tu configuración de privacidad te oculta de la clasificación.",
     "optOutLink": "Ocultar mi posición",
-    "moduleFilterLabel": "Filtro de módulo",
+    "moduleFilterLabel": "Filtrar por práctica",
     "moduleFilter": {
       "all": "Todos",
       "coordinate_quiz": "Cuestionario de Coordenadas",
@@ -6140,6 +6140,9 @@
     "scoreLeaderboardSection": "Clasificación de Puntuación",
     "rankLabel": "Tu Posición: #{rank}",
     "notRanked": "Sin posición",
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Toca una clasificación para ver la posición de cada jugador.",
     "tryChallenge": "Probar Este Desafío",
     "backToList": "Volver a la Clasificación",
     "viewMore": "Ver Clasificación Completa",

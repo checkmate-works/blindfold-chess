@@ -6127,7 +6127,7 @@
     "yourRank": "You",
     "hiddenNotice": "You're hidden from leaderboards by your privacy settings.",
     "optOutLink": "Hide my rank",
-    "moduleFilterLabel": "Module filter",
+    "moduleFilterLabel": "Filter by practice",
     "moduleFilter": {
       "all": "All",
       "coordinate_quiz": "Coordinate Quiz",
@@ -6140,6 +6140,9 @@
     "scoreLeaderboardSection": "Score Leaderboard",
     "rankLabel": "Your Rank: #{rank}",
     "notRanked": "Not ranked",
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Tap a leaderboard to see every player's rank.",
     "tryChallenge": "Try This Challenge",
     "backToList": "Back to Leaderboard",
     "viewMore": "View Full Leaderboard",
