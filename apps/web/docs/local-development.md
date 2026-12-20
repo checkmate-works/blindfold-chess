@@ -227,10 +227,11 @@ Editing an applied migration file has no effect on a database that already ran i
 
 ### Rebuilding the local database
 
-Needed when the local database ran a migration file that has since been regenerated under a new name: the new file fails with "already exists". The stack is shared by every worktree, so this wipes their data too; do it from the main checkout, in `apps/web`:
+Needed when the local database ran a migration file that has since been regenerated under a new name: the new file fails with "already exists". The stack is shared by every worktree, so this wipes their data too; do it from the main checkout, in `apps/web`. After the reset, migrate and seed as for a database that came up empty:
 
 ```bash
 pnpm supabase db reset
 pnpm db:run-migrate
 pnpm db:seed
+pnpm db:seed:dev
 ```

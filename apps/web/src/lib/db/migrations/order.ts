@@ -45,9 +45,9 @@
  *   path a change takes to `main` (a local push, a merge on GitHub,
  *   `--no-verify`, a machine without the hooks). It runs before `migrate()`
  *   and applies nothing when it fails, so the database is untouched, the
- *   build fails and the previous deployment keeps serving. After `migrate()`
- *   it checks that every journal entry has a row, which catches the migrator
- *   behaving differently from {@link planMigrationRun}.
+ *   build fails and the previous deployment keeps serving. At the end of the
+ *   run it checks that every journal entry has a row, which catches the
+ *   migrator behaving differently from {@link planMigrationRun}.
  *
  * ## Options not taken
  *
@@ -275,7 +275,8 @@ export function regenerateSteps(tags: string[]): string {
  *
  * - `production` / `other`: nothing was applied; regenerate the migrations
  *   ({@link regenerateSteps}).
- * - `preview`: rebuild the Supabase preview branch's database. It fails the
+ * - `preview`: start the Supabase preview branch's database over by closing
+ *   and reopening the pull request. It fails the
  *   build like production instead of applying out of order, because a
  *   Preview environment variable pointing at production by mistake is a
  *   possible misconfiguration, and no automatic path may apply migrations
@@ -308,7 +309,7 @@ export function describeSkipped(
       break;
     case 'preview':
       fix = [
-        'This is a Preview build. Rebuild the Supabase preview branch database for this pull request so that it is migrated from an empty database again (apps/web/docs/preview-deployments.md describes how preview branches get their database), then redeploy.',
+        'This is a Preview build: the pull request\'s Supabase preview branch database has already run a newer migration. Give the pull request a new, empty preview branch database: close the pull request and reopen it. Closing deletes the preview branch with its database, reopening creates a new one, and the build that follows migrates it from empty (apps/web/docs/preview-deployments.md, "Starting a preview database over").',
         'Migrations are never applied out of order here: a Preview build may be pointed at the production database by a misconfigured environment variable.',
         'If the migration is older than one already on main, regenerate it as well:',
         regenerateSteps(tags),

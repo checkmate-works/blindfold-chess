@@ -209,10 +209,11 @@ describe('describeSkipped', () => {
     expect(message).not.toContain('--apply-skipped');
   });
 
-  it('tells preview to rebuild the preview branch database, never to apply out of order', () => {
+  it('tells preview to start the preview branch database over by reopening the pull request, never to apply out of order', () => {
     const message = describeSkipped(skipped, 30, 'preview');
     expect(message).toContain('apps/web/docs/preview-deployments.md');
     expect(message).toMatch(/preview branch database/);
+    expect(message).toContain('close the pull request and reopen it');
     expect(message).not.toContain('--apply-skipped');
   });
 
