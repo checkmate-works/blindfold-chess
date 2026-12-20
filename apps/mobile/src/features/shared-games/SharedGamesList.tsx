@@ -34,8 +34,7 @@ const SKELETON_ROWS = 4;
  * Shared Games (みんなの対局): every member's published games, on the play
  * tab's second side — the web's `/games/shared` gallery. Above the list, the
  * way to the viewer's own published games and to publishing one of the
- * games on this device; then the order (newest, fewest aids, strongest
- * opponent) and the games, twenty at a time.
+ * games on this device; then the order and the games, a page at a time.
  *
  * @description
  * Open only to a signed-in member with a username, as the leaderboards are:
@@ -135,8 +134,7 @@ export function SharedGamesList() {
 /**
  * The rows of a list of published games in their panel: skeleton rows until
  * the first answer, then the games, "Load more" while there are more, and a
- * line for an empty list or a failure. Shared by every member's games here
- * and the viewer's own (`app/play/shared/mine.tsx`).
+ * line for an empty list or a failure.
  */
 export function SharedGamesRows({
   list,
@@ -212,8 +210,7 @@ export function SharedGamesRows({
 /**
  * The way to the viewer's own published games (`/play/shared/mine`), and
  * to publishing a game kept on this device: a sheet of the finished games
- * not yet published, one of which opens the publish form. The second row is
- * left out when no game could be published.
+ * not yet published, one of which opens the publish form.
  */
 function OwnGamesSection() {
   const { t } = useTranslation();
@@ -275,8 +272,8 @@ function OwnGamesSection() {
 
 /**
  * A saved game as the publish sheet offers it: the same words as its row in
- * the games list (result, side, level, length, date), without that row's
- * swipe to delete, since a tap here only picks it.
+ * the games list, without that row's swipe to delete, since a tap here only
+ * picks it.
  */
 function PublishableGameRow({
   game,

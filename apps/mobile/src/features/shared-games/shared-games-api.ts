@@ -136,8 +136,8 @@ function isCount(v: unknown): v is number {
 /**
  * A published game with its moves and records, or `null` when the summary's
  * fields or the moves are not of the expected shape. The records stay
- * `unknown`: the review checks each (`reviewedGameOfShared`) and drops one it
- * cannot read without failing the game.
+ * `unknown`: the review checks each and drops one it cannot read without
+ * failing the game.
  */
 export function asSharedGameDetail(value: unknown): SharedGameDetail | null {
   const summary = asSharedGameSummary(value);
@@ -197,7 +197,7 @@ async function readPage(
 }
 
 /**
- * One page (20 games) of every member's published games the viewer may see,
+ * One page of every member's published games the viewer may see,
  * in `sort` order (`GET /games/shared`), the opening names in `locale`: the
  * opening book's names are translated on the server, which holds them.
  */

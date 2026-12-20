@@ -184,8 +184,8 @@ export type NewGameComment =
  * move (`ply`, the 0-based index of the move), on the whole game
  * (`ply: null`), or as a reply (`parentId`; the server gives it its
  * parent's ply). Resolves to the comment as the viewer now sees it
- * (`self: true`, `checked: false`), which the screen adds to its list
- * without waiting for a reading.
+ * (`self: true`, `checked: false`), so it can be shown without waiting
+ * for a reading.
  */
 export async function createGameComment(
   gameId: string,

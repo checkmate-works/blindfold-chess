@@ -46,7 +46,7 @@ export type ComposerIntent =
   | { readonly kind: "edit"; readonly comment: GameComment }
   | { readonly kind: "own"; readonly comment: GameComment };
 
-/** Where the member stands with the terms of service, as the publish form reads it. */
+/** Where the member stands with the terms of service. */
 type TermsState =
   | { readonly kind: "checking" }
   | { readonly kind: "accepted" }
@@ -75,24 +75,25 @@ type Props = {
  * It is a `BottomSheet` with one multi-line field, not a screen of its own:
  * the comment is about the position on the board, which stays in sight
  * above the sheet, and a reply or an edit drawn by a part of its own would
- * let a fix reach only one of the three. The sheet moves out of the
- * keyboard's way itself. A reply names whom it answers in its heading.
+ * let a fix reach only one of them. The sheet moves out of the keyboard's
+ * way itself. A reply names whom it answers in its heading.
  *
- * The text may be up to 2000 characters once trimmed, as on the web; the
- * field stops there and says how many are left. The button is held from the
- * tap until the answer, so a second tap never posts twice, and a refusal
- * (a word the server does not allow, a block, the terms) stays in the sheet
- * as a `FormError` with the text kept. The comment the server answers is
- * handed back (`onSaved`) and put in the list at once, without waiting for
- * the next reading; it is the viewer's own, shown "In review" until checked.
+ * The text may be up to `MAX_COMMENT_LENGTH` characters once trimmed, as on
+ * the web; the field stops there and says how many are left. The button is
+ * held from the tap until the answer, so a second tap never posts twice, and
+ * a refusal (a word the server does not allow, a block, the terms) stays in
+ * the sheet as a `FormError` with the text kept. The comment the server
+ * answers is handed back (`onSaved`) and put in the list at once, without
+ * waiting for the next reading; it is the viewer's own, shown "In review"
+ * until checked.
  *
  * Writing puts text in front of other members, which a member may do only
- * under the current terms of service. As the publish form does, the sheet
- * reads the member's standing the first time it opens
- * (`GET /terms-acceptance`) and, when a newer version is in force, asks for
- * it under the field — a link to the terms and a switch the button waits
- * for — and records it (`POST /terms-acceptance`) before sending. A refusal
- * for the terms after that reads the standing again.
+ * under the current terms of service. The sheet reads the member's standing
+ * the first time it opens (`GET /terms-acceptance`) and, when a newer
+ * version is in force, asks for it under the field — a link to the terms and
+ * a switch the button waits for — and records it (`POST /terms-acceptance`)
+ * before sending. A refusal for the terms after that reads the standing
+ * again.
  *
  * The viewer's own comment opens the same sheet from its "⋯" with Edit and
  * Delete. Delete asks first, because nothing takes it back and the replies

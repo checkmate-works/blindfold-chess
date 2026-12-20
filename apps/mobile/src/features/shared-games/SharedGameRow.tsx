@@ -52,9 +52,8 @@ type Props = {
 };
 
 /**
- * One published game in a list: its title, the start of its description,
- * the side the author played and the result, the opponent's strength (Elo),
- * the length, the opening, the likes, the comments' count, and the author.
+ * One published game in a list: what was played and how it went, the
+ * counts of its likes and comments, and its author.
  *
  * @description
  * The web's gallery card brought over as what it says, not as it looks:
@@ -82,6 +81,7 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
   const author = game.author;
   const name = sharedGameAuthorName(t, game);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
+  const inReview = game.self && !game.checked;
   // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
   const result = t(`gameHistory.result.${game.result}`);
   const side = t(`gameHistory.side.${game.playerColor}`);
@@ -120,7 +120,7 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
           game.openingName,
           likes,
           comments,
-          game.self && !game.checked ? t("sharedGames.list.inReview") : null,
+          inReview ? t("sharedGames.list.inReview") : null,
         ]
           .filter(Boolean)
           .join(". ")}
@@ -183,7 +183,7 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
           >
             {name}
           </Text>
-          {game.self && !game.checked ? (
+          {inReview ? (
             <Text
               style={[
                 styles.badge,
@@ -268,9 +268,8 @@ const SKELETON_WIDTHS = [
 ] as const;
 
 /**
- * A game row's shape while the list loads: the title, a line of
- * description, the facts, and the author line with its avatar, at the
- * row's own padding and line heights, so the rows arrive in its place.
+ * A game row's shape while the list loads, at the row's own padding and line
+ * heights, so the rows arrive in its place.
  */
 export function SharedGameRowSkeleton({ index }: { index: number }) {
   const [titleWidth, bodyWidth] =

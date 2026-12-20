@@ -154,8 +154,7 @@ export function threadsByPly(
 
 /**
  * The plies that have comments, in the order of the game: the game's own
- * (`null`) first, then each move. The list of every comment is drawn in
- * this order, and the move list marks these moves.
+ * (`null`) first, then each move.
  */
 export function commentedPlies(
   threads: ReadonlyMap<CommentPly, readonly CommentThread[]>,

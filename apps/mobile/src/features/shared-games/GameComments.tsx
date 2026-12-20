@@ -429,7 +429,7 @@ function MoveComments({
     <View style={styles.section} testID="game-comments-move">
       <ListSection title={title}>
         {lines.state === "loading" ? (
-          [0, 1].map((i) => <CommentSkeleton key={i} index={i} />)
+          SKELETON_WIDTHS.map((_, i) => <CommentSkeleton key={i} index={i} />)
         ) : lines.state === "failed" ? (
           <ListRow
             title={t("sharedGames.comments.loadFailed")}
@@ -614,12 +614,11 @@ function CommentLine({
       ? auth.account?.avatarUrl
       : null;
   const date = new Date(comment.createdAt).toLocaleDateString(i18n.language);
+  const inReview = comment.self && !comment.checked;
   const meta = [
     date,
     comment.edited ? t("sharedGames.comments.edited") : null,
-    comment.self && !comment.checked
-      ? t("sharedGames.comments.inReview")
-      : null,
+    inReview ? t("sharedGames.comments.inReview") : null,
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
@@ -669,11 +668,7 @@ function CommentLine({
             </Text>
             <Text
               style={[styles.date, { color: colors.mutedForeground }]}
-              testID={
-                comment.self && !comment.checked
-                  ? `${testID}-in-review`
-                  : undefined
-              }
+              testID={inReview ? `${testID}-in-review` : undefined}
             >
               {meta}
             </Text>
@@ -724,8 +719,8 @@ function CommentLine({
       <Text style={[styles.body, { color: colors.foreground }]}>
         {comment.body}
       </Text>
-      {/* Side by side, each 44pt tall by its own size and apart by the gap:
-          no hitSlop reaches into a neighbour. */}
+      {/* Side by side, each a full touch target by its own size and apart by
+          the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
         <Pressable
           onPress={() => lines.onLike(comment)}
@@ -779,16 +774,16 @@ function CommentLine({
   );
 }
 
-/** The name and body bars' widths of the two placeholder rows. */
+/** The name and body bars' widths of the placeholder rows, one per row. */
 const SKELETON_WIDTHS = [
   ["40%", "88%"],
   ["30%", "64%"],
 ] as const;
 
-/** A comment's shape while the list loads: avatar, name, date, two lines. */
+/** A comment's shape while the list loads. */
 function CommentSkeleton({ index }: { index: number }) {
   const [nameWidth, bodyWidth] =
-    SKELETON_WIDTHS[index % 2] ?? SKELETON_WIDTHS[0];
+    SKELETON_WIDTHS[index % SKELETON_WIDTHS.length] ?? SKELETON_WIDTHS[0];
   return (
     <View style={styles.comment}>
       <View style={styles.header}>

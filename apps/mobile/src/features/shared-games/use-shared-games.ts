@@ -156,10 +156,10 @@ export type UseSharedGames = {
 /**
  * One list of published games for the signed-in member: read when its
  * screen comes into focus, when `source` or the viewer changes, and when
- * {@link notifySharedGamesChanged} says something changed; then twenty more
+ * {@link notifySharedGamesChanged} says something changed; then a page more
  * at a time from "Load more". A refresh reads as many pages as are shown,
  * so returning from a game deep in the list does not cut it back to the
- * first twenty, and keeps what is shown when it fails.
+ * first page, and keeps what is shown when it fails.
  *
  * `enabled` false (signed out, the side not shown) asks for nothing.
  */
