@@ -53,7 +53,8 @@
  */
 import { spawnSync } from 'node:child_process';
 
-// Relative, not `@/`: tsx does not resolve the app's path alias.
+// By relative path, as the other build scripts import from src/
+// (drizzle.config.ts, dev-seed.ts).
 import { type JournalEntry, parseJournal, readJournal } from '../src/lib/db/migrations/journal';
 import { compareWithBase, describeBaseViolations } from '../src/lib/db/migrations/order';
 

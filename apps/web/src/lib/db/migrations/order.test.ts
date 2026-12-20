@@ -6,6 +6,7 @@ import {
   describeBaseViolations,
   describeSkipped,
   entriesBelowRunningMax,
+  migrationTarget,
   planMigrationRun,
   regenerateSteps,
 } from './order';
@@ -218,5 +219,49 @@ describe('describeSkipped', () => {
   it('tells local to apply the skipped migrations with --apply-skipped', () => {
     const message = describeSkipped(skipped, 30, 'local');
     expect(message).toContain('pnpm db:run-migrate --apply-skipped');
+  });
+});
+
+describe('migrationTarget', () => {
+  const LOCAL_PORTS = [55322, 55329];
+  const target = (url: string, vercelEnv?: string) => migrationTarget(url, vercelEnv, LOCAL_PORTS);
+
+  it.each([
+    'postgresql://postgres:postgres@127.0.0.1:55322/postgres',
+    'postgresql://postgres.pooler-dev:postgres@127.0.0.1:55329/postgres',
+    'postgres://u:p@localhost:55322/db',
+    'postgres://u:p@[::1]:55322/db',
+  ])('is local for a loopback host on a local stack port without VERCEL_ENV: %s', (url) => {
+    expect(target(url)).toBe('local');
+  });
+
+  it.each(['production', 'preview'] as const)('follows VERCEL_ENV=%s over the host', (env) => {
+    expect(target('postgres://u:p@127.0.0.1:55322/db', env)).toBe(env);
+  });
+
+  it('is never local under any other VERCEL_ENV, such as the development that vercel env pull writes', () => {
+    expect(target('postgres://u:p@127.0.0.1:55322/db', 'development')).toBe('other');
+  });
+
+  it.each([
+    ['a remote host', 'postgres://u:p@db.example.com:55322/db'],
+    [
+      'a loopback host on another port, as a tunnel to a remote database',
+      'postgres://u:p@127.0.0.1:5432/db',
+    ],
+    ['a loopback host without a port', 'postgres://u:p@localhost/db'],
+    [
+      'a host that only starts with a loopback name',
+      'postgres://u:p@localhost.example.com:55322/db',
+    ],
+    ['a loopback name with a trailing dot', 'postgres://u:p@localhost.:55322/db'],
+    ['several hosts, the first one loopback', 'postgres://u:p@127.0.0.1,db.example.com:55322/db'],
+    ['a string that is not a URL', 'not a url'],
+  ])('is other for %s', (_case, url) => {
+    expect(target(url)).toBe('other');
+  });
+
+  it('is not moved by a host given as a query parameter', () => {
+    expect(target('postgres://u:p@db.example.com:55322/db?host=127.0.0.1')).toBe('other');
   });
 });

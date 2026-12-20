@@ -8,13 +8,11 @@ import { dirname, join } from 'path';
 import postgres from 'postgres';
 import { fileURLToPath } from 'url';
 
-// Relative, not `@/`: tsx does not resolve the app's path alias.
+// By relative path, as the other build scripts import from src/
+// (drizzle.config.ts, dev-seed.ts).
 import { type JournalEntry, readJournal } from '../src/lib/db/migrations/journal';
-import {
-  type MigrationTarget,
-  describeSkipped,
-  planMigrationRun,
-} from '../src/lib/db/migrations/order';
+import { describeSkipped, migrationTarget, planMigrationRun } from '../src/lib/db/migrations/order';
+import { LOCAL_SUPABASE_DB_PORT, LOCAL_SUPABASE_POOLER_PORT } from '../src/lib/local-supabase';
 
 // Vercel's build containers have no IPv6 route, but the Supabase DB host can
 // resolve to an IPv6 address first, failing the migration with ENETUNREACH
@@ -75,7 +73,6 @@ const client = postgres(connectionString, { prepare: false, max: 1 });
 const db = drizzle(client);
 
 const MIGRATIONS_FOLDER = './drizzle';
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 
 /**
  * Applies migrations the migrator would skip, on the local database only.
@@ -90,23 +87,13 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
  */
 const applySkipped = process.argv.includes('--apply-skipped');
 
-/**
- * Production and Preview come from `VERCEL_ENV`; without it, a loopback host
- * is the local stack. A connection string that does not parse is `other`.
- */
-function migrationTarget(url: string): MigrationTarget {
-  if (process.env.VERCEL_ENV === 'production') return 'production';
-  if (process.env.VERCEL_ENV === 'preview') return 'preview';
-  if (process.env.VERCEL_ENV) return 'other';
-  try {
-    const host = new URL(url).hostname.replace(/^\[(.*)\]$/, '$1');
-    return LOOPBACK_HOSTS.has(host) ? 'local' : 'other';
-  } catch {
-    return 'other';
-  }
-}
-
-const target = migrationTarget(connectionString);
+// What counts as the local database is decided, and tested, in
+// `migrationTarget`: no VERCEL_ENV, a loopback host, and one of the local
+// stack's two Postgres ports (direct and pooler).
+const target = migrationTarget(connectionString, process.env.VERCEL_ENV, [
+  LOCAL_SUPABASE_DB_PORT,
+  LOCAL_SUPABASE_POOLER_PORT,
+]);
 
 async function exitWithError(message: string): Promise<never> {
   console.error(message);
@@ -234,7 +221,7 @@ async function runScheduledJobs() {
 async function main() {
   if (applySkipped && target !== 'local') {
     await exitWithError(
-      `--apply-skipped is accepted only for the local database (a loopback host with VERCEL_ENV unset); this target is ${target}. Applying migrations out of order there would run them in an order never tried locally.`
+      `--apply-skipped is accepted only for the local database (a loopback host on the local Supabase stack's port, with VERCEL_ENV unset); this target is ${target}. Applying migrations out of order there would run them in an order never tried locally.`
     );
   }
 

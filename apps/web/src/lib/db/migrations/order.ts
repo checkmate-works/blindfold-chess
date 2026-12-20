@@ -175,10 +175,47 @@ export function planMigrationRun(
  * layer 3 failure message gives.
  *
  * - `production` / `preview`: `VERCEL_ENV` says so.
- * - `local`: no `VERCEL_ENV` and the database host is the loopback address.
+ * - `local`: no `VERCEL_ENV`, and the connection string names a loopback host
+ *   on one of the local Supabase stack's ports.
  * - `other`: anything else (a remote database reached by hand).
  */
 export type MigrationTarget = 'production' | 'preview' | 'local' | 'other';
+
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+/**
+ * Classifies the database a connection string points at. Only `local`
+ * accepts `--apply-skipped`, so every doubt resolves away from `local`.
+ *
+ * - Any `VERCEL_ENV` rules `local` out, including values other than
+ *   `production` and `preview` (`vercel env pull` writes `development` into
+ *   `.env.local`): a process that carries Vercel's environment is not
+ *   plainly the local stack.
+ * - The host must be a loopback name spelled exactly, and the port must be
+ *   one of `localPorts` (the local stack's Postgres and pooler ports). The
+ *   host alone is not enough: an SSH tunnel or a database proxy also listens
+ *   on a loopback address and forwards to a remote database, but not on
+ *   those ports unless someone chose them on purpose.
+ * - A connection string that does not parse as a URL, or that lists several
+ *   hosts, is `other`.
+ */
+export function migrationTarget(
+  connectionString: string,
+  vercelEnv: string | undefined,
+  localPorts: readonly number[]
+): MigrationTarget {
+  if (vercelEnv === 'production') return 'production';
+  if (vercelEnv === 'preview') return 'preview';
+  if (vercelEnv) return 'other';
+  try {
+    const url = new URL(connectionString);
+    // WHATWG URL keeps the brackets of an IPv6 literal in `hostname`.
+    const host = url.hostname.replace(/^\[(.*)\]$/, '$1');
+    return LOOPBACK_HOSTS.has(host) && localPorts.includes(Number(url.port)) ? 'local' : 'other';
+  } catch {
+    return 'other';
+  }
+}
 
 const TIMESTAMP_PREFIX = /^(\d{14})_(.+)$/;
 
@@ -246,7 +283,7 @@ export function regenerateSteps(tags: string[]): string {
  * - `local`: the local stack is shared by every worktree, so another
  *   branch's newer migration being there first is normal;
  *   `pnpm db:run-migrate --apply-skipped` applies the skipped ones in place.
- *   Accepted only for a loopback host without `VERCEL_ENV`.
+ *   Accepted only where {@link migrationTarget} answers `local`.
  */
 export function describeSkipped(
   skipped: JournalEntry[],
