@@ -31,6 +31,8 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../../../features/moderation";
+import { useGameComments } from "../../../features/shared-games/GameComments";
+import { boardPlyOfCommentPly } from "../../../features/shared-games/game-comment-thread";
 import { confirmSharedGameWithdrawal } from "../../../features/shared-games/PublishGameForm";
 import { withdrawSharedGame } from "../../../features/shared-games/publish-api";
 import {
@@ -90,7 +92,7 @@ import {
  * page away, back to the list, which reads itself again without the game.
  */
 export default function SharedGameScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, ply } = useLocalSearchParams<{ id: string; ply?: string }>();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -166,10 +168,27 @@ export default function SharedGameScreen() {
       </Screen>
     );
   }
-  return <SharedGameReview game={result} />;
+  return <SharedGameReview game={result} initialPly={initialPlyOfParam(ply)} />;
 }
 
-function SharedGameReview({ game }: { game: SharedGameDetail }) {
+/**
+ * The position a link opens the game on, from its `ply` parameter: a
+ * comment's ply (the 0-based index of the move it is about) opens on the
+ * position after that move. Absent or not a move index, the review opens on
+ * the final position.
+ */
+function initialPlyOfParam(param: string | undefined): number | undefined {
+  if (param === undefined || !/^\d+$/.test(param)) return undefined;
+  return boardPlyOfCommentPly(Number(param));
+}
+
+function SharedGameReview({
+  game,
+  initialPly,
+}: {
+  game: SharedGameDetail;
+  initialPly: number | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
@@ -187,6 +206,15 @@ function SharedGameReview({ game }: { game: SharedGameDetail }) {
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = new Date(game.createdAt).toLocaleDateString(i18n.language);
+  const comments = useGameComments({
+    game: {
+      id: game.id,
+      moves: reviewed.moves,
+      startingFen: reviewed.startingFen,
+      setupPlies: reviewed.setupPlies,
+    },
+    onActions: setActionsFor,
+  });
 
   // Once the game is reported or its author blocked, it is not this
   // viewer's to look at any more: back to the list, which reads itself
@@ -229,6 +257,11 @@ function SharedGameReview({ game }: { game: SharedGameDetail }) {
       <GameReview
         game={reviewed}
         pgn={pgn}
+        player={game.self ? "self" : "other"}
+        initialPly={initialPly}
+        belowBoard={comments.belowBoard}
+        belowMoves={comments.belowMoves}
+        commentedMoveIndexes={comments.commentedMoveIndexes}
         facts={[
           <ListRow
             key="opponent"
@@ -383,18 +416,29 @@ function SharedGameReview({ game }: { game: SharedGameDetail }) {
                 setActionsFor(null);
                 if (reported.current) leave();
               }}
-              onBlocked={() => {
+              onBlocked={(userId) => {
                 notifySharedGamesChanged();
-                leave();
+                // A commenter's block takes their comments off; the
+                // author's takes the whole game away.
+                if (userId === author?.userId) leave();
+                else comments.onBlocked(userId);
               }}
               // The Undo comes up on the list once this page has gone;
               // the list reads itself again from the change.
-              onUnblocked={notifySharedGamesChanged}
-              onReported={() => {
+              onUnblocked={(userId) => {
+                notifySharedGamesChanged();
+                comments.onUnblocked(userId);
+              }}
+              onReported={(targetId) => {
+                if (targetId !== game.id) {
+                  comments.onReported(targetId);
+                  return;
+                }
                 reported.current = true;
                 notifySharedGamesChanged();
               }}
             />
+            {comments.sheet}
             <ScreenNoticeSnackbar />
             <ModerationSnackbar />
           </>
