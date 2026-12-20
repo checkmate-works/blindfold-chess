@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type ComponentProps } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { useIsFocused } from "expo-router";
 import * as Linking from "expo-linking";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
@@ -43,6 +49,10 @@ type Options = {
    * sent a move and starts again on a new position; told nothing, it would
    * wait on a position that never changes. In a game against the AI a
    * spoken move is always legal, so it is never refused there.
+   *
+   * May be a new function on every render, as `onEdit` may: the hook calls
+   * the latest one and hands the dock and the voice panel its own stable
+   * callbacks.
    */
   onSubmit: (move: AlgebraicNotation, source: MoveInputSource) => boolean;
   /**
@@ -146,22 +156,32 @@ export function useMoveInput({
   const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  // The screen's callbacks, called through a ref so that what the dock and
+  // the voice panel are handed keeps its identity whatever the screen
+  // passes. A screen's submit closes over its session and is a new function
+  // after every move, often on every render; the voice panel's listening is
+  // keyed on its callbacks, so handed those it would close and reopen the
+  // microphone with each render. Asking every screen to wrap its callbacks
+  // in `useCallback` instead would leave that to be forgotten in the next
+  // one, where it shows only as a microphone that stutters on a device.
+  const latest = useRef({ onSubmit, onEdit });
+  useEffect(() => {
+    latest.current = { onSubmit, onEdit };
+  });
   const submitSpoken = useCallback(
-    (san: AlgebraicNotation) => onSubmit(san, "voice"),
-    [onSubmit],
+    (san: AlgebraicNotation) => latest.current.onSubmit(san, "voice"),
+    [],
   );
-  const submitTyped = useCallback(
-    (move: AlgebraicNotation) => {
-      onSubmit(move, "typed");
-    },
-    [onSubmit],
-  );
+  const submitTyped = useCallback((move: AlgebraicNotation) => {
+    latest.current.onSubmit(move, "typed");
+  }, []);
+  const edit = useCallback(() => latest.current.onEdit?.(), []);
   const putHeardMove = useCallback(
     (san: AlgebraicNotation) => {
-      onEdit?.();
+      edit();
       ref.current?.setInput(san);
     },
-    [onEdit],
+    [edit],
   );
 
   const voice = useVoicePanel({
@@ -196,7 +216,7 @@ export function useMoveInput({
       ref,
       fen,
       onSubmit: submitTyped,
-      onEdit,
+      onEdit: edit,
       disabled: !enabled,
       mode: fallback.mode,
       onModeChange: fallback.changeMode,
