@@ -970,9 +970,8 @@
     "title": "Practice",
     "filter": {
       "all": "All",
-      "label": "Filter practices by level"
+      "label": "Filter by rank"
     },
-    "modulesTitle": "Practice Modules",
     "levelBeginner": "Beginner",
     "levelIntermediate": "Intermediate",
     "levelAdvanced": "Advanced",
@@ -980,7 +979,7 @@
     "levelIntroduction": "Introduction",
     "relatedPractice": {
       "title": "More at This Level",
-      "viewAll": "See all {level} practices"
+      "viewAll": "See all practices"
     },
     "tryAgain": "Try Again",
     "changeSettings": "Change Settings",
@@ -2232,7 +2231,9 @@
         "profileRequired": "Please set up your username to create a puzzle",
         "rateLimited": "Too many attempts. Try again later."
       }
-    }
+    },
+    "challengeSection": "Challenges",
+    "freePlaySection": "Free play"
   },
   "home": {
     "pageTitle": "Latest Activity",

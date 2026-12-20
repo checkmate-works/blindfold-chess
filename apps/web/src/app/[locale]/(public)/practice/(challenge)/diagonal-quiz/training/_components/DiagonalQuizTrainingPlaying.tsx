@@ -3,9 +3,9 @@
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { Square } from '@blindfold-chess/types';
 
+import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
 import { TrainingFooter } from '@/app/[locale]/(public)/practice/(challenge)/_components/TrainingFooter';
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
-import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { DiagonalAnswerPanel } from '../../_components/DiagonalAnswerPanel';
@@ -110,7 +110,9 @@ export function DiagonalQuizTrainingPlaying({
   return (
     <div className="max-w-md mx-auto">
       <div className="text-center">
-        <PracticeQuestionTitle className="mb-4">{t('question', { square: currentSquare })}</PracticeQuestionTitle>
+        <PracticeQuestionTitle className="mb-4">
+          {t('question', { square: currentSquare })}
+        </PracticeQuestionTitle>
 
         <DiagonalAnswerPanel
           currentSquare={currentSquare}

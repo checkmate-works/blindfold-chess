@@ -11,6 +11,7 @@ import {
 } from '@blindfold-chess/features/dojo-journey';
 import { HiChevronRight } from 'react-icons/hi2';
 
+import { PRACTICE_RANK_PARAM } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
 import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import {
@@ -27,8 +28,7 @@ import {
  * - **Learn**: the guide index (`/dojo/guides`). The stage can span two
  *   guides (5kyu reads the unranked guide and its own), so there is no
  *   single guide to open.
- * - **Practice**: the practice list. The app narrows its list to the rank;
- *   the web's list is narrowed by difficulty instead, so it opens whole.
+ * - **Practice**: the practice list, narrowed to the rank, as in the app.
  * - **Exam**: the rank's page, whose requirements are the exam.
  */
 function stageHref(stage: JourneyStage, journey: RankJourney, locale: string): string {
@@ -36,7 +36,7 @@ function stageHref(stage: JourneyStage, journey: RankJourney, locale: string): s
     case 'learn':
       return `/${locale}/dojo/guides`;
     case 'practice':
-      return `/${locale}/practice`;
+      return `/${locale}/practice?${PRACTICE_RANK_PARAM}=${journey.rank}`;
     case 'exam':
       return `/${locale}/dojo/ranks/${journey.rank}`;
   }

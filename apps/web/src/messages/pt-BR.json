@@ -970,9 +970,8 @@
     "title": "Prática",
     "filter": {
       "all": "Todos",
-      "label": "Filtrar práticas por nível"
+      "label": "Filtrar por graduação"
     },
-    "modulesTitle": "Módulos de Prática",
     "levelBeginner": "Iniciante",
     "levelIntermediate": "Intermediário",
     "levelAdvanced": "Avançado",
@@ -980,7 +979,7 @@
     "levelIntroduction": "Introdução",
     "relatedPractice": {
       "title": "Mais práticas deste nível",
-      "viewAll": "Ver todas as práticas de nível {level}"
+      "viewAll": "Ver todas as práticas"
     },
     "tryAgain": "Tentar Novamente",
     "changeSettings": "Alterar Configurações",
@@ -2232,7 +2231,9 @@
         "profileRequired": "Configure seu nome de usuário para criar um puzzle",
         "rateLimited": "Muitas tentativas. Tente novamente mais tarde."
       }
-    }
+    },
+    "challengeSection": "Desafios",
+    "freePlaySection": "Prática livre"
   },
   "home": {
     "pageTitle": "Atividade Recente",

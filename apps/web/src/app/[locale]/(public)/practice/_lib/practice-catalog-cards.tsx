@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
-import type { PracticeLevelFilterItem } from '@/app/[locale]/(public)/practice/_components/PracticeLevelFilter';
+import { CHALLENGE_MENU_TYPES, type PracticeMenuType } from '@/lib/practice/registry';
+
+import type { PracticeListItem } from '@/app/[locale]/(public)/practice/_components/PracticeList';
 import { PracticeMenuCard } from '@/app/[locale]/(public)/practice/_components/PracticeMenuCard';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -24,7 +26,7 @@ export async function getPracticeLevelLabels(
 
 /**
  * The practice-list card for each entry, rendered on the server, keyed and
- * tagged with its band.
+ * tagged with its rank and with whether it is a timed challenge.
  *
  * Every surface that shows modules as cards draws them through here, so a
  * module looks the same on the practice list as it does anywhere it is
@@ -33,7 +35,7 @@ export async function getPracticeLevelLabels(
 export async function buildPracticeCards(
   locale: Locale,
   entries: readonly PracticeCatalogEntry[]
-): Promise<PracticeLevelFilterItem[]> {
+): Promise<PracticeListItem[]> {
   const t = await getTranslations({ locale });
   const tRanks = await getTranslations({ locale, namespace: 'ranks' });
   const levelLabels = await getPracticeLevelLabels(locale);
@@ -44,7 +46,8 @@ export async function buildPracticeCards(
     const rankLabel = rankSlug ? tRanks(`rankNames.${rankSlug}`) : null;
     return {
       key: practice.id,
-      level: practice.level,
+      rank: rankSlug ?? null,
+      challenge: (CHALLENGE_MENU_TYPES as readonly PracticeMenuType[]).includes(practice.menuType),
       card: (
         <PracticeMenuCard
           locale={locale}

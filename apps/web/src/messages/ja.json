@@ -970,9 +970,8 @@
     "title": "練習",
     "filter": {
       "all": "すべて",
-      "label": "レベルで絞り込む"
+      "label": "段級位で絞り込む"
     },
-    "modulesTitle": "練習メニュー一覧",
     "levelBeginner": "初級",
     "levelIntermediate": "中級",
     "levelAdvanced": "上級",
@@ -980,7 +979,7 @@
     "levelIntroduction": "入門",
     "relatedPractice": {
       "title": "同じレベルの練習",
-      "viewAll": "{level}の練習をすべて見る"
+      "viewAll": "練習をすべて見る"
     },
     "tryAgain": "もう一度行う",
     "changeSettings": "設定を変更する",
@@ -2232,7 +2231,9 @@
         "profileRequired": "パズルを作成するにはユーザー名の設定が必要です",
         "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。"
       }
-    }
+    },
+    "challengeSection": "チャレンジ",
+    "freePlaySection": "フリープレイ"
   },
   "home": {
     "pageTitle": "最新のアクティビティ",

@@ -33,11 +33,11 @@ async function renderStages(rank: '5kyu' | '2kyu' | '1dan', highest?: '5kyu') {
 }
 
 describe('RankStageProgress', () => {
-  it('links each stage to its list: the guides, the practice list, the rank page', async () => {
+  it('links each stage to its list: the guides, the practice list narrowed to the rank, the rank page', async () => {
     await renderStages('5kyu');
 
     expect(screen.getByTestId('stage-learn')).toHaveAttribute('href', '/en/dojo/guides');
-    expect(screen.getByTestId('stage-practice')).toHaveAttribute('href', '/en/practice');
+    expect(screen.getByTestId('stage-practice')).toHaveAttribute('href', '/en/practice?rank=5kyu');
     expect(screen.getByTestId('stage-exam')).toHaveAttribute('href', '/en/dojo/ranks/5kyu');
   });
 
