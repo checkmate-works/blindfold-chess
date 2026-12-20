@@ -8,14 +8,19 @@ import {
   type OperationTotals,
 } from "@blindfold-chess/features/game-record";
 
-import type { SavedGame } from "./game-history";
+import type { ReviewedGame } from "./reviewed-game";
 
 type OperationRecord = Pick<
-  SavedGame,
-  "moves" | "startingFen" | "playerColor" | "operationLogs" | "operationTotals"
+  ReviewedGame,
+  | "moves"
+  | "startingFen"
+  | "setupPlies"
+  | "playerColor"
+  | "operationLogs"
+  | "operationTotals"
 >;
 
-/** How a saved game was played, for its review. */
+/** How a reviewed game was played. */
 export type OperationSummary = {
   /**
    * The player's moves, split by whether any aid (a peek at the board, a
@@ -61,9 +66,14 @@ export function summarizeOperations(
 
 /**
  * The per-move records keyed by the index of the move in `moves` they
- * belong to, by the alignment every surface shares (`getPlayerMoveIndices`).
- * A game on the device always starts from its first move (no moves are
- * played in for it at setup), so there is no seeded prefix to skip.
+ * belong to, by the alignment every surface shares (`getPlayerMoveIndices`):
+ * the i-th record is the i-th move of the player's colour.
+ *
+ * The first `setupPlies` moves of a published game were set up (an opening
+ * line, a pasted PGN), not played, and have no record even when they are
+ * the player's colour, so the alignment starts after them; otherwise every
+ * record would land a setup move early. A game on the device always starts
+ * from its first move and has none to skip.
  */
 export function operationLogsByMoveIndex(
   game: OperationRecord,
@@ -73,6 +83,7 @@ export function operationLogsByMoveIndex(
     game.moves.length,
     game.startingFen,
     game.playerColor,
+    game.setupPlies,
   );
   return new Map(
     indices.slice(0, logs.length).map((moveIndex, i) => [moveIndex, logs[i]]),

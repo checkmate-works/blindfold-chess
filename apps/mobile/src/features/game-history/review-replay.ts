@@ -10,10 +10,10 @@ import {
 import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
 import type { Square } from "@blindfold-chess/types";
 
-import type { SavedGame } from "./game-history";
+import type { ReviewedGame } from "./reviewed-game";
 
 /**
- * What a saved game's review board changes of the player's own preferences:
+ * What a game's review board changes of the player's own preferences:
  * the last move is always tinted, so stepping through the game shows what
  * moved. Every piece is shown as well, but that is the board's own
  * `finishedView: 'revealed'` (the finished AI game's reveal), not a value
@@ -41,7 +41,7 @@ export type ReviewPosition = {
  * much of the game as it can rather than nothing.
  */
 export function reviewPositions(
-  game: Pick<SavedGame, "moves" | "startingFen">,
+  game: Pick<ReviewedGame, "moves" | "startingFen">,
 ): ReviewPosition[] {
   return replayMoves(game.moves, game.startingFen);
 }
@@ -70,12 +70,12 @@ export function plyOfMoveIndex(index: number): number {
  * whose moves could not all be replayed (its final position is not on the
  * board).
  *
- * A saved game keeps its result but not how it ended, so the kind comes
+ * A reviewed game keeps its result but not how it ended, so the kind comes
  * from the position, as on the web: mated if the final position is mate,
  * otherwise someone resigned.
  */
 export function reviewTerminationMark(
-  game: Pick<SavedGame, "result" | "playerColor" | "moves">,
+  game: Pick<ReviewedGame, "result" | "playerColor" | "moves">,
   positions: readonly ReviewPosition[],
   ply: number,
 ): TerminationMark | null {
