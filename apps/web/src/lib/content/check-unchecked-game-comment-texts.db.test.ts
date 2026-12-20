@@ -66,7 +66,8 @@ async function insertComment(gameId: string, body: string, createdAt: string): P
 async function readComment(id: string) {
   const [row] = await client`
     SELECT content_check_hash, content_check_verdict, content_check_failed_at, deleted_at,
-           updated_at, encode(sha256(convert_to(body, 'UTF8')), 'hex') AS current_hash
+           updated_at = ${WRITTEN_AT}::timestamptz AS updated_at_unmoved,
+           encode(sha256(convert_to(body, 'UTF8')), 'hex') AS current_hash
     FROM game_comments WHERE id = ${id}
   `;
   return row!;
@@ -127,11 +128,11 @@ describe('game comment text check in PostgreSQL', () => {
     const olderRow = await readComment(older);
     expect(olderRow.content_check_verdict).toBe('passed');
     expect(olderRow.content_check_hash).toBe(olderRow.current_hash);
-    expect(olderRow.updated_at).toEqual(new Date(WRITTEN_AT));
+    expect(olderRow.updated_at_unmoved).toBe(true);
     expect(await readComment(newer)).toMatchObject({
       content_check_verdict: 'flagged',
       deleted_at: null,
-      updated_at: new Date(WRITTEN_AT),
+      updated_at_unmoved: true,
     });
     expect(await client`SELECT kind, target_id FROM admin_notifications`).toEqual([
       { kind: 'game_comment_text_flagged', target_id: null },
@@ -168,7 +169,7 @@ describe('game comment text check in PostgreSQL', () => {
 
     expect(check.mock.calls).toEqual([['just written']]);
     expect(await passed(id)).toBe(true);
-    expect((await readComment(id)).updated_at).toEqual(new Date(WRITTEN_AT));
+    expect((await readComment(id)).updated_at_unmoved).toBe(true);
     expect((await readComment(other)).content_check_verdict).toBeNull();
   });
 
@@ -179,7 +180,7 @@ describe('game comment text check in PostgreSQL', () => {
     expect(await checkUncheckedGameCommentTexts()).toMatchObject({ checked: 1, failed: 1 });
     const row = await readComment(id);
     expect(row.content_check_failed_at).not.toBeNull();
-    expect(row.updated_at).toEqual(new Date(WRITTEN_AT));
+    expect(row.updated_at_unmoved).toBe(true);
 
     check.mockClear();
     expect(await checkUncheckedGameCommentTexts()).toMatchObject({ checked: 0 });
