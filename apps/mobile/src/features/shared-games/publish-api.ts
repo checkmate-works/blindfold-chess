@@ -265,7 +265,23 @@ export async function acceptTerms(
 export const TERMS_REQUIRED_ERROR = "moderation.termsAcceptanceRequired";
 
 /** Server codes → their words under `sharedGames.publish.errors.*`. */
-const ERROR_WORDS: ReadonlyMap<string, string> = new Map([
+type PublishErrorWord =
+  | "inappropriate"
+  | "termsRequired"
+  | "invalidTitle"
+  | "invalidDescription"
+  | "profileRequired"
+  | "signedOut"
+  | "forbidden"
+  | "rateLimited"
+  | "notFound"
+  | "offline"
+  | "generic";
+
+const ERROR_WORDS: ReadonlyMap<string, PublishErrorWord> = new Map<
+  string,
+  PublishErrorWord
+>([
   ["moderation.inappropriateContent", "inappropriate"],
   [TERMS_REQUIRED_ERROR, "termsRequired"],
   ["termsVersionMismatch", "termsRequired"],
@@ -280,7 +296,7 @@ const ERROR_WORDS: ReadonlyMap<string, string> = new Map([
   ["offline", "offline"],
 ]);
 
-export type PublishErrorKey = `sharedGames.publish.errors.${string}`;
+export type PublishErrorKey = `sharedGames.publish.errors.${PublishErrorWord}`;
 
 /**
  * The dictionary key of the words for a publish, edit or withdrawal failure.

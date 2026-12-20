@@ -137,6 +137,8 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="play/games/[id]"
           options={{ title: t("gameHistory.detailTitle") }}
         />
+        {/* Publish or edit, named by the screen once it reads its params. */}
+        <Stack.Screen name="play/games/publish" options={{ title: "" }} />
         <Stack.Screen
           name="dojo/ranks/[slug]"
           options={{ title: t("dojo.rankDetailTitle") }}
