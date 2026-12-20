@@ -244,7 +244,10 @@ jobs:
             git rev-parse --verify "claude/issue-$N" >/dev/null 2>&1 \
               || { echo "::error::status=$status but branch claude/issue-$N does not exist"; exit 1; }
             changed=$(git diff --name-only "origin/main...claude/issue-$N")
-            if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$|\.claude-nightly-result\.json$)'; then
+            # Same list as claude-issue-solve.yml's guard, which explains each
+            # entry. The root scripts/ is on it because the git hook and the
+            # Claude Code hooks in the protected paths execute files from it.
+            if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|scripts/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$|\.claude-nightly-result\.json$)'; then
               echo "::error::protected path touched"
               exit 1
             fi
