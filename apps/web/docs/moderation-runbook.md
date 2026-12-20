@@ -413,16 +413,17 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                                 | Check when written                                                                                                                                                                                                                                                                                                                                               | After a report                       |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Username                             | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                | Ban                                  |
-| Display name                         | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                     | Reset profile                        |
-| Avatar                               | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")          | Reset profile                        |
-| Announcement comment text            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                       | Remove content                       |
-| Published game title and description | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, in the same cron after the posts (see "The text check") | Remove content (takes the game down) |
-| Bio                                  | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                        | Reset profile                        |
-| Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                      | Reset profile                        |
-| External account names               | None                                                                                                                                                                                                                                                                                                                                                             | Not shown in the app                 |
+| Kind                                 | Check when written                                                                                                                                                                                                                                                                                                                                                                                          | After a report                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Username                             | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                           | Ban                                  |
+| Display name                         | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                | Reset profile                        |
+| Avatar                               | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                     | Reset profile                        |
+| Announcement comment text            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                  | Remove content                       |
+| Published game title and description | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check") | Remove content (takes the game down) |
+| Game comment text                    | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                  | Remove content                       |
+| Bio                                  | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                   | Reset profile                        |
+| Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                 | Reset profile                        |
+| External account names               | None                                                                                                                                                                                                                                                                                                                                                                                                        | Not shown in the app                 |
 
 - **Where members report and block:** on a leaderboard row and beside a
   featured problem's author, ⋯ opens Report
@@ -659,10 +660,10 @@ this is not a measured rate on real posts. A threat the check does not see
 reaches a moderator by a report like anything else. Changing a threshold is
 a code change with a new run of the evaluation, not a setting.
 
-**Who is checked, and when.** Writing a post, reply or comment does not call
-the check, so writing is as fast as ever and never fails because of it. The
-cron `/api/cron/check-post-texts` (every ten minutes, 25 posts a run, oldest
-first, live posts of every topic) judges the posts whose current text has no
+**Who is checked, and when.** Writing a post, reply or announcement comment
+does not call the check, so writing is as fast as ever and never fails
+because of it. The cron `/api/cron/check-post-texts` (every ten minutes, 25
+posts a run, oldest first, live posts of every topic) judges the posts whose current text has no
 verdict. A verdict belongs to the text it judged
 (`topic_posts.content_check_hash` is the SHA-256 of that text,
 `content_check_verdict` is `passed` or `flagged`), so editing a post makes it
@@ -694,7 +695,11 @@ title or the description makes the game unchecked again, and recording a
 verdict changes no other column. Only games anyone can see now (public, not
 deleted) whose author has an account are judged: a game published without
 an account is never shown in the app, and is judged once its author claims
-it. Publishing never waits for the check and never fails because of it. A
+it. Publishing never waits for the check and never fails because of it:
+publishing or editing a game answers first and then judges that game in the
+request's after-response work (`checkGameTextNow`), so it normally reaches
+the app within seconds; the cron judges whatever that work could not (an
+error, a timeout, a spent budget). A
 flagged game stays published on the web and is kept out of the app for
 other members; each one puts a notification in the admin inbox, for now
 under the post kind ("Post flagged by the text check"), and each run that
@@ -712,6 +717,35 @@ member has reported it, file the report yourself: signed in, open
 `/en/report?type=game&id=<id>&next=/` (the web has no link to it), then
 resolve it from `/admin/reports`. A false positive is left alone: the
 author can edit the title or description, and the edited text is judged
+again.
+
+**Game comments** are judged right after they are written: creating or
+editing a comment answers first and then judges that one comment in the
+request's after-response work (`checkGameCommentTextNow` in
+`check-unchecked-game-comment-texts.ts`), so writing never waits for the
+check and never fails because of it, and a comment normally reaches the app
+within seconds. When that work fails, times out or finds the budget spent,
+the same cron picks the comment up, after the published games and before
+the bios, out of the same budget, 25 a run, oldest comment first. Only live
+comments on games anyone can see now (public, not deleted) are judged. The
+verdict is bound to the body as a post's is
+(`game_comments.content_check_hash`, `content_check_verdict`,
+`content_check_failed_at`, with the same six-hour back-off), so an edited
+comment is judged anew, and recording a verdict does not change
+`updated_at`, so the comment does not turn "edited". A flagged comment
+stays on the web and is kept out of the app for other members; each one
+puts a notification in the admin inbox, for now under the post kind ("Post
+flagged by the text check"), and the Sentry warnings are
+`game-comment-text-check-flagged` and `game-comment-text-check-cron-failed`,
+counts only. List the flagged comments that are still current and read
+each:
+
+```sql
+SELECT c.id, c.game_id, c.author_id, c.created_at, c.body FROM public.game_comments c JOIN public.games g ON g.id = c.game_id WHERE c.deleted_at IS NULL AND g.deleted_at IS NULL AND g.status = 'public' AND c.content_check_verdict = 'flagged' AND c.content_check_hash = encode(sha256(convert_to(c.body, 'UTF8')), 'hex') ORDER BY c.created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is removed through a report on it, with Remove
+content; a false positive is left alone, and the author's edit is judged
 again.
 
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
