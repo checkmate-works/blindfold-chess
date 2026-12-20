@@ -750,6 +750,13 @@
       "when": 1797731240787,
       "tag": "20261220014720_drop_report_digest_bookkeeping",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797759230575,
+      "tag": "20261220093350_add_game_text_check",
+      "breakpoints": true
     }
   ]
 }
