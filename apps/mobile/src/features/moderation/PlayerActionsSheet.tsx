@@ -64,8 +64,8 @@ const INITIAL_STATE: SheetState = {
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
  * leaderboard row, on a featured problem's author line, on another
- * member's comment under an announcement, and beside the name on a member's
- * profile.
+ * member's comment under an announcement, on a notification about another
+ * member, and beside the name on a member's profile.
  *
  * @description
  * The entry is a visible button on each line where a member meets another,

@@ -76,24 +76,79 @@ export type MobileAnnouncement = MobileLikeCount & {
 };
 
 /**
- * One in-app notification the app shows. Only announcements that the
- * operators published with "send notification" on reach the app: every other
- * notification the web lists starts from another user (a follow, a like, a
- * reply), and the app shows other members only by name, on the challenge
- * leaderboards, where each row carries Report and Block. A rank grant is
- * announced in the app by its own rank-up sheet.
+ * The groups of notification kinds an app asks for with `?kinds=` on the
+ * notification endpoints (list, unread count, mark read), comma-separated.
+ * A request without the parameter is answered for `announcement` alone,
+ * which is what an app from before member notifications understands: it
+ * would drop the rows it cannot draw, but count them in the bell's dot with
+ * nothing to clear it.
+ *
+ * - `announcement`: announcements the operators published with "send
+ *   notification" on.
+ * - `member`: what another member did to the player that the app can open
+ *   (a follow, a like, a reply), the kinds after `announcement` in
+ *   {@link MobileNotification}.
  */
-export type MobileNotification = {
+export const MOBILE_NOTIFICATION_GROUPS = ["announcement", "member"] as const;
+export type MobileNotificationGroup =
+  (typeof MOBILE_NOTIFICATION_GROUPS)[number];
+
+type MobileNotificationBase = {
   id: string;
-  kind: "announcement";
-  /** The announcement it opens (`GET /announcements/<slug>`). */
-  slug: string;
-  /** The announcement's title in the reader's locale, by the list's rule. */
-  title: string;
   /** ISO 8601: when the notification was sent. */
   createdAt: string;
   read: boolean;
 };
+
+/**
+ * One in-app notification the app shows, by kind. The web lists more types
+ * (a fork, an edit request, a new post by someone followed, an AI review
+ * result); those lead to pages the app does not have and are not sent. A
+ * rank grant is announced in the app by its own rank-up sheet.
+ *
+ * Every member kind names its `actor` the way a leaderboard row names a
+ * player, with the same checks: the actor can be named (a public profile
+ * with a username, not suspended), is not in a block relationship with the
+ * viewer either way, and has an avatar only once it passed its check. A row
+ * whose actor fails any of these is not sent at all, and not counted.
+ *
+ * - `announcement`: opens the announcement `slug`.
+ * - `follow`: the actor followed the player; opens the actor's profile.
+ * - `joinLike`: the actor liked the player's arrival card on the home feed;
+ *   the card has no page, so it opens the actor's profile.
+ * - `rankUpdateLike`: the actor liked the player's leaderboard rank-update
+ *   card; opens that board (`module`, a practice registry module, and
+ *   `leaderboardKey`).
+ * - `commentLike` / `commentReply`: the actor liked, or replied to, the
+ *   player's comment under the public announcement `slug`; opens it.
+ *   `title` is the announcement's, in the reader's locale.
+ */
+export type MobileNotification =
+  | (MobileNotificationBase & {
+      kind: "announcement";
+      /** The announcement it opens (`GET /announcements/<slug>`). */
+      slug: string;
+      /** The announcement's title in the reader's locale, by the list's rule. */
+      title: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "follow" | "joinLike";
+      actor: MobileLeaderboardPlayer;
+    })
+  | (MobileNotificationBase & {
+      kind: "rankUpdateLike";
+      actor: MobileLeaderboardPlayer;
+      module: string;
+      leaderboardKey: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "commentLike" | "commentReply";
+      actor: MobileLeaderboardPlayer;
+      slug: string;
+      title: string;
+    });
+
+export type MobileNotificationKind = MobileNotification["kind"];
 
 export type MobileNotificationPage = {
   items: MobileNotification[];

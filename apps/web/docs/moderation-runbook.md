@@ -333,13 +333,15 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in four places only: the challenge
+The app shows other members in five places only: the challenge
 leaderboards, the author line on the page of a featured puzzle or
-position-memory problem, the comments under an announcement, and a member's
-profile, which each of the other three opens when its member is tapped. The
-first two show the same three kinds of content from the table below; the
-comments show one more, the text of the comment itself; the profile adds the
-bio, the flair, the country and the highest rank reached. Everything else it shows is
+position-memory problem, the comments under an announcement, the player's
+notifications, and a member's profile, which each of the other four opens
+when its member is tapped. The leaderboards, the author line and the
+notifications show the same three kinds of content from the table below
+(a notification adds only what the member did: followed, liked, replied);
+the comments show one more, the text of the comment itself; the profile
+adds the bio, the flair, the country and the highest rank reached. Everything else it shows is
 the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
 operator featured them).
@@ -363,11 +365,14 @@ is filtered, and reports alone do not count as filtering.
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
   (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
   same sheet: Report names the comment (target type `topic_post`), Block
-  names its author. A member's profile has the same ⋯ beside the name. The
+  names its author. A member's profile has the same ⋯ beside the name, and
+  so does each notification about another member. The
   blocked members are listed under My Page, where a
   block is lifted. The leaderboard screen also links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
-  rows in the app, whichever of them blocked. Ranks and counts do not change,
+  rows, comments, profiles and notifications in the app, whichever of them
+  blocked (a notification from before the block is hidden too, and comes
+  back if the block is lifted). Ranks and counts do not change,
   since the boards are the same for everyone, and the web leaderboards are
   not affected. The operator is told as well: the next hourly digest counts
   the block (see "How a block reaches a moderator"), whether it was made in
@@ -406,6 +411,19 @@ is filtered, and reports alone do not count as filtering.
   budget has not reached yet is left out), the flair only when it is in the
   allow-list. The member's own profile is sent as stored. The bio is drawn
   as plain text, with no links.
+- **Which notifications reach the app:** the same members
+  (`GET /api/mobile/v1/notifications?kinds=announcement,member`), and of
+  another member's doings only those the app has a screen for: a follow and
+  a like on the player's arrival card (they open the member's profile), a
+  like on their leaderboard rank-update card (opens the board), and a like on
+  or a reply to their comment under a public announcement (opens the
+  announcement). A notification is not sent, nor counted in the bell's dot,
+  when its member cannot be named (a private or deleted profile, no
+  username, suspended) or is in a block relationship with the viewer. It
+  carries no text the member wrote: a reply notification names the
+  announcement, not the reply, which shows under it only once the text
+  check has passed it. An app version from before member notifications asks
+  without `kinds` and is sent announcements only.
 - **What stays out of the app:** a comment's attachments (images, PGN, FEN,
   video, embeds), which no check covers; the posts of every other topic;
   external account names, which have no check; and a profile's games,
@@ -418,7 +436,7 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards, the author line, the comments and the profile have: closed to signed-out
+leaderboards, the author line, the comments, the notifications and the profile have: closed to signed-out
 players, the viewer's blocks removed, and Report and Block on each member.
 
 ### Seeing whether the checks work

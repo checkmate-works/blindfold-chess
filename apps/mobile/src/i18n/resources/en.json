@@ -70,7 +70,14 @@
     "unread": "Unread",
     "empty": "No notifications yet.",
     "loadFailed": "Could not load notifications. Pull to retry.",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "member": {
+      "follow": "{{name}} started following you",
+      "joinLike": "{{name}} liked your arrival announcement",
+      "rankUpdateLike": "{{name}} liked your leaderboard entry",
+      "commentLike": "{{name}} liked your comment",
+      "commentReply": "{{name}} replied to your comment"
+    }
   },
   "recordCta": {
     "signUpButton": "Sign up free",
@@ -1442,7 +1449,7 @@
     },
     "block": {
       "action": "Block",
-      "description": "You and this member stop appearing on each other's leaderboards."
+      "description": "You and this member stop seeing each other in the app: on leaderboards, in comments, on profiles and in notifications."
     },
     "blocked": "Blocked {{name}}.",
     "unblocked": "Unblocked {{name}}.",

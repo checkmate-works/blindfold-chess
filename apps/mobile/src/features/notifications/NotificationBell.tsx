@@ -19,7 +19,7 @@ import { fetchUnreadNotificationCount } from "./notifications-api";
  *
  * Only a signed-in player has notifications, so nobody else sees the bell.
  * The count is read again each time home comes into focus, so coming back
- * from an announcement just read clears the dot. A failed read keeps the
+ * from a notification just opened clears the dot. A failed read keeps the
  * last count rather than lighting or clearing the dot on a guess.
  */
 export function NotificationBell() {

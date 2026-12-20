@@ -11,14 +11,16 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in four places:** the challenge leaderboards
+- **Other members appear in five places:** the challenge leaderboards
   (`app/leaderboard/[module]/[key].tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
-  an announcement (`features/announcements/AnnouncementComments.tsx`), and
-  a member's profile (`app/members/[username].tsx`), which the other three
-  open through `MemberLink` when a member is tapped. The
-  first two show the username, display name and avatar of
+  an announcement (`features/announcements/AnnouncementComments.tsx`), the
+  notifications (`features/notifications/MemberNotificationRow.tsx`: a
+  follow, a like or a reply, only of the kinds the app has a screen for),
+  and a member's profile (`app/members/[username].tsx`), which the other
+  four open through `MemberLink` when a member is tapped. The
+  first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
   same way, plus its own text. Each is checked when it is written; the server
   sends an avatar only once its image check at upload passed it, and the line
@@ -148,6 +150,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - A member's profile: `app/members/[username].tsx`, opened through
   `features/members/MemberLink.tsx`; the server side
   `apps/web/src/lib/mobile-api/member-profile.ts`
+- Notifications, and which kinds reach the app: `app/notifications.tsx`,
+  `features/notifications/notifications-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/notifications.ts`
 - An announcement's comments: `features/announcements/AnnouncementComments.tsx`
   (Report and Block through `features/moderation/PlayerActionsSheet.tsx`); the
   server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the

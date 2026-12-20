@@ -8,7 +8,8 @@ import { useTheme } from "../../theme";
 /**
  * Where a member's avatar and name open their profile
  * (`app/members/[username].tsx`): on a leaderboard row, a featured
- * problem's author line and a comment under an announcement.
+ * problem's author line, a comment under an announcement and a
+ * notification about another member.
  *
  * With a `username` the children become one button that pushes the profile
  * on the root stack (through `useOpenRootScreen`, as an author line is also
