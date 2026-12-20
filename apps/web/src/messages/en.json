@@ -6138,7 +6138,6 @@
       "board_symmetry": "Board Symmetry",
       "route_planner": "Route Planner"
     },
-    "scoreLeaderboardSection": "Score Leaderboard",
     "rankLabel": "Your Rank: #{rank}",
     "notRanked": "Not ranked",
     "rankValue": "#{rank}",
@@ -6153,10 +6152,6 @@
       "message": "Join the leaderboard!",
       "description": "Create a free account to track your scores and compete with other players.",
       "cta": "Sign Up Free"
-    },
-    "tabs": {
-      "score": "Score",
-      "exp": "Exp"
     }
   },
   "expLeaderboard": {

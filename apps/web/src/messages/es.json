@@ -6138,7 +6138,6 @@
       "board_symmetry": "Simetría del Tablero",
       "route_planner": "Planificador de Rutas"
     },
-    "scoreLeaderboardSection": "Clasificación de Puntuación",
     "rankLabel": "Tu Posición: #{rank}",
     "notRanked": "Sin posición",
     "rankValue": "#{rank}",
@@ -6153,10 +6152,6 @@
       "message": "¡Únete a la clasificación!",
       "description": "Crea una cuenta gratuita para seguir tus puntuaciones y competir con otros jugadores.",
       "cta": "Registro Gratuito"
-    },
-    "tabs": {
-      "score": "Puntuación",
-      "exp": "Exp"
     }
   },
   "expLeaderboard": {
