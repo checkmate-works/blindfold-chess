@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { daysAgo, today } from './date-utils';
+import { dateKeyOr, daysAgo, previousPeriod, today } from './date-utils';
 
 describe('today', () => {
   beforeEach(() => {
@@ -177,5 +177,66 @@ describe('today - UTC behavior', () => {
   it('should return UTC date even at end of day', () => {
     vi.setSystemTime(new Date('2026-03-16T23:59:59.999Z'));
     expect(today()).toBe('2026-03-16');
+  });
+});
+
+describe('previousPeriod', () => {
+  it('is the same number of days, ending the day before the period starts', () => {
+    expect(previousPeriod('2026-03-08', '2026-03-14')).toEqual({
+      startDate: '2026-03-01',
+      endDate: '2026-03-07',
+    });
+  });
+
+  it('is the day before for a single-day period', () => {
+    expect(previousPeriod('2026-03-16', '2026-03-16')).toEqual({
+      startDate: '2026-03-15',
+      endDate: '2026-03-15',
+    });
+  });
+
+  it('crosses a month and a year boundary', () => {
+    expect(previousPeriod('2026-01-01', '2026-01-28')).toEqual({
+      startDate: '2025-12-04',
+      endDate: '2025-12-31',
+    });
+  });
+
+  it('crosses a leap day', () => {
+    expect(previousPeriod('2024-03-01', '2024-03-02')).toEqual({
+      startDate: '2024-02-28',
+      endDate: '2024-02-29',
+    });
+  });
+
+  it('returns an unreadable or backwards range unchanged', () => {
+    expect(previousPeriod('not-a-date', '2026-03-16')).toEqual({
+      startDate: 'not-a-date',
+      endDate: '2026-03-16',
+    });
+    expect(previousPeriod('2026-03-16', '2026-03-01')).toEqual({
+      startDate: '2026-03-16',
+      endDate: '2026-03-01',
+    });
+  });
+});
+
+describe('dateKeyOr', () => {
+  it('keeps a real date', () => {
+    expect(dateKeyOr('2026-03-16', '2026-01-01')).toBe('2026-03-16');
+    expect(dateKeyOr('2024-02-29', '2026-01-01')).toBe('2024-02-29');
+  });
+
+  it('falls back for text that is not a date', () => {
+    expect(dateKeyOr('abc', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-3-16', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-03-16T00:00:00Z', '2026-01-01')).toBe('2026-01-01');
+  });
+
+  it('falls back for a date the calendar does not have', () => {
+    expect(dateKeyOr('2026-02-31', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2026-13-01', '2026-01-01')).toBe('2026-01-01');
+    expect(dateKeyOr('2025-02-29', '2026-01-01')).toBe('2026-01-01');
   });
 });

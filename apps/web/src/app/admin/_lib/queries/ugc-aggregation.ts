@@ -153,17 +153,14 @@ export const UGC_SOURCES: readonly UgcSource[] = [
 ];
 
 /**
- * The predicate every aggregation of a source shares: the period window, the
- * source's own soft-delete, and its parent's when one is joined.
- *
- * Shared with `kpi-summary.ts` so the three aggregations cannot drift into
- * counting different row sets — which is exactly how a joined source would
- * break, by having one query forget the parent's `deleted_at`.
+ * The soft-delete half of {@link liveInPeriodConditions}: the source's own
+ * `deleted_at` and its parent's when one is joined. On its own it selects every
+ * live row, which is what the all-time total counts.
  */
-export function liveInPeriodConditions(source: UgcSource, start: Date, end: Date): SQL[] {
-  const { createdAtColumn, deletedAtColumn, parentJoin } = source;
+export function liveConditions(source: UgcSource): SQL[] {
+  const { deletedAtColumn, parentJoin } = source;
 
-  const conditions = [gte(createdAtColumn, start), lte(createdAtColumn, end)];
+  const conditions: SQL[] = [];
   if (deletedAtColumn) {
     conditions.push(isNull(deletedAtColumn));
   }
@@ -174,13 +171,27 @@ export function liveInPeriodConditions(source: UgcSource, start: Date, end: Date
 }
 
 /**
+ * The predicate every aggregation of a source shares: the period window, the
+ * source's own soft-delete, and its parent's when one is joined.
+ *
+ * Shared with `kpi-summary.ts` and `dashboard-overview.ts` so the aggregations
+ * cannot drift into counting different row sets — which is exactly how a
+ * joined source would break, by having one query forget the parent's
+ * `deleted_at`.
+ */
+export function liveInPeriodConditions(source: UgcSource, start: Date, end: Date): SQL[] {
+  const { createdAtColumn } = source;
+  return [gte(createdAtColumn, start), lte(createdAtColumn, end), ...liveConditions(source)];
+}
+
+/**
  * Aggregate a single UGC source per day using Drizzle ORM.
  *
  * Excludes soft-deleted rows when the source declares a `deletedAtColumn`.
  * The per-day bucketing uses `DATE(... AT TIME ZONE 'UTC')`, matching the
  * existing convention used elsewhere on the dashboard.
  */
-async function getUgcSourceCountsByDate(
+export async function getUgcSourceCountsByDate(
   source: UgcSource,
   start: Date,
   end: Date
