@@ -2,14 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 
+import type { PieceSelection } from '@/app/_components/practice/PieceSelector';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import type { PieceSelection } from '@/app/_components/practice/PieceSelector';
-
 import { ChallengeSetupShell } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeSetupShell';
-import { useQuerySeededSettings } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-query-seeded-settings';
 import { StandardChallengeRules } from '@/app/[locale]/(public)/practice/(challenge)/_components/StandardChallengeRules';
 import { trainingHrefFor } from '@/app/[locale]/(public)/practice/(challenge)/_components/TrainingModeButton';
+import { useQuerySeededSettings } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-query-seeded-settings';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { LegalMovesSettings } from '../../_components/LegalMovesSettings';

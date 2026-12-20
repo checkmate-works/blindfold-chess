@@ -17,6 +17,8 @@ export async function RankGoalCard({
   slug,
   eyebrow,
   achieved = false,
+  trailing,
+  headingId,
   children,
 }: {
   locale: string;
@@ -25,6 +27,13 @@ export async function RankGoalCard({
   eyebrow?: string;
   /** Adds the "Earned" pill, for the card shown once every rank is held. */
   achieved?: boolean;
+  /**
+   * Drawn where the "Earned" pill goes, for a pill that depends on the
+   * viewer and so is drawn on the client (the practice list's rank sheet).
+   */
+  trailing?: ReactNode;
+  /** An id for the rank's name, for a dialog the card fills to be named by. */
+  headingId?: string;
   children?: ReactNode;
 }) {
   const [t, tRanks] = await Promise.all([
@@ -47,13 +56,16 @@ export async function RankGoalCard({
           {eyebrow && (
             <p className="text-xs font-bold text-muted-foreground lg:hidden">{eyebrow}</p>
           )}
-          <h2 className="text-xl font-bold text-foreground">{tRanks(`rankNames.${slug}`)}</h2>
+          <h2 id={headingId} className="text-xl font-bold text-foreground">
+            {tRanks(`rankNames.${slug}`)}
+          </h2>
         </div>
         {achieved && (
           <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-soft-foreground">
             {t('status.achieved')}
           </span>
         )}
+        {trailing}
       </div>
       <p className="text-sm leading-[21px] text-foreground">
         {/* ranks.detail.criteriaDescriptions.<slug> — mukyu, 5kyu, …, 1dan */}

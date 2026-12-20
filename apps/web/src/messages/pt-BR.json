@@ -970,20 +970,11 @@
     "title": "Prática",
     "filter": {
       "all": "Todos",
-      "label": "Filtrar práticas por nível"
+      "label": "Filtrar por graduação"
     },
-    "modulesTitle": "Módulos de Prática",
-    "levelBeginner": "Iniciante",
-    "levelIntermediate": "Intermediário",
-    "levelAdvanced": "Avançado",
-    "levelExpert": "Especialista",
-    "levelIntroduction": "Introdução",
-    "viewLeaderboard": "Ver Ranking",
-    "viewDojo": "Ver Dojo",
-    "related": "Relacionado",
     "relatedPractice": {
       "title": "Mais práticas deste nível",
-      "viewAll": "Ver todas as práticas de nível {level}"
+      "viewAll": "Ver todas as práticas"
     },
     "tryAgain": "Tentar Novamente",
     "changeSettings": "Alterar Configurações",
@@ -2235,7 +2226,17 @@
         "profileRequired": "Configure seu nome de usuário para criar um puzzle",
         "rateLimited": "Muitas tentativas. Tente novamente mais tarde."
       }
-    }
+    },
+    "challengeSection": "Desafios",
+    "freePlaySection": "Prática livre",
+    "details": "Ver detalhes",
+    "tried": "Tentado",
+    "triedCount": "Tentados {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "Sobre {rank}",
+      "openRank": "Ver detalhes da faixa"
+    },
+    "modulesTitle": "Módulos de Prática"
   },
   "home": {
     "pageTitle": "Atividade Recente",

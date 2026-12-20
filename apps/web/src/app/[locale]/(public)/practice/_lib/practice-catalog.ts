@@ -1,3 +1,5 @@
+import { sortByPracticeListOrder } from '@blindfold-chess/features/practice-registry';
+
 import type { PracticeMenuType } from '@/lib/db/practice-menu-types';
 
 import type { PracticeLevel } from './practice-levels';
@@ -15,13 +17,12 @@ export type PracticeCatalogEntry = {
 };
 
 /**
- * Every module the practice list offers, in the order it lists them: grouped
- * by band, the bands in `PRACTICE_LEVELS` order.
+ * Every module the practice list offers, written down grouped by band (the
+ * bands in `PRACTICE_LEVELS` order). The list shows them in the order both
+ * apps share instead; see `PRACTICE_CATALOG`.
  *
- * The band is the module's place on the practice list, and it is also what
- * "related practice" means elsewhere — the modules a reader is shown next to
- * one they are about to play are the others in its band, the same set the
- * list's difficulty filter narrows to.
+ * The band is what "related practice" means — the modules a reader is shown
+ * next to one they are about to play are the others in its band.
  */
 const PRACTICE_CATALOG_ENTRIES = [
   {
@@ -104,7 +105,15 @@ const _everyModuleIsListed: [MenuTypeMissingFromCatalog] extends [never]
   ? true
   : MenuTypeMissingFromCatalog = true;
 
-export const PRACTICE_CATALOG: readonly PracticeCatalogEntry[] = PRACTICE_CATALOG_ENTRIES;
+/**
+ * Every module, in the order the practice list shows them: the order the
+ * app's practice tab shares (`PRACTICE_LIST_ORDER`), so a module sits in
+ * the same place on both.
+ */
+export const PRACTICE_CATALOG: readonly PracticeCatalogEntry[] = sortByPracticeListOrder(
+  PRACTICE_CATALOG_ENTRIES,
+  (entry) => entry.menuType
+);
 
 /**
  * The other modules in the band `id` is listed under, in list order. Empty

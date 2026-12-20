@@ -2,51 +2,47 @@
  * Practice List (練習, `/practice`)
  *
  * @description
- * Lists every practice module as a card carrying the module's line icon
- * (`PracticeIcon` from `@blindfold-chess/icons`, shared with the mobile app), the rank
- * it contributes toward, and an example band showing the question it asks
- * (`PracticeCardVisual`). One grid, narrowed by difficulty through
- * `PracticeLevelFilter` rather than split under per-level headings — the
- * headings pushed the later bands below the fold on a phone, and a reader
- * looking for "something at my level" had to scroll past the other bands to
- * find out what was in theirs.
+ * The app's practice tab on the web: every practice module as a card,
+ * narrowed by rank with a row of chips and split into the timed challenges
+ * and the free-play drills (`PracticeList`). The two apps list the modules
+ * in one shared order (`PRACTICE_LIST_ORDER`).
  *
- * Leads with the Daily Puzzle card (the same one the signed-in dashboard
- * shows) so the page offers a concrete thing to do before the module grid.
+ * Holds the module list and nothing else, as the app's practice tab does.
+ * Today's puzzle and the links on to the dojo and the leaderboard used to
+ * frame it; they went so the two apps show the same screen, and the
+ * puzzle is reached from the home screen instead.
+ *
+ * Until 2026-12 the list was narrowed by difficulty band (beginner to
+ * expert, and introduction) instead of by rank. The rank is what the dojo
+ * asks for and what the app's list was already narrowed by, so the web
+ * took it over; the bands are still what "related practice" means on a
+ * module's own page (`PRACTICE_LEVELS`).
  *
  * @flow
- * - Daily Puzzle: today's puzzle, seeded on the UTC date
- * - Beginner: Square Colors, Coordinate Quiz, Legal Moves
- * - Intermediate: Diagonal Quiz, Board Symmetry, Route Planner
- * - Advanced: Position Memory, Puzzle
- * - Expert: Knight's Tour, Recall
- * - Introduction: Algebraic Notation, FEN Reconstruction, Quadrant Anchors
- *
- * The bands each say something the others do not, so the list keeps all
- * five. Merging them to fit the filter into one row on a phone was tried
- * (2026-09) and cost more than it saved: Expert inside Advanced hid which
- * two modules are the hard ones, and Introduction inside Beginner both lost
- * "this is reference material, not a step" and moved the notation modules
- * to the top of the unfiltered grid, where the list had always ended with
- * them. The filter wraps instead. See `PRACTICE_LEVELS`.
+ * - Challenges: Coordinate Quiz, Legal Moves, Board Symmetry, Square
+ *   Colors, Diagonal Quiz, Route Planner
+ * - Free play: Quadrant Anchors, Knight's Tour, Algebraic Notation, FEN
+ *   Reconstruction, Position Memory, Recall, Puzzle
+ * - `?rank=<slug>` opens the list narrowed to a rank (the dojo's practice
+ *   stage links here so)
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
-import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
-import { TrophyMark } from '@/app/_components/ToneIcons';
 import { SITE_URL } from '@/config';
-import { BeltIcon } from '@blindfold-chess/icons';
 
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
-import { PracticeLevelFilter } from '@/app/[locale]/(public)/practice/_components/PracticeLevelFilter';
+import { RankGoalCard } from '@/app/[locale]/(public)/dojo/_components/RankGoalCard';
+import { PracticeList } from '@/app/[locale]/(public)/practice/_components/PracticeList';
+import { RankStandingPill } from '@/app/[locale]/(public)/practice/_components/RankStandingPill';
 import { PRACTICE_CATALOG } from '@/app/[locale]/(public)/practice/_lib/practice-catalog';
+import { buildPracticeCards } from '@/app/[locale]/(public)/practice/_lib/practice-catalog-cards';
 import {
-  buildPracticeCards,
-  getPracticeLevelLabels,
-} from '@/app/[locale]/(public)/practice/_lib/practice-catalog-cards';
-import { ListLink, ListLinkContainer, PageLayout, SectionTitle } from '@/app/[locale]/_components';
+  practiceFilterRanks,
+  rankSheetHeadingId,
+} from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
+import { PageLayout } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -58,9 +54,6 @@ type Props = {
 };
 
 export const generateStaticParams = generateLocaleStaticParams;
-
-// Lands at 1h in the route table, not the layout's week, via `DailyPuzzleCard`
-// → `getDailyPuzzle`. Deliberate; see `selectDailyPuzzle`.
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ params, namespace: 'metadata.practice', path: 'practice' });
@@ -76,11 +69,32 @@ export default async function PracticePage({ params }: Props) {
     url: `${SITE_URL}/${locale}/practice/${practice.id}`,
   }));
 
-  const levelLabels = await getPracticeLevelLabels(locale);
-
   // Every card is rendered here, on the server, and the filter only decides
   // which of them to show — so the prerendered HTML carries the whole list.
-  const items = await buildPracticeCards(locale, PRACTICE_CATALOG);
+  // h4: under the list's section title and its two subsections.
+  const items = await buildPracticeCards(locale, PRACTICE_CATALOG, 'h4');
+  const filterRanks = practiceFilterRanks(PRACTICE_CATALOG.map((practice) => practice.menuType));
+
+  // Every rank a card can carry gets its introduction rendered here, so the
+  // sheet opens without a round trip. Only the standing pill in it depends
+  // on the viewer, and it is drawn on the client.
+  const standingLabels = {
+    achieved: t('dojo.status.achieved'),
+    next: t('dojo.status.next'),
+    locked: t('dojo.status.locked'),
+  };
+  const rankCards = Object.fromEntries(
+    filterRanks.map((slug) => [
+      slug,
+      <RankGoalCard
+        key={slug}
+        locale={locale}
+        slug={slug}
+        headingId={rankSheetHeadingId(slug)}
+        trailing={<RankStandingPill slug={slug} labels={standingLabels} />}
+      />,
+    ])
+  );
 
   return (
     <>
@@ -90,34 +104,25 @@ export default async function PracticePage({ params }: Props) {
         locale={locale}
         breadcrumb={[{ label: t('navigation.practice') }]}
       >
-        <DailyPuzzleCard locale={locale} variant="compact" />
-
-        <PracticeLevelFilter
+        <PracticeList
           items={items}
-          basePath={`/${locale}/practice`}
-          levelLabels={levelLabels}
+          ranks={filterRanks.map((slug) => ({
+            slug,
+            // ranks.rankNames.<RankSlug>: ranks.rankNames.mukyu, ranks.rankNames.5kyu, ranks.rankNames.4kyu, ranks.rankNames.3kyu, ranks.rankNames.2kyu
+            label: t(`ranks.rankNames.${slug}`),
+          }))}
           allLabel={t('practice.filter.all')}
           filterLabel={t('practice.filter.label')}
           listHeading={t('practice.modulesTitle')}
+          challengeHeading={t('practice.challengeSection')}
+          freePlayHeading={t('practice.freePlaySection')}
+          rankSheet={{
+            cards: rankCards,
+            locale,
+            openRankLabel: t('practice.rankSheet.openRank'),
+            closeLabel: t('Common.close'),
+          }}
         />
-
-        <section className="space-y-4">
-          <SectionTitle>{t('practice.related')}</SectionTitle>
-          <ListLinkContainer>
-            <ListLink
-              href="/dojo"
-              icon={<BeltIcon size={20} aria-hidden="true" />}
-              title={t('practice.viewDojo')}
-              locale={locale}
-            />
-            <ListLink
-              href="/leaderboard/score/all-time"
-              icon={<TrophyMark size={20} />}
-              title={t('practice.viewLeaderboard')}
-              locale={locale}
-            />
-          </ListLinkContainer>
-        </section>
       </PageLayout>
     </>
   );

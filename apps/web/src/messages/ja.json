@@ -970,20 +970,11 @@
     "title": "練習",
     "filter": {
       "all": "すべて",
-      "label": "レベルで絞り込む"
+      "label": "段級位で絞り込む"
     },
-    "modulesTitle": "練習メニュー一覧",
-    "levelBeginner": "初級",
-    "levelIntermediate": "中級",
-    "levelAdvanced": "上級",
-    "levelExpert": "エキスパート",
-    "levelIntroduction": "入門",
-    "viewLeaderboard": "ランキングを見る",
-    "viewDojo": "道場を見る",
-    "related": "関連",
     "relatedPractice": {
       "title": "同じレベルの練習",
-      "viewAll": "{level}の練習をすべて見る"
+      "viewAll": "練習をすべて見る"
     },
     "tryAgain": "もう一度行う",
     "changeSettings": "設定を変更する",
@@ -2235,7 +2226,17 @@
         "profileRequired": "パズルを作成するにはユーザー名の設定が必要です",
         "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。"
       }
-    }
+    },
+    "challengeSection": "チャレンジ",
+    "freePlaySection": "フリープレイ",
+    "details": "詳しく見る",
+    "tried": "挑戦済み",
+    "triedCount": "挑戦済み {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "{rank}の案内を見る",
+      "openRank": "この級の詳細を見る"
+    },
+    "modulesTitle": "練習メニュー一覧"
   },
   "home": {
     "pageTitle": "最新のアクティビティ",
