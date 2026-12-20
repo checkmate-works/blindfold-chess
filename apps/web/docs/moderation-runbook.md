@@ -13,8 +13,8 @@ reasons live in TSDoc next to the code: `contentReports` in
 Everything a moderator should hear about arrives in one place: the
 notifications of the admin panel (`/admin/notifications`, the bell at the top
 of the sidebar with the number of unread ones). A reported target, a block
-between members, an avatar, post or bio flagged by an automated check, the
-text check's budget notices and a ban whose Stripe cancellation failed each
+between members, an avatar, post, bio, published game or game comment
+flagged by an automated check, the text check's budget notices and a ban whose Stripe cancellation failed each
 put a row there. Email is sent from that inbox and from nowhere else:
 
 | Kind                                                                      | In the inbox | Email                                          |
@@ -397,13 +397,14 @@ through reports.
 The app shows other members in six places only: the challenge
 leaderboards, the author line on the page of a featured puzzle or
 position-memory problem, the comments under an announcement, the player's
-notifications, the published games, and a member's profile, which each of
-the other five opens when its member is tapped. The leaderboards, the author
-line and the notifications show the same three kinds of content from the
-table below (a notification adds only what the member did: followed, liked,
-replied); the comments show one more, the text of the comment itself; the
-published games show the title and description their author wrote beside
-the moves that were played; the profile adds the bio, the flair, the
+notifications, the published games with their comments, and a member's
+profile, which each of the other five opens when its member is tapped. The
+leaderboards, the author line and the notifications show the same three
+kinds of content from the table below (a notification adds only what the
+member did: followed, liked, replied, commented); the comments show one
+more, the text of the comment itself; the published games show the title
+and description their author wrote beside the moves that were played, and
+the text of the comments on them; the profile adds the bio, the flair, the
 country and the highest rank reached. Everything else it shows is
 the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
@@ -480,8 +481,33 @@ is filtered, and reports alone do not count as filtering.
   minutes (the next run of the cron), longer on a day the check's budget is
   spent. The author's own games are sent at once, before the check, marked
   as not checked yet, so that a game the member has just published does not
-  seem to vanish. On another member's game, ⋯ opens Report (target type
-  `game`, which names the title and description) and Block (its author).
+  seem to vanish: the member's own game is in the shared list once the check
+  has passed it, and before that only in "Your published games" and on its
+  own page. On another member's game, ⋯ opens Report (target type `game`,
+  which names the title and description) and Block (its author). Each game
+  in a list carries its number of comments: those that passed the text
+  check and are not deleted, the same number for every member, so it can
+  count comments a member does not see (those of someone they blocked).
+- **Who sees the comments on a published game in the app:** the same members
+  (`GET /api/mobile/v1/games/shared/[id]/comments`), and only on a game the
+  app shows them (otherwise the answer is "not found", as for the game). A
+  comment is sent only when all of these hold: its current text passed the
+  text check, its author can be named (an account with a public profile and
+  a username, not suspended; a comment whose author deleted their account
+  is never sent), the viewer and the author are not in a block
+  relationship, whichever of them blocked, the viewer has no open report on
+  it, and, for a reply, its parent is sent too. A deleted comment is not
+  shown as "deleted" the way the web shows it: it and every reply under it
+  are left out. The member's own comments are sent at once, before the
+  check, marked as not checked yet, and others see them once the check has
+  passed them. The check runs right after a comment is written or edited,
+  so this normally takes seconds; only when that fails (an error, a
+  timeout, the day's budget spent) does the comment wait for the cron, up
+  to ten minutes, longer on a day the budget is spent. At most the 500
+  oldest comments of a game are read, so past that the newest are not
+  shown. A comment can be liked from the app only when this same list sends
+  it. On another member's comment, ⋯ opens Report (target type
+  `game_comment`) and Block (its author). The text is drawn as plain text.
 - **Who sees a member's profile in the app:** the same members
   (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
   username that does not exist, when the profile is private, the account is
@@ -493,18 +519,25 @@ is filtered, and reports alone do not count as filtering.
   allow-list. The member's own profile is sent as stored. The bio is drawn
   as plain text, with no links.
 - **Which notifications reach the app:** the same members
-  (`GET /api/mobile/v1/notifications?kinds=announcement,member`), and of
+  (`GET /api/mobile/v1/notifications?kinds=announcement,member,game`), and of
   another member's doings only those the app has a screen for: a follow and
   a like on the player's arrival card (they open the member's profile), a
-  like on their leaderboard rank-update card (opens the board), and a like on
+  like on their leaderboard rank-update card (opens the board), a like on
   or a reply to their comment under a public announcement (opens the
-  announcement). A notification is not sent, nor counted in the bell's dot,
+  announcement), and, in the `game` group, a comment on their published
+  game, a reply to or a like on their comment on a published game, and a
+  like on their published game (each opens the game, at the comment's
+  move). A notification is not sent, nor counted in the bell's dot,
   when its member cannot be named (a private or deleted profile, no
-  username, suspended) or is in a block relationship with the viewer. It
+  username, suspended) or is in a block relationship with the viewer. A
+  `game` notification is also not sent while the game, or the comment or
+  its parent, is one the app would not show the player (the rules above;
+  comments further up a thread are not looked at). It
   carries no text the member wrote: a reply notification names the
-  announcement, not the reply, which shows under it only once the text
+  announcement or the game, not the reply, which shows only once the text
   check has passed it. An app version from before member notifications asks
-  without `kinds` and is sent announcements only.
+  without `kinds` and is sent announcements only; one from before game
+  comments asks without `game` and is sent none of those.
 - **What stays out of the app:** a comment's attachments (images, PGN, FEN,
   video, embeds), which no check covers; the posts of every other topic;
   external account names, which have no check; and a profile's games,
@@ -701,8 +734,8 @@ request's after-response work (`checkGameTextNow`), so it normally reaches
 the app within seconds; the cron judges whatever that work could not (an
 error, a timeout, a spent budget). A
 flagged game stays published on the web and is kept out of the app for
-other members; each one puts a notification in the admin inbox, for now
-under the post kind ("Post flagged by the text check"), and each run that
+other members; each one puts a notification in the admin inbox ("Published
+game flagged by the text check", the count only), and each run that
 flags any raises the Sentry warning `game-text-check-flagged`
 (`game-text-check-cron-failed` for failures), counts only. List the flagged
 games that are still current and read each:
@@ -734,8 +767,8 @@ verdict is bound to the body as a post's is
 comment is judged anew, and recording a verdict does not change
 `updated_at`, so the comment does not turn "edited". A flagged comment
 stays on the web and is kept out of the app for other members; each one
-puts a notification in the admin inbox, for now under the post kind ("Post
-flagged by the text check"), and the Sentry warnings are
+puts a notification in the admin inbox ("Game comment flagged by the text
+check", the count only), and the Sentry warnings are
 `game-comment-text-check-flagged` and `game-comment-text-check-cron-failed`,
 counts only. List the flagged comments that are still current and read
 each:

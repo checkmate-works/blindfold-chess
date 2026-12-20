@@ -86,10 +86,19 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `announcement`: announcements the operators published with "send
  *   notification" on.
  * - `member`: what another member did to the player that the app can open
- *   (a follow, a like, a reply), the kinds after `announcement` in
- *   {@link MobileNotification}.
+ *   (a follow, a like, a reply): `follow`, `joinLike`, `rankUpdateLike`,
+ *   `commentLike` and `commentReply` in {@link MobileNotification}.
+ * - `game`: what another member did to the player's published game or to
+ *   their comment on one (`gameComment`, `gameCommentReply`,
+ *   `gameCommentLike`, `gameLike`). A group of its own, not more `member`
+ *   kinds, because an app from before the game comments asks for `member`
+ *   and would count these rows in the bell's dot without drawing them.
  */
-export const MOBILE_NOTIFICATION_GROUPS = ["announcement", "member"] as const;
+export const MOBILE_NOTIFICATION_GROUPS = [
+  "announcement",
+  "member",
+  "game",
+] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
 
@@ -106,7 +115,7 @@ type MobileNotificationBase = {
  * result); those lead to pages the app does not have and are not sent. A
  * rank grant is announced in the app by its own rank-up sheet.
  *
- * Every member kind names its `actor` the way a leaderboard row names a
+ * Every kind but `announcement` names its `actor` the way a leaderboard row names a
  * player, with the same checks: the actor can be named (a public profile
  * with a username, not suspended), is not in a block relationship with the
  * viewer either way, and has an avatar only once it passed its check. A row
@@ -122,6 +131,17 @@ type MobileNotificationBase = {
  * - `commentLike` / `commentReply`: the actor liked, or replied to, the
  *   player's comment under the public announcement `slug`; opens it.
  *   `title` is the announcement's, in the reader's locale.
+ * - `gameComment`: the actor commented on the player's published game;
+ *   `gameCommentReply`: the actor replied to the player's comment on a
+ *   published game; `gameCommentLike`: the actor liked that comment. Each
+ *   opens the published game `gameId` at the move of the comment `commentId`
+ *   (`ply`, `null` for a comment on the game as a whole); for the first two
+ *   `commentId` is the actor's comment, for a like the player's own. Sent
+ *   only while the game and the comment are ones the app would show the
+ *   player (`GET /games/shared/[id]/comments`); the comment's text is not in
+ *   the notification.
+ * - `gameLike`: the actor liked the player's published game `gameId`; opens
+ *   it.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -146,6 +166,22 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       slug: string;
       title: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "gameComment" | "gameCommentReply" | "gameCommentLike";
+      actor: MobileLeaderboardPlayer;
+      /** The published game it opens (`GET /games/shared/<gameId>`). */
+      gameId: string;
+      /** The `game_comments` id the notification is about. */
+      commentId: string;
+      /** The comment's move, 0-based; `null` for the game as a whole. */
+      ply: number | null;
+    })
+  | (MobileNotificationBase & {
+      kind: "gameLike";
+      actor: MobileLeaderboardPlayer;
+      /** The published game it opens (`GET /games/shared/<gameId>`). */
+      gameId: string;
     });
 
 export type MobileNotificationKind = MobileNotification["kind"];

@@ -4,6 +4,7 @@ import type {
   MobileGameComment,
   MobileGameCommentCreateRequest,
   MobileGameCommentCreateResponse,
+  MobileGameCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
 
 import { userHasProfile } from '@/lib/auth';
@@ -15,6 +16,7 @@ import {
   getGameCommentThreadId,
 } from '@/lib/games/game-comment-writes';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { loadMobileGameComments } from '@/lib/mobile-api/game-comments';
 import {
   mobileError,
   mobileJson,
@@ -28,6 +30,34 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ id: string }> };
+
+/**
+ * The comments on the published game `id` that the signed-in member may be
+ * shown (`MobileGameCommentsResponse`): threads oldest first, each top-level
+ * comment followed by its thread's replies oldest first.
+ *
+ * The guard is the game's page's: signed out is 401, suspended 403
+ * `banned`, unregistered 403 `profileRequired`. 404 `notFound` for every
+ * game the member may not be shown, whatever the reason, so the answer
+ * cannot tell them that its author blocked them. Which comments are sent
+ * (checked text, a nameable author, no block either way, no open report by
+ * the member, a parent that is sent too) is `loadMobileGameComments`; the
+ * member's own comments are sent before the check passes them, marked
+ * `checked: false`.
+ */
+export async function GET(request: Request, { params }: Params) {
+  return withMobileErrors('games/shared/[id]/comments', async () => {
+    const auth = await authorizeMobileRequest(request);
+    if (!auth.ok) return auth.response;
+    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
+
+    const { id } = await params;
+    const comments = await loadMobileGameComments(auth.user.id, id);
+    return comments
+      ? mobileJson(comments satisfies MobileGameCommentsResponse)
+      : mobileError('notFound', 404);
+  });
+}
 
 /**
  * Posts the signed-in member's comment on the published game `id`, or a

@@ -245,7 +245,9 @@ describe('checkUncheckedGameCommentTexts', () => {
       failed: 0,
     });
     expect(row).toMatchObject({ contentCheckVerdict: 'flagged', deletedAt: null });
-    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([{ kind: 'post_text_flagged' }]);
+    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([
+      { kind: 'game_comment_text_flagged' },
+    ]);
     expect(Sentry.captureMessage).toHaveBeenCalledWith('game-comment-text-check-flagged', {
       level: 'warning',
       extra: { flagged: 1, checked: 2 },
@@ -395,7 +397,9 @@ describe('checkGameCommentTextNow', () => {
     await checkGameCommentTextNow('c1');
 
     expect(state.comments[0]!.contentCheckVerdict).toBe('flagged');
-    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([{ kind: 'post_text_flagged' }]);
+    expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([
+      { kind: 'game_comment_text_flagged' },
+    ]);
   });
 
   it('marks the comment with the failure time when the service fails, leaving it for the cron', async () => {

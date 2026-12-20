@@ -134,7 +134,7 @@ describe('game comment text check in PostgreSQL', () => {
       updated_at: new Date(WRITTEN_AT),
     });
     expect(await client`SELECT kind, target_id FROM admin_notifications`).toEqual([
-      { kind: 'post_text_flagged', target_id: null },
+      { kind: 'game_comment_text_flagged', target_id: null },
     ]);
     for (const id of [deleted, onPrivate, onDeleted]) {
       expect((await readComment(id)).content_check_verdict).toBeNull();

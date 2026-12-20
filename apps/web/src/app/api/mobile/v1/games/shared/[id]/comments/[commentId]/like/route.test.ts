@@ -18,6 +18,11 @@ vi.mock('@/lib/games/game-comment-writes', () => ({
   setGameCommentLikeForUser: (...args: unknown[]) => setGameCommentLikeForUser(...args),
 }));
 
+const isMobileGameCommentShown = vi.fn();
+vi.mock('@/lib/mobile-api/game-comments', () => ({
+  isMobileGameCommentShown: (...args: unknown[]) => isMobileGameCommentShown(...args),
+}));
+
 const GAME_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const COMMENT_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const context = { params: Promise.resolve({ id: GAME_ID, commentId: COMMENT_ID }) };
@@ -32,7 +37,25 @@ describe('/api/mobile/v1/games/shared/[id]/comments/[commentId]/like', () => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     userHasProfile.mockReset().mockResolvedValue(true);
     setGameCommentLikeForUser.mockReset().mockResolvedValue({ liked: true, likeCount: 4 });
+    isMobileGameCommentShown.mockReset().mockResolvedValue(true);
   });
+
+  it.each([
+    ['POST', POST],
+    ['DELETE', DELETE],
+  ])(
+    'answers %s on a comment the comment list would not send with 404, writing nothing',
+    async (method, handler) => {
+      isMobileGameCommentShown.mockResolvedValueOnce(false);
+
+      const response = await handler(request(method), context);
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: 'notFound' });
+      expect(isMobileGameCommentShown).toHaveBeenCalledWith('u1', GAME_ID, COMMENT_ID);
+      expect(setGameCommentLikeForUser).not.toHaveBeenCalled();
+    }
+  );
 
   it('likes with POST under the like rate limit and answers the state', async () => {
     const response = await POST(request('POST'), context);
