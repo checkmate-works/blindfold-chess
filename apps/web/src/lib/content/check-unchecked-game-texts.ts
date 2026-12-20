@@ -60,6 +60,7 @@ import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_RETRY_AFTER_HOURS,
   type TextCheckQueueReport,
+  asTextCheckFailure,
   judgeTextQueue,
 } from '@/lib/content/text-check-queue';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
@@ -95,7 +96,7 @@ export async function checkGameTextNow(gameId: string): Promise<void> {
   try {
     await judgeGames(await uncheckedGames(eq(games.id, gameId)), '[checkGameTextNow]');
   } catch (error) {
-    captureError(error, '[checkGameTextNow] text check failed');
+    captureError(asTextCheckFailure(error), '[checkGameTextNow] text check failed');
   }
 }
 

@@ -74,6 +74,7 @@ import {
   TEXT_CHECK_RETRY_AFTER_HOURS,
   type TextCheckQueueReport,
   type TextCheckQueueRow,
+  asTextCheckFailure,
   judgeTextQueue,
 } from '@/lib/content/text-check-queue';
 import { db, gameCommentTextHashSql, gameComments, games } from '@/lib/db';
@@ -111,7 +112,7 @@ export async function checkGameCommentTextNow(commentId: string): Promise<void> 
       '[checkGameCommentTextNow]'
     );
   } catch (error) {
-    captureError(error, '[checkGameCommentTextNow] text check failed');
+    captureError(asTextCheckFailure(error), '[checkGameCommentTextNow] text check failed');
   }
 }
 

@@ -8,6 +8,7 @@ import { checkText } from '@/lib/content/text-check';
 import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_RETRY_AFTER_HOURS,
+  TextCheckFailure,
 } from '@/lib/content/text-check-queue';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -412,10 +413,25 @@ describe('checkGameTextNow', () => {
     await expect(checkGameTextNow('g1')).resolves.toBeUndefined();
 
     expect(captureError).toHaveBeenCalledWith(
-      state.selectError,
+      expect.any(TextCheckFailure),
       '[checkGameTextNow] text check failed'
     );
     expect(check).not.toHaveBeenCalled();
     expect(row.contentCheckVerdict).toBeNull();
+  });
+
+  it("reports a failed write without the game's title or description", async () => {
+    addGame('g1', { title: 'My secret title', description: 'My secret notes' });
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
+    notifyAdmins.mockRejectedValue(
+      new Error('Failed query: update ... params: g1,My secret title\nMy secret notes')
+    );
+
+    await expect(checkGameTextNow('g1')).resolves.toBeUndefined();
+
+    const [reported] = vi.mocked(captureError).mock.calls[0]!;
+    expect(reported).toMatchObject({ rowId: 'g1' });
+    expect(JSON.stringify(vi.mocked(captureError).mock.calls)).not.toMatch(/My secret/);
+    expect((reported as Error).message).not.toMatch(/My secret/);
   });
 });

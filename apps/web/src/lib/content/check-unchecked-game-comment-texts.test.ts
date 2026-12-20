@@ -8,6 +8,7 @@ import { checkText } from '@/lib/content/text-check';
 import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_RETRY_AFTER_HOURS,
+  TextCheckFailure,
 } from '@/lib/content/text-check-queue';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -419,10 +420,40 @@ describe('checkGameCommentTextNow', () => {
     await expect(checkGameCommentTextNow('c1')).resolves.toBeUndefined();
 
     expect(captureError).toHaveBeenCalledWith(
-      state.selectError,
+      expect.any(TextCheckFailure),
       '[checkGameCommentTextNow] text check failed'
     );
     expect(check).not.toHaveBeenCalled();
     expect(row.contentCheckVerdict).toBeNull();
+  });
+
+  it("reports a failed write without the comment's body: only the error's kind, SQLSTATE and the row's id", async () => {
+    addComment('c1', { body: 'my private remark' });
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
+    notifyAdmins.mockRejectedValue(
+      Object.assign(new Error('Failed query: update ... params: c1,my private remark'), {
+        cause: Object.assign(new Error('value my private remark violates'), { code: '23505' }),
+      })
+    );
+
+    await expect(checkGameCommentTextNow('c1')).resolves.toBeUndefined();
+
+    const [reported] = vi.mocked(captureError).mock.calls[0]!;
+    expect(reported).toBeInstanceOf(TextCheckFailure);
+    expect(reported).toMatchObject({ errorClass: 'Error', sqlState: '23505', rowId: 'c1' });
+    expect((reported as Error).cause).toBeUndefined();
+    expect(JSON.stringify(vi.mocked(captureError).mock.calls)).not.toContain('my private remark');
+    expect((reported as Error).message).not.toContain('my private remark');
+  });
+
+  it('ends a cron run whose write fails with the same body-free failure', async () => {
+    addComment('c1', { body: 'my private remark' });
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
+    notifyAdmins.mockRejectedValue(new Error('params: my private remark'));
+
+    const failure = await checkUncheckedGameCommentTexts().catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(TextCheckFailure);
+    expect((failure as Error).message).not.toContain('my private remark');
   });
 });
