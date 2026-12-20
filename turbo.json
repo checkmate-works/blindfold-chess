@@ -72,6 +72,13 @@
     "test": {
       "dependsOn": ["transit"]
     },
+    // The mobile web export opened in headless Chromium
+    // (apps/mobile/scripts/web-smoke.ts). Run by scripts/check.mjs after
+    // lint, typecheck and test, only where a browser is installed.
+    "web-smoke": {
+      "dependsOn": ["transit"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
+    },
     "test:db": {
       "cache": false
     },

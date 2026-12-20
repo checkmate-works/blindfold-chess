@@ -4,12 +4,14 @@
  * hooks in `.husky/`.
  *
  *   node scripts/check.mjs all         lint, typecheck and test in every package,
- *                                      then the PostgreSQL tests, and
+ *                                      then the PostgreSQL tests, the mobile
+ *                                      web export smoke check, and
  *                                      `terraform fmt -check` on `infra/`
  *   node scripts/check.mjs changed     the same for the packages this branch
- *                                      changed and the packages depending on them,
- *                                      and the Terraform format check when the
- *                                      branch changed `infra/`
+ *                                      changed and the packages depending on them
+ *                                      (the web export check when `mobile` is
+ *                                      among them), and the Terraform format
+ *                                      check when the branch changed `infra/`
  *   node scripts/check.mjs push-gate   `all`, when a push updates `main` on the
  *                                      remote (the `pre-push` hook, which feeds
  *                                      it git's ref lines on stdin)
@@ -156,6 +158,46 @@ function runInfraFormatCheck() {
   };
 }
 
+/**
+ * Opens the mobile app's web export in headless Chromium and fails when a
+ * screen throws or draws nothing (`apps/mobile/scripts/web-smoke.ts` says
+ * why bundling alone does not catch it). It runs through turbo, so an
+ * unchanged `mobile` replays from cache.
+ *
+ * Like the PostgreSQL tests, it is named as not run rather than failed when
+ * Playwright's Chromium is not installed: the gate must not push anyone
+ * towards `--no-verify` over a missing browser. The probe asks
+ * playwright-core where it expects the browser, which honours
+ * `PLAYWRIGHT_BROWSERS_PATH` (set in Claude's cloud sessions).
+ */
+function runMobileWebSmoke() {
+  const probe = spawnSync(
+    "node",
+    [
+      "-e",
+      "process.exit(require('node:fs').existsSync(require('playwright-core').chromium.executablePath()) ? 0 : 1)",
+    ],
+    { cwd: resolve(root, "apps/mobile"), stdio: "ignore", env: childEnv() },
+  );
+  if (probe.status !== 0) {
+    return {
+      ok: true,
+      note: "NOT RUN: mobile web export smoke check — Playwright's Chromium is not installed; run `pnpm --filter mobile exec playwright-core install chromium`, then `pnpm --filter mobile web-smoke`",
+    };
+  }
+  const ok = run("pnpm", [
+    "exec",
+    "turbo",
+    "run",
+    "web-smoke",
+    "--filter=mobile",
+  ]);
+  return {
+    ok,
+    note: `${ok ? "passed" : "FAILED"}: mobile web export smoke check (mobile web-smoke)`,
+  };
+}
+
 async function checkAll() {
   const notes = [];
   const infra = runInfraFormatCheck();
@@ -166,9 +208,11 @@ async function checkAll() {
   );
   if (!turboOk) return report(false, notes);
 
+  const webSmoke = runMobileWebSmoke();
+  notes.push(webSmoke.note);
   const database = await runDatabaseTests();
   notes.push(database.note);
-  return report(infra.ok && database.ok, notes);
+  return report(infra.ok && webSmoke.ok && database.ok, notes);
 }
 
 function report(ok, notes) {
@@ -342,6 +386,12 @@ async function checkChanged() {
   notes.push(
     `${turboOk ? "passed" : "FAILED"}: ${TURBO_TASKS.join(", ")} in ${packages.join(", ")}`,
   );
+  let webSmokeOk = true;
+  if (turboOk && packages.includes("mobile")) {
+    const webSmoke = runMobileWebSmoke();
+    notes.push(webSmoke.note);
+    webSmokeOk = webSmoke.ok;
+  }
   if (turboOk && packages.includes("web")) {
     const database = await runDatabaseTests();
     notes.push(database.note);
@@ -350,7 +400,7 @@ async function checkChanged() {
   notes.push(
     `not checked here: the other packages, and this branch combined with newer ${GATED_BRANCH} (pnpm check:all, and the push gate, cover both)`,
   );
-  return report(infraOk && turboOk, notes);
+  return report(infraOk && turboOk && webSmokeOk, notes);
 }
 
 const NO_COMMIT = /^0+$/;
