@@ -124,6 +124,10 @@ export function KpiOverview({ metrics, labels }: Props) {
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {metrics.map((metric) => {
           const isSelected = metric.key === selected.key;
+          // The selected card is outlined in the chart's blue rather than the
+          // near-black primary: it is the switch for the chart below, so it
+          // shares the colour of the line it puts there, and black beside the
+          // blue sparklines read as a stray mark of the monochrome chrome.
           return (
             <button
               key={metric.key}
@@ -132,7 +136,7 @@ export function KpiOverview({ metrics, labels }: Props) {
               onClick={() => setSelectedKey(metric.key)}
               className={`min-w-0 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isSelected
-                  ? 'border-primary ring-1 ring-primary'
+                  ? 'border-[var(--color-chart-1)] ring-1 ring-[var(--color-chart-1)]'
                   : 'border-border hover:bg-secondary'
               }`}
             >
