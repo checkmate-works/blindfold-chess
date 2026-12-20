@@ -203,10 +203,7 @@ export async function updateSharedGame(
     description: description === "" ? null : description,
   };
   const result = await write(`/games/shared/${encodeURIComponent(id)}`, {
-    // TODO: `MobileApiInit["method"]` (`auth/api-client.ts`) lists no
-    // "PATCH", which the edit route takes; drop this cast once it does.
-    // `fetch` sends whatever method it is given.
-    method: "PATCH" as MobileApiInit["method"],
+    method: "PATCH",
     body,
   });
   return "error" in result ? result : { ok: true };
