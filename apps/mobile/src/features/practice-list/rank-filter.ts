@@ -15,7 +15,10 @@ import {
   rankForPracticeMenuType,
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
-import { PRACTICE_MODULE_REGISTRY } from "@blindfold-chess/features/practice-registry";
+import {
+  PRACTICE_MODULE_REGISTRY,
+  type PracticeMenuType,
+} from "@blindfold-chess/features/practice-registry";
 
 import {
   MOBILE_PRACTICE_MODULES,
@@ -26,12 +29,17 @@ import {
  * The module's `menuType` (snake_case, as challenges and requirements name
  * it), read from the shared registry rather than rewritten from the slug.
  */
-export function practiceMenuType(module: MobilePracticeModule): string {
+export function practiceMenuType(
+  module: MobilePracticeModule,
+): PracticeMenuType {
   const entry = PRACTICE_MODULE_REGISTRY.find(
     (m) => m.slugKebab === module.slug,
   );
   // Every mobile slug is typed against the registry, so the entry exists.
-  return entry?.slugSnake ?? module.slug.replace(/-/g, "_");
+  if (entry === undefined) {
+    throw new Error(`Unregistered practice: ${module.slug}`);
+  }
+  return entry.slugSnake;
 }
 
 /** The rank the module belongs to, or undefined when no rank asks for it. */

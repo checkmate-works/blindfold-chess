@@ -2236,7 +2236,12 @@
       "pillLabel": "About {rank}",
       "openRank": "View rank details"
     },
-    "modulesTitle": "Practice Modules"
+    "modulesTitle": "Practice Modules",
+    "levelBeginner": "Beginner",
+    "levelIntermediate": "Intermediate",
+    "levelAdvanced": "Advanced",
+    "levelExpert": "Expert",
+    "levelIntroduction": "Introduction"
   },
   "home": {
     "pageTitle": "Latest Activity",

@@ -258,7 +258,14 @@
       "description": "Find the best move in curated positions"
     },
     "requiredKnowledge": "Required Knowledge",
-    "relatedArticles": "Related Articles"
+    "relatedArticles": "Related Articles",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "expert": "Expert",
+      "introduction": "Introduction"
+    }
   },
   "practiceResult": {
     "correctAnswers": "Correct Answers",

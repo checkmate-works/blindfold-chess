@@ -2236,7 +2236,12 @@
       "pillLabel": "{rank}の案内を見る",
       "openRank": "この級の詳細を見る"
     },
-    "modulesTitle": "練習メニュー一覧"
+    "modulesTitle": "練習メニュー一覧",
+    "levelBeginner": "初級",
+    "levelIntermediate": "中級",
+    "levelAdvanced": "上級",
+    "levelExpert": "エキスパート",
+    "levelIntroduction": "入門"
   },
   "home": {
     "pageTitle": "最新のアクティビティ",

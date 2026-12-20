@@ -258,7 +258,14 @@
       "description": "厳選された局面で最善手を見つける練習"
     },
     "requiredKnowledge": "関連記事",
-    "relatedArticles": "関連記事"
+    "relatedArticles": "関連記事",
+    "levels": {
+      "beginner": "初級",
+      "intermediate": "中級",
+      "advanced": "上級",
+      "expert": "エキスパート",
+      "introduction": "入門"
+    }
   },
   "practiceResult": {
     "correctAnswers": "正解数",
