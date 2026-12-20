@@ -69,8 +69,12 @@ function gitOutput(args: string[]): { status: number | null; stdout: string; std
 /**
  * The journal at `rev`, or `[]` when that commit has no journal (a base from
  * before the first migration has nothing for a migration to be older than).
- * Exits with 2 when `rev` itself does not name a commit, so that a typo or
- * an unfetched ref is not mistaken for an empty base.
+ *
+ * Exits with 2 when `rev` does not name a commit, or when the commit lists
+ * the journal but its contents cannot be read (a partial clone that has not
+ * fetched the blob, for example). Either would otherwise look like an empty
+ * base, against which every journal passes. "The commit has no journal" is
+ * therefore asked of the commit's tree, not inferred from a failed read.
  */
 function readBaseJournal(rev: string): { entries: JournalEntry[]; sha: string } {
   const resolved = gitOutput(['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]);
@@ -81,8 +85,23 @@ function readBaseJournal(rev: string): { entries: JournalEntry[]; sha: string } 
     process.exit(2);
   }
   const sha = resolved.stdout.trim();
+  // Paths given to ls-tree are relative to the working directory, like
+  // JOURNAL_PATH itself.
+  const listed = gitOutput(['ls-tree', '--name-only', sha, '--', JOURNAL_PATH]);
+  if (listed.status !== 0) {
+    console.error(
+      `check-migration-order: cannot list ${JOURNAL_PATH} at ${sha.slice(0, 9)}: ${listed.stderr.trim()}`
+    );
+    process.exit(2);
+  }
+  if (listed.stdout.trim() === '') return { entries: [], sha };
   const shown = gitOutput(['show', `${sha}:${JOURNAL_PATH}`]);
-  if (shown.status !== 0) return { entries: [], sha };
+  if (shown.status !== 0) {
+    console.error(
+      `check-migration-order: ${sha.slice(0, 9)} has ${JOURNAL_PATH} but it cannot be read: ${shown.stderr.trim()}`
+    );
+    process.exit(2);
+  }
   return { entries: parseJournal(shown.stdout), sha };
 }
 
@@ -96,16 +115,16 @@ function main(): number {
   const base = readBaseJournal(rev);
   const head = readJournal('./drizzle');
   const shortSha = base.sha.slice(0, 9);
-  const message = describeBaseViolations(
-    compareWithBase(base.entries, head),
-    `${rev} at ${shortSha}`
-  );
+  // check.mjs passes a full sha (the remote's, or origin/main resolved);
+  // then the short sha alone names the base, without repeating it.
+  const baseLabel = /^[0-9a-f]{40}$/.test(rev) ? shortSha : `${rev} at ${shortSha}`;
+  const message = describeBaseViolations(compareWithBase(base.entries, head), baseLabel);
   if (message !== null) {
     console.error(message);
     return 1;
   }
   console.log(
-    `Migration order is consistent with ${rev} (${shortSha}): ${base.entries.length} migration(s) there, ${head.length} here.`
+    `Migration order is consistent with ${baseLabel}: ${base.entries.length} migration(s) there, ${head.length} here.`
   );
   return 0;
 }
