@@ -962,7 +962,12 @@
     "articleNotFound": "記事が見つかりません",
     "previousArticle": "前の記事",
     "nextArticle": "次の記事",
-    "toContents": "学ぶの目次へ"
+    "toContents": "学ぶの目次へ",
+    "contentsTitle": "目次",
+    "guide": "教本",
+    "guidePagesRead": "{total}ページ中{done}ページ読了",
+    "guideRead": "読了",
+    "columns": "コラム"
   },
   "practice": {
     "keyboard": {

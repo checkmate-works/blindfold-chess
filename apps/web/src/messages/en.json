@@ -962,7 +962,12 @@
     "articleNotFound": "Article Not Found",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",
-    "toContents": "Back to Learn contents"
+    "toContents": "Back to Learn contents",
+    "contentsTitle": "Contents",
+    "guide": "Guide",
+    "guidePagesRead": "{done} of {total} pages read",
+    "guideRead": "Read",
+    "columns": "Columns"
   },
   "practice": {
     "keyboard": {

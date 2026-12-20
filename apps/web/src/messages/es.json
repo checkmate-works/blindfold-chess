@@ -962,7 +962,12 @@
     "articleNotFound": "Artículo No Encontrado",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",
-    "toContents": "Volver al índice de Aprender"
+    "toContents": "Volver al índice de Aprender",
+    "contentsTitle": "Índice",
+    "guide": "Guía",
+    "guidePagesRead": "{done} de {total} páginas leídas",
+    "guideRead": "Leído",
+    "columns": "Columnas"
   },
   "practice": {
     "keyboard": {
