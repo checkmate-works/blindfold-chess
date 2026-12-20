@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
+import { CHART_TOOLTIP_ITEM_STYLE, CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
 import {
   CartesianGrid,
   Legend,
@@ -184,6 +184,7 @@ export function KpiOverview({ metrics, labels }: Props) {
               />
               <Tooltip
                 contentStyle={CHART_TOOLTIP_STYLE}
+                itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                 labelFormatter={(label) => String(label)}
                 // The previous period's point belongs to another date than the
                 // tooltip's heading, so its row names that date.
@@ -194,7 +195,14 @@ export function KpiOverview({ metrics, labels }: Props) {
                     : [value, name];
                 }}
               />
-              <Legend />
+              {/* Recharts paints each legend label in its series' colour; the
+                  swatch beside it already carries that, and the comparison
+                  grey is too faint to read as text. */}
+              <Legend
+                formatter={(value) => (
+                  <span style={{ color: 'var(--color-foreground)' }}>{value}</span>
+                )}
+              />
               {/* Drawn first so the selected period's line lies on top of it.
                   Grey and dashed against the selected period's solid blue, so
                   the two lines differ by shape as well as by colour and stay
