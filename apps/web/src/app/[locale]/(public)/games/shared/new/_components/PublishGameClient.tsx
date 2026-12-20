@@ -12,6 +12,7 @@ import { isValidGameTitle } from '@/lib/games/publish-constants';
 import type { Game } from '@/lib/games/saved-game-types';
 import { recordSharedGame } from '@/lib/games/shared-game-store';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
+import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 import { stashGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
@@ -117,9 +118,11 @@ export function PublishGameClient({ locale }: Props) {
         setError(
           res.error === TERMS_VERSION_MISMATCH_ERROR
             ? common('termsConsent.outdated')
-            : res.error === 'rateLimited'
-              ? t('new.errors.rateLimited')
-              : t('new.errors.generic')
+            : res.error === OBJECTIONABLE_CONTENT_ERROR
+              ? t('new.errors.inappropriate')
+              : res.error === 'rateLimited'
+                ? t('new.errors.rateLimited')
+                : t('new.errors.generic')
         );
         setSubmitting(false);
         return;

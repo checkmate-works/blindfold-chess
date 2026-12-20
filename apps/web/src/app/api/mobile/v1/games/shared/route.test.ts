@@ -9,6 +9,21 @@ import { GET, POST } from './route';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
+
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+const checkGameTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
+  checkGameTextNow: (...args: unknown[]) => checkGameTextNow(...args),
+}));
 vi.mock('@/lib/security/rate-limit', () => ({
   RATE_LIMITS: { publishGame: { action: 'publish_game' } },
 }));
@@ -85,6 +100,15 @@ describe('POST /api/mobile/v1/games/shared', () => {
         playSettingsLog: null,
       },
     });
+  });
+
+  it("sends the new game's text to the text check once the response is out", async () => {
+    afterCallbacks.length = 0;
+    await post(BODY);
+
+    expect(checkGameTextNow).not.toHaveBeenCalled();
+    for (const callback of afterCallbacks.splice(0)) await callback();
+    expect(checkGameTextNow).toHaveBeenCalledWith(GAME_ID);
   });
 
   it('never passes on a setup prefix or undone moves, which the app does not keep', async () => {

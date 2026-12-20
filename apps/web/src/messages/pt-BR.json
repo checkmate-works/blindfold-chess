@@ -2771,7 +2771,8 @@
       "submitting": "Publicando…",
       "errors": {
         "rateLimited": "Muitas publicações. Tente novamente mais tarde.",
-        "generic": "Não foi possível publicar esta partida. Tente novamente."
+        "generic": "Não foi possível publicar esta partida. Tente novamente.",
+        "inappropriate": "Este texto contém expressões que não são permitidas aqui. Edite-o e tente novamente."
       }
     },
     "comments": {

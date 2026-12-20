@@ -1,6 +1,9 @@
 'use server';
 
+import { after } from 'next/server';
+
 import { getOptionalUser, userHasProfile } from '@/lib/auth';
+import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import type { PublishGameInput } from '@/lib/games/publish-game-for-author';
 import { publishGameForAuthor } from '@/lib/games/publish-game-for-author';
@@ -28,7 +31,8 @@ export type PublishGameResponse =
  * This entry point resolves the author and the account-less author's terms
  * acceptance; everything else (ban, member terms, snapshot validation, the
  * block list, the write, notifications, ranks) is `publishGameForAuthor`,
- * which the mobile API calls too.
+ * which the mobile API calls too. Once the response is out, the new game's
+ * title and description are sent to the text check.
  */
 export async function publishGameAction(
   input: PublishGameActionInput
@@ -62,6 +66,7 @@ export async function publishGameAction(
       return { success: false, error: result.error };
     }
 
+    after(() => checkGameTextNow(result.id));
     return {
       success: true,
       id: result.id,

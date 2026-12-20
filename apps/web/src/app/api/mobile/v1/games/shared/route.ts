@@ -1,9 +1,12 @@
+import { after } from 'next/server';
+
 import type {
   MobilePublishGameRequest,
   MobilePublishGameResponse,
 } from '@blindfold-chess/features/mobile-api';
 
 import { userHasProfile } from '@/lib/auth';
+import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { type PublishGameInput, publishGameForAuthor } from '@/lib/games/publish-game-for-author';
 import { parseSharedGamesSort } from '@/lib/games/shared-sort';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -76,7 +79,9 @@ export async function GET(request: Request) {
  * no seeded setup prefix and no archive of undone moves, so `setupPlies` and
  * `undoneLogs` are never passed on, whatever the body holds.
  *
- * Rate limited per member with the web's per-IP publish budget.
+ * Rate limited per member with the web's per-IP publish budget. Once the
+ * response is out, the new game's title and description are sent to the
+ * text check.
  */
 export async function POST(request: Request) {
   return withMobileErrors('games/shared', async () => {
@@ -102,6 +107,7 @@ export async function POST(request: Request) {
           : 422;
       return mobileError(result.error, status);
     }
+    after(() => checkGameTextNow(result.id));
     return mobileJson(
       {
         id: result.id,

@@ -15,6 +15,21 @@ const mockNotifyFollowers = vi.fn();
 const mockEvaluateRanks = vi.fn();
 
 vi.mock('@/lib/auth');
+
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+const checkGameTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
+  checkGameTextNow: (...args: unknown[]) => checkGameTextNow(...args),
+}));
 vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/legal/terms-acceptance');
 
@@ -69,6 +84,7 @@ describe('publishGameAction terms acceptance', () => {
     });
     expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(AUTHOR);
     expect(mockPublishGame).not.toHaveBeenCalled();
+    expect(afterCallbacks).toHaveLength(0);
     expect(mockNotifyFollowers).not.toHaveBeenCalled();
     expect(mockEvaluateRanks).not.toHaveBeenCalled();
   });
@@ -76,6 +92,15 @@ describe('publishGameAction terms acceptance', () => {
   it('publishes for a signed-in author who has accepted', async () => {
     expect(await publishGameAction(INPUT)).toEqual({ success: true, id: GAME_ID });
     expect(mockPublishGame).toHaveBeenCalledWith(expect.objectContaining({ authorId: AUTHOR }));
+  });
+
+  it("sends the new game's text to the text check once the response is out", async () => {
+    afterCallbacks.length = 0;
+    await publishGameAction(INPUT);
+
+    expect(checkGameTextNow).not.toHaveBeenCalled();
+    for (const callback of afterCallbacks.splice(0)) await callback();
+    expect(checkGameTextNow).toHaveBeenCalledWith(GAME_ID);
   });
 
   it.each([undefined, '2000-01-01'])(
