@@ -208,3 +208,30 @@ app unchecked; keep a local server on the local database.
   - `drizzle/*.sql` + `drizzle/meta/` — Drizzle-managed migrations (auto-generated, tracked by journal). The `meta/` snapshots are listed in the repo-root `.ignore` so they do not swamp search results.
   - `drizzle/supabase/` — Supabase-specific SQL (RLS, auth hooks, permissions, pg_cron scheduled jobs). Applied by `migrate.ts` in Supabase environments (detected by presence of `supabase_auth_admin` role). Each file must be idempotent — the whole set is re-applied on every migrate. Recurring DB maintenance (retention cleanups etc.) belongs in `scheduled_jobs.sql`: `cron.schedule()` upserts by job name, so editing a job there and re-running migrate updates it in place.
 - After a schema change, delete `apps/web/tsconfig.tsbuildinfo` before `pnpm typecheck` if it reports errors that the editor does not; a stale build-info file keeps old declarations.
+
+### Migration order
+
+Drizzle's migrator does not track which migrations ran. It reads the newest `created_at` in `drizzle.__drizzle_migrations` and runs every journal entry whose `when` (the timestamp `drizzle-kit generate` wrote into `drizzle/meta/_journal.json`) is greater. A migration whose `when` is not newer than one already applied is skipped without an error: branch A generates a migration, branch B generates a later one that reaches production first, and when A merges, the build succeeds while production never gets A's schema.
+
+Three checks stop this, each comparing against something different (the module TSDoc of `src/lib/db/migrations/order.ts` has the reasoning):
+
+- **Unit tests** (`src/lib/db/migrations/*.test.ts`) read only the files: journal, SQL and snapshots agree, `when` never goes backwards, the snapshot chain is unbroken, and the newest snapshot matches the schema.
+- **`pnpm check:*` and the push of `main`** compare the journal with the pushed `main`: a migration `main` does not have must be newer than every migration on it.
+- **`pnpm db:run-migrate` and the Vercel build** compare the journal with the database being migrated, and apply nothing when a migration would be skipped.
+
+Each failure message names the migrations and the fix; the usual one is to regenerate the migration on top of `main`, and the message lists the steps. Follow it rather than editing `when` by hand.
+
+The local database is shared by every worktree, so another branch's newer migration being applied first is normal there, and `pnpm db:run-migrate` then refuses to run. `pnpm db:run-migrate --apply-skipped` applies the skipped migrations out of order and records them. It is accepted only for a loopback host (`127.0.0.1`, `localhost`, `::1`) on the local stack's Postgres or pooler port, with `VERCEL_ENV` unset (a tunnel to a remote database also listens on a loopback address, hence the port): on production or a Preview database, applying out of order would run migrations in an order no one has tried, and a Preview may be misconfigured to point at production.
+
+Editing an applied migration file has no effect on a database that already ran it, production included, and no check reports it: whether a migration ran is decided by its `when`, not by the file's contents (applied files have been edited before, so a hash comparison would flag them). Put a change to applied schema in a new migration.
+
+### Rebuilding the local database
+
+Needed when the local database ran a migration file that has since been regenerated under a new name: the new file fails with "already exists". The stack is shared by every worktree, so this wipes their data too; do it from the main checkout, in `apps/web`. After the reset, migrate and seed as for a database that came up empty:
+
+```bash
+pnpm supabase db reset
+pnpm db:run-migrate
+pnpm db:seed
+pnpm db:seed:dev
+```

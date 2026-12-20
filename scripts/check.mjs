@@ -6,15 +6,21 @@
  *   node scripts/check.mjs all         lint, typecheck and test in every package,
  *                                      then the PostgreSQL tests, the mobile
  *                                      web export smoke check, and
- *                                      `terraform fmt -check` on `infra/`
+ *                                      `terraform fmt -check` on `infra/`;
+ *                                      first, web's migration order against
+ *                                      `refs/remotes/origin/main`
  *   node scripts/check.mjs changed     the same for the packages this branch
  *                                      changed and the packages depending on them
  *                                      (the web export check when `mobile` is
  *                                      among them), and the Terraform format
- *                                      check when the branch changed `infra/`
+ *                                      check when the branch changed `infra/`;
+ *                                      the migration order check when it
+ *                                      changed `apps/web/drizzle/`
  *   node scripts/check.mjs push-gate   `all`, when a push updates `main` on the
  *                                      remote (the `pre-push` hook, which feeds
- *                                      it git's ref lines on stdin)
+ *                                      it git's ref lines on stdin); the
+ *                                      migration order is checked against the
+ *                                      remote's `main` sha from those lines
  *
  * The modes take no further arguments on purpose. Claude Code's permission
  * list allows `pnpm check:all` and `pnpm check:changed` by exact match so that an agent can run it
@@ -198,8 +204,79 @@ function runMobileWebSmoke() {
   };
 }
 
-async function checkAll() {
+/**
+ * Checks that web's migrations are in an order Drizzle's migrator will run,
+ * compared with the `main` that has been pushed (`baseRev`, or
+ * `refs/remotes/origin/main` when none is given). The judgement is in
+ * `apps/web/scripts/check-migration-order.ts`, run through tsx as a child
+ * because this `.mjs` does not import the app's `.ts` files.
+ *
+ * The migrator runs only the journal entries whose `when` is greater than
+ * the newest one the database has applied, so a migration that reaches
+ * production with an older `when` is skipped without an error. What
+ * production applied is a subset of the pushed `main`, so a migration newer
+ * than everything there is newer than everything applied; and that
+ * comparison needs neither production credentials nor anything but git, so
+ * it runs on the author's machine before the work goes out. `push-gate`
+ * passes the remote's sha, which git read from the remote just before the
+ * hook ran; the other modes use the last-fetched `origin/main`, which can
+ * be stale, but a push on top of a stale base is refused as
+ * non-fast-forward and the gate then runs again against the exact sha.
+ * It is not a unit test because git state is not an input to Turborepo's
+ * cache: a replayed result would not notice that `origin/main` moved.
+ *
+ * Without a base commit (a clone that never fetched, or a remote sha this
+ * repository does not have) it is named as not run rather than failed, for
+ * the same reason as the PostgreSQL tests and the Terraform format check:
+ * a missing prerequisite must not push anyone towards `--no-verify`, and
+ * the summary still has to say what did not run. The build's own check
+ * against the target database (`apps/web/scripts/migrate.ts`) still stands
+ * behind every path to production.
+ */
+function runMigrationOrderCheck(baseRev) {
+  const rev =
+    baseRev ??
+    git([
+      "rev-parse",
+      "--verify",
+      "--quiet",
+      `refs/remotes/origin/${GATED_BRANCH}`,
+    ]);
+  if (!rev) {
+    return {
+      ok: true,
+      note: `NOT RUN: migration order (web) — refs/remotes/origin/${GATED_BRANCH} does not exist; run \`git fetch origin ${GATED_BRANCH}\`, then \`pnpm --filter web exec tsx scripts/check-migration-order.ts origin/${GATED_BRANCH}\``,
+    };
+  }
+  if (git(["cat-file", "-e", `${rev}^{commit}`]) === null) {
+    return {
+      ok: true,
+      note: `NOT RUN: migration order (web) — the base ${rev.slice(0, 9)} is not a commit in this repository; run \`git fetch origin ${GATED_BRANCH}\`, then \`pnpm --filter web exec tsx scripts/check-migration-order.ts origin/${GATED_BRANCH}\``,
+    };
+  }
+  const ok = run("pnpm", [
+    "--filter",
+    "web",
+    "exec",
+    "tsx",
+    "scripts/check-migration-order.ts",
+    rev,
+  ]);
+  return {
+    ok,
+    note: `${ok ? "passed" : "FAILED"}: migration order against ${rev.slice(0, 9)} (web check-migration-order)`,
+  };
+}
+
+/**
+ * `baseRev` is the commit web's migration order is compared with; the push
+ * gate passes the remote's sha, the `all` mode passes nothing, so that
+ * `runMigrationOrderCheck` falls back to `origin/main`.
+ */
+async function checkAll(baseRev) {
   const notes = [];
+  const migrationOrder = runMigrationOrderCheck(baseRev);
+  notes.push(migrationOrder.note);
   const infra = runInfraFormatCheck();
   notes.push(infra.note);
   const turboOk = run("pnpm", ["exec", "turbo", "run", ...TURBO_TASKS]);
@@ -212,7 +289,10 @@ async function checkAll() {
   notes.push(webSmoke.note);
   const database = await runDatabaseTests();
   notes.push(database.note);
-  return report(infra.ok && webSmoke.ok && database.ok, notes);
+  return report(
+    migrationOrder.ok && infra.ok && webSmoke.ok && database.ok,
+    notes,
+  );
 }
 
 function report(ok, notes) {
@@ -353,8 +433,15 @@ async function checkChanged() {
   }
 
   // Before the early return below: a branch that changed only `infra/`
-  // affects no package but still gets its format check.
+  // affects no package but still gets its format check, and the migration
+  // order check does not depend on which packages turbo selects.
   const notes = [];
+  let migrationOrderOk = true;
+  if (changedFiles.some((file) => file.startsWith("apps/web/drizzle/"))) {
+    const migrationOrder = runMigrationOrderCheck();
+    notes.push(migrationOrder.note);
+    migrationOrderOk = migrationOrder.ok;
+  }
   let infraOk = true;
   if (changedFiles.some((file) => file.startsWith("infra/"))) {
     const infra = runInfraFormatCheck();
@@ -373,7 +460,9 @@ async function checkChanged() {
     console.log(
       "No package is affected by the changed files; nothing to check.",
     );
-    return notes.length === 0 ? true : report(infraOk, notes);
+    return notes.length === 0
+      ? true
+      : report(migrationOrderOk && infraOk, notes);
   }
 
   const turboOk = run("pnpm", [
@@ -400,7 +489,7 @@ async function checkChanged() {
   notes.push(
     `not checked here: the other packages, and this branch combined with newer ${GATED_BRANCH} (pnpm check:all, and the push gate, cover both)`,
   );
-  return report(infraOk && turboOk && webSmokeOk, notes);
+  return report(migrationOrderOk && infraOk && turboOk && webSmokeOk, notes);
 }
 
 const NO_COMMIT = /^0+$/;
@@ -435,10 +524,16 @@ async function pushGate() {
         !NO_COMMIT.test(localSha) &&
         localSha !== remoteSha,
     )
-    .map(([, localSha]) => localSha);
+    .map(([, localSha, , remoteSha]) => ({ localSha, remoteSha }));
   if (pushed.length === 0) return true;
 
-  const sha = pushed[0];
+  const sha = pushed[0].localSha;
+  // The remote's `main` as git read it just before this hook ran: the exact
+  // base for the migration order check. All zeros means the remote has no
+  // `main` yet; then the check falls back to `origin/main`.
+  const remoteSha = pushed[0].remoteSha;
+  const baseRev =
+    remoteSha && !NO_COMMIT.test(remoteSha) ? remoteSha : undefined;
   const head = git(["rev-parse", "HEAD"]);
   const dirty = git(["status", "--porcelain"]);
   if (head !== sha || dirty !== "") {
@@ -457,7 +552,7 @@ async function pushGate() {
   console.log(
     `Pushing ${GATED_BRANCH} (${sha.slice(0, 9)}): checking it in full before it deploys.`,
   );
-  return checkAll();
+  return checkAll(baseRev);
 }
 
 const modes = { all: checkAll, changed: checkChanged, "push-gate": pushGate };

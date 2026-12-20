@@ -23,6 +23,12 @@ export const LOCAL_SUPABASE_API_PORT = 55321;
 /** `[db] port` in `config.toml`: Postgres, without the pooler in the path. */
 export const LOCAL_SUPABASE_DB_PORT = 55322;
 
+/**
+ * `[db.pooler] port` in `config.toml`: the local Supavisor pooler, which
+ * `POSTGRES_URL_NON_POOLING` points at in a local `.env.local`.
+ */
+export const LOCAL_SUPABASE_POOLER_PORT = 55329;
+
 /** The local Supabase API origin. */
 export const LOCAL_SUPABASE_URL = `http://127.0.0.1:${LOCAL_SUPABASE_API_PORT}`;
 

@@ -61,6 +61,20 @@ that looks unrelated:
 To re-trigger branch creation for an existing PR (for example after
 fixing one of the settings above), close and reopen the PR.
 
+## Starting a preview database over
+
+A preview branch's database lives as long as its PR, so it keeps whatever
+earlier builds of that PR migrated. When the PR later gains a migration
+older than one the branch database already ran (after merging `main`, for
+example), `scripts/migrate.ts` fails the Preview build instead of letting
+Drizzle's migrator skip it, and never applies it out of order
+(`docs/local-development.md`, Migration order).
+
+Close the PR and reopen it. Closing deletes the branch and its database;
+reopening creates a new, empty one and triggers a build, which migrates it
+from the start. Anything entered by hand in the old preview database is
+gone.
+
 ## Known gaps in a preview branch
 
 `supabase/config.toml` sets `site_url = "http://chess.localhost:3100"`, so
