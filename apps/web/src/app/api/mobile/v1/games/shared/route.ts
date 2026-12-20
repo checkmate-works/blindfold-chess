@@ -5,6 +5,7 @@ import type {
 
 import { userHasProfile } from '@/lib/auth';
 import { type PublishGameInput, publishGameForAuthor } from '@/lib/games/publish-game-for-author';
+import { parseSharedGamesSort } from '@/lib/games/shared-sort';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
@@ -14,9 +15,40 @@ import {
   readJsonBody,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
+import { listMobileSharedGames, mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
+import { parsePageParam } from '@/lib/pagination';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * One page of the published games for the signed-in member
+ * (`MobileSharedGamesPage`, 20 a page): `?sort=` one of the web gallery's
+ * orders (`new` when missing or unknown), `?page=` 1-based, `?locale=` the
+ * language the opening names are sent in.
+ *
+ * Only a registered member who is not suspended may read it; signed out is
+ * 401, suspended 403 `banned`, unregistered 403 `profileRequired`, as on the
+ * leaderboard: the list names other members, and only a registered member
+ * can report or block one. Which games are sent is decided in
+ * `listMobileSharedGames`; 503 when the viewer's blocks cannot be read.
+ */
+export async function GET(request: Request) {
+  return withMobileErrors('games/shared', async () => {
+    const auth = await authorizeMobileRequest(request);
+    if (!auth.ok) return auth.response;
+    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
+
+    const query = new URL(request.url).searchParams;
+    return mobileJson(
+      await listMobileSharedGames(auth.user.id, {
+        sort: parseSharedGamesSort(query.get('sort') ?? undefined),
+        page: parsePageParam(query.get('page')),
+        locale: mobileSharedGamesLocale(query.get('locale')),
+      })
+    );
+  });
+}
 
 /**
  * Publishes a game played in the app as a shared game, from a
