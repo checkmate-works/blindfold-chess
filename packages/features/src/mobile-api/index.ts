@@ -86,13 +86,12 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `announcement`: announcements the operators published with "send
  *   notification" on.
  * - `member`: what another member did to the player that the app can open
- *   (a follow, a like, a reply): `follow`, `joinLike`, `rankUpdateLike`,
- *   `commentLike` and `commentReply` in {@link MobileNotification}.
+ *   (a follow, a like, a reply), outside a published game.
  * - `game`: what another member did to the player's published game or to
- *   their comment on one (`gameComment`, `gameCommentReply`,
- *   `gameCommentLike`, `gameLike`). A group of its own, not more `member`
- *   kinds, because an app from before the game comments asks for `member`
- *   and would count these rows in the bell's dot without drawing them.
+ *   their comment on one (the `game…` kinds of {@link MobileNotification}).
+ *   A group of its own, not more `member` kinds, because an app from before
+ *   the game comments asks for `member` and would count these rows in the
+ *   bell's dot without drawing them.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -115,8 +114,8 @@ type MobileNotificationBase = {
  * result); those lead to pages the app does not have and are not sent. A
  * rank grant is announced in the app by its own rank-up sheet.
  *
- * Every kind but `announcement` names its `actor` the way a leaderboard row names a
- * player, with the same checks: the actor can be named (a public profile
+ * Every kind but `announcement` names its `actor` the way a leaderboard row
+ * names a player, with the same checks: the actor can be named (a public profile
  * with a username, not suspended), is not in a block relationship with the
  * viewer either way, and has an avatar only once it passed its check. A row
  * whose actor fails any of these is not sent at all, and not counted.
@@ -659,7 +658,7 @@ export type MobilePositionDraftPublishResponse = {
   kind: PositionDraftKind;
 };
 
-/** The orders of `GET /games/shared`, the web gallery's own three. */
+/** The orders of `GET /games/shared`, the web gallery's own. */
 export const MOBILE_SHARED_GAMES_SORTS = ["new", "clean", "strong"] as const;
 export type MobileSharedGamesSort = (typeof MOBILE_SHARED_GAMES_SORTS)[number];
 

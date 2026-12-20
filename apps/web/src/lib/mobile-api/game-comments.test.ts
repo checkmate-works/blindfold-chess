@@ -103,7 +103,7 @@ describe('shownGameCommentsInOrder', () => {
   });
 
   describe("does not send another member's comment", () => {
-    it('(a) whose current text has not passed the check', () => {
+    it('whose current text has not passed the check', () => {
       expect(shownIds([row({ textPassed: false })])).toEqual([]);
     });
 
@@ -111,19 +111,19 @@ describe('shownGameCommentsInOrder', () => {
       ['a deleted account', row({ authorId: null, username: null, displayName: null })],
       ['a private or deleted profile', row({ username: null, displayName: null })],
       ['a suspended author', row({ banned: true })],
-    ])('(b) by %s', (_label, comment) => {
+    ])('by %s', (_label, comment) => {
       expect(shownIds([comment])).toEqual([]);
     });
 
-    it('(c) whose author is in a block relationship with the viewer', () => {
+    it('whose author is in a block relationship with the viewer', () => {
       expect(shownIds([row({ authorId: BLOCKED })], [BLOCKED])).toEqual([]);
     });
 
-    it('(d) that the viewer has an open report on', () => {
+    it('that the viewer has an open report on', () => {
       expect(shownIds([row({ reportedByViewer: true })])).toEqual([]);
     });
 
-    it('(e) under a parent that is not sent, nor anything under it', () => {
+    it('under a parent that is not sent, nor anything under it', () => {
       const rows = [
         row({ id: 'top', banned: true }),
         row({ id: 'reply', parentId: 'top', createdAt: at(1) }),
@@ -133,7 +133,7 @@ describe('shownGameCommentsInOrder', () => {
       expect(shownIds(rows)).toEqual([]);
     });
 
-    it('(e) under a parent that is not among the rows read (deleted, or past the limit)', () => {
+    it('under a parent that is not among the rows read (deleted, or past the limit)', () => {
       expect(shownIds([row({ id: 'reply', parentId: 'gone' })])).toEqual([]);
     });
   });
@@ -290,7 +290,7 @@ describe('loadMobileGameComments', () => {
     expect(MOBILE_GAME_COMMENTS_MAX_ROWS).toBe(500);
   });
 
-  it('answers undefined when (f) the game may not be shown to the viewer', async () => {
+  it('answers undefined when the game may not be shown to the viewer', async () => {
     isMobileSharedGameShown.mockResolvedValue(false);
     commentRows = [{ ...row(), bannedAt: null }];
 

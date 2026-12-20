@@ -29,13 +29,11 @@ export type SharedGameWriteResult = { success: true } | { error: string };
  * Replace the title and description of the member's game `id`. The game
  * itself (moves, engine, result) is never touched.
  *
- * Errors, in order: `notFound` for a non-UUID id; `invalid_title` /
- * `invalid_description` for the web's field rules (trimmed title of valid
- * length; description a string within `MAX_DESCRIPTION_LENGTH`, or
- * null/empty to clear it); `moderation.inappropriateContent` for a blocked
- * word, the rule the publish applies to the same two fields, so editing is
- * no way around it; the terms error, since the text is read by other
- * members; and `notFound` when the member does not own a live game `id`.
+ * The new text meets what the publish asks of the same two fields: the
+ * web's field rules, and no blocked word, so editing is no way around them;
+ * and the member must have accepted the current terms, since the text is
+ * read by other members. `notFound` when the member does not own a live
+ * game `id`.
  */
 export async function updateSharedGameForOwner(
   userId: string,
@@ -88,9 +86,8 @@ export async function deleteSharedGameForOwner(
 }
 
 /**
- * An owner write's outcome as the app reads it: 200 `{ success: true }`,
- * 404 `notFound`, 403 for the terms error, and 422 with the error string as
- * is for the field and block-list errors, which the app shows rather than
+ * An owner write's outcome as the app reads it. The field and block-list
+ * errors go with their error string as is, which the app shows rather than
  * retries.
  */
 export function sharedGameWriteResponse(result: SharedGameWriteResult): NextResponse {

@@ -35,30 +35,27 @@
  * games, which only pass once checked.
  *
  * @design Filtered in SQL, and again on the row
- * The four rules are the `WHERE` of every read here ({@link
+ * These rules are the `WHERE` of every read here ({@link
  * shownToViewerSql}), so a page of the list is a page of games the viewer may
  * see and paging stays exact. Each row also carries the facts the rules read,
  * and {@link toMobileSharedGameSummary} refuses one that breaks a rule, so a
  * query change that loosens the `WHERE` cannot put a game on the wire.
  *
  * @design Built field by field from an allow-list
- * As a leaderboard row or a member profile: the row holds more than the app
- * may show (the stored avatar, the moves the opening is derived from, the
- * verdict columns), and the summary picks each field, so nothing reaches the
- * wire by being spread. The list never carries the moves or the play records
+ * The row holds more than the app may show (the stored avatar, the moves
+ * the opening is derived from, the verdict columns), and the summary picks
+ * each field, so nothing reaches the wire by being spread. The list never carries the moves or the play records
  * (JSONB that grows with the game); only one game's page does.
- *
- * @design A game's comment count is the same for every viewer
- * `commentCount` counts the comments that passed the text check and are not
- * deleted ({@link countedGameCommentsSql}), as one grouped query per page,
- * without applying the viewer's blocks or reports: the same information the
- * web shows, which does not count per viewer either.
  *
  * @design No count of the list
  * One more row than a page is read, and its presence is `hasMore`. A total
  * would have to be counted per viewer (their blocks and reports change it),
  * which the web gallery deliberately does not do (`listSharedGames`), and the
  * app needs only whether to offer the next page.
+ *
+ * @design A failed read of the viewer's blocks is thrown, not degraded
+ * An answer that could not apply them would show the viewer a member they
+ * blocked.
  */
 import { getTranslations } from 'next-intl/server';
 
@@ -195,8 +192,7 @@ export function isSharedGameShownTo(
  * The summary the app is sent for `row`, or `undefined` when `viewerId` may
  * not be shown it. `extras.openingName` is already in the app's language:
  * the opening names' translations exist only on the web, and a copy in the
- * app would fall behind them, so the server translates (`?locale=`), as it
- * does an announcement.
+ * app would fall behind them, so the server translates (`?locale=`).
  *
  * The viewer's own game has no `author` (the app names the viewer from the
  * account it holds) and `checked` its real verdict; another member's game is
@@ -241,9 +237,8 @@ export function toMobileSharedGameSummary(
 }
 
 /**
- * A game's page for `viewerId`, or `undefined` when it may not be shown,
- * by the rules of the viewer's own page (`ownGames: 'any'`). The play
- * records go as stored: the app validates each where it reads it.
+ * A game's page for `viewerId`, or `undefined` when it may not be shown.
+ * The play records go as stored: the app validates each where it reads it.
  */
 export function toMobileSharedGameDetail(
   row: SharedGameDetailRow,
@@ -266,7 +261,7 @@ export function toMobileSharedGameDetail(
 }
 
 /**
- * SQL: the viewer has an open report on the game (rule (d)). Resolved
+ * SQL: the viewer has an open report on the game. Resolved
  * reports do not count: once a moderator dismisses one, the game comes back
  * for the reporter as for everyone else.
  */
@@ -283,7 +278,8 @@ function viewerOpenReportSql(viewerId: string): SQL<boolean> {
  * The `WHERE` of every read here: a live public game that `viewerId` may be
  * shown by the module TSDoc's rules. Needs `profiles` left-joined on
  * {@link presentableProfileJoinOn}, so that a private or deleted profile
- * joins as no profile and fails (b) through its missing username.
+ * joins as no profile and fails `namedOtherAuthor` through its missing
+ * username.
  */
 export function shownToViewerSql(
   viewerId: string,
@@ -373,9 +369,9 @@ function toSummaryRow(row: SummaryQueryRow): SharedGameSummaryRow {
 }
 
 /**
- * SQL: the comments a game's `commentCount` counts, those not deleted whose
- * current text passed the text check. Counted once for everyone, not per
- * viewer: the web does not count per viewer either, and doing so would mean
+ * SQL: the comments a game's `commentCount` counts. Counted once for
+ * everyone, not per viewer: the web does not count per viewer either, and
+ * doing so would mean
  * applying each viewer's blocks and reports to every game of a page. So the
  * number can differ from the comments the viewer is sent: it includes those
  * of a member in a block relationship with the viewer and replies under a
@@ -386,10 +382,7 @@ export function countedGameCommentsSql(): SQL {
   return and(isNull(gameComments.deletedAt), gameCommentTextPassedSql()) as SQL;
 }
 
-/**
- * The {@link countedGameCommentsSql} count of each game of `gameIds`, in one
- * grouped query; a game with none is absent from the map.
- */
+/** Each game's {@link countedGameCommentsSql} count; a game with none is absent from the map. */
 async function countGameComments(gameIds: readonly string[]): Promise<Map<string, number>> {
   if (gameIds.length === 0) return new Map();
   const rows = await db
@@ -400,7 +393,7 @@ async function countGameComments(gameIds: readonly string[]): Promise<Map<string
   return new Map(rows.map((row) => [row.gameId, row.count]));
 }
 
-/** The opening `moves` reach, in `locale`, or null for none (or a custom start). */
+/** The display name of the opening `game` reaches, or null when none is detected. */
 async function openingNameFor(
   game: { moves: string[]; startingFen: string | null },
   nameT: (key: never) => string
@@ -409,11 +402,7 @@ async function openingNameFor(
   return opening ? getOpeningDisplayName(nameT, opening.slug, opening.name) : null;
 }
 
-/**
- * One page (1-based) of `rows`, read one past the page size: the summaries
- * the viewer may be shown, with their openings and likes, and `hasMore` from
- * the extra row.
- */
+/** The page the app is sent from `rows`, read one past the page size. */
 async function toPage(
   rows: (SummaryQueryRow & { moves: string[]; startingFen: string | null })[],
   page: number,
@@ -440,20 +429,17 @@ async function toPage(
       });
     })
   );
+  const extraRowRead = rows.length > MOBILE_SHARED_GAMES_PER_PAGE;
   return {
     games: summaries.filter((game): game is MobileSharedGameSummary => game !== undefined),
     page,
-    hasMore: rows.length > MOBILE_SHARED_GAMES_PER_PAGE,
+    hasMore: extraRowRead,
   };
 }
 
 /**
  * One page of the shared list for `viewerId`, in the web gallery's order for
  * `sort`. A page past the end is empty, `hasMore` false.
- *
- * A failed read of the viewer's blocks is thrown, not degraded, as on the
- * leaderboard: an answer that could not apply them would show the viewer a
- * member they blocked. The same holds for every read below.
  */
 export async function listMobileSharedGames(
   viewerId: string,
@@ -494,11 +480,8 @@ export async function listOwnMobileSharedGames(
 
 /**
  * The game `id`'s page for `viewerId`, or `undefined` for every game the
- * viewer may not be shown, whatever the reason (missing, withdrawn, taken
- * down, unchecked, its author unnamed, suspended or in a block with the
- * viewer, reported by the viewer), so the answer never tells a viewer that a
- * member blocked them. An id that is not a UUID is `undefined` without a
- * query.
+ * viewer may not be shown, whatever the reason, so the answer never tells a
+ * viewer that a member blocked them.
  */
 export async function getMobileSharedGame(
   viewerId: string,
@@ -553,16 +536,14 @@ export async function getMobileSharedGame(
  * Whether `viewerId` may be shown the game `id` (the rules of its page). A
  * like is taken only on such a game, so the like route cannot be used to
  * find out that a hidden game exists, or to like one the app never showed.
- * `blocks` is the viewer's block relationships when the caller has already
- * read them; they are read here otherwise.
  */
 export async function isMobileSharedGameShown(
   viewerId: string,
   id: string,
-  blocks?: readonly string[]
+  alreadyReadBlockedIds?: readonly string[]
 ): Promise<boolean> {
   if (!UUID_RE.test(id)) return false;
-  const blockedIds = blocks ?? (await getBlockedUserIds(viewerId));
+  const blockedIds = alreadyReadBlockedIds ?? (await getBlockedUserIds(viewerId));
   const rows = await db
     .select({ id: games.id })
     .from(games)
@@ -573,11 +554,10 @@ export async function isMobileSharedGameShown(
 }
 
 /**
- * Sets the member's like on the game `id` to `liked` and answers the result:
- * `POST` likes, `DELETE` unlikes, and asking for the state the like is
- * already in changes nothing, so a retried request cannot undo itself.
- * A fresh like notifies the author, as the web's game like does; the
- * underlying write is the web's toggle, taken only when the state differs.
+ * Sets the member's like on the game `id` to `liked` and answers the result.
+ * Asking for the state the like is already in changes nothing, so a retried
+ * request cannot undo itself. A fresh like goes through the web's toggle, so
+ * it notifies the author as a like on the web does.
  *
  * The caller has authenticated the member, checked their profile and that
  * the game is one they may be shown ({@link isMobileSharedGameShown}).
@@ -588,7 +568,8 @@ export async function setMobileSharedGameLike(
   liked: boolean
 ): Promise<MobileLikeState | { error: string }> {
   const current = await getLikeMeta(GAME_LIKE_TARGET, id, userId);
-  if (current.likedByMe === liked) {
+  const alreadyInState = current.likedByMe === liked;
+  if (alreadyInState) {
     return { liked: current.likedByMe, likeCount: current.likeCount };
   }
   const result: ToggleLikeResult = await toggleEntityLikeForUser(userId, {

@@ -43,10 +43,9 @@ import { shownToViewerSql } from './shared-games';
  *
  * @description
  * The app lists an allow-list of what the web's notification page lists, in
- * three groups the app asks for by name (`?kinds=`,
- * `MOBILE_NOTIFICATION_GROUPS`); a request that names none gets
- * `announcement` alone, which is all an app from before member notifications
- * can draw. A type added to the web later
+ * groups the app asks for by name (`?kinds=`, `MOBILE_NOTIFICATION_GROUPS`);
+ * a request that names none gets `announcement` alone, which is all an app
+ * from before member notifications can draw. A type added to the web later
  * stays off the app until it is added here.
  *
  * - **`announcement`**: an announcement an admin published with "send
@@ -60,26 +59,21 @@ import { shownToViewerSql } from './shared-games';
  *   announcement (opens the announcement). A like on a post or a problem, a
  *   fork, an edit request and the rest lead to pages the app does not have.
  * - **`game`**: what another member did to the player's published game or
- *   to their comment on one, now that the app has the game's page and its
- *   comments: a comment on their game (`new_comment_on_topic`), a reply to
- *   their comment (`reply`), a like on their comment (`like`), all with
- *   `target_type = 'game_comment'` and the comment as the target, and a like
- *   on the game itself (`like` on `target_type = 'game'`, the game as the
- *   target). Each opens the game at the comment's move. Without these a
- *   member who comments from the app would never learn of a reply. A group
- *   of its own because an app from before game comments asks for `member`,
- *   and would count rows it cannot draw.
+ *   to their comment on one: a comment on their game, a reply to or a like
+ *   on their comment, and a like on the game itself ({@link gameKinds}).
+ *   Each opens the game, at the comment's move for a comment. Without these
+ *   a member who comments from the app would never learn of a reply. A
+ *   group of its own because an app from before game comments asks for
+ *   `member`, and would count rows it cannot draw.
  *
  *   On top of the actor's conditions below, a `game` row is sent only while
  *   what it opens is something the app would show the player: the game by
- *   the rules of its page (`shownToViewerSql`), and the comment on its own
- *   merits and its parent's (`gameCommentShownOnItsOwnSql`: a live comment,
- *   the player's own or checked and by a nameable author outside any block
- *   with them, not reported by them). Comments further up a thread are not
- *   looked at, so a reply deep under a comment the player cannot see can
- *   still be notified; it opens the game at that move, where the reply is
- *   not drawn. The rows carry the ids and the move, never the comment's
- *   text or the game's title.
+ *   the rules of its page (`shownToViewerSql`), and the comment and its
+ *   parent each on its own merits (`gameCommentShownOnItsOwnSql`). Comments
+ *   further up a thread are not looked at, so a reply deep under a comment
+ *   the player cannot see can still be notified; it opens the game at that
+ *   move, where the reply is not drawn. The rows carry the ids and the move,
+ *   never the comment's text or the game's title.
  *
  * A member notification shows its actor the way a leaderboard row shows a
  * player, under the same three conditions App Store Guideline 1.2 asks of
@@ -259,7 +253,6 @@ function memberKinds(blockedIds: readonly string[]): SQL {
 /**
  * The rows of `userId` the app shows for `groups`. The query must join the
  * actor's profile with `presentableProfileJoinOn(notifications.actorId)`.
- * Exported for the tests that render it.
  */
 export function appNotifications(
   userId: string,
@@ -278,12 +271,15 @@ export function appNotifications(
   );
 }
 
-/** The viewer's blocks, read only when a group of what members did is asked for. */
+/** The groups whose rows name another member as their actor. */
+const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = ['member', 'game'];
+
+/** The viewer's blocks, read only when they can change the answer. */
 function readBlockedIds(
   userId: string,
   groups: readonly MobileNotificationGroup[]
 ): Promise<string[]> {
-  return groups.includes('member') || groups.includes('game')
+  return groups.some((group) => GROUPS_WITH_AN_ACTOR.includes(group))
     ? getBlockedUserIds(userId)
     : Promise.resolve([]);
 }

@@ -31,24 +31,25 @@
  *   published game's page (`isMobileSharedGameShown`); otherwise the whole
  *   answer is "not found", as the game's page is.
  *
- * These are the announcement comments' five rules (`announcement-comments.ts`)
- * with (f) added. A deleted comment is not sent as a tombstone, unlike on
- * the web, which keeps one so that live replies stay anchored: the app's
- * rule is not to draw a reply under a comment it hid, and a deleted comment
- * is one more hidden comment.
+ * A deleted comment is not sent as a tombstone, unlike on the web, which
+ * keeps one so that live replies stay anchored: the app's rule is not to
+ * draw a reply under a comment it hid, and a deleted comment is one more
+ * hidden comment.
  *
  * @design The viewer's own comment is sent before its check
  * The viewer's own comment is exempt from (a), and from (b) and (c), which
  * are about naming another member: it is sent with `self: true`, no
  * `author`, and `checked` its real verdict, so the app labels it as waiting
- * for the check. Others see it once the check passes it, which normally
- * takes seconds: a write judges its comment right after it is answered, and
- * only when that fails (an error, a timeout, a spent daily budget) does the
- * comment wait for the periodic check, up to ten minutes. Hiding it until
- * then would make a comment the member has just written look as if sending
- * it failed. Announcement comments do hide the viewer's own until checked,
- * but the app cannot write those; a published game's own unchecked title is
- * treated the same way as here.
+ * for the check. Others see it once the check passes it, normally seconds
+ * after the write, later when the write's own check fails and the comment
+ * waits for the periodic one. Hiding it until then would make a comment the
+ * member has just written look as if sending it failed. Announcement
+ * comments do hide the viewer's own until checked, but the app cannot write
+ * those.
+ *
+ * @design A failed read of the viewer's blocks is thrown, not degraded
+ * An answer that could not apply them would show the viewer a member they
+ * blocked.
  *
  * @design Filtered in SQL, and again on the row
  * (a)–(d) are the `WHERE` of the read ({@link gameCommentShownOnItsOwnSql}),
@@ -104,20 +105,16 @@ export type GameCommentRow = {
   checkedAvatarUrl: string | null;
   /** The author's account is suspended. */
   banned: boolean;
-  /** The text check passed the current body (rule (a)). */
+  /** The text check passed the current body. */
   textPassed: boolean;
-  /** The viewer has an open report on this comment (rule (d)). */
+  /** The viewer has an open report on this comment. */
   reportedByViewer: boolean;
 };
 
 /** A comment the viewer may be shown, with the top-level comment of its thread. */
 export type ShownGameComment = { row: GameCommentRow; threadId: string | null };
 
-/**
- * Whether the row may be shown to `viewerId` on its own merits, before its
- * parent is considered: rules (a)–(d), with the viewer's own comment exempt
- * from all but (d).
- */
+/** Whether the row may be shown to `viewerId`, its parent and its game aside. */
 function isShowableOnItsOwn(
   row: GameCommentRow,
   viewerId: string,
@@ -164,8 +161,8 @@ export function shownGameCommentsInOrder(
   const isShown = (row: GameCommentRow, visiting: Set<string>): boolean => {
     const known = decided.get(row.id);
     if (known !== undefined) return known;
-    // A parent chain that loops back is not a thread; drop it rather than recurse forever.
-    if (visiting.has(row.id)) return false;
+    const parentChainLoopsBack = visiting.has(row.id);
+    if (parentChainLoopsBack) return false;
     visiting.add(row.id);
     let shown = isShowableOnItsOwn(row, viewerId, blocked);
     if (shown && row.parentId === null) {
@@ -201,9 +198,9 @@ export function shownGameCommentsInOrder(
 }
 
 /**
- * The comment the app is sent, built field by field from an allow-list as a
- * leaderboard row is: a row may carry more columns at run time than its
- * type declares, and spreading it would put them on the wire.
+ * The comment the app is sent, built field by field from an allow-list: a
+ * row may carry more columns at run time than its type declares, and
+ * spreading it would put them on the wire.
  */
 export function toMobileGameComment(
   { row, threadId }: ShownGameComment,
@@ -236,7 +233,7 @@ export function toMobileGameComment(
 }
 
 /**
- * SQL: the viewer has an open report on the comment (rule (d)). Resolved
+ * SQL: the viewer has an open report on the comment. Resolved
  * reports do not count: once a moderator dismisses one, the comment comes
  * back for the reporter as for everyone else.
  */
@@ -254,8 +251,7 @@ function viewerOpenReportSql(viewerId: string): SQL<boolean> {
  * (a)–(d) of the module TSDoc (the parent and the game are not looked at).
  * Needs `profiles` left-joined on `presentableProfileJoinOn(gameComments.authorId)`,
  * so that a private or deleted profile joins as no profile and fails (b)
- * through its missing username. The notifications use it too, so that a
- * notification about a comment the app would hide is not sent.
+ * through its missing username.
  */
 export function gameCommentShownOnItsOwnSql(viewerId: string, blockedIds: readonly string[]): SQL {
   return and(
@@ -276,12 +272,7 @@ export function gameCommentShownOnItsOwnSql(viewerId: string, blockedIds: readon
 
 /**
  * The comments on the game `gameId` that `viewerId` may be shown, in reading
- * order, or `undefined` when the game itself may not be shown to them (rule
- * (f)) or `gameId` is not a UUID.
- *
- * A failed read of the viewer's blocks is thrown, not degraded, as on the
- * leaderboard: an answer that could not apply them would show the viewer a
- * member they blocked.
+ * order, or `undefined` when the game itself may not be shown to them.
  */
 export async function readShownGameComments(
   viewerId: string,
