@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { readFileSync } from 'fs';
@@ -6,6 +7,14 @@ import { setDefaultResultOrder } from 'node:dns';
 import { dirname, join } from 'path';
 import postgres from 'postgres';
 import { fileURLToPath } from 'url';
+
+// Relative, not `@/`: tsx does not resolve the app's path alias.
+import { type JournalEntry, readJournal } from '../src/lib/db/migrations/journal';
+import {
+  type MigrationTarget,
+  describeSkipped,
+  planMigrationRun,
+} from '../src/lib/db/migrations/order';
 
 // Vercel's build containers have no IPv6 route, but the Supabase DB host can
 // resolve to an IPv6 address first, failing the migration with ENETUNREACH
@@ -36,6 +45,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  *   - Failure is benign: the build fails, the previous deployment keeps
  *     serving, and redeploying is the retry. Drizzle's migration journal
  *     makes reruns idempotent (applied migrations are skipped).
+ *     It decides "applied" by comparing each migration's `when` with the
+ *     newest applied `created_at`, so an unapplied migration with an older
+ *     `when` would be skipped too; `checkMigrationOrder` stops the run before
+ *     anything is applied when that is the case.
  * Buy the add-on and switch to Direct only if migration-caused build
  * failures are actually observed.
  *
@@ -60,6 +73,118 @@ if (!connectionString) {
 // max: 1 to avoid connection pool issues during migration
 const client = postgres(connectionString, { prepare: false, max: 1 });
 const db = drizzle(client);
+
+const MIGRATIONS_FOLDER = './drizzle';
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+/**
+ * Applies migrations the migrator would skip, on the local database only.
+ *
+ * The local Supabase stack is shared by every worktree, so another branch's
+ * newer migration being applied first is the normal state there, and without
+ * this flag the only ways out would be rebuilding the database (wiping every
+ * other worktree's state) or applying the SQL by hand. Production and Preview
+ * refuse it: applying out of order would run migrations there in an order no
+ * one has tried, and a Preview environment variable may point at production
+ * by mistake.
+ */
+const applySkipped = process.argv.includes('--apply-skipped');
+
+/**
+ * Production and Preview come from `VERCEL_ENV`; without it, a loopback host
+ * is the local stack. A connection string that does not parse is `other`.
+ */
+function migrationTarget(url: string): MigrationTarget {
+  if (process.env.VERCEL_ENV === 'production') return 'production';
+  if (process.env.VERCEL_ENV === 'preview') return 'preview';
+  if (process.env.VERCEL_ENV) return 'other';
+  try {
+    const host = new URL(url).hostname.replace(/^\[(.*)\]$/, '$1');
+    return LOOPBACK_HOSTS.has(host) ? 'local' : 'other';
+  } catch {
+    return 'other';
+  }
+}
+
+const target = migrationTarget(connectionString);
+
+async function exitWithError(message: string): Promise<never> {
+  console.error(message);
+  await client.end();
+  process.exit(1);
+}
+
+/** Every `created_at` in `drizzle.__drizzle_migrations`; none before the first migration. */
+async function readAppliedWhens(): Promise<number[]> {
+  const [{ present }] =
+    await client`select to_regclass('drizzle.__drizzle_migrations') is not null as present`;
+  if (!present) return [];
+  const rows = await client`select created_at from drizzle.__drizzle_migrations`;
+  // postgres.js returns bigint columns as strings.
+  return rows.map((row) => Number(row.created_at));
+}
+
+/**
+ * Before `migrate()`: refuses to run when the migrator would skip a journal
+ * entry, because the migrator reads only the newest `created_at` and silently
+ * passes over any unapplied migration that is not newer. Exiting here
+ * applies nothing, so the database is unchanged, the build fails, and the
+ * previous deployment keeps serving. Warning and continuing would ship code
+ * that expects schema the database does not have; applying the skipped
+ * migrations ourselves in production would run them in an order never tried
+ * locally. Only the local database accepts `--apply-skipped`.
+ */
+async function checkMigrationOrder(journal: JournalEntry[]) {
+  const applied = await readAppliedWhens();
+  const { skipped } = planMigrationRun(journal, applied);
+  if (skipped.length === 0) return;
+  if (!applySkipped) {
+    await exitWithError(describeSkipped(skipped, Math.max(...applied), target));
+  }
+  await applySkippedMigrations(journal, skipped);
+}
+
+/**
+ * `--apply-skipped` on the local database: runs each skipped migration's
+ * statements in journal order inside one transaction and records it the
+ * way the migrator does (hash and `when`), so the following `migrate()` and
+ * later runs treat it as applied.
+ */
+async function applySkippedMigrations(journal: JournalEntry[], skipped: JournalEntry[]) {
+  const skippedTags = new Set(skipped.map((entry) => entry.tag));
+  // readMigrationFiles walks the same journal, so its list lines up with `journal`.
+  const files = readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER });
+  const toApply = journal
+    .map((entry, position) => ({ tag: entry.tag, migration: files[position] }))
+    .filter(({ tag }) => skippedTags.has(tag));
+  await client.begin(async (tx) => {
+    for (const { migration } of toApply) {
+      for (const statement of migration.sql) {
+        if (statement.trim() !== '') await tx.unsafe(statement);
+      }
+      await tx`insert into drizzle.__drizzle_migrations (hash, created_at) values (${migration.hash}, ${migration.folderMillis})`;
+    }
+  });
+  for (const { tag } of toApply) console.log(`Applied skipped migration ${tag} (--apply-skipped).`);
+}
+
+/**
+ * After `migrate()`: every journal entry must now have a row. A missing one
+ * means the migrator chose differently from `planMigrationRun`; the
+ * behaviour is pinned by `src/lib/db/migrations/migrator-contract.test.ts`.
+ */
+async function checkEveryMigrationApplied(journal: JournalEntry[]) {
+  const applied = new Set(await readAppliedWhens());
+  const missing = journal.filter((entry) => !applied.has(entry.when));
+  if (missing.length === 0) return;
+  await exitWithError(
+    [
+      'The migrator did not apply these migrations as expected (no row in drizzle.__drizzle_migrations):',
+      ...missing.map((entry) => `  - ${entry.tag} (when ${entry.when})`),
+      "drizzle-orm's choice of migrations may have changed; see src/lib/db/migrations/migrator-contract.test.ts.",
+    ].join('\n')
+  );
+}
 
 async function isSupabaseEnvironment(): Promise<boolean> {
   const result = await client`SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin'`;
@@ -107,8 +232,19 @@ async function runScheduledJobs() {
 }
 
 async function main() {
+  if (applySkipped && target !== 'local') {
+    await exitWithError(
+      `--apply-skipped is accepted only for the local database (a loopback host with VERCEL_ENV unset); this target is ${target}. Applying migrations out of order there would run them in an order never tried locally.`
+    );
+  }
+
   console.log('Running migrations...');
-  await migrate(db, { migrationsFolder: './drizzle' });
+  const journal = readJournal(MIGRATIONS_FOLDER);
+  // Layer 3 of the ordering checks: compare the journal with what this
+  // database has applied, before migrate() can skip anything.
+  await checkMigrationOrder(journal);
+  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  await checkEveryMigrationApplied(journal);
   console.log('Migrations complete!');
 
   if (await isSupabaseEnvironment()) {
