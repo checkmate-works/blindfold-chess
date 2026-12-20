@@ -482,7 +482,8 @@ export type MobileBlockResult = { blocked: boolean };
  * `REPORT_TARGET_TYPES` and `REPORT_REASONS` match these unions exactly.
  */
 export type MobileReportRequest = {
-  targetType: "topic_post" | "game_comment" | "user" | "chunk" | "position";
+  targetType:
+    "topic_post" | "game_comment" | "user" | "chunk" | "position" | "game";
   targetId: string;
   reason:
     | "spam"
@@ -620,4 +621,88 @@ export type MobilePositionDraftPublishRequest = {
 export type MobilePositionDraftPublishResponse = {
   positionId: string;
   kind: PositionDraftKind;
+};
+
+/** The orders of `GET /games/shared`, the web gallery's own three. */
+export const MOBILE_SHARED_GAMES_SORTS = ["new", "clean", "strong"] as const;
+export type MobileSharedGamesSort = (typeof MOBILE_SHARED_GAMES_SORTS)[number];
+
+/** One published game in a list. */
+export type MobileSharedGameSummary = {
+  /** The `games` id: what a report (`targetType: "game"`) and a like name. */
+  id: string;
+  /** Plain text, as is `description`. */
+  title: string;
+  description: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+  playerColor: "white" | "black";
+  result: "win" | "loss" | "draw";
+  engineKind: string;
+  /** The opponent's approximate Elo, comparable across engines. */
+  engineElo: number;
+  /** Plies. */
+  moveCount: number;
+  /** 0–100, the share of the player's moves made without aid; null when unrecorded. */
+  cleanRate: number | null;
+  /** The deepest named opening, in the requested locale; null when none. */
+  openingName: string | null;
+  likeCount: number;
+  liked: boolean;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  /** The viewer published the game. */
+  self: boolean;
+  /**
+   * The text check has passed the current title and description. Always true
+   * for another member's game (an unchecked one is not sent); false on the
+   * viewer's own until the check passes it, which is when others see it.
+   */
+  checked: boolean;
+};
+
+/** `GET /games/shared?sort=&page=&locale=` and `GET /games/shared/mine?page=&locale=`. */
+export type MobileSharedGamesPage = {
+  games: MobileSharedGameSummary[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/** `GET /games/shared/[id]?locale=`. */
+export type MobileSharedGameDetail = MobileSharedGameSummary & {
+  moves: string[];
+  startingFen: string | null;
+  /** Leading moves that were set up (an opening line, a pasted PGN), not played. */
+  setupPlies: number | null;
+  /** The records below are validated where the app reads them. */
+  operationLogs: unknown[] | null;
+  operationTotals: unknown | null;
+  playSettings: unknown | null;
+  playSettingsLog: unknown[] | null;
+};
+
+/** `POST /games/shared`. */
+export type MobilePublishGameRequest = {
+  title: string;
+  description?: string | null;
+  moves: string[];
+  startingFen?: string | null;
+  playerColor: "white" | "black";
+  result: "win" | "loss" | "draw";
+  /** The app plays Stockfish only. */
+  engine: { kind: "stockfish"; skillLevel: number };
+  operationLogs?: unknown[] | null;
+  operationTotals?: unknown | null;
+  playSettings?: unknown | null;
+  playSettingsLog?: unknown[] | null;
+};
+
+/** 201. `grantedRanks` are rank slugs, lowest first; empty when none. */
+export type MobilePublishGameResponse = { id: string; grantedRanks: string[] };
+
+/** `PATCH /games/shared/[id]`: the owner's edit of the text. */
+export type MobileUpdateSharedGameRequest = {
+  title: string;
+  description?: string | null;
 };
