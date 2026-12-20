@@ -1,19 +1,14 @@
-import { getMissColorClass } from '@/lib/challenge/ui';
-
 import type { LeaderboardRow } from '../_lib/types';
 
 /**
- * The score `<td>` for a leaderboard row: the score followed by the
- * parenthesized incorrect-answer count, colored by miss severity. Shared by
- * the per-row cells and the current-user rank row.
+ * The score `<td>` for a leaderboard row. The wrong answers and the time sit
+ * under the player's name ({@link PlayerCell}'s `details`), as the mobile
+ * app's row has them.
  */
 export function ScoreCell({ row }: { row: LeaderboardRow }) {
   return (
-    <td className="py-3 px-3 text-right tabular-nums font-semibold text-foreground w-24">
+    <td className="py-3 px-3 text-right tabular-nums font-semibold text-foreground w-20">
       {row.score}
-      <span className={`text-xs ml-0.5 font-normal ${getMissColorClass(row.incorrectAnswers)}`}>
-        ({row.incorrectAnswers})
-      </span>
     </td>
   );
 }

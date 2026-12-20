@@ -46,18 +46,21 @@ function privacyLink() {
   return screen.queryAllByRole('link').find((link) => link.getAttribute('href') === PRIVACY_HREF);
 }
 
-describe('LeaderboardTable privacy footer', () => {
+describe('LeaderboardTable own row and privacy link', () => {
   const rows = [createRow(), createRow({ rank: 2, userId: 'user-2', username: 'bob' })];
 
-  it('offers the opt-out to a viewer named inside the ranking', () => {
+  it('puts the own row of a viewer named inside the ranking first, with the opt-out', () => {
     renderWithJaIntl(
       <LeaderboardTable rows={rows} currentUserId="user-2" currentUserRank={null} locale="ja" />
     );
 
+    const ownTable = screen.getByRole('table', { name: jaMessages.leaderboard.yourRow });
+    expect(ownTable).toHaveTextContent('bob');
+    expect(ownTable).not.toHaveTextContent('alice');
     expect(privacyLink()).toHaveTextContent(jaMessages.leaderboard.optOutLink);
   });
 
-  it('offers the opt-out below the own-rank row of a viewer ranked on another page', () => {
+  it('puts the own row of a viewer ranked on another page first, with the opt-out', () => {
     renderWithJaIntl(
       <LeaderboardTable
         rows={rows}
@@ -67,7 +70,9 @@ describe('LeaderboardTable privacy footer', () => {
       />
     );
 
-    expect(screen.getByText(jaMessages.leaderboard.yourRank)).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: jaMessages.leaderboard.yourRow })).toHaveTextContent(
+      'carol'
+    );
     expect(privacyLink()).toHaveTextContent(jaMessages.leaderboard.optOutLink);
   });
 
@@ -91,6 +96,7 @@ describe('LeaderboardTable privacy footer', () => {
     );
 
     expect(privacyLink()).toBeUndefined();
+    expect(screen.queryByText(jaMessages.leaderboard.yourRow)).toBeNull();
   });
 
   it('stays silent for a signed-out viewer', () => {
@@ -99,5 +105,18 @@ describe('LeaderboardTable privacy footer', () => {
     );
 
     expect(privacyLink()).toBeUndefined();
+  });
+
+  it('writes the wrong answers and the time under each name', () => {
+    renderWithJaIntl(
+      <LeaderboardTable
+        rows={[createRow({ incorrectAnswers: 3, timeTaken: 75 })]}
+        currentUserId={null}
+        currentUserRank={null}
+        locale="ja"
+      />
+    );
+
+    expect(screen.getByText('3 問ミス · 1:15')).toBeInTheDocument();
   });
 });

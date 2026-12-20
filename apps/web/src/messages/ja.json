@@ -6124,7 +6124,8 @@
       "miss": "ミス"
     },
     "emptyState": "まだスコアが記録されていません。最初の記録を作りましょう！",
-    "yourRank": "あなた",
+    "yourRow": "あなたの順位",
+    "incorrect": "{count} 問ミス",
     "hiddenNotice": "プライバシー設定により、ランキングに表示されていません。",
     "optOutLink": "順位を非表示にする",
     "moduleFilterLabel": "練習で絞り込む",

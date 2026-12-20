@@ -63,6 +63,7 @@ vi.mock("../../theme", () => ({
   touchTarget: {},
 }));
 vi.mock("../../components", () => ({
+  MedalMark: ({ rank }: { rank: number }) => <i data-medal={rank} />,
   SkeletonBlock: () => null,
   SkeletonText: () => null,
 }));
@@ -190,5 +191,21 @@ describe("LeaderboardRow's link to the member's profile", () => {
     renderRow({ ...base, player: null, self: false });
 
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+});
+
+describe("LeaderboardRow's rank", () => {
+  it("draws a medal for the top three, as the web does", () => {
+    renderRow({ ...member, rank: 3 });
+
+    expect(screen.getByTestId("leaderboard-medal")).toBeTruthy();
+    expect(screen.queryByText('ownRanks.rank {"rank":3}')).toBeNull();
+  });
+
+  it("writes the rank below the podium", () => {
+    renderRow({ ...member, rank: 4 });
+
+    expect(screen.queryByTestId("leaderboard-medal")).toBeNull();
+    expect(screen.getByText('ownRanks.rank {"rank":4}')).toBeTruthy();
   });
 });

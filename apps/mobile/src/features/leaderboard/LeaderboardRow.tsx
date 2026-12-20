@@ -2,8 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "@blindfold-chess/features/common";
+import { isMedalRank } from "@blindfold-chess/icons";
 
-import { SkeletonBlock, SkeletonText } from "../../components";
+import { MedalMark, SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import {
   borderRadius,
@@ -43,7 +44,8 @@ export function useEntryName(): (entry: LeaderboardEntry) => string {
 }
 
 /**
- * One row of a challenge leaderboard: the rank, the member's avatar, the
+ * One row of a challenge leaderboard: the rank (a medal for the top three,
+ * as on the web), the member's avatar, the
  * member's name, the wrong answers and time under it, the score, and on
  * another member's row a "⋯" button that opens `PlayerActionsSheet` (report
  * or block).
@@ -116,12 +118,20 @@ export function LeaderboardRow({ entry, onActions, selfAvatarUrl }: Props) {
         )}
         testID={player ? `leaderboard-open-${player.userId}` : undefined}
       >
-        <Text
-          style={[styles.rank, { color: colors.mutedForeground }]}
-          maxFontSizeMultiplier={1.5}
-        >
-          {rank}
-        </Text>
+        {isMedalRank(entry.rank) ? (
+          // The podium draws a medal as the web does; the row's label
+          // still reads the rank.
+          <View style={styles.rankSlot} testID="leaderboard-medal">
+            <MedalMark rank={entry.rank} size={MEDAL_SIZE} />
+          </View>
+        ) : (
+          <Text
+            style={[styles.rank, { color: colors.mutedForeground }]}
+            maxFontSizeMultiplier={1.5}
+          >
+            {rank}
+          </Text>
+        )}
         {/* Keyed by the URL so that a new picture gets another try after an
             earlier one failed to load. */}
         <MemberAvatar
@@ -207,6 +217,8 @@ const DETAILS_LINE = 18;
  * stays the height it was before rows had avatars.
  */
 const AVATAR_SIZE = 32;
+/** The podium's medal, in the rank's slot. */
+const MEDAL_SIZE = 24;
 /** Wide enough for "#999" beside the names, so they line up. */
 const RANK_WIDTH = 40;
 const ROW_PADDING = 8;

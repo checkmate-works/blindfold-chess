@@ -6124,7 +6124,8 @@
       "miss": "Miss"
     },
     "emptyState": "No scores recorded yet. Be the first to set a record!",
-    "yourRank": "You",
+    "yourRow": "Your rank",
+    "incorrect": "{count} wrong",
     "hiddenNotice": "You're hidden from leaderboards by your privacy settings.",
     "optOutLink": "Hide my rank",
     "moduleFilterLabel": "Filter by practice",

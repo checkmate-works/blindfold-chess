@@ -6124,7 +6124,8 @@
       "miss": "Erros"
     },
     "emptyState": "Ainda não há pontuações registradas. Seja o primeiro a estabelecer um recorde!",
-    "yourRank": "Você",
+    "yourRow": "Sua posição",
+    "incorrect": "{count} erros",
     "hiddenNotice": "Suas configurações de privacidade ocultam você do ranking.",
     "optOutLink": "Ocultar minha posição",
     "moduleFilterLabel": "Filtrar por prática",

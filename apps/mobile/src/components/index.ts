@@ -30,6 +30,7 @@ export {
   CelebrationMark,
   CorrectMark,
   IncorrectMark,
+  MedalMark,
   SideMark,
   TrophyMark,
   WarningMark,
