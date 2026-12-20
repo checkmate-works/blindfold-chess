@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/app/_components/Button';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { Divider, PagePanel, PageTitle, SectionTitle } from '@/app/[locale]/_components';
@@ -10,11 +11,10 @@ import { ProseArticleSkeleton } from '@/app/[locale]/_components/ProseArticleSke
  * Learn article detail loading skeleton.
  *
  * Mirrors `learn/[category]/[slug]/page.tsx`: PageTitle (dynamic article
- * title) + PagePanel containing a Markdown article body, related-practice
- * cards, related-articles cards, and category browser. Section titles
- * (`practiceYourSkills`, `relatedArticles`, `browseByCategory`) are static
- * and render real strings; article body and dynamic card contents are bar
- * placeholders.
+ * title) + PagePanel containing a Markdown article body, the "Practice
+ * this" rows, the previous / next article rows and the button back to the
+ * contents. The section title and the button render real strings; the
+ * article body and the rows are bar placeholders.
  *
  * Replaces the inherited `learn/loading.tsx` (which reserved a single card
  * grid sized for the index page).
@@ -40,59 +40,46 @@ export default function LearnArticleLoading() {
         {/* Article body — multi-paragraph Markdown placeholder */}
         <ProseArticleSkeleton />
 
-        {/* Related practice (conditional in real page; reserve to avoid CLS
-            for the common "has related practice" case) */}
+        {/* Practice this (conditional in the real page; reserved for the
+            common case of an article with one practice, to avoid CLS) */}
         <div className="space-y-4">
-          <SectionTitle>{t('practiceYourSkills')}</SectionTitle>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="p-6 bg-card rounded-md border border-border animate-pulse">
-                <div className="flex items-start gap-4">
-                  <div className="w-9 h-9 bg-muted rounded flex-shrink-0" />
-                  <div className="flex-1">
-                    <div className="h-5 bg-muted rounded w-1/2 mb-2" />
-                    <div className="h-4 bg-muted rounded w-3/4" />
+          <SectionTitle>{t('practiceThis')}</SectionTitle>
+          <ul className="bg-card border border-border rounded-md overflow-hidden">
+            {Array.from({ length: 1 }).map((_, i) => (
+              <li
+                key={i}
+                className="border-b border-border last:border-b-0 px-4 py-3 animate-pulse"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 bg-muted rounded flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="h-5 bg-muted rounded w-1/2" />
                   </div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        {/* Related articles (conditional in real page; same rationale) */}
-        <div className="space-y-4">
-          <SectionTitle>{t('relatedArticles')}</SectionTitle>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="p-6 bg-card rounded-md border border-border animate-pulse">
-                <div className="flex items-start gap-4">
-                  <div className="w-9 h-9 bg-muted rounded flex-shrink-0" />
-                  <div className="flex-1">
-                    <div className="h-5 bg-muted rounded w-1/2 mb-2" />
-                    <div className="h-4 bg-muted rounded w-full" />
-                  </div>
+        {/* Previous / next article */}
+        <ul className="bg-card border border-border rounded-md overflow-hidden">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <li key={i} className="border-b border-border last:border-b-0 px-4 py-3 animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 bg-muted rounded flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="h-5 bg-muted rounded w-1/2" />
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
 
-        {/* Category browser (always rendered) */}
-        <div className="space-y-4">
-          <SectionTitle>{t('browseByCategory')}</SectionTitle>
-          <div className="space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="p-6 bg-card rounded-md border border-border animate-pulse">
-                <div className="flex items-start gap-4">
-                  <div className="w-9 h-9 bg-muted rounded flex-shrink-0" />
-                  <div className="flex-1">
-                    <div className="h-5 bg-muted rounded w-1/3 mb-2" />
-                    <div className="h-4 bg-muted rounded w-1/4" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Back to the learn contents (always rendered) */}
+        <div className="flex justify-center">
+          <Button asChild size="lg">
+            {t('toContents')}
+          </Button>
         </div>
 
         <Divider />

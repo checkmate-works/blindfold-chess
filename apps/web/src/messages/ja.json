@@ -947,7 +947,6 @@
     "practiceThis": "この記事で練習",
     "relatedLearning": "学習する",
     "articlesTitle": "記事一覧",
-    "relatedArticles": "関連記事",
     "browseByCategory": "カテゴリーから探す",
     "articleCount": "{count}件の記事",
     "categories": {
@@ -960,7 +959,10 @@
       "visualization": "ビジュアライゼーション"
     },
     "categoryTitle": "{category}の記事",
-    "articleNotFound": "記事が見つかりません"
+    "articleNotFound": "記事が見つかりません",
+    "previousArticle": "前の記事",
+    "nextArticle": "次の記事",
+    "toContents": "学ぶの目次へ"
   },
   "practice": {
     "keyboard": {

@@ -1,6 +1,12 @@
 /**
  * Utility functions for learn section
  */
+import enMessages from '@/messages/en.json';
+import { type LearnContents, learnContents } from '@blindfold-chess/features/practice-articles';
+
+import { ALL_RANK_SLUGS, type RankSlug } from '@/lib/db/data/ranks';
+import { getRankGuide } from '@/lib/guides';
+
 import { createContentManager } from '@/app/[locale]/(public)/_lib/content-manager';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -91,4 +97,27 @@ export async function getCategoryCounts(locale: Locale): Promise<Record<ArticleC
       allArticles.filter((article) => article.category === category).length,
     ])
   ) as Record<ArticleCategory, number>;
+}
+
+/**
+ * The ranks with a guide (教本), in ladder order. Read from the English
+ * copy: the dictionaries share their key sets, so every language has the
+ * same guides, as the app's `GUIDE_RANKS` says too.
+ */
+export const GUIDE_RANKS: readonly RankSlug[] = ALL_RANK_SLUGS.filter(
+  (rank) => getRankGuide(enMessages.guides.pages as Record<string, unknown>, rank) !== null
+);
+
+/**
+ * The learn contents in `locale`: a section per rank (its guide, then the
+ * articles first met there) and the columns, as the app's learn screen
+ * lists them (`learnContents` is shared).
+ *
+ * The articles go in by slug, the order the app's bundled articles have, so
+ * the columns of one category stand in the same order on both; this site's
+ * own sort (`order`, then date) would put them otherwise.
+ */
+export async function getLearnContents(locale: Locale): Promise<LearnContents<ArticleMetadata>> {
+  const articles = [...(await getAllArticles(locale))].sort((a, b) => a.slug.localeCompare(b.slug));
+  return learnContents(GUIDE_RANKS, articles);
 }

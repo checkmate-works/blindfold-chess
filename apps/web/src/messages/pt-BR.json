@@ -947,7 +947,6 @@
     "practiceThis": "Pratique isto",
     "relatedLearning": "Aprenda Mais",
     "articlesTitle": "Artigos",
-    "relatedArticles": "Artigos Relacionados",
     "browseByCategory": "Explorar por Categoria",
     "articleCount": "{count, plural, one {# artigo} other {# artigos}}",
     "categories": {
@@ -960,7 +959,10 @@
       "visualization": "Visualização"
     },
     "categoryTitle": "Artigos de {category}",
-    "articleNotFound": "Artigo Não Encontrado"
+    "articleNotFound": "Artigo Não Encontrado",
+    "previousArticle": "Artigo anterior",
+    "nextArticle": "Próximo artigo",
+    "toContents": "Voltar ao índice de Aprender"
   },
   "practice": {
     "keyboard": {
