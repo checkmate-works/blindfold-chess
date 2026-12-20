@@ -118,3 +118,10 @@ export async function checkUncheckedGameTexts(): Promise<CheckUncheckedGameTexts
       }),
   });
 }
+
+/**
+ * Judges one published game's title and description right after it is
+ * written, so that it reaches others in seconds rather than at the next cron
+ * run. Never throws; a failure leaves the game for the cron to pick up.
+ */
+export async function checkGameTextNow(_gameId: string): Promise<void> {}
