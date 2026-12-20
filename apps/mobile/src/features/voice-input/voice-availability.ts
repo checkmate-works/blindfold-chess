@@ -3,8 +3,8 @@
  * this device, and if not, why.
  *
  * @description
- * Where it cannot, the AI game still shows the microphone, dimmed and
- * pressable, and pressing it says why (`MoveInputDock`). Hiding it left the
+ * Where it cannot, the move input dock still shows the microphone, dimmed
+ * and pressable, and pressing it says why (`MoveInputDock`). Hiding it left the
  * player with no place to learn that voice input exists and what stops it.
  *
  * Checked in this order, the first that applies deciding:

@@ -49,13 +49,19 @@ function originTargets(fen: string, said: string, locale: Locale) {
 }
 
 /**
- * What the player is told when speaking did not produce a move:
+ * What the player is told when speaking did not produce a move, or produced
+ * one that was not taken:
  *
  * - `not-recognized`: `heard` was written down but does not read as a
  *   move.
  * - `illegal-move`: `heard` is a move, and one that cannot be played in
  *   this position (`SpokenMoveMatch`'s `illegal`).
  * - `ambiguous`: what was said fits each of `candidates`.
+ * - `incorrect-move`: `move` was heard clearly and is the one legal move
+ *   that fits, but the screen did not take it (a puzzle's or a replayed
+ *   game's wrong move), so the position stays. Only the voice panel tells
+ *   it (`useVoicePanel`, when its `onMove` answers `false`); this hook
+ *   never does. Like a misheard move, it is answered by listening again.
  * - `not-heard`, `unavailable`, `failed`: the recognizer's own
  *   (`SpeechProblem`).
  * - `permission-denied`: the microphone is not allowed.
@@ -66,6 +72,7 @@ export type VoiceNotice =
   | { kind: "not-recognized"; heard: string }
   | { kind: "illegal-move"; heard: string }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
+  | { kind: "incorrect-move"; move: AlgebraicNotation }
   | { kind: "not-heard" }
   | { kind: "unavailable" }
   | { kind: "failed" }

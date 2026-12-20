@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -20,10 +27,7 @@ import {
   SessionScreen,
   Snackbar,
 } from "../../../../components";
-import {
-  ButtonInput,
-  type ButtonInputHandle,
-} from "../../../../features/ai-game/components";
+import { MoveInputDock, useMoveInput } from "../../../../features/move-input";
 import {
   examProblemOf,
   examRankOf,
@@ -51,10 +55,25 @@ const SOLVED_PAUSE_MS = 900;
  * Solving one puzzle (the web's `/practice/puzzle/[id]/session`), laid out
  * as an AI game and recall are so the three read as one screen: a row for
  * the opponent's reply and the progress (`OpponentReplyStrip`), the board
- * in its place whether or not it is looked at (`PuzzleBoard`), and the SAN
- * keypad. The header carries the puzzle's title and, on its right, the
- * ways out of a stuck position: "Hint" as a light bulb and "Show answer"
- * as a flag.
+ * in its place whether or not it is looked at (`PuzzleBoard`), and the move
+ * input dock (`MoveInputDock`, through `useMoveInput`), the AI game's: the
+ * SAN keypad and its field, or the voice panel. The header carries the
+ * puzzle's title and, on its right, the ways out of a stuck position:
+ * "Hint" as a light bulb and "Show answer" as a flag.
+ *
+ * The dock is wired here as on every screen that takes a move, so that a
+ * change to entering moves reaches the puzzle too. What is the puzzle's own
+ * is that a legal move can be wrong: the submit returns whether the move
+ * was taken, and a wrong one leaves the position as it was. A wrong typed
+ * move stays in the field; a wrong spoken one is said to be incorrect and
+ * the microphone listens again in the same position (it stops after each
+ * move it sends and waits for a new position, which a wrong move never
+ * brings). The opponent's reply is read aloud as an AI's move is, and
+ * "You played …" is said only of a move the player entered (on the keypad,
+ * aloud or on the board), never of one a hint played: the player pressed
+ * the bulb looking at the screen, where the snackbar names it. The
+ * microphone closes while the "Show answer" confirmation is up, so what is
+ * said to it is not heard as a move.
  *
  * "Hint" plays only the next move of the line and the opponent's reply
  * (`evaluatePuzzleHint`), then leaves the move after it to the player, so a
@@ -75,7 +94,7 @@ const SOLVED_PAUSE_MS = 900;
  *
  * Both used to be a row of labelled buttons under the keypad. They moved to
  * the header so the screen has one place for "help me", as recall has, and
- * the board and the keypad fit a phone's screen without a footer to pin.
+ * the board and the dock fit a phone's screen without a footer to pin.
  * The help ("?") is not in this header: it is on the puzzle list and the
  * puzzle's page, which every free-play run passes through, and a player
  * solving has been there.
@@ -88,7 +107,7 @@ const SOLVED_PAUSE_MS = 900;
  * sides' pieces: a player solving blind reads it there, and only its
  * "Show Board" button opens the board, which counts as a peek. The opened
  * board is played on too (a tap then the destination, or a drag), graded
- * like a move entered on the keypad, as on the web. A right move leaves it
+ * like a move entered in the dock, as on the web. A right move leaves it
  * open, as on the web and unlike an AI game: peeks count against the run's
  * EXP together with the wrong moves, so closing it after every move would
  * charge a player solving on the board one peek per move of the line where
@@ -98,13 +117,16 @@ const SOLVED_PAUSE_MS = 900;
  * while it is open.
  *
  * The board is an AI game's size, so the three screens' boards match; on a
- * phone too short for it and the keypad the column scrolls, as an AI
- * game's does. There is no result line between the board and the keypad
- * as recall has. A wrong move is named in a snackbar ("Rxb2+ is incorrect.
+ * phone too short for it and the dock the column scrolls, as an AI game's
+ * does, and lifts the dock's footer above the system keyboard the move
+ * field opens. The dock's panels are as tall as the keypad that was here
+ * before them, so the board and the margins are the keypad's. There is no
+ * result line between the board and the dock as recall has. A wrong move is named in a snackbar ("Rxb2+ is incorrect.
  * Try again."), which tells a misread line from a slipped drag; a typed
- * move stays in the keypad, and the snackbar's "Edit" empties it for the
- * next try; the first key typed takes the snackbar away, since "Edit"
- * would then wipe that key. The solving move is answered over the board
+ * move stays in the dock's field, and the snackbar's "Edit" empties it for
+ * the next try; the first key typed (or a heard move put in the field)
+ * takes the snackbar away, since "Edit" would then wipe that key. The
+ * solving move is answered over the board
  * itself ("Correct! 🎉").
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
@@ -120,7 +142,7 @@ const SOLVED_PAUSE_MS = 900;
  *
  * The parts are handed to `SessionPanes`: on a tablet on its side the
  * board has the left of the window to itself, and the reply row, the
- * keypad and the snackbar are in the pane beside it. The side margins are
+ * dock and the snackbar are in the pane beside it. The side margins are
  * therefore each part's own and not the column's, whose style is not
  * applied there, and the rows are spaced by their own top margins.
  */
@@ -221,15 +243,26 @@ function PuzzleSolver({
   // the last hint played. `count` keys the snackbar, so a second one — even
   // for the same move — is a new one with its own full timeout rather than
   // the tail of the first. `typed` says whether a wrong move came from the
-  // keypad, the only place "Edit" can empty: a board move left the field
-  // as it was.
+  // dock's field, the only place "Edit" can empty: a board move left the
+  // field as it was, and a spoken one sent at once never filled it.
   const [notice, setNotice] = useState<{
     kind: "wrong" | "hint";
     san: string;
     count: number;
     typed: boolean;
   } | null>(null);
-  const inputRef = useRef<ButtonInputHandle>(null);
+  // The player's last move the puzzle took, with the number of the player's
+  // moves made once it was (`ply`). The dock reads "You played …" only of
+  // the move at `ply - 1` the player entered themselves, so a hint, which
+  // advances `ply` without setting this, leaves it pointing at an older ply
+  // and nothing is said of the hinted move.
+  const [ownMove, setOwnMove] = useState<{ ply: number; san: string } | null>(
+    null,
+  );
+  // Whether the "Show answer" confirmation is up: the dock closes the
+  // microphone meanwhile. State, not a ref, since the dock reads it while
+  // rendering.
+  const [showAnswerPromptOpen, setShowAnswerPromptOpen] = useState(false);
   const [peekCount, setPeekCount] = useState(0);
   const [revealed, setRevealed] = useState(false);
   // Null until the player flips: the side to move's, as on the detail page.
@@ -334,9 +367,14 @@ function PuzzleSolver({
     });
   };
 
-  /** Grades a move, from the keypad (`typed`) or the board. */
-  const handleSubmit = (san: string, typed: boolean): void => {
-    if (solved) return;
+  /**
+   * Grades a move, from the dock's field (`typed`), the voice panel or the
+   * board, and returns whether the puzzle took it. A legal but wrong move
+   * is refused (false) and the position stays: the dock keeps a typed one
+   * in the field and listens again after a spoken one.
+   */
+  const handleSubmit = (san: string, typed: boolean): boolean => {
+    if (solved) return false;
     const outcome = evaluatePuzzleSubmit(
       session,
       san,
@@ -352,12 +390,35 @@ function PuzzleSolver({
         count: (prev?.count ?? 0) + 1,
         typed,
       }));
-      return;
+      return false;
     }
     // A right move makes the last wrong one, or the last hint, old news.
     setNotice(null);
+    const { playerMoves } = outcome.nextSession;
+    setOwnMove({
+      ply: playerMoves.length,
+      san: playerMoves.at(-1) ?? san,
+    });
     applyAcceptedMove(outcome);
+    return true;
   };
+  // A key that changes the typed move, or a heard move put in the field,
+  // takes the snackbar away: its "Edit" would wipe that move.
+  const dropNotice = useCallback(() => setNotice(null), []);
+  const ply = session.playerMoves.length;
+  const input = useMoveInput({
+    fen: session.currentFen,
+    enabled: !solved,
+    suspended: showAnswerPromptOpen,
+    // Only a move typed in the field can be put back there by "Edit"; a
+    // spoken move played the moment it was heard left the field empty.
+    onSubmit: (san, source) => handleSubmit(san, source === "typed"),
+    onEdit: dropNotice,
+    ply,
+    ownMove: ownMove?.ply === ply ? ownMove.san : null,
+    opponentMoveSignal: lastReply?.count ?? 0,
+    opponentMove: lastReply?.san ?? null,
+  });
 
   /**
    * Plays the line's next move for the player (a one-move hint) and names
@@ -369,7 +430,7 @@ function PuzzleSolver({
     if (!outcome) return;
     // A move typed for the position the hint just left would not fit the
     // next one.
-    inputRef.current?.clear();
+    input.clear();
     const san = outcome.nextSession.playerMoves.at(-1) ?? "";
     setNotice((prev) => ({
       kind: "hint",
@@ -383,22 +444,32 @@ function PuzzleSolver({
   /** Gives up, once the player confirms, and goes to the whole solution. */
   showAnswerRef.current = () => {
     if (solved) return;
+    // Every way the dialog closes marks it closed again: either button, and
+    // `onDismiss`, which fires only for a dialog Android lets a tap outside
+    // or the back button close (this one is not cancelable, as before the
+    // dock; the handler is there so the microphone cannot stay closed if
+    // that changes).
+    setShowAnswerPromptOpen(true);
+    const closed = () => setShowAnswerPromptOpen(false);
     Alert.alert(
       t("puzzle.session.showAnswerConfirmTitle"),
       t("puzzle.session.showAnswerConfirmMessage"),
       [
-        { text: t("common.cancel"), style: "cancel" },
+        { text: t("common.cancel"), style: "cancel", onPress: closed },
         {
           text: t("puzzle.session.showAnswer"),
-          onPress: () =>
+          onPress: () => {
+            closed();
             goToResult(
               "revealed",
               session.attempts,
               session.lockedSolutionIndex ?? 0,
               session.playerMoves,
-            ),
+            );
+          },
         },
       ],
+      { onDismiss: closed },
     );
   };
 
@@ -433,6 +504,9 @@ function PuzzleSolver({
             showsVerticalScrollIndicator: false,
             keyboardShouldPersistTaps: "handled",
             scrollEnabled: !pieceHeld,
+            // The move field takes the system keyboard too: this lifts the
+            // dock's footer above it on iOS (Android resizes the window).
+            automaticallyAdjustKeyboardInsets: true,
           }}
           style={[styles.content, { paddingBottom }]}
           boardStyle={styles.board}
@@ -467,7 +541,7 @@ function PuzzleSolver({
           }
           // Over the scrolling column's bottom edge, so a named move is
           // read without scrolling to it; beside the board it is under the
-          // keypad, where the move was typed.
+          // dock, where the move was entered.
           footer={
             notice && (
               <Snackbar
@@ -480,7 +554,7 @@ function PuzzleSolver({
                 actionLabel={
                   notice.typed ? t("buttonInput.action.restore") : undefined
                 }
-                onAction={() => inputRef.current?.clear()}
+                onAction={input.clear}
                 // Only its own: one still fading out as the next one comes
                 // in must not take the new snackbar with it.
                 onDismiss={() => {
@@ -492,13 +566,7 @@ function PuzzleSolver({
           }
         >
           <View style={styles.controls}>
-            <ButtonInput
-              ref={inputRef}
-              fen={session.currentFen}
-              onSubmit={(san) => handleSubmit(san, true)}
-              onEdit={() => setNotice(null)}
-              disabled={solved}
-            />
+            <MoveInputDock {...input.dock} />
           </View>
         </SessionPanes>
       </View>
@@ -522,7 +590,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
-  // The AI game's spacing: the board and the keypad fit one phone screen.
+  // The AI game's spacing: the board and the dock fit one phone screen.
   content: {
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
@@ -532,7 +600,7 @@ const styles = StyleSheet.create({
   },
   // The narrow `boardSideInset` margin, as the AI game's board. Raised as
   // the AI game's is, for the hide badge that hangs over the gap to the
-  // keypad.
+  // dock.
   board: {
     marginHorizontal: boardSideInset,
     marginTop: CONTENT_GAP,

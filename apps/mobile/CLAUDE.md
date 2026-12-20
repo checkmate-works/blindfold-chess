@@ -66,11 +66,16 @@ end).
   `theme/surface.ts`.
 - **One component per recurring part, its rules in its TSDoc:** `DoneMark`,
   `FilterChips`, `BottomSheet`, `BottomBar`, `Snackbar`, `AnswerPair`,
-  `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`, `UnreadDot`,
-  `ProgressBar`, `ProblemDetailsList`, `PracticeSetupScreen`,
-  `PracticeResultScreen`, `PagedSheet` (every help), `FormError` (a form's
-  error that no one field owns), `SearchField` (a search box, with its
-  clear button on both platforms). Use it; don't draw your own.
+  `CoordinateInput`, `useMoveInput` + `MoveInputDock` (a screen's move
+  input, keypad and voice, from `features/move-input`), `ButtonInput` (the
+  SAN keys in help illustrations and the keypad practice, not a screen's
+  input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
+  `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
+  `FormError` (a form's error that no one field owns), `SearchField` (a
+  search box, with its clear button on both platforms). Use it; don't draw
+  your own. For move input `ban/move-input` keeps screens from importing
+  `ButtonInput`, the voice hooks or the dock's modules: a fix to an input
+  method then reaches every screen, and voice cannot drift per screen.
 - **Loading never moves the layout.** Content that arrives late holds its
   room from the first frame with a skeleton of its own shape
   (`components/Skeleton.tsx`): never a spinner or "Loading…" row it later
@@ -166,6 +171,8 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - The dojo: `features/dojo/use-dojo-journey.ts`, then `progress-sync.ts` and
   `progress-store.ts`
 - Recorded challenges: `features/challenge/useChallengeAttempt.ts`
+- A screen's move input (keypad, voice, and switching between them):
+  `features/move-input/useMoveInput.ts`
 - Leaderboards, reporting and blocking: `app/leaderboard/[module]/[key].tsx`,
   `features/moderation/PlayerActionsSheet.tsx`; the server side
   `apps/web/src/lib/mobile-api/leaderboard.ts`
