@@ -1,24 +1,28 @@
 /* Admin-only palette. Root specificity keeps it above the shared theme tokens,
-   including for dialogs portaled into document.body. */
+   including for dialogs portaled into document.body.
+   The chrome is monochrome, in cool greys with a trace of blue rather than
+   neutral ones: beside the blue of the charts a neutral grey reads as dull.
+   In light mode the page is the faint grey and cards are white, so content
+   sits on the lightest surface. */
 :root.admin-theme {
   color-scheme: light;
-  --color-background: #ffffff;
-  --color-foreground: #202020;
-  --color-card: #f7f7f7;
-  --color-card-foreground: #202020;
-  --color-primary: #262626;
+  --color-background: #f8f9fa;
+  --color-foreground: #202124;
+  --color-card: #ffffff;
+  --color-card-foreground: #202124;
+  --color-primary: #202124;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #eeeeee;
-  --color-secondary-foreground: #333333;
-  --color-muted: #eeeeee;
-  --color-muted-foreground: #606060;
-  --color-accent: #dedede;
-  --color-accent-foreground: #202020;
-  --color-border: #cccccc;
+  --color-secondary: #f1f3f4;
+  --color-secondary-foreground: #3c4043;
+  --color-muted: #f1f3f4;
+  --color-muted-foreground: #5f6368;
+  --color-accent: #e8eaed;
+  --color-accent-foreground: #202124;
+  --color-border: #dadce0;
   --color-input: #ffffff;
-  --color-ring: #262626;
-  --color-link-primary: #262626;
-  --color-link-secondary: #606060;
+  --color-ring: #202124;
+  --color-link-primary: #202124;
+  --color-link-secondary: #5f6368;
   /* Data marks are coloured while the chrome stays monochrome: a grey bar or
      line carries no more meaning than a blue one, and blue lets the eye find
      the data at once. chart-1 is the blue of every single-series chart and of
@@ -32,23 +36,23 @@
 
 :root.admin-theme.dark {
   color-scheme: dark;
-  --color-background: #141414;
-  --color-foreground: #eeeeee;
-  --color-card: #202020;
-  --color-card-foreground: #eeeeee;
-  --color-primary: #eeeeee;
-  --color-primary-foreground: #181818;
-  --color-secondary: #292929;
-  --color-secondary-foreground: #e5e5e5;
-  --color-muted: #292929;
-  --color-muted-foreground: #b3b3b3;
-  --color-accent: #383838;
-  --color-accent-foreground: #f5f5f5;
-  --color-border: #484848;
-  --color-input: #141414;
-  --color-ring: #eeeeee;
-  --color-link-primary: #eeeeee;
-  --color-link-secondary: #b3b3b3;
+  --color-background: #18191c;
+  --color-foreground: #e8eaed;
+  --color-card: #202124;
+  --color-card-foreground: #e8eaed;
+  --color-primary: #e8eaed;
+  --color-primary-foreground: #202124;
+  --color-secondary: #2a2b2f;
+  --color-secondary-foreground: #e3e5e8;
+  --color-muted: #2a2b2f;
+  --color-muted-foreground: #bdc1c6;
+  --color-accent: #3c4043;
+  --color-accent-foreground: #f1f3f4;
+  --color-border: #4a4e53;
+  --color-input: #18191c;
+  --color-ring: #e8eaed;
+  --color-link-primary: #e8eaed;
+  --color-link-secondary: #bdc1c6;
   --color-chart-1: #669df6;
   --color-chart-2: #9aa0a6;
 }
