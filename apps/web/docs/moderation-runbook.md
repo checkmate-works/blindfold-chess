@@ -391,8 +391,8 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in five places only: the challenge
-leaderboards, the author line on the page of a featured puzzle or
+The app shows other members in five places only: the leaderboards (each
+challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
 position-memory problem, the comments under an announcement, the player's
 notifications, and a member's profile, which each of the other four opens
 when its member is tapped. The leaderboards, the author line and the
@@ -437,8 +437,14 @@ is filtered, and reports alone do not count as filtering.
   inbox at once and in the next daily summary email (see "How a block
   reaches a moderator"), whether it was made in the app or on the web.
 - **Who sees the leaderboards in the app:** only registered members who are
-  not suspended. A signed-out player can neither report nor block, so the
-  leaderboards are closed to them.
+  not suspended (`GET /api/mobile/v1/leaderboard/entries` for a challenge
+  board, `GET /api/mobile/v1/leaderboard/exp` for the Exp ranking). A
+  signed-out player can neither report nor block, so the leaderboards are
+  closed to them. An Exp ranking row shows the member's three kinds of
+  content above beside their rank, Exp and level, both numbers the server
+  computes; like a challenge board it lists the top 50 the web lists, keeps
+  a private member's row anonymous, and leaves out the members either side
+  has blocked.
 - **Who sees a featured problem's author in the app:** the same members
   (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
   The problem's page itself is open to everyone; a signed-out player, or one

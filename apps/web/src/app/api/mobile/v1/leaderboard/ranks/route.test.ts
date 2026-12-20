@@ -4,12 +4,16 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 
 import { getUserRanks } from '@/app/[locale]/(public)/leaderboard/_actions/getUserRanks';
 import { ALL_LEADERBOARD_ENTRIES } from '@/app/[locale]/(public)/leaderboard/_lib/types';
+import { getOwnExpRank } from '@/app/[locale]/(public)/leaderboard/exp/_lib/own-exp-rank';
 
 import { GET } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/app/[locale]/(public)/leaderboard/_actions/getUserRanks', () => ({
   getUserRanks: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/leaderboard/exp/_lib/own-exp-rank', () => ({
+  getOwnExpRank: vi.fn(),
 }));
 
 const request = (query = '') =>
@@ -25,6 +29,7 @@ describe('GET /api/mobile/v1/leaderboard/ranks', () => {
     vi.mocked(getUserRanks)
       .mockReset()
       .mockResolvedValue(RANKS as never);
+    vi.mocked(getOwnExpRank).mockReset().mockResolvedValue(12);
   });
 
   it("answers the member's own ranks for the period, with every board in display order", async () => {
@@ -35,8 +40,16 @@ describe('GET /api/mobile/v1/leaderboard/ranks', () => {
       period: 'monthly',
       ranks: RANKS,
       boards: ALL_LEADERBOARD_ENTRIES,
+      expRank: 12,
     });
     expect(getUserRanks).toHaveBeenCalledWith('u1', 'monthly');
+    expect(getOwnExpRank).toHaveBeenCalledWith('u1', 'monthly');
+  });
+
+  it('answers a null expRank to a member with no place in the Exp ranking', async () => {
+    vi.mocked(getOwnExpRank).mockResolvedValue(null);
+
+    expect((await (await GET(request())).json()).expRank).toBeNull();
   });
 
   it('lists each board as just its module and key', async () => {
