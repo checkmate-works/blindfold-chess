@@ -11,6 +11,7 @@ import {
   Text,
   View,
   type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "expo-router";
@@ -129,7 +130,19 @@ export type ReviewView = {
    * the board, often far below.
    */
   readonly showPly: (ply: number) => void;
+  /**
+   * Scrolls the page by as little as brings `view` (drawn inside a slot)
+   * wholly into sight, a margin clear of the edges, or its top to the top
+   * when it is taller than the screen: a link to one comment opens the page
+   * on it, and the least scroll keeps as much of the board above it in
+   * sight as the screen allows. Does nothing for `null` or a view that
+   * cannot be measured against the page.
+   */
+  readonly scrollIntoView: (view: ViewInstance | null) => void;
 };
+
+/** What `scrollIntoView` leaves between the view and the screen's edge. */
+const SCROLL_INTO_VIEW_MARGIN = spacing.md;
 
 /**
  * One game, reviewed: its board stepped through from the start to the end
@@ -210,6 +223,8 @@ export function GameReview({
   }, [navigation, t]);
   const [pgnShown, setPgnShown] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // The scrolling page's own height, which `scrollIntoView` scrolls within.
+  const viewportHeight = useRef(0);
 
   const logsByMoveIndex = useMemo(
     () =>
@@ -236,7 +251,21 @@ export function GameReview({
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
-  const view: ReviewView = { ply, showPly };
+  const scrollIntoView = (target: ViewInstance | null) => {
+    const scrollView = scrollRef.current;
+    const content = scrollView?.getInnerViewRef();
+    if (!target || !scrollView || !content) return;
+    target.measureLayout(content, (_x, top, _width, height) => {
+      const fromTop = top - SCROLL_INTO_VIEW_MARGIN;
+      const fromBottom =
+        top + height + SCROLL_INTO_VIEW_MARGIN - viewportHeight.current;
+      scrollView.scrollTo({
+        y: Math.max(0, Math.min(fromTop, fromBottom)),
+        animated: true,
+      });
+    });
+  };
+  const view: ReviewView = { ply, showPly, scrollIntoView };
   const hasComments =
     commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
   const commentMark: MoveMark | undefined = hasComments
@@ -246,7 +275,13 @@ export function GameReview({
   return (
     <Screen edges={footer ? [] : ["bottom"]}>
       <View style={styles.body}>
-        <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          onLayout={(event) => {
+            viewportHeight.current = event.nativeEvent.layout.height;
+          }}
+        >
           <ReviewBoard
             position={positions[ply] ?? positions[0]}
             playerColor={game.playerColor}

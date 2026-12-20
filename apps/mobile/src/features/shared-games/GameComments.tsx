@@ -1,6 +1,20 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewInstance,
+} from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -70,6 +84,13 @@ export type GameCommentsParts = {
   readonly onReported: (commentId: string) => void;
 };
 
+/**
+ * How long the comment a link opened on stays highlighted: long enough to
+ * find it once the scroll has settled, short enough not to read as a state
+ * the comment is in.
+ */
+const FOCUS_HIGHLIGHT_MS = 2500;
+
 const NOTHING_HIDDEN: HiddenComments = {
   blockedUserIds: new Set(),
   reportedIds: new Set(),
@@ -127,14 +148,26 @@ const NOTHING_HIDDEN: HiddenComments = {
  * first, as nothing takes it back and the replies under it are no longer
  * shown either. A like is set or taken back at once and put back if the
  * server refuses.
+ *
+ * **Opened on one comment.** A notification about a comment opens the page
+ * with `focusCommentId`, the board already on the comment's move. Once the
+ * list has arrived with that comment in it, the comment's line under the
+ * board scrolls into sight (once, not again on a later reading) and is
+ * tinted for a moment. When it is not in the list (deleted, not through
+ * the text check yet, its author blocked) nothing scrolls and the page is
+ * simply the game, as a link to a comment that is gone has nothing better
+ * to show.
  */
 export function useGameComments({
   game,
   onActions,
+  focusCommentId,
 }: {
   readonly game: GameCommentsGame;
   /** Another member's "⋯" was tapped: open `PlayerActionsSheet` for them. */
   readonly onActions: (player: ModeratedPlayer) => void;
+  /** The comment the page was opened on, to scroll to and highlight. */
+  readonly focusCommentId?: string;
 }): GameCommentsParts {
   const { t } = useTranslation();
   const router = useRouter();
@@ -187,6 +220,22 @@ export function useGameComments({
     () => (Array.isArray(visible) ? threadsByPly(visible) : new Map()),
     [visible],
   );
+  // The comment the page was opened on, while it is highlighted: from the
+  // reading that has it until the highlight's time is up.
+  const [focusEnded, setFocusEnded] = useState(false);
+  const focusedId =
+    !focusEnded &&
+    focusCommentId !== undefined &&
+    Array.isArray(visible) &&
+    visible.some((c) => c.id === focusCommentId)
+      ? focusCommentId
+      : null;
+  useEffect(() => {
+    if (focusedId === null) return;
+    const timer = setTimeout(() => setFocusEnded(true), FOCUS_HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [focusedId]);
+  const revealed = useRef(false);
   const commentedMoveIndexes = useMemo(
     () =>
       new Set([...threads.keys()].filter((ply): ply is number => ply !== null)),
@@ -260,6 +309,7 @@ export function useGameComments({
       setIntent({ kind: "reply", parent: comment, parentName: name }),
     onActions,
     onOwnActions: (comment) => setIntent({ kind: "own", comment }),
+    focusedId,
   };
 
   return {
@@ -268,6 +318,11 @@ export function useGameComments({
         lines={lines}
         ply={commentPlyOfBoardPly(view.ply)}
         onWrite={(ply, title) => setIntent({ kind: "new", ply, title })}
+        onFocusedLayout={(line) => {
+          if (revealed.current) return;
+          revealed.current = true;
+          view.scrollIntoView(line);
+        }}
       />
     ),
     belowMoves: (view) => (
@@ -337,6 +392,8 @@ type CommentLines = {
   readonly onReply: (comment: GameComment, name: string) => void;
   readonly onActions: (player: ModeratedPlayer) => void;
   readonly onOwnActions: (comment: GameComment) => void;
+  /** The comment the page was opened on while it is highlighted, else null. */
+  readonly focusedId: string | null;
 };
 
 /** The comments on the position shown, and the entry to write one. */
@@ -344,10 +401,13 @@ function MoveComments({
   lines,
   ply,
   onWrite,
+  onFocusedLayout,
 }: {
   lines: CommentLines;
   ply: CommentPly;
   onWrite: (ply: CommentPly, title: string) => void;
+  /** The highlighted comment's line was laid out here: scroll it into sight. */
+  onFocusedLayout: (line: ViewInstance | null) => void;
 }) {
   const { t } = useTranslation();
   const threads = lines.threads.get(ply) ?? [];
@@ -393,6 +453,7 @@ function MoveComments({
               thread={thread}
               lines={lines}
               testIDPrefix="game-comment"
+              onFocusedLayout={onFocusedLayout}
             />
           ))
         )}
@@ -488,10 +549,13 @@ function ThreadLines({
   thread,
   lines,
   testIDPrefix,
+  onFocusedLayout,
 }: {
   thread: CommentThread;
   lines: CommentLines;
   testIDPrefix: string;
+  /** Given only under the board, where a link scrolls to its comment. */
+  onFocusedLayout?: (line: ViewInstance | null) => void;
 }) {
   return (
     <View>
@@ -500,6 +564,7 @@ function ThreadLines({
         replyTo={null}
         lines={lines}
         testID={`${testIDPrefix}-${thread.comment.id}`}
+        onFocusedLayout={onFocusedLayout}
       />
       {thread.replies.map((reply) => (
         <CommentLine
@@ -508,6 +573,7 @@ function ThreadLines({
           replyTo={reply.replyTo}
           lines={lines}
           testID={`${testIDPrefix}-${reply.comment.id}`}
+          onFocusedLayout={onFocusedLayout}
         />
       ))}
     </View>
@@ -526,16 +592,20 @@ function CommentLine({
   replyTo,
   lines,
   testID,
+  onFocusedLayout,
 }: {
   comment: GameComment;
   /** The reply it answers, named above its text; null for none. */
   replyTo: GameComment | null;
   lines: CommentLines;
   testID: string;
+  onFocusedLayout?: (line: ViewInstance | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
+  const lineRef = useRef<ViewInstance>(null);
+  const focused = lines.focusedId === comment.id;
   const author = comment.author;
   const name = authorName(t, comment);
   const avatarUrl = author
@@ -562,7 +632,17 @@ function CommentLine({
 
   return (
     <View
-      style={[styles.comment, comment.threadId !== null && styles.reply]}
+      ref={lineRef}
+      style={[
+        styles.comment,
+        comment.threadId !== null && styles.reply,
+        focused && { backgroundColor: colors.infoSoft },
+      ]}
+      onLayout={
+        focused && onFocusedLayout
+          ? () => onFocusedLayout(lineRef.current)
+          : undefined
+      }
       testID={testID}
     >
       <View style={styles.header}>
