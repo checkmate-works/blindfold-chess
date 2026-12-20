@@ -76,7 +76,11 @@
       "joinLike": "{{name}} があなたの参加のお知らせにいいねしました",
       "rankUpdateLike": "{{name}} があなたのランクインにいいねしました",
       "commentLike": "{{name}} があなたのコメントにいいねしました",
-      "commentReply": "{{name}} があなたのコメントに返信しました"
+      "commentReply": "{{name}} があなたのコメントに返信しました",
+      "gameComment": "{{name}} があなたの対局にコメントしました",
+      "gameCommentReply": "{{name}} が対局でのあなたのコメントに返信しました",
+      "gameCommentLike": "{{name}} が対局でのあなたのコメントにいいねしました",
+      "gameLike": "{{name}} があなたの対局にいいねしました"
     }
   },
   "recordCta": {
@@ -2161,6 +2165,7 @@
       "opponent": "{{engine}}（Elo {{elo}}）",
       "rowFacts": "{{result}} · 対 {{opponent}} · {{moves}}手",
       "likes": "いいね {{count}}件",
+      "comments": "コメント {{count}}件",
       "inReview": "確認中",
       "signUpMessage": "無料登録すると、他のメンバーが公開した対局を見られます",
       "usernameMessage": "ユーザー名を決めると、他のメンバーが公開した対局を見られます"
@@ -2204,6 +2209,7 @@
       "edit": "編集",
       "delete": "削除",
       "legend": "コメント",
+      "hasComments": "コメントあり",
       "deleteConfirm": {
         "title": "このコメントを削除しますか？",
         "message": "取り消せません。このコメントへの返信も表示されなくなります。",

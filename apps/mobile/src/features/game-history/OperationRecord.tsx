@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
@@ -9,6 +10,7 @@ import {
 } from "@blindfold-chess/features/game-record";
 
 import { ListRow, ListSection } from "../../components";
+import type { MoveMark } from "../ai-game/components/MoveHistory";
 import { fontSize, spacing, useTheme, type AppColors } from "../../theme";
 import type { AidMarker, OperationSummary } from "./review-operations";
 
@@ -16,12 +18,28 @@ import type { AidMarker, OperationSummary } from "./review-operations";
 export type ReviewPlayer = "self" | "other";
 
 /**
- * The mark after a move in the list that has comments. A glyph in the
- * move's own text, unlike the aid markers' coloured dots before the move:
- * a different shape, so the two never read as one another, which another
- * colour of dot would. It is read out with the move ("speech balloon").
+ * The mark after a move in the list that has comments (`MoveHistory`'s
+ * `moveMark`), and the legend's sample of it.
+ *
+ * A speech-bubble glyph after the move, unlike the aid markers' coloured
+ * dots before it: a different shape in a different place, so the two never
+ * read as one another, which another colour of dot would. Grey, because
+ * every aid colour (red, amber, blue, violet) already means an aid. An
+ * Ionicons glyph rather than the 💬 emoji, which each platform draws in its
+ * own colours and which a screen reader announces as "speech balloon"; the
+ * move is read out with "has comments" instead.
  */
-export const COMMENT_MARK = "\u{1F4AC}";
+export function commentMoveMark(colors: AppColors, t: TFunction): MoveMark {
+  return {
+    icon: COMMENT_MARK_ICON,
+    color: colors.mutedForeground,
+    label: t("sharedGames.comments.hasComments"),
+  };
+}
+
+const COMMENT_MARK_ICON = "chatbubble-outline";
+/** The legend's sample of the comment mark, the size it has in the list. */
+const COMMENT_MARK_SIZE = 14;
 
 /**
  * Each marker's colour, as the web's per-move strip colours it: red for an
@@ -224,7 +242,7 @@ export function AidMarkerLegend({
   comments = false,
 }: {
   markers: AidMarker[];
-  /** Some move carries the comment mark (`COMMENT_MARK`). */
+  /** Some move carries the comment mark (`commentMoveMark`). */
   comments?: boolean;
 }) {
   const { t } = useTranslation();
@@ -250,13 +268,16 @@ export function AidMarkerLegend({
       {comments ? (
         <View style={styles.legendItem}>
           {/* The mark itself is not read out: the words say it. */}
-          <Text
-            style={styles.legendText}
+          <View
             accessibilityElementsHidden
-            importantForAccessibility="no"
+            importantForAccessibility="no-hide-descendants"
           >
-            {COMMENT_MARK}
-          </Text>
+            <Ionicons
+              name={COMMENT_MARK_ICON}
+              size={COMMENT_MARK_SIZE}
+              color={commentMoveMark(colors, t).color}
+            />
+          </View>
           <Text style={[styles.legendText, { color: colors.mutedForeground }]}>
             {t("sharedGames.comments.legend")}
           </Text>

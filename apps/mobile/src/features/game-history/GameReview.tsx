@@ -26,13 +26,14 @@ import {
   SectionTitle,
 } from "../../components";
 import { MoveHistory } from "../ai-game/components";
+import type { MoveMark } from "../ai-game/components/MoveHistory";
 import { useChessBoardSize } from "../ai-game/components/ChessBoard";
 import {
   AidMarkerLegend,
-  COMMENT_MARK,
   OperationSummarySection,
   PositionCaption,
   aidMarkerColor,
+  commentMoveMark,
   type ReviewPlayer,
 } from "./OperationRecord";
 import { PlaySettingsRecord } from "./PlaySettingsRecord";
@@ -112,7 +113,8 @@ export type GameReviewProps = {
   belowMoves?: (view: ReviewView) => ReactNode;
   /**
    * The moves, by index into `moves`, that carry a comment mark in the list
-   * (`COMMENT_MARK`, after the move), explained in the legend under it.
+   * (`commentMoveMark`, a glyph after the move, apart from the aid dots
+   * before it), explained in the legend under it.
    */
   commentedMoveIndexes?: ReadonlySet<number>;
 };
@@ -237,17 +239,9 @@ export function GameReview({
   const view: ReviewView = { ply, showPly };
   const hasComments =
     commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
-  // The list's own copy of the moves, a commented move's mark appended; the
-  // board, the caption and the PGN keep the moves as played.
-  const listedMoves = useMemo(
-    () =>
-      commentedMoveIndexes && commentedMoveIndexes.size > 0
-        ? moves.map((san, index) =>
-            commentedMoveIndexes.has(index) ? `${san} ${COMMENT_MARK}` : san,
-          )
-        : moves,
-    [moves, commentedMoveIndexes],
-  );
+  const commentMark: MoveMark | undefined = hasComments
+    ? commentMoveMark(colors, t)
+    : undefined;
 
   return (
     <Screen edges={footer ? [] : ["bottom"]}>
@@ -284,7 +278,7 @@ export function GameReview({
               </SectionTitle>
               <Card padding="none" style={styles.movesPanel}>
                 <MoveHistory
-                  moves={listedMoves as AlgebraicNotation[]}
+                  moves={moves as AlgebraicNotation[]}
                   startingFen={startingFen}
                   selectedIndex={shownMoveIndex}
                   onMovePress={(index) => goTo(plyOfMoveIndex(index))}
@@ -300,6 +294,14 @@ export function GameReview({
                             ? aidMarkerColor(colors, marker)
                             : undefined;
                         }
+                      : undefined
+                  }
+                  moveMark={
+                    commentMark
+                      ? (index) =>
+                          commentedMoveIndexes?.has(index)
+                            ? commentMark
+                            : undefined
                       : undefined
                   }
                 />

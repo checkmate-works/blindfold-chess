@@ -76,7 +76,11 @@
       "joinLike": "{{name}} liked your arrival announcement",
       "rankUpdateLike": "{{name}} liked your leaderboard entry",
       "commentLike": "{{name}} liked your comment",
-      "commentReply": "{{name}} replied to your comment"
+      "commentReply": "{{name}} replied to your comment",
+      "gameComment": "{{name}} commented on your game",
+      "gameCommentReply": "{{name}} replied to your comment on a game",
+      "gameCommentLike": "{{name}} liked your comment on a game",
+      "gameLike": "{{name}} liked your game"
     }
   },
   "recordCta": {
@@ -2161,6 +2165,7 @@
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
       "likes": "{{count}} likes",
+      "comments": "{{count}} comments",
       "inReview": "In review",
       "signUpMessage": "Sign up free to see the games other members published",
       "usernameMessage": "Choose a username to see the games other members published"
@@ -2204,6 +2209,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "legend": "Comments",
+      "hasComments": "has comments",
       "deleteConfirm": {
         "title": "Delete this comment?",
         "message": "It can't be undone. Replies to it are no longer shown either.",
