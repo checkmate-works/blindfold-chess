@@ -1207,6 +1207,20 @@
       "settings": {
         "noPieces": "Nenhum"
       }
+    },
+    "sort": {
+      "lastPlayed": "Última jogada",
+      "created": "Criado"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publique uma partida para chegar a 1.º Kyū",
+        "1dan": "Publique uma partida para ganhar a faixa preta"
+      },
+      "body": {
+        "1kyu": "Você tem uma partida que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Publique-a para ser promovido.",
+        "1dan": "Você tem uma partida que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Publique-a para ser promovido."
+      }
     }
   },
   "glossary": {

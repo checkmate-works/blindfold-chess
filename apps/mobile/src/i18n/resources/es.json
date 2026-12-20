@@ -1207,6 +1207,20 @@
       "settings": {
         "noPieces": "Ninguno"
       }
+    },
+    "sort": {
+      "lastPlayed": "Último jugado",
+      "created": "Creado"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publica una partida para llegar a 1.er Kyū",
+        "1dan": "Publica una partida para obtener el cinturón negro"
+      },
+      "body": {
+        "1kyu": "Tienes una partida que cumple las condiciones de ascenso a 1.er Kyū pero aún no cuenta para tu rango. Publícala para ascender.",
+        "1dan": "Tienes una partida que cumple las condiciones del cinturón negro (1.er Dan) pero aún no cuenta para tu rango. Publícala para ascender."
+      }
     }
   },
   "glossary": {
