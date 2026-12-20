@@ -116,6 +116,16 @@
   "problemAuthor": {
     "label": "Created by {{name}}"
   },
+  "memberProfile": {
+    "title": "Profile",
+    "notFound": "This profile isn't available.",
+    "loadFailed": "Couldn't load the profile. Check your connection and try again.",
+    "blocked": "You blocked {{name}}.",
+    "rank": "Rank",
+    "country": "Country",
+    "bio": "Bio",
+    "openProfile": "Opens {{name}}'s profile"
+  },
   "mypage": {
     "title": "My Page",
     "loadFailed": "Couldn't load your account.",

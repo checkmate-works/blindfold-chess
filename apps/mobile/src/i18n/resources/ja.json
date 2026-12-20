@@ -116,6 +116,16 @@
   "problemAuthor": {
     "label": "作者: {{name}}"
   },
+  "memberProfile": {
+    "title": "プロフィール",
+    "notFound": "このプロフィールは表示できません。",
+    "loadFailed": "プロフィールを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "blocked": "{{name}}さんをブロックしました。",
+    "rank": "段級位",
+    "country": "国・地域",
+    "bio": "自己紹介",
+    "openProfile": "{{name}}さんのプロフィールを開きます"
+  },
   "mypage": {
     "title": "マイページ",
     "loadFailed": "アカウントを読み込めませんでした。",

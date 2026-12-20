@@ -11,11 +11,13 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in three places:** the challenge leaderboards
+- **Other members appear in four places:** the challenge leaderboards
   (`app/leaderboard/[module]/[key].tsx`), the author line on a featured
   puzzle's or position-memory problem's page
-  (`features/problem-author/use-problem-byline.tsx`), and the comments under
-  an announcement (`features/announcements/AnnouncementComments.tsx`). The
+  (`features/problem-author/use-problem-byline.tsx`), the comments under
+  an announcement (`features/announcements/AnnouncementComments.tsx`), and
+  a member's profile (`app/members/[username].tsx`), which the other three
+  open through `MemberLink` when a member is tapped. The
   first two show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
   same way, plus its own text. Each is checked when it is written; the server
@@ -24,12 +26,12 @@ end).
   only once the server's text check has passed it (up to ten minutes after it
   is written or edited, the viewer's own comment included), and is drawn as
   plain text: no Markdown, no link detection, so an address a member wrote
-  cannot be tapped. Its attachments are not sent. No bio, flair, linked
-  account or profile screen yet: linked account names have no check, and the
-  app stores accept another user's content in an app only where it is
-  filtered. A bio (the text check, once it has passed the current text) and a
-  flair (one emoji of the allow-list, `isAllowedFlair`) are filtered, for the
-  profile screen planned to show them. A screen that shows another member
+  cannot be tapped. Its attachments are not sent. The profile adds
+  the bio (sent once the text check has passed its current text, drawn as
+  plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the
+  country and the highest rank. No linked accounts: their names have no
+  check, and the app stores accept another user's content in an app only
+  where it is filtered. A screen that shows another member
   (1) is closed to signed-out players, who can neither report nor block (a page that is itself public
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
@@ -40,8 +42,8 @@ end).
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
-  like carries only the viewer's own like and the total); profiles stay on
-  the web, and so does writing a comment: the app only reads them.
+  like carries only the viewer's own like and the total); writing a comment
+  stays on the web: the app only reads them.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
@@ -143,6 +145,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/leaderboard.ts`
 - A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
+- A member's profile: `app/members/[username].tsx`, opened through
+  `features/members/MemberLink.tsx`; the server side
+  `apps/web/src/lib/mobile-api/member-profile.ts`
 - An announcement's comments: `features/announcements/AnnouncementComments.tsx`
   (Report and Block through `features/moderation/PlayerActionsSheet.tsx`); the
   server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the

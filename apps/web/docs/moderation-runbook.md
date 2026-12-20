@@ -333,11 +333,13 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in three places only: the challenge
+The app shows other members in four places only: the challenge
 leaderboards, the author line on the page of a featured puzzle or
-position-memory problem, and the comments under an announcement. The first
-two show the same three kinds of content from the table below; the comments
-show one more, the text of the comment itself. Everything else it shows is
+position-memory problem, the comments under an announcement, and a member's
+profile, which each of the other three opens when its member is tapped. The
+first two show the same three kinds of content from the table below; the
+comments show one more, the text of the comment itself; the profile adds the
+bio, the flair, the country and the highest rank reached. Everything else it shows is
 the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
 operator featured them).
@@ -346,22 +348,23 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                      | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Username                  | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                                     |
-| Display name              | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile                           |
-| Avatar                    | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile                           |
-| Announcement comment text | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content                          |
-| Bio                       | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app is to show only a bio whose current text passed                                                                                                                    | Reset profile; not shown in the app yet |
-| Flair                     | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                             | Reset profile; not shown in the app yet |
-| External account names    | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app                    |
+| Kind                      | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Username                  | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
+| Display name              | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
+| Avatar                    | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
+| Announcement comment text | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                              | Remove content       |
+| Bio                       | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                               | Reset profile        |
+| Flair                     | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                             | Reset profile        |
+| External account names    | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
 
 - **Where members report and block:** on a leaderboard row and beside a
   featured problem's author, ⋯ opens Report
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
   (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
   same sheet: Report names the comment (target type `topic_post`), Block
-  names its author. The blocked members are listed under My Page, where a
+  names its author. A member's profile has the same ⋯ beside the name. The
+  blocked members are listed under My Page, where a
   block is lifted. The leaderboard screen also links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
   rows in the app, whichever of them blocked. Ranks and counts do not change,
@@ -393,10 +396,20 @@ is filtered, and reports alone do not count as filtering.
   announcement on the web. A comment, the member's own included, is not in
   the app until the check has passed it, which takes up to ten minutes after
   it is written or edited.
+- **Who sees a member's profile in the app:** the same members
+  (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
+  username that does not exist, when the profile is private, the account is
+  deleted or suspended, or the viewer and the member are in a block
+  relationship, whichever of them blocked. The avatar is sent only once it
+  passed, the bio only once its current text passed the text check (a bio
+  waits up to the next run of the cron after each edit, and a bio the daily
+  budget has not reached yet is left out), the flair only when it is in the
+  allow-list. The member's own profile is sent as stored. The bio is drawn
+  as plain text, with no links.
 - **What stays out of the app:** a comment's attachments (images, PGN, FEN,
   video, embeds), which no check covers; the posts of every other topic;
-  external account names, which have no check; and, for now, bios and
-  flairs, which are checked (table above) but have no screen in the app yet.
+  external account names, which have no check; and a profile's games,
+  repertoires, posts and statistics, which the web profile shows.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
   banning a member whose username is the problem takes it out of the app at
   once. A display name is cleared by Reset profile.
@@ -405,7 +418,7 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards, the author line and the comments have: closed to signed-out
+leaderboards, the author line, the comments and the profile have: closed to signed-out
 players, the viewer's blocks removed, and Report and Block on each member.
 
 ### Seeing whether the checks work

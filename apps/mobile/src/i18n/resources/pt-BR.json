@@ -116,6 +116,16 @@
   "problemAuthor": {
     "label": "Criado por {{name}}"
   },
+  "memberProfile": {
+    "title": "Perfil",
+    "notFound": "Este perfil não está disponível.",
+    "loadFailed": "Não foi possível carregar o perfil. Verifique sua conexão e tente novamente.",
+    "blocked": "Você bloqueou {{name}}.",
+    "rank": "Graduação",
+    "country": "País",
+    "bio": "Biografia",
+    "openProfile": "Abre o perfil de {{name}}"
+  },
   "mypage": {
     "title": "Minha página",
     "loadFailed": "Não foi possível carregar sua conta.",

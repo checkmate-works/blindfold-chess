@@ -270,6 +270,40 @@ export type MobileLeaderboardPlayer = {
 };
 
 /**
+ * `GET /members/[username]`: another member's profile as the signed-in
+ * viewer may see it, the app's counterpart of the web's `/u/[username]`
+ * header. Read only by a registered member who is not suspended, like the
+ * leaderboard rows; a member the viewer may not be shown (unknown, deleted,
+ * private, suspended, or in a block relationship with the viewer either way)
+ * is a 404 `notFound`, the same answer for every reason.
+ *
+ * Every field passes a check when it is written, and a field whose current
+ * value has not passed is sent as `null`: the avatar only once the image
+ * check passed it, the bio only once the text check passed its current
+ * text, the flair only when it is one emoji of the allow-list. The country
+ * is an ISO 3166-1 code and the rank is earned in the dojo, neither written
+ * freely. Linked account names have no check and are not sent; nor is the
+ * supporter badge, which the app does not draw.
+ *
+ * `self` is true when the viewer opened their own profile: the fields are
+ * then sent as stored, checked or not, as the viewer's own content is
+ * shown to them everywhere else.
+ */
+export type MobileMemberProfileResponse = {
+  member: MobileLeaderboardPlayer & {
+    /** Plain text; the app draws no Markdown and no links. */
+    bio: string | null;
+    /** One emoji. */
+    flair: string | null;
+    /** ISO 3166-1 alpha-2. */
+    country: string | null;
+    /** The highest belt held (a `RankSlug`), `null` for none. */
+    rankSlug: string | null;
+  };
+  self: boolean;
+};
+
+/**
  * `GET /puzzles/[id]/author` and `GET /position-memory/[id]/author`: who
  * wrote a featured problem, as the signed-in member may see them. Read only
  * by a registered member, like the leaderboard rows, and apart from the
