@@ -148,6 +148,7 @@ describe("fetchOwnRanks", () => {
           { module: "square_colors", key: "default" },
           { module: "legal_moves", key: "knight" },
         ],
+        expRank: 7,
       }),
     );
 
@@ -157,11 +158,12 @@ describe("fetchOwnRanks", () => {
         { module: "square_colors", key: "default" },
         { module: "legal_moves", key: "knight" },
       ],
+      expRank: 7,
     });
     expect(api).toHaveBeenCalledWith("/leaderboard/ranks?period=weekly");
   });
 
-  it("reads an older server's answer, which has no boards, as boards: null", async () => {
+  it("reads an older server's answer, which has no boards or expRank, as null", async () => {
     api.mockResolvedValue(
       json({
         period: "all-time",
@@ -172,6 +174,7 @@ describe("fetchOwnRanks", () => {
     expect(await fetchOwnRanks("all-time")).toEqual({
       ranks: [{ module: "square_colors", key: "default", rank: 12 }],
       boards: null,
+      expRank: null,
     });
   });
 
@@ -192,6 +195,7 @@ describe("fetchOwnRanks", () => {
     expect(await fetchOwnRanks("monthly")).toEqual({
       ranks: [{ module: "legal_moves", key: "rook", rank: 2 }],
       boards: [{ module: "legal_moves", key: "rook" }],
+      expRank: null,
     });
   });
 

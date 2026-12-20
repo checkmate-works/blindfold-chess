@@ -1432,6 +1432,13 @@
     "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "filterLabel": "Filtrar por prática"
   },
+  "expLeaderboard": {
+    "title": "Ranking de Exp",
+    "level": "Nível {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "Ninguém ganhou Exp neste período ainda.",
+    "listNote": "Os 50 jogadores que mais ganharam Exp no período. O nível de cada jogador vem de toda a sua Exp."
+  },
   "moderation": {
     "report": {
       "action": "Denunciar",

@@ -41,6 +41,11 @@ export type OwnRanks = {
    * not send the list yet.
    */
   boards: LeaderboardBoard[] | null;
+  /**
+   * The user's place in the Exp ranking in the period; `null` when they have
+   * none, and from a server that does not send it yet.
+   */
+  expRank: number | null;
 };
 
 function isBoard(value: unknown): value is LeaderboardBoard {
@@ -66,7 +71,7 @@ function isOwnRank(value: unknown): value is OwnRank {
  * `boards: null`, and the ranks screen then lists only the boards the user
  * is ranked on, as it did before; an app built before `boards` reads only
  * `ranks` and ignores the field. Nothing forces an update of the app either
- * way. A malformed row is dropped rather than failing the whole answer: the
+ * way. `expRank`, added later still, reads as no place when absent. A malformed row is dropped rather than failing the whole answer: the
  * rows are the user's own numbers, and the rest are still right.
  */
 export async function fetchOwnRanks(
@@ -74,11 +79,13 @@ export async function fetchOwnRanks(
 ): Promise<OwnRanks | MobileReadFailure> {
   const result = await readMobileJson(`/leaderboard/ranks?period=${period}`);
   if ("error" in result) return { error: result.error };
-  const body = result.body as { ranks?: unknown; boards?: unknown } | undefined;
+  const body = result.body as
+    { ranks?: unknown; boards?: unknown; expRank?: unknown } | undefined;
   if (!Array.isArray(body?.ranks)) return { error: "serverError" };
   return {
     ranks: body.ranks.filter(isOwnRank),
     boards: Array.isArray(body.boards) ? body.boards.filter(isBoard) : null,
+    expRank: typeof body.expRank === "number" ? body.expRank : null,
   };
 }
 
