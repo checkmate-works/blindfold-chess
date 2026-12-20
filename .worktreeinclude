@@ -3,6 +3,11 @@
 # that BOTH match a pattern here AND are gitignored get copied. Each entry
 # says why it is needed and what must change after the copy.
 #
+# Claude Code does not read this file for a worktree an agent makes with a
+# plain `git worktree add` (verified 2026-12-20: that is how most worktrees
+# here were made, and why they lacked .env.local). For those, the PostToolUse
+# hook scripts/claude-worktree/seed.mjs applies this file by the same rule.
+#
 # MUST NOT list .claude/settings.local.json (or any local permission
 # override): a copy would keep a permission alive inside the worktree after
 # it is revoked in the main checkout — revocation never propagates to copies.
@@ -25,8 +30,10 @@
 
 # Next.js dev/build reads the full env set from here. The database is SHARED
 # with the main checkout (see above), so the connection strings stay as they
-# are. The one value to adjust per worktree is NEXT_PUBLIC_SITE_URL, when the
-# dev server runs on a port other than 3100.
+# are. The one value that differs per worktree is NEXT_PUBLIC_SITE_URL, when
+# the dev server runs on a port other than 3100. Leave the copy as it is and
+# override the value in the environment, which Next.js puts ahead of
+# .env.local: `pnpm --filter web dev:3101` does that for port 3101.
 /apps/web/.env.local
 
 # Engine binaries copied out of node_modules by `pnpm copy-stockfish` (the
