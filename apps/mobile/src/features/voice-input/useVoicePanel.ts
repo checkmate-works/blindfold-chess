@@ -53,14 +53,20 @@ type Hold =
 /**
  * A notice after which the microphone opens again by itself: something was
  * said but read as no move, as one that cannot be played, or as more than
- * one, so the player only has to say a move again. Hearing nothing, or anything the device refused, stops
- * instead, so a quiet room or a missing permission does not keep the
- * microphone cycling.
+ * one, so the player only has to say a move again. A move the screen
+ * refused (`incorrect-move`: a puzzle's or a replayed game's wrong move)
+ * joins them: the position did not change, so without this the microphone
+ * would stay closed after the move it sent, and riding this path the
+ * panel's `retry` line, the spoken guide and the dock's message need
+ * nothing of their own. Hearing nothing, or anything the device refused,
+ * stops instead, so a quiet room or a missing permission does not keep
+ * the microphone cycling.
  */
 const listensAgainAfter = (notice: VoiceNotice) =>
   notice.kind === "not-recognized" ||
   notice.kind === "illegal-move" ||
-  notice.kind === "ambiguous";
+  notice.kind === "ambiguous" ||
+  notice.kind === "incorrect-move";
 
 type Options = {
   /** Whether the voice panel is open. Closed, nothing listens or speaks. */
@@ -70,24 +76,45 @@ type Options = {
   enabled: boolean;
   /**
    * Whether the microphone is kept closed for now, while the voice still
-   * reads the AI's move: the help is up, whose examples a player may read
-   * aloud.
+   * reads the opponent's move: the help is up, whose examples a player may
+   * read aloud.
    */
   suspended?: boolean;
   /** Whether a recognized move is played at once (`autoSubmit`). */
   autoSubmit: boolean;
-  /** Whether the AI's reply is read aloud (`speakAiMoves`). */
+  /**
+   * Whether the opponent's move is read aloud (`speakAiMoves`). The props
+   * about the opponent keep the "AI" of the stored setting's name,
+   * `speakAiMoves`, though the opponent may also be a puzzle's reply or a
+   * replayed game's move played by itself.
+   */
   speakAiMoves: boolean;
   spokenGuidance?: boolean;
   speakOwnMoves?: boolean;
   ply?: number;
   ownMove?: string | null;
-  /** Bumps once per move the AI makes. */
+  /**
+   * Bumps once per move the opponent makes: the AI's reply, a puzzle's
+   * reply, or a replayed game's move played by itself.
+   */
   aiMoveSignal: number;
-  /** The AI's latest move, in SAN. */
+  /** The opponent's latest move, in SAN. */
   aiMove: string | null;
-  /** A move to play now. */
-  onMove: (san: AlgebraicNotation) => void;
+  /**
+   * A move to play now. `false` says the screen refused it (a puzzle's
+   * wrong move): the position stays, so listening starts again. Anything
+   * else is taken as played.
+   *
+   * @description
+   * A puzzle and a replayed game have moves that are legal but not the
+   * one asked for, and those leave `fen` as it was. The panel stops
+   * listening when it sends a move, waiting for the new position, so
+   * without this answer it would wait there for good. The refused move is
+   * treated as the notice `incorrect-move` (`listensAgainAfter`). An AI
+   * game plays every legal move, so it never answers `false`; returning
+   * nothing keeps the old behaviour.
+   */
+  onMove: (san: AlgebraicNotation) => boolean | void;
   /** A move to put in the field and leave for the player to send. */
   onHeardMove: (san: AlgebraicNotation) => void;
   /**
@@ -109,14 +136,17 @@ type Options = {
  * @description
  * On the player's turn the microphone opens by itself. A failed segment
  * leaves it open. If the service also ends that session, it reopens
- * after a short pause. The AI's reply is read aloud in
+ * after a short pause. The opponent's move (the AI's reply, a puzzle's
+ * reply, or a replayed game's move played by itself) is read aloud in
  * English (`speakAiMoves`), and listening waits until the voice is done, so the
  * recognizer never writes down the app's own voice. A recognized move is
  * played at once, or with `autoSubmit` off put in the field and listening
  * stops until the player sends it or presses the microphone to say it
  * again. A move the recognizer may have got wrong (`onUnsureMove`) waits
  * in the field whatever `autoSubmit` says: a move played in a game stays
- * played.
+ * played. A move played at once that the screen refuses (`onMove` answers
+ * `false`) is told as `incorrect-move`, and listening starts again in the
+ * same position.
  *
  * Listening stops by itself when nothing was heard or the device refused
  * (`listensAgainAfter`), and whenever the player presses the microphone;
@@ -157,7 +187,7 @@ export function useVoicePanel({
   // The player pressed the microphone over a spoken guide: the line still
   // being said, and any part of it not yet started, is dropped.
   const guideCut = useRef(false);
-  // The AI move last dealt with, read aloud or not. A game resumed with
+  // The opponent's move last dealt with, read aloud or not. A game resumed with
   // moves already made starts with them dealt with.
   const [handledSignal, setHandledSignal] = useState(aiMoveSignal);
   // A reply about to be read: listening must not start in the render
@@ -196,6 +226,12 @@ export function useVoicePanel({
             englishIntro: attempt ? `I heard ${attempt}.` : undefined,
             text: t("voiceInput.illegalPrompt"),
           });
+        } else if (notice.kind === "incorrect-move") {
+          setSpeaking({
+            source: "guide",
+            englishIntro: `I heard ${spokenMoveText(notice.move)}.`,
+            text: t("voiceInput.incorrectPrompt"),
+          });
         } else if (
           notice.kind === "not-recognized" ||
           notice.kind === "not-heard"
@@ -230,9 +266,13 @@ export function useVoicePanel({
       if (!autoSubmit) return holdMove(san);
       setRetry(null);
       setHold({ fen, hold: { kind: "stopped" } });
-      onMove(san);
+      if (onMove(san) !== false) return;
+      // Refused: the position stays, so the hold set for the new position
+      // must not stay with it, or the microphone would stay closed.
+      setHold(null);
+      onNotice({ kind: "incorrect-move", move: san });
     },
-    [autoSubmit, fen, onMove, holdMove],
+    [autoSubmit, fen, onMove, onNotice, holdMove],
   );
 
   const voice = useVoiceMoveInput({

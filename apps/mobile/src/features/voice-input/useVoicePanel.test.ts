@@ -414,6 +414,90 @@ describe("useVoicePanel", () => {
     expect(recognizer.listen).toHaveBeenCalledTimes(1);
   });
 
+  it("listens again in the same position when the screen refuses a move", async () => {
+    const { say, onMove, recognizer, result } = await setup();
+    onMove.mockReturnValue(false);
+    vi.useFakeTimers();
+    await say("knight f3");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nf3");
+    expect(result.current.status.kind).toBe("starting");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a refused move as incorrect-move in retry, each time it is refused", async () => {
+    const { say, onMove, recognizer, result } = await setup();
+    onMove.mockReturnValue(false);
+    vi.useFakeTimers();
+    for (const call of [1, 2]) {
+      await say("knight f3");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(400);
+      });
+      expect(recognizer.listen).toHaveBeenCalledTimes(call + 1);
+      act(() => recognizer.listen.mock.calls[call][1].onStart());
+      expect(result.current.status).toEqual({
+        kind: "listening",
+        retry: { kind: "incorrect-move", move: "Nf3" },
+      });
+    }
+    expect(onMove).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads a refused move aloud before listening again when spokenGuidance is on", async () => {
+    const { speaker, recognizer, finishSpeaking, say, onMove } = await setup({
+      spokenGuidance: true,
+    });
+    onMove.mockReturnValue(false);
+    await say("knight f3");
+    expect(speaker.speak).toHaveBeenCalledExactlyOnceWith(
+      "I heard knight f3. voiceInput.incorrectPrompt",
+      "en-US",
+      expect.any(Function),
+    );
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the English echo of a refused move apart from the prompt in another app language", async () => {
+    languages.app = "ja";
+    languages.device = ["ja-JP", "en-GB"];
+    const { speaker, recognizer, finishSpeaking, say, onMove } = await setup({
+      spokenGuidance: true,
+    });
+    onMove.mockReturnValue(false);
+    await say("ナイト エフ スリー");
+    expect(speaker.speak).toHaveBeenCalledExactlyOnceWith(
+      "I heard knight f3.",
+      "en-GB",
+      expect.any(Function),
+    );
+    await finishSpeaking();
+    expect(speaker.speak).toHaveBeenLastCalledWith(
+      "voiceInput.incorrectPrompt",
+      "ja-JP",
+      expect.any(Function),
+    );
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+    await finishSpeaking();
+    expect(recognizer.listen).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes a move as played as before when onMove returns nothing", async () => {
+    const { say, onMove, recognizer, result } = await setup();
+    vi.useFakeTimers();
+    await say("knight f3");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Nf3");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(recognizer.listen).toHaveBeenCalledOnce();
+    expect(result.current.status).toEqual({ kind: "paused" });
+  });
+
   it("listens again after something that is no move, saying what was heard", async () => {
     const { say, recognizer, result } = await setup();
     vi.useFakeTimers();
