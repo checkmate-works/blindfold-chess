@@ -6121,7 +6121,8 @@
       "rank": "Rank",
       "player": "Player",
       "score": "Score",
-      "miss": "Miss"
+      "miss": "Miss",
+      "actions": "Actions"
     },
     "emptyState": "No scores recorded yet. Be the first to set a record!",
     "yourRow": "Your rank",
@@ -6157,6 +6158,20 @@
     "tabs": {
       "score": "Score",
       "exp": "Exp"
+    },
+    "playerActions": {
+      "open": "Report or block {name}",
+      "report": "Report",
+      "block": "Block",
+      "blockDescription": "You and this member stop seeing each other: on leaderboards, in feeds and on profiles. Neither of you can follow or notify the other.",
+      "blocked": "Blocked {name}.",
+      "undo": "Undo",
+      "close": "Close",
+      "errors": {
+        "userNotFound": "This member is no longer available.",
+        "rateLimited": "You're doing that too often. Please wait a moment and try again.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "expLeaderboard": {

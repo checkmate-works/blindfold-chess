@@ -77,6 +77,7 @@ export function LeaderboardDetailContent({
           currentUserRank={data.currentUserRank}
           locale={locale}
           viewerHidden={data.viewerHidden}
+          returnPath={buildHref(currentPage)}
         />
         <PaginationNavView
           currentPage={currentPage}
