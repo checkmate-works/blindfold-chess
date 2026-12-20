@@ -108,6 +108,28 @@ end).
   `pnpm bundle-glossary` / `bundle-learn-content` / `bundle-guides` for
   `src/features/*/generated/`.
 
+## Looking at a screen: browser first, simulator when native
+
+The iOS Simulator is slow to boot and weighs on the machine, so check a
+change in the browser first when what it touches is the page itself:
+copy, spacing, order, wrapping in another language, the dark palette, the
+steps of a flow. Start `mobile-web` from `.claude/launch.json` (Expo's web
+server, reloading on save) and look at it at a phone-sized viewport
+(375–390 pt wide).
+
+The browser shows a stand-in, not the app, for what the OS draws or does:
+the tab bar, sheets (`BottomSheet.web.tsx`), headers and the back gesture,
+safe areas, the system text size, haptics, the engine's WebView, sign-in
+with Apple or Google, and anything else behind a `Platform.OS` branch or a
+`.web.tsx` file. A change to one of those, or a bug reported on a device,
+is checked on the simulator (or a device). When it is unclear which side a
+change falls on, the browser is the first look and the simulator the last.
+
+Don't fix what is wrong only on the web unless it stops the page drawing:
+the web is a preview, not a platform players use. What stops it drawing
+fails `web-smoke` (`scripts/web-smoke.ts`), which `check:*` runs; give
+the native-only module a `.web.tsx` stand-in or leave it out on the web.
+
 ## Expo SDK upgrades
 
 TypeScript 7 works here only because `@expo/cli` (SDK 58+) no longer calls
@@ -170,4 +192,5 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - i18n: `i18n/index.ts`
 - Content copied from the web: the headers of `scripts/bundle-*.ts` and
   `scripts/port-help-texts.py`
-- Running, building, looking at screens in a browser: `apps/mobile/README.md`
+- Running, building, looking at screens in a browser: `apps/mobile/README.md`;
+  the web export's smoke check: `scripts/web-smoke.ts`
