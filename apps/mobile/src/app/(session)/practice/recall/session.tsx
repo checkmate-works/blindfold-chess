@@ -115,15 +115,16 @@ type Params = {
  * Recall (the web's `/practice/recall/session`), laid out as a puzzle
  * session so the two read as one screen: the row over the board that waits
  * for the player's move and then shows the latest one
- * (`OpponentReplyStrip`, puzzle's), the covered board and the SAN keypad,
+ * (`OpponentReplyStrip`, puzzle's), the covered board and the move input
+ * dock under it (`MoveInputDock`, the AI game's: keypad, field and voice),
  * and an uncovered board is played on, a move made there being graded like
- * one typed on the keypad.
+ * one entered in the dock.
  *
  * Grading is told as a puzzle tells it. A right move is the vibration and
  * the game going on: the row then shows the opponent's auto-filled reply
  * (flashing, with a tap, as a puzzle's reply does) or, with the opponent's
  * moves entered by hand, the move just entered as "Last move". A wrong move
- * is named in a snackbar whose "Edit" empties the keypad, and "I don't
+ * is named in a snackbar whose "Edit" empties the dock's field, and "I don't
  * know" names the answer in one. There is no result line under the board:
  * it said "Nf3 is correct" under a board that had already moved on, in a
  * place the puzzle session leaves empty.
@@ -132,9 +133,9 @@ type Params = {
  * out.
  *
  * The board is as wide as an AI game's, so moving between the two does not
- * change its size, and the keypad's submit row still fits a 6.3-inch
- * iPhone's screen under it. That leaves no room for anything else in the
- * column: the progress is the header's title, "I don't know" is the
+ * change its size, and the dock, whose panel and footer are the old
+ * keypad's height, still fits a 6.3-inch iPhone's screen under it. That
+ * leaves no room for anything else in the column: the progress is the header's title, "I don't know" is the
  * light bulb leading the header's buttons (`DontKnowButton`, which
  * fills in once the player is stuck on a move), and "Auto-fill All",
  * offered from the second "I don't know", is in the gear's sheet.
@@ -155,9 +156,24 @@ type Params = {
  * "I don't know" turns into the primary "Show answer". The finished run
  * goes to the summary with the whole move log.
  *
+ * The dock is wired through `useMoveInput`, as on every screen that asks for
+ * a move, so the keypad, the voice panel and their settings are the AI
+ * game's. A move is graded and the answer handed back (`onSubmit` returns
+ * whether it was right): a legal but wrong move leaves the position as it
+ * was, so a typed one stays in the field and, after a spoken one, the
+ * microphone says it was not the move and listens again in the same
+ * position; told nothing, it would wait for a position that never comes.
+ * Read aloud are the opponent's moves the run plays by itself ("Your
+ * opponent played …") and the moves the player entered and got right ("You
+ * played …"), the opponent's included when those are entered by hand; a
+ * move "I don't know" gave is not, since the player did not play it and the
+ * snackbar already shows it. Voice is open only while this screen is the
+ * one in front: a recall opened over an AI game leaves the game's dock
+ * deaf.
+ *
  * The parts are handed to `SessionPanes`: on a tablet on its side the
  * board has the left of the window to itself, and the row of the latest
- * move, the keypad and the snackbar are in the pane beside it. The side
+ * move, the dock and the snackbar are in the pane beside it. The side
  * margins are therefore each part's own and not the column's, whose style
  * is not applied there, and the rows are spaced by their own top margins.
  */
