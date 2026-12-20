@@ -1674,7 +1674,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
 
-katex@0.16.45 (MIT)
+katex@0.19.1 (MIT)
 
 The MIT License (MIT)
 

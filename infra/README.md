@@ -50,7 +50,7 @@ is passed with `-backend-config` because it contains the account ID.
   `TEXT_CHECK_GUARDRAIL_ID` and `TEXT_CHECK_GUARDRAIL_VERSION` (see
   [Text check](#text-check-bedrock-guardrails)), set by hand for the same
   reason.
-- **The GitHub environment `infra`** and the repository secrets
+- **The GitHub environments `infra` and `infra-plan`** and the repository secrets
   `AWS_ACCOUNT_ID` and `INFRA_BUDGET_ALERT_EMAIL`.
 
 ## Bootstrap (once, in this order)
@@ -98,9 +98,13 @@ is passed with `-backend-config` because it contains the account ID.
    - Environments: create `infra`. Add yourself (or whoever approves AWS
      changes) as a required reviewer, and under deployment branches and tags
      choose selected branches with only `main`.
+   - Environments: create `infra-plan` with no reviewer and no branch rule
+     (GitHub also creates it by itself the first time the plan job runs). It
+     only gives the plan job's token a `sub` that no other job has; pull
+     requests must be able to use it, so it stays unrestricted.
    - Secrets and variables > Actions: add **repository** secrets (not
-     environment secrets; the plan job, which is not in the environment,
-     reads them too) `AWS_ACCOUNT_ID` (the 12-digit account ID) and
+     environment secrets; the plan and apply jobs run in different
+     environments and both read them) `AWS_ACCOUNT_ID` (the 12-digit account ID) and
      `INFRA_BUDGET_ALERT_EMAIL` (where budget alerts go).
 
 5. **First apply of `infra/aws`.** Actions > Infra > Run workflow, on
@@ -213,10 +217,12 @@ and Production is redeployed.
 `sub` (or `aud`) does not equal what the role's trust policy expects. Compare
 them:
 
-- GitHub, plan role: `repo:checkmate-works/blindfold-chess:pull_request` or
-  `repo:checkmate-works/blindfold-chess:ref:refs/heads/main`. Apply role:
+- GitHub, plan role:
+  `repo:checkmate-works/blindfold-chess:environment:infra-plan`. Apply role:
   `repo:checkmate-works/blindfold-chess:environment:infra` (a job with an
-  `environment:` gets this form instead of the branch form). `aud` is
+  `environment:` gets this form instead of the branch or pull request form).
+  A plan job that fails this way right after the trust changed means
+  `infra/bootstrap` has not been applied since. `aud` is
   `sts.amazonaws.com`. This is the form for repositories created before
   2026-07-15; a recreated repository issues a newer form that includes the
   numeric owner and repository IDs, and a customised OIDC subject template
