@@ -12,6 +12,7 @@ import {
   TabScrollView,
 } from "../../../components";
 import { GameRow } from "../../../features/game-history/GameRow";
+import { PublishNudge } from "../../../features/game-history/PublishNudge";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { ModerationSnackbar } from "../../../features/moderation";
 import { SharedGamesList } from "../../../features/shared-games/SharedGamesList";
@@ -103,6 +104,7 @@ function OwnGames() {
   // view and takes its spacing; a notice for this side goes before the list.
   return (
     <>
+      <PublishNudge games={games} />
       <ListSection title={t("gameHistory.title")}>
         {games === null ? (
           // The first read has not answered: neither the rows nor "no

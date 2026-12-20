@@ -1211,6 +1211,16 @@
     "sort": {
       "lastPlayed": "Last played",
       "created": "Started"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publish a game to reach 1st Kyū",
+        "1dan": "Publish a game to earn the black belt"
+      },
+      "body": {
+        "1kyu": "One of your games meets the 1st Kyū conditions but has not counted toward your rank yet. Publish it to be promoted.",
+        "1dan": "One of your games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. Publish it to be promoted."
+      }
     }
   },
   "glossary": {
