@@ -2771,7 +2771,8 @@
       "submitting": "Publishing…",
       "errors": {
         "rateLimited": "Too many publishes. Please try again later.",
-        "generic": "Could not publish this game. Please try again."
+        "generic": "Could not publish this game. Please try again.",
+        "inappropriate": "This text contains language that is not allowed here. Please edit it and try again."
       }
     },
     "comments": {
