@@ -196,29 +196,30 @@ export function KpiOverview({ metrics, labels }: Props) {
               />
               <Legend />
               {/* Drawn first so the selected period's line lies on top of it.
-                  Dashed as well as lighter: in the monochrome admin palette
-                  the two lines must differ by shape, not by grey alone.
+                  Grey and dashed against the selected period's solid blue, so
+                  the two lines differ by shape as well as by colour and stay
+                  apart for a reader who cannot tell the colours apart.
                   `plainline` carries the dash into the legend swatch. */}
               <Line
                 type="monotone"
                 dataKey="previous"
                 name={labels.previousPeriod}
                 legendType="plainline"
-                stroke="var(--color-chart-1)"
+                stroke="var(--color-chart-2)"
                 strokeWidth={1.5}
                 strokeDasharray="6 4"
                 dot={false}
-                activeDot={{ fill: 'var(--color-chart-1)', r: 4 }}
+                activeDot={{ fill: 'var(--color-chart-2)', r: 4 }}
               />
               <Line
                 type="monotone"
                 dataKey="current"
                 name={labels.thisPeriod}
                 legendType="plainline"
-                stroke="var(--color-chart-2)"
+                stroke="var(--color-chart-1)"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ fill: 'var(--color-chart-2)', r: 5 }}
+                activeDot={{ fill: 'var(--color-chart-1)', r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>

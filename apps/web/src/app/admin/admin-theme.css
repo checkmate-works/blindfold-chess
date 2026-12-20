@@ -19,13 +19,15 @@
   --color-ring: #262626;
   --color-link-primary: #262626;
   --color-link-secondary: #606060;
-  /* Data marks get their own greys: the monochrome primary is near-black here and
-     near-white in dark mode, which reads as a solid slab when it fills a bar.
-     chart-1 is the mid-grey every single-series chart uses; chart-2 is the
-     high-contrast grey for a second series, which is also drawn dashed so the
-     two stay apart without relying on lightness alone. */
-  --color-chart-1: #767676;
-  --color-chart-2: #262626;
+  /* Data marks are coloured while the chrome stays monochrome: a grey bar or
+     line carries no more meaning than a blue one, and blue lets the eye find
+     the data at once. chart-1 is the blue of every single-series chart and of
+     the period being looked at; chart-2 is the grey of the period it is
+     compared with, which is context, not a second category, and is also drawn
+     dashed so the two lines differ by shape as well as by colour. Both clear
+     3:1 against the background and the card in their mode. */
+  --color-chart-1: #1a73e8;
+  --color-chart-2: #80868b;
 }
 
 :root.admin-theme.dark {
@@ -47,6 +49,6 @@
   --color-ring: #eeeeee;
   --color-link-primary: #eeeeee;
   --color-link-secondary: #b3b3b3;
-  --color-chart-1: #9a9a9a;
-  --color-chart-2: #e0e0e0;
+  --color-chart-1: #669df6;
+  --color-chart-2: #9aa0a6;
 }
