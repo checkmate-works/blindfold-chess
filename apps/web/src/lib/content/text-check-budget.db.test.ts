@@ -5,7 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { TEXT_CHECK_DAILY_BUDGET_UNITS, reserveTextCheckUnits } from './text-check-budget';
+import {
+  TEXT_CHECK_DAILY_BUDGET_UNITS,
+  TEXT_CHECK_NOTIFY_AT_UNITS,
+  reserveTextCheckUnits,
+} from './text-check-budget';
 
 // Runs only through `pnpm --filter web test:db`, against the local Supabase,
 // in a schema of its own whose `text_check_usage` copies the real table: the
@@ -17,9 +21,8 @@ vi.mock('@/lib/db', async () => ({
     return state.db;
   },
 }));
-// Notices are covered by the unit test; here they find no mail settings, so
-// they warn (to these doubles) and write the time to the day's notice column,
-// marking that notice handled for the day.
+// The notices' Sentry warnings go to these doubles; their rows in the admin
+// inbox are real, in this file's own copy of `admin_notifications`.
 vi.mock('@sentry/nextjs');
 vi.mock('@/lib/sentry/capture-error');
 
@@ -42,14 +45,11 @@ describe('text check budget in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE text_check_usage (LIKE public.text_check_usage INCLUDING ALL)`;
+    await client`CREATE TABLE admin_notifications (LIKE public.admin_notifications INCLUDING ALL)`;
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    vi.stubEnv('MODERATION_NOTIFY_EMAIL', '');
-    vi.stubEnv('CONTACT_TO_EMAIL', '');
-    vi.stubEnv('CONTACT_FROM_EMAIL', '');
-    vi.stubEnv('RESEND_API_KEY', '');
-    await client`TRUNCATE text_check_usage`;
+    await client`TRUNCATE text_check_usage, admin_notifications`;
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
@@ -81,6 +81,34 @@ describe('text check budget in PostgreSQL', () => {
     );
     expect(results.filter(Boolean)).toHaveLength(5);
     expect(await unitsOn('2030-01-01')).toBe(TEXT_CHECK_DAILY_BUDGET_UNITS);
+  });
+
+  it('writes each of the day’s two notices to the admin inbox once, however many reservations overlap', async () => {
+    await reserveTextCheckUnits(TEXT_CHECK_NOTIFY_AT_UNITS - 1, DAY_ONE);
+    expect(await client`SELECT kind FROM admin_notifications`).toEqual([]);
+
+    // Every one of these reaches the threshold and tries to record the notice.
+    await Promise.all(Array.from({ length: 10 }, () => reserveTextCheckUnits(1, DAY_ONE)));
+    expect(await client`SELECT kind, urgency FROM admin_notifications`).toEqual([
+      { kind: 'text_check_budget_half', urgency: 'info' },
+    ]);
+
+    await reserveTextCheckUnits(
+      TEXT_CHECK_DAILY_BUDGET_UNITS - TEXT_CHECK_NOTIFY_AT_UNITS - 9,
+      DAY_ONE
+    );
+    // Every one of these is refused at the limit.
+    await Promise.all(Array.from({ length: 10 }, () => reserveTextCheckUnits(1, DAY_ONE)));
+    expect(
+      await client`SELECT kind, urgency FROM admin_notifications ORDER BY created_at, kind DESC`
+    ).toEqual([
+      { kind: 'text_check_budget_half', urgency: 'info' },
+      { kind: 'text_check_budget_exhausted', urgency: 'action' },
+    ]);
+
+    // A new day has notices of its own.
+    await reserveTextCheckUnits(TEXT_CHECK_NOTIFY_AT_UNITS, DAY_TWO);
+    expect(await client`SELECT count(*)::int AS n FROM admin_notifications`).toEqual([{ n: 3 }]);
   });
 
   it('starts counting again from zero in a new row when the UTC day changes', async () => {

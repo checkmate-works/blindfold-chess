@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   returning: vi.fn(),
   transaction: vi.fn(),
   logModerationAction: vi.fn(),
+  resolveAdminNotification: vi.fn(),
 }));
 
 function makeTx() {
@@ -40,6 +41,10 @@ vi.mock('@/lib/db', async () => {
     },
   };
 });
+vi.mock('@/lib/admin-notifications/notify', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/admin-notifications/notify')>()),
+  resolveAdminNotification: mocks.resolveAdminNotification,
+}));
 vi.mock('@/lib/moderation/audit', () => ({ logModerationAction: mocks.logModerationAction }));
 
 const ADMIN_ID = '00000000-0000-4000-8000-0000000000a1';
@@ -83,6 +88,39 @@ describe('closeOpenReports', () => {
       resolvedAt,
       resolvedBy: ADMIN_ID,
     });
+  });
+
+  it('resolves the target’s notification in the same transaction, leaving the "nothing left open" check to it', async () => {
+    const tx = makeTx();
+    await closeOpenReports(tx as never, {
+      reportIds: ['r1', 'r2'],
+      targetType: 'chunk',
+      targetId: TARGET_ID.toUpperCase(),
+      status: 'actioned',
+      resolvedBy: ADMIN_ID,
+      resolvedAt: new Date(),
+    });
+
+    // The key is the one `submitContentReport` wrote the notification under.
+    expect(mocks.resolveAdminNotification).toHaveBeenCalledTimes(1);
+    expect(mocks.resolveAdminNotification).toHaveBeenCalledWith(
+      tx,
+      `report:chunk:${TARGET_ID}`,
+      expect.any(Function)
+    );
+  });
+
+  it('leaves the notification alone when it closed nothing', async () => {
+    mocks.returning.mockResolvedValue([]);
+    await closeOpenReports(makeTx() as never, {
+      reportIds: ['r1'],
+      targetType: 'chunk',
+      targetId: TARGET_ID,
+      status: 'actioned',
+      resolvedBy: ADMIN_ID,
+      resolvedAt: new Date(),
+    });
+    expect(mocks.resolveAdminNotification).not.toHaveBeenCalled();
   });
 });
 

@@ -80,6 +80,7 @@ describe('post text check cron in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE topic_posts (LIKE public.topic_posts INCLUDING ALL)`;
+    await client`CREATE TABLE admin_notifications (LIKE public.admin_notifications INCLUDING ALL)`;
     state.db = drizzle(client);
   });
   beforeEach(async () => {
@@ -115,6 +116,13 @@ describe('post text check cron in PostgreSQL', () => {
     expect(olderRow.content_check_hash).toBe(olderRow.current_hash);
     expect(new Date(olderRow.updated_at).toISOString()).toBe(UPDATED_AT);
     expect((await readPost(newer)).content_check_verdict).toBe('flagged');
+    // The flagged verdict brought one notification for the admin inbox, with
+    // nothing on it that points at the post or its author.
+    expect(
+      await client`SELECT kind, urgency, target_id, dedupe_key FROM admin_notifications`
+    ).toEqual([
+      { kind: 'post_text_flagged', urgency: 'action', target_id: null, dedupe_key: null },
+    ]);
     expect((await readPost(deleted)).content_check_verdict).toBeNull();
     expect(await passed(older)).toBe(true);
     expect(await passed(newer)).toBe(false);

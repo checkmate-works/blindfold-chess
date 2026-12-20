@@ -63,6 +63,9 @@ vi.mock('@/lib/db', async () => {
   return { ...schema, db };
 });
 
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
+
 const logActivityEvent = vi.fn();
 vi.mock('@/lib/users/activity-log', () => ({
   logActivityEvent: (...args: unknown[]) => logActivityEvent(...args),
@@ -84,9 +87,14 @@ describe('block-write', () => {
   });
 
   describe('blockUser', () => {
-    it('severs follows both ways and logs a block the first time only, so a repeat changes nothing', async () => {
+    it('severs follows both ways, tells the operator and logs a block the first time only, so a repeat changes nothing', async () => {
       expect(await blockUser(ME, OTHER)).toEqual({ changed: true });
       expect(await blockUser(ME, OTHER)).toEqual({ changed: false });
+
+      // One notification for the admin inbox, saying that a block happened
+      // and not between whom.
+      expect(notifyAdmins).toHaveBeenCalledTimes(1);
+      expect(notifyAdmins.mock.calls[0]![1]).toEqual({ kind: 'member_block' });
 
       expect(fake.followDeletes).toHaveLength(1);
       const { sql, params } = new PgDialect().sqlToQuery(fake.followDeletes[0] as never);
@@ -115,6 +123,21 @@ describe('block-write', () => {
     });
   });
 
+  // The notification is part of the same transaction: a block the operator
+  // was not told of must not be left standing, since a retry would find it
+  // there and never tell them.
+  describe('blockUser when the notification cannot be written', () => {
+    it('leaves no block behind, so a retry notifies', async () => {
+      notifyAdmins.mockRejectedValueOnce(new Error('inbox failed'));
+      await expect(blockUser(ME, OTHER)).rejects.toThrow('inbox failed');
+      expect(fake.blocks.size).toBe(0);
+      expect(logActivityEvent).not.toHaveBeenCalled();
+
+      expect(await blockUser(ME, OTHER)).toEqual({ changed: true });
+      expect(notifyAdmins).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('unblockUser', () => {
     it('lifts the block and logs an unblock', async () => {
       await blockUser(ME, OTHER);
@@ -128,6 +151,13 @@ describe('block-write', () => {
         targetType: 'user',
         targetId: OTHER,
       });
+    });
+
+    it('writes no notification: the operator is told of blocks, not of their lifting', async () => {
+      await blockUser(ME, OTHER);
+      notifyAdmins.mockClear();
+      await unblockUser(ME, OTHER);
+      expect(notifyAdmins).not.toHaveBeenCalled();
     });
 
     it('succeeds without logging when there is no block to lift', async () => {

@@ -55,6 +55,9 @@ vi.mock('@/lib/billing/cancel-subscriptions', () => ({
   cancelAllActiveSubscriptions: vi.fn(),
 }));
 
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
+
 vi.mock('@sentry/nextjs');
 
 const adminUserId = 'admin-00000000-0000-0000-0000-000000000001';
@@ -361,6 +364,35 @@ describe('banUser', () => {
       expect(mockUpdateUserById).toHaveBeenCalledTimes(1);
       expect(mockInsertValues).toHaveBeenCalledTimes(1);
       expect(Sentry.captureException).toHaveBeenCalledWith(stripeError);
+      // The task outlives the on-screen message: it is in the admin inbox,
+      // linked to the member whose subscription is still running.
+      expect(notifyAdmins).toHaveBeenCalledTimes(1);
+      expect(notifyAdmins.mock.calls[0]![1]).toEqual({
+        kind: 'ban_subscription_not_canceled',
+        target: { type: 'user', id: targetUserId },
+      });
+    });
+
+    it('still reports bannedButSubscriptionNotCanceled when the inbox cannot be written either', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+      mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+      mockUpdateUserById.mockResolvedValue({ error: null });
+      vi.mocked(cancelAllActiveSubscriptions).mockRejectedValueOnce(new Error('Stripe is down'));
+      notifyAdmins.mockRejectedValueOnce(new Error('database is down'));
+
+      expect(await banUser(targetUserId, 'Spamming')).toEqual({
+        error: 'bannedButSubscriptionNotCanceled',
+      });
+    });
+
+    it('writes nothing to the inbox when the subscription was cancelled', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+      mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+      mockUpdateUserById.mockResolvedValue({ error: null });
+
+      expect(await banUser(targetUserId, 'Spamming')).toEqual({ success: true });
+      expect(notifyAdmins).not.toHaveBeenCalled();
     });
   });
 });

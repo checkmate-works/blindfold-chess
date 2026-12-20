@@ -35,6 +35,7 @@ import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 import sharp from 'sharp';
 
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { expireLeaderboards } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
@@ -140,12 +141,23 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
       continue;
     }
 
-    const written = await db
-      .update(profiles)
-      .set({ avatarCheckUrl: row.avatarUrl, avatarCheckVerdict: result.verdict })
-      .where(and(eq(profiles.id, row.id), eq(profiles.avatarUrl, row.avatarUrl)))
-      .returning({ id: profiles.id });
-    if (written.length === 0) continue;
+    const avatarUrl = row.avatarUrl;
+    const verdict = result.verdict;
+    // A flagged avatar is already public and stays so until a person
+    // decides, so the verdict and the notification that asks for that
+    // decision are written together. The notification names no member: the
+    // moderator finds the flagged avatars from the page it links to.
+    const wasWritten = await db.transaction(async (tx) => {
+      const written = await tx
+        .update(profiles)
+        .set({ avatarCheckUrl: avatarUrl, avatarCheckVerdict: verdict })
+        .where(and(eq(profiles.id, row.id), eq(profiles.avatarUrl, avatarUrl)))
+        .returning({ id: profiles.id });
+      if (written.length === 0) return false;
+      if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'avatar_flagged' });
+      return true;
+    });
+    if (!wasWritten) continue;
 
     if (result.verdict === 'passed') report.passed++;
     else report.flagged++;

@@ -22,9 +22,11 @@
  * would otherwise make a member's post silently disappear. Putting flagged
  * posts in the report queue automatically was not done either: a
  * classifier's false positives would use up the time the site promises for
- * handling member reports. What the run found reaches a person as the Sentry
- * warning `text-check-flagged`, carrying counts only — never a post id, user
- * id or text, which would put member data in Sentry.
+ * handling member reports. What the run found reaches a person as a
+ * `post_text_flagged` notification in the admin inbox for each flagged post,
+ * written with its verdict, and as the Sentry warning `text-check-flagged`.
+ * Both carry counts only — never a post id, user id or text, which would
+ * copy member data into the inbox's emails and into Sentry.
  *
  * @design Verdicts are bound to the content they judged
  * "Unchecked" is `content_check_hash IS DISTINCT FROM` the SHA-256 of the
@@ -63,6 +65,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_MAX_CONSECUTIVE_FAILURES,
@@ -149,21 +152,26 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
         })
         .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)));
     },
-    writeVerdict: async (row, verdict) => {
-      const written = await db
-        .update(topicPosts)
-        .set({
-          contentCheckHash: topicPostContentHashSql(),
-          contentCheckVerdict: verdict,
-          contentCheckFailedAt: null,
-          // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
-          // column is set explicitly; set it to itself so the post does not
-          // turn "edited".
-          updatedAt: sql`${topicPosts.updatedAt}`,
-        })
-        .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)))
-        .returning({ id: topicPosts.id });
-      return written.length > 0;
-    },
+    writeVerdict: (row, verdict) =>
+      db.transaction(async (tx) => {
+        const written = await tx
+          .update(topicPosts)
+          .set({
+            contentCheckHash: topicPostContentHashSql(),
+            contentCheckVerdict: verdict,
+            contentCheckFailedAt: null,
+            // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
+            // column is set explicitly; set it to itself so the post does not
+            // turn "edited".
+            updatedAt: sql`${topicPosts.updatedAt}`,
+          })
+          .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)))
+          .returning({ id: topicPosts.id });
+        if (written.length === 0) return false;
+        // A flagged post stays on the web until a person reads it, so the
+        // verdict and the notification asking for that are written together.
+        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'post_text_flagged' });
+        return true;
+      }),
   });
 }

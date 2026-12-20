@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import type { TextCheckUsage } from '@/lib/db/schema';
@@ -9,8 +9,10 @@ import { captureError } from '@/lib/sentry/capture-error';
  * The database is a double that answers by statement kind: the reserving
  * UPDATE (the one that sets `units`) returns `state.reserved` when the test
  * says the reservation fits, the SELECT returns the day's row as it stands,
- * and any other UPDATE is a notice being stamped and is recorded. What the
- * reservation statement itself does in PostgreSQL is covered by
+ * and any other UPDATE is a notice being claimed: it is recorded, and it
+ * changes a row only while `state.claimable` says the notice's column is
+ * still null. What the statements themselves do in PostgreSQL, and that
+ * overlapping reservations record a notice once, is covered by
  * `text-check-budget.db.test.ts`.
  */
 const state = vi.hoisted(() => ({
@@ -18,11 +20,19 @@ const state = vi.hoisted(() => ({
   current: undefined as TextCheckUsage | undefined,
   inserted: [] as unknown[],
   stamps: [] as Record<string, unknown>[],
+  claimable: true,
+  transactions: 0,
 }));
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
+
+vi.mock('@/lib/db', async () => {
+  const fakeDb = {
+    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => {
+      state.transactions++;
+      return run(fakeDb);
+    },
     insert: () => ({
       values: (values: unknown) => ({
         onConflictDoNothing: async () => {
@@ -37,37 +47,29 @@ vi.mock('@/lib/db', async () => ({
             return { returning: async () => (state.reserved ? [state.reserved] : []) };
           }
           state.stamps.push(values);
-          return Promise.resolve();
+          return { returning: async () => (state.claimable ? [{ day: DAY }] : []) };
         },
       }),
     }),
     select: () => ({
       from: () => ({ where: async () => (state.current ? [state.current] : []) }),
     }),
-  },
-}));
-
-const mockSend = vi.fn();
-vi.mock('resend', () => ({
-  Resend: vi.fn(function Resend() {
-    return { emails: { send: mockSend } };
-  }),
-}));
+  };
+  return { ...(await actualDbSchema()), db: fakeDb };
+});
 
 vi.mock('@sentry/nextjs');
 vi.mock('@/lib/sentry/capture-error');
 
 const {
   TEXT_CHECK_DAILY_BUDGET_UNITS,
-  TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS,
   TEXT_CHECK_NOTIFY_AT_UNITS,
   reserveTextCheckUnits,
-  resetTextCheckBudgetNoticeAttemptsForTests,
   textUnitsOf,
 } = await import('./text-check-budget');
 
-const NOW = new Date('2026-12-19T10:00:00.000Z');
 const DAY = '2026-12-19';
+const NOW = new Date('2026-12-19T10:00:00.000Z');
 
 function row(overrides: Partial<TextCheckUsage>): TextCheckUsage {
   return { day: DAY, units: 0, halfNotifiedAt: null, exhaustedNotifiedAt: null, ...overrides };
@@ -77,11 +79,9 @@ function sentryMessages(): string[] {
   return vi.mocked(Sentry.captureMessage).mock.calls.map(([message]) => message as string);
 }
 
-function useMail() {
-  vi.stubEnv('MODERATION_NOTIFY_EMAIL', 'moderation@example.com');
-  vi.stubEnv('CONTACT_TO_EMAIL', 'contact@example.com');
-  vi.stubEnv('CONTACT_FROM_EMAIL', 'noreply@example.com');
-  vi.stubEnv('RESEND_API_KEY', 're_test');
+/** The kinds of the notifications written to the admin inbox, in order. */
+function notifiedKinds(): unknown[] {
+  return notifyAdmins.mock.calls.map((call) => call[1]);
 }
 
 beforeEach(() => {
@@ -89,13 +89,8 @@ beforeEach(() => {
   state.current = undefined;
   state.inserted = [];
   state.stamps = [];
-  resetTextCheckBudgetNoticeAttemptsForTests();
-  mockSend.mockResolvedValue({ data: { id: 'email-1' }, error: null });
-  useMail();
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
+  state.claimable = true;
+  state.transactions = 0;
 });
 
 describe('textUnitsOf', () => {
@@ -121,7 +116,7 @@ describe('reserveTextCheckUnits', () => {
     state.reserved = row({ units: 10 });
     await expect(reserveTextCheckUnits(2, NOW)).resolves.toBe(true);
     expect(state.inserted).toEqual([{ day: DAY }]);
-    expect(mockSend).not.toHaveBeenCalled();
+    expect(notifiedKinds()).toEqual([]);
   });
 
   it('uses the UTC date, not the server’s local one', async () => {
@@ -130,185 +125,67 @@ describe('reserveTextCheckUnits', () => {
     expect(state.inserted).toEqual([{ day: '2026-12-18' }]);
   });
 
-  it('sends one "half" notice on the first reservation that reaches half the budget', async () => {
+  it('records one "half" notice in the admin inbox on the first reservation that reaches half the budget', async () => {
     state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
     await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(true);
 
-    expect(mockSend).toHaveBeenCalledTimes(1);
-    const [email, options] = mockSend.mock.calls[0];
-    expect(email).toMatchObject({
-      from: 'noreply@example.com',
-      to: 'moderation@example.com',
-      subject: '[Blindfold Chess] Text check at $0.50 today',
-    });
-    expect(email.html).toContain(DAY);
-    expect(email.html).toContain('3,333');
-    expect(options).toEqual({ idempotencyKey: `text-check-budget/${DAY}/half` });
     expect(state.stamps).toEqual([{ halfNotifiedAt: NOW }]);
+    expect(notifiedKinds()).toEqual([{ kind: 'text_check_budget_half' }]);
+    // The claim and the notification are one transaction: a notice whose
+    // column was written always has its row in the inbox.
+    expect(state.transactions).toBe(1);
     expect(sentryMessages()).toEqual(['text-check-budget-half']);
+    expect(vi.mocked(Sentry.captureMessage).mock.calls[0]![1]).toEqual({
+      level: 'warning',
+      extra: { day: DAY, units: TEXT_CHECK_NOTIFY_AT_UNITS, budget: TEXT_CHECK_DAILY_BUDGET_UNITS },
+    });
   });
 
-  it('does not send the "half" notice below the threshold', async () => {
+  it('records no "half" notice below the threshold', async () => {
     state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS - 1 });
     await reserveTextCheckUnits(1, NOW);
-    expect(mockSend).not.toHaveBeenCalled();
+    expect(notifiedKinds()).toEqual([]);
     expect(sentryMessages()).toEqual([]);
   });
 
-  it('does not send the "half" notice again once it went out', async () => {
+  it('does not touch the database for the "half" notice once the day’s row says it was recorded', async () => {
     state.reserved = row({ units: 4000, halfNotifiedAt: new Date('2026-12-19T08:00:00Z') });
     await reserveTextCheckUnits(1, NOW);
-    expect(mockSend).not.toHaveBeenCalled();
     expect(state.stamps).toEqual([]);
+    expect(notifiedKinds()).toEqual([]);
+    expect(sentryMessages()).toEqual([]);
   });
 
-  it('leaves the column unwritten when the send fails, so a later reservation sends again', async () => {
-    mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
+  it('records nothing and warns nobody when another reservation claimed the notice first', async () => {
+    // This call read the row before the other one wrote the column.
     state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-
-    // The failed notice does not fail the reservation.
+    state.claimable = false;
     await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(true);
-    expect(state.stamps).toEqual([]);
-    expect(captureError).toHaveBeenCalledTimes(1);
-
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS + 1 });
-    await reserveTextCheckUnits(1, new Date(NOW.getTime() + TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS));
-    expect(mockSend).toHaveBeenCalledTimes(2);
-    // The retry is the same request, so Resend's idempotency key holds.
-    expect(mockSend.mock.calls[1]).toEqual(mockSend.mock.calls[0]);
-    expect(state.stamps).toEqual([
-      { halfNotifiedAt: new Date(NOW.getTime() + TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS) },
-    ]);
+    expect(notifiedKinds()).toEqual([]);
+    expect(sentryMessages()).toEqual([]);
   });
 
-  it('does not try a failed notice again in the same process until the retry interval has passed', async () => {
-    mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-    expect(mockSend).toHaveBeenCalledTimes(1);
-    expect(sentryMessages()).toEqual(['text-check-budget-half']);
-    expect(captureError).toHaveBeenCalledTimes(1);
-
-    // The rest of the cron run: every reservation passes the threshold with
-    // the column still null, and none of them tries or warns again.
-    for (const later of [0, 1, TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS - 1]) {
-      state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS + 1 });
-      await expect(reserveTextCheckUnits(1, new Date(NOW.getTime() + later))).resolves.toBe(true);
-    }
-    expect(mockSend).toHaveBeenCalledTimes(1);
-    expect(sentryMessages()).toEqual(['text-check-budget-half']);
-    expect(captureError).toHaveBeenCalledTimes(1);
-    expect(state.stamps).toEqual([]);
-  });
-
-  it('tries a failed notice again once the retry interval has passed, warning with the attempt', async () => {
-    mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
-    mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-    await reserveTextCheckUnits(1, new Date(NOW.getTime() + TEXT_CHECK_NOTICE_RETRY_INTERVAL_MS));
-
-    expect(mockSend).toHaveBeenCalledTimes(2);
-    expect(sentryMessages()).toEqual(['text-check-budget-half', 'text-check-budget-half']);
-    expect(captureError).toHaveBeenCalledTimes(2);
-    expect(state.stamps).toEqual([]);
-  });
-
-  it('spaces out the attempts per kind, so a failed "half" notice does not hold back "exhausted"', async () => {
-    mockSend.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-
-    state.reserved = undefined;
-    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS });
+  it('refuses a reservation that would cross the budget and records one "exhausted" notice', async () => {
+    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS, halfNotifiedAt: NOW });
     await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(false);
-    expect(mockSend).toHaveBeenCalledTimes(2);
+
     expect(state.stamps).toEqual([{ exhaustedNotifiedAt: NOW }]);
-  });
-
-  it('does not fail the reservation when the send throws', async () => {
-    mockSend.mockRejectedValueOnce(new Error('network down'));
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-    await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(true);
-    expect(captureError).toHaveBeenCalledTimes(1);
-  });
-
-  it('refuses a reservation that would cross the budget and sends one "exhausted" notice', async () => {
-    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS - 1, halfNotifiedAt: NOW });
-    await expect(reserveTextCheckUnits(2, NOW)).resolves.toBe(false);
-
-    expect(mockSend).toHaveBeenCalledTimes(1);
-    const [email, options] = mockSend.mock.calls[0];
-    expect(email.subject).toBe('[Blindfold Chess] Text check stopped: daily budget reached');
-    expect(email.html).toContain('6,666');
-    expect(options).toEqual({ idempotencyKey: `text-check-budget/${DAY}/exhausted` });
-    expect(state.stamps).toEqual([{ exhaustedNotifiedAt: NOW }]);
+    expect(notifiedKinds()).toEqual([{ kind: 'text_check_budget_exhausted' }]);
     expect(sentryMessages()).toEqual(['text-check-budget-exhausted']);
   });
 
-  it('does not send the "exhausted" notice again once it went out', async () => {
+  it('records no "exhausted" notice again once the day’s row says it was recorded', async () => {
     state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS, exhaustedNotifiedAt: NOW });
     await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(false);
-    expect(mockSend).not.toHaveBeenCalled();
+    expect(notifiedKinds()).toEqual([]);
+    expect(sentryMessages()).toEqual([]);
   });
 
-  it('falls back to CONTACT_TO_EMAIL when MODERATION_NOTIFY_EMAIL is unset', async () => {
-    vi.stubEnv('MODERATION_NOTIFY_EMAIL', '');
-    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-    expect(mockSend.mock.calls[0][0].to).toBe('contact@example.com');
-  });
-
-  it('sends nothing, warns with the variable names and marks the day’s notice handled when the mail settings are missing', async () => {
-    vi.stubEnv('MODERATION_NOTIFY_EMAIL', '');
-    vi.stubEnv('CONTACT_TO_EMAIL', '');
-    vi.stubEnv('RESEND_API_KEY', '');
-    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS });
-
-    await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(false);
-
-    expect(mockSend).not.toHaveBeenCalled();
-    // Written although nothing was sent: retrying cannot help until the
-    // settings are deployed, so the day's notice of this kind is done.
-    expect(state.stamps).toEqual([{ exhaustedNotifiedAt: NOW }]);
-    expect(sentryMessages()).toEqual([
-      'text-check-budget-exhausted',
-      'text-check-budget-notify-unconfigured',
-    ]);
-    const extra = vi.mocked(Sentry.captureMessage).mock.calls[1][1] as { extra: unknown };
-    expect(extra.extra).toEqual({
-      missing: ['MODERATION_NOTIFY_EMAIL / CONTACT_TO_EMAIL', 'RESEND_API_KEY'],
-    });
-  });
-
-  it('does nothing on the next reservation once missing settings marked the notice handled', async () => {
-    vi.stubEnv('CONTACT_FROM_EMAIL', '');
+  it('does not fail the reservation when the notice cannot be written, and reports it', async () => {
     state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-    expect(state.stamps).toEqual([{ halfNotifiedAt: NOW }]);
-    expect(sentryMessages()).toEqual([
-      'text-check-budget-half',
-      'text-check-budget-notify-unconfigured',
-    ]);
-
-    // The row as the next reservation returns it, with the time written.
-    state.reserved = row({ units: TEXT_CHECK_NOTIFY_AT_UNITS + 1, halfNotifiedAt: NOW });
-    await reserveTextCheckUnits(1, new Date(NOW.getTime() + 1));
-    expect(state.stamps).toHaveLength(1);
-    expect(sentryMessages()).toHaveLength(2);
-    expect(mockSend).not.toHaveBeenCalled();
-  });
-
-  it('puts no post text or member detail in the notice, only the day and counts', async () => {
-    state.current = row({ units: TEXT_CHECK_DAILY_BUDGET_UNITS });
-    await reserveTextCheckUnits(1, NOW);
-    const sent = JSON.stringify(mockSend.mock.calls[0]);
-    expect(Object.keys(mockSend.mock.calls[0][0]).sort()).toEqual([
-      'from',
-      'html',
-      'subject',
-      'to',
-    ]);
-    expect(sent).not.toMatch(/user|post id|@(?!example\.com)/i);
+    notifyAdmins.mockRejectedValueOnce(new Error('database is down'));
+    await expect(reserveTextCheckUnits(1, NOW)).resolves.toBe(true);
+    expect(captureError).toHaveBeenCalledTimes(1);
+    expect(sentryMessages()).toEqual([]);
   });
 });
