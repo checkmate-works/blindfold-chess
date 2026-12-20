@@ -34,7 +34,8 @@ type Props = {
   meaning?: 'target' | 'held';
   /**
    * Makes the badge a button that runs this instead of a link to the rank's
-   * page — the practice list opens the rank's introduction over itself.
+   * page — the practice list opens the rank's introduction over itself —
+   * and drops the arrow, since nothing is followed.
    * Only from a client component, which can hand a function down.
    */
   onPress?: () => void;
@@ -67,7 +68,9 @@ export function BeltRankBadge({
   const className = `inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold leading-none shadow-sm transition-opacity hover:opacity-80 ${
     useDarkText ? 'text-foreground' : 'text-white'
   } ${isWhiteBelt(beltColor) ? 'border border-border' : ''}`;
-  const text = meaning === 'held' ? label : `${label} →`;
+  // The arrow promises a page to go to; a badge that opens a sheet over the
+  // page has none, as the app's rank pill has none.
+  const text = meaning === 'held' || onPress ? label : `${label} →`;
 
   if (onPress) {
     return (
