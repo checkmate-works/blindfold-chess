@@ -35,7 +35,6 @@ import { listAdminNotifications } from '@/lib/admin-notifications/inbox';
 import { adminNotificationKind } from '@/lib/admin-notifications/kinds';
 
 import { AdminBadge } from '../_components/AdminBadge';
-import { AdminDataTable } from '../_components/AdminDataTable';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 import { AdminPaginationNav } from '../_components/AdminPaginationNav';
 import { MarkAllReadButton, NotificationRowActions } from './_components/NotificationActions';
@@ -72,11 +71,8 @@ export default async function AdminNotificationsPage({
   const hasUnread = rows.some((row) => row.readAt === null);
 
   return (
-    <AdminPageLayout
-      breadcrumbs={[{ label: t('notifications.title') }]}
-      actions={hasUnread ? <MarkAllReadButton renderedAt={renderedAt.toISOString()} /> : undefined}
-    >
-      <nav aria-label="Notification filter" className="flex gap-2 mb-6">
+    <AdminPageLayout breadcrumbs={[{ label: t('notifications.title') }]}>
+      <nav aria-label="Notification filter" className="flex flex-wrap gap-2 mb-6">
         {FILTERS.map((value) => (
           <Link
             key={value}
@@ -94,60 +90,69 @@ export default async function AdminNotificationsPage({
         <span className="self-center text-sm text-muted-foreground">
           {totalCount} {totalCount === 1 ? 'notification' : 'notifications'}
         </span>
+        {/* In this row, not in the title's action slot: that slot ends in the
+            top right corner, under the environment ribbon every deployment
+            but production draws there, which takes the click. */}
+        {hasUnread && (
+          <span className="ml-auto self-center">
+            <MarkAllReadButton renderedAt={renderedAt.toISOString()} />
+          </span>
+        )}
       </nav>
 
-      <AdminDataTable
-        headers={['Notification', 'Received', 'Status', '']}
-        items={rows}
-        emptyMessage={filter === 'unread' ? 'Nothing unread.' : 'No notifications.'}
-        renderRow={(row) => {
-          const kind = adminNotificationKind(row.kind);
-          const unread = row.readAt === null;
-          const tracked = kind.resolution === 'tracked';
-          return (
-            <tr key={row.id} className="border-t border-border">
-              <td className="px-4 py-3">
-                <div className="mb-1">
-                  <AdminBadge variant={kind.urgency === 'action' ? 'warning' : 'neutral'}>
-                    {kind.urgency === 'action' ? 'Needs action' : 'For information'}
-                  </AdminBadge>
-                </div>
-                <span className={`text-sm ${unread ? 'font-semibold' : ''}`}>{kind.label}</span>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                {formatDateTime(row.createdAt)}
-              </td>
-              <td className="px-4 py-3">
-                <div className="flex flex-wrap gap-1">
-                  {unread ? (
-                    <AdminBadge variant="info">Unread</AdminBadge>
-                  ) : (
-                    <span title={formatDateTime(row.readAt)}>
-                      <AdminBadge variant="neutral">Read</AdminBadge>
-                    </span>
-                  )}
-                  {tracked &&
-                    (row.resolvedAt === null ? (
-                      <AdminBadge variant="caution">Open</AdminBadge>
+      {/* A list, not the table the other admin lists use: a row is one line of
+          text and two controls, and a table that needs four columns pushes
+          the controls off a narrow screen. */}
+      {rows.length === 0 ? (
+        <p className="rounded-lg border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+          {filter === 'unread' ? 'Nothing unread.' : 'No notifications.'}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
+          {rows.map((row) => {
+            const kind = adminNotificationKind(row.kind);
+            const unread = row.readAt === null;
+            const tracked = kind.resolution === 'tracked';
+            return (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <div className="mb-1 flex flex-wrap gap-1">
+                    <AdminBadge variant={kind.urgency === 'action' ? 'warning' : 'neutral'}>
+                      {kind.urgency === 'action' ? 'Needs action' : 'For information'}
+                    </AdminBadge>
+                    {unread ? (
+                      <AdminBadge variant="info">Unread</AdminBadge>
                     ) : (
-                      <span title={formatDateTime(row.resolvedAt)}>
-                        <AdminBadge variant="success">Resolved</AdminBadge>
+                      <span title={formatDateTime(row.readAt)}>
+                        <AdminBadge variant="neutral">Read</AdminBadge>
                       </span>
-                    ))}
+                    )}
+                    {tracked &&
+                      (row.resolvedAt === null ? (
+                        <AdminBadge variant="caution">Unresolved</AdminBadge>
+                      ) : (
+                        <span title={formatDateTime(row.resolvedAt)}>
+                          <AdminBadge variant="success">Resolved</AdminBadge>
+                        </span>
+                      ))}
+                  </div>
+                  <p className={unread ? 'font-semibold' : undefined}>{kind.label}</p>
+                  <p className="text-xs text-muted-foreground">{formatDateTime(row.createdAt)}</p>
                 </div>
-              </td>
-              <td className="px-4 py-3">
                 <NotificationRowActions
                   id={row.id}
                   href={kind.href(row)}
                   unread={unread}
                   markReadOnOpen={!tracked}
                 />
-              </td>
-            </tr>
-          );
-        }}
-      />
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <AdminPaginationNav
         currentPage={currentPage}

@@ -18,7 +18,7 @@ import { ThemeToggle } from './ThemeToggle';
  * Below `lg` (tablet / small windows) the sidebar collapses into an off-canvas
  * drawer, so the narrow content column is no longer permanently squeezed by it.
  * That is the one case where a header survives: it carries the hamburger that
- * opens the drawer and, at its other end, `headerEnd` (the notification bell,
+ * opens the drawer and, beside it, `headerEnd` (the notification bell,
  * which the sidebar shows beside the title on large screens); it is hidden
  * from `lg` up. Phones are out of scope but inherit the same drawer.
  *
@@ -33,9 +33,8 @@ export function AdminShell({
 }: {
   sidebar: ReactNode;
   /**
-   * Shown at the right end of the small-screen header, opposite the
-   * hamburger: what must be reachable without opening the drawer (the
-   * notification bell).
+   * Shown in the small-screen header after the hamburger: what must be
+   * reachable without opening the drawer (the notification bell).
    */
   headerEnd?: ReactNode;
   children: ReactNode;
@@ -91,7 +90,10 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-border p-4 lg:hidden">
+        {/* `headerEnd` sits beside the hamburger, not at the far end: the
+            top right corner is where the environment ribbon is drawn on
+            every deployment but production, and it would cover it. */}
+        <header className="flex items-center gap-3 border-b border-border p-4 lg:hidden">
           <button
             type="button"
             onClick={() => setOpen(true)}
