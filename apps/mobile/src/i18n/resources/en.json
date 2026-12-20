@@ -1207,6 +1207,10 @@
       "settings": {
         "noPieces": "Neither"
       }
+    },
+    "sort": {
+      "lastPlayed": "Last played",
+      "created": "Started"
     }
   },
   "glossary": {

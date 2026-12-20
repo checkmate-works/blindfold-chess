@@ -1207,6 +1207,10 @@
       "settings": {
         "noPieces": "なし"
       }
+    },
+    "sort": {
+      "lastPlayed": "最終プレイ順",
+      "created": "作成順"
     }
   },
   "glossary": {

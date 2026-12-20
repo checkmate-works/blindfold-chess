@@ -1207,6 +1207,10 @@
       "settings": {
         "noPieces": "Nenhum"
       }
+    },
+    "sort": {
+      "lastPlayed": "Última jogada",
+      "created": "Criado"
     }
   },
   "glossary": {
