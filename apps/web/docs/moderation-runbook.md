@@ -8,6 +8,39 @@ reasons live in TSDoc next to the code: `contentReports` in
 `src/lib/db/schema/auth.ts`, and the modules under `src/lib/moderation/` and
 `src/lib/legal/`.
 
+## The admin inbox
+
+Everything a moderator should hear about arrives in one place: the
+notifications of the admin panel (`/admin/notifications`, the bell at the top
+of the sidebar with the number of unread ones). A reported target, a block
+between members, an avatar, post or bio flagged by an automated check, the
+text check's budget notices and a ban whose Stripe cancellation failed each
+put a row there. Email is sent from that inbox and from nowhere else:
+
+| Kind                                                                      | In the inbox | Email                                          |
+| ------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
+| Needs a decision (reports, flagged content, budget spent, Stripe failure) | At once      | The hourly email, when there is something new  |
+| For information (blocks, half of the text check's budget spent)           | At once      | One summary a day, when there is something new |
+
+- **A notification says what kind of thing happened and links to the admin
+  page for it. It holds no reported content, no reporter, no username, and
+  not who blocked whom**; the emails carry counts and links to list pages
+  only. Everything else is read behind the admin gate, so nothing
+  objectionable or personal is copied into the inbox table or a mailbox.
+- **Read state is shared by all admins.** Marking a notification read (its
+  **Mark read** button, or **Mark all read**) marks it for everyone. Opening
+  a notification marks it read, except one about a reported target, which
+  stays unread until the target is resolved.
+- **The bell counts what is new; the dashboard counts what is left.** The
+  "Needs attention" numbers on `/admin` (open reports, flagged avatars and
+  posts) are the work still outstanding, whether or not anyone has read the
+  notification about it.
+- Notifications read more than 90 days ago, and emails sent more than 90 days
+  ago, are deleted by the hourly job.
+
+The kinds, with their labels, links and which email they go to, are one list
+in `src/lib/admin-notifications/kinds.ts`; its TSDoc says how to add one.
+
 ## How a report reaches a moderator
 
 1. A signed-in member opens **Report** on a post or reply, a comment on a
@@ -23,17 +56,25 @@ reasons live in TSDoc next to the code: `contentReports` in
    as it was at that moment. For the reporter, a reported post, reply or
    game comment is folded away while the report is open. Nobody else's view
    changes, and the reported member is never told who reported them.
-3. Within the hour, the cron `/api/cron/notify-content-reports` emails one
-   digest to `MODERATION_NOTIFY_EMAIL` (or `CONTACT_TO_EMAIL`). The email
-   carries counts only — how many reports, on how many targets, of which
-   types, and a link to `/admin/reports`. It never contains the reported
-   content, usernames or ids, so nothing objectionable or personal is copied
-   into a mailbox.
-4. A report still open after 12 hours is mentioned once more in a reminder
-   digest. A report open for more than 24 hours raises the Sentry warning
-   `content-reports-overdue` every hour until it is resolved.
-5. The moderator opens `/admin/reports`, where reports are grouped one row
+3. In the same database transaction, the target gets a notification in the
+   admin inbox ("Content reported"), which links to the target's page in the
+   report queue. There is one notification per target: more reports on a
+   target that is still waiting add none, and the bell does not count them
+   again. A target reported again after it was resolved gets a new one.
+4. Within the hour, the cron `/api/cron/deliver-admin-notifications` emails
+   `MODERATION_NOTIFY_EMAIL` (or `CONTACT_TO_EMAIL`) how many targets were
+   newly reported, with a link to `/admin/reports`. A notification that was
+   already read in the panel, or whose target was already resolved, is not
+   emailed.
+5. A target still unresolved 12 hours after its notification is mentioned
+   once more, in the same hourly email, whether or not anyone marked the
+   notification read. A report open for more than 24 hours raises the Sentry
+   warning `content-reports-overdue` every hour until it is resolved.
+6. The moderator opens `/admin/reports`, where reports are grouped one row
    per target (count, reasons, first report time), and resolves the target.
+   Resolving it (any of the five actions below) marks its notification read.
+   If a new report arrived on the target after the moderator's review, that
+   report stays open and so does the notification.
 
 ## How a block reaches a moderator
 
@@ -42,20 +83,31 @@ block takes effect at once. The operator is still told, because a block says
 something went wrong between two members, and because App Store review
 expects that blocking also notifies the developer.
 
-1. The same hourly digest counts the blocks made since the previous digest
-   counted them, and says how many there are. New blocks alone are enough for
-   a digest to be sent; with no report in it, its subject is
-   `[Blindfold Chess] N new blocks`.
-2. As for reports, the email carries the number only, never who blocked
-   whom, and links to `/admin/activity-log?action=block`, where each block is
-   listed with both members. Unblocks are under `?action=unblock`.
-3. The number is counted from the `user_blocks` table, so a block that was
-   lifted before the digest ran is not in it, while the Activity Log shows
-   both the block and the unblock. The log is written on a best-effort basis,
-   so on a rare lost write the digest can count a block the log does not
-   list. The table is the authority:
+1. A new block writes a notification to the admin inbox ("Member blocked
+   another member") in the same database transaction as the block, whether
+   it was made in the app or on the web. It appears on the bell at once.
+2. Once a day, in the run at 00:00 UTC (09:00 in Japan), the blocks not yet
+   emailed are counted in one summary email, subject
+   `[Blindfold Chess] Daily summary: N new blocks between members`. If that
+   run fails, the runs at 01:00 and 02:00 UTC send it instead. A block made
+   after the day's summary waits for the next day's. No summary is sent on a
+   day without anything new. A block is emailed even when its notification
+   was already read in the panel: the summary is how the operator is told.
+3. As for reports, the notification and the email carry the number only,
+   never who blocked whom. Both link to `/admin/activity-log?action=block`,
+   where each block is listed with both members. Unblocks are under
+   `?action=unblock`.
+4. **A block that was lifted is still counted.** The notification is written
+   when the block is made and is not taken back by an unblock: it holds no
+   ids, so it cannot be matched to its block, and a block lifted an hour
+   later is still something that happened between two members. The summary
+   therefore says how many blocks were made since the last one, not how many
+   stand. The blocks that stand are the rows of the table:
    `SELECT blocker_id, blocked_id, created_at FROM public.user_blocks ORDER BY created_at DESC LIMIT 20;`
-4. What to do with it is a judgment: one block is usually nothing. A member
+   The Activity Log shows both the block and the unblock, but is written on a
+   best-effort basis, so on a rare lost write a counted block is missing from
+   it; the table is the authority for what stands.
+5. What to do with it is a judgment: one block is usually nothing. A member
    blocked by several others in a short time is worth a look at their
    profile and recent content, even when nobody has filed a report.
 
@@ -63,8 +115,8 @@ expects that blocking also notifies the developer.
 
 The terms of service promise that reports are reviewed within 24 hours. This
 is **our own promise**, written into our terms — not a uniform requirement of
-the App Store or Google Play. The email and the Sentry warning only make it
-possible to keep: the promise is kept only when a moderator actually opens
+the App Store or Google Play. The inbox, the email and the Sentry warning only
+make it possible to keep: the promise is kept only when a moderator actually opens
 the queue and decides. If no one with the admin role will look at the queue
 for more than a day, arrange cover before leaving.
 
@@ -206,64 +258,70 @@ LIMIT 20;
 
 ## When the email does not arrive
 
-The digest is sent only when there is a new report, a report waiting over 12
-hours or a new block, so a quiet mailbox can be correct. To tell the
-difference:
+The hourly email is sent only when a notification that needs a decision is
+new and unread, or one is still unresolved after 12 hours; the daily summary
+only when there is a new block or other information. A quiet mailbox can be
+correct. To tell the difference:
 
-1. Count what should have been sent:
-   `SELECT count(*) FROM public.content_reports WHERE status = 'open' AND notified_at IS NULL;`
-   Rows older than an hour mean the digest is not going out. For blocks,
-   compare the newest block with the point up to which a digest has counted
-   them:
-   `SELECT max(created_at) FROM public.user_blocks;` against
-   `SELECT max(payload -> 'blocks' ->> 'countedUntil') FROM public.report_notification_batches;`
-   A block more than an hour newer than that point means the digest is not
-   going out. (The point is null until the first digest after blocks began
-   to be counted; that digest looks back 24 hours.)
-2. Sentry: `content-reports-notify-unconfigured` means a recipient
+1. Count what should have been sent. For the hourly email:
+   `SELECT kind, count(*), min(created_at) FROM public.admin_notifications WHERE urgency = 'action' AND emailed_at IS NULL AND read_at IS NULL GROUP BY kind;`
+   Rows older than an hour mean it is not going out. For the daily summary:
+   `SELECT kind, count(*), min(created_at) FROM public.admin_notifications WHERE urgency = 'info' AND emailed_at IS NULL GROUP BY kind;`
+   Rows older than a day mean it is not going out.
+2. Check that the notification itself exists. A report, a block and a flagged
+   verdict are each written in one transaction with their notification, so an
+   open report without one points at a bug, not at delivery:
+   `SELECT r.target_type, r.target_id FROM public.content_reports r WHERE r.status = 'open' AND NOT EXISTS (SELECT 1 FROM public.admin_notifications n WHERE n.kind = 'content_report' AND n.target_type = r.target_type AND n.target_id = r.target_id AND n.resolved_at IS NULL);`
+3. Sentry: `admin-notifications-notify-unconfigured` means a recipient
    (`MODERATION_NOTIFY_EMAIL` / `CONTACT_TO_EMAIL`), `CONTACT_FROM_EMAIL` or
-   `RESEND_API_KEY` is missing in the Production environment.
-   `Content-report notification failed` means the send (or a query) threw;
-   the next hourly run retries the persisted batch with the same payload and
-   Resend idempotency key, including when delivery succeeded but the database
-   completion update failed.
-   `content-reports-overdue` means a report has waited over 24 hours.
-3. Vercel → Settings → Cron Jobs: `/api/cron/notify-content-reports` is
+   `RESEND_API_KEY` is missing in the Production environment; it is raised on
+   every hourly run, nothing is marked as emailed, and everything waiting is
+   sent once the settings exist. `Admin notification delivery failed` means a
+   send (or a query) threw; the next hourly run sends the stored email again
+   with the same Resend idempotency key, including when delivery succeeded
+   but the database completion update failed.
+   `content-reports-overdue` means a report has waited over 24 hours; it is
+   raised from the reports themselves, whatever was emailed or read.
+4. Vercel → Settings → Cron Jobs: `/api/cron/deliver-admin-notifications` is
    registered with `0 * * * *` (UTC). Settings → Environment Variables:
    `CRON_SECRET` exists in Production; without it every cron call fails
    (see `README.md`, Cron Jobs).
-4. Resend dashboard: the sending domain of `CONTACT_FROM_EMAIL` is verified
+5. Resend dashboard: the sending domain of `CONTACT_FROM_EMAIL` is verified
    and the email was not bounced or marked as spam.
 
-### Delivery batches and uncertain outcomes
+### Deliveries and uncertain outcomes
 
-`report_notification_batches` stores one pending payload and its report IDs
-before sending. Concurrent runs reuse that batch; new reports wait for the
-next batch. Completion stamps the reports and batch in one transaction. Normal
-hourly scheduling produces at most 24 digests per day; manual calls are not a
-separate delivery quota.
+`admin_notification_deliveries` stores each email, exactly as it is handed to
+Resend, before it is sent, with the ids of the notifications it counts
+(`notification_ids`) and reminds about (`reminder_ids`). `digest` is `action`
+for the hourly email and `info` for the daily summary; at most one delivery
+of each is pending (`sent_at IS NULL`) at a time. Concurrent runs reuse the
+pending delivery; notifications written meanwhile wait for the next one.
+Completion stamps the notifications (`emailed_at`, `reminded_at`) and the
+delivery (`sent_at`) in one transaction. Normal scheduling produces at most
+24 hourly emails and one summary per day; manual calls of the cron are not a
+separate quota.
 
-Blocks have no per-row stamp. Each batch instead records in
-`payload -> 'blocks'` how many blocks it counted and the time up to which it
-counted them (`countedUntil`, one minute before the batch was written, so a
-block still being saved at that moment is left for the next digest rather
-than skipped). The next batch counts the blocks created after the latest
-`countedUntil`. A pending batch is resent with the count it stored; blocks
-made while it is pending wait for the next batch, like new reports.
+Resend retains idempotency keys for 24 hours. At 23 hours from its creation,
+a pending delivery stops being sent automatically and every run raises
+`admin-notifications-delivery-needs-review` (the event names the digest and
+the delivery id). While it is pending, no new email of that digest is
+written. Check the Resend delivery record using the key
+`admin-notifications/<delivery id>`:
 
-Resend retains idempotency keys for 24 hours. At 23 hours from batch creation,
-a pending batch stops automatic sending and raises
-`content-reports-delivery-needs-review`. Check the Resend delivery record using
-the batch ID / `content-reports/<id>` key. If confirmed delivered, reconcile
-`notified_at` / `reminded_at` for the stored report ID arrays and `sent_at` in
-one privileged transaction. If confirmed never accepted by Resend, remove that
-pending batch to let the next cron create a new one; the blocks it had counted
-are counted again by that new batch, since the removed batch's `countedUntil`
-goes with it. If the outcome remains
-uncertain, do not resend with a fresh key: review the queue manually until the
-provider outcome is known. Overdue-report warnings continue independently.
-Review and remove sent delivery batches older than 90 days during the monthly
-maintenance; never remove an unresolved pending batch just because it is old.
+- **Confirmed delivered:** in one privileged transaction, set `emailed_at`
+  on the notifications in `notification_ids` and `reminded_at` on those in
+  `reminder_ids` (where still null), and `sent_at` on the delivery.
+- **Confirmed never accepted by Resend:** delete that pending delivery. The
+  next run writes a new one, which counts the same notifications again,
+  since none of them was stamped.
+- **Still uncertain:** do not resend with a fresh key. Read
+  `/admin/notifications` and the report queue by hand until the provider's
+  outcome is known.
+
+The overdue-report warning continues independently in every case. Sent
+deliveries are deleted automatically after 90 days; a pending one is never
+deleted for being old.
 
 ## Revising the terms of service
 
@@ -375,9 +433,9 @@ is filtered, and reports alone do not count as filtering.
   blocked (a notification from before the block is hidden too, and comes
   back if the block is lifted). Ranks and counts do not change,
   since the boards are the same for everyone, and the web leaderboards are
-  not affected. The operator is told as well: the next hourly digest counts
-  the block (see "How a block reaches a moderator"), whether it was made in
-  the app or on the web.
+  not affected. The operator is told as well: the block appears in the admin
+  inbox at once and in the next daily summary email (see "How a block
+  reaches a moderator"), whether it was made in the app or on the web.
 - **Who sees the leaderboards in the app:** only registered members who are
   not suspended. A signed-out player can neither report nor block, so the
   leaderboards are closed to them.
@@ -507,8 +565,10 @@ profile uses) empties both columns and invalidates the cached leaderboards.
 **Avatars uploaded before the check existed** are checked by the cron
 `/api/cron/check-avatars` (every hour at minute 20, 25 avatars a run). A
 flagged one is **not deleted**: the cron records `flagged`, the app stops
-showing it, and the web still does. Each run that flags any raises the
-Sentry warning `avatar-check-flagged` with the count only, never who. As
+showing it, and the web still does. Each flagged avatar puts a notification
+in the admin inbox ("Avatar flagged by the image check"), which reaches the
+hourly email, and each run that flags any raises the Sentry warning
+`avatar-check-flagged`; both carry the count only, never who. As
 with everything already public, a person decides whether it goes: list the
 flagged avatars that are still current, look at each image, and Reset
 profile the ones that break the rules.
@@ -593,7 +653,8 @@ budget, 25 a run, oldest profile first, for live members who are not
 suspended (`check-unchecked-bios.ts`). The verdict is bound to the text in
 the same way (`profiles.bio_check_hash`, `bio_check_verdict`,
 `bio_check_failed_at`, with the same six-hour back-off), so an edited bio is
-judged anew. The Sentry warnings are `bio-check-flagged` and
+judged anew. A flagged bio puts "Bio flagged by the text check" in the admin
+inbox; the Sentry warnings are `bio-check-flagged` and
 `bio-check-cron-failed`, counts only. A flagged bio stays on the web and is
 kept out of the app; one that breaks the rules is cleared with Reset profile.
 List the flagged bios that are still current:
@@ -605,9 +666,12 @@ SELECT id, username, bio FROM public.profiles WHERE deleted_at IS NULL AND bio_c
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
 the report queue: the web shows the post as before, and only the app leaves
 it out. Removing what is already public is a person's decision, and a
-classifier's false positives must not use up the 24-hour commitment. Each run
-that flags any raises the Sentry warning `text-check-flagged` with counts
-only, never who or what. When it appears, list the flagged posts that are
+classifier's false positives must not use up the 24-hour commitment. Each
+flagged post puts a notification in the admin inbox ("Post flagged by the
+text check"), which reaches the hourly email, and each run that flags any
+raises the Sentry warning `text-check-flagged`; both carry counts only, never
+who or what. The notification is not a report: it has no deadline and is
+done with once it is read. When it appears, list the flagged posts that are
 still current and read each:
 
 ```sql
@@ -648,21 +712,22 @@ budget of 6,666 text units per UTC calendar day, one unit per 1,000
 characters of a text rounded up, at $0.15 per 1,000 units: under $1.00. The
 units are reserved before the service is called, in one atomic statement, so
 a call that would cross the limit is never started and overlapping runs
-cannot go over. Two emails go to `MODERATION_NOTIFY_EMAIL` (or
-`CONTACT_TO_EMAIL`), one a day each: when usage reaches 3,333 units (about
-$0.50) and when it reaches the limit. They carry the date and which
-threshold was reached, nothing else. Sentry gets a warning at the same two
-moments, because its alert rules notify only for high-priority issues and a
-warning is not sure to reach anyone. An email Resend fails to take is tried
-again by a later run, at most every ten minutes. Without a recipient, sender
-or Resend key nothing is sent and that day's notice counts as done, so mail
-settings added during the day bring the next day's emails, not that day's.
+cannot go over. Two notices go to the admin inbox, at most one a day each:
+"Text check used half of its daily budget" when usage reaches 3,333 units
+(about $0.50), which is information and reaches the daily summary email, and
+"Text check stopped: daily budget reached" when a text is refused at the
+limit, which reaches the hourly email. They say which threshold was reached
+and nothing else. Sentry gets a warning at the same two moments
+(`text-check-budget-half`, `text-check-budget-exhausted`), because its alert
+rules notify only for high-priority issues and a warning is not sure to reach
+anyone. The budget sends no email of its own: missing mail settings and
+failed sends are the inbox delivery's to handle (see "When the email does not
+arrive"), and the notice is in the inbox either way.
 
 On a day the limit is reached, the posts still unchecked wait for the next
 UTC day. Nobody has to do anything: posting, editing and the web are not
 affected, and the comments only reach the app later. Today's usage, and
-whether the notices were dealt with (a time is written when the email was
-sent, and also when it could not be for missing mail settings):
+whether the notices were written to the admin inbox (the time each was):
 
 ```sql
 SELECT day, units, half_notified_at, exhausted_notified_at FROM public.text_check_usage ORDER BY day DESC LIMIT 7;
@@ -675,14 +740,13 @@ it alerts rather than stops; the app's own limit is what holds the cost.
 
 **Sentry warnings.**
 
-| Warning                                 | Meaning                                                                                                                                                               | What to do                                                                                                                                                                                                                                                                                           |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text-check-unconfigured`               | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event)   | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                                                  |
-| `text-check-flagged`                    | A run flagged posts (counts only)                                                                                                                                     | List and read them with the query above                                                                                                                                                                                                                                                              |
-| `text-check-cron-failed`                | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and are tried again after six hours; three failures in a row end the run | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`. A post that fails every time keeps reappearing in the query under "Posts the check fails on" |
-| `text-check-budget-half`                | Today's usage reached 3,333 units (about $0.50)                                                                                                                       | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                                             |
-| `text-check-budget-exhausted`           | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                    | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with)                              |
-| `text-check-budget-notify-unconfigured` | A budget email could not be sent for lack of a recipient, sender or Resend key (names are in the event)                                                               | Set `MODERATION_NOTIFY_EMAIL` or `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` and `RESEND_API_KEY`, and redeploy. That day's notice is not sent again; the next day's are                                                                                                                                |
+| Warning                       | Meaning                                                                                                                                                               | What to do                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-check-unconfigured`     | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event)   | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                                                  |
+| `text-check-flagged`          | A run flagged posts (counts only)                                                                                                                                     | List and read them with the query above                                                                                                                                                                                                                                                              |
+| `text-check-cron-failed`      | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and are tried again after six hours; three failures in a row end the run | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`. A post that fails every time keeps reappearing in the query under "Posts the check fails on" |
+| `text-check-budget-half`      | Today's usage reached 3,333 units (about $0.50)                                                                                                                       | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                                             |
+| `text-check-budget-exhausted` | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                    | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with)                              |
 
 Outside production a stub answers instead of AWS (`TEXT_CHECK_STUB`:
 `passed`, `flagged` for Insults, or `unavailable`), so no call is billed
