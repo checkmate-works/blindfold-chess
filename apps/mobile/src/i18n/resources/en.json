@@ -1566,7 +1566,6 @@
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
-      "replyPending": "Waiting for your move",
       "progress": "Move {{done}} of {{total}}",
       "hint": "Hint",
       "hintPlayed": "Hint: {{move}} was played for you"
@@ -2012,7 +2011,7 @@
     },
     "reply": {
       "title": "The opponent's reply",
-      "body": "After a right move the opponent answers, and the reply appears in the strip above the board (with a tap and a spoken announcement too). The dots count the moves you have solved."
+      "body": "After a right move the opponent answers, and the reply appears at the top of the screen, beside the × (with a tap and a spoken announcement too). The dots under it count the moves you have solved."
     },
     "peek": {
       "title": "Looking at the board",

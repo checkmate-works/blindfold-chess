@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { ButtonInput } from "../ai-game/components";
 import type { SheetPage } from "../help/PagedSheet";
 import { useFrameLoop } from "../help/use-frame-loop";
-import { OpponentReplyStrip } from "./components/OpponentReplyStrip";
+import { LineProgress, ReplyStatus } from "./components/ReplyStatus";
 import { PuzzleBoard } from "./components/PuzzleBoard";
 
 /**
@@ -81,18 +81,21 @@ function TypingKeypad() {
   );
 }
 
-/** The row above the board after the first right move: the reply and one of two moves done. */
-function ReplyStrip() {
+/**
+ * The top row's status after the first right move: the reply and one of
+ * two moves done. In a row, as the session's top row lays it out.
+ */
+function ReplyInTopRow() {
   return (
-    <Picture centred={false}>
-      <OpponentReplyStrip
-        bleed={false}
-        opponentColor="b"
-        move="Rxe8"
-        replyCount={1}
-        done={1}
-        total={2}
-      />
+    <Picture>
+      <View style={styles.status}>
+        <ReplyStatus
+          opponentColor="b"
+          move="Rxe8"
+          replyCount={1}
+          progress={<LineProgress done={1} total={2} />}
+        />
+      </View>
     </Picture>
   );
 }
@@ -120,7 +123,7 @@ function PeekLoop() {
 const PAGES: readonly { page: string; visual?: () => ReactNode }[] = [
   { page: "blind", visual: () => <CoveredBoard /> },
   { page: "input", visual: () => <TypingKeypad /> },
-  { page: "reply", visual: () => <ReplyStrip /> },
+  { page: "reply", visual: () => <ReplyInTopRow /> },
   { page: "peek", visual: () => <PeekLoop /> },
   { page: "answer" },
 ];
@@ -155,5 +158,10 @@ export function puzzleHelpPages(t: (key: string) => string): SheetPage[] {
 const styles = StyleSheet.create({
   centred: {
     alignItems: "center",
+  },
+  // About the room the session's top row leaves the status.
+  status: {
+    flexDirection: "row",
+    width: 180,
   },
 });

@@ -1,14 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import {
@@ -32,7 +25,11 @@ import {
   examProblemOf,
   examRankOf,
 } from "@blindfold-chess/features/dojo-journey";
-import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
+import {
+  LineProgress,
+  ReplyStatus,
+  lineProgressLabel,
+} from "../../../../features/puzzle/components/ReplyStatus";
 import { PuzzleBoard } from "../../../../features/puzzle/components/PuzzleBoard";
 import { puzzleCloseNeedsConfirm } from "../../../../features/puzzle/close-needs-confirm";
 import {
@@ -45,7 +42,7 @@ import {
 } from "../../../../features/recall/components/DontKnowButton";
 import { answerHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
-import { SessionCloseButton } from "../../../../navigation/SessionCloseButton";
+import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { boardSideInset, spacing, useTheme } from "../../../../theme";
 
 /** How long "Correct! 🎉" stays up before the result replaces the session. */
@@ -53,13 +50,14 @@ const SOLVED_PAUSE_MS = 900;
 
 /**
  * Solving one puzzle (the web's `/practice/puzzle/[id]/session`), laid out
- * as an AI game and recall are so the three read as one screen: a row for
- * the opponent's reply and the progress (`OpponentReplyStrip`), the board
- * in its place whether or not it is looked at (`PuzzleBoard`), and the move
- * input dock (`MoveInputDock`, through `useMoveInput`), the AI game's: the
- * SAN keypad and its field, or the voice panel. The header carries the
- * puzzle's title and, on its right, the ways out of a stuck position:
- * "Hint" as a light bulb and "Show answer" as a flag.
+ * as an AI game and recall are so the three read as one screen: the AI
+ * game's top row (`SessionTopBar`), with the opponent's reply and the
+ * progress where the AI game says whose turn it is (`ReplyStatus`) and, on
+ * its right, the ways out of a stuck position: "Hint" as a light bulb and
+ * "Show answer" as a flag; then the board in its place whether or not it
+ * is looked at (`PuzzleBoard`), and the move input dock (`MoveInputDock`,
+ * through `useMoveInput`), the AI game's: the SAN keypad and its field, or
+ * the voice panel.
  *
  * The dock is wired here as on every screen that takes a move, so that a
  * change to entering moves reaches the puzzle too. What is the puzzle's own
@@ -79,7 +77,7 @@ const SOLVED_PAUSE_MS = 900;
  * (`evaluatePuzzleHint`), then leaves the move after it to the player, so a
  * player who misses one move does not have to give up the whole puzzle;
  * the snackbar names the move it played, since the board may be covered
- * and the strip shows only the reply. A move a hint played earns no EXP
+ * and the top row shows only the reply. A move a hint played earns no EXP
  * (the result screen sends only the moves the player found) and shows in
  * the attempt history as an answer shown. It is recall's "I don't know"
  * (`DontKnowButton`): both give the move the player is stuck on and go on
@@ -93,14 +91,16 @@ const SOLVED_PAUSE_MS = 900;
  * taken back, and the flag sits a thumb's width from the bulb.
  *
  * Both used to be a row of labelled buttons under the keypad. They moved to
- * the header so the screen has one place for "help me", as recall has, and
+ * the top row so the screen has one place for "help me", as recall has, and
  * the board and the dock fit a phone's screen without a footer to pin.
- * The help ("?") is not in this header: it is on the puzzle list and the
+ * The help ("?") is not in this row: it is on the puzzle list and the
  * puzzle's page, which every free-play run passes through, and a player
  * solving has been there.
  *
- * The title is the puzzle's name, which the native header cuts short with
- * an ellipsis when the buttons leave it no room: the player read it on the
+ * The puzzle's name is not on the screen. It was the title of a stack
+ * header, under which the reply needed a row of its own over the board,
+ * and that row made the column taller than a 6.3-inch iPhone's screen:
+ * the dock had to be scrolled to. The player read the name on the
  * puzzle's page, and the screen needs none of it to solve.
  *
  * The covered board is the puzzle as text, the side to move and both
@@ -113,7 +113,7 @@ const SOLVED_PAUSE_MS = 900;
  * charge a player solving on the board one peek per move of the line where
  * the web charges one. As in an AI game and on the detail page, the eye
  * badge on the opened board's corner covers it again for a player who
- * looked once and wants to go on blind, and the header holds the flip
+ * looked once and wants to go on blind, and the top row holds the flip
  * while it is open.
  *
  * The board is an AI game's size, so the three screens' boards match; on a
@@ -121,13 +121,13 @@ const SOLVED_PAUSE_MS = 900;
  * does, and lifts the dock's footer above the system keyboard the move
  * field opens. The dock's panels are as tall as the keypad that was here
  * before them, so the board and the margins are the keypad's. There is no
- * result line between the board and the dock as recall has. A wrong move is named in a snackbar ("Rxb2+ is incorrect.
- * Try again."), which tells a misread line from a slipped drag; a typed
- * move stays in the dock's field, and the snackbar's "Edit" empties it for
- * the next try; the first key typed (or a heard move put in the field)
- * takes the snackbar away, since "Edit" would then wipe that key. The
- * solving move is answered over the board
- * itself ("Correct! 🎉").
+ * result line between the board and the dock. A wrong move is named in a
+ * snackbar ("Rxb2+ is incorrect. Try again."), which tells a misread line
+ * from a slipped drag; a typed move stays in the dock's field, and the
+ * snackbar's "Edit" empties it for the next try; the first key typed (or a
+ * heard move put in the field) takes the snackbar away, since "Edit" would
+ * then wipe that key. The solving move is answered over the board itself
+ * ("Correct! 🎉").
  *
  * Grading is the web's (`evaluatePuzzleSubmit`): any of the puzzle's
  * alternative lines is accepted until the first right move picks one. The
@@ -141,15 +141,16 @@ const SOLVED_PAUSE_MS = 900;
  * the result screen, which sends them for grading.
  *
  * The parts are handed to `SessionPanes`: on a tablet on its side the
- * board has the left of the window to itself, and the reply row, the
- * dock and the snackbar are in the pane beside it. The side margins are
+ * board has the left of the window to itself, and the dock and the
+ * snackbar are in the pane beside it, under the top row, which runs
+ * across the window. The side margins are
  * therefore each part's own and not the column's, whose style is not
  * applied there, and the rows are spaced by their own top margins.
  */
 export default function PuzzleSession() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string; exam?: string }>();
   const { id } = params;
   const [exam] = useState(() => {
@@ -172,10 +173,6 @@ export default function PuzzleSession() {
         : null,
   );
 
-  useLayoutEffect(() => {
-    navigation.setOptions({ headerLeft: () => <SessionCloseButton /> });
-  }, [navigation]);
-
   useEffect(() => {
     if (exam) return;
     let cancelled = false;
@@ -189,7 +186,8 @@ export default function PuzzleSession() {
 
   if (puzzle === null || typeof puzzle === "string") {
     return (
-      <Screen edges={["bottom"]}>
+      <Screen edges={["bottom"]} style={{ paddingTop: insets.top }}>
+        <SessionTopBar confirm={false} />
         <View style={styles.center}>
           {puzzle === null ? (
             <ActivityIndicator size="large" color={colors.primary} />
@@ -215,7 +213,6 @@ function PuzzleSolver({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const navigation = useNavigation();
   const parsed = useMemo(
     () => parseSolutionLines(puzzle.solutions),
     [puzzle.solutions],
@@ -232,9 +229,9 @@ function PuzzleSolver({
   const [solved, setSolved] = useState(false);
   // The opponent's last reply, kept here rather than read from
   // `session.lastOpponentMove`, which the solving move (with no reply after
-  // it) sets back to null: the strip should still show the reply the player
+  // it) sets back to null: the top row should still show the reply the player
   // answered. `count` rises with every reply, even one whose SAN repeats
-  // the last, so the strip can tell a new reply from a re-render.
+  // the last, so the row can tell a new reply from a re-render.
   const [lastReply, setLastReply] = useState<{
     san: string;
     count: number;
@@ -272,11 +269,6 @@ function PuzzleSolver({
   // the finger.
   const [pieceHeld, setPieceHeld] = useState(false);
   const finished = useRef(false);
-  // The header is set up before the handlers below exist, so its buttons
-  // call the latest ones through these refs rather than stale copies of the
-  // session.
-  const hintRef = useRef(() => {});
-  const showAnswerRef = useRef(() => {});
   const stuck =
     countCurrentStepMistakes(session.attempts) >= DONT_KNOW_EMPHASIS_THRESHOLD;
 
@@ -284,60 +276,6 @@ function PuzzleSolver({
     session.lockedSolutionIndex === null
       ? null
       : (parsed[session.lockedSolutionIndex]?.playerSlots.length ?? null);
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: puzzle.title,
-      // Replaces the loading screen's plain ×: once a move is made the
-      // close asks, as a timed session's does.
-      headerLeft: () => (
-        <SessionCloseButton
-          confirm={puzzleCloseNeedsConfirm(session.playerMoves)}
-        />
-      ),
-      // As on a puzzle's detail page: a covered board has no side to face,
-      // so the flip comes only with the opened one. It leads, so the bulb
-      // and the flag after it do not move under a thumb when the board is
-      // opened or covered.
-      headerRight: () => (
-        <View style={styles.headerButtons}>
-          {revealed ? (
-            <HeaderIconButton
-              icon="swap-vertical"
-              accessibilityLabel={t("puzzle.session.flipBoard")}
-              onPress={() => setFlippedByPlayer(!flipped)}
-              testID="puzzle-flip-board"
-            />
-          ) : null}
-          {exam ? null : (
-            <>
-              <DontKnowButton
-                label={t("puzzle.session.hint")}
-                emphasized={stuck}
-                onPress={() => hintRef.current()}
-                testID="puzzle-hint"
-              />
-              <HeaderIconButton
-                icon="flag-outline"
-                accessibilityLabel={t("puzzle.session.showAnswer")}
-                onPress={() => showAnswerRef.current()}
-                testID="puzzle-show-answer"
-              />
-            </>
-          )}
-        </View>
-      ),
-    });
-  }, [
-    navigation,
-    puzzle.title,
-    revealed,
-    flipped,
-    t,
-    exam,
-    stuck,
-    session.playerMoves,
-  ]);
-
   const insets = useSafeAreaInsets();
   // The column runs to the bottom edge and pads the home indicator itself.
   const paddingBottom = Math.max(insets.bottom, CONTENT_PADDING_BOTTOM);
@@ -424,7 +362,7 @@ function PuzzleSolver({
    * Plays the line's next move for the player (a one-move hint) and names
    * it in the snackbar; the player goes on from the move after it.
    */
-  hintRef.current = () => {
+  const hint = () => {
     if (solved) return;
     const outcome = evaluatePuzzleHint(session, parsed, puzzle.solutions);
     if (!outcome) return;
@@ -442,7 +380,7 @@ function PuzzleSolver({
   };
 
   /** Gives up, once the player confirms, and goes to the whole solution. */
-  showAnswerRef.current = () => {
+  const showAnswer = () => {
     if (solved) return;
     // Every way the dialog closes marks it closed again: either button, and
     // `onDismiss`, which fires only for a dialog Android lets a tap outside
@@ -495,8 +433,57 @@ function PuzzleSolver({
   };
 
   return (
-    // The scrolling column pads the home indicator itself.
-    <SessionScreen edges={[]}>
+    // The scrolling column pads the home indicator itself. The top inset is
+    // padded from the provider's value, as the AI game pads it: in a
+    // header-less screen of the full-screen session modal the view's own
+    // top inset comes out as 0 on iOS.
+    <SessionScreen edges={["left", "right"]} style={{ paddingTop: insets.top }}>
+      {/* Once a move is made the × asks, as a timed session's does. */}
+      <SessionTopBar confirm={puzzleCloseNeedsConfirm(session.playerMoves)}>
+        <View style={styles.topRow}>
+          <ReplyStatus
+            opponentColor={playerIsBlack ? "w" : "b"}
+            move={lastReply?.san ?? null}
+            replyCount={lastReply?.count ?? 0}
+            progress={
+              <LineProgress done={session.playerMoves.length} total={total} />
+            }
+            progressLabel={lineProgressLabel(
+              t,
+              session.playerMoves.length,
+              total,
+            )}
+          />
+          {/* As on a puzzle's detail page: a covered board has no side to
+              face, so the flip comes only with the opened one. It leads, so
+              the bulb and the flag after it do not move under a thumb when
+              the board is opened or covered. */}
+          {revealed ? (
+            <HeaderIconButton
+              icon="swap-vertical"
+              accessibilityLabel={t("puzzle.session.flipBoard")}
+              onPress={() => setFlippedByPlayer(!flipped)}
+              testID="puzzle-flip-board"
+            />
+          ) : null}
+          {exam ? null : (
+            <>
+              <DontKnowButton
+                label={t("puzzle.session.hint")}
+                emphasized={stuck}
+                onPress={hint}
+                testID="puzzle-hint"
+              />
+              <HeaderIconButton
+                icon="flag-outline"
+                accessibilityLabel={t("puzzle.session.showAnswer")}
+                onPress={showAnswer}
+                testID="puzzle-show-answer"
+              />
+            </>
+          )}
+        </View>
+      </SessionTopBar>
       <View style={styles.body}>
         <SessionPanes
           scroll={{
@@ -510,17 +497,6 @@ function PuzzleSolver({
           }}
           style={[styles.content, { paddingBottom }]}
           boardStyle={styles.board}
-          lead={
-            <View style={styles.lead}>
-              <OpponentReplyStrip
-                opponentColor={playerIsBlack ? "w" : "b"}
-                move={lastReply?.san ?? null}
-                replyCount={lastReply?.count ?? 0}
-                done={session.playerMoves.length}
-                total={total}
-              />
-            </View>
-          }
           board={
             <PuzzleBoard
               fen={session.currentFen}
@@ -579,8 +555,13 @@ const CONTENT_PADDING_BOTTOM = spacing.md;
 const CONTENT_GAP = spacing.sm;
 
 const styles = StyleSheet.create({
-  headerButtons: {
+  // The status sits between the × and the buttons, as in an AI game's top
+  // row, which it takes whole so the status can centre in what is left.
+  topRow: {
     flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "stretch",
+    gap: spacing.xs,
   },
   center: {
     flex: 1,
@@ -595,15 +576,11 @@ const styles = StyleSheet.create({
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
   },
-  lead: {
-    paddingHorizontal: spacing.lg,
-  },
   // The narrow `boardSideInset` margin, as the AI game's board. Raised as
   // the AI game's is, for the hide badge that hangs over the gap to the
-  // dock.
+  // dock. First in the column, under its top padding, as the AI game's.
   board: {
     marginHorizontal: boardSideInset,
-    marginTop: CONTENT_GAP,
     zIndex: 1,
   },
   controls: {

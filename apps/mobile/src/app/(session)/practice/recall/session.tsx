@@ -1,15 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   isBlackToMoveFromFen,
   replayMoves,
@@ -52,7 +45,7 @@ import {
   useMoveInput,
   type MoveInputSource,
 } from "../../../../features/move-input";
-import { OpponentReplyStrip } from "../../../../features/puzzle/components/OpponentReplyStrip";
+import { ReplyStatus } from "../../../../features/puzzle/components/ReplyStatus";
 import {
   DONT_KNOW_EMPHASIS_THRESHOLD,
   DontKnowButton,
@@ -80,6 +73,7 @@ import {
 } from "../../../../lib/game-preferences";
 import { parseEnumParam } from "../../../../lib/route-params";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
+import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { useReturnToGame } from "../../../../navigation/use-return-to-game";
 import { useCloseSession } from "../../../../navigation/use-close-session";
 import { useHandOffOnce } from "../../../../navigation/use-hand-off-once";
@@ -103,7 +97,7 @@ type Params = {
    * A recall opened from a game (the AI game's moves sheet, a saved game)
    * passes nothing, unlike the web's game recall link
    * (`autoOpponent=true`): moves the player did not enter appearing on
-   * their own, with the switch out of sight behind the header's gear, read
+   * their own, with the switch out of sight behind the top row's gear, read
    * as the app playing by itself. Starting from the saved setting, off
    * until the player turns it on on the setup screen or in the gear's
    * sheet, makes auto-fill something they chose.
@@ -113,15 +107,15 @@ type Params = {
 
 /**
  * Recall (the web's `/practice/recall/session`), laid out as a puzzle
- * session so the two read as one screen: the row over the board that waits
- * for the player's move and then shows the latest one
- * (`OpponentReplyStrip`, puzzle's), the covered board and the move input
- * dock under it (`MoveInputDock`, the AI game's: keypad, field and voice),
- * and an uncovered board is played on, a move made there being graded like
- * one entered in the dock.
+ * session so the two read as one screen: the AI game's top row
+ * (`SessionTopBar`), whose status says it is the player's turn and then
+ * shows the latest move (`ReplyStatus`, puzzle's), the covered board and
+ * the move input dock under it (`MoveInputDock`, the AI game's: keypad,
+ * field and voice), and an uncovered board is played on, a move made there
+ * being graded like one entered in the dock.
  *
  * Grading is told as a puzzle tells it. A right move is the vibration and
- * the game going on: the row then shows the opponent's auto-filled reply
+ * the game going on: the top row then shows the opponent's auto-filled reply
  * (flashing, with a tap, as a puzzle's reply does) or, with the opponent's
  * moves entered by hand, the move just entered as "Last move". A wrong move
  * is named in a snackbar whose "Edit" empties the dock's field, and "I don't
@@ -129,16 +123,19 @@ type Params = {
  * it said "Nf3 is correct" under a board that had already moved on, in a
  * place the puzzle session leaves empty.
  * The moves entered so far are off the screen, behind the list icon in the
- * header, as an AI game's are: a list always in view is the game written
+ * top row, as an AI game's are: a list always in view is the game written
  * out.
  *
  * The board is as wide as an AI game's, so moving between the two does not
  * change its size, and the dock, whose panel and footer are the old
- * keypad's height, still fits a 6.3-inch iPhone's screen under it. That
- * leaves no room for anything else in the column: the progress is the header's title, "I don't know" is the
- * light bulb leading the header's buttons (`DontKnowButton`, which
- * fills in once the player is stuck on a move), and "Auto-fill All",
- * offered from the second "I don't know", is in the gear's sheet.
+ * keypad's height, still fits a 6.3-inch iPhone's screen under it, but
+ * only with nothing between the top row and the board: under a stack
+ * header, with the latest move in a row of its own over the board, the
+ * dock had to be scrolled to. Everything else is therefore in the top row:
+ * the progress is the status's second line, "I don't know" is the light
+ * bulb leading the row's buttons (`DontKnowButton`, which fills in once the
+ * player is stuck on a move), and "Auto-fill All", offered from the second
+ * "I don't know", is in the gear's sheet.
  *
  * "Auto-fill opponent's moves" is a setting, not something pressed every
  * move, so it is in the gear's sheet too, for a change of mind mid-run;
@@ -172,8 +169,9 @@ type Params = {
  * deaf.
  *
  * The parts are handed to `SessionPanes`: on a tablet on its side the
- * board has the left of the window to itself, and the row of the latest
- * move, the dock and the snackbar are in the pane beside it. The side
+ * board has the left of the window to itself, and the dock and the
+ * snackbar are in the pane beside it, under the top row, which runs across
+ * the window. The side
  * margins are therefore each part's own and not the column's, whose style
  * is not applied there, and the rows are spaced by their own top margins.
  */
@@ -250,7 +248,6 @@ function RecallRun({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const navigation = useNavigation();
   const playerColor = parseEnumParam<Side>(params.color, SIDES, "white");
   const positions = useMemo(
     () => replayMoves(moves, fullStartingFen),
@@ -299,64 +296,10 @@ function RecallRun({
     typed: boolean;
   } | null>(null);
 
-  // The mistakes on the move being asked for; "I don't know" in the header
+  // The mistakes on the move being asked for; "I don't know" in the top row
   // stands out once there are enough of them.
   const currentMistakes = countCurrentMoveMistakes(state.log);
   const offerAnswer = currentMistakes >= DONT_KNOW_PROMPT_THRESHOLD;
-  // The header is set up before the handlers below exist, so it calls the
-  // latest one through this ref rather than a stale copy of the state.
-  const dontKnowRef = useRef(() => {});
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      // The progress takes the title's place, so the column under the
-      // header holds no row above the board.
-      headerTitle: () => (
-        <View style={styles.headerProgress}>
-          <ProgressBar current={state.index} total={moves.length} inline />
-        </View>
-      ),
-      headerRight: () => (
-        <View style={styles.headerButtons}>
-          <DontKnowButton
-            label={
-              offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")
-            }
-            emphasized={currentMistakes >= DONT_KNOW_EMPHASIS_THRESHOLD}
-            onPress={() => dontKnowRef.current()}
-            testID="recall-dont-know"
-          />
-          <HeaderIconButton
-            icon="list"
-            accessibilityLabel={t("recall.moves")}
-            onPress={() => setMovesOpen(true)}
-            testID="recall-moves"
-          />
-          {boardVisibility !== "never" && (
-            <HeaderIconButton
-              icon="swap-vertical"
-              accessibilityLabel={t("aiGame.session.flipBoard")}
-              onPress={() => setFlipped((current) => !current)}
-            />
-          )}
-          <HeaderIconButton
-            icon="settings-outline"
-            accessibilityLabel={t("common.settings")}
-            onPress={() => setSettingsOpen(true)}
-            testID="recall-settings"
-          />
-        </View>
-      ),
-    });
-  }, [
-    navigation,
-    t,
-    boardVisibility,
-    state.index,
-    moves.length,
-    offerAnswer,
-    currentMistakes,
-  ]);
 
   const complete = isRecallComplete(state);
   useHandOffOnce(complete, () => {
@@ -463,7 +406,7 @@ function RecallRun({
     ? "black"
     : "white";
 
-  dontKnowRef.current = () => {
+  const dontKnow = () => {
     // A move typed for the position the answer just left would not fit
     // the next one.
     input.clear();
@@ -518,8 +461,58 @@ function RecallRun({
 
   return (
     // The scrolling content pads the home indicator itself, so a column
-    // taller than the screen scrolls its last row clear of it.
-    <SessionScreen edges={[]}>
+    // taller than the screen scrolls its last row clear of it. The top
+    // inset is padded from the provider's value, as the AI game pads it: in
+    // a header-less screen of the full-screen session modal the view's own
+    // top inset comes out as 0 on iOS.
+    <SessionScreen edges={["left", "right"]} style={{ paddingTop: insets.top }}>
+      <SessionTopBar>
+        <View style={styles.topRow}>
+          <ReplyStatus
+            opponentColor={shown?.side === "black" ? "b" : "w"}
+            move={shown?.move ?? null}
+            replyCount={shown?.replyCount ?? 0}
+            label={shown?.auto === false ? t("recall.lastMove") : undefined}
+            progress={
+              <View style={styles.progress}>
+                <ProgressBar
+                  current={state.index}
+                  total={moves.length}
+                  inline
+                />
+              </View>
+            }
+            progressLabel={`${state.index} / ${moves.length}`}
+          />
+          <DontKnowButton
+            label={
+              offerAnswer ? t("recall.revealAnswer") : t("recall.dontKnow")
+            }
+            emphasized={currentMistakes >= DONT_KNOW_EMPHASIS_THRESHOLD}
+            onPress={dontKnow}
+            testID="recall-dont-know"
+          />
+          <HeaderIconButton
+            icon="list"
+            accessibilityLabel={t("recall.moves")}
+            onPress={() => setMovesOpen(true)}
+            testID="recall-moves"
+          />
+          {boardVisibility !== "never" && (
+            <HeaderIconButton
+              icon="swap-vertical"
+              accessibilityLabel={t("aiGame.session.flipBoard")}
+              onPress={() => setFlipped((current) => !current)}
+            />
+          )}
+          <HeaderIconButton
+            icon="settings-outline"
+            accessibilityLabel={t("common.settings")}
+            onPress={() => setSettingsOpen(true)}
+            testID="recall-settings"
+          />
+        </View>
+      </SessionTopBar>
       <View style={styles.body}>
         <SessionPanes
           scroll={{
@@ -538,18 +531,6 @@ function RecallRun({
             },
           ]}
           boardStyle={styles.board}
-          lead={
-            <View style={styles.lead}>
-              <OpponentReplyStrip
-                opponentColor={shown?.side === "black" ? "b" : "w"}
-                move={shown?.move ?? null}
-                replyCount={shown?.replyCount ?? 0}
-                done={0}
-                total={null}
-                label={shown?.auto === false ? t("recall.lastMove") : undefined}
-              />
-            </View>
-          }
           board={
             <InlineBoard
               fen={position.fen}
@@ -653,28 +634,31 @@ const styles = StyleSheet.create({
     paddingTop: CONTENT_PADDING_TOP,
     paddingBottom: CONTENT_PADDING_BOTTOM,
   },
-  lead: {
-    paddingHorizontal: spacing.lg,
-  },
   controls: {
     paddingHorizontal: spacing.lg,
     marginTop: CONTENT_GAP,
   },
-  // Wide enough for "120 / 120" and a short track beside it on a 375pt
-  // phone, where the title has the room the four header buttons leave.
-  headerProgress: {
-    width: 104,
-  },
-  headerButtons: {
+  // The status sits between the × and the buttons, as in an AI game's top
+  // row, which it takes whole so the status can centre in what is left.
+  topRow: {
     flexDirection: "row",
     alignItems: "center",
+    alignSelf: "stretch",
+    gap: spacing.xs,
+  },
+  // At most wide enough for "120 / 120" and a short track beside it; on a
+  // 375pt phone the status has about that much room beside the × and the
+  // four buttons.
+  progress: {
+    width: "100%",
+    maxWidth: 104,
   },
   // The narrow `boardSideInset` margin, as the AI game's board. Raised as
   // `InlineBoard` raises itself, for the hide badge that hangs over the
-  // gap to the dock.
+  // gap to the dock. First in the column, under its top padding, as the AI
+  // game's.
   board: {
     marginHorizontal: boardSideInset,
-    marginTop: CONTENT_GAP,
     zIndex: 1,
   },
   autoFillAll: {
