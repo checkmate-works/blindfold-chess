@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { captureError } from '@/lib/sentry/capture-error';
+
 import {
   itRejectsUnauthenticatedCronCalls,
   makeCronRequest,
@@ -8,53 +10,76 @@ import {
 import { GET } from './route';
 
 vi.mock('@sentry/nextjs');
+vi.mock('@/lib/sentry/capture-error');
 
-const mockNotify = vi.fn();
-vi.mock('@/lib/moderation/reports/notify', () => ({
-  notifyOpenContentReports: () => mockNotify(),
+const mockDeliver = vi.fn();
+const mockWarnOverdue = vi.fn();
+const mockPrune = vi.fn();
+vi.mock('@/lib/admin-notifications/digest', () => ({
+  deliverAdminDigests: () => mockDeliver(),
+}));
+vi.mock('@/lib/moderation/reports/overdue', () => ({
+  warnOverdueContentReports: () => mockWarnOverdue(),
+}));
+vi.mock('@/lib/admin-notifications/inbox', () => ({
+  pruneAdminNotifications: () => mockPrune(),
 }));
 
-const PATH = '/api/cron/notify-content-reports';
+const PATH = '/api/cron/deliver-admin-notifications';
 
-/** Auth gate and both post-auth outcomes of the content-report digest. */
-describe('GET /api/cron/notify-content-reports', () => {
+const DIGESTS = {
+  configured: true,
+  action: { sent: true, newCount: 2, reminderCount: 1 },
+  info: { sent: false, newCount: 0, reminderCount: 0 },
+};
+
+/** Auth gate, the order of the three steps, and what a failure of each does. */
+describe('GET /api/cron/deliver-admin-notifications', () => {
   restoreCronSecretAfterEach();
 
   beforeEach(() => {
-    mockNotify.mockReset();
+    mockDeliver.mockReset().mockResolvedValue(DIGESTS);
+    mockWarnOverdue.mockReset().mockResolvedValue(0);
+    mockPrune.mockReset().mockResolvedValue(undefined);
   });
 
-  itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockNotify });
+  itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockDeliver });
 
-  it('runs the digest and returns its counts when bearer matches CRON_SECRET', async () => {
+  it('warns about overdue reports, sends the digests, prunes, and returns the counts', async () => {
     process.env.CRON_SECRET = 'super-secret';
-    mockNotify.mockResolvedValueOnce({
-      sent: true,
-      newCount: 2,
-      staleCount: 1,
-      overdueCount: 0,
-      newBlockCount: 3,
-    });
+    mockWarnOverdue.mockResolvedValueOnce(3);
 
     const res = await GET(makeCronRequest(PATH, 'Bearer super-secret'));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      message: 'Content-report notification completed',
-      sent: true,
-      newCount: 2,
-      staleCount: 1,
-      overdueCount: 0,
-      newBlockCount: 3,
+      message: 'Admin notification delivery completed',
+      overdueCount: 3,
+      ...DIGESTS,
     });
-    expect(mockNotify).toHaveBeenCalledTimes(1);
+    expect(mockWarnOverdue.mock.invocationCallOrder[0]).toBeLessThan(
+      mockDeliver.mock.invocationCallOrder[0]!
+    );
+    expect(mockDeliver.mock.invocationCallOrder[0]).toBeLessThan(
+      mockPrune.mock.invocationCallOrder[0]!
+    );
   });
 
-  it('returns 500 when the send fails, leaving the reports for the next run', async () => {
+  it('returns 500 when a send fails, after the overdue warning was raised', async () => {
     process.env.CRON_SECRET = 'super-secret';
-    mockNotify.mockRejectedValueOnce(new Error('Content-report digest send failed: boom'));
+    mockDeliver.mockRejectedValueOnce(new Error('Admin notification action digest send failed'));
 
     const res = await GET(makeCronRequest(PATH, 'Bearer super-secret'));
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Internal server error' });
+    expect(mockWarnOverdue).toHaveBeenCalledTimes(1);
+  });
+
+  it('still answers 200 when only the pruning fails, and reports it', async () => {
+    process.env.CRON_SECRET = 'super-secret';
+    mockPrune.mockRejectedValueOnce(new Error('delete failed'));
+
+    const res = await GET(makeCronRequest(PATH, 'Bearer super-secret'));
+    expect(res.status).toBe(200);
+    expect(captureError).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,37 +1,43 @@
 import { NextResponse } from 'next/server';
 
+import { deliverAdminDigests } from '@/lib/admin-notifications/digest';
+import { pruneAdminNotifications } from '@/lib/admin-notifications/inbox';
 import { requireCronAuth, runCronJob } from '@/lib/cron';
-import { notifyOpenContentReports } from '@/lib/moderation/reports/notify';
+import { warnOverdueContentReports } from '@/lib/moderation/reports/overdue';
+import { captureError } from '@/lib/sentry/capture-error';
 
 /**
- * Vercel Cron entrypoint for the moderators' digest of content reports and
- * new blocks.
+ * Vercel Cron entrypoint for emailing the admin inbox.
  *
  * @description
- * Hourly. Emails one digest when there are reports no email has counted yet,
- * reports still open after 12 hours, or blocks between members made since
- * the previous digest counted them, and raises a Sentry warning while any
- * report has been open longer than the 24 hours the terms promise. Blocks
- * ride on this digest rather than on a job of their own because it is the
- * one channel the moderators already read, and it is how the operator is
- * told that a member blocked another. The path still says only
- * `content-reports`: it is registered in `vercel.json` and in the Vercel
- * project, and renaming it would buy nothing but a chance to drop the
- * schedule. See `src/lib/moderation/reports/notify.ts` for what the email
- * carries and why it batches rather than mailing per report or per block.
- * This route is a thin shim — auth + error funnel, both via `@/lib/cron`. A
- * failed send throws into `runCronJob` (500, captured in Sentry) with nothing
- * marked, so the next hour's run retries the persisted payload with the same
- * idempotency key.
+ * Hourly. Three things, in this order:
  *
- * @design Schedule
+ * 1. Raise the Sentry warning `content-reports-overdue` while any report has
+ *    been open longer than the 24 hours the terms promise
+ *    (`warnOverdueContentReports`). First, so it is raised even when the
+ *    email step then fails.
+ * 2. Email the inbox (`deliverAdminDigests`): every hour the notifications
+ *    that need a decision, and in the first hours of the UTC day the day's
+ *    summary of the rest (blocks). Nothing is sent when there is nothing
+ *    new.
+ * 3. Delete notifications and deliveries that were dealt with more than 90
+ *    days ago (`pruneAdminNotifications`).
  *
- * Top of every hour (`0 * * * *`; Vercel Cron schedules are in UTC, which
- * does not matter for an hourly job). Hourly bounds the delay between a
- * report or a block and the moderators hearing about it to about an hour, far
- * inside the 24-hour review promise. Normal scheduling produces at most 24 digests a day;
- * manual calls are not a quota. Pending delivery batches are reused, and
- * uncertain outcomes stop retrying after 23 hours for operator reconciliation.
+ * What an email carries, and why there are two streams, is in
+ * `src/lib/admin-notifications/digest.ts`. This route is a thin shim: auth
+ * and the error funnel, both via `@/lib/cron`. A failed send throws into
+ * `runCronJob` (500, captured in Sentry) with nothing stamped, so the next
+ * hour's run sends the stored payload again under the same idempotency key.
+ *
+ * @design One hourly schedule for both emails
+ *
+ * Top of every hour (`0 * * * *`, UTC). Hourly bounds the delay between a
+ * report and the moderators hearing of it to about an hour, far inside the
+ * 24-hour review promise. The daily summary rides on the same schedule
+ * rather than a cron of its own: whether it is due is decided from the
+ * clock and from the deliveries already written (`writeInfoDelivery`), so a
+ * run that failed at the summary's hour is made up for by the next one,
+ * which a once-a-day schedule could not do.
  *
  * @design Auth via `CRON_SECRET`
  *
@@ -43,11 +49,19 @@ export async function GET(request: Request): Promise<NextResponse> {
   const authError = requireCronAuth(request);
   if (authError) return authError;
 
-  return runCronJob('Content-report notification', async () => {
-    const result = await notifyOpenContentReports();
+  return runCronJob('Admin notification delivery', async () => {
+    const overdueCount = await warnOverdueContentReports();
+    const digests = await deliverAdminDigests();
+    // Housekeeping must not turn a delivered email into a failed run.
+    try {
+      await pruneAdminNotifications();
+    } catch (error) {
+      captureError(error, '[deliver-admin-notifications] prune failed');
+    }
     return NextResponse.json({
-      message: 'Content-report notification completed',
-      ...result,
+      message: 'Admin notification delivery completed',
+      overdueCount,
+      ...digests,
     });
   });
 }

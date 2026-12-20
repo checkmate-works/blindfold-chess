@@ -6,7 +6,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { contentReports, db } from '@/lib/db';
 
-import { deliverReportDigest } from './notification-delivery';
 import { getReportedTargetDetail, listReportedTargets } from './queue';
 import { withReportResolutionClaim } from './resolution-claim';
 import { recordReportResolution } from './resolve';
@@ -63,14 +62,6 @@ const input = (targetId = randomUUID()) => ({
   reason: 'spam',
   details: null,
 });
-const email = { subject: 'Reports', html: '<p>Counts only</p>' };
-const digest = {
-  from: 'from@example.com',
-  to: 'to@example.com',
-  reminderReportIds: [],
-  buildEmail: () => email,
-};
-
 describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () => {
   beforeAll(async () => {
     const sql = harness.client!;
@@ -86,7 +77,6 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
       '20261206001448_create_content_reports_and_terms_acceptances.sql',
       '20261206110340_anonymous_game_terms_consent.sql',
       '20261206110646_report_resolution_claims.sql',
-      '20261206110941_report_notification_batches.sql',
     ]) {
       await sql.begin(async (tx) => {
         await tx.unsafe(readFileSync(`drizzle/${file}`, 'utf8'));
@@ -213,45 +203,6 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
     }
     expect(await first).toBe(true);
   });
-  it('reuses a notification payload across concurrent sends and after a completion rollback', async () => {
-    const [report] = await db
-      .insert(contentReports)
-      .values({
-        reporterId,
-        targetType: 'topic_post',
-        targetId: randomUUID(),
-        reason: 'spam',
-        contentHash: 'a'.repeat(64),
-        contentSnapshot: snapshot,
-      })
-      .returning();
-    const batch = { ...digest, newReportIds: [report.id] };
-    const now = new Date();
-    await harness.client!.unsafe(
-      "CREATE FUNCTION fail_notification_stamp() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'stamp failed'; END $$; CREATE TRIGGER fail_stamp BEFORE UPDATE ON report_notification_batches FOR EACH ROW EXECUTE FUNCTION fail_notification_stamp();"
-    );
-    const outcomes = await Promise.allSettled([
-      deliverReportDigest(batch, 'test', now),
-      deliverReportDigest(batch, 'test', now),
-    ]);
-    expect(outcomes.every((result) => result.status === 'rejected')).toBe(true);
-    const firstSend = harness.send.mock.calls[0];
-    expect(
-      harness.send.mock.calls.every((call) => JSON.stringify(call) === JSON.stringify(firstSend))
-    ).toBe(true);
-    await harness.client!.unsafe(
-      'DROP TRIGGER fail_stamp ON report_notification_batches; DROP FUNCTION fail_notification_stamp();'
-    );
-    await deliverReportDigest(
-      { ...batch, buildEmail: () => ({ ...email, subject: 'Different input' }) },
-      'test',
-      new Date(now.getTime() + 1000)
-    );
-    expect(harness.send.mock.calls.at(-1)).toEqual(firstSend);
-    expect(
-      await harness.client!`SELECT count(*)::int AS n FROM report_notification_batches WHERE sent_at IS NOT NULL`
-    ).toEqual([{ n: 1 }]);
-  });
   it('erases only reviewed evidence and rolls back erasure if its audit cannot be written', async () => {
     const targetId = randomUUID();
     const values = {
@@ -304,12 +255,7 @@ describe.skipIf(!testUrl)('moderation persistence in disposable PostgreSQL', () 
     );
   });
   it('keeps client roles out of the private tables and applies account deletion FKs', async () => {
-    for (const table of [
-      'content_reports',
-      'terms_acceptances',
-      'report_resolution_claims',
-      'report_notification_batches',
-    ]) {
+    for (const table of ['content_reports', 'terms_acceptances', 'report_resolution_claims']) {
       const [row] =
         await harness.client!`SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = ${table}::regclass`;
       expect(row).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
