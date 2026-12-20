@@ -7,7 +7,7 @@ import {
   spacing,
   touchTarget,
   useTheme,
-} from "../../../theme";
+} from "../../theme";
 
 /** What a link of the guide opens: the keyboard help or the voice help. */
 export type GuidePage = "keys" | "voice";
