@@ -1,12 +1,14 @@
 'use client';
 
-import { Fragment, type ReactNode, Suspense } from 'react';
+import { Fragment, type ReactNode, Suspense, useState } from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { FilterChips } from '@/app/_components/FilterChips';
 import { type RankSlug, isRankSlug } from '@blindfold-chess/features/dojo-ranks';
 
+import { RankSheet } from '@/app/[locale]/(public)/practice/_components/RankSheet';
+import { PracticeViewerProvider } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
 import { PRACTICE_RANK_PARAM } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 
@@ -30,6 +32,13 @@ type Props = {
   readonly filterLabel: string;
   readonly challengeHeading: string;
   readonly freePlayHeading: string;
+  /** Each rank's introduction (its `RankGoalCard`), for the rank sheet. */
+  readonly rankSheet: {
+    readonly cards: Readonly<Partial<Record<RankSlug, ReactNode>>>;
+    readonly locale: string;
+    readonly openRankLabel: string;
+    readonly closeLabel: string;
+  };
 };
 
 /** The value of the chip that lists every practice. */
@@ -48,7 +57,7 @@ function FilteredList({
   challengeHeading,
   freePlayHeading,
   selected,
-}: ListProps) {
+}: Omit<ListProps, 'rankSheet'>) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -121,6 +130,10 @@ function FilterFromQuery(props: Props) {
  * section left empty is not drawn. A practice no rank asks for is listed
  * under "All" only.
  *
+ * A card's rank badge opens the rank's introduction over the list
+ * (`RankSheet`), and its footer shows the viewer's progress, both read
+ * after hydration (`PracticeViewerProvider`).
+ *
  * The rank lives in the URL (`?rank=5kyu`) rather than in component state,
  * so the dojo's practice stage can open the list already narrowed to the
  * rank it is about, and a narrowed list can be linked to.
@@ -132,9 +145,23 @@ function FilterFromQuery(props: Props) {
  * every practice module rather than a skeleton.
  */
 export function PracticeList(props: Props) {
+  const { rankSheet } = props;
+  // The rank whose introduction is open, if any.
+  const [sheetRank, setSheetRank] = useState<RankSlug>();
+
   return (
-    <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
-      <FilterFromQuery {...props} />
-    </Suspense>
+    <PracticeViewerProvider openRankSheet={setSheetRank}>
+      <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
+        <FilterFromQuery {...props} />
+      </Suspense>
+      <RankSheet
+        slug={sheetRank}
+        cards={rankSheet.cards}
+        locale={rankSheet.locale}
+        openRankLabel={rankSheet.openRankLabel}
+        closeLabel={rankSheet.closeLabel}
+        onClose={() => setSheetRank(undefined)}
+      />
+    </PracticeViewerProvider>
   );
 }

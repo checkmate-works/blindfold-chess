@@ -972,11 +972,6 @@
       "all": "Todos",
       "label": "Filtrar por graduação"
     },
-    "levelBeginner": "Iniciante",
-    "levelIntermediate": "Intermediário",
-    "levelAdvanced": "Avançado",
-    "levelExpert": "Especialista",
-    "levelIntroduction": "Introdução",
     "relatedPractice": {
       "title": "Mais práticas deste nível",
       "viewAll": "Ver todas as práticas"
@@ -2233,7 +2228,14 @@
       }
     },
     "challengeSection": "Desafios",
-    "freePlaySection": "Prática livre"
+    "freePlaySection": "Prática livre",
+    "details": "Ver detalhes",
+    "tried": "Tentado",
+    "triedCount": "Tentados {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "Sobre {rank}",
+      "openRank": "Ver detalhes da faixa"
+    }
   },
   "home": {
     "pageTitle": "Atividade Recente",

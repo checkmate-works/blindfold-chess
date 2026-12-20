@@ -32,6 +32,14 @@ type Props = {
    * reads as an instruction attached to a fact.
    */
   meaning?: 'target' | 'held';
+  /**
+   * Makes the badge a button that runs this instead of a link to the rank's
+   * page — the practice list opens the rank's introduction over itself.
+   * Only from a client component, which can hand a function down.
+   */
+  onPress?: () => void;
+  /** The button's accessible name when `onPress` is given ("About 5th Kyū"). */
+  pressLabel?: string;
 };
 
 /**
@@ -46,19 +54,41 @@ type Props = {
  * Every variant is still a link to the rank's page; `meaning` changes only
  * whether the badge asks to be followed. See that prop.
  */
-export function BeltRankBadge({ slug, label, locale, meaning = 'target' }: Props) {
+export function BeltRankBadge({
+  slug,
+  label,
+  locale,
+  meaning = 'target',
+  onPress,
+  pressLabel,
+}: Props) {
   const beltColor = getBeltColorHex(slug);
   const useDarkText = LIGHT_BELT_COLORS.has(RANK_COLORS[slug]);
+  const className = `inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold leading-none shadow-sm transition-opacity hover:opacity-80 ${
+    useDarkText ? 'text-foreground' : 'text-white'
+  } ${isWhiteBelt(beltColor) ? 'border border-border' : ''}`;
+  const text = meaning === 'held' ? label : `${label} →`;
 
+  if (onPress) {
+    return (
+      <button
+        type="button"
+        onClick={onPress}
+        aria-label={pressLabel}
+        className={`cursor-pointer ${className}`}
+        style={{ backgroundColor: beltColor }}
+      >
+        {text}
+      </button>
+    );
+  }
   return (
     <Link
       href={`/${locale}/dojo/ranks/${slug}`}
-      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold leading-none shadow-sm transition-opacity hover:opacity-80 ${
-        useDarkText ? 'text-foreground' : 'text-white'
-      } ${isWhiteBelt(beltColor) ? 'border border-border' : ''}`}
+      className={className}
       style={{ backgroundColor: beltColor }}
     >
-      {meaning === 'held' ? label : `${label} →`}
+      {text}
     </Link>
   );
 }

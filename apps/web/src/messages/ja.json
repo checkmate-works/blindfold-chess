@@ -972,11 +972,6 @@
       "all": "すべて",
       "label": "段級位で絞り込む"
     },
-    "levelBeginner": "初級",
-    "levelIntermediate": "中級",
-    "levelAdvanced": "上級",
-    "levelExpert": "エキスパート",
-    "levelIntroduction": "入門",
     "relatedPractice": {
       "title": "同じレベルの練習",
       "viewAll": "練習をすべて見る"
@@ -2233,7 +2228,14 @@
       }
     },
     "challengeSection": "チャレンジ",
-    "freePlaySection": "フリープレイ"
+    "freePlaySection": "フリープレイ",
+    "details": "詳しく見る",
+    "tried": "挑戦済み",
+    "triedCount": "挑戦済み {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "{rank}の案内を見る",
+      "openRank": "この級の詳細を見る"
+    }
   },
   "home": {
     "pageTitle": "最新のアクティビティ",

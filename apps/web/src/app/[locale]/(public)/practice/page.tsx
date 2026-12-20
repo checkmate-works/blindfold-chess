@@ -33,10 +33,15 @@ import { SITE_URL } from '@/config';
 
 import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 
+import { RankGoalCard } from '@/app/[locale]/(public)/dojo/_components/RankGoalCard';
 import { PracticeList } from '@/app/[locale]/(public)/practice/_components/PracticeList';
+import { RankStandingPill } from '@/app/[locale]/(public)/practice/_components/RankStandingPill';
 import { PRACTICE_CATALOG } from '@/app/[locale]/(public)/practice/_lib/practice-catalog';
 import { buildPracticeCards } from '@/app/[locale]/(public)/practice/_lib/practice-catalog-cards';
-import { practiceFilterRanks } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
+import {
+  practiceFilterRanks,
+  rankSheetHeadingId,
+} from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
 import { PageLayout } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
@@ -67,6 +72,28 @@ export default async function PracticePage({ params }: Props) {
   // Every card is rendered here, on the server, and the filter only decides
   // which of them to show — so the prerendered HTML carries the whole list.
   const items = await buildPracticeCards(locale, PRACTICE_CATALOG);
+  const filterRanks = practiceFilterRanks(PRACTICE_CATALOG.map((practice) => practice.menuType));
+
+  // Every rank a card can carry gets its introduction rendered here, so the
+  // sheet opens without a round trip. Only the standing pill in it depends
+  // on the viewer, and it is drawn on the client.
+  const standingLabels = {
+    achieved: t('dojo.status.achieved'),
+    next: t('dojo.status.next'),
+    locked: t('dojo.status.locked'),
+  };
+  const rankCards = Object.fromEntries(
+    filterRanks.map((slug) => [
+      slug,
+      <RankGoalCard
+        key={slug}
+        locale={locale}
+        slug={slug}
+        headingId={rankSheetHeadingId(slug)}
+        trailing={<RankStandingPill slug={slug} labels={standingLabels} />}
+      />,
+    ])
+  );
 
   return (
     <>
@@ -78,17 +105,21 @@ export default async function PracticePage({ params }: Props) {
       >
         <PracticeList
           items={items}
-          ranks={practiceFilterRanks(PRACTICE_CATALOG.map((practice) => practice.menuType)).map(
-            (slug) => ({
-              slug,
-              // ranks.rankNames.<RankSlug>: ranks.rankNames.mukyu, ranks.rankNames.5kyu, ranks.rankNames.4kyu, ranks.rankNames.3kyu, ranks.rankNames.2kyu
-              label: t(`ranks.rankNames.${slug}`),
-            })
-          )}
+          ranks={filterRanks.map((slug) => ({
+            slug,
+            // ranks.rankNames.<RankSlug>: ranks.rankNames.mukyu, ranks.rankNames.5kyu, ranks.rankNames.4kyu, ranks.rankNames.3kyu, ranks.rankNames.2kyu
+            label: t(`ranks.rankNames.${slug}`),
+          }))}
           allLabel={t('practice.filter.all')}
           filterLabel={t('practice.filter.label')}
           challengeHeading={t('practice.challengeSection')}
           freePlayHeading={t('practice.freePlaySection')}
+          rankSheet={{
+            cards: rankCards,
+            locale,
+            openRankLabel: t('practice.rankSheet.openRank'),
+            closeLabel: t('Common.close'),
+          }}
         />
       </PageLayout>
     </>

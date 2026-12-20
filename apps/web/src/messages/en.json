@@ -972,11 +972,6 @@
       "all": "All",
       "label": "Filter by rank"
     },
-    "levelBeginner": "Beginner",
-    "levelIntermediate": "Intermediate",
-    "levelAdvanced": "Advanced",
-    "levelExpert": "Expert",
-    "levelIntroduction": "Introduction",
     "relatedPractice": {
       "title": "More at This Level",
       "viewAll": "See all practices"
@@ -2233,7 +2228,14 @@
       }
     },
     "challengeSection": "Challenges",
-    "freePlaySection": "Free play"
+    "freePlaySection": "Free play",
+    "details": "Details",
+    "tried": "Tried",
+    "triedCount": "Tried {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "About {rank}",
+      "openRank": "View rank details"
+    }
   },
   "home": {
     "pageTitle": "Latest Activity",

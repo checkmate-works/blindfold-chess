@@ -26,3 +26,12 @@ export function practiceFilterRanks(menuTypes: readonly PracticeMenuType[]): Ran
   const present = new Set(menuTypes.map((menuType) => rankForPracticeMenuType(menuType)));
   return RANK_SLUGS.filter((rank) => present.has(rank));
 }
+
+/**
+ * The id of a rank's name in its card on the practice list's rank sheet,
+ * which names the dialog. Here, in a plain module, because the page sets it
+ * on the server-rendered card and the client sheet reads it.
+ */
+export function rankSheetHeadingId(slug: RankSlug): string {
+  return `practice-rank-sheet-${slug}`;
+}

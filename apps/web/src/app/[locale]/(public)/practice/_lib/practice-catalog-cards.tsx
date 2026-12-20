@@ -8,21 +8,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { getRankSlugForMenuType } from './module-rank-mapping';
 import type { PracticeCatalogEntry } from './practice-catalog';
-import type { PracticeLevel } from './practice-levels';
-
-/** The label of every band, in the reader's locale. */
-export async function getPracticeLevelLabels(
-  locale: Locale
-): Promise<Record<PracticeLevel, string>> {
-  const t = await getTranslations({ locale, namespace: 'practice' });
-  return {
-    beginner: t('levelBeginner'),
-    intermediate: t('levelIntermediate'),
-    advanced: t('levelAdvanced'),
-    expert: t('levelExpert'),
-    introduction: t('levelIntroduction'),
-  };
-}
 
 /**
  * The practice-list card for each entry, rendered on the server, keyed and
@@ -38,7 +23,13 @@ export async function buildPracticeCards(
 ): Promise<PracticeListItem[]> {
   const t = await getTranslations({ locale });
   const tRanks = await getTranslations({ locale, namespace: 'ranks' });
-  const levelLabels = await getPracticeLevelLabels(locale);
+  const tPractice = await getTranslations({ locale, namespace: 'practice' });
+  const labels = {
+    details: tPractice('details'),
+    tried: tPractice('tried'),
+    // Raw: the chip fills in the counts on the client.
+    triedCount: tPractice.raw('triedCount') as string,
+  };
 
   return entries.map((practice) => {
     const rankSlug = getRankSlugForMenuType(practice.menuType);
@@ -52,11 +43,18 @@ export async function buildPracticeCards(
         <PracticeMenuCard
           locale={locale}
           href={`/practice/${practice.id}`}
-          level={practice.level}
-          levelLabel={levelLabels[practice.level]}
+          labels={labels}
           title={t(practice.titleKey)}
           menuType={practice.menuType}
-          rank={rankSlug && rankLabel ? { slug: rankSlug, label: rankLabel } : null}
+          rank={
+            rankSlug && rankLabel
+              ? {
+                  slug: rankSlug,
+                  label: rankLabel,
+                  pressLabel: tPractice('rankSheet.pillLabel', { rank: rankLabel }),
+                }
+              : null
+          }
         />
       ),
     };

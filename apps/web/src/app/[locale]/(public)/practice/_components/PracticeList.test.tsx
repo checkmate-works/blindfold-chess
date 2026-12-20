@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PracticeList, type PracticeListItem } from './PracticeList';
+import { PracticeRankBadge } from './PracticeRankBadge';
 
 const mockReplace = vi.fn();
 let query = '';
@@ -12,10 +13,28 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(query),
 }));
 
+vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
+  useAuth: () => ({ user: null, isLoading: false }),
+}));
+
+vi.mock('@/app/[locale]/(public)/practice/_actions/getPracticeListProgress', () => ({
+  getPracticeListProgress: vi.fn(),
+}));
+
 const items: PracticeListItem[] = [
   { key: 'coordinate-quiz', rank: '5kyu', challenge: true, card: <p>Coordinate Quiz</p> },
   { key: 'board-symmetry', rank: null, challenge: true, card: <p>Board Symmetry</p> },
-  { key: 'route-planner', rank: '3kyu', challenge: true, card: <p>Route Planner</p> },
+  {
+    key: 'route-planner',
+    rank: '3kyu',
+    challenge: true,
+    card: (
+      <div>
+        <p>Route Planner</p>
+        <PracticeRankBadge slug="3kyu" label="3rd Kyū" locale="en" pressLabel="About 3rd Kyū" />
+      </div>
+    ),
+  },
   { key: 'puzzle', rank: '2kyu', challenge: false, card: <p>Puzzle</p> },
 ];
 
@@ -32,6 +51,12 @@ function renderList() {
       filterLabel="Filter by rank"
       challengeHeading="Challenges"
       freePlayHeading="Free play"
+      rankSheet={{
+        cards: { '3kyu': <p>What 3rd Kyū certifies</p> },
+        locale: 'en',
+        openRankLabel: 'View rank details',
+        closeLabel: 'Close',
+      }}
     />
   );
 }
@@ -72,6 +97,22 @@ describe('PracticeList', () => {
       expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
       unmount();
     }
+  });
+
+  it("opens a rank's introduction from a card's badge, with a way on to the rank's page", () => {
+    renderList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About 3rd Kyū' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('What 3rd Kyū certifies');
+    expect(screen.getByText('View rank details').closest('a')).toHaveAttribute(
+      'href',
+      '/en/dojo/ranks/3kyu'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('puts the chosen rank in the URL, and takes it out for All', () => {
