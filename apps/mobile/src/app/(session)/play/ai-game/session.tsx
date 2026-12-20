@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
-import * as Linking from "expo-linking";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
@@ -48,7 +47,6 @@ import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
   AmbiguousMoveHint,
   InlineBoard,
-  type ButtonInputHandle,
   MoveHistory,
   GameFinishSheet,
   GameInfo,
@@ -102,17 +100,13 @@ import {
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
-import { useInputDockMode } from "../../../../features/move-input/input-dock-mode";
-import { useDockVoiceFallback } from "../../../../features/move-input/use-dock-voice-fallback";
-import { MoveInputDock } from "../../../../features/move-input/MoveInputDock";
+import {
+  MoveInputDock,
+  type MoveInputSource,
+  useMoveInput,
+} from "../../../../features/move-input";
 import { useShakeUndoSettings } from "../../../../features/ai-game/shake-undo/settings";
 import { useShakeUndoRequest } from "../../../../features/ai-game/shake-undo/use-shake-undo-request";
-import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
-import { useVoicePanel } from "../../../../features/voice-input/useVoicePanel";
-import {
-  reportVoiceUnavailable,
-  useVoiceAvailability,
-} from "../../../../features/voice-input/voice-availability";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { useLiveRegion } from "../../../../lib/live-region";
@@ -386,7 +380,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     ply: number;
     typed: boolean;
   } | null>(null);
-  const inputRef = useRef<ButtonInputHandle>(null);
   const ply = game.moves.length;
   // Moves refused for naming a square two pieces of the kind can reach
   // (`Nd2` with knights on b1 and f3), counted over the game. From the
@@ -422,60 +415,50 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     setLegalMovesPly(ply);
   }, [legalMovesPly, ply, recordMovePeek]);
   const { currentFen } = game;
+  // Returns whether the game took the move. A spoken move played the
+  // moment it was heard (`"voice"`) left nothing in the field, so its
+  // snackbar has no "Edit".
   const submitMove = useCallback(
-    (move: AlgebraicNotation) => {
+    (move: AlgebraicNotation, source: MoveInputSource): boolean => {
       if (submitGameMove(move)) {
         setRevealed(false);
         setRejected(null);
         setAmbiguous(null);
         setRefused(null);
-        return;
+        return true;
       }
       setRejected((prev) => ({
         move,
         count: (prev?.count ?? 0) + 1,
         ply,
-        typed: true,
+        typed: source === "typed",
       }));
       setRefused((prev) => ({
         ply,
         count: (prev?.ply === ply ? prev.count : 0) + 1,
       }));
       const candidates = findDisambiguations(currentFen, move);
-      if (candidates.length === 0) return;
+      if (candidates.length === 0) return false;
       ambiguousCount.current += 1;
       if (ambiguousCount.current >= AMBIGUOUS_HINT_AFTER) {
         setAmbiguous({ move, candidates, ply });
       }
+      return false;
     },
     [submitGameMove, ply, currentFen],
   );
-  // Spoken moves (`useVoicePanel`), while the dock's voice panel is open:
-  // played at once, or with `autoSubmit` off put in the dock's field like
-  // a typed one, to wait for the submit key. What could not be read as a
-  // move is said in the panel itself.
-  const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
-    useVoiceInputSettings();
-  const {
-    settings: dockSettings,
-    updateSettings: updateDockSettings,
-    isLoaded: dockLoaded,
-  } = useInputDockMode();
+  // A key that changes the typed move, or a heard move put in the field,
+  // takes away the snackbar about the previous one.
   const { clearInvalidMove } = game;
-  const putHeardMove = useCallback(
-    (san: AlgebraicNotation) => {
-      clearInvalidMove();
-      setRejected(null);
-      inputRef.current?.setInput(san);
-    },
-    [clearInvalidMove],
-  );
+  const dropRejected = useCallback(() => {
+    clearInvalidMove();
+    setRejected(null);
+  }, [clearInvalidMove]);
   const canTypeMove =
     !ai.isLoading &&
     game.isPlayerTurn &&
     !game.isAiThinking &&
     game.gameStatus === "in_progress";
-  const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
   // Whether a confirmation dialog of this screen is up: the take-back's
   // (`confirmUndo`, opened from the game menu or by a shake) and the
   // resignation's (`confirmResign`). The ref keeps a second take-back dialog
@@ -483,48 +466,30 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [undoPromptOpen, setUndoPromptOpen] = useState(false);
   const undoPromptOpenRef = useRef(false);
   const [resignPromptOpen, setResignPromptOpen] = useState(false);
-  // Sheets the move input's own components open (the keyboard help in the
-  // dock, the hint rows' sheets under it): they keep whether they are open,
-  // and tell it here only so that a shake waits until they close.
-  const [dockSheetOpen, setDockSheetOpen] = useState(false);
+  // Sheets the hint rows under the dock open: they keep whether they are
+  // open, and tell it here only so that a shake waits until they close.
+  // The dock's own sheets are `input.sheetOpen`.
   const [hintSheetOpen, setHintSheetOpen] = useState(false);
-  // Where voice cannot be used, the dock shows why in place of the voice
-  // panel and remembers the keypad instead (`useDockVoiceFallback`).
-  const voiceAvailability = useVoiceAvailability();
-  const dock = useDockVoiceFallback({
-    loaded: dockLoaded,
-    storedMode: dockSettings.mode,
-    storeMode: (mode) => updateDockSettings({ mode }),
-    availability: voiceAvailability,
-  });
-  const voice = useVoicePanel({
-    // Until the stored mode is read, so a player who left the keypad open
-    // is never listened to; never where voice turned out unusable.
-    open:
-      voiceAvailability.kind === "available" &&
-      dockLoaded &&
-      dockSettings.mode === "voice",
+  // The keypad, the field and spoken moves. A spoken move is played at
+  // once, or with `autoSubmit` off put in the dock's field like a typed
+  // one, to wait for the submit key; the AI's reply is read aloud.
+  const input = useMoveInput({
     fen: currentFen,
     enabled: canTypeMove,
     // The microphone is also closed while the take-back confirmation is up,
     // however it was opened: the noise of the shake that opened it, or the
     // player saying "take back" aloud, could otherwise be heard as the next
     // move.
-    suspended: voiceHelpOpen || undoPromptOpen,
-    autoSubmit: voiceSettings.autoSubmit,
-    speakOwnMoves: voiceSettings.speakOwnMoves,
-    spokenGuidance: voiceSettings.spokenGuidance,
-    speakAiMoves: voiceSettings.speakAiMoves,
+    suspended: undoPromptOpen,
+    onSubmit: submitMove,
+    onEdit: dropRejected,
     ply,
     ownMove:
       ply > 0 && getMovingSide(ply - 1, start.startingFen) === playerColor
         ? game.moves[ply - 1]
         : null,
-    aiMoveSignal: game.aiMoveSignal,
-    aiMove: lastAiMove(game.moves, playerColor, start.startingFen),
-    onMove: submitMove,
-    onHeardMove: putHeardMove,
-    onUnavailable: reportVoiceUnavailable,
+    opponentMoveSignal: game.aiMoveSignal,
+    opponentMove: lastAiMove(game.moves, playerColor, start.startingFen),
   });
 
   // A move made on the board (tap or drag), as on the web: only on an
@@ -910,10 +875,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       !menuOpen &&
       !settingsOpen &&
       !movesOpen &&
-      !voiceHelpOpen &&
       !undoPromptOpen &&
       !resignPromptOpen &&
-      !dockSheetOpen &&
+      !input.sheetOpen &&
       !hintSheetOpen &&
       sheet === null,
     canUndo: game.canUndo,
@@ -1115,41 +1079,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             away moved what was below them on every move, and collapsed the
             screen at the end. */}
         <View style={styles.controls}>
-          <MoveInputDock
-            ref={inputRef}
-            fen={game.currentFen}
-            onSubmit={submitMove}
-            onEdit={() => {
-              game.clearInvalidMove();
-              setRejected(null);
-            }}
-            disabled={!canTypeMove}
-            mode={dock.mode}
-            onModeChange={dock.changeMode}
-            voice={
-              voiceAvailability.kind === "available" && voice.available
-                ? {
-                    status: voice.status,
-                    listening: voice.listening,
-                    subscribeVolume: voice.subscribeVolume,
-                    onToggleMicrophone: voice.toggleMicrophone,
-                    onHelpOpenChange: setVoiceHelpOpen,
-                    settings: voiceSettings,
-                    onSettingsChange: updateVoiceSettings,
-                    onOpenSystemSettings: () => void Linking.openSettings(),
-                  }
-                : undefined
-            }
-            voiceUnavailable={
-              voiceAvailability.kind === "unavailable"
-                ? {
-                    reason: voiceAvailability.reason,
-                    onRetry: dock.retry,
-                  }
-                : undefined
-            }
-            onSheetOpenChange={setDockSheetOpen}
-          />
+          <MoveInputDock {...input.dock} />
 
           {/* One hint row under the keypad at most, so the board and the
               keypad still fit the screen: the light bulb first, since it
@@ -1310,7 +1240,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           }
           onAction={() => {
             game.clearInvalidMove();
-            inputRef.current?.clear();
+            input.clear();
           }}
           // Only its own: one still fading out as the next refused move
           // comes in must not take the new snackbar with it.
