@@ -1,6 +1,9 @@
+import { after } from 'next/server';
+
 import type { MobileUpdateSharedGameRequest } from '@blindfold-chess/features/mobile-api';
 
 import { userHasProfile } from '@/lib/auth';
+import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileError,
@@ -48,7 +51,8 @@ export async function GET(request: Request, { params }: Params) {
  * (`MobileUpdateSharedGameRequest`): 200 `{ success: true }`, 404 `notFound`
  * for a game the member does not own, 403 for the terms, 422 for the field
  * and block-list errors (`updateSharedGameForOwner`). A body that is not a
- * JSON object is 400 `invalid_input`.
+ * JSON object is 400 `invalid_input`. The edited text is sent to the text
+ * check again once the response is out.
  */
 export async function PATCH(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]', async () => {
@@ -63,9 +67,9 @@ export async function PATCH(request: Request, { params }: Params) {
       Record<keyof MobileUpdateSharedGameRequest, unknown>
     >;
     const { id } = await params;
-    return sharedGameWriteResponse(
-      await updateSharedGameForOwner(auth.user.id, id, { title, description })
-    );
+    const result = await updateSharedGameForOwner(auth.user.id, id, { title, description });
+    if ('success' in result) after(() => checkGameTextNow(id));
+    return sharedGameWriteResponse(result);
   });
 }
 

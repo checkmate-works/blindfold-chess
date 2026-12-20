@@ -8,6 +8,21 @@ import { DELETE, GET, PATCH } from './route';
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
 
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+const checkGameTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
+  checkGameTextNow: (...args: unknown[]) => checkGameTextNow(...args),
+}));
+
 const getMobileSharedGame = vi.fn();
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   // Normalising the locale is the module's own (tested there); here it only marks what was read.
@@ -109,11 +124,23 @@ describe('PATCH /api/mobile/v1/games/shared/[id]', () => {
     ['notFound', 404],
     ['invalid_title', 422],
   ])('answers the edit error %s with %i', async (error, status) => {
+    afterCallbacks.length = 0;
     updateSharedGameForOwner.mockResolvedValueOnce({ error });
 
     const response = await PATCH(request('PATCH', { title: 'New' }), params);
     expect(response.status).toBe(status);
     expect(await response.json()).toEqual({ error });
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it('sends the edited text to the text check once the response is out', async () => {
+    afterCallbacks.length = 0;
+    checkGameTextNow.mockReset();
+    await PATCH(request('PATCH', { title: 'New' }), params);
+
+    expect(checkGameTextNow).not.toHaveBeenCalled();
+    for (const callback of afterCallbacks.splice(0)) await callback();
+    expect(checkGameTextNow).toHaveBeenCalledWith(ID);
   });
 
   it.each(['not json', '[1]', 'null'])('answers 400 for the body %s', async (body) => {
