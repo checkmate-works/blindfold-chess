@@ -6140,34 +6140,6 @@
     "scoreLeaderboardSection": "Ranking de Pontuação",
     "rankLabel": "Sua Posição: #{rank}",
     "notRanked": "Sem posição",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Quiz de Coordenadas — Brancas",
-        "black": "Quiz de Coordenadas — Pretas",
-        "random": "Quiz de Coordenadas — Aleatório"
-      },
-      "legal_moves": {
-        "king": "Movimentos Legais — Rei",
-        "queen": "Movimentos Legais — Dama",
-        "rook": "Movimentos Legais — Torre",
-        "bishop": "Movimentos Legais — Bispo",
-        "knight": "Movimentos Legais — Cavalo",
-        "random": "Movimentos Legais — Aleatório"
-      },
-      "square_colors": {
-        "default": "Cor das Casas"
-      },
-      "diagonal_quiz": {
-        "default": "Quiz de Diagonais"
-      },
-      "board_symmetry": {
-        "default": "Simetria do Tabuleiro"
-      },
-      "route_planner": {
-        "knight": "Planejador de Rotas — Cavalo",
-        "bishop": "Planejador de Rotas — Bispo"
-      }
-    },
     "tryChallenge": "Experimentar Este Desafio",
     "backToList": "Voltar ao Ranking",
     "viewMore": "Ver Ranking Completo",

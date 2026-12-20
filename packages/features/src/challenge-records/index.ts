@@ -29,6 +29,7 @@ export {
   isKeyedMenu,
   latestLeaderboardKey,
 } from "./keyed-menus";
+export { leaderboardBoardTitle } from "./board-title";
 export {
   type LeaderboardPeriod,
   LEADERBOARD_PAGE_SIZE,

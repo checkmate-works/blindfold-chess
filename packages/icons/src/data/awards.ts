@@ -26,6 +26,14 @@ const NUMERALS = {
 export type MedalRank = keyof typeof NUMERALS;
 
 /**
+ * Whether a 1-based rank has a medal (the podium: 1st, 2nd, 3rd). Both apps
+ * draw a leaderboard's top three rows with the medal in place of the number.
+ */
+export function isMedalRank(rank: number): rank is MedalRank {
+  return rank === 1 || rank === 2 || rank === 3;
+}
+
+/**
  * A medal on a short V-shaped ribbon, the disc as large as the grid allows:
  * with a longer ribbon the disc was too small at 16px for its numeral to
  * read. Tones: `main` the disc (the metal),

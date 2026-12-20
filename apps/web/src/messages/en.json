@@ -6140,34 +6140,6 @@
     "scoreLeaderboardSection": "Score Leaderboard",
     "rankLabel": "Your Rank: #{rank}",
     "notRanked": "Not ranked",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Coordinate Quiz — White",
-        "black": "Coordinate Quiz — Black",
-        "random": "Coordinate Quiz — Random"
-      },
-      "legal_moves": {
-        "king": "Legal Moves — King",
-        "queen": "Legal Moves — Queen",
-        "rook": "Legal Moves — Rook",
-        "bishop": "Legal Moves — Bishop",
-        "knight": "Legal Moves — Knight",
-        "random": "Legal Moves — Random"
-      },
-      "square_colors": {
-        "default": "Square Colors"
-      },
-      "diagonal_quiz": {
-        "default": "Diagonal Quiz"
-      },
-      "board_symmetry": {
-        "default": "Board Symmetry"
-      },
-      "route_planner": {
-        "knight": "Route Planner — Knight",
-        "bishop": "Route Planner — Bishop"
-      }
-    },
     "tryChallenge": "Try This Challenge",
     "backToList": "Back to Leaderboard",
     "viewMore": "View Full Leaderboard",

@@ -6140,34 +6140,6 @@
     "scoreLeaderboardSection": "Clasificación de Puntuación",
     "rankLabel": "Tu Posición: #{rank}",
     "notRanked": "Sin posición",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Cuestionario de Coordenadas — Blancas",
-        "black": "Cuestionario de Coordenadas — Negras",
-        "random": "Cuestionario de Coordenadas — Aleatorio"
-      },
-      "legal_moves": {
-        "king": "Movimientos Legales — Rey",
-        "queen": "Movimientos Legales — Dama",
-        "rook": "Movimientos Legales — Torre",
-        "bishop": "Movimientos Legales — Alfil",
-        "knight": "Movimientos Legales — Caballo",
-        "random": "Movimientos Legales — Aleatorio"
-      },
-      "square_colors": {
-        "default": "Color de Casillas"
-      },
-      "diagonal_quiz": {
-        "default": "Cuestionario de Diagonales"
-      },
-      "board_symmetry": {
-        "default": "Simetría del Tablero"
-      },
-      "route_planner": {
-        "knight": "Planificador de Rutas — Caballo",
-        "bishop": "Planificador de Rutas — Alfil"
-      }
-    },
     "tryChallenge": "Probar Este Desafío",
     "backToList": "Volver a la Clasificación",
     "viewMore": "Ver Clasificación Completa",

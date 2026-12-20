@@ -183,8 +183,6 @@ describe('ScoreLeaderboardDetailPage breadcrumb', () => {
       expect(items[2]).toEqual({
         label: 'setting.coordinate_quiz.white',
       });
-      // Regression guard: the leaf must NOT be the full cardTitle form
-      expect(items[2].label).not.toBe('cardTitle.coordinate_quiz.white');
     });
 
     it('legal_moves + knight → leaf is only the variant', async () => {

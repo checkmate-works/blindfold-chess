@@ -6140,34 +6140,6 @@
     "scoreLeaderboardSection": "スコアランキング",
     "rankLabel": "あなたの順位: 第{rank}位",
     "notRanked": "ランク外",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "座標クイズ — 白",
-        "black": "座標クイズ — 黒",
-        "random": "座標クイズ — ランダム"
-      },
-      "legal_moves": {
-        "king": "合法手 — キング",
-        "queen": "合法手 — クイーン",
-        "rook": "合法手 — ルーク",
-        "bishop": "合法手 — ビショップ",
-        "knight": "合法手 — ナイト",
-        "random": "合法手 — ランダム"
-      },
-      "square_colors": {
-        "default": "マスの色"
-      },
-      "diagonal_quiz": {
-        "default": "ダイアゴナルクイズ"
-      },
-      "board_symmetry": {
-        "default": "ボードの対称性"
-      },
-      "route_planner": {
-        "knight": "ルートプランナー — ナイト",
-        "bishop": "ルートプランナー — ビショップ"
-      }
-    },
     "tryChallenge": "この種目にチャレンジ",
     "backToList": "ランキング一覧へ戻る",
     "viewMore": "ランキングをもっと見る",
