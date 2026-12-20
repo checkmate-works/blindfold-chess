@@ -19,7 +19,9 @@ import type { PracticeCatalogEntry } from './practice-catalog';
  */
 export async function buildPracticeCards(
   locale: Locale,
-  entries: readonly PracticeCatalogEntry[]
+  entries: readonly PracticeCatalogEntry[],
+  /** The cards' title level; see `PracticeMenuCard`. */
+  headingLevel: 'h3' | 'h4' = 'h3'
 ): Promise<PracticeListItem[]> {
   const t = await getTranslations({ locale });
   const tRanks = await getTranslations({ locale, namespace: 'ranks' });
@@ -44,6 +46,7 @@ export async function buildPracticeCards(
           locale={locale}
           href={`/practice/${practice.id}`}
           labels={labels}
+          headingLevel={headingLevel}
           title={t(practice.titleKey)}
           menuType={practice.menuType}
           rank={

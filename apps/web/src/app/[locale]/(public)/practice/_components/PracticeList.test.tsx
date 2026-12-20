@@ -49,6 +49,7 @@ function renderList() {
       ]}
       allLabel="All"
       filterLabel="Filter by rank"
+      listHeading="Practice Modules"
       challengeHeading="Challenges"
       freePlayHeading="Free play"
       rankSheet={{
@@ -65,6 +66,14 @@ describe('PracticeList', () => {
   beforeEach(() => {
     query = '';
     mockReplace.mockClear();
+  });
+
+  it('opens with the section title, over the chips', () => {
+    renderList();
+
+    const title = screen.getByRole('heading', { level: 2, name: 'Practice Modules' });
+    const chips = screen.getByRole('radiogroup', { name: 'Filter by rank' });
+    expect(title.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('lists every practice under its section when no rank is chosen', () => {
@@ -93,7 +102,7 @@ describe('PracticeList', () => {
     for (const stale of ['rank=1dan', 'rank=nonsense', 'level=beginner']) {
       query = stale;
       const { unmount } = renderList();
-      expect(screen.getAllByRole('heading')).toHaveLength(2);
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
       expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
       unmount();
     }

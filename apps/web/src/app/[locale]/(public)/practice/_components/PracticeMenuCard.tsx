@@ -37,6 +37,11 @@ type Props = {
     readonly triedCount: string;
   };
   locale: string;
+  /**
+   * The title's heading level: `h3` under a section title (a module's
+   * related practice), `h4` under the practice list's subsections.
+   */
+  headingLevel?: 'h3' | 'h4';
 };
 
 /**
@@ -55,7 +60,15 @@ type Props = {
  * the badge reaches the badge. The stretched anchor has no text, so it takes
  * its accessible name from the title.
  */
-export function PracticeMenuCard({ title, menuType, href, rank, labels, locale }: Props) {
+export function PracticeMenuCard({
+  title,
+  menuType,
+  href,
+  rank,
+  labels,
+  locale,
+  headingLevel: Heading = 'h3',
+}: Props) {
   // Stable and unique per page: every module is listed exactly once.
   const titleId = `practice-card-${menuType}-title`;
 
@@ -65,7 +78,7 @@ export function PracticeMenuCard({ title, menuType, href, rank, labels, locale }
         {/* `min-w-0`: without it the title's own content is the card's
             minimum width, and on a 320px phone a long title beside the rank
             badge made the card wider than the screen. */}
-        <h3
+        <Heading
           id={titleId}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-base font-bold leading-[22px] text-foreground"
         >
@@ -76,7 +89,7 @@ export function PracticeMenuCard({ title, menuType, href, rank, labels, locale }
             className="shrink-0 text-primary"
           />
           <span>{title}</span>
-        </h3>
+        </Heading>
         {rank && (
           <div className="relative z-10 shrink-0">
             <PracticeRankBadge

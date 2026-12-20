@@ -11,6 +11,7 @@ import { RankSheet } from '@/app/[locale]/(public)/practice/_components/RankShee
 import { PracticeViewerProvider } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
 import { PRACTICE_RANK_PARAM } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
+import { SubsectionTitle } from '@/app/[locale]/_components/SubsectionTitle';
 
 /** One card, already rendered on the server, and what the list sorts it by. */
 export type PracticeListItem = {
@@ -30,6 +31,8 @@ type Props = {
   readonly allLabel: string;
   /** Accessible name of the chip row ("段級位で絞り込む"). */
   readonly filterLabel: string;
+  /** The list's heading, over the chips ("練習メニュー一覧"). */
+  readonly listHeading: string;
   readonly challengeHeading: string;
   readonly freePlayHeading: string;
   /** Each rank's introduction (its `RankGoalCard`), for the rank sheet. */
@@ -54,6 +57,7 @@ function FilteredList({
   ranks,
   allLabel,
   filterLabel,
+  listHeading,
   challengeHeading,
   freePlayHeading,
   selected,
@@ -76,6 +80,10 @@ function FilteredList({
 
   return (
     <div className="space-y-6">
+      {/* A web page's main panel opens with its section title, as on every
+          other page here; the chips and the two sections follow under it,
+          the sections as its subsections. */}
+      <SectionTitle>{listHeading}</SectionTitle>
       <FilterChips
         options={[
           { value: ALL, label: allLabel },
@@ -90,7 +98,7 @@ function FilteredList({
           // A section the filter leaves empty is not drawn, as in the app.
           section.items.length > 0 && (
             <section key={section.heading} className="space-y-3">
-              <SectionTitle>{section.heading}</SectionTitle>
+              <SubsectionTitle>{section.heading}</SubsectionTitle>
               <div className="grid gap-3 sm:grid-cols-2">
                 {section.items.map((item) => (
                   <Fragment key={item.key}>{item.card}</Fragment>
@@ -121,7 +129,8 @@ function FilterFromQuery(props: Props) {
 /**
  * The practice list, as the app's practice tab draws it: chips that narrow
  * it to one rank, over the timed challenges and the free-play drills in a
- * section each.
+ * section each. Unlike the app's tab, it opens with a section title over the
+ * chips, which is how every page's main panel on the web opens.
  *
  * @description
  * The chips are "All" and then only the ranks at least one practice belongs

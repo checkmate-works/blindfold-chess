@@ -71,7 +71,8 @@ export default async function PracticePage({ params }: Props) {
 
   // Every card is rendered here, on the server, and the filter only decides
   // which of them to show — so the prerendered HTML carries the whole list.
-  const items = await buildPracticeCards(locale, PRACTICE_CATALOG);
+  // h4: under the list's section title and its two subsections.
+  const items = await buildPracticeCards(locale, PRACTICE_CATALOG, 'h4');
   const filterRanks = practiceFilterRanks(PRACTICE_CATALOG.map((practice) => practice.menuType));
 
   // Every rank a card can carry gets its introduction rendered here, so the
@@ -112,6 +113,7 @@ export default async function PracticePage({ params }: Props) {
           }))}
           allLabel={t('practice.filter.all')}
           filterLabel={t('practice.filter.label')}
+          listHeading={t('practice.modulesTitle')}
           challengeHeading={t('practice.challengeSection')}
           freePlayHeading={t('practice.freePlaySection')}
           rankSheet={{

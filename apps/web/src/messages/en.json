@@ -2235,7 +2235,8 @@
     "rankSheet": {
       "pillLabel": "About {rank}",
       "openRank": "View rank details"
-    }
+    },
+    "modulesTitle": "Practice Modules"
   },
   "home": {
     "pageTitle": "Latest Activity",

@@ -2235,7 +2235,8 @@
     "rankSheet": {
       "pillLabel": "Sobre {rank}",
       "openRank": "Ver detalhes da faixa"
-    }
+    },
+    "modulesTitle": "Módulos de Prática"
   },
   "home": {
     "pageTitle": "Atividade Recente",

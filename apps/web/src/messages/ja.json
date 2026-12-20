@@ -2235,7 +2235,8 @@
     "rankSheet": {
       "pillLabel": "{rank}の案内を見る",
       "openRank": "この級の詳細を見る"
-    }
+    },
+    "modulesTitle": "練習メニュー一覧"
   },
   "home": {
     "pageTitle": "最新のアクティビティ",
