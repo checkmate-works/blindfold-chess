@@ -39,11 +39,16 @@ end).
   are drawn as plain text, as a comment is. Each is checked
   when it is written; the server
   sends an avatar only once its image check at upload passed it, and the line
-  draws a placeholder otherwise (`MemberAvatar`). A comment's text is sent
-  only once the server's text check has passed it (up to ten minutes after it
-  is written or edited, the viewer's own comment included), and is drawn as
-  plain text: no Markdown, no link detection, so an address a member wrote
-  cannot be tapped. Its attachments are not sent. The profile adds
+  draws a placeholder otherwise (`MemberAvatar`). An announcement's
+  comment is sent only once the server's text check has passed its text (up
+  to ten minutes after it is written or edited, the viewer's own comment
+  included); its attachments are not sent. A comment on a published game
+  is checked right after it is written or edited, and waits for the
+  periodic job (up to ten minutes) only when that check failed; other
+  members get it once the check has passed it, while the viewer's own comes
+  unchecked to them alone (`self`, `checked: false`, shown "In review").
+  Either comment is drawn as plain text: no Markdown, no link detection, so
+  an address a member wrote cannot be tapped. The profile adds
   the bio (sent once the text check has passed its current text, drawn as
   plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the
   country and the highest rank. No linked accounts: their names have no
