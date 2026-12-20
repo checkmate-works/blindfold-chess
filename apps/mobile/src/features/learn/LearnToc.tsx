@@ -1,5 +1,9 @@
 import type { RankJourney } from "@blindfold-chess/features/dojo-journey";
 import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
+import type {
+  LearnContents,
+  LearnContentsSection,
+} from "@blindfold-chess/features/practice-articles";
 import { useRouter, type Href } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,11 +19,10 @@ import {
   guideReadingProgress,
 } from "../guides/reading-progress";
 import type { GuideLocaleContent } from "../guides/types";
-import type { LearnToc as LearnTocData, LearnTocSection } from "./learn-toc";
 import { localized, type LearnArticle } from "./types";
 
 /** Grouped contents retain the rank hierarchy while giving every entry a full tap row. */
-export function LearnToc({ toc }: { toc: LearnTocData }) {
+export function LearnToc({ toc }: { toc: LearnContents<LearnArticle> }) {
   const { t, i18n } = useTranslation();
   // Read once here rather than per guide row: the hook syncs the dojo
   // record each time its screen is focused.
@@ -59,7 +62,7 @@ function RankSection({
   section,
   reading,
 }: {
-  section: LearnTocSection;
+  section: LearnContentsSection<LearnArticle>;
   reading: GuideReading;
 }) {
   const { t } = useTranslation();

@@ -1,20 +1,10 @@
 import type Ionicons from "@expo/vector-icons/Ionicons";
 
-/** The web's article categories, in the order the learn tab lists them. */
-export const LEARN_CATEGORIES = [
-  "moves",
-  "coordinates",
-  "notation",
-  "memory",
-  "practice",
-] as const;
-export type LearnCategory = (typeof LEARN_CATEGORIES)[number];
-
 /**
  * The Ionicons line icon on an article's row, by its category. Line icons
  * rather than emoji so the learn list matches the practice list (see
  * `MobilePracticeModule.icon`); keyed by `string` because an article's
- * `category` is not narrowed to `LearnCategory`.
+ * `category` is the generated data's plain string.
  */
 export const LEARN_CATEGORY_ICONS: Record<
   string,
