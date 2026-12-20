@@ -124,7 +124,7 @@ describe('published game text check cron in PostgreSQL', () => {
       deleted_at: null,
     });
     expect(await client`SELECT kind, target_id FROM admin_notifications`).toEqual([
-      { kind: 'post_text_flagged', target_id: null },
+      { kind: 'game_text_flagged', target_id: null },
     ]);
     for (const id of [anonymous, deleted, unlisted]) {
       expect((await readGame(id)).content_check_verdict).toBeNull();

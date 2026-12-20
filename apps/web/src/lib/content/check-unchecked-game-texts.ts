@@ -153,10 +153,7 @@ function judgeGames(
         if (written.length === 0) return false;
         // As for a flagged post: the verdict and the notification asking a
         // moderator to read the game are written together.
-        // TODO: a kind of its own ("Game flagged by the text check") belongs
-        // in `ADMIN_NOTIFICATION_KINDS`; until it exists the post kind is
-        // used so that a flagged game still reaches a moderator.
-        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'post_text_flagged' });
+        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_text_flagged' });
         return true;
       }),
   });
