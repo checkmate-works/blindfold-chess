@@ -27,11 +27,7 @@ import {
   SessionScreen,
   Snackbar,
 } from "../../../../components";
-import {
-  MoveInputDock,
-  type MoveInputSource,
-  useMoveInput,
-} from "../../../../features/move-input";
+import { MoveInputDock, useMoveInput } from "../../../../features/move-input";
 import {
   examProblemOf,
   examRankOf,
@@ -406,16 +402,6 @@ function PuzzleSolver({
     applyAcceptedMove(outcome);
     return true;
   };
-  // The dock is handed callbacks that keep their identity across renders,
-  // as the AI game's are; they call the latest `handleSubmit` through this
-  // ref rather than a stale copy of the session.
-  const submitRef = useRef(handleSubmit);
-  submitRef.current = handleSubmit;
-  const submitFromDock = useCallback(
-    (san: string, source: MoveInputSource): boolean =>
-      submitRef.current(san, source === "typed"),
-    [],
-  );
   // A key that changes the typed move, or a heard move put in the field,
   // takes the snackbar away: its "Edit" would wipe that move.
   const dropNotice = useCallback(() => setNotice(null), []);
@@ -424,7 +410,9 @@ function PuzzleSolver({
     fen: session.currentFen,
     enabled: !solved,
     suspended: showAnswerPromptOpen,
-    onSubmit: submitFromDock,
+    // Only a move typed in the field can be put back there by "Edit"; a
+    // spoken move played the moment it was heard left the field empty.
+    onSubmit: (san, source) => handleSubmit(san, source === "typed"),
     onEdit: dropNotice,
     ply,
     ownMove: ownMove?.ply === ply ? ownMove.san : null,

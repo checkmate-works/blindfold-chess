@@ -195,6 +195,43 @@ describe("useMoveInput", () => {
     });
   });
 
+  it("keeps the callbacks it hands on when the screen passes new ones each render, and calls the latest", () => {
+    const first = vi.fn(() => true);
+    const second = vi.fn(() => false);
+    const secondEdit = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ onSubmit, onEdit }: { onSubmit: () => boolean; onEdit: () => void }) =>
+        useMoveInput({
+          fen: "start",
+          enabled: true,
+          onSubmit,
+          onEdit,
+          ply: 0,
+          ownMove: null,
+          opponentMoveSignal: 0,
+          opponentMove: null,
+        }),
+      { initialProps: { onSubmit: first, onEdit: vi.fn() } },
+    );
+    const before = {
+      onMove: panel().onMove,
+      onHeardMove: panel().onHeardMove,
+      onSubmit: result.current.dock.onSubmit,
+      onEdit: result.current.dock.onEdit,
+    };
+    rerender({ onSubmit: second, onEdit: secondEdit });
+    expect(panel().onMove).toBe(before.onMove);
+    expect(panel().onHeardMove).toBe(before.onHeardMove);
+    expect(result.current.dock.onSubmit).toBe(before.onSubmit);
+    expect(result.current.dock.onEdit).toBe(before.onEdit);
+
+    expect(panel().onMove("a3" as AlgebraicNotation)).toBe(false);
+    expect(second).toHaveBeenCalledWith("a3", "voice");
+    expect(first).not.toHaveBeenCalled();
+    result.current.dock.onEdit?.();
+    expect(secondEdit).toHaveBeenCalledTimes(1);
+  });
+
   it("empties the field on clear", () => {
     const { result, field } = setup();
     result.current.clear();
