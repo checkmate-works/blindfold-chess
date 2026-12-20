@@ -92,9 +92,17 @@ for any SDK. The simulator runs on your computer, so the backend is reached on
 
 Without a simulator, `npx expo export --platform web` (react-native-web is a
 dev dependency) builds the app for the web; open the export in Chromium at a
-phone-sized viewport. It is good for layout and flows only: the native parts
+phone-sized viewport. `pnpm web` (`expo start --web`) serves the same with
+reloads on save. It is good for layout and flows only: the native parts
 are web fallbacks there (`NativeTabs` becomes a tab strip at the top, sheets
 and headers differ), so check those on a simulator or device.
+
+`pnpm web-smoke` keeps this working: it exports the app, opens each tab in
+headless Chromium and fails when a screen throws or draws nothing, which is
+what a native-only module does on the web. The repository's `check:changed`
+and `check:all` run it whenever `mobile` is checked, and name it as not run
+when Playwright's Chromium is missing
+(`pnpm exec playwright-core install chromium` installs it).
 
 ### Running on a physical device
 
@@ -162,6 +170,7 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm testflight`, `pnpm testflight:status`: Build for iOS on EAS and submit to TestFlight (see [Shipping to TestFlight](#shipping-to-testflight))
 - `pnpm copy-stockfish`: Copy the Stockfish engine into `assets/stockfish/` (required before the first run)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: Quality gates (Vitest for tests)
+- `pnpm web-smoke`: Export the app for the web and open each tab in headless Chromium (see [Looking at screens in a browser](#looking-at-screens-in-a-browser))
 - `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
 - `pnpm bundle-country-names`: Regenerate the country names the sign-up form lists (Hermes has no `Intl.DisplayNames`). Re-run it after `COUNTRY_CODES` or the supported locales change
 - `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
