@@ -6516,14 +6516,31 @@
   },
   "dojo": {
     "pageTitle": "Dojo",
-    "currentRankTitle": "Current Rank",
-    "nextRankTitle": "Next Rank",
-    "nextRankRequirementsComingSoon": "Requirements coming soon",
+    "currentRank": "Current rank",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}, {done} of {total}",
+    "signInNote": "An account is needed to record your rank.",
+    "signInLink": "Sign in",
+    "nextGoal": "Next goal",
+    "status": {
+      "achieved": "Earned",
+      "next": "Next",
+      "locked": "Not yet"
+    },
+    "stages": {
+      "learn": "Learn",
+      "practice": "Practice",
+      "exam": "Exam"
+    },
+    "stageExamPassed": "Passed",
+    "stageExamNotPassed": "Not yet",
+    "requirementsTitle": "Requirements",
+    "met": "Done",
+    "bestOfRequired": "Best {best} / needed {required}",
+    "challengeHint": "Take it in challenge mode",
+    "examHint": "Take the exam",
+    "journeyTitle": "Road to black belt",
     "allAchieved": "You have achieved every rank",
-    "viewAllRanks": "View all ranks",
-    "viewAllPractices": "View all practices",
-    "startAiGame": "Start a game vs the AI",
-    "viewAllGuides": "View all guides",
     "curriculum": {
       "title": "Curriculum",
       "achieved": "Achieved",
@@ -6538,13 +6555,21 @@
     },
     "help": {
       "label": "Help",
-      "overview": {
-        "title": "Dojo",
-        "description": "The curriculum is structured so that, by climbing the ranks to black belt, you build the skill to beat low-rated AI at blindfold chess."
+      "ladder": {
+        "title": "Ranks",
+        "description": "In the Dojo you earn one rank at a time, from Unranked to 1st dan, the black belt. The row of belts at the top shows where you are now."
       },
-      "viewAllRanks": {
-        "title": "All ranks",
-        "description": "Check each rank's requirements and guides from here."
+      "goal": {
+        "title": "Next goal",
+        "description": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Select one to open that stage."
+      },
+      "requirements": {
+        "title": "Requirements",
+        "description": "What the next rank asks for. Select a row to open the exercise or task that meets it. Meet them all and you earn the rank."
+      },
+      "journey": {
+        "title": "Road to black belt",
+        "description": "Every rank in order. Select a row to see what that rank teaches and what it asks for."
       }
     },
     "backToDojo": "Back to Dojo"

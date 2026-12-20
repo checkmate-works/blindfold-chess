@@ -6516,14 +6516,31 @@
   },
   "dojo": {
     "pageTitle": "Dojo",
-    "currentRankTitle": "Graduação Atual",
-    "nextRankTitle": "Próxima Graduação",
-    "nextRankRequirementsComingSoon": "Requisitos em breve",
+    "currentRank": "Faixa atual",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}, {done} de {total}",
+    "signInNote": "É preciso uma conta para registrar sua faixa.",
+    "signInLink": "Entrar",
+    "nextGoal": "Próximo objetivo",
+    "status": {
+      "achieved": "Conquistada",
+      "next": "Próxima",
+      "locked": "Pendente"
+    },
+    "stages": {
+      "learn": "Aprender",
+      "practice": "Praticar",
+      "exam": "Exame"
+    },
+    "stageExamPassed": "Aprovado",
+    "stageExamNotPassed": "Pendente",
+    "requirementsTitle": "Requisitos",
+    "met": "Concluído",
+    "bestOfRequired": "Melhor {best} / necessário {required}",
+    "challengeHint": "Faça no modo desafio",
+    "examHint": "Faça o exame",
+    "journeyTitle": "Caminho até a faixa preta",
     "allAchieved": "Você conquistou todas as graduações",
-    "viewAllRanks": "Ver todas as graduações",
-    "viewAllPractices": "Ver todas as práticas",
-    "startAiGame": "Começar uma partida contra a IA",
-    "viewAllGuides": "Ver todos os guias",
     "curriculum": {
       "title": "Currículo",
       "achieved": "Conquistado",
@@ -6538,13 +6555,21 @@
     },
     "help": {
       "label": "Ajuda",
-      "overview": {
-        "title": "Dojo",
-        "description": "O programa foi pensado para que, ao subir de graduação até a faixa preta, você desenvolva a habilidade para vencer a IA de baixa pontuação no xadrez às cegas."
+      "ladder": {
+        "title": "Faixas",
+        "description": "No Dojo você conquista uma faixa de cada vez, da primeira até o 1º dan, a faixa preta. A fileira de faixas no topo mostra onde você está agora."
       },
-      "viewAllRanks": {
-        "title": "Todas as graduações",
-        "description": "Aqui você pode conferir os requisitos e os guias de cada graduação."
+      "goal": {
+        "title": "Próximo objetivo",
+        "description": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Escolha uma etapa para abri-la."
+      },
+      "requirements": {
+        "title": "Requisitos",
+        "description": "O que a próxima faixa pede. Escolha uma linha para abrir o exercício ou a tarefa que o cumpre. Cumprindo todos, você conquista a faixa."
+      },
+      "journey": {
+        "title": "Caminho até a faixa preta",
+        "description": "Todas as faixas em ordem. Escolha uma linha para ver o que aquela faixa ensina e o que ela pede."
       }
     },
     "backToDojo": "Voltar ao Dojo"

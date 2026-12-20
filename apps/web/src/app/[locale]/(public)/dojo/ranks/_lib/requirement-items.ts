@@ -117,7 +117,7 @@ export function buildRequirementLabels(req: RankRequirement, t: InterpolatingTra
 
 /**
  * Build linked requirement entries from rank requirements for use with
- * RequirementsList / NextRankRequirements.
+ * RequirementsList and the dojo's RankRequirementList.
  *
  * Shared by rank detail page and guide last page to avoid duplicating the
  * label formatting and href construction logic. Dispatches on `req.type` —

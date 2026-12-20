@@ -7,8 +7,8 @@ import { beltColors } from "./belt";
 
 /**
  * A rank's badge: a circle painted in the belt colour with the belt icon
- * on it in white (the web's `BeltStrip`). Mukyu has no colour yet, so it is
- * a muted circle with a grey icon. A 1px `panelBorder` outline (the same frame the app's panels wear) keeps the near-black
+ * on it in white (the web's dojo draws the same badge). Mukyu has no colour
+ * yet, so it is a muted circle with a grey icon. A 1px `panelBorder` outline (the same frame the app's panels wear) keeps the near-black
  * 1dan circle visible on the dark theme.
  */
 export function BeltBadge({
