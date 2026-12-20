@@ -13,13 +13,11 @@ import type { MobileReportRequest } from '@blindfold-chess/features/mobile-api';
 /**
  * What a member can report.
  *
- * The set is deliberately limited to what the moderators can act on: a
- * topic post or reply, a shared-game comment, a profile, a chunk (型), a
- * position and a published game. Each of them can be removed by an admin
- * (soft delete) or, for a profile, reset or banned. A report on something
- * nobody can remove would be a promise the service cannot keep, so
- * repertoires are not reportable yet: a profile report or the contact form
- * covers them.
+ * The set is deliberately limited to what the moderators can act on: each
+ * type can be removed by an admin (soft delete) or, for a profile, reset or
+ * banned. A report on something nobody can remove would be a promise the
+ * service cannot keep, so repertoires are not reportable yet: a profile
+ * report or the contact form covers them.
  *
  * `game` is a published game, and what is reported is its title and
  * description — the only text in it its author wrote (the moves are what was

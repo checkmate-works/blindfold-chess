@@ -167,22 +167,18 @@ export const games = pgTable(
 
     // --- Text check of the title and description ---
     /**
-     * The SHA-256 (lowercase hex) of the text the periodic text check last
-     * judged — the title and description joined as `gameTextSql()` joins
-     * them — and what it found (`content_check_verdict`: `'passed'` or
-     * `'flagged'`). Same types and meaning as the `topic_posts` columns of
+     * The SHA-256 (lowercase hex) of the text the text check last judged,
+     * `gameTextSql()`, and what it found (`content_check_verdict`: `'passed'`
+     * or `'flagged'`). Same types and meaning as the `topic_posts` columns of
      * the same names. A game's text counts as checked only when
-     * `content_check_verdict = 'passed' AND content_check_hash =
-     * sha256(gameTextSql())` — `gameTextPassedSql()` is that predicate. Both
-     * `null` means never checked (a game published before the check, or not
-     * reached yet).
+     * `gameTextPassedSql()` holds. Both `null` means never checked (a game
+     * published before the check, or not reached yet).
      *
      * @design One verdict for the title and the description together
      * The two are written and edited together and shown together, so they
-     * are judged as one text, `title || E'\n' || coalesce(description, '')`.
-     * Two verdicts would double the calls against the check's daily budget
-     * for no difference in what the app can show: a game is shown with both
-     * or not at all.
+     * are judged as one text. Two verdicts would double the calls against the
+     * check's daily budget for no difference in what the app can show: a game
+     * is shown with both or not at all.
      *
      * @design The verdict is bound to the text it was made for
      * As for posts: editing the title or description needs no reset here.
@@ -194,28 +190,23 @@ export const games = pgTable(
      *
      * @design Judged after publishing, never while publishing
      * Publishing does not wait for the check: it would make publishing fail
-     * whenever the external service is down. The write paths only refuse the
-     * site's own list of objectionable words. Publishing and editing answer
-     * first, then judge that one game in the request's after-response work
-     * (Next.js `after()`, `checkGameTextNow`), so a game reaches the app
-     * seconds after it is written; when that work fails or the budget is
-     * spent, the periodic job (`check-unchecked-game-texts.ts`, every ten
-     * minutes) judges it instead.
+     * whenever the external service is down. The game is judged right after
+     * the response, with the cron behind it (`check-unchecked-game-texts.ts`).
      *
      * To re-judge every game under a new policy, write a migration that sets
      * both columns back to `NULL`. No index: as for posts, the unchecked rows
-     * are a short queue the job drains every ten minutes.
+     * are a short queue the cron drains.
      */
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
     /**
-     * When the periodic text check last failed to judge this game (the
-     * service threw or timed out); `null` when it has not failed since its
-     * last verdict. The job skips the game for six hours after a failure and
-     * clears the column when it writes a verdict — the same back-off as
-     * `topic_posts.content_check_failed_at`, for the same reason: every
-     * attempt spends the check's daily budget, so a text the service keeps
-     * rejecting must not stay at the head of the queue.
+     * When the text check last failed to judge this game (the service threw
+     * or timed out); `null` when it has not failed since its last verdict.
+     * The check skips the game for `TEXT_CHECK_RETRY_AFTER_HOURS` after a
+     * failure and clears the column when it writes a verdict — the same
+     * back-off as `topic_posts.content_check_failed_at`, for the same reason:
+     * every attempt spends the check's daily budget, so a text the service
+     * keeps rejecting must not stay at the head of the queue.
      */
     contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
 
@@ -253,10 +244,9 @@ export type NewGameRecord = typeof games.$inferInsert;
 
 /**
  * SQL: the text of a game that the text check judges — the title, a newline,
- * then the description (empty when there is none). The periodic job reads
- * this expression, hashes it ({@link gameTextHashSql}) and matches it again
- * before writing a verdict, so what is judged, what is hashed and what is
- * compared are one expression.
+ * then the description (empty when there is none). What is judged, what is
+ * hashed ({@link gameTextHashSql}) and what is compared before a verdict is
+ * written are this one expression.
  */
 export const gameTextSql = (): SQL<string> =>
   sql<string>`(${games.title} || E'\\n' || coalesce(${games.description}, ''))`;
@@ -362,25 +352,15 @@ export const gameComments = pgTable(
      * and what it found (`content_check_verdict`: `'passed'` or `'flagged'`).
      * Same types and meaning as the `topic_posts` and `games` columns of the
      * same names. A comment counts as checked only when
-     * `content_check_verdict = 'passed' AND content_check_hash = sha256(body)`
-     * — `gameCommentTextPassedSql()` is that predicate, and it is the filter
-     * that lets the app show a comment written by another member. Both `null`
-     * means never checked (a comment written before the check, or not reached
-     * yet).
+     * `gameCommentTextPassedSql()` holds, and that is the filter that lets
+     * the app show a comment written by another member. Both `null` means
+     * never checked (a comment written before the check, or not reached yet).
      *
      * @design Judged right after the response, with the cron behind it
-     * Writing or editing a comment answers first, then judges that one
-     * comment in the same request's after-response work (Next.js `after()`,
-     * `checkGameCommentTextNow`) and records the verdict here. The judgement
-     * is one call to the service, so the delay a ten-minute cron alone would
-     * give is only the cron's interval; running it after the response removes
-     * that delay while a write still never waits for the service and never
-     * fails because it is down. Calling the check inside the write was not
-     * done for those two reasons. When the after-response work fails, times
-     * out or finds the daily budget spent, nothing is written and the
-     * periodic job (`check-unchecked-game-comment-texts.ts`, every ten
-     * minutes) picks the comment up. The write paths still refuse only the
-     * site's own list of objectionable words.
+     * A write never waits for the service and never fails because it is
+     * down, so the check is not called inside the write: the comment is
+     * judged once the response is out, and the cron judges what that misses
+     * (`check-unchecked-game-comment-texts.ts`).
      *
      * @design The verdict is bound to the body it was made for
      * As for posts: editing a comment needs no reset here. Once the body
@@ -392,18 +372,19 @@ export const gameComments = pgTable(
      *
      * To re-judge every comment under a new policy, write a migration that
      * sets both columns back to `NULL`. No index: the unchecked rows are a
-     * short queue the job drains every ten minutes.
+     * short queue the cron drains.
      */
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
     /**
      * When the text check last failed to judge this comment (the service
      * threw or timed out); `null` when it has not failed since its last
-     * verdict. The comment stays out of the queue for six hours after a
-     * failure, and the column is cleared when a verdict is written — the same
-     * back-off as `topic_posts.content_check_failed_at`, for the same reason:
-     * every attempt spends the check's daily budget, so a text the service
-     * keeps rejecting must not stay at the head of the queue.
+     * verdict. The comment stays out of the queue for
+     * `TEXT_CHECK_RETRY_AFTER_HOURS` after a failure, and the column is
+     * cleared when a verdict is written — the same back-off as
+     * `topic_posts.content_check_failed_at`, for the same reason: every
+     * attempt spends the check's daily budget, so a text the service keeps
+     * rejecting must not stay at the head of the queue.
      */
     contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
 

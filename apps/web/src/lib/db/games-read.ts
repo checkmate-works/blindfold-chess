@@ -191,9 +191,8 @@ function mapGameRowsToListItems(rows: GameListRow[]): Promise<SharedGameListItem
  * - 'strong': strongest opponent first (unified Elo).
  * Every mode tie-breaks on id desc so paging stays stable across pages.
  *
- * Exported for the mobile API's list (`@/lib/mobile-api/shared-games`), which
- * filters the rows differently but must order them as the web gallery does,
- * so the app's three sorts mean what the web's do.
+ * Exported so that a list that filters the rows differently (the app's)
+ * still orders them as the web gallery does: a sort means the same in both.
  */
 export function sharedGamesOrderBy(sort: SharedGamesSort): SQL[] {
   if (sort === 'clean') return [sql`${games.cleanRate} DESC NULLS LAST`, desc(games.id)];

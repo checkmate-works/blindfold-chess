@@ -27,12 +27,6 @@ export type PublishGameResponse =
  * IP rate limit rather than requiring auth. A signed-in author owns the game
  * via `author_id`; an account-less author gets a manage token returned for
  * client-side storage (their only handle to later unpublish / delete / claim).
- *
- * This entry point resolves the author and the account-less author's terms
- * acceptance; everything else (ban, member terms, snapshot validation, the
- * block list, the write, notifications, ranks) is `publishGameForAuthor`,
- * which the mobile API calls too. Once the response is out, the new game's
- * title and description are sent to the text check.
  */
 export async function publishGameAction(
   input: PublishGameActionInput

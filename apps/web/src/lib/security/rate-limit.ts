@@ -374,8 +374,8 @@ export const RATE_LIMITS = {
   /**
    * Per-user limit for publishing a shared game from the app. The web's
    * publish is open to account-less authors and is limited per IP
-   * (`publishGame` in `rate-limit-ip.ts`, 5 per 10 minutes); this is the
-   * same budget per signed-in member, so the app is no way around it.
+   * (`IP_RATE_LIMITS.publishGame`); this is the same budget per signed-in
+   * member, so the app is no way around it.
    */
   publishGame: { action: 'publish_game', maxAttempts: 5, windowMs: 600_000 },
 } as const;

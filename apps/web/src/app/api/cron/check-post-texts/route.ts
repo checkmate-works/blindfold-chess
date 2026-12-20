@@ -8,17 +8,14 @@ import { checkUncheckedBios } from '@/lib/users/check-unchecked-bios';
 
 /**
  * Vercel Cron entrypoint for the text check of members' texts that have no
- * verdict for their current content: posts first (new, edited, or written
- * before the check existed), then the titles and descriptions of published
- * games, then the comments on published games, then profile bios. Every ten
- * minutes; each job judges a bounded batch and records a verdict, never
- * deleting anything — `checkUncheckedPostTexts` has the reasoning,
- * `checkUncheckedGameTexts`, `checkUncheckedGameCommentTexts` and
- * `checkUncheckedBios` what differs for their texts. Games and comments are
+ * verdict for their current content (new, edited, or written before the
+ * check existed). Each job judges a bounded batch and records a verdict,
+ * never deleting anything — `checkUncheckedPostTexts` has the reasoning, and
+ * each other job's TSDoc what differs for its texts. Games and comments are
  * also judged one at a time right after they are written; for them this run
- * picks up what that after-response check could not judge. All four spend
- * the one daily budget, so they share a run rather than having a cron each,
- * and the order is the order in which a spent budget leaves them waiting:
+ * picks up what that after-response check could not judge. The jobs spend
+ * one daily budget, so they share a run rather than having a cron each, and
+ * they run in the order in which a spent budget should leave them waiting:
  * posts are written most often, a game is published far less often, a
  * comment is left on a published game, and a bio rarely changes.
  *

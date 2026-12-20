@@ -17,11 +17,10 @@ import { requireAdmin } from '../../_lib/auth';
  * report: what members report is the game's title and description, and the
  * game is the only thing that can be removed to take them down.
  *
- * The removal is the one the game's own author does (`softDeleteSharedGame`:
- * stamps `deleted_at`, leaves `status` alone, and drops the cached replay
- * GIFs), so every read path that already hides a game its author deleted
- * hides this one too. The title, description and author are copied into the
- * audit row's metadata, which is what survives of them.
+ * The removal is the one the game's own author does (`softDeleteSharedGame`),
+ * so every read path that already hides a game its author deleted hides this
+ * one too. The title, description and author are copied into the audit
+ * row's metadata, which is what survives of them.
  *
  * The audit row is written in a transaction that is committed only after
  * the game is deleted: when the delete fails, no audit row claims it
@@ -35,8 +34,7 @@ import { requireAdmin } from '../../_lib/auth';
  *
  * A missing or already-deleted game is `removalFailed` (whose message points
  * the moderator at "Mark handled"), so repeating the call does not append a
- * second audit row for one removal. Reached only from a report's resolution,
- * which answers `removalFailed` for every failed removal anyway.
+ * second audit row for one removal.
  */
 export async function deleteGameAdmin(
   gameId: string,

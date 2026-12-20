@@ -1,19 +1,14 @@
 /**
  * A short block list for the text members publish, applied when it is
  * written and again when it is edited, on the web and from the app alike:
- *
- * - conversation bodies — topic posts and replies (comments under
- *   announcements included) through `validateContentValue`, and comments on
- *   published games (`game-comment-writes.ts`);
- * - a published game's title and description, when it is published and when
- *   its owner edits them (`findObjectionableGameText`);
- * - profile bios, when they are saved (`readBio`).
+ * conversation bodies (topic posts, replies and comments), a published
+ * game's title and description, and profile bios.
  *
  * The write is refused before anything is stored, which is the "filter
  * objectionable content before it is posted" that app-store review asks of
- * apps hosting user-generated content. The automatic text check
- * (`text-check.ts`) judges what passes this list afterwards; it is a
- * classifier, not a list, and decides what the app shows.
+ * apps hosting user-generated content. The automatic text check judges what
+ * passes this list afterwards; it is a classifier, not a list, and decides
+ * what the app shows.
  *
  * What it aims at: slurs and explicit sexual terms. Mild swearing is
  * deliberately out of scope — members venting about a blunder is ordinary

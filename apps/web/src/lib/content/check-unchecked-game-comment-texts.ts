@@ -2,10 +2,9 @@
  * Game Comment Text Check (対局コメントの検査) — judges the body of comments
  * on published games and records each verdict on the `game_comments` row:
  * one comment right after it is written or edited
- * ({@link checkGameCommentTextNow}), and every comment still without a
- * verdict for its current body every ten minutes
- * ({@link checkUncheckedGameCommentTexts}, run by `/api/cron/check-post-texts`
- * after the posts and published games and before the bios).
+ * ({@link checkGameCommentTextNow}), and, from the cron, every comment still
+ * without a verdict for its current body
+ * ({@link checkUncheckedGameCommentTexts}).
  *
  * @design Why comments are checked at all
  * The app shows comments written by other members only when they are
@@ -18,18 +17,17 @@
  * Writing or editing a comment answers first and then judges that one
  * comment in the same request's after-response work (Next.js `after()`),
  * through {@link checkGameCommentTextNow}. The judgement is a single call to
- * the service, so the up-to-ten-minute delay of a cron-only check would come
- * from nothing but the cron's interval; running it after the response
- * removes that delay while keeping both reasons the post check gives for not
- * checking in the write path: a write never waits for the service, and never
- * fails because the service is down. Calling the check inside the write was
- * not done for those two reasons. When the after-response work fails, times
- * out, is cut off, or finds the daily budget spent, it writes nothing (or
- * only the failure back-off below) and the cron judges the comment on a later
- * run. The write paths still refuse only the site's own list of
- * objectionable words. Whether the after-response work can reach the
- * service's credentials can only be seen in production; the cron is what
- * makes that question harmless.
+ * the service, so a cron-only check would delay it by nothing but the cron's
+ * interval; running it after the response removes that delay while keeping
+ * the reasons the post check gives for not checking in the write path: a
+ * write never waits for the service, and never fails because the service is
+ * down. Calling the check inside the write was not done for those reasons.
+ * When the after-response work fails, times out, is cut off, or finds the
+ * daily budget spent, it writes nothing (or only the failure back-off below)
+ * and the cron judges the comment on a later run. The write paths still
+ * refuse only the site's own list of objectionable words. Whether the
+ * after-response work can reach the service's credentials can only be seen
+ * in production; the cron is what makes that question harmless.
  *
  * @design One function for the cron and for one comment
  * {@link checkGameCommentTextNow} is the cron's work for one row: the same
@@ -41,7 +39,7 @@
  * The rules are those of `check-unchecked-post-texts.ts`, whose module TSDoc
  * has the reasoning, and the loop is the shared `judgeTextQueue`:
  * - Oldest first, {@link TEXT_CHECK_BATCH_SIZE} rows a run; the check's daily
- *   budget, shared with posts, games and bios, is what caps the cost.
+ *   budget, shared with the other text checks, is what caps the cost.
  * - A verdict is recorded, never acted on: a `flagged` comment stays on the
  *   web and is only left out of the app. Taking it down is a moderator's
  *   decision.
@@ -50,15 +48,13 @@
  *   and a run of failures ends the run.
  * - What reaches a person carries counts only, never a comment id, author or
  *   text: the admin inbox notification written with each `flagged` verdict,
- *   and the Sentry warnings `game-comment-text-check-flagged` and
- *   `game-comment-text-check-cron-failed`.
+ *   and the Sentry warnings.
  *
  * @design Which comments are queued
  * Live comments (not soft-deleted) on games anyone can see now
- * (`publiclyVisible()`: not deleted, `status = 'public'`). A comment on a
- * deleted or non-public game is shown nowhere, so judging it would spend the
- * budget on a verdict nothing reads; it is judged if the game is made public
- * again and its body has no verdict.
+ * (`publiclyVisible()`). A comment on a deleted or non-public game is shown
+ * nowhere, so judging it would spend the budget on a verdict nothing reads;
+ * it is judged if the game is made public again and its body has no verdict.
  *
  * @design The verdict is bound to the body, and is not an edit
  * The verdict is written with the hash Postgres computes over the body
@@ -103,12 +99,10 @@ export async function checkUncheckedGameCommentTexts(): Promise<CheckUncheckedGa
  * before the response: the write must not wait for the service or fail
  * with it.
  *
- * The cron's work for one row (see the module TSDoc): a deleted comment, a
- * comment on a game that is not public, a comment whose current body already
- * has a verdict, and a comment inside its failure back-off are left alone.
- * A service failure is recorded in `content_check_failed_at` as the cron
- * records it. Never throws: any other error is reported to Sentry, nothing
- * is written, and the next cron run picks the comment up.
+ * The cron's work for one row: a comment the cron's queue would skip is left
+ * alone, and a service failure is recorded as the cron records it. Never
+ * throws: any other error is reported to Sentry, nothing is written, and the
+ * next cron run picks the comment up.
  */
 export async function checkGameCommentTextNow(commentId: string): Promise<void> {
   try {
@@ -179,8 +173,8 @@ function judgeComments(
           .where(and(eq(gameComments.id, row.id), eq(gameComments.body, row.text)))
           .returning({ id: gameComments.id });
         if (written.length === 0) return false;
-        // As for a flagged post: the verdict and the notification asking a
-        // moderator to read the comment are written together.
+        // The verdict and the notification asking a moderator to read the
+        // comment are written together.
         if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_comment_text_flagged' });
         return true;
       }),

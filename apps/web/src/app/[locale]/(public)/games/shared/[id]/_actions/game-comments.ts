@@ -33,12 +33,7 @@ export type EditGameCommentResponse =
 
 export type DeleteGameCommentResponse = { success: true } | { success: false; error: string };
 
-/**
- * Post an advice comment (or reply) on a shared game (members-only). This
- * entry point authenticates and rate-limits the member, and schedules the
- * text check of the new comment once the response is out; the rules of the
- * write itself are `addGameCommentForUser`, which the mobile API calls too.
- */
+/** Post an advice comment (or reply) on a shared game (members-only). */
 export async function addGameCommentAction(
   input: AddGameCommentInput
 ): Promise<AddGameCommentResponse> {
@@ -62,11 +57,7 @@ export async function addGameCommentAction(
   }
 }
 
-/**
- * Edit one's own advice comment in place (members-only; the rules are
- * `editGameCommentForUser`). The edited text is checked again once the
- * response is out.
- */
+/** Edit one's own advice comment in place (members-only). */
 export async function editGameCommentAction(
   commentId: string,
   body: string
@@ -85,7 +76,7 @@ export async function editGameCommentAction(
   }
 }
 
-/** Delete one's own advice comment (members-only; `deleteGameCommentForUser`). */
+/** Delete one's own advice comment (members-only). */
 export async function deleteGameCommentAction(
   commentId: string
 ): Promise<DeleteGameCommentResponse> {
@@ -100,11 +91,7 @@ export async function deleteGameCommentAction(
   }
 }
 
-/**
- * Toggle a like on a shared-game comment. Reuses the generic polymorphic
- * like machinery under `target_type = 'game_comment'`
- * (`gameCommentLikeTarget`), notifying the comment's author.
- */
+/** Toggle a like on a shared-game comment, notifying the comment's author. */
 export async function toggleGameCommentLikeAction(
   commentId: string,
   _locale: string

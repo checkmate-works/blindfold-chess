@@ -161,7 +161,7 @@ describe('published game text check cron in PostgreSQL', () => {
     expect(row.content_check_verdict).toBeNull();
   });
 
-  it('marks a game the check failed on and keeps it out of the queue for six hours', async () => {
+  it('marks a game the check failed on and keeps it out of the queue during the retry back-off', async () => {
     const id = await insertGame('rejected every time', null, '2030-01-01T00:00:00Z');
     check.mockRejectedValue(new Error('input rejected'));
 

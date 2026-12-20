@@ -172,7 +172,7 @@ describe('game comment text check in PostgreSQL', () => {
     expect((await readComment(other)).content_check_verdict).toBeNull();
   });
 
-  it('marks a comment the check failed on, without moving updated_at, and keeps it out of the queue for six hours', async () => {
+  it('marks a comment the check failed on, without moving updated_at, and keeps it out of the queue during the retry back-off', async () => {
     const id = await insertComment(await insertGame(), 'rejected every time', WRITTEN_AT);
     check.mockRejectedValue(new Error('input rejected'));
 

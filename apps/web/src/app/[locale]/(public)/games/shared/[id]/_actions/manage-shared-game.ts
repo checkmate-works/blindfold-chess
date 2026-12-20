@@ -64,9 +64,8 @@ export async function deleteSharedGameAction(
  * The title and description are text other members read, so a signed-in
  * caller must have accepted the current terms. An account-less owner explicitly accepts the
  * displayed version, recorded on the private manage-token row. For the same
- * reason they are held to the block list the publish applies to the same two
- * fields (`findObjectionableGameText`), so editing is no way around it, and
- * are sent to the text check again once the response is out.
+ * reason they are held to the block list publishing applies, so editing is no
+ * way around it.
  */
 export async function updateSharedGameAction(
   input: UpdateSharedGameInput

@@ -44,7 +44,7 @@ describe('GET /api/cron/check-post-texts — auth', () => {
 
   itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockCheck });
 
-  it('runs the post check, then the published game check, then the game comment check, then the bio check, and returns all four counts when bearer matches CRON_SECRET exactly', async () => {
+  it('runs the post check, then the published game check, then the game comment check, then the bio check, and returns every count when bearer matches CRON_SECRET exactly', async () => {
     process.env.CRON_SECRET = 'super-secret';
     const order: string[] = [];
     mockCheck.mockImplementationOnce(async () => {

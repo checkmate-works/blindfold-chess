@@ -345,10 +345,9 @@ async function readPosition(id: string): Promise<ReadTarget | null> {
  * A reported published game. What is reported is the text its author wrote
  * — the title and the description — so those are the snapshot's title and
  * body; the moves are what was played and are not copied. A game is visible
- * to a member exactly while the shared-game page serves it (not deleted and
- * public, `getPublicGameAuthorId`); the admin reader still returns one that
- * has since been made non-public. An account-less game has no author, so
- * there is no one to block or ban.
+ * to a member exactly while the shared-game page serves it; the admin reader
+ * still returns one that has since been made non-public. An account-less
+ * game has no author, so there is no one to block or ban.
  */
 async function readGame(id: string): Promise<ReadTarget | null> {
   const [game] = await db

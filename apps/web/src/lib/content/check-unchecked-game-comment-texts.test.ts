@@ -40,6 +40,8 @@ type CommentRow = {
 };
 
 const RETRY_AFTER_MS = TEXT_CHECK_RETRY_AFTER_HOURS * 60 * 60 * 1000;
+/** The queue predicate binds `status` and the back-off hours before the one-row id narrowing. */
+const QUEUE_PARAM_COUNT = 2;
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
@@ -79,10 +81,8 @@ vi.mock('@/lib/db', async () => {
             where: (predicate: SQL) => {
               const query = dialect.sqlToQuery(predicate);
               state.selectWhere = query.sql;
-              // `checkGameCommentTextNow` narrows the queue with
-              // `"game_comments"."id" = $n` after the queue's own two parameters.
-              const onlyId = query.sql.includes('"game_comments"."id" = $3')
-                ? query.params[2]
+              const onlyId = query.sql.includes(`"game_comments"."id" = $${QUEUE_PARAM_COUNT + 1}`)
+                ? query.params[QUEUE_PARAM_COUNT]
                 : undefined;
               return {
                 orderBy: (...columns: SQL[]) => {
@@ -218,7 +218,7 @@ describe('checkUncheckedGameCommentTexts', () => {
       contentCheckVerdict: 'passed',
     });
     const set = state.updateSets[0]!;
-    // The three check columns, and `updated_at` set to itself: a moved
+    // The check columns, and `updated_at` set to itself: a moved
     // `updated_at` would label the comment "(edited)".
     expect(Object.keys(set).sort()).toEqual([
       'contentCheckFailedAt',
