@@ -41,7 +41,12 @@ export async function RankGoalCard({
       <div className="flex items-center gap-4">
         <BeltBadge slug={slug} size={40} />
         <div className="min-w-0 flex-1 space-y-0.5">
-          {eyebrow && <p className="text-xs font-bold text-muted-foreground">{eyebrow}</p>}
+          {/* Hidden at `lg`, where the dojo puts the same words over the card
+              as its column's heading, level with the heading of the column
+              beside it. */}
+          {eyebrow && (
+            <p className="text-xs font-bold text-muted-foreground lg:hidden">{eyebrow}</p>
+          )}
           <h2 className="text-xl font-bold text-foreground">{tRanks(`rankNames.${slug}`)}</h2>
         </div>
         {achieved && (

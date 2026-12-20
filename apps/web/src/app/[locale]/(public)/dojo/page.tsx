@@ -132,7 +132,13 @@ export default async function DojoPage({ params }: LocalePageProps) {
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
         <div className="space-y-6">
-          <div data-tour-id={TOUR_IDS.goal}>
+          <section className="lg:space-y-3" data-tour-id={TOUR_IDS.goal}>
+            {/* Two columns: the road to black belt opens with its heading, so
+                this column opens with one too, at the same height. The card's
+                caption says the same and is hidden at this width. */}
+            <h2 className="hidden text-lg font-bold text-foreground lg:block">
+              {next ? t('nextGoal') : t('currentRank')}
+            </h2>
             {next && journey ? (
               <RankGoalCard locale={locale} slug={next} eyebrow={t('nextGoal')}>
                 <RankStageProgress locale={locale} journey={journey} />
@@ -145,7 +151,7 @@ export default async function DojoPage({ params }: LocalePageProps) {
                 </p>
               </RankGoalCard>
             )}
-          </div>
+          </section>
           {journey && (
             <RankRequirementList locale={locale} journey={journey} tourId={TOUR_IDS.requirements} />
           )}
