@@ -943,22 +943,7 @@
   },
   "learn": {
     "title": "Learn Chess",
-    "description": "Educational articles and guides to improve your chess understanding",
     "practiceThis": "Practice this",
-    "relatedLearning": "Learn More",
-    "articlesTitle": "Articles",
-    "browseByCategory": "Browse by Category",
-    "articleCount": "{count, plural, one {# article} other {# articles}}",
-    "categories": {
-      "piece-movement": "Piece Movement",
-      "coordinates": "Coordinates",
-      "notation": "Notation",
-      "memory": "Memory",
-      "practice": "Practice",
-      "moves": "Piece Movement",
-      "visualization": "Visualization"
-    },
-    "categoryTitle": "{category} Articles",
     "articleNotFound": "Article Not Found",
     "previousArticle": "Previous article",
     "nextArticle": "Next article",

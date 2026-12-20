@@ -943,22 +943,7 @@
   },
   "learn": {
     "title": "チェスを学ぶ",
-    "description": "チェスの理解を深めるための教育記事とガイド",
     "practiceThis": "この記事で練習",
-    "relatedLearning": "学習する",
-    "articlesTitle": "記事一覧",
-    "browseByCategory": "カテゴリーから探す",
-    "articleCount": "{count}件の記事",
-    "categories": {
-      "piece-movement": "駒の動き",
-      "coordinates": "座標",
-      "notation": "記法",
-      "memory": "記憶",
-      "practice": "練習",
-      "moves": "駒の動き",
-      "visualization": "ビジュアライゼーション"
-    },
-    "categoryTitle": "{category}の記事",
     "articleNotFound": "記事が見つかりません",
     "previousArticle": "前の記事",
     "nextArticle": "次の記事",

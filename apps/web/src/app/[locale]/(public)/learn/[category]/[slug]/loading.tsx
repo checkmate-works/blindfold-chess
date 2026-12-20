@@ -84,12 +84,10 @@ export default function LearnArticleLoading() {
 
         <Divider />
 
-        {/* Breadcrumb: [Home logo] / Learn / <category> / <article title>.
-            The category and article title are data-driven — bar placeholders.
+        {/* Breadcrumb: [Home logo] / Learn / <article title>.
+            The article title is data-driven — a bar placeholder.
             Mirrors `learn/[category]/[slug]/page.tsx`'s Breadcrumb. */}
-        <BreadcrumbSkeleton
-          crumbs={[{ label: tNav('learn') }, { widthClass: 'w-24' }, { widthClass: 'w-40' }]}
-        />
+        <BreadcrumbSkeleton crumbs={[{ label: tNav('learn') }, { widthClass: 'w-40' }]} />
       </PagePanel>
     </div>
   );

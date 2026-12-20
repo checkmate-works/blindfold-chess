@@ -11,8 +11,7 @@ import { createContentManager } from '@/app/[locale]/(public)/_lib/content-manag
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { contentRegistry, metadataRegistry } from './content-registry';
-import type { Article, ArticleCategory, ArticleMetadata } from './types';
-import { ARTICLE_CATEGORIES } from './types';
+import type { Article, ArticleMetadata } from './types';
 
 const learnContentManager = createContentManager<ArticleMetadata>({
   metadataRegistry,
@@ -55,48 +54,6 @@ export async function getAllArticles(locale: Locale): Promise<ArticleMetadata[]>
  */
 export function getLearnArticleAvailableLocales(slug: string): Locale[] {
   return learnContentManager.getAvailableLocales(slug);
-}
-
-/**
- * Get all available categories
- * @returns Array of category strings
- */
-export function getAvailableCategories(): ArticleCategory[] {
-  return Object.values(ARTICLE_CATEGORIES);
-}
-
-/**
- * Get articles filtered by category
- * @param category - The category to filter by
- * @param locale - Locale
- * @returns Array of article metadata matching the category
- */
-export async function getArticlesByCategory(
-  category: ArticleCategory,
-  locale: Locale
-): Promise<ArticleMetadata[]> {
-  const allArticles = await getAllArticles(locale);
-  return allArticles.filter((article) => article.category === category);
-}
-
-/**
- * Get count of articles per category
- * @param locale - Locale
- * @returns Record of category to count
- */
-export async function getCategoryCounts(locale: Locale): Promise<Record<ArticleCategory, number>> {
-  const allArticles = await getAllArticles(locale);
-
-  // Totality comes from the category list itself, not from a zero-fill pass
-  // behind an `as` cast: with the cast, dropping the fill (or missing a
-  // category in it) made `counts[category]++` evaluate `undefined + 1`, and
-  // `NaN` rendered straight into the category chips with no compile error.
-  return Object.fromEntries(
-    Object.values(ARTICLE_CATEGORIES).map((category) => [
-      category,
-      allArticles.filter((article) => article.category === category).length,
-    ])
-  ) as Record<ArticleCategory, number>;
 }
 
 /**

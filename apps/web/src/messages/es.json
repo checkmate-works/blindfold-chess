@@ -943,22 +943,7 @@
   },
   "learn": {
     "title": "Aprende Ajedrez",
-    "description": "Artículos educativos y guías para mejorar tu comprensión del ajedrez",
     "practiceThis": "Practica esto",
-    "relatedLearning": "Aprende Más",
-    "articlesTitle": "Artículos",
-    "browseByCategory": "Explorar por Categoría",
-    "articleCount": "{count, plural, one {# artículo} other {# artículos}}",
-    "categories": {
-      "piece-movement": "Movimiento de Piezas",
-      "coordinates": "Coordenadas",
-      "notation": "Notación",
-      "memory": "Memoria",
-      "practice": "Práctica",
-      "moves": "Movimiento de Piezas",
-      "visualization": "Visualización"
-    },
-    "categoryTitle": "Artículos de {category}",
     "articleNotFound": "Artículo No Encontrado",
     "previousArticle": "Artículo anterior",
     "nextArticle": "Siguiente artículo",

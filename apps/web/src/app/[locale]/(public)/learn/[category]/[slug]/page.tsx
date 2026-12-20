@@ -126,8 +126,6 @@ export default async function LearnArticlePage({ params }: Props) {
         locale={locale}
         breadcrumb={[
           { label: t('navigation.learn'), href: '/learn' },
-          // learn.categories.<ArticleCategory>: learn.categories.notation, learn.categories.coordinates, learn.categories.moves, learn.categories.memory, learn.categories.practice (ARTICLE_CATEGORIES; the route param must equal article.metadata.category, checked above)
-          { label: t(`learn.categories.${category}`), href: `/learn/${category}` },
           { label: article.metadata.title },
         ]}
       >

@@ -943,22 +943,7 @@
   },
   "learn": {
     "title": "Aprenda Xadrez",
-    "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
     "practiceThis": "Pratique isto",
-    "relatedLearning": "Aprenda Mais",
-    "articlesTitle": "Artigos",
-    "browseByCategory": "Explorar por Categoria",
-    "articleCount": "{count, plural, one {# artigo} other {# artigos}}",
-    "categories": {
-      "piece-movement": "Movimento de Peças",
-      "coordinates": "Coordenadas",
-      "notation": "Notação",
-      "memory": "Memória",
-      "practice": "Prática",
-      "moves": "Movimento de Peças",
-      "visualization": "Visualização"
-    },
-    "categoryTitle": "Artigos de {category}",
     "articleNotFound": "Artigo Não Encontrado",
     "previousArticle": "Artigo anterior",
     "nextArticle": "Próximo artigo",

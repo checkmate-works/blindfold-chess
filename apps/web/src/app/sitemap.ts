@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sections: MetadataRoute.Sitemap[] = [
     buildRootEntry(now),
     buildStaticPageEntries(now),
-    await buildLearnArticleEntries(now),
+    await buildLearnArticleEntries(),
     await buildManualSectionEntries(now),
     await buildGlossaryEntries(now),
     await buildArticleEntries(now),
