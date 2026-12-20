@@ -8,6 +8,7 @@ import {
   ALL_LEADERBOARD_ENTRIES,
   VALID_PERIODS,
 } from '@/app/[locale]/(public)/leaderboard/_lib/types';
+import { getOwnExpRank } from '@/app/[locale]/(public)/leaderboard/exp/_lib/own-exp-rank';
 
 /**
  * The signed-in user's own rank on each challenge leaderboard for
@@ -17,8 +18,11 @@ import {
  * only the user's own rows; other members' rows are read one board at a time
  * from `GET /leaderboard/entries`.
  *
- * `boards` was added after `ranks`; an older app ignores it, so no minimum
- * app version is needed for it.
+ * `expRank` is the user's own place in the Exp ranking for the same period,
+ * for the list's Exp row.
+ *
+ * `boards` and then `expRank` were added after `ranks`; an older app ignores
+ * them, so no minimum app version is needed for either.
  */
 export async function GET(request: Request) {
   return withMobileErrors('leaderboard/ranks', async () => {
@@ -26,8 +30,16 @@ export async function GET(request: Request) {
     if (!auth.ok) return auth.response;
     const requested = new URL(request.url).searchParams.get('period');
     const period = VALID_PERIODS.find((p) => p === requested) ?? 'all-time';
-    const ranks = await getUserRanks(auth.user.id, period);
-    const body: MobileLeaderboardRanksResponse = { period, ranks, boards: ALL_LEADERBOARD_ENTRIES };
+    const [ranks, expRank] = await Promise.all([
+      getUserRanks(auth.user.id, period),
+      getOwnExpRank(auth.user.id, period),
+    ]);
+    const body: MobileLeaderboardRanksResponse = {
+      period,
+      ranks,
+      boards: ALL_LEADERBOARD_ENTRIES,
+      expRank,
+    };
     return mobileJson(body);
   });
 }

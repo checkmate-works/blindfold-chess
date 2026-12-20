@@ -17,9 +17,11 @@ type PlayerInfo = {
 type Props = {
   row: PlayerInfo;
   locale: string;
+  /** A line under the name (a score row's "3 wrong · 1:15"). */
+  details?: string;
 };
 
-export function PlayerCell({ row, locale }: Props) {
+export function PlayerCell({ row, locale, details }: Props) {
   const tCommon = useTranslations('Common');
   const name = resolveAuthorName(row, { fallback: tCommon('anonymousUser') });
 
@@ -44,6 +46,11 @@ export function PlayerCell({ row, locale }: Props) {
         <span className="text-sm font-medium text-foreground truncate block group-hover:text-link-primary transition-colors">
           {name}
         </span>
+        {details && (
+          <span className="block truncate text-xs text-muted-foreground tabular-nums">
+            {details}
+          </span>
+        )}
       </div>
     </>
   );

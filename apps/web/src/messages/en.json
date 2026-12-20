@@ -6072,9 +6072,9 @@
     "moduleLabel": "Practice module",
     "settingLabel": "Setting",
     "period": {
-      "all-time": "All Time",
-      "weekly": "Weekly",
-      "monthly": "Monthly"
+      "all-time": "All time",
+      "weekly": "This week",
+      "monthly": "This month"
     },
     "module": {
       "coordinate_quiz": "Coordinate Quiz",
@@ -6113,13 +6113,15 @@
       "rank": "Rank",
       "player": "Player",
       "score": "Score",
-      "miss": "Miss"
+      "miss": "Miss",
+      "actions": "Actions"
     },
     "emptyState": "No scores recorded yet. Be the first to set a record!",
-    "yourRank": "You",
+    "yourRow": "Your rank",
+    "incorrect": "{count} wrong",
     "hiddenNotice": "You're hidden from leaderboards by your privacy settings.",
     "optOutLink": "Hide my rank",
-    "moduleFilterLabel": "Module filter",
+    "moduleFilterLabel": "Filter by practice",
     "moduleFilter": {
       "all": "All",
       "coordinate_quiz": "Coordinate Quiz",
@@ -6129,37 +6131,11 @@
       "board_symmetry": "Board Symmetry",
       "route_planner": "Route Planner"
     },
-    "scoreLeaderboardSection": "Score Leaderboard",
     "rankLabel": "Your Rank: #{rank}",
     "notRanked": "Not ranked",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Coordinate Quiz — White",
-        "black": "Coordinate Quiz — Black",
-        "random": "Coordinate Quiz — Random"
-      },
-      "legal_moves": {
-        "king": "Legal Moves — King",
-        "queen": "Legal Moves — Queen",
-        "rook": "Legal Moves — Rook",
-        "bishop": "Legal Moves — Bishop",
-        "knight": "Legal Moves — Knight",
-        "random": "Legal Moves — Random"
-      },
-      "square_colors": {
-        "default": "Square Colors"
-      },
-      "diagonal_quiz": {
-        "default": "Diagonal Quiz"
-      },
-      "board_symmetry": {
-        "default": "Board Symmetry"
-      },
-      "route_planner": {
-        "knight": "Route Planner — Knight",
-        "bishop": "Route Planner — Bishop"
-      }
-    },
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Tap a leaderboard to see every player's rank.",
     "tryChallenge": "Try This Challenge",
     "backToList": "Back to Leaderboard",
     "viewMore": "View Full Leaderboard",
@@ -6170,9 +6146,19 @@
       "description": "Create a free account to track your scores and compete with other players.",
       "cta": "Sign Up Free"
     },
-    "tabs": {
-      "score": "Score",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "Report or block {name}",
+      "report": "Report",
+      "block": "Block",
+      "blockDescription": "You and this member stop seeing each other: on leaderboards, in feeds and on profiles. Neither of you can follow or notify the other.",
+      "blocked": "Blocked {name}.",
+      "undo": "Undo",
+      "close": "Close",
+      "errors": {
+        "userNotFound": "This member is no longer available.",
+        "rateLimited": "You're doing that too often. Please wait a moment and try again.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "expLeaderboard": {

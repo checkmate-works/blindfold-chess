@@ -1429,7 +1429,16 @@
     "actionsFor": "Report or block {{name}}",
     "note": "Names are the ones members chose. Use ⋯ on a row to report a name or block a member. We review reports within 24 hours.",
     "contact": "Contact us",
-    "listNote": "Tap a leaderboard to see every player's rank."
+    "listNote": "Tap a leaderboard to see every player's rank.",
+    "filterLabel": "Filter by practice",
+    "tryChallenge": "Try This Challenge"
+  },
+  "expLeaderboard": {
+    "title": "Exp Leaderboard",
+    "level": "Level {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "No one has earned Exp in this period yet.",
+    "listNote": "The 50 players who earned the most Exp in the period. A player's level comes from all of their Exp."
   },
   "moderation": {
     "report": {

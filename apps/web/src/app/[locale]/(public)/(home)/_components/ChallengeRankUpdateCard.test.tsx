@@ -63,7 +63,9 @@ vi.mock('@/app/[locale]/(public)/topics/_lib/relative-time', () => ({
   formatRelativeTime: () => '2 hours ago',
 }));
 
-vi.mock('@blindfold-chess/icons', () => ({
+vi.mock('@blindfold-chess/icons', async (importOriginal) => ({
+  // The real podium rule, so the card's medal-or-number choice is tested.
+  isMedalRank: (await importOriginal<typeof import('@blindfold-chess/icons')>()).isMedalRank,
   ChessPieceIcon: ({ type, color, size }: { type: string; color: string; size: number }) => (
     <svg data-testid="chess-piece-icon" data-type={type} data-color={color} data-size={size} />
   ),

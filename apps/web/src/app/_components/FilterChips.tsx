@@ -1,5 +1,7 @@
 'use client';
 
+import { FILTER_CHIP_ROW_CLASS_NAME, filterChipClassName } from './filter-chip-style';
+
 type FilterChipOption<T extends string> = {
   value: T;
   label: string;
@@ -33,11 +35,7 @@ export function FilterChips<T extends string>({
   ariaLabel,
 }: Props<T>) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className="flex gap-2 overflow-x-auto [scrollbar-width:none]"
-    >
+    <div role="radiogroup" aria-label={ariaLabel} className={FILTER_CHIP_ROW_CLASS_NAME}>
       {options.map((option) => {
         const on = option.value === selected;
         return (
@@ -47,11 +45,7 @@ export function FilterChips<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onSelect(option.value)}
-            className={`h-9 min-w-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              on
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card text-muted-foreground hover:bg-muted'
-            }`}
+            className={filterChipClassName(on)}
           >
             {option.label}
           </button>

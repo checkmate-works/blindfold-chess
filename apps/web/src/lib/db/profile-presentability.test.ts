@@ -25,7 +25,7 @@ const OTHER_PROFILE_JOINS: Record<string, string> = {
   'src/app/[locale]/(public)/u/[username]/followers/_lib/queries.ts':
     'filtered by profilePresentable',
   'src/app/_lib/sitemap/problems.ts': 'filtered by profilePresentable',
-  'src/app/[locale]/(public)/leaderboard/exp/_actions/getExpLeaderboard.ts':
+  'src/app/[locale]/(public)/leaderboard/exp/_lib/exp-ranking.ts':
     'keeps the row, selects maskedSocialAuthorColumns()',
   'src/lib/db/challenge-queries.ts': 'keeps the row, selects maskedSocialAuthorColumns()',
   'src/lib/db/announcement-likes.ts': 'admin-only likers list',

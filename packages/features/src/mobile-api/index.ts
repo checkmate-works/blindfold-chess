@@ -298,6 +298,12 @@ export type MobileLeaderboardRanksResponse = {
   period: LeaderboardPeriod;
   ranks: MobileOwnRank[];
   boards?: MobileLeaderboardBoard[];
+  /**
+   * The user's place in the Exp ranking in `period` (1-based, ranked as
+   * `GET /leaderboard/exp` ranks), `null` when they have none. Added after
+   * `boards`: absent from an older server, which the app draws as no place.
+   */
+  expRank?: number | null;
 };
 
 /**
@@ -450,6 +456,48 @@ export type MobileLeaderboardPageResponse = {
    * or when the viewer has no place on this board.
    */
   viewerEntry: MobileLeaderboardEntry | null;
+  /** The viewer opted out of the leaderboards, so they have no row. */
+  viewerHidden: boolean;
+};
+
+/** One row of the Exp ranking. */
+export type MobileExpLeaderboardEntry = {
+  /** 1-based over the whole ranking, shared by equal Exp (1, 2, 2, 4). */
+  rank: number;
+  /** Exp earned in the period: all of it for `all-time`. */
+  totalExp: number;
+  /** The level of the member's cumulative Exp, whatever the period. */
+  level: number;
+  /**
+   * `null` for a member whose profile is private, and on the viewer's own
+   * row (`self`), as on {@link MobileLeaderboardEntry}.
+   */
+  player: MobileLeaderboardPlayer | null;
+  /** The row is the signed-in member's own. */
+  self: boolean;
+};
+
+/**
+ * `GET /leaderboard/exp?period=&page=`: one page of the Exp ranking as the
+ * signed-in member sees it. The ranking is the web's: its top 50 for the
+ * period. As on a challenge board, members in a block relationship with the
+ * viewer are left out of `entries` while ranks and `totalCount` stay the
+ * ranking's own, so ask for the next page while `page * pageSize <
+ * totalCount`.
+ */
+export type MobileExpLeaderboardPageResponse = {
+  period: LeaderboardPeriod;
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  entries: MobileExpLeaderboardEntry[];
+  /**
+   * The viewer's own row when it is not among this page's `entries`: from
+   * the listed 50 when they are on another page, else ranked over every
+   * member. `null` when it is among `entries`, or the viewer earned no Exp
+   * in the period.
+   */
+  viewerEntry: MobileExpLeaderboardEntry | null;
   /** The viewer opted out of the leaderboards, so they have no row. */
   viewerHidden: boolean;
 };

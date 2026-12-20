@@ -6072,9 +6072,9 @@
     "moduleLabel": "Módulo de prática",
     "settingLabel": "Configuração",
     "period": {
-      "all-time": "Todos os Tempos",
-      "weekly": "Semanal",
-      "monthly": "Mensal"
+      "all-time": "Todo o período",
+      "weekly": "Esta semana",
+      "monthly": "Este mês"
     },
     "module": {
       "coordinate_quiz": "Quiz de Coordenadas",
@@ -6113,13 +6113,15 @@
       "rank": "Posição",
       "player": "Jogador",
       "score": "Pontuação",
-      "miss": "Erros"
+      "miss": "Erros",
+      "actions": "Ações"
     },
     "emptyState": "Ainda não há pontuações registradas. Seja o primeiro a estabelecer um recorde!",
-    "yourRank": "Você",
+    "yourRow": "Sua posição",
+    "incorrect": "{count} erros",
     "hiddenNotice": "Suas configurações de privacidade ocultam você do ranking.",
     "optOutLink": "Ocultar minha posição",
-    "moduleFilterLabel": "Filtro de módulo",
+    "moduleFilterLabel": "Filtrar por prática",
     "moduleFilter": {
       "all": "Todos",
       "coordinate_quiz": "Quiz de Coordenadas",
@@ -6129,37 +6131,11 @@
       "board_symmetry": "Simetria do Tabuleiro",
       "route_planner": "Planejador de Rotas"
     },
-    "scoreLeaderboardSection": "Ranking de Pontuação",
     "rankLabel": "Sua Posição: #{rank}",
     "notRanked": "Sem posição",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Quiz de Coordenadas — Brancas",
-        "black": "Quiz de Coordenadas — Pretas",
-        "random": "Quiz de Coordenadas — Aleatório"
-      },
-      "legal_moves": {
-        "king": "Movimentos Legais — Rei",
-        "queen": "Movimentos Legais — Dama",
-        "rook": "Movimentos Legais — Torre",
-        "bishop": "Movimentos Legais — Bispo",
-        "knight": "Movimentos Legais — Cavalo",
-        "random": "Movimentos Legais — Aleatório"
-      },
-      "square_colors": {
-        "default": "Cor das Casas"
-      },
-      "diagonal_quiz": {
-        "default": "Quiz de Diagonais"
-      },
-      "board_symmetry": {
-        "default": "Simetria do Tabuleiro"
-      },
-      "route_planner": {
-        "knight": "Planejador de Rotas — Cavalo",
-        "bishop": "Planejador de Rotas — Bispo"
-      }
-    },
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "tryChallenge": "Experimentar Este Desafio",
     "backToList": "Voltar ao Ranking",
     "viewMore": "Ver Ranking Completo",
@@ -6170,9 +6146,19 @@
       "description": "Crie uma conta gratuita para acompanhar suas pontuações e competir com outros jogadores.",
       "cta": "Cadastro Gratuito"
     },
-    "tabs": {
-      "score": "Pontuação",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "Denunciar ou bloquear {name}",
+      "report": "Denunciar",
+      "block": "Bloquear",
+      "blockDescription": "Você e este usuário deixam de se ver: nos rankings, nos feeds e nos perfis. Nenhum dos dois pode seguir ou notificar o outro.",
+      "blocked": "{name} foi bloqueado.",
+      "undo": "Desfazer",
+      "close": "Fechar",
+      "errors": {
+        "userNotFound": "Este usuário não está mais disponível.",
+        "rateLimited": "Você está fazendo isso com muita frequência. Aguarde um momento e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
+      }
     }
   },
   "expLeaderboard": {

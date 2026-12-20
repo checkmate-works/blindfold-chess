@@ -1429,7 +1429,16 @@
     "actionsFor": "Denunciar ou bloquear {{name}}",
     "note": "Os nomes são os que cada usuário escolheu. Use ⋯ em uma linha para denunciar um nome ou bloquear um usuário. Analisamos as denúncias em até 24 horas.",
     "contact": "Fale conosco",
-    "listNote": "Toque em um ranking para ver a posição de cada jogador."
+    "listNote": "Toque em um ranking para ver a posição de cada jogador.",
+    "filterLabel": "Filtrar por prática",
+    "tryChallenge": "Experimentar Este Desafio"
+  },
+  "expLeaderboard": {
+    "title": "Ranking de Exp",
+    "level": "Nível {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "Ninguém ganhou Exp neste período ainda.",
+    "listNote": "Os 50 jogadores que mais ganharam Exp no período. O nível de cada jogador vem de toda a sua Exp."
   },
   "moderation": {
     "report": {

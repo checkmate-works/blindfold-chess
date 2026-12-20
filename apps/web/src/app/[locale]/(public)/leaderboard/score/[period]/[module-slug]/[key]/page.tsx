@@ -3,8 +3,8 @@
  *
  * @description
  * Canonical category-first detail view for a single module+setting. Shows a
- * paginated table, a "Try This Challenge" CTA, and a back link to the middle
- * hub (which preserves the module selection).
+ * paginated table and a "Try This Challenge" CTA; the breadcrumb leads back to
+ * the middle hub (which preserves the module selection).
  *
  * @flow
  * - SectionTitle (module + period label)
@@ -21,13 +21,11 @@
  *   that WebKit behaviour is in the field; see `HistoryTraversalRecovery`
  *   for the runtime mitigation covering the remaining cases.
  * - Paginated leaderboard table
- * - Full-width Try This Challenge CTA
- * - Back link to the middle hub `/leaderboard/score/[period]/[module-slug]`
+ * - Full-width Try This Challenge CTA (the mobile app's board has the same)
+ * - Breadcrumb, whose middle item leads back to the module's list
  */
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-
-import { Link } from '@/i18n/routing';
 
 import { getOptionalUser } from '@/lib/auth';
 import { parsePageParam } from '@/lib/pagination';
@@ -36,6 +34,7 @@ import { getLeaderboard } from '@/app/[locale]/(public)/leaderboard/_actions/get
 import { LeaderboardDetailContent } from '@/app/[locale]/(public)/leaderboard/_components';
 import { ChallengeLink } from '@/app/[locale]/(public)/leaderboard/_components/ChallengeLink';
 import { PeriodTabs } from '@/app/[locale]/(public)/leaderboard/_components/PeriodTabs';
+import { boardTitle } from '@/app/[locale]/(public)/leaderboard/_lib/board-title';
 import {
   type LeaderboardModule,
   type LeaderboardPeriod,
@@ -94,8 +93,7 @@ export async function generateMetadata({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: 'leaderboard' });
 
-  // leaderboard.cardTitle.<LeaderboardModule>.<key>: leaderboard.cardTitle.coordinate_quiz.white, leaderboard.cardTitle.coordinate_quiz.black, leaderboard.cardTitle.coordinate_quiz.random, leaderboard.cardTitle.legal_moves.king, leaderboard.cardTitle.legal_moves.queen, leaderboard.cardTitle.legal_moves.rook, leaderboard.cardTitle.legal_moves.bishop, leaderboard.cardTitle.legal_moves.knight, leaderboard.cardTitle.legal_moves.random, leaderboard.cardTitle.square_colors.default, leaderboard.cardTitle.diagonal_quiz.default, leaderboard.cardTitle.board_symmetry.default, leaderboard.cardTitle.route_planner.knight, leaderboard.cardTitle.route_planner.bishop (LEADERBOARD_KEYS, enforced by validateParams)
-  const title = t(`cardTitle.${validated.module}.${validated.key}`);
+  const title = boardTitle(t, validated.module, validated.key);
   // leaderboard.period.<LeaderboardPeriod>: leaderboard.period.all-time, leaderboard.period.weekly, leaderboard.period.monthly (VALID_PERIODS)
   const periodLabel = t(`period.${validated.period}`);
 
@@ -131,22 +129,11 @@ export default async function ScoreLeaderboardDetailPage({ params, searchParams 
   //   2. Module middle hub (score/[period]/[module-slug])
   //   3. Variant leaf (only for modules that have multiple keys)
   //
-  // Previously the leaf used `cardTitle.${module}.${key}` which is the
-  // full "Module — Variant" string (e.g. "Route Planner — Bishop"). That
-  // duplicated the module name that already sits at position 2. For
-  // modules with only a `default` key (square_colors, diagonal_quiz,
-  // board_symmetry) it produced a two-in-a-row duplicate of the module
-  // name instead.
-  //
-  // New rule:
-  //   - `key === 'default'` → no leaf at all (breadcrumb ends at the hub)
-  //   - otherwise         → leaf = variant-only label from
-  //                         `leaderboard.setting.${module}.${key}`
-  //
-  // `cardTitle.*` is still used elsewhere (page `<SectionTitle>` text,
-  // `generateMetadata` page title) and is intentionally left untouched
-  // there — the full form reads naturally as a page title, only the
-  // breadcrumb leaf needs dedup.
+  // The leaf is the variant alone (`leaderboard.setting.${module}.${key}`),
+  // not the full board name: the module's name is already item 2, and a
+  // module with only a `default` key gets no leaf at all, so the trail never
+  // names the module twice. The full board name (`boardTitle`) is the page's
+  // SectionTitle and `generateMetadata` title, where it reads naturally.
   const breadcrumbItems: { label: string; href?: string }[] = [
     { label: t('title'), href: `/leaderboard/score/${validated.period}` },
     {
@@ -186,29 +173,7 @@ export default async function ScoreLeaderboardDetailPage({ params, searchParams 
         }
       />
 
-      {/*
-        Group the CTA and its back link so their mutual gap is `space-y-4`
-        (16px), matching the button-then-link pattern used elsewhere. Left as
-        two separate panel children, the panel's `space-y-8` would win over the
-        back link's own margin and blow the gap out to 32px.
-
-        Back link targets the middle hub (the module-filtered grid), so the user
-        lands back on the module they were looking at rather than the unfiltered
-        score top.
-      */}
-      <div className="space-y-4">
-        <ChallengeLink locale={locale} module={validated.module} settingKey={validated.key} />
-
-        <div className="text-center">
-          <Link
-            href={`/leaderboard/score/${validated.period}/${validated.moduleSlug}`}
-            locale={locale}
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('backToList')}
-          </Link>
-        </div>
-      </div>
+      <ChallengeLink locale={locale} module={validated.module} settingKey={validated.key} />
 
       {/* Mirror `PageLayout`'s trailing block — see PageLayout.tsx. */}
       <div className="!mt-4 space-y-4">

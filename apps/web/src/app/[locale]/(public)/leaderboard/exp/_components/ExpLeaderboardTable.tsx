@@ -8,7 +8,7 @@ import {
   LeaderboardTableShell,
 } from '../../_components/LeaderboardTableShell';
 import { leaderboardRowClassName } from '../../_lib/leaderboard-row-style';
-import type { ExpLeaderboardRow } from '../_actions/getExpLeaderboard';
+import type { ExpLeaderboardRow } from '../_lib/exp-ranking';
 
 type Props = {
   rows: ExpLeaderboardRow[];

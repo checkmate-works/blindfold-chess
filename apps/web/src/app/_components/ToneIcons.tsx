@@ -39,10 +39,7 @@ const MEDAL_CLASSES: Record<MedalRank, string> = {
   3: 'text-podium-bronze fill-medal-ribbon stroke-podium-bronze-deep',
 };
 
-/** Whether a 1-based rank has a medal (the podium: 1st, 2nd, 3rd). */
-export function isMedalRank(rank: number): rank is MedalRank {
-  return rank === 1 || rank === 2 || rank === 3;
-}
+export { isMedalRank } from '@blindfold-chess/icons';
 
 /** 🥇🥈🥉: a gold, silver or bronze medal with its numeral. */
 export function MedalMark({

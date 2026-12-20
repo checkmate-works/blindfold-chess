@@ -6072,9 +6072,9 @@
     "moduleLabel": "練習モジュール",
     "settingLabel": "設定",
     "period": {
-      "all-time": "総合",
-      "weekly": "週間",
-      "monthly": "月間"
+      "all-time": "全期間",
+      "weekly": "今週",
+      "monthly": "今月"
     },
     "module": {
       "coordinate_quiz": "座標クイズ",
@@ -6113,15 +6113,17 @@
       "rank": "順位",
       "player": "プレイヤー",
       "score": "スコア",
-      "miss": "ミス"
+      "miss": "ミス",
+      "actions": "操作"
     },
     "emptyState": "まだスコアが記録されていません。最初の記録を作りましょう！",
-    "yourRank": "あなた",
+    "yourRow": "あなたの順位",
+    "incorrect": "{count} 問ミス",
     "hiddenNotice": "プライバシー設定により、ランキングに表示されていません。",
     "optOutLink": "順位を非表示にする",
-    "moduleFilterLabel": "モジュールフィルター",
+    "moduleFilterLabel": "練習で絞り込む",
     "moduleFilter": {
-      "all": "全",
+      "all": "すべて",
       "coordinate_quiz": "座標クイズ",
       "legal_moves": "合法手",
       "square_colors": "マスの色",
@@ -6129,37 +6131,11 @@
       "board_symmetry": "ボードの対称性",
       "route_planner": "ルートプランナー"
     },
-    "scoreLeaderboardSection": "スコアランキング",
     "rankLabel": "あなたの順位: 第{rank}位",
     "notRanked": "ランク外",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "座標クイズ — 白",
-        "black": "座標クイズ — 黒",
-        "random": "座標クイズ — ランダム"
-      },
-      "legal_moves": {
-        "king": "合法手 — キング",
-        "queen": "合法手 — クイーン",
-        "rook": "合法手 — ルーク",
-        "bishop": "合法手 — ビショップ",
-        "knight": "合法手 — ナイト",
-        "random": "合法手 — ランダム"
-      },
-      "square_colors": {
-        "default": "マスの色"
-      },
-      "diagonal_quiz": {
-        "default": "ダイアゴナルクイズ"
-      },
-      "board_symmetry": {
-        "default": "ボードの対称性"
-      },
-      "route_planner": {
-        "knight": "ルートプランナー — ナイト",
-        "bishop": "ルートプランナー — ビショップ"
-      }
-    },
+    "rankValue": "{rank}位",
+    "noRank": "—",
+    "listNote": "ランキングをタップすると、全プレイヤーの順位を表示します。",
     "tryChallenge": "この種目にチャレンジ",
     "backToList": "ランキング一覧へ戻る",
     "viewMore": "ランキングをもっと見る",
@@ -6170,9 +6146,19 @@
       "description": "無料アカウントを作成して、スコアを記録し他のプレイヤーと競い合いましょう。",
       "cta": "無料登録"
     },
-    "tabs": {
-      "score": "スコア",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "{name} を通報・ブロック",
+      "report": "通報する",
+      "block": "ブロックする",
+      "blockDescription": "お互いが相手に表示されなくなります（ランキング、フィード、プロフィール）。フォローや通知もできなくなります。",
+      "blocked": "{name} をブロックしました。",
+      "undo": "元に戻す",
+      "close": "閉じる",
+      "errors": {
+        "userNotFound": "このユーザーは既に表示されていません。",
+        "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。",
+        "generic": "エラーが発生しました。もう一度お試しください。"
+      }
     }
   },
   "expLeaderboard": {
