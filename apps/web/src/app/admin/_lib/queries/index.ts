@@ -6,3 +6,9 @@ export { aggregateByDay, fillDateRange, type DailyCount } from './aggregate-by-d
 export { getNewUsersPerDay } from './auth-users';
 export { getPostsPerDay } from './ugc-aggregation';
 export { getKpiSummary, type KpiSummary, type UgcBreakdownRow } from './kpi-summary';
+export {
+  getDashboardOverview,
+  type DashboardMetricKey,
+  type DashboardOverview,
+  type UgcSourceTotals,
+} from './dashboard-overview';
