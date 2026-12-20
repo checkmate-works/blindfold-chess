@@ -2,6 +2,7 @@ import {
   LEADERBOARD_PAGE_SIZE,
   LEADERBOARD_PERIODS,
   type LeaderboardPeriod as SharedLeaderboardPeriod,
+  challengeSetupParams,
 } from '@blindfold-chess/features/challenge-records';
 
 import type { RankedLeaderboardRow } from '@/lib/db/challenge-queries';
@@ -125,22 +126,11 @@ export function buildDetailPath(
  * - coordinate_quiz + key → /practice/coordinate-quiz/challenge?orientation={key}
  * - legal_moves + key     → /practice/legal-moves/challenge?piece={key}
  * - square_colors + key   → /practice/square-colors/challenge
+ *
+ * The query is `challengeSetupParams`, which the mobile app's "Try This
+ * Challenge" passes to the practice's setup screen.
  */
 export function buildChallengePath(module: LeaderboardModule, key: string): string {
-  const slug = moduleToSlug(module);
-
-  switch (module) {
-    case 'coordinate_quiz':
-      return `/practice/${slug}/challenge?orientation=${key}`;
-    case 'legal_moves':
-      return `/practice/${slug}/challenge?piece=${key}`;
-    case 'square_colors':
-      return `/practice/${slug}/challenge`;
-    case 'diagonal_quiz':
-      return `/practice/${slug}/challenge`;
-    case 'board_symmetry':
-      return `/practice/${slug}/challenge`;
-    case 'route_planner':
-      return `/practice/${slug}/challenge?piece=${key}`;
-  }
+  const query = new URLSearchParams(challengeSetupParams(module, key)).toString();
+  return `/practice/${moduleToSlug(module)}/challenge${query ? `?${query}` : ''}`;
 }

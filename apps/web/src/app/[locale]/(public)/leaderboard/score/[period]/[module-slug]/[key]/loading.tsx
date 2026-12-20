@@ -5,8 +5,7 @@ import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 /**
  * Loading skeleton for the score leaderboard detail page. Mirrors the
  * resolved DOM: SectionTitle + PeriodTabs (3 chips) + table
- * (header + 20 rows) + pagination + full-width Try This Challenge CTA +
- * back link.
+ * (header + 20 rows) + pagination + full-width Try This Challenge CTA.
  */
 export default function ScoreLeaderboardDetailLoading() {
   return (
@@ -34,14 +33,8 @@ export default function ScoreLeaderboardDetailLoading() {
         </div>
       </div>
 
-      {/* CTA + back link grouped with space-y-4, mirroring the real page.
-          h-12 matches the shared Button size="lg" height (py-3 + text-base). */}
-      <div className="space-y-4">
-        <div className="h-12 w-full rounded-md bg-primary/30" />
-        <div className="text-center">
-          <div className="mx-auto h-4 w-24 rounded bg-muted" />
-        </div>
-      </div>
+      {/* CTA. h-12 matches the shared Button size="lg" height (py-3 + text-base). */}
+      <div className="h-12 w-full rounded-md bg-primary/30" />
     </PagePanel>
   );
 }

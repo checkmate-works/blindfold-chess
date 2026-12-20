@@ -3,8 +3,8 @@
  *
  * @description
  * Canonical category-first detail view for a single module+setting. Shows a
- * paginated table, a "Try This Challenge" CTA, and a back link to the middle
- * hub (which preserves the module selection).
+ * paginated table and a "Try This Challenge" CTA; the breadcrumb leads back to
+ * the middle hub (which preserves the module selection).
  *
  * @flow
  * - SectionTitle (module + period label)
@@ -21,13 +21,11 @@
  *   that WebKit behaviour is in the field; see `HistoryTraversalRecovery`
  *   for the runtime mitigation covering the remaining cases.
  * - Paginated leaderboard table
- * - Full-width Try This Challenge CTA
- * - Back link to the middle hub `/leaderboard/score/[period]/[module-slug]`
+ * - Full-width Try This Challenge CTA (the mobile app's board has the same)
+ * - Breadcrumb, whose middle item leads back to the module's list
  */
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-
-import { Link } from '@/i18n/routing';
 
 import { getOptionalUser } from '@/lib/auth';
 import { parsePageParam } from '@/lib/pagination';
@@ -175,29 +173,7 @@ export default async function ScoreLeaderboardDetailPage({ params, searchParams 
         }
       />
 
-      {/*
-        Group the CTA and its back link so their mutual gap is `space-y-4`
-        (16px), matching the button-then-link pattern used elsewhere. Left as
-        two separate panel children, the panel's `space-y-8` would win over the
-        back link's own margin and blow the gap out to 32px.
-
-        Back link targets the middle hub (the module-filtered grid), so the user
-        lands back on the module they were looking at rather than the unfiltered
-        score top.
-      */}
-      <div className="space-y-4">
-        <ChallengeLink locale={locale} module={validated.module} settingKey={validated.key} />
-
-        <div className="text-center">
-          <Link
-            href={`/leaderboard/score/${validated.period}/${validated.moduleSlug}`}
-            locale={locale}
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('backToList')}
-          </Link>
-        </div>
-      </div>
+      <ChallengeLink locale={locale} module={validated.module} settingKey={validated.key} />
 
       {/* Mirror `PageLayout`'s trailing block — see PageLayout.tsx. */}
       <div className="!mt-4 space-y-4">
