@@ -606,6 +606,35 @@
     },
     "starts": {
       "otherStarts": "Otras formas de empezar",
+      "position": {
+        "title": "Desde una posición",
+        "description": "Juega desde una posición que coloques en el tablero",
+        "sideToMove": "Turno de",
+        "details": "Configuración avanzada",
+        "castling": "Derechos de enroque",
+        "whiteKingside": "Blancas O-O (flanco de rey)",
+        "whiteQueenside": "Blancas O-O-O (flanco de dama)",
+        "blackKingside": "Negras O-O (flanco de rey)",
+        "blackQueenside": "Negras O-O-O (flanco de dama)",
+        "enPassant": "Casilla objetivo de captura al paso",
+        "none": "Ninguna",
+        "fenLabel": "Pegar un FEN",
+        "fenHint": "Coloca el tablero, el turno y la configuración avanzada según el FEN.",
+        "fenApply": "Colocar en el tablero",
+        "fenUnreadable": "No se pudo leer este FEN. Revisa la colocación de las piezas.",
+        "positionValid": "Posición válida",
+        "errors": {
+          "positionEmpty": "Coloca al menos una pieza en el tablero",
+          "positionInvalid": "Posición inválida (ej., cada bando debe tener exactamente un rey)",
+          "positionAlreadyCheckmate": "Esta posición ya es jaque mate — la partida terminaría inmediatamente",
+          "positionAlreadyStalemate": "Esta posición ya es ahogado — la partida terminaría inmediatamente",
+          "positionInsufficientMaterial": "Material insuficiente para continuar — la partida sería tablas inmediatamente",
+          "positionCheckCorrected": {
+            "white": "El bando en jaque debe mover primero — cambia el turno a las blancas",
+            "black": "El bando en jaque debe mover primero — cambia el turno a las negras"
+          }
+        }
+      },
       "opening": {
         "title": "Desde una apertura",
         "description": "Juega desde las jugadas de una apertura conocida",

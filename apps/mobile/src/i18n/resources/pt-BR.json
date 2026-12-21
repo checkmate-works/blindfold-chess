@@ -606,6 +606,35 @@
     },
     "starts": {
       "otherStarts": "Outras formas de começar",
+      "position": {
+        "title": "A partir de uma posição",
+        "description": "Jogue a partir de uma posição que você montar no tabuleiro",
+        "sideToMove": "Vez de",
+        "details": "Configuração avançada",
+        "castling": "Direitos de roque",
+        "whiteKingside": "Brancas O-O (flanco do rei)",
+        "whiteQueenside": "Brancas O-O-O (flanco da dama)",
+        "blackKingside": "Pretas O-O (flanco do rei)",
+        "blackQueenside": "Pretas O-O-O (flanco da dama)",
+        "enPassant": "Casa-alvo de en passant",
+        "none": "Nenhuma",
+        "fenLabel": "Colar um FEN",
+        "fenHint": "Monta o tabuleiro, a vez e a configuração avançada a partir do FEN.",
+        "fenApply": "Montar no tabuleiro",
+        "fenUnreadable": "Não foi possível ler este FEN. Verifique a posição das peças.",
+        "positionValid": "Posição válida",
+        "errors": {
+          "positionEmpty": "Coloque ao menos uma peça no tabuleiro",
+          "positionInvalid": "Posição inválida (ex., cada lado deve ter exatamente um rei)",
+          "positionAlreadyCheckmate": "Esta posição já é xeque-mate — a partida terminaria imediatamente",
+          "positionAlreadyStalemate": "Esta posição já é afogamento — a partida terminaria imediatamente",
+          "positionInsufficientMaterial": "Material insuficiente para continuar — a partida seria empate imediatamente",
+          "positionCheckCorrected": {
+            "white": "O lado em xeque deve mover primeiro — mude a vez para as brancas",
+            "black": "O lado em xeque deve mover primeiro — mude a vez para as pretas"
+          }
+        }
+      },
       "opening": {
         "title": "A partir de uma abertura",
         "description": "Jogue a partir dos lances de uma abertura conhecida",
