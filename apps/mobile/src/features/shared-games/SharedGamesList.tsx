@@ -14,6 +14,7 @@ import {
   ListSection,
 } from "../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
 import { useSavedGames } from "../game-history/useSavedGames";
@@ -288,7 +289,10 @@ function PublishableGameRow({
   const sideText = t(`gameHistory.side.${game.playerColor}`);
   const subtitle = t("gameHistory.rowDetail", {
     level: game.skillLevel,
-    moves: Math.ceil(game.moves.length / 2),
+    moves: playedMoveCount({
+      total: game.moves.length,
+      setupPlies: game.setupPlies,
+    }),
     date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
   });
   return (

@@ -338,6 +338,30 @@ export function withGameRestored(
     : [...others.slice(0, at), game, ...others.slice(at)];
 }
 
+/** `games` without those named in `ids`; an id no longer kept is passed over. */
+export function withGamesDeleted(
+  games: SavedGame[],
+  ids: readonly string[],
+): SavedGame[] {
+  const deleted = new Set(ids);
+  return games.filter((g) => !deleted.has(g.id));
+}
+
+/**
+ * Puts several deleted `games` back, each by the rules of
+ * {@link withGameRestored}: at its place by last save, replacing a copy
+ * still kept, and only while there is room. All or none: when games started
+ * meanwhile leave no room for every one of them it throws
+ * {@link GameLimitReachedError}, rather than bringing back an arbitrary few
+ * under a notice that speaks of them all.
+ */
+export function withGamesRestored(
+  games: SavedGame[],
+  restored: readonly SavedGame[],
+): SavedGame[] {
+  return restored.reduce(withGameRestored, games);
+}
+
 /** What the latest `loadSavedGames` read, or null before the first. */
 let lastLoaded: SavedGame[] | null = null;
 
@@ -399,6 +423,20 @@ export function deleteSavedGame(id: string): Promise<void> {
   return enqueueWrite((games) => games.filter((g) => g.id !== id));
 }
 
+/**
+ * Deletes the games `ids` names in one write, so either all of them go or,
+ * when the write fails, none does. One `deleteSavedGame` after another
+ * could stop halfway, with some games gone and one "couldn't delete" to say
+ * so.
+ *
+ * It only touches the device, as `deleteSavedGame` does: a published game's
+ * shared copy stays on the server. Withdrawing one is an action of its own,
+ * with its own confirmation, and is not mixed into a clean-up of the list.
+ */
+export function deleteSavedGames(ids: readonly string[]): Promise<void> {
+  return enqueueWrite((games) => withGamesDeleted(games, ids));
+}
+
 /** See {@link withGamePublished}. */
 export function markGamePublished(
   id: string,
@@ -415,6 +453,14 @@ export function clearGamePublished(id: string): Promise<void> {
 /** Undoes `deleteSavedGame`: see {@link withGameRestored}. */
 export function restoreSavedGame(game: SavedGame): Promise<void> {
   return enqueueWrite((games) => withGameRestored(games, game));
+}
+
+/**
+ * Undoes `deleteSavedGames`, in one write as well: every game comes back,
+ * or none does and the promise rejects. See {@link withGamesRestored}.
+ */
+export function restoreSavedGames(games: readonly SavedGame[]): Promise<void> {
+  return enqueueWrite((kept) => withGamesRestored(kept, games));
 }
 
 export async function loadSavedGame(id: string): Promise<SavedGame | null> {

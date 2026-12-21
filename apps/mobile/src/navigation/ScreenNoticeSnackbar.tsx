@@ -3,7 +3,10 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Snackbar } from "../components/Snackbar";
-import { restoreSavedGame } from "../features/game-history/game-history";
+import {
+  restoreSavedGame,
+  restoreSavedGames,
+} from "../features/game-history/game-history";
 import {
   getScreenNotice,
   postScreenNotice,
@@ -15,7 +18,7 @@ import {
 /**
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
- * ended", a saved game deleted (with Undo) or not, signed out, the account
+ * ended", a saved game or several deleted (with Undo) or not, signed out, the account
  * deleted, a game published, its published text saved or withdrawn.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
@@ -95,13 +98,33 @@ export function ScreenNoticeSnackbar() {
     );
   }
 
+  if (shown.kind === "gamesDeleted") {
+    const { games } = shown;
+    return (
+      <Snackbar
+        key={key}
+        message={t("gameHistory.deletedManyNotice", { count: games.length })}
+        actionLabel={t("gameHistory.undo")}
+        onAction={() => {
+          void restoreSavedGames(games).catch(() =>
+            postScreenNotice({ kind: "gameRestoreFailed" }),
+          );
+        }}
+        onDismiss={onDismiss}
+      />
+    );
+  }
+
   return (
     <Snackbar key={key} message={messageFor(shown, t)} onDismiss={onDismiss} />
   );
 }
 
 function messageFor(
-  notice: Exclude<ScreenNotice, { kind: "gameSaved" | "gameDeleted" }>,
+  notice: Exclude<
+    ScreenNotice,
+    { kind: "gameSaved" | "gameDeleted" | "gamesDeleted" }
+  >,
   t: (key: string) => string,
 ): string {
   switch (notice.kind) {
