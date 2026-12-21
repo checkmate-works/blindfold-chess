@@ -2,7 +2,6 @@ import type {
   MobileGameComment,
   MobileGameCommentCreateRequest,
   MobileGameCommentEditRequest,
-  MobileLeaderboardPlayer,
 } from "@blindfold-chess/features/mobile-api";
 
 import {
@@ -10,7 +9,7 @@ import {
   failureCodeOf,
   type MobileApiInit,
 } from "../../auth/api-client";
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 import { TERMS_REQUIRED_ERROR } from "./publish-api";
 
@@ -40,21 +39,6 @@ export type GameCommentFailure = { readonly error: string };
  * rather than as a stored oversized text.
  */
 export const MAX_COMMENT_LENGTH = 2000;
-
-function asPlayer(value: unknown): MobileLeaderboardPlayer | null {
-  if (!isRecord(value)) return null;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return null;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
 
 function isPly(value: unknown): value is number | null {
   return (
@@ -104,7 +88,7 @@ export function asGameComment(value: unknown): GameComment | null {
   ) {
     return null;
   }
-  const author = self ? null : asPlayer(value.author);
+  const author = self ? null : (parseMobilePlayer(value.author) ?? null);
   if (!self && author === null) return null;
   return {
     id,

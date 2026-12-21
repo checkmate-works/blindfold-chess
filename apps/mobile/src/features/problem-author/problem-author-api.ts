@@ -1,6 +1,6 @@
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /** The two kinds of featured problem that have an author line. */
@@ -29,30 +29,13 @@ export function problemAuthorPath(problem: AuthoredProblem): string {
 
 /**
  * The author in `body`, or `undefined` when it is not of the expected shape.
- *
- * The member is rebuilt from the fields the app draws (the id, the two
- * names, the avatar), as a leaderboard row's is: a field the server may add
- * later is not carried over, so nothing of another member reaches a
- * component but what passed a check when it was written. Anything but a
- * string for `avatarUrl` reads as no avatar, and the line then draws the
- * placeholder beside the right name.
  */
 export function parseProblemAuthor(body: unknown): ProblemAuthor | undefined {
   if (!isRecord(body) || typeof body.self !== "boolean") return undefined;
   const { author, self } = body;
   if (author === null) return { player: null, self };
-  if (!isRecord(author)) return undefined;
-  const { userId, username, displayName } = author;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return undefined;
-  }
-  const avatarUrl =
-    typeof author.avatarUrl === "string" ? author.avatarUrl : null;
-  return { player: { userId, username, displayName, avatarUrl }, self };
+  const player = parseMobilePlayer(author);
+  return player && { player, self };
 }
 
 /**

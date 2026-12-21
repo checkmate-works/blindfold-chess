@@ -9,6 +9,7 @@ import {
   failureCodeOf,
   type MobileApiInit,
 } from "../../auth/api-client";
+import { isRecord } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /**
@@ -37,10 +38,6 @@ export const REPORT_REASONS: readonly ReportReason[] = [
   "other",
 ];
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 /**
  * Sends a write and reads its 2xx JSON body; the error code otherwise. The
  * write routes answer a refusal with a code in a non-2xx body, which
@@ -56,7 +53,7 @@ async function write(
     return { error: error ?? "serverError" };
   }
   const body: unknown = await response.json().catch(() => undefined);
-  return isObject(body) ? { body } : { error: "serverError" };
+  return isRecord(body) ? { body } : { error: "serverError" };
 }
 
 /**
@@ -155,7 +152,7 @@ export async function unblockPlayer(
 }
 
 function asBlockedPlayer(value: unknown): BlockedPlayer | null {
-  if (!isObject(value)) return null;
+  if (!isRecord(value)) return null;
   const { userId, username, displayName, blockedAt } = value;
   const nullableString = (v: unknown): v is string | null =>
     v === null || typeof v === "string";
@@ -182,7 +179,7 @@ export async function fetchBlockedPlayers(): Promise<
   const result = await readMobileJson("/blocks");
   if ("error" in result) return { error: result.error };
   const body = result.body;
-  if (!isObject(body) || !Array.isArray(body.blocks)) {
+  if (!isRecord(body) || !Array.isArray(body.blocks)) {
     return { error: "serverError" };
   }
   return body.blocks.flatMap((b) => asBlockedPlayer(b) ?? []);

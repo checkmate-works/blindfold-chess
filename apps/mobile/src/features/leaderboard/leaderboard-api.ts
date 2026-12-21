@@ -4,6 +4,7 @@ import type {
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, failureCodeOf } from "../../auth/api-client";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import type { RankPeriod } from "../records/records-api";
 
 export type LeaderboardEntry = MobileLeaderboardEntry;
@@ -41,43 +42,11 @@ export type LeaderboardFailure = {
     "signedOut" | "profileRequired" | "offline" | "unavailable" | "serverError";
 };
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-/**
- * The member a row names, rebuilt from the fields the app draws: the id,
- * the two names and the avatar. A field the server may add later is not
- * carried over: the app shows of another member only what passed a check
- * when it was written, so nothing else of theirs reaches a component.
- *
- * `avatarUrl` is the one field a row does without: the server sends it only
- * for an avatar that passed its image check, and an older server sends none.
- * Anything but a string reads as no avatar (null) instead of failing the
- * page, since the row then draws the placeholder and names the right member
- * all the same.
- */
-function asPlayer(value: unknown): LeaderboardPlayer | null | undefined {
-  if (value === null) return null;
-  if (!isObject(value)) return undefined;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return undefined;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
-
 /** A row, or `undefined` when any of its fields is missing or mistyped. */
 function asEntry(value: unknown): LeaderboardEntry | undefined {
-  if (!isObject(value)) return undefined;
+  if (!isRecord(value)) return undefined;
   const { rank, score, incorrectAnswers, timeTaken, self } = value;
-  const player = asPlayer(value.player);
+  const player = value.player === null ? null : parseMobilePlayer(value.player);
   if (
     typeof rank !== "number" ||
     typeof score !== "number" ||
@@ -101,7 +70,7 @@ function asEntry(value: unknown): LeaderboardEntry | undefined {
 export function parseLeaderboardPage(
   body: unknown,
 ): LeaderboardPage | undefined {
-  if (!isObject(body) || !Array.isArray(body.entries)) return undefined;
+  if (!isRecord(body) || !Array.isArray(body.entries)) return undefined;
   const { page, pageSize, totalCount, viewerHidden } = body;
   if (
     typeof page !== "number" ||

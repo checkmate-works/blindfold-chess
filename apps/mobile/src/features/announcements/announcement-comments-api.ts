@@ -1,29 +1,13 @@
 import type {
   MobileAnnouncementComment,
   MobileAnnouncementCommentRequest,
-  MobileLeaderboardPlayer,
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, failureCodeOf } from "../../auth/api-client";
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 export type AnnouncementComment = MobileAnnouncementComment;
-
-function asPlayer(value: unknown): MobileLeaderboardPlayer | null {
-  if (!isRecord(value)) return null;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return null;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
 
 /**
  * One comment of the answer, or `null` when it is not of the expected shape.
@@ -48,7 +32,7 @@ function asComment(value: unknown): AnnouncementComment | null {
   ) {
     return null;
   }
-  const author = self ? null : asPlayer(value.author);
+  const author = self ? null : (parseMobilePlayer(value.author) ?? null);
   if (!self && author === null) return null;
   return { id, threadId, body, createdAt, edited, author, self };
 }

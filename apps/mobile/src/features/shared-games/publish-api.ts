@@ -11,6 +11,7 @@ import {
   failureCodeOf,
   type MobileApiInit,
 } from "../../auth/api-client";
+import { isRecord } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 import { playedPlies } from "../ai-game/lib/start-params";
 import {
@@ -117,10 +118,6 @@ export function publishRequestOf(
   };
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 /**
  * Sends a write and reads its 2xx JSON body; the error code otherwise. The
  * write routes answer a refusal with a code in a non-2xx body, which
@@ -136,7 +133,7 @@ async function write(
     return { error: error ?? "serverError" };
   }
   const body: unknown = await response.json().catch(() => undefined);
-  return isObject(body) ? { body } : { error: "serverError" };
+  return isRecord(body) ? { body } : { error: "serverError" };
 }
 
 /**
@@ -187,7 +184,7 @@ export async function readSharedGameText(
     };
   }
   const body = result.body as Partial<MobileSharedGameDetail> | undefined;
-  if (!isObject(body) || typeof body.title !== "string") {
+  if (!isRecord(body) || typeof body.title !== "string") {
     return { error: "serverError" };
   }
   return {

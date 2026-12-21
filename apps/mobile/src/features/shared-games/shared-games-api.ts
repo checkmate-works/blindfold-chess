@@ -1,13 +1,12 @@
 import {
   MOBILE_SHARED_GAMES_SORTS,
-  type MobileLeaderboardPlayer,
   type MobileSharedGameDetail,
   type MobileSharedGameSummary,
   type MobileSharedGamesSort,
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
 /**
@@ -50,21 +49,6 @@ export type SharedGamesPage = {
  */
 export type SharedGamesFailure = "signUp" | "failed";
 
-function asPlayer(value: unknown): MobileLeaderboardPlayer | null {
-  if (!isRecord(value)) return null;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return null;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
-
 const isSide = (v: unknown): v is "white" | "black" =>
   v === "white" || v === "black";
 const isResult = (v: unknown): v is "win" | "loss" | "draw" =>
@@ -102,7 +86,7 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
   ) {
     return null;
   }
-  const author = v.self ? null : asPlayer(v.author);
+  const author = v.self ? null : (parseMobilePlayer(v.author) ?? null);
   if (!v.self && author === null) return null;
   return {
     id: v.id,
