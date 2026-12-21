@@ -32,7 +32,7 @@ describe('deleteOwnAccount', () => {
       });
       mockIsUserBanned.mockResolvedValue(true);
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ error: 'banned' });
       expect(mockDeleteAccount).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe('deleteOwnAccount', () => {
       mockIsUserBanned.mockResolvedValue(false);
       vi.mocked(checkRateLimit).mockResolvedValueOnce({ error: 'rateLimited' } as never);
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ error: 'rateLimited' });
       expect(mockDeleteAccount).not.toHaveBeenCalled();
@@ -61,11 +61,41 @@ describe('deleteOwnAccount', () => {
       });
       mockIsUserBanned.mockResolvedValue(false);
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ success: true });
-      expect(mockDeleteAccount).toHaveBeenCalledWith(testUserId);
+      expect(mockDeleteAccount).toHaveBeenCalledWith(testUserId, { deleteArticles: false });
     });
+
+    it('passes the choice to delete published articles through to deleteAccount', async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: testUserId } },
+      });
+      mockIsUserBanned.mockResolvedValue(false);
+
+      await deleteOwnAccount({ deleteArticles: true });
+
+      expect(mockDeleteAccount).toHaveBeenCalledWith(testUserId, { deleteArticles: true });
+    });
+
+    it.each([
+      ['a string', { deleteArticles: 'true' }],
+      ['a number', { deleteArticles: 1 }],
+      ['a missing field', {}],
+      ['a missing payload', undefined],
+    ])(
+      'keeps published articles when the payload carries %s instead of a boolean',
+      async (_label, input) => {
+        mockGetUser.mockResolvedValue({
+          data: { user: { id: testUserId } },
+        });
+        mockIsUserBanned.mockResolvedValue(false);
+
+        await deleteOwnAccount(input as never);
+
+        expect(mockDeleteAccount).toHaveBeenCalledWith(testUserId, { deleteArticles: false });
+      }
+    );
   });
 
   describe('error cases', () => {
@@ -74,7 +104,7 @@ describe('deleteOwnAccount', () => {
         data: { user: null },
       });
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ error: 'signInRequired' });
       expect(mockDeleteAccount).not.toHaveBeenCalled();
@@ -87,7 +117,7 @@ describe('deleteOwnAccount', () => {
       mockIsUserBanned.mockResolvedValue(false);
       mockDeleteAccount.mockResolvedValue({ ok: false, error: 'failed_to_delete_auth_user' });
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ error: 'failed_to_delete_auth_user' });
     });
@@ -100,7 +130,7 @@ describe('deleteOwnAccount', () => {
         error: new Error('session expired'),
       });
 
-      const result = await deleteOwnAccount();
+      const result = await deleteOwnAccount({ deleteArticles: false });
 
       expect(result).toEqual({ error: 'signInRequired' });
     });
