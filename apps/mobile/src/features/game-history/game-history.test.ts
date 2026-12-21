@@ -313,3 +313,26 @@ describe("a game's start time", () => {
     expect((await loadSavedGame("q"))?.createdAt).toBe(started);
   });
 });
+
+describe("the moves set up before a game began", () => {
+  it("are read back as they were stored", () => {
+    const fromOpening = { ...game("a"), setupPlies: 2 };
+    expect(parseSavedGames(JSON.stringify([fromOpening]))).toEqual([
+      fromOpening,
+    ]);
+  });
+
+  it("are dropped when not a whole number from 1 to the moves, and the game is kept", () => {
+    for (const setupPlies of [0, -1, 1.5, 3, "2", null]) {
+      expect(
+        parseSavedGames(JSON.stringify([{ ...game("a"), setupPlies }])),
+      ).toEqual([game("a")]);
+    }
+  });
+
+  it("are absent on a game with none", () => {
+    expect(parseSavedGames(JSON.stringify([game("a")]))[0]).not.toHaveProperty(
+      "setupPlies",
+    );
+  });
+});

@@ -595,6 +595,9 @@
       },
       "preview": "Vista Previa",
       "startingPosition": "Posición Inicial",
+      "setupPlies_one": "Desde la posición tras {{count}} media jugada",
+      "setupPlies_other": "Desde la posición tras {{count}} medias jugadas",
+      "startUnreadable": "No se pudo leer la posición inicial que abriste, así que la partida empieza desde la posición estándar.",
       "display": "Durante la partida",
       "engineHelp": {
         "title": "El motor de ajedrez de la IA",

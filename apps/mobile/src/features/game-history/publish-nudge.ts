@@ -57,7 +57,7 @@ export function publishQualificationOf(
     operationLogs: game.operationLogs,
     operationTotals: game.operationTotals,
     startingFen: game.startingFen,
-    setupPlies: null,
+    setupPlies: game.setupPlies ?? null,
   });
 }
 

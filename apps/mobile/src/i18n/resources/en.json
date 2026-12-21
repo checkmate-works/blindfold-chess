@@ -595,6 +595,9 @@
       },
       "preview": "Preview",
       "startingPosition": "Starting Position",
+      "setupPlies_one": "From the position after {{count}} half-move",
+      "setupPlies_other": "From the position after {{count}} half-moves",
+      "startUnreadable": "Couldn't read the starting position you opened, so this game starts from the standard position.",
       "display": "During the game",
       "engineHelp": {
         "title": "The AI's chess engine",

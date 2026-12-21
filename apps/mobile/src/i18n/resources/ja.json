@@ -595,6 +595,9 @@
       },
       "preview": "プレビュー",
       "startingPosition": "開始局面",
+      "setupPlies_one": "{{count}}手進めた局面から",
+      "setupPlies_other": "{{count}}手進めた局面から",
+      "startUnreadable": "開こうとした開始局面を読み込めなかったため、標準の開始局面から始めます。",
       "display": "対局中の表示",
       "engineHelp": {
         "title": "AI のチェスエンジン",

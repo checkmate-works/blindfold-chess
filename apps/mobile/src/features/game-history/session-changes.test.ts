@@ -7,7 +7,7 @@ const OTHER_PREFS = JSON.stringify({ boardVisibility: "always" });
 
 describe("differsFromStart", () => {
   describe("a resumed game", () => {
-    const start = { moves: ["e4", "e5"], prefsKey: PREFS };
+    const start = { moves: ["e4", "e5"], prefsKey: PREFS, resumed: true };
 
     it("has nothing to write when opened and left as it was", () => {
       expect(
@@ -72,7 +72,7 @@ describe("differsFromStart", () => {
   });
 
   describe("a new game", () => {
-    const start = { moves: [], prefsKey: PREFS };
+    const start = { moves: [], prefsKey: PREFS, resumed: false };
 
     it("has nothing to write before its first move", () => {
       expect(differsFromStart(start, { moves: [], prefsKey: PREFS })).toBe(
@@ -93,6 +93,38 @@ describe("differsFromStart", () => {
       expect(
         differsFromStart(start, { moves: [], prefsKey: OTHER_PREFS }),
       ).toBe(false);
+    });
+  });
+
+  describe("a new game started from moves set up before it", () => {
+    const start = { moves: ["e4", "e5"], prefsKey: PREFS, resumed: false };
+
+    it("has nothing to write while nothing has happened since it began", () => {
+      expect(
+        differsFromStart(start, { moves: ["e4", "e5"], prefsKey: PREFS }),
+      ).toBe(false);
+    });
+
+    it("leaves no row when resigned or re-configured before any move", () => {
+      expect(
+        differsFromStart(start, {
+          moves: ["e4", "e5"],
+          result: "loss",
+          prefsKey: PREFS,
+        }),
+      ).toBe(false);
+      expect(
+        differsFromStart(start, { moves: ["e4", "e5"], prefsKey: OTHER_PREFS }),
+      ).toBe(false);
+    });
+
+    it("differs once a move is played after the set-up ones", () => {
+      expect(
+        differsFromStart(start, {
+          moves: ["e4", "e5", "Nf3"],
+          prefsKey: PREFS,
+        }),
+      ).toBe(true);
     });
   });
 });

@@ -76,6 +76,72 @@ describe("useGameSession with a custom start", () => {
   });
 });
 
+describe("useGameSession with moves set up before the game", () => {
+  it("has the engine move first when the set-up moves leave it to move", async () => {
+    const getAiMove = vi.fn().mockResolvedValue(ok("e5" as AlgebraicNotation));
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove,
+        isAiLoading: false,
+        initialMoves: san(["e4"]),
+        setupPlies: 1,
+      }),
+    );
+
+    await waitFor(() => expect(result.current.moves).toEqual(["e4", "e5"]));
+    expect(getAiMove).toHaveBeenCalledWith(["e4"], undefined);
+    expect(result.current.isPlayerTurn).toBe(true);
+    // The engine's reply alone is not a move and its reply to take back.
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it("offers no undo before a move is played, however many were set up", () => {
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove: vi.fn(),
+        isAiLoading: false,
+        initialMoves: san(["e4", "e5", "Nf3", "Nc6"]),
+        setupPlies: 4,
+      }),
+    );
+
+    expect(result.current.isPlayerTurn).toBe(true);
+    expect(result.current.canUndo).toBe(false);
+    act(() => result.current.undo());
+    expect(result.current.moves).toEqual(["e4", "e5", "Nf3", "Nc6"]);
+  });
+
+  it("takes back the player's move and its reply but never the set-up moves", async () => {
+    const getAiMove = vi.fn().mockResolvedValue(ok("Nc6" as AlgebraicNotation));
+    const { result } = renderHook(() =>
+      useGameSession({
+        playerColor: "white",
+        skillLevel: 5,
+        getAiMove,
+        isAiLoading: false,
+        initialMoves: san(["e4", "e5"]),
+        setupPlies: 2,
+      }),
+    );
+
+    act(() => {
+      result.current.submitMove("Nf3" as AlgebraicNotation);
+    });
+    await waitFor(() =>
+      expect(result.current.moves).toEqual(["e4", "e5", "Nf3", "Nc6"]),
+    );
+    await waitFor(() => expect(result.current.canUndo).toBe(true));
+
+    act(() => result.current.undo());
+    expect(result.current.moves).toEqual(["e4", "e5"]);
+    expect(result.current.canUndo).toBe(false);
+  });
+});
+
 describe("useGameSession actions", () => {
   const never = () => vi.fn().mockReturnValue(new Promise(() => {}));
 

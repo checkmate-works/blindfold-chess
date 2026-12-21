@@ -88,6 +88,12 @@ describe("publishQualificationOf", () => {
       ),
     ).toBe("1kyu");
   });
+
+  it("refuses 1dan to a game started from moves set up before it", () => {
+    expect(publishQualificationOf(game("a", HIDDEN, { setupPlies: 2 }))).toBe(
+      "1kyu",
+    );
+  });
 });
 
 describe("bestPublishableGame", () => {

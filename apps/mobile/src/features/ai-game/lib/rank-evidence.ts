@@ -22,15 +22,24 @@ import type { PlayerResult } from "./types";
  * game look more blindfolded than it was.
  */
 export type RankEvidenceReport = {
-  /** Half-moves played: bounds where a settings change may be anchored. */
+  /**
+   * Half-moves of the whole game, the set-up ones included: bounds where a
+   * settings change may be anchored, which counts the same way.
+   */
   readonly moveCount: number;
   readonly playSettings: GamePlaySettings;
   readonly playSettingsLog: readonly PlaySettingsChangeEntry[];
   readonly operationTotals: OperationTotals;
   /** A guide's position; null for the standard start. */
   readonly startingFen: string | null;
-  /** The app never pre-plays moves at setup (no opening, no PGN). */
-  readonly setupPlies: null;
+  /**
+   * How many of the game's first moves were on the board before it began
+   * (an opening's line, a PGN's moves); null for none. 1dan asks for a win
+   * from the standard start with nothing set up (`startedFromStandardPosition`
+   * on the server), since a game handed its opening was not played from the
+   * first move blindfolded, so leaving it out would let such a game count.
+   */
+  readonly setupPlies: number | null;
 };
 
 /** The display settings of a preferences object: what a game is graded on. */
@@ -121,6 +130,7 @@ export function buildRankEvidence({
   playSettingsLog,
   operationTotals,
   startingFen,
+  setupPlies,
 }: {
   readonly result: PlayerResult;
   readonly moveCount: number;
@@ -128,6 +138,8 @@ export function buildRankEvidence({
   readonly playSettingsLog: readonly PlaySettingsChangeEntry[];
   readonly operationTotals: OperationTotals | undefined;
   readonly startingFen: string | undefined;
+  /** The game's set-up moves; undefined for none. */
+  readonly setupPlies: number | undefined;
 }): RankEvidenceReport | undefined {
   if (result !== "win" || !playSettings || !operationTotals) return undefined;
   return {
@@ -140,6 +152,6 @@ export function buildRankEvidence({
     ),
     operationTotals,
     startingFen: startingFen ?? null,
-    setupPlies: null,
+    setupPlies: setupPlies ?? null,
   };
 }
