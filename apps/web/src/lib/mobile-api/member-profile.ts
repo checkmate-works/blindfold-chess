@@ -25,9 +25,13 @@
  * a member blocked them, or that a private member exists.
  *
  * @design What the web profile has and the app does not
- * The timeline, the posts, games and problems tabs, followers, achievements
- * and following stay on the web: they hold content no check covers (titles,
- * descriptions, games) or screens the app does not have. Linked account
+ * The timeline, the posts and problems tabs, followers, achievements and
+ * following stay on the web: they hold content no check covers (titles,
+ * descriptions) or screens the app does not have. The published games are in
+ * the app too, from a route of their own (`…/members/[username]/games`), but
+ * not as the web's tab lists them: only those whose title and description
+ * passed the text check, by the rules of the app's list of published games
+ * (`listMobileSharedGamesByAuthor`). Linked account
  * names have no check. The supporter badge is checked by construction but
  * the app has no way to draw it yet.
  */
@@ -36,8 +40,8 @@ import { eq } from 'drizzle-orm';
 import 'server-only';
 
 import { db, profileBioPassedSql, profiles } from '@/lib/db';
-import { checkedAvatarUrlOrNull } from '@/lib/db/profile-select';
 import type { RankSlug } from '@/lib/db/data/ranks';
+import { checkedAvatarUrlOrNull } from '@/lib/db/profile-select';
 import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
 import { getBlockedUserIds } from '@/lib/moderation/block';
@@ -110,14 +114,17 @@ export function toMobileMemberProfile(
 }
 
 /**
- * The profile of `username` for the signed-in `viewerId`, or `undefined`
- * when there is no member the viewer may be shown under that name.
+ * What the app may show `viewerId` of `username`, the rank not read yet
+ * (`null`), or `undefined` when there is no member the viewer may be shown
+ * under that name. Everything the app serves about a member by their username
+ * goes through here, so the profile and the lists under it answer "not
+ * found" for the same members.
  *
  * A failed read of the viewer's blocks is thrown, not degraded, as on the
  * leaderboard: an answer that could not apply them would show the viewer a
  * member they blocked.
  */
-export async function loadMobileMemberProfile(
+async function loadShownMember(
   viewerId: string,
   username: string
 ): Promise<MobileMemberProfileResponse | undefined> {
@@ -145,7 +152,7 @@ export async function loadMobileMemberProfile(
   const row = rows[0];
   if (!row) return undefined;
 
-  const filtered = toMobileMemberProfile(
+  return toMobileMemberProfile(
     {
       userId: row.userId,
       username: row.username,
@@ -165,10 +172,34 @@ export async function loadMobileMemberProfile(
     null,
     isAllowedFlair
   );
-  if (!filtered) return undefined;
+}
+
+/**
+ * The profile of `username` for the signed-in `viewerId`, or `undefined`
+ * when there is no member the viewer may be shown under that name.
+ */
+export async function loadMobileMemberProfile(
+  viewerId: string,
+  username: string
+): Promise<MobileMemberProfileResponse | undefined> {
+  const shown = await loadShownMember(viewerId, username);
+  if (!shown) return undefined;
 
   // Read only for a member the viewer may see, so a hidden member costs no
   // rank queries.
-  const rankSlug = resolveHighestAchievedSlug(await getAchievedSlugsForUser(row.userId));
-  return { ...filtered, member: { ...filtered.member, rankSlug } };
+  const rankSlug = resolveHighestAchievedSlug(await getAchievedSlugsForUser(shown.member.userId));
+  return { ...shown, member: { ...shown.member, rankSlug } };
+}
+
+/**
+ * The id of the member `username` names, or `null` exactly when
+ * {@link loadMobileMemberProfile} would answer `undefined`: for a list shown
+ * under the profile, which must be "not found" whenever the profile is.
+ */
+export async function findMobileMemberId(
+  viewerId: string,
+  username: string
+): Promise<string | null> {
+  const shown = await loadShownMember(viewerId, username);
+  return shown?.member.userId ?? null;
 }

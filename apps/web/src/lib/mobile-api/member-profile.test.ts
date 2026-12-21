@@ -1,12 +1,24 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type MemberProfileRow, toMobileMemberProfile } from './member-profile';
+import {
+  type MemberProfileRow,
+  findMobileMemberId,
+  loadMobileMemberProfile,
+  toMobileMemberProfile,
+} from './member-profile';
 
-vi.mock('@/lib/db', () => ({}));
-vi.mock('@/lib/db/profile-select', () => ({}));
-vi.mock('@/lib/dojo/rank-queries', () => ({}));
-vi.mock('@/lib/moderation/block', () => ({}));
-vi.mock('@/lib/users/flair-allow-list', () => ({}));
+const state = vi.hoisted(() => ({ rows: [] as unknown[], blockedIds: [] as string[] }));
+vi.mock('@/lib/db', () => ({
+  db: {
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => state.rows }) }) }),
+  },
+  profiles: {},
+  profileBioPassedSql: () => undefined,
+}));
+vi.mock('@/lib/db/profile-select', () => ({ checkedAvatarUrlOrNull: () => undefined }));
+vi.mock('@/lib/dojo/rank-queries', () => ({ getAchievedSlugsForUser: async () => new Set() }));
+vi.mock('@/lib/moderation/block', () => ({ getBlockedUserIds: async () => state.blockedIds }));
+vi.mock('@/lib/users/flair-allow-list', () => ({ isAllowedFlair: () => true }));
 
 const ROW: MemberProfileRow = {
   userId: 'm1',
@@ -107,5 +119,52 @@ describe('toMobileMemberProfile', () => {
         flair: '🖕',
       },
     });
+  });
+});
+
+describe('findMobileMemberId', () => {
+  const STORED = {
+    userId: 'm1',
+    username: 'member',
+    displayName: null,
+    avatarUrl: null,
+    checkedAvatarUrl: null,
+    bio: null,
+    bioPassed: null,
+    flair: null,
+    country: null,
+    deletedAt: null,
+    profileVisibility: 'public',
+    bannedAt: null,
+  };
+
+  beforeEach(() => {
+    state.rows = [STORED];
+    state.blockedIds = [];
+  });
+
+  it('names a member whose profile the viewer may open', async () => {
+    expect(await findMobileMemberId('viewer', 'member')).toBe('m1');
+    expect((await loadMobileMemberProfile('viewer', 'member'))?.member.userId).toBe('m1');
+  });
+
+  it.each([
+    ['an unknown username', [], []],
+    ['a deleted account', [{ ...STORED, deletedAt: new Date() }], []],
+    ['a private profile', [{ ...STORED, profileVisibility: 'private' }], []],
+    ['a suspended member', [{ ...STORED, bannedAt: new Date() }], []],
+    ['a block either way', [STORED], ['m1']],
+  ])('is null, as the profile is not found, for %s', async (_label, rows, blockedIds) => {
+    state.rows = rows;
+    state.blockedIds = blockedIds;
+
+    expect(await findMobileMemberId('viewer', 'member')).toBeNull();
+    expect(await loadMobileMemberProfile('viewer', 'member')).toBeUndefined();
+  });
+
+  it('names the viewer themselves, their profile private or not', async () => {
+    state.rows = [{ ...STORED, profileVisibility: 'private' }];
+
+    expect(await findMobileMemberId('m1', 'member')).toBe('m1');
   });
 });

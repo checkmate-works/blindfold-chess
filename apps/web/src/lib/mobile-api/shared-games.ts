@@ -1,8 +1,9 @@
 /**
  * Shared Games for the App (アプリ向け公開対局) — the published games as the
  * app is sent them: the list (`GET /api/mobile/v1/games/shared`), the
- * viewer's own (`…/shared/mine`), one game (`…/shared/[id]`) and its like
- * (`…/shared/[id]/like`).
+ * viewer's own (`…/shared/mine`), one member's
+ * (`GET /api/mobile/v1/members/[username]/games`), one game (`…/shared/[id]`)
+ * and its like (`…/shared/[id]/like`).
  *
  * @description
  * Another place the app shows members' content, and so under the rules every
@@ -27,8 +28,8 @@
  * - **(d) The viewer has no open report on it**: a game the viewer reported
  *   stays hidden from them until a moderator resolves the report.
  *
- * The viewer's own game is exempt from (a) on its own list (`mine`) and its
- * own page, with `self: true` and `checked` the real verdict: hiding it while
+ * The viewer's own game is exempt from (a) on its own list (`mine`), on their
+ * own profile and on its own page, with `self: true` and `checked` the real verdict: hiding it while
  * the check is pending would make a game the member just published look as
  * if it vanished. The shared list keeps (a) for the viewer's own game too,
  * because that list is the one place the app shows it beside other members'
@@ -115,8 +116,8 @@ export function mobileSharedGamesLocale(value: string | null): string {
 
 /**
  * Which of the viewer's own games a read shows: `'checked'` only those whose
- * text passed (the shared list), `'any'` checked or not (`mine` and a game's
- * page). Another member's game always needs its text passed.
+ * text passed (the shared list), `'any'` checked or not (`mine`, the viewer's
+ * own profile and a game's page). Another member's game always needs its text passed.
  */
 export type OwnGames = 'checked' | 'any';
 
@@ -479,6 +480,36 @@ export async function listOwnMobileSharedGames(
     .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
     .offset((options.page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
   return toPage(rows, options.page, viewerId, blockedIds, 'any', options.locale);
+}
+
+/**
+ * One page of the games `authorId` published, newest first, as their profile
+ * lists them to `viewerId`. The caller has already decided that the viewer may
+ * be shown the member (`findMobileMemberId`).
+ *
+ * The rules are the shared list's with "by this author" added, so a profile
+ * shows no title or description the list would not. The web profile's own
+ * query (`listGamesByAuthorId`) is not used: it applies neither the text
+ * check nor the viewer's reports, and the app shows no unchecked content of
+ * another member. On the viewer's own profile their games are there checked
+ * or not, as in {@link listOwnMobileSharedGames}.
+ */
+export async function listMobileSharedGamesByAuthor(
+  viewerId: string,
+  authorId: string,
+  options: { page: number; locale: string }
+): Promise<MobileSharedGamesPage> {
+  const ownGames: OwnGames = authorId === viewerId ? 'any' : 'checked';
+  const blockedIds = await getBlockedUserIds(viewerId);
+  const rows = await db
+    .select(summaryColumns(viewerId))
+    .from(games)
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+    .where(and(eq(games.authorId, authorId), shownToViewerSql(viewerId, blockedIds, ownGames)))
+    .orderBy(desc(games.id))
+    .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
+    .offset((options.page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
+  return toPage(rows, options.page, viewerId, blockedIds, ownGames, options.locale);
 }
 
 /**

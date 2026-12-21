@@ -784,7 +784,11 @@ export type MobileSharedGameSummary = {
   commentCount?: number;
 };
 
-/** `GET /games/shared?sort=&page=&locale=` and `GET /games/shared/mine?page=&locale=`. */
+/**
+ * `GET /games/shared?sort=&page=&locale=`, `GET /games/shared/mine?page=&locale=`
+ * and `GET /members/[username]/games?page=&locale=` (one member's, newest first;
+ * 404 `notFound` for a member the viewer may not be shown, as on their profile).
+ */
 export type MobileSharedGamesPage = {
   games: MobileSharedGameSummary[];
   /** 1-based. */

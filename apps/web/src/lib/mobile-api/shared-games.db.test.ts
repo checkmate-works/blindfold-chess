@@ -12,6 +12,7 @@ import {
   getMobileSharedGame,
   isMobileSharedGameShown,
   listMobileSharedGames,
+  listMobileSharedGamesByAuthor,
   listOwnMobileSharedGames,
 } from './shared-games';
 
@@ -105,6 +106,9 @@ async function report(gameId: string, status: 'open' | 'dismissed' = 'open'): Pr
     VALUES (${viewer}, 'game', ${gameId}, 'spam', ${randomUUID()}, ${status},
             ${status === 'open' ? null : new Date().toISOString()})`;
 }
+
+const byAuthor = async (authorId: string, page = 1) =>
+  listMobileSharedGamesByAuthor(viewer, authorId, { page, locale: 'en' });
 
 const listedIds = async (sort: 'new' | 'clean' | 'strong' = 'new', page = 1) =>
   (await listMobileSharedGames(viewer, { sort, page, locale: 'en' })).games.map((g) => g.id);
@@ -313,7 +317,50 @@ describe('mobile shared games in PostgreSQL', () => {
     ]);
     const mine = await listOwnMobileSharedGames(viewer, { page: 1, locale: 'en' });
     expect(mine.games.map((g) => g.setupPlies)).toEqual([2]);
+    expect((await byAuthor(author)).games.map((g) => g.setupPlies)).toEqual([1]);
     expect(await getMobileSharedGame(viewer, id, 'en')).toMatchObject({ setupPlies: 1 });
+  });
+
+  describe("a member's published games", () => {
+    it("lists only that member's, newest first, twenty at a time", async () => {
+      const ids: string[] = [];
+      for (let i = 0; i < MOBILE_SHARED_GAMES_PER_PAGE + 1; i += 1) ids.push(await game(author));
+      await game(viewer);
+
+      const first = await byAuthor(author);
+      expect(first.games.map((g) => g.id)).toEqual([...ids].reverse().slice(0, 20));
+      expect(first.hasMore).toBe(true);
+      expect(await byAuthor(author, 2)).toEqual({
+        games: [expect.objectContaining({ id: ids[0], self: false, checked: true })],
+        page: 2,
+        hasMore: false,
+      });
+    });
+
+    it('leaves out what the shared list leaves out: unchecked, reported, withdrawn, private', async () => {
+      const shown = await game(author);
+      await game(author, { checked: false });
+      await report(await game(author));
+      await game(author, { deleted: true });
+      await game(author, { status: 'private' });
+
+      expect((await byAuthor(author)).games.map((g) => g.id)).toEqual([shown]);
+    });
+
+    it('is empty for a member in a block relationship with the viewer', async () => {
+      await game(author);
+      state.blockedIds = [author];
+
+      expect((await byAuthor(author)).games).toEqual([]);
+    });
+
+    it("has the viewer's own unchecked games on their own profile", async () => {
+      const unchecked = await game(viewer, { checked: false });
+
+      expect((await byAuthor(viewer)).games).toEqual([
+        expect.objectContaining({ id: unchecked, self: true, checked: false, author: null }),
+      ]);
+    });
   });
 
   it('answers undefined for an id that is not a UUID', async () => {
