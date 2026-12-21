@@ -89,12 +89,11 @@ export type PgnMessage = {
 };
 
 /**
- * The sentence for a PGN that does not read, one per kind of diagnosis, as
- * the web's `pgnDiagnosis` messages have them, except that the app's
- * sentence for a move that cannot be played leaves the ply out. The web
- * says "move 3, ply 5"; "ply" is a programmer's word for a half-move, the
- * move's own name and its move number already find it in the text, and the
- * app's other strings never use the word. The move number goes in as a
+ * The sentence for a PGN that does not read, one per kind of diagnosis, the
+ * wording of the web's `pgnDiagnosis` messages. A move that cannot be
+ * played is named with its move number and not its ply, on the web too:
+ * "ply" is a programmer's word for a half-move, and the move's own name
+ * and its move number already find it in the text. The move number goes in as a
  * string: it is notation, and a number would be written with the
  * language's digit grouping ("1,024").
  */

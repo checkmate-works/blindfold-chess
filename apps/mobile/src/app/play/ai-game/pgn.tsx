@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { PgnField } from "../../../features/recall/components/PgnField";
@@ -14,7 +13,7 @@ import {
   type PgnStartCheck,
   pgnSummaryMessage,
 } from "../../../features/ai-game/lib/pgn-start";
-import { useKeyboardCover } from "../../../hooks/useKeyboardCover";
+import { useKeyboardBottomPadding } from "../../../hooks/useKeyboardCover";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /** A verdict and the text it was reached on. */
@@ -49,9 +48,7 @@ const NOTHING_CHECKED: Checked = { text: "", check: { status: "empty" } };
  * Next stays above the keyboard. The box takes several lines, so Return
  * adds a line and nothing on the keyboard closes it; with Next under the
  * keyboard a player who had just pasted a game saw no way on. The screen
- * is padded by what the keyboard covers, less the home indicator's inset,
- * which the bar pads for itself and the keyboard already covers, plus a
- * small gap so the button does not touch the keys.
+ * is padded by `useKeyboardBottomPadding` while the keyboard is up.
  *
  * Everything is worked out on the device, so a signed-out player uses the
  * screen as is.
@@ -60,8 +57,7 @@ export default function PgnStartScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const keyboardCover = useKeyboardCover();
+  const keyboardPadding = useKeyboardBottomPadding();
   const [pgn, setPgn] = useState("");
   const [checked, setChecked] = useState<Checked>(NOTHING_CHECKED);
 
@@ -97,15 +93,7 @@ export default function PgnStartScreen() {
   };
 
   return (
-    <Screen
-      edges={[]}
-      style={{
-        paddingBottom:
-          keyboardCover > 0
-            ? Math.max(0, keyboardCover - insets.bottom) + spacing.sm
-            : 0,
-      }}
-    >
+    <Screen edges={[]} style={{ paddingBottom: keyboardPadding }}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}
