@@ -1,7 +1,13 @@
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { mockChain } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import {
+  publiclyVisibleArticle,
+  publiclyVisibleEditorialArticle,
+} from '@/lib/db/articles-visibility';
 
 import {
   getLatestPublishedArticles,
@@ -491,6 +497,98 @@ describe('articles queries', () => {
 
       expect(result).toBe(3);
       expect(typeof result).toBe('number');
+    });
+  });
+
+  /**
+   * The mocked `db` returns whatever rows it is given, so which articles a
+   * query can see is only observable in the condition it hands Drizzle. Every
+   * listing surface — `/articles` and its count, the home page's latest
+   * articles, the sitemap and the detail page's prerendered params — reads
+   * editorial articles only; the detail page alone reads member articles too,
+   * since both share the `/articles/[slug]` URL.
+   */
+  describe('which origins each query reads', () => {
+    /** SQL text with positional placeholders collapsed, so fragments compare across queries. */
+    const render = (condition: unknown) =>
+      new PgDialect().sqlToQuery(condition as SQL).sql.replace(/\$\d+/g, '?');
+    const editorialOnly = render(publiclyVisibleEditorialArticle());
+    const bothOrigins = render(publiclyVisibleArticle());
+    const ORIGIN_COLUMN = '"articles"."origin"';
+
+    const lastWhere = (chain: Record<string, unknown>) =>
+      render((chain.where as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0]);
+
+    const selectReturning = (rows: unknown[]) => {
+      const chain = mockChain(rows);
+      mockDb.select.mockReturnValue(chain as unknown as ReturnType<typeof mockDb.select>);
+      return chain;
+    };
+
+    it('keeps member articles out of the paginated /articles list', async () => {
+      mockDb.execute.mockResolvedValue([] as never);
+
+      await getPublishedArticlesPaginated('en', 20, 0);
+
+      expect(render(mockDb.execute.mock.calls.at(-1)?.[0])).toContain(editorialOnly);
+    });
+
+    it('keeps member articles out of the latest articles on the home page', async () => {
+      mockDb.execute.mockResolvedValue([] as never);
+
+      await getLatestPublishedArticles('ja', 3);
+
+      expect(render(mockDb.execute.mock.calls.at(-1)?.[0])).toContain(editorialOnly);
+    });
+
+    it('selects authorId and origin in the deduplicated list so rows match the Article type', async () => {
+      mockDb.execute.mockResolvedValue([] as never);
+
+      await getPublishedArticlesPaginated('en', 20, 0);
+
+      const query = render(mockDb.execute.mock.calls.at(-1)?.[0]);
+      expect(query).toContain('author_id AS "authorId"');
+      expect(query).toMatch(/\borigin\s+FROM \(/);
+    });
+
+    it('counts editorial articles only', async () => {
+      const chain = selectReturning([{ count: 0 }]);
+
+      await getPublishedArticleCount();
+
+      expect(lastWhere(chain)).toBe(editorialOnly);
+    });
+
+    it('prerenders editorial articles only (generateStaticParams source)', async () => {
+      const chain = selectReturning([]);
+
+      await getPublishedArticles();
+
+      expect(lastWhere(chain)).toBe(editorialOnly);
+    });
+
+    it('keeps member articles out of the sitemap', async () => {
+      const chain = selectReturning([]);
+
+      await getPublishedArticlesForSitemap();
+
+      expect(lastWhere(chain)).toBe(editorialOnly);
+    });
+
+    it('returns member articles too on the detail page', async () => {
+      const memberArticle = makeArticle({
+        slug: 'member-written',
+        origin: 'member',
+        authorId: '00000000-0000-4000-8000-000000000001',
+      });
+      const chain = selectReturning([memberArticle]);
+
+      const result = await getPublishedArticle('member-written', 'en');
+
+      const where = lastWhere(chain);
+      expect(where).toContain(bothOrigins);
+      expect(where).not.toContain(ORIGIN_COLUMN);
+      expect(result?.article).toMatchObject({ origin: 'member' });
     });
   });
 });
