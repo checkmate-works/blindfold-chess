@@ -4,12 +4,9 @@ import type {
   MobileGameCommentEditRequest,
 } from "@blindfold-chess/features/mobile-api";
 
-import {
-  callMobileApi,
-  failureCodeOf,
-  type MobileApiInit,
-} from "../../auth/api-client";
+import { callMobileApi } from "../../auth/api-client";
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
+import { writeMobileJson } from "../../auth/read-mobile-json";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 import { TERMS_REQUIRED_ERROR } from "./publish-api";
 
@@ -133,23 +130,6 @@ export async function fetchGameComments(
   return body.comments.flatMap((c) => asGameComment(c) ?? []);
 }
 
-/**
- * Sends a write and reads its 2xx JSON body (`undefined` when it has none);
- * the error code otherwise. The write routes answer a refusal with a code in
- * a non-2xx body, which `failureCodeOf` reads.
- */
-async function write(
-  path: string,
-  init: MobileApiInit,
-): Promise<{ body: unknown } | GameCommentFailure> {
-  const response = await callMobileApi(path, init);
-  const error = await failureCodeOf(response);
-  if (error !== null || typeof response === "string") {
-    return { error: error ?? "serverError" };
-  }
-  return { body: await response.json().catch(() => undefined) };
-}
-
 /** What a new comment is about: a move or the whole game, or a comment it answers. */
 export type NewGameComment =
   | { readonly ply: number | null; readonly parentId?: undefined }
@@ -172,7 +152,7 @@ export async function createGameComment(
     target.parentId !== undefined
       ? { body: body.trim(), parentId: target.parentId }
       : { body: body.trim(), ply: target.ply };
-  const result = await write(commentsPath(gameId), {
+  const result = await writeMobileJson(commentsPath(gameId), {
     method: "POST",
     body: request,
   });
@@ -197,7 +177,7 @@ export async function editGameComment(
   body: string,
 ): Promise<{ readonly comment: GameComment } | GameCommentFailure> {
   const request: MobileGameCommentEditRequest = { body: body.trim() };
-  const result = await write(commentPath(gameId, comment.id), {
+  const result = await writeMobileJson(commentPath(gameId, comment.id), {
     method: "PATCH",
     body: request,
   });
@@ -225,7 +205,7 @@ export async function deleteGameComment(
   gameId: string,
   commentId: string,
 ): Promise<{ readonly ok: true } | GameCommentFailure> {
-  const result = await write(commentPath(gameId, commentId), {
+  const result = await writeMobileJson(commentPath(gameId, commentId), {
     method: "DELETE",
   });
   return "error" in result ? result : { ok: true };

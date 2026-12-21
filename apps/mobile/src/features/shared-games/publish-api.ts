@@ -8,13 +8,8 @@ import {
   SHARED_GAME_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/mobile-api";
 
-import {
-  callMobileApi,
-  failureCodeOf,
-  type MobileApiInit,
-} from "../../auth/api-client";
 import { isRecord } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
 import { playedPlies } from "../ai-game/lib/start-params";
 import {
   clearGamePublished,
@@ -111,24 +106,6 @@ export function publishRequestOf(
 }
 
 /**
- * Sends a write and reads its 2xx JSON body; the error code otherwise. The
- * write routes answer a refusal with a code in a non-2xx body, which
- * `failureCodeOf` reads, so `readMobileJson` (which drops it) is not used.
- */
-async function write(
-  path: string,
-  init: MobileApiInit,
-): Promise<{ body: Record<string, unknown> } | PublishFailure> {
-  const response = await callMobileApi(path, init);
-  const error = await failureCodeOf(response);
-  if (error !== null || typeof response === "string") {
-    return { error: error ?? "serverError" };
-  }
-  const body: unknown = await response.json().catch(() => undefined);
-  return isRecord(body) ? { body } : { error: "serverError" };
-}
-
-/**
  * Publishes `game` with `text` (`POST /games/shared`) and answers the shared
  * game's id and the ranks the publication granted (slugs, lowest first;
  * empty for none). The caller records the id on the game
@@ -141,7 +118,7 @@ export async function publishGame(
 ): Promise<MobilePublishGameResponse | PublishFailure> {
   const request = publishRequestOf(game, text);
   if (!request) return { error: "invalid_input" };
-  const result = await write("/games/shared", {
+  const result = await writeMobileRecord("/games/shared", {
     method: "POST",
     body: request,
   });
@@ -199,10 +176,13 @@ export async function updateSharedGame(
     title: text.title.trim(),
     description: description === "" ? null : description,
   };
-  const result = await write(`/games/shared/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body,
-  });
+  const result = await writeMobileRecord(
+    `/games/shared/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body,
+    },
+  );
   return "error" in result ? result : { ok: true };
 }
 
@@ -214,9 +194,12 @@ export async function updateSharedGame(
 export async function deleteSharedGame(
   id: string,
 ): Promise<{ readonly ok: true } | PublishFailure> {
-  const result = await write(`/games/shared/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-  });
+  const result = await writeMobileRecord(
+    `/games/shared/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    },
+  );
   return "error" in result ? result : { ok: true };
 }
 
@@ -251,7 +234,10 @@ export async function acceptTerms(
   termsVersion: string,
 ): Promise<{ readonly ok: true } | PublishFailure> {
   const body: MobileTermsAcceptanceRequest = { termsVersion };
-  const result = await write("/terms-acceptance", { method: "POST", body });
+  const result = await writeMobileRecord("/terms-acceptance", {
+    method: "POST",
+    body,
+  });
   return "error" in result ? result : { ok: true };
 }
 
