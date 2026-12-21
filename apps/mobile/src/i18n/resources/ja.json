@@ -606,6 +606,35 @@
     },
     "starts": {
       "otherStarts": "ほかの始め方",
+      "position": {
+        "title": "局面から",
+        "description": "盤に並べた局面から対局します",
+        "sideToMove": "手番",
+        "details": "詳細設定",
+        "castling": "キャスリング権",
+        "whiteKingside": "白 O-O（キングサイド）",
+        "whiteQueenside": "白 O-O-O（クイーンサイド）",
+        "blackKingside": "黒 O-O（キングサイド）",
+        "blackQueenside": "黒 O-O-O（クイーンサイド）",
+        "enPassant": "アンパッサン対象マス",
+        "none": "なし",
+        "fenLabel": "FEN を貼り付ける",
+        "fenHint": "盤・手番・詳細設定をこの FEN の内容に置き換えます。",
+        "fenApply": "盤に反映する",
+        "fenUnreadable": "この FEN を読み取れませんでした。駒の配置を確認してください。",
+        "positionValid": "有効なポジション",
+        "errors": {
+          "positionEmpty": "駒を1つ以上配置してください",
+          "positionInvalid": "無効なポジションです（例：各サイドにキングが1つずつ必要です）",
+          "positionAlreadyCheckmate": "この局面は既にチェックメイトです — ゲームは即座に終了します",
+          "positionAlreadyStalemate": "この局面は既にステイルメイトです — ゲームは即座に終了します",
+          "positionInsufficientMaterial": "駒が不十分です — ゲームは即座に引き分けになります",
+          "positionCheckCorrected": {
+            "white": "チェックされている側が先に動く必要があります — 手番を白にしてください",
+            "black": "チェックされている側が先に動く必要があります — 手番を黒にしてください"
+          }
+        }
+      },
       "opening": {
         "title": "オープニングから",
         "description": "定跡の手順を指した局面から対局します",
