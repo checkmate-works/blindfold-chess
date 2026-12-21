@@ -45,6 +45,7 @@ export default async function DeleteAccountPage({ params }: Props) {
           <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
             <li>{t('consequences.personalData')}</li>
             <li>{t('consequences.usernameLocked')}</li>
+            <li>{t('consequences.articles')}</li>
             <li>{t('consequences.canReregister')}</li>
           </ul>
         </div>

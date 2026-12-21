@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import { revokeAppleTokens } from '@/lib/apple/refresh-tokens';
+import { deleteMemberArticlesOfUser } from '@/lib/articles/member-article-mutations';
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
 import { expireProfileCache } from '@/lib/cache-expire';
 import {
@@ -54,6 +55,8 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * | Physical delete  | avatar file in Storage (`avatars/${userId}/...`)        | Best-effort `remove()` (this function)   |
  * | Physical delete  | likes *received* on the user's own content              | Deleted immediately (this function)      |
  * | Soft delete      | the user's *draft* (unpublished) chunks                 | Retired immediately (this function)      |
+ * | Physical delete  | the user's *draft* member articles (`articles`)         | Deleted immediately, before the auth delete (this function) |
+ * | Keep / delete    | the user's *published* (and `removed`) member articles  | Default: retained, author anonymised (`author_id → NULL` on purge, FK `SET NULL`). Opt-in: deleted immediately with the drafts |
  * | Revoke           | kept Sign in with Apple tokens (`apple_refresh_tokens`) | Revoked at Apple immediately (this fn)   |
  * | Physical delete  | push tokens, streak settings (the reminder's opt-in)    | Deleted immediately (this function)      |
  * | Physical delete  | position drafts (`position_drafts`)                     | Deleted immediately (this function); FK `CASCADE` on purge |
@@ -81,6 +84,20 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * polymorphic over `(target_type, target_id)` with no constraint on the target —
  * so it is deleted explicitly here, synchronously at deletion time, by
  * {@link deleteReceivedLikes}.
+ *
+ * ### Member articles: drafts go, published ones stay unless the member says otherwise
+ * A draft article is visible to nobody, so there is no reason to keep it —
+ * the same reasoning as draft chunks. A published article is public UGC and
+ * follows the policy for games, chunks and topic posts: it stays, and the
+ * author is anonymised, first through the profile anonymisation (the byline
+ * shows a withdrawn member) and then by `articles.author_id → auth.users ON
+ * DELETE SET NULL` at the physical purge, so nothing in the purge code
+ * handles articles. Articles hidden by moderation (`removed`) are kept the
+ * same way, as the moderation record they belong to. A member who does not
+ * want their writing left behind ticks "also delete my published articles"
+ * (`options.deleteArticles`), and then every article of theirs is deleted.
+ * {@link deleteMemberArticlesOfUser} removes the article rows, their
+ * `feed_items` rows and their Storage images.
  *
  * ### Sign in with Apple is revoked at Apple
  * Apple asks an app offering Sign in with Apple to revoke the user's tokens
@@ -120,11 +137,23 @@ import { removeAllAvatarFiles } from './avatar-storage';
  *    majority) pass straight through. This step is deliberately NOT written to
  *    `activity_log`, for the same reason the deletion itself is not (above):
  *    the cancellation is derivable from the `subscriptions` row it updates.
- * 2. **Auth soft-delete** runs next; profile cleanup runs only if it succeeds.
+ * 2. **Member articles are deleted next, still before the auth soft-delete**
+ *    (drafts always, every article when the member opted in). A failure
+ *    aborts the deletion with `failed_to_delete_articles`, so the member can
+ *    retry with the account intact; the deletion is idempotent, so a retry
+ *    after a partial failure finishes the job. It is deliberately NOT one of
+ *    the post-delete cleanup steps in {@link cleanUpDeletedAccount}: the
+ *    purge's recovery sweep re-runs those without knowing the member's
+ *    choice, so the "delete my published articles" option would be lost on a
+ *    retry, and a failure there could not be reported to the member at all.
+ *    Done after the Stripe cancellation, because an article deleted for an
+ *    account that then stays (billing could not be stopped) is lost for
+ *    nothing, while the reverse order only leaves the account to retry.
+ * 3. **Auth soft-delete** runs next; profile cleanup runs only if it succeeds.
  *    That way a failed auth delete leaves profile data intact, and a failed
  *    profile cleanup leaves a user that can no longer log in with leftover
  *    data — the safer failure direction.
- * 3. **The cleanup steps after the auth soft-delete never fail the call.**
+ * 4. **The cleanup steps after the auth soft-delete never fail the call.**
  *    Once `deleteUser` has succeeded the account is gone: the user cannot sign
  *    in again, and a retry would be refused as signed out. Reporting a failure
  *    at that point would tell the user their account still exists when it
@@ -132,7 +161,7 @@ import { removeAllAvatarFiles } from './avatar-storage';
  *    received-like deletion) runs on its own, a throw is reported to Sentry
  *    via {@link captureError} and swallowed, the remaining steps still run, and
  *    the call returns `{ ok: true }`.
- * 4. **Avatar file removal** is best-effort too: `removeAllAvatarFiles` logs
+ * 5. **Avatar file removal** is best-effort too: `removeAllAvatarFiles` logs
  *    and swallows its own Storage failure.
  *
  * ### A failed cleanup step is retried by the daily purge cron
@@ -167,7 +196,16 @@ import { removeAllAvatarFiles } from './avatar-storage';
  * ordering (irreversible external call first) + idempotent retry instead.
  */
 export async function deleteAccount(
-  userId: string
+  userId: string,
+  options: {
+    /**
+     * Also delete the member's published (and moderation-removed) articles.
+     * Off by default, which keeps them with the author anonymised; drafts are
+     * deleted either way. Callers that offer no choice (the mobile API) get
+     * the default.
+     */
+    deleteArticles?: boolean;
+  } = {}
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const adminClient = createAdminClient();
 
@@ -179,6 +217,16 @@ export async function deleteAccount(
   } catch (err) {
     captureError(err, `Failed to cancel subscriptions for user ${userId} during deletion`);
     return { ok: false, error: 'failed_to_cancel_subscription' };
+  }
+
+  // Delete member articles while the account still exists, so a failure can
+  // abort the deletion and the member's choice survives a retry (the
+  // post-delete cleanup is re-run by the purge without it).
+  try {
+    await deleteMemberArticlesOfUser(userId, options.deleteArticles ? 'all' : 'drafts');
+  } catch (err) {
+    captureError(err, `Failed to delete member articles for user ${userId} during deletion`);
+    return { ok: false, error: 'failed_to_delete_articles' };
   }
 
   // Soft-delete the auth user. If this fails, profile data stays intact.
