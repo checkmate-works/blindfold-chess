@@ -604,6 +604,36 @@
         "body": "O adversário de IA é o Stockfish 17.1 (versão Lite de thread único), um motor de xadrez de código aberto. Ele roda neste aparelho."
       }
     },
+    "starts": {
+      "otherStarts": "Outras formas de começar",
+      "opening": {
+        "title": "A partir de uma abertura",
+        "description": "Jogue a partir dos lances de uma abertura conhecida",
+        "search": "Buscar por nome ou código ECO",
+        "noResults": "Nenhuma abertura corresponde à busca."
+      },
+      "pgn": {
+        "title": "A partir de um PGN",
+        "description": "Jogue a partir do fim de uma partida que você colar",
+        "footer": "A partida começa na posição após o último lance. Para começar antes, apague os lances depois desse ponto.",
+        "summary": {
+          "white_one": "{{count}} meio-lance lido. Jogam as brancas.",
+          "white_other": "{{count}} meios-lances lidos. Jogam as brancas.",
+          "black_one": "{{count}} meio-lance lido. Jogam as pretas.",
+          "black_other": "{{count}} meios-lances lidos. Jogam as pretas."
+        },
+        "positionOnly": {
+          "white": "Começa da posição do PGN. Jogam as brancas.",
+          "black": "Começa da posição do PGN. Jogam as pretas."
+        },
+        "diagnosis": {
+          "illegalMove": "Não é possível jogar {{san}} no lance {{moveNumber}}, ply {{ply}}",
+          "illegalMoveUnlocated": "\"{{san}}\" é um movimento inválido",
+          "noMoves": "Este PGN não contém lances.",
+          "unreadable": "Não foi possível ler este PGN. Verifique a notação."
+        }
+      }
+    },
     "eloHelp": {
       "open": "O que significa o ELO",
       "title": "Sobre o ELO do Stockfish",

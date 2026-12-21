@@ -604,6 +604,36 @@
         "body": "AI の対戦相手には、オープンソースのチェスエンジン Stockfish 17.1（Lite Single-threaded 版）を使っています。エンジンはこの端末の中で動いています。"
       }
     },
+    "starts": {
+      "otherStarts": "ほかの始め方",
+      "opening": {
+        "title": "オープニングから",
+        "description": "定跡の手順を指した局面から対局します",
+        "search": "名前や ECO コードで検索",
+        "noResults": "一致するオープニングはありません。"
+      },
+      "pgn": {
+        "title": "PGN から",
+        "description": "貼り付けた棋譜の最後の局面から対局します",
+        "footer": "最後の手を指した局面から始まります。途中から始めるときは、そこから後の手を消してください。",
+        "summary": {
+          "white_one": "{{count}}手を読み込みました。白番から始まります。",
+          "white_other": "{{count}}手を読み込みました。白番から始まります。",
+          "black_one": "{{count}}手を読み込みました。黒番から始まります。",
+          "black_other": "{{count}}手を読み込みました。黒番から始まります。"
+        },
+        "positionOnly": {
+          "white": "PGN の局面から、白番で始まります。",
+          "black": "PGN の局面から、黒番で始まります。"
+        },
+        "diagnosis": {
+          "illegalMove": "{{san}} は指せません（{{moveNumber}}手目 / ply {{ply}}）",
+          "illegalMoveUnlocated": "「{{san}}」は無効な手です",
+          "noMoves": "この PGN には手が含まれていません。",
+          "unreadable": "この PGN を読み取れませんでした。記譜を確認してください。"
+        }
+      }
+    },
     "eloHelp": {
       "open": "ELO の意味",
       "title": "Stockfish の ELO について",
