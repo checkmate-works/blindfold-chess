@@ -22,7 +22,11 @@
  *   the peek count is what the 1dan requirement is graded on.
  *
  * A new game keeps its old rule: nothing is written before its first move,
- * so a game resigned or re-configured before any move leaves no row.
+ * so a game resigned or re-configured before any move leaves no row. That
+ * holds for a new game that starts with moves already on the board (an
+ * opening's line, a PGN's moves) too, which is why whether the game was
+ * resumed is said (`SessionStart.resumed`) rather than read off its moves:
+ * such a game has moves at its start without being on the device.
  *
  * Once a session has written, it keeps writing even if the game returns to
  * where it started (every move undone): the device now holds the
@@ -42,13 +46,18 @@ export type SessionState = {
   readonly recordKey?: string;
 };
 
+/** Where a session started: a saved game picked up, or a new game. */
+export type SessionStart = SessionState & {
+  /** Whether the game was resumed from the device rather than begun. */
+  readonly resumed: boolean;
+};
+
 export function differsFromStart(
-  start: SessionState,
+  start: SessionStart,
   current: SessionState,
 ): boolean {
   if (!sameMoves(start.moves, current.moves)) return true;
-  const resumed = start.moves.length > 0;
-  if (!resumed) return false;
+  if (!start.resumed) return false;
   return (
     Boolean(current.result) ||
     current.prefsKey !== start.prefsKey ||
