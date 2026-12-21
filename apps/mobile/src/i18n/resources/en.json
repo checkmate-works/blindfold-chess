@@ -604,6 +604,36 @@
         "body": "The AI opponent is Stockfish 17.1 (Lite single-threaded version), an open-source chess engine. It runs on this device."
       }
     },
+    "starts": {
+      "otherStarts": "Other ways to start",
+      "opening": {
+        "title": "From an opening",
+        "description": "Play on from a named opening's moves",
+        "search": "Search by name or ECO code",
+        "noResults": "No openings match your search."
+      },
+      "pgn": {
+        "title": "From a PGN",
+        "description": "Play on from the end of a game you paste",
+        "footer": "The game starts from the position after the last move. To start earlier, delete the moves after that point.",
+        "summary": {
+          "white_one": "{{count}} half-move read. White to move.",
+          "white_other": "{{count}} half-moves read. White to move.",
+          "black_one": "{{count}} half-move read. Black to move.",
+          "black_other": "{{count}} half-moves read. Black to move."
+        },
+        "positionOnly": {
+          "white": "Starts from the PGN's position. White to move.",
+          "black": "Starts from the PGN's position. Black to move."
+        },
+        "diagnosis": {
+          "illegalMove": "Can't play {{san}} at move {{moveNumber}}, ply {{ply}}",
+          "illegalMoveUnlocated": "\"{{san}}\" is an invalid move",
+          "noMoves": "This PGN has no moves.",
+          "unreadable": "This PGN could not be read. Check the notation."
+        }
+      }
+    },
     "eloHelp": {
       "open": "What the ELO means",
       "title": "About Stockfish's ELO",
