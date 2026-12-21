@@ -1,10 +1,13 @@
 import type { AiGameStart } from "@blindfold-chess/features/ai-game";
 import {
+  getFenAfterMoves,
   getStartingFen,
+  isBlackToMoveFromFen,
   validateFen,
   validateMoveSequence,
 } from "@blindfold-chess/features/chess-core";
 import { type Result, err, ok } from "@blindfold-chess/features/utils";
+import { SIDES, type Side } from "@blindfold-chess/types";
 
 /**
  * Route params that carry where an AI game starts, from the screen that
@@ -96,4 +99,64 @@ export function playedPlies(game: {
 /** The `setupPlies` a start sets up: its moves, or none (undefined). */
 export function setupPliesOf(start: AiGameStart): number | undefined {
   return start.moves.length > 0 ? start.moves.length : undefined;
+}
+
+/** What the setup screen shows and starts from, read off its route params. */
+export type SetupStart = {
+  /** The start to send on to the session; the standard one when unreadable. */
+  readonly start: AiGameStart;
+  /** The params held a start that could not be read: the screen says so. */
+  readonly unreadable: boolean;
+  /**
+   * The position the game will be played from, after the given moves:
+   * shown in the "starting position" section. Undefined for the standard
+   * start, whose screen has no such section.
+   */
+  readonly positionFen: string | undefined;
+  /** The given moves' count, shown as "from the position after N"; or none. */
+  readonly setupPlies: number | undefined;
+  /**
+   * The colour a given start's game begins with, kept for this game only
+   * and never written to the saved settings: the route's `color` when it
+   * names a side (an opening is chosen for one side), else the side to move
+   * in `positionFen`. Undefined for the standard start, which takes the
+   * player's saved colour.
+   */
+  readonly positionColor: Side | undefined;
+};
+
+/**
+ * Reads the setup screen's params (`fen`, `moves`, `color`) into what it
+ * shows. A start that does not read opens the standard game and is
+ * reported (`unreadable`), never quietly swapped for the standard one; its
+ * `color` is ignored with it, as is a `color` that names no side.
+ */
+export function setupStartOf(params: {
+  fen?: string | string[];
+  moves?: string | string[];
+  color?: string | string[];
+}): SetupStart {
+  const decoded = decodeStartParams(params);
+  const start: AiGameStart = decoded.ok ? decoded.value : { moves: [] };
+  const setupPlies = setupPliesOf(start);
+  const positionFen =
+    start.moves.length > 0
+      ? getFenAfterMoves(start.startingFen ?? getStartingFen(), start.moves)
+      : start.startingFen;
+  const color = params.color;
+  const namedColor =
+    typeof color === "string" && (SIDES as readonly string[]).includes(color)
+      ? (color as Side)
+      : undefined;
+  return {
+    start,
+    unreadable: !decoded.ok,
+    positionFen,
+    setupPlies,
+    positionColor:
+      positionFen === undefined
+        ? undefined
+        : (namedColor ??
+          (isBlackToMoveFromFen(positionFen) ? "black" : "white")),
+  };
 }

@@ -6,6 +6,7 @@ import {
   encodeStartParams,
   playedPlies,
   setupPliesOf,
+  setupStartOf,
 } from "./start-params";
 
 const san = (moves: string[]) => moves as AlgebraicNotation[];
@@ -116,5 +117,62 @@ describe("setupPliesOf", () => {
     expect(setupPliesOf({ startingFen: ENDGAME_FEN, moves: [] })).toBe(
       undefined,
     );
+  });
+});
+
+describe("setupStartOf", () => {
+  it("shows no starting position for the standard start, which keeps the saved colour", () => {
+    expect(setupStartOf({})).toEqual({
+      start: { moves: [] },
+      unreadable: false,
+      positionFen: undefined,
+      setupPlies: undefined,
+      positionColor: undefined,
+    });
+  });
+
+  it("shows a given position as it is, with the side to move playing", () => {
+    expect(setupStartOf({ fen: ENDGAME_FEN })).toMatchObject({
+      positionFen: ENDGAME_FEN,
+      setupPlies: undefined,
+      positionColor: "white",
+    });
+  });
+
+  it("shows the position after the given moves, with how many there were", () => {
+    const shown = setupStartOf({ moves: '["e4","e5","Nf3"]' });
+    expect(shown.positionFen).toBe(
+      "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+    );
+    expect(shown.setupPlies).toBe(3);
+    // The player takes the side to move after them.
+    expect(shown.positionColor).toBe("black");
+  });
+
+  it("takes the colour the route names over the side to move", () => {
+    expect(
+      setupStartOf({ moves: '["e4","e5","Nf3"]', color: "white" })
+        .positionColor,
+    ).toBe("white");
+  });
+
+  it("ignores a colour that names no side", () => {
+    expect(
+      setupStartOf({ moves: '["e4"]', color: "random" }).positionColor,
+    ).toBe("black");
+    expect(
+      setupStartOf({ moves: '["e4"]', color: ["white", "white"] })
+        .positionColor,
+    ).toBe("black");
+  });
+
+  it("opens the standard game and says so when the start cannot be read", () => {
+    expect(setupStartOf({ moves: '["e4","e4"]', color: "black" })).toEqual({
+      start: { moves: [] },
+      unreadable: true,
+      positionFen: undefined,
+      setupPlies: undefined,
+      positionColor: undefined,
+    });
   });
 });

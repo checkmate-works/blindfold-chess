@@ -595,6 +595,9 @@
       },
       "preview": "Pré-visualização",
       "startingPosition": "Posição Inicial",
+      "setupPlies_one": "A partir da posição após {{count}} meio-lance",
+      "setupPlies_other": "A partir da posição após {{count}} meios-lances",
+      "startUnreadable": "Não foi possível ler a posição inicial que você abriu, então a partida começa da posição padrão.",
       "display": "Durante a partida",
       "engineHelp": {
         "title": "O motor de xadrez da IA",
