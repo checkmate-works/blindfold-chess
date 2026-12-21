@@ -19,11 +19,17 @@ type OtherStart = {
 };
 
 /**
- * The rows of the sheet, in the order they are listed. A new way to start
- * is one more entry here, with its `title` and `description` under
+ * The rows of the sheet, in the order they are listed: a set-up position,
+ * an opening, a PGN, the order of the web's new-game page. A new way to
+ * start is one more entry here, with its `title` and `description` under
  * `aiGame.starts.<kind>` in every dictionary.
  */
 const OTHER_STARTS: readonly OtherStart[] = [
+  {
+    kind: "position",
+    href: "/play/ai-game/position",
+    icon: "grid-outline",
+  },
   {
     kind: "opening",
     href: "/play/ai-game/opening",
@@ -77,8 +83,10 @@ export function OtherStartsSheet({ visible, onClose }: Props) {
         {OTHER_STARTS.map(({ kind, href, icon }) => (
           <ListRow
             key={kind}
-            // aiGame.starts.opening.title, aiGame.starts.pgn.title
+            // aiGame.starts.position.title, aiGame.starts.opening.title,
+            // aiGame.starts.pgn.title
             title={t(`aiGame.starts.${kind}.title`)}
+            // aiGame.starts.position.description,
             // aiGame.starts.opening.description, aiGame.starts.pgn.description
             subtitle={t(`aiGame.starts.${kind}.description`)}
             leading={<ListIcon ionicon={icon} />}

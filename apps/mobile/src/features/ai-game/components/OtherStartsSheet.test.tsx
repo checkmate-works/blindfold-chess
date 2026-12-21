@@ -58,13 +58,14 @@ afterEach(() => {
 });
 
 describe("OtherStartsSheet", () => {
-  it("lists the opening and the PGN start, each with a line on what it does", () => {
+  it("lists the position, the opening and the PGN start in the web's order, each with a line on what it does", () => {
     render(<OtherStartsSheet visible onClose={vi.fn()} />);
     expect(screen.getByRole("heading").textContent).toBe(
       "aiGame.starts.otherStarts",
     );
     expect(screen.getAllByRole("button").map((row) => row.textContent)).toEqual(
       [
+        "aiGame.starts.position.titleaiGame.starts.position.description",
         "aiGame.starts.opening.titleaiGame.starts.opening.description",
         "aiGame.starts.pgn.titleaiGame.starts.pgn.description",
       ],
@@ -81,6 +82,10 @@ describe("OtherStartsSheet", () => {
     calls.length = 0;
     fireEvent.click(screen.getByTestId("other-start-opening"));
     expect(calls).toEqual(["close", "push /play/ai-game/opening"]);
+
+    calls.length = 0;
+    fireEvent.click(screen.getByTestId("other-start-position"));
+    expect(calls).toEqual(["close", "push /play/ai-game/position"]);
   });
 
   it("draws nothing while closed", () => {
