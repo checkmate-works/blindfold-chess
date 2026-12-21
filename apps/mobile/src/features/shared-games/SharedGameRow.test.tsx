@@ -87,6 +87,7 @@ const others: SharedGameSummary = {
   engineKind: "maia",
   engineElo: 1612.4,
   moveCount: 41,
+  setupPlies: null,
   cleanRate: 80,
   openingName: "Sicilian Defense",
   likeCount: 2,

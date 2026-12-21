@@ -5,21 +5,27 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/use-auth";
 import { createListeners } from "../../lib/listeners";
 import {
+  fetchMemberSharedGames,
   fetchOwnSharedGamesPage,
   fetchSharedGamesPage,
   type SharedGameSummary,
+  type SharedGamesFailure,
   type SharedGamesPage,
   type SharedGamesSort,
 } from "./shared-games-api";
 
-/** Which list: every member's in an order, or the viewer's own. */
+/** Which list: every member's in an order, the viewer's own, or one member's. */
 export type SharedGamesSource =
   | { readonly kind: "all"; readonly sort: SharedGamesSort }
-  | { readonly kind: "mine" };
+  | { readonly kind: "mine" }
+  | { readonly kind: "member"; readonly username: string };
 
 /**
  * - `loading` — nothing to show yet: draw rows of skeleton.
  * - `signUp` — signed out, or without a username: offer what is missing.
+ * - `notFound` — one member's list only: the viewer may not be shown the
+ *   member. Unlike a failure it replaces games already shown, since it is
+ *   what the server answers once either side has blocked the other.
  * - `failed` — the first page failed and nothing was shown before.
  * - `loaded` — the games read so far, page by page; `more` is the
  *   "Load more" request's state.
@@ -27,6 +33,7 @@ export type SharedGamesSource =
 export type SharedGamesState =
   | { readonly status: "loading" }
   | { readonly status: "signUp" }
+  | { readonly status: "notFound" }
   | { readonly status: "failed" }
   | {
       readonly status: "loaded";
@@ -103,10 +110,27 @@ async function fetchPage(
   source: SharedGamesSource,
   page: number,
   locale: string,
-): Promise<SharedGamesPage | "signUp" | "failed"> {
-  return source.kind === "all"
-    ? fetchSharedGamesPage({ sort: source.sort, page, locale })
-    : fetchOwnSharedGamesPage({ page, locale });
+): Promise<SharedGamesPage | SharedGamesFailure> {
+  switch (source.kind) {
+    case "all":
+      return fetchSharedGamesPage({ sort: source.sort, page, locale });
+    case "mine":
+      return fetchOwnSharedGamesPage({ page, locale });
+    case "member":
+      return fetchMemberSharedGames(source.username, { page, locale });
+  }
+}
+
+/** What names a list among a viewer's lists in one language. */
+function sourceKeyOf(source: SharedGamesSource): string {
+  switch (source.kind) {
+    case "all":
+      return `all:${source.sort}`;
+    case "mine":
+      return "mine";
+    case "member":
+      return `member:${source.username}`;
+  }
 }
 
 /**
@@ -118,7 +142,7 @@ async function fetchPages(
   source: SharedGamesSource,
   pages: number,
   locale: string,
-): Promise<Loaded | "signUp" | "failed"> {
+): Promise<Loaded | SharedGamesFailure> {
   const first = await fetchPage(source, 1, locale);
   if (typeof first === "string") return first;
   let loaded: Loaded = {
@@ -172,8 +196,7 @@ export function useSharedGames(
   const locale = i18n.language;
   const viewer =
     auth.status === "signedIn" ? (auth.account?.userId ?? "") : auth.status;
-  const sourceKey = source.kind === "all" ? `all:${source.sort}` : "mine";
-  const key = `${viewer}|${locale}|${sourceKey}`;
+  const key = `${viewer}|${locale}|${sourceKeyOf(source)}`;
 
   const initial = (): SharedGamesState =>
     lastAnswers.get(key) ?? { status: "loading" };
@@ -192,6 +215,7 @@ export function useSharedGames(
         if (prev.key !== forKey) return prev;
         const value = next(prev.state);
         if (value.status === "loaded") lastAnswers.set(forKey, value);
+        if (value.status === "notFound") lastAnswers.delete(forKey);
         return { key: forKey, state: value };
       });
     },
@@ -209,7 +233,7 @@ export function useSharedGames(
     const result = await fetchPages(forSource, pages, forLocale);
     update(forKey, (prev) => {
       if (typeof result !== "string") return result;
-      if (result === "signUp") return { status: "signUp" };
+      if (result !== "failed") return { status: result };
       // A failed refresh keeps the games already shown.
       return prev.status === "loaded" ? prev : { status: "failed" };
     });
@@ -244,6 +268,7 @@ export function useSharedGames(
     void fetchPage(forSource, shown.page + 1, forLocale).then((next) => {
       update(forKey, (prev) => {
         if (prev.status !== "loaded") return prev;
+        if (next === "notFound") return { status: "notFound" };
         if (typeof next === "string") return { ...prev, more: "failed" };
         return {
           ...prev,
