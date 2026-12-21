@@ -31,11 +31,11 @@ describe('usePgnValidation', () => {
   });
 
   describe('explanation', () => {
-    it('locates the offending move by move number and ply', () => {
+    it('locates the offending move by its name and move number', () => {
       const r = validate(
         '1. Nf3 d5 2. g3 d4 3. c3 dxc3 4. bxc3 Nc6 5. Bg2 e6 6. d4 b6 7. Ne5 Nxe5 8. Bxa8 d7 9. Bg2 Ng6'
       );
-      expect(r.errorMessage).toBe("Can't play d7 at move 8, ply 16");
+      expect(r.errorMessage).toBe("Can't play d7 at move 8");
       // The move name still drives PgnInput's click-to-select affordance.
       expect(r.invalidMove).toBe('d7');
     });

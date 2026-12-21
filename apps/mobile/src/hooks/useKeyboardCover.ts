@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { Keyboard, Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { spacing } from "../theme";
 
 /**
  * How many points of the window's bottom the on-screen keyboard covers: its
@@ -38,4 +41,20 @@ export function useKeyboardCover(): number {
   }, []);
 
   return cover;
+}
+
+/**
+ * The bottom padding that lifts a screen's `BottomBar` just above the
+ * keyboard: 0 while the keyboard is down.
+ *
+ * It is what the keyboard covers, less the home indicator's inset (the bar
+ * pads that itself, in its own colour, and the keyboard already covers
+ * it), plus a small gap so the bar's buttons do not touch the keys. It goes
+ * on the `Screen` that holds the bar; that screen leaves the bottom edge
+ * out of its safe area, as `BottomBar` asks, so its bottom is the window's.
+ */
+export function useKeyboardBottomPadding(): number {
+  const cover = useKeyboardCover();
+  const insets = useSafeAreaInsets();
+  return cover > 0 ? Math.max(0, cover - insets.bottom) + spacing.sm : 0;
 }

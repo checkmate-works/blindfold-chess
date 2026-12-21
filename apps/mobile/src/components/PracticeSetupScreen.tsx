@@ -35,6 +35,7 @@ import {
   type HelpVisuals,
 } from "../features/help/help-pages";
 import { PagedSheet } from "../features/help/PagedSheet";
+import { useKeyboardBottomPadding } from "../hooks/useKeyboardCover";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { SETUP_HELP_PARAM } from "../navigation/setup-help";
@@ -178,6 +179,14 @@ function useStartOnce() {
  * above the footer, which is why a setting that picks the subject also
  * narrows the articles to that subject's.
  *
+ * The start buttons stay above the keyboard. A setup with a text box
+ * (recall's PGN, which takes several lines, so Return adds a line and
+ * nothing on the keyboard closes it) otherwise left a player who had just
+ * pasted a game with Start out of sight. The screen is padded by
+ * `useKeyboardBottomPadding` while the keyboard is up; dragging the form
+ * closes the keyboard, and a tap on a row or switch while it is up acts at
+ * once instead of only closing it.
+ *
  * A module with a training mode shows its two modes as one
  * `ModeButtonRow` under a one-line hint with the challenge rules: Training
  * on the left (outlined), Challenge on the right (filled — the primary
@@ -219,6 +228,7 @@ export function PracticeSetupScreen({
 }: PracticeSetupScreenProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const keyboardPadding = useKeyboardBottomPadding();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const module = moduleForPath(usePathname());
   const { help } = useLocalSearchParams<{ help?: string }>();
@@ -308,13 +318,15 @@ export function PracticeSetupScreen({
   }
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} style={{ paddingBottom: keyboardPadding }}>
       <View style={styles.stage}>
         <View style={styles.body}>
           <ScrollView
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             {children}
           </ScrollView>
