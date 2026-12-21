@@ -162,6 +162,9 @@ export const NAMESPACE_CLASSIFICATION = {
   // practice scopes that render it do not ship the whole play dictionary.
   lichessAnalysis: 'client',
   memberJoinedCard: 'client',
+  // memberArticles: the member's own article list and editor. Rendered by
+  // Client Components (editor form, status badges, delete dialog).
+  memberArticles: 'client',
   moderation: 'client',
   navigation: 'client',
   newGame: 'client',
