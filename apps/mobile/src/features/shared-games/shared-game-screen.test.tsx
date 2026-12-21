@@ -165,7 +165,7 @@ describe("SharedGameScreen", () => {
     page.unmount();
 
     render(<ModerationSnackbar />);
-    expect(screen.getByText("moderation.blocked")).toBeInTheDocument();
+    expect(screen.queryByText("moderation.blocked")).not.toBeNull();
     fireEvent.click(screen.getByText("moderation.undo"));
     expect(unblockPlayer).toHaveBeenCalledWith("bob");
   });
@@ -178,7 +178,7 @@ describe("ScreenNoticeSnackbar", () => {
     act(() => postScreenNotice({ kind: "sharedGameWithdrawFailed" }));
     const failed = "sharedGames.publish.withdrawFailedNotice";
     const withdrawn = "sharedGames.publish.withdrawnNotice";
-    expect(screen.getByText(failed)).toBeInTheDocument();
+    expect(screen.queryByText(failed)).not.toBeNull();
 
     leaving.current = true;
     act(() => postScreenNotice({ kind: "sharedGameWithdrawn" }));
@@ -186,6 +186,6 @@ describe("ScreenNoticeSnackbar", () => {
     page.unmount();
 
     render(<ScreenNoticeSnackbar />);
-    expect(screen.getByText(withdrawn)).toBeInTheDocument();
+    expect(screen.queryByText(withdrawn)).not.toBeNull();
   });
 });
