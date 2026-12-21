@@ -34,6 +34,7 @@ const MESSAGES: Record<string, string> = {
   'memberArticles.bodyLabel': 'Body',
   'memberArticles.bodyPlaceholder': 'Write here',
   'memberArticles.saveDraft': 'Save draft',
+  'memberArticles.save': 'Save',
   'memberArticles.saving': 'Saving…',
   'memberArticles.saved': 'Saved',
   'memberArticles.publish': 'Publish',
@@ -182,10 +183,14 @@ describe('MemberArticleForm', () => {
         <MemberArticleForm articleId="a1" initialTitle="T" initialStatus="published" locale="en" />
       );
       expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
+      // A published article is not a draft, so its save button does not say so.
+      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
 
       expect(await screen.findByRole('button', { name: 'Publish' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument();
       expect(mockUnpublish).toHaveBeenCalledWith('a1');
       expect(mockUpdate).not.toHaveBeenCalled();
     });

@@ -1,13 +1,14 @@
 'use server';
 
-import type { ActionResult } from '@/lib/action-types';
 import { removeMemberArticleByModerator } from '@/lib/articles/member-article-mutations';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
 
+import type { AdminActionResult } from '../../_lib/action-errors';
 import { requireAdmin } from '../../_lib/auth';
 
-type RemoveMemberArticleError = 'unauthorized' | 'reasonRequired' | 'reasonTooLong' | 'notFound';
+type RemoveMemberArticleError =
+  'unauthorized' | 'reasonRequired' | 'reasonTooLong' | 'articleNotFound';
 
 /**
  * Takes a member's article down, with the admin's reason recorded in the audit
@@ -18,21 +19,16 @@ type RemoveMemberArticleError = 'unauthorized' | 'reasonRequired' | 'reasonTooLo
  * `status = 'published'`), and the kept row is the evidence a report was
  * resolved against. The author's copy of the article remains theirs to delete.
  *
- * Editorial articles are refused as `notFound`, as are missing ones and ones
- * already taken down, so a repeated click writes no second audit row. The
+ * Editorial articles are refused as `articleNotFound`, as are missing ones and
+ * ones already taken down, so a repeated click writes no second audit row. The
  * status change, the audit row and the expiry of the public page all happen in
  * `removeMemberArticleByModerator`; this action only checks the caller is an
  * admin, validates the reason and resolves the IP outside the transaction.
- *
- * The result is typed with `ActionResult` rather than the admin
- * `AdminActionResult`, because `notFound` has no English message in the admin
- * error table yet; until it has one the confirmation modal shows the bare
- * code. Switch to `AdminActionResult` when the message is added.
  */
 export async function removeMemberArticle(
   id: string,
   reason: string
-): Promise<ActionResult<Record<never, never>, RemoveMemberArticleError>> {
+): Promise<AdminActionResult<RemoveMemberArticleError>> {
   const auth = await requireAdmin();
   if ('error' in auth) {
     return auth;
@@ -52,7 +48,7 @@ export async function removeMemberArticle(
     ipAddress,
   });
   if (!removed.ok) {
-    return { error: removed.error };
+    return { error: 'articleNotFound' };
   }
 
   return { success: true };

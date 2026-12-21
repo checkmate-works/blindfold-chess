@@ -188,7 +188,7 @@ export function MemberArticleForm({
           disabled={busy}
           loading={pending === 'save'}
         >
-          {pending === 'save' ? t('saving') : t('saveDraft')}
+          {pending === 'save' ? t('saving') : status === 'published' ? t('save') : t('saveDraft')}
         </Button>
         {status === 'published' ? (
           <Button

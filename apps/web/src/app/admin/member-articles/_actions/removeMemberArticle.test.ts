@@ -72,12 +72,12 @@ describe('removeMemberArticle', () => {
     });
   });
 
-  it('answers notFound for an article that is missing, editorial or already removed', async () => {
+  it('answers articleNotFound for an article that is missing, editorial or already removed', async () => {
     mockRequireAdmin.mockResolvedValue({ userId: adminUserId });
     mockRemoveMemberArticleByModerator.mockResolvedValue({ ok: false, error: 'notFound' });
 
     const result = await removeMemberArticle(articleId, 'Spam');
 
-    expect(result).toEqual({ error: 'notFound' });
+    expect(result).toEqual({ error: 'articleNotFound' });
   });
 });

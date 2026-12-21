@@ -5009,6 +5009,36 @@
       }
     },
     "articles": "Articles",
+    "memberArticles": {
+      "navLabel": "Member Articles",
+      "title": "Member Articles",
+      "itemLabel": "articles",
+      "columns": {
+        "title": "Title",
+        "author": "Author",
+        "status": "Status",
+        "publishedAt": "Published At",
+        "publicPage": "Public Page",
+        "actions": "Actions"
+      },
+      "noArticlesFound": "No member articles found.",
+      "statuses": {
+        "published": "Published",
+        "draft": "Draft",
+        "removed": "Removed"
+      },
+      "viewPublic": "View",
+      "removeModal": {
+        "button": "Remove",
+        "title": "Remove this article?",
+        "description": "The article disappears from the public site. The row is kept, so the author still sees it as removed and the audit log keeps the reason.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why this article is being removed",
+        "cancel": "Cancel",
+        "confirm": "Remove",
+        "reasonRequired": "Reason is required."
+      }
+    },
     "articlesTable": {
       "title": "Articles",
       "newArticle": "New",
@@ -7157,6 +7187,7 @@
     "bodyLabel": "本文",
     "bodyPlaceholder": "ここに本文を書く",
     "saveDraft": "下書きを保存",
+    "save": "保存",
     "saving": "保存中…",
     "saved": "保存しました",
     "publish": "公開する",
