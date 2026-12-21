@@ -28,6 +28,16 @@ import type { MobileReportRequest } from '@blindfold-chess/features/mobile-api';
  * the published games it shows; the web's report page accepts the type but
  * no web screen links to it yet.
  *
+ * `article` is a member's article (会員記事, `articles.origin = 'member'`)
+ * while its public page serves it. Editorial articles share the table but are
+ * not reportable: they are written by the service, not posted by a member,
+ * so there is no member to report and no moderation remedy that fits; the
+ * reader treats their ids as missing. "Remove content" sets the article's
+ * status to `removed` (audit action `remove_article`, target type
+ * `article`), which hides it from every public read while keeping the row as
+ * the evidence the report was resolved against. The entry link sits on the
+ * article's public page.
+ *
  * Adding a target needs all of the following, in this order:
  *  1. A way for an admin to remove or neutralise it, logged to the moderation
  *     audit trail (`ModerationActionType`).
@@ -51,6 +61,7 @@ export const REPORT_TARGET_TYPES = [
   'chunk',
   'position',
   'game',
+  'article',
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 

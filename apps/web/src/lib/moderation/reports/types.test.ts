@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { isReportReason, isReportTargetType, reportTargetKey } from './types';
 
 describe('report vocabulary guards', () => {
-  it.each(['topic_post', 'game_comment', 'user', 'chunk', 'position', 'game'])(
+  it.each(['topic_post', 'game_comment', 'user', 'chunk', 'position', 'game', 'article'])(
     'accepts the target type %s',
     (value) => {
       expect(isReportTargetType(value)).toBe(true);

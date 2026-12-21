@@ -1,9 +1,12 @@
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { type SQL, and, asc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import 'server-only';
 
+import { ARTICLE_STATUS_REMOVED } from '@/lib/articles/constants';
 import { getChunkBySlug } from '@/lib/chunks/queries';
 import {
+  articleImages,
+  articles,
   chunks,
   db,
   gameComments,
@@ -18,6 +21,7 @@ import {
   topicPosts,
 } from '@/lib/db';
 import { isAnnouncementThreadVisibleTo } from '@/lib/db/announcement-comments';
+import { publiclyVisibleArticle } from '@/lib/db/articles-visibility';
 import { getPublicGameAuthorId } from '@/lib/db/games-read';
 import { getPositionKindForTopicType, isPositionKind } from '@/lib/positions/kind';
 import { getPositionById } from '@/lib/positions/queries';
@@ -369,6 +373,73 @@ async function readGame(id: string): Promise<ReadTarget | null> {
   };
 }
 
+/**
+ * Longest stretch of a member article's body kept in its snapshot. An article
+ * may hold up to 50,000 characters, every report copies its snapshot, and
+ * what a moderator needs is enough of the text to judge it, not the whole of
+ * it; the article itself stays readable from the admin screens while it is
+ * not removed.
+ */
+const ARTICLE_SNAPSHOT_BODY_MAX = 5000;
+
+/**
+ * A reported member article (`origin = 'member'`). Editorial articles are not
+ * reportable: they are written by the service, not posted by a member, so
+ * this reader never returns one (the same id reads as `null`, like a missing
+ * target).
+ *
+ * The snapshot is the title, the start of the plain-text body (`content`,
+ * {@link ARTICLE_SNAPSHOT_BODY_MAX} characters), the slug as context so the
+ * moderator can open the page, and the article's images by public URL in a
+ * fixed order. A member may see it exactly while the public detail page
+ * serves it (`publiclyVisibleArticle()`); that page is static and the same
+ * for every viewer, so there is no per-viewer rule beyond that.
+ *
+ * The admin reader also returns one the author has since unpublished, as it
+ * does for a game made non-public, so it can still be taken down. One an
+ * admin already removed (status `'removed'`) counts as gone, as a
+ * soft-deleted row does for every other target: the queue shows it as no
+ * longer there and offers no second removal, which
+ * `removeMemberArticleByModerator` would refuse anyway.
+ */
+async function readArticle(id: string): Promise<ReadTarget | null> {
+  const [article] = await db
+    .select({
+      authorId: articles.authorId,
+      title: articles.title,
+      content: articles.content,
+      slug: articles.slug,
+      isPublic: sql<boolean>`coalesce(${publiclyVisibleArticle() as SQL}, false)`,
+    })
+    .from(articles)
+    .where(
+      and(
+        eq(articles.id, id),
+        eq(articles.origin, 'member'),
+        ne(articles.status, ARTICLE_STATUS_REMOVED)
+      )
+    )
+    .limit(1);
+  if (!article) return null;
+
+  const images = await db
+    .select({ publicUrl: articleImages.publicUrl })
+    .from(articleImages)
+    .where(eq(articleImages.articleId, id))
+    .orderBy(asc(articleImages.createdAt), asc(articleImages.id));
+
+  return {
+    authorId: article.authorId,
+    snapshot: {
+      title: article.title,
+      body: article.content.slice(0, ARTICLE_SNAPSHOT_BODY_MAX),
+      context: { slug: article.slug },
+      attachments: images.map((row) => ({ kind: 'image' as const, value: row.publicUrl })),
+    },
+    isVisibleTo: async () => article.isPublic === true,
+  };
+}
+
 const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | null>> = {
   topic_post: readTopicPost,
   game_comment: readGameComment,
@@ -376,6 +447,7 @@ const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | nul
   chunk: readChunk,
   position: readPosition,
   game: readGame,
+  article: readArticle,
 };
 
 async function readTarget(targetType: ReportTargetType, targetId: string) {
