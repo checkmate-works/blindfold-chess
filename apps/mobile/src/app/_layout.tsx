@@ -133,6 +133,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         {/* The play tab's other ways to start, each opening the AI-game
           setup with the start it chose. */}
         <Stack.Screen
+          name="play/ai-game/position"
+          options={{ title: t("aiGame.starts.position.title") }}
+        />
+        <Stack.Screen
           name="play/ai-game/opening"
           options={{ title: t("aiGame.starts.opening.title") }}
         />
