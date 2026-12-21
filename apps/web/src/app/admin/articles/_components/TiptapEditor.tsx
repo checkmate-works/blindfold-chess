@@ -29,6 +29,23 @@ type TiptapEditorProps = {
   ariaLabel?: string;
   articleId?: string;
   onImageUploadError?: (message: string) => void;
+  /**
+   * Where an inserted image is uploaded, built from `articleId`. Omitted, it
+   * is the admin route `/api/admin/articles/{id}/images`, so the admin
+   * editor behaves as before.
+   *
+   * The member editor at `/mypage/articles` reuses this component from here
+   * and passes its own route (`/api/articles/{id}/images`), which answers in
+   * the same shape (201, JSON with `publicUrl`). The editor was deliberately
+   * not moved out of `admin/` for that: the move would touch every admin
+   * import for no change in behaviour, the public side already imports from
+   * `admin/articles` (the public article renderer takes its content types
+   * from `admin/articles/_lib/types`), and `tiptap-editor.css` reads only the
+   * shared `--color-*` theme variables, which the public theme defines as
+   * well. The PlusMenu's YouTube and X embeds are offered to members
+   * unchanged.
+   */
+  imageUploadEndpoint?: (articleId: string) => string;
 };
 
 export function TiptapEditor({
@@ -38,6 +55,7 @@ export function TiptapEditor({
   ariaLabel,
   articleId,
   onImageUploadError,
+  imageUploadEndpoint,
 }: TiptapEditorProps) {
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -88,6 +106,7 @@ export function TiptapEditor({
     editor,
     articleId,
     onImageUploadError,
+    uploadEndpoint: imageUploadEndpoint,
   });
 
   if (!editor) {
