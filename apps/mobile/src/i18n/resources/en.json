@@ -155,6 +155,8 @@
     "rank": "Rank",
     "country": "Country",
     "bio": "Bio",
+    "games": "Published games",
+    "gamesSeeAll": "See all",
     "openProfile": "Opens {{name}}'s profile"
   },
   "mypage": {

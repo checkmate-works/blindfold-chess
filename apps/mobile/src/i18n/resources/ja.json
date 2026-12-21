@@ -155,6 +155,8 @@
     "rank": "段級位",
     "country": "国・地域",
     "bio": "自己紹介",
+    "games": "公開した対局",
+    "gamesSeeAll": "すべて見る",
     "openProfile": "{{name}}さんのプロフィールを開きます"
   },
   "mypage": {
