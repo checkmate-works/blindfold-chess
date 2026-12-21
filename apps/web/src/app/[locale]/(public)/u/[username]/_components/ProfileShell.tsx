@@ -23,7 +23,7 @@ type Props = {
 
 /**
  * Page skeleton shared by every page under `/u/[username]` — the timeline and
- * the three archives: identity header, the rank/achievement band, and the
+ * the four archives: identity header, the rank/achievement band, and the
  * top-level tab row, with the page's own body beneath.
  *
  * Drawing all three in one place is what makes the same member read as the
@@ -65,6 +65,7 @@ export async function ProfileShell({ context, locale, activeTab, titleAction, ch
               topicsCount={shell.postsCount}
               problemsCount={shell.problemsCount}
               gamesCount={shell.gamesCount}
+              articlesCount={shell.articlesCount}
               activeTab={activeTab}
               locale={locale}
               labels={{
@@ -72,6 +73,7 @@ export async function ProfileShell({ context, locale, activeTab, titleAction, ch
                 topicsTab: t('topicsTab'),
                 problemsTab: t('problemsTab'),
                 gamesTab: t('gamesTab'),
+                articlesTab: t('articlesTab'),
               }}
             />
           </div>

@@ -9,6 +9,7 @@ type Props = {
   topicsCount: number;
   problemsCount: number;
   gamesCount: number;
+  articlesCount: number;
   activeTab: 'timeline' | ProfileArchive;
   locale: Locale;
   labels: {
@@ -16,15 +17,17 @@ type Props = {
     topicsTab: string;
     problemsTab: string;
     gamesTab: string;
+    articlesTab: string;
   };
 };
 
 /**
  * The single top-level tab row for every page under `/u/[username]`. The first
- * tab is the timeline (the main profile page); the rest are the three
- * archives.
+ * tab is the timeline (the main profile page); the rest are the four
+ * archives. Articles comes last because it was added last: appending keeps
+ * every existing tab where returning readers already look for it.
  *
- * One row across all four pages is what makes them read as one profile: the
+ * One row across all five pages is what makes them read as one profile: the
  * timeline used to carry filter chips in the same position instead, so a
  * reader who navigated from it to an archive saw a differently-shaped control
  * in the same place and could not tell the pages apart.
@@ -34,6 +37,7 @@ export function ProfileTabBar({
   topicsCount,
   problemsCount,
   gamesCount,
+  articlesCount,
   activeTab,
   locale,
   labels,
@@ -68,6 +72,15 @@ export function ProfileTabBar({
       label: (
         <>
           {labels.gamesTab} <span className="font-normal">{gamesCount}</span>
+        </>
+      ),
+    },
+    {
+      value: 'articles',
+      href: profileArchiveHref(username, 'articles'),
+      label: (
+        <>
+          {labels.articlesTab} <span className="font-normal">{articlesCount}</span>
         </>
       ),
     },
