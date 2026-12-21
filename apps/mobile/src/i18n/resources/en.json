@@ -656,7 +656,7 @@
           "black": "Starts from the PGN's position. Black to move."
         },
         "diagnosis": {
-          "illegalMove": "Can't play {{san}} at move {{moveNumber}}, ply {{ply}}",
+          "illegalMove": "Can't play {{san}} at move {{moveNumber}}",
           "illegalMoveUnlocated": "\"{{san}}\" is an invalid move",
           "noMoves": "This PGN has no moves.",
           "unreadable": "This PGN could not be read. Check the notation."

@@ -68,7 +68,7 @@ describe("checkPgnStart", () => {
 });
 
 describe("pgnDiagnosisMessage", () => {
-  it("fills the located move's sentence with its name, move number and ply", () => {
+  it("fills the located move's sentence with its name and move number, not its ply", () => {
     expect(
       pgnDiagnosisMessage({
         code: "illegalMove",
@@ -78,7 +78,7 @@ describe("pgnDiagnosisMessage", () => {
       }),
     ).toEqual({
       key: "aiGame.starts.pgn.diagnosis.illegalMove",
-      values: { san: "Ke3", moveNumber: "2", ply: "3" },
+      values: { san: "Ke3", moveNumber: "2" },
     });
   });
 

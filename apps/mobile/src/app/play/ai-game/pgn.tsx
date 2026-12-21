@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomBar, Button, ListSection, Screen } from "../../../components";
 import { PgnField } from "../../../features/recall/components/PgnField";
@@ -13,6 +14,7 @@ import {
   type PgnStartCheck,
   pgnSummaryMessage,
 } from "../../../features/ai-game/lib/pgn-start";
+import { useKeyboardCover } from "../../../hooks/useKeyboardCover";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /** A verdict and the text it was reached on. */
@@ -37,12 +39,18 @@ const NOTHING_CHECKED: Checked = { text: "", check: { status: "empty" } };
  * the web's delay, not on every keystroke. Under the box it then says how
  * many half-moves were read and whose move it is, or, for text that does
  * not read, the shared `diagnosePgn`'s sentence (which move cannot be
- * played, at which move number), in the web's wording. Next reads the
+ * played, at which move number). Next reads the
  * current text at once rather than wait for the delay, and stays off only
  * while the box is empty or the text as it stands has been found unreadable.
  *
  * The box is recall's `PgnField`; its strings are under `recall.pgnInput.*`
  * but say nothing particular to recall, so they are used as they are.
+ *
+ * Next stays above the keyboard. The box takes several lines, so Return
+ * adds a line and nothing on the keyboard closes it; with Next under the
+ * keyboard a player who had just pasted a game saw no way on. The screen
+ * is padded by what the keyboard covers, less the home indicator's inset,
+ * which the bar pads for itself and the keyboard already covers.
  *
  * Everything is worked out on the device, so a signed-out player uses the
  * screen as is.
@@ -51,6 +59,8 @@ export default function PgnStartScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const keyboardCover = useKeyboardCover();
   const [pgn, setPgn] = useState("");
   const [checked, setChecked] = useState<Checked>(NOTHING_CHECKED);
 
@@ -86,7 +96,10 @@ export default function PgnStartScreen() {
   };
 
   return (
-    <Screen edges={[]}>
+    <Screen
+      edges={[]}
+      style={{ paddingBottom: Math.max(0, keyboardCover - insets.bottom) }}
+    >
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}

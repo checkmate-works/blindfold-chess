@@ -656,7 +656,7 @@
           "black": "PGN の局面から、黒番で始まります。"
         },
         "diagnosis": {
-          "illegalMove": "{{san}} は指せません（{{moveNumber}}手目 / ply {{ply}}）",
+          "illegalMove": "{{san}} は指せません（{{moveNumber}}手目）",
           "illegalMoveUnlocated": "「{{san}}」は無効な手です",
           "noMoves": "この PGN には手が含まれていません。",
           "unreadable": "この PGN を読み取れませんでした。記譜を確認してください。"
