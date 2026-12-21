@@ -69,11 +69,11 @@ export function summarizeOperations(
  * belong to, by the alignment every surface shares (`getPlayerMoveIndices`):
  * the i-th record is the i-th move of the player's colour.
  *
- * The first `setupPlies` moves of a published game were set up (an opening
- * line, a pasted PGN), not played, and have no record even when they are
- * the player's colour, so the alignment starts after them; otherwise every
- * record would land a setup move early. A game on the device always starts
- * from its first move and has none to skip.
+ * The first `setupPlies` moves of a game, on the device or published, were
+ * set up (an opening line, a pasted PGN), not played, and have no record
+ * even when they are the player's colour, so the alignment starts after
+ * them; otherwise every record would land a setup move early. A game with
+ * no `setupPlies` was played from its first move and has none to skip.
  */
 export function operationLogsByMoveIndex(
   game: OperationRecord,
