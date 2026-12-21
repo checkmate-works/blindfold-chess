@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import ReanimatedSwipeable, {
@@ -50,13 +50,25 @@ const RESULT_GLYPH = { win: "trophy", draw: "remove" } as const;
  * Either way the notice that follows carries Undo, which writes the game
  * back to its place (`restoreSavedGame`); a game in progress could not be
  * played on again otherwise. `onDeleted` lets the list read the games again.
+ *
+ * With `selection` the row is being picked for a deletion of several: a
+ * press switches it instead of opening the game, and neither the swipe nor
+ * the hold deletes, since a press that slips into a swipe would delete the
+ * one game while the player is still choosing. Its trailing mark, in the
+ * chevron's place, is an empty circle or the list's check. A screen reader
+ * hears the platform's own "selected" for the check (`ListRow` sets the
+ * state) and "Not selected" in the label otherwise, because the platforms
+ * say nothing for a row that is not.
  */
 export function GameRow({
   game,
   onDeleted,
+  selection,
 }: {
   game: SavedGame;
   onDeleted: () => void;
+  /** Given while the list is choosing games to delete together. */
+  selection?: { selected: boolean; onToggle: () => void };
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -72,6 +84,12 @@ export function GameRow({
   const markDrag = () => {
     lastDragAt.current = Date.now();
   };
+  // A row left open by a swipe closes as the choosing starts: its uncovered
+  // Delete would still act on this one game.
+  const selecting = selection !== undefined;
+  useEffect(() => {
+    if (selecting) swipeable.current?.close();
+  }, [selecting]);
   // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
   const resultText = game.result
     ? t(`gameHistory.result.${game.result}`)
@@ -85,6 +103,8 @@ export function GameRow({
     }),
     date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
   });
+
+  const label = `${resultText} · ${sideText}, ${subtitle}`;
 
   // The row going away is easy to miss at the bottom of a list, and a
   // failed write leaves it in place with nothing said; the screen's
@@ -131,6 +151,7 @@ export function GameRow({
   return (
     <ReanimatedSwipeable
       ref={swipeable}
+      enabled={!selecting}
       renderRightActions={renderDeleteAction}
       rightThreshold={DELETE_ACTION_WIDTH / 2}
       overshootRight={false}
@@ -170,9 +191,35 @@ export function GameRow({
         }
         title={resultText}
         subtitle={subtitle}
-        trailing={<SideMark side={game.playerColor} />}
-        accessibilityLabel={`${resultText} · ${sideText}, ${subtitle}`}
+        trailing={
+          selection && !selection.selected ? (
+            <>
+              <SideMark side={game.playerColor} />
+              <Ionicons
+                accessible={false}
+                importantForAccessibility="no"
+                name="ellipse-outline"
+                size={20}
+                color={colors.mutedForeground}
+              />
+            </>
+          ) : (
+            <SideMark side={game.playerColor} />
+          )
+        }
+        accessory={
+          selection ? (selection.selected ? "check" : "none") : undefined
+        }
+        accessibilityLabel={
+          selection && !selection.selected
+            ? `${label}, ${t("gameHistory.notSelected")}`
+            : label
+        }
         onPress={() => {
+          if (selection) {
+            selection.onToggle();
+            return;
+          }
           if (Date.now() - lastDragAt.current < DRAG_PRESS_GUARD_MS) return;
           // A tap on an open row closes it, as in iOS's lists, rather
           // than opening the game under a half-hidden row.
@@ -189,7 +236,7 @@ export function GameRow({
             });
           }
         }}
-        onLongPress={deleteGame}
+        onLongPress={selection ? undefined : deleteGame}
         longPressLabel={t("gameHistory.delete")}
       />
     </ReanimatedSwipeable>
