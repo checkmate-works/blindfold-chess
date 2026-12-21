@@ -357,7 +357,8 @@
       "confirm": "削除する",
       "cancel": "キャンセル",
       "error": "削除できませんでした。もう一度お試しください。"
-    }
+    },
+    "articlePublished": "記事を公開しました"
   },
   "metadata": {
     "siteName": "心眼チェス",
@@ -3664,7 +3665,8 @@
     "noArticles": "記事はまだありません。",
     "articlesListTitle": "すべての記事",
     "articleNotFound": "記事が見つかりません",
-    "notTranslatedNotice": "この記事はまだあなたの言語に翻訳されていません。原文を表示しています。"
+    "notTranslatedNotice": "この記事はまだあなたの言語に翻訳されていません。原文を表示しています。",
+    "writtenBy": "執筆"
   },
   "chunks": {
     "listTitle": "チャンク",
@@ -4231,7 +4233,8 @@
     "consequences": {
       "personalData": "表示名、自己紹介、国、チェスアカウントなどの個人情報はすべて削除されます",
       "usernameLocked": "同じユーザー名では再登録できません",
-      "canReregister": "Google アカウントやメールアドレスで再登録することは可能です"
+      "canReregister": "Google アカウントやメールアドレスで再登録することは可能です",
+      "articles": "公開済みの記事は名前を外して残ります（下で削除を選んだ場合を除く）。下書きは削除されます。"
     },
     "confirmButton": "アカウントを削除する",
     "confirmTitle": "本当に退会しますか？",
@@ -4241,7 +4244,9 @@
     "deleting": "アカウントを削除中...",
     "error": "アカウントの削除中にエラーが発生しました。もう一度お試しください。",
     "breadcrumbMypage": "マイページ",
-    "breadcrumbAccount": "アカウント"
+    "breadcrumbAccount": "アカウント",
+    "deleteArticlesLabel": "公開済みの記事も削除する",
+    "deleteArticlesHint": "元に戻せません。"
   },
   "toast": {
     "loginSuccess": "ログインしました",
@@ -5193,7 +5198,9 @@
         "title": "活動タイムライン",
         "description": "このユーザーの最近の活動が新しい順に並びます。ランキング更新は30日で表示が終わりますが、アーカイブにはすべての投稿が残ります。"
       }
-    }
+    },
+    "articlesTab": "記事",
+    "noArticles": "まだ記事がありません。"
   },
   "interview": {
     "title": "インタビュー",
@@ -7067,7 +7074,8 @@
       "user": "ユーザーのプロフィール",
       "chunk": "チャンク",
       "position": "問題・局面",
-      "game": "公開対局（題名と説明）"
+      "game": "公開対局（題名と説明）",
+      "article": "記事"
     },
     "preview": {
       "empty": "（本文なし）"
@@ -7138,5 +7146,46 @@
   },
   "supporterBadge": {
     "label": "サポーター"
+  },
+  "memberArticles": {
+    "pageTitle": "自分の記事",
+    "newArticle": "記事を書く",
+    "editTitle": "記事を編集",
+    "empty": "まだ記事がありません。",
+    "titleLabel": "タイトル",
+    "titlePlaceholder": "記事のタイトル",
+    "bodyLabel": "本文",
+    "bodyPlaceholder": "ここに本文を書く",
+    "saveDraft": "下書きを保存",
+    "saving": "保存中…",
+    "saved": "保存しました",
+    "publish": "公開する",
+    "unpublish": "非公開にする",
+    "delete": "削除",
+    "deleteConfirmTitle": "この記事を削除しますか？",
+    "deleteConfirmMessage": "記事と画像は完全に削除され、元に戻せません。",
+    "cancel": "キャンセル",
+    "view": "表示",
+    "edit": "編集",
+    "statusDraft": "下書き",
+    "statusPublished": "公開中",
+    "statusRemoved": "運営により削除",
+    "imageAfterFirstSave": "画像は最初の保存の後に追加できます。",
+    "imageUploadFailed": "画像をアップロードできませんでした。",
+    "breadcrumbMypage": "マイページ",
+    "menuLabel": "記事",
+    "errors": {
+      "invalidTitle": "タイトルは 120 文字以内で入力してください。",
+      "invalidContent": "本文が空か、長すぎるか、保存できない内容を含んでいます。",
+      "notFound": "記事が見つかりません。",
+      "unauthorized": "この記事は編集できません。",
+      "removedByModeration": "この記事は運営により削除されたため編集できません。",
+      "rateLimited": "操作が多すぎます。しばらくしてからお試しください。",
+      "signInRequired": "続けるにはサインインしてください。",
+      "banned": "このアカウントでは投稿できません。",
+      "profileRequired": "先にプロフィールを設定してください。",
+      "notAvailable": "このアカウントではまだ記事を書けません。",
+      "generic": "エラーが発生しました。もう一度お試しください。"
+    }
   }
 }

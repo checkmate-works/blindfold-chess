@@ -357,7 +357,8 @@
       "confirm": "Excluir",
       "cancel": "Cancelar",
       "error": "Não foi possível excluir. Tente novamente."
-    }
+    },
+    "articlePublished": "publicou um artigo"
   },
   "metadata": {
     "siteName": "Shingan Chess",
@@ -3664,7 +3665,8 @@
     "noArticles": "Ainda não há artigos.",
     "articlesListTitle": "Todos os Artigos",
     "articleNotFound": "Artigo Não Encontrado",
-    "notTranslatedNotice": "Este artigo ainda não foi traduzido para o seu idioma. Você está vendo a versão original."
+    "notTranslatedNotice": "Este artigo ainda não foi traduzido para o seu idioma. Você está vendo a versão original.",
+    "writtenBy": "Escrito por"
   },
   "chunks": {
     "listTitle": "Chunks",
@@ -4231,7 +4233,8 @@
     "consequences": {
       "personalData": "Todas as informações pessoais — nome de exibição, biografia, país, contas de xadrez, etc. — serão excluídas",
       "usernameLocked": "Você não poderá se registrar novamente com o mesmo nome de usuário",
-      "canReregister": "Você pode se registrar novamente com uma conta do Google ou e-mail"
+      "canReregister": "Você pode se registrar novamente com uma conta do Google ou e-mail",
+      "articles": "Os artigos publicados continuam no ar sem o seu nome, a menos que você escolha excluí-los abaixo. Os rascunhos são excluídos."
     },
     "confirmButton": "Excluir Minha Conta",
     "confirmTitle": "Tem certeza absoluta?",
@@ -4241,7 +4244,9 @@
     "deleting": "Excluindo conta...",
     "error": "Ocorreu um erro ao excluir sua conta. Por favor, tente novamente.",
     "breadcrumbMypage": "Minha Página",
-    "breadcrumbAccount": "Conta"
+    "breadcrumbAccount": "Conta",
+    "deleteArticlesLabel": "Excluir também meus artigos publicados",
+    "deleteArticlesHint": "Esta ação não pode ser desfeita."
   },
   "toast": {
     "loginSuccess": "Login efetuado",
@@ -5193,7 +5198,9 @@
         "title": "Linha do tempo de atividade",
         "description": "A atividade recente deste membro, do mais recente ao mais antigo. As atualizações de posição no ranking somem após 30 dias; os arquivos guardam todo o resto."
       }
-    }
+    },
+    "articlesTab": "Artigos",
+    "noArticles": "Ainda não há artigos."
   },
   "interview": {
     "title": "Entrevista",
@@ -7067,7 +7074,8 @@
       "user": "Perfil de usuário",
       "chunk": "Chunk",
       "position": "Problema ou posição",
-      "game": "Partida compartilhada (título e descrição)"
+      "game": "Partida compartilhada (título e descrição)",
+      "article": "Artigo"
     },
     "preview": {
       "empty": "(sem texto)"
@@ -7138,5 +7146,46 @@
   },
   "supporterBadge": {
     "label": "Apoiador"
+  },
+  "memberArticles": {
+    "pageTitle": "Meus artigos",
+    "newArticle": "Escrever um artigo",
+    "editTitle": "Editar artigo",
+    "empty": "Você ainda não escreveu nenhum artigo.",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Título do seu artigo",
+    "bodyLabel": "Texto",
+    "bodyPlaceholder": "Escreva seu artigo aqui",
+    "saveDraft": "Salvar rascunho",
+    "saving": "Salvando…",
+    "saved": "Salvo",
+    "publish": "Publicar",
+    "unpublish": "Cancelar publicação",
+    "delete": "Excluir",
+    "deleteConfirmTitle": "Excluir este artigo?",
+    "deleteConfirmMessage": "O artigo e suas imagens são excluídos permanentemente.",
+    "cancel": "Cancelar",
+    "view": "Ver",
+    "edit": "Editar",
+    "statusDraft": "Rascunho",
+    "statusPublished": "Publicado",
+    "statusRemoved": "Removido pelos moderadores",
+    "imageAfterFirstSave": "As imagens podem ser adicionadas após o primeiro salvamento.",
+    "imageUploadFailed": "Não foi possível enviar a imagem.",
+    "breadcrumbMypage": "Minha página",
+    "menuLabel": "Artigos",
+    "errors": {
+      "invalidTitle": "Digite um título de até 120 caracteres.",
+      "invalidContent": "O texto está vazio, é longo demais ou contém algo que não pode ser salvo.",
+      "notFound": "O artigo não foi encontrado.",
+      "unauthorized": "Você não pode editar este artigo.",
+      "removedByModeration": "Este artigo foi removido pelos moderadores e não pode ser editado.",
+      "rateLimited": "Muitas solicitações. Tente novamente mais tarde.",
+      "signInRequired": "Entre para continuar.",
+      "banned": "Sua conta não pode publicar.",
+      "profileRequired": "Configure seu perfil primeiro.",
+      "notAvailable": "Escrever artigos ainda não está disponível para sua conta.",
+      "generic": "Algo deu errado. Tente novamente."
+    }
   }
 }

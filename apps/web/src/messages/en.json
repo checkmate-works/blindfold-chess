@@ -357,7 +357,8 @@
       "confirm": "Delete",
       "cancel": "Cancel",
       "error": "Couldn't delete it. Please try again."
-    }
+    },
+    "articlePublished": "published an article"
   },
   "metadata": {
     "siteName": "Shingan Chess",
@@ -3664,7 +3665,8 @@
     "noArticles": "No articles yet.",
     "articlesListTitle": "All Articles",
     "articleNotFound": "Article Not Found",
-    "notTranslatedNotice": "This article has not been translated into your language yet. You are viewing the original version."
+    "notTranslatedNotice": "This article has not been translated into your language yet. You are viewing the original version.",
+    "writtenBy": "Written by"
   },
   "chunks": {
     "listTitle": "Chunks",
@@ -4231,7 +4233,8 @@
     "consequences": {
       "personalData": "All personal information — display name, bio, country, chess accounts, and so on — will be permanently erased",
       "usernameLocked": "You cannot register again with the same username",
-      "canReregister": "You can register again with a Google account or an email address"
+      "canReregister": "You can register again with a Google account or an email address",
+      "articles": "Published articles stay online without your name unless you choose to delete them below. Drafts are deleted."
     },
     "confirmButton": "Delete My Account",
     "confirmTitle": "Are you absolutely sure?",
@@ -4241,7 +4244,9 @@
     "deleting": "Deleting account...",
     "error": "An error occurred while deleting your account. Please try again.",
     "breadcrumbMypage": "My Page",
-    "breadcrumbAccount": "Account"
+    "breadcrumbAccount": "Account",
+    "deleteArticlesLabel": "Also delete my published articles",
+    "deleteArticlesHint": "This cannot be undone."
   },
   "toast": {
     "loginSuccess": "Logged in",
@@ -5193,7 +5198,9 @@
         "title": "Activity timeline",
         "description": "This member's recent activity, newest first. Leaderboard rank updates drop off after 30 days; the archives keep everything else."
       }
-    }
+    },
+    "articlesTab": "Articles",
+    "noArticles": "No articles yet."
   },
   "interview": {
     "title": "Interview",
@@ -7067,7 +7074,8 @@
       "user": "User profile",
       "chunk": "Chunk",
       "position": "Puzzle or position",
-      "game": "Shared game (title and description)"
+      "game": "Shared game (title and description)",
+      "article": "Article"
     },
     "preview": {
       "empty": "(no text)"
@@ -7138,5 +7146,46 @@
   },
   "supporterBadge": {
     "label": "Supporter"
+  },
+  "memberArticles": {
+    "pageTitle": "My articles",
+    "newArticle": "Write an article",
+    "editTitle": "Edit article",
+    "empty": "You have not written any articles yet.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Title of your article",
+    "bodyLabel": "Body",
+    "bodyPlaceholder": "Write your article here",
+    "saveDraft": "Save draft",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this article?",
+    "deleteConfirmMessage": "The article and its images are deleted permanently.",
+    "cancel": "Cancel",
+    "view": "View",
+    "edit": "Edit",
+    "statusDraft": "Draft",
+    "statusPublished": "Published",
+    "statusRemoved": "Removed by moderators",
+    "imageAfterFirstSave": "Images can be added after the first save.",
+    "imageUploadFailed": "The image could not be uploaded.",
+    "breadcrumbMypage": "My page",
+    "menuLabel": "Articles",
+    "errors": {
+      "invalidTitle": "Enter a title of up to 120 characters.",
+      "invalidContent": "The body is empty, too long, or contains something that cannot be saved.",
+      "notFound": "The article was not found.",
+      "unauthorized": "You cannot edit this article.",
+      "removedByModeration": "This article was removed by the moderators and cannot be edited.",
+      "rateLimited": "Too many requests. Try again later.",
+      "signInRequired": "Sign in to continue.",
+      "banned": "Your account cannot post.",
+      "profileRequired": "Set up your profile first.",
+      "notAvailable": "Writing articles is not available for your account yet.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }
