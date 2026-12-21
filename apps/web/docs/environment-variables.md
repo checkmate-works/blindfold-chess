@@ -261,6 +261,32 @@ the hourly cron judges the avatars stored meanwhile. The cron also needs
 is rejected or the check is down, and how moderators use the verdicts:
 [moderation-runbook.md](moderation-runbook.md), The avatar image check.
 
+### Member Articles (Optional)
+
+Who may write member articles (会員記事): create and save them, publish
+them, upload images into them, and see the "my articles" pages and menu
+entry. Reading published member articles is not affected. Decided by
+`canWriteMemberArticles` in `src/lib/articles/access.ts`, which reads the
+variable on every call.
+
+```bash
+# Comma-separated user IDs (auth.users.id). Unset or empty: nobody may write.
+# "*": every member may write. Whitespace around the IDs is ignored.
+MEMBER_ARTICLES_ALLOWED_USER_IDS=
+```
+
+| `MEMBER_ARTICLES_ALLOWED_USER_IDS` | Who may write            |
+| ---------------------------------- | ------------------------ |
+| unset or empty                     | Nobody                   |
+| `<id>,<id>`                        | Exactly the listed users |
+| `*` (alone or among IDs)           | Every member             |
+
+A member taken off the list keeps their articles: published ones stay up, and
+they can still unpublish and delete them.
+
+**Before setting it to `*`**, add member article bodies to the post text
+check below. They are left out while only chosen members can write.
+
 ### Post Text Check (Required in production)
 
 The text of members' posts is checked with Amazon Bedrock Guardrails
