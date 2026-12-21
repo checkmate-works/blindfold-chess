@@ -1241,6 +1241,7 @@
     "engine": "Stockfish (nivel {{level}})",
     "inProgress": "En curso",
     "resume": "Reanudar la partida",
+    "newGameFromPosition": "Nueva partida desde esta posición",
     "savedNotice": "Partida guardada",
     "resumeShort": "Reanudar",
     "saveFailedNotice": "No se pudo guardar la partida",

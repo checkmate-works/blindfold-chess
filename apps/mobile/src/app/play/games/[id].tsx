@@ -11,6 +11,7 @@ import {
   type SavedGame,
 } from "../../../features/game-history/game-history";
 import { GameReview } from "../../../features/game-history/GameReview";
+import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
   reviewedGameOfSaved,
   reviewedGamePgn,
@@ -140,6 +141,9 @@ function SavedGameReview({ game }: { game: SavedGame }) {
     <GameReview
       game={reviewed}
       pgn={pgn}
+      belowBoard={({ ply }) => (
+        <NewGameFromPosition game={reviewed} ply={ply} />
+      )}
       facts={
         <>
           <ListRow

@@ -1,9 +1,12 @@
+import { getStartingFen } from "@blindfold-chess/features/chess-core";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 import { describe, expect, it } from "vitest";
 
 import {
   decodeStartParams,
   encodeStartParams,
+  newGameParamsAt,
+  playAgainParams,
   playedMoveCount,
   playedPlies,
   setupPliesOf,
@@ -22,6 +25,145 @@ describe("encodeStartParams", () => {
     expect(
       encodeStartParams({ startingFen: ENDGAME_FEN, moves: san(["e4"]) }),
     ).toEqual({ fen: ENDGAME_FEN, moves: '["e4"]' });
+  });
+});
+
+describe("playAgainParams", () => {
+  const moves = ["e4", "c5", "Nf3", "d6"];
+
+  it("sends nothing for a standard game, whatever was played in it", () => {
+    expect(playAgainParams({ moves, playerColor: "black" })).toEqual({});
+  });
+
+  it("sends only the moves set up before the game, and its side", () => {
+    expect(
+      playAgainParams({ moves, setupPlies: 2, playerColor: "black" }),
+    ).toEqual({ moves: '["e4","c5"]', color: "black" });
+  });
+
+  it("sends the starting position alone when no move was set up", () => {
+    expect(
+      playAgainParams({
+        startingFen: ENDGAME_FEN,
+        moves: ["e4"],
+        playerColor: "white",
+      }),
+    ).toEqual({ fen: ENDGAME_FEN, color: "white" });
+  });
+
+  it("sends both for a line set up from a position of its own", () => {
+    expect(
+      playAgainParams({
+        startingFen: ENDGAME_FEN,
+        moves: ["e4", "Kd7", "Kd2"],
+        setupPlies: 1,
+        playerColor: "black",
+      }),
+    ).toEqual({ fen: ENDGAME_FEN, moves: '["e4"]', color: "black" });
+  });
+
+  it("takes a starting position spelled out as the standard one for none", () => {
+    const startingFen = getStartingFen();
+    expect(
+      playAgainParams({ startingFen, moves, playerColor: "white" }),
+    ).toEqual({});
+    expect(
+      playAgainParams({
+        startingFen,
+        moves,
+        setupPlies: 1,
+        playerColor: "white",
+      }),
+    ).toEqual({ moves: '["e4"]', color: "white" });
+  });
+});
+
+describe("newGameParamsAt", () => {
+  const FOOLS_MATE = ["f3", "e5", "g4", "Qh4#"];
+
+  it("starts from the moves up to the position shown, on the game's side", () => {
+    expect(
+      newGameParamsAt({ moves: FOOLS_MATE, playerColor: "black" }, 2),
+    ).toEqual({ moves: '["f3","e5"]', color: "black" });
+  });
+
+  it("makes no start before the first move", () => {
+    expect(
+      newGameParamsAt({ moves: FOOLS_MATE, playerColor: "white" }, 0),
+    ).toBeNull();
+  });
+
+  it("makes no start from a mate", () => {
+    expect(
+      newGameParamsAt({ moves: FOOLS_MATE, playerColor: "white" }, 4),
+    ).toBeNull();
+  });
+
+  it("makes no start from a stalemate", () => {
+    expect(
+      newGameParamsAt(
+        {
+          startingFen: "k7/8/8/1Q6/8/8/8/4K3 w - - 0 1",
+          moves: ["Qb6"],
+          playerColor: "white",
+        },
+        1,
+      ),
+    ).toBeNull();
+  });
+
+  it("makes no start from a draw by repetition, which only the moves show", () => {
+    const shuffle = ["Nf3", "Nf6", "Ng1", "Ng8"];
+    const game = {
+      moves: [...shuffle, ...shuffle],
+      playerColor: "white",
+    } as const;
+    expect(newGameParamsAt(game, 7)).not.toBeNull();
+    expect(newGameParamsAt(game, 8)).toBeNull();
+  });
+
+  it("starts from the last position of a game that was resigned", () => {
+    expect(
+      newGameParamsAt({ moves: ["e4", "e5"], playerColor: "white" }, 2),
+    ).toEqual({ moves: '["e4","e5"]', color: "white" });
+  });
+
+  it("sends the starting position of a game that had its own", () => {
+    expect(
+      newGameParamsAt(
+        { startingFen: ENDGAME_FEN, moves: ["e4"], playerColor: "white" },
+        1,
+      ),
+    ).toEqual({ fen: ENDGAME_FEN, moves: '["e4"]', color: "white" });
+  });
+
+  it("takes a published game's null starting position as the standard one", () => {
+    expect(
+      newGameParamsAt(
+        { startingFen: null, moves: ["e4"], playerColor: "white" },
+        1,
+      ),
+    ).toEqual({ moves: '["e4"]', color: "white" });
+  });
+
+  it("makes no start from moves that do not replay", () => {
+    expect(
+      newGameParamsAt({ moves: ["e4", "e4"], playerColor: "white" }, 2),
+    ).toBeNull();
+  });
+
+  it("is read back by the setup screen as the position shown", () => {
+    const params = newGameParamsAt(
+      { moves: ["e4", "e5", "Nf3"], playerColor: "white" },
+      3,
+    );
+    expect(setupStartOf(params ?? {})).toMatchObject({
+      unreadable: false,
+      positionFen:
+        "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      setupPlies: 3,
+      positionColor: "white",
+    });
   });
 });
 

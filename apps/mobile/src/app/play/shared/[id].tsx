@@ -20,6 +20,7 @@ import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { GameReview } from "../../../features/game-history/GameReview";
+import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
   reviewedGameOfShared,
   reviewedGamePgn,
@@ -287,7 +288,12 @@ function SharedGameReview({
         pgn={pgn}
         player={game.self ? "self" : "other"}
         initialPly={initialPly}
-        belowBoard={comments.belowBoard}
+        belowBoard={(view) => (
+          <>
+            <NewGameFromPosition game={reviewed} ply={view.ply} />
+            {comments.belowBoard(view)}
+          </>
+        )}
         belowMoves={comments.belowMoves}
         commentedMoveIndexes={comments.commentedMoveIndexes}
         facts={[

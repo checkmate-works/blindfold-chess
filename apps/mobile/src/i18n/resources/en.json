@@ -1241,6 +1241,7 @@
     "engine": "Stockfish (level {{level}})",
     "inProgress": "In progress",
     "resume": "Resume game",
+    "newGameFromPosition": "New game from this position",
     "savedNotice": "Game saved",
     "resumeShort": "Resume",
     "saveFailedNotice": "Couldn't save the game",
