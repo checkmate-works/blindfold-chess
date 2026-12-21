@@ -10,7 +10,9 @@
  * - Profile card with avatar, display name, edit/view links
  * - Activity card: the Exp heatmap, with the streak (連続練習日数) on its title line
  * - Challenge section: Belt System, My Records
- * - Social section: Posts, Likes
+ * - Social section: Posts, Likes, and Articles for members allowed to write
+ *   them (`canWriteMemberArticles`; the article pages are not found for
+ *   anyone else, so the entry is not shown to them either)
  * - Practice section: own Position Memory problems, Puzzles, and unpublished drafts
  * - Account section: Account settings (email, login methods), Monthly support
  */
@@ -30,6 +32,7 @@ import {
   FaDumbbell,
   FaHeart,
   FaLock,
+  FaNewspaper,
   FaPen,
   FaRegEdit,
   FaRegFileAlt,
@@ -37,6 +40,7 @@ import {
   FaUser,
 } from 'react-icons/fa';
 
+import { canWriteMemberArticles } from '@/lib/articles/access';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
@@ -76,9 +80,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MypagePage({ params }: Props) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Mypage' });
+  const [t, tArticles] = await Promise.all([
+    getTranslations({ locale, namespace: 'Mypage' }),
+    getTranslations({ locale, namespace: 'memberArticles' }),
+  ]);
 
   const user = await getAuthenticatedUser();
+  const canWriteArticles = canWriteMemberArticles(user.id);
   const [data, expHeatmapData] = await Promise.all([
     getMypageDashboardData(user.id),
     getExpHeatmapData(user.id),
@@ -223,6 +231,14 @@ export default async function MypagePage({ params }: Props) {
               label={t('dashboard.likesTitle')}
               icon={<FaHeart className={CARD_ICON_CLASSES} aria-hidden="true" />}
             />
+            {canWriteArticles && (
+              <ChallengeCard
+                locale={locale}
+                href="/mypage/articles"
+                label={tArticles('menuLabel')}
+                icon={<FaNewspaper className={CARD_ICON_CLASSES} aria-hidden="true" />}
+              />
+            )}
           </div>
         </DashboardSection>
 

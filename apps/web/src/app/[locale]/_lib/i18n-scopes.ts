@@ -280,7 +280,11 @@ export const INTL_SCOPES = {
       'Streak',
       'authPrompt',
       'deleteAccount',
+      'memberArticles',
       'memberJoinedCard',
+      // moderation: the member article editor resolves the posting guard's
+      // `moderation.termsAcceptanceRequired` error code against it.
+      'moderation',
       'onboardingProfile',
       'onboardingWizard',
       'profile',

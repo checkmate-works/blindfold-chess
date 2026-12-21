@@ -17,14 +17,27 @@ type UseImageUploadOptions = {
   editor: Editor | null;
   articleId?: string;
   onImageUploadError?: (message: string) => void;
+  /**
+   * The URL the image is POSTed to, built from the article's ID. Omitted, it
+   * is the admin route {@link adminArticleImageEndpoint}; the member editor
+   * passes its own route. Every endpoint answers alike: 201 with the stored
+   * image's `publicUrl` (and optionally `altText`) as JSON.
+   */
+  uploadEndpoint?: (articleId: string) => string;
 };
+
+/** The admin upload route, used when no other endpoint is given. */
+export function adminArticleImageEndpoint(articleId: string): string {
+  return `/api/admin/articles/${articleId}/images`;
+}
 
 /**
  * Hook that manages image upload lifecycle for the Tiptap article editor.
  *
  * Upload flow:
  * 1. Insert a transparent 1x1 GIF placeholder node into the editor at cursor position.
- * 2. POST the file as multipart/form-data to `/api/admin/articles/[id]/images`.
+ * 2. POST the file as multipart/form-data to `uploadEndpoint(articleId)` (by default
+ *    the admin route `/api/admin/articles/[id]/images`).
  * 3. On success, replace the placeholder with the final Supabase Storage public URL.
  * 4. On failure, remove the placeholder and show an error toast.
  *
@@ -35,7 +48,12 @@ type UseImageUploadOptions = {
  * - Only one image is uploaded at a time (first file from the input/drop).
  * - Supports drag-and-drop and paste via editor `handleDrop` / `handlePaste` props.
  */
-export function useImageUpload({ editor, articleId, onImageUploadError }: UseImageUploadOptions) {
+export function useImageUpload({
+  editor,
+  articleId,
+  onImageUploadError,
+  uploadEndpoint = adminArticleImageEndpoint,
+}: UseImageUploadOptions) {
   const [uploadCount, setUploadCount] = useState(0);
   const isUploadingImage = uploadCount > 0;
   const imageUploadEnabled = !!articleId;
@@ -78,7 +96,7 @@ export function useImageUpload({ editor, articleId, onImageUploadError }: UseIma
         formData.append('file', file);
         formData.append('altText', file.name.replace(/\.[^.]+$/, ''));
 
-        const res = await fetch(`/api/admin/articles/${articleId}/images`, {
+        const res = await fetch(uploadEndpoint(articleId), {
           method: 'POST',
           body: formData,
         });
@@ -98,7 +116,7 @@ export function useImageUpload({ editor, articleId, onImageUploadError }: UseIma
         setUploadCount((c) => c - 1);
       }
     },
-    [articleId, imageUploadEnabled, onImageUploadError]
+    [articleId, imageUploadEnabled, onImageUploadError, uploadEndpoint]
   );
 
   const handleFiles = useCallback(
