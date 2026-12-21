@@ -3,10 +3,10 @@ import type { NextResponse } from 'next/server';
 import type { MobileLikeState } from '@blindfold-chess/features/mobile-api';
 import 'server-only';
 
-import { userHasProfile } from '@/lib/auth';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { authorizeMobileRequest, readBearerToken } from './auth';
+import { authorizeMobileMember } from './member-auth';
 import { mobileError, mobileJson } from './response';
 
 /**
@@ -40,11 +40,8 @@ export async function readLikeViewer(request: Request): Promise<Viewer> {
 export async function authorizeLiker(
   request: Request
 ): Promise<{ ok: true; userId: string } | { ok: false; response: NextResponse }> {
-  const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.toggleLike });
+  const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.toggleLike });
   if (!auth.ok) return auth;
-  if (!(await userHasProfile(auth.user.id))) {
-    return { ok: false, response: mobileError('profileRequired', 403) };
-  }
   return { ok: true, userId: auth.user.id };
 }
 

@@ -1,4 +1,3 @@
-import { userHasProfile } from '@/lib/auth';
 import {
   createMobileAnnouncementComment,
   readCommentRequest,
@@ -8,7 +7,7 @@ import {
   getMobileAnnouncementVariantId,
   mobileAnnouncementLocale,
 } from '@/lib/mobile-api/announcements';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -39,9 +38,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   return withMobileErrors('announcements/[slug]/comments', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const { slug } = await params;
     const locale = mobileAnnouncementLocale(new URL(request.url).searchParams.get('locale'));
@@ -76,12 +74,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const body = readCommentRequest(await readJsonBody(request));
     // A reply is charged its rate limit with the sign-in, as on the web; a
     // top-level comment after its text passed, inside the shared core.
-    const auth = await authorizeMobileRequest(
+    const auth = await authorizeMobileMember(
       request,
       body?.replyTo ? { rateLimit: RATE_LIMITS.createReply } : {}
     );
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
     if (!body) return mobileError('invalidInput', 400);
 
     const { slug } = await params;

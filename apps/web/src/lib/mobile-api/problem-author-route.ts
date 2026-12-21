@@ -2,9 +2,7 @@ import type { NextResponse } from 'next/server';
 
 import 'server-only';
 
-import { userHasProfile } from '@/lib/auth';
-
-import { authorizeMobileRequest } from './auth';
+import { authorizeMobileMember } from './member-auth';
 import { type MobileProblemKind, loadMobileProblemAuthor } from './problem-author';
 import { mobileError, mobileJson, withMobileErrors } from './response';
 
@@ -29,9 +27,8 @@ export function problemAuthorGet(route: string, kind: MobileProblemKind) {
     { params }: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> =>
     withMobileErrors(route, async () => {
-      const auth = await authorizeMobileRequest(request);
+      const auth = await authorizeMobileMember(request);
       if (!auth.ok) return auth.response;
-      if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
       const { id } = await params;
       const author = await loadMobileProblemAuthor(auth.user.id, kind, id);
       return author ? mobileJson(author) : mobileError('notFound', 404);
