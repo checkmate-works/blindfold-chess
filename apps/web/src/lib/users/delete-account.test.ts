@@ -34,6 +34,7 @@ const mockRevokeAppleTokens = vi.fn();
 const mockDeletePushTokensForUser = vi.fn();
 const mockDeleteStreakSettings = vi.fn();
 const mockDeletePositionDraftsForUser = vi.fn();
+const mockDeleteMemberArticlesOfUser = vi.fn();
 
 const mockSet = vi.fn();
 // The chunk soft-delete awaits `update(...).set(...).where(...)` directly while
@@ -81,6 +82,10 @@ vi.mock('@/lib/push/tokens', () => ({
 
 vi.mock('@/lib/streak/preferences', () => ({
   deleteStreakSettings: (...args: unknown[]) => mockDeleteStreakSettings(...args),
+}));
+
+vi.mock('@/lib/articles/member-article-mutations', () => ({
+  deleteMemberArticlesOfUser: (...args: unknown[]) => mockDeleteMemberArticlesOfUser(...args),
 }));
 
 vi.mock('@/lib/position-drafts/delete-for-user', () => ({
@@ -131,6 +136,7 @@ describe('deleteAccount', () => {
     mockRemove.mockResolvedValue({ data: [], error: null });
     mockCancelAllActiveSubscriptions.mockResolvedValue(undefined);
     mockRevokeAppleTokens.mockResolvedValue({ revoked: 0 });
+    mockDeleteMemberArticlesOfUser.mockResolvedValue(undefined);
   });
 
   it('soft-deletes the auth user first', async () => {
@@ -169,6 +175,70 @@ describe('deleteAccount', () => {
       expect(mockDelete).not.toHaveBeenCalled();
       expect(mockRemove).not.toHaveBeenCalled();
       errorSpy.mockRestore();
+    });
+  });
+
+  describe('member articles', () => {
+    it('deletes only the drafts by default, keeping published articles for anonymisation', async () => {
+      await deleteAccount(testUserId);
+
+      expect(mockDeleteMemberArticlesOfUser).toHaveBeenCalledWith(testUserId, 'drafts');
+    });
+
+    it('deletes only the drafts when the member did not opt in', async () => {
+      await deleteAccount(testUserId, { deleteArticles: false });
+
+      expect(mockDeleteMemberArticlesOfUser).toHaveBeenCalledWith(testUserId, 'drafts');
+    });
+
+    it('deletes every article when the member chose to delete them', async () => {
+      await deleteAccount(testUserId, { deleteArticles: true });
+
+      expect(mockDeleteMemberArticlesOfUser).toHaveBeenCalledWith(testUserId, 'all');
+    });
+
+    it('deletes them after the Stripe cancellation and before the auth soft-delete', async () => {
+      const order: string[] = [];
+      mockCancelAllActiveSubscriptions.mockImplementation(async () => {
+        order.push('cancel');
+      });
+      mockDeleteMemberArticlesOfUser.mockImplementation(async () => {
+        order.push('articles');
+      });
+      mockDeleteUser.mockImplementation(async () => {
+        order.push('deleteUser');
+        return { error: null };
+      });
+
+      await deleteAccount(testUserId);
+
+      expect(order).toEqual(['cancel', 'articles', 'deleteUser']);
+    });
+
+    it('fails the deletion and keeps the account when the articles cannot be deleted', async () => {
+      mockDeleteMemberArticlesOfUser.mockRejectedValue(new Error('Storage is down'));
+
+      const result = await deleteAccount(testUserId, { deleteArticles: true });
+
+      expect(result).toEqual({ ok: false, error: 'failed_to_delete_articles' });
+      expect(Sentry.captureException).toHaveBeenCalled();
+      expect(mockDeleteUser).not.toHaveBeenCalled();
+      expect(mockSet).not.toHaveBeenCalled();
+      expect(mockRemove).not.toHaveBeenCalled();
+    });
+
+    it('does not delete articles when the Stripe cancellation fails', async () => {
+      mockCancelAllActiveSubscriptions.mockRejectedValue(new Error('Stripe is down'));
+
+      await deleteAccount(testUserId, { deleteArticles: true });
+
+      expect(mockDeleteMemberArticlesOfUser).not.toHaveBeenCalled();
+    });
+
+    it('is not part of the cleanup the recovery sweep re-runs, which cannot know the choice', async () => {
+      await cleanUpDeletedAccount(createAdminClient(), testUserId, new Date());
+
+      expect(mockDeleteMemberArticlesOfUser).not.toHaveBeenCalled();
     });
   });
 
